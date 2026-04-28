@@ -1,0 +1,50 @@
+<%# Wiki right sidebar: page list + repo link %>
+<aside class="w-64 flex-shrink-0">
+
+  <%# Back icon + New page button %>
+  <% if @wiki_info&.can?(:write, current_user) %>
+    <div class="mb-4 flex items-center gap-2">
+      <%# Back to repo — large icon, text appears on hover %>
+      <%= link_to repo_path(params[:owner], params[:repo_path]),
+            class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
+        <i class="ri-arrow-left-s-line text-xl"></i>
+        <span class="tooltip-tip"><%= t('wikis.sidebar.back_to_repo', repo: @repo.name) %></span>
+      <% end %>
+
+      <%# New page button %>
+      <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
+            class: 'btn btn-primary btn-sm flex-1 justify-center' do %>
+        <%= t('wikis.sidebar.new_page') %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Pages list %>
+  <% if @wiki_info.present? %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden">
+      <div class="px-3 py-2 bg-[#f6f8fa] border-b border-gray-200">
+        <h3 class="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+          <%= t('wikis.sidebar.pages') %>
+        </h3>
+      </div>
+      <% wiki_sorts = @wiki_info.wiki_sorts.where(parent_id: 0, file_type: WikiSort::FILE_TYPE).order(:order).limit(20) %>
+      <% if wiki_sorts.any? %>
+        <ul class="divide-y divide-gray-100">
+          <% wiki_sorts.each do |ws| %>
+            <li>
+              <%= link_to ws.name,
+                    repo_wiki_page_path(params[:owner], params[:repo_path], ws.id),
+                    class: "block px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50 truncate
+                            #{defined?(@wiki_sort) && @wiki_sort&.id == ws.id ? 'font-semibold bg-gray-50' : ''}" %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-3 py-4 text-xs text-gray-400 text-center">
+          <%= t('wikis.sidebar.no_pages') %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+
+</aside>

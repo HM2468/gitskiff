@@ -1,0 +1,160 @@
+<% title t('profiles.sshkeys.title') %>
+
+<%# ════════════════════════════════════════════
+    SSH KEYS
+    ════════════════════════════════════════════ %>
+
+<div data-controller="collapse" id="ssh-collapse">
+  <div class="flex items-center justify-between mb-1">
+    <h2 class="text-2xl font-semibold text-gray-900"><%= t('profiles.sshkeys.title') %></h2>
+    <%= ui_button t('profiles.sshkeys.new_key'), variant: :success, icon: "ri-add-line",
+          data: { action: "click->collapse#toggle", "collapse-panel-param": "ssh-form" } %>
+  </div>
+  <hr class="border-gray-200 mb-4">
+  <p class="text-sm text-gray-600 mb-6"><%= t('profiles.sshkeys.subtitle') %></p>
+
+  <%# Add SSH key form %>
+  <div id="ssh-form"
+       data-collapse-target="panel"
+       class="hidden mb-8 border border-gray-200 rounded-lg p-6 bg-gray-50"
+       data-has-errors="<%= @key.errors.any? %>">
+    <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('profiles.sshkeys.new_key') %></h3>
+
+    <%= form_with model: @key, url: keys_path, method: :post, data: { turbo: false } do |f| %>
+      <div class="space-y-4 max-w-2xl">
+        <%= ui_input(:title, f: f,
+              label: t('profiles.sshkeys.key_title'),
+              placeholder: t('profiles.sshkeys.key_title_placeholder'),
+              error: @key.errors[:title].first) %>
+
+        <%= ui_textarea(:key, f: f,
+              label: t('profiles.sshkeys.key_content'),
+              placeholder: t('profiles.sshkeys.key_content_placeholder'),
+              rows: 5, mono: true,
+              hint: "~/.ssh/id_rsa.pub · ~/.ssh/id_ed25519.pub",
+              error: @key.errors[:key].first) %>
+
+        <div class="flex items-center gap-3">
+          <%= ui_button t('profiles.sshkeys.add_key'), variant: :primary, type: :submit %>
+          <%= ui_button "Cancel", variant: :ghost, type: :button,
+                data: { action: "click->collapse#close", "collapse-panel-param": "ssh-form" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <%# SSH key list %>
+  <h3 class="text-sm font-semibold text-gray-700 mb-3"><%= t('profiles.sshkeys.auth_keys') %></h3>
+
+  <% if @keys.empty? %>
+    <p class="text-sm text-gray-500 mb-2"><%= t('profiles.sshkeys.no_keys') %></p>
+  <% else %>
+    <div class="border border-gray-200 rounded-lg divide-y divide-gray-200 mb-4">
+      <% @keys.each do |key| %>
+        <div class="flex items-start gap-4 px-6 py-5">
+          <div class="flex flex-col items-center gap-1.5 shrink-0 pt-1">
+            <%= remix_icon('ri-key-2-line', extra_class: 'text-2xl text-gray-500') %>
+            <span class="text-xs border border-gray-300 rounded px-1.5 py-0.5 text-gray-500 font-mono leading-none">SSH</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-gray-900 mb-0.5"><%= key.title %></p>
+            <p class="text-sm font-mono text-gray-600 break-all mb-1"><%= key.sha256_fingerprint_with_prefix %></p>
+            <p class="text-xs text-gray-400 mb-0.5">
+              <%= t('profiles.sshkeys.added_on') %> <%= key.created_at.strftime("%b %-d, %Y") %>
+            </p>
+            <% last_used_text, last_used_color = key_last_used(key.last_visited_at) %>
+            <p class="text-xs">
+              <span class="<%= last_used_color %>"><%= last_used_text %></span>
+              <span class="text-gray-300 mx-1">—</span>
+              <span class="text-gray-400"><%= t('profiles.sshkeys.read_write') %></span>
+            </p>
+          </div>
+          <div class="shrink-0">
+            <%= button_to t('delete', default: 'Delete'), key_path(key), method: :delete,
+                  data: { turbo: false, confirm: "Delete SSH key \"#{key.title}\"?" },
+                  class: ui_button_class(:secondary, size: :sm, extra_class: "text-red-600 border-red-200 hover:bg-red-50") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%# ════════════════════════════════════════════
+    GPG KEYS
+    ════════════════════════════════════════════ %>
+
+<div data-controller="collapse" id="gpg-collapse" class="mt-12">
+  <div class="flex items-center justify-between mb-1">
+    <h2 class="text-2xl font-semibold text-gray-900"><%= t('profiles.sshkeys.gpg_title') %></h2>
+    <%= ui_button t('profiles.sshkeys.gpg_new_key'), variant: :success, icon: "ri-add-line",
+          data: { action: "click->collapse#toggle", "collapse-panel-param": "gpg-form" } %>
+  </div>
+  <hr class="border-gray-200 mb-4">
+  <p class="text-sm text-gray-600 mb-6"><%= t('profiles.sshkeys.gpg_subtitle') %></p>
+
+  <%# Add GPG key form %>
+  <div id="gpg-form"
+       data-collapse-target="panel"
+       class="hidden mb-8 border border-gray-200 rounded-lg p-6 bg-gray-50"
+       data-has-errors="<%= @gpg_key.errors.any? %>">
+    <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('profiles.sshkeys.gpg_new_key') %></h3>
+
+    <%= form_with model: [:profile, @gpg_key], url: profile_gpg_keys_path,
+          method: :post, data: { turbo: false } do |f| %>
+      <div class="space-y-4 max-w-2xl">
+        <%= ui_textarea(:key, f: f,
+              label: t('profiles.sshkeys.gpg_key_content'),
+              placeholder: t('profiles.sshkeys.gpg_key_content_placeholder'),
+              rows: 8, mono: true,
+              error: @gpg_key.errors[:key].first) %>
+
+        <div class="flex items-center gap-3">
+          <%= ui_button t('profiles.sshkeys.gpg_add_key'), variant: :primary, type: :submit %>
+          <%= ui_button "Cancel", variant: :ghost, type: :button,
+                data: { action: "click->collapse#close", "collapse-panel-param": "gpg-form" } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <%# GPG key list %>
+  <% if @gpg_keys.empty? %>
+    <p class="text-sm text-gray-500 mb-2"><%= t('profiles.sshkeys.gpg_no_keys') %></p>
+  <% else %>
+    <div class="border border-gray-200 rounded-lg divide-y divide-gray-200 mb-4">
+      <% @gpg_keys.each do |gpg_key| %>
+        <div class="flex items-start gap-4 px-6 py-5">
+          <div class="flex flex-col items-center gap-1.5 shrink-0 pt-1">
+            <%= remix_icon('ri-shield-keyhole-line', extra_class: 'text-2xl text-gray-500') %>
+            <span class="text-xs border border-gray-300 rounded px-1.5 py-0.5 text-gray-500 font-mono leading-none">GPG</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <p class="text-sm font-mono font-semibold text-gray-900"><%= gpg_key.primary_keyid %></p>
+              <% if gpg_key.verified? %>
+                <span class="text-xs bg-green-100 text-green-700 rounded-full px-2 py-0.5 font-medium">
+                  <%= t('profiles.sshkeys.gpg_verified') %>
+                </span>
+              <% else %>
+                <span class="text-xs bg-gray-100 text-gray-500 rounded-full px-2 py-0.5 font-medium">
+                  <%= t('profiles.sshkeys.gpg_unverified') %>
+                </span>
+              <% end %>
+            </div>
+            <p class="text-xs font-mono text-gray-400 break-all mb-1"><%= gpg_key.fingerprint %></p>
+            <p class="text-xs text-gray-400">
+              <%= t('profiles.sshkeys.added_on') %> <%= gpg_key.created_at.strftime("%b %-d, %Y") %>
+            </p>
+          </div>
+          <div class="shrink-0">
+            <%= button_to t('delete', default: 'Delete'),
+                  profile_gpg_key_path(gpg_key), method: :delete,
+                  data: { turbo: false, confirm: "Delete GPG key #{gpg_key.primary_keyid}?" },
+                  class: ui_button_class(:secondary, size: :sm, extra_class: "text-red-600 border-red-200 hover:bg-red-50") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

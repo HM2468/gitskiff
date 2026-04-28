@@ -1,0 +1,36 @@
+<%# locals: (action:, event:) %>
+<% target = action[:target] %>
+<% return unless target %>
+
+<div>
+  <% if target[:pre_iid].present? %>
+    <span class="font-mono text-gray-400 text-xs mr-1"><%= h(target[:pre_iid]) %></span>
+  <% end %>
+  <% if target[:path] %>
+    <a href="<%= target[:path] %>" class="font-medium text-gray-700 hover:text-blue-600">
+      <%= h(target[:title] || "") %>
+    </a>
+  <% else %>
+    <span class="font-medium text-gray-700"><%= h(target[:title] || "") %></span>
+  <% end %>
+</div>
+
+<% status = action[:status] %>
+<% if status %>
+  <% color   = status[:color] || "#8c92a4" %>
+  <% bs      = action[:before_status] %>
+  <% if bs && bs[:name] != status[:name] %>
+    <div class="flex items-center gap-1.5 mt-1 text-xs">
+      <span class="inline-block w-2 h-2 rounded-full flex-shrink-0" style="background:<%= bs[:color] || '#8c92a4' %>"></span>
+      <span class="text-gray-400"><%= h(bs[:name] || "") %></span>
+      <i class="ri-arrow-right-line text-gray-300"></i>
+      <span class="inline-block w-2 h-2 rounded-full flex-shrink-0" style="background:<%= color %>"></span>
+      <span style="color:<%= color %>"><%= h(status[:name] || "") %></span>
+    </div>
+  <% else %>
+    <div class="flex items-center gap-1.5 mt-1 text-xs">
+      <span class="inline-block w-2 h-2 rounded-full flex-shrink-0" style="background:<%= color %>"></span>
+      <span style="color:<%= color %>"><%= h(status[:name] || "") %></span>
+    </div>
+  <% end %>
+<% end %>

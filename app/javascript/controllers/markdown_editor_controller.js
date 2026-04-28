@@ -1,0 +1,210 @@
+import { Controller }   from "@hotwired/stimulus"
+import { EditorView, basicSetup } from "codemirror"
+import { EditorState }            from "@codemirror/state"
+import { markdown }               from "@codemirror/lang-markdown"
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
+import { tags }         from "@lezer/highlight"
+
+const markdownHighlight = HighlightStyle.define([
+  { tag: tags.heading1,   fontSize: "1.4em", fontWeight: "700", color: "#1f2328" },
+  { tag: tags.heading2,   fontSize: "1.2em", fontWeight: "700", color: "#1f2328" },
+  { tag: tags.heading3,   fontSize: "1.1em", fontWeight: "600", color: "#1f2328" },
+  { tag: tags.heading4,   fontWeight: "600", color: "#1f2328" },
+  { tag: tags.strong,     fontWeight: "700" },
+  { tag: tags.emphasis,   fontStyle: "italic" },
+  { tag: tags.link,       color: "#0969da", textDecoration: "underline" },
+  { tag: tags.url,        color: "#0969da" },
+  { tag: tags.monospace,  fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace", color: "#e85d04", background: "#f6f8fa", borderRadius: "3px", padding: "0 2px" },
+  { tag: tags.quote,      color: "#6e7781", fontStyle: "italic" },
+  { tag: tags.processingInstruction, color: "#cf222e" },
+  { tag: tags.comment,    color: "#6e7781" },
+])
+
+const editorTheme = EditorView.theme({
+  "&": {
+    fontSize:     "14px",
+    fontFamily:   "ui-sans-serif, system-ui, -apple-system, sans-serif",
+    border:       "1px solid #d0d7de",
+    borderRadius: "0 0 6px 6px",
+    background:   "#ffffff",
+  },
+  ".cm-content": {
+    padding:    "12px 16px",
+    lineHeight: "1.6",
+    minHeight:  "320px",
+    caretColor: "#0969da",
+  },
+  "&.cm-focused": { outline: "none", borderColor: "#0969da", boxShadow: "0 0 0 3px #dbeafe" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#0969da" },
+  ".cm-selectionBackground, ::selection": { background: "#c8dfff !important" },
+  ".cm-activeLine":   { background: "#f6f8fa" },
+  ".cm-gutters":      { display: "none" },
+  ".cm-line":         { padding: "0" },
+  ".cm-scroller":     { overflow: "auto" },
+})
+
+export default class extends Controller {
+  static targets = ["input", "editorMount", "writeTab", "previewTab", "previewPane"]
+  static values  = { content: String, previewUrl: String }
+
+  connect() {
+    this.inputTarget.style.display = "none"
+
+    const initial = this.contentValue || this.inputTarget.value || ""
+    const mountTarget = this.hasEditorMountTarget ? this.editorMountTarget : this.element
+
+    this._view = new EditorView({
+      state: EditorState.create({
+        doc: initial,
+        extensions: [
+          basicSetup,
+          markdown(),
+          syntaxHighlighting(markdownHighlight),
+          editorTheme,
+          EditorView.updateListener.of(update => {
+            if (update.docChanged) {
+              this.inputTarget.value = this._view.state.doc.toString()
+            }
+          }),
+        ],
+      }),
+      parent: mountTarget,
+    })
+  }
+
+  disconnect() {
+    this._view?.destroy()
+    this._view = null
+    if (this.hasInputTarget) this.inputTarget.style.display = ""
+  }
+
+  // ── Tab switching ──────────────────────────────────────────
+
+  showWrite() {
+    this.editorMountTarget.classList.remove("hidden")
+    if (this.hasPreviewPaneTarget) this.previewPaneTarget.classList.add("hidden")
+    if (this.hasWriteTabTarget)   this._setTabActive(this.writeTabTarget, true)
+    if (this.hasPreviewTabTarget) this._setTabActive(this.previewTabTarget, false)
+  }
+
+  async showPreview() {
+    if (!this.hasPreviewPaneTarget || !this.previewUrlValue) return
+
+    this.editorMountTarget.classList.add("hidden")
+    this.previewPaneTarget.classList.remove("hidden")
+    if (this.hasWriteTabTarget)   this._setTabActive(this.writeTabTarget, false)
+    if (this.hasPreviewTabTarget) this._setTabActive(this.previewTabTarget, true)
+
+    const content = this._view ? this._view.state.doc.toString() : this.inputTarget.value
+    this.previewPaneTarget.innerHTML = '<span class="text-gray-400 text-sm">Loading…</span>'
+
+    try {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content
+      const resp = await fetch(this.previewUrlValue, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": token },
+        body: new URLSearchParams({ content })
+      })
+      this.previewPaneTarget.innerHTML = await resp.text()
+    } catch {
+      this.previewPaneTarget.innerHTML = '<span class="text-red-500 text-sm">Preview failed</span>'
+    }
+  }
+
+  _setTabActive(tab, active) {
+    if (active) {
+      tab.classList.add("text-gray-900", "border-[#fd8c73]", "bg-white")
+      tab.classList.remove("text-gray-500", "border-transparent")
+    } else {
+      tab.classList.remove("text-gray-900", "border-[#fd8c73]", "bg-white")
+      tab.classList.add("text-gray-500", "border-transparent")
+    }
+  }
+
+  // ── Toolbar actions ────────────────────────────────────────
+
+  bold()          { this._wrap("**", "**", "bold text") }
+  italic()        { this._wrap("*", "*", "italic text") }
+  strikethrough() { this._wrap("~~", "~~", "strikethrough text") }
+  code()          { this._wrapCode() }
+  quote()         { this._prefixLine("> ") }
+  heading()       { this._prefixLine("# ") }
+  heading2()      { this._prefixLine("## ") }
+  heading3()      { this._prefixLine("### ") }
+  unorderedList() { this._prefixLine("- ") }
+  orderedList()   { this._prefixLine("1. ") }
+  taskList()      { this._prefixLine("- [ ] ") }
+  hr()            { this._insertAtCursor("\n\n---\n\n") }
+
+  link() {
+    const sel = this._selected()
+    const text = sel || "link text"
+    this._replace(`[${text}](url)`, text.length + 3, 3)
+  }
+
+  image() {
+    this._insertAtCursor("![alt text](image-url)")
+  }
+
+  // ── Private helpers ────────────────────────────────────────
+
+  _selected() {
+    const { from, to } = this._view.state.selection.main
+    return this._view.state.doc.sliceString(from, to)
+  }
+
+  _wrap(before, after, placeholder) {
+    const { from, to } = this._view.state.selection.main
+    const sel  = this._view.state.doc.sliceString(from, to)
+    const text = sel || placeholder
+    this._view.dispatch({
+      changes:   { from, to, insert: `${before}${text}${after}` },
+      selection: { anchor: from + before.length, head: from + before.length + text.length },
+    })
+    this._view.focus()
+  }
+
+  _wrapCode() {
+    const { from, to } = this._view.state.selection.main
+    if (from === to) {
+      this._wrap("`", "`", "code")
+    } else {
+      const sel = this._view.state.doc.sliceString(from, to)
+      this._view.dispatch({
+        changes:   { from, to, insert: `\`\`\`\n${sel}\n\`\`\`` },
+        selection: { anchor: from + 4 + sel.length + 1 },
+      })
+      this._view.focus()
+    }
+  }
+
+  _prefixLine(prefix) {
+    const { from } = this._view.state.selection.main
+    const line = this._view.state.doc.lineAt(from)
+    const text = line.text.length > 0 ? line.text : "text"
+    this._view.dispatch({
+      changes:   { from: line.from, to: line.to, insert: `${prefix}${text}` },
+      selection: { anchor: line.from + prefix.length + text.length },
+    })
+    this._view.focus()
+  }
+
+  _insertAtCursor(text) {
+    const { from, to } = this._view.state.selection.main
+    this._view.dispatch({
+      changes:   { from, to, insert: text },
+      selection: { anchor: from + text.length },
+    })
+    this._view.focus()
+  }
+
+  // Replace selection and position cursor at anchor + selStart..selStart+selLen
+  _replace(text, selStart, selLen) {
+    const { from, to } = this._view.state.selection.main
+    this._view.dispatch({
+      changes:   { from, to, insert: text },
+      selection: { anchor: from + selStart, head: from + selStart + selLen },
+    })
+    this._view.focus()
+  }
+}

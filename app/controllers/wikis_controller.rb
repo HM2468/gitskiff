@@ -1,0 +1,118 @@
+# frozen_string_literal: true
+
+class WikisController < RepoResourceController
+  before_action :load_wiki_info,           except: %i[show init new_page create preview]
+  before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
+
+  # GET /:owner/:repo_path/wiki
+  def show
+    @wiki_info = @repo.wiki_info
+  end
+
+  # POST /:owner/:repo_path/wiki/init
+  def init
+    wiki_info, error = Wikis::RepoWikiService.new(@repo, current_user).init_wiki
+    if error
+      redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: error
+    else
+      redirect_to repo_wiki_path(params[:owner], params[:repo_path]), notice: t('wikis.init_success')
+    end
+  end
+
+  # POST /:owner/:repo_path/wiki/preview
+  def preview
+    render html: helpers.markup('content.md', params[:content].to_s, pipeline: :wiki).html_safe
+  end
+
+  # GET /:owner/:repo_path/wiki/new
+  def new_page
+    @initial_title   = @repo.wiki_info.nil? ? 'Home' : ''
+    @initial_content = @repo.wiki_info.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
+  end
+
+  # POST /:owner/:repo_path/wiki/pages
+  def create
+    # Auto-initialize wiki repo on first page creation
+    if @repo.wiki_info.nil?
+      @wiki_info, error = Wikis::RepoWikiService.new(@repo, current_user).init_repo_only
+      if error
+        flash.now[:alert] = error
+        @initial_title   = params[:title].to_s
+        @initial_content = params[:content].to_s
+        return render :new_page, status: :unprocessable_entity
+      end
+    else
+      @wiki_info = @repo.wiki_info
+    end
+
+    service = Wikis::WikiService.new(nil, current_user, @wiki_info, params)
+    wiki_sort, = service.create
+
+    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_sort.id),
+                notice: t('wikis.create_success')
+  rescue Wikis::ValidationError => e
+    flash.now[:alert] = e.message
+    @initial_title   = params[:title].to_s
+    @initial_content = params[:content].to_s
+    render :new_page, status: :unprocessable_entity
+  end
+
+  # GET /:owner/:repo_path/wiki/pages/:sort_id
+  def page
+    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
+    @rendered  = helpers.render_wiki_content(@wiki_sort)
+  end
+
+  # GET /:owner/:repo_path/wiki/pages/:sort_id/edit
+  def edit
+    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
+  end
+
+  # PUT /:owner/:repo_path/wiki/pages/:sort_id
+  def update
+    merged = params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))
+    service = Wikis::WikiService.new(nil, current_user, @wiki_info, merged)
+    wiki_sort = service.update
+    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_sort.id),
+                notice: t('wikis.update_success')
+  rescue Wikis::ValidationError, Wikis::ConflictError => e
+    flash.now[:alert] = e.message
+    @wiki_sort = @wiki_info.wiki_sorts.find_by(id: params[:sort_id]) || WikiSort.new
+    render :edit, status: :unprocessable_entity
+  end
+
+  # DELETE /:owner/:repo_path/wiki/pages/:sort_id
+  def delete_page
+    service = Wikis::WikiService.new(nil, current_user, @wiki_info, params.merge(
+      sort_id: params[:sort_id],
+      is_file: 1
+    ))
+    service.delete
+    redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+                notice: t('wikis.delete_success')
+  rescue Wikis::ValidationError => e
+    redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: e.message
+  end
+
+  private
+
+  def load_wiki_info
+    @wiki_info = @repo.wiki_info
+    unless @wiki_info
+      redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+                  alert: t('wikis.errors.not_initialized')
+    end
+  end
+
+  def require_write_permission
+    allowed = if @wiki_info
+                @wiki_info.can?(:write, current_user)
+              else
+                RepoPolicy.new(current_user, @repo).write_wiki?
+              end
+    unless allowed
+      redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+                  alert: t('wikis.errors.no_permission')
+    end
+  end
+end

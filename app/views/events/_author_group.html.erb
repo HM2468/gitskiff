@@ -1,0 +1,44 @@
+<%# locals: (events:) %>
+<% author = events.first[:author] %>
+
+<%# Group consecutive same-type events within this author group %>
+<% type_groups = [] %>
+<% events.each do |ev| %>
+  <% t = ev.dig(:event_action, :type) %>
+  <% if type_groups.last && type_groups.last.first.dig(:event_action, :type) == t %>
+    <% type_groups.last << ev %>
+  <% else %>
+    <% type_groups << [ev] %>
+  <% end %>
+<% end %>
+
+<div class="flex gap-3 mb-6">
+  <div class="flex-shrink-0 pt-0.5">
+    <% if author %>
+      <a href="<%= author[:href] %>">
+        <% if author[:avatar_url].present? && !author[:avatar_url].include?("no_avatar") %>
+          <img src="<%= author[:avatar_url] %>" alt="<%= h(author[:name]) %>"
+               class="w-8 h-8 rounded-full object-cover">
+        <% else %>
+          <%= ui_avatar(author[:name].presence || author[:username] || "?", size: :md) %>
+        <% end %>
+      </a>
+    <% else %>
+      <div class="w-8 h-8 rounded-full bg-gray-200 flex-shrink-0"></div>
+    <% end %>
+  </div>
+
+  <div class="flex-1 min-w-0">
+    <% if author %>
+      <div class="text-sm font-semibold text-gray-800 mb-2">
+        <a href="<%= author[:href] %>" class="hover:text-blue-600">
+          <%= h(author[:name].presence || author[:username]) %>
+        </a>
+      </div>
+    <% end %>
+
+    <% type_groups.each do |group| %>
+      <%= render 'events/type_group', events: group %>
+    <% end %>
+  </div>
+</div>

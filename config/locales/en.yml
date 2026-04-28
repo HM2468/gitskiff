@@ -1,0 +1,350 @@
+---
+en:
+  devise:
+    passwords:
+      edit:
+        back_to_sign_in: "← Back to sign in"
+        password_confirmation_label: Confirm new password
+        password_confirmation_placeholder: Re-enter new password
+        password_label: New password
+        password_placeholder: Minimum 8 characters
+        submit: Change password
+        title: Set new password
+      new:
+        back_to_sign_in: "← Back to sign in"
+        email_label: Email or username
+        email_placeholder: Username or email
+        submit: Send reset instructions
+        subtitle: Enter your Gitskiff username or email to reset your password
+        title: Reset your password
+    registrations:
+      new:
+        email_label: Email
+        email_placeholder: Please enter email
+        have_account: Already have an account?
+        name_label: Full name
+        name_placeholder: Your full name
+        password_label: Password
+        password_placeholder: Minimum 8 characters
+        sign_in_link: Sign in
+        submit: Create account
+        terms_link: Terms of Service
+        terms_prefix: By creating an account, you agree to the
+        title: Sign up
+        username_label: Username
+        username_placeholder: 2–35 characters, letters/numbers/-/_
+    sessions:
+      new:
+        email_label: Email / Username
+        email_placeholder: Email or personal namespace
+        forgot_password: Forgot password?
+        no_account: Don't have an account?
+        password_label: Password
+        password_placeholder: Password
+        remember_me: Remember me
+        sign_up_link: Sign up
+        submit: Sign in
+        title: Sign in
+  errors:
+    '400':
+      description: The request could not be understood by the server.
+      title: Bad Request
+    '401':
+      description: You need to sign in before accessing this page.
+      title: Unauthorized
+    '403':
+      description: You don't have permission to access this resource.
+      title: Forbidden
+    '404':
+      description: The page you're looking for doesn't exist or has been removed.
+      title: Page Not Found
+    '500':
+      description: Something went wrong on our end. Please try again later.
+      title: Internal Server Error
+    back_to_home: Back to home
+    forbidden: You do not have permission to access this resource.
+    go_to_login: Go to login
+  wikis:
+    init_success: Wiki initialized successfully.
+    create_success: Page created successfully.
+    update_success: Page updated successfully.
+    delete_success: Page deleted successfully.
+    errors:
+      no_permission: You do not have permission to edit this wiki.
+      init_failed: Wiki initialization failed, please try again.
+      not_initialized: Wiki has not been initialized yet.
+    show:
+      welcome_title: Welcome to the %{repo} wiki!
+      welcome_desc: Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.
+      create_first_page: Create the first page
+      pages_title: Pages
+      new_page: New page
+      no_pages: No pages yet.
+    page:
+      edit: Edit
+      last_edited: Last edited
+      by: by
+      confirm_delete: Are you sure you want to delete this page?
+    new_page:
+      title: New page
+    edit:
+      title: Editing "%{page}"
+    form:
+      page_title: Page title
+      page_title_placeholder: Enter page title
+      content: Content
+      commit_message: Commit message
+      commit_message_placeholder: Describe your changes (optional)
+      save_page: Save page
+    editor:
+      tab_write: Write
+      tab_preview: Preview
+      bold: Bold
+      italic: Italic
+      strikethrough: Strikethrough
+      heading: Heading 1
+      quote: Quote
+      code: Code
+      hr: Horizontal rule
+      unordered_list: Unordered list
+      ordered_list: Ordered list
+      task_list: Task list
+      link: Link
+      image: Image
+      attach_hint: Attach files by dragging & dropping, selecting or pasting them.
+    sidebar:
+      new_page: New page
+      pages: Pages
+      no_pages: No pages yet.
+      back_to_repo: Back to %{repo}
+  home:
+    dashboard:
+      feed:
+        action_verb:
+          be_forked: was forked by
+          be_left: left
+          change_project_category: changed category of
+          changed_state: changed state of
+          cleared: cleared
+          closed: closed
+          commented: commented on
+          created: created
+          destroyed: deleted
+          followed: followed
+          forked: forked
+          joined: joined
+          kick_out: was removed from
+          left: left
+          merged: merged
+          reopened: reopened
+          starred: starred
+          synced: synced
+          transfer: transferred
+          updated: updated
+        all_events: All activity
+        and_more_events: "%{count} more events"
+        collapse: Collapse
+        commented: Commented
+        commented_on: Commented on %{type}
+        commented_on_short: Commented on
+        expand: Expand
+        no_events: No activity yet
+        pr:
+          review: Review
+          test: Test
+        push:
+          delete: Delete
+          force_push: Force push
+          pushed_to: Pushed to
+          total_commits: "%{count} commits total"
+        push_to: Pushed code to
+        pushed_code: Pushed code
+        pushed_to: Pushed to
+        target_label:
+          milestone: milestone
+          note: a comment
+          project: project
+          pull_request: pull request
+          repo: repository
+          ticket: ticket
+        time:
+          days_ago: "%{n} days ago"
+          hours_ago: "%{n} hours ago"
+          just_now: just now
+          minutes_ago: "%{n} minutes ago"
+        title: Activity
+      sidebar:
+        load_error: Failed to load, please refresh
+        no_pull_requests: No pull requests
+        no_tickets: No tickets
+        pull_requests: Pull Requests
+        repos: Repositories
+        teams: Teams
+        tickets: Tickets
+        view_all: View all
+      title: Dashboard
+  layouts:
+    navbar:
+      language: Language
+      profile: Profile
+      settings: Settings
+      sign_in: Sign in
+      sign_out: Sign out
+      sign_up: Sign up
+      visibility:
+        public: Public
+        private: Private
+        internal: Internal
+  profiles:
+    show:
+      avatar_hint: Upload a profile picture. Recommended size 200×200px.
+      avatar_invalid_type: Only JPG, PNG, GIF, and WebP are supported.
+      avatar_missing: Please select an image to upload.
+      avatar_too_large: Image must be under 5MB.
+      avatar_updated: Profile picture updated.
+      avatar_upload_failed: Upload failed, please try again.
+      bio: Bio
+      bio_hint_prefix: You can
+      bio_hint_suffix: other users and organizations to link to them.
+      bio_placeholder: Tell us a little bit about yourself
+      edit: Edit
+      email_private_hint_prefix: You have set your email address to private. To toggle
+        email privacy, go to
+      email_private_hint_suffix: and uncheck "Keep my email address private."
+      email_settings: email settings
+      name: Name
+      name_hint: Your name may appear around Gitskiff where you contribute or are
+        mentioned.
+      profile_picture: Profile picture
+      public_email: Public email
+      save: Save
+      select_email: Select a verified email to display
+      social_accounts: Social accounts
+      social_placeholder: Link to social profile %{n}
+      title: Public profile
+    sshkeys:
+      add_key: Add key
+      added: SSH key was successfully added.
+      added_on: Added on
+      auth_keys: Authentication keys
+      deleted: SSH key was successfully deleted.
+      gpg_add_key: Add key
+      gpg_added: GPG key was successfully added.
+      gpg_deleted: GPG key was successfully deleted.
+      gpg_key_content: Key
+      gpg_key_content_placeholder: Begins with -----BEGIN PGP PUBLIC KEY BLOCK-----
+      gpg_keyid: Key ID
+      gpg_new_key: New GPG key
+      gpg_no_keys: There are no GPG keys associated with your account.
+      gpg_subtitle: Keys you add here will be used to verify your commit signatures.
+      gpg_title: GPG keys
+      gpg_unverified: Unverified
+      gpg_verified: Verified
+      key_content: Key
+      key_content_placeholder: Begins with ssh-rsa, ecdsa-sha2-nistp256, etc.
+      key_title: Title
+      key_title_placeholder: e.g. macbook air m3
+      last_used: Last used
+      last_used_months: Last used %{n} months ago
+      last_used_week: Last used within the last week
+      last_used_weeks: Last used within the last %{n} weeks
+      never_used: Never used
+      new_key: New SSH key
+      no_keys: No SSH keys have been added yet.
+      not_found: Key not found.
+      read_write: Read/write
+      subtitle: This is a list of SSH keys associated with your account. Remove any
+        keys that you do not recognize.
+      title: SSH keys
+  repos:
+    blob:
+      binary_download: Download file
+      binary_file: Binary file, cannot be previewed online
+      file_too_large: File too large (%{size}), cannot preview online
+      file_too_large_download: Download raw file
+      lfs_stored: This file is stored via Git LFS and cannot be previewed online
+      raw: Raw
+      unsupported: Cannot preview this file type
+    empty:
+      subtitle: Initialize this repository via the command line
+      title: This repository is empty
+    error:
+      back: Back to repository
+    nav:
+      aria_label: Repository navigation
+      branches: Branches
+      code: Code
+      insights: Insights
+      issues: Issues
+      pull_requests: Pull requests
+      settings: Settings
+      tags: Tags
+      wiki: Wiki
+    show:
+      add_file: Add file
+      back_to_root: Go to root
+      branches: Branches
+      clone: Clone
+      commits: Commits
+      contributors: Contributors
+      create_readme: Create one
+      go_to_file: Go to file
+      go_to_file_no_results: No files found
+      go_up: Go up one level
+      new_file: Create new file
+      no_readme: This repository doesn't have a README —
+      releases: Releases
+      tags: Tags
+      upload_file: Upload file
+    time_ago:
+      days_ago:
+        one: "%{count} day ago"
+        other: "%{count} days ago"
+      hours_ago:
+        one: "%{count} hour ago"
+        other: "%{count} hours ago"
+      just_now: just now
+      minutes_ago:
+        one: "%{count} minute ago"
+        other: "%{count} minutes ago"
+      months_ago:
+        one: "%{count} month ago"
+        other: "%{count} months ago"
+      seconds_ago:
+        one: "%{count} second ago"
+        other: "%{count} seconds ago"
+      years_ago:
+        one: "%{count} year ago"
+        other: "%{count} years ago"
+  common:
+    delete: Delete
+    cancel: Cancel
+    confirm: OK
+  shared:
+    empty_state:
+      default_title: No data
+    load_failed: Failed to load, please refresh
+    loading: Loading…
+    no_results: No results
+    pagination:
+      aria_label: Pagination
+      next: Next
+      previous: Previous
+  users:
+    profile:
+      activity: Activity
+      contribution_less: Less
+      contribution_more: More
+      contributions: Contributions
+      contributions_count: 'Contributions in the last year: %{count}'
+      current_streak: 'Current streak: %{n} days'
+      days: days
+      load_more: Load more
+      loading: Loading…
+      longest_streak: 'Longest streak: %{n} days'
+      no_activity: No activity yet
+      no_bio: No bio
+      no_contributions: No contributions yet
+      settings: Settings
+      teams: Teams
+      times: times

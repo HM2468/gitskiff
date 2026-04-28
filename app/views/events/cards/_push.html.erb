@@ -1,0 +1,51 @@
+<%# locals: (action:, event:) %>
+<% ref_icon  = action[:is_tag] ? "ri-price-tag-3-line" : "ri-git-branch-line" %>
+<% ref_label = h(action[:short_ref_name] || action[:ref_name] || "") %>
+
+<% if action[:is_new_ref] %>
+  <% if action[:is_release] %>
+    <div class="text-gray-600 mb-1.5">
+      <i class="ri-gift-line text-gray-400 mr-1"></i><%= ref_label %>
+    </div>
+  <% else %>
+    <div class="text-gray-600 mb-1.5">
+      <i class="<%= ref_icon %> text-gray-400 mr-1"></i><%= ref_label %>
+    </div>
+  <% end %>
+<% elsif action[:is_rm_ref] %>
+  <div class="text-gray-600 mb-1.5">
+    <span class="inline-block bg-red-500 text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.delete') %></span>
+    <i class="<%= ref_icon %> text-gray-400 mr-1"></i><%= ref_label %>
+  </div>
+<% elsif action[:is_force_push] %>
+  <div class="text-gray-600 mb-1.5">
+    <span class="inline-block bg-red-500 text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.force_push') %></span>
+    <i class="<%= ref_icon %> text-gray-400 mr-1"></i><%= ref_label %>
+  </div>
+<% else %>
+  <div class="text-gray-500 text-xs mb-1.5">
+    <%= t('home.dashboard.feed.push.pushed_to') %>
+    <i class="<%= ref_icon %> text-gray-400 mr-0.5"></i><%= ref_label %>
+  </div>
+<% end %>
+
+<% if action[:is_push_with_commits] && action[:commits]&.any? %>
+  <ul class="mt-1">
+    <% action[:commits].each do |commit| %>
+      <li class="flex items-start gap-1 mt-1 text-xs">
+        <% sha = h(commit[:id].to_s) %>
+        <% if commit[:path] %>
+          <a href="<%= commit[:path] %>" class="font-mono text-blue-500 hover:underline mr-2 flex-shrink-0"><%= sha %></a>
+        <% else %>
+          <span class="font-mono text-gray-400 mr-2 flex-shrink-0"><%= sha %></span>
+        <% end %>
+        <span class="text-gray-600 truncate"><%= h(commit[:message].to_s.first(72)) %></span>
+      </li>
+    <% end %>
+    <% if action[:commit_count].to_i > action[:commits].length %>
+      <li class="mt-1 text-xs text-gray-400">
+        <%= t('home.dashboard.feed.push.total_commits', count: action[:commit_count]) %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

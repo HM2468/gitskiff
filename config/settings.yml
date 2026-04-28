@@ -1,0 +1,130 @@
+development: &development
+  gitskiff:
+    host: <%= ENV.fetch('GITSKIFF_HOST', 'localhost') %>
+    hosts: [ 'localhost:3000', 'gitskiff.local:3000' ]
+    api_host: <%= ENV.fetch('GITSKIFF_API_HOST', 'api.localhost') %>
+    port: 80
+    https: false
+    use_https: false
+    max_request_duration_seconds: 999
+    site_name: "gitskiff"
+    email_from: 'gitskiff <no-reply@gitskiff.com>'
+    support_email: support@gitskiff.com
+    default_repos_limit: 1000
+    default_private_limit: 1000
+    signup_enabled: true
+    gitignore_path: <%= Rails.root.join('docker/gitignore') %>
+
+    ops_token: <%= ENV['GITSKIFF_OPS_TOKEN'] %>
+    git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>
+    git_token: <%= ENV['GITSKIFF_GIT_TOKEN'] %>
+    lfs_token_secret: <%= ENV['GITSKIFF_LFS_TOKEN_SECRET'] %>
+    git_remote_fetch_queue: 500
+    git_local_fetch_queue: 500
+    # GPG Key support
+    gpg: false
+    # internal token for pilot api
+    internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'] %>
+    # REPOS_PATH MUST NOT BE A SYMLINK!!!
+    repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
+
+    # Git over HTTP
+    upload_pack: true
+    receive_pack: true
+    # If you use non-standard ssh port you need to specify it
+    # ssh_port: 22
+    raw_cache_path: /data/rawfiles
+    login_ssl: false
+    new_team_email: ''
+    never_expired_app_ids: [ 9, 10 ]
+    system_oauth_application_id: 1
+    use_native_hook: false
+    # External issue tracker integrations (e.g. jira: {repo_url: ..., new_ticket_url: ...})
+    tickets_tracker: {}
+
+  exception_smtp:
+    address: <%= ENV.fetch('SMTP_ADDRESS', 'mailpit') %>
+    port: <%= ENV.fetch('SMTP_PORT', '1025') %>
+    domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.local') %>
+    authentication: 'none'
+    enable_starttls_auto: false
+    openssl_verify_mode: 'none'
+
+  redis:
+    bin_path: /usr/local/bin/redis-cli
+
+  function:
+    repo_menu:
+      branch: false
+      releases: false
+      commits: false
+      attach_files: true
+    admin:
+      sidekiq: true
+
+  lfs:
+    token: <%= ENV['GITSKIFF_LFS_TOKEN'] %>
+    host: <%= ENV.fetch('GITSKIFF_LFS_HOST', 'https://lfs.localhost') %>
+
+  multi_email:
+    max_sum: 20
+
+  verification_code:
+    expires_in: <%= 5.minutes %>
+
+  gitaly:
+    port: <%= ENV.fetch('GITALY_PORT', '9999') %>
+
+  # UMS service feature toggles (stored in DB previously, now in config)
+  ums_service_settings:
+    send_ums: 0
+    send_webhook: 0
+    supported_hooks: []
+    checkrun_repo_ids: []
+    hook_log_from_ums: []
+    hook_test_send_from_ums: []
+    msg_bus_enable: 0
+
+  # SSRF rules (list of blocked CIDR/IP ranges)
+  ssrf_rules_setting: []
+
+  # Watchdog settings
+  watchdog_settings: {}
+
+  # History path redirect settings
+  history_path_redirect_setting:
+    ENABLE_ALL: true
+    ENABLE_SPACE_ID_SET: []
+    CHANGE_THRESHOLD: 10
+
+  # Ticket field required settings per team path
+  ticket_field_setting: {}
+
+  # Resque/Sidekiq backend machine list: [[name, ip], ...]
+  resque_backend:
+  - - 'sto1(127.0.0.1)'
+    - '127.0.0.1'
+  # New namespace routing IPs
+  new_namespace_list:
+  - '127.0.0.1'
+
+  minio:
+    enabled: true
+    endpoint: <%= ENV.fetch('MINIO_ENDPOINT', 'http://minio:9000') %>
+    access_key: <%= ENV['MINIO_ACCESS_KEY'] %>
+    secret_key: <%= ENV['MINIO_SECRET_KEY'] %>
+    region: <%= ENV.fetch('MINIO_REGION', 'us-east-1') %>
+    buckets:
+      default: 'gitskiff'
+      private: 'gitskiff-private'
+      attach_file: 'gitskiff-attachments'
+      images: 'gitskiff-images'
+      avatar: 'gitskiff-avatars'
+      tempfile: 'gitskiff-temp'
+      apk: 'gitskiff-apk'
+
+test:
+  <<: *development
+
+production:
+  <<: *development

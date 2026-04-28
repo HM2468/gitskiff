@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module Releases
+  class CreateService < ::BaseService
+    include Concerns
+
+    def execute
+      return error('Parameter Error') unless params[:release]
+
+      if attach_files.present?
+        filenames = attach_files.pluck(:name)
+        return error('Cannot upload file with the same name') if filenames.length != filenames.uniq.length
+      end
+
+      check_tag_version
+      tag = ensure_tag
+
+      release = repo.releases.create!(
+        release_params.merge(
+          ref: tag.commit.id,
+          author_id: current_user.id
+        ))
+
+      attach_files.update_all(attachable_id: release.id) if attach_files.present?
+
+      success(tag:, release:, message: 'Create release successful')
+    rescue => e
+      attach_files.destroy_all if attach_files.present?
+      error(e.message)
+    end
+  end
+end

@@ -1,0 +1,30 @@
+<%# locals: (events:) %>
+<% collapse_threshold = 20 %>
+
+<% if events.length <= collapse_threshold %>
+  <% events.each do |ev| %>
+    <%= render 'events/single_event', event: ev %>
+  <% end %>
+<% else %>
+  <% uid = "ev-#{SecureRandom.hex(6)}" %>
+  <% visible = events.first(4) %>
+  <% hidden  = events.drop(4) %>
+
+  <% visible.each do |ev| %>
+    <%= render 'events/single_event', event: ev %>
+  <% end %>
+
+  <div id="<%= uid %>-more" class="hidden">
+    <% hidden.each do |ev| %>
+      <%= render 'events/single_event', event: ev %>
+    <% end %>
+  </div>
+
+  <div class="mb-4 text-xs text-gray-400">
+    <%= t('home.dashboard.feed.and_more_events', count: events.length - 4) %>
+    <button class="text-blue-500 ml-1"
+            onclick="const el=document.getElementById('<%= uid %>-more');el.classList.toggle('hidden');this.textContent=el.classList.contains('hidden')?'<%= j t('home.dashboard.feed.expand') %>':'<%= j t('home.dashboard.feed.collapse') %>'">
+      <%= t('home.dashboard.feed.expand') %>
+    </button>
+  </div>
+<% end %>

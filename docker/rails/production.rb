@@ -1,0 +1,33 @@
+# config/environments/production.rb (docker overlay)
+Gitskiff::Application.configure do
+  # Rails 8: use enable_reloading instead of deprecated cache_classes
+  config.enable_reloading = false
+  config.eager_load = true
+
+  config.consider_all_requests_local       = false
+  config.action_controller.perform_caching = true
+
+  config.cache_store = :redis_cache_store, {
+    url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'),
+    expires_in: 15.days
+  }
+
+  # Puma serves static files; nginx handles /assets/ directly via named volume
+  config.public_file_server.enabled = true
+  config.public_file_server.headers = { 'Cache-Control' => 'public, max-age=31536000, immutable' }
+
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.perform_deliveries    = true
+  config.action_mailer.delivery_method       = :smtp
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch('SMTP_HOST', 'mailpit'),
+    port:    ENV.fetch('SMTP_PORT', 1025).to_i
+  }
+  config.action_mailer.default_url_options = {
+    host: ENV.fetch('APP_HOST', 'gitskiff.local')
+  }
+
+  config.log_level = :info
+  config.logger    = ActiveSupport::TaggedLogging.new(Logger.new($stdout))
+  config.log_tags  = [ :request_id ]
+end

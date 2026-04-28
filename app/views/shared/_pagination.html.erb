@@ -1,0 +1,53 @@
+<%# app/views/shared/_pagination.html.erb %>
+<%# locals:
+  #   collection          - paginated collection (responds to current_page, total_pages)
+  #   options (optional)  - Hash of extra query params to merge into pagination links %>
+<% current = collection.current_page
+   total   = collection.total_pages
+   extra   = (local_assigns[:options].presence || {}).to_h %>
+<% if total > 1 %>
+  <nav class="mt-4 flex items-center justify-center" aria-label="<%= t('shared.pagination.aria_label') %>">
+    <div class="inline-flex items-center gap-2">
+
+      <%# Prev %>
+      <% if current <= 1 %>
+        <span class="pagination-btn pagination-btn-disabled min-w-[2rem]">
+          <%= remix_icon(:chevron_left) %>
+        </span>
+      <% else %>
+        <%= link_to url_for(extra.merge(page: current - 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
+          <%= remix_icon(:chevron_left) %>
+        <% end %>
+      <% end %>
+
+      <%# Compact page window: always show first, last, and ±2 neighbors of current %>
+      <% window = 2
+         pages  = ([1, total] + ((current - window)..(current + window)).to_a)
+                    .uniq.select { |p| p >= 1 && p <= total }.sort
+         last_p = nil %>
+      <% pages.each do |p| %>
+        <% if last_p && p > last_p + 1 %>
+          <span class="px-1 text-sm text-gray-400">…</span>
+        <% end %>
+        <% if p == current %>
+          <span class="pagination-btn pagination-btn-active min-w-[2rem]"><%= p %></span>
+        <% else %>
+          <%= link_to p, url_for(extra.merge(page: p)), class: "pagination-btn pagination-btn-default min-w-[2rem]" %>
+        <% end %>
+        <% last_p = p %>
+      <% end %>
+
+      <%# Next %>
+      <% if current >= total %>
+        <span class="pagination-btn pagination-btn-disabled min-w-[2rem]">
+          <%= remix_icon(:chevron_right) %>
+        </span>
+      <% else %>
+        <%= link_to url_for(extra.merge(page: current + 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
+          <%= remix_icon(:chevron_right) %>
+        <% end %>
+      <% end %>
+
+    </div>
+  </nav>
+<% end %>

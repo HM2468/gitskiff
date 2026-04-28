@@ -1,0 +1,22 @@
+<%# Usage: render 'shared/avatar', subject: @user, size: :md, extra_class: nil
+    subject can be a User or Team (anything with .name, .username/:path, avatar_url/avatar_url) %>
+<% subject     = local_assigns[:subject] || local_assigns[:user]
+   size_key    = local_assigns[:size]&.to_sym
+   extra_class = local_assigns[:extra_class]
+   size_class    = case size_key
+     when :sm  then "w-10 h-10"
+     when :lg  then "w-12 h-12"
+     when :xl  then "w-24 h-24"
+     else           "w-8 h-8"
+   end
+   size_style    = size_key == :xxl ? "width:144px;height:144px;" : nil
+   label         = subject.try(:name).presence || subject.try(:username).presence || subject.try(:path).to_s
+   raw_url       = subject.try(:avatar_url)
+   has_avatar    = raw_url.present? %>
+<% if has_avatar %>
+  <img src="<%= raw_url %>" alt="<%= label %>"
+       class="<%= [size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ') %>"
+       style="<%= size_style %>">
+<% else %>
+  <%= ui_avatar(label, size: size_key || :md, extra_class: extra_class) %>
+<% end %>

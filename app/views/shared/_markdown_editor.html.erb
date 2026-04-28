@@ -1,0 +1,70 @@
+<%#
+  locals:
+    content     (String)  — initial markdown content
+    input_name  (String)  — form field name, e.g. "content" or "wiki[content]"
+    preview_url (String)  — optional POST endpoint for server-side preview
+%>
+
+<div class="border border-gray-300 rounded-md overflow-hidden"
+     data-controller="markdown-editor"
+     data-markdown-editor-content-value="<%= h(content.to_s) %>"
+     data-markdown-editor-preview-url-value="<%= preview_url.to_s %>">
+
+  <%# Tab bar + toolbar %>
+  <div class="flex items-center justify-between border-b border-gray-300 bg-[#f6f8fa] px-3">
+
+    <%# Write / Preview tabs %>
+    <div class="flex">
+      <button type="button"
+              data-markdown-editor-target="writeTab"
+              data-action="click->markdown-editor#showWrite"
+              class="px-4 py-2 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] -mb-px bg-white">
+        <%= t('wikis.editor.tab_write') %>
+      </button>
+      <button type="button"
+              data-markdown-editor-target="previewTab"
+              data-action="click->markdown-editor#showPreview"
+              class="px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent -mb-px">
+        <%= t('wikis.editor.tab_preview') %>
+      </button>
+    </div>
+
+    <%# Toolbar buttons %>
+    <div class="flex items-center gap-0.5 py-1.5">
+      <button type="button" data-action="click->markdown-editor#heading"       class="wiki-toolbar-btn" title="<%= t('wikis.editor.heading') %>"><span class="text-xs font-bold">h1</span></button>
+      <button type="button" data-action="click->markdown-editor#heading2"      class="wiki-toolbar-btn" title="h2"><span class="text-xs font-bold">h2</span></button>
+      <button type="button" data-action="click->markdown-editor#heading3"      class="wiki-toolbar-btn" title="h3"><span class="text-xs font-bold">h3</span></button>
+      <div class="w-px h-4 bg-gray-300 mx-1"></div>
+      <button type="button" data-action="click->markdown-editor#link"          class="wiki-toolbar-btn" title="<%= t('wikis.editor.link') %>"><i class="ri-link text-sm"></i></button>
+      <button type="button" data-action="click->markdown-editor#image"         class="wiki-toolbar-btn" title="<%= t('wikis.editor.image') %>"><i class="ri-image-line text-sm"></i></button>
+      <div class="w-px h-4 bg-gray-300 mx-1"></div>
+      <button type="button" data-action="click->markdown-editor#bold"          class="wiki-toolbar-btn font-bold text-sm"  title="<%= t('wikis.editor.bold') %>">B</button>
+      <button type="button" data-action="click->markdown-editor#italic"        class="wiki-toolbar-btn italic text-sm"     title="<%= t('wikis.editor.italic') %>"><i>i</i></button>
+      <button type="button" data-action="click->markdown-editor#code"          class="wiki-toolbar-btn font-mono text-xs"  title="<%= t('wikis.editor.code') %>">&lt;/&gt;</button>
+      <div class="w-px h-4 bg-gray-300 mx-1"></div>
+      <button type="button" data-action="click->markdown-editor#unorderedList" class="wiki-toolbar-btn" title="<%= t('wikis.editor.unordered_list') %>"><i class="ri-list-unordered text-sm"></i></button>
+      <button type="button" data-action="click->markdown-editor#orderedList"   class="wiki-toolbar-btn" title="<%= t('wikis.editor.ordered_list') %>"><i class="ri-list-ordered text-sm"></i></button>
+      <button type="button" data-action="click->markdown-editor#taskList"      class="wiki-toolbar-btn" title="<%= t('wikis.editor.task_list') %>"><i class="ri-checkbox-line text-sm"></i></button>
+      <div class="w-px h-4 bg-gray-300 mx-1"></div>
+      <button type="button" data-action="click->markdown-editor#hr"            class="wiki-toolbar-btn text-base leading-none" title="<%= t('wikis.editor.hr') %>">—</button>
+    </div>
+  </div>
+
+  <%# CodeMirror mount point %>
+  <div data-markdown-editor-target="editorMount"></div>
+
+  <%# Preview pane %>
+  <div data-markdown-editor-target="previewPane"
+       class="hidden prose max-w-none px-4 py-3 min-h-[320px] bg-white text-sm"></div>
+
+  <%# Hidden textarea synced by JS %>
+  <textarea name="<%= input_name %>"
+            data-markdown-editor-target="input"
+            style="display:none"><%= content %></textarea>
+
+  <%# Bottom hint %>
+  <div class="flex items-center justify-between px-4 py-2 bg-[#f6f8fa] border-t border-gray-300 text-xs text-gray-400">
+    <span><%= t('wikis.editor.attach_hint') %></span>
+    <i class="ri-markdown-line text-base"></i>
+  </div>
+</div>

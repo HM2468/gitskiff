@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+class ApplicationController < ActionController::Base
+  include PunditCan
+
+  protect_from_forgery with: :exception
+
+  before_action :set_locale
+
+  helper_method :current_user, :logged_in?
+
+  private
+
+  def current_user
+    @current_user ||= warden.authenticate(scope: :user)
+  end
+
+  def logged_in?
+    current_user.present?
+  end
+
+  def login_required
+    return if logged_in?
+    store_location
+    redirect_to new_user_session_path, alert: I18n.t('unauthenticated')
+  end
+
+  def store_location
+    session[:return_to] = request.original_url if request.get? && !request.xhr?
+  end
+
+  def render_403
+    respond_to do |fmt|
+      fmt.html { render template: 'home/error_403', layout: 'application', status: :forbidden }
+      fmt.any  { head :forbidden }
+    end
+  end
+
+  def render_404
+    respond_to do |fmt|
+      fmt.html { render template: 'home/error_404', layout: 'application', status: :not_found }
+      fmt.any  { head :not_found }
+    end
+  end
+
+  def set_locale
+    if current_user
+      I18n.locale = UserLocaleService.new(current_user.id).get.to_sym
+    else
+      I18n.locale = I18n.default_locale
+    end
+  end
+
+  def warden
+    request.env['warden']
+  end
+end

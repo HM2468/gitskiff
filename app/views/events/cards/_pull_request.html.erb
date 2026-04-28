@@ -1,0 +1,63 @@
+<%# locals: (action:, event:) %>
+<% pr     = action[:pull_request] %>
+<% return unless pr %>
+<% target = action[:target] %>
+
+<% state_colors = { "opened" => "#4a90e2", "merged" => "#4baf50", "closed" => "#D92B2F" } %>
+<% icon_color = state_colors[pr[:state]] || "#959da5" %>
+
+<div class="flex items-start gap-2">
+  <i class="ri-git-pull-request-line mt-0.5 flex-shrink-0" style="color:<%= icon_color %>"></i>
+  <div class="flex-1 min-w-0">
+    <% if target&.dig(:path) %>
+      <a href="<%= target[:path] %>" class="font-semibold text-gray-700 hover:text-blue-600 leading-snug">
+        <%= h(pr[:title] || "") %>
+      </a>
+    <% else %>
+      <span class="font-semibold text-gray-700"><%= h(pr[:title] || "") %></span>
+    <% end %>
+
+    <% src = pr[:source_branch]; tgt = pr[:target_branch] %>
+    <% if src && tgt %>
+      <div class="flex items-center gap-1 mt-1 flex-wrap">
+        <% if src[:link] %>
+          <a href="<%= src[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block">
+            <%= h(src[:name]) %>
+          </a>
+        <% else %>
+          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block">
+            <%= h(src[:name]) %>
+          </span>
+        <% end %>
+        <i class="ri-arrow-right-line text-gray-300 text-xs"></i>
+        <% if tgt[:link] %>
+          <a href="<%= tgt[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block">
+            <%= h(tgt[:name]) %>
+          </a>
+        <% else %>
+          <span class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded max-w-[120px] truncate inline-block">
+            <%= h(tgt[:name]) %>
+          </span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% all_users = (pr[:assign_users] || []).map { |u| u.merge(role: "review") } +
+                  (pr[:test_users]   || []).map { |u| u.merge(role: "test") } %>
+    <% if all_users.any? %>
+      <div class="flex items-center gap-1 mt-1.5">
+        <% all_users.first(5).each do |u| %>
+          <% role_label = u[:role] == "review" ? t('home.dashboard.feed.pr.review') : t('home.dashboard.feed.pr.test') %>
+          <% tip = "#{role_label}: #{u[:name]}" %>
+          <% if u[:avatar_url].present? %>
+            <img src="<%= u[:avatar_url] %>" title="<%= h(tip) %>"
+                 class="w-5 h-5 rounded-full border border-white -ml-1 first:ml-0 object-cover">
+          <% else %>
+            <%= content_tag :div, u[:name].to_s.first.upcase, title: tip,
+                  class: "w-5 h-5 rounded-full flex-shrink-0 flex items-center justify-center bg-gray-900 text-white text-xs font-bold select-none border border-white -ml-1 first:ml-0" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+# file: Dockerfile.golang
+# Build environment for Go projects (gitaly, pilot, gitkiff-hook).
+# Mount source into /home/git/source, then run `go build` manually.
+# Binaries are statically linked (CGO_ENABLED=0) so they run on rails:base.
+FROM golang:1.21-bookworm
+
+ENV CGO_ENABLED=0 \
+    GOPATH=/home/git/go \
+    PATH=/usr/local/go/bin:$PATH
+
+RUN set -eux; \
+    groupadd -g 1000 git || true; \
+    useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -M git || true; \
+    mkdir -p /home/git/go /home/git/source; \
+    chown -R git:git /home/git
+
+USER git
+WORKDIR /home/git/source
+
+CMD ["bash"]

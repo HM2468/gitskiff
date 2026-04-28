@@ -1,0 +1,173 @@
+networks:
+  gitskiff-dev:
+    name: gitskiff-dev
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.23.0.0/24
+
+x-anchors:
+  gateway_vols: &gateway_vols
+    - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    - ./nginx/proxy_params:/etc/nginx/proxy_params:ro
+    - ./nginx/stream.d:/etc/nginx/stream.d:ro
+    # assets_public is mounted at public/assets only, so nginx serves compiled assets directly
+    - assets_public:/var/www/gitskiff/public/assets:ro
+
+  rails_vols: &rails_vols
+    # bind mount source code for live editing during development
+    - ${CODE_DIR}:/home/git/gitskiff
+    # assets_public is mounted at the public/assets sub-path, taking precedence over the
+    # parent bind mount for that directory. Docker initializes it from the image on first create.
+    - assets_public:/home/git/gitskiff/public/assets
+    - ${DATA_DIR}/repositories:/home/git/repositories
+    - ./golang:/run/golang
+    - ./rails/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
+    - ./rails/production.rb:/home/git/gitskiff/config/environments/production.rb:ro
+
+services:
+  # ---------------------------------------------------------
+  # Nginx Gateway
+  # ---------------------------------------------------------
+  gateway:
+    image: nginx:alpine
+    container_name: gateway
+    restart: unless-stopped
+    networks:
+      gitskiff-dev:
+    volumes: *gateway_vols
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t >/dev/null 2>&1 && [ -s /var/run/nginx.pid ] && kill -0 $(cat /var/run/nginx.pid) 2>/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  # ---------------------------------------------------------
+  # Redis
+  # ---------------------------------------------------------
+  redis:
+    image: redis:alpine
+    container_name: redis
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    volumes:
+      - ${DATA_DIR}/redis:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -h 127.0.0.1 ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  # ---------------------------------------------------------
+  # PostgreSQL 14
+  # ---------------------------------------------------------
+  postgres14:
+    image: postgres:14-alpine
+    container_name: postgres14
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    ports:
+      - "3001:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ${DATA_DIR}/postgres14:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - ${SQL_DIR}:/docker-entrypoint-initdb.d/sample.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # ---------------------------------------------------------
+  # Rails App
+  # ---------------------------------------------------------
+  rails:
+    image: gitskiff:base
+    container_name: rails
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    ports:
+      - "3000:3000"
+    volumes: *rails_vols
+    working_dir: /home/git/gitskiff
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres14:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: production
+      REDIS_URL: redis://redis:6379/0
+      PG_HOST: postgres14
+      PG_PORT: "5432"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      START_GITALY: "true"
+      START_PILOT: "true"
+      START_SIDEKIQ: "true"
+      WEB_CONCURRENCY: "1"      # puma workers
+      RAILS_MAX_THREADS: "2"    # puma threads
+      SIDEKIQ_CONCURRENCY: "2"
+      MALLOC_ARENA_MAX: "2"
+      SECRET_KEY_BASE: d9ece9ed353ed685839d587f26b39f341accde3cbaad8012acac81b87daa917fc68918460895a18aa15358c9bb4d203ee046e0d92437fd46fc10a9077492ccb0
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    entrypoint: ["bash", "/usr/local/bin/entrypoint.sh"]
+
+  # ---------------------------------------------------------
+  # MinIO
+  # ---------------------------------------------------------
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - ${DATA_DIR}/minio:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local 2>/dev/null || curl -f http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ---------------------------------------------------------
+  # Mailpit
+  # ---------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    ports:
+      - "8025:8025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "0"
+    volumes:
+      - ${DATA_DIR}/mailpit:/data
+
+volumes:
+  # Named volume for compiled assets. Shared between rails (write) and nginx (read).
+  # Docker initializes it from the image's public/assets on first create.
+  # To refresh after rebuilding the image: docker volume rm <project>_assets_public
+  assets_public:

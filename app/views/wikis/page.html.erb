@@ -1,0 +1,50 @@
+<% content_for :full_width_main, "1" %>
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container">
+  <div class="flex gap-8">
+
+    <%# ── Main content ──────────────────────────────────────────── %>
+    <div class="flex-1 min-w-0">
+
+      <%# Page header %>
+      <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_sort.name %></h1>
+          <p class="mt-1 text-xs text-gray-400">
+            <%= t('wikis.page.last_edited') %>
+            <%= @wiki_sort.last_edit_time&.strftime('%Y-%m-%d %H:%M') %>
+            <% if @wiki_sort.editor.present? %>
+              <%= t('wikis.page.by') %> <%= @wiki_sort.editor.name %>
+            <% end %>
+          </p>
+        </div>
+
+        <% if @wiki_info.can?(:write, current_user) %>
+          <div class="flex items-center gap-1 ml-4 flex-shrink-0">
+            <%= link_to repo_wiki_edit_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
+              <i class="ri-pencil-line text-sm"></i>
+              <span class="tooltip-tip"><%= t('wikis.page.edit') %></span>
+            <% end %>
+            <%= button_to repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  method: :delete,
+                  form: { data: { turbo_confirm: t('wikis.page.confirm_delete') } },
+                  class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
+              <i class="ri-delete-bin-line text-sm"></i>
+              <span class="tooltip-tip"><%= t('common.delete') %></span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <%# Rendered Markdown content %>
+      <div class="prose max-w-none">
+        <%= @rendered %>
+      </div>
+    </div>
+
+    <%# Sidebar %>
+    <%= render 'wikis/sidebar' %>
+  </div>
+</div>

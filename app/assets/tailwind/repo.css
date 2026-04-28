@@ -1,0 +1,93 @@
+/* ── Rouge Syntax Highlight (GitHub theme) ────────────────────────── */
+.highlight table td { padding: 5px; }
+.highlight table pre { margin: 0; }
+.highlight, .highlight .w { color: #24292f; background-color: #f6f8fa; }
+.highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt, .highlight .kv { color: #cf222e; }
+.highlight .gr { color: #f6f8fa; }
+.highlight .gd { color: #82071e; background-color: #ffebe9; }
+.highlight .nb, .highlight .nc, .highlight .no, .highlight .nn { color: #953800; }
+.highlight .sr, .highlight .na, .highlight .nt { color: #116329; }
+.highlight .gi { color: #116329; background-color: #dafbe1; }
+.highlight .ges { font-weight: bold; font-style: italic; }
+.highlight .kc { color: #0550ae; }
+.highlight .l, .highlight .ld, .highlight .m, .highlight .mb, .highlight .mf,
+.highlight .mh, .highlight .mi, .highlight .il, .highlight .mo, .highlight .mx { color: #0550ae; }
+.highlight .sb, .highlight .bp, .highlight .ne, .highlight .nl, .highlight .py,
+.highlight .nv, .highlight .vc, .highlight .vg, .highlight .vi, .highlight .vm { color: #0550ae; }
+.highlight .o, .highlight .ow { color: #0550ae; }
+.highlight .gh, .highlight .gu { color: #0550ae; font-weight: bold; }
+.highlight .s, .highlight .sa, .highlight .sc, .highlight .dl, .highlight .sd,
+.highlight .s2, .highlight .se, .highlight .sh, .highlight .sx, .highlight .s1, .highlight .ss { color: #0a3069; }
+.highlight .nd { color: #8250df; }
+.highlight .nf, .highlight .fm { color: #8250df; }
+.highlight .err { color: #f6f8fa; background-color: #82071e; }
+.highlight .c, .highlight .ch, .highlight .cd, .highlight .cm, .highlight .cp,
+.highlight .cpf, .highlight .c1, .highlight .cs { color: #6e7781; }
+.highlight .gl, .highlight .gt { color: #6e7781; }
+.highlight .ni, .highlight .si { color: #24292f; }
+.highlight .ge { color: #24292f; font-style: italic; }
+.highlight .gs { color: #24292f; font-weight: bold; }
+
+/* ── Markdown code block wrapper (GitskiffHTML formatter) ─────────── */
+.markdown-code-block {
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1em;
+}
+.markdown-code-block pre {
+  margin: 0;
+  padding: 1em;
+  overflow-x: auto;
+  font-size: 0.85em;
+  line-height: 1.45;
+}
+
+/* ── Blob code view: line numbers ─────────────────────────────────── */
+.blob-code-view .highlight {
+  font-size: 12px;
+  line-height: 20px;
+  background: #f6f8fa;
+  display: flex;
+  align-items: flex-start;
+}
+.blob-code-view .line-numbers {
+  padding: 4px 0;
+  min-width: 2.5rem;
+  text-align: right;
+  background: #f6f8fa;
+  border-right: 1px solid #d0d7de;
+  user-select: none;
+  flex-shrink: 0;
+}
+.blob-code-view .line-numbers a {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  padding: 0 10px;
+  color: #8c959f;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  text-decoration: none;
+}
+.blob-code-view .line-numbers a:hover { color: #24292f; }
+.blob-code-view .highlight > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+.blob-code-view pre {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.blob-code-view .line {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  padding: 0 16px;
+  white-space: pre;
+}
+.blob-code-view .line:target,
+.blob-code-view .line.highlighted {
+  background: #fff8c5;
+}

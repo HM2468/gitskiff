@@ -1,0 +1,335 @@
+---
+zh-CN:
+  devise:
+    passwords:
+      edit:
+        back_to_sign_in: "← 返回登录"
+        password_confirmation_label: 确认新密码
+        password_confirmation_placeholder: 再次输入新密码
+        password_label: 新密码
+        password_placeholder: 至少 8 个字符
+        submit: 修改密码
+        title: 设置新密码
+      new:
+        back_to_sign_in: "← 返回登录"
+        email_label: 邮箱或用户名
+        email_placeholder: 用户名或邮箱
+        submit: 发送重置邮件
+        subtitle: 输入您的 Gitskiff 用户名或邮箱以重置密码
+        title: 重置密码
+    registrations:
+      new:
+        email_label: 邮箱
+        email_placeholder: 请输入邮箱
+        have_account: 已有账号？
+        name_label: 姓名
+        name_placeholder: 请输入您的姓名
+        password_label: 密码
+        password_placeholder: 至少 8 个字符
+        sign_in_link: 立即登录
+        submit: 创建账号
+        terms_link: 服务条款
+        terms_prefix: 创建账号即表示您同意
+        title: 创建账号
+        username_label: 用户名
+        username_placeholder: 2–35 个字符，字母/数字/-/_
+    sessions:
+      new:
+        email_label: 邮箱 / 用户名
+        email_placeholder: 邮箱或个人空间地址
+        forgot_password: 忘记密码？
+        no_account: 还没有账号？
+        password_label: 密码
+        password_placeholder: 密码
+        remember_me: 记住我
+        sign_up_link: 立即注册
+        submit: 登录
+        title: 登录
+  errors:
+    '400':
+      description: 请求格式有误，服务器无法理解。
+      title: 错误请求
+    '401':
+      description: 您需要登录后才能访问此页面。
+      title: 未授权
+    '403':
+      description: 您没有权限访问此资源。
+      title: 禁止访问
+    '404':
+      description: 您访问的页面已被移除或不存在。
+      title: 页面不存在
+    '500':
+      description: 服务器发生了意外错误，请稍后再试。
+      title: 服务器内部错误
+    back_to_home: 返回首页
+    forbidden: 您没有权限访问该资源。
+    go_to_login: 去登录
+  wikis:
+    init_success: Wiki 初始化成功。
+    create_success: 页面创建成功。
+    update_success: 页面更新成功。
+    delete_success: 页面删除成功。
+    errors:
+      no_permission: 您没有权限编辑此 Wiki。
+      init_failed: Wiki 初始化失败，请重试。
+      not_initialized: Wiki 尚未初始化。
+    show:
+      welcome_title: 欢迎来到 %{repo} 的 Wiki！
+      welcome_desc: Wiki 是仓库中记录项目路线图、当前状态和技术文档的地方，大家可以协作共建。
+      create_first_page: 创建第一个页面
+      pages_title: 页面列表
+      new_page: 新建页面
+      no_pages: 暂无页面。
+    page:
+      edit: 编辑
+      last_edited: 最后编辑于
+      by: 由
+      confirm_delete: 确认删除此页面？
+    new_page:
+      title: 新建页面
+    edit:
+      title: 编辑 "%{page}"
+    form:
+      page_title: 页面标题
+      page_title_placeholder: 请输入页面标题
+      content: 内容
+      commit_message: 提交说明
+      commit_message_placeholder: 描述本次修改内容（可选）
+      save_page: 保存页面
+    editor:
+      tab_write: 编辑
+      tab_preview: 预览
+      bold: 加粗
+      italic: 斜体
+      strikethrough: 删除线
+      heading: 一级标题
+      quote: 引用
+      code: 代码
+      hr: 分割线
+      unordered_list: 无序列表
+      ordered_list: 有序列表
+      task_list: 任务列表
+      link: 链接
+      image: 图片
+      attach_hint: 可拖拽、选择或粘贴文件以上传附件。
+    sidebar:
+      new_page: 新建页面
+      pages: 页面
+      no_pages: 暂无页面。
+      back_to_repo: 返回 %{repo}
+  home:
+    dashboard:
+      feed:
+        action_verb:
+          be_forked: 被 Fork 了
+          be_left: 离开了
+          change_project_category: 变更了分类
+          changed_state: 更改了状态
+          cleared: 清空了
+          closed: 关闭了
+          commented: 评论了
+          created: 创建了
+          destroyed: 删除了
+          followed: 关注了
+          forked: Fork 了
+          joined: 加入了
+          kick_out: 被移出了
+          left: 离开了
+          merged: 合并了
+          reopened: 重新开启了
+          starred: 收藏了
+          synced: 同步了
+          transfer: 转移了
+          updated: 更新了
+        all_events: 所有动态
+        and_more_events: 还有 %{count} 条动态
+        collapse: 收起
+        commented: 发表了评论
+        commented_on: 发表了 %{type} 评论
+        commented_on_short: 评论了
+        expand: 展开
+        no_events: 暂无动态
+        pr:
+          review: 审核
+          test: 测试
+        push:
+          delete: 删除
+          force_push: 强制推送
+          pushed_to: 推送到
+          total_commits: 共 %{count} 个提交
+        push_to: 推送代码到
+        pushed_code: 推送了代码
+        pushed_to: 推送到
+        target_label:
+          milestone: 里程碑
+          note: 一条评论
+          project: 项目
+          pull_request: 合并请求
+          repo: 仓库
+          ticket: 工单
+        time:
+          days_ago: "%{n} 天前"
+          hours_ago: "%{n} 小时前"
+          just_now: 刚刚
+          minutes_ago: "%{n} 分钟前"
+        title: 动态
+      sidebar:
+        load_error: 加载失败，请刷新重试
+        no_pull_requests: 暂无合并请求
+        no_tickets: 暂无工单
+        pull_requests: 合并请求
+        repos: 仓库
+        teams: 团队
+        tickets: 工单
+        view_all: 查看全部
+      title: 我的工作台
+  layouts:
+    navbar:
+      language: 语言
+      profile: 个人主页
+      settings: 设置
+      sign_in: 登录
+      sign_out: 退出
+      sign_up: 注册
+      visibility:
+        public: 公开
+        private: 私有
+        internal: 内部
+  profiles:
+    show:
+      avatar_hint: 上传头像，建议尺寸 200×200px。
+      avatar_invalid_type: 仅支持 JPG、PNG、GIF、WebP 格式。
+      avatar_missing: 请选择要上传的图片。
+      avatar_too_large: 图片不能超过 5MB。
+      avatar_updated: 头像已更新。
+      avatar_upload_failed: 头像上传失败，请稍后再试。
+      bio: 个人简介
+      bio_hint_prefix: 您可以使用
+      bio_hint_suffix: 来关联其他用户或组织。
+      bio_placeholder: 介绍一下您自己
+      edit: 编辑
+      email_private_hint_prefix: 您已将邮箱设为私密。如需公开，请前往
+      email_private_hint_suffix: 并取消勾选"保持邮箱地址私密"。
+      email_settings: 邮箱设置
+      name: 姓名
+      name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。
+      profile_picture: 个人头像
+      public_email: 公开邮箱
+      save: 保存
+      select_email: 选择一个已验证的邮箱展示
+      social_accounts: 社交账号
+      social_placeholder: 社交主页链接 %{n}
+      title: 公开资料
+    sshkeys:
+      add_key: 添加密钥
+      added: SSH 密钥添加成功
+      added_on: 添加于
+      auth_keys: 认证密钥
+      deleted: SSH 密钥已删除
+      gpg_add_key: 添加密钥
+      gpg_added: GPG 密钥添加成功
+      gpg_deleted: GPG 密钥已删除
+      gpg_key_content: GPG 密钥内容
+      gpg_key_content_placeholder: 以 -----BEGIN PGP PUBLIC KEY BLOCK----- 开头
+      gpg_keyid: 密钥 ID
+      gpg_new_key: 添加 GPG 密钥
+      gpg_no_keys: 您的账户尚未关联任何 GPG 密钥。
+      gpg_subtitle: 以下是与您账户关联的 GPG 密钥列表。
+      gpg_title: GPG 密钥
+      gpg_unverified: 未验证
+      gpg_verified: 已验证
+      key_content: 密钥内容
+      key_content_placeholder: 以 ssh-rsa、ecdsa-sha2-nistp256 等开头
+      key_title: 标题
+      key_title_placeholder: 例：macbook air m3
+      last_used: 上次使用
+      last_used_months: 最近 %{n} 个月内使用过
+      last_used_week: 最近一周内使用过
+      last_used_weeks: 最近 %{n} 周内使用过
+      never_used: 从未使用
+      new_key: 添加 SSH 密钥
+      no_keys: 暂未添加任何 SSH 密钥
+      not_found: 密钥不存在
+      read_write: 读/写
+      subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
+      title: SSH 密钥
+  repos:
+    blob:
+      binary_download: 下载文件
+      binary_file: 二进制文件，无法在线预览
+      file_too_large: 文件过大（%{size}），无法在线预览
+      file_too_large_download: 下载原始文件
+      lfs_stored: 此文件通过 Git LFS 存储，无法在线预览
+      raw: 原始文件
+      unsupported: 无法预览此文件类型
+    empty:
+      subtitle: 通过命令行初始化这个仓库
+      title: 仓库是空的
+    error:
+      back: 返回仓库主页
+    nav:
+      aria_label: 仓库导航
+      branches: 分支
+      code: 代码
+      insights: 洞察
+      issues: 议题
+      pull_requests: 合并请求
+      settings: 设置
+      tags: 标签
+      wiki: 维基
+    show:
+      add_file: 添加文件
+      back_to_root: 回到根目录
+      branches: 分支
+      clone: 克隆
+      commits: 提交
+      contributors: 贡献者
+      create_readme: 新建一个
+      go_to_file: 跳转到文件
+      go_to_file_no_results: 未找到文件
+      go_up: 回到上级
+      new_file: 新建文件
+      no_readme: 这个仓库还没有 README —
+      releases: 发布
+      tags: 标签
+      upload_file: 上传文件
+    time_ago:
+      days_ago: "%{count} 天前"
+      hours_ago: "%{count} 小时前"
+      just_now: 刚刚
+      minutes_ago: "%{count} 分钟前"
+      months_ago: "%{count} 个月前"
+      seconds_ago: "%{count} 秒前"
+      years_ago: "%{count} 年前"
+  common:
+    delete: 删除
+    cancel: 取消
+    confirm: 确定
+  shared:
+    empty_state:
+      default_title: 暂无数据
+    load_failed: 加载失败，请刷新重试
+    loading: 加载中…
+    no_results: 没有结果
+    pagination:
+      aria_label: 分页
+      next: 下一页
+      previous: 上一页
+  users:
+    profile:
+      activity: 动态
+      contribution_less: 少
+      contribution_more: 多
+      contributions: 贡献度
+      contributions_count: 最近一年贡献：%{count} 次
+      current_streak: 最近连续贡献：%{n} 天
+      days: 天
+      load_more: 加载更多
+      loading: 加载中…
+      longest_streak: 最长连续贡献：%{n} 天
+      no_activity: 暂无动态
+      no_bio: 暂无简介
+      no_contributions: 暂无贡献记录
+      settings: 个人设置
+      teams: 组织
+      times: 次

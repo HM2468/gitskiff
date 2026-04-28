@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------
+# .dockerignore — applied to COPY . . in Dockerfile.rails
+# Keep this in sync with .gitignore for anything large or sensitive
+# ---------------------------------------------------------------
+
+# Git & IDE metadata
+.git
+.gitmodules
+.DS_Store
+.idea
+.vscode
+.ruby-lsp
+.cache
+.claude
+
+# Development tooling / local config
+.bundle
+.byebug_history
+.envrc
+.foreman
+Procfile.dev
+
+# Logs and temp files (tmp/ can be 200MB+)
+log/
+tmp/
+
+# Test output
+coverage/
+rspec_html_reports
+junit_rspec.xml
+
+# Docker build context (no need to copy docker configs into the image)
+docker/
+# Exception: gitignore templates are copied into the image for Gitaly
+!docker/gitignore
+# Exception: rails config overlays needed temporarily during assets:precompile
+!docker/rails
+
+# Docs and scripts not needed at runtime
+doc/
+scripts/
+README.md
+CLAUDE.md
+
+# Keys / secrets that must never enter an image
+keys/
+config/access_secret_key.yml
+config/watchdog.yml
+
+# Asset build artifacts — compiled fresh during docker build
+public/assets
+public/webpack
+public/webpacks
+public/uploads
+public/sitemaps
+# Exception: tailwind.css is a pre-built static file, not generated at build time
+app/assets/builds/
+!app/assets/builds/tailwind.css
+
+# Node (not used, but guard against accidental installs)
+node_modules/

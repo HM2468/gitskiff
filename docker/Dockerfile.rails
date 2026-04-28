@@ -1,0 +1,61 @@
+# file: Dockerfile.rails
+
+# Stage 1: extract git binary from official image
+FROM bitnami/git:latest AS gitbuilder
+
+# Stage 2: final image
+FROM ruby:4.0-slim-bookworm
+
+ARG TARGETARCH
+
+# Production mode; exclude development/test gems
+ENV RAILS_ENV=production \
+    BUNDLE_PATH=/home/git/gems \
+    BUNDLE_JOBS=4 \
+    BUNDLE_RETRY=3 \
+    BUNDLE_WITHOUT="development test" \
+    LANG=C.UTF-8
+
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential libjemalloc-dev libre2-dev cmake \
+    fonts-wqy-zenhei libsodium-dev libvips-dev \
+    libpq-dev libssl-dev libyaml-dev libidn-dev unzip && \
+  rm -rf /var/lib/apt/lists/*
+
+# Copy git binaries from builder stage
+COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
+ENV PATH="/opt/bitnami/git/bin:${PATH}"
+
+# Create git user, working directory, and runtime dirs owned by git
+RUN set -eux; \
+  groupadd -g 1000 git || true; \
+  useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -M git || true; \
+  mkdir -p /home/git/gitskiff /run/gitskiff/puma; \
+  chown -R git:git /home/git /run/gitskiff
+
+USER git
+WORKDIR /home/git/gitskiff
+
+# Install gems first (layer cached unless Gemfile changes)
+COPY --chown=git:git Gemfile Gemfile.lock ./
+COPY --chown=git:git vendor/gems/gitaly vendor/gems/gitaly
+COPY --chown=git:git docker/gitignore /home/git/gitignore
+
+RUN git init vendor/gems/gitaly && \
+    git -C vendor/gems/gitaly add -A && \
+    bundle config set --local without "development test" && \
+    bundle install --jobs ${BUNDLE_JOBS} --retry ${BUNDLE_RETRY}
+
+# Copy application code
+COPY --chown=git:git . .
+
+# Precompile assets (Importmap — no Node required)
+# docker/rails configs are bind-mounted at runtime; copy them in temporarily
+# for the build-time Rails boot, then remove so runtime mounts take over.
+RUN cp docker/rails/gitskiff.yml      config/gitskiff.yml && \
+    cp docker/rails/database.yml      config/database.yml && \
+    cp docker/rails/redis.sidekiq.yml config/redis.sidekiq.yml && \
+    SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile && \
+    rm config/gitskiff.yml config/database.yml config/redis.sidekiq.yml && \
+    cp -r public/assets /home/git/assets-cache

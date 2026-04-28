@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <title><%= page_title %></title>
+    <%= favicon_link_tag 'favicon.ico' %>
+    <%= stylesheet_link_tag 'tailwind', 'data-turbo-track': 'reload' %>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="bg-white">
+    <%= render 'layouts/navbar' %>
+    <main class="flex items-center justify-center" style="min-height: calc(100vh - 64px);">
+      <%= yield %>
+    </main>
+  </body>
+</html>

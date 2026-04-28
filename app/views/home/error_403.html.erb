@@ -1,0 +1,30 @@
+<% title t("errors.403.title") %>
+
+<div class="min-h-[60vh] flex items-center justify-center"><div class="flex flex-col items-center text-center px-6" style="max-width: 480px;">
+  <svg viewBox="0 0 320 240" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:320px;height:240px;">
+    <circle cx="160" cy="120" r="108" fill="#faf5ff"/>
+    <!-- Shield -->
+    <path d="M160 44 L200 62 L200 98 Q200 136 160 154 Q120 136 120 98 L120 62 Z" fill="#e9d5ff" stroke="#a855f7" stroke-width="2.5"/>
+    <path d="M160 56 L192 71 L192 98 Q192 128 160 144 Q128 128 128 98 L128 71 Z" fill="#d8b4fe" opacity="0.6"/>
+    <!-- Lock on shield -->
+    <rect x="145" y="108" width="30" height="26" rx="6" fill="#a855f7"/>
+    <path d="M150 108 V100 A10 10 0 0 1 170 100 V108" stroke="#7e22ce" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="160" cy="118" r="5" fill="#7e22ce"/>
+    <rect x="157.5" y="118" width="5" height="10" rx="2.5" fill="#7e22ce"/>
+    <!-- Decorations -->
+    <circle cx="96" cy="80" r="4" fill="#a855f7" opacity="0.35"/>
+    <circle cx="232" cy="90" r="3" fill="#c084fc" opacity="0.45"/>
+    <circle cx="90" cy="160" r="2.5" fill="#a855f7" opacity="0.3"/>
+    <circle cx="236" cy="155" r="3.5" fill="#c084fc" opacity="0.4"/>
+    <!-- Ground shadow -->
+    <ellipse cx="160" cy="196" rx="44" ry="7" fill="#e9d5ff" opacity="0.55"/>
+  </svg>
+
+  <p class="mt-2 font-bold tracking-widest uppercase" style="font-size:2.5rem;color:#a855f7;">403</p>
+  <h1 class="mt-2 text-2xl font-bold text-gray-800"><%= t("errors.403.title") %></h1>
+  <p class="mt-3 text-sm text-gray-500 leading-relaxed"><%= t("errors.403.description") %></p>
+  <%= link_to t("errors.back_to_home"), root_path,
+        class: "mt-8 inline-block px-7 py-2.5 rounded-lg text-sm font-semibold text-white",
+        style: "background:#a855f7;" %>
+</div>
+</div>

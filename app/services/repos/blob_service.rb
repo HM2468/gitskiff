@@ -1,0 +1,107 @@
+# frozen_string_literal: true
+
+module Repos
+  class BlobService < BaseService
+    include MarkupHelper
+    include BlobHelper
+    include Repos::CommitPresenter
+
+    RENDERABLE_TEXT_LIMIT = 2.megabytes
+
+    def initialize(repo, current_user, blob_id:, ref: nil, path: nil)
+      super(repo, current_user)
+      @blob_id = blob_id
+      @ref     = ref.presence
+      @path    = path.presence
+    end
+
+    def execute
+      raw_blob = repository.raw_repository.blob_raw(@blob_id)
+      return error('File does not exist', 404) unless raw_blob
+
+      # blob_raw 只按 oid 获取内容，不含 name/path，从 path 参数补充
+      raw_blob.name = File.basename(@path) if @path.present? && raw_blob.name.blank?
+      raw_blob.path = @path               if @path.present? && raw_blob.path.blank?
+
+      blob = Blob.decorate(raw_blob, repo)
+
+      last_commit = if @path.present? && @ref.present?
+                      commit = repository.commit(@ref)
+                      commit ? repository.last_commit_for_path(commit.id, @path) : nil
+                    end
+
+      success(
+        ref:         @ref,
+        blob_id:     @blob_id,
+        path:        @path || blob.name.to_s,
+        name:        blob.name,
+        size:        blob.size,
+        file_type:   detect_file_type(blob),
+        too_large:   too_large?(blob),
+        is_binary:   blob.binary?,
+        is_image:    blob.image?,
+        is_text:     blob.text?,
+        is_lfs:      blob.lfs_stored?,
+        is_symlink:  blob.symlink?,
+        is_markup:   blob.name.present? && gitskiff_markup?(blob.name),
+        is_ipynb:    blob.name.present? && gitskiff_ipynb?(blob.name),
+        mime_type:   blob.mime_type,
+        commit:      serialize_commit(last_commit),
+        content:     render_content(blob),
+        raw_content: (blob.data if blob.text? && !too_large?(blob))
+      )
+    end
+
+    private
+
+    def detect_file_type(blob)
+      if blob.lfs_stored? then 'lfs'
+      elsif blob.image?   then 'image'
+      elsif blob.text?    then 'text'
+      else 'binary'
+      end
+    end
+
+    def too_large?(blob)
+      blob.size > RENDERABLE_TEXT_LIMIT
+    end
+
+    def render_content(blob)
+      return nil if blob.binary? && !blob.image?
+      return nil if blob.lfs_stored?
+      return nil if blob.text? && too_large?(blob)
+
+      if blob.image?
+        "data:#{blob.mime_type};base64,#{Base64.strict_encode64(blob.data)}"
+      else
+        render_text(blob)
+      end
+    end
+
+    def render_text(blob)
+      if gitskiff_markup?(blob.name)
+        context = {
+          filename:  blob.name,
+          repo:,
+          ref:       @ref,
+          cache_key: [ repo.id, @blob_id, 'blob' ]
+        }
+        html = Banzai::Renderer.blob_pre(blob.data, context)
+        Banzai::Renderer.blob_post(html, context)
+      elsif gitskiff_ipynb?(blob.name)
+        parse_jupyter_notebook_children_of_markdown(blob.data)
+      else
+        render_code(blob)
+      end
+    rescue StandardError => e
+      Rails.logger.warn "BlobService render error for #{blob.name}: #{e.message}"
+      CGI.escapeHTML(blob.data.to_s)
+    end
+
+    def render_code(blob)
+      Rails.cache.fetch([ repo.id, @blob_id, 'blob_highlight' ], expires_in: 1.day) do
+        Gitskiff::Highlight.highlight(blob.name, blob.data, line_numbers: true).html_safe
+      end
+    end
+  end
+end

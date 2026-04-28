@@ -1,0 +1,340 @@
+module UiComponentsHelper
+  include UiIconsHelper
+
+  # Design tokens (defined as CSS custom properties in application.css :root)
+  #
+  #   --color-primary       #0284c7   sky-600
+  #   --color-primary-hover #0369a1   sky-700 (hover)
+  #   --input-focus-border  #0969da   blue border on focused inputs and search boxes
+  #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes
+  #
+  # CSS utility classes derived from tokens:
+  #   .btn-primary          orange filled button
+  #   .form-input           standard text input (focus style uses tokens)
+  #   .form-textarea        standard textarea (focus style uses tokens)
+  #   .input-focus-within   wrapper div: highlights border+ring when any child input is focused
+
+  # Renders a styled dropdown component backed by the Stimulus `dropdown` controller.
+  #
+  # Static usage (ERB items via block):
+  #   <%= ui_dropdown(label: "Menu") do %>
+  #     <a href="..." class="<%= dropdown_item_class %>">Item</a>
+  #   <% end %>
+  #
+  # Dynamic usage (JS-populated, no block):
+  #   <%= ui_dropdown(label: current_year, data: { dropdown_target: "triggerLabel", ... }) %>
+  #   — pass extra `data:` attrs on the wrapper div to wire up a parent Stimulus controller.
+  #
+  # Options:
+  #   label:       trigger button text (String or raw HTML-safe)
+  #   icon:        remix icon key shown before label (optional)
+  #   align:       menu alignment — :right (default) or :left
+  #   trigger_class: extra CSS classes on the trigger <button>
+  #   menu_data:   extra data-* attrs hash on the menu <div>
+  #   wrapper_data: extra data-* attrs hash on the wrapper <div>
+  def ui_dropdown(label: nil, icon: nil, align: :right, trigger_class: nil, trigger_content: nil, menu_data: {}, wrapper_data: {}, &block)
+    align_class = align.to_sym == :left ? 'left-0' : 'right-0'
+
+    trigger = tag.button(
+      class: [ 'inline-flex items-center gap-1.5 focus:outline-none', trigger_class ].compact.join(' '),
+      data: { action: 'click->dropdown#toggle' }
+    ) do
+      if trigger_content
+        concat(trigger_content)
+      else
+        concat(tag.span(class: 'dropdown-trigger') do
+          concat(remix_icon(icon)) if icon
+          concat(tag.span(label, data: { dropdown_target: 'triggerLabel' }))
+          concat(tag.i('', class: 'ri-arrow-down-s-line text-gray-400'))
+        end)
+      end
+    end
+
+    menu_div = tag.div(
+      class: "dropdown-menu #{align_class} hidden",
+      data: { dropdown_target: 'menu' }.merge(menu_data)
+    ) do
+      block ? capture(&block) : ''.html_safe
+    end
+
+    tag.div(class: 'relative', data: { controller: 'dropdown' }.merge(wrapper_data)) do
+      concat(trigger)
+      concat(menu_div)
+    end
+  end
+
+  # Returns [text, css_color_class] for a key's last-used timestamp.
+  def key_last_used(last_visited_at)
+    return [ t('profiles.sshkeys.never_used'), 'text-gray-400' ] if last_visited_at.blank?
+
+    days = ((Time.now - last_visited_at) / 1.day).floor
+    text = if days < 7
+      t('profiles.sshkeys.last_used_week')
+           elsif days < 30
+      t('profiles.sshkeys.last_used_weeks', n: (days / 7).floor)
+           else
+      t('profiles.sshkeys.last_used_months', n: (days / 30).floor)
+           end
+    color = days < 7 ? 'text-green-600' : 'text-gray-400'
+    [ text, color ]
+  end
+
+  # CSS classes for a single item inside ui_dropdown
+  def dropdown_item_class
+    'dropdown-item'
+  end
+
+  # Returns the CSS class string for a button.
+  # Useful when you need to apply button styles to a `link_to` or custom element.
+  #
+  # Variants: :primary, :success, :danger, :secondary, :ghost
+  # Sizes:    :sm, :md (default), :lg
+  #
+  # Example:
+  #   <%= link_to "Save", path, class: ui_button_class(:success) %>
+  def ui_button_class(variant = :primary, size: :md, full_width: false, extra_class: nil)
+    [
+      'btn',
+      "btn-#{size}",
+      "btn-#{variant}",
+      ('w-full' if full_width),
+      extra_class
+    ].compact.join(' ')
+  end
+
+  # Renders a styled <button> (or <a> when href: is given).
+  #
+  # Usage:
+  #   <%= ui_button("Save", variant: :success, type: :submit) %>
+  #   <%= ui_button("Delete", variant: :danger, icon: "ri-delete-bin-line") %>
+  #   <%= ui_button("New repo", variant: :primary, href: new_repo_path) %>
+  #   <%= ui_button(variant: :secondary) { "Custom <b>content</b>".html_safe } %>
+  #
+  # Options:
+  #   variant:     :primary | :success | :danger | :secondary | :ghost
+  #   size:        :sm | :md | :lg
+  #   icon:        remix icon class string or REMIX_ICONS key (shown before label)
+  #   href:        renders an <a> tag instead of <button>
+  #   type:        button type attr (default "button")
+  #   full_width:  boolean
+  #   disabled:    boolean
+  #   data:        hash of data-* attributes
+  #   extra_class: additional CSS classes
+  def ui_button(label = nil, variant: :primary, size: :md, icon: nil, href: nil,
+                type: :button, full_width: false, disabled: false,
+                data: {}, extra_class: nil, &block)
+    classes = ui_button_class(variant, size:, full_width:, extra_class:)
+
+    content = capture do
+      concat(tag.i('', class: icon.to_s)) if icon
+      if block
+        concat(capture(&block))
+      elsif label.present?
+        concat(tag.span(label))
+      end
+    end
+
+    if href
+      tag.a(content, href:, class: classes, data:)
+    else
+      tag.button(content, type:, class: classes, disabled: disabled || nil, data:)
+    end
+  end
+
+  # Renders a fallback avatar <div> for subjects without an uploaded image.
+  # Style matches the site's button palette: dark background, white letter.
+  #
+  # Sizes: :sm (w-6), :md (w-8, default), :lg (w-12), :xl (w-24)
+  #
+  # Usage:
+  #   <%= ui_avatar("H", size: :xl) %>
+  def ui_avatar(label, size: :md, extra_class: nil)
+    size_class, font_class, inline_style = case size.to_sym
+                                           when :sm  then [ 'w-6 h-6',   'text-xs',  nil ]
+                                           when :lg  then [ 'w-12 h-12', 'text-xl',  nil ]
+                                           when :xl  then [ 'w-24 h-24', 'text-4xl', nil ]
+                                           when :xxl then [ nil,         nil,        'width:144px;height:144px;font-size:3rem;' ]
+                                           else           [ 'w-8 h-8',   'text-sm',  nil ]
+                                           end
+
+    classes = [
+      size_class, font_class,
+      'rounded-full flex-shrink-0 flex items-center justify-center',
+      'bg-gray-900 text-white font-bold select-none',
+      extra_class
+    ].compact.join(' ')
+
+    tag.div(label.to_s[0]&.upcase, class: classes, style: inline_style)
+  end
+
+  def _build_input_field(attr, f:, type:, opts:)
+    if f
+      # model-backed form: drop :value so the builder reads from f.object
+      # unbound form (f.object nil): keep :value so the explicit value is rendered
+      strip = f.object ? opts.except(:name, :id, :type, :value) : opts.except(:name, :id, :type)
+      case type.to_sym
+      when :password then f.password_field(attr, strip)
+      when :email    then f.email_field(attr,    strip)
+      when :number   then f.number_field(attr,   strip)
+      else                f.text_field(attr,      strip)
+      end
+    else
+      tag.input(**opts)
+    end
+  end
+  private :_build_input_field
+
+  def _resolve_input_ids(attr, f:, id:, name:, value:)
+    input_id    = id    || (f ? "#{f.object_name}_#{attr}" : attr.to_s)
+    input_name  = name  || (f ? "#{f.object_name}[#{attr}]" : attr.to_s)
+    input_value = value || (f ? f.object.public_send(attr) : nil) rescue nil
+    [ input_id, input_name, input_value ]
+  end
+  private :_resolve_input_ids
+
+  # Single-line text/email/password/number input with optional label/hint/error.
+  #
+  # Usage:
+  #   <%= ui_input(:username, label: "Username", placeholder: "e.g. john") %>
+  #   <%= ui_input(:email, f: f, type: :email, hint: "We'll never share this.") %>
+  #   <%= ui_input(:price, f: f, type: :number, error: @item.errors[:price].first) %>
+  #
+  # Options: f, type, label, hint, error, size (:sm|:md|:lg), required, disabled,
+  #          placeholder, value, id, name, autofocus, autocomplete, data, extra_class
+  def ui_input(attr, f: nil, type: :text, label: nil, hint: nil, error: nil,
+               size: :md, required: false, disabled: false,
+               placeholder: nil, value: nil, id: nil, name: nil,
+               autofocus: false, autocomplete: nil, data: {}, extra_class: nil)
+    input_id, input_name, input_value = _resolve_input_ids(attr, f:, id:, name:, value:)
+    classes = _input_classes('form-input', size:, error: error.present?, extra_class:)
+    opts = { id: input_id, name: input_name, type:, class: classes,
+             placeholder:, value: input_value,
+             disabled: disabled || nil, required: required || nil,
+             autofocus: autofocus || nil, autocomplete:, data: }.compact
+    field = _build_input_field(attr, f:, type:, opts:)
+    _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
+  end
+
+  # Multi-line textarea with optional label/hint/error.
+  #
+  # Usage:
+  #   <%= ui_textarea(:bio, label: "Bio", rows: 4, placeholder: "...") %>
+  #   <%= ui_textarea(:key, f: f, rows: 8, mono: true) %>
+  #
+  # Extra options: rows (default 4), mono (adds font-mono)
+  def ui_textarea(attr, f: nil, label: nil, hint: nil, error: nil,
+                  size: :md, required: false, disabled: false,
+                  rows: 4, mono: false,
+                  placeholder: nil, value: nil, id: nil, name: nil,
+                  data: {}, extra_class: nil)
+    input_id, input_name, input_value = _resolve_input_ids(attr, f:, id:, name:, value:)
+    extra   = [ ('font-mono' if mono), extra_class ].compact.join(' ')
+    classes = _input_classes('form-textarea', size:, error: error.present?, extra_class: extra.presence)
+    opts    = { id: input_id, name: input_name, class: classes, rows:,
+                placeholder:, disabled: disabled || nil,
+                required: required || nil, data: }.compact
+    field = f ? f.text_area(attr, opts.except(:name, :id)) : tag.textarea(input_value.to_s, **opts)
+    _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
+  end
+
+  # Text input with a RemixIcon pinned to the left.
+  #
+  # Usage:
+  #   <%= ui_input_with_icon(:email, icon: :lock, type: :email, label: "Email") %>
+  #   <%= ui_input_with_icon(:repo, icon: "ri-git-repository-line", name: "repo[name]") %>
+  #
+  # `icon` accepts a REMIX_ICONS key or a full ri-* class string.
+  # All ui_input options are supported.
+  def ui_input_with_icon(attr, icon:, f: nil, type: :text, label: nil, hint: nil,
+                         error: nil, size: :md, required: false, disabled: false,
+                         placeholder: nil, value: nil, id: nil, name: nil,
+                         autofocus: false, autocomplete: nil, data: {}, extra_class: nil)
+    left_pad = { sm: 'pl-7', lg: 'pl-10' }.fetch(size.to_sym, 'pl-9')
+    input_id, input_name, input_value = _resolve_input_ids(attr, f:, id:, name:, value:)
+    classes = _input_classes('form-input', size:, error: error.present?,
+                             extra_class: [ left_pad, extra_class ].compact.join(' '))
+    opts = { id: input_id, name: input_name, type:, class: classes,
+             placeholder:, value: input_value,
+             disabled: disabled || nil, required: required || nil,
+             autofocus: autofocus || nil, autocomplete:, data: }.compact
+    raw_field = _build_input_field(attr, f:, type:, opts:)
+    icon_el   = tag.i('', class: "#{REMIX_ICONS.fetch(icon.to_sym, icon.to_s)} text-sm text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none")
+    field     = tag.div(class: 'relative') { concat(icon_el); concat(raw_field) }
+    _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
+  end
+
+  # Text input with a static suffix tip on the right (e.g. ".gitskiff.com").
+  #
+  # Usage:
+  #   <%= ui_input_with_tip(:domain, tip: ".gitskiff.com", label: "Subdomain") %>
+  def ui_input_with_tip(attr, tip:, f: nil, label: nil, hint: nil, error: nil,
+                        size: :md, required: false, disabled: false,
+                        placeholder: nil, value: nil, id: nil, name: nil,
+                        autofocus: false, autocomplete: nil, data: {}, extra_class: nil)
+    right_pad = size.to_sym == :lg ? 'pr-28' : 'pr-24'
+    input_id, input_name, input_value = _resolve_input_ids(attr, f:, id:, name:, value:)
+    classes = _input_classes('form-input', size:, error: error.present?,
+                             extra_class: [ right_pad, extra_class ].compact.join(' '))
+    opts = { id: input_id, name: input_name, type: :text, class: classes,
+             placeholder:, value: input_value,
+             disabled: disabled || nil, required: required || nil,
+             autofocus: autofocus || nil, autocomplete:, data: }.compact
+    raw_field = f ? f.text_field(attr, opts.except(:name, :id, :type, :value)) : tag.input(**opts)
+    tip_el    = tag.span(tip, class: 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none select-none whitespace-nowrap')
+    field     = tag.div(class: 'relative') { concat(raw_field); concat(tip_el) }
+    _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
+  end
+
+  # Pill-shaped search input with a leading search icon.
+  #
+  # Usage:
+  #   <%= ui_search_input(placeholder: "Search repos...", value: params[:q]) %>
+  #   <%= ui_search_input(size: :sm, full_width: true, data: { action: "input->search#filter" }) %>
+  #
+  # Options: name (default :q), placeholder, value, id, size (:sm|:md|:lg),
+  #          full_width, data, extra_class
+  def ui_search_input(name: :q, placeholder: 'Search...', value: nil, id: nil,
+                      size: :md, full_width: false, data: {}, extra_class: nil)
+    size_mod      = { sm: 'form-input-sm form-search-sm', lg: 'form-input-lg form-search-lg' }[size.to_sym]
+    icon_size     = { sm: 'text-xs', lg: 'text-base' }.fetch(size.to_sym, 'text-sm')
+    input_classes = [ 'form-input form-search', size_mod, extra_class ].compact.join(' ')
+    wrapper_class = [ 'relative inline-flex items-center', ('w-full' if full_width) ].compact.join(' ')
+
+    tag.div(class: wrapper_class) do
+      concat(tag.i('', class: "ri-search-line #{icon_size} text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"))
+      concat(tag.input(name:, id:, type: :search, value:,
+                       placeholder:, class: input_classes,
+                       data:, autocomplete: 'off'))
+    end
+  end
+
+  # Private helpers
+
+  private
+
+  # Input components
+  # Base styles live in app/assets/tailwind/application.css:
+  #   .form-input / .form-input-sm / .form-input-lg / .form-input-error
+  #   .form-textarea / .form-label / .form-hint / .form-error-msg
+  # Helpers here only assemble class names and HTML structure.
+
+  def _input_classes(base, size:, error:, extra_class:)
+    size_mod = { sm: 'form-input-sm', lg: 'form-input-lg' }[size.to_sym]
+    [ base, size_mod, ('form-input-error' if error), extra_class ].compact.join(' ')
+  end
+
+  def _ui_field_wrap(field_html, label: nil, label_for: nil, hint: nil, error: nil, required: false)
+    tag.div do
+      if label.present?
+        label_text = required ? "#{label} *".html_safe : label
+        concat(tag.label(label_text, for: label_for, class: 'form-label'))
+      end
+      concat(field_html)
+      if error.present?
+        concat(tag.p(error, class: 'form-error-msg'))
+      elsif hint.present?
+        concat(tag.p(hint, class: 'form-hint'))
+      end
+    end
+  end
+end

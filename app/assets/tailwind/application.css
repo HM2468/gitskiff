@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "./repo.css";
+
+/* ── Markdown / Prose ─────────────────────────────────────────────── */
+.prose {
+  color: #24292f;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  max-width: 65ch;
+}
+.prose.max-w-none { max-width: none; }
+
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.5em;
+  margin-bottom: 0.75em;
+  color: #1f2328;
+}
+.prose h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; }
+.prose h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid #d0d7de; }
+.prose h3 { font-size: 1.25em; }
+.prose h4 { font-size: 1em; }
+.prose h5 { font-size: 0.875em; }
+.prose h6 { font-size: 0.85em; color: #6e7781; }
+
+.prose p { margin-top: 0; margin-bottom: 1em; }
+
+.prose a { color: #0969da; text-decoration: none; }
+.prose a:hover { text-decoration: underline; }
+
+.prose strong { font-weight: 600; color: inherit; }
+.prose em { font-style: italic; }
+
+.prose ul, .prose ol {
+  padding-left: 2em;
+  margin-top: 0;
+  margin-bottom: 1em;
+}
+.prose ul { list-style-type: disc; }
+.prose ol { list-style-type: decimal; }
+.prose li { margin-top: 0.25em; margin-bottom: 0.25em; }
+.prose li > ul, .prose li > ol { margin-top: 0; margin-bottom: 0; }
+
+.prose blockquote {
+  padding: 0 1em;
+  color: #6e7781;
+  border-left: 0.25em solid #d0d7de;
+  margin: 0 0 1em 0;
+}
+
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
+  font-size: 0.85em;
+  background-color: #f6f8fa;
+  border-radius: 6px;
+  padding: 0.2em 0.4em;
+  color: #e85d04;
+}
+
+.prose pre {
+  background-color: #f6f8fa;
+  border-radius: 6px;
+  font-size: 0.85em;
+  line-height: 1.45;
+  overflow: auto;
+  padding: 1em;
+  margin-bottom: 1em;
+}
+.prose pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: 1em;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 1em;
+  font-size: 0.9em;
+}
+.prose table th, .prose table td {
+  border: 1px solid #d0d7de;
+  padding: 6px 13px;
+}
+.prose table th {
+  font-weight: 600;
+  background-color: #f6f8fa;
+}
+.prose table tr:nth-child(even) { background-color: #f6f8fa; }
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid #d0d7de;
+  margin: 1.5em 0;
+}
+
+.prose img {
+  max-width: 100%;
+  box-sizing: content-box;
+  border-radius: 3px;
+}
+
+.prose details { margin-bottom: 1em; }
+.prose summary { cursor: pointer; font-weight: 600; }
+
+/* ── Page layout ──────────────────────────────────────────────────── */
+.gs-page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 40px;
+}
+
+@layer components {
+  /* ── Design tokens ───────────────────────────────────────────── */
+  /*
+   * --color-primary:      #0284c7  — sky-600
+   * --color-primary-hover:#0369a1  — sky-700
+   * --input-focus-border: #0969da  — blue border on focused input/search
+   * --input-focus-ring:   #dbeafe  — light blue ring on focused input/search (blue-100)
+   */
+  :root {
+    --color-primary:       #0284c7;
+    --color-primary-hover: #0369a1;
+    --input-focus-border:  #0969da;
+    --input-focus-ring:    #dbeafe;
+  }
+
+  /* ── Form inputs ─────────────────────────────────────────────── */
+  .form-input {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-1.5
+           text-sm text-gray-900 placeholder-gray-400
+           focus:outline-none focus:ring-2;
+    --tw-ring-color: var(--input-focus-ring);
+    --tw-border-color: var(--input-focus-border);
+  }
+  .form-input:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+  .form-input-sm { @apply text-xs px-2.5 py-1; }
+  .form-input-lg { @apply text-base px-4 py-2.5; }
+  .form-input-error {
+    @apply border-red-400;
+  }
+  .form-input-error:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px #fee2e2;
+  }
+  .form-textarea {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2
+           text-sm text-gray-900 placeholder-gray-400 resize-none
+           focus:outline-none focus:ring-2;
+  }
+  .form-textarea:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+  /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
+  .form-search    { @apply rounded-full pl-9 pr-4 focus:ring-0; }
+  .form-search-sm { @apply pl-7 pr-3; }
+  .form-search-lg { @apply pl-10 pr-4; }
+
+  /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
+  .input-focus-within:focus-within {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+  }
+  .form-label     { @apply block text-sm font-medium text-gray-700 mb-1; }
+  .form-hint      { @apply mt-1 text-xs text-gray-400; }
+  .form-error-msg { @apply mt-1 text-xs text-red-600; }
+
+  /* ── Brand ───────────────────────────────────────────────────── */
+  .brand-git {
+    @apply font-bold text-[#1e3a6e];
+  }
+  .brand-skiff {
+    @apply font-bold;
+    background: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Navbar logo + brand ─────────────────────────────────────── */
+  .navbar-logo-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: #d1d5db;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+  .navbar-logo {
+    height: 2.8rem;
+    width: auto;
+  }
+  .navbar-brand {
+    @apply text-lg font-bold leading-none;
+  }
+
+  /* ── Dropdown ────────────────────────────────────────────────── */
+  .dropdown-trigger {
+    @apply inline-flex items-center gap-1.5 text-sm text-gray-900
+           border border-gray-300 rounded-full px-4 py-1.5
+           bg-white hover:bg-gray-50 transition-colors;
+  }
+  .dropdown-menu {
+    @apply absolute mt-1 min-w-full bg-white border border-gray-200
+           rounded-xl shadow-lg z-50 py-1;
+  }
+  .dropdown-item {
+    @apply flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700
+           hover:bg-gray-50 whitespace-nowrap;
+  }
+
+  /* ── Buttons ─────────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-full
+           transition-colors focus:outline-none
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-sm  { @apply text-xs px-3 py-1; }
+  .btn-md  { @apply text-sm px-4 py-1.5; }
+  .btn-lg  { @apply text-sm px-5 py-2; }
+  /* Primary uses sky-600 token */
+  .btn-primary            { background-color: var(--color-primary); @apply text-white; }
+  .btn-primary:hover      { background-color: var(--color-primary-hover); }
+  .btn-danger    { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-secondary { @apply bg-white hover:bg-gray-50; border: 1px solid var(--color-primary); color: var(--color-primary); }
+  .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
+
+  /* ── Pagination ──────────────────────────────────────────────── */
+  .pagination-btn {
+    @apply inline-flex items-center justify-center rounded-lg border px-3 py-1 text-sm;
+  }
+  .pagination-btn-active {
+    @apply bg-gray-900 text-white border-gray-900 font-medium;
+  }
+  .pagination-btn-default {
+    @apply bg-white text-gray-700 border-gray-200 hover:bg-gray-50;
+  }
+  .pagination-btn-disabled {
+    @apply bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed;
+  }
+
+  /* ── Tooltip ────────────────────────────────────────────────── */
+  /* Usage: add `tooltip-wrap` to the trigger element, place a `tooltip-tip`
+     child inside. Hover feedback (bg + text color) is built in. */
+  .tooltip-wrap {
+    @apply relative;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .tooltip-wrap:hover {
+    background-color: #1f2937; /* gray-800 */
+    border-color: #1f2937;
+    color: #fff;
+  }
+  .tooltip-tip {
+    @apply pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+           whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white
+           opacity-0 transition-opacity z-50;
+  }
+  .tooltip-wrap:hover .tooltip-tip {
+    @apply opacity-100;
+  }
+
+  /* ── Wiki editor toolbar ─────────────────────────────────────── */
+  .wiki-toolbar-btn {
+    @apply inline-flex items-center justify-center w-7 h-7 rounded
+           text-sm text-gray-600 hover:bg-gray-200 hover:text-gray-900
+           transition-colors select-none cursor-pointer;
+  }
+
+  /* CodeMirror editor validation error state */
+  .cm-error.cm-editor {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px #fee2e2 !important;
+  }
+}

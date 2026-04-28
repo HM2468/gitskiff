@@ -1,0 +1,44 @@
+<%# locals: (action:, event:) %>
+<% ev_action = event[:action] %>
+
+<% if ev_action == "forked" && action[:be_forked_repo] && action[:forked_repo] %>
+  <div class="flex items-center gap-1.5 text-sm flex-wrap">
+    <a href="<%= action[:be_forked_repo][:path] %>" class="text-blue-500 hover:underline">
+      <%= h(action[:be_forked_repo][:name_with_namespace]) %>
+    </a>
+    <i class="ri-arrow-right-line text-gray-300"></i>
+    <i class="ri-git-repository-line text-gray-400"></i>
+    <a href="<%= action[:forked_repo][:path] %>" class="text-blue-500 hover:underline">
+      <%= h(action[:forked_repo][:name_with_namespace]) %>
+    </a>
+  </div>
+
+<% elsif ev_action == "transfer" && action[:before_repo_path] && action[:after_repo_path] %>
+  <div class="flex items-center gap-1.5 text-sm flex-wrap">
+    <span class="text-gray-500"><%= h(action[:before_repo_path]) %></span>
+    <i class="ri-arrow-right-line text-gray-300"></i>
+    <i class="ri-git-repository-line text-gray-400"></i>
+    <span class="text-gray-700"><%= h(action[:after_repo_path]) %></span>
+  </div>
+
+<% elsif ev_action == "destroyed" %>
+  <div class="text-gray-500 text-sm"><%= h(action[:title].to_s.first(80)) %></div>
+
+<% else %>
+  <% repo = event[:event_repo] %>
+  <% if repo %>
+    <div class="flex items-start gap-2">
+      <i class="ri-git-repository-line text-gray-400 mt-0.5 flex-shrink-0"></i>
+      <div class="min-w-0">
+        <a href="<%= repo[:path] %>" class="font-semibold text-gray-700 hover:text-blue-600">
+          <%= h(repo[:name_with_namespace]) %>
+        </a>
+        <% if action.dig(:project, :description).present? %>
+          <div class="text-xs text-gray-400 mt-0.5 line-clamp-2">
+            <%= h(action[:project][:description]) %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
