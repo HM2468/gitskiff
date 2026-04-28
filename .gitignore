@@ -56,5 +56,6 @@ ENABLE_GITALY
 /app/assets/builds/*
 !/app/assets/builds/.keep
 
+/docker/golang/gitaly-bin/gitaly
 /golang/gitaly
 /golang/logs/
