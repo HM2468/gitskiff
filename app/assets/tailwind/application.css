@@ -159,9 +159,13 @@
     box-shadow: 0 0 0 3px var(--input-focus-ring);
   }
   /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
-  .form-search    { @apply rounded-md pl-9 pr-4 focus:ring-0; }
+  .form-search    { @apply rounded-md pl-9 pr-4; }
   .form-search-sm { @apply pl-7 pr-3; }
   .form-search-lg { @apply pl-10 pr-4; }
+  .form-search:focus {
+    border-color: #bfdbfe;
+    box-shadow: 0 0 0 3px #dbeafe;
+  }
 
   /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
   .input-focus-within:focus-within {
