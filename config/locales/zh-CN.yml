@@ -299,6 +299,15 @@ zh-CN:
       copy_sha: 复制 SHA
       copied: 已复制！
       default_badge: 默认
+      create_success: "分支 '%{name}' 创建成功。"
+      modal:
+        title: 新建分支
+        name_label: 新分支名称
+        name_placeholder: 分支名称…
+        source_label: 来源
+        source_search: 搜索分支…
+        cancel: 取消
+        submit: 创建分支
       no_branches: 未找到分支
       no_branches_desc: 请调整搜索条件后重试。
       delete_branch: 删除分支

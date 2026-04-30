@@ -9,7 +9,8 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get 'blob/:blob_id',            to: 'repos#blob',         as: :repo_blob,      constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get 'raw/:blob_id',             to: 'repos#raw',          as: :repo_raw,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get 'logs_tree/*ref_and_path',  to: 'repos#logs_tree',    as: :repo_logs_tree, format: false
-    get 'branches',                 to: 'repos#branches',     as: :repo_branches
+    get  'branches',                to: 'repos#branches',      as: :repo_branches
+    post 'branches',                to: 'repos#create_branch', as: :repo_create_branch
     get 'refs',                     to: 'repos#refs',         as: :repo_refs
     get 'files/search',             to: 'repos#files_search', as: :repo_files_search
 

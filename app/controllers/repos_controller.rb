@@ -218,6 +218,25 @@ class ReposController < RepoResourceController
         @diverge_by_branch[b.name] = [nil, nil]
       end
     end
+
+    # all branch names for the new-branch modal source selector
+    @all_branch_names = by_state['all'].map(&:name)
+  end
+
+  # POST /:owner/:repo_path/branches
+  def create_branch
+    branch_name = params[:branch_name].to_s.strip
+    source_ref  = params[:source_ref].to_s.strip.presence || @repo.default_branch
+
+    result = Branches::CreateService.new(@repo, current_user).execute(branch_name, source_ref)
+
+    if result[:status] == :success
+      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.branches.create_success', name: branch_name)
+    else
+      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+                  alert: result[:message]
+    end
   end
 
   # GET /:owner/:repo_path/blob/:blob_id?ref=...&path=...

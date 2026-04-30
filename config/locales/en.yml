@@ -302,6 +302,15 @@ en:
       copy_sha: Copy SHA
       copied: Copied!
       default_badge: Default
+      create_success: "Branch '%{name}' created successfully."
+      modal:
+        title: Create a branch
+        name_label: New branch name
+        name_placeholder: Branch name…
+        source_label: Source
+        source_search: Find a branch…
+        cancel: Cancel
+        submit: Create new branch
       no_branches: No branches found
       no_branches_desc: Try adjusting your search.
       delete_branch: Delete branch
