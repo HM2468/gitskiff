@@ -1,0 +1,99 @@
+<% commit     = branch.dereferenced_target
+   branch_sha = commit&.id.to_s
+   diverge    = local_assigns[:diverge]
+   behind     = diverge&.first
+   ahead      = diverge&.last %>
+<tr class="hover:bg-gray-50">
+
+  <%# Branch name + copy SHA %>
+  <td class="px-4 py-3">
+    <div class="flex items-center gap-1.5 min-w-0"
+         data-controller="clipboard"
+         data-clipboard-text-value="<%= branch_sha %>">
+      <%= link_to branch.name,
+            repo_tree_path(owner, repo_path, branch.name),
+            class: "text-[#0969da] hover:underline font-medium text-sm truncate max-w-xs" %>
+      <button type="button"
+              class="relative flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors p-0.5 leading-none"
+              data-action="click->clipboard#copy"
+              title="<%= t('repos.branches.copy_sha') %>">
+        <i class="ri-file-copy-line text-xs leading-none"></i>
+        <span data-clipboard-target="label"
+              class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                     whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white
+                     opacity-0 transition-opacity duration-150 z-50">
+          <%= t('repos.branches.copied') %>
+        </span>
+      </button>
+    </div>
+  </td>
+
+  <%# Updated: avatar + relative time %>
+  <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">
+    <div class="flex items-center gap-1.5">
+      <% if author_user %>
+        <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-5 h-5 flex-shrink-0' %>
+      <% elsif commit %>
+        <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
+          <%= commit.author_name.to_s[0]&.upcase %>
+        </span>
+      <% end %>
+      <% if commit&.committed_date %>
+        <span><%= time_ago_in_words(commit.committed_date) %> ago</span>
+      <% end %>
+    </div>
+  </td>
+
+  <%# Behind %>
+  <td class="px-4 py-3 text-sm text-center">
+    <% if is_default %>
+      <span class="text-gray-300">—</span>
+    <% elsif behind.nil? %>
+      <span class="text-gray-300">…</span>
+    <% elsif behind > 0 %>
+      <span class="text-orange-600 font-medium"><%= behind %></span>
+    <% else %>
+      <span class="text-gray-400">0</span>
+    <% end %>
+  </td>
+
+  <%# Ahead %>
+  <td class="px-4 py-3 text-sm text-center">
+    <% if is_default %>
+      <span class="text-gray-300">—</span>
+    <% elsif ahead.nil? %>
+      <span class="text-gray-300">…</span>
+    <% elsif ahead > 0 %>
+      <span class="text-green-600 font-medium"><%= ahead %></span>
+    <% else %>
+      <span class="text-gray-400">0</span>
+    <% end %>
+  </td>
+
+  <%# Pull request %>
+  <td class="px-4 py-3 text-sm">
+    <% if is_default %>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 border border-gray-300">
+        <%= t('repos.branches.default_badge') %>
+      </span>
+    <% elsif open_pr %>
+      <%= link_to "##{open_pr.iid}",
+            "#",
+            class: "inline-flex items-center gap-1 text-xs text-[#0969da] hover:underline border border-[#0969da] rounded-full px-2 py-0.5" %>
+    <% else %>
+      <span class="text-gray-300">—</span>
+    <% end %>
+  </td>
+
+  <%# Actions %>
+  <td class="px-4 py-3 text-right">
+    <% unless is_default %>
+      <button type="button"
+              class="text-gray-400 hover:text-red-500 transition-colors p-1"
+              title="<%= t('repos.branches.delete_branch') %>">
+        <i class="ri-delete-bin-line text-sm"></i>
+      </button>
+    <% end %>
+  </td>
+
+</tr>

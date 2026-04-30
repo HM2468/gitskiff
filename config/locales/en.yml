@@ -295,6 +295,32 @@ en:
       no_commits: No commits found
       no_commits_desc: Try adjusting your filters.
       page_info: "Page %{current} of %{total}"
+    branches:
+      title: Branches
+      new_branch: New branch
+      search_placeholder: Search branches…
+      copy_sha: Copy SHA
+      copied: Copied!
+      default_badge: Default
+      no_branches: No branches found
+      no_branches_desc: Try adjusting your search.
+      delete_branch: Delete branch
+      tabs:
+        overview: Overview
+        yours: Yours
+        active: Active
+        stale: Stale
+        all: All
+      table:
+        branch: Branch
+        updated: Updated
+        behind: Behind
+        ahead: Ahead
+        pull_request: Pull request
+      sections:
+        default: Default branch
+        active: Active branches
+        stale: Stale branches
     blob:
       binary_download: Download file
       binary_file: Binary file, cannot be previewed online

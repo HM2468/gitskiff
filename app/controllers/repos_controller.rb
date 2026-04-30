@@ -156,6 +156,70 @@ class ReposController < RepoResourceController
     end
   end
 
+  # GET /:owner/:repo_path/branches
+  def branches
+    @tab    = params[:tab].presence_in(%w[overview yours active stale all]) || 'overview'
+    @search = params[:q].presence
+    @page   = (params[:page] || 1).to_i
+    per_page = 25
+
+    finder   = BranchesFinder.new(@repo.repository, { search: @search, sort: 'updated_desc' })
+    by_state = finder.fetch_branches_by_state
+
+    @default_branch_obj = by_state['all'].find { |b| b.name == @repo.default_branch }
+
+    if @tab == 'overview'
+      @active_branches = by_state['active'].reject { |b| b.name == @repo.default_branch }.first(10)
+      @stale_branches  = by_state['stale'].first(5)
+      visible_branches = ([@default_branch_obj] + @active_branches + @stale_branches).compact
+      @total_pages     = 1
+    else
+      raw_branches = case @tab
+        when 'yours'
+          current_user ? by_state['all'].select { |b| b.dereferenced_target&.author_email == current_user.email } : []
+        when 'active'
+          by_state['active'].reject { |b| b.name == @repo.default_branch }
+        when 'stale'
+          by_state['stale']
+        else
+          by_state['all'].reject { |b| b.name == @repo.default_branch }
+        end
+      paginated        = Kaminari.paginate_array(raw_branches).page(@page).per(per_page)
+      @branches        = paginated
+      @total_pages     = paginated.total_pages
+      visible_branches = ([@default_branch_obj] + @branches.to_a).compact
+    end
+
+    @counts = {
+      yours:  current_user ? by_state['all'].count { |b| b.dereferenced_target&.author_email == current_user.email } : 0,
+      active: by_state['active'].count,
+      stale:  by_state['stale'].count,
+      all:    by_state['all'].count
+    }
+
+    branch_names = visible_branches.map(&:name)
+    @open_prs_by_branch = @repo.pull_requests.opened
+                               .where(source_branch: branch_names)
+                               .index_by(&:source_branch)
+
+    emails = visible_branches.map { |b| b.dereferenced_target&.author_email }.compact.uniq
+    @branch_users_by_email = User.where(email: emails).index_by(&:email)
+
+    default_sha = @repo.repository.find_branch(@repo.default_branch)&.target
+    @diverge_by_branch = {}
+    if default_sha
+      visible_branches.each do |b|
+        next if b.name == @repo.default_branch
+        branch_sha = b.dereferenced_target&.id
+        next unless branch_sha
+        behind, ahead = @repo.repository.diverging_commit_count(default_sha, branch_sha)
+        @diverge_by_branch[b.name] = [behind, ahead]
+      rescue => e
+        @diverge_by_branch[b.name] = [nil, nil]
+      end
+    end
+  end
+
   # GET /:owner/:repo_path/blob/:blob_id?ref=...&path=...
   def blob
     result = Repos::BlobService.new(@repo, current_user,

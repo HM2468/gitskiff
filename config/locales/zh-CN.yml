@@ -292,6 +292,32 @@ zh-CN:
       no_commits: 没有找到提交记录
       no_commits_desc: 请尝试调整过滤条件。
       page_info: "第 %{current} / %{total} 页"
+    branches:
+      title: 分支
+      new_branch: 新建分支
+      search_placeholder: 搜索分支…
+      copy_sha: 复制 SHA
+      copied: 已复制！
+      default_badge: 默认
+      no_branches: 未找到分支
+      no_branches_desc: 请调整搜索条件后重试。
+      delete_branch: 删除分支
+      tabs:
+        overview: 概览
+        yours: 我的
+        active: 活跃
+        stale: 不活跃
+        all: 全部
+      table:
+        branch: 分支
+        updated: 更新时间
+        behind: 落后
+        ahead: 领先
+        pull_request: 合并请求
+      sections:
+        default: 默认分支
+        active: 活跃分支
+        stale: 不活跃分支
     blob:
       binary_download: 下载文件
       binary_file: 二进制文件，无法在线预览
