@@ -78,6 +78,10 @@ class ReposController < RepoResourceController
                          .map { |c| { name: c.author_name, email: c.author_email } }
                          .uniq { |c| c[:email] }
                          .first(20)
+
+    # pre-fetch users by email to avoid N+1 and power avatar display
+    emails = (@commits.map(&:author_email) + @contributors.map { |c| c[:email] }).uniq
+    @commit_users_by_email = User.where(email: emails).index_by(&:email)
   end
 
   def files_search
