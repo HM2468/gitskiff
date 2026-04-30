@@ -2,7 +2,7 @@
 
 class WikisController < RepoResourceController
   before_action :load_wiki_info,           except: %i[show init new_page create preview]
-  before_action :load_wiki_sort,           only:   %i[page history edit update delete_page]
+  before_action :load_wiki_sort,           only:   %i[page history version edit update delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
 
   # GET /:owner/:repo_path/wiki
@@ -72,6 +72,26 @@ class WikisController < RepoResourceController
     @total_pages = (@total_count.to_f / @per_page).ceil
   rescue Wikis::ValidationError => e
     redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], params[:sort_id]),
+                alert: e.message
+  end
+
+  # GET /:owner/:repo_path/wiki/pages/:sort_id/history/:sha
+  def version
+    sha     = params[:sha]
+    service = Wikis::WikiService.new(nil, current_user, @wiki_info,
+                params.merge(extname: @wiki_sort.extname.presence || '.md'))
+    wiki_page = service.send(:find_page, @wiki_sort.title, @wiki_sort.parent_path, sha)
+    if wiki_page.nil?
+      redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  alert: t('wikis.history.version_not_found')
+      return
+    end
+    @sha      = sha
+    @rendered = helpers.render_wiki_content(wiki_page)
+    raw_commit = @wiki_info.wiki.repository.commit(sha)
+    @commit = Commit.new(raw_commit) if raw_commit
+  rescue => e
+    redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
                 alert: e.message
   end
 

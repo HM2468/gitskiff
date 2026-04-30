@@ -1,0 +1,49 @@
+<% content_for :full_width_main, "1" %>
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container">
+  <div class="flex gap-8">
+
+    <div class="flex-1 min-w-0">
+
+      <%# Breadcrumb + header %>
+      <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
+            <%= link_to @wiki_sort.name,
+                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  class: 'text-[#0969da] hover:underline' %>
+            <span>/</span>
+            <%= link_to t('wikis.history.title'),
+                  repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  class: 'text-[#0969da] hover:underline' %>
+            <span>/</span>
+            <code class="font-mono"><%= @sha[0, 7] %></code>
+          </div>
+          <h1 class="text-xl font-semibold text-gray-900">
+            <%= @wiki_sort.name %>
+            <span class="text-gray-400 font-normal text-base ml-1">@ <%= @sha[0, 7] %></span>
+          </h1>
+          <% if @commit %>
+            <p class="mt-1 text-xs text-gray-500">
+              <%= @commit.author_name.presence || @commit.author_email %>
+              &middot;
+              <%= @commit.committed_date&.strftime('%Y-%m-%d %H:%M') %>
+              &middot;
+              <%= @commit.message %>
+            </p>
+          <% end %>
+        </div>
+        <%= link_to t('wikis.history.back_to_history'),
+              repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+              class: 'btn btn-secondary btn-sm flex-shrink-0' %>
+      </div>
+
+      <div class="prose max-w-none">
+        <%= @rendered %>
+      </div>
+    </div>
+
+    <%= render 'wikis/sidebar' %>
+  </div>
+</div>

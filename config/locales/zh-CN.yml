@@ -99,6 +99,8 @@ zh-CN:
       committed_at: "%{time}"
       latest: 最新
       page_info: "第 %{current} / %{total} 页"
+      back_to_history: 返回历史记录
+      version_not_found: 未找到该版本。
     new_page:
       title: 新建页面
     edit:

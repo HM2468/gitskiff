@@ -99,6 +99,8 @@ en:
       committed_at: "at %{time}"
       latest: latest
       page_info: "Page %{current} of %{total}"
+      back_to_history: Back to history
+      version_not_found: Version not found.
     new_page:
       title: New page
     edit:

@@ -18,7 +18,8 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     post   'wiki/pages',               to: 'wikis#create',      as: :repo_wiki_create
     post   'wiki/preview',             to: 'wikis#preview',     as: :repo_wiki_preview
     get    'wiki/pages/:sort_id',         to: 'wikis#page',        as: :repo_wiki_page
-    get    'wiki/pages/:sort_id/history', to: 'wikis#history',    as: :repo_wiki_history
+    get    'wiki/pages/:sort_id/history',          to: 'wikis#history',  as: :repo_wiki_history
+    get    'wiki/pages/:sort_id/history/:sha',     to: 'wikis#version',  as: :repo_wiki_version
     get    'wiki/pages/:sort_id/edit',    to: 'wikis#edit',        as: :repo_wiki_edit
     put    'wiki/pages/:sort_id',      to: 'wikis#update',      as: :repo_wiki_update_page
     delete 'wiki/pages/:sort_id',      to: 'wikis#delete_page', as: :repo_wiki_delete_page
