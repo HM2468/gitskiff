@@ -3,25 +3,25 @@ REPO_PATH_CONSTRAINT = /[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}/
 
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
-    get '/',                       to: 'repos#show',      as: :repo
-    get 'tree/*ref_and_path',      to: 'repos#tree',      as: :repo_tree,      format: false
-    get 'blob/:blob_id',            to: 'repos#blob',      as: :repo_blob,      constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get 'raw/:blob_id',             to: 'repos#raw',       as: :repo_raw,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get 'logs_tree/*ref_and_path', to: 'repos#logs_tree', as: :repo_logs_tree, format: false
-    get 'refs',                    to: 'repos#refs',      as: :repo_refs
-    get 'files/search',            to: 'repos#files_search', as: :repo_files_search
+    get '/',                        to: 'repos#show',         as: :repo
+    get 'tree/*ref_and_path',       to: 'repos#tree',         as: :repo_tree,      format: false
+    get 'blob/:blob_id',            to: 'repos#blob',         as: :repo_blob,      constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get 'raw/:blob_id',             to: 'repos#raw',          as: :repo_raw,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get 'logs_tree/*ref_and_path',  to: 'repos#logs_tree',    as: :repo_logs_tree, format: false
+    get 'refs',                     to: 'repos#refs',         as: :repo_refs
+    get 'files/search',             to: 'repos#files_search', as: :repo_files_search
 
     # Wiki
-    get    'wiki',                     to: 'wikis#show',        as: :repo_wiki
-    post   'wiki/init',                to: 'wikis#init',        as: :repo_wiki_init_html
-    get    'wiki/new',                 to: 'wikis#new_page',    as: :repo_wiki_new
-    post   'wiki/pages',               to: 'wikis#create',      as: :repo_wiki_create
-    post   'wiki/preview',             to: 'wikis#preview',     as: :repo_wiki_preview
-    get    'wiki/pages/:sort_id',         to: 'wikis#page',        as: :repo_wiki_page
-    get    'wiki/pages/:sort_id/history',          to: 'wikis#history',  as: :repo_wiki_history
-    get    'wiki/pages/:sort_id/history/:sha',     to: 'wikis#version',  as: :repo_wiki_version
-    get    'wiki/pages/:sort_id/edit',    to: 'wikis#edit',        as: :repo_wiki_edit
-    put    'wiki/pages/:sort_id',      to: 'wikis#update',      as: :repo_wiki_update_page
-    delete 'wiki/pages/:sort_id',      to: 'wikis#delete_page', as: :repo_wiki_delete_page
+    get    'wiki',                              to: 'wikis#show',        as: :repo_wiki
+    post   'wiki/init',                         to: 'wikis#init',        as: :repo_wiki_init_html
+    get    'wiki/new',                          to: 'wikis#new_page',    as: :repo_wiki_new
+    post   'wiki/pages',                        to: 'wikis#create',      as: :repo_wiki_create
+    post   'wiki/preview',                      to: 'wikis#preview',     as: :repo_wiki_preview
+    put    'wiki/pages/:sort_id',               to: 'wikis#update',      as: :repo_wiki_update_page
+    delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page', as: :repo_wiki_delete_page
+    get    'wiki/pages/:sort_id/edit',          to: 'wikis#edit',        as: :repo_wiki_edit
+    get    'wiki/pages/:sort_id',               to: 'wikis#page',        as: :repo_wiki_page
+    get    'wiki/pages/:sort_id/history',       to: 'wikis#history',     as: :repo_wiki_history
+    get    'wiki/pages/:sort_id/history/:sha',  to: 'wikis#version',     as: :repo_wiki_version
   end
 end
