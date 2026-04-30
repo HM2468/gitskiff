@@ -21,6 +21,7 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page', as: :repo_wiki_delete_page
     get    'wiki/pages/:sort_id/edit',          to: 'wikis#edit',        as: :repo_wiki_edit
     get    'wiki/pages/:sort_id',               to: 'wikis#page',        as: :repo_wiki_page
+    get    'wiki/search',                       to: 'wikis#search',      as: :repo_wiki_search
     get    'wiki/pages/:sort_id/history',       to: 'wikis#history',     as: :repo_wiki_history
     get    'wiki/pages/:sort_id/history/:sha',  to: 'wikis#version',     as: :repo_wiki_version
   end

@@ -1,0 +1,28 @@
+<turbo-stream action="replace" target="wiki-sidebar-results">
+  <template>
+    <div id="wiki-sidebar-results">
+      <% if content_results.any? %>
+        <div class="px-3 py-1 bg-gray-50 border-b border-gray-100">
+          <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">
+            <%= t('wikis.sidebar.content_matches') %>
+          </span>
+        </div>
+        <ul class="divide-y divide-gray-100">
+          <% content_results.each do |ws| %>
+            <li>
+              <%= link_to repo_wiki_page_path(owner, repo_path, ws.id),
+                    class: 'flex items-center gap-1.5 px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50' do %>
+                <i class="ri-file-search-line text-gray-400 flex-shrink-0 text-xs"></i>
+                <span class="truncate"><%= ws.name %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% elsif title_results.blank? %>
+        <p class="px-3 py-4 text-xs text-gray-400 text-center">
+          <%= t('wikis.sidebar.no_results') %>
+        </p>
+      <% end %>
+    </div>
+  </template>
+</turbo-stream>

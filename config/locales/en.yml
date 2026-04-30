@@ -132,6 +132,9 @@ en:
       new_page: New page
       pages: Pages
       no_pages: No pages yet.
+      find_page: Find a page…
+      no_results: No pages found.
+      content_matches: Content matches
   home:
     dashboard:
       feed:

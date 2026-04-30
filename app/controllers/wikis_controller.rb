@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class WikisController < RepoResourceController
-  before_action :load_wiki_info,           except: %i[show init new_page create preview]
+  before_action :load_wiki_info,           except: %i[show init new_page create preview search]
   before_action :load_wiki_sort,           only:   %i[page history version edit update delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
 
@@ -56,6 +56,29 @@ class WikisController < RepoResourceController
     @initial_title   = params[:title].to_s
     @initial_content = params[:content].to_s
     render :new_page, status: :unprocessable_entity
+  end
+
+  # GET /:owner/:repo_path/wiki/search
+  def search
+    wiki_info = @repo.wiki_info
+    q = params[:q].to_s.strip
+    if wiki_info.nil? || q.blank?
+      @title_results   = []
+      @content_results = []
+    else
+      base = wiki_info.wiki_sorts.where(file_type: WikiSort::FILE_TYPE)
+      @title_results = base.where('name ILIKE ?', "%#{q}%").order(:name).limit(10)
+      title_ids = @title_results.pluck(:id)
+      @content_results = base.joins(:wiki_data)
+                             .where('wiki_data.content ILIKE ?', "%#{q}%")
+                             .where.not(id: title_ids)
+                             .order('wiki_sorts.name').limit(10)
+    end
+    @q = q
+    render partial: 'wikis/search_results', locals: {
+      owner: params[:owner], repo_path: params[:repo_path],
+      title_results: @title_results, content_results: @content_results, q: @q
+    }
   end
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id
