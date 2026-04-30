@@ -364,7 +364,7 @@ zh-CN:
       go_up: 回到上级
       new_file: 新建文件
       no_readme: 这个仓库还没有 README —
-      releases: 发布
+      releases: 发行版
       tags: 标签
       upload_file: 上传文件
     time_ago:

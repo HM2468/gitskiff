@@ -15,7 +15,7 @@ module Repos
         branches_count:      repository.branches.length,
         tags_count:          repository.tags.length,
         releases_count:      repo.releases_count,
-        contributors_count:  repo.repo_info&.contributors_count.to_i,
+        contributors_count:  repository.contributors.length,
         languages:           serialize_languages,
         https_url:           repo.http_url_to_repo,
         ssh_url:             repo.ssh_url_to_repo,
