@@ -67,9 +67,11 @@ class ReposController < RepoResourceController
       before: before_time
     }.compact
 
-    @commits      = @repo.repository.commits(@ref, **filter_opts) || []
-    total_count   = @repo.repository.commit_count(@ref)
-    @total_pages  = [(total_count.to_f / per_page).ceil, 1].max
+    @commits = @repo.repository.commits(@ref, **filter_opts) || []
+
+    count_opts = { ref: @ref, author: @author, after: after_time, before: before_time }.compact
+    total_count  = @repo.repository.raw_repository.count_commits(count_opts)
+    @total_pages = [(total_count.to_f / per_page).ceil, 1].max
 
     # contributors for author filter dropdown (top 20 by recent commit)
     @contributors = @repo.repository.commits(@ref, limit: 200)

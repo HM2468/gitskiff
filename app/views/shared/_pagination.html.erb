@@ -1,10 +1,22 @@
 <%# app/views/shared/_pagination.html.erb %>
-<%# locals:
-  #   collection          - paginated collection (responds to current_page, total_pages)
-  #   options (optional)  - Hash of extra query params to merge into pagination links %>
-<% current = collection.current_page
-   total   = collection.total_pages
-   extra   = (local_assigns[:options].presence || {}).to_h %>
+<%# locals (two usage modes):
+  #   Mode A — Kaminari collection:
+  #     collection   - paginated object (responds to current_page, total_pages)
+  #     options      - Hash of extra query params (optional)
+  #
+  #   Mode B — plain integers:
+  #     current_page - Integer
+  #     total_pages  - Integer
+  #     options      - Hash of extra query params (optional)
+%>
+<% if local_assigns[:collection]
+     current = local_assigns[:collection].current_page
+     total   = local_assigns[:collection].total_pages
+   else
+     current = local_assigns[:current_page].to_i
+     total   = local_assigns[:total_pages].to_i
+   end
+   extra = (local_assigns[:options].presence || {}).to_h %>
 <% if total > 1 %>
   <nav class="mt-4 flex items-center justify-center" aria-label="<%= t('shared.pagination.aria_label') %>">
     <div class="inline-flex items-center gap-2">
