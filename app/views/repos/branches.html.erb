@@ -35,14 +35,22 @@
     </div>
 
     <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
-                  method: :get, local: true, class: 'flex items-center' do |f| %>
-      <%= f.hidden_field :tab, value: @tab %>
-      <div class="relative">
-        <i class="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-        <%= f.text_field :q, value: @search,
-              placeholder: t('repos.branches.search_placeholder'),
-              class: 'pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-56' %>
-      </div>
+                  method: :get, local: true,
+                  data: { controller: 'branches-search' } do |f| %>
+      <%# Switch to 'all' tab when searching so results are shown in flat list %>
+      <%= f.hidden_field :tab, value: (@search.present? ? 'all' : @tab),
+            data: { 'branches-search-target': 'tabField' } %>
+      <%= ui_search_input(
+            name: :q,
+            placeholder: t('repos.branches.search_placeholder'),
+            value: @search,
+            size: :sm,
+            extra_class: 'w-64',
+            data: {
+              action: 'input->branches-search#switchTab',
+              'branches-search-target': 'input'
+            }
+          ) %>
     <% end %>
   </div>
 
