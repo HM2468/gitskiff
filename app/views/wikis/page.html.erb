@@ -22,7 +22,7 @@
             &middot;
             <%= link_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
                   class: 'text-[#0969da] hover:underline' do %>
-              <%= t('wikis.page.revisions', count: @wiki_sort.doc_versions.count) %>
+              <%= t('wikis.page.revisions', count: @revision_count) %>
             <% end %>
           </p>
         </div>

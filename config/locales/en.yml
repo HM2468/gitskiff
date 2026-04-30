@@ -87,8 +87,8 @@ en:
       edited_this_page: edited this page
       on_date: "on %{date}"
       revisions:
-        one: "%{count} revision"
-        other: "%{count} revisions"
+        one: "%{count} version"
+        other: "%{count} versions"
       confirm_delete: Are you sure you want to delete this page?
     history:
       title: History

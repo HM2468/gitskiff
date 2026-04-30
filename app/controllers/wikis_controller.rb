@@ -61,6 +61,12 @@ class WikisController < RepoResourceController
   # GET /:owner/:repo_path/wiki/pages/:sort_id
   def page
     @rendered = helpers.render_wiki_content(@wiki_sort)
+    service = Wikis::WikiService.new(nil, current_user, @wiki_info,
+                params.merge(extname: @wiki_sort.extname.presence || '.md'))
+    commits, = service.history(limit: 1000, offset: 0)
+    @revision_count = commits.size
+  rescue Wikis::ValidationError
+    @revision_count = 0
   end
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id/history

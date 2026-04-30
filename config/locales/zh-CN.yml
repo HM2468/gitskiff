@@ -87,8 +87,8 @@ zh-CN:
       edited_this_page: 编辑了此页面
       on_date: "于 %{date}"
       revisions:
-        one: "%{count} 次修订"
-        other: "%{count} 次修订"
+        one: "%{count} 个版本"
+        other: "%{count} 个版本"
       confirm_delete: 确认删除此页面？
     history:
       title: 历史记录
