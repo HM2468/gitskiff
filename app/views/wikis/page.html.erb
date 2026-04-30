@@ -12,10 +12,17 @@
         <div>
           <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_sort.name %></h1>
           <p class="mt-1 text-xs text-gray-400">
-            <%= t('wikis.page.last_edited') %>
-            <%= @wiki_sort.last_edit_time&.strftime('%Y-%m-%d %H:%M') %>
             <% if @wiki_sort.editor.present? %>
-              <%= t('wikis.page.by') %> <%= @wiki_sort.editor.name %>
+              <%= @wiki_sort.editor.name %>
+            <% end %>
+            <%= t('wikis.page.edited_this_page') %>
+            <% if @wiki_sort.last_edit_time.present? %>
+              <%= t('wikis.page.on_date', date: @wiki_sort.last_edit_time.strftime('%b %-d')) %>
+            <% end %>
+            &middot;
+            <%= link_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  class: 'text-[#0969da] hover:underline' do %>
+              <%= t('wikis.page.revisions', count: @wiki_sort.doc_versions.count) %>
             <% end %>
           </p>
         </div>

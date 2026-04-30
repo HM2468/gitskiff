@@ -2,6 +2,7 @@
 
 class WikisController < RepoResourceController
   before_action :load_wiki_info,           except: %i[show init new_page create preview]
+  before_action :load_wiki_sort,           only:   %i[page history edit update delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
 
   # GET /:owner/:repo_path/wiki
@@ -59,13 +60,23 @@ class WikisController < RepoResourceController
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id
   def page
-    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
-    @rendered  = helpers.render_wiki_content(@wiki_sort)
+    @rendered = helpers.render_wiki_content(@wiki_sort)
+  end
+
+  # GET /:owner/:repo_path/wiki/pages/:sort_id/history
+  def history
+    @page_num  = (params[:page] || 1).to_i
+    @per_page  = 20
+    service    = Wikis::WikiService.new(nil, current_user, @wiki_info, params)
+    @commits, @total_count = service.history(limit: @per_page, offset: (@page_num - 1) * @per_page)
+    @total_pages = (@total_count.to_f / @per_page).ceil
+  rescue Wikis::ValidationError => e
+    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], params[:sort_id]),
+                alert: e.message
   end
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id/edit
   def edit
-    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
   end
 
   # PUT /:owner/:repo_path/wiki/pages/:sort_id
@@ -95,6 +106,10 @@ class WikisController < RepoResourceController
   end
 
   private
+
+  def load_wiki_sort
+    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
+  end
 
   def load_wiki_info
     @wiki_info = @repo.wiki_info

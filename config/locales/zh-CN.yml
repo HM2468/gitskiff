@@ -84,7 +84,21 @@ zh-CN:
       edit: 编辑
       last_edited: 最后编辑于
       by: 由
+      edited_this_page: 编辑了此页面
+      on_date: "于 %{date}"
+      revisions:
+        one: "%{count} 次修订"
+        other: "%{count} 次修订"
       confirm_delete: 确认删除此页面？
+    history:
+      title: 历史记录
+      heading: "%{page} 的历史记录"
+      back_to_page: 返回页面
+      no_revisions: 暂无历史记录。
+      no_message: （无提交说明）
+      committed_at: "%{time}"
+      latest: 最新
+      page_info: "第 %{current} / %{total} 页"
     new_page:
       title: 新建页面
     edit:

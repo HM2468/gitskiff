@@ -1,0 +1,89 @@
+<% content_for :full_width_main, "1" %>
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container">
+  <div class="flex gap-8">
+
+    <%# ── Main content ──────────────────────────────────────────── %>
+    <div class="flex-1 min-w-0">
+
+      <%# Page header %>
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
+            <%= link_to @wiki_sort.name,
+                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  class: 'text-[#0969da] hover:underline' %>
+            <span>/</span>
+            <span><%= t('wikis.history.title') %></span>
+          </div>
+          <h1 class="text-xl font-semibold text-gray-900">
+            <%= t('wikis.history.heading', page: @wiki_sort.name) %>
+          </h1>
+        </div>
+        <%= link_to repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+              class: 'btn btn-secondary btn-sm' do %>
+          <%= t('wikis.history.back_to_page') %>
+        <% end %>
+      </div>
+
+      <%# Revision list %>
+      <% if @commits.blank? %>
+        <div class="text-center py-16 text-gray-400 text-sm">
+          <%= t('wikis.history.no_revisions') %>
+        </div>
+      <% else %>
+        <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
+          <% @commits.each_with_index do |commit, idx| %>
+            <div class="px-4 py-3 flex items-start justify-between gap-4 hover:bg-gray-50">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-gray-900 font-medium truncate">
+                  <%= commit.message.presence || t('wikis.history.no_message') %>
+                </p>
+                <div class="mt-1 flex items-center gap-2 text-xs text-gray-500 flex-wrap">
+                  <span class="font-medium text-gray-700">
+                    <%= commit.author_name.presence || commit.author_email %>
+                  </span>
+                  <span><%= t('wikis.history.committed_at', time: commit.committed_date&.strftime('%Y-%m-%d %H:%M')) %></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <code class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-mono">
+                  <%= commit.id.to_s[0, 7] %>
+                </code>
+                <% if idx == 0 %>
+                  <span class="text-xs text-gray-400">
+                    <%= t('wikis.history.latest') %>
+                  </span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <%# Pagination %>
+        <% if @total_pages > 1 %>
+          <nav class="mt-6 flex items-center justify-center gap-2" aria-label="<%= t('shared.pagination.aria_label') %>">
+            <% if @page_num > 1 %>
+              <%= link_to t('shared.pagination.previous'),
+                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id, page: @page_num - 1),
+                    class: 'btn btn-secondary btn-sm' %>
+            <% end %>
+            <span class="text-sm text-gray-600">
+              <%= t('wikis.history.page_info', current: @page_num, total: @total_pages) %>
+            </span>
+            <% if @page_num < @total_pages %>
+              <%= link_to t('shared.pagination.next'),
+                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id, page: @page_num + 1),
+                    class: 'btn btn-secondary btn-sm' %>
+            <% end %>
+          </nav>
+        <% end %>
+      <% end %>
+
+    </div>
+
+    <%# Sidebar %>
+    <%= render 'wikis/sidebar' %>
+  </div>
+</div>
