@@ -132,7 +132,6 @@ zh-CN:
       new_page: 新建页面
       pages: 页面
       no_pages: 暂无页面。
-      back_to_repo: 返回 %{repo}
   home:
     dashboard:
       feed:

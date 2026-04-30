@@ -132,7 +132,6 @@ en:
       new_page: New page
       pages: Pages
       no_pages: No pages yet.
-      back_to_repo: Back to %{repo}
   home:
     dashboard:
       feed:

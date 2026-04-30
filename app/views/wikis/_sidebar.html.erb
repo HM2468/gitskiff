@@ -3,17 +3,9 @@
 
   <%# Back icon + New page button %>
   <% if @wiki_info&.can?(:write, current_user) %>
-    <div class="mb-4 flex items-center gap-2">
-      <%# Back to repo — large icon, text appears on hover %>
-      <%= link_to repo_path(params[:owner], params[:repo_path]),
-            class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
-        <i class="ri-arrow-left-s-line text-xl"></i>
-        <span class="tooltip-tip"><%= t('wikis.sidebar.back_to_repo', repo: @repo.name) %></span>
-      <% end %>
-
-      <%# New page button %>
+    <div class="mb-4">
       <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
-            class: 'btn btn-primary btn-sm flex-1 justify-center' do %>
+            class: 'btn btn-primary btn-sm w-full justify-center' do %>
         <%= t('wikis.sidebar.new_page') %>
       <% end %>
     </div>
