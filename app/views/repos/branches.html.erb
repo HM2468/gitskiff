@@ -1,6 +1,16 @@
 <% content_for :full_width_main, "1" %>
 <%= render 'repos/repo_header' %>
 
+<% table_locals = {
+     branches:             [],
+     default_branch_obj:   @default_branch_obj,
+     open_prs_by_branch:   @open_prs_by_branch,
+     branch_users_by_email: @branch_users_by_email,
+     diverge_by_branch:    @diverge_by_branch,
+     owner:                params[:owner],
+     repo_path:            params[:repo_path]
+   } %>
+
 <div class="gs-page-container py-6">
 
   <%# Title + New branch button %>
@@ -26,7 +36,6 @@
       <% end %>
     </div>
 
-    <%# Search form %>
     <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
                   method: :get, local: true, class: 'flex items-center' do |f| %>
       <%= f.hidden_field :tab, value: @tab %>
@@ -39,58 +48,19 @@
     <% end %>
   </div>
 
-  <% branch_table = ->(branches, show_default: false) do %>
-    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide w-2/5"><%= t('repos.branches.table.branch') %></th>
-            <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide"><%= t('repos.branches.table.updated') %></th>
-            <th class="px-4 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wide w-16"><%= t('repos.branches.table.behind') %></th>
-            <th class="px-4 py-2.5 text-center text-xs font-medium text-gray-500 uppercase tracking-wide w-16"><%= t('repos.branches.table.ahead') %></th>
-            <th class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide"><%= t('repos.branches.table.pull_request') %></th>
-            <th class="px-4 py-2.5 w-10"></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <% if show_default && @default_branch_obj %>
-            <%= render 'repos/branch_row',
-                  branch:      @default_branch_obj,
-                  is_default:  true,
-                  open_pr:     @open_prs_by_branch[@default_branch_obj.name],
-                  author_user: @branch_users_by_email[@default_branch_obj.dereferenced_target&.author_email],
-                  diverge:     nil,
-                  owner:       params[:owner],
-                  repo_path:   params[:repo_path] %>
-          <% end %>
-          <% branches.each do |branch| %>
-            <%= render 'repos/branch_row',
-                  branch:      branch,
-                  is_default:  false,
-                  open_pr:     @open_prs_by_branch[branch.name],
-                  author_user: @branch_users_by_email[branch.dereferenced_target&.author_email],
-                  diverge:     @diverge_by_branch[branch.name],
-                  owner:       params[:owner],
-                  repo_path:   params[:repo_path] %>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
-  <% end %>
-
   <% if @tab == 'overview' %>
 
     <%# Default section %>
     <% if @default_branch_obj %>
       <h2 class="text-sm font-semibold text-gray-700 mb-2"><%= t('repos.branches.sections.default') %></h2>
-      <%= branch_table.call([], show_default: true) %>
+      <%= render 'repos/branch_table', **table_locals, show_default: true %>
     <% end %>
 
     <%# Active branches section %>
     <div class="mt-6">
       <h2 class="text-sm font-semibold text-gray-700 mb-2"><%= t('repos.branches.sections.active') %></h2>
       <% if @active_branches.any? %>
-        <%= branch_table.call(@active_branches) %>
+        <%= render 'repos/branch_table', **table_locals, branches: @active_branches %>
       <% else %>
         <p class="text-sm text-gray-500 py-4"><%= t('repos.branches.no_branches') %></p>
       <% end %>
@@ -100,7 +70,7 @@
     <% if @stale_branches.any? %>
       <div class="mt-6">
         <h2 class="text-sm font-semibold text-gray-700 mb-2"><%= t('repos.branches.sections.stale') %></h2>
-        <%= branch_table.call(@stale_branches) %>
+        <%= render 'repos/branch_table', **table_locals, branches: @stale_branches %>
       </div>
     <% end %>
 
@@ -108,7 +78,7 @@
 
     <%# Flat tab: all / yours / active / stale %>
     <% if @branches.any? %>
-      <%= branch_table.call(@branches) %>
+      <%= render 'repos/branch_table', **table_locals, branches: @branches %>
       <% if @total_pages > 1 %>
         <%= render 'shared/pagination',
                    current_page: @page,
