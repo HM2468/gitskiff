@@ -1,0 +1,132 @@
+import { Controller } from "@hotwired/stimulus"
+import flatpickr from "flatpickr"
+
+export default class extends Controller {
+  static targets = ["input", "resetButton", "display"]
+  static values = {
+    mode:                 { type: String, default: "single" },
+    startName:            String,
+    endName:              String,
+    altInputClass:        { type: String, default: "text-sm font-medium text-gray-700 focus:outline-none focus:ring-0 border-0 p-0 w-full cursor-pointer bg-white" },
+    altFormat:            { type: String, default: "d M Y" },
+    wrapperAdditionalClass: { type: String, default: "w-full" },
+    minDate:              { type: String, default: "1970-01-01" },
+    maxDate:              String,
+    resetStartDate:       String,
+    resetEndDate:         String,
+    autoSubmit:           { type: Boolean, default: false },
+  }
+
+  connect() {
+    const options = {
+      altInput:    true,
+      altFormat:   this.altFormatValue,
+      altInputClass: this.altInputClassValue,
+      dateFormat:  "Y-m-d",
+      clickOpens:  true,
+      static:      true,
+      locale:      { rangeSeparator: " – " },
+      minDate:     this.minDateValue,
+      maxDate:     this.hasMaxDateValue ? this.maxDateValue : new Date(),
+    }
+
+    if (this.modeValue === "range") {
+      options.mode = "range"
+      options.onChange = this.handleRangeChange.bind(this)
+
+      const startField = this.element.querySelector(`input[name="${this.startNameValue}"]`)
+      const endField   = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+      if (startField?.value && endField?.value) {
+        options.defaultDate = [startField.value, endField.value]
+      }
+    }
+
+    if (this.hasDisplayTarget) {
+      options.altInput  = false
+      options.onChange  = (selectedDates) => {
+        this.updateDisplay(selectedDates)
+        if (this.modeValue === "range" && selectedDates.length === 2) {
+          this.handleRangeChange(selectedDates)
+        }
+      }
+    }
+
+    this.fp = flatpickr(this.inputTarget, options)
+
+    if (this.hasDisplayTarget && options.defaultDate) {
+      this.updateDisplay(this.fp.selectedDates)
+    }
+
+    const wrapper = this.inputTarget.parentElement
+    if (wrapper?.classList.contains("flatpickr-wrapper") && this.wrapperAdditionalClassValue) {
+      wrapper.classList.add(...this.wrapperAdditionalClassValue.split(" ").filter(c => c.trim()))
+    }
+
+    this.element.classList.add("cursor-pointer")
+    this._handleClick = this.handleClick.bind(this)
+    this.element.addEventListener("click", this._handleClick)
+  }
+
+  handleClick(event) {
+    const isAltInput    = this.fp.altInput && event.target === this.fp.altInput
+    const isInput       = event.target === this.inputTarget
+    const isResetButton = this.hasResetButtonTarget && this.resetButtonTarget.contains(event.target)
+    if (!isAltInput && !isInput && !isResetButton) this.fp.open()
+  }
+
+  handleRangeChange(selectedDates) {
+    if (selectedDates.length !== 2) return
+    const [start, end]  = selectedDates
+    const startField    = this.element.querySelector(`input[name="${this.startNameValue}"]`)
+    const endField      = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+    if (startField) startField.value = this._formatDate(start)
+    if (endField)   endField.value   = this._formatDate(end)
+    this._dispatchChange(startField?.value, endField?.value)
+  }
+
+  reset(event) {
+    event.stopPropagation()
+    if (this.modeValue !== "range") return
+
+    const startField = this.element.querySelector(`input[name="${this.startNameValue}"]`)
+    const endField   = this.element.querySelector(`input[name="${this.endNameValue}"]`)
+    const rs = this.hasResetStartDateValue ? this.resetStartDateValue : ""
+    const re = this.hasResetEndDateValue   ? this.resetEndDateValue   : ""
+    if (startField) startField.value = rs
+    if (endField)   endField.value   = re
+    rs && re ? this.fp.setDate([rs, re], true) : this.fp.clear()
+    this._dispatchChange(startField?.value, endField?.value)
+  }
+
+  updateDisplay(selectedDates) {
+    if (!this.hasDisplayTarget) return
+    if (!selectedDates?.length) {
+      this.displayTarget.textContent = this.displayTarget.dataset.placeholder || ""
+      return
+    }
+    const fmt   = this.altFormatValue
+    const start = this.fp.formatDate(selectedDates[0], fmt)
+    const end   = selectedDates[1] ? this.fp.formatDate(selectedDates[1], fmt) : null
+    this.displayTarget.textContent = end ? `${start} – ${end}` : start
+  }
+
+  _formatDate(date) {
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, "0")
+    const d = String(date.getDate()).padStart(2, "0")
+    return `${y}-${m}-${d}`
+  }
+
+  _dispatchChange(startDate, endDate) {
+    this.dispatch("date-range-change", { bubbles: true, detail: { startDate, endDate } })
+    if (this.autoSubmitValue) {
+      const form = this.element.closest("form")
+      if (form) form.requestSubmit()
+    }
+  }
+
+  disconnect() {
+    this.element.removeEventListener("click", this._handleClick)
+    this.fp?.destroy()
+  }
+}
