@@ -401,6 +401,8 @@ en:
     cancel: Cancel
     confirm: OK
   shared:
+    confirm: OK
+    cancel: Cancel
     empty_state:
       default_title: No data
     load_failed: Failed to load, please refresh

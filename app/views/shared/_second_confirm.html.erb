@@ -1,0 +1,39 @@
+<%# Second-confirm dialog partial.
+    Required locals:
+      title:        dialog heading text
+      message:      body text shown to the user
+      confirm_form: a proc/block that renders the submit button inside a form
+                    OR pass confirm_url + confirm_method + confirm_label as shortcuts.
+    Optional locals:
+      confirm_url:    URL for the confirm action (used with button_to shortcut)
+      confirm_method: HTTP method for confirm action (default: :delete)
+      confirm_label:  label for the confirm button (default: t('shared.confirm'))
+      cancel_label:   label for the cancel button (default: t('shared.cancel'))
+%>
+<% confirm_method ||= :delete %>
+<% confirm_label  ||= t('shared.confirm') %>
+<% cancel_label   ||= t('shared.cancel') %>
+
+<dialog data-modal-target="dialog"
+        data-action="click->modal#backdropClose"
+        class="m-auto rounded-2xl shadow-xl border border-gray-200 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
+  <div class="px-6 pt-6 pb-2">
+    <% if local_assigns[:title].present? %>
+      <h3 class="text-base font-semibold text-gray-900 mb-3"><%= title %></h3>
+    <% end %>
+    <p class="text-sm text-gray-700"><%= message %></p>
+  </div>
+  <div class="px-6 py-4 flex justify-end gap-3">
+    <button type="button"
+            class="btn btn-secondary btn-sm"
+            data-action="click->modal#close">
+      <%= cancel_label %>
+    </button>
+    <% if local_assigns[:confirm_url].present? %>
+      <%= button_to confirm_label,
+            confirm_url,
+            method: confirm_method,
+            class: 'btn btn-primary btn-sm' %>
+    <% end %>
+  </div>
+</dialog>

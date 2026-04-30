@@ -34,13 +34,18 @@
               <i class="ri-pencil-line text-sm"></i>
               <span class="tooltip-tip"><%= t('wikis.page.edit') %></span>
             <% end %>
-            <%= button_to repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
-                  method: :delete,
-                  form: { data: { turbo_confirm: t('wikis.page.confirm_delete') } },
-                  class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
-              <i class="ri-delete-bin-line text-sm"></i>
-              <span class="tooltip-tip"><%= t('common.delete') %></span>
-            <% end %>
+            <div data-controller="modal">
+              <button type="button"
+                      class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center"
+                      data-action="click->modal#open">
+                <i class="ri-delete-bin-line text-sm"></i>
+                <span class="tooltip-tip"><%= t('common.delete') %></span>
+              </button>
+              <%= render 'shared/second_confirm',
+                    message:        t('wikis.page.confirm_delete'),
+                    confirm_url:    repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                    confirm_method: :delete %>
+            </div>
           </div>
         <% end %>
       </div>
