@@ -140,7 +140,7 @@
     border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
   }
-  .form-input-sm { @apply text-xs px-2.5 py-1; }
+  .form-input-sm { @apply text-xs px-2.5 py-1.5; }
   .form-input-lg { @apply text-base px-4 py-2.5; }
   .form-input-error {
     @apply border-red-400;
@@ -159,7 +159,7 @@
     box-shadow: 0 0 0 3px var(--input-focus-ring);
   }
   /* search modifier: use alongside .form-input + .form-input-{sm,lg} */
-  .form-search    { @apply rounded-full pl-9 pr-4 focus:ring-0; }
+  .form-search    { @apply rounded-md pl-9 pr-4 focus:ring-0; }
   .form-search-sm { @apply pl-7 pr-3; }
   .form-search-lg { @apply pl-10 pr-4; }
 
@@ -221,11 +221,11 @@
 
   /* ── Buttons ─────────────────────────────────────────────────── */
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-full
+    @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-md
            transition-colors focus:outline-none
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
-  .btn-sm  { @apply text-xs px-3 py-1; }
+  .btn-sm  { @apply text-xs px-3 py-1.5; }
   .btn-md  { @apply text-sm px-4 py-1.5; }
   .btn-lg  { @apply text-sm px-5 py-2; }
   /* Primary uses sky-600 token */
@@ -234,6 +234,7 @@
   .btn-danger    { @apply bg-red-600 text-white hover:bg-red-700; }
   .btn-secondary { @apply bg-white hover:bg-gray-50; border: 1px solid var(--color-primary); color: var(--color-primary); }
   .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
+  .btn-black     { @apply bg-gray-900 text-white border border-gray-900 hover:bg-gray-800; }
 
   /* ── Pagination ──────────────────────────────────────────────── */
   .pagination-btn {
