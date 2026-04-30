@@ -21,10 +21,10 @@
             <%= t('wikis.history.heading', page: @wiki_sort.name) %>
           </h1>
         </div>
-        <%# Back button — mt-0 keeps it flush with the sidebar New page button %>
         <%= link_to repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
-              class: 'btn btn-secondary btn-sm flex-shrink-0 self-start' do %>
-          <%= t('wikis.history.back_to_page') %>
+              class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center flex-shrink-0 self-start' do %>
+          <i class="ri-arrow-left-line text-sm"></i>
+          <span class="tooltip-tip"><%= t('wikis.history.back_to_page') %></span>
         <% end %>
       </div>
 
