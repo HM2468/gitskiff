@@ -98,7 +98,7 @@
 
         <%= render 'shared/second_confirm',
               title:          t('repos.branches.confirm_delete.title'),
-              message:        t('repos.branches.confirm_delete.message', name: branch.name),
+              message:        t('repos.branches.confirm_delete.message_html', name: branch.name),
               confirm_url:    repo_delete_branch_path(owner, repo_path, branch.name),
               confirm_method: :delete,
               confirm_label:  t('repos.branches.confirm_delete.confirm'),

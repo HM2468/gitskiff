@@ -315,7 +315,7 @@ zh-CN:
       delete_success: "分支 '%{name}' 已成功删除。"
       confirm_delete:
         title: 删除分支
-        message: "确定要删除分支 '%{name}' 吗？此操作无法撤销。"
+        message_html: "确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。"
         cancel: 取消
         confirm: 删除
       tabs:
