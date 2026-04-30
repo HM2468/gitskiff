@@ -39,7 +39,7 @@
         </span>
       <% end %>
       <% if commit&.committed_date %>
-        <span><%= time_ago_in_words(commit.committed_date) %> ago</span>
+        <span><%= time_ago_label(commit.committed_date) %></span>
       <% end %>
     </div>
   </td>

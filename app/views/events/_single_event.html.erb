@@ -6,7 +6,7 @@
   <div class="text-sm text-gray-500 mb-1 leading-relaxed">
     <span class="text-gray-700"><%= raw action[:action_text] %></span>
     <span class="text-gray-400 text-xs ml-2">
-      <%= time_ago_in_words(event[:created_at]) %>
+      <%= time_ago_label(event[:created_at]) %>
     </span>
   </div>
 
