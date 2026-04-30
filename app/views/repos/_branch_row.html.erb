@@ -88,11 +88,43 @@
   <%# Actions %>
   <td class="px-4 py-3 text-right">
     <% unless is_default %>
-      <button type="button"
-              class="text-gray-400 hover:text-red-500 transition-colors p-1"
-              title="<%= t('repos.branches.delete_branch') %>">
-        <i class="ri-delete-bin-line text-sm"></i>
-      </button>
+      <div data-controller="modal">
+        <button type="button"
+                class="text-gray-400 hover:text-red-500 transition-colors p-1"
+                title="<%= t('repos.branches.delete_branch') %>"
+                data-action="click->modal#open">
+          <i class="ri-delete-bin-line text-sm"></i>
+        </button>
+
+        <dialog data-modal-target="dialog"
+                data-action="click->modal#backdropClose"
+                class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-sm backdrop:bg-black/40">
+          <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h3 class="text-base font-semibold text-gray-900"><%= t('repos.branches.confirm_delete.title') %></h3>
+            <button type="button"
+                    class="text-gray-400 hover:text-gray-600 transition-colors"
+                    data-action="click->modal#close">
+              <i class="ri-close-line text-xl leading-none"></i>
+            </button>
+          </div>
+          <div class="px-6 py-5">
+            <p class="text-sm text-gray-600">
+              <%= t('repos.branches.confirm_delete.message', name: branch.name) %>
+            </p>
+          </div>
+          <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl flex justify-end gap-3">
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-action="click->modal#close">
+              <%= t('repos.branches.confirm_delete.cancel') %>
+            </button>
+            <%= button_to t('repos.branches.confirm_delete.confirm'),
+                  repo_delete_branch_path(owner, repo_path, branch.name),
+                  method: :delete,
+                  class: 'btn btn-danger btn-sm' %>
+          </div>
+        </dialog>
+      </div>
     <% end %>
   </td>
 

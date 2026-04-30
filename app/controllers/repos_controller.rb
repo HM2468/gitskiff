@@ -239,6 +239,21 @@ class ReposController < RepoResourceController
     end
   end
 
+  # DELETE /:owner/:repo_path/branches/:branch_name
+  def delete_branch
+    branch_name = params[:branch_name].to_s.strip
+
+    result = Branches::DeleteService.new(@repo, current_user).execute(branch_name)
+
+    if result[:status] == :success
+      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.branches.delete_success', name: branch_name)
+    else
+      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+                  alert: result[:message]
+    end
+  end
+
   # GET /:owner/:repo_path/blob/:blob_id?ref=...&path=...
   def blob
     result = Repos::BlobService.new(@repo, current_user,

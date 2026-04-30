@@ -315,6 +315,12 @@ en:
       no_branches: No branches found
       no_branches_desc: Try adjusting your search.
       delete_branch: Delete branch
+      delete_success: "Branch '%{name}' deleted successfully."
+      confirm_delete:
+        title: Delete branch
+        message: "Are you sure you want to delete branch '%{name}'? This action cannot be undone."
+        cancel: Cancel
+        confirm: Delete
       tabs:
         overview: Overview
         yours: Yours
