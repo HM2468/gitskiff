@@ -1,9 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "tabField"]
+  static targets = ["input", "tabField", "clearBtn"]
 
   switchTab() {
-    this.tabFieldTarget.value = this.inputTarget.value.trim() ? "all" : "overview"
+    const hasValue = this.inputTarget.value.trim().length > 0
+    this.tabFieldTarget.value = hasValue ? "all" : "overview"
+    if (this.hasClearBtnTarget) {
+      this.clearBtnTarget.classList.toggle("hidden", !hasValue)
+    }
   }
 }

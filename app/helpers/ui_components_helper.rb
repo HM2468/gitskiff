@@ -308,6 +308,46 @@ module UiComponentsHelper
     end
   end
 
+  # Search input with a clear (×) button that appears when there is a value.
+  # Clicking the clear button navigates to `clear_url` (defaults to current path
+  # with no query string) to reset the search.
+  #
+  # Usage:
+  #   <%= ui_search_input_with_clear(
+  #         value: params[:q],
+  #         clear_url: repo_branches_path(@owner, @repo_path),
+  #         placeholder: "Search branches…",
+  #         size: :sm, full_width: true,
+  #         data: { action: "input->branches-search#switchTab",
+  #                 "branches-search-target": "input" }
+  #       ) %>
+  #
+  # The × button is hidden when value is blank and shown when value is present.
+  # Extra data-* attributes for the clear link can be passed via `clear_data:`.
+  def ui_search_input_with_clear(name: :q, placeholder: 'Search...', value: nil, id: nil,
+                                 size: :md, full_width: false, data: {}, extra_class: nil,
+                                 clear_url: '#', clear_data: {})
+    size_mod      = { sm: 'form-input-sm form-search-sm', lg: 'form-input-lg form-search-lg' }[size.to_sym]
+    icon_size     = { sm: 'text-xs', lg: 'text-base' }.fetch(size.to_sym, 'text-sm')
+    has_value     = value.present?
+    # Add right padding when clear button is present so text never overlaps it
+    right_pad     = 'pr-7'
+    input_classes = [ 'form-input form-search', size_mod, right_pad, extra_class ].compact.join(' ')
+    wrapper_class = [ 'relative inline-flex items-center', ('w-full' if full_width) ].compact.join(' ')
+
+    tag.div(class: wrapper_class) do
+      concat(tag.i('', class: "ri-search-line #{icon_size} text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"))
+      concat(tag.input(name:, id:, type: :search, value:,
+                       placeholder:, class: input_classes,
+                       data:, autocomplete: 'off'))
+      concat(tag.a(href: clear_url,
+                   class: "absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors leading-none #{has_value ? '' : 'hidden'}",
+                   data: { 'branches-search-target': 'clearBtn' }.merge(clear_data)) do
+        tag.i('', class: 'ri-close-circle-fill text-sm leading-none')
+      end)
+    end
+  end
+
   # Private helpers
 
   private

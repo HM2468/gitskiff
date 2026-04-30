@@ -40,12 +40,13 @@
       <%# Switch to 'all' tab when searching so results are shown in flat list %>
       <%= f.hidden_field :tab, value: (@search.present? ? 'all' : @tab),
             data: { 'branches-search-target': 'tabField' } %>
-      <%= ui_search_input(
+      <%= ui_search_input_with_clear(
             name: :q,
             placeholder: t('repos.branches.search_placeholder'),
             value: @search,
             size: :sm,
             extra_class: 'w-64',
+            clear_url: repo_branches_path(params[:owner], params[:repo_path]),
             data: {
               action: 'input->branches-search#switchTab',
               'branches-search-target': 'input'
