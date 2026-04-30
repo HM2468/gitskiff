@@ -1,5 +1,12 @@
 ---
 en:
+  date:
+    formats:
+      long: "%B %-d, %Y"
+      short: "%b %-d"
+  time:
+    formats:
+      short: "%b %-d, %H:%M"
   devise:
     passwords:
       edit:
@@ -275,6 +282,19 @@ en:
         keys that you do not recognize.
       title: SSH keys
   repos:
+    commits:
+      title: Commits
+      all_users: All users
+      find_user: Find a user…
+      view_all_users: View commits for all users
+      commits_on: "Commits on %{date}"
+      unknown_date: Unknown date
+      committed_at: "committed at %{time}"
+      merge: Merge
+      copy_sha: Copy full SHA
+      no_commits: No commits found
+      no_commits_desc: Try adjusting your filters.
+      page_info: "Page %{current} of %{total}"
     blob:
       binary_download: Download file
       binary_file: Binary file, cannot be previewed online
@@ -348,6 +368,13 @@ en:
       aria_label: Pagination
       next: Next
       previous: Previous
+    date_range:
+      all_time: All time
+      label: Date range
+      from: From
+      to: To
+      apply: Apply
+      clear: Clear
   users:
     profile:
       activity: Activity

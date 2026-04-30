@@ -1,0 +1,71 @@
+<%# Usage:
+  #   render 'shared/date_range_picker',
+  #          since: params[:since],
+  #          until: params[:until],
+  #          label_all: t('shared.date_range.all_time')   # optional
+  #
+  # Renders an "All time ▼" dropdown that lets the user pick a date range.
+  # Submits by navigating to the current URL with ?since=&until= query params.
+  # Uses the dropdown Stimulus controller (already in the project).
+%>
+<% _since       = local_assigns[:since].presence
+   _until       = local_assigns[:until].presence
+   _label_all   = local_assigns[:label_all].presence || t('shared.date_range.all_time')
+   _active      = _since.present? || _until.present?
+   _label       = _active ? "#{_since || '…'} – #{_until || '…'}" : _label_all
+%>
+<div class="relative" data-controller="dropdown" data-action="click@document->dropdown#hide">
+
+  <%# Trigger button %>
+  <button type="button"
+          data-action="click->dropdown#toggle"
+          class="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white hover:bg-gray-50 transition-colors <%= _active ? 'border-blue-500 text-blue-600' : 'text-gray-700' %>">
+    <i class="ri-calendar-line text-base leading-none"></i>
+    <span><%= _label %></span>
+    <i class="ri-arrow-down-s-line text-base leading-none"></i>
+  </button>
+
+  <%# Dropdown panel %>
+  <div data-dropdown-target="menu"
+       class="hidden absolute right-0 z-30 mt-1 w-72 bg-white border border-gray-200 rounded-lg shadow-lg p-4">
+
+    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+      <%= t('shared.date_range.label') %>
+    </p>
+
+    <form data-action="submit->dropdown#toggle" method="get">
+      <%# Preserve all existing query params except since/until/page %>
+      <% request.query_parameters.except('since', 'until', 'page').each do |k, v| %>
+        <input type="hidden" name="<%= k %>" value="<%= v %>">
+      <% end %>
+
+      <div class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="text-xs text-gray-500"><%= t('shared.date_range.from') %></span>
+          <input type="date" name="since" value="<%= _since %>"
+                 class="text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="text-xs text-gray-500"><%= t('shared.date_range.to') %></span>
+          <input type="date" name="until" value="<%= _until %>"
+                 class="text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400">
+        </label>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between">
+        <% if _active %>
+          <%= link_to t('shared.date_range.clear'),
+                url_for(request.query_parameters.except('since', 'until', 'page')),
+                class: 'text-xs text-[#0969da] hover:underline' %>
+        <% else %>
+          <span></span>
+        <% end %>
+        <button type="submit"
+                class="btn btn-primary btn-sm">
+          <%= t('shared.date_range.apply') %>
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>

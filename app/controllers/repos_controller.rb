@@ -47,6 +47,37 @@ class ReposController < RepoResourceController
   end
 
   # GET /:owner/:repo_path/files/search?ref=...&q=...
+  # GET /:owner/:repo_path/commits/*ref
+  def commits
+    @ref        = params[:ref].presence || @repo.default_branch
+    @page       = (params[:page] || 1).to_i
+    per_page    = 35
+    @author     = params[:author].presence
+    @since      = params[:since].presence
+    @until      = params[:until].presence
+
+    after_time  = @since.present? ? (Time.zone.parse(@since) rescue nil) : nil
+    before_time = @until.present? ? (Time.zone.parse(@until).end_of_day rescue nil) : nil
+
+    filter_opts = {
+      limit:  per_page,
+      offset: (@page - 1) * per_page,
+      author: @author,
+      after:  after_time,
+      before: before_time
+    }.compact
+
+    @commits      = @repo.repository.commits(@ref, **filter_opts) || []
+    total_count   = @repo.repository.commit_count(@ref)
+    @total_pages  = [(total_count.to_f / per_page).ceil, 1].max
+
+    # contributors for author filter dropdown (top 20 by recent commit)
+    @contributors = @repo.repository.commits(@ref, limit: 200)
+                         .map { |c| { name: c.author_name, email: c.author_email } }
+                         .uniq { |c| c[:email] }
+                         .first(20)
+  end
+
   def files_search
     ref   = params[:ref].presence || @repo.default_branch
     query = params[:q].to_s.strip

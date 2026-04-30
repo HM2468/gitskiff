@@ -4,6 +4,7 @@ REPO_PATH_CONSTRAINT = /[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}/
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
     get '/',                        to: 'repos#show',         as: :repo
+    get 'commits/*ref',             to: 'repos#commits',      as: :repo_commits, format: false
     get 'tree/*ref_and_path',       to: 'repos#tree',         as: :repo_tree,      format: false
     get 'blob/:blob_id',            to: 'repos#blob',         as: :repo_blob,      constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get 'raw/:blob_id',             to: 'repos#raw',          as: :repo_raw,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
