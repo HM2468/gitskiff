@@ -269,6 +269,9 @@
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
   }
+  .tooltip-tip--visible {
+    @apply opacity-100;
+  }
 
   /* ── Wiki editor toolbar ─────────────────────────────────────── */
   .wiki-toolbar-btn {
