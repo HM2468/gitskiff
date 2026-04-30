@@ -28,23 +28,13 @@
         <%# Branch name + copy button %>
         <div>
           <label class="form-label"><%= t('repos.branches.modal.name_label') %></label>
-          <div class="flex items-stretch"
-               data-controller="clipboard"
-               data-clipboard-text-value="">
-            <%= f.text_field :branch_name,
-                  placeholder: t('repos.branches.modal.name_placeholder'),
-                  autocomplete: 'off',
-                  autofocus: true,
-                  required: true,
-                  data: { 'new-branch-target': 'nameInput', action: 'input->new-branch#syncCopy' },
-                  class: 'form-input flex-1 rounded-r-none border-r-0 focus:z-10' %>
-            <button type="button"
-                    class="px-3 border border-gray-300 rounded-r-md text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors bg-white"
-                    data-action="click->clipboard#copy"
-                    title="<%= t('repos.branches.copy_sha') %>">
-              <i class="ri-file-copy-line text-sm"></i>
-            </button>
-          </div>
+          <%= f.text_field :branch_name,
+                placeholder: t('repos.branches.modal.name_placeholder'),
+                autocomplete: 'off',
+                autofocus: true,
+                required: true,
+                data: { 'new-branch-target': 'nameInput' },
+                class: 'form-input' %>
         </div>
 
         <%# Source branch selector %>
