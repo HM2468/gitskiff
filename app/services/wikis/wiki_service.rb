@@ -211,12 +211,16 @@ module Wikis
       raise ValidationError, 'Invalid file -1' unless wiki_sort
 
       wiki_title, parent = wiki_sort.title, wiki_sort.parent_path
-      params[:extname] = '.md'
+      params[:extname] = wiki_sort.extname.presence || '.md'
       wiki_page = find_page(wiki_title, parent)
 
       raise ValidationError, 'Invalid file -2' if wiki_page.nil?
       raise ValidationError, 'Cannot find the history record' if wiki_page.versions.blank?
-      commits = wiki_page.versions(options)
+
+      file_path = parent.present? ? File.join(parent, wiki_title) : wiki_title
+      commits = wiki_page.versions(options).select do |commit|
+        find_page_by_path(file_path, commit.id).present?
+      end
       total_count = wiki_page.commit_total(options)
       [ commits, total_count ]
     end
