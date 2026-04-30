@@ -14,12 +14,15 @@
   <%# Pages list %>
   <% if @wiki_info.present? %>
     <div class="border border-gray-200 rounded-lg overflow-hidden">
-      <div class="px-3 py-2 bg-[#f6f8fa] border-b border-gray-200">
+      <% wiki_sorts = @wiki_info.wiki_sorts.where(parent_id: 0, file_type: WikiSort::FILE_TYPE).order(:order).limit(20) %>
+      <div class="px-3 py-2 bg-[#f6f8fa] border-b border-gray-200 flex items-center justify-between">
         <h3 class="text-xs font-semibold text-gray-600 uppercase tracking-wide">
           <%= t('wikis.sidebar.pages') %>
         </h3>
+        <span class="text-xs font-medium text-gray-600 bg-gray-200 rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center leading-tight">
+          <%= wiki_sorts.size %>
+        </span>
       </div>
-      <% wiki_sorts = @wiki_info.wiki_sorts.where(parent_id: 0, file_type: WikiSort::FILE_TYPE).order(:order).limit(20) %>
       <% if wiki_sorts.any? %>
         <ul class="divide-y divide-gray-100">
           <% wiki_sorts.each do |ws| %>
