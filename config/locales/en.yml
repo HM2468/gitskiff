@@ -309,6 +309,7 @@ en:
         name_placeholder: Branch name…
         source_label: Source
         source_search: Find a branch…
+        switch_branches: Switch branches
         cancel: Cancel
         submit: Create new branch
       no_branches: No branches found

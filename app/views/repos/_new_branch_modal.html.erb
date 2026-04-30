@@ -7,13 +7,13 @@
 
   <dialog data-modal-target="dialog"
           data-action="click->modal#backdropClose"
-          class="rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg backdrop:bg-black/40">
+          class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
     <%= form_with url: repo_create_branch_path(params[:owner], params[:repo_path]),
                   method: :post, local: true,
                   data: { controller: 'new-branch' } do |f| %>
 
       <%# Header %>
-      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
         <h2 class="text-base font-semibold text-gray-900"><%= t('repos.branches.modal.title') %></h2>
         <button type="button"
                 class="text-gray-400 hover:text-gray-600 transition-colors"
@@ -23,73 +23,96 @@
       </div>
 
       <%# Body %>
-      <div class="px-6 py-5 space-y-5">
+      <div class="px-6 py-5 space-y-5 bg-white rounded-b-xl">
 
-        <%# Branch name field %>
+        <%# Branch name + copy button %>
         <div>
           <label class="block text-sm font-semibold text-gray-800 mb-1.5">
             <%= t('repos.branches.modal.name_label') %>
           </label>
-          <%= f.text_field :branch_name,
-                placeholder: t('repos.branches.modal.name_placeholder'),
-                autocomplete: 'off',
-                autofocus: true,
-                required: true,
-                class: 'w-full px-3 py-2 text-sm border border-gray-300 rounded-md
-                        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent' %>
+          <div class="flex items-stretch border border-gray-300 rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent"
+               data-controller="clipboard"
+               data-clipboard-text-value="">
+            <%= f.text_field :branch_name,
+                  placeholder: t('repos.branches.modal.name_placeholder'),
+                  autocomplete: 'off',
+                  autofocus: true,
+                  required: true,
+                  data: { 'new-branch-target': 'nameInput', action: 'input->new-branch#syncCopy' },
+                  class: 'flex-1 px-3 py-2 text-sm border-0 outline-none focus:ring-0 bg-white' %>
+            <button type="button"
+                    class="px-3 border-l border-gray-300 text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
+                    data-action="click->clipboard#copy"
+                    title="<%= t('repos.branches.copy_sha') %>">
+              <i class="ri-file-copy-line text-sm"></i>
+            </button>
+          </div>
         </div>
 
         <%# Source branch selector %>
-        <div>
+        <div class="relative" data-new-branch-target="sourceWrapper">
           <label class="block text-sm font-semibold text-gray-800 mb-1.5">
             <%= t('repos.branches.modal.source_label') %>
           </label>
-          <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#hide">
-            <button type="button"
-                    data-action="click->dropdown#toggle"
-                    data-new-branch-target="sourceBtn"
-                    class="inline-flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-md
-                           bg-white hover:bg-gray-50 transition-colors text-gray-700 min-w-[10rem]">
-              <i class="ri-git-branch-line text-gray-500"></i>
-              <span data-new-branch-target="sourceLabel"><%= @repo.default_branch %></span>
-              <i class="ri-arrow-down-s-line text-gray-400 ml-auto"></i>
-            </button>
-            <%= f.hidden_field :source_ref, value: @repo.default_branch, data: { 'new-branch-target': 'sourceInput' } %>
 
-            <div data-dropdown-target="menu"
-                 data-controller="list-filter"
-                 class="hidden absolute left-0 z-30 mt-1 w-72 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-              <div class="px-3 py-2 border-b border-gray-100">
-                <div class="relative">
-                  <i class="ri-search-line absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                  <input type="text"
-                         placeholder="<%= t('repos.branches.modal.source_search') %>"
-                         class="w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded
-                                focus:outline-none focus:ring-1 focus:ring-blue-400"
-                         data-list-filter-target="input"
-                         data-action="input->list-filter#filter"
-                         autocomplete="off">
-                </div>
-              </div>
-              <ul class="max-h-48 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">
-                <% @all_branch_names.each do |name| %>
-                  <li>
-                    <button type="button"
-                            class="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 text-left"
-                            data-action="click->new-branch#selectSource click->dropdown#hide"
-                            data-source-name="<%= name %>">
-                      <i class="ri-git-branch-line text-gray-400 text-xs flex-shrink-0"></i>
-                      <span class="truncate"><%= name %></span>
-                      <% if name == @repo.default_branch %>
-                        <span class="ml-auto text-xs border border-gray-300 rounded-full px-1.5 text-gray-500 flex-shrink-0">
-                          <%= t('repos.branches.default_badge') %>
-                        </span>
-                      <% end %>
-                    </button>
-                  </li>
-                <% end %>
-              </ul>
+          <button type="button"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-md
+                         bg-white hover:bg-gray-50 transition-colors text-gray-700"
+                  data-action="click->new-branch#toggleSourcePanel">
+            <i class="ri-git-branch-line text-gray-500"></i>
+            <span data-new-branch-target="sourceLabel"><%= @repo.default_branch %></span>
+            <i class="ri-arrow-down-s-line text-gray-400"></i>
+          </button>
+
+          <%= f.hidden_field :source_ref, value: @repo.default_branch, data: { 'new-branch-target': 'sourceInput' } %>
+
+          <%# Floating branch picker panel %>
+          <div data-new-branch-target="sourcePanel"
+               class="hidden absolute left-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-2xl z-[9999]">
+
+            <%# Panel header %>
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+              <span class="text-sm font-semibold text-gray-800"><%= t('repos.branches.modal.switch_branches') %></span>
+              <button type="button"
+                      class="text-gray-400 hover:text-gray-600 transition-colors"
+                      data-action="click->new-branch#closeSourcePanel">
+                <i class="ri-close-line text-base leading-none"></i>
+              </button>
             </div>
+
+            <%# Search %>
+            <div class="px-3 py-2">
+              <div class="flex items-center gap-2 border border-gray-300 rounded-md px-2 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                <i class="ri-search-line text-gray-400 text-sm flex-shrink-0"></i>
+                <input type="text"
+                       placeholder="<%= t('repos.branches.modal.source_search') %>"
+                       class="flex-1 text-sm border-0 outline-none focus:ring-0 bg-transparent"
+                       data-new-branch-target="sourceSearch"
+                       data-action="input->new-branch#filterBranches"
+                       autocomplete="off">
+              </div>
+            </div>
+
+            <%# Branch list %>
+            <ul class="max-h-64 overflow-y-auto py-1" data-new-branch-target="branchList">
+              <% @all_branch_names.each do |name| %>
+                <li data-branch-name="<%= name %>">
+                  <button type="button"
+                          class="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 text-left"
+                          data-action="click->new-branch#selectSource"
+                          data-source-name="<%= name %>">
+                    <i class="ri-check-line text-sm flex-shrink-0 text-gray-700 invisible" data-new-branch-target="checkIcon"></i>
+                    <span class="flex-1 truncate"><%= name %></span>
+                    <% if name == @repo.default_branch %>
+                      <span class="text-xs border border-gray-300 rounded-full px-2 py-0.5 text-gray-500 flex-shrink-0">
+                        <%= t('repos.branches.default_badge') %>
+                      </span>
+                    <% end %>
+                  </button>
+                </li>
+              <% end %>
+            </ul>
+
           </div>
         </div>
 
