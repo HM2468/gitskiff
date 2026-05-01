@@ -3,11 +3,15 @@ module UiIconsHelper
     # navigation / repo
     repos:         'ri-git-repository-fill',
     repo:          'ri-git-repository-line',
-    prs:            'ri-git-pull-request-fill',
+    prs:           'ri-git-pull-request-fill',
     pr:            'ri-git-pull-request-line',
+    code:          'ri-code-s-slash-line',
+    wiki:          'ri-book-open-line',
+    insights:      'ri-bar-chart-line',
     tickets:       'ri-survey-fill',
     ticket:        'ri-list-check',
     ticket_done:   'ri-task-line',
+    issue:         'ri-record-circle-line',
     teams:         'ri-group-fill',
     inbox:         'ri-inbox-line',
     # user / account

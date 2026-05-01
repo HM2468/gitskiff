@@ -5,7 +5,7 @@
     <%# Code %>
     <li>
       <%= link_to repo_path(params[:owner], params[:repo_path]), class: repo_nav_tab_class(:code) do %>
-        <i class="ri-code-s-slash-line"></i>
+        <%= remix_icon(:code) %>
         <%= t('repos.nav.code') %>
       <% end %>
     </li>
@@ -14,7 +14,7 @@
     <% if @repo.tickets_enabled %>
       <li>
         <a href="#" class="<%= repo_nav_tab_class(:issues) %>">
-          <i class="ri-circle-line"></i>
+          <%= remix_icon(:issue) %>
           <%= t('repos.nav.issues') %>
           <% if @repo_open_tickets_count > 0 %>
             <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
@@ -29,7 +29,7 @@
     <% if @repo.pull_requests_enabled %>
       <li>
         <a href="#" class="<%= repo_nav_tab_class(:pull_requests) %>">
-          <i class="ri-git-pull-request-line"></i>
+          <%= remix_icon(:pr) %>
           <%= t('repos.nav.pull_requests') %>
           <% if @repo_open_pull_requests_count > 0 %>
             <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
@@ -43,7 +43,7 @@
     <%# Wiki %>
     <li>
       <%= link_to repo_wiki_path(params[:owner], params[:repo_path]), class: repo_nav_tab_class(:wiki) do %>
-        <i class="ri-book-open-line"></i>
+        <%= remix_icon(:wiki) %>
         <%= t('repos.nav.wiki') %>
       <% end %>
     </li>
@@ -51,7 +51,7 @@
     <%# Insights %>
     <li>
       <a href="#" class="<%= repo_nav_tab_class(:insights) %>">
-        <i class="ri-bar-chart-line"></i>
+        <%= remix_icon(:insights) %>
         <%= t('repos.nav.insights') %>
       </a>
     </li>
@@ -60,7 +60,7 @@
     <% if can?(current_user, :setting, @repo) %>
       <li>
         <a href="#" class="<%= repo_nav_tab_class(:settings) %>">
-          <i class="ri-settings-3-line"></i>
+          <%= remix_icon(:settings) %>
           <%= t('repos.nav.settings') %>
         </a>
       </li>
