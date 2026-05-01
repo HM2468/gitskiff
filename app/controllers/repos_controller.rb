@@ -40,9 +40,9 @@ class ReposController < RepoResourceController
     @repos = repos.page(params[:page] || 1).per(20)
 
     if request.xhr?
-      render 'home/repos_list_items', layout: false, locals: { repos: @repos }
+      render partial: 'repos/repos_list_items', locals: { repos: @repos }
     else
-      render 'home/repos_list', layout: false
+      render template: 'repos/repos_list', layout: false
     end
   end
 

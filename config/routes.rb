@@ -43,7 +43,7 @@ Gitskiff::Application.routes.draw do
   draw :team
   draw :profile
   draw :notification
+  draw :repo
   draw :user
   draw :admin
-  draw :repo
 end
