@@ -64,7 +64,11 @@ module UiIconsHelper
     gift:          'ri-gift-line',
     error_warning: 'ri-error-warning-line',
     # time / misc
-    calendar:      'ri-calendar-line'
+    calendar:      'ri-calendar-line',
+    # repo list
+    star:          'ri-star-line',
+    star_fill:     'ri-star-fill',
+    building:      'ri-building-line'
   }.freeze
 
   def remix_icon(key, extra_class: '', **html_attrs)

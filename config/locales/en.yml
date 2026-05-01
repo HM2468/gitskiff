@@ -157,6 +157,8 @@ en:
         updated: Last updated
         name: Name
         stars: Stars
+      star: Star
+      starred: Starred
     dashboard:
       feed:
         action_verb:

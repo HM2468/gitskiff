@@ -157,6 +157,8 @@ zh-CN:
         updated: 最近更新
         name: 名称
         stars: Stars
+      star: Star
+      starred: Starred
     dashboard:
       feed:
         action_verb:

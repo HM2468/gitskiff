@@ -20,8 +20,40 @@ class ReposController < RepoResourceController
 
     @repos = Repos::ListService.new(current_user, nil, params).execute
 
+    repo_ids = @repos.map(&:id)
+
+    # latest event per repo (single query)
+    latest_event_ids = Event.where(repo_id: repo_ids)
+                            .select('DISTINCT ON (repo_id) id, repo_id')
+                            .order('repo_id, created_at DESC')
+    latest_events    = Event.where(id: latest_event_ids.map(&:id))
+                            .includes(:author)
+                            .index_by(&:repo_id)
+    @latest_event_by_repo = latest_events
+
+    # push counts per repo per day for the last 30 days (sparkline data)
+    since = 30.days.ago.beginning_of_day
+    rows  = Event.code_push
+                 .where(repo_id: repo_ids)
+                 .where('created_at >= ?', since)
+                 .group(:repo_id, "DATE(created_at AT TIME ZONE 'UTC')")
+                 .count
+
+    # build a hash: { repo_id => [count_day0, count_day1, ..., count_day29] }
+    days_range = (0..29).map { |i| (Date.today - (29 - i)) }
+    @push_sparklines = repo_ids.index_with do |rid|
+      days_range.map { |d| rows[ [rid, d] ].to_i }
+    end
+
+    @starred_repo_ids = Star.where(creator_id: current_user.id, repo_id: repo_ids).pluck(:repo_id).to_set
+
     if request.headers['X-Repos-List-Partial'] == '1'
-      render partial: 'repos/repos_list_items', locals: { repos: @repos }
+      render partial: 'repos/repos_list_items', locals: {
+        repos: @repos,
+        latest_event_by_repo: @latest_event_by_repo,
+        push_sparklines: @push_sparklines,
+        starred_repo_ids: @starred_repo_ids
+      }
     else
       render template: 'repos/repos_list', layout: false
     end

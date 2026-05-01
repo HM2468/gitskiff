@@ -701,4 +701,36 @@ module ReposHelper
 
     "?sort=#{search_sort}&scope=#{search_scope}&state=#{search_state}"
   end
+
+  def lang_dot_color(lang)
+    return '#94a3b8' unless lang
+    require 'linguist'
+    linguist_lang = Linguist::Language[lang.name.to_s] || Linguist::Language[lang.ident.to_s]
+    linguist_lang&.color || '#94a3b8'
+  end
+
+  # Renders a simple SVG sparkline for an array of 30 daily push counts.
+  def repo_push_sparkline(counts)
+    return ''.html_safe if counts.blank? || counts.all?(&:zero?)
+
+    w, h, pad = 96, 28, 2
+    max = counts.max.to_f
+    max = 1.0 if max.zero?
+
+    n = counts.size
+    points = counts.each_with_index.map do |v, i|
+      x = pad + (w - 2 * pad) * i.to_f / (n - 1)
+      y = h - pad - (h - 2 * pad) * (v / max)
+      "#{x.round(2)},#{y.round(2)}"
+    end.join(' ')
+
+    tag.svg(width: w, height: h, viewBox: "0 0 #{w} #{h}",
+            class: 'overflow-visible', fill: 'none',
+            xmlns: 'http://www.w3.org/2000/svg') do
+      tag.polyline(points: points,
+                   stroke: '#3fb950', 'stroke-width': '1.5',
+                   'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+                   fill: 'none')
+    end
+  end
 end
