@@ -1,4 +1,4 @@
-module UiComponentsHelper
+module c
   include UiIconsHelper
 
   # Design tokens (defined as CSS custom properties in application.css :root)

@@ -1,8 +1,34 @@
 # frozen_string_literal: true
 
 class ReposController < RepoResourceController
-  before_action :set_ref_and_path, only: [ :show, :tree, :logs_tree ]
-  before_action :load_blob_params, only: [ :blob, :raw ]
+  skip_before_action :load_repo,            only: [ :new, :create ]
+  skip_before_action :load_repository,      only: [ :new, :create ]
+  skip_before_action :check_block,          only: [ :new, :create ]
+  skip_before_action :check_content_review, only: [ :new, :create ]
+  skip_before_action :set_repo_nav_counts,  only: [ :new, :create ]
+  skip_after_action  :release_resource,     only: [ :new, :create ]
+
+  before_action :authenticate_user!, only: [ :new, :create ]
+  before_action :set_ref_and_path,   only: [ :show, :tree, :logs_tree ]
+  before_action :load_blob_params,   only: [ :blob, :raw ]
+
+  # GET /repos/new
+  def new
+    @repo = Repo.new
+    @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
+  end
+
+  # POST /repos
+  def create
+    service = Repos::CreateService.new(current_user, { repo: repo_params.to_h })
+    @repo = service.create
+    if @repo.persisted?
+      redirect_to repo_path(@repo.namespace.path, @repo.path)
+    else
+      @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
+      render :new, status: :unprocessable_entity
+    end
+  end
 
   # GET /:owner/:repo_path
   def show
@@ -213,6 +239,11 @@ class ReposController < RepoResourceController
   end
 
   private
+
+  def repo_params
+    params.require(:repo).permit(:name, :path, :description, :visibility, :namespace_id,
+                                 :initialize_with_readme, :default_branch)
+  end
 
   def load_repo
     @repo = Repo.find_with_namespace("#{params[:owner]}/#{params[:repo_path]}")

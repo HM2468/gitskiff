@@ -216,6 +216,11 @@ en:
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
+      create_menu:
+        new_repository: New repository
+        new_team: New team
+        new_issue: New issue
+        new_ticket: New ticket
       visibility:
         public: Public
         private: Private
@@ -279,6 +284,22 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   repos:
+    new:
+      title: Create a new repository
+      name: Repository name
+      name_placeholder: e.g. my-project
+      path: Repository path
+      path_placeholder: e.g. my-project
+      path_hint: Used in the URL. Only letters, numbers, underscores, hyphens and dots.
+      description: Description
+      description_placeholder: Short description (optional)
+      visibility: Visibility
+      public: Public
+      public_hint: Anyone can see this repository.
+      private: Private
+      private_hint: Only you and collaborators can access.
+      submit: Create repository
+      cancel: Cancel
     commits:
       title: Commits
       all_users: All users

@@ -1,0 +1,54 @@
+<%# app/views/repos/new.html.erb %>
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+  <h1 class="text-2xl font-bold text-gray-900 mb-6"><%= t('repos.new.title') %></h1>
+
+  <%= form_with model: @repo, url: repos_path, method: :post do |f| %>
+    <div class="space-y-5 bg-white border border-gray-200 rounded-xl p-6">
+      <%= ui_input(:name, f: f,
+                   label: t('repos.new.name'),
+                   placeholder: t('repos.new.name_placeholder'),
+                   required: true,
+                   error: @repo.errors[:name].first) %>
+
+      <%= ui_input(:path, f: f,
+                   label: t('repos.new.path'),
+                   placeholder: t('repos.new.path_placeholder'),
+                   hint: t('repos.new.path_hint'),
+                   error: @repo.errors[:path].first) %>
+
+      <%= ui_textarea(:description, f: f,
+                      label: t('repos.new.description'),
+                      placeholder: t('repos.new.description_placeholder'),
+                      rows: 3) %>
+
+      <div>
+        <label class="form-label"><%= t('repos.new.visibility') %></label>
+        <div class="space-y-2 mt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <%= f.radio_button :visibility, 'public', class: 'accent-sky-600' %>
+            <span class="text-sm font-medium text-gray-700"><%= t('repos.new.public') %></span>
+            <span class="text-xs text-gray-400"><%= t('repos.new.public_hint') %></span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <%= f.radio_button :visibility, 'private', class: 'accent-sky-600', checked: true %>
+            <span class="text-sm font-medium text-gray-700"><%= t('repos.new.private') %></span>
+            <span class="text-xs text-gray-400"><%= t('repos.new.private_hint') %></span>
+          </label>
+        </div>
+      </div>
+
+      <% if @repo.errors[:base].any? %>
+        <div class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <% @repo.errors[:base].each do |msg| %>
+            <p><%= msg %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="flex items-center gap-3 mt-6">
+      <%= ui_button t('repos.new.submit'), variant: :primary, type: :submit %>
+      <%= ui_button t('repos.new.cancel'), variant: :secondary, href: root_path %>
+    </div>
+  <% end %>
+</div>

@@ -1,6 +1,9 @@
 OWNER_CONSTRAINT    = /[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}/
 REPO_PATH_CONSTRAINT = /[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}/
 
+get  'repos/new',  to: 'repos#new',    as: :new_repo
+post 'repos',      to: 'repos#create', as: :repos
+
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
     get    '/',                                 to: 'repos#show',          as: :repo
