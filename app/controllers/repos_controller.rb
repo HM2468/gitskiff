@@ -1,16 +1,39 @@
 # frozen_string_literal: true
 
 class ReposController < RepoResourceController
-  skip_before_action :load_repo,            only: [ :new, :create ]
-  skip_before_action :load_repository,      only: [ :new, :create ]
-  skip_before_action :check_block,          only: [ :new, :create ]
-  skip_before_action :check_content_review, only: [ :new, :create ]
-  skip_before_action :set_repo_nav_counts,  only: [ :new, :create ]
-  skip_after_action  :release_resource,     only: [ :new, :create ]
+  NEW_ACTIONS = [ :new, :create, :check_path ].freeze
 
-  before_action :authenticate_user!, only: [ :new, :create ]
+  skip_before_action :load_repo,            only: NEW_ACTIONS
+  skip_before_action :load_repository,      only: NEW_ACTIONS
+  skip_before_action :check_block,          only: NEW_ACTIONS
+  skip_before_action :check_content_review, only: NEW_ACTIONS
+  skip_before_action :set_repo_nav_counts,  only: NEW_ACTIONS
+  skip_after_action  :release_resource,     only: NEW_ACTIONS
+
+  before_action :authenticate_user!, only: NEW_ACTIONS
   before_action :set_ref_and_path,   only: [ :show, :tree, :logs_tree ]
   before_action :load_blob_params,   only: [ :blob, :raw ]
+
+  # GET /repos/check_path?namespace_path=xxx&path=yyy
+  def check_path
+    namespace_path = params[:namespace_path].to_s.strip
+    path           = params[:path].to_s.strip
+
+    if path.blank?
+      return render json: { available: false, message: t('repos.new.path_blank') }
+    end
+
+    namespace = Namespace.find_by(complete_path: namespace_path)
+    unless namespace
+      return render json: { available: false, message: t('repos.new.namespace_not_found') }
+    end
+
+    if Repo.exists_same_path_with_namespace?(namespace.id, path)
+      render json: { available: false, message: t('repos.new.path_taken') }
+    else
+      render json: { available: true, message: t('repos.new.path_available') }
+    end
+  end
 
   # GET /repos/new
   def new

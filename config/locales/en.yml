@@ -313,6 +313,10 @@ en:
       add_gitignore: Add .gitignore
       add_gitignore_hint: ".gitignore tells git which files not to track."
       gitignore_none: No .gitignore
+      path_available: This name is available.
+      path_taken: This name is already taken.
+      path_blank: Repository name is required.
+      namespace_not_found: Namespace not found.
       submit: Create repository
       cancel: Cancel
     commits:

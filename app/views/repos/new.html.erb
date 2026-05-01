@@ -9,7 +9,8 @@
   </div>
 
   <%= form_with model: @repo, url: repos_path, method: :post,
-                data: { controller: 'new-repo' } do |f| %>
+                data: { controller: 'new-repo',
+                        'new-repo-check-path-url-value': repos_check_path } do |f| %>
 
     <%# ── Section 1: General ── %>
     <div class="flex gap-6 mb-8">

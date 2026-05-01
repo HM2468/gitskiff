@@ -313,6 +313,10 @@ zh-CN:
       add_gitignore: 添加 .gitignore
       add_gitignore_hint: .gitignore 告诉 git 哪些文件不需要跟踪。
       gitignore_none: 不使用 .gitignore
+      path_available: 该名称可以使用。
+      path_taken: 该名称已被占用。
+      path_blank: 仓库名称不能为空。
+      namespace_not_found: 命名空间不存在。
       submit: 创建仓库
       cancel: 取消
     commits:
