@@ -28,6 +28,7 @@ module UiIconsHelper
     language:      'ri-earth-line',
     # ui controls
     add:           'ri-add-line',
+    add_large:     'ri-add-large-line',
     edit:          'ri-pencil-line',
     delete:        'ri-delete-bin-line',
     search:        'ri-search-line',
