@@ -174,6 +174,11 @@ RAILS_ENV=development rake sidekiq:start
 
 1. **代码注释必须用英文**：所有代码注释（Ruby `#`、JS `//`、ERB `<%#` 等）一律写英文，不得出现中文注释。
 2. **前端视图必须使用 i18n**：所有面向用户的文字（按钮、标签、提示、错误信息等）不得硬编码，必须通过 `t('...')` / `I18n.t('...')` 引用 locale key，并在 `config/locales/en.yml` 和 `config/locales/zh.yml` 中同步维护对应翻译。
+3. **Icon 统一使用 `remix_icon` helper**：所有视图中的图标**禁止**直接硬编码 `<i class="ri-*">` 标签，必须：
+   - 在 `app/helpers/ui_icons_helper.rb` 的 `REMIX_ICONS` hash 中注册语义化 key（如 `:repo`、`:branch`、`:close`）
+   - 在视图中通过 `<%= remix_icon(:key) %>` 或 `<%= remix_icon(:key, extra_class: '...') %>` 引用
+   - 需要 `data-*` / `style` 等额外 HTML 属性时，通过 `**html_attrs` 传入：`remix_icon(:key, extra_class: '...', data: { foo: 'bar' })`
+   - 新增 icon 时先查 `REMIX_ICONS` 是否已有语义相近的 key，避免重复注册
 
 ---
 
