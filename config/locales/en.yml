@@ -292,6 +292,7 @@ en:
       section_configuration: Configuration
       owner: Owner
       name: Repository name *
+      name_label: Repository name
       name_hint: Great repository names are short and memorable.
       name_placeholder: e.g. my-project
       path: Repository path
@@ -301,6 +302,7 @@ en:
       description_placeholder: Short description (optional)
       description_count: "%{count} / 350 characters"
       visibility: Choose visibility *
+      visibility_label: Choose visibility
       visibility_hint: Choose who can see and commit to this repository
       public: Public
       public_hint: Anyone can see this repository.

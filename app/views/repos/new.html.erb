@@ -27,7 +27,7 @@
               <button type="button"
                       data-action="click->dropdown#toggle"
                       class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white hover:bg-gray-50 transition-colors text-sm h-[38px]">
-                <%= render 'shared/avatar', subject: current_user, size: :sm %>
+                <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-5 h-5' %>
                 <span class="font-medium text-gray-800"><%= current_user.username %></span>
                 <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
               </button>
@@ -52,12 +52,12 @@
 
           <%# Repository name %>
           <div class="flex-1">
-            <label class="form-label"><%= t('repos.new.name') %></label>
+            <label class="form-label"><%= t('repos.new.name_label') %> <span class="text-red-500">*</span></label>
             <%= f.text_field :path,
                   placeholder: t('repos.new.name_placeholder'),
                   required: true,
                   autocomplete: 'off',
-                  data: { action: 'input->new-repo#syncName', 'new-repo-target': 'pathInput' },
+                  data: { action: 'input->new-repo#syncName input->new-repo#debouncedCheckPath', 'new-repo-target': 'pathInput' },
                   class: "form-input #{@repo.errors[:path].any? ? 'form-input-error' : ''}" %>
           </div>
         </div>
@@ -65,7 +65,8 @@
         <% if @repo.errors[:path].any? %>
           <p class="form-error-msg mt-1"><%= @repo.errors[:path].first %></p>
         <% end %>
-        <p class="text-xs text-gray-400 mt-1.5"><%= t('repos.new.name_hint') %></p>
+        <p class="text-xs mt-1" data-new-repo-target="pathFeedback"></p>
+        <p class="text-xs text-gray-400 mt-1"><%= t('repos.new.name_hint') %></p>
 
         <%# Description %>
         <div class="mt-5">
@@ -100,7 +101,7 @@
         <%# Visibility %>
         <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
           <div>
-            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility') %></p>
+            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-red-500">*</span></p>
             <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
           </div>
           <div class="relative flex-shrink-0" data-controller="dropdown">

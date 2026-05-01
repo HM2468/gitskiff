@@ -292,6 +292,7 @@ zh-CN:
       section_configuration: 配置
       owner: 归属
       name: 仓库名称 *
+      name_label: 仓库名称
       name_hint: 好的仓库名称简短易记。
       name_placeholder: 例如 my-project
       path: 仓库路径
@@ -301,6 +302,7 @@ zh-CN:
       description_placeholder: 简短描述（可选）
       description_count: "%{count} / 350 字符"
       visibility: 可见性 *
+      visibility_label: 可见性
       visibility_hint: 选择谁可以查看和提交到此仓库
       public: 公开
       public_hint: 所有人均可查看该仓库。
