@@ -6,8 +6,8 @@
     <a href="<%= action[:be_forked_repo][:path] %>" class="text-blue-500 hover:underline">
       <%= h(action[:be_forked_repo][:name_with_namespace]) %>
     </a>
-    <i class="ri-arrow-right-line text-gray-300"></i>
-    <i class="ri-git-repository-line text-gray-400"></i>
+    <%= remix_icon(:arrow_right, extra_class: 'text-gray-300') %>
+    <%= remix_icon(:repo, extra_class: 'text-gray-400') %>
     <a href="<%= action[:forked_repo][:path] %>" class="text-blue-500 hover:underline">
       <%= h(action[:forked_repo][:name_with_namespace]) %>
     </a>
@@ -16,8 +16,8 @@
 <% elsif ev_action == "transfer" && action[:before_repo_path] && action[:after_repo_path] %>
   <div class="flex items-center gap-1.5 text-sm flex-wrap">
     <span class="text-gray-500"><%= h(action[:before_repo_path]) %></span>
-    <i class="ri-arrow-right-line text-gray-300"></i>
-    <i class="ri-git-repository-line text-gray-400"></i>
+    <%= remix_icon(:arrow_right, extra_class: 'text-gray-300') %>
+    <%= remix_icon(:repo, extra_class: 'text-gray-400') %>
     <span class="text-gray-700"><%= h(action[:after_repo_path]) %></span>
   </div>
 
@@ -28,7 +28,7 @@
   <% repo = event[:event_repo] %>
   <% if repo %>
     <div class="flex items-start gap-2">
-      <i class="ri-git-repository-line text-gray-400 mt-0.5 flex-shrink-0"></i>
+      <%= remix_icon(:repo, extra_class: 'text-gray-400 mt-0.5 flex-shrink-0') %>
       <div class="min-w-0">
         <a href="<%= repo[:path] %>" class="font-semibold text-gray-700 hover:text-blue-600">
           <%= h(repo[:name_with_namespace]) %>

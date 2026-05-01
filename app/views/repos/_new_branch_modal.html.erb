@@ -18,7 +18,7 @@
         <button type="button"
                 class="text-gray-400 hover:text-gray-600 transition-colors"
                 data-action="click->modal#close">
-          <i class="ri-close-line text-xl leading-none"></i>
+          <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
         </button>
       </div>
 
@@ -45,9 +45,9 @@
                   class="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-md
                          bg-white hover:bg-gray-50 transition-colors text-gray-700"
                   data-action="click->new-branch#toggleSourcePanel">
-            <i class="ri-git-branch-line text-gray-500"></i>
+            <%= remix_icon(:branch, extra_class: 'text-gray-500') %>
             <span data-new-branch-target="sourceLabel"><%= @repo.default_branch %></span>
-            <i class="ri-arrow-down-s-line text-gray-400"></i>
+            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
           </button>
 
           <%= f.hidden_field :source_ref, value: @repo.default_branch, data: { 'new-branch-target': 'sourceInput' } %>
@@ -62,7 +62,7 @@
               <button type="button"
                       class="text-gray-400 hover:text-gray-600 transition-colors"
                       data-action="click->new-branch#closeSourcePanel">
-                <i class="ri-close-line text-base leading-none"></i>
+                <%= remix_icon(:close, extra_class: 'text-base leading-none') %>
               </button>
             </div>
 
@@ -87,7 +87,7 @@
                           class="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 text-left"
                           data-action="click->new-branch#selectSource"
                           data-source-name="<%= name %>">
-                    <i class="ri-check-line text-sm flex-shrink-0 text-gray-700 invisible" data-new-branch-target="checkIcon"></i>
+                    <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 text-gray-700 invisible', data: { 'new-branch-target': 'checkIcon' }) %>
                     <span class="flex-1 truncate"><%= name %></span>
                     <% if name == @repo.default_branch %>
                       <span class="text-xs border border-gray-300 rounded-full px-2 py-0.5 text-gray-500 flex-shrink-0">

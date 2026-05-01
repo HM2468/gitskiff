@@ -23,7 +23,7 @@
     <div class="flex items-center gap-1.5 mt-1 text-xs">
       <span class="inline-block w-2 h-2 rounded-full flex-shrink-0" style="background:<%= bs[:color] || '#8c92a4' %>"></span>
       <span class="text-gray-400"><%= h(bs[:name] || "") %></span>
-      <i class="ri-arrow-right-line text-gray-300"></i>
+      <%= remix_icon(:arrow_right, extra_class: 'text-gray-300') %>
       <span class="inline-block w-2 h-2 rounded-full flex-shrink-0" style="background:<%= color %>"></span>
       <span style="color:<%= color %>"><%= h(status[:name] || "") %></span>
     </div>

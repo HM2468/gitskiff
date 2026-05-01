@@ -26,7 +26,7 @@
      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border rounded-md bg-white hover:bg-gray-50 transition-colors cursor-pointer select-none
             <%= _active ? 'border-blue-500 text-blue-600' : 'border-gray-300 text-gray-700' %>">
 
-  <i class="ri-calendar-line text-base leading-none pointer-events-none"></i>
+  <%= remix_icon(:calendar, extra_class: 'text-base leading-none pointer-events-none') %>
 
   <span data-datepicker-target="display"
         data-placeholder="<%= _placeholder %>"
@@ -38,7 +38,7 @@
     <% end %>
   </span>
 
-  <i class="ri-arrow-down-s-line text-base leading-none pointer-events-none"></i>
+  <%= remix_icon(:chevron_down, extra_class: 'text-base leading-none pointer-events-none') %>
 
   <input type="hidden" name="<%= _since_name %>" value="<%= _since %>">
   <input type="hidden" name="<%= _until_name %>" value="<%= _until %>">
@@ -53,7 +53,7 @@
             class="ml-0.5 text-gray-400 hover:text-gray-600 pointer-events-auto"
             data-datepicker-target="resetButton"
             data-action="click->datepicker#reset">
-      <i class="ri-close-line text-sm"></i>
+      <%= remix_icon(:close, extra_class: 'text-sm') %>
     </button>
   <% end %>
 </div>

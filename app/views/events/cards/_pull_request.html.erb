@@ -7,7 +7,7 @@
 <% icon_color = state_colors[pr[:state]] || "#959da5" %>
 
 <div class="flex items-start gap-2">
-  <i class="ri-git-pull-request-line mt-0.5 flex-shrink-0" style="color:<%= icon_color %>"></i>
+  <%= remix_icon(:pr, extra_class: 'mt-0.5 flex-shrink-0', style: "color:#{icon_color}") %>
   <div class="flex-1 min-w-0">
     <% if target&.dig(:path) %>
       <a href="<%= target[:path] %>" class="font-semibold text-gray-700 hover:text-blue-600 leading-snug">
@@ -29,7 +29,7 @@
             <%= h(src[:name]) %>
           </span>
         <% end %>
-        <i class="ri-arrow-right-line text-gray-300 text-xs"></i>
+        <%= remix_icon(:arrow_right, extra_class: 'text-gray-300 text-xs') %>
         <% if tgt[:link] %>
           <a href="<%= tgt[:link] %>" class="font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded hover:bg-gray-200 max-w-[120px] truncate inline-block">
             <%= h(tgt[:name]) %>

@@ -31,7 +31,7 @@
       <%# Search input %>
       <div class="px-2 py-1.5 border-b border-gray-100">
         <div class="relative">
-          <i class="ri-search-line absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none"></i>
+          <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
           <input type="text"
                  placeholder="<%= t('wikis.sidebar.find_page') %>"
                  class="w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white"

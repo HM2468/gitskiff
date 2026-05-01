@@ -31,14 +31,14 @@
           <div class="flex items-center gap-1 ml-4 flex-shrink-0">
             <%= link_to repo_wiki_edit_path(params[:owner], params[:repo_path], @wiki_sort.id),
                   class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
-              <i class="ri-pencil-line text-sm"></i>
+              <%= remix_icon(:edit, extra_class: 'text-sm') %>
               <span class="tooltip-tip"><%= t('wikis.page.edit') %></span>
             <% end %>
             <div data-controller="modal">
               <button type="button"
                       class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center"
                       data-action="click->modal#open">
-                <i class="ri-delete-bin-line text-sm"></i>
+                <%= remix_icon(:delete, extra_class: 'text-sm') %>
                 <span class="tooltip-tip"><%= t('common.delete') %></span>
               </button>
               <%= render 'shared/second_confirm',
