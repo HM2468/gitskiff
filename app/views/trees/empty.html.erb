@@ -1,0 +1,21 @@
+<%# Empty repository initialization prompt %>
+<div class="max-w-3xl mx-auto px-4 py-10 text-center space-y-4">
+  <%= remix_icon(:repo, extra_class: 'text-5xl text-gray-300') %>
+  <h2 class="text-lg font-semibold text-gray-700"><%= t('repos.empty.title') %></h2>
+  <p class="text-sm text-gray-500"><%= t('repos.empty.subtitle') %></p>
+  <div class="text-left">
+    <%
+      md = <<~MD
+        ```bash
+        git clone #{@summary[:https_url]}
+        cd #{params[:repo_path]}
+        touch README.md
+        git add README.md
+        git commit -m "initial commit"
+        git push -u origin #{@summary[:default_branch] || 'master'}
+        ```
+      MD
+    %>
+    <%= markup_s(md, pipeline: :markdown).html_safe %>
+  </div>
+</div>

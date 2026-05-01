@@ -8,17 +8,17 @@ post 'repos',               to: 'repos#create',         as: :repos
 
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
-    get    '/',                                 to: 'repos#show',          as: :repo
-    get    'blob/:blob_id',                     to: 'repos#blob',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    '/',                                 to: 'trees#show',          as: :repo
+    get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'branches',                          to: 'branches#index',      as: :repo_branches
     post   'branches',                          to: 'branches#create',     as: :repo_create_branch
     delete 'branches/:branch_name',             to: 'branches#destroy',    as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
-    get    'commits/*ref',                      to: 'repos#commits',       as: :repo_commits,       format: false
-    get    'files/search',                      to: 'repos#files_search',  as: :repo_files_search
-    get    'logs_tree/*ref_and_path',           to: 'repos#logs_tree',     as: :repo_logs_tree,     format: false
-    get    'raw/:blob_id',                      to: 'repos#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get    'refs',                              to: 'repos#refs',          as: :repo_refs
-    get    'tree/*ref_and_path',                to: 'repos#tree',          as: :repo_tree,          format: false
+    get    'commits/*ref',                      to: 'commits#index',       as: :repo_commits,       format: false
+    get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
+    get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
+    get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'refs',                              to: 'trees#refs',          as: :repo_refs
+    get    'tree/*ref_and_path',                to: 'trees#tree',          as: :repo_tree,          format: false
 
     # Wiki
     get    'wiki',                              to: 'wikis#show',          as: :repo_wiki

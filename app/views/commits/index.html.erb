@@ -1,0 +1,166 @@
+<% content_for :full_width_main, "1" %>
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container py-6">
+
+  <%# ── Title + filter bar ─────────────────────────────────────── %>
+  <div class="flex items-center justify-between mb-5 gap-4 flex-wrap">
+    <h1 class="text-lg font-semibold text-gray-900">
+      <%= t('repos.commits.title') %>
+      <span class="ml-1.5 text-sm font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded"><%= @ref %></span>
+    </h1>
+
+    <%# Filter form — GET, auto-submits when date range changes %>
+    <%= form_with url: repo_commits_path(params[:owner], params[:repo_path], @ref),
+                  method: :get, local: true,
+                  class: 'flex items-center gap-2' do |f| %>
+
+      <%# Author filter dropdown (navigates directly, not via form) %>
+      <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#hide">
+        <% author_active = @author.present? %>
+        <button type="button"
+                data-action="click->dropdown#toggle"
+                class="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white hover:bg-gray-50 transition-colors <%= author_active ? 'border-blue-500 text-blue-600' : 'text-gray-700' %>">
+          <%= remix_icon(:user, extra_class: 'text-base leading-none') %>
+          <span><%= author_active ? @author : t('repos.commits.all_users') %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-base leading-none') %>
+        </button>
+
+        <div data-dropdown-target="menu"
+             data-controller="list-filter"
+             class="hidden absolute right-0 z-30 mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+
+          <div class="px-3 py-2 border-b border-gray-100">
+            <div class="relative">
+              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs') %>
+              <input type="text"
+                     placeholder="<%= t('repos.commits.find_user') %>"
+                     class="w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
+                     data-list-filter-target="input"
+                     data-action="input->list-filter#filter"
+                     autocomplete="off">
+            </div>
+          </div>
+
+          <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50"
+              data-list-filter-target="list">
+            <% @contributors.each do |c| %>
+              <li>
+                <%= link_to url_for(request.query_parameters.merge(author: c[:name], page: nil).compact),
+                      class: "flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 text-sm #{@author == c[:name] ? 'font-semibold' : ''}" do %>
+                  <% user = @commit_users_by_email[c[:email]] %>
+                  <% if user %>
+                    <%= render 'shared/avatar', subject: user, size: :sm, extra_class: 'w-5 h-5' %>
+                  <% else %>
+                    <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
+                      <%= c[:name].to_s[0]&.upcase %>
+                    </span>
+                  <% end %>
+                  <span class="truncate"><%= c[:name] %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+
+          <div class="border-t border-gray-100 px-3 py-2 text-center">
+            <%= link_to t('repos.commits.view_all_users'),
+                  url_for(request.query_parameters.except('author', 'page')),
+                  class: 'text-xs text-[#0969da] hover:underline' %>
+          </div>
+        </div>
+      </div>
+
+      <%# Preserve author param inside form %>
+      <%= f.hidden_field :author, value: @author if @author.present? %>
+
+      <%# Date range picker — flatpickr-powered shared component %>
+      <%= render 'shared/date_range_picker',
+                 since: @since,
+                 until: @until %>
+
+    <% end %>
+  </div>
+
+  <%# ── Commit list ─────────────────────────────────────────────── %>
+  <% if @commits.blank? %>
+    <%= render 'shared/empty_state',
+               title: t('repos.commits.no_commits'),
+               description: t('repos.commits.no_commits_desc') %>
+  <% else %>
+    <%# Group commits by date %>
+    <% grouped = @commits.group_by { |c| c.committed_date&.to_date } %>
+    <div class="space-y-6">
+      <% grouped.each do |date, day_commits| %>
+        <div>
+          <%# Date header %>
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-2">
+            <%= remix_icon(:calendar) %>
+            <%= date ? t('repos.commits.commits_on', date: l(date, format: :long)) : t('repos.commits.unknown_date') %>
+          </h2>
+
+          <div class="border border-gray-200 rounded-lg divide-y divide-gray-100 bg-white">
+            <% day_commits.each do |commit| %>
+              <div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
+
+                <%# Author avatar — use system user if email matches, else show initial %>
+                <% author_user = @commit_users_by_email[commit.author_email] %>
+                <% if author_user %>
+                  <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-6 h-6' %>
+                <% else %>
+                  <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
+                    <%= commit.author_name.to_s[0]&.upcase %>
+                  </span>
+                <% end %>
+
+                <%# Message + author info %>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-gray-900 truncate">
+                    <%= commit.title %>
+                  </p>
+                  <p class="text-xs text-gray-500 mt-0.5">
+                    <%= commit.author_name %>
+                    <%= t('repos.commits.committed_at',
+                          time: l(commit.committed_date, format: :short)) if commit.committed_date %>
+                  </p>
+                </div>
+
+                <%# Merge badge %>
+                <% if commit.merge_commit? %>
+                  <span class="flex-shrink-0 text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
+                    <%= t('repos.commits.merge') %>
+                  </span>
+                <% end %>
+
+                <%# SHA chip + copy %>
+                <div class="flex items-center gap-1 flex-shrink-0"
+                     data-controller="clipboard"
+                     data-clipboard-text-value="<%= commit.id.to_s.strip %>">
+                  <code class="text-xs font-mono text-[#0969da] bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded">
+                    <%= commit.short_id %>
+                  </code>
+                  <button type="button"
+                          class="relative text-gray-400 hover:text-gray-700 transition-colors p-1 leading-none"
+                          data-action="click->clipboard#copy">
+                    <%= remix_icon(:copy, extra_class: 'text-sm leading-none') %>
+                    <span data-clipboard-target="label"
+                          class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                                 whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white
+                                 opacity-0 transition-opacity duration-150 z-50">Copied</span>
+                  </button>
+                </div>
+
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Pagination — preserve filter params across page navigation %>
+    <%= render 'shared/pagination',
+               current_page: @page,
+               total_pages:  @total_pages,
+               options:      request.query_parameters.except('page') %>
+  <% end %>
+
+</div>
