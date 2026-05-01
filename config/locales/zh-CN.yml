@@ -143,6 +143,20 @@ zh-CN:
       no_results: 未找到匹配页面。
       content_matches: 内容匹配
   home:
+    repos_list:
+      find_placeholder: 搜索仓库…
+      new: 新建
+      empty: 未找到仓库。
+      updated: "更新于"
+      type:
+        all: 类型
+        public: 公开
+        private: 私有
+        internal: 内部
+      sort:
+        updated: 最近更新
+        name: 名称
+        stars: Stars
     dashboard:
       feed:
         action_verb:

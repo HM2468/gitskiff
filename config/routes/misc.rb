@@ -14,6 +14,7 @@ root to: 'home#index'
     get '/dashboard/tickets',       to: 'home#dashboard_tickets'
     get '/dashboard/teams',         to: 'home#dashboard_teams'
     get '/dashboard/events',        to: 'home#dashboard_events'
+    get '/dashboard/repos_list',    to: 'home#dashboard_repos_list'
   end
 
   get '/500', to: 'home#error_500'

@@ -143,6 +143,20 @@ en:
       no_results: No pages found.
       content_matches: Content matches
   home:
+    repos_list:
+      find_placeholder: Find a repository...
+      new: New
+      empty: No repositories found.
+      updated: "Updated"
+      type:
+        all: Type
+        public: Public
+        private: Private
+        internal: Internal
+      sort:
+        updated: Last updated
+        name: Name
+        stars: Stars
     dashboard:
       feed:
         action_verb:

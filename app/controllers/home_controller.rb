@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class HomeController < ApplicationController
-  DASHBOARD_ACTIONS = %i[dashboard dashboard_repos dashboard_pull_requests dashboard_tickets dashboard_teams dashboard_events].freeze
+  DASHBOARD_ACTIONS = %i[dashboard dashboard_repos dashboard_pull_requests dashboard_tickets dashboard_teams dashboard_events dashboard_repos_list].freeze
   before_action :authenticate_user!, only: DASHBOARD_ACTIONS
   layout 'dashboard', only: [ :dashboard ]
 
@@ -64,6 +64,34 @@ class HomeController < ApplicationController
     @events = EventSerializer.new(events, params: { current_user: })
                                                .as_json.map(&:deep_symbolize_keys)
     render 'events/list', layout: false
+  end
+
+  def dashboard_repos_list
+    @q     = params[:q].to_s.strip
+    @sort  = params[:sort].presence || 'updated'
+    @type  = params[:type].presence || 'all'
+
+    repos = current_user.repos
+                        .joins(:namespace).readonly(false)
+                        .includes(namespace: [ :team ], lang: [])
+
+    repos = repos.where("repos.name ILIKE :q OR repos.path ILIKE :q", q: "%#{@q}%") if @q.present?
+
+    repos = case @type
+            when 'public'   then repos.where(visibility: 'public')
+            when 'private'  then repos.where(visibility: 'private')
+            when 'internal' then repos.where(visibility: 'internal')
+            else repos
+            end
+
+    repos = case @sort
+            when 'name'    then repos.reorder('repos.name asc')
+            when 'stars'   then repos.reorder('repos.star_count desc nulls last')
+            else                repos.reorder('repos.updated_at desc nulls last')
+            end
+
+    @repos = repos.page(params[:page] || 1).per(20)
+    render 'home/repos_list', layout: false
   end
 
   def error_400
