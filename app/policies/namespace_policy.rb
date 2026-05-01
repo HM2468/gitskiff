@@ -7,14 +7,18 @@ class NamespacePolicy < ApplicationPolicy
   end
 
 
-  def create_repo!
+  def create_repo?
     case @namespace.type
     when 'Team'
       team = Team.find_by_id(@namespace.id)
-      TeamPolicy.new(@user, team).create_repo!
+      TeamPolicy.new(@user, team).create_repo?
     else
       @namespace.owner_id == @user.id
     end
+  end
+
+  def create_repo!
+    create_repo?
   end
 
   def method_missing(method_name, *args)

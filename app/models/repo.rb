@@ -1411,12 +1411,12 @@ class Repo < ActiveRecord::Base
   end
 
   def self.cache_total_count(_total_count_)
-    Rails.cache.setex('_repo_total_count_', 48.hour, _total_count_)
+    Rails.cache.write('_repo_total_count_', _total_count_, expires_in: 48.hours)
     _total_count_
   end
 
   def self.incr_total_count
-    Rails.cache.incr('_repo_total_count_')
+    Rails.cache.increment('_repo_total_count_')
   end
 
   def self.url_to_repo(path_with_namespace)

@@ -44,8 +44,10 @@ class ReposController < RepoResourceController
 
   # POST /repos
   def create
+    rp = repo_params.to_h
+    rp[:name] = rp[:path] if rp[:name].blank?
     svc_params = {
-      repo:       repo_params.to_h,
+      repo:       rp,
       readme:     params[:readme].present? ? '1' : nil,
       ignore:     params[:ignore].presence,
       getlocal:   I18n.locale.to_s
