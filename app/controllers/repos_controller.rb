@@ -54,6 +54,7 @@ class ReposController < RepoResourceController
     if @repo.persisted?
       redirect_to repo_path(@repo.namespace.path, @repo.path)
     else
+      flash.now[:alert] = @repo.errors[:base].first if @repo.errors[:base].any?
       @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
       @gitignore_options = Repo::GIT_INGORE_LANGUAGE
       render :new, status: :unprocessable_entity
