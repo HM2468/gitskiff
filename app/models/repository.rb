@@ -302,8 +302,9 @@ class Repository
   end
 
   def contributors(commit_id = nil)
+    return [] if empty?
     stats(commit_id).authors
-  rescue Gitskiff::Git::Repository::InvalidRef
+  rescue Gitskiff::Git::Repository::InvalidRef, ArgumentError
     []
   end
 

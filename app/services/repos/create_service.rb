@@ -220,13 +220,18 @@ module Repos
     end
 
     def create_git_repo_with_retry!
-      ex_origin = nil
+      # Remove any stale git repository at the same disk path before creating,
+      # since Gitaly silently reuses an existing path without resetting it.
+      if @repo.repository.exists?
+        @repo.repository.raw_repository.remove
+        @repo.reload_repository
+      end
 
-      3.times do |count|
+      ex_origin = nil
+      3.times do
         @repo.repository.create_repository(@repo.get_initial_branch)
         return
       rescue => ex
-        # use sentry here
         ex_origin = ex
       end
 
