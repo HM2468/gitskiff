@@ -39,7 +39,7 @@ class ReposController < RepoResourceController
 
     @repos = repos.page(params[:page] || 1).per(20)
 
-    if request.xhr?
+    if request.headers['X-Repos-List-Partial'] == '1'
       render partial: 'repos/repos_list_items', locals: { repos: @repos }
     else
       render template: 'repos/repos_list', layout: false

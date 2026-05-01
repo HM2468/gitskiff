@@ -149,7 +149,7 @@ zh-CN:
       empty: 未找到仓库。
       updated: "更新于"
       type:
-        all: 类型
+        all: 全部
         public: 公开
         private: 私有
         internal: 内部

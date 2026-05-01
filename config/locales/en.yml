@@ -149,7 +149,7 @@ en:
       empty: No repositories found.
       updated: "Updated"
       type:
-        all: Type
+        all: All
         public: Public
         private: Private
         internal: Internal
