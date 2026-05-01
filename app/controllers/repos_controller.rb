@@ -44,12 +44,13 @@ class ReposController < RepoResourceController
 
   # POST /repos
   def create
-    service_params = repo_params.to_h.merge(
-      readme:    params[:readme].present? ? '1' : nil,
-      ignore:    params[:ignore].presence
-    ).compact
-    service = Repos::CreateService.new(current_user, { repo: service_params })
-    @repo = service.create
+    svc_params = {
+      repo:       repo_params.to_h,
+      readme:     params[:readme].present? ? '1' : nil,
+      ignore:     params[:ignore].presence,
+      getlocal:   I18n.locale.to_s
+    }.compact
+    @repo = Repos::CreateService.new(current_user, svc_params).create
     if @repo.persisted?
       redirect_to repo_path(@repo.namespace.path, @repo.path)
     else

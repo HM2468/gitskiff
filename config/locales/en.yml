@@ -284,6 +284,11 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   repos:
+    errors:
+      namespace_not_found: Namespace not found or you do not have access.
+      no_create_permission: You do not have permission to create a repository in this namespace.
+      path_taken: Repository path already exists (case-insensitive).
+      name_taken: Repository name already exists (case-insensitive).
     new:
       title: Create a new repository
       subtitle: "Repositories contain a project's files and version history."

@@ -52,7 +52,6 @@ module Repos
           add_member
         end
         init_repo
-        update_statistic
       end
 
       @repo
@@ -64,7 +63,7 @@ module Repos
       create_git_repo_with_retry!
       @repo.reload_repository
       create_repo
-    rescue => ex
+    rescue StandardError => ex
       Gitskiff::AppLogger.error("#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}")
     end
 
@@ -98,12 +97,14 @@ module Repos
     end
 
     def init_label
-      if @repo.labels.count == 0
-        # create default tickets's label
-        Label::DEFAULT_LABEL.values.each do |default_label|
-          @repo.labels.create(name: default_label[:name], color: default_label[:color])
-        end
+      return if @repo.labels.exists?
+
+      now = Time.current
+      rows = Label::DEFAULT_LABEL.values.map do |lbl|
+        { repo_id: @repo.id, name: lbl[:name], color: lbl[:color],
+          created_at: now, updated_at: now }
       end
+      Label.insert_all(rows)
     end
 
     def set_contest
@@ -117,35 +118,38 @@ module Repos
     end
 
     def invalid_namespace
-      namespace_path = params[:repo][:namespace_path] || current_user.namespace.path
+      namespace_path = params[:repo][:namespace_path].presence || current_user.namespace&.complete_path
       namespace = Namespace.find_by(complete_path: namespace_path)
 
-      if namespace.nil?
-          @repo.errors.add(:namespace_path, ('Repository namespace: %{namespace_path} does not exist, please modify the repository namespace.' % { namespace_path: }))
-          return
+      unless namespace
+        @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
+        return
       end
 
       if @team.present? && namespace.team_id != @team.id
         if Watchdog.feature_enabled?(:repo, :personal_namespace)
-          @repo.errors.add(:namespace_path, ('Repository namespace: %{namespace_path} does not exist, please modify the repository namespace.' % { namespace_path: })) && return unless @team.member(namespace.owner).present?
+          unless @team.member(namespace.owner).present?
+            @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
+            return
+          end
         else
-          @repo.errors.add(:namespace_path, ('Repository namespace: %{namespace_path} does not exist, please modify the repository namespace.' % { namespace_path: }))
+          @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
           return
         end
       end
 
       unless allowed_namespace?(current_user, namespace)
-        @repo.errors.add(:namespace_path, ('You do not have permission to create a repository in namespace: %{namespace_path}. Please modify the repository namespace.' % { namespace_path: }))
+        @repo.errors.add(:base, I18n.t('repos.errors.no_create_permission'))
         return
       end
 
       if Repo.exists_same_path_with_namespace?(namespace.id, params[:repo][:path])
-        @repo.errors.add(:base, 'An identical address repository already exists (case insensitive)')
+        @repo.errors.add(:path, I18n.t('repos.errors.path_taken'))
         return
       end
 
       if Repo.exists_same_path_with_name?(namespace.id, params[:repo][:name])
-        @repo.errors.add(:base, 'A repository with the same name already exists (case insensitive)')
+        @repo.errors.add(:name, I18n.t('repos.errors.name_taken'))
         return
       end
 
@@ -248,8 +252,8 @@ module Repos
 
       @repo.discover_default_branch
       gitskiff_flow_init
-    rescue Exception => ex
-      Gitskiff::AppLogger.error "##{Time.now}# create_service.rb ##{@repo.path_with_namespace}#, create, get files: ignore, error:#{ex.message}"
+    rescue StandardError => ex
+      Gitskiff::AppLogger.error("#{self.class.name}##{__method__} [#{@repo.path_with_namespace}]: #{ex.class}: #{ex.message}")
     end
 
     def repo_langage_tag
@@ -267,14 +271,6 @@ module Repos
 
     def allowed_namespace?(user, namespace)
       user.can?(:create_repo, namespace)
-    end
-
-    def update_statistic
-      if @repo.in_team? && !@repo.empty_repo?
-        date = @repo.created_at.to_s(:date_consec)
-        RepoStatistic.commit_statistics_add(@repo.team_id, @repo.id, date)
-        UserStatistic.commit_statistics_add(@repo.team_id, @repo.creator_id, @repo.id, date)
-      end
     end
 
     def gitskiff_flow_init
@@ -312,12 +308,11 @@ module Repos
     end
 
     def add_readme
-      return unless [ 1, 2 ].include?(params[:readme].to_i)
-      if params[:readme].to_i == 1
-        lang = params[:getlocal] == 'en' ? 'zh-CN' : params[:getlocal]
-        @actions << { action: :create, file_path: 'README.md', content: @repo.init_readme_content(lang) }
-        @actions << { action: :create, file_path: 'README.en.md', content: @repo.init_readme_content('en') }
-      elsif params[:readme].to_i == 2
+      case params[:readme].to_i
+      when 1
+        @actions << { action: :create, file_path: 'README.md',
+                      content: @repo.init_readme_content(params[:getlocal].presence || I18n.locale.to_s) }
+      when 2
         @actions << { action: :create, file_path: 'README.md', content: @repo.init_team_readme_content }
       end
     end

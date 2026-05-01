@@ -284,6 +284,11 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       title: SSH 密钥
   repos:
+    errors:
+      namespace_not_found: 命名空间不存在或无权访问。
+      no_create_permission: 您没有在该命名空间下创建仓库的权限。
+      path_taken: 仓库路径已存在（不区分大小写）。
+      name_taken: 仓库名称已存在（不区分大小写）。
     new:
       title: 新建仓库
       subtitle: 仓库包含项目的文件和版本历史。
