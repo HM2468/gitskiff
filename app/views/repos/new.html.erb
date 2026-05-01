@@ -5,7 +5,7 @@
   <div class="mb-8">
     <h1 class="text-2xl font-bold text-gray-900 mb-1"><%= t('repos.new.title') %></h1>
     <p class="text-sm text-gray-500"><%= t('repos.new.subtitle') %></p>
-    <p class="text-sm text-gray-400 italic mt-0.5"><%= t('repos.new.required_hint') %></p>
+    <p class="text-sm text-gray-400 italic mt-0.5"><%= t('repos.new.required_hint_html') %></p>
   </div>
 
   <%= form_with model: @repo, url: repos_path, method: :post,

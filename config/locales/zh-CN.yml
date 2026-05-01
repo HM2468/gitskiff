@@ -287,7 +287,7 @@ zh-CN:
     new:
       title: 新建仓库
       subtitle: 仓库包含项目的文件和版本历史。
-      required_hint: 标有星号（*）的字段为必填项。
+      required_hint_html: '标有星号（<span class="text-red-500">*</span>）的字段为必填项。'
       section_general: 基本信息
       section_configuration: 配置
       owner: 归属

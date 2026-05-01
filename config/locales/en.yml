@@ -287,7 +287,7 @@ en:
     new:
       title: Create a new repository
       subtitle: "Repositories contain a project's files and version history."
-      required_hint: "Required fields are marked with an asterisk (*)."
+      required_hint_html: 'Required fields are marked with an asterisk (<span class="text-red-500">*</span>).'
       section_general: General
       section_configuration: Configuration
       owner: Owner
