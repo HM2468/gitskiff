@@ -18,26 +18,7 @@ class ReposController < RepoResourceController
     @sort = params[:sort].presence || 'updated'
     @type = params[:type].presence || 'all'
 
-    repos = current_user.repos
-                        .joins(:namespace).readonly(false)
-                        .includes(namespace: [ :team ], lang: [])
-
-    repos = repos.where("repos.name ILIKE :q OR repos.path ILIKE :q", q: "%#{@q}%") if @q.present?
-
-    repos = case @type
-            when 'public'   then repos.where(visibility: 'public')
-            when 'private'  then repos.where(visibility: 'private')
-            when 'internal' then repos.where(visibility: 'internal')
-            else repos
-            end
-
-    repos = case @sort
-            when 'name'  then repos.reorder('repos.name asc')
-            when 'stars' then repos.reorder('repos.stars_count desc nulls last')
-            else              repos.reorder('repos.updated_at desc nulls last')
-            end
-
-    @repos = repos.page(params[:page] || 1).per(20)
+    @repos = Repos::ListService.new(current_user, nil, params).execute
 
     if request.headers['X-Repos-List-Partial'] == '1'
       render partial: 'repos/repos_list_items', locals: { repos: @repos }
