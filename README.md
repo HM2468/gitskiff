@@ -1,7 +1,8 @@
 # Gitskiff
 
+A Git hosting platform deeply customized from an early open-source GitLab base, providing repository management, ticket tracking, pull requests, team management, CI/CD and full DevOps functionality.
 
-**Pure API backend — no frontend.** All responses are JSON. There are no views, assets, or JavaScript bundles.
+**Version**: 5.3.3
 
 ---
 
@@ -9,13 +10,14 @@
 
 | | |
 |---|---|
-| Language | Ruby 4.0.2 (RVM) |
-| Framework | Rails 8.1.3 |
+| Language | Ruby **4.0.2** (RVM) |
+| Framework | Rails **8.1.3** |
 | Database | PostgreSQL 14 |
 | Cache / Queue | Redis + Sidekiq |
 | Git backend | Gitaly (vendored at `vendor/gems/gitaly`) |
 | Auth | Devise + Doorkeeper (OAuth2) |
-| API serialization | Alba 3.x (v2 API) + grape-entity (v3/v4/v5) |
+| API serialization | Alba 3.x (v2 API) |
+| Frontend | Rails Views + Turbo + Stimulus (rewrite in progress) |
 
 ---
 
@@ -87,7 +89,9 @@ RAILS_ENV=development bundle exec rake sidekiq:start
 
 | File | Purpose |
 |------|---------|
-| `config/gitskiff.yml` | Main app config (host, mail, Gitaly, etc.) |
+| `config/settings.yml` | Main app config (host, mail, Gitaly, etc.; sensitive values injected via ENV) |
+| `config/gitskiff.yml` | Gitskiff-specific config (host, protocol, gitignore path, etc.) |
+| `.env.example` | Environment variable template — copy to `.env` and fill in local values |
 | `config/database.yml` | PostgreSQL connection |
 | `config/redis.sidekiq.yml` | Redis connection for Sidekiq |
 | `config/access_secret_key.yml` | API auth keys |
@@ -97,13 +101,23 @@ RAILS_ENV=development bundle exec rake sidekiq:start
 
 ## API Structure
 
+All legacy Grape API (v2/v3/v4/v5/teams under `app/api/`) has been **fully removed**. The grape gem is gone. Old implementations are archived in `doc/api-old/` for business logic reference only — they are not runnable.
+
 | Namespace | Description |
 |-----------|-------------|
-| `/api/v2/*` | Lean REST API — Alba serializers, primary development target |
-| `/api/v3/*` | Legacy compatible API — grape-entity |
-| `/api/v4/*` | Internal API |
-| `/teams/*` | Enterprise API (team_v1) |
+| `/api/v2/*` | Current REST API — Rails controllers, Alba 3.x serializers |
 | `/internal/v1/*` | Gitaly internal API |
+
+### Current v2 endpoints (`app/controllers/api/v2/`)
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/v2/user` | Current user info |
+| `GET /api/v2/user/teams` | Teams the user belongs to (paginated) |
+| `GET /api/v2/user/repos` | User repositories (filterable by type/visibility/affiliation) |
+| `GET /api/v2/user/tickets` | User tickets (with status counts) |
+| `GET /api/v2/user/pull_requests` | User pull requests (with status counts) |
+| `GET /api/v2/user/events` | User activity events |
 
 ---
 
@@ -113,76 +127,72 @@ PostgreSQL 14. Schema version: `2026_04_12_000000` (187 tables).
 
 Default connection: `postgres@127.0.0.1:5432`, database `gitskiff_dev`.
 
-### Load schema from scratch
-
 ```shell
 rails db:create
 rails db:schema:load
 ```
 
-### Import development data (from SQL dump)
+---
 
-```shell
-ruby db/mysql_to_pg.rb --import
-```
+## Frontend
 
-Options:
+The frontend is being **fully rewritten** using Rails 8 Turbo + Stimulus. The old frontend has been deleted.
 
-```
---input  FILE   Input SQL dump (default: db/sample.sql)
---output FILE   Converted PG SQL output (default: db/gitskiff_dev_pg.sql)
---import        Run import after conversion
---db     NAME   Target database (default: gitskiff_dev)
---user   NAME   PostgreSQL user (default: postgres)
---host   HOST   PostgreSQL host (default: 127.0.0.1)
---port   PORT   PostgreSQL port (default: 5432)
-```
+| Path | Purpose |
+|------|---------|
+| `app/views/` | ERB templates |
+| `app/javascript/application.js` | JS entrypoint (Importmap) |
+| `config/importmap.rb` | Importmap pin configuration |
+| `vendor/javascript/` | Vendored JS libraries |
 
-### Reset and reimport
-
-```shell
-psql -U postgres -c "DROP DATABASE IF EXISTS gitskiff_dev; CREATE DATABASE gitskiff_dev;"
-rails db:schema:load
-ruby db/mysql_to_pg.rb --import
-```
 
 ---
 
-## i18n
+## Coding Conventions
 
-Locale files live in `config/locales/`. The [`i18n-tasks`](https://github.com/glebm/i18n-tasks) gem (development only) helps maintain them.
+### Comments
 
-### Sort locale files alphabetically
+All code comments (`#`, `//`, `<%# %>`) must be written in **English**. No Chinese comments.
+
+### i18n
+
+All user-facing text in views (buttons, labels, hints, error messages) must use `t('...')` / `I18n.t('...')`. Never hardcode display strings. Keep both `config/locales/en.yml` and `config/locales/zh-CN.yml` in sync.
 
 ```shell
+# Sort locale files after editing
 bundle exec i18n-tasks normalize
-```
 
-This sorts all keys alphabetically and reformats every locale file in place. Run it after adding or editing translation keys to keep files consistent.
-
-### Find missing translations
-
-```shell
+# Find missing translations
 bundle exec i18n-tasks missing
-```
 
-Lists keys that exist in one locale but are absent in another.
-
-### Find unused keys
-
-```shell
+# Find unused keys
 bundle exec i18n-tasks unused
 ```
 
-Lists translation keys that are defined in locale files but never referenced in the codebase.
+### Icons
 
-### Check interpolation consistency
+All icons must go through the `remix_icon` helper — **never** write `<i class="ri-*">` directly in views.
 
-```shell
-bundle exec i18n-tasks check-consistent-interpolations
+**Step 1** — register a semantic key in `app/helpers/ui_icons_helper.rb`:
+
+```ruby
+REMIX_ICONS = {
+  repo:   'ri-git-repository-line',
+  branch: 'ri-git-branch-line',
+  close:  'ri-close-line',
+  # ...
+}.freeze
 ```
 
-Reports keys where the set of interpolation variables (e.g. `%{name}`) differs between locales.
+**Step 2** — use in views:
+
+```erb
+<%= remix_icon(:repo) %>
+<%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0') %>
+<%= remix_icon(:check, extra_class: 'text-sm', data: { target: 'checkIcon' }) %>
+```
+
+Before adding a new key, check whether a semantically similar key already exists.
 
 ---
 
@@ -192,24 +202,7 @@ Reports keys where the set of interpolation variables (e.g. `%{name}`) differs b
 
 ---
 
-## Renaming (gitkiff/gitlab → gitskiff)
+## Permissions
 
-A migration script handles renaming all `gitkiff`/`gitlab` references to `gitskiff`:
+Controllers and API use [Pundit](https://github.com/varvet/pundit) policies (`app/policies/`).
 
-```shell
-# Dry run (preview only)
-python3 scripts/rename_gitkiff_and_gitlab_to_gitskiff.py
-
-# Apply
-python3 scripts/rename_gitkiff_and_gitlab_to_gitskiff.py --apply
-```
-
-The script skips `scripts/` and `db/migrate/`, merges `lib/gitlab/` into `lib/gitskiff/`, restores tracked deleted files from git, and creates `config/gitskiff.yml` from the example.
-
-After running, manually update the nested YAML key in `config/gitskiff.yml`:
-
-```yaml
-development:
-  gitskiff:   # must be "gitskiff", not "gitlab"
-    host: ...
-```
