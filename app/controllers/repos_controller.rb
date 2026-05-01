@@ -14,18 +14,24 @@ class ReposController < RepoResourceController
 
   # GET /repos/new
   def new
-    @repo = Repo.new
+    @repo = Repo.new(visibility: 'private')
     @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
+    @gitignore_options = Repo::GIT_INGORE_LANGUAGE
   end
 
   # POST /repos
   def create
-    service = Repos::CreateService.new(current_user, { repo: repo_params.to_h })
+    service_params = repo_params.to_h.merge(
+      readme:    params[:readme].present? ? '1' : nil,
+      ignore:    params[:ignore].presence
+    ).compact
+    service = Repos::CreateService.new(current_user, { repo: service_params })
     @repo = service.create
     if @repo.persisted?
       redirect_to repo_path(@repo.namespace.path, @repo.path)
     else
       @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
+      @gitignore_options = Repo::GIT_INGORE_LANGUAGE
       render :new, status: :unprocessable_entity
     end
   end
@@ -242,7 +248,7 @@ class ReposController < RepoResourceController
 
   def repo_params
     params.require(:repo).permit(:name, :path, :description, :visibility, :namespace_id,
-                                 :initialize_with_readme, :default_branch)
+                                 :namespace_path, :initialize_with_readme, :default_branch)
   end
 
   def load_repo

@@ -286,18 +286,33 @@ zh-CN:
   repos:
     new:
       title: 新建仓库
-      name: 仓库名称
+      subtitle: 仓库包含项目的文件和版本历史。
+      required_hint: 标有星号（*）的字段为必填项。
+      section_general: 基本信息
+      section_configuration: 配置
+      owner: 归属
+      name: 仓库名称 *
+      name_hint: 好的仓库名称简短易记。
       name_placeholder: 例如 my-project
       path: 仓库路径
       path_placeholder: 例如 my-project
       path_hint: 用于 URL，只能包含字母、数字、下划线、连字符和点。
       description: 描述
       description_placeholder: 简短描述（可选）
-      visibility: 可见性
+      description_count: "%{count} / 350 字符"
+      visibility: 可见性 *
+      visibility_hint: 选择谁可以查看和提交到此仓库
       public: 公开
       public_hint: 所有人均可查看该仓库。
       private: 私有
       private_hint: 仅您和协作者可访问。
+      internal: 内部
+      internal_hint: 仅您的组织成员可查看该仓库。
+      add_readme: 添加 README
+      add_readme_hint: README 可用于对仓库进行详细描述。
+      add_gitignore: 添加 .gitignore
+      add_gitignore_hint: .gitignore 告诉 git 哪些文件不需要跟踪。
+      gitignore_none: 不使用 .gitignore
       submit: 创建仓库
       cancel: 取消
     commits:

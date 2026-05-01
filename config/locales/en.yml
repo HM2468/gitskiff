@@ -286,18 +286,33 @@ en:
   repos:
     new:
       title: Create a new repository
-      name: Repository name
+      subtitle: "Repositories contain a project's files and version history."
+      required_hint: "Required fields are marked with an asterisk (*)."
+      section_general: General
+      section_configuration: Configuration
+      owner: Owner
+      name: Repository name *
+      name_hint: Great repository names are short and memorable.
       name_placeholder: e.g. my-project
       path: Repository path
       path_placeholder: e.g. my-project
       path_hint: Used in the URL. Only letters, numbers, underscores, hyphens and dots.
       description: Description
       description_placeholder: Short description (optional)
-      visibility: Visibility
+      description_count: "%{count} / 350 characters"
+      visibility: Choose visibility *
+      visibility_hint: Choose who can see and commit to this repository
       public: Public
       public_hint: Anyone can see this repository.
       private: Private
       private_hint: Only you and collaborators can access.
+      internal: Internal
+      internal_hint: Only members of your organization can see this repository.
+      add_readme: Add README
+      add_readme_hint: READMEs can be used as longer descriptions.
+      add_gitignore: Add .gitignore
+      add_gitignore_hint: ".gitignore tells git which files not to track."
+      gitignore_none: No .gitignore
       submit: Create repository
       cancel: Cancel
     commits:

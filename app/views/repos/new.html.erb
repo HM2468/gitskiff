@@ -1,54 +1,188 @@
 <%# app/views/repos/new.html.erb %>
-<div class="container mx-auto px-4 py-8 max-w-2xl">
-  <h1 class="text-2xl font-bold text-gray-900 mb-6"><%= t('repos.new.title') %></h1>
+<div class="max-w-3xl mx-auto px-4 py-10">
 
-  <%= form_with model: @repo, url: repos_path, method: :post do |f| %>
-    <div class="space-y-5 bg-white border border-gray-200 rounded-xl p-6">
-      <%= ui_input(:name, f: f,
-                   label: t('repos.new.name'),
-                   placeholder: t('repos.new.name_placeholder'),
-                   required: true,
-                   error: @repo.errors[:name].first) %>
+  <%# Page header %>
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-1"><%= t('repos.new.title') %></h1>
+    <p class="text-sm text-gray-500"><%= t('repos.new.subtitle') %></p>
+    <p class="text-sm text-gray-400 italic mt-0.5"><%= t('repos.new.required_hint') %></p>
+  </div>
 
-      <%= ui_input(:path, f: f,
-                   label: t('repos.new.path'),
-                   placeholder: t('repos.new.path_placeholder'),
-                   hint: t('repos.new.path_hint'),
-                   error: @repo.errors[:path].first) %>
+  <%= form_with model: @repo, url: repos_path, method: :post,
+                data: { controller: 'new-repo' } do |f| %>
 
-      <%= ui_textarea(:description, f: f,
-                      label: t('repos.new.description'),
-                      placeholder: t('repos.new.description_placeholder'),
-                      rows: 3) %>
+    <%# ── Section 1: General ── %>
+    <div class="flex gap-6 mb-8">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>
+      <div class="flex-1">
+        <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('repos.new.section_general') %></h2>
 
-      <div>
-        <label class="form-label"><%= t('repos.new.visibility') %></label>
-        <div class="space-y-2 mt-1">
-          <label class="flex items-center gap-2 cursor-pointer">
-            <%= f.radio_button :visibility, 'public', class: 'accent-sky-600' %>
-            <span class="text-sm font-medium text-gray-700"><%= t('repos.new.public') %></span>
-            <span class="text-xs text-gray-400"><%= t('repos.new.public_hint') %></span>
-          </label>
-          <label class="flex items-center gap-2 cursor-pointer">
-            <%= f.radio_button :visibility, 'private', class: 'accent-sky-600', checked: true %>
-            <span class="text-sm font-medium text-gray-700"><%= t('repos.new.private') %></span>
-            <span class="text-xs text-gray-400"><%= t('repos.new.private_hint') %></span>
-          </label>
+        <%# Owner / name row %>
+        <div class="flex items-end gap-2 mb-1">
+          <%# Owner dropdown %>
+          <div class="flex-shrink-0">
+            <label class="form-label"><%= t('repos.new.owner') %></label>
+            <div class="relative" data-controller="dropdown">
+              <button type="button"
+                      data-action="click->dropdown#toggle"
+                      class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white hover:bg-gray-50 transition-colors text-sm h-[38px]">
+                <%= render 'shared/avatar', subject: current_user, size: :sm %>
+                <span class="font-medium text-gray-800"><%= current_user.username %></span>
+                <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+              </button>
+              <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-56">
+                <% @namespaces.each do |ns| %>
+                  <button type="button"
+                          class="<%= dropdown_item_class %> w-full text-left"
+                          data-action="click->new-repo#selectNamespace"
+                          data-namespace-path="<%= ns.complete_path %>"
+                          data-namespace-name="<%= ns.name.presence || ns.path %>">
+                    <%= remix_icon(:repo, extra_class: 'text-gray-400') %>
+                    <%= ns.name.presence || ns.path %>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+            <%= f.hidden_field :namespace_path, value: current_user.namespace&.complete_path,
+                                               data: { 'new-repo-target': 'namespacePath' } %>
+          </div>
+
+          <span class="text-gray-400 text-xl mb-2">/</span>
+
+          <%# Repository name %>
+          <div class="flex-1">
+            <label class="form-label"><%= t('repos.new.name') %></label>
+            <%= f.text_field :path,
+                  placeholder: t('repos.new.name_placeholder'),
+                  required: true,
+                  autocomplete: 'off',
+                  data: { action: 'input->new-repo#syncName', 'new-repo-target': 'pathInput' },
+                  class: "form-input #{@repo.errors[:path].any? ? 'form-input-error' : ''}" %>
+          </div>
         </div>
+
+        <% if @repo.errors[:path].any? %>
+          <p class="form-error-msg mt-1"><%= @repo.errors[:path].first %></p>
+        <% end %>
+        <p class="text-xs text-gray-400 mt-1.5"><%= t('repos.new.name_hint') %></p>
+
+        <%# Description %>
+        <div class="mt-5">
+          <label class="form-label"><%= t('repos.new.description') %></label>
+          <%= f.text_area :description,
+                rows: 2,
+                maxlength: 350,
+                placeholder: t('repos.new.description_placeholder'),
+                data: { action: 'input->new-repo#countDesc', 'new-repo-target': 'descInput' },
+                class: 'form-textarea' %>
+          <p class="text-xs text-gray-400 mt-1" data-new-repo-target="descCount">
+            <%= t('repos.new.description_count', count: @repo.description.to_s.length) %>
+          </p>
+        </div>
+
+        <% if @repo.errors[:base].any? %>
+          <div class="mt-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <% @repo.errors[:base].each do |msg| %>
+              <p><%= msg %></p>
+            <% end %>
+          </div>
+        <% end %>
       </div>
+    </div>
 
-      <% if @repo.errors[:base].any? %>
-        <div class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          <% @repo.errors[:base].each do |msg| %>
-            <p><%= msg %></p>
-          <% end %>
+    <%# ── Section 2: Configuration ── %>
+    <div class="flex gap-6 mb-8">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">2</div>
+      <div class="flex-1 space-y-3">
+        <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('repos.new.section_configuration') %></h2>
+
+        <%# Visibility %>
+        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility') %></p>
+            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
+          </div>
+          <div class="relative flex-shrink-0" data-controller="dropdown">
+            <button type="button"
+                    data-action="click->dropdown#toggle"
+                    class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm"
+                    data-new-repo-target="visibilityBtn">
+              <%= remix_icon(:repo, extra_class: 'text-gray-500') %>
+              <span data-new-repo-target="visibilityLabel">
+                <%= t("repos.new.#{@repo.visibility.presence || 'private'}") %>
+              </span>
+              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+            </button>
+            <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
+              <% %w[public private internal].each do |v| %>
+                <button type="button"
+                        class="<%= dropdown_item_class %> w-full text-left"
+                        data-action="click->new-repo#selectVisibility"
+                        data-value="<%= v %>">
+                  <%= t("repos.new.#{v}") %>
+                  <span class="text-xs text-gray-400 block"><%= t("repos.new.#{v}_hint") %></span>
+                </button>
+              <% end %>
+            </div>
+            <%= f.hidden_field :visibility, value: @repo.visibility.presence || 'private',
+                                            data: { 'new-repo-target': 'visibilityInput' } %>
+          </div>
         </div>
-      <% end %>
+
+        <%# Add README toggle %>
+        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_readme') %></p>
+            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.add_readme_hint') %></p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer flex-shrink-0 group">
+            <input type="checkbox" name="readme" value="1" class="sr-only peer">
+            <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <%# Add .gitignore %>
+        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_gitignore') %></p>
+            <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.add_gitignore_hint') %></p>
+          </div>
+          <div class="relative flex-shrink-0" data-controller="dropdown">
+            <button type="button"
+                    data-action="click->dropdown#toggle"
+                    class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-36"
+                    data-new-repo-target="gitignoreBtn">
+              <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
+              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
+            </button>
+            <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-56 max-h-64 overflow-y-auto">
+              <button type="button"
+                      class="<%= dropdown_item_class %> w-full text-left"
+                      data-action="click->new-repo#selectGitignore"
+                      data-value="">
+                <%= t('repos.new.gitignore_none') %>
+              </button>
+              <div class="border-t border-gray-100 my-1"></div>
+              <% @gitignore_options.each do |name| %>
+                <button type="button"
+                        class="<%= dropdown_item_class %> w-full text-left"
+                        data-action="click->new-repo#selectGitignore"
+                        data-value="<%= name %>">
+                  <%= name %>
+                </button>
+              <% end %>
+            </div>
+            <input type="hidden" name="ignore" data-new-repo-target="gitignoreInput">
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <div class="flex items-center gap-3 mt-6">
+    <%# Submit %>
+    <div class="flex justify-end">
       <%= ui_button t('repos.new.submit'), variant: :primary, type: :submit %>
-      <%= ui_button t('repos.new.cancel'), variant: :secondary, href: root_path %>
     </div>
+
   <% end %>
 </div>
