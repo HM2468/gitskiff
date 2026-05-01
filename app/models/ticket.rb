@@ -256,6 +256,7 @@ class Ticket < ActiveRecord::Base
   scope :overdue_tickets, -> { where('"tickets".deadline < ?', Time.current) }
   scope :filter_security_for_anonymity, ->(user = nil) { where(security_hole: false) }
   scope :filter_security_for_visitor, ->(user) { where('"tickets".author_id = :author_id or "tickets".security_hole = :security_hole', { author_id: user.id, security_hole: false }) }
+  scope :not_internal_repo, -> { joins('INNER JOIN repos ON repos.id = tickets.repo_id').where('tickets.team_id = ? OR repos.visibility = ?', 0, 'public') }
   class << self
     def ticket_url_attr_accessible
       [ 'title', 'description' ]
