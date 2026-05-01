@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ReposController < RepoResourceController
-  NEW_ACTIONS = [ :new, :create, :check_path ].freeze
+  NEW_ACTIONS = [ :index, :new, :create, :check_path ].freeze
 
   skip_before_action :load_repo,            only: NEW_ACTIONS
   skip_before_action :load_repository,      only: NEW_ACTIONS
@@ -13,6 +13,40 @@ class ReposController < RepoResourceController
   before_action :authenticate_user!, only: NEW_ACTIONS
   before_action :set_ref_and_path,   only: [ :show, :tree, :logs_tree ]
   before_action :load_blob_params,   only: [ :blob, :raw ]
+
+  # GET /repos
+  def index
+    @q    = params[:q].to_s.strip
+    @sort = params[:sort].presence || 'updated'
+    @type = params[:type].presence || 'all'
+
+    repos = current_user.repos
+                        .joins(:namespace).readonly(false)
+                        .includes(namespace: [ :team ], lang: [])
+
+    repos = repos.where("repos.name ILIKE :q OR repos.path ILIKE :q", q: "%#{@q}%") if @q.present?
+
+    repos = case @type
+            when 'public'   then repos.where(visibility: 'public')
+            when 'private'  then repos.where(visibility: 'private')
+            when 'internal' then repos.where(visibility: 'internal')
+            else repos
+            end
+
+    repos = case @sort
+            when 'name'  then repos.reorder('repos.name asc')
+            when 'stars' then repos.reorder('repos.stars_count desc nulls last')
+            else              repos.reorder('repos.updated_at desc nulls last')
+            end
+
+    @repos = repos.page(params[:page] || 1).per(20)
+
+    if request.xhr?
+      render 'home/repos_list_items', layout: false, locals: { repos: @repos }
+    else
+      render 'home/repos_list', layout: false
+    end
+  end
 
   # GET /repos/check_path?namespace_path=xxx&path=yyy
   def check_path

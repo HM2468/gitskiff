@@ -1,7 +1,8 @@
 OWNER_CONSTRAINT    = /[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}/
 REPO_PATH_CONSTRAINT = /[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}/
 
-get  'repos/new',            to: 'repos#new',            as: :new_repo
+get  'repos',               to: 'repos#index',          as: :repos_index
+get  'repos/new',           to: 'repos#new',            as: :new_repo
 get  'repos/check_path',    to: 'repos#check_path',     as: :repos_check
 post 'repos',               to: 'repos#create',         as: :repos
 
