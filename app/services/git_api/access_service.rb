@@ -265,8 +265,6 @@ module GitApi
       case subject.class.to_s
       when 'Repo'
         repo_rime_id
-      when 'Code'
-        "C#{subject.id}"
       else
         "W#{subject.try(:id)}"
       end

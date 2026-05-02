@@ -13,7 +13,6 @@ get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user
       get :last_push_event
       put :delete_last_push_event_cache
       get :repos
-      get :codes
       get :stared_repos
       get :followers
       get :following
@@ -45,8 +44,6 @@ get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user
       post 'repos'    => 'repos#create'
       post '/fork_repo/:fork_repo_namespace' => 'repos#fork_repo',
            constraints: { fork_repo_namespace: Gitskiff::Regex.team_namespace_repo_path }
-      post '/fork_code/:fork_code_id' => 'codes#fork_code',
-           constraints: { fork_code_id: /[a-zA-Z0-9]+/ }
       put  'update_username' => 'profiles#update_username'
       post :set_overflow_tips
       scope module: :teams, as: :teams do

@@ -24,11 +24,6 @@ namespace :admin do
 
       resources :attach_files, only: [ :index, :create, :destroy ]
       resources :tickets, only: [ :index, :destroy ]
-      resources :codes, only: [ :index, :destroy ] do
-        collection do
-          post :block_user
-        end
-      end
       resources :wiki, only: [ :index ]
       resource :resque, controller: 'resque', only: [ :show ]
 

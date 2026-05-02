@@ -69,7 +69,7 @@ module GitApi
     end
 
     def query_quota
-      return {} if !subject.is_a?(Repo) && !subject.is_a?(Code)
+      return {} unless subject.is_a?(Repo)
       quota_level = subject.namespace.try(:level) || 1
       {
         repo_limitsize: subject.space_limit_m,

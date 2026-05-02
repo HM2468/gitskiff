@@ -72,19 +72,13 @@ module GitApi
 
     protected
     def subject
-      @subject ||= if code?
-                     Code.find_with_username(@pwn)
-                   elsif team_wiki?
+      @subject ||= if team_wiki?
                      WikiInfo.ent_wiki_find_with_namespace(@pwn)
                    elsif wiki?
                      Repo.find_with_namespace(@pwn.gsub(/\.wiki$/, ''))
                    else
                      Repo.find_with_namespace(@pwn)
                    end
-    end
-
-    def code?
-      @pwn.end_with?('.code')
     end
 
     def wiki?

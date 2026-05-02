@@ -119,8 +119,6 @@ class User < ActiveRecord::Base
            through: :team_members,
            source:  :team
   has_many :namespaces, foreign_key: :owner_id
-  # code
-  has_many :codes, class_name: 'Code', dependent: :destroy, inverse_of: :user
   # remark
   has_many :user_remarks, dependent: :destroy
   # Profile
@@ -721,10 +719,6 @@ class User < ActiveRecord::Base
 
   def teams_with_cache
     TeamMember.teams_with_cache(self)
-  end
-
-  def stared_codes
-    Code.joins(:stars).where('stars.creator_id = ? AND stars.code_id IS NOT NULL', self.id)
   end
 
   def stared_repo?(repo)
@@ -1415,7 +1409,6 @@ class User < ActiveRecord::Base
   private
 
   def after_block
-    codes.update_all(in_square: false)
   end
 
   def after_remove
