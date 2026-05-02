@@ -9,6 +9,10 @@ module Repos
     end
 
     def execute
+      unless can?(current_user, :destroy, @repo)
+        return ServiceResponse.error(message: 'You do not have permission to delete this repository', http_status: 403)
+      end
+
       destroy_with_forks(@repo)
       ServiceResponse.success
     end

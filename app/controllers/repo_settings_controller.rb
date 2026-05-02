@@ -59,10 +59,14 @@ class RepoSettingsController < RepoResourceController
       return redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
     end
 
-    Repos::DestroyService.new(@repo, current_user, request: request).execute
-
-    flash[:notice] = t('repos.settings.danger.delete_success')
-    redirect_to user_path(current_user)
+    result = Repos::DestroyService.new(@repo, current_user, request: request).execute
+    if result.success?
+      flash[:notice] = t('repos.settings.danger.delete_success')
+      redirect_to user_path(current_user)
+    else
+      flash[:alert] = result.message
+      redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+    end
   end
 
   private
