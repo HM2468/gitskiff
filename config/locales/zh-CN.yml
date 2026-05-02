@@ -490,7 +490,7 @@ zh-CN:
         visibility_save: 保存
         visibility_success: 仓库可见性已更新。
         transfer_title: 转让仓库
-        transfer_desc: 将该仓库转让给其他用户或组织。
+        transfer_desc: 将该仓库转让给其他用户或团队。
         transfer_btn: 转让
         archive_title: 归档该仓库
         archive_desc: 将该仓库标记为归档，设为只读状态。

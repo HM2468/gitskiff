@@ -490,7 +490,7 @@ en:
         visibility_save: Save
         visibility_success: Repository visibility updated.
         transfer_title: Transfer ownership
-        transfer_desc: Transfer this repository to another user or organization.
+        transfer_desc: Transfer this repository to another user or team.
         transfer_btn: Transfer
         archive_title: Archive this repository
         archive_desc: Mark this repository as archived and read-only.
