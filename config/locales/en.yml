@@ -508,7 +508,7 @@ en:
         delete_warning: "Once you delete a repository, there is no going back. Please be certain."
         delete_btn: Delete this repository
         delete_success: Repository deleted successfully.
-        name_mismatch: Repository name does not match. Please try again.
+        name_mismatch: Repository path does not match. Please type the full path (owner/repo) to confirm.
         modal_title: Delete repository
         modal_desc_html: "This action <strong>cannot</strong> be undone. This will permanently delete the <strong>%{path}</strong> repository, wiki, issues, comments, packages, and all related data."
         modal_confirm_label_html: "Please type %{path} to confirm:"

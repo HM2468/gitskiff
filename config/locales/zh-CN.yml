@@ -508,7 +508,7 @@ zh-CN:
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
         delete_btn: 删除该仓库
         delete_success: 仓库已成功删除。
-        name_mismatch: 仓库名称不匹配，请重试。
+        name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
         modal_title: 删除仓库
         modal_desc_html: "此操作<strong>不可撤销</strong>。这将永久删除 <strong>%{path}</strong> 仓库及其 Wiki、工单、评论、包和所有相关数据。"
         modal_confirm_label_html: "请输入 %{path} 以确认："

@@ -54,7 +54,7 @@ class RepoSettingsController < RepoResourceController
 
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo
-    unless params[:confirm_name] == @repo.path
+    unless params[:confirm_name] == @repo.path_with_namespace
       flash[:alert] = t('repos.settings.danger.name_mismatch')
       return redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
     end
