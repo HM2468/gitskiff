@@ -214,6 +214,15 @@ en:
           just_now: just now
           minutes_ago: "%{n} minutes ago"
         title: Activity
+      opened_by: "opened by %{author}"
+      no_teams: You haven't joined any teams yet
+      pr:
+        open: "Open (%{count})"
+        merged: "Merged (%{count})"
+        closed: "Closed (%{count})"
+      tickets:
+        open: "Open (%{count})"
+        closed: "Closed (%{count})"
       sidebar:
         load_error: Failed to load, please refresh
         no_pull_requests: No pull requests

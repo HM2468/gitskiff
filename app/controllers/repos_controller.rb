@@ -55,7 +55,7 @@ class ReposController < RepoResourceController
         starred_repo_ids: @starred_repo_ids
       }
     else
-      render template: 'repos/repos_list', layout: false
+      render partial: 'repos/repos_list', layout: false
     end
   end
 

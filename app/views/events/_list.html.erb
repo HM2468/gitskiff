@@ -1,0 +1,29 @@
+<% by_date = @events.group_by { |e| e[:created_at].to_s.slice(0, 10) } %>
+
+<% if by_date.empty? %>
+  <div class="text-center py-16 text-gray-400">
+    <%= remix_icon(:inbox, extra_class: 'text-4xl mb-3 block') %>
+    <%= t('home.dashboard.feed.no_events') %>
+  </div>
+<% else %>
+  <% by_date.each do |date, date_events| %>
+    <div class="flex items-center gap-2 mb-4 mt-2">
+      <%= remix_icon(:calendar, extra_class: 'text-gray-400') %>
+      <span class="text-sm font-semibold text-gray-600"><%= date %></span>
+    </div>
+
+    <% author_groups = [] %>
+    <% date_events.each do |ev| %>
+      <% aid = ev.dig(:author, :id) %>
+      <% if author_groups.last && author_groups.last.first.dig(:author, :id) == aid %>
+        <% author_groups.last << ev %>
+      <% else %>
+        <% author_groups << [ev] %>
+      <% end %>
+    <% end %>
+
+    <% author_groups.each do |group| %>
+      <%= render 'events/author_group', events: group %>
+    <% end %>
+  <% end %>
+<% end %>

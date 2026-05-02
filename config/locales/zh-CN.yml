@@ -214,6 +214,15 @@ zh-CN:
           just_now: 刚刚
           minutes_ago: "%{n} 分钟前"
         title: 动态
+      opened_by: "%{author} 创建"
+      no_teams: 您还未加入任何团队
+      pr:
+        open: "开放中 (%{count})"
+        merged: "已合并 (%{count})"
+        closed: "已关闭 (%{count})"
+      tickets:
+        open: "开放中 (%{count})"
+        closed: "已关闭 (%{count})"
       sidebar:
         load_error: 加载失败，请刷新重试
         no_pull_requests: 暂无合并请求

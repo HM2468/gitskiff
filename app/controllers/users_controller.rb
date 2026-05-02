@@ -22,7 +22,7 @@ class UsersController < ApplicationController
     ).as_json.map(&:deep_symbolize_keys)
     response.set_header('X-Events-Prev-Id',  @events.last&.dig(:id).to_s)
     response.set_header('X-Events-Has-More', (@events.length >= limit).to_s)
-    render 'events/list', layout: false
+    render partial: 'events/list', layout: false
   end
 
   def contribution_years

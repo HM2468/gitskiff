@@ -1,0 +1,6 @@
+<%= turbo_frame_tag :dashboard_main do %>
+  <div data-controller="dashboard-events"
+       data-dashboard-events-i18n-value="<%= html_escape(feed_i18n_hash.to_json) %>">
+    <%= render 'events/list' %>
+  </div>
+<% end %>
