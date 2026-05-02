@@ -462,12 +462,12 @@ en:
         language_placeholder: Select a language
         default_branch: Default branch
         visibility: Visibility
-        visibility_public: Public
+        visibility_public: Public (visible to everyone)
         visibility_public_hint: Anyone can see this repository.
-        visibility_private: Private
-        visibility_private_hint: Only you and collaborators can access.
-        visibility_internal: Internal
-        visibility_internal_hint: Only members of your organization can see this repository.
+        visibility_private: Private (visible to you only)
+        visibility_private_hint: Only you can access this repository.
+        visibility_internal: Internal (visible to team members only)
+        visibility_internal_hint: Only your team members can see this repository.
         save: Save
         save_success: Repository settings saved successfully.
       features:

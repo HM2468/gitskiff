@@ -461,13 +461,13 @@ zh-CN:
         language: 语言
         language_placeholder: 请选择语言
         default_branch: 默认分支
-        visibility: 是否开源
-        visibility_public: 开源（所有人可见）
+        visibility: 可见性
+        visibility_public: 公开（所有人可见）
         visibility_public_hint: 任何人均可查看该仓库。
-        visibility_private: 私有（仅仓库成员可见）
-        visibility_private_hint: 仅您和协作者可访问。
-        visibility_internal: 内部（仅组织成员可见）
-        visibility_internal_hint: 仅您的组织成员可查看该仓库。
+        visibility_private: 私有（仅自己可见）
+        visibility_private_hint: 仅作者自己可访问。
+        visibility_internal: 内部（仅团队成员可见）
+        visibility_internal_hint: 仅您的团队成员可查看该仓库。
         save: 保存
         save_success: 仓库设置已保存。
       features:
