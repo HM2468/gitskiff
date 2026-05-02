@@ -236,7 +236,8 @@
   /* Primary uses sky-600 token */
   .btn-primary            { background-color: var(--color-primary); @apply text-white; }
   .btn-primary:hover      { background-color: var(--color-primary-hover); }
-  .btn-danger    { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-danger         { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-danger-outline { @apply bg-white border border-gray-300 text-red-600 hover:border-red-300 hover:bg-red-50; }
   .btn-secondary { @apply bg-white hover:bg-gray-50; border: 1px solid var(--color-primary); color: var(--color-primary); }
   .btn-ghost     { @apply bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900; }
   .btn-black     { @apply bg-gray-900 text-white border border-gray-900 hover:bg-gray-800; }
