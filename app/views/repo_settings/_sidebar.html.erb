@@ -15,7 +15,7 @@
     <li>
       <%= link_to repo_settings_features_path(params[:owner], params[:repo_path]),
             class: settings_nav_item_class(:features) do %>
-        <%= remix_icon(:checkbox, extra_class: 'text-base') %>
+        <%= remix_icon(:feature, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.features') %>
       <% end %>
     </li>
@@ -38,7 +38,7 @@
     <%# Rules %>
     <li>
       <a href="#" class="<%= settings_nav_item_class(:rules) %>">
-        <%= remix_icon(:list_ul, extra_class: 'text-base') %>
+        <%= svg_icon(:repo_push) %>
         <%= t('repos.settings.nav.rules') %>
       </a>
     </li>
@@ -76,7 +76,7 @@
     <%# Web Hooks %>
     <li>
       <a href="#" class="<%= settings_nav_item_class(:web_hooks) %>">
-        <%= remix_icon(:link, extra_class: 'text-base') %>
+        <%= remix_icon(:webhook, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.web_hooks') %>
       </a>
     </li>

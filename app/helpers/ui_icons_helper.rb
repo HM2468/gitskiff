@@ -59,6 +59,8 @@ module UiIconsHelper
     project:       'ri-layout-grid-line',
     markdown:      'ri-markdown-line',
     link:          'ri-link',
+    webhook:       'ri-webhook-line',
+    feature:       'ri-function-line',
     image:         'ri-image-line',
     list_ul:       'ri-list-unordered',
     list_ol:       'ri-list-ordered',
@@ -72,6 +74,19 @@ module UiIconsHelper
     star_fill:     'ri-star-fill',
     building:      'ri-building-line'
   }.freeze
+
+  SVG_ICONS = {
+    repo_push: 'M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0V1.5h-8a1 1 0 0 0-1 1v6.708A2.493 2.493 0 0 1 4.5 9h2.25a.75.75 0 0 1 0 1.5H4.5a1 1 0 0 0 0 2h4.75a.75.75 0 0 1 0 1.5H4.5A2.5 2.5 0 0 1 2 11.5Zm12.23 7.79h-.001l-1.224-1.224v6.184a.75.75 0 0 1-1.5 0V9.066L10.28 10.29a.75.75 0 0 1-1.06-1.061l2.505-2.504a.75.75 0 0 1 1.06 0L15.29 9.23a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018Z'
+  }.freeze
+
+  def svg_icon(key, size: 16, extra_class: '', **html_attrs)
+    path_d = SVG_ICONS.fetch(key.to_sym)
+    classes = [ 'flex-shrink-0 fill-current', extra_class ].reject(&:blank?).join(' ')
+    content_tag(:svg, aria_hidden: true, height: size, width: size,
+                viewBox: "0 0 #{size} #{size}", class: classes, **html_attrs) do
+      content_tag(:path, '', d: path_d)
+    end
+  end
 
   def remix_icon(key, extra_class: '', **html_attrs)
     icon_class = REMIX_ICONS.fetch(key.to_sym, key.to_s)
