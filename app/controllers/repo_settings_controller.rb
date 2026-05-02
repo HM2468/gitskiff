@@ -32,11 +32,9 @@ class RepoSettingsController < RepoResourceController
   # PATCH /:owner/:repo_path/settings/features
   def update_features
     if @repo.update(features_params)
-      flash[:notice] = t('repos.settings.features.save_success')
-      redirect_to repo_settings_features_path(params[:owner], params[:repo_path])
+      render json: { ok: true }
     else
-      flash.now[:alert] = @repo.errors.full_messages.first
-      render :features, status: :unprocessable_entity
+      render json: { ok: false, error: @repo.errors.full_messages.first }, status: :unprocessable_entity
     end
   end
 

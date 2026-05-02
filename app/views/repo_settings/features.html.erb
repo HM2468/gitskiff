@@ -13,67 +13,36 @@
         <%= t('repos.settings.features.title') %>
       </h2>
 
-      <%= form_with model: @repo,
-                    url: repo_settings_update_features_path(params[:owner], params[:repo_path]),
-                    method: :patch do |f| %>
+      <div class="space-y-4"
+           data-controller="feature-toggle"
+           data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:owner], params[:repo_path]) %>">
 
-        <div class="space-y-4">
-
-          <%# Fork %>
-          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+        <% [
+          { field: :fork_enabled,           label: t('repos.settings.features.fork'),          hint: t('repos.settings.features.fork_hint') },
+          { field: :tickets_enabled,        label: t('repos.settings.features.issue'),         hint: t('repos.settings.features.issue_hint') },
+          { field: :pull_requests_enabled,  label: t('repos.settings.features.pull_requests'), hint: t('repos.settings.features.pull_requests_hint') },
+          { field: :wiki_enabled,           label: t('repos.settings.features.wiki'),          hint: t('repos.settings.features.wiki_hint') },
+        ].each do |item| %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-feature-row>
             <div>
-              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.fork') %></p>
-              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.fork_hint') %></p>
+              <p class="text-sm font-semibold text-gray-900"><%= item[:label] %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= item[:hint] %></p>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-              <%= f.check_box :fork_enabled, class: 'sr-only peer' %>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
-            </label>
-          </div>
-
-          <%# Issue %>
-          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-            <div>
-              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.issue') %></p>
-              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.issue_hint') %></p>
+            <div class="flex items-center gap-3">
+              <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
+              <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                <input type="checkbox"
+                       name="repo[<%= item[:field] %>]"
+                       class="sr-only peer"
+                       <%= @repo.public_send(item[:field]) ? 'checked' : '' %>
+                       data-action="change->feature-toggle#toggle">
+                <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+              </label>
             </div>
-            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-              <%= f.check_box :tickets_enabled, class: 'sr-only peer' %>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
-            </label>
           </div>
+        <% end %>
 
-          <%# Pull Requests %>
-          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-            <div>
-              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.pull_requests') %></p>
-              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.pull_requests_hint') %></p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-              <%= f.check_box :pull_requests_enabled, class: 'sr-only peer' %>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
-            </label>
-          </div>
-
-          <%# Wiki %>
-          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-            <div>
-              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.wiki') %></p>
-              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.wiki_hint') %></p>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
-              <%= f.check_box :wiki_enabled, class: 'sr-only peer' %>
-              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
-            </label>
-          </div>
-
-        </div>
-
-        <div class="mt-6">
-          <%= ui_button t('repos.settings.features.save'), variant: :primary, type: :submit %>
-        </div>
-
-      <% end %>
+      </div>
     </main>
 
   </div>
