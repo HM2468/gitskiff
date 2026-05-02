@@ -441,7 +441,14 @@ en:
         basic: Basic
         features: Features
         danger_zone: Danger Zone
+        rules: Rules
+        branches: Branches
+        readonly_files: Readonly Files
+        deploy_keys: Deploy Keys
+        web_hooks: Web Hooks
         group_security: Security
+        group_code: Code
+        group_integrations: Integrations
       basic:
         title: Basic Settings
         name: Repository name
@@ -467,8 +474,8 @@ en:
         title: Features
         fork: Fork
         fork_hint: Allow users to fork this repository.
-        tickets: Tickets
-        tickets_hint: Enable ticket tracking for this repository.
+        issue: Issues
+        issue_hint: Enable issue tracking for this repository.
         pull_requests: Pull Requests
         pull_requests_hint: Enable pull requests for this repository.
         wiki: Wiki

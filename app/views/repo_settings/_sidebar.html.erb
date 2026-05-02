@@ -20,19 +20,65 @@
       <% end %>
     </li>
 
-    <li class="pt-4">
-      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
-        <%= t('repos.settings.nav.group_security') %>
-      </p>
-    </li>
-
-    <%# Danger zone %>
+    <%# Danger Zone %>
     <li>
       <%= link_to repo_settings_danger_path(params[:owner], params[:repo_path]),
             class: settings_nav_item_class(:danger) do %>
         <%= remix_icon(:error_warning, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.danger_zone') %>
       <% end %>
+    </li>
+
+    <li class="pt-3 pb-1">
+      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+        <%= t('repos.settings.nav.group_code') %>
+      </p>
+    </li>
+
+    <%# Rules %>
+    <li>
+      <a href="#" class="<%= settings_nav_item_class(:rules) %>">
+        <%= remix_icon(:list_ul, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.rules') %>
+      </a>
+    </li>
+
+    <%# Branches %>
+    <li>
+      <a href="#" class="<%= settings_nav_item_class(:branches) %>">
+        <%= remix_icon(:branch, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.branches') %>
+      </a>
+    </li>
+
+    <%# Readonly Files %>
+    <li>
+      <a href="#" class="<%= settings_nav_item_class(:readonly_files) %>">
+        <%= remix_icon(:lock, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.readonly_files') %>
+      </a>
+    </li>
+
+    <li class="pt-3 pb-1">
+      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+        <%= t('repos.settings.nav.group_integrations') %>
+      </p>
+    </li>
+
+    <%# Deploy Keys %>
+    <li>
+      <a href="#" class="<%= settings_nav_item_class(:deploy_keys) %>">
+        <%= remix_icon(:key, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.deploy_keys') %>
+      </a>
+    </li>
+
+    <%# Web Hooks %>
+    <li>
+      <a href="#" class="<%= settings_nav_item_class(:web_hooks) %>">
+        <%= remix_icon(:link, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.web_hooks') %>
+      </a>
     </li>
 
   </ul>

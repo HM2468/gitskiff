@@ -24,6 +24,7 @@ module UiIconsHelper
     settings:      'ri-settings-3-line',
     sign_out:      'ri-logout-box-r-line',
     lock:          'ri-lock-line',
+    key:           'ri-key-line',
     translate:     'ri-translate-2',
     language:      'ri-earth-line',
     # ui controls

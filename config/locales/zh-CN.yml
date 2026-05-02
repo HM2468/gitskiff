@@ -441,7 +441,14 @@ zh-CN:
         basic: 基本设置
         features: 功能设置
         danger_zone: 危险操作
+        rules: 规则
+        branches: 分支
+        readonly_files: 只读文件
+        deploy_keys: 部署公钥
+        web_hooks: Web Hooks
         group_security: 安全
+        group_code: 代码管理
+        group_integrations: 集成
       basic:
         title: 基本设置
         name: 仓库名称
@@ -467,8 +474,8 @@ zh-CN:
         title: 功能设置
         fork: Fork
         fork_hint: 允许用户 Fork 该仓库。
-        tickets: Ticket（工单）
-        tickets_hint: 启用该仓库的工单跟踪功能。
+        issue: Issue（议题）
+        issue_hint: 启用该仓库的议题跟踪功能。
         pull_requests: Pull Request
         pull_requests_hint: 启用该仓库的 Pull Request 功能。
         wiki: Wiki

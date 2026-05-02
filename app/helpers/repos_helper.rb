@@ -21,9 +21,10 @@ module ReposHelper
 
   def settings_nav_item_class(section)
     active = case section
-             when :basic    then action_name == 'basic'
-             when :features then action_name == 'features'
-             when :danger   then action_name == 'danger_zone'
+             when :basic         then action_name == 'basic'
+             when :features      then action_name == 'features'
+             when :danger        then action_name == 'danger_zone'
+             when :rules, :branches, :readonly_files, :deploy_keys, :web_hooks then false
              end
     active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
   end
