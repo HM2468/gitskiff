@@ -12,7 +12,7 @@ module UiIconsHelper
     commit:        'ri-git-commit-line',
     tag:           'ri-price-tag-3-line',
     release:       'ri-rocket-line',
-    contributors:  'ri-group-line',
+    people:        'ri-group-line',
     tickets:       'ri-survey-fill',
     ticket:        'ri-list-check',
     ticket_done:   'ri-task-line',
