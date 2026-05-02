@@ -1,0 +1,82 @@
+<%# app/views/repo_settings/danger_zone.html.erb %>
+<% content_for :title, t('repos.settings.danger.title') %>
+
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container py-8"
+     data-controller="delete-confirm"
+     data-delete-confirm-expected-value="<%= @repo.path %>">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0">
+      <h2 class="text-xl font-semibold text-gray-900 mb-6 pb-4 border-b border-gray-200">
+        <%= t('repos.settings.danger.title') %>
+      </h2>
+
+      <%# Delete repository card %>
+      <div class="border border-red-300 rounded-lg bg-red-50 p-6">
+        <div class="flex items-start gap-3 mb-4">
+          <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0 mt-0.5') %>
+          <div>
+            <h3 class="text-base font-semibold text-red-700">
+              <%= t('repos.settings.danger.delete_repo') %>
+            </h3>
+            <p class="text-sm text-red-600 mt-1">
+              <%= t('repos.settings.danger.delete_warning') %>
+            </p>
+          </div>
+        </div>
+
+        <button type="button"
+                class="btn btn-md btn-danger"
+                data-action="click->delete-confirm#open">
+          <%= t('repos.settings.danger.delete_btn') %>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <%# Delete confirmation dialog %>
+  <dialog data-delete-confirm-target="dialog"
+          class="rounded-lg shadow-xl w-full max-w-md p-6 backdrop:bg-black/50">
+    <h3 class="text-lg font-semibold text-gray-900 mb-2">
+      <%= t('repos.settings.danger.modal_title') %>
+    </h3>
+    <p class="text-sm text-gray-600 mb-4">
+      <%= t('repos.settings.danger.modal_desc_html',
+            path: content_tag(:strong, @repo.path)) %>
+    </p>
+    <p class="text-sm font-medium text-gray-700 mb-2">
+      <%= t('repos.settings.danger.modal_confirm_label_html',
+            path: content_tag(:code, @repo.path,
+                              class: 'bg-gray-100 px-1 rounded font-mono text-sm')) %>
+    </p>
+
+    <%= form_with url: repo_settings_destroy_path(params[:owner], params[:repo_path]),
+                  method: :delete do |f| %>
+      <input type="text"
+             name="confirm_name"
+             class="form-input mb-4"
+             placeholder="<%= @repo.path %>"
+             autocomplete="off"
+             data-delete-confirm-target="input"
+             data-action="input->delete-confirm#check" />
+
+      <div class="flex justify-end gap-3">
+        <button type="button"
+                class="btn btn-md btn-secondary"
+                data-action="click->delete-confirm#close">
+          <%= t('common.cancel') %>
+        </button>
+        <%= f.submit t('repos.settings.danger.delete_btn'),
+              class: 'btn btn-md btn-danger',
+              disabled: true,
+              data: { 'delete-confirm-target': 'submit' } %>
+      </div>
+    <% end %>
+  </dialog>
+
+</div>

@@ -59,10 +59,11 @@
     <%# Settings (admin only) %>
     <% if can?(current_user, :setting, @repo) %>
       <li>
-        <a href="#" class="<%= repo_nav_tab_class(:settings) %>">
+        <%= link_to repo_settings_basic_path(params[:owner], params[:repo_path]),
+              class: repo_nav_tab_class(:settings) do %>
           <%= remix_icon(:settings) %>
           <%= t('repos.nav.settings') %>
-        </a>
+        <% end %>
       </li>
     <% end %>
 

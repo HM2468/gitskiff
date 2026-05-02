@@ -9,6 +9,17 @@ post 'repos',               to: 'repos#create',         as: :repos
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
     get    '/',                                 to: 'trees#show',          as: :repo
+
+    # Settings
+    scope 'settings' do
+      get    '/',          to: 'repo_settings#show',           as: :repo_settings
+      get    'basic',      to: 'repo_settings#basic',          as: :repo_settings_basic
+      patch  'basic',      to: 'repo_settings#update_basic',   as: :repo_settings_update_basic
+      get    'features',   to: 'repo_settings#features',       as: :repo_settings_features
+      patch  'features',   to: 'repo_settings#update_features', as: :repo_settings_update_features
+      get    'danger',     to: 'repo_settings#danger_zone',    as: :repo_settings_danger
+      delete 'danger',     to: 'repo_settings#destroy_repo',   as: :repo_settings_destroy
+    end
     get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'branches',                          to: 'branches#index',      as: :repo_branches
     post   'branches',                          to: 'branches#create',     as: :repo_create_branch

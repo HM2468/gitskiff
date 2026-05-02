@@ -4,6 +4,9 @@ module ReposHelper
   REPO_NAV_ACTIVE   = 'flex items-center gap-1.5 px-3 py-3 text-base font-semibold text-gray-900 border-b-2 border-[#fd8c73] whitespace-nowrap'
   REPO_NAV_INACTIVE = 'flex items-center gap-1.5 px-3 py-3 text-base font-medium text-gray-600 hover:text-gray-900 border-b-2 border-transparent hover:border-gray-300 transition-colors whitespace-nowrap'
 
+  SETTINGS_NAV_ACTIVE   = 'flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium bg-gray-100 text-gray-900'
+  SETTINGS_NAV_INACTIVE = 'flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors'
+
   def repo_nav_tab_class(tab)
     active = case tab
              when :code          then controller_name == 'repos'
@@ -14,6 +17,15 @@ module ReposHelper
              when :settings      then controller_name == 'repo_settings'
              end
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE
+  end
+
+  def settings_nav_item_class(section)
+    active = case section
+             when :basic    then action_name == 'basic'
+             when :features then action_name == 'features'
+             when :danger   then action_name == 'danger_zone'
+             end
+    active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
   end
 
   def lang_dot_color(lang)

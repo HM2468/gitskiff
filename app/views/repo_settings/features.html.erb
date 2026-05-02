@@ -1,0 +1,80 @@
+<%# app/views/repo_settings/features.html.erb %>
+<% content_for :title, t('repos.settings.features.title') %>
+
+<%= render 'repos/repo_header' %>
+
+<div class="gs-page-container py-8">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0">
+      <h2 class="text-xl font-semibold text-gray-900 mb-6 pb-4 border-b border-gray-200">
+        <%= t('repos.settings.features.title') %>
+      </h2>
+
+      <%= form_with model: @repo,
+                    url: repo_settings_update_features_path(params[:owner], params[:repo_path]),
+                    method: :patch do |f| %>
+
+        <div class="space-y-4">
+
+          <%# Fork %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.fork') %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.fork_hint') %></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <%= f.check_box :fork_enabled, class: 'sr-only peer' %>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <%# Tickets %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.tickets') %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.tickets_hint') %></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <%= f.check_box :tickets_enabled, class: 'sr-only peer' %>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <%# Pull Requests %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.pull_requests') %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.pull_requests_hint') %></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <%= f.check_box :pull_requests_enabled, class: 'sr-only peer' %>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <%# Wiki %>
+          <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+            <div>
+              <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.features.wiki') %></p>
+              <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.features.wiki_hint') %></p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <%= f.check_box :wiki_enabled, class: 'sr-only peer' %>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+        </div>
+
+        <div class="mt-6">
+          <%= ui_button t('repos.settings.features.save'), variant: :primary, type: :submit %>
+        </div>
+
+      <% end %>
+    </main>
+
+  </div>
+</div>

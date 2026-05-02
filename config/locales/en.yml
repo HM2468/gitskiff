@@ -436,6 +436,55 @@ en:
       releases: Releases
       tags: Tags
       upload_file: Upload file
+    settings:
+      nav:
+        basic: Basic
+        features: Features
+        danger_zone: Danger Zone
+        group_security: Security
+      basic:
+        title: Basic Settings
+        name: Repository name
+        path: Path
+        path_hint: "The repository path is also the repository URL. Changing it will invalidate existing clone URLs."
+        description: Description
+        description_placeholder: A short description of the repository
+        homepage: Homepage
+        homepage_placeholder: Enter a valid http link
+        language: Language
+        language_placeholder: Select a language
+        default_branch: Default branch
+        visibility: Visibility
+        visibility_public: Public
+        visibility_public_hint: Anyone can see this repository.
+        visibility_private: Private
+        visibility_private_hint: Only you and collaborators can access.
+        visibility_internal: Internal
+        visibility_internal_hint: Only members of your organization can see this repository.
+        save: Save
+        save_success: Repository settings saved successfully.
+      features:
+        title: Features
+        fork: Fork
+        fork_hint: Allow users to fork this repository.
+        tickets: Tickets
+        tickets_hint: Enable ticket tracking for this repository.
+        pull_requests: Pull Requests
+        pull_requests_hint: Enable pull requests for this repository.
+        wiki: Wiki
+        wiki_hint: Enable the wiki for this repository.
+        save: Save
+        save_success: Feature settings saved successfully.
+      danger:
+        title: Danger Zone
+        delete_repo: Delete this repository
+        delete_warning: "Once you delete a repository, there is no going back. Please be certain."
+        delete_btn: Delete repository
+        delete_success: Repository deleted successfully.
+        name_mismatch: Repository name does not match. Please try again.
+        modal_title: Delete repository
+        modal_desc_html: "This action <strong>cannot</strong> be undone. This will permanently delete the <strong>%{path}</strong> repository, wiki, issues, comments, packages, and all related data."
+        modal_confirm_label_html: "Please type %{path} to confirm:"
     time_ago:
       days_ago:
         one: "%{count} day ago"

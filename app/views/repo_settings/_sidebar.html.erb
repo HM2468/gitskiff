@@ -1,0 +1,39 @@
+<%# Settings sidebar navigation %>
+<nav class="w-52 flex-shrink-0">
+  <ul class="space-y-0.5">
+
+    <%# Basic %>
+    <li>
+      <%= link_to repo_settings_basic_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:basic) do %>
+        <%= remix_icon(:settings, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.basic') %>
+      <% end %>
+    </li>
+
+    <%# Features %>
+    <li>
+      <%= link_to repo_settings_features_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:features) do %>
+        <%= remix_icon(:checkbox, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.features') %>
+      <% end %>
+    </li>
+
+    <li class="pt-4">
+      <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
+        <%= t('repos.settings.nav.group_security') %>
+      </p>
+    </li>
+
+    <%# Danger zone %>
+    <li>
+      <%= link_to repo_settings_danger_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:danger) do %>
+        <%= remix_icon(:error_warning, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.danger_zone') %>
+      <% end %>
+    </li>
+
+  </ul>
+</nav>
