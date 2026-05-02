@@ -8,11 +8,11 @@ root to: 'home#index'
   end
 
   authenticated :user do
-    get '/dashboard',               to: 'home#dashboard',               as: :dashboard
-    get '/dashboard/repos',         to: 'home#dashboard_repos'
-    get '/dashboard/pull_requests', to: 'home#dashboard_pull_requests'
-    get '/dashboard/tickets',       to: 'home#dashboard_tickets'
-    get '/dashboard/teams',         to: 'home#dashboard_teams'
+    get '/dashboard',               to: 'home#dashboard',          as: :dashboard
+    get '/dashboard/repos',         to: 'repos#index'
+    get '/dashboard/pull_requests', to: 'pull_requests#index'
+    get '/dashboard/tickets',       to: 'tickets#index'
+    get '/dashboard/teams',         to: 'teams#index'
   end
 
   get '/500', to: 'home#error_500'
