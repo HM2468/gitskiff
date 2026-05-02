@@ -58,10 +58,13 @@ class HomeController < ApplicationController
       @teams = current_user.teams.page(params[:page]).per(20)
 
     when 'events'
-      events   = Event.with_event(current_user.id, nil, 30)
+      limit    = 15
+      events   = Event.with_event(current_user.id, nil, limit)
       events   = Event.preload_data(events, [ :target, :team, :event_data_obj, :author, repo: :namespace ])
       @events  = EventSerializer.new(events, params: { current_user: })
                                 .as_json.map(&:deep_symbolize_keys)
+      @has_more = events.size == limit
+      @prev_id  = events.last&.id
     end
   end
 

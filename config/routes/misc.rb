@@ -9,6 +9,7 @@ root to: 'home#index'
 
   authenticated :user do
     get '/dashboard',               to: 'home#dashboard',          as: :dashboard
+    get '/dashboard/events',        to: 'events#index'
     get '/dashboard/repos',         to: 'repos#index'
     get '/dashboard/pull_requests', to: 'pull_requests#index'
     get '/dashboard/tickets',       to: 'tickets#index'
