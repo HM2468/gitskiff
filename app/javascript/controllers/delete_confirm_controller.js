@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "submit", "dialog"]
+  static targets = ["input", "submit", "dialog", "visibilityDialog"]
   static values  = { expected: String }
 
   open() {
@@ -14,5 +14,13 @@ export default class extends Controller {
 
   check() {
     this.submitTarget.disabled = this.inputTarget.value !== this.expectedValue
+  }
+
+  openVisibility() {
+    this.visibilityDialogTarget.showModal()
+  }
+
+  closeVisibility() {
+    this.visibilityDialogTarget.close()
   }
 }

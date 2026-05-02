@@ -17,8 +17,9 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       patch  'basic',      to: 'repo_settings#update_basic',   as: :repo_settings_update_basic
       get    'features',   to: 'repo_settings#features',       as: :repo_settings_features
       patch  'features',   to: 'repo_settings#update_features', as: :repo_settings_update_features
-      get    'danger',     to: 'repo_settings#danger_zone',    as: :repo_settings_danger
-      delete 'danger',     to: 'repo_settings#destroy_repo',   as: :repo_settings_destroy
+      get    'danger',        to: 'repo_settings#danger_zone',      as: :repo_settings_danger
+      patch  'visibility',   to: 'repo_settings#update_visibility', as: :repo_settings_update_visibility
+      delete 'danger',       to: 'repo_settings#destroy_repo',      as: :repo_settings_destroy
     end
     get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'branches',                          to: 'branches#index',      as: :repo_branches

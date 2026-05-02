@@ -43,6 +43,17 @@ class RepoSettingsController < RepoResourceController
   # GET /:owner/:repo_path/settings/danger
   def danger_zone; end
 
+  # PATCH /:owner/:repo_path/settings/visibility
+  def update_visibility
+    if @repo.update(visibility: params.require(:repo)[:visibility])
+      flash[:notice] = t('repos.settings.danger.visibility_success')
+    else
+      flash[:alert] = @repo.errors.full_messages.first
+    end
+    redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+  end
+
+
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo
     if params[:confirm_name] == @repo.path
@@ -62,7 +73,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   def basic_params
-    params.require(:repo).permit(:name, :description, :lang_id, :default_branch, :visibility)
+    params.require(:repo).permit(:name, :description, :lang_id, :default_branch)
   end
 
   def features_params

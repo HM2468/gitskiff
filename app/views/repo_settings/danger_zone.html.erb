@@ -15,29 +15,115 @@
         <%= t('repos.settings.danger.title') %>
       </h2>
 
-      <%# Delete repository card %>
-      <div class="border border-red-300 rounded-lg bg-red-50 p-6">
-        <div class="flex items-start gap-3 mb-4">
-          <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0 mt-0.5') %>
+      <div class="border border-red-300 rounded-lg divide-y divide-red-200">
+
+        <%# Change visibility %>
+        <div class="flex items-center justify-between px-5 py-4 gap-4">
           <div>
-            <h3 class="text-base font-semibold text-red-700">
+            <p class="text-sm font-semibold text-gray-900">
+              <%= t('repos.settings.danger.visibility_title') %>
+            </p>
+            <p class="text-sm text-gray-600 mt-0.5">
+              <%= t("repos.settings.danger.visibility_current_#{@repo.visibility}") %>
+            </p>
+          </div>
+          <button type="button"
+                  class="flex-shrink-0 btn btn-md btn-danger-outline"
+                  data-controller="modal-trigger"
+                  data-action="click->delete-confirm#openVisibility">
+            <%= t('repos.settings.danger.visibility_btn') %>
+          </button>
+        </div>
+
+        <%# Transfer ownership %>
+        <div class="flex items-center justify-between px-5 py-4 gap-4">
+          <div>
+            <p class="text-sm font-semibold text-gray-900">
+              <%= t('repos.settings.danger.transfer_title') %>
+            </p>
+            <p class="text-sm text-gray-600 mt-0.5">
+              <%= t('repos.settings.danger.transfer_desc') %>
+            </p>
+          </div>
+          <button type="button" class="flex-shrink-0 btn btn-md btn-danger-outline" disabled>
+            <%= t('repos.settings.danger.transfer_btn') %>
+          </button>
+        </div>
+
+        <%# Archive %>
+        <div class="flex items-center justify-between px-5 py-4 gap-4">
+          <div>
+            <p class="text-sm font-semibold text-gray-900">
+              <%= t('repos.settings.danger.archive_title') %>
+            </p>
+            <p class="text-sm text-gray-600 mt-0.5">
+              <%= t('repos.settings.danger.archive_desc') %>
+            </p>
+          </div>
+          <button type="button" class="flex-shrink-0 btn btn-md btn-danger-outline" disabled>
+            <%= t('repos.settings.danger.archive_btn') %>
+          </button>
+        </div>
+
+        <%# Delete repository %>
+        <div class="flex items-center justify-between px-5 py-4 gap-4">
+          <div>
+            <p class="text-sm font-semibold text-gray-900">
               <%= t('repos.settings.danger.delete_repo') %>
-            </h3>
-            <p class="text-sm text-red-600 mt-1">
+            </p>
+            <p class="text-sm text-gray-600 mt-0.5">
               <%= t('repos.settings.danger.delete_warning') %>
             </p>
           </div>
+          <button type="button"
+                  class="flex-shrink-0 btn btn-md btn-danger-outline"
+                  data-action="click->delete-confirm#open">
+            <%= t('repos.settings.danger.delete_btn') %>
+          </button>
         </div>
 
-        <button type="button"
-                class="btn btn-md btn-danger"
-                data-action="click->delete-confirm#open">
-          <%= t('repos.settings.danger.delete_btn') %>
-        </button>
       </div>
     </main>
 
   </div>
+
+  <%# Change visibility dialog %>
+  <dialog data-delete-confirm-target="visibilityDialog"
+          class="rounded-lg shadow-xl w-full max-w-md p-6 backdrop:bg-black/50">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">
+      <%= t('repos.settings.danger.visibility_modal_title') %>
+    </h3>
+    <%= form_with url: repo_settings_update_visibility_path(params[:owner], params[:repo_path]),
+                  method: :patch do |f| %>
+      <div class="space-y-2 mb-6">
+        <% %w[public private internal].each do |v| %>
+          <label class="flex items-start gap-3 cursor-pointer">
+            <%= f.radio_button 'repo[visibility]', v,
+                  checked: @repo.visibility == v,
+                  class: 'mt-0.5 text-red-600 focus:ring-red-500',
+                  id: "danger_visibility_#{v}" %>
+            <div>
+              <span class="text-sm font-medium text-gray-900">
+                <%= t("repos.settings.basic.visibility_#{v}") %>
+              </span>
+              <p class="text-xs text-gray-500">
+                <%= t("repos.settings.basic.visibility_#{v}_hint") %>
+              </p>
+            </div>
+          </label>
+        <% end %>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button type="button"
+                class="btn btn-md btn-secondary"
+                data-action="click->delete-confirm#closeVisibility">
+          <%= t('common.cancel') %>
+        </button>
+        <%= f.submit t('repos.settings.danger.visibility_save'),
+              class: 'btn btn-md btn-danger' %>
+      </div>
+    <% end %>
+  </dialog>
 
   <%# Delete confirmation dialog %>
   <dialog data-delete-confirm-target="dialog"
@@ -54,7 +140,6 @@
             path: content_tag(:code, @repo.path,
                               class: 'bg-gray-100 px-1 rounded font-mono text-sm')) %>
     </p>
-
     <%= form_with url: repo_settings_destroy_path(params[:owner], params[:repo_path]),
                   method: :delete do |f| %>
       <input type="text"
@@ -64,7 +149,6 @@
              autocomplete="off"
              data-delete-confirm-target="input"
              data-action="input->delete-confirm#check" />
-
       <div class="flex justify-end gap-3">
         <button type="button"
                 class="btn btn-md btn-secondary"

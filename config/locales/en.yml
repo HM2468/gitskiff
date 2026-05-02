@@ -459,7 +459,6 @@ en:
         language: Language
         language_placeholder: Select a language
         default_branch: Default branch
-        visibility: Visibility
         visibility_public: Public (visible to everyone)
         visibility_public_hint: Anyone can see this repository.
         visibility_private: Private (visible to you only)
@@ -482,9 +481,23 @@ en:
         save_success: Feature settings saved successfully.
       danger:
         title: Danger Zone
+        visibility_title: Change repository visibility
+        visibility_current_public: This repository is currently public.
+        visibility_current_private: This repository is currently private.
+        visibility_current_internal: This repository is currently internal.
+        visibility_btn: Change visibility
+        visibility_modal_title: Change repository visibility
+        visibility_save: Save
+        visibility_success: Repository visibility updated.
+        transfer_title: Transfer ownership
+        transfer_desc: Transfer this repository to another user or organization.
+        transfer_btn: Transfer
+        archive_title: Archive this repository
+        archive_desc: Mark this repository as archived and read-only.
+        archive_btn: Archive this repository
         delete_repo: Delete this repository
         delete_warning: "Once you delete a repository, there is no going back. Please be certain."
-        delete_btn: Delete repository
+        delete_btn: Delete this repository
         delete_success: Repository deleted successfully.
         name_mismatch: Repository name does not match. Please try again.
         modal_title: Delete repository

@@ -459,7 +459,6 @@ zh-CN:
         language: 语言
         language_placeholder: 请选择语言
         default_branch: 默认分支
-        visibility: 可见性
         visibility_public: 公开（所有人可见）
         visibility_public_hint: 任何人均可查看该仓库。
         visibility_private: 私有（仅自己可见）
@@ -482,9 +481,23 @@ zh-CN:
         save_success: 功能设置已保存。
       danger:
         title: 危险操作
+        visibility_title: 修改仓库可见性
+        visibility_current_public: 该仓库当前为公开状态。
+        visibility_current_private: 该仓库当前为私有状态。
+        visibility_current_internal: 该仓库当前为内部状态。
+        visibility_btn: 修改可见性
+        visibility_modal_title: 修改仓库可见性
+        visibility_save: 保存
+        visibility_success: 仓库可见性已更新。
+        transfer_title: 转让仓库
+        transfer_desc: 将该仓库转让给其他用户或组织。
+        transfer_btn: 转让
+        archive_title: 归档该仓库
+        archive_desc: 将该仓库标记为归档，设为只读状态。
+        archive_btn: 归档该仓库
         delete_repo: 删除该仓库
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
-        delete_btn: 删除仓库
+        delete_btn: 删除该仓库
         delete_success: 仓库已成功删除。
         name_mismatch: 仓库名称不匹配，请重试。
         modal_title: 删除仓库
