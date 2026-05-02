@@ -5,7 +5,7 @@ class TeamsController < ApplicationController
 
   # GET /teams
   def index
-    teams = current_user.teams.page(1).per(20)
+    teams = current_user.teams.reorder(updated_at: :desc).page(1).per(5)
     render json: {
       items: TeamSerializer.new(teams).as_json.map(&:deep_stringify_keys)
     }

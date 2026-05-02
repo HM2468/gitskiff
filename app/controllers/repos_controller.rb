@@ -57,9 +57,9 @@ class ReposController < RepoResourceController
     elsif request.format.json?
       sidebar_repos = current_user.repos
                                   .joins(:namespace).readonly(false)
-                                  .reorder('namespaces.path asc, repos.name asc')
+                                  .reorder('repos.updated_at desc')
                                   .includes(namespace: [ :team ])
-                                  .page(1).per(10)
+                                  .page(1).per(5)
       render json: {
         items: RepoSerializer.new(sidebar_repos).as_json.map(&:deep_stringify_keys),
         total: sidebar_repos.total_count

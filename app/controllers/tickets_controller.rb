@@ -8,7 +8,7 @@ class TicketsController < ApplicationController
     base_tickets = ::Tickets::ListService.new(current_user, { scope: 'cared-by-me', state: 'open' })
                                          .exclude_private_repos
     state_counts = base_tickets.unscope(where: :state_int).unscope(:offset, :order).group(:state).count
-    tickets      = base_tickets.includes(:author, :ticket_state, :project, :assignee).page(1).per(10)
+    tickets      = base_tickets.includes(:author, :ticket_state, :project, :assignee).reorder('tickets.updated_at desc').page(1).per(5)
     render json: {
       items:        TicketSerializer.new(tickets).as_json.map(&:deep_stringify_keys),
       open_count:   state_counts['open'].to_i,
