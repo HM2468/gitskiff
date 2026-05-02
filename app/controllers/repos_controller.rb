@@ -59,7 +59,7 @@ class ReposController < RepoResourceController
                                   .joins(:namespace).readonly(false)
                                   .reorder('repos.updated_at desc')
                                   .includes(namespace: [ :team ])
-                                  .page(1).per(5)
+                                  .page(page_param).per(per_page_param)
       render json: {
         items: RepoSerializer.new(sidebar_repos).as_json.map(&:deep_stringify_keys),
         total: sidebar_repos.total_count

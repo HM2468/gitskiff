@@ -51,6 +51,15 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def page_param
+    [params[:page].to_i, 1].max
+  end
+
+  def per_page_param(default: 20, max: 100)
+    requested = params[:per_page].to_i
+    requested > 0 ? [requested, max].min : default
+  end
+
   def warden
     request.env['warden']
   end
