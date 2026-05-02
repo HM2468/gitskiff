@@ -54,14 +54,15 @@ class RepoSettingsController < RepoResourceController
 
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo
-    if params[:confirm_name] == @repo.path
-      @repo.destroy
-      flash[:notice] = t('repos.settings.danger.delete_success')
-      redirect_to repos_index_path
-    else
+    unless params[:confirm_name] == @repo.path
       flash[:alert] = t('repos.settings.danger.name_mismatch')
-      redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+      return redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
     end
+
+    Repos::DestroyService.new(@repo, current_user, request: request).execute
+
+    flash[:notice] = t('repos.settings.danger.delete_success')
+    redirect_to user_path(current_user)
   end
 
   private
