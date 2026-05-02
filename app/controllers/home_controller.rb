@@ -41,7 +41,7 @@ class HomeController < ApplicationController
       pr_base = current_user.cared_pull_requests.not_internal_repo
       service = FilterContext.new(pr_base, { scope: 'all' }, 'pull_request')
       service.need_count = true
-      @pull_requests  = service.execute.distinct.page(params[:page]).per(20)
+      @pull_requests  = service.execute.distinct.page(page_param).per(per_page_param)
       @open_count     = service.open_count.to_i
       @merged_count   = service.merged_count.to_i
       @closed_count   = service.close_count.to_i
@@ -50,12 +50,12 @@ class HomeController < ApplicationController
       base = ::Tickets::ListService.new(current_user, { scope: 'cared-by-me', state: params[:state].presence || 'open' })
                                    .exclude_private_repos
       state_counts  = base.unscope(where: :state_int).unscope(:offset, :order).group(:state).count
-      @tickets      = base.includes(:author, :ticket_state, :project, :assignee).page(params[:page]).per(20)
+      @tickets      = base.includes(:author, :ticket_state, :project, :assignee).page(page_param).per(per_page_param)
       @open_count   = state_counts['open'].to_i
       @closed_count = state_counts['closed'].to_i
 
     when 'teams'
-      @teams = current_user.teams.page(params[:page]).per(20)
+      @teams = current_user.teams.page(page_param).per(per_page_param)
 
     when 'events'
       limit    = 15
