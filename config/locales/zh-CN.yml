@@ -456,8 +456,6 @@ zh-CN:
         path_hint: 仓库路径即仓库访问 URL 地址，更改仓库路径将导致原克隆地址不可用。
         description: 介绍
         description_placeholder: 用简短的语言来描述一下吧
-        homepage: 主页
-        homepage_placeholder: 输入一个有效的 http 链接
         language: 语言
         language_placeholder: 请选择语言
         default_branch: 默认分支

@@ -62,7 +62,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   def basic_params
-    params.require(:repo).permit(:name, :description, :homepage, :lang_id, :default_branch, :visibility)
+    params.require(:repo).permit(:name, :description, :lang_id, :default_branch, :visibility)
   end
 
   def features_params

@@ -456,8 +456,6 @@ en:
         path_hint: "The repository path is also the repository URL. Changing it will invalidate existing clone URLs."
         description: Description
         description_placeholder: A short description of the repository
-        homepage: Homepage
-        homepage_placeholder: Enter a valid http link
         language: Language
         language_placeholder: Select a language
         default_branch: Default branch

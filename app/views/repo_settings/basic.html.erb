@@ -67,14 +67,6 @@
                 class: 'form-textarea' %>
         </div>
 
-        <%# Homepage %>
-        <div class="mb-5">
-          <%= ui_input(:homepage, f: f,
-                label: t('repos.settings.basic.homepage'),
-                placeholder: t('repos.settings.basic.homepage_placeholder'),
-                error: @repo.errors[:homepage].first) %>
-        </div>
-
         <%# Language %>
         <div class="mb-5">
           <label class="form-label" for="repo_lang_id">
