@@ -9,7 +9,7 @@ module ReposHelper
 
   def repo_nav_tab_class(tab)
     active = case tab
-             when :code          then controller_name == 'repos'
+             when :code          then %w[repos trees blobs branches commits].include?(controller_name)
              when :issues        then controller_name == 'tickets'
              when :pull_requests then controller_name == 'pull_requests'
              when :wiki          then controller_name == 'wikis'
