@@ -379,14 +379,14 @@ en:
         layout: Layout
         unified: Unified
         split: Split
-        copied_sha: Copied!
+        copied_sha: Copied
         copy_sha: Copy SHA
         collapse: Collapse
         expand_file: Expand file
         expand_all: Expand all lines
         collapse_all: Collapse non-diff lines
         copy_path: Copy file path
-        copied: Copied!
+        copied: Copied
         added: added
         deleted: deleted
       all_users: All users
@@ -405,7 +405,7 @@ en:
       new_branch: New branch
       search_placeholder: Search branches…
       copy_sha: Copy SHA
-      copied: Copied!
+      copied: Copied
       default_badge: Default
       create_success: "Branch '%{name}' created successfully."
       modal:

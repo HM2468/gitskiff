@@ -275,6 +275,8 @@
 .diff-row-add  > .diff-code { background: #e6ffec; }
 .diff-row-add  > .diff-code { color: #24292f; }
 .diff-row-add  > .diff-ln   { background: #ccffd8; border-right-color: #b4f0c2; }
+.diff-row-add  > .diff-ln:empty { width: 0; min-width: 0; padding: 0; border-right-color: #e6ffec; background: #e6ffec; }
+.diff-row-del  > .diff-ln:empty { width: 0; min-width: 0; padding: 0; border-right-color: #ffebe9; background: #ffebe9; }
 
 .diff-row-del  > .diff-ln,
 .diff-row-del  > .diff-code { background: #ffebe9; }
