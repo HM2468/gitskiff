@@ -4,6 +4,7 @@
    size_key    = local_assigns[:size]&.to_sym
    extra_class = local_assigns[:extra_class]
    size_class    = case size_key
+     when :xs  then "w-5 h-5"
      when :sm  then "w-10 h-10"
      when :lg  then "w-12 h-12"
      when :xl  then "w-24 h-24"

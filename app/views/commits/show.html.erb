@@ -15,7 +15,11 @@
       <% end %>
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500 mt-1">
         <% author_user = @commit.author %>
-        <%= render 'shared/avatar', subject: author_user || @commit, size: :xs %>
+        <% if author_user %>
+          <%= render 'shared/avatar', subject: author_user, size: :xs %>
+        <% else %>
+          <%= ui_avatar(@commit.author_name, size: :xs) %>
+        <% end %>
         <% if author_user %>
           <%= link_to author_user.username, user_path(author_user), class: 'font-medium text-gray-700 hover:underline' %>
         <% else %>
