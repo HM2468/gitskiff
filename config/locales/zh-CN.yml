@@ -249,7 +249,7 @@ zh-CN:
       create_menu:
         new_repository: 新建仓库
         new_team: 新建团队
-        new_issue: 新建 Issue
+        new_issue: 新建议题
         new_ticket: 新建工单
       visibility:
         public: 公开
