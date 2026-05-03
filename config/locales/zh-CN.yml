@@ -241,6 +241,10 @@ zh-CN:
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
+      all_repos: 所有仓库
+      all_pull_requests: 所有合并请求
+      all_tickets: 所有工单
+      create_new: 新建...
       create_menu:
         new_repository: 新建仓库
         new_team: 新建团队

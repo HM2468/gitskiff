@@ -241,6 +241,10 @@ en:
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
+      all_repos: All repositories
+      all_pull_requests: All pull requests
+      all_tickets: All tickets
+      create_new: Create new...
       create_menu:
         new_repository: New repository
         new_team: New team
