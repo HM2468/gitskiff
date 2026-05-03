@@ -3,6 +3,17 @@
 class CommitsController < RepoResourceController
   before_action :set_ref, only: [ :index ]
 
+  # GET /:owner/:repo_path/commit/:sha
+  def show
+    @commit = @repo.repository.commit(params[:sha])
+    return render_404 unless @commit
+
+    @diffs      = @commit.diffs(@repo, expanded: true)
+    @diff_files = @diffs.diff_files
+    @diff_view  = params[:view].presence&.to_sym || :unified
+    @diff_view  = :unified unless %i[unified split].include?(@diff_view)
+  end
+
   # GET /:owner/:repo_path/commits/*ref
   def index
     @ref        = params[:ref].presence || @repo.default_branch

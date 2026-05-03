@@ -359,6 +359,28 @@ en:
       cancel: Cancel
     commits:
       title: Commits
+      show:
+        browse_files: Browse files
+        verified: Verified
+        authored: authored
+        committed: committed
+        committed_on: committed on
+        parents: "%{count} parents"
+        parent: parent
+        commit: commit
+        files_changed:
+          one: "%{count} file changed"
+          other: "%{count} files changed"
+        additions: "+%{count}"
+        deletions: "-%{count}"
+        loading: Loading diff…
+        binary_file: Binary file not shown.
+        file_renamed: File renamed without changes.
+        layout: Layout
+        unified: Unified
+        split: Split
+        copied_sha: Copied!
+        copy_sha: Copy SHA
       all_users: All users
       find_user: Find a user…
       view_all_users: View commits for all users

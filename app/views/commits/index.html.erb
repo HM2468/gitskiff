@@ -135,9 +135,10 @@
                 <div class="flex items-center gap-1 flex-shrink-0"
                      data-controller="clipboard"
                      data-clipboard-text-value="<%= commit.id.to_s.strip %>">
-                  <code class="text-xs font-mono text-[#0969da] bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded">
+                  <%= link_to repo_commit_path(params[:owner], params[:repo_path], commit.id),
+                        class: 'text-xs font-mono text-[#0969da] bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded' do %>
                     <%= commit.short_id %>
-                  </code>
+                  <% end %>
                   <button type="button"
                           class="relative text-gray-400 hover:text-gray-700 transition-colors p-1 leading-none"
                           data-action="click->clipboard#copy">

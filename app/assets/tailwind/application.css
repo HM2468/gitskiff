@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./repo.css";
+@import "./diff.css";
 
 /* ── Markdown / Prose ─────────────────────────────────────────────── */
 .prose {

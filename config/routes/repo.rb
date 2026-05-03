@@ -37,6 +37,7 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'branches',                          to: 'branches#index',      as: :repo_branches
     post   'branches',                          to: 'branches#create',     as: :repo_create_branch
     delete 'branches/:branch_name',             to: 'branches#destroy',    as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
+    get    'commit/:sha',                        to: 'commits#show',        as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
     get    'commits/*ref',                      to: 'commits#index',       as: :repo_commits,       format: false
     get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
     get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false

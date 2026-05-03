@@ -359,6 +359,28 @@ zh-CN:
       cancel: 取消
     commits:
       title: 提交记录
+      show:
+        browse_files: 浏览文件
+        verified: 已验证
+        authored: 作者
+        committed: 提交者
+        committed_on: 提交于
+        parents: "%{count} 个父提交"
+        parent: 父提交
+        commit: 提交
+        files_changed:
+          one: "%{count} 个文件变更"
+          other: "%{count} 个文件变更"
+        additions: "+%{count}"
+        deletions: "-%{count}"
+        loading: 加载中…
+        binary_file: 二进制文件，不予显示。
+        file_renamed: 文件已重命名，内容无变更。
+        layout: 布局
+        unified: 统一视图
+        split: 分割视图
+        copied_sha: 已复制！
+        copy_sha: 复制 SHA
       all_users: 所有用户
       find_user: 搜索用户…
       view_all_users: 查看所有用户的提交
