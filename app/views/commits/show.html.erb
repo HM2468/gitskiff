@@ -52,9 +52,46 @@
   <%# ── Commit stats bar ── %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div class="flex flex-wrap items-center gap-x-6 gap-y-1 mb-3 text-xs text-gray-500">
-    <%# branch badge %>
-    <div class="flex items-center gap-1.5">
+  <div class="flex gap-4 items-center mb-3 text-xs text-gray-500">
+    <%# Left col: branch badge + view controls (matches file tree width) %>
+    <div class="hidden lg:flex flex-col gap-1 flex-shrink-0" style="width: 260px;">
+      <div class="flex items-center gap-1.5">
+        <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm') %>
+        <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commits/<%= @repo.default_branch %>"
+           class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
+          <%= @repo.default_branch %>
+        </a>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
+                data-action="click->diff-view#toggleSidebar"
+                data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
+                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
+                title="<%= t('repos.commits.show.collapse_sidebar') %>">
+          <%= remix_icon(:sidebar_fold, extra_class: 'text-lg', data: { "diff-view-target": "sidebarFoldIcon" }) %>
+          <%= remix_icon(:sidebar_unfold, extra_class: 'text-lg hidden', data: { "diff-view-target": "sidebarUnfoldIcon" }) %>
+        </button>
+        <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
+                  data-action="click->diff-view#togglePanel">
+            <%= remix_icon(:settings, extra_class: 'text-lg') %>
+          </button>
+          <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+            <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+            <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+              <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+              <%= t('repos.commits.show.unified') %>
+            </div>
+            <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+              <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+              <%= t('repos.commits.show.split') %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <%# On small screens show branch badge without the column layout %>
+    <div class="flex lg:hidden items-center gap-1.5">
       <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm') %>
       <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commits/<%= @repo.default_branch %>"
          class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
@@ -62,8 +99,8 @@
       </a>
     </div>
 
-    <%# parents %>
-    <div class="flex items-center gap-1.5 text-gray-600 ml-auto">
+    <%# Right col: parents + commit sha %>
+    <div class="flex items-center gap-1.5 text-gray-600 flex-1 min-w-0">
       <% parent_ids = @commit.parent_ids %>
       <% if parent_ids.size > 1 %>
         <span><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
@@ -85,33 +122,6 @@
         <%= remix_icon(:copy, extra_class: 'text-sm') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
       </button>
-    </div>
-    <div class="hidden lg:flex items-center gap-1">
-      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
-              data-action="click->diff-view#toggleSidebar"
-              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-              title="<%= t('repos.commits.show.collapse_sidebar') %>">
-        <%= remix_icon(:sidebar_fold, extra_class: 'text-lg', data: { "diff-view-target": "sidebarFoldIcon" }) %>
-        <%= remix_icon(:sidebar_unfold, extra_class: 'text-lg hidden', data: { "diff-view-target": "sidebarUnfoldIcon" }) %>
-      </button>
-      <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
-        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
-                data-action="click->diff-view#togglePanel">
-          <%= remix_icon(:settings, extra_class: 'text-lg') %>
-        </button>
-        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-            <%= t('repos.commits.show.unified') %>
-          </div>
-          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-            <%= t('repos.commits.show.split') %>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
