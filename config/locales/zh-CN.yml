@@ -244,6 +244,7 @@ zh-CN:
       all_repos: 所有仓库
       all_pull_requests: 所有合并请求
       all_tickets: 所有工单
+      all_teams: 所有团队
       create_new: 新建...
       create_menu:
         new_repository: 新建仓库

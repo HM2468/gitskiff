@@ -244,6 +244,7 @@ en:
       all_repos: All repositories
       all_pull_requests: All pull requests
       all_tickets: All tickets
+      all_teams: All teams
       create_new: Create new...
       create_menu:
         new_repository: New repository
