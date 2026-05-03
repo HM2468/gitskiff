@@ -1,3 +1,57 @@
+/* ── Repo top nav tabs ────────────────────────────────────────────── */
+.repo-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #4b5563;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  text-decoration: none;
+  transition-property: color, border-color;
+  transition-duration: 150ms;
+}
+.repo-nav-tab:hover {
+  color: #111827;
+  border-bottom-color: #d1d5db;
+}
+.repo-nav-tab-active {
+  font-weight: 600;
+  color: #111827;
+  border-bottom-color: #fd8c73;
+}
+.repo-nav-tab-active:hover {
+  border-bottom-color: #fd8c73;
+}
+
+/* ── Repo settings sidebar ────────────────────────────────────────── */
+.repo-settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #4b5563;
+  text-decoration: none;
+  transition-property: color, background-color;
+  transition-duration: 150ms;
+}
+.repo-settings-nav-item:hover {
+  background-color: #f9fafb;
+  color: #111827;
+}
+.repo-settings-nav-item-active {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+.repo-settings-nav-item-active:hover {
+  background-color: #f3f4f6;
+}
+
 /* ── Rouge Syntax Highlight (GitHub theme) ────────────────────────── */
 .highlight table td { padding: 5px; }
 .highlight table pre { margin: 0; }
