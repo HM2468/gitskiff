@@ -385,6 +385,8 @@ zh-CN:
         expand_file: 展开文件
         expand_all: 展开全部行
         collapse_all: 收起非 diff 行
+        collapse_sidebar: 收起文件树
+        expand_sidebar: 展开文件树
         copy_path: 复制文件路径
         copied: 已复制！
         added: 新增

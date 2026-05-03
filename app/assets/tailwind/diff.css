@@ -58,6 +58,21 @@
   height: fit-content;
   position: sticky;
   top: 7.5rem;
+  transition: width 0.2s ease;
+}
+.diff-file-tree--collapsed {
+  width: 2.5rem;
+  min-width: 2.5rem;
+}
+.diff-file-tree--collapsed .diff-file-tree-search,
+.diff-file-tree--collapsed .diff-tree-list,
+.diff-file-tree--collapsed .diff-file-tree-header span,
+.diff-file-tree--collapsed .diff-file-tree-header .relative {
+  display: none;
+}
+.diff-file-tree--collapsed .diff-file-tree-header {
+  justify-content: center;
+  padding: 0;
 }
 .diff-file-tree-header {
   display: flex;

@@ -1,11 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["panel", "unifiedView", "splitView", "unifiedCheck", "splitCheck"]
-  static values  = { view: String }
+  static targets = ["panel", "unifiedView", "splitView", "unifiedCheck", "splitCheck",
+                    "fileTree", "sidebarFoldIcon", "sidebarUnfoldIcon"]
+  static values  = { view: String, sidebarCollapsed: Boolean }
 
   connect() {
     this.#applyView(this.viewValue || "unified", false)
+  }
+
+  toggleSidebar() {
+    const collapsed = !this.sidebarCollapsedValue
+    this.sidebarCollapsedValue = collapsed
+    this.fileTreeTarget.classList.toggle("diff-file-tree--collapsed", collapsed)
+    this.sidebarFoldIconTarget.classList.toggle("hidden", collapsed)
+    this.sidebarUnfoldIconTarget.classList.toggle("hidden", !collapsed)
+    const btn = this.sidebarFoldIconTarget.closest("button")
+    btn.title = collapsed ? btn.dataset.expandTitle : btn.dataset.collapseTitle
   }
 
   togglePanel() {

@@ -385,6 +385,8 @@ en:
         expand_file: Expand file
         expand_all: Expand all lines
         collapse_all: Collapse non-diff lines
+        collapse_sidebar: Collapse file tree
+        expand_sidebar: Expand file tree
         copy_path: Copy file path
         copied: Copied
         added: added
