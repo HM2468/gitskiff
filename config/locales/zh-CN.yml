@@ -381,6 +381,14 @@ zh-CN:
         split: 分割视图
         copied_sha: 已复制！
         copy_sha: 复制 SHA
+        collapse: 折叠
+        expand_file: 展开文件
+        expand_all: 展开全部行
+        collapse_all: 收起非 diff 行
+        copy_path: 复制文件路径
+        copied: 已复制！
+        added: 新增
+        deleted: 删除
       all_users: 所有用户
       find_user: 搜索用户…
       view_all_users: 查看所有用户的提交

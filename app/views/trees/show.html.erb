@@ -1,7 +1,6 @@
 <%# Repository home: left file tree panel + main content area %>
 <% content_for :full_width_main, "1" %>
 
-<%= render 'repos/repo_header' %>
 
 <div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
      data-controller="repo-sidebar"
@@ -259,7 +258,8 @@
               </a>
               <span class="text-gray-600 truncate"><%= rc[:title] %></span>
               <div class="flex items-center gap-3 justify-end text-gray-500">
-                <a class="font-mono text-[#0969da] hover:underline cursor-pointer"><%= rc[:short_id] %></a>
+                <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
+                   class="font-mono text-[#0969da] hover:underline"><%= rc[:short_id] %></a>
                 <span class="whitespace-nowrap"><%= time_ago_label(rc[:authored_date]) if rc[:authored_date] %></span>
               </div>
             </div>

@@ -1,4 +1,6 @@
 class RepoResourceController < ApplicationController
+  layout 'repo'
+
   before_action :load_repo
   before_action :load_repository
   after_action  :release_resource

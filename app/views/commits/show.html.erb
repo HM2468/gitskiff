@@ -1,65 +1,56 @@
 <%# Commit diff detail page %>
 <% content_for :title, "#{@commit.short_id} · #{@repo.name_with_namespace}" %>
 
-<%= render 'repos/repo_header' %>
 
-<div class="gs-page-container" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+<% content_for :full_width_main, "1" %>
+<div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
   <%# ── Commit meta ── %>
-  <div class="commit-meta-box">
-    <div class="flex items-start justify-between gap-4 mb-3">
-      <div class="flex-1 min-w-0">
-        <h1 class="text-lg font-semibold text-gray-900 leading-snug mb-1"><%= @commit.safe_message.to_s.lines.first&.strip %></h1>
-        <% body = @commit.safe_message.to_s.lines.drop(1).join.strip %>
-        <% if body.present? %>
-          <pre class="text-sm text-gray-600 whitespace-pre-wrap mt-2 font-sans"><%= body %></pre>
+  <div class="flex items-center justify-between gap-4 mb-3">
+    <div class="flex-1 min-w-0">
+      <p class="text-sm text-gray-900 truncate"><%= @commit.safe_message.to_s.lines.first&.strip %></p>
+      <% body = @commit.safe_message.to_s.lines.drop(1).join.strip %>
+      <% if body.present? %>
+        <pre class="text-xs text-gray-500 whitespace-pre-wrap mt-1 font-sans"><%= body %></pre>
+      <% end %>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500 mt-1">
+        <% author_user = @commit.author %>
+        <%= render 'shared/avatar', subject: author_user || @commit, size: :xs %>
+        <% if author_user %>
+          <%= link_to author_user.username, user_path(author_user), class: 'font-medium text-gray-700 hover:underline' %>
+        <% else %>
+          <span class="font-medium text-gray-700"><%= @commit.author_name %></span>
+        <% end %>
+        <span><%= t('repos.commits.show.authored') %></span>
+        <% if @commit.authored_date %>
+          <time datetime="<%= @commit.authored_date.iso8601 %>" title="<%= @commit.authored_date %>">
+            <%= l(@commit.authored_date, format: :short) %>
+          </time>
+        <% end %>
+        <% if @commit.author_email != @commit.committer_email %>
+          <span class="text-gray-300">·</span>
+          <% committer_user = @commit.committer %>
+          <% if committer_user %>
+            <%= link_to committer_user.username, user_path(committer_user), class: 'font-medium text-gray-700 hover:underline' %>
+          <% else %>
+            <span class="font-medium text-gray-700"><%= @commit.committer_name %></span>
+          <% end %>
+          <span><%= t('repos.commits.show.committed') %></span>
+        <% end %>
+        <% if @commit.signature&.verification_status == :verified %>
+          <span class="commit-verified-badge"><%= t('repos.commits.show.verified') %></span>
         <% end %>
       </div>
-      <%= link_to repo_tree_path(params[:owner], params[:repo_path], @commit.sha),
-            class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
-        <%= remix_icon(:repo, extra_class: 'text-sm') %>
-        <%= t('repos.commits.show.browse_files') %>
-      <% end %>
     </div>
-
-    <%# author / committer row %>
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600">
-      <% author_user = @commit.author %>
-      <%= render 'shared/avatar', subject: author_user || @commit, size: :xs %>
-      <% if author_user %>
-        <%= link_to author_user.username, user_path(author_user), class: 'font-semibold text-gray-900 hover:underline' %>
-      <% else %>
-        <span class="font-semibold text-gray-900"><%= @commit.author_name %></span>
-      <% end %>
-      <span><%= t('repos.commits.show.authored') %></span>
-      <% if @commit.authored_date %>
-        <time datetime="<%= @commit.authored_date.iso8601 %>" title="<%= @commit.authored_date %>">
-          <%= l(@commit.authored_date, format: :short) %>
-        </time>
-      <% end %>
-
-      <% if @commit.author_email != @commit.committer_email %>
-        <span class="text-gray-400">·</span>
-        <% committer_user = @commit.committer %>
-        <% if committer_user %>
-          <%= link_to committer_user.username, user_path(committer_user), class: 'font-semibold text-gray-900 hover:underline' %>
-        <% else %>
-          <span class="font-semibold text-gray-900"><%= @commit.committer_name %></span>
-        <% end %>
-        <span><%= t('repos.commits.show.committed') %></span>
-      <% end %>
-
-      <% if @commit.signature&.verification_status == :verified %>
-        <span class="commit-verified-badge">
-          <%= remix_icon(:verified, extra_class: 'text-xs') %>
-          <%= t('repos.commits.show.verified') %>
-        </span>
-      <% end %>
-    </div>
+    <%= link_to repo_tree_path(params[:owner], params[:repo_path], @commit.sha),
+          class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+      <%= remix_icon(:repo, extra_class: 'text-sm') %>
+      <%= t('repos.commits.show.browse_files') %>
+    <% end %>
   </div>
 
   <%# ── Commit stats bar ── %>
-  <div class="border border-gray-200 rounded-md px-4 py-2.5 mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 bg-white text-sm">
+  <div class="flex flex-wrap items-center gap-x-6 gap-y-1 mb-3 text-xs text-gray-500">
     <%# branch badge %>
     <div class="flex items-center gap-1.5">
       <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm') %>
@@ -96,14 +87,12 @@
   </div>
 
   <%# ── Files changed summary ── %>
-  <div class="flex items-center gap-3 mb-4 text-sm text-gray-700">
+  <div class="flex items-center gap-2 mb-3 text-xs text-gray-600">
     <% total_add = @diff_files.sum(&:added_lines) %>
     <% total_del = @diff_files.sum(&:removed_lines) %>
-    <span class="font-semibold">
-      <%= t('repos.commits.show.files_changed', count: @diff_files.size) %>
-    </span>
-    <span class="diff-add-count font-semibold"><%= t('repos.commits.show.additions', count: total_add) %></span>
-    <span class="diff-del-count font-semibold"><%= t('repos.commits.show.deletions', count: total_del) %></span>
+    <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
+    <span class="diff-add-count font-medium"><%= t('repos.commits.show.additions', count: total_add) %></span>
+    <span class="diff-del-count font-medium"><%= t('repos.commits.show.deletions', count: total_del) %></span>
   </div>
 
   <%# ── Main layout: file tree + diffs ── %>
@@ -113,6 +102,23 @@
     <div class="diff-file-tree hidden lg:block">
       <div class="diff-file-tree-header">
         <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
+        <div class="relative ml-auto" tabindex="-1" data-action="focusout->diff-view#closePanel">
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
+                  data-action="click->diff-view#togglePanel">
+            <%= remix_icon(:settings, extra_class: 'text-lg') %>
+          </button>
+          <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+            <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+            <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+              <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+              <%= t('repos.commits.show.unified') %>
+            </div>
+            <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+              <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+              <%= t('repos.commits.show.split') %>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="diff-file-tree-search">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
@@ -140,56 +146,79 @@
     <%# Right: toolbar + diff blocks %>
     <div class="flex-1 min-w-0">
 
-      <%# Toolbar %>
-      <div class="diff-toolbar">
-        <div class="diff-toolbar-search">
-          <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-          <input type="text" placeholder="<%= t('repos.commits.show.loading').gsub('…','') %> files…">
-        </div>
-        <%# Settings gear %>
-        <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
-          <button class="btn btn-secondary h-8 w-8 p-0 rounded-md"
-                  data-action="click->diff-view#togglePanel">
-            <%= remix_icon(:settings, extra_class: 'text-sm') %>
-          </button>
-          <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-            <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-            <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-              <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-              <%= t('repos.commits.show.unified') %>
-            </div>
-            <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-              <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-              <%= t('repos.commits.show.split') %>
-            </div>
-          </div>
-        </div>
-      </div>
 
       <%# Diff blocks %>
       <% @diff_files.each do |diff_file| %>
         <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
-        <div class="diff-file-block" id="<%= file_anchor %>">
+        <div class="diff-file-block" id="<%= file_anchor %>"
+             data-controller="diff-file"
+             data-diff-file-owner-value="<%= params[:owner] %>"
+             data-diff-file-repo-value="<%= params[:repo_path] %>"
+             data-diff-file-sha-value="<%= @commit.sha %>"
+             data-diff-file-path-value="<%= diff_file.file_path %>"
+             data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
+             data-diff-file-i18n-collapse-value="<%= t('repos.commits.show.collapse_all') %>"
+             data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"
+             data-diff-file-i18n-collapse-file-value="<%= t('repos.commits.show.collapse') %>">
 
           <%# File header %>
           <div class="diff-file-header">
-            <button class="text-gray-400 hover:text-gray-700 flex-shrink-0 mr-1">
-              <%= remix_icon(:chevron_down, extra_class: 'text-sm') %>
-            </button>
-            <% if diff_file.renamed_file? %>
-              <span class="diff-file-path">
-                <span class="text-gray-500"><%= diff_file.old_path %></span>
-                <span class="text-gray-400 mx-1">→</span>
-                <%= diff_file.new_path %>
+            <%# Collapse/expand toggle %>
+            <button class="diff-file-chevron tooltip-wrap"
+                    data-action="click->diff-file#toggle"
+                    data-diff-file-target="chevron">
+              <span data-diff-file-target="chevronIcon">
+                <%= remix_icon(:chevron_down, extra_class: 'text-lg') %>
               </span>
-            <% else %>
-              <span class="diff-file-path"><%= diff_file.file_path %></span>
-            <% end %>
-            <% if diff_file.new_file? %>
-              <span class="text-xs text-green-600 font-semibold ml-2">added</span>
-            <% elsif diff_file.deleted_file? %>
-              <span class="text-xs text-red-600 font-semibold ml-2">deleted</span>
-            <% end %>
+              <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="chevronTip"><%= t('repos.commits.show.collapse') %></span>
+            </button>
+
+            <%# File path + inline action icons %>
+            <div class="flex items-center gap-1 min-w-0">
+              <% if diff_file.renamed_file? %>
+                <span class="diff-file-path">
+                  <span class="text-gray-500"><%= diff_file.old_path %></span>
+                  <span class="text-gray-400 mx-1">→</span>
+                  <%= diff_file.new_path %>
+                </span>
+              <% else %>
+                <span class="diff-file-path"><%= diff_file.file_path %></span>
+              <% end %>
+              <% if diff_file.new_file? %>
+                <span class="text-xs text-green-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
+              <% elsif diff_file.deleted_file? %>
+                <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
+              <% end %>
+
+              <%# Copy file path — sits right after the filename %>
+              <span data-controller="clipboard"
+                    data-clipboard-text-value="<%= diff_file.file_path %>"
+                    class="relative flex-shrink-0">
+                <button class="diff-file-action-btn tooltip-wrap"
+                        data-action="click->clipboard#copy">
+                  <%= remix_icon(:copy, extra_class: 'text-sm') %>
+                  <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_path') %></span>
+                </button>
+                <span data-clipboard-target="label"
+                      class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                             whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                             opacity-0 transition-opacity duration-150 z-50">
+                  <%= t('repos.commits.show.copied') %>
+                </span>
+              </span>
+
+              <%# Expand/collapse non-diff lines — sits right after copy icon %>
+              <% unless diff_file.binary? || diff_file.deleted_file? %>
+                <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
+                        data-action="click->diff-file#toggleExpand"
+                        data-diff-file-target="expandBtn">
+                  <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
+                  <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="expandTip"><%= t('repos.commits.show.expand_all') %></span>
+                </button>
+              <% end %>
+            </div>
+
+            <%# Stats pushed to far right %>
             <span class="diff-file-stats ml-auto">
               <span class="diff-add-count">+<%= diff_file.added_lines %></span>
               <span class="text-gray-400 mx-0.5">/</span>
@@ -198,6 +227,7 @@
           </div>
 
           <%# Diff content %>
+          <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
           <% if diff_file.binary? %>
             <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
           <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
@@ -213,29 +243,25 @@
                       <tr class="diff-hunk-header">
                         <td class="diff-ln"></td>
                         <td class="diff-ln"></td>
-                        <td class="diff-sign"></td>
-                        <td class="diff-code"><%= line.rich_text&.html_safe || line.text %></td>
+                        <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
                     <% elsif line.added? %>
                       <tr class="diff-row-add">
                         <td class="diff-ln"></td>
                         <td class="diff-ln"><%= line.new_line %></td>
-                        <td class="diff-sign">+</td>
-                        <td class="diff-code"><%= line.rich_text&.html_safe || line.text %></td>
+                        <td class="diff-code"><span class="diff-marker">+</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
                     <% elsif line.removed? %>
                       <tr class="diff-row-del">
                         <td class="diff-ln"><%= line.old_line %></td>
                         <td class="diff-ln"></td>
-                        <td class="diff-sign">-</td>
-                        <td class="diff-code"><%= line.rich_text&.html_safe || line.text %></td>
+                        <td class="diff-code"><span class="diff-marker">-</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
                     <% else %>
                       <tr class="diff-row-ctx">
                         <td class="diff-ln"><%= line.old_line %></td>
                         <td class="diff-ln"><%= line.new_line %></td>
-                        <td class="diff-sign"> </td>
-                        <td class="diff-code"><%= line.rich_text&.html_safe || line.text %></td>
+                        <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
                     <% end %>
                   <% end %>
@@ -251,30 +277,26 @@
                     <% left = pair[:left]; right = pair[:right] %>
                     <% if left&.meta? %>
                       <tr class="diff-hunk-header-split">
-                        <td class="diff-split-ln" colspan="4"></td>
-                        <td class="diff-split-code" colspan="3"><%= left.rich_text&.html_safe || left.text %></td>
+                        <td class="diff-split-ln" colspan="2"></td>
+                        <td class="diff-split-code" colspan="3"><span class="diff-marker"></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
                       </tr>
                     <% else %>
                       <tr class="<%= left&.removed? ? 'diff-split-del' : (right&.added? ? 'diff-split-add' : 'diff-split-ctx') %>">
                         <%# Left side %>
                         <% if left %>
                           <td class="diff-split-ln diff-split-ln-l"><%= left.old_line %></td>
-                          <td class="diff-sign diff-row-<%= left.removed? ? 'del' : 'ctx' %>"><%= left.removed? ? '-' : ' ' %></td>
-                          <td class="diff-split-code diff-split-code-l"><%= left.rich_text&.html_safe || left.text %></td>
+                          <td class="diff-split-code diff-split-code-l"><span class="diff-marker"><%= left.removed? ? '-' : '' %></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
                         <% else %>
                           <td class="diff-split-ln diff-split-empty"></td>
-                          <td class="diff-sign diff-split-empty"></td>
                           <td class="diff-split-code diff-split-empty-add"></td>
                         <% end %>
                         <td class="diff-split-divider"></td>
                         <%# Right side %>
                         <% if right %>
                           <td class="diff-split-ln diff-split-ln-r"><%= right.new_line %></td>
-                          <td class="diff-sign diff-row-<%= right.added? ? 'add' : 'ctx' %>"><%= right.added? ? '+' : ' ' %></td>
-                          <td class="diff-split-code diff-split-code-r"><%= right.rich_text&.html_safe || right.text %></td>
+                          <td class="diff-split-code diff-split-code-r"><span class="diff-marker"><%= right.added? ? '+' : '' %></span><span class="diff-code-inner"><%= right.diff_line_content %></span></td>
                         <% else %>
                           <td class="diff-split-ln diff-split-empty"></td>
-                          <td class="diff-sign diff-split-empty"></td>
                           <td class="diff-split-code diff-split-empty-del"></td>
                         <% end %>
                       </tr>
@@ -285,6 +307,7 @@
             </div>
 
           <% end %>
+          </div>
         </div>
       <% end %>
     </div>

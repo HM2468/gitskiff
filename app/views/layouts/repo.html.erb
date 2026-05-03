@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <meta name="confirm-labels" content="<%= h({ cancel: t('common.cancel'), ok: t('common.confirm') }.to_json) %>">
+    <title><%= page_title %></title>
+    <%= favicon_link_tag 'favicon.ico' %>
+    <%= stylesheet_link_tag 'tailwind', 'data-turbo-track': 'reload' %>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" rel="stylesheet">
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <%= render 'layouts/navbar', full_width: true %>
+    <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none">
+      <%= render 'layouts/flash' %>
+    </div>
+
+    <%# Repo breadcrumb — fixed below navbar %>
+    <% if @repo.present? %>
+      <div class="bg-white border-b border-gray-200 sticky top-14 z-20 px-6">
+        <div class="flex items-center gap-1 text-base h-12 min-w-0">
+          <%= link_to @repo.namespace.path, class: "font-medium text-gray-600 hover:text-blue-600 hover:underline flex-shrink-0" do %>
+            <%= @repo.namespace.name.presence || @repo.namespace.path %>
+          <% end %>
+          <span class="text-gray-400 flex-shrink-0">/</span>
+          <%= link_to repo_path(@repo.namespace.path, @repo.path), class: "font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate" do %>
+            <%= @repo.name %>
+          <% end %>
+          <span class="text-xs text-gray-400 border border-gray-300 rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
+            <%= t("layouts.navbar.visibility.#{@repo.visibility}") %>
+          </span>
+        </div>
+      </div>
+
+      <%# Repo tab nav — fixed below breadcrumb %>
+      <%= render 'repos/repo_header' %>
+    <% end %>
+
+    <main class="<%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
+      <%= yield %>
+    </main>
+  </body>
+</html>
