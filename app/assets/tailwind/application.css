@@ -308,6 +308,9 @@
   .tooltip-wrap:hover .tooltip-tip {
     @apply opacity-100;
   }
+  .tooltip-wrap.tooltip-suppressed:hover .tooltip-tip {
+    @apply opacity-0;
+  }
   .tooltip-tip--visible {
     @apply opacity-100;
   }

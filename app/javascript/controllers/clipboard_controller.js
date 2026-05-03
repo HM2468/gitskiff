@@ -35,9 +35,18 @@ export default class extends Controller {
   }
 
   _showFeedback() {
-    if (!this.hasLabelTarget) return
-    const tip = this.labelTarget
-    tip.style.opacity = "1"
-    setTimeout(() => { tip.style.opacity = "" }, 2000)
+    const btn = this.element.querySelector(".tooltip-wrap") || this.element
+    btn.classList.add("tooltip-suppressed")
+
+    if (this.hasLabelTarget) {
+      const tip = this.labelTarget
+      tip.style.opacity = "1"
+      setTimeout(() => {
+        tip.style.opacity = ""
+        btn.classList.remove("tooltip-suppressed")
+      }, 2000)
+    } else {
+      setTimeout(() => btn.classList.remove("tooltip-suppressed"), 2000)
+    }
   }
 }
