@@ -96,6 +96,7 @@ zh-CN:
       revisions:
         one: "%{count} 个版本"
         other: "%{count} 个版本"
+      delete_title: 删除页面
       confirm_delete: 确认删除此页面？
     history:
       title: 历史记录

@@ -42,6 +42,7 @@
                 <span class="tooltip-tip"><%= t('common.delete') %></span>
               </button>
               <%= render 'shared/second_confirm',
+                    title:          t('wikis.page.delete_title'),
                     message:        t('wikis.page.confirm_delete'),
                     confirm_url:    repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
                     confirm_method: :delete %>

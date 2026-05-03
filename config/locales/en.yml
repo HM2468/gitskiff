@@ -96,6 +96,7 @@ en:
       revisions:
         one: "%{count} version"
         other: "%{count} versions"
+      delete_title: Delete page
       confirm_delete: Are you sure you want to delete this page?
     history:
       title: History
