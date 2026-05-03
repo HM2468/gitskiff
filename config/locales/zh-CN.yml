@@ -377,9 +377,9 @@ zh-CN:
         binary_file: 二进制文件，不予显示。
         file_renamed: 文件已重命名，内容无变更。
         layout: 布局
-        unified: 统一视图
-        split: 分割视图
-        copied_sha: 已复制！
+        unified: 行内视图
+        split: 并排视图
+        copied_sha: 已复制
         copy_sha: 复制 SHA
         collapse: 折叠
         expand_file: 展开文件
@@ -388,7 +388,7 @@ zh-CN:
         collapse_sidebar: 收起文件树
         expand_sidebar: 展开文件树
         copy_path: 复制文件路径
-        copied: 已复制！
+        copied: 已复制
         added: 新增
         deleted: 删除
       all_users: 所有用户
@@ -407,7 +407,7 @@ zh-CN:
       new_branch: 新建分支
       search_placeholder: 搜索分支…
       copy_sha: 复制 SHA
-      copied: 已复制！
+      copied: 已复制
       default_badge: 默认
       create_success: "分支 '%{name}' 创建成功。"
       modal:
