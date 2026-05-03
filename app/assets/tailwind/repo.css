@@ -44,13 +44,6 @@
   background-color: #f9fafb;
   color: #111827;
 }
-.repo-settings-nav-item-active {
-  background-color: #f3f4f6;
-  color: #111827;
-}
-.repo-settings-nav-item-active:hover {
-  background-color: #f3f4f6;
-}
 
 /* ── Rouge Syntax Highlight (GitHub theme) ────────────────────────── */
 .highlight table td { padding: 5px; }
