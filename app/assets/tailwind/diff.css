@@ -366,7 +366,7 @@
 /* ── Diff view toggle (layout settings panel) ─────────────────────── */
 .diff-settings-panel {
   position: absolute;
-  right: 0;
+  left: 0;
   top: calc(100% + 0.25rem);
   width: 15rem;
   background: #fff;

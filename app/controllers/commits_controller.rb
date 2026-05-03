@@ -12,6 +12,7 @@ class CommitsController < RepoResourceController
     @diff_files = @diffs.diff_files
     @diff_view  = params[:view].presence&.to_sym || :unified
     @diff_view  = :unified unless %i[unified split].include?(@diff_view)
+    @commit_branches = @repo.repository.branch_names_contains_sha(@commit.sha)
   end
 
   # GET /:owner/:repo_path/commit_file?sha=&path=

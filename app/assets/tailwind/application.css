@@ -293,12 +293,6 @@
      child inside. Hover feedback (bg + text color) is built in. */
   .tooltip-wrap {
     @apply relative;
-    transition: color 150ms ease, background-color 150ms ease;
-  }
-  .tooltip-wrap:hover {
-    background-color: #4b5563; /* gray-600 */
-    border-color: #4b5563;
-    color: #fff;
   }
   .tooltip-tip {
     @apply pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
