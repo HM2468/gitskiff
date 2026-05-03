@@ -250,19 +250,24 @@
           <% else %>
 
             <%# Unified view %>
+            <% has_old_lines = diff_file.highlighted_diff_lines.any? { |l| l.removed? || l.unchanged? } %>
             <div data-diff-view-target="unifiedView" class="overflow-x-auto">
               <table class="diff-table">
                 <tbody>
                   <% diff_file.highlighted_diff_lines.each do |line| %>
                     <% if line.meta? %>
                       <tr class="diff-hunk-header">
-                        <td class="diff-ln"></td>
+                        <% if has_old_lines %>
+                          <td class="diff-ln"></td>
+                        <% end %>
                         <td class="diff-ln"></td>
                         <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
                     <% elsif line.added? %>
                       <tr class="diff-row-add">
-                        <td class="diff-ln"></td>
+                        <% if has_old_lines %>
+                          <td class="diff-ln"></td>
+                        <% end %>
                         <td class="diff-ln"><%= line.new_line %></td>
                         <td class="diff-code"><span class="diff-marker">+</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
                       </tr>
