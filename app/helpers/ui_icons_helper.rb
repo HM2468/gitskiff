@@ -54,6 +54,8 @@ module UiIconsHelper
     file_warning:  'ri-file-warning-line',
     file_search:   'ri-file-search-line',
     file_copy:     'ri-file-copy-line',
+    file_add:      'ri-file-add-line',
+    file_damage:   'ri-file-damage-line',
     folder:        'ri-folder-line',
     folder_fill:   'ri-folder-fill',
     home:          'ri-home-3-line',

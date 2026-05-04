@@ -1,0 +1,44 @@
+<%# Recursive file tree partial for compare sidebar %>
+<%# locals: nodes (Hash), depth (Integer) %>
+<% indent = depth * 12 %>
+
+<% nodes.keys.sort_by { |k| [nodes[k].is_a?(Hash) ? 0 : 1, k] }.each do |name| %>
+  <% child = nodes[name] %>
+  <% if child.is_a?(Hash) %>
+    <%# Directory node %>
+    <div class="compare-file-dir" data-dir-name="<%= name %>">
+      <button type="button"
+              onclick="compareTreeToggleDir(this)"
+              class="compare-file-item w-full flex items-center gap-1.5 px-3 py-1 text-xs text-gray-700 hover:bg-gray-50 transition-colors"
+              style="padding-left: <%= 12 + indent %>px">
+        <span class="dir-arrow transition-transform duration-150"><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %></span>
+        <%= remix_icon(:folder_fill, extra_class: 'text-[#54aeff] text-sm flex-shrink-0') %>
+        <span class="truncate font-medium"><%= name %></span>
+      </button>
+      <div class="dir-children">
+        <%= render 'diffs/file_tree_node', nodes: child, depth: depth + 1 %>
+      </div>
+    </div>
+  <% else %>
+    <%# File node %>
+    <% df = child %>
+    <% anchor = "diff-#{df.file_path.gsub('/', '-').gsub('.', '_')}" %>
+    <a href="#<%= anchor %>"
+       class="compare-file-item flex items-center gap-1.5 px-3 py-1 text-xs text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+       style="padding-left: <%= 12 + indent %>px"
+       title="<%= df.file_path %>">
+      <% if df.new_file? %>
+        <%= remix_icon(:file_add, extra_class: 'text-green-500 text-sm flex-shrink-0') %>
+      <% elsif df.deleted_file? %>
+        <%= remix_icon(:file_damage, extra_class: 'text-red-400 text-sm flex-shrink-0') %>
+      <% else %>
+        <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+      <% end %>
+      <span class="truncate flex-1"><%= name %></span>
+      <span class="flex-shrink-0 text-[10px] font-medium ml-auto">
+        <% if df.added_lines > 0 %><span class="text-green-600">+<%= df.added_lines %></span><% end %>
+        <% if df.removed_lines > 0 %><span class="text-red-400 ml-0.5">-<%= df.removed_lines %></span><% end %>
+      </span>
+    </a>
+  <% end %>
+<% end %>

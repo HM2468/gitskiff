@@ -129,12 +129,12 @@
     <div class="flex gap-4 items-start">
 
       <%# Left sidebar placeholder — keeps the right column offset correct %>
-      <div class="flex-shrink-0 w-80" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
+      <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
 
       <%# ── Left sidebar: commits / files tab (fixed) ── %>
       <div id="compare-sidebar"
            class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
-           style="width: 320px; top: 176px; bottom: 0;"
+           style="width: 384px; top: 176px; bottom: 0;"
            data-diff-view-target="fileTree">
 
         <%# Commits panel %>
@@ -166,21 +166,30 @@
 
         <%# Files panel (hidden by default) %>
         <div id="compare-panel-files" class="hidden overflow-y-auto flex-1">
-          <div class="px-3 py-2 border-b border-gray-100">
+          <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
             <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
               <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
               <input type="text" placeholder="Filter files…" id="compare-file-filter"
                      class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
             </div>
           </div>
-          <div id="compare-file-list">
-            <% @diff_files.each do |df| %>
-              <a href="#diff-<%= df.file_path.gsub('/', '-').gsub('.', '_') %>"
-                 class="compare-file-item flex items-center gap-2 px-3 py-1.5 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 text-xs text-gray-700 hover:text-blue-600">
-                <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-                <span class="truncate flex-1" title="<%= df.file_path %>"><%= df.file_path.split('/').last %></span>
-              </a>
-            <% end %>
+          <%# Build file tree from flat diff_files list %>
+          <%
+            def build_diff_tree(paths_with_files)
+              tree = {}
+              paths_with_files.each do |path, df|
+                parts = path.split('/')
+                node = tree
+                parts[0..-2].each { |part| node = (node[part] ||= {}) }
+                node[parts.last] = df
+              end
+              tree
+            end
+
+            diff_tree = build_diff_tree(@diff_files.map { |df| [df.file_path, df] })
+          %>
+          <div id="compare-file-list" class="py-1">
+            <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
           </div>
         </div>
 
@@ -281,10 +290,30 @@
     })
   }
 
+  function compareTreeToggleDir(btn) {
+    const children = btn.nextElementSibling
+    const arrow    = btn.querySelector('.dir-arrow')
+    const collapsed = children.style.display === 'none'
+    children.style.display = collapsed ? '' : 'none'
+    arrow.style.transform  = collapsed ? '' : 'rotate(-90deg)'
+  }
+
   document.getElementById('compare-file-filter')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase()
-    document.querySelectorAll('.compare-file-item').forEach(el => {
-      el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'
+    const q = this.value.toLowerCase().trim()
+    if (!q) {
+      document.querySelectorAll('#compare-file-list .compare-file-dir, #compare-file-list a.compare-file-item').forEach(el => {
+        el.style.display = ''
+      })
+      return
+    }
+    // Show/hide file links; show parent dirs if any child matches
+    document.querySelectorAll('#compare-file-list a.compare-file-item').forEach(el => {
+      el.style.display = el.title?.toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q) ? '' : 'none'
+    })
+    document.querySelectorAll('#compare-file-list .compare-file-dir').forEach(dir => {
+      const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
+      dir.style.display = hasVisible ? '' : 'none'
+      if (hasVisible) dir.querySelector('.dir-children').style.display = ''
     })
   })
 
