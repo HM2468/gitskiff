@@ -2,7 +2,7 @@
 <% content_for :title, "#{@from}...#{@to} · #{@repo.name_with_namespace}" %>
 <% content_for :full_width_main, "1" %>
 
-<div class="px-6 pt-3 pb-6">
+<div class="px-6 pt-3 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
   <%# ── Branch picker ── %>
   <div class="mb-3"
@@ -63,6 +63,56 @@
           <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="toList"></div>
         </div>
       </div>
+
+      <%# Stats inline — only shown when there are diffs %>
+      <% unless @compare.same? || @diff_files.empty? %>
+        <% total_add_inline = @diff_files.sum(&:added_lines) %>
+        <% total_del_inline = @diff_files.sum(&:removed_lines) %>
+        <div class="flex items-center gap-2 ml-3 pl-3 border-l border-gray-200 text-sm text-gray-600 flex-wrap">
+          <span class="flex items-center gap-1.5">
+            <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+            <%= t('repos.compare.commits_heading', count: @commits.size) %>
+          </span>
+          <span class="text-gray-300">·</span>
+          <span class="flex items-center gap-1.5">
+            <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+            <%= t('repos.compare.files_changed', count: @diff_files.size) %>
+          </span>
+          <span class="text-gray-300">·</span>
+          <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
+          <span class="text-gray-300">/</span>
+          <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
+          <span class="text-gray-300 ml-1">·</span>
+          <%# Settings / view toggle %>
+          <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+            <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
+                    data-action="click->diff-view#togglePanel">
+              <%= remix_icon(:settings, extra_class: 'text-lg') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
+            </button>
+            <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+              <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+              <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+                <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+                <%= t('repos.commits.show.unified') %>
+              </div>
+              <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+                <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+                <%= t('repos.commits.show.split') %>
+              </div>
+            </div>
+          </div>
+          <%# Sidebar toggle %>
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+                  data-action="click->diff-view#toggleSidebar"
+                  data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
+                  data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
+            <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+            <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+            <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+          </button>
+        </div>
+      <% end %>
     </div>
   </div>
 
@@ -72,62 +122,6 @@
     </div>
 
   <% else %>
-    <% total_add = @diff_files.sum(&:added_lines) %>
-    <% total_del = @diff_files.sum(&:removed_lines) %>
-
-    <div data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
-
-    <%# ── Stats + controls bar ── %>
-    <div class="flex items-center gap-3 mb-3 text-sm text-gray-600 flex-wrap" id="compare-controls">
-
-      <%# Stats %>
-      <div class="flex items-center gap-3 flex-1 min-w-0 text-sm">
-        <span class="flex items-center gap-1.5 text-gray-700">
-          <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-          <%= t('repos.compare.commits_heading', count: @commits.size) %>
-        </span>
-        <span class="text-gray-300">·</span>
-        <span class="flex items-center gap-1.5 text-gray-700">
-          <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-          <%= t('repos.compare.files_changed', count: @diff_files.size) %>
-        </span>
-        <span class="text-gray-300">·</span>
-        <span class="diff-add-count font-medium">+<%= total_add %></span>
-        <span class="text-gray-300">/</span>
-        <span class="diff-del-count font-medium">-<%= total_del %></span>
-      </div>
-
-      <%# Settings / view toggle %>
-      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
-        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
-                data-action="click->diff-view#togglePanel">
-          <%= remix_icon(:settings, extra_class: 'text-lg') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
-        </button>
-        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-            <%= t('repos.commits.show.unified') %>
-          </div>
-          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-            <%= t('repos.commits.show.split') %>
-          </div>
-        </div>
-      </div>
-
-      <%# Sidebar toggle button %>
-      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
-              data-action="click->diff-view#toggleSidebar"
-              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
-        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-        <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-      </button>
-    </div>
-
     <%# ── Two-column layout ── %>
     <div class="flex gap-4 items-start">
 
@@ -279,8 +273,6 @@
 
       </div>
     </div>
-
-    </div><%# /diff-view controller %>
 
   <% end %>
 </div>

@@ -6,10 +6,13 @@ export default class extends Controller {
   static values  = { view: String, sidebarCollapsed: Boolean }
 
   connect() {
-    this.#applyView(this.viewValue || "unified", false)
+    if (this.hasUnifiedCheckTarget) {
+      this.#applyView(this.viewValue || "unified", false)
+    }
   }
 
   toggleSidebar() {
+    if (!this.hasFileTreeTarget) return
     const collapsed = !this.sidebarCollapsedValue
     this.sidebarCollapsedValue = collapsed
     this.fileTreeTarget.classList.toggle("diff-file-tree--collapsed", collapsed)
