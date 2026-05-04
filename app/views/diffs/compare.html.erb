@@ -19,7 +19,7 @@
     <h2 class="text-base font-semibold text-gray-900 mb-2"><%= t('repos.compare.header') %></h2>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <div class="relative">
+      <div class="relative ml-3">
         <button type="button" data-action="click->compare-picker#toggleFrom"
                 class="btn btn-secondary flex items-center gap-1.5 min-w-36 max-w-56 h-9 px-3">
           <span data-compare-picker-target="fromLabel" class="truncate flex-1 text-left"><%= @from %></span>
@@ -40,7 +40,7 @@
       </div>
 
       <button type="button" data-action="click->compare-picker#swap"
-              class="btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0">
+              class="btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0">
         <%= remix_icon(:swap, extra_class: 'text-base') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
       </button>
@@ -100,7 +100,7 @@
           </div>
           <span class="text-gray-300">·</span>
           <button id="compare-stat-commits" onclick="compareTabSwitch('commits')"
-                  class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-gray-800 hover:bg-gray-100 transition-colors">
+                  class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors">
             <%= remix_icon(:commit, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
             <%= t('repos.compare.commits_heading', count: @commits.size) %>
           </button>
@@ -141,8 +141,7 @@
         <div id="compare-panel-commits" class="overflow-y-auto flex-1">
           <% if @commits.any? %>
             <% @commits.each do |commit| %>
-              <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
-                 class="flex items-start gap-2 px-3 py-2 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 group">
+              <div class="flex items-start gap-2 px-3 py-2 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 group">
                 <div class="flex-shrink-0 mt-0.5">
                   <% author_user = commit.author %>
                   <% if author_user %>
@@ -152,12 +151,28 @@
                   <% end %>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="text-xs text-gray-800 truncate group-hover:text-blue-600 leading-snug">
+                  <p class="text-xs text-gray-800 truncate leading-snug">
                     <%= commit.safe_message.to_s.lines.first&.strip %>
                   </p>
-                  <span class="font-mono text-[11px] text-gray-400"><%= commit.short_id %></span>
+                  <span class="flex items-center gap-1 mt-0.5" data-controller="clipboard" data-clipboard-text-value="<%= commit.short_id %>">
+                    <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
+                       class="font-mono text-[11px] text-[#0969da] bg-gray-100 hover:bg-gray-200 px-1.5 py-0.5 rounded">
+                      <%= commit.short_id %>
+                    </a>
+                    <span class="relative">
+                      <button class="text-gray-400 hover:text-gray-600" data-action="click->clipboard#copy">
+                        <%= remix_icon(:copy, extra_class: 'text-[11px]') %>
+                      </button>
+                      <span data-clipboard-target="label"
+                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                                   whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                                   opacity-0 transition-opacity duration-150 z-50">
+                        <%= t('repos.commits.show.copied') %>
+                      </span>
+                    </span>
+                  </span>
                 </div>
-              </a>
+              </div>
             <% end %>
           <% else %>
             <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
@@ -281,7 +296,7 @@
   function compareTabSwitch(tab) {
     const panels = { commits: document.getElementById('compare-panel-commits'), files: document.getElementById('compare-panel-files') }
     const stats  = { commits: document.getElementById('compare-stat-commits'),  files: document.getElementById('compare-stat-files') }
-    const activeClass   = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-gray-800 hover:bg-gray-100 transition-colors'
+    const activeClass   = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors'
     const inactiveClass = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:bg-gray-100 transition-colors'
 
     Object.keys(panels).forEach(key => {
