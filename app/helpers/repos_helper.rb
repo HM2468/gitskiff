@@ -11,6 +11,7 @@ module ReposHelper
     active = case tab
              when :code          then %w[repos trees blobs branches commits].include?(controller_name)
              when :issues        then controller_name == 'tickets'
+             when :compare       then controller_name == 'diffs'
              when :pull_requests then controller_name == 'pull_requests'
              when :wiki          then controller_name == 'wikis'
              when :insights      then controller_name == 'insights'
