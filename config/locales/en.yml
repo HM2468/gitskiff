@@ -418,6 +418,8 @@ en:
         other: "%{count} files changed"
       additions: "+%{count}"
       deletions: "-%{count}"
+      commits_label: commits
+      files_label: files
     branches:
       title: Branches
       new_branch: New branch

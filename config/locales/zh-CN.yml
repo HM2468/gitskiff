@@ -418,6 +418,8 @@ zh-CN:
         other: "%{count} 个文件变更"
       additions: "+%{count}"
       deletions: "-%{count}"
+      commits_label: 提交
+      files_label: 文件
     branches:
       title: 分支
       new_branch: 新建分支
