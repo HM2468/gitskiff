@@ -2,10 +2,10 @@
 <% content_for :title, "#{@from}...#{@to} · #{@repo.name_with_namespace}" %>
 <% content_for :full_width_main, "1" %>
 
-<div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+<div class="px-6 pt-3 pb-6">
 
-  <%# ── Compare header: branch picker ── %>
-  <div class="mb-5"
+  <%# ── Branch picker ── %>
+  <div class="mb-3"
        data-controller="compare-picker"
        data-compare-picker-from-value="<%= @from %>"
        data-compare-picker-to-value="<%= @to %>"
@@ -15,14 +15,11 @@
        data-compare-picker-i18n-no-results-value="<%= t('shared.no_results') %>"
        data-compare-picker-i18n-load-failed-value="<%= t('shared.load_failed') %>">
 
-    <h2 class="text-base font-semibold text-gray-900 mb-3"><%= t('repos.compare.header') %></h2>
+    <h2 class="text-base font-semibold text-gray-900 mb-2"><%= t('repos.compare.header') %></h2>
 
     <div class="flex items-center gap-2 flex-wrap">
-
-      <%# From dropdown %>
       <div class="relative">
-        <button type="button"
-                data-action="click->compare-picker#toggleFrom"
+        <button type="button" data-action="click->compare-picker#toggleFrom"
                 class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
           <span data-compare-picker-target="fromLabel" class="truncate max-w-40"><%= @from %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
@@ -32,9 +29,7 @@
           <div class="px-3 py-2 border-b border-gray-200">
             <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
               <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <input type="text"
-                     data-compare-picker-target="fromSearch"
-                     data-action="input->compare-picker#filterFrom"
+              <input type="text" data-compare-picker-target="fromSearch" data-action="input->compare-picker#filterFrom"
                      placeholder="<%= t('repos.branches.search_placeholder') %>"
                      class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
             </div>
@@ -43,18 +38,14 @@
         </div>
       </div>
 
-      <%# Swap button %>
-      <button type="button"
-              data-action="click->compare-picker#swap"
+      <button type="button" data-action="click->compare-picker#swap"
               class="tooltip-wrap flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0">
         <%= remix_icon(:swap, extra_class: 'text-base') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
       </button>
 
-      <%# To dropdown %>
       <div class="relative">
-        <button type="button"
-                data-action="click->compare-picker#toggleTo"
+        <button type="button" data-action="click->compare-picker#toggleTo"
                 class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
           <span data-compare-picker-target="toLabel" class="truncate max-w-40"><%= @to %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
@@ -64,9 +55,7 @@
           <div class="px-3 py-2 border-b border-gray-200">
             <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
               <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <input type="text"
-                     data-compare-picker-target="toSearch"
-                     data-action="input->compare-picker#filterTo"
+              <input type="text" data-compare-picker-target="toSearch" data-action="input->compare-picker#filterTo"
                      placeholder="<%= t('repos.branches.search_placeholder') %>"
                      class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
             </div>
@@ -74,7 +63,6 @@
           <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="toList"></div>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -82,107 +70,141 @@
     <div class="diff-notice mt-4">
       <%= @compare.same? ? t('repos.compare.identical') : t('repos.compare.no_changes') %>
     </div>
+
   <% else %>
-
-    <%# ── Commit list ── %>
-    <% if @commits.any? %>
-      <div class="mb-4 border border-gray-200 rounded-lg overflow-hidden">
-        <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 text-xs font-medium text-gray-600">
-          <%= t('repos.compare.commits_heading', count: @commits.size) %>
-        </div>
-        <% @commits.each do |commit| %>
-          <div class="flex items-center gap-2 px-4 py-2 border-b border-gray-100 last:border-b-0 text-sm">
-            <% author_user = commit.author %>
-            <% if author_user %>
-              <%= render 'shared/avatar', subject: author_user, size: :xs %>
-            <% else %>
-              <%= ui_avatar(commit.author_name, size: :xs) %>
-            <% end %>
-            <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
-               class="flex-1 min-w-0 text-gray-800 hover:underline truncate">
-              <%= commit.safe_message.to_s.lines.first&.strip %>
-            </a>
-            <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
-               class="commit-sha-chip flex-shrink-0"><%= commit.short_id %></a>
-          </div>
-        <% end %>
-      </div>
-    <% end %>
-
-    <%# ── Stats bar ── %>
     <% total_add = @diff_files.sum(&:added_lines) %>
     <% total_del = @diff_files.sum(&:removed_lines) %>
-    <div class="flex gap-4 items-end mb-3 text-xs text-gray-500">
-      <div class="hidden lg:flex flex-col gap-1 flex-shrink-0" style="width: 260px;">
-        <div class="flex items-center gap-1">
-          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
-                  data-action="click->diff-view#toggleSidebar"
-                  data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-                  data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
-            <%= remix_icon(:sidebar_fold, extra_class: 'text-lg', data: { "diff-view-target": "sidebarFoldIcon" }) %>
-            <%= remix_icon(:sidebar_unfold, extra_class: 'text-lg hidden', data: { "diff-view-target": "sidebarUnfoldIcon" }) %>
-            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-          </button>
-          <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
-            <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
-                    data-action="click->diff-view#togglePanel">
-              <%= remix_icon(:settings, extra_class: 'text-lg') %>
-              <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
-            </button>
-            <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-              <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-              <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-                <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-                <%= t('repos.commits.show.unified') %>
-              </div>
-              <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-                <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-                <%= t('repos.commits.show.split') %>
-              </div>
-            </div>
+
+    <div data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+
+    <%# ── Stats + controls bar ── %>
+    <div class="flex items-center gap-3 mb-3 text-sm text-gray-600 flex-wrap" id="compare-controls">
+
+      <%# Stats %>
+      <div class="flex items-center gap-3 flex-1 min-w-0 text-sm">
+        <span class="flex items-center gap-1.5 text-gray-700">
+          <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+          <%= t('repos.compare.commits_heading', count: @commits.size) %>
+        </span>
+        <span class="text-gray-300">·</span>
+        <span class="flex items-center gap-1.5 text-gray-700">
+          <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+          <%= t('repos.compare.files_changed', count: @diff_files.size) %>
+        </span>
+        <span class="text-gray-300">·</span>
+        <span class="diff-add-count font-medium">+<%= total_add %></span>
+        <span class="text-gray-300">/</span>
+        <span class="diff-del-count font-medium">-<%= total_del %></span>
+      </div>
+
+      <%# Settings / view toggle %>
+      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
+                data-action="click->diff-view#togglePanel">
+          <%= remix_icon(:settings, extra_class: 'text-lg') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
+        </button>
+        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+            <%= t('repos.commits.show.unified') %>
+          </div>
+          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+            <%= t('repos.commits.show.split') %>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 text-gray-600 flex-1 min-w-0">
-        <span class="text-gray-500"><%= t('repos.compare.files_changed', count: @diff_files.size) %></span>
-        <span class="diff-add-count font-medium ml-2"><%= t('repos.compare.additions', count: total_add) %></span>
-        <span class="diff-del-count font-medium"><%= t('repos.compare.deletions', count: total_del) %></span>
-      </div>
+      <%# Sidebar toggle button %>
+      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+              data-action="click->diff-view#toggleSidebar"
+              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
+              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
+        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+        <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+      </button>
     </div>
 
-    <%# ── Main layout: file tree + diffs ── %>
+    <%# ── Two-column layout ── %>
     <div class="flex gap-4 items-start">
 
-      <%# Left file tree %>
-      <div class="diff-file-tree hidden lg:block" data-diff-view-target="fileTree">
-        <div class="diff-file-tree-header">
-          <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-          <span class="diff-file-stats ml-auto">
-            <span class="diff-add-count">+<%= total_add %></span>
-            <span class="text-gray-400 mx-0.5">/</span>
-            <span class="diff-del-count">-<%= total_del %></span>
-          </span>
+      <%# ── Left sidebar: commits / files tab ── %>
+      <div class="flex-shrink-0 w-64 sticky top-28 flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
+           style="max-height: calc(100vh - 8rem);"
+           data-diff-view-target="fileTree">
+
+        <%# Tab header %>
+        <div class="flex border-b border-gray-200 bg-gray-50 flex-shrink-0">
+          <button id="compare-tab-commits"
+                  onclick="compareTabSwitch('commits')"
+                  class="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-gray-900 border-b-2 border-gray-800">
+            <%= remix_icon(:commit, extra_class: 'text-sm') %>
+            <%= t('repos.compare.commits_heading', count: @commits.size) %>
+          </button>
+          <button id="compare-tab-files"
+                  onclick="compareTabSwitch('files')"
+                  class="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent">
+            <%= remix_icon(:file, extra_class: 'text-sm') %>
+            <%= t('repos.compare.files_changed', count: @diff_files.size) %>
+          </button>
         </div>
-        <div class="diff-file-tree-search">
-          <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-          <input type="text" placeholder="Filter files…" class="text-sm" id="diff-tree-filter">
-        </div>
-        <div class="diff-tree-list" id="diff-tree-list">
-          <% @diff_files.each do |df| %>
-            <a href="#diff-<%= df.file_path.gsub('/', '-').gsub('.', '_') %>"
-               class="diff-tree-item">
-              <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <span class="diff-tree-filename" title="<%= df.file_path %>">
-                <%= df.file_path.split('/').last %>
-              </span>
-            </a>
+
+        <%# Commits panel %>
+        <div id="compare-panel-commits" class="overflow-y-auto flex-1">
+          <% if @commits.any? %>
+            <% @commits.each do |commit| %>
+              <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
+                 class="flex items-start gap-2 px-3 py-2 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 group">
+                <div class="flex-shrink-0 mt-0.5">
+                  <% author_user = commit.author %>
+                  <% if author_user %>
+                    <%= render 'shared/avatar', subject: author_user, size: :xs %>
+                  <% else %>
+                    <%= ui_avatar(commit.author_name, size: :xs) %>
+                  <% end %>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs text-gray-800 truncate group-hover:text-blue-600 leading-snug">
+                    <%= commit.safe_message.to_s.lines.first&.strip %>
+                  </p>
+                  <span class="font-mono text-[11px] text-gray-400"><%= commit.short_id %></span>
+                </div>
+              </a>
+            <% end %>
+          <% else %>
+            <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
           <% end %>
         </div>
+
+        <%# Files panel (hidden by default) %>
+        <div id="compare-panel-files" class="hidden overflow-y-auto flex-1">
+          <div class="px-3 py-2 border-b border-gray-100">
+            <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
+              <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+              <input type="text" placeholder="Filter files…" id="compare-file-filter"
+                     class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
+            </div>
+          </div>
+          <div id="compare-file-list">
+            <% @diff_files.each do |df| %>
+              <a href="#diff-<%= df.file_path.gsub('/', '-').gsub('.', '_') %>"
+                 class="compare-file-item flex items-center gap-2 px-3 py-1.5 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 text-xs text-gray-700 hover:text-blue-600">
+                <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+                <span class="truncate flex-1" title="<%= df.file_path %>"><%= df.file_path.split('/').last %></span>
+              </a>
+            <% end %>
+          </div>
+        </div>
+
       </div>
 
-      <%# Right: diff blocks %>
+      <%# ── Right: diff area ── %>
       <div class="flex-1 min-w-0">
+
+        <%# Diff blocks %>
         <% @diff_files.each do |diff_file| %>
           <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
           <div class="diff-file-block" id="<%= file_anchor %>"
@@ -193,14 +215,9 @@
                data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"
                data-diff-file-i18n-collapse-file-value="<%= t('repos.commits.show.collapse') %>">
 
-            <%# File header %>
             <div class="diff-file-header">
-              <button class="diff-file-chevron tooltip-wrap"
-                      data-action="click->diff-file#toggle"
-                      data-diff-file-target="chevron">
-                <span data-diff-file-target="chevronIcon">
-                  <%= remix_icon(:chevron_down, extra_class: 'text-lg') %>
-                </span>
+              <button class="diff-file-chevron tooltip-wrap" data-action="click->diff-file#toggle" data-diff-file-target="chevron">
+                <span data-diff-file-target="chevronIcon"><%= remix_icon(:chevron_down, extra_class: 'text-lg') %></span>
                 <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="chevronTip"><%= t('repos.commits.show.collapse') %></span>
               </button>
 
@@ -219,12 +236,8 @@
                 <% elsif diff_file.deleted_file? %>
                   <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
                 <% end %>
-
-                <span data-controller="clipboard"
-                      data-clipboard-text-value="<%= diff_file.file_path %>"
-                      class="relative flex-shrink-0">
-                  <button class="diff-file-action-btn tooltip-wrap"
-                          data-action="click->clipboard#copy">
+                <span data-controller="clipboard" data-clipboard-text-value="<%= diff_file.file_path %>" class="relative flex-shrink-0">
+                  <button class="diff-file-action-btn tooltip-wrap" data-action="click->clipboard#copy">
                     <%= remix_icon(:copy, extra_class: 'text-sm') %>
                     <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_path') %></span>
                   </button>
@@ -235,11 +248,9 @@
                     <%= t('repos.commits.show.copied') %>
                   </span>
                 </span>
-
                 <% unless diff_file.binary? || diff_file.deleted_file? %>
                   <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
-                          data-action="click->diff-file#toggleExpand"
-                          data-diff-file-target="expandBtn">
+                          data-action="click->diff-file#toggleExpand" data-diff-file-target="expandBtn">
                     <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
                     <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="expandTip"><%= t('repos.commits.show.expand_all') %></span>
                   </button>
@@ -253,7 +264,6 @@
               </span>
             </div>
 
-            <%# Diff content %>
             <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
               <% if diff_file.binary? %>
                 <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
@@ -266,16 +276,32 @@
             </div>
           </div>
         <% end %>
+
       </div>
     </div>
+
+    </div><%# /diff-view controller %>
 
   <% end %>
 </div>
 
 <script>
-  document.getElementById('diff-tree-filter')?.addEventListener('input', function() {
+  function compareTabSwitch(tab) {
+    const tabs    = { commits: document.getElementById('compare-tab-commits'),    files: document.getElementById('compare-tab-files') }
+    const panels  = { commits: document.getElementById('compare-panel-commits'),  files: document.getElementById('compare-panel-files') }
+    const active  = 'font-semibold text-gray-900 border-b-2 border-gray-800'
+    const inactive = 'font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent'
+
+    Object.keys(tabs).forEach(key => {
+      tabs[key].className  = tabs[key].className.replace(/font-\w+|text-gray-\d+|hover:text-gray-\d+|border-b-2|border-gray-\d+|border-transparent/g, '').trim()
+      tabs[key].className += ' ' + (key === tab ? active : inactive)
+      panels[key].classList.toggle('hidden', key !== tab)
+    })
+  }
+
+  document.getElementById('compare-file-filter')?.addEventListener('input', function() {
     const q = this.value.toLowerCase()
-    document.querySelectorAll('#diff-tree-list .diff-tree-item').forEach(el => {
+    document.querySelectorAll('.compare-file-item').forEach(el => {
       el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'
     })
   })
