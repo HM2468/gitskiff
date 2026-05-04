@@ -407,6 +407,7 @@ zh-CN:
       header: 比较变更
       from_label: 来源
       to_label: 目标
+      swap: 互换来源和目标
       no_changes: 两个引用之间没有变更。
       identical: 引用相同，无差异可显示。
       commits_heading:
@@ -487,6 +488,7 @@ zh-CN:
       back_to_root: 回到根目录
       branches: 分支
       clone: 克隆
+      compare: 对比
       commits: 提交
       contributors: 贡献者
       create_readme: 新建一个

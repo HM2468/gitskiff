@@ -6,7 +6,7 @@ class DiffsController < RepoResourceController
   def compare
     @from, @to, @straight = parse_compare_refs(params[:refs])
     @compare    = CompareService.new(@repo, @from).execute(@repo, @to, straight: @straight)
-    @diff_files = @compare.diffs.diff_files
+    @diff_files = @compare.diffs(expanded: true).diff_files
     @diff_view  = parse_diff_view
     @commits    = @compare.commits
   end

@@ -4,15 +4,77 @@
 
 <div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-  <%# ── Compare header ── %>
-  <div class="flex items-center justify-between gap-4 mb-3">
-    <div class="flex-1 min-w-0">
-      <h2 class="text-base font-semibold text-gray-900"><%= t('repos.compare.header') %></h2>
-      <div class="flex flex-wrap items-center gap-2 text-sm text-gray-600 mt-1">
-        <span class="font-mono bg-gray-100 border border-gray-200 rounded px-2 py-0.5 text-xs"><%= @from %></span>
-        <span class="text-gray-400">→</span>
-        <span class="font-mono bg-gray-100 border border-gray-200 rounded px-2 py-0.5 text-xs"><%= @to %></span>
+  <%# ── Compare header: branch picker ── %>
+  <div class="mb-5"
+       data-controller="compare-picker"
+       data-compare-picker-from-value="<%= @from %>"
+       data-compare-picker-to-value="<%= @to %>"
+       data-compare-picker-refs-url-value="<%= repo_refs_path(params[:owner], params[:repo_path]) %>"
+       data-compare-picker-compare-base-value="/<%= params[:owner] %>/<%= params[:repo_path] %>/compare/"
+       data-compare-picker-i18n-loading-value="<%= t('shared.loading') %>"
+       data-compare-picker-i18n-no-results-value="<%= t('shared.no_results') %>"
+       data-compare-picker-i18n-load-failed-value="<%= t('shared.load_failed') %>">
+
+    <h2 class="text-base font-semibold text-gray-900 mb-3"><%= t('repos.compare.header') %></h2>
+
+    <div class="flex items-center gap-2 flex-wrap">
+
+      <%# From dropdown %>
+      <div class="relative">
+        <button type="button"
+                data-action="click->compare-picker#toggleFrom"
+                class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
+          <span data-compare-picker-target="fromLabel" class="truncate max-w-40"><%= @from %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+        </button>
+        <div data-compare-picker-target="fromPanel"
+             class="hidden absolute left-0 top-full mt-1 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
+          <div class="px-3 py-2 border-b border-gray-200">
+            <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
+              <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+              <input type="text"
+                     data-compare-picker-target="fromSearch"
+                     data-action="input->compare-picker#filterFrom"
+                     placeholder="<%= t('repos.branches.search_placeholder') %>"
+                     class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+            </div>
+          </div>
+          <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="fromList"></div>
+        </div>
       </div>
+
+      <%# Swap button %>
+      <button type="button"
+              data-action="click->compare-picker#swap"
+              class="tooltip-wrap flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0">
+        <%= remix_icon(:swap, extra_class: 'text-base') %>
+        <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
+      </button>
+
+      <%# To dropdown %>
+      <div class="relative">
+        <button type="button"
+                data-action="click->compare-picker#toggleTo"
+                class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
+          <span data-compare-picker-target="toLabel" class="truncate max-w-40"><%= @to %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+        </button>
+        <div data-compare-picker-target="toPanel"
+             class="hidden absolute left-0 top-full mt-1 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
+          <div class="px-3 py-2 border-b border-gray-200">
+            <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
+              <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+              <input type="text"
+                     data-compare-picker-target="toSearch"
+                     data-action="input->compare-picker#filterTo"
+                     placeholder="<%= t('repos.branches.search_placeholder') %>"
+                     class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+            </div>
+          </div>
+          <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="toList"></div>
+        </div>
+      </div>
+
     </div>
   </div>
 
