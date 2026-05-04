@@ -21,8 +21,8 @@
     <div class="flex items-center gap-2 flex-wrap">
       <div class="relative">
         <button type="button" data-action="click->compare-picker#toggleFrom"
-                class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
-          <span data-compare-picker-target="fromLabel" class="truncate max-w-40"><%= @from %></span>
+                class="btn btn-secondary flex items-center gap-1.5 min-w-36 max-w-56 h-9 px-3">
+          <span data-compare-picker-target="fromLabel" class="truncate flex-1 text-left"><%= @from %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
         </button>
         <div data-compare-picker-target="fromPanel"
@@ -40,15 +40,15 @@
       </div>
 
       <button type="button" data-action="click->compare-picker#swap"
-              class="tooltip-wrap flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 hover:text-gray-700 transition-colors flex-shrink-0">
+              class="btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0">
         <%= remix_icon(:swap, extra_class: 'text-base') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
       </button>
 
       <div class="relative">
         <button type="button" data-action="click->compare-picker#toggleTo"
-                class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors min-w-28">
-          <span data-compare-picker-target="toLabel" class="truncate max-w-40"><%= @to %></span>
+                class="btn btn-secondary flex items-center gap-1.5 min-w-36 max-w-56 h-9 px-3">
+          <span data-compare-picker-target="toLabel" class="truncate flex-1 text-left"><%= @to %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
         </button>
         <div data-compare-picker-target="toPanel"
