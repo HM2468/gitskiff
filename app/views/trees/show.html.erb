@@ -17,7 +17,7 @@
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col">
 
     <%# Go to file search box %>
-    <div class="px-3 py-3 relative"
+    <div class="px-3 py-2 relative"
          data-repo-sidebar-target="fileSearch"
          data-action="keydown->repo-sidebar#fileSearchKeydown">
       <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white input-focus-within">
@@ -85,7 +85,7 @@
   <div class="flex-1 min-w-0 flex flex-col">
 
     <%# ── Toolbar ── %>
-    <div class="flex items-center gap-3 px-6 py-3 bg-white flex-wrap">
+    <div class="flex items-center gap-3 px-6 py-2 bg-white flex-wrap">
 
       <%# Branch / tag switcher %>
       <div class="relative" data-controller="branch-switcher"
@@ -248,7 +248,7 @@
 
           <%# Latest commit summary row %>
           <% if (rc = @tree[:recent_commit]) %>
-            <div class="grid items-center px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-xs"
+            <div class="grid items-center px-4 py-1 bg-[#f6f8fa] border-b border-gray-200 text-xs"
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
               <span>
                 <% if rc[:author][:avatar_url].present? %>
