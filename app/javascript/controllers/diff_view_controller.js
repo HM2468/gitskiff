@@ -43,8 +43,8 @@ export default class extends Controller {
     this.viewValue = view
     const isUnified = view === "unified"
 
-    this.unifiedViewTarget.classList.toggle("hidden", !isUnified)
-    this.splitViewTarget.classList.toggle("hidden", isUnified)
+    this.unifiedViewTargets.forEach(el => el.classList.toggle("hidden", !isUnified))
+    this.splitViewTargets.forEach(el => el.classList.toggle("hidden", isUnified))
 
     this.unifiedCheckTarget.classList.toggle("invisible", !isUnified)
     this.splitCheckTarget.classList.toggle("invisible", isUnified)

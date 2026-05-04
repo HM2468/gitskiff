@@ -65,14 +65,17 @@ export default class extends Controller {
       if (!this.hasContentTarget) return
 
       // Save original HTML so we can restore on collapse
-      const unifiedTbody = this.contentTarget.querySelector("[data-diff-view-target='unifiedView'] tbody")
-      const splitTbody   = this.contentTarget.querySelector("[data-diff-view-target='splitView'] tbody")
+      const unifiedTbody = this.contentTarget.querySelector(".diff-table tbody")
+      const splitTbodyL  = this.contentTarget.querySelector(".diff-split-pane-l tbody")
+      const splitTbodyR  = this.contentTarget.querySelector(".diff-split-pane-r tbody")
 
       this._originalUnified = unifiedTbody?.innerHTML
-      this._originalSplit   = splitTbody?.innerHTML
+      this._originalSplitL  = splitTbodyL?.innerHTML
+      this._originalSplitR  = splitTbodyR?.innerHTML
 
       if (unifiedTbody && data.unified_html) unifiedTbody.innerHTML = data.unified_html
-      if (splitTbody   && data.split_html)   splitTbody.innerHTML   = data.split_html
+      if (splitTbodyL  && data.split_html_l) splitTbodyL.innerHTML  = data.split_html_l
+      if (splitTbodyR  && data.split_html_r) splitTbodyR.innerHTML  = data.split_html_r
 
       // Switch icon to fold and update tooltip
       this._setExpandIcon(true)
@@ -85,10 +88,12 @@ export default class extends Controller {
 
   _restoreDiff() {
     if (!this.hasContentTarget) return
-    const unifiedTbody = this.contentTarget.querySelector("[data-diff-view-target='unifiedView'] tbody")
-    const splitTbody   = this.contentTarget.querySelector("[data-diff-view-target='splitView'] tbody")
+    const unifiedTbody = this.contentTarget.querySelector(".diff-table tbody")
+    const splitTbodyL  = this.contentTarget.querySelector(".diff-split-pane-l tbody")
+    const splitTbodyR  = this.contentTarget.querySelector(".diff-split-pane-r tbody")
     if (unifiedTbody && this._originalUnified != null) unifiedTbody.innerHTML = this._originalUnified
-    if (splitTbody   && this._originalSplit   != null) splitTbody.innerHTML   = this._originalSplit
+    if (splitTbodyL  && this._originalSplitL  != null) splitTbodyL.innerHTML  = this._originalSplitL
+    if (splitTbodyR  && this._originalSplitR  != null) splitTbodyR.innerHTML  = this._originalSplitR
     this.expandedValue = false
     this._setExpandIcon(false)
   }

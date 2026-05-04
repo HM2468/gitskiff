@@ -258,95 +258,14 @@
 
           <%# Diff content %>
           <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
-          <% if diff_file.binary? %>
-            <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
-          <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
-            <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
-          <% else %>
-
-            <%# Unified view %>
-            <% has_old_lines = diff_file.highlighted_diff_lines.any? { |l| l.removed? || l.unchanged? } %>
-            <% has_new_lines = diff_file.highlighted_diff_lines.any? { |l| l.added? || l.unchanged? } %>
-            <div data-diff-view-target="unifiedView" class="overflow-x-auto">
-              <table class="diff-table">
-                <tbody>
-                  <% diff_file.highlighted_diff_lines.each do |line| %>
-                    <% if line.meta? %>
-                      <tr class="diff-hunk-header">
-                        <% if has_old_lines %>
-                          <td class="diff-ln"></td>
-                        <% end %>
-                        <% if has_new_lines %>
-                          <td class="diff-ln"></td>
-                        <% end %>
-                        <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-                      </tr>
-                    <% elsif line.added? %>
-                      <tr class="diff-row-add">
-                        <% if has_old_lines %>
-                          <td class="diff-ln"></td>
-                        <% end %>
-                        <td class="diff-ln"><%= line.new_line %></td>
-                        <td class="diff-code"><span class="diff-marker">+</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-                      </tr>
-                    <% elsif line.removed? %>
-                      <tr class="diff-row-del">
-                        <td class="diff-ln"><%= line.old_line %></td>
-                        <% if has_new_lines %>
-                          <td class="diff-ln"></td>
-                        <% end %>
-                        <td class="diff-code"><span class="diff-marker">-</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-                      </tr>
-                    <% else %>
-                      <tr class="diff-row-ctx">
-                        <td class="diff-ln"><%= line.old_line %></td>
-                        <td class="diff-ln"><%= line.new_line %></td>
-                        <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-                      </tr>
-                    <% end %>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
-
-            <%# Split view %>
-            <div data-diff-view-target="splitView" class="hidden overflow-x-auto">
-              <table class="diff-table-split">
-                <tbody>
-                  <% diff_file.parallel_diff_lines.each do |pair| %>
-                    <% left = pair[:left]; right = pair[:right] %>
-                    <% if left&.meta? %>
-                      <tr class="diff-hunk-header-split">
-                        <td class="diff-split-ln" colspan="2"></td>
-                        <td class="diff-split-code" colspan="3"><span class="diff-marker"></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
-                      </tr>
-                    <% else %>
-                      <tr class="<%= left&.removed? ? 'diff-split-del' : (right&.added? ? 'diff-split-add' : 'diff-split-ctx') %>">
-                        <%# Left side %>
-                        <% if left %>
-                          <td class="diff-split-ln diff-split-ln-l"><%= left.old_line %></td>
-                          <td class="diff-split-code diff-split-code-l"><span class="diff-marker"><%= left.removed? ? '-' : '' %></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
-                        <% else %>
-                          <td class="diff-split-ln diff-split-empty"></td>
-                          <td class="diff-split-code diff-split-empty-add"></td>
-                        <% end %>
-                        <td class="diff-split-divider"></td>
-                        <%# Right side %>
-                        <% if right %>
-                          <td class="diff-split-ln diff-split-ln-r"><%= right.new_line %></td>
-                          <td class="diff-split-code diff-split-code-r"><span class="diff-marker"><%= right.added? ? '+' : '' %></span><span class="diff-code-inner"><%= right.diff_line_content %></span></td>
-                        <% else %>
-                          <td class="diff-split-ln diff-split-empty"></td>
-                          <td class="diff-split-code diff-split-empty-del"></td>
-                        <% end %>
-                      </tr>
-                    <% end %>
-                  <% end %>
-                </tbody>
-              </table>
-            </div>
-
-          <% end %>
+            <% if diff_file.binary? %>
+              <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
+            <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
+              <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
+            <% else %>
+              <%= render 'diff_unified', diff_file: diff_file %>
+              <%= render 'diff_split',   diff_file: diff_file %>
+            <% end %>
           </div>
         </div>
       <% end %>

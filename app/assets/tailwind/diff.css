@@ -290,7 +290,24 @@
 .diff-row-ctx  > .diff-code { background: #fff; }
 
 
-/* ── Split diff table ─────────────────────────────────────────────── */
+/* ── Split diff (dual-pane independent scroll) ────────────────────── */
+.diff-split-wrapper {
+  display: flex;
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+.diff-split-wrapper.hidden {
+  display: none;
+}
+.diff-split-pane {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+.diff-split-pane-l {
+  border-right: 1px solid #d0d7de;
+}
+
 .diff-table-split {
   width: 100%;
   border-collapse: collapse;
@@ -303,8 +320,8 @@
 .diff-table-split td, .diff-table-split th { padding: 0; vertical-align: top; }
 
 .diff-split-ln {
-  width: 2.75rem;
-  min-width: 2.75rem;
+  width: 3rem;
+  min-width: 3rem;
   text-align: right;
   padding: 0 0.4rem;
   color: #8c959f;
@@ -317,35 +334,29 @@
   white-space: pre;
   overflow: hidden;
   color: #24292f;
-  width: 50%;
   display: flex;
   align-items: baseline;
 }
-.diff-split-divider {
-  width: 1px;
-  background: #d0d7de;
-  padding: 0;
-}
 
-/* left side (old) */
+/* left pane row colours */
 .diff-split-del > .diff-split-ln-l,
 .diff-split-del > .diff-split-code-l { background: #ffebe9; }
 .diff-split-del > .diff-split-ln-l   { background: #ffd7d5; border-right-color: #ffb8b5; }
 
-/* right side (new) */
+/* right pane row colours */
 .diff-split-add > .diff-split-ln-r,
 .diff-split-add > .diff-split-code-r { background: #e6ffec; }
 .diff-split-add > .diff-split-ln-r   { background: #ccffd8; border-right-color: #b4f0c2; }
 
-/* empty half (no code) */
-.diff-split-empty { background: #fafafa; }
+/* empty placeholder rows */
+.diff-split-empty     { background: #fafafa; border-right: 1px solid #d0d7de; }
 .diff-split-empty-del { background: #ffebe9; }
 .diff-split-empty-add { background: #e6ffec; }
 
 /* unchanged context */
 .diff-split-ctx > td { background: #fff; }
 
-/* split hunk header spans full row */
+/* hunk header spans full pane width */
 .diff-hunk-header-split td {
   background: #ddf4ff !important;
   color: #0550ae;

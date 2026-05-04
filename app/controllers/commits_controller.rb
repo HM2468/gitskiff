@@ -73,7 +73,8 @@ class CommitsController < RepoResourceController
     trailing_del = pending_del
 
     unified_rows = []
-    split_rows   = []
+    split_left   = []
+    split_right  = []
 
     new_file_lines.each_with_index do |_raw, idx|
       new_n = idx + 1
@@ -81,27 +82,31 @@ class CommitsController < RepoResourceController
       # Emit any removed lines that precede this new line
       (del_before[new_n] || []).each do |rich|
         unified_rows << "<tr class=\"diff-row-del\"><td class=\"diff-ln\"></td><td class=\"diff-ln\"></td><td class=\"diff-code\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
-        split_rows   << "<tr class=\"diff-split-del\"><td class=\"diff-split-ln diff-split-ln-l\"></td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td><td class=\"diff-split-divider\"></td><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-del\"></td></tr>"
+        split_left   << "<tr class=\"diff-split-del\"><td class=\"diff-split-ln diff-split-ln-l\"></td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
+        split_right  << "<tr class=\"diff-split-add\"><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-del\"></td></tr>"
       end
 
       entry = dl_by_new[new_n]
       if entry&.dig(:type) == :add
         rich = entry[:rich]
         unified_rows << "<tr class=\"diff-row-add\"><td class=\"diff-ln\"></td><td class=\"diff-ln\">#{new_n}</td><td class=\"diff-code\"><span class=\"diff-marker\">+</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
-        split_rows   << "<tr class=\"diff-split-add\"><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-add\"></td><td class=\"diff-split-divider\"></td><td class=\"diff-split-ln diff-split-ln-r\">#{new_n}</td><td class=\"diff-split-code diff-split-code-r\"><span class=\"diff-marker\">+</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
+        split_left   << "<tr class=\"diff-split-add\"><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-add\"></td></tr>"
+        split_right  << "<tr class=\"diff-split-add\"><td class=\"diff-split-ln diff-split-ln-r\">#{new_n}</td><td class=\"diff-split-code diff-split-code-r\"><span class=\"diff-marker\">+</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
       else
         ctx_rich = hl_lines[idx] || ERB::Util.html_escape(new_file_lines[idx]&.chomp.to_s)
         unified_rows << "<tr class=\"diff-row-ctx\"><td class=\"diff-ln\">#{new_n}</td><td class=\"diff-ln\">#{new_n}</td><td class=\"diff-code\"><span class=\"diff-marker\"> </span><span class=\"diff-code-inner\">#{ctx_rich}</span></td></tr>"
-        split_rows   << "<tr class=\"diff-split-ctx\"><td class=\"diff-split-ln diff-split-ln-l\">#{new_n}</td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\"> </span><span class=\"diff-code-inner\">#{ctx_rich}</span></td><td class=\"diff-split-divider\"></td><td class=\"diff-split-ln diff-split-ln-r\">#{new_n}</td><td class=\"diff-split-code diff-split-code-r\"><span class=\"diff-marker\"> </span><span class=\"diff-code-inner\">#{ctx_rich}</span></td></tr>"
+        split_left   << "<tr class=\"diff-split-ctx\"><td class=\"diff-split-ln diff-split-ln-l\">#{new_n}</td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\"> </span><span class=\"diff-code-inner\">#{ctx_rich}</span></td></tr>"
+        split_right  << "<tr class=\"diff-split-ctx\"><td class=\"diff-split-ln diff-split-ln-r\">#{new_n}</td><td class=\"diff-split-code diff-split-code-r\"><span class=\"diff-marker\"> </span><span class=\"diff-code-inner\">#{ctx_rich}</span></td></tr>"
       end
     end
 
     trailing_del.each do |rich|
       unified_rows << "<tr class=\"diff-row-del\"><td class=\"diff-ln\"></td><td class=\"diff-ln\"></td><td class=\"diff-code\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
-      split_rows   << "<tr class=\"diff-split-del\"><td class=\"diff-split-ln diff-split-ln-l\"></td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td><td class=\"diff-split-divider\"></td><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-del\"></td></tr>"
+      split_left   << "<tr class=\"diff-split-del\"><td class=\"diff-split-ln diff-split-ln-l\"></td><td class=\"diff-split-code diff-split-code-l\"><span class=\"diff-marker\">-</span><span class=\"diff-code-inner\">#{rich}</span></td></tr>"
+      split_right  << "<tr class=\"diff-split-add\"><td class=\"diff-split-ln diff-split-empty\"></td><td class=\"diff-split-code diff-split-empty-del\"></td></tr>"
     end
 
-    render json: { unified_html: unified_rows.join, split_html: split_rows.join }
+    render json: { unified_html: unified_rows.join, split_html_l: split_left.join, split_html_r: split_right.join }
   end
 
   # GET /:owner/:repo_path/commits/*ref
