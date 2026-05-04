@@ -11,7 +11,7 @@
               onclick="compareTreeToggleDir(this)"
               class="compare-file-item w-full flex items-center py-1 text-xs text-gray-700 hover:bg-gray-50 transition-colors pr-3"
               style="padding-left: <%= 12 + indent %>px">
-        <span class="dir-arrow inline-flex items-center justify-center w-4 h-4 flex-shrink-0 transition-transform duration-150">
+        <span class="dir-arrow inline-flex items-center justify-center w-4 h-4 flex-shrink-0 transition-transform duration-150" style="transform: rotate(90deg)">
           <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-xs') %>
         </span>
         <span class="inline-flex items-center justify-center w-4 h-4 flex-shrink-0 ml-1">
@@ -19,7 +19,7 @@
         </span>
         <span class="truncate font-medium ml-1"><%= name %></span>
       </button>
-      <div class="dir-children hidden">
+      <div class="dir-children">
         <%= render 'diffs/file_tree_node', nodes: child, depth: depth + 1 %>
       </div>
     </div>

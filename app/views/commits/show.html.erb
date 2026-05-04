@@ -56,9 +56,9 @@
   <%# ── Commit stats bar ── %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div class="flex gap-4 items-end mb-3 text-xs text-gray-500">
+  <div id="commit-stats-bar" class="flex gap-4 items-end mb-3 text-xs text-gray-500">
     <%# Left col: branch badges + view controls (matches file tree width) %>
-    <div class="hidden lg:flex flex-col gap-1 flex-shrink-0" style="width: 260px;">
+    <div class="hidden lg:flex flex-col gap-1 flex-shrink-0 w-96">
       <div class="flex items-center gap-1 flex-wrap">
         <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
         <% @commit_branches.each do |branch| %>
@@ -144,8 +144,14 @@
   <%# ── Main layout: file tree + diffs ── %>
   <div class="flex gap-4 items-start">
 
-    <%# Left file tree %>
-    <div class="diff-file-tree hidden lg:block" data-diff-view-target="fileTree">
+    <%# Sidebar placeholder — keeps right column offset correct %>
+    <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
+
+    <%# Left file tree (fixed) %>
+    <div id="commit-sidebar"
+         class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
+         style="width: 384px; top: 176px; bottom: 0;"
+         data-diff-view-target="fileTree">
       <div class="diff-file-tree-header">
         <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
         <span class="diff-file-stats ml-auto">
@@ -156,22 +162,28 @@
       </div>
       <div class="diff-file-tree-search">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <input type="text" placeholder="Filter files…" class="text-sm" id="diff-tree-filter">
+        <input type="text" placeholder="Filter files…" id="commit-file-filter"
+               class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
       </div>
-      <div class="diff-tree-list" id="diff-tree-list">
-        <% @diff_files.each do |df| %>
-          <a href="#diff-<%= df.file_path.gsub('/', '-').gsub('.', '_') %>"
-             class="diff-tree-item">
-            <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-            <span class="diff-tree-filename" title="<%= df.file_path %>">
-              <%= df.file_path.split('/').last %>
-            </span>
-          </a>
-        <% end %>
+      <%
+        def build_diff_tree_commit(paths_with_files)
+          tree = {}
+          paths_with_files.each do |path, df|
+            parts = path.split('/')
+            node = tree
+            parts[0..-2].each { |part| node = (node[part] ||= {}) }
+            node[parts.last] = df
+          end
+          tree
+        end
+        commit_diff_tree = build_diff_tree_commit(@diff_files.map { |df| [df.file_path, df] })
+      %>
+      <div id="commit-file-list" class="overflow-y-auto flex-1 py-1">
+        <%= render 'diffs/file_tree_node', nodes: commit_diff_tree, depth: 0 %>
       </div>
     </div>
 
-    <%# Right: toolbar + diff blocks %>
+    <%# Right: diff blocks %>
     <div class="flex-1 min-w-0">
 
 
@@ -269,10 +281,42 @@
 </div>
 
 <script>
-  document.getElementById('diff-tree-filter')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase()
-    document.querySelectorAll('#diff-tree-list .diff-tree-item').forEach(el => {
-      el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'
+  function compareTreeToggleDir(btn) {
+    const children = btn.nextElementSibling
+    const arrow    = btn.querySelector('.dir-arrow')
+    const collapsed = children.classList.contains('hidden')
+    children.classList.toggle('hidden', !collapsed)
+    arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
+  }
+
+  document.getElementById('commit-file-filter')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim()
+    if (!q) {
+      document.querySelectorAll('#commit-file-list .compare-file-dir, #commit-file-list a.compare-file-item').forEach(el => {
+        el.style.display = ''
+      })
+      return
+    }
+    document.querySelectorAll('#commit-file-list a.compare-file-item').forEach(el => {
+      el.style.display = el.title?.toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q) ? '' : 'none'
+    })
+    document.querySelectorAll('#commit-file-list .compare-file-dir').forEach(dir => {
+      const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
+      dir.style.display = hasVisible ? '' : 'none'
+      if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
     })
   })
+
+  const commitStatsBar = document.getElementById('commit-stats-bar')
+  const commitSidebar  = document.getElementById('commit-sidebar')
+  if (commitStatsBar && commitSidebar) {
+    const updateSidebarTop = () => {
+      const rect = commitStatsBar.getBoundingClientRect()
+      commitSidebar.style.top    = (rect.bottom + 8) + 'px'
+      commitSidebar.style.bottom = '0'
+    }
+    new ResizeObserver(updateSidebarTop).observe(commitStatsBar)
+    window.addEventListener('scroll', updateSidebarTop, { passive: true })
+    updateSidebarTop()
+  }
 </script>
