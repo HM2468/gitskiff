@@ -402,6 +402,21 @@ en:
       no_commits: No commits found
       no_commits_desc: Try adjusting your filters.
       page_info: "Page %{current} of %{total}"
+    compare:
+      title: Compare branches / tags
+      header: Comparing changes
+      from_label: Base
+      to_label: Compare
+      no_changes: There are no changes between these two references.
+      identical: These refs are identical, nothing to diff.
+      commits_heading:
+        one: "%{count} commit"
+        other: "%{count} commits"
+      files_changed:
+        one: "%{count} file changed"
+        other: "%{count} files changed"
+      additions: "+%{count}"
+      deletions: "-%{count}"
     branches:
       title: Branches
       new_branch: New branch

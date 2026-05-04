@@ -40,6 +40,8 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'commit/:sha',                        to: 'commits#show',        as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
     get    'commit_file',                        to: 'commits#file_content', as: :repo_commit_file
     get    'commits/*ref',                      to: 'commits#index',       as: :repo_commits,       format: false
+    get    'compare/*refs',                     to: 'diffs#compare',       as: :repo_compare,       format: false
+    get    'diffs/file_content',                to: 'diffs#file_content',  as: :repo_diff_file_content
     get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
     get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
     get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }

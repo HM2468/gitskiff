@@ -1,0 +1,60 @@
+<%# locals: diff_file %>
+<div data-diff-view-target="splitView" class="diff-split-wrapper <%= 'hidden' if @diff_view != :split %>">
+
+  <%# Left pane: old file %>
+  <div class="diff-split-pane diff-split-pane-l">
+    <table class="diff-table-split">
+      <colgroup><col style="width:3rem"><col></colgroup>
+      <tbody>
+        <% diff_file.parallel_diff_lines.each do |pair| %>
+          <% left = pair[:left] %>
+          <% if left&.meta? %>
+            <tr class="diff-hunk-header-split">
+              <td colspan="2"><span class="diff-marker"></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
+            </tr>
+          <% elsif left %>
+            <tr class="<%= left.removed? ? 'diff-split-del' : 'diff-split-ctx' %>">
+              <td class="diff-split-ln diff-split-ln-l"><%= left.old_line %></td>
+              <td class="diff-split-code diff-split-code-l"><span class="diff-marker"><%= left.removed? ? '-' : ' ' %></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
+            </tr>
+          <% else %>
+            <%# right-only added line: neutral placeholder on left %>
+            <tr>
+              <td class="diff-split-ln" style="background:#fafafa;border-right-color:#d0d7de"></td>
+              <td class="diff-split-code" style="background:#fafafa"><span class="diff-marker"> </span><span class="diff-code-inner"> </span></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <%# Right pane: new file %>
+  <div class="diff-split-pane diff-split-pane-r">
+    <table class="diff-table-split">
+      <colgroup><col style="width:3rem"><col></colgroup>
+      <tbody>
+        <% diff_file.parallel_diff_lines.each do |pair| %>
+          <% left = pair[:left]; right = pair[:right] %>
+          <% if left&.meta? %>
+            <tr class="diff-hunk-header-split">
+              <td colspan="2"><span class="diff-marker"></span><span class="diff-code-inner"><%= left.diff_line_content %></span></td>
+            </tr>
+          <% elsif right %>
+            <tr class="<%= right.added? ? 'diff-split-add' : 'diff-split-ctx' %>">
+              <td class="diff-split-ln diff-split-ln-r"><%= right.new_line %></td>
+              <td class="diff-split-code diff-split-code-r"><span class="diff-marker"><%= right.added? ? '+' : ' ' %></span><span class="diff-code-inner"><%= right.diff_line_content %></span></td>
+            </tr>
+          <% else %>
+            <%# left-only deleted line: neutral placeholder on right %>
+            <tr>
+              <td class="diff-split-ln" style="background:#fafafa;border-right-color:#d0d7de"></td>
+              <td class="diff-split-code" style="background:#fafafa"><span class="diff-marker"> </span><span class="diff-code-inner"> </span></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+</div>

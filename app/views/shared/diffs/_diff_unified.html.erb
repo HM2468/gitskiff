@@ -1,0 +1,36 @@
+<%# locals: diff_file %>
+<% has_old_lines = diff_file.highlighted_diff_lines.any? { |l| l.removed? || l.unchanged? } %>
+<% has_new_lines = diff_file.highlighted_diff_lines.any? { |l| l.added?   || l.unchanged? } %>
+<div data-diff-view-target="unifiedView" class="overflow-x-auto <%= 'hidden' if @diff_view == :split %>">
+  <table class="diff-table">
+    <tbody>
+      <% diff_file.highlighted_diff_lines.each do |line| %>
+        <% if line.meta? %>
+          <tr class="diff-hunk-header">
+            <% if has_old_lines %><td class="diff-ln"></td><% end %>
+            <% if has_new_lines %><td class="diff-ln"></td><% end %>
+            <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
+          </tr>
+        <% elsif line.added? %>
+          <tr class="diff-row-add">
+            <% if has_old_lines %><td class="diff-ln"></td><% end %>
+            <td class="diff-ln"><%= line.new_line %></td>
+            <td class="diff-code"><span class="diff-marker">+</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
+          </tr>
+        <% elsif line.removed? %>
+          <tr class="diff-row-del">
+            <td class="diff-ln"><%= line.old_line %></td>
+            <% if has_new_lines %><td class="diff-ln"></td><% end %>
+            <td class="diff-code"><span class="diff-marker">-</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
+          </tr>
+        <% else %>
+          <tr class="diff-row-ctx">
+            <td class="diff-ln"><%= line.old_line %></td>
+            <td class="diff-ln"><%= line.new_line %></td>
+            <td class="diff-code"><span class="diff-marker"> </span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

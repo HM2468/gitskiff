@@ -402,6 +402,21 @@ zh-CN:
       no_commits: 没有找到提交记录
       no_commits_desc: 请尝试调整过滤条件。
       page_info: "第 %{current} / %{total} 页"
+    compare:
+      title: 比较分支 / 标签
+      header: 比较变更
+      from_label: 来源
+      to_label: 目标
+      no_changes: 两个引用之间没有变更。
+      identical: 引用相同，无差异可显示。
+      commits_heading:
+        one: "%{count} 个提交"
+        other: "%{count} 个提交"
+      files_changed:
+        one: "%{count} 个文件变更"
+        other: "%{count} 个文件变更"
+      additions: "+%{count}"
+      deletions: "-%{count}"
     branches:
       title: 分支
       new_branch: 新建分支

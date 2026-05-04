@@ -12,10 +12,7 @@ export default class extends Controller {
   static targets = ["content", "chevron", "chevronIcon", "chevronTip", "expandBtn", "expandIcon", "expandTip"]
   static values  = {
     collapsed:          { type: Boolean, default: false },
-    owner:              String,
-    repo:               String,
-    sha:                String,
-    path:               String,
+    contentUrl:         String,
     expanded:           { type: Boolean, default: false },
     i18nExpand:         String,
     i18nCollapse:       String,
@@ -53,7 +50,7 @@ export default class extends Controller {
     const btn = event.currentTarget
     btn.disabled = true
 
-    const url = `/${this.ownerValue}/${this.repoValue}/commit_file?sha=${encodeURIComponent(this.shaValue)}&path=${encodeURIComponent(this.pathValue)}`
+    const url = this.contentUrlValue
 
     try {
       const resp = await fetch(url, {
