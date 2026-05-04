@@ -293,9 +293,9 @@
   function compareTreeToggleDir(btn) {
     const children = btn.nextElementSibling
     const arrow    = btn.querySelector('.dir-arrow')
-    const collapsed = children.style.display === 'none'
-    children.style.display = collapsed ? '' : 'none'
-    arrow.style.transform  = collapsed ? '' : 'rotate(-90deg)'
+    const collapsed = children.classList.contains('hidden')
+    children.classList.toggle('hidden', !collapsed)
+    arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
   }
 
   document.getElementById('compare-file-filter')?.addEventListener('input', function() {
@@ -313,7 +313,7 @@
     document.querySelectorAll('#compare-file-list .compare-file-dir').forEach(dir => {
       const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
       dir.style.display = hasVisible ? '' : 'none'
-      if (hasVisible) dir.querySelector('.dir-children').style.display = ''
+      if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
     })
   })
 
