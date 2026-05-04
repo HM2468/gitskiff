@@ -69,22 +69,17 @@
       <% unless @compare.same? || @diff_files.empty? %>
         <% total_add_inline = @diff_files.sum(&:added_lines) %>
         <% total_del_inline = @diff_files.sum(&:removed_lines) %>
-        <div class="flex items-center gap-2 ml-3 pl-3 border-l border-gray-200 text-sm text-gray-600 flex-wrap">
-          <span class="flex items-center gap-1.5">
-            <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-            <%= t('repos.compare.commits_heading', count: @commits.size) %>
-          </span>
-          <span class="text-gray-300">·</span>
-          <span class="flex items-center gap-1.5">
-            <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-            <%= t('repos.compare.files_changed', count: @diff_files.size) %>
-          </span>
-          <span class="text-gray-300">·</span>
-          <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
-          <span class="text-gray-300">/</span>
-          <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
-          <span class="text-gray-300 ml-1">·</span>
-          <%# Settings / view toggle %>
+        <div class="flex items-center gap-2 w-full mt-1 text-sm text-gray-600 flex-wrap">
+          <%# Sidebar toggle — leftmost %>
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+                  data-action="click->diff-view#toggleSidebar"
+                  data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
+                  data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
+            <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+            <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+            <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+          </button>
+          <%# Settings / view toggle — second from left %>
           <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
             <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
                     data-action="click->diff-view#togglePanel">
@@ -103,15 +98,20 @@
               </div>
             </div>
           </div>
-          <%# Sidebar toggle %>
-          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
-                  data-action="click->diff-view#toggleSidebar"
-                  data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-                  data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
-            <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-            <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-            <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-          </button>
+          <span class="text-gray-300">·</span>
+          <span class="flex items-center gap-1.5">
+            <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+            <%= t('repos.compare.commits_heading', count: @commits.size) %>
+          </span>
+          <span class="text-gray-300">·</span>
+          <span class="flex items-center gap-1.5">
+            <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+            <%= t('repos.compare.files_changed', count: @diff_files.size) %>
+          </span>
+          <span class="text-gray-300">·</span>
+          <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
+          <span class="text-gray-300">/</span>
+          <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
         </div>
       <% end %>
     </div>
