@@ -348,10 +348,7 @@
 .diff-split-add > .diff-split-code-r { background: #e6ffec; }
 .diff-split-add > .diff-split-ln-r   { background: #ccffd8; border-right-color: #b4f0c2; }
 
-/* empty placeholder rows */
-.diff-split-empty     { background: #fafafa; border-right: 1px solid #d0d7de; }
-.diff-split-empty-del { background: #ffebe9; }
-.diff-split-empty-add { background: #e6ffec; }
+/* empty placeholder row cells get inline background colours in the template */
 
 /* unchanged context */
 .diff-split-ctx > td { background: #fff; }
