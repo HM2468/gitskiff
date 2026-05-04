@@ -69,18 +69,19 @@
         <% end %>
       </div>
       <div class="flex items-center gap-1">
-        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
                 data-action="click->diff-view#toggleSidebar"
                 data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-                title="<%= t('repos.commits.show.collapse_sidebar') %>">
+                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
           <%= remix_icon(:sidebar_fold, extra_class: 'text-lg', data: { "diff-view-target": "sidebarFoldIcon" }) %>
           <%= remix_icon(:sidebar_unfold, extra_class: 'text-lg hidden', data: { "diff-view-target": "sidebarUnfoldIcon" }) %>
+          <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
         </button>
         <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
-          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6"
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
                   data-action="click->diff-view#togglePanel">
             <%= remix_icon(:settings, extra_class: 'text-lg') %>
+            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
           </button>
           <div class="diff-settings-panel hidden" data-diff-view-target="panel">
             <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
@@ -147,8 +148,11 @@
     <div class="diff-file-tree hidden lg:block" data-diff-view-target="fileTree">
       <div class="diff-file-tree-header">
         <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-        <span class="diff-add-count font-medium ml-2"><%= t('repos.commits.show.additions', count: total_add) %></span>
-        <span class="diff-del-count font-medium"><%= t('repos.commits.show.deletions', count: total_del) %></span>
+        <span class="diff-file-stats ml-auto">
+          <span class="diff-add-count">+<%= total_add %></span>
+          <span class="text-gray-400 mx-0.5">/</span>
+          <span class="diff-del-count">-<%= total_del %></span>
+        </span>
       </div>
       <div class="diff-file-tree-search">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
@@ -162,12 +166,6 @@
             <span class="diff-tree-filename" title="<%= df.file_path %>">
               <%= df.file_path.split('/').last %>
             </span>
-            <% if df.added_lines > 0 %>
-              <span class="diff-tree-badge diff-tree-badge-add">+<%= df.added_lines %></span>
-            <% end %>
-            <% if df.removed_lines > 0 %>
-              <span class="diff-tree-badge diff-tree-badge-del">-<%= df.removed_lines %></span>
-            <% end %>
           </a>
         <% end %>
       </div>

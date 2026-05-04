@@ -311,6 +311,9 @@
   .tooltip-tip--below {
     @apply top-full bottom-auto mt-1.5 mb-0;
   }
+  .tooltip-tip--right {
+    @apply left-0 translate-x-0;
+  }
 
   /* ── Wiki editor toolbar ─────────────────────────────────────── */
   .wiki-toolbar-btn {
