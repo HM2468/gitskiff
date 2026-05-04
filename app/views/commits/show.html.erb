@@ -56,49 +56,9 @@
   <%# ── Commit stats bar ── %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div id="commit-stats-bar" class="flex gap-4 items-end mb-3 text-xs text-gray-500">
-    <%# Left col: branch badges + view controls (matches file tree width) %>
-    <div class="hidden lg:flex flex-col gap-1 flex-shrink-0 w-96">
-      <div class="flex items-center gap-1 flex-wrap">
-        <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
-        <% @commit_branches.each do |branch| %>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
-             class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
-            <%= branch %>
-          </a>
-        <% end %>
-      </div>
-      <div class="flex items-center gap-1">
-        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
-                data-action="click->diff-view#toggleSidebar"
-                data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
-          <%= remix_icon(:sidebar_fold, extra_class: 'text-lg', data: { "diff-view-target": "sidebarFoldIcon" }) %>
-          <%= remix_icon(:sidebar_unfold, extra_class: 'text-lg hidden', data: { "diff-view-target": "sidebarUnfoldIcon" }) %>
-          <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-        </button>
-        <div class="relative" tabindex="-1" data-action="focusout->diff-view#closePanel">
-          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-6 h-6 tooltip-wrap"
-                  data-action="click->diff-view#togglePanel">
-            <%= remix_icon(:settings, extra_class: 'text-lg') %>
-            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
-          </button>
-          <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-            <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-            <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-              <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-              <%= t('repos.commits.show.unified') %>
-            </div>
-            <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-              <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-              <%= t('repos.commits.show.split') %>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <%# On small screens show branch badges without the column layout %>
-    <div class="flex lg:hidden items-center gap-1 flex-wrap">
+  <div id="commit-stats-bar" class="flex flex-col gap-1.5 mb-3 text-xs text-gray-500">
+    <%# Row 1: branch badges %>
+    <div class="flex items-center gap-1 flex-wrap">
       <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
       <% @commit_branches.each do |branch| %>
         <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
@@ -108,36 +68,74 @@
       <% end %>
     </div>
 
-    <%# Right col: parents + commit sha %>
-    <div class="flex items-center gap-1.5 text-gray-600 flex-1 min-w-0">
-      <% parent_ids = @commit.parent_ids %>
-      <% if parent_ids.size > 1 %>
-        <span><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
-        <% parent_ids.each_with_index do |pid, i| %>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= pid %>"
-             class="commit-sha-chip"><%= pid[0..6] %></a>
-          <%= ' + ' if i < parent_ids.size - 1 %>
-        <% end %>
-      <% elsif parent_ids.size == 1 %>
-        <span><%= t('repos.commits.show.parent') %></span>
-        <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
-           class="commit-sha-chip"><%= parent_ids.first[0..6] %></a>
-      <% end %>
-      <span class="text-gray-400 mx-1"><%= t('repos.commits.show.commit') %></span>
-      <span class="commit-sha-chip"><%= @commit.sha %></span>
-      <span class="relative ml-1" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
-        <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
-                data-action="click->clipboard#copy">
-          <%= remix_icon(:copy, extra_class: 'text-sm') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
+    <%# Row 2: sidebar toggle · settings · files changed · +add/-del · parent · commit · copy %>
+    <div class="flex items-center gap-1.5 flex-wrap text-gray-600">
+      <%# Sidebar toggle %>
+      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+              data-action="click->diff-view#toggleSidebar"
+              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
+              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
+        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+        <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+      </button>
+      <%# Settings %>
+      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
+                data-action="click->diff-view#togglePanel">
+          <%= remix_icon(:settings, extra_class: 'text-lg') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
         </button>
-        <span data-clipboard-target="label"
-              class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                     whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
-                     opacity-0 transition-opacity duration-150 z-50">
-          <%= t('repos.commits.show.copied_sha') %>
+        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+            <%= t('repos.commits.show.unified') %>
+          </div>
+          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+            <%= t('repos.commits.show.split') %>
+          </div>
+        </div>
+      </div>
+      <%# Files changed %>
+      <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
+      <span class="text-gray-400">/</span>
+      <span class="diff-add-count font-medium">+<%= total_add %></span>
+      <span class="text-gray-400">/</span>
+      <span class="diff-del-count font-medium">-<%= total_del %></span>
+      <%# Parent + commit sha %>
+      <% parent_ids = @commit.parent_ids %>
+      <% if parent_ids.any? %>
+        <span class="text-gray-300 mx-0.5">·</span>
+        <% if parent_ids.size > 1 %>
+          <span class="text-gray-500"><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
+          <% parent_ids.each_with_index do |pid, i| %>
+            <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= pid %>"
+               class="commit-sha-chip"><%= pid[0..6] %></a>
+            <%= ' + '.html_safe if i < parent_ids.size - 1 %>
+          <% end %>
+        <% else %>
+          <span class="text-gray-500"><%= t('repos.commits.show.parent') %></span>
+          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
+             class="commit-sha-chip"><%= parent_ids.first[0..6] %></a>
+        <% end %>
+        <span class="text-gray-500"><%= t('repos.commits.show.commit') %></span>
+        <span class="commit-sha-chip"><%= @commit.sha %></span>
+        <span class="relative" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
+          <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
+                  data-action="click->clipboard#copy">
+            <%= remix_icon(:copy, extra_class: 'text-sm') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
+          </button>
+          <span data-clipboard-target="label"
+                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                       opacity-0 transition-opacity duration-150 z-50">
+            <%= t('repos.commits.show.copied_sha') %>
+          </span>
         </span>
-      </span>
+      <% end %>
     </div>
   </div>
 
@@ -152,14 +150,6 @@
          class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
          style="width: 384px; top: 176px; bottom: 0;"
          data-diff-view-target="fileTree">
-      <div class="diff-file-tree-header">
-        <span><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-        <span class="diff-file-stats ml-auto">
-          <span class="diff-add-count">+<%= total_add %></span>
-          <span class="text-gray-400 mx-0.5">/</span>
-          <span class="diff-del-count">-<%= total_del %></span>
-        </span>
-      </div>
       <div class="diff-file-tree-search">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
         <input type="text" placeholder="Filter files…" id="commit-file-filter"
