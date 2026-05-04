@@ -68,46 +68,51 @@
       <% end %>
     </div>
 
-    <%# Row 2: sidebar toggle · settings · files changed · +add/-del · parent · commit · copy %>
-    <div class="flex items-center gap-1.5 flex-wrap text-gray-600">
-      <%# Sidebar toggle %>
-      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
-              data-action="click->diff-view#toggleSidebar"
-              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
-              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
-        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-        <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-      </button>
-      <%# Settings %>
-      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
-        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
-                data-action="click->diff-view#togglePanel">
-          <%= remix_icon(:settings, extra_class: 'text-lg') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
+    <%# Row 2: two-column, aligned with main layout %>
+    <div class="flex gap-4 items-center text-gray-600">
+      <%# Left col (w-96): sidebar toggle + settings + file stats %>
+      <div class="flex items-center gap-1.5 flex-shrink-0 w-96">
+        <%# Sidebar toggle %>
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+                data-action="click->diff-view#toggleSidebar"
+                data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>"
+                data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>">
+          <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+          <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+          <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
         </button>
-        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-            <%= t('repos.commits.show.unified') %>
-          </div>
-          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-            <%= t('repos.commits.show.split') %>
+        <%# Settings %>
+        <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
+                  data-action="click->diff-view#togglePanel">
+            <%= remix_icon(:settings, extra_class: 'text-lg') %>
+            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right"><%= t('repos.commits.show.layout') %></span>
+          </button>
+          <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+            <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+            <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+              <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+              <%= t('repos.commits.show.unified') %>
+            </div>
+            <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+              <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+              <%= t('repos.commits.show.split') %>
+            </div>
           </div>
         </div>
+        <%# Files changed %>
+        <span class="text-gray-300">·</span>
+        <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
+        <%# add/del pushed to right edge %>
+        <span class="flex items-center gap-1 ml-auto pr-[13px]">
+          <span class="diff-add-count font-medium">+<%= total_add %></span>
+          <span class="text-gray-400">/</span>
+          <span class="diff-del-count font-medium">-<%= total_del %></span>
+        </span>
       </div>
-      <%# Files changed %>
-      <span class="font-medium text-gray-700"><%= t('repos.commits.show.files_changed', count: @diff_files.size) %></span>
-      <span class="text-gray-400">/</span>
-      <span class="diff-add-count font-medium">+<%= total_add %></span>
-      <span class="text-gray-400">/</span>
-      <span class="diff-del-count font-medium">-<%= total_del %></span>
-      <%# Parent + commit sha %>
-      <% parent_ids = @commit.parent_ids %>
-      <% if parent_ids.any? %>
-        <span class="text-gray-300 mx-0.5">·</span>
+      <%# Right col: parent + commit sha + copy %>
+      <div class="flex items-center gap-1.5 flex-1 min-w-0 flex-wrap">
+        <% parent_ids = @commit.parent_ids %>
         <% if parent_ids.size > 1 %>
           <span class="text-gray-500"><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
           <% parent_ids.each_with_index do |pid, i| %>
@@ -115,7 +120,7 @@
                class="commit-sha-chip"><%= pid[0..6] %></a>
             <%= ' + '.html_safe if i < parent_ids.size - 1 %>
           <% end %>
-        <% else %>
+        <% elsif parent_ids.size == 1 %>
           <span class="text-gray-500"><%= t('repos.commits.show.parent') %></span>
           <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
              class="commit-sha-chip"><%= parent_ids.first[0..6] %></a>
@@ -135,7 +140,7 @@
             <%= t('repos.commits.show.copied_sha') %>
           </span>
         </span>
-      <% end %>
+      </div>
     </div>
   </div>
 
