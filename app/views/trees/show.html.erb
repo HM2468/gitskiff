@@ -141,7 +141,7 @@
       <% end %>
 
       <div class="flex items-center gap-4 text-sm">
-        <%= link_to repo_commits_path(params[:owner], params[:repo_path], @tree[:ref]),
+        <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @tree[:ref]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:commit, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:commits_count] %></strong>

@@ -391,6 +391,8 @@ zh-CN:
         copied: 已复制
         added: 新增
         deleted: 删除
+      switch_branch: 切换分支
+      find_branch: 搜索分支…
       all_users: 所有用户
       find_user: 搜索用户…
       view_all_users: 查看所有用户的提交

@@ -391,6 +391,8 @@ en:
         copied: Copied
         added: added
         deleted: deleted
+      switch_branch: Switch branches
+      find_branch: Find a branch…
       all_users: All users
       find_user: Find a user…
       view_all_users: View commits for all users

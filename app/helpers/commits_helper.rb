@@ -36,7 +36,7 @@ module CommitsHelper
     # Add the root repo link and the arrow icon
     crumbs = content_tag(:li) do
       content_tag(:span, nil, class: 'arrow') +
-      link_to(@repo.name, repo_commits_path(@repo, @ref), class: 'repo-name')
+      link_to(@repo.name, repo_commits_path(@repo, ref: @ref), class: 'repo-name')
     end
 
     if @path
@@ -46,7 +46,7 @@ module CommitsHelper
         crumbs += content_tag(:span, ' / ', class: 'divider')
         crumbs += content_tag(:li) do
           # The text is just the individual part, but the link needs all the parts before it
-          link_to part, repo_commits_path(@repo, tree_join(@ref, parts[0..i].join('/')))
+          link_to part, repo_commits_path(@repo, ref: tree_join(@ref, parts[0..i].join('/')))
         end
       end
     end
@@ -90,7 +90,7 @@ module CommitsHelper
       message: commit.safe_message,
       message_markdown: markup_s(commit.safe_message, pipeline: :single_line).html_safe,
       detail_path: repo_commit_path(@repo, commit),
-      commits_path: repo_commits_path(@repo, commit),
+      commits_path: repo_commits_path(@repo, ref: commit),
       tree_path: repo_tree_path(@repo, commit),
       author: commit_person_data(commit, avatar: true, size: 32, source: :author),
       committer: commit_person_data(commit, avatar: true, size: 32, source: :committer),

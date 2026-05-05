@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class CommitsController < RepoResourceController
-  before_action :set_ref, only: [ :index ]
+  before_action :set_ref_and_branches, only: [ :index ]
 
   # GET /:owner/:repo_path/commit/:sha
   def show
@@ -36,7 +36,7 @@ class CommitsController < RepoResourceController
     render json: DiffFileExpansionService.new(diff_file, new_blob).call
   end
 
-  # GET /:owner/:repo_path/commits/*ref
+  # GET /:owner/:repo_path/commits?ref=
   def index
     @ref        = params[:ref].presence || @repo.default_branch
     @page       = (params[:page] || 1).to_i
@@ -73,7 +73,8 @@ class CommitsController < RepoResourceController
 
   private
 
-  def set_ref
+  def set_ref_and_branches
     @ref = params[:ref].presence || @repo.default_branch
+    @branches = @repo.repository.branch_names
   end
 end
