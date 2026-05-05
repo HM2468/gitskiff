@@ -432,8 +432,17 @@ en:
     pull_requests:
       new:
         title: New pull request
-        subtitle: Choose two branches to see what's changed or to start a new pull request.
-        coming_soon: Pull request form coming soon.
+        no_conflict: No conflict
+        source_branch: Source branch
+        target_branch: Target branch
+        title_placeholder: Pull request title
+        set_as_draft: Set as draft
+        prune_branch: Delete source branch after merge
+        close_related_ticket: Close related tickets after merge
+        submit: Create
+        cancel: Cancel
+      create:
+        success: Pull request created successfully.
     branches:
       title: Branches
       new_branch: New branch

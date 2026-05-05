@@ -432,8 +432,17 @@ zh-CN:
     pull_requests:
       new:
         title: 新建合并请求
-        subtitle: 选择两个分支，查看差异或发起合并请求。
-        coming_soon: 合并请求表单即将上线。
+        no_conflict: 未存在冲突
+        source_branch: 源分支
+        target_branch: 目标分支
+        title_placeholder: 合并请求标题
+        set_as_draft: 设为草稿
+        prune_branch: 合并后删除提交分支
+        close_related_ticket: 合并后关闭提到的工单
+        submit: 新建
+        cancel: 取消
+      create:
+        success: 合并请求创建成功。
     branches:
       title: 分支
       new_branch: 新建分支

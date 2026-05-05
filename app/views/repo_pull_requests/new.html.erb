@@ -1,25 +1,101 @@
 <% content_for :title, "#{t('repos.pull_requests.new.title')} · #{@repo.name_with_namespace}" %>
 
-<div class="px-6 pt-4 pb-10 max-w-4xl">
-  <h2 class="text-lg font-semibold text-gray-900 mb-1"><%= t('repos.pull_requests.new.title') %></h2>
-  <p class="text-sm text-gray-500 mb-6"><%= t('repos.pull_requests.new.subtitle') %></p>
+<div class="px-6 pt-4 pb-10 max-w-5xl">
 
-  <%# Branch selectors %>
-  <div class="flex items-center gap-3 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="text-xs font-medium text-gray-500 flex-shrink-0"><%= t('repos.compare.to_label') %>:</span>
-      <span class="font-mono text-sm text-gray-900 truncate"><%= @base_branch %></span>
-    </div>
-    <span class="text-gray-400 flex-shrink-0"><%= remix_icon(:arrow_left) %></span>
-    <div class="flex items-center gap-2 min-w-0">
-      <span class="text-xs font-medium text-gray-500 flex-shrink-0"><%= t('repos.compare.from_label') %>:</span>
-      <span class="font-mono text-sm text-gray-900 truncate"><%= @compare_branch %></span>
-    </div>
+  <%# Header %>
+  <div class="flex items-center gap-3 mb-5">
+    <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.pull_requests.new.title') %></h2>
+    <% if @pull_request.errors.any? %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
+        <%= @pull_request.errors.full_messages.first %>
+      </span>
+    <% end %>
   </div>
 
-  <%# PR form placeholder %>
-  <div class="rounded-lg border border-gray-200 p-8 text-center text-gray-400">
-    <div class="text-4xl mb-3"><%= remix_icon(:pr) %></div>
-    <p class="text-sm"><%= t('repos.pull_requests.new.coming_soon') %></p>
-  </div>
+  <%= form_with url: repo_pull_requests_path(params[:owner], params[:repo_path]),
+                method: :post, local: true, class: "space-y-5" do |f| %>
+
+    <%# Branch selectors row %>
+    <%
+      all_branches = @repo.branches.map(&:name).sort
+      source_branches = ([ @compare_branch ] + all_branches).uniq
+      target_branches = ([ @base_branch ] + all_branches).uniq
+    %>
+    <div class="flex items-end gap-3">
+      <%# Source branch (compare) %>
+      <div class="flex-1 min-w-0">
+        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.source_branch') %></label>
+        <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-gray-50">
+          <span class="text-xs text-gray-500 flex-shrink-0 font-medium"><%= params[:owner] %>/<%= params[:repo_path] %></span>
+          <span class="text-gray-300 flex-shrink-0">·</span>
+          <select name="pull_request[source_branch]"
+                  class="flex-1 bg-transparent text-sm font-mono text-gray-900 outline-none min-w-0 cursor-pointer">
+            <% source_branches.each do |b| %>
+              <option value="<%= b %>" <%= 'selected' if b == @compare_branch %>><%= b %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex-shrink-0 pb-2 text-gray-400">
+        <%= remix_icon(:arrow_right, extra_class: 'text-gray-400') %>
+      </div>
+
+      <%# Target branch (base) %>
+      <div class="flex-1 min-w-0">
+        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.target_branch') %></label>
+        <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-gray-50">
+          <span class="text-xs text-gray-500 flex-shrink-0 font-medium"><%= params[:owner] %>/<%= params[:repo_path] %></span>
+          <span class="text-gray-300 flex-shrink-0">·</span>
+          <select name="pull_request[target_branch]"
+                  class="flex-1 bg-transparent text-sm font-mono text-gray-900 outline-none min-w-0 cursor-pointer">
+            <% target_branches.each do |b| %>
+              <option value="<%= b %>" <%= 'selected' if b == @base_branch %>><%= b %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <%# PR title %>
+    <div>
+      <%= f.text_field :title,
+            value: @suggested_title,
+            placeholder: t('repos.pull_requests.new.title_placeholder'),
+            class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+            required: true %>
+    </div>
+
+    <%# Markdown body editor %>
+    <%= render 'shared/markdown_editor',
+               content: '',
+               input_name: 'pull_request[body]',
+               preview_url: '' %>
+
+    <%# Options row %>
+    <div class="flex items-center gap-6 text-sm text-gray-600">
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <%= f.check_box :draft, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= t('repos.pull_requests.new.set_as_draft') %>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <%= f.check_box :prune_branch, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= t('repos.pull_requests.new.prune_branch') %>
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <%= f.check_box :close_related_ticket, checked: true, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= t('repos.pull_requests.new.close_related_ticket') %>
+      </label>
+    </div>
+
+    <%# Submit buttons %>
+    <div class="flex items-center gap-3 pt-2">
+      <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
+      <%= link_to t('repos.pull_requests.new.cancel'),
+                  repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                  class: "btn btn-md btn-ghost" %>
+    </div>
+
+  <% end %>
+
 </div>
