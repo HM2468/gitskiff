@@ -12,7 +12,7 @@ module ReposHelper
              when :code          then %w[repos trees blobs branches commits].include?(controller_name)
              when :issues        then controller_name == 'tickets'
              when :compare       then controller_name == 'diffs'
-             when :pull_requests then controller_name == 'pull_requests'
+             when :pull_requests then %w[pull_requests repo_pull_requests].include?(controller_name)
              when :wiki          then controller_name == 'wikis'
              when :insights      then controller_name == 'insights'
              when :settings      then controller_name == 'repo_settings'
