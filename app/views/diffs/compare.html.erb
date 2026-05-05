@@ -19,7 +19,7 @@
     <div class="flex items-center gap-2 mb-2">
       <h2 class="text-base font-semibold text-gray-900 flex-shrink-0"><%= t('repos.compare.header') %></h2>
       <% unless @compare.same? %>
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 ml-auto">
           <%= remix_icon(:info, extra_class: 'text-xs flex-shrink-0') %>
           <%= t('repos.compare.compare_hint') %>
         </span>
@@ -86,7 +86,7 @@
 
       <% if !@compare.same? && user_signed_in? %>
         <%= link_to repo_new_pull_request_path(params[:owner], params[:repo_path], base: @to, compare: @from),
-                    class: "btn btn-sm btn-secondary flex-shrink-0 ml-1" do %>
+                    class: "btn btn-sm btn-secondary flex-shrink-0 ml-auto !h-8" do %>
           <%= remix_icon(:pr, extra_class: 'text-sm') %>
           <%= t('repos.compare.new_pull_request') %>
         <% end %>
