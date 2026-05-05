@@ -435,7 +435,9 @@ zh-CN:
         no_conflict: 未存在冲突
         source_branch: 源分支
         target_branch: 目标分支
+        title_label: 标题
         title_placeholder: 合并请求标题
+        description_label: 描述
         set_as_draft: 设为草稿
         prune_branch: 合并后删除提交分支
         close_related_ticket: 合并后关闭提到的工单

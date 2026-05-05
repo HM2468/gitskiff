@@ -435,7 +435,9 @@ en:
         no_conflict: No conflict
         source_branch: Source branch
         target_branch: Target branch
+        title_label: Title
         title_placeholder: Pull request title
+        description_label: Description
         set_as_draft: Set as draft
         prune_branch: Delete source branch after merge
         close_related_ticket: Close related tickets after merge

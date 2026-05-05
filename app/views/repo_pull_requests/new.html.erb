@@ -17,48 +17,85 @@
 
     <%# Branch selectors row %>
     <%
-      all_branches = @repo.branches.map(&:name).sort
+      all_branches    = @repo.branches.map(&:name).sort
       source_branches = ([ @compare_branch ] + all_branches).uniq
-      target_branches = ([ @base_branch ] + all_branches).uniq
+      target_branches = ([ @base_branch ]    + all_branches).uniq
     %>
     <div class="flex items-end gap-3">
       <%# Source branch (compare) %>
       <div class="flex-1 min-w-0">
         <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.source_branch') %></label>
-        <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-gray-50">
-          <span class="text-xs text-gray-500 flex-shrink-0 font-medium"><%= params[:owner] %>/<%= params[:repo_path] %></span>
-          <span class="text-gray-300 flex-shrink-0">·</span>
-          <select name="pull_request[source_branch]"
-                  class="flex-1 bg-transparent text-sm font-mono text-gray-900 outline-none min-w-0 cursor-pointer">
+        <div class="relative" data-controller="branch-select">
+          <input type="hidden" name="pull_request[source_branch]"
+                 value="<%= @compare_branch %>"
+                 data-branch-select-target="input">
+          <button type="button"
+                  data-action="click->branch-select#toggle"
+                  class="dropdown-trigger w-full justify-start font-mono gap-2 !h-auto py-1.5">
+            <span class="text-xs text-gray-500 font-sans font-medium flex-shrink-0"><%= params[:owner] %>/<%= params[:repo_path] %></span>
+            <span class="text-gray-300 flex-shrink-0">·</span>
+            <span data-branch-select-target="label" class="flex-1 text-left truncate"><%= @compare_branch %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'text-base ml-auto flex-shrink-0') %>
+          </button>
+          <div data-branch-select-target="menu"
+               class="dropdown-menu left-0 w-full hidden max-h-64 overflow-y-auto">
             <% source_branches.each do |b| %>
-              <option value="<%= b %>" <%= 'selected' if b == @compare_branch %>><%= b %></option>
+              <button type="button"
+                      class="dropdown-item <%= 'selected' if b == @compare_branch %>"
+                      data-value="<%= b %>"
+                      data-action="click->branch-select#select">
+                <%= remix_icon(:branch, extra_class: 'text-sm flex-shrink-0') %>
+                <span class="font-mono truncate"><%= b %></span>
+                <% if b == @compare_branch %>
+                  <%= remix_icon(:check, extra_class: 'text-sm ml-auto flex-shrink-0') %>
+                <% end %>
+              </button>
             <% end %>
-          </select>
+          </div>
         </div>
       </div>
 
-      <div class="flex-shrink-0 pb-2 text-gray-400">
+      <div class="flex-shrink-0 pb-1 text-gray-400">
         <%= remix_icon(:arrow_right, extra_class: 'text-gray-400') %>
       </div>
 
       <%# Target branch (base) %>
       <div class="flex-1 min-w-0">
         <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.target_branch') %></label>
-        <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-gray-50">
-          <span class="text-xs text-gray-500 flex-shrink-0 font-medium"><%= params[:owner] %>/<%= params[:repo_path] %></span>
-          <span class="text-gray-300 flex-shrink-0">·</span>
-          <select name="pull_request[target_branch]"
-                  class="flex-1 bg-transparent text-sm font-mono text-gray-900 outline-none min-w-0 cursor-pointer">
+        <div class="relative" data-controller="branch-select">
+          <input type="hidden" name="pull_request[target_branch]"
+                 value="<%= @base_branch %>"
+                 data-branch-select-target="input">
+          <button type="button"
+                  data-action="click->branch-select#toggle"
+                  class="dropdown-trigger w-full justify-start font-mono gap-2 !h-auto py-1.5">
+            <span class="text-xs text-gray-500 font-sans font-medium flex-shrink-0"><%= params[:owner] %>/<%= params[:repo_path] %></span>
+            <span class="text-gray-300 flex-shrink-0">·</span>
+            <span data-branch-select-target="label" class="flex-1 text-left truncate"><%= @base_branch %></span>
+            <%= remix_icon(:chevron_down, extra_class: 'text-base ml-auto flex-shrink-0') %>
+          </button>
+          <div data-branch-select-target="menu"
+               class="dropdown-menu left-0 w-full hidden max-h-64 overflow-y-auto">
             <% target_branches.each do |b| %>
-              <option value="<%= b %>" <%= 'selected' if b == @base_branch %>><%= b %></option>
+              <button type="button"
+                      class="dropdown-item <%= 'selected' if b == @base_branch %>"
+                      data-value="<%= b %>"
+                      data-action="click->branch-select#select">
+                <%= remix_icon(:branch, extra_class: 'text-sm flex-shrink-0') %>
+                <span class="font-mono truncate"><%= b %></span>
+                <% if b == @base_branch %>
+                  <%= remix_icon(:check, extra_class: 'text-sm ml-auto flex-shrink-0') %>
+                <% end %>
+              </button>
             <% end %>
-          </select>
+          </div>
         </div>
       </div>
     </div>
 
     <%# PR title %>
     <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.title_label') %></label>
       <%= f.text_field :title,
             value: @suggested_title,
             placeholder: t('repos.pull_requests.new.title_placeholder'),
@@ -67,10 +104,13 @@
     </div>
 
     <%# Markdown body editor %>
-    <%= render 'shared/markdown_editor',
-               content: '',
-               input_name: 'pull_request[body]',
-               preview_url: '' %>
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.description_label') %></label>
+      <%= render 'shared/markdown_editor',
+                 content: '',
+                 input_name: 'pull_request[body]',
+                 preview_url: '' %>
+    </div>
 
     <%# Options row %>
     <div class="flex items-center gap-6 text-sm text-gray-600">
@@ -89,11 +129,11 @@
     </div>
 
     <%# Submit buttons %>
-    <div class="flex items-center gap-3 pt-2">
-      <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
+    <div class="flex items-center justify-end gap-3 pt-2">
       <%= link_to t('repos.pull_requests.new.cancel'),
                   repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
-                  class: "btn btn-md btn-ghost" %>
+                  class: "btn btn-md btn-secondary" %>
+      <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
     </div>
 
   <% end %>
