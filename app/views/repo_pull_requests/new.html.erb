@@ -148,13 +148,14 @@
       <%# Compare stats %>
       <div class="flex items-center gap-3 text-sm text-gray-500">
         <% if @commit_count %>
-          <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+          <% compare_base = repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
+          <%= link_to "#{compare_base}#tab=commits",
                       class: "inline-flex items-center gap-1.5 hover:text-gray-700 transition-colors" do %>
             <%= remix_icon(:commit, extra_class: 'text-base flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.commits_count', count: @commit_count) %></span>
           <% end %>
           <span class="text-gray-300">·</span>
-          <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+          <%= link_to "#{compare_base}#tab=files",
                       class: "inline-flex items-center gap-1.5 hover:text-gray-700 transition-colors" do %>
             <%= remix_icon(:file_diff, extra_class: 'text-base flex-shrink-0') %>
             <span><%= t('repos.pull_requests.new.files_changed_count', count: @diff_file_count) %></span>

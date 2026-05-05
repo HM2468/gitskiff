@@ -315,6 +315,10 @@
     })
   })
 
+  // Auto-switch sidebar tab based on URL hash (#tab=commits or #tab=files)
+  const hashTab = new URLSearchParams(window.location.hash.replace('#', '?')).get('tab')
+  if (hashTab === 'commits' || hashTab === 'files') compareTabSwitch(hashTab)
+
   // Dynamically position the fixed sidebar below the sticky bar
   const stickyBar = document.getElementById('compare-sticky-bar')
   const sidebar   = document.getElementById('compare-sidebar')
