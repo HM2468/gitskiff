@@ -1,0 +1,25 @@
+<% content_for :title, "#{t('repos.pull_requests.new.title')} · #{@repo.name_with_namespace}" %>
+
+<div class="px-6 pt-4 pb-10 max-w-4xl">
+  <h2 class="text-lg font-semibold text-gray-900 mb-1"><%= t('repos.pull_requests.new.title') %></h2>
+  <p class="text-sm text-gray-500 mb-6"><%= t('repos.pull_requests.new.subtitle') %></p>
+
+  <%# Branch selectors %>
+  <div class="flex items-center gap-3 mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-xs font-medium text-gray-500 flex-shrink-0"><%= t('repos.compare.to_label') %>:</span>
+      <span class="font-mono text-sm text-gray-900 truncate"><%= @base_branch %></span>
+    </div>
+    <span class="text-gray-400 flex-shrink-0"><%= remix_icon(:arrow_left) %></span>
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-xs font-medium text-gray-500 flex-shrink-0"><%= t('repos.compare.from_label') %>:</span>
+      <span class="font-mono text-sm text-gray-900 truncate"><%= @compare_branch %></span>
+    </div>
+  </div>
+
+  <%# PR form placeholder %>
+  <div class="rounded-lg border border-gray-200 p-8 text-center text-gray-400">
+    <div class="text-4xl mb-3"><%= remix_icon(:pr) %></div>
+    <p class="text-sm"><%= t('repos.pull_requests.new.coming_soon') %></p>
+  </div>
+</div>

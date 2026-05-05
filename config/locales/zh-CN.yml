@@ -407,8 +407,8 @@ zh-CN:
     compare:
       title: 比较分支 / 标签
       header: 比较变更
-      from_label: 来源
-      to_label: 目标
+      from_label: 基础
+      to_label: 对比
       swap: 互换来源和目标
       pick_base: 切换基准分支
       pick_compare: 切换对比分支
@@ -427,6 +427,13 @@ zh-CN:
       deletions: "-%{count}"
       commits_label: 提交
       files_label: 文件
+      compare_hint: 这些提交仅存在于 Compare 分支，不在 Base 分支上。
+      new_pull_request: 新建 PR
+    pull_requests:
+      new:
+        title: 新建合并请求
+        subtitle: 选择两个分支，查看差异或发起合并请求。
+        coming_soon: 合并请求表单即将上线。
     branches:
       title: 分支
       new_branch: 新建分支

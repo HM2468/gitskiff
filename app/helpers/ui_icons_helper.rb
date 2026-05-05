@@ -80,7 +80,8 @@ module UiIconsHelper
     building:      'ri-building-line',
     expand:        'ri-expand-diagonal-line',
     sidebar_unfold: 'ri-sidebar-unfold-line',
-    sidebar_fold:   'ri-sidebar-fold-line'
+    sidebar_fold:   'ri-sidebar-fold-line',
+    info:           'ri-information-line'
   }.freeze
 
   SVG_ICONS = {

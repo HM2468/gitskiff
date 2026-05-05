@@ -427,6 +427,13 @@ en:
       deletions: "-%{count}"
       commits_label: commits
       files_label: files
+      compare_hint: "These commits are only on the compare branch, not on the base branch."
+      new_pull_request: New pull request
+    pull_requests:
+      new:
+        title: New pull request
+        subtitle: Choose two branches to see what's changed or to start a new pull request.
+        coming_soon: Pull request form coming soon.
     branches:
       title: Branches
       new_branch: New branch

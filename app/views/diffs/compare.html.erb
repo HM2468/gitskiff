@@ -16,7 +16,24 @@
        data-compare-picker-i18n-no-results-value="<%= t('shared.no_results') %>"
        data-compare-picker-i18n-load-failed-value="<%= t('shared.load_failed') %>">
 
-    <h2 class="text-base font-semibold text-gray-900 mb-2"><%= t('repos.compare.header') %></h2>
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <h2 class="text-base font-semibold text-gray-900 flex-shrink-0"><%= t('repos.compare.header') %></h2>
+        <% unless @compare.same? %>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+            <%= remix_icon(:info, extra_class: 'text-xs flex-shrink-0') %>
+            <%= t('repos.compare.compare_hint') %>
+          </span>
+        <% end %>
+      </div>
+      <% if !@compare.same? && user_signed_in? %>
+        <%= link_to repo_new_pull_request_path(params[:owner], params[:repo_path], base: @to, compare: @from),
+                    class: "btn btn-sm btn-primary flex-shrink-0" do %>
+          <%= remix_icon(:pr, extra_class: 'text-sm') %>
+          <%= t('repos.compare.new_pull_request') %>
+        <% end %>
+      <% end %>
+    </div>
 
     <div class="flex items-center gap-2 flex-wrap">
       <%# From branch dropdown %>
@@ -24,6 +41,7 @@
         <button type="button" data-action="click->compare-picker#toggleFrom"
                 class="dropdown-trigger">
           <%= remix_icon(:branch) %>
+          <span class="text-gray-500 text-xs"><%= t('repos.compare.to_label') %>:</span>
           <span data-compare-picker-target="fromLabel" class="font-mono max-w-[140px] truncate"><%= @from %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
         </button>
@@ -55,6 +73,7 @@
         <button type="button" data-action="click->compare-picker#toggleTo"
                 class="dropdown-trigger">
           <%= remix_icon(:branch) %>
+          <span class="text-gray-500 text-xs"><%= t('repos.compare.from_label') %>:</span>
           <span data-compare-picker-target="toLabel" class="font-mono max-w-[140px] truncate"><%= @to %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
         </button>
