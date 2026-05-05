@@ -33,7 +33,7 @@
       <%= render 'shared/markdown_editor',
             content: @wiki_sort.content.to_s,
             input_name: 'wiki[content]',
-            preview_url: repo_wiki_preview_path(params[:owner], params[:repo_path]) %>
+            preview_url: '/m/markdown_preview' %>
     </div>
 
     <div class="mb-6">
