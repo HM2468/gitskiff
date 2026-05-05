@@ -14,110 +14,74 @@
                   class: 'flex items-center gap-2' do |f| %>
 
       <%# Branch selector dropdown %>
-      <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#hide">
-        <button type="button"
-                data-action="click->dropdown#toggle"
-                class="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white hover:bg-gray-50 transition-colors text-gray-700">
-          <%= remix_icon(:branch, extra_class: 'text-base leading-none') %>
-          <span class="font-mono max-w-[140px] truncate"><%= @ref %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-base leading-none') %>
-        </button>
-
-        <div data-dropdown-target="menu"
-             data-controller="list-filter"
-             class="hidden absolute left-0 z-30 mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-
-          <div class="px-3 py-2 border-b border-gray-100 text-xs font-semibold text-gray-500">
-            <%= t('repos.commits.switch_branch') %>
+      <%= ui_dropdown(icon: :branch,
+                      label: tag.span(@ref, class: 'font-mono max-w-[140px] truncate').html_safe,
+                      align: :left,
+                      menu_data: { controller: 'list-filter' }) do %>
+        <div class="dropdown-header"><%= t('repos.commits.switch_branch') %></div>
+        <div class="dropdown-filter">
+          <div class="relative">
+            <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+            <input type="text" placeholder="<%= t('repos.commits.find_branch') %>"
+                   data-list-filter-target="input" data-action="input->list-filter#filter"
+                   autocomplete="off">
           </div>
-
-          <div class="px-3 py-2 border-b border-gray-100">
-            <div class="relative">
-              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs') %>
-              <input type="text"
-                     placeholder="<%= t('repos.commits.find_branch') %>"
-                     class="w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                     data-list-filter-target="input"
-                     data-action="input->list-filter#filter"
-                     autocomplete="off">
-            </div>
-          </div>
-
-          <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50"
-              data-list-filter-target="list">
-            <% @branches.each do |branch_name| %>
-              <li>
-                <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: branch_name),
-                      class: "flex items-center gap-2 px-3 py-2 hover:bg-gray-50 text-sm #{@ref == branch_name ? 'font-semibold text-blue-600' : 'text-gray-700'}" do %>
-                  <%= remix_icon(:branch, extra_class: 'text-xs leading-none flex-shrink-0') %>
-                  <span class="font-mono truncate"><%= branch_name %></span>
-                  <% if @ref == branch_name %>
-                    <%= remix_icon(:check, extra_class: 'ml-auto text-blue-600 text-xs leading-none flex-shrink-0') %>
-                  <% end %>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
         </div>
-      </div>
+        <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">
+          <% @branches.each do |branch_name| %>
+            <li>
+              <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: branch_name),
+                    class: "dropdown-item #{@ref == branch_name ? 'selected' : ''}" do %>
+                <%= remix_icon(:branch, extra_class: 'flex-shrink-0') %>
+                <span class="font-mono truncate"><%= branch_name %></span>
+                <%= remix_icon(:check, extra_class: 'ml-auto text-blue-600 flex-shrink-0') if @ref == branch_name %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
 
       <%# Pass ref as hidden field so form submissions preserve the branch %>
       <%= f.hidden_field :ref, value: @ref %>
 
-      <%# Author filter dropdown (navigates directly, not via form) %>
-      <div class="relative" data-controller="dropdown" data-action="click@document->dropdown#hide">
-        <% author_active = @author.present? %>
-        <button type="button"
-                data-action="click->dropdown#toggle"
-                class="flex items-center gap-1.5 px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white hover:bg-gray-50 transition-colors <%= author_active ? 'border-blue-500 text-blue-600' : 'text-gray-700' %>">
-          <%= remix_icon(:user, extra_class: 'text-base leading-none') %>
-          <span><%= author_active ? @author : t('repos.commits.all_users') %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-base leading-none') %>
-        </button>
-
-        <div data-dropdown-target="menu"
-             data-controller="list-filter"
-             class="hidden absolute right-0 z-30 mt-1 w-64 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
-
-          <div class="px-3 py-2 border-b border-gray-100">
-            <div class="relative">
-              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs') %>
-              <input type="text"
-                     placeholder="<%= t('repos.commits.find_user') %>"
-                     class="w-full pl-6 pr-2 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
-                     data-list-filter-target="input"
-                     data-action="input->list-filter#filter"
-                     autocomplete="off">
-            </div>
-          </div>
-
-          <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50"
-              data-list-filter-target="list">
-            <% @contributors.each do |c| %>
-              <li>
-                <%= link_to url_for(request.query_parameters.merge(author: c[:name], page: nil).compact),
-                      class: "flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 text-sm #{@author == c[:name] ? 'font-semibold' : ''}" do %>
-                  <% user = @commit_users_by_email[c[:email]] %>
-                  <% if user %>
-                    <%= render 'shared/avatar', subject: user, size: :sm, extra_class: 'w-5 h-5' %>
-                  <% else %>
-                    <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
-                      <%= c[:name].to_s[0]&.upcase %>
-                    </span>
-                  <% end %>
-                  <span class="truncate"><%= c[:name] %></span>
-                <% end %>
-              </li>
-            <% end %>
-          </ul>
-
-          <div class="border-t border-gray-100 px-3 py-2 text-center">
-            <%= link_to t('repos.commits.view_all_users'),
-                  url_for(request.query_parameters.except('author', 'page')),
-                  class: 'text-xs text-[#0969da] hover:underline' %>
+      <%# Author filter dropdown %>
+      <%= ui_dropdown(icon: :user,
+                      label: @author.present? ? @author : t('repos.commits.all_users'),
+                      align: :right,
+                      active: @author.present?,
+                      menu_data: { controller: 'list-filter' }) do %>
+        <div class="dropdown-filter">
+          <div class="relative">
+            <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+            <input type="text" placeholder="<%= t('repos.commits.find_user') %>"
+                   data-list-filter-target="input" data-action="input->list-filter#filter"
+                   autocomplete="off">
           </div>
         </div>
-      </div>
+        <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">
+          <% @contributors.each do |c| %>
+            <li>
+              <%= link_to url_for(request.query_parameters.merge(author: c[:name], page: nil).compact),
+                    class: "dropdown-item #{@author == c[:name] ? 'selected' : ''}" do %>
+                <% user = @commit_users_by_email[c[:email]] %>
+                <% if user %>
+                  <%= render 'shared/avatar', subject: user, size: :sm, extra_class: 'w-5 h-5' %>
+                <% else %>
+                  <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
+                    <%= c[:name].to_s[0]&.upcase %>
+                  </span>
+                <% end %>
+                <span class="truncate"><%= c[:name] %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <div class="dropdown-footer">
+          <%= link_to t('repos.commits.view_all_users'),
+                url_for(request.query_parameters.except('author', 'page')),
+                class: 'text-xs text-[#0969da] hover:underline' %>
+        </div>
+      <% end %>
 
       <%# Preserve author param inside form %>
       <%= f.hidden_field :author, value: @author if @author.present? %>

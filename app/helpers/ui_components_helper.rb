@@ -14,50 +14,54 @@ module UiComponentsHelper
   #   .form-textarea        standard textarea (focus style uses tokens)
   #   .input-focus-within   wrapper div: highlights border+ring when any child input is focused
 
-  # Renders a styled dropdown component backed by the Stimulus `dropdown` controller.
+  # Renders a dropdown component backed by the Stimulus `dropdown` controller.
   #
-  # Static usage (ERB items via block):
+  # Basic usage:
   #   <%= ui_dropdown(label: "Menu") do %>
-  #     <a href="..." class="<%= dropdown_item_class %>">Item</a>
+  #     <a href="..." class="dropdown-item">Item</a>
   #   <% end %>
   #
-  # Dynamic usage (JS-populated, no block):
-  #   <%= ui_dropdown(label: current_year, data: { dropdown_target: "triggerLabel", ... }) %>
-  #   — pass extra `data:` attrs on the wrapper div to wire up a parent Stimulus controller.
+  # With icon and active state:
+  #   <%= ui_dropdown(label: @ref, icon: :branch, active: true) do %>…<% end %>
   #
   # Options:
-  #   label:       trigger button text (String or raw HTML-safe)
-  #   icon:        remix icon key shown before label (optional)
-  #   align:       menu alignment — :right (default) or :left
-  #   trigger_class: extra CSS classes on the trigger <button>
-  #   menu_data:   extra data-* attrs hash on the menu <div>
-  #   wrapper_data: extra data-* attrs hash on the wrapper <div>
-  def ui_dropdown(label: nil, icon: nil, align: :right, trigger_class: nil, trigger_content: nil, menu_data: {}, wrapper_data: {}, &block)
-    align_class = align.to_sym == :left ? 'left-0' : 'right-0'
+  #   label:          trigger button text
+  #   icon:           REMIX_ICONS key shown before label (optional)
+  #   align:          :left (default) or :right — panel alignment
+  #   width:          :sm | :md (default) | :lg — panel width class
+  #   active:         boolean — adds .active style to trigger (highlight border/text)
+  #   trigger_class:  extra CSS classes on the <button>
+  #   menu_class:     extra CSS classes on the panel <div>
+  #   wrapper_class:  extra CSS classes on the outer <div>
+  #   wrapper_data:   extra data-* attrs on the outer <div>
+  #   menu_data:      extra data-* attrs on the panel <div>
+  def ui_dropdown(label: nil, icon: nil, align: :left, width: :md,
+                  active: false, trigger_class: nil, trigger_content: nil,
+                  menu_class: nil, wrapper_class: nil,
+                  wrapper_data: {}, menu_data: {}, &block)
+    align_class = align.to_sym == :right ? 'right-0' : 'left-0'
+    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
 
-    trigger = tag.button(
-      class: [ 'inline-flex items-center gap-1.5 focus:outline-none', trigger_class ].compact.join(' '),
-      data: { action: 'click->dropdown#toggle' }
-    ) do
+    btn_classes = [ ('dropdown-trigger' unless trigger_content), ('active' if active), trigger_class ].compact.join(' ')
+    trigger = tag.button(type: 'button', class: btn_classes,
+                         data: { action: 'click->dropdown#toggle' }) do
       if trigger_content
         concat(trigger_content)
       else
-        concat(tag.span(class: 'dropdown-trigger') do
-          concat(remix_icon(icon)) if icon
-          concat(tag.span(label, data: { dropdown_target: 'triggerLabel' }))
-          concat(tag.i('', class: 'ri-arrow-down-s-line text-gray-400'))
-        end)
+        concat(remix_icon(icon)) if icon
+        concat(tag.span(label, data: { dropdown_target: 'triggerLabel' })) if label
+        concat(remix_icon(:chevron_down))
       end
     end
 
-    menu_div = tag.div(
-      class: "dropdown-menu #{align_class} hidden",
-      data: { dropdown_target: 'menu' }.merge(menu_data)
-    ) do
+    panel_classes = [ 'dropdown-menu', align_class, width_class, ('hidden'), menu_class ].compact.join(' ')
+    menu_div = tag.div(class: panel_classes,
+                       data: { dropdown_target: 'menu' }.merge(menu_data)) do
       block ? capture(&block) : ''.html_safe
     end
 
-    tag.div(class: 'relative', data: { controller: 'dropdown' }.merge(wrapper_data)) do
+    outer_classes = [ 'relative', wrapper_class ].compact.join(' ')
+    tag.div(class: outer_classes, data: { controller: 'dropdown' }.merge(wrapper_data)) do
       concat(trigger)
       concat(menu_div)
     end
