@@ -243,7 +243,7 @@
   /* Trigger button: icon + label + chevron */
   .dropdown-trigger {
     @apply inline-flex items-center gap-1.5 text-sm text-gray-700
-           border border-gray-300 rounded-md px-3 py-1.5
+           border border-gray-400 rounded-md px-3 py-1.5
            bg-white hover:bg-gray-50 transition-colors;
   }
   .dropdown-trigger.active {

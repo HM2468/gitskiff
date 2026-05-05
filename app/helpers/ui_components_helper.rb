@@ -50,7 +50,7 @@ module UiComponentsHelper
       else
         concat(remix_icon(icon)) if icon
         concat(tag.span(label, data: { dropdown_target: 'triggerLabel' })) if label
-        concat(remix_icon(:chevron_down))
+        concat(remix_icon(:chevron_down, extra_class: 'text-base'))
       end
     end
 
