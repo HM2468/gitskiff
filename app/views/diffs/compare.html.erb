@@ -2,7 +2,7 @@
 <% content_for :title, "#{@from}...#{@to} · #{@repo.name_with_namespace}" %>
 <% content_for :full_width_main, "1" %>
 
-<div class="px-6 pt-3 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+<div class="px-6 pt-1 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
   <%# ── Branch picker ── %>
   <div id="compare-sticky-bar"
