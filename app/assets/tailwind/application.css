@@ -267,7 +267,7 @@
   .dropdown-item {
     @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap;
   }
-  .dropdown-item:hover { @apply bg-gray-50; }
+  .dropdown-item:hover { @apply font-semibold text-blue-600 bg-sky-100; }
   .dropdown-item.selected { @apply font-semibold text-blue-600; }
 
   /* Panel header (small label above the list) */
@@ -360,4 +360,10 @@
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px #fee2e2 !important;
   }
+}
+
+/* Override icon color on dropdown item hover — must be outside @layer to beat utility classes */
+.dropdown-item:hover i,
+.dropdown-item:hover svg {
+  color: #2563eb;
 }
