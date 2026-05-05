@@ -413,8 +413,10 @@ zh-CN:
       pick_base: 切换基准分支
       pick_compare: 切换对比分支
       show_all_files: 显示全部文件
-      no_changes: 两个引用之间没有变更。
-      identical: 引用相同，无差异可显示。
+      no_changes: 没有变更
+      no_changes_desc: 这两个引用之间没有文件差异。
+      identical: 引用相同
+      identical_desc: "%{from} 和 %{to} 指向同一个提交，无差异可对比。"
       commits_heading:
         one: "%{count} 个提交"
         other: "%{count} 个提交"

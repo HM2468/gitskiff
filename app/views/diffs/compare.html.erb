@@ -129,9 +129,17 @@
   </div>
 
   <% if @compare.same? || @diff_files.empty? %>
-    <div class="diff-notice mt-4">
-      <%= @compare.same? ? t('repos.compare.identical') : t('repos.compare.no_changes') %>
-    </div>
+    <% if @compare.same? %>
+      <%= render 'shared/empty_state',
+                 icon: :compare,
+                 title: t('repos.compare.identical'),
+                 description: t('repos.compare.identical_desc', from: @from, to: @to) %>
+    <% else %>
+      <%= render 'shared/empty_state',
+                 icon: :compare,
+                 title: t('repos.compare.no_changes'),
+                 description: t('repos.compare.no_changes_desc') %>
+    <% end %>
 
   <% else %>
     <%# ── Two-column layout ── %>

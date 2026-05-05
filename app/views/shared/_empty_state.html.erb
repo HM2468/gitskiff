@@ -1,10 +1,14 @@
 <%# app/views/shared/_empty_state.html.erb %>
 <%# Usage: render 'shared/empty_state', title: t('shared.empty_state.default_title'), description: '...', action_text: '...', action_path: new_xxx_path %>
 <div class="flex flex-col items-center justify-center py-16 text-center">
-  <svg class="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-          d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4" />
-  </svg>
+  <% if local_assigns[:icon] %>
+    <div class="text-5xl text-gray-300 mb-4"><%= remix_icon(icon) %></div>
+  <% else %>
+    <svg class="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4" />
+    </svg>
+  <% end %>
   <h3 class="text-base font-medium text-gray-700 mb-1"><%= local_assigns[:title] || t('shared.empty_state.default_title') %></h3>
   <% if local_assigns[:description] %>
     <p class="text-sm text-gray-500 mb-4"><%= description %></p>

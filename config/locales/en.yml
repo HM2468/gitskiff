@@ -413,8 +413,10 @@ en:
       pick_base: Switch base branch
       pick_compare: Switch compare branch
       show_all_files: Show all files
-      no_changes: There are no changes between these two references.
-      identical: These refs are identical, nothing to diff.
+      no_changes: No changes found
+      no_changes_desc: There are no file differences between these two references.
+      identical: Refs are identical
+      identical_desc: "%{from} and %{to} point to the same commit — there is nothing to compare."
       commits_heading:
         one: "%{count} commit"
         other: "%{count} commits"
