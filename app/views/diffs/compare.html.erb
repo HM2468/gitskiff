@@ -135,7 +135,10 @@
 
   <% else %>
     <%# ── Two-column layout ── %>
-    <div class="flex gap-4 items-start">
+    <% diffs_url = repo_compare_diffs_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
+    <div class="flex gap-4 items-start"
+         data-controller="compare-nav"
+         data-compare-nav-diffs-url-value="<%= diffs_url %>">
 
       <%# Left sidebar placeholder — keeps the right column offset correct %>
       <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
@@ -173,7 +176,7 @@
 
         <%# Files panel — file tree always fully loaded %>
         <div id="compare-panel-files" class="hidden overflow-y-auto flex-1"
-             data-controller="compare-nav">
+             data-compare-nav-target="filesPanel">
           <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
             <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
               <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
@@ -201,26 +204,43 @@
 
       </div>
 
-      <%# ── Right: diff area — infinite scroll ── %>
-      <% diffs_url = repo_compare_diffs_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
-      <div class="flex-1 min-w-0"
-           data-controller="compare-loader"
-           data-compare-loader-url-value="<%= diffs_url %>"
-           data-compare-loader-has-more-value="<%= @more_diffs %>"
-           data-compare-loader-container-value="#compare-diff-list">
+      <%# ── Right: diff area ── %>
+      <div class="flex-1 min-w-0">
 
-        <div id="compare-diff-list">
-          <%= render 'diffs/compare_diff_files',
-                     diff_files: @diff_files,
-                     from: @from, to: @to,
-                     diff_view: @diff_view,
-                     owner: params[:owner],
-                     repo_path: params[:repo_path] %>
+        <%# Single-file view (shown when a file is selected from tree) %>
+        <div id="compare-single-file" class="hidden" data-compare-nav-target="singleFile">
+          <div class="flex items-center gap-2 mb-3 text-sm text-gray-500">
+            <button class="flex items-center gap-1 text-[#0969da] hover:underline text-xs"
+                    data-action="click->compare-nav#showAll">
+              <%= remix_icon(:arrow_left, extra_class: 'text-xs') %>
+              <%= t('repos.compare.show_all_files') %>
+            </button>
+          </div>
+          <div id="compare-single-file-content"></div>
         </div>
 
-        <% if @more_diffs %>
-          <div data-compare-loader-target="sentinel" class="h-4"></div>
-        <% end %>
+        <%# All-files view (infinite scroll) %>
+        <div id="compare-all-files"
+             data-compare-nav-target="allFiles"
+             data-controller="compare-loader"
+             data-compare-loader-url-value="<%= diffs_url %>"
+             data-compare-loader-has-more-value="<%= @more_diffs %>"
+             data-compare-loader-container-value="#compare-diff-list">
+
+          <div id="compare-diff-list">
+            <%= render 'diffs/compare_diff_files',
+                       diff_files: @diff_files,
+                       from: @from, to: @to,
+                       diff_view: @diff_view,
+                       owner: params[:owner],
+                       repo_path: params[:repo_path] %>
+          </div>
+
+          <% if @more_diffs %>
+            <div data-compare-loader-target="sentinel" class="h-4"></div>
+          <% end %>
+
+        </div>
 
       </div>
     </div>

@@ -48,10 +48,24 @@ class DiffsController < RepoResourceController
   end
 
   # GET /:owner/:repo_path/diffs/compare_diffs?from=&to=&page=
+  # Optional: path= to fetch a single file diff
   def compare_diffs
     from, to, straight = parse_compare_refs_from_params
     diff_view = parse_diff_view
     compare   = CompareService.new(@repo, from).execute(@repo, to, straight: straight)
+
+    if (path = params[:path].presence)
+      file = compare.diffs(expanded: true).diff_files.find { |f| f.file_path == path }
+      return render json: { error: "not found" }, status: :not_found unless file
+
+      return render json: {
+        html: render_to_string(partial: 'diffs/compare_diff_files', formats: [:html],
+                               locals: { diff_files: [file], from: from, to: to,
+                                         diff_view: diff_view,
+                                         owner: params[:owner], repo_path: params[:repo_path] })
+      }
+    end
+
     page      = (params[:page] || 1).to_i
     all_files = compare.diffs(expanded: true).diff_files
     files     = all_files.drop((page - 1) * DIFFS_PER_PAGE).first(DIFFS_PER_PAGE)

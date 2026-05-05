@@ -412,6 +412,7 @@ en:
       swap: Swap base and compare
       pick_base: Switch base branch
       pick_compare: Switch compare branch
+      show_all_files: Show all files
       no_changes: There are no changes between these two references.
       identical: These refs are identical, nothing to diff.
       commits_heading:

@@ -412,6 +412,7 @@ zh-CN:
       swap: 互换来源和目标
       pick_base: 切换基准分支
       pick_compare: 切换对比分支
+      show_all_files: 显示全部文件
       no_changes: 两个引用之间没有变更。
       identical: 引用相同，无差异可显示。
       commits_heading:
