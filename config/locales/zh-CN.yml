@@ -443,6 +443,13 @@ zh-CN:
         close_related_ticket: 合并后关闭提到的工单
         submit: 新建
         cancel: 取消
+        commits_count:
+          one: "%{count} 个提交"
+          other: "%{count} 个提交"
+        files_changed_count:
+          one: "%{count} 个文件变更"
+          other: "%{count} 个文件变更"
+        view_changes: 查看变更详情
       create:
         success: 合并请求创建成功。
     branches:

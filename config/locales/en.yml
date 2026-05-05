@@ -443,6 +443,13 @@ en:
         close_related_ticket: Close related tickets after merge
         submit: Create
         cancel: Cancel
+        commits_count:
+          one: "%{count} commit"
+          other: "%{count} commits"
+        files_changed_count:
+          one: "%{count} file changed"
+          other: "%{count} files changed"
+        view_changes: View changes
       create:
         success: Pull request created successfully.
     branches:

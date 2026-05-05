@@ -1,6 +1,10 @@
 <% content_for :title, "#{t('repos.pull_requests.new.title')} · #{@repo.name_with_namespace}" %>
 
-<div class="px-6 pt-4 pb-10 max-w-5xl">
+<div class="px-6 pt-4 pb-10 max-w-5xl"
+     data-controller="pr-draft"
+     data-pr-draft-url-value="<%= repo_pull_request_draft_path(params[:owner], params[:repo_path]) %>"
+     data-pr-draft-base-branch-value="<%= @base_branch %>"
+     data-pr-draft-compare-branch-value="<%= @compare_branch %>">
 
   <%# Header %>
   <div class="flex items-center gap-3 mb-5">
@@ -13,7 +17,8 @@
   </div>
 
   <%= form_with url: repo_pull_requests_path(params[:owner], params[:repo_path]),
-                method: :post, local: true, class: "space-y-5" do |f| %>
+                method: :post, local: true, class: "space-y-5",
+                data: { pr_draft_target: "form" } do |f| %>
 
     <%# Branch selectors row %>
     <% refs_url = repo_refs_path(params[:owner], params[:repo_path]) %>
@@ -100,14 +105,15 @@
             value: @suggested_title,
             placeholder: t('repos.pull_requests.new.title_placeholder'),
             class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-            required: true %>
+            required: true,
+            data: { pr_draft_target: "title", action: "input->pr-draft#scheduleSave" } %>
     </div>
 
     <%# Markdown body editor %>
-    <div>
+    <div data-action="input->pr-draft#scheduleSave">
       <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.description_label') %></label>
       <%= render 'shared/markdown_editor',
-                 content: '',
+                 content: @draft_body.to_s,
                  input_name: 'pull_request[body]',
                  preview_url: '/m/markdown_preview' %>
     </div>
@@ -115,25 +121,54 @@
     <%# Options row %>
     <div class="flex items-center gap-6 text-sm text-gray-600">
       <label class="flex items-center gap-2 cursor-pointer select-none">
-        <%= f.check_box :draft, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= f.check_box :draft,
+              checked: @draft_options[:draft] == "1" || @draft_options[:draft] == true,
+              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              data: { pr_draft_target: "optDraft", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.set_as_draft') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
-        <%= f.check_box :prune_branch, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= f.check_box :prune_branch,
+              checked: @draft_options[:prune_branch] == "1" || @draft_options[:prune_branch] == true,
+              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              data: { pr_draft_target: "optPrune", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.prune_branch') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
-        <%= f.check_box :close_related_ticket, checked: true, class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" %>
+        <%= f.check_box :close_related_ticket,
+              checked: @draft_options.key?(:close_related_ticket) ? (@draft_options[:close_related_ticket] == "1" || @draft_options[:close_related_ticket] == true) : true,
+              class: "w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500",
+              data: { pr_draft_target: "optCloseTicket", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.close_related_ticket') %>
       </label>
     </div>
 
-    <%# Submit buttons %>
-    <div class="flex items-center justify-end gap-3 pt-2">
-      <%= link_to t('repos.pull_requests.new.cancel'),
-                  repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
-                  class: "btn btn-md btn-secondary" %>
-      <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
+    <%# Bottom row: compare stats (left) + buttons (right) %>
+    <div class="flex items-center justify-between gap-3 pt-2">
+      <%# Compare stats %>
+      <div class="flex items-center gap-3 text-sm text-gray-500">
+        <% if @commit_count %>
+          <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                      class: "inline-flex items-center gap-1.5 hover:text-gray-700 transition-colors" do %>
+            <%= remix_icon(:commit, extra_class: 'text-base flex-shrink-0') %>
+            <span><%= t('repos.pull_requests.new.commits_count', count: @commit_count) %></span>
+          <% end %>
+          <span class="text-gray-300">·</span>
+          <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                      class: "inline-flex items-center gap-1.5 hover:text-gray-700 transition-colors" do %>
+            <%= remix_icon(:file_diff, extra_class: 'text-base flex-shrink-0') %>
+            <span><%= t('repos.pull_requests.new.files_changed_count', count: @diff_file_count) %></span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <%# Buttons %>
+      <div class="flex items-center gap-3">
+        <%= link_to t('repos.pull_requests.new.cancel'),
+                    repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                    class: "btn btn-md btn-secondary" %>
+        <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
+      </div>
     </div>
 
   <% end %>

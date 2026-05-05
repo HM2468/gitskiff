@@ -64,6 +64,7 @@ export default class extends Controller {
           EditorView.updateListener.of(update => {
             if (update.docChanged) {
               this.inputTarget.value = this._view.state.doc.toString()
+              this.inputTarget.dispatchEvent(new Event("input", { bubbles: true }))
             }
           }),
         ],
