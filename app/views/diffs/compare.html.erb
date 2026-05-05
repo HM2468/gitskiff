@@ -153,7 +153,8 @@
              data-controller="compare-loader"
              data-compare-loader-url-value="<%= commits_url %>"
              data-compare-loader-has-more-value="<%= @more_commits %>"
-             data-compare-loader-container-value="#compare-commits-list">
+             data-compare-loader-container-value="#compare-commits-list"
+             data-compare-loader-scroll-root-value="#compare-panel-commits">
           <% if @commits.any? %>
             <div id="compare-commits-list" class="divide-y divide-gray-100">
               <%= render 'diffs/compare_commits_page',

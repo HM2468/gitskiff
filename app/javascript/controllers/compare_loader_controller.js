@@ -1,30 +1,43 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Infinite-scroll loader for compare page (commits panel and diff files area).
-// data-compare-loader-url-value       — paginated JSON endpoint
-// data-compare-loader-has-more-value  — whether a next page exists
-// data-compare-loader-container-value — CSS selector of the container to append into
+// Infinite-scroll loader for compare page (commits sidebar panel + diff files area).
+//
+// data-compare-loader-url-value        — paginated JSON endpoint
+// data-compare-loader-has-more-value   — whether a next page exists
+// data-compare-loader-container-value  — CSS selector of the container to append HTML into
+// data-compare-loader-scroll-root-value — CSS selector of the scrollable root (optional;
+//                                         omit for page scroll, set for overflow containers)
 export default class extends Controller {
   static targets = ["sentinel"]
   static values  = {
-    url:       String,
-    page:      { type: Number, default: 2 },
-    hasMore:   { type: Boolean, default: false },
-    container: String,
+    url:        String,
+    page:       { type: Number, default: 2 },
+    hasMore:    { type: Boolean, default: false },
+    container:  String,
+    scrollRoot: { type: String, default: "" },
   }
 
   connect() {
     if (!this.hasMoreValue) return
-    this._observer = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting && this.hasMoreValue && !this._loading) {
-        this._loadNext()
-      }
-    }, { rootMargin: "200px" })
-    if (this.hasSentinelTarget) this._observer.observe(this.sentinelTarget)
+    this._setupObserver()
   }
 
   disconnect() {
     this._observer?.disconnect()
+  }
+
+  _setupObserver() {
+    const root = this.scrollRootValue
+      ? document.querySelector(this.scrollRootValue)
+      : null  // null = viewport
+
+    this._observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && this.hasMoreValue && !this._loading) {
+        this._loadNext()
+      }
+    }, { root, rootMargin: "100px" })
+
+    if (this.hasSentinelTarget) this._observer.observe(this.sentinelTarget)
   }
 
   async _loadNext() {

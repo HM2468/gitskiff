@@ -39,7 +39,7 @@ class DiffsController < RepoResourceController
     commit_users = User.where(email: emails).index_by(&:email)
 
     render json: {
-      html:     render_to_string(partial: 'diffs/compare_commits_page',
+      html:     render_to_string(partial: 'diffs/compare_commits_page', formats: [:html],
                                  locals: { commits: commits, commit_users_by_email: commit_users,
                                            owner: params[:owner], repo_path: params[:repo_path] }),
       has_more: has_more,
@@ -58,7 +58,7 @@ class DiffsController < RepoResourceController
     has_more  = all_files.size > page * DIFFS_PER_PAGE
 
     render json: {
-      html:     render_to_string(partial: 'diffs/compare_diff_files',
+      html:     render_to_string(partial: 'diffs/compare_diff_files', formats: [:html],
                                  locals: { diff_files: files, from: from, to: to,
                                            diff_view: diff_view,
                                            owner: params[:owner], repo_path: params[:repo_path] }),
