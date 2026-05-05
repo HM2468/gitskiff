@@ -4,9 +4,12 @@ export default class extends Controller {
   static targets = ["submenu"]
   static values = { url: String }
 
-  toggleSubmenu(event) {
-    event.stopPropagation()
-    this.submenuTarget.classList.toggle("hidden")
+  showSubmenu() {
+    this.submenuTarget.classList.remove("hidden")
+  }
+
+  hideSubmenu() {
+    this.submenuTarget.classList.add("hidden")
   }
 
   switch(event) {

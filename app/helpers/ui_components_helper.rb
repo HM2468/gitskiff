@@ -36,13 +36,13 @@ module UiComponentsHelper
   #   wrapper_data:   extra data-* attrs on the outer <div>
   #   menu_data:      extra data-* attrs on the panel <div>
   def ui_dropdown(label: nil, icon: nil, align: :left, width: :md,
-                  active: false, trigger_class: nil, trigger_content: nil,
+                  active: false, hover: false, trigger_class: nil, trigger_content: nil,
                   menu_class: nil, wrapper_class: nil,
                   wrapper_data: {}, menu_data: {}, &block)
     align_class = align.to_sym == :right ? 'right-0' : 'left-0'
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
 
-    btn_classes = [ ('dropdown-trigger' unless trigger_content), ('active' if active), trigger_class ].compact.join(' ')
+    btn_classes = [ (trigger_content ? 'inline-flex items-center gap-1.5' : 'dropdown-trigger'), ('active' if active), trigger_class ].compact.join(' ')
     trigger = tag.button(type: 'button', class: btn_classes,
                          data: { action: 'click->dropdown#toggle' }) do
       if trigger_content
@@ -61,7 +61,8 @@ module UiComponentsHelper
     end
 
     outer_classes = [ 'relative', wrapper_class ].compact.join(' ')
-    tag.div(class: outer_classes, data: { controller: 'dropdown' }.merge(wrapper_data)) do
+    outer_data = { controller: 'dropdown' }.merge(hover ? { dropdown_hover_value: true } : {}).merge(wrapper_data)
+    tag.div(class: outer_classes, data: outer_data) do
       concat(trigger)
       concat(menu_div)
     end

@@ -15,16 +15,15 @@
    _auto_submit = local_assigns.key?(:auto_submit) ? local_assigns[:auto_submit] : true
    _active      = _since.present? || _until.present?
 %>
-<div data-controller="datepicker"
-     data-datepicker-mode-value="range"
-     data-datepicker-start-name-value="<%= _since_name %>"
-     data-datepicker-end-name-value="<%= _until_name %>"
-     data-datepicker-alt-format-value="M j, Y"
-     data-datepicker-alt-input-class-value="sr-only"
-     data-datepicker-wrapper-additional-class-value=""
-     data-datepicker-auto-submit-value="<%= _auto_submit %>"
-     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm border rounded-md bg-white hover:bg-gray-50 transition-colors cursor-pointer select-none
-            <%= _active ? 'border-blue-500 text-blue-600' : 'border-gray-300 text-gray-700' %>">
+<span data-controller="datepicker"
+      data-datepicker-mode-value="range"
+      data-datepicker-start-name-value="<%= _since_name %>"
+      data-datepicker-end-name-value="<%= _until_name %>"
+      data-datepicker-alt-format-value="M j, Y"
+      data-datepicker-alt-input-class-value="sr-only"
+      data-datepicker-wrapper-additional-class-value=""
+      data-datepicker-auto-submit-value="<%= _auto_submit %>"
+      class="dropdown-trigger cursor-pointer select-none <%= 'active' if _active %>">
 
   <%= remix_icon(:calendar, extra_class: 'text-base leading-none pointer-events-none') %>
 
@@ -56,4 +55,4 @@
       <%= remix_icon(:close, extra_class: 'text-sm') %>
     </button>
   <% end %>
-</div>
+</span>

@@ -243,8 +243,12 @@
   /* Trigger button: icon + label + chevron */
   .dropdown-trigger {
     @apply inline-flex items-center gap-1.5 text-sm text-gray-700
-           border border-gray-400 rounded-md px-3 py-1.5
+           border border-gray-400 rounded-md px-3
            bg-white hover:bg-gray-50 transition-colors;
+    height: 2rem;
+    line-height: 1;
+    vertical-align: middle;
+    appearance: none;
   }
   .dropdown-trigger.active {
     @apply border-blue-500 text-blue-600;
@@ -253,7 +257,7 @@
   /* Floating panel */
   .dropdown-menu {
     @apply absolute mt-1 bg-white border border-gray-200
-           rounded-lg shadow-lg z-30 overflow-hidden;
+           rounded-lg shadow-lg z-30;
   }
   .dropdown-menu-w-sm  { @apply w-48; }
   .dropdown-menu-w-md  { @apply w-64; }

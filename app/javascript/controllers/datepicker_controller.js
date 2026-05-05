@@ -24,7 +24,7 @@ export default class extends Controller {
       altInputClass: this.altInputClassValue,
       dateFormat:  "Y-m-d",
       clickOpens:  true,
-      static:      true,
+      position:    "auto right",
       locale:      { rangeSeparator: " – " },
       minDate:     this.minDateValue,
       maxDate:     this.hasMaxDateValue ? this.maxDateValue : new Date(),
