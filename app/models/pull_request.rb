@@ -1193,7 +1193,7 @@ class PullRequest < ActiveRecord::Base
       proj = repo
       PullRequestInfo.find_or_create_by(pull_request_id: id)
       NotificationWorker.perform_async(:pull_request, action: :new, actor: updated_by_id, target_id: id)
-      repo.team.expire_pull_request_count_cache if repo&.team.present?
+      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     elsif transaction_include_any_action?([ :update ])
       changed_state = state if previous_changes.has_key?('state')
 
@@ -1206,7 +1206,7 @@ class PullRequest < ActiveRecord::Base
         NotificationWorker.perform_async(:pull_request, action: :reopen, actor: updated_by_id, target_id: id)
       end
     elsif transaction_include_any_action?([ :destroy ])
-      repo.team.expire_pull_request_count_cache if repo&.team.present?
+      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     end
 
     if previous_changes.has_key?('state')
@@ -1214,7 +1214,7 @@ class PullRequest < ActiveRecord::Base
       keys << CacheKey.pull_requests_active_count(repo_id)
       keys << "#{Ticket::COUNT_GROUP_TICKETS}#{repo.namespace_id}"
 
-      repo.team.expire_pull_request_count_cache if repo&.team.present?
+      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
 
       Rails.cache.delete_multi(Array(keys))
     end
