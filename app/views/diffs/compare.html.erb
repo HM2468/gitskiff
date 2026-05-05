@@ -146,69 +146,33 @@
            style="width: 384px; top: 176px; bottom: 0;"
            data-diff-view-target="fileTree">
 
-        <%# Commits panel %>
-        <div id="compare-panel-commits" class="overflow-y-auto flex-1">
+        <%# Commits panel — infinite scroll %>
+        <% commits_url = repo_compare_commits_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight) %>
+        <div id="compare-panel-commits"
+             class="overflow-y-auto flex-1"
+             data-controller="compare-loader"
+             data-compare-loader-url-value="<%= commits_url %>"
+             data-compare-loader-has-more-value="<%= @more_commits %>"
+             data-compare-loader-container-value="#compare-commits-list">
           <% if @commits.any? %>
-            <div class="divide-y divide-gray-100">
-              <% @commits.each do |commit| %>
-                <% title_line = commit.safe_message.to_s.lines.first&.strip.to_s %>
-                <div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
-
-                  <% author_user = @commit_users_by_email[commit.author_email] %>
-                  <% if author_user %>
-                    <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-6 h-6' %>
-                  <% else %>
-                    <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
-                      <%= commit.author_name.to_s[0]&.upcase %>
-                    </span>
-                  <% end %>
-
-                  <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-gray-900 truncate" title="<%= title_line %>">
-                      <%= title_line %>
-                    </p>
-                    <p class="text-xs text-gray-500 mt-0.5">
-                      <%= commit.author_name %>
-                      <%= t('repos.commits.committed_at', time: l(commit.committed_date, format: :short)) if commit.committed_date %>
-                    </p>
-                  </div>
-
-                  <% if commit.merge_commit? %>
-                    <span class="flex-shrink-0 text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
-                      <%= t('repos.commits.merge') %>
-                    </span>
-                  <% end %>
-
-                  <div class="flex items-center gap-1 flex-shrink-0"
-                       data-controller="clipboard"
-                       data-clipboard-text-value="<%= commit.id.to_s.strip %>">
-                    <%= link_to repo_commit_path(params[:owner], params[:repo_path], commit.id),
-                          class: 'text-xs font-mono text-[#0969da] bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded' do %>
-                      <%= commit.short_id %>
-                    <% end %>
-                    <button type="button"
-                            class="relative text-gray-400 hover:text-gray-700 transition-colors p-1 leading-none"
-                            data-action="click->clipboard#copy">
-                      <%= remix_icon(:copy, extra_class: 'text-sm leading-none') %>
-                      <span data-clipboard-target="label"
-                            class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                                   whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white
-                                   opacity-0 transition-opacity duration-150 z-50">
-                        <%= t('repos.commits.show.copied') %>
-                      </span>
-                    </button>
-                  </div>
-
-                </div>
-              <% end %>
+            <div id="compare-commits-list" class="divide-y divide-gray-100">
+              <%= render 'diffs/compare_commits_page',
+                         commits: @commits,
+                         commit_users_by_email: @commit_users_by_email,
+                         owner: params[:owner],
+                         repo_path: params[:repo_path] %>
             </div>
+            <% if @more_commits %>
+              <div data-compare-loader-target="sentinel" class="h-4"></div>
+            <% end %>
           <% else %>
             <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
           <% end %>
         </div>
 
-        <%# Files panel (hidden by default) %>
-        <div id="compare-panel-files" class="hidden overflow-y-auto flex-1">
+        <%# Files panel — file tree always fully loaded %>
+        <div id="compare-panel-files" class="hidden overflow-y-auto flex-1"
+             data-controller="compare-nav">
           <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
             <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
               <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
@@ -216,7 +180,6 @@
                      class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
             </div>
           </div>
-          <%# Build file tree from flat diff_files list %>
           <%
             def build_diff_tree(paths_with_files)
               tree = {}
@@ -228,8 +191,7 @@
               end
               tree
             end
-
-            diff_tree = build_diff_tree(@diff_files.map { |df| [df.file_path, df] })
+            diff_tree = build_diff_tree(@all_diff_files.map { |df| [df.file_path, df] })
           %>
           <div id="compare-file-list" class="py-1">
             <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
@@ -238,80 +200,25 @@
 
       </div>
 
-      <%# ── Right: diff area ── %>
-      <div class="flex-1 min-w-0">
+      <%# ── Right: diff area — infinite scroll ── %>
+      <% diffs_url = repo_compare_diffs_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
+      <div class="flex-1 min-w-0"
+           data-controller="compare-loader"
+           data-compare-loader-url-value="<%= diffs_url %>"
+           data-compare-loader-has-more-value="<%= @more_diffs %>"
+           data-compare-loader-container-value="#compare-diff-list">
 
-        <%# Diff blocks %>
-        <% @diff_files.each do |diff_file| %>
-          <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
-          <div class="diff-file-block" id="<%= file_anchor %>"
-               data-controller="diff-file"
-               data-diff-file-content-url-value="<%= repo_diff_file_content_path(params[:owner], params[:repo_path], from: @from, to: @to, path: diff_file.file_path) %>"
-               data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
-               data-diff-file-i18n-collapse-value="<%= t('repos.commits.show.collapse_all') %>"
-               data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"
-               data-diff-file-i18n-collapse-file-value="<%= t('repos.commits.show.collapse') %>">
+        <div id="compare-diff-list">
+          <%= render 'diffs/compare_diff_files',
+                     diff_files: @diff_files,
+                     from: @from, to: @to,
+                     diff_view: @diff_view,
+                     owner: params[:owner],
+                     repo_path: params[:repo_path] %>
+        </div>
 
-            <div class="diff-file-header">
-              <button class="diff-file-chevron tooltip-wrap" data-action="click->diff-file#toggle" data-diff-file-target="chevron">
-                <span data-diff-file-target="chevronIcon"><%= remix_icon(:chevron_down, extra_class: 'text-lg') %></span>
-                <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="chevronTip"><%= t('repos.commits.show.collapse') %></span>
-              </button>
-
-              <div class="flex items-center gap-1 min-w-0">
-                <% if diff_file.renamed_file? %>
-                  <span class="diff-file-path">
-                    <span class="text-gray-500"><%= diff_file.old_path %></span>
-                    <span class="text-gray-400 mx-1">→</span>
-                    <%= diff_file.new_path %>
-                  </span>
-                <% else %>
-                  <span class="diff-file-path"><%= diff_file.file_path %></span>
-                <% end %>
-                <% if diff_file.new_file? %>
-                  <span class="text-xs text-green-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
-                <% elsif diff_file.deleted_file? %>
-                  <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
-                <% end %>
-                <span data-controller="clipboard" data-clipboard-text-value="<%= diff_file.file_path %>" class="relative flex-shrink-0">
-                  <button class="diff-file-action-btn tooltip-wrap" data-action="click->clipboard#copy">
-                    <%= remix_icon(:copy, extra_class: 'text-sm') %>
-                    <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_path') %></span>
-                  </button>
-                  <span data-clipboard-target="label"
-                        class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                               whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
-                               opacity-0 transition-opacity duration-150 z-50">
-                    <%= t('repos.commits.show.copied') %>
-                  </span>
-                </span>
-                <% unless diff_file.binary? || diff_file.deleted_file? %>
-                  <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
-                          data-action="click->diff-file#toggleExpand" data-diff-file-target="expandBtn">
-                    <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
-                    <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="expandTip"><%= t('repos.commits.show.expand_all') %></span>
-                  </button>
-                <% end %>
-              </div>
-
-              <span class="diff-file-stats ml-auto">
-                <span class="diff-add-count">+<%= diff_file.added_lines %></span>
-                <span class="text-gray-400 mx-0.5">/</span>
-                <span class="diff-del-count">-<%= diff_file.removed_lines %></span>
-              </span>
-            </div>
-
-            <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
-              <% if diff_file.binary? %>
-                <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
-              <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
-                <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
-              <% else %>
-                <%= render 'shared/diffs/diff_unified', diff_file: diff_file %>
-                <%= render 'shared/diffs/diff_split',   diff_file: diff_file %>
-              <% end %>
-            </div>
-          </div>
+        <% if @more_diffs %>
+          <div data-compare-loader-target="sentinel" class="h-4"></div>
         <% end %>
 
       </div>

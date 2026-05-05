@@ -1,0 +1,71 @@
+<% diff_files.each do |diff_file| %>
+  <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
+  <div class="diff-file-block" id="<%= file_anchor %>"
+       data-controller="diff-file"
+       data-diff-file-content-url-value="<%= repo_diff_file_content_path(owner, repo_path, from: from, to: to, path: diff_file.file_path) %>"
+       data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
+       data-diff-file-i18n-collapse-value="<%= t('repos.commits.show.collapse_all') %>"
+       data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"
+       data-diff-file-i18n-collapse-file-value="<%= t('repos.commits.show.collapse') %>">
+
+    <div class="diff-file-header">
+      <button class="diff-file-chevron tooltip-wrap" data-action="click->diff-file#toggle" data-diff-file-target="chevron">
+        <span data-diff-file-target="chevronIcon"><%= remix_icon(:chevron_down, extra_class: 'text-lg') %></span>
+        <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="chevronTip"><%= t('repos.commits.show.collapse') %></span>
+      </button>
+
+      <div class="flex items-center gap-1 min-w-0">
+        <% if diff_file.renamed_file? %>
+          <span class="diff-file-path">
+            <span class="text-gray-500"><%= diff_file.old_path %></span>
+            <span class="text-gray-400 mx-1">→</span>
+            <%= diff_file.new_path %>
+          </span>
+        <% else %>
+          <span class="diff-file-path"><%= diff_file.file_path %></span>
+        <% end %>
+        <% if diff_file.new_file? %>
+          <span class="text-xs text-green-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
+        <% elsif diff_file.deleted_file? %>
+          <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
+        <% end %>
+        <span data-controller="clipboard" data-clipboard-text-value="<%= diff_file.file_path %>" class="relative flex-shrink-0">
+          <button class="diff-file-action-btn tooltip-wrap" data-action="click->clipboard#copy">
+            <%= remix_icon(:copy, extra_class: 'text-sm') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_path') %></span>
+          </button>
+          <span data-clipboard-target="label"
+                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                       opacity-0 transition-opacity duration-150 z-50">
+            <%= t('repos.commits.show.copied') %>
+          </span>
+        </span>
+        <% unless diff_file.binary? || diff_file.deleted_file? %>
+          <button class="diff-file-action-btn tooltip-wrap flex-shrink-0"
+                  data-action="click->diff-file#toggleExpand" data-diff-file-target="expandBtn">
+            <span data-diff-file-target="expandIcon"><%= svg_icon(:diff_unfold, size: 14) %></span>
+            <span class="tooltip-tip tooltip-tip--below" data-diff-file-target="expandTip"><%= t('repos.commits.show.expand_all') %></span>
+          </button>
+        <% end %>
+      </div>
+
+      <span class="diff-file-stats ml-auto">
+        <span class="diff-add-count">+<%= diff_file.added_lines %></span>
+        <span class="text-gray-400 mx-0.5">/</span>
+        <span class="diff-del-count">-<%= diff_file.removed_lines %></span>
+      </span>
+    </div>
+
+    <div data-diff-file-target="content" style="overflow:hidden;border-radius:0 0 6px 6px">
+      <% if diff_file.binary? %>
+        <div class="diff-notice"><%= t('repos.commits.show.binary_file') %></div>
+      <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
+        <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
+      <% else %>
+        <%= render 'shared/diffs/diff_unified', diff_file: diff_file %>
+        <%= render 'shared/diffs/diff_split',   diff_file: diff_file %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

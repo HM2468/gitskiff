@@ -1,16 +1,70 @@
 # frozen_string_literal: true
 
 class DiffsController < RepoResourceController
+  COMMITS_PER_PAGE = 15
+  DIFFS_PER_PAGE   = 5
+
   # GET /:owner/:repo_path/compare/*refs
-  # refs format: from...to (merge-base diff) or from..to (direct diff)
   def compare
     @from, @to, @straight = parse_compare_refs(params[:refs])
     @compare    = CompareService.new(@repo, @from).execute(@repo, @to, straight: @straight)
-    @diff_files = @compare.diffs(expanded: true).diff_files
     @diff_view  = parse_diff_view
-    @commits    = @compare.commits
+
+    all_commits  = @compare.commits
+    @total_commits = all_commits.size
+    @commits     = all_commits.first(COMMITS_PER_PAGE)
+    @more_commits = @total_commits > COMMITS_PER_PAGE
     emails = @commits.map(&:author_email).uniq
     @commit_users_by_email = User.where(email: emails).index_by(&:email)
+
+    all_diff_files  = @compare.diffs(expanded: true).diff_files
+    @total_diff_files = all_diff_files.size
+    @diff_files     = all_diff_files.first(DIFFS_PER_PAGE)
+    @more_diffs     = @total_diff_files > DIFFS_PER_PAGE
+
+    # File tree always loads all files for the sidebar
+    @all_diff_files = all_diff_files
+  end
+
+  # GET /:owner/:repo_path/diffs/compare_commits?from=&to=&page=
+  def compare_commits
+    from, to, straight = parse_compare_refs_from_params
+    compare  = CompareService.new(@repo, from).execute(@repo, to, straight: straight)
+    page     = (params[:page] || 1).to_i
+    all      = compare.commits
+    commits  = all.drop((page - 1) * COMMITS_PER_PAGE).first(COMMITS_PER_PAGE)
+    has_more = all.size > page * COMMITS_PER_PAGE
+
+    emails = commits.map(&:author_email).uniq
+    commit_users = User.where(email: emails).index_by(&:email)
+
+    render json: {
+      html:     render_to_string(partial: 'diffs/compare_commits_page',
+                                 locals: { commits: commits, commit_users_by_email: commit_users,
+                                           owner: params[:owner], repo_path: params[:repo_path] }),
+      has_more: has_more,
+      next_page: page + 1
+    }
+  end
+
+  # GET /:owner/:repo_path/diffs/compare_diffs?from=&to=&page=
+  def compare_diffs
+    from, to, straight = parse_compare_refs_from_params
+    diff_view = parse_diff_view
+    compare   = CompareService.new(@repo, from).execute(@repo, to, straight: straight)
+    page      = (params[:page] || 1).to_i
+    all_files = compare.diffs(expanded: true).diff_files
+    files     = all_files.drop((page - 1) * DIFFS_PER_PAGE).first(DIFFS_PER_PAGE)
+    has_more  = all_files.size > page * DIFFS_PER_PAGE
+
+    render json: {
+      html:     render_to_string(partial: 'diffs/compare_diff_files',
+                                 locals: { diff_files: files, from: from, to: to,
+                                           diff_view: diff_view,
+                                           owner: params[:owner], repo_path: params[:repo_path] }),
+      has_more: has_more,
+      next_page: page + 1
+    }
   end
 
   # GET /:owner/:repo_path/diffs/file_content
@@ -66,6 +120,13 @@ class DiffsController < RepoResourceController
     end
 
     [diff_file, blob]
+  end
+
+  def parse_compare_refs_from_params
+    from = params[:from].presence || @repo.default_branch
+    to   = params[:to].presence   || @repo.default_branch
+    straight = params[:straight] == "true"
+    [from, to, straight]
   end
 
   def parse_compare_refs(refs_str)

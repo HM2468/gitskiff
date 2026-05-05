@@ -24,24 +24,26 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
 
     # Settings
     scope 'settings' do
-      get    '/',          to: 'repo_settings#show',           as: :repo_settings
-      get    'basic',      to: 'repo_settings#basic',          as: :repo_settings_basic
-      patch  'basic',      to: 'repo_settings#update_basic',   as: :repo_settings_update_basic
-      get    'features',   to: 'repo_settings#features',       as: :repo_settings_features
-      patch  'features',   to: 'repo_settings#update_features', as: :repo_settings_update_features
-      get    'danger',        to: 'repo_settings#danger_zone',      as: :repo_settings_danger
-      patch  'visibility',   to: 'repo_settings#update_visibility', as: :repo_settings_update_visibility
-      delete 'danger',       to: 'repo_settings#destroy_repo',      as: :repo_settings_destroy
+      get    '/',             to: 'repo_settings#show',                    as: :repo_settings
+      get    'basic',         to: 'repo_settings#basic',                   as: :repo_settings_basic
+      patch  'basic',         to: 'repo_settings#update_basic',            as: :repo_settings_update_basic
+      get    'features',      to: 'repo_settings#features',                as: :repo_settings_features
+      patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
+      get    'danger',        to: 'repo_settings#danger_zone',             as: :repo_settings_danger
+      patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
+      delete 'danger',        to: 'repo_settings#destroy_repo',            as: :repo_settings_destroy
     end
     get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'branches',                          to: 'branches#index',      as: :repo_branches
     post   'branches',                          to: 'branches#create',     as: :repo_create_branch
     delete 'branches/:branch_name',             to: 'branches#destroy',    as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
-    get    'commit/:sha',                        to: 'commits#show',        as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
-    get    'commit_file',                        to: 'commits#file_content', as: :repo_commit_file
-    get    'commits',                            to: 'commits#index',       as: :repo_commits
+    get    'commit/:sha',                       to: 'commits#show',         as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
+    get    'commit_file',                       to: 'commits#file_content', as: :repo_commit_file
+    get    'commits',                           to: 'commits#index',       as: :repo_commits
     get    'compare/*refs',                     to: 'diffs#compare',       as: :repo_compare,       format: false
     get    'diffs/file_content',                to: 'diffs#file_content',  as: :repo_diff_file_content
+    get    'diffs/compare_commits',             to: 'diffs#compare_commits',  as: :repo_compare_commits
+    get    'diffs/compare_diffs',               to: 'diffs#compare_diffs',    as: :repo_compare_diffs
     get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
     get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
     get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
