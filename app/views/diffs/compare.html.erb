@@ -19,49 +19,58 @@
     <h2 class="text-base font-semibold text-gray-900 mb-2"><%= t('repos.compare.header') %></h2>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <div class="relative ml-5">
+      <%# From branch dropdown %>
+      <div class="relative">
         <button type="button" data-action="click->compare-picker#toggleFrom"
-                class="btn btn-secondary flex items-center gap-1.5 min-w-36 max-w-56 h-9 px-3">
-          <span data-compare-picker-target="fromLabel" class="truncate flex-1 text-left"><%= @from %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+                class="dropdown-trigger">
+          <%= remix_icon(:branch) %>
+          <span data-compare-picker-target="fromLabel" class="font-mono max-w-[140px] truncate"><%= @from %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
         </button>
         <div data-compare-picker-target="fromPanel"
-             class="hidden absolute left-0 top-full mt-1 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
-          <div class="px-3 py-2 border-b border-gray-200">
-            <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
-              <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <input type="text" data-compare-picker-target="fromSearch" data-action="input->compare-picker#filterFrom"
-                     placeholder="<%= t('repos.branches.search_placeholder') %>"
-                     class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+             class="dropdown-menu left-0 dropdown-menu-w-md hidden">
+          <div class="dropdown-header"><%= t('repos.compare.pick_base') %></div>
+          <div class="dropdown-filter">
+            <div class="relative">
+              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+              <input type="text" data-compare-picker-target="fromSearch"
+                     data-action="input->compare-picker#filterFrom"
+                     placeholder="<%= t('repos.commits.find_branch') %>"
+                     autocomplete="off">
             </div>
           </div>
-          <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="fromList"></div>
+          <div class="max-h-56 overflow-y-auto" data-compare-picker-target="fromList"></div>
         </div>
       </div>
 
+      <%# Swap button %>
       <button type="button" data-action="click->compare-picker#swap"
               class="btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0">
         <%= remix_icon(:swap, extra_class: 'text-base') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
       </button>
 
+      <%# To branch dropdown %>
       <div class="relative">
         <button type="button" data-action="click->compare-picker#toggleTo"
-                class="btn btn-secondary flex items-center gap-1.5 min-w-36 max-w-56 h-9 px-3">
-          <span data-compare-picker-target="toLabel" class="truncate flex-1 text-left"><%= @to %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+                class="dropdown-trigger">
+          <%= remix_icon(:branch) %>
+          <span data-compare-picker-target="toLabel" class="font-mono max-w-[140px] truncate"><%= @to %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
         </button>
         <div data-compare-picker-target="toPanel"
-             class="hidden absolute left-0 top-full mt-1 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
-          <div class="px-3 py-2 border-b border-gray-200">
-            <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
-              <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <input type="text" data-compare-picker-target="toSearch" data-action="input->compare-picker#filterTo"
-                     placeholder="<%= t('repos.branches.search_placeholder') %>"
-                     class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+             class="dropdown-menu left-0 dropdown-menu-w-md hidden">
+          <div class="dropdown-header"><%= t('repos.compare.pick_compare') %></div>
+          <div class="dropdown-filter">
+            <div class="relative">
+              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+              <input type="text" data-compare-picker-target="toSearch"
+                     data-action="input->compare-picker#filterTo"
+                     placeholder="<%= t('repos.commits.find_branch') %>"
+                     autocomplete="off">
             </div>
           </div>
-          <div class="max-h-64 overflow-y-auto py-1" data-compare-picker-target="toList"></div>
+          <div class="max-h-56 overflow-y-auto" data-compare-picker-target="toList"></div>
         </div>
       </div>
 
@@ -140,40 +149,59 @@
         <%# Commits panel %>
         <div id="compare-panel-commits" class="overflow-y-auto flex-1">
           <% if @commits.any? %>
-            <% @commits.each do |commit| %>
-              <div class="flex items-start gap-2 px-3 py-2 border-b border-gray-100 last:border-b-0 hover:bg-gray-50 group">
-                <div class="flex-shrink-0 mt-0.5">
-                  <% author_user = commit.author %>
+            <div class="divide-y divide-gray-100">
+              <% @commits.each do |commit| %>
+                <% title_line = commit.safe_message.to_s.lines.first&.strip.to_s %>
+                <div class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
+
+                  <% author_user = @commit_users_by_email[commit.author_email] %>
                   <% if author_user %>
-                    <%= render 'shared/avatar', subject: author_user, size: :xs %>
+                    <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-6 h-6' %>
                   <% else %>
-                    <%= ui_avatar(commit.author_name, size: :xs) %>
+                    <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
+                      <%= commit.author_name.to_s[0]&.upcase %>
+                    </span>
                   <% end %>
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="text-xs text-gray-800 truncate leading-snug">
-                    <%= commit.safe_message.to_s.lines.first&.strip %>
-                  </p>
-                  <span class="flex items-center gap-1 mt-0.5" data-controller="clipboard" data-clipboard-text-value="<%= commit.short_id %>">
-                    <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit.sha %>"
-                       class="font-mono text-[11px] text-[#0969da] bg-gray-100 hover:bg-gray-200 px-1.5 py-0.5 rounded">
+
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate" title="<%= title_line %>">
+                      <%= title_line %>
+                    </p>
+                    <p class="text-xs text-gray-500 mt-0.5">
+                      <%= commit.author_name %>
+                      <%= t('repos.commits.committed_at', time: l(commit.committed_date, format: :short)) if commit.committed_date %>
+                    </p>
+                  </div>
+
+                  <% if commit.merge_commit? %>
+                    <span class="flex-shrink-0 text-xs text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
+                      <%= t('repos.commits.merge') %>
+                    </span>
+                  <% end %>
+
+                  <div class="flex items-center gap-1 flex-shrink-0"
+                       data-controller="clipboard"
+                       data-clipboard-text-value="<%= commit.id.to_s.strip %>">
+                    <%= link_to repo_commit_path(params[:owner], params[:repo_path], commit.id),
+                          class: 'text-xs font-mono text-[#0969da] bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded' do %>
                       <%= commit.short_id %>
-                    </a>
-                    <span class="relative">
-                      <button class="text-gray-400 hover:text-gray-600" data-action="click->clipboard#copy">
-                        <%= remix_icon(:copy, extra_class: 'text-[11px]') %>
-                      </button>
+                    <% end %>
+                    <button type="button"
+                            class="relative text-gray-400 hover:text-gray-700 transition-colors p-1 leading-none"
+                            data-action="click->clipboard#copy">
+                      <%= remix_icon(:copy, extra_class: 'text-sm leading-none') %>
                       <span data-clipboard-target="label"
                             class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                                   whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                                   whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-xs text-white
                                    opacity-0 transition-opacity duration-150 z-50">
                         <%= t('repos.commits.show.copied') %>
                       </span>
-                    </span>
-                  </span>
+                    </button>
+                  </div>
+
                 </div>
-              </div>
-            <% end %>
+              <% end %>
+            </div>
           <% else %>
             <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
           <% end %>

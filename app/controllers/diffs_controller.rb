@@ -9,6 +9,8 @@ class DiffsController < RepoResourceController
     @diff_files = @compare.diffs(expanded: true).diff_files
     @diff_view  = parse_diff_view
     @commits    = @compare.commits
+    emails = @commits.map(&:author_email).uniq
+    @commit_users_by_email = User.where(email: emails).index_by(&:email)
   end
 
   # GET /:owner/:repo_path/diffs/file_content
