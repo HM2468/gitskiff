@@ -58,4 +58,5 @@ ENABLE_GITALY
 
 /docker/golang/gitaly-bin/gitaly
 /golang/gitaly
+/golang/gitaly.toml
 /golang/logs/

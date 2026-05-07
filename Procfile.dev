@@ -1,4 +1,4 @@
 web:    bundle exec rails s -p 3000
 css:    bin/rails tailwindcss:watch
 worker: bundle exec sidekiq
-gitaly: mkdir -p golang/logs && golang/gitaly golang/gitaly.toml
+gitaly: mkdir -p golang/logs && envsubst < golang/gitaly.toml.tmpl > golang/gitaly.toml && golang/gitaly golang/gitaly.toml
