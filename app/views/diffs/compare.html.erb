@@ -16,7 +16,7 @@
        data-compare-picker-i18n-no-results-value="<%= t('shared.no_results') %>"
        data-compare-picker-i18n-load-failed-value="<%= t('shared.load_failed') %>">
 
-    <div class="flex items-center gap-2 mb-2">
+    <div id="compare-picker-header" class="flex items-center gap-2 mb-2">
       <h2 class="text-base font-semibold text-gray-900 flex-shrink-0"><%= t('repos.compare.header') %></h2>
       <% unless @compare.same? %>
         <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 ml-auto">
@@ -26,7 +26,7 @@
       <% end %>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
+    <div id="compare-picker-row" class="flex items-center gap-2 flex-wrap">
       <%# From branch dropdown %>
       <div class="relative">
         <button type="button" data-action="click->compare-picker#toggleFrom"
@@ -96,7 +96,7 @@
       <% unless @compare.same? || @diff_files.empty? %>
         <% total_add_inline = @all_diff_files.sum(&:added_lines) %>
         <% total_del_inline = @all_diff_files.sum(&:removed_lines) %>
-        <div class="flex items-center gap-2 w-full mt-1 ml-3 text-sm text-gray-600 flex-wrap">
+        <div class="compare-stats-bar flex items-center gap-2 w-full mt-1 ml-3 text-sm text-gray-600 flex-wrap">
           <%# Sidebar toggle — leftmost %>
           <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
                   data-action="click->diff-view#toggleSidebar"
@@ -105,6 +105,14 @@
             <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
             <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
             <span class="tooltip-tip tooltip-tip--below" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+          </button>
+          <%# Fullscreen toggle %>
+          <button id="compare-fullscreen-btn"
+                  class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+                  onclick="compareToggleFullscreen()">
+            <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
+            <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
+            <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
           </button>
           <%# Settings / view toggle — second from left %>
           <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
@@ -285,6 +293,15 @@
       if (panels[key]) panels[key].classList.toggle('hidden', key !== tab)
       if (stats[key])  stats[key].className = key === tab ? activeClass : inactiveClass
     })
+  }
+
+  function compareToggleFullscreen() {
+    const isFullscreen = document.body.classList.toggle('compare-fullscreen')
+    document.getElementById('compare-fullscreen-icon').classList.toggle('hidden', isFullscreen)
+    document.getElementById('compare-fullscreen-exit-icon').classList.toggle('hidden', !isFullscreen)
+    document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
+      ? '<%= t('repos.compare.exit_fullscreen') %>'
+      : '<%= t('repos.compare.fullscreen') %>'
   }
 
   function compareTreeToggleDir(btn) {

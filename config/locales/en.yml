@@ -429,6 +429,8 @@ en:
       files_label: files
       compare_hint: "These commits are only on the compare branch, not on the base branch."
       new_pull_request: New pull request
+      fullscreen: Fullscreen
+      exit_fullscreen: Exit fullscreen
     pull_requests:
       new:
         title: New pull request
