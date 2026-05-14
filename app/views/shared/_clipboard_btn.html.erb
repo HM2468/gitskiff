@@ -1,0 +1,57 @@
+<%#
+  Clipboard copy button with "Copied" feedback.
+
+  Required (one of):
+    text      - String to copy directly (uses clipboard#copy)
+    url       - URL to fetch then copy (uses clipboard#copyFromUrl)
+
+  Optional:
+    tooltip      - Tooltip text on hover          (default: t('shared.copy'))
+    copied_text  - Label shown after copy success (default: t('shared.copied'))
+    btn_class    - Extra CSS classes on the button
+    icon         - Remix icon key                 (default: :file_copy)
+    icon_class   - Extra class on the icon        (default: 'text-base')
+%>
+<% tooltip_text = local_assigns.fetch(:tooltip,     t('shared.copy')) %>
+<% copied_text  = local_assigns.fetch(:copied_text, t('shared.copied')) %>
+<% btn_class    = local_assigns.fetch(:btn_class,   'btn btn-ghost h-7 w-7 p-0 rounded') %>
+<% icon_key     = local_assigns.fetch(:icon,        :file_copy) %>
+<% icon_class   = local_assigns.fetch(:icon_class,  'text-base') %>
+<% copy_url     = local_assigns[:url].presence %>
+<% copy_text    = local_assigns[:text].presence %>
+
+<% if copy_url %>
+<span class="relative"
+      data-controller="clipboard"
+      data-clipboard-url-value="<%= copy_url %>">
+  <button type="button"
+          class="<%= btn_class %> tooltip-wrap"
+          data-action="click->clipboard#copyFromUrl">
+    <%= remix_icon(icon_key, extra_class: icon_class) %>
+    <span class="tooltip-tip tooltip-tip--below"><%= tooltip_text %></span>
+  </button>
+  <span data-clipboard-target="label"
+        class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+               whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+               opacity-0 transition-opacity duration-150 z-50">
+    <%= copied_text %>
+  </span>
+</span>
+<% elsif copy_text %>
+<span class="relative"
+      data-controller="clipboard"
+      data-clipboard-text-value="<%= copy_text %>">
+  <button type="button"
+          class="<%= btn_class %> tooltip-wrap"
+          data-action="click->clipboard#copy">
+    <%= remix_icon(icon_key, extra_class: icon_class) %>
+    <span class="tooltip-tip tooltip-tip--below"><%= tooltip_text %></span>
+  </button>
+  <span data-clipboard-target="label"
+        class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+               whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+               opacity-0 transition-opacity duration-150 z-50">
+    <%= copied_text %>
+  </span>
+</span>
+<% end %>

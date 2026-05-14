@@ -622,6 +622,8 @@ zh-CN:
   shared:
     confirm: 确认
     cancel: 取消
+    copy: 复制
+    copied: 已复制
     empty_state:
       default_title: 暂无数据
     load_failed: 加载失败，请刷新重试

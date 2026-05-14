@@ -634,6 +634,8 @@ en:
   shared:
     confirm: OK
     cancel: Cancel
+    copy: Copy
+    copied: Copied
     empty_state:
       default_title: No data
     load_failed: Failed to load, please refresh
