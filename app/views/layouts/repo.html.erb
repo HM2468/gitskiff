@@ -13,13 +13,13 @@
     <%= javascript_importmap_tags %>
   </head>
   <body>
-    <div id="gs-navbar"><%= render 'layouts/navbar', full_width: true, repo: @repo %></div>
+    <%= render 'layouts/navbar', full_width: true, repo: @repo %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none">
       <%= render 'layouts/flash' %>
     </div>
 
     <% if @repo.present? %>
-      <div id="gs-repo-header"><%= render 'repos/repo_header' %></div>
+      <%= render 'repos/repo_header' %>
     <% end %>
 
     <main class="<%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
