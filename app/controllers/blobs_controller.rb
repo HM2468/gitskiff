@@ -42,6 +42,14 @@ class BlobsController < RepoResourceController
     @blob = result
   end
 
+  # POST /:owner/:repo_path/blob/:blob_id/preview
+  def preview
+    content  = params[:content].to_s
+    filename = params[:filename].to_s.presence || 'file'
+    html     = Gitskiff::Highlight.highlight(filename, content, line_numbers: true)
+    render html: "<div class='blob-code-view overflow-x-auto text-sm font-mono'><div class='highlight'>#{html}</div></div>".html_safe
+  end
+
   # PATCH /:owner/:repo_path/blob/:blob_id
   def update
     result = Filex::UpdateService.new(@repo, current_user, update_params).execute

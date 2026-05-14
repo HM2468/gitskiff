@@ -48,7 +48,8 @@ module Repos
         mime_type:   blob.mime_type,
         commit:      serialize_commit(last_commit),
         content:     render_content(blob),
-        raw_content: (blob.data if blob.text? && !too_large?(blob))
+        raw_content: (blob.data if blob.text? && !too_large?(blob)),
+        language:    detect_language(blob)
       )
     end
 
@@ -96,6 +97,13 @@ module Repos
     rescue StandardError => e
       Rails.logger.warn "BlobService render error for #{blob.name}: #{e.message}"
       CGI.escapeHTML(blob.data.to_s)
+    end
+
+    def detect_language(blob)
+      return nil unless blob.text? && blob.name.present?
+      Gitskiff::Highlight.new(blob.name, blob.data.to_s).lexer&.tag
+    rescue StandardError
+      nil
     end
 
     def render_code(blob)

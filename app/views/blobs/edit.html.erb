@@ -53,7 +53,10 @@
     <%# Editor card %>
     <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden flex-1 min-h-0"
          data-controller="code-editor"
-         data-code-editor-content-value="<%= h(@blob[:raw_content].to_s) %>">
+         data-code-editor-content-value="<%= h(@blob[:raw_content].to_s) %>"
+         data-code-editor-language-value="<%= @blob[:language].to_s %>"
+         data-code-editor-filename-value="<%= @blob[:name] %>"
+         data-code-editor-preview-url-value="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/preview">
 
       <%# Hidden fields + textarea inside the controller element so targets are found %>
       <input type="hidden" name="file_path"       value="<%= @blob[:path] %>" form="blob-edit-form">
@@ -65,19 +68,34 @@
 
       <%# Editor toolbar %>
       <div class="flex items-center justify-between px-4 py-2 bg-[#f6f8fa] border-b border-gray-200 flex-shrink-0 text-sm">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center -mb-px">
           <button type="button"
-                  class="px-3 py-1 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] bg-white rounded-t-sm -mb-2 pb-2">
+                  data-code-editor-target="writeTab"
+                  data-action="click->code-editor#showWrite"
+                  class="px-4 py-2 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] bg-white">
             <%= t('wikis.editor.tab_write') %>
+          </button>
+          <button type="button"
+                  data-code-editor-target="previewTab"
+                  data-action="click->code-editor#showPreview"
+                  class="px-4 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
+            <%= t('wikis.editor.tab_preview') %>
           </button>
         </div>
         <div class="flex items-center gap-3 text-gray-500 text-xs">
+          <% if @blob[:language].present? %>
+            <span class="text-gray-400"><%= @blob[:language] %></span>
+          <% end %>
           <span class="font-mono"><%= @blob[:name] %></span>
         </div>
       </div>
 
       <%# CodeMirror mount %>
       <div class="flex-1 overflow-auto" data-code-editor-target="editorMount"
+           style="min-height: 400px;"></div>
+
+      <%# Preview pane %>
+      <div class="hidden flex-1 overflow-auto bg-white" data-code-editor-target="previewPane"
            style="min-height: 400px;"></div>
 
     </div>
