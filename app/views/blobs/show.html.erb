@@ -86,7 +86,8 @@
           <% end %>
           <span class="font-semibold text-gray-900"><%= commit[:author][:name] %></span>
           <span class="truncate flex-1 text-gray-600"><%= commit[:title] %></span>
-          <span class="font-mono text-[#0969da] flex-shrink-0"><%= commit[:short_id] %></span>
+          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
+             class="font-mono text-[#0969da] hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
           <span class="text-gray-400 flex-shrink-0 whitespace-nowrap"><%= time_ago_label(commit[:authored_date]) if commit[:authored_date] %></span>
         <% end %>
 
