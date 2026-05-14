@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'charlock_holmes'
+
 module Gitskiff
   module EncodingHelper
     extend self

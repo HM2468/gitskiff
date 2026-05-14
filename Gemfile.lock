@@ -633,6 +633,7 @@ DEPENDENCIES
   bullet
   byebug
   caxlsx
+  charlock_holmes
   commonmarker
   deckar01-task_list
   default_value_for
