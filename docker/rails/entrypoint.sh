@@ -67,13 +67,15 @@ wait_for_tcp "$REDIS_HOST" "$REDIS_PORT" "redis"
 
 # 2. Start gitaly / pilot (Go binaries) if enabled
 if [ "$START_GITALY" = "true" ]; then
-  if [ -x /run/golang/gitaly-bin/gitaly ] && [ -f /run/golang/gitaly.toml ]; then
+  if [ -x /run/golang/gitaly-bin/gitaly ] && [ -f /run/golang/gitaly.toml.tmpl ]; then
+    echo "[entrypoint] generating gitaly.toml from template..."
+    envsubst < /run/golang/gitaly.toml.tmpl > /run/golang/gitaly.toml
     echo "[entrypoint] starting gitaly..."
     /run/golang/gitaly-bin/gitaly /run/golang/gitaly.toml \
       >>/run/golang/logs/gitaly.out 2>>/run/golang/logs/gitaly.err &
     PIDS+=($!)
   else
-    echo "[entrypoint] skip gitaly (binary or config missing)"
+    echo "[entrypoint] skip gitaly (binary or config template missing)"
   fi
 else
   echo "[entrypoint] START_GITALY=false -> skip gitaly"
