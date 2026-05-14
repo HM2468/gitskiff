@@ -37,7 +37,7 @@
     <%# Action buttons %>
     <div class="flex items-center gap-2 flex-shrink-0">
       <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-         class="btn btn-md btn-ghost border border-gray-300">
+         class="btn btn-md btn-secondary">
         <%= t('repos.blob.cancel_changes') %>
       </a>
       <button type="submit" form="blob-edit-form"
