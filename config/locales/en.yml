@@ -506,6 +506,14 @@ en:
       copy_raw: Copy raw file
       download_raw: Download raw file
       edit_file: Edit this file
+      edit_not_supported: This file type cannot be edited online
+      editing_in: "in"
+      cancel_changes: Cancel changes
+      commit_changes: Commit changes...
+      commit_message: Commit message
+      commit_message_placeholder: "Update %{file}"
+      commit_message_hint: An optional description of the changes you made.
+      update_success: File updated successfully.
       raw: Raw
       view_raw: View raw file
       unsupported: Cannot preview this file type

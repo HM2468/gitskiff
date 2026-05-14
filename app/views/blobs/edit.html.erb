@@ -1,0 +1,97 @@
+<%# Blob (file) edit page %>
+<% content_for :full_width_main, "1" %>
+
+<%= form_tag repo_blob_update_path(params[:owner], params[:repo_path], @blob[:blob_id],
+                                   ref: @blob[:ref], path: @blob[:path]),
+             method: :patch, id: "blob-edit-form", data: { turbo: false } %>
+
+<div class="flex flex-col h-full" style="min-height: calc(100vh - 56px - 45px);">
+
+  <%# Top bar: breadcrumb + actions %>
+  <div class="flex items-center gap-3 px-6 py-3 bg-white border-b border-gray-200 flex-shrink-0">
+
+    <%# Breadcrumb %>
+    <div class="flex items-center gap-1 text-sm flex-1 min-w-0 flex-wrap">
+      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+         class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
+      <% path_parts = @blob[:path].split('/') %>
+      <% path_parts.each_with_index do |part, idx| %>
+        <span class="text-gray-400">/</span>
+        <% if idx < path_parts.length - 1 %>
+          <% partial_path = path_parts[0..idx].join('/') %>
+          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
+             class="text-[#0969da] hover:underline"><%= part %></a>
+        <% else %>
+          <span class="font-semibold text-gray-900 inline-flex items-center gap-1.5">
+            <%= part %>
+            <span class="text-xs text-gray-500 font-normal"><%= t('repos.blob.editing_in') %></span>
+            <span class="inline-flex items-center gap-1 bg-[#ddf4ff] text-[#0969da] text-xs font-medium px-2 py-0.5 rounded-full">
+              <%= remix_icon(:git_branch, extra_class: 'text-xs') %>
+              <%= @blob[:ref] %>
+            </span>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# Action buttons %>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+         class="btn btn-md btn-ghost border border-gray-300">
+        <%= t('repos.blob.cancel_changes') %>
+      </a>
+      <button type="submit" form="blob-edit-form"
+              class="btn btn-md btn-primary">
+        <%= t('repos.blob.commit_changes') %>
+      </button>
+    </div>
+  </div>
+
+  <%# Main area %>
+  <div class="flex-1 flex flex-col overflow-hidden px-6 py-4 gap-4">
+
+    <%# Editor card %>
+    <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden flex-1 min-h-0"
+         data-controller="code-editor"
+         data-code-editor-content-value="<%= h(@blob[:raw_content].to_s) %>">
+
+      <%# Hidden fields + textarea inside the controller element so targets are found %>
+      <input type="hidden" name="file_path"       value="<%= @blob[:path] %>" form="blob-edit-form">
+      <input type="hidden" name="branch_name"     value="<%= @blob[:ref] %>" form="blob-edit-form">
+      <input type="hidden" name="last_commit_sha" value="<%= @blob[:commit]&.dig(:id) %>" form="blob-edit-form">
+      <textarea name="file_content" form="blob-edit-form"
+                data-code-editor-target="input"
+                style="display:none"></textarea>
+
+      <%# Editor toolbar %>
+      <div class="flex items-center justify-between px-4 py-2 bg-[#f6f8fa] border-b border-gray-200 flex-shrink-0 text-sm">
+        <div class="flex items-center gap-2">
+          <button type="button"
+                  class="px-3 py-1 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] bg-white rounded-t-sm -mb-2 pb-2">
+            <%= t('wikis.editor.tab_write') %>
+          </button>
+        </div>
+        <div class="flex items-center gap-3 text-gray-500 text-xs">
+          <span class="font-mono"><%= @blob[:name] %></span>
+        </div>
+      </div>
+
+      <%# CodeMirror mount %>
+      <div class="flex-1 overflow-auto" data-code-editor-target="editorMount"
+           style="min-height: 400px;"></div>
+
+    </div>
+
+    <%# Commit message card %>
+    <div class="border border-gray-200 rounded-md bg-white px-5 py-4 flex flex-col gap-3 flex-shrink-0">
+      <div class="flex flex-col gap-1">
+        <label class="form-label"><%= t('repos.blob.commit_message') %></label>
+        <input type="text" name="commit_message" form="blob-edit-form"
+               class="form-input"
+               placeholder="<%= t('repos.blob.commit_message_placeholder', file: @blob[:name]) %>">
+        <p class="form-hint"><%= t('repos.blob.commit_message_hint') %></p>
+      </div>
+    </div>
+
+  </div>
+</div>

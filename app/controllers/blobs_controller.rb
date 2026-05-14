@@ -22,6 +22,40 @@ class BlobsController < RepoResourceController
     end
   end
 
+  # GET /:owner/:repo_path/blob/:blob_id/edit
+  def edit
+    result = Repos::BlobService.new(@repo, current_user,
+                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).execute
+    if result[:status] == :error
+      @error = result[:message]
+      render :error, status: result[:http_status] || :unprocessable_entity
+      return
+    end
+
+    unless result[:file_type] == 'text'
+      redirect_to repo_blob_path(params[:owner], params[:repo_path], @blob_id,
+                                 ref: @blob_ref, path: @blob_path),
+                  alert: t('repos.blob.edit_not_supported')
+      return
+    end
+
+    @blob = result
+  end
+
+  # PATCH /:owner/:repo_path/blob/:blob_id
+  def update
+    result = Filex::UpdateService.new(@repo, current_user, update_params).execute
+    if result[:status] == :success
+      redirect_to repo_blob_path(params[:owner], params[:repo_path], result[:result],
+                                 ref: update_params[:branch_name], path: update_params[:file_path]),
+                  notice: t('repos.blob.update_success')
+    else
+      redirect_to repo_blob_edit_path(params[:owner], params[:repo_path], @blob_id,
+                                      ref: @blob_ref, path: @blob_path),
+                  alert: result[:message]
+    end
+  end
+
   # GET /:owner/:repo_path/raw/:blob_id
   def raw
     result = Repos::BlobService.new(@repo, current_user,
@@ -54,5 +88,15 @@ class BlobsController < RepoResourceController
     @blob_id   = params[:blob_id]
     @blob_ref  = params[:ref].presence
     @blob_path = params[:path].presence
+  end
+
+  def update_params
+    {
+      file_path:       params[:file_path],
+      file_content:    params[:file_content],
+      commit_message:  params[:commit_message],
+      last_commit_sha: params[:last_commit_sha],
+      branch_name:     params[:branch_name],
+    }
   end
 end

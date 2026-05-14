@@ -506,6 +506,14 @@ zh-CN:
       copy_raw: 复制原始文件
       download_raw: 下载原始文件
       edit_file: 编辑此文件
+      edit_not_supported: 此文件类型不支持在线编辑
+      editing_in: "位于"
+      cancel_changes: 取消更改
+      commit_changes: 提交更改...
+      commit_message: 提交说明
+      commit_message_placeholder: "更新 %{file}"
+      commit_message_hint: 可选，描述此次修改的内容。
+      update_success: 文件更新成功。
       raw: 原始文件
       view_raw: 查看原始文件
       unsupported: 无法预览此文件类型
