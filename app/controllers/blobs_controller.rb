@@ -102,12 +102,23 @@ class BlobsController < RepoResourceController
   end
 
   def update_params
+    content = normalize_line_endings(params[:file_content].to_s)
     {
       file_path:       params[:file_path],
-      file_content:    params[:file_content],
+      file_content:    content,
       commit_message:  params[:commit_message],
       last_commit_sha: params[:last_commit_sha],
       branch_name:     params[:branch_name],
     }
+  end
+
+  # Match the original file's line ending style.
+  # Browsers always submit textarea content with CRLF; normalize to match the original.
+  def normalize_line_endings(content)
+    original = @repo.repository.raw_repository.blob_raw(@blob_id)&.data.to_s
+    lf_content = content.gsub("\r\n", "\n")
+    original&.include?("\r\n") ? lf_content.gsub("\n", "\r\n") : lf_content
+  rescue StandardError
+    content.gsub("\r\n", "\n")
   end
 end
