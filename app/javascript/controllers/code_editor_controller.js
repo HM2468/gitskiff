@@ -1,7 +1,49 @@
-import { Controller }              from "@hotwired/stimulus"
-import { EditorView, basicSetup }  from "codemirror"
-import { EditorState }             from "@codemirror/state"
-import { StreamLanguage }          from "@codemirror/language"
+import { Controller }                         from "@hotwired/stimulus"
+import { EditorView, basicSetup }             from "codemirror"
+import { EditorState }                        from "@codemirror/state"
+import { StreamLanguage, HighlightStyle,
+         syntaxHighlighting }                 from "@codemirror/language"
+import { tags }                               from "@lezer/highlight"
+
+// Mirror the Rouge/GitHub color scheme used in repo.css .highlight rules
+const codeHighlight = HighlightStyle.define([
+  { tag: tags.keyword,                        color: "#cf222e" },
+  { tag: tags.controlKeyword,                 color: "#cf222e" },
+  { tag: tags.definitionKeyword,              color: "#cf222e" },
+  { tag: tags.moduleKeyword,                  color: "#cf222e" },
+  { tag: tags.operatorKeyword,                color: "#cf222e" },
+  { tag: tags.string,                         color: "#0a3069" },
+  { tag: tags.special(tags.string),           color: "#0a3069" },
+  { tag: tags.number,                         color: "#0550ae" },
+  { tag: tags.bool,                           color: "#0550ae" },
+  { tag: tags.null,                           color: "#0550ae" },
+  { tag: tags.operator,                       color: "#0550ae" },
+  { tag: tags.comment,                        color: "#6e7781" },
+  { tag: tags.lineComment,                    color: "#6e7781" },
+  { tag: tags.blockComment,                   color: "#6e7781" },
+  { tag: tags.typeName,                       color: "#953800" },
+  { tag: tags.className,                      color: "#953800" },
+  { tag: tags.namespace,                      color: "#953800" },
+  { tag: tags.function(tags.variableName),    color: "#8250df" },
+  { tag: tags.function(tags.definition(tags.variableName)), color: "#8250df" },
+  { tag: tags.definition(tags.function(tags.variableName)), color: "#8250df" },
+  { tag: tags.propertyName,                   color: "#0550ae" },
+  { tag: tags.attributeName,                  color: "#116329" },
+  { tag: tags.tagName,                        color: "#116329" },
+  { tag: tags.variableName,                   color: "#24292f" },
+  { tag: tags.punctuation,                    color: "#24292f" },
+  { tag: tags.separator,                      color: "#24292f" },
+  { tag: tags.bracket,                        color: "#24292f" },
+  { tag: tags.angleBracket,                   color: "#24292f" },
+  { tag: tags.squareBracket,                  color: "#24292f" },
+  { tag: tags.paren,                          color: "#24292f" },
+  { tag: tags.brace,                          color: "#24292f" },
+  { tag: tags.meta,                           color: "#6e7781" },
+  { tag: tags.atom,                           color: "#0550ae" },
+  { tag: tags.self,                           color: "#953800" },
+  { tag: tags.emphasis,                       fontStyle: "italic" },
+  { tag: tags.strong,                         fontWeight: "bold" },
+])
 
 const ESM = "https://esm.sh/@codemirror/legacy-modes/mode"
 
@@ -85,6 +127,7 @@ export default class extends Controller {
 
     const extensions = [
       basicSetup,
+      syntaxHighlighting(codeHighlight),
       editorTheme,
       EditorView.lineWrapping,
       EditorView.updateListener.of(update => {
@@ -98,7 +141,7 @@ export default class extends Controller {
     if (langTag && LANGUAGE_MAP[langTag]) {
       try {
         const langExt = await LANGUAGE_MAP[langTag]()
-        extensions.push(langExt)
+        extensions.splice(1, 0, langExt)  // insert before highlight so tags are defined
       } catch (e) {
         // fall back to plain text on load error
       }
