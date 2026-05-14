@@ -502,6 +502,7 @@ zh-CN:
       file_too_large: 文件过大（%{size}），无法在线预览
       file_too_large_download: 下载原始文件
       lfs_stored: 此文件通过 Git LFS 存储，无法在线预览
+      copied: 已复制
       copy_raw: 复制原始文件
       download_raw: 下载原始文件
       edit_file: 编辑此文件

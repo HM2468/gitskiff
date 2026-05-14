@@ -31,12 +31,18 @@ class BlobsController < RepoResourceController
       return
     end
 
+    filename = result[:name].presence || File.basename(result[:path].to_s)
+
     if result[:is_binary] && !result[:is_image]
       send_data result[:raw_content].to_s,
                 type: result[:mime_type] || 'application/octet-stream',
                 disposition: 'inline',
-                filename: result[:name]
+                filename: filename
     else
+      response.headers['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(
+        disposition: 'inline',
+        filename: filename
+      )
       render plain: result[:raw_content].to_s,
              content_type: result[:mime_type] || 'text/plain; charset=utf-8'
     end

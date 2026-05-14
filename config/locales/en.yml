@@ -502,6 +502,7 @@ en:
       file_too_large: File too large (%{size}), cannot preview online
       file_too_large_download: Download raw file
       lfs_stored: This file is stored via Git LFS and cannot be previewed online
+      copied: Copied
       copy_raw: Copy raw file
       download_raw: Download raw file
       edit_file: Edit this file

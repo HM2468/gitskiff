@@ -97,16 +97,24 @@
 
           <% raw_url = "/#{params[:owner]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
 
-          <button type="button"
-                  class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded"
-                  data-controller="clipboard"
-                  data-clipboard-url-value="<%= raw_url %>"
-                  data-action="click->clipboard#copyFromUrl">
-            <%= remix_icon(:file_copy, extra_class: 'text-base') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.copy_raw') %></span>
-          </button>
+          <span class="relative"
+                data-controller="clipboard"
+                data-clipboard-url-value="<%= raw_url %>">
+            <button type="button"
+                    class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded"
+                    data-action="click->clipboard#copyFromUrl">
+              <%= remix_icon(:file_copy, extra_class: 'text-base') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.copy_raw') %></span>
+            </button>
+            <span data-clipboard-target="label"
+                  class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                         whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                         opacity-0 transition-opacity duration-150 z-50">
+              <%= t('repos.blob.copied') %>
+            </span>
+          </span>
 
-          <a href="<%= raw_url %>" download
+          <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
              class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
             <%= remix_icon(:download, extra_class: 'text-base') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
