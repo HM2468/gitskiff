@@ -226,12 +226,13 @@ const editorTheme = EditorView.theme({
 
 export default class extends Controller {
   static targets = ["input", "editorMount", "previewPane", "writeTab", "previewTab"]
-  static values  = { content: String, language: String, previewUrl: String }
+  static values  = { language: String, previewUrl: String }
 
   async connect() {
     this.inputTarget.style.display = "none"
 
-    const initial = this.contentValue || this.inputTarget.value || ""
+    // Read from textarea to preserve original line endings (avoids HTML attribute LF→CRLF normalization)
+    const initial = this.inputTarget.value || ""
     const langTag = this.languageValue?.toLowerCase()
 
     const extensions = [

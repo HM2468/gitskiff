@@ -54,7 +54,10 @@ class BlobsController < RepoResourceController
   def update
     result = Filex::UpdateService.new(@repo, current_user, update_params).execute
     if result[:status] == :success
-      redirect_to repo_blob_path(params[:owner], params[:repo_path], result[:result],
+      # result[:result] is the new commit SHA; resolve the file's blob SHA via ref + path
+      commit_sha = result[:result]
+      blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
+      redirect_to repo_blob_path(params[:owner], params[:repo_path], blob_sha,
                                  ref: update_params[:branch_name], path: update_params[:file_path]),
                   notice: t('repos.blob.update_success')
     else
