@@ -507,6 +507,7 @@ zh-CN:
       download_raw: 下载原始文件
       edit_file: 编辑此文件
       raw: 原始文件
+      view_raw: 查看原始文件
       unsupported: 无法预览此文件类型
     empty:
       subtitle: 通过命令行初始化这个仓库

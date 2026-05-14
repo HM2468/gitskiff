@@ -115,9 +115,9 @@
           </button>
 
           <a href="<%= raw_url %>"
-             class="btn btn-ghost h-7 px-2 text-xs gap-1 tooltip-wrap rounded">
-            <%= remix_icon(:file_code, extra_class: 'text-sm') %>
-            <%= t('repos.blob.raw') %>
+             class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
+            <%= remix_icon(:file_code, extra_class: 'text-base') %>
+            <span class="tooltip-tip tooltip-tip--below tooltip-tip--left"><%= t('repos.blob.view_raw') %></span>
           </a>
         </div>
       </div>

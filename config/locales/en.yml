@@ -507,6 +507,7 @@ en:
       download_raw: Download raw file
       edit_file: Edit this file
       raw: Raw
+      view_raw: View raw file
       unsupported: Cannot preview this file type
     empty:
       subtitle: Initialize this repository via the command line

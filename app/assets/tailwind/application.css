@@ -347,6 +347,9 @@
   .tooltip-tip--right {
     @apply left-0 translate-x-0;
   }
+  .tooltip-tip--left {
+    @apply right-0 left-auto translate-x-0;
+  }
 
   /* ── Wiki editor toolbar ─────────────────────────────────────── */
   .wiki-toolbar-btn {
