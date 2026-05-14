@@ -39,6 +39,7 @@ module UiIconsHelper
     check:         'ri-check-line',
     copy:          'ri-file-copy-line',
     upload:        'ri-upload-line',
+    download:      'ri-download-line',
     swap:          'ri-arrow-left-right-line',
     arrow_up:      'ri-arrow-up-line',
     arrow_left:    'ri-arrow-left-line',

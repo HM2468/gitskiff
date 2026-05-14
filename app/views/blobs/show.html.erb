@@ -92,11 +92,35 @@
           <span class="text-gray-400 flex-shrink-0 whitespace-nowrap"><%= time_ago_label(commit[:authored_date]) if commit[:authored_date] %></span>
         <% end %>
 
-        <div class="ml-auto flex items-center gap-2 flex-shrink-0">
-          <span class="text-gray-500"><%= number_to_human_size(@blob[:size]) %></span>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
-             class="flex items-center gap-1 border border-gray-300 rounded px-2 py-1 hover:bg-white hover:border-gray-400 transition-colors text-gray-700">
-            <%= remix_icon(:file_code) %>
+        <div class="ml-auto flex items-center gap-1.5 flex-shrink-0">
+          <span class="text-gray-500 mr-1"><%= number_to_human_size(@blob[:size]) %></span>
+
+          <% raw_url = "/#{params[:owner]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
+
+          <button type="button"
+                  class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded"
+                  data-controller="clipboard"
+                  data-clipboard-url-value="<%= raw_url %>"
+                  data-action="click->clipboard#copyFromUrl">
+            <%= remix_icon(:file_copy, extra_class: 'text-base') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.copy_raw') %></span>
+          </button>
+
+          <a href="<%= raw_url %>" download
+             class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
+            <%= remix_icon(:download, extra_class: 'text-base') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
+          </a>
+
+          <button type="button"
+                  class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
+            <%= remix_icon(:edit, extra_class: 'text-base') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
+          </button>
+
+          <a href="<%= raw_url %>"
+             class="btn btn-ghost h-7 px-2 text-xs gap-1 tooltip-wrap rounded">
+            <%= remix_icon(:file_code, extra_class: 'text-sm') %>
             <%= t('repos.blob.raw') %>
           </a>
         </div>

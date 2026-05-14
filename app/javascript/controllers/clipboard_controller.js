@@ -4,6 +4,7 @@ export default class extends Controller {
   static targets = ["source", "button", "label"]
   static values  = {
     text:        String,
+    url:         String,
     successText: { type: String, default: "Copied" }
   }
 
@@ -20,6 +21,23 @@ export default class extends Controller {
     } else {
       this._fallbackCopy(text, done)
     }
+  }
+
+  copyFromUrl() {
+    const url = this.urlValue
+    if (!url) return
+
+    fetch(url)
+      .then(r => r.text())
+      .then(text => {
+        const done = () => this._showFeedback()
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done).catch(() => this._fallbackCopy(text, done))
+        } else {
+          this._fallbackCopy(text, done)
+        }
+      })
+      .catch(() => {})
   }
 
   _fallbackCopy(text, callback) {
