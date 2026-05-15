@@ -504,7 +504,7 @@ en:
         source_search: Find a branch…
         switch_branches: Switch branches
         cancel: Cancel
-        submit: Create new branch
+        submit: Create
       no_branches: No branches found
       no_branches_desc: Try adjusting your search.
       delete_branch: Delete branch

@@ -9,8 +9,7 @@
           data-action="click->modal#backdropClose"
           class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
     <%= form_with url: repo_create_branch_path(params[:owner], params[:repo_path]),
-                  method: :post, local: true,
-                  data: { controller: 'new-branch' } do |f| %>
+                  method: :post, local: true do |f| %>
 
       <%# Header %>
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
@@ -33,73 +32,19 @@
                 autocomplete: 'off',
                 autofocus: true,
                 required: true,
-                data: { 'new-branch-target': 'nameInput' },
                 class: 'form-input' %>
         </div>
 
-        <%# Source branch selector %>
-        <div class="relative" data-new-branch-target="sourceWrapper">
+        <%# Source branch/tag selector %>
+        <div>
           <label class="form-label"><%= t('repos.branches.modal.source_label') %></label>
-
-          <button type="button"
-                  class="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-gray-300 rounded-md
-                         bg-white hover:bg-gray-50 transition-colors text-gray-700"
-                  data-action="click->new-branch#toggleSourcePanel">
-            <%= remix_icon(:branch, extra_class: 'text-gray-500') %>
-            <span data-new-branch-target="sourceLabel"><%= @repo.default_branch %></span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
-          </button>
-
-          <%= f.hidden_field :source_ref, value: @repo.default_branch, data: { 'new-branch-target': 'sourceInput' } %>
-
-          <%# Floating branch picker panel %>
-          <div data-new-branch-target="sourcePanel"
-               class="hidden absolute left-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-2xl z-[9999]">
-
-            <%# Panel header %>
-            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <span class="text-sm font-semibold text-gray-800"><%= t('repos.branches.modal.switch_branches') %></span>
-              <button type="button"
-                      class="text-gray-400 hover:text-gray-600 transition-colors"
-                      data-action="click->new-branch#closeSourcePanel">
-                <%= remix_icon(:close, extra_class: 'text-base leading-none') %>
-              </button>
-            </div>
-
-            <%# Search — using ui_search_input %>
-            <div class="px-3 py-2">
-              <%= ui_search_input(
-                    placeholder: t('repos.branches.modal.source_search'),
-                    size: :sm,
-                    full_width: true,
-                    data: {
-                      'new-branch-target': 'sourceSearch',
-                      action: 'input->new-branch#filterBranches'
-                    }
-                  ) %>
-            </div>
-
-            <%# Branch list %>
-            <ul class="max-h-64 overflow-y-auto py-1" data-new-branch-target="branchList">
-              <% @all_branch_names.each do |name| %>
-                <li data-branch-name="<%= name %>">
-                  <button type="button"
-                          class="w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 text-left"
-                          data-action="click->new-branch#selectSource"
-                          data-source-name="<%= name %>">
-                    <%= remix_icon(:check, extra_class: 'text-sm flex-shrink-0 text-gray-700 invisible', data: { 'new-branch-target': 'checkIcon' }) %>
-                    <span class="flex-1 truncate"><%= name %></span>
-                    <% if name == @repo.default_branch %>
-                      <span class="text-xs border border-gray-300 rounded-full px-2 py-0.5 text-gray-500 flex-shrink-0">
-                        <%= t('repos.branches.default_badge') %>
-                      </span>
-                    <% end %>
-                  </button>
-                </li>
-              <% end %>
-            </ul>
-
-          </div>
+          <%= render 'shared/ref_selector',
+                branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                current_ref:    @repo.default_branch,
+                default_branch: @repo.default_branch,
+                title:          t('repos.branches.modal.switch_branches'),
+                input_name:     'source_ref' %>
         </div>
 
       </div>

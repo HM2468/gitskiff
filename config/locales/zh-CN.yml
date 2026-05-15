@@ -504,7 +504,7 @@ zh-CN:
         source_search: 搜索分支…
         switch_branches: 切换分支
         cancel: 取消
-        submit: 创建分支
+        submit: 创建
       no_branches: 未找到分支
       no_branches_desc: 请调整搜索条件后重试。
       delete_branch: 删除分支

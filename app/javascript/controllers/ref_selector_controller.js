@@ -1,13 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["trigger", "panel", "label", "search", "list", "branchesTab", "tagsTab", "panelTitle"]
+  static targets = ["trigger", "panel", "label", "search", "list", "branchesTab", "tagsTab", "panelTitle", "hiddenInput"]
   static values  = {
     branchesUrl:   String,
     tagsUrl:       String,
     currentRef:    String,
     defaultBranch: String,
-    urlTemplate:   String,  // optional: navigate to urlTemplate with {ref} replaced on select
+    urlTemplate:   String,  // navigate to urlTemplate with {ref} replaced on select
+    inputName:     String,  // update a hidden input instead of navigating
     i18nLoading:           String,
     i18nNoResults:         String,
     i18nLoadFailed:        String,
@@ -97,7 +98,9 @@ export default class extends Controller {
     const curRef      = this.currentRefValue
     const isBranch    = (data.type || this._currentType) === "branches"
     const iconClass   = isBranch ? "ri-git-branch-line" : "ri-price-tag-3-line"
-    const hasTemplate = this.urlTemplateValue.length > 0
+    const hasTemplate  = this.urlTemplateValue.length > 0
+    const hasInputName = this.inputNameValue.length > 0
+    const useButton    = hasTemplate || hasInputName
 
     if (refs.length === 0) {
       this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-gray-400 text-center">${this.i18nNoResultsValue}</div>`
@@ -115,7 +118,7 @@ export default class extends Controller {
       const cls   = `dropdown-item${isCurrent ? " selected" : ""}`
       const inner = `<i class="${iconClass} text-sm flex-shrink-0"></i><span class="truncate flex-1">${this._escape(name)}</span>${badge}${check}`
 
-      if (hasTemplate) {
+      if (useButton) {
         return `<button type="button" class="${cls}" data-action="click->ref-selector#_selectItem" data-ref="${this._escape(name)}">${inner}</button>`
       } else {
         return `<a href="${this._refUrl(name)}" class="${cls}">${inner}</a>`
@@ -130,7 +133,13 @@ export default class extends Controller {
     this.labelTarget.textContent = ref
     this.currentRefValue = ref
     this.close()
-    window.location.href = this.urlTemplateValue.replace("{ref}", encodeURIComponent(ref))
+
+    if (this.inputNameValue.length > 0) {
+      // input mode: update hidden field, no navigation
+      if (this.hasHiddenInputTarget) this.hiddenInputTarget.value = ref
+    } else {
+      window.location.href = this.urlTemplateValue.replace("{ref}", encodeURIComponent(ref))
+    }
   }
 
   _refUrl(ref) {

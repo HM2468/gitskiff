@@ -2,12 +2,14 @@
 <% search_placeholder ||= t('repos.show.branch_switcher.search_placeholder') %>
 <% url_template       ||= nil %>
 <% trigger_label      ||= nil %>
+<% input_name         ||= nil %>  <%# when set, selecting a ref updates a hidden input instead of navigating %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"
      data-ref-selector-tags-url-value="<%= tags_url %>"
      data-ref-selector-current-ref-value="<%= current_ref %>"
      data-ref-selector-default-branch-value="<%= defined?(default_branch) ? default_branch : '' %>"
      data-ref-selector-url-template-value="<%= url_template.to_s %>"
+     data-ref-selector-input-name-value="<%= input_name.to_s %>"
      data-ref-selector-i18n-loading-value="<%= t('shared.loading') %>"
      data-ref-selector-i18n-no-results-value="<%= t('shared.no_results') %>"
      data-ref-selector-i18n-load-failed-value="<%= t('shared.load_failed') %>"
@@ -42,6 +44,9 @@
                class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
       </div>
     </div>
+    <% if input_name %>
+      <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>" data-ref-selector-target="hiddenInput">
+    <% end %>
     <div class="flex border-b border-gray-200">
       <button data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
               class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
