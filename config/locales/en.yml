@@ -410,8 +410,8 @@ en:
       from_label: Base
       to_label: Compare
       swap: Swap base and compare
-      pick_base: Switch base branch
-      pick_compare: Switch compare branch
+      pick_base: Switch base ref
+      pick_compare: Switch compare ref
       show_all_files: Show all files
       no_changes: No changes found
       no_changes_desc: There are no file differences between these two references.

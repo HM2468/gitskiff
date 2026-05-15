@@ -265,7 +265,7 @@
 
   /* Single item row inside the panel */
   .dropdown-item {
-    @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap;
+    @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap text-left;
   }
   .dropdown-item:hover { @apply font-semibold text-blue-600 bg-sky-100; }
   .dropdown-item.selected { @apply font-semibold text-blue-600; }

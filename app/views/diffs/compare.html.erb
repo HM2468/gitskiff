@@ -4,17 +4,10 @@
 
 <div class="px-6 pt-1 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-  <%# ── Branch picker ── %>
+  <%# ── Branch/tag picker ── %>
+  <% compare_base = "/#{params[:owner]}/#{params[:repo_path]}/compare/" %>
   <div id="compare-sticky-bar"
-       class="sticky top-[96px] z-20 bg-white -mx-6 px-6 pt-2 pb-2 mb-3 border-b border-gray-200"
-       data-controller="compare-picker"
-       data-compare-picker-from-value="<%= @from %>"
-       data-compare-picker-to-value="<%= @to %>"
-       data-compare-picker-refs-url-value="<%= repo_refs_path(params[:owner], params[:repo_path]) %>"
-       data-compare-picker-compare-base-value="/<%= params[:owner] %>/<%= params[:repo_path] %>/compare/"
-       data-compare-picker-i18n-loading-value="<%= t('shared.loading') %>"
-       data-compare-picker-i18n-no-results-value="<%= t('shared.no_results') %>"
-       data-compare-picker-i18n-load-failed-value="<%= t('shared.load_failed') %>">
+       class="sticky top-[96px] z-20 bg-white -mx-6 px-6 pt-2 pb-2 mb-3 border-b border-gray-200">
 
     <div id="compare-picker-header" class="flex items-center gap-2 mb-2">
       <h2 class="text-base font-semibold text-gray-900 flex-shrink-0"><%= t('repos.compare.header') %></h2>
@@ -27,62 +20,32 @@
     </div>
 
     <div id="compare-picker-row" class="flex items-center gap-2 flex-wrap">
-      <%# From branch dropdown %>
-      <div class="relative">
-        <button type="button" data-action="click->compare-picker#toggleFrom"
-                class="dropdown-trigger">
-          <%= remix_icon(:branch) %>
-          <span class="text-gray-500 text-xs"><%= t('repos.compare.to_label') %>:</span>
-          <span data-compare-picker-target="fromLabel" class="font-mono max-w-[140px] truncate"><%= @from %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
-        </button>
-        <div data-compare-picker-target="fromPanel"
-             class="dropdown-menu left-0 dropdown-menu-w-md hidden">
-          <div class="dropdown-header"><%= t('repos.compare.pick_base') %></div>
-          <div class="dropdown-filter">
-            <div class="relative">
-              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-              <input type="text" data-compare-picker-target="fromSearch"
-                     data-action="input->compare-picker#filterFrom"
-                     placeholder="<%= t('repos.commits.find_branch') %>"
-                     autocomplete="off">
-            </div>
-          </div>
-          <div class="max-h-56 overflow-y-auto" data-compare-picker-target="fromList"></div>
-        </div>
-      </div>
+      <%# From (compare) ref selector %>
+      <%= render 'shared/ref_selector',
+            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+            current_ref:    @from,
+            default_branch: @repo.default_branch,
+            title:          t('repos.compare.pick_base'),
+            trigger_label:  t('repos.compare.to_label'),
+            url_template:   "#{compare_base}{ref}...#{ERB::Util.url_encode(@to)}" %>
 
-      <%# Swap button %>
-      <button type="button" data-action="click->compare-picker#swap"
-              class="btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0">
+      <%# Swap — simple link swapping from and to %>
+      <%= link_to "#{compare_base}#{ERB::Util.url_encode(@to)}...#{ERB::Util.url_encode(@from)}",
+            class: 'btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0' do %>
         <%= remix_icon(:swap, extra_class: 'text-base') %>
         <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
-      </button>
+      <% end %>
 
-      <%# To branch dropdown %>
-      <div class="relative">
-        <button type="button" data-action="click->compare-picker#toggleTo"
-                class="dropdown-trigger">
-          <%= remix_icon(:branch) %>
-          <span class="text-gray-500 text-xs"><%= t('repos.compare.from_label') %>:</span>
-          <span data-compare-picker-target="toLabel" class="font-mono max-w-[140px] truncate"><%= @to %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-base') %>
-        </button>
-        <div data-compare-picker-target="toPanel"
-             class="dropdown-menu left-0 dropdown-menu-w-md hidden">
-          <div class="dropdown-header"><%= t('repos.compare.pick_compare') %></div>
-          <div class="dropdown-filter">
-            <div class="relative">
-              <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-              <input type="text" data-compare-picker-target="toSearch"
-                     data-action="input->compare-picker#filterTo"
-                     placeholder="<%= t('repos.commits.find_branch') %>"
-                     autocomplete="off">
-            </div>
-          </div>
-          <div class="max-h-56 overflow-y-auto" data-compare-picker-target="toList"></div>
-        </div>
-      </div>
+      <%# To (base) ref selector %>
+      <%= render 'shared/ref_selector',
+            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+            current_ref:    @to,
+            default_branch: @repo.default_branch,
+            title:          t('repos.compare.pick_compare'),
+            trigger_label:  t('repos.compare.from_label'),
+            url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}" %>
 
       <% if !@compare.same? && user_signed_in? %>
         <%= link_to repo_new_pull_request_path(params[:owner], params[:repo_path], base: @to, compare: @from),

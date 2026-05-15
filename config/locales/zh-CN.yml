@@ -410,8 +410,8 @@ zh-CN:
       from_label: 基础
       to_label: 对比
       swap: 互换来源和目标
-      pick_base: 切换基准分支
-      pick_compare: 切换对比分支
+      pick_base: 切换基准点
+      pick_compare: 切换对比点
       show_all_files: 显示全部文件
       no_changes: 没有变更
       no_changes_desc: 这两个引用之间没有文件差异。
