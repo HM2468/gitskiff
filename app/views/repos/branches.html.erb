@@ -1,7 +1,5 @@
 <% content_for :full_width_main, "1" %>
 
-<%= render 'shared/code_page_tabs' %>
-
 <% table_locals = {
      branches:             [],
      default_branch_obj:   @default_branch_obj,
@@ -14,9 +12,9 @@
 
 <div class="gs-page-container py-6">
 
-  <%# Title + New branch button %>
+  <%# code_page_tabs + New branch button %>
   <div class="flex items-center justify-between mb-5">
-    <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.branches.title') %></h1>
+    <%= render 'shared/code_page_tabs' %>
     <%= render 'repos/new_branch_modal' %>
   </div>
 

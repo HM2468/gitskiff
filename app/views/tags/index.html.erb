@@ -1,13 +1,11 @@
 <% content_for :full_width_main, "1" %>
 
-<%= render 'shared/code_page_tabs' %>
-
 <div class="gs-page-container py-6">
 
-  <%# Title + search + new tag button %>
+  <%# code_page_tabs + search + new tag button %>
   <div class="flex items-center justify-between mb-5 gap-4 flex-wrap">
     <div class="flex items-center gap-3">
-      <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.tags.title') %></h1>
+      <%= render 'shared/code_page_tabs' %>
       <%= form_with url: repo_tags_path(params[:owner], params[:repo_path]),
                     method: :get, local: true, class: 'flex items-center' do |f| %>
         <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white input-focus-within">

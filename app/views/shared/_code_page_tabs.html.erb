@@ -1,4 +1,4 @@
-<div class="flex items-center gap-4 text-sm border-b border-gray-200 bg-white px-6 py-2.5">
+<nav class="flex items-center gap-4 text-sm">
   <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @repo.default_branch),
         class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{controller_name == 'commits' ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
     <%= remix_icon(:commit, extra_class: 'text-gray-500') %>
@@ -27,4 +27,4 @@
     <%= remix_icon(:people, extra_class: 'text-gray-500') %>
     <span><%= t('repos.show.contributors') %></span>
   <% end %>
-</div>
+</nav>

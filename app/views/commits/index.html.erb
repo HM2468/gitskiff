@@ -1,15 +1,10 @@
 <% content_for :full_width_main, "1" %>
 
-<%= render 'shared/code_page_tabs' %>
-
 <div class="gs-page-container py-6">
 
-  <%# ── Title + filter bar ─────────────────────────────────────── %>
+  <%# ── code_page_tabs + filter bar ───────────────────────────── %>
   <div class="flex items-center justify-between mb-5 gap-4 flex-wrap">
-    <h1 class="text-lg font-semibold text-gray-900">
-      <%= t('repos.commits.title') %>
-      <span class="ml-1 text-gray-400 font-normal text-base"><%= number_with_delimiter(@commits_total) %></span>
-    </h1>
+    <%= render 'shared/code_page_tabs' %>
 
     <%# Filter form — GET, auto-submits when date range changes %>
     <%= form_with url: repo_commits_path(params[:owner], params[:repo_path]),
@@ -18,7 +13,8 @@
 
       <%# Branch selector dropdown %>
       <%= ui_dropdown(icon: :branch,
-                      label: tag.span(@ref, class: 'font-mono max-w-[140px] truncate').html_safe,
+                      label: (tag.span(@ref, class: 'font-mono max-w-[140px] truncate') +
+                              tag.span(number_with_delimiter(@commits_total), class: 'ml-1.5 text-gray-400 font-normal tabular-nums')).html_safe,
                       align: :left,
                       menu_data: { controller: 'list-filter' }) do %>
         <div class="dropdown-header"><%= t('repos.commits.switch_branch') %></div>
