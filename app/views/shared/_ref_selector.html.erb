@@ -17,7 +17,10 @@
      data-ref-selector-i18n-search-placeholder-value="<%= search_placeholder %>"
      data-ref-selector-i18n-branches-value="<%= t('repos.nav.branches') %>"
      data-ref-selector-i18n-tags-value="<%= t('repos.nav.tags') %>">
-  <button data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
+  <% if input_name %>
+    <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>" data-ref-selector-target="hiddenInput">
+  <% end %>
+  <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
           class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
     <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0') %>
     <% if trigger_label %>
@@ -31,7 +34,7 @@
        class="hidden absolute left-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
       <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
-      <button data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600">
+      <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600">
         <%= remix_icon(:close, extra_class: 'text-lg') %>
       </button>
     </div>
@@ -44,13 +47,10 @@
                class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
       </div>
     </div>
-    <% if input_name %>
-      <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>" data-ref-selector-target="hiddenInput">
-    <% end %>
     <div class="flex border-b border-gray-200">
-      <button data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
+      <button type="button" data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
               class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
-      <button data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"
+      <button type="button" data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"
               class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
     </div>
     <div class="max-h-64 overflow-y-auto py-1" data-ref-selector-target="list"></div>

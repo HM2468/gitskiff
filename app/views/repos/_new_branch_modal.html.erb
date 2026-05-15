@@ -7,7 +7,7 @@
 
   <dialog data-modal-target="dialog"
           data-action="click->modal#backdropClose"
-          class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
+          class="mx-auto mt-24 mb-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
     <%= form_with url: repo_create_branch_path(params[:owner], params[:repo_path]),
                   method: :post, local: true do |f| %>
 
@@ -24,7 +24,7 @@
       <%# Body %>
       <div class="px-6 py-5 space-y-5 bg-white rounded-b-xl">
 
-        <%# Branch name + copy button %>
+        <%# Branch name %>
         <div>
           <label class="form-label"><%= t('repos.branches.modal.name_label') %></label>
           <%= f.text_field :branch_name,
@@ -35,29 +35,29 @@
                 class: 'form-input' %>
         </div>
 
-        <%# Source branch/tag selector %>
-        <div>
-          <label class="form-label"><%= t('repos.branches.modal.source_label') %></label>
-          <%= render 'shared/ref_selector',
-                branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-                tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
-                current_ref:    @repo.default_branch,
-                default_branch: @repo.default_branch,
-                title:          t('repos.branches.modal.switch_branches'),
-                input_name:     'source_ref' %>
+        <%# Source selector + action buttons in one row %>
+        <div class="flex items-end gap-3">
+          <div class="w-1/2 flex-shrink-0">
+            <label class="form-label"><%= t('repos.branches.modal.source_label') %></label>
+            <%= render 'shared/ref_selector',
+                  branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                  tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                  current_ref:    @repo.default_branch,
+                  default_branch: @repo.default_branch,
+                  title:          t('repos.branches.modal.switch_branches'),
+                  input_name:     'source_ref' %>
+          </div>
+          <div class="flex items-center gap-2 ml-auto pb-0.5">
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-action="click->modal#close">
+              <%= t('repos.branches.modal.cancel') %>
+            </button>
+            <%= f.submit t('repos.branches.modal.submit'),
+                  class: 'btn btn-primary btn-sm cursor-pointer' %>
+          </div>
         </div>
 
-      </div>
-
-      <%# Footer %>
-      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
-        <button type="button"
-                class="btn btn-secondary btn-sm"
-                data-action="click->modal#close">
-          <%= t('repos.branches.modal.cancel') %>
-        </button>
-        <%= f.submit t('repos.branches.modal.submit'),
-              class: 'btn btn-primary btn-sm cursor-pointer' %>
       </div>
 
     <% end %>
