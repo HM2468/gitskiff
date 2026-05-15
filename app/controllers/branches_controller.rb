@@ -13,6 +13,22 @@ class BranchesController < RepoResourceController
 
     @default_branch_obj = by_state['all'].find { |b| b.name == @repo.default_branch }
 
+    # Build a name->user_id map from DB for "yours" filtering; fallback to author_email for branches not in DB
+    if current_user && @tab.in?(%w[overview yours])
+      all_names = by_state['all'].map(&:name)
+      @creator_user_id_by_branch = @repo.branches.without_deleted
+                                        .where(name: all_names)
+                                        .pluck(:name, :user_id).to_h
+    else
+      @creator_user_id_by_branch = {}
+    end
+
+    yours_filter = ->(b) {
+      return false unless current_user
+      @creator_user_id_by_branch[b.name] == current_user.id ||
+        (!@creator_user_id_by_branch.key?(b.name) && b.dereferenced_target&.author_email == current_user.email)
+    }
+
     if @tab == 'overview'
       @active_branches = by_state['active'].reject { |b| b.name == @repo.default_branch }.first(10)
       @stale_branches  = by_state['stale'].first(5)
@@ -21,7 +37,7 @@ class BranchesController < RepoResourceController
     else
       raw_branches = case @tab
         when 'yours'
-          current_user ? by_state['all'].select { |b| b.dereferenced_target&.author_email == current_user.email } : []
+          current_user ? by_state['all'].select(&yours_filter) : []
         when 'active'
           by_state['active'].reject { |b| b.name == @repo.default_branch }
         when 'stale'
@@ -36,7 +52,7 @@ class BranchesController < RepoResourceController
     end
 
     @counts = {
-      yours:  current_user ? by_state['all'].count { |b| b.dereferenced_target&.author_email == current_user.email } : 0,
+      yours:  current_user ? by_state['all'].count(&yours_filter) : 0,
       active: by_state['active'].count,
       stale:  by_state['stale'].count,
       all:    by_state['all'].count
