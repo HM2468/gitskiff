@@ -7,7 +7,7 @@
 
   <dialog data-modal-target="dialog"
           data-action="click->modal#backdropClose"
-          class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
+          class="mx-auto mt-24 mb-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
 
     <%= form_with url: repo_create_tag_path(params[:owner], params[:repo_path]),
                   method: :post, local: true do |f| %>
@@ -23,7 +23,7 @@
       </div>
 
       <%# Body %>
-      <div class="px-6 py-5 space-y-5 bg-white">
+      <div class="px-6 py-5 space-y-5 bg-white rounded-b-xl">
 
         <%# Tag name %>
         <div>
@@ -42,37 +42,41 @@
         <%# Description / message %>
         <div>
           <label class="form-label"><%= t('repos.tags.form.message') %></label>
-          <%= f.text_area :message, rows: 3,
+          <%= f.text_area :message, rows: 4,
                 placeholder: t('repos.tags.form.message_placeholder'),
                 class: 'form-input resize-y' %>
         </div>
 
-        <%# Starting point — native select, styled to match branch source button %>
-        <div>
-          <label class="form-label flex items-center gap-1">
-            <%= t('repos.tags.form.target') %>
-            <span class="text-red-500 ml-0.5">*</span>
-            <%= content_tag(:span, '?',
-                  class: 'w-4 h-4 rounded-full border border-gray-400 text-gray-400 text-[10px] inline-flex items-center justify-center cursor-help',
-                  title: t('repos.tags.form.target_hint')) %>
-          </label>
-          <%= f.select :target,
-                options_for_select(refs, default_ref),
-                {},
-                class: 'form-input bg-white appearance-none cursor-pointer' %>
+        <%# Starting point + action buttons in one row %>
+        <div class="flex items-end gap-3">
+          <div class="w-1/2 flex-shrink-0">
+            <label class="form-label flex items-center gap-1">
+              <%= t('repos.tags.form.target') %>
+              <span class="text-red-500 ml-0.5">*</span>
+              <%= content_tag(:span, '?',
+                    class: 'w-4 h-4 rounded-full border border-gray-400 text-gray-400 text-[10px] inline-flex items-center justify-center cursor-help',
+                    title: t('repos.tags.form.target_hint')) %>
+            </label>
+            <%= render 'shared/ref_selector',
+                  branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                  tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                  current_ref:    @repo.default_branch,
+                  default_branch: @repo.default_branch,
+                  title:          t('repos.tags.form.target_hint'),
+                  input_name:     'target',
+                  panel_width:    'w-[29rem]' %>
+          </div>
+          <div class="flex items-center gap-2 ml-auto pb-0.5">
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    data-action="click->modal#close">
+              <%= t('shared.cancel') %>
+            </button>
+            <%= f.submit t('repos.tags.form.submit'),
+                  class: 'btn btn-primary btn-sm cursor-pointer' %>
+          </div>
         </div>
 
-      </div>
-
-      <%# Footer %>
-      <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
-        <button type="button"
-                class="btn btn-secondary btn-sm"
-                data-action="click->modal#close">
-          <%= t('shared.cancel') %>
-        </button>
-        <%= f.submit t('repos.tags.form.submit'),
-              class: 'btn btn-primary btn-sm cursor-pointer' %>
       </div>
 
     <% end %>

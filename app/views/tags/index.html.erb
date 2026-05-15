@@ -18,9 +18,7 @@
     </div>
 
     <% if @can_admin %>
-      <%= render 'tags/new_tag_modal',
-            refs: @refs,
-            default_ref: @repo.default_branch %>
+      <%= render 'tags/new_tag_modal' %>
     <% end %>
   </div>
 
