@@ -459,6 +459,35 @@ zh-CN:
       commits_count: "提交数：%{count}"
       no_contributors: 暂无贡献者
       no_contributors_desc: 该分支尚无提交记录。
+    tags:
+      title: 标签
+      new_tag: 新建标签
+      modal:
+        title: 新建标签
+      search_placeholder: 请输入关键字
+      no_tags: 暂无标签
+      no_tags_desc: 标签用于标记仓库历史中的特定节点。
+      action_download: 下载 ZIP
+      action_edit: 编辑描述
+      action_delete: 删除
+      not_found: 标签不存在
+      update_success: "标签 '%{name}' 描述已更新。"
+      update_failed: 标签描述更新失败。
+      edit_modal:
+        title: "编辑标签：%{name}"
+      confirm_delete: "确定要删除标签 '%{name}' 吗？"
+      confirm_delete_title: 删除标签
+      confirm_delete_body: "确定要删除标签 %{name} 吗？此操作无法撤销。"
+      create_success: "标签 '%{name}' 创建成功。"
+      delete_success: "标签 '%{name}' 删除成功。"
+      form:
+        name: 名称
+        name_placeholder: "例如：v1.2.3"
+        message: 描述
+        message_placeholder: 简单描述这个标签
+        target: 起点
+        target_hint: 分支名、标签名或提交 SHA
+        submit: 新建
     branches:
       title: 分支
       new_branch: 新建分支
@@ -636,6 +665,7 @@ zh-CN:
   shared:
     confirm: 确认
     cancel: 取消
+    save: 保存
     copy: 复制
     copied: 已复制
     empty_state:

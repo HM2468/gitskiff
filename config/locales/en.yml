@@ -459,6 +459,35 @@ en:
       commits_count: "Commits: %{count}"
       no_contributors: No contributors found
       no_contributors_desc: There are no commits on this branch yet.
+    tags:
+      title: Tags
+      new_tag: New tag
+      modal:
+        title: Create a tag
+      search_placeholder: Search tags…
+      no_tags: No tags found
+      no_tags_desc: Tags mark specific points in repository history.
+      action_download: Download zip
+      action_edit: Edit description
+      action_delete: Delete
+      not_found: Tag not found
+      update_success: "Tag '%{name}' description updated."
+      update_failed: Failed to update tag description.
+      edit_modal:
+        title: "Edit tag: %{name}"
+      confirm_delete: "Are you sure you want to delete tag '%{name}'?"
+      confirm_delete_title: Delete tag
+      confirm_delete_body: "Are you sure you want to delete tag %{name}? This action cannot be undone."
+      create_success: "Tag '%{name}' created successfully."
+      delete_success: "Tag '%{name}' deleted successfully."
+      form:
+        name: Name
+        name_placeholder: "e.g. v1.2.3"
+        message: Description
+        message_placeholder: Brief description of this tag
+        target: "Starting point"
+        target_hint: Branch name, tag name, or commit SHA
+        submit: Create
     branches:
       title: Branches
       new_branch: New branch
@@ -648,6 +677,7 @@ en:
   shared:
     confirm: OK
     cancel: Cancel
+    save: Save
     copy: Copy
     copied: Copied
     empty_state:

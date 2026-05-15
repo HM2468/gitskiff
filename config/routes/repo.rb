@@ -40,6 +40,11 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'branches',                          to: 'branches#index',      as: :repo_branches
     post   'branches',                          to: 'branches#create',     as: :repo_create_branch
     delete 'branches/:branch_name',             to: 'branches#destroy',    as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
+    get    'tags',                              to: 'tags#index',          as: :repo_tags
+    post   'tags',                              to: 'tags#create',         as: :repo_create_tag
+    delete 'tags/:tag_name',                    to: 'tags#destroy',        as: :repo_delete_tag,       constraints: { tag_name: /[^\/]+/ }
+    patch  'tags/:tag_name/message',            to: 'tags#update_message', as: :repo_update_tag_message, constraints: { tag_name: /[^\/]+/ }
+    get    'tags/:tag_name/archive',            to: 'tags#archive',        as: :repo_tag_archive,      constraints: { tag_name: /[^\/]+/ }
     get    'commit/:sha',                       to: 'commits#show',         as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
     get    'commit_file',                       to: 'commits#file_content', as: :repo_commit_file
     get    'commits',                           to: 'commits#index',       as: :repo_commits

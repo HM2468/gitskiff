@@ -147,11 +147,12 @@
           <strong><%= @summary[:branches_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.branches') %></span>
         <% end %>
-        <a class="flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline">
+        <%= link_to repo_tags_path(params[:owner], params[:repo_path]),
+              class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:tag, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:tags_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.tags') %></span>
-        </a>
+        <% end %>
         <a class="flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline">
           <%= remix_icon(:release, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:releases_count] %></strong>

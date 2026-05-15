@@ -1,0 +1,102 @@
+# frozen_string_literal: true
+
+class TagsController < RepoResourceController
+  before_action :require_write_access, only: [:create, :destroy, :update_message]
+
+  # GET /:owner/:repo_path/tags
+  def index
+    @search  = params[:q].presence
+    @page    = (params[:page] || 1).to_i
+    per_page = 20
+
+    all_tags = @repo.repository.tags
+    all_tags = all_tags.select { |t| t.name.include?(@search) } if @search.present?
+
+    paginated  = Kaminari.paginate_array(all_tags).page(@page).per(per_page)
+    @tags      = paginated
+    @total_pages = paginated.total_pages
+    @can_admin = can?(current_user, :push_code, @repo)
+    @refs      = @repo.repository.branch_names + @repo.repository.tag_names
+  end
+
+  # POST /:owner/:repo_path/tags
+  def create
+    tag_name = params[:tag_name].to_s.strip
+    target   = params[:target].to_s.strip
+    message  = params[:message].to_s.strip.presence
+
+    result = Tags::CreateService.new(@repo, current_user).execute(tag_name, target, message)
+
+    if result[:status] == :success
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.tags.create_success', name: tag_name)
+    else
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  alert: result[:message]
+    end
+  end
+
+  # DELETE /:owner/:repo_path/tags/:tag_name
+  def destroy
+    tag_name = params[:tag_name].to_s.strip
+    result   = Tags::DestroyService.new(@repo, current_user).execute(tag_name)
+
+    if result[:status] == :success
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.tags.delete_success', name: tag_name)
+    else
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  alert: result[:message]
+    end
+  end
+
+  # PATCH /:owner/:repo_path/tags/:tag_name/message
+  def update_message
+    tag_name = params[:tag_name].to_s.strip
+    message  = params[:message].to_s.strip
+
+    tag = @repo.repository.find_tag(tag_name)
+    return redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                        alert: t('repos.tags.not_found') unless tag
+
+    commit = tag.dereferenced_target
+    return redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                        alert: t('repos.tags.not_found') unless commit
+
+    @repo.repository.rm_tag(tag_name, current_user)
+    new_tag = @repo.repository.add_tag(tag_name, current_user, commit.id, message.presence)
+
+    if new_tag
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.tags.update_success', name: tag_name)
+    else
+      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+                  alert: t('repos.tags.update_failed')
+    end
+  end
+
+  # GET /:owner/:repo_path/tags/:tag_name/archive
+  def archive
+    tag_name = params[:tag_name].to_s.strip
+    tag      = @repo.repository.find_tag(tag_name)
+    return render_404 unless tag
+
+    commit = tag.dereferenced_target
+    return render_404 unless commit
+
+    archive = Gitskiff::RepositoryArchive.new(@repo, commit.id, 'zip')
+    archive.archive unless archive.archived?
+
+    filename = archive.filename(tag_name)
+    send_file archive.archive_path,
+              filename:,
+              type:     'application/zip',
+              disposition: 'attachment'
+  end
+
+  private
+
+  def require_write_access
+    render_403 unless can?(current_user, :push_code, @repo)
+  end
+end

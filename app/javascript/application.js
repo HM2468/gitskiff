@@ -2,19 +2,43 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 
-// Custom confirm dialog — replaces native window.confirm so buttons respect the page locale
+// Custom confirm dialog — replaces native window.confirm so buttons respect the page locale.
+// message may be a plain string or a JSON string: { title, body } where body may contain HTML.
 Turbo.config.forms.confirm = (message) => {
   return new Promise((resolve) => {
+    let title = null
+    let body  = message
+
+    try {
+      const parsed = JSON.parse(message)
+      if (parsed && typeof parsed === "object") {
+        title = parsed.title || null
+        body  = parsed.body  || ""
+      }
+    } catch (_) {
+      // plain string — use as-is
+    }
+
     const backdrop = document.createElement("div")
     backdrop.className = "fixed inset-0 z-50 flex items-center justify-center bg-black/40"
 
     const dialog = document.createElement("div")
-    dialog.className = "bg-white rounded-xl shadow-xl px-6 py-5 max-w-sm w-full mx-4"
+    dialog.className = "bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 overflow-hidden"
+
+    const titleHtml = title
+      ? `<div class="px-6 py-4 border-b border-gray-200">
+           <h2 class="text-base font-semibold text-gray-900">${title}</h2>
+         </div>`
+      : ""
+
     dialog.innerHTML = `
-      <p class="text-sm text-gray-800 mb-5">${message}</p>
-      <div class="flex justify-end gap-2">
+      ${titleHtml}
+      <div class="px-6 py-5">
+        <p class="text-sm text-gray-700">${body}</p>
+      </div>
+      <div class="flex justify-end gap-2 px-6 py-4 bg-gray-50 border-t border-gray-200">
         <button id="gs-confirm-cancel" class="btn btn-secondary btn-sm px-4"></button>
-        <button id="gs-confirm-ok"     class="btn btn-primary  btn-sm px-4"></button>
+        <button id="gs-confirm-ok"     class="btn btn-danger    btn-sm px-4"></button>
       </div>
     `
 
