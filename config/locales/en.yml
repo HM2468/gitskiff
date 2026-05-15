@@ -502,7 +502,7 @@ en:
         name_placeholder: Branch name…
         source_label: Source
         source_search: Find a branch…
-        switch_branches: Switch branches
+        switch_branches: Select a source branch/tag
         cancel: Cancel
         submit: Create
       no_branches: No branches found

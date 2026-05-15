@@ -502,7 +502,7 @@ zh-CN:
         name_placeholder: 分支名称…
         source_label: 来源
         source_search: 搜索分支…
-        switch_branches: 切换分支
+        switch_branches: 选择源分支/标签
         cancel: 取消
         submit: 创建
       no_branches: 未找到分支
