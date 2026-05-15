@@ -454,6 +454,11 @@ zh-CN:
         view_changes: 查看变更详情
       create:
         success: 合并请求创建成功。
+    contributors:
+      title: "贡献者列表 (%{count})"
+      commits_count: "提交数：%{count}"
+      no_contributors: 暂无贡献者
+      no_contributors_desc: 该分支尚无提交记录。
     branches:
       title: 分支
       new_branch: 新建分支

@@ -454,6 +454,11 @@ en:
         view_changes: View changes
       create:
         success: Pull request created successfully.
+    contributors:
+      title: "Contributors (%{count})"
+      commits_count: "Commits: %{count}"
+      no_contributors: No contributors found
+      no_contributors_desc: There are no commits on this branch yet.
     branches:
       title: Branches
       new_branch: New branch
