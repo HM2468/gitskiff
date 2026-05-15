@@ -58,9 +58,10 @@ class CommitsController < RepoResourceController
 
     @commits = @repo.repository.commits(@ref, **filter_opts) || []
 
-    count_opts = { ref: @ref, author: @author, after: after_time, before: before_time }.compact
-    @commits_total = @repo.repository.raw_repository.count_commits(count_opts)
-    @total_pages   = [(@commits_total.to_f / per_page).ceil, 1].max
+    count_opts     = { ref: @ref, author: @author, after: after_time, before: before_time }.compact
+    filtered_count = @repo.repository.raw_repository.count_commits(count_opts)
+    @total_pages   = [(filtered_count.to_f / per_page).ceil, 1].max
+    @commits_total = @repo.repository.raw_repository.count_commits(ref: @ref)
 
     @contributors = @repo.repository.commits(@ref, limit: 200)
                          .map { |c| { name: c.author_name, email: c.author_email } }
