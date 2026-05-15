@@ -88,51 +88,12 @@
     <div class="flex items-center gap-3 px-6 py-2 bg-white flex-wrap">
 
       <%# Branch / tag switcher %>
-      <div class="relative" data-controller="branch-switcher"
-           data-branch-switcher-branches-url-value="<%= repo_refs_path(params[:owner], params[:repo_path], type: 'branches') %>"
-           data-branch-switcher-tags-url-value="<%= repo_refs_path(params[:owner], params[:repo_path], type: 'tags') %>"
-           data-branch-switcher-current-ref-value="<%= @tree[:ref] %>"
-           data-branch-switcher-default-branch-value="<%= @summary[:default_branch] %>"
-           data-branch-switcher-i18n-loading-value="<%= t('shared.loading') %>"
-           data-branch-switcher-i18n-no-results-value="<%= t('shared.no_results') %>"
-           data-branch-switcher-i18n-load-failed-value="<%= t('shared.load_failed') %>"
-           data-branch-switcher-i18n-switch-title-value="<%= t('repos.show.branch_switcher.switch_title') %>"
-           data-branch-switcher-i18n-search-placeholder-value="<%= t('repos.show.branch_switcher.search_placeholder') %>"
-           data-branch-switcher-i18n-branches-value="<%= t('repos.nav.branches') %>"
-           data-branch-switcher-i18n-tags-value="<%= t('repos.nav.tags') %>">
-        <button data-action="click->branch-switcher#toggle" data-branch-switcher-target="trigger"
-                class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
-          <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0') %>
-          <span class="truncate max-w-32" data-branch-switcher-target="label"><%= @tree[:ref] %></span>
-          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
-        </button>
-        <%# Dropdown panel %>
-        <div data-branch-switcher-target="panel"
-             class="hidden absolute left-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
-          <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-            <span class="text-sm font-semibold text-gray-900" data-branch-switcher-target="panelTitle"></span>
-            <button data-action="click->branch-switcher#close" class="text-gray-400 hover:text-gray-600">
-              <%= remix_icon(:close, extra_class: 'text-lg') %>
-            </button>
-          </div>
-          <div class="px-3 py-2 border-b border-gray-200">
-            <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
-              <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-              <input type="text"
-                     data-branch-switcher-target="search"
-                     data-action="input->branch-switcher#filter"
-                     class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
-            </div>
-          </div>
-          <div class="flex border-b border-gray-200">
-            <button data-action="click->branch-switcher#showBranches" data-branch-switcher-target="branchesTab"
-                    class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
-            <button data-action="click->branch-switcher#showTags" data-branch-switcher-target="tagsTab"
-                    class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
-          </div>
-          <div class="max-h-64 overflow-y-auto py-1" data-branch-switcher-target="list"></div>
-        </div>
-      </div>
+      <%= render 'shared/ref_selector',
+            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+            current_ref:    @tree[:ref],
+            default_branch: @summary[:default_branch],
+            title:          t('repos.show.branch_switcher.switch_title') %>
 
       <div class="flex items-center gap-4 text-sm">
         <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @tree[:ref]),

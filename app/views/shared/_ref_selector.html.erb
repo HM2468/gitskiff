@@ -1,0 +1,47 @@
+<% title             ||= t('repos.show.branch_switcher.switch_title') %>
+<% search_placeholder ||= t('repos.show.branch_switcher.search_placeholder') %>
+<div class="relative" data-controller="ref-selector"
+     data-ref-selector-branches-url-value="<%= branches_url %>"
+     data-ref-selector-tags-url-value="<%= tags_url %>"
+     data-ref-selector-current-ref-value="<%= current_ref %>"
+     data-ref-selector-default-branch-value="<%= default_branch %>"
+     data-ref-selector-i18n-loading-value="<%= t('shared.loading') %>"
+     data-ref-selector-i18n-no-results-value="<%= t('shared.no_results') %>"
+     data-ref-selector-i18n-load-failed-value="<%= t('shared.load_failed') %>"
+     data-ref-selector-i18n-switch-title-value="<%= title %>"
+     data-ref-selector-i18n-search-placeholder-value="<%= search_placeholder %>"
+     data-ref-selector-i18n-branches-value="<%= t('repos.nav.branches') %>"
+     data-ref-selector-i18n-tags-value="<%= t('repos.nav.tags') %>">
+  <button data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
+          class="flex items-center gap-1.5 text-sm font-medium border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
+    <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0') %>
+    <span class="truncate max-w-32" data-ref-selector-target="label"><%= current_ref %></span>
+    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+  </button>
+  <%# Dropdown panel %>
+  <div data-ref-selector-target="panel"
+       class="hidden absolute left-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+      <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
+      <button data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600">
+        <%= remix_icon(:close, extra_class: 'text-lg') %>
+      </button>
+    </div>
+    <div class="px-3 py-2 border-b border-gray-200">
+      <div class="flex items-center gap-2 border border-blue-400 rounded-md px-3 py-1.5 ring-2 ring-blue-200">
+        <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+        <input type="text"
+               data-ref-selector-target="search"
+               data-action="input->ref-selector#filter"
+               class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
+      </div>
+    </div>
+    <div class="flex border-b border-gray-200">
+      <button data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
+              class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
+      <button data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"
+              class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
+    </div>
+    <div class="max-h-64 overflow-y-auto py-1" data-ref-selector-target="list"></div>
+  </div>
+</div>

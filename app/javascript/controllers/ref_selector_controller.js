@@ -1,0 +1,134 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["trigger", "panel", "label", "search", "list", "branchesTab", "tagsTab", "panelTitle"]
+  static values  = {
+    branchesUrl:  String,
+    tagsUrl:      String,
+    currentRef:   String,
+    defaultBranch: String,
+    // i18n strings passed from ERB
+    i18nLoading:           String,
+    i18nNoResults:         String,
+    i18nLoadFailed:        String,
+    i18nSwitchTitle:       String,
+    i18nSearchPlaceholder: String,
+    i18nBranches:          String,
+    i18nTags:              String,
+  }
+
+  connect() {
+    this._currentType = "branches"
+    this._cache = {}
+    document.addEventListener("click", this._onOutsideClick)
+    // Populate static text from i18n values
+    if (this.hasPanelTitleTarget) this.panelTitleTarget.textContent = this.i18nSwitchTitleValue
+    if (this.hasSearchTarget)     this.searchTarget.placeholder     = this.i18nSearchPlaceholderValue
+    if (this.hasBranchesTabTarget) this.branchesTabTarget.textContent = this.i18nBranchesValue
+    if (this.hasTagsTabTarget)     this.tagsTabTarget.textContent     = this.i18nTagsValue
+  }
+
+  disconnect() {
+    document.removeEventListener("click", this._onOutsideClick)
+  }
+
+  _onOutsideClick = (e) => {
+    if (!this.element.contains(e.target)) this.close()
+  }
+
+  async toggle() {
+    if (this.panelTarget.classList.contains("hidden")) {
+      this.panelTarget.classList.remove("hidden")
+      this.searchTarget.focus()
+      await this._load("branches")
+    } else {
+      this.close()
+    }
+  }
+
+  close() {
+    this.panelTarget.classList.add("hidden")
+    this.searchTarget.value = ""
+  }
+
+  async showBranches() {
+    this._currentType = "branches"
+    this.branchesTabTarget.classList.add("tab-active")
+    this.branchesTabTarget.classList.remove("tab-inactive")
+    this.tagsTabTarget.classList.remove("tab-active")
+    this.tagsTabTarget.classList.add("tab-inactive")
+    await this._load("branches", this.searchTarget.value)
+  }
+
+  async showTags() {
+    this._currentType = "tags"
+    this.tagsTabTarget.classList.add("tab-active")
+    this.tagsTabTarget.classList.remove("tab-inactive")
+    this.branchesTabTarget.classList.remove("tab-active")
+    this.branchesTabTarget.classList.add("tab-inactive")
+    await this._load("tags", this.searchTarget.value)
+  }
+
+  async filter() {
+    await this._load(this._currentType, this.searchTarget.value)
+  }
+
+  async _load(type, q = "") {
+    const url = new URL(type === "branches" ? this.branchesUrlValue : this.tagsUrlValue, location.href)
+    if (q) url.searchParams.set("q", q)
+
+    const cacheKey = url.toString()
+    let data = this._cache[cacheKey]
+    if (!data) {
+      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-gray-400 text-center">${this.i18nLoadingValue}</div>`
+      try {
+        const resp = await fetch(url, { headers: { Accept: "application/json" } })
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+        data = await resp.json()
+        this._cache[cacheKey] = data
+      } catch(e) {
+        console.error("[ref-selector] fetch failed:", e, url.toString())
+        this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-red-400 text-center">${this.i18nLoadFailedValue}</div>`
+        return
+      }
+    }
+
+    this._render(data)
+  }
+
+  _render(data) {
+    const refs   = data.refs || []
+    const defRef = this.defaultBranchValue
+    const curRef = this.currentRefValue
+    const isBranch = (data.type || this._currentType) === "branches"
+    const iconClass = isBranch ? "ri-git-branch-line" : "ri-price-tag-3-line"
+
+    if (refs.length === 0) {
+      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-gray-400 text-center">${this.i18nNoResultsValue}</div>`
+      return
+    }
+
+    this.listTarget.innerHTML = refs.map(ref => {
+      const name      = ref.name || ref
+      const isCurrent = name === curRef
+      const isDefault = name === defRef && isBranch
+      return `
+        <a href="${this._refUrl(name)}"
+           class="dropdown-item${isCurrent ? ' selected' : ''}">
+          <i class="${iconClass} text-sm flex-shrink-0"></i>
+          <span class="truncate flex-1">${this._escape(name)}</span>
+          ${isDefault ? `<span class="text-xs rounded-full px-2 py-0.5 flex-shrink-0 font-normal border" style="border-color:var(--color-primary);color:var(--color-primary)">default</span>` : ''}
+          <i class="ri-check-line text-sm flex-shrink-0 ${isCurrent ? '' : 'invisible'}"></i>
+        </a>`
+    }).join("")
+  }
+
+  _refUrl(ref) {
+    const base = window.location.pathname.replace(/\/tree\/.*$/, "")
+    return `${base}/tree/${encodeURIComponent(ref)}`
+  }
+
+  _escape(str) {
+    return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+  }
+}
