@@ -31,13 +31,9 @@
   <%# Updated: avatar + relative time %>
   <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">
     <div class="flex items-center gap-1.5">
-      <% if author_user %>
-        <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-5 h-5 flex-shrink-0' %>
-      <% elsif commit %>
-        <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
-          <%= commit.author_name.to_s[0]&.upcase %>
-        </span>
-      <% end %>
+      <%= render 'shared/avatar',
+            subject: author_user || (commit && OpenStruct.new(name: commit.author_name, avatar_url: nil)),
+            size: :sm, extra_class: 'w-5 h-5 flex-shrink-0' if author_user || commit %>
       <% if commit&.committed_date %>
         <span><%= time_ago_label(commit.committed_date) %></span>
       <% end %>

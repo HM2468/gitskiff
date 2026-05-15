@@ -153,6 +153,18 @@ module UiComponentsHelper
   #
   # Usage:
   #   <%= ui_avatar("H", size: :xl) %>
+  AVATAR_LETTER_COLORS = {
+    'A' => '#5B8DEF', 'B' => '#E8734A', 'C' => '#4DB89E',
+    'D' => '#A66CCC', 'E' => '#E0A030', 'F' => '#4A90D9',
+    'G' => '#D95B7A', 'H' => '#52A86B', 'I' => '#8C6FD4',
+    'J' => '#D4823B', 'K' => '#3DAAB5', 'L' => '#C05C8A',
+    'M' => '#5B9E5B', 'N' => '#7A6FCC', 'O' => '#CC8033',
+    'P' => '#3B87C4', 'Q' => '#B85555', 'R' => '#4AAF7A',
+    'S' => '#9B5FC4', 'T' => '#C49B30', 'U' => '#4472C4',
+    'V' => '#C44444', 'W' => '#3DA882', 'X' => '#8855BB',
+    'Y' => '#B89030', 'Z' => '#4488BB'
+  }.freeze
+
   def ui_avatar(label, size: :md, extra_class: nil)
     size_class, font_class, inline_style = case size.to_sym
                                            when :xs  then [ 'w-5 h-5',   'text-xs',  nil ]
@@ -163,14 +175,18 @@ module UiComponentsHelper
                                            else           [ 'w-8 h-8',   'text-sm',  nil ]
                                            end
 
+    letter   = label.to_s[0]&.upcase
+    bg_color = AVATAR_LETTER_COLORS[letter] || '#6B7280'
+    color_style = "background-color:#{bg_color};"
+
     classes = [
       size_class, font_class,
       'rounded-full flex-shrink-0 flex items-center justify-center',
-      'bg-gray-900 text-white font-bold select-none',
+      'text-white font-bold select-none',
       extra_class
     ].compact.join(' ')
 
-    tag.div(label.to_s[0]&.upcase, class: classes, style: inline_style)
+    tag.div(letter, class: classes, style: [inline_style, color_style].compact.join)
   end
 
   def _build_input_field(attr, f:, type:, opts:)

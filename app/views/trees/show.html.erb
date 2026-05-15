@@ -245,13 +245,9 @@
             <div class="grid items-center px-4 py-1 bg-[#f6f8fa] border-b border-gray-200 text-xs"
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
               <span>
-                <% if rc[:author][:avatar_url].present? %>
-                  <%= image_tag rc[:author][:avatar_url], class: "w-5 h-5 rounded-full" %>
-                <% else %>
-                  <span class="w-5 h-5 rounded-full bg-gray-400 flex items-center justify-center text-[9px] text-white font-bold">
-                    <%= rc[:author][:name]&.first&.upcase %>
-                  </span>
-                <% end %>
+                <%= render 'shared/avatar',
+                      subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:image_path].presence),
+                      size: :xs %>
               </span>
               <a class="font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate cursor-pointer">
                 <%= rc[:author][:name] %>

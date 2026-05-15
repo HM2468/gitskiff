@@ -64,13 +64,9 @@
               <%= link_to url_for(request.query_parameters.merge(author: c[:name], page: nil).compact),
                     class: "dropdown-item #{@author == c[:name] ? 'selected' : ''}" do %>
                 <% user = @commit_users_by_email[c[:email]] %>
-                <% if user %>
-                  <%= render 'shared/avatar', subject: user, size: :sm, extra_class: 'w-5 h-5' %>
-                <% else %>
-                  <span class="w-5 h-5 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
-                    <%= c[:name].to_s[0]&.upcase %>
-                  </span>
-                <% end %>
+                <%= render 'shared/avatar',
+                      subject: user || OpenStruct.new(name: c[:name], avatar_url: nil),
+                      size: :sm, extra_class: 'w-5 h-5' %>
                 <span class="truncate"><%= c[:name] %></span>
               <% end %>
             </li>
@@ -117,13 +113,9 @@
 
                 <%# Author avatar — use system user if email matches, else show initial %>
                 <% author_user = @commit_users_by_email[commit.author_email] %>
-                <% if author_user %>
-                  <%= render 'shared/avatar', subject: author_user, size: :sm, extra_class: 'w-6 h-6' %>
-                <% else %>
-                  <span class="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 flex-shrink-0">
-                    <%= commit.author_name.to_s[0]&.upcase %>
-                  </span>
-                <% end %>
+                <%= render 'shared/avatar',
+                      subject: author_user || OpenStruct.new(name: commit.author_name, avatar_url: nil),
+                      size: :sm, extra_class: 'w-6 h-6' %>
 
                 <%# Message + author info %>
                 <div class="flex-1 min-w-0">
