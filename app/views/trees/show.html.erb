@@ -247,7 +247,7 @@
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
               <span>
                 <%= render 'shared/avatar',
-                      subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:image_path].presence),
+                      subject: OpenStruct.new(name: rc[:author][:name], avatar_url: rc[:author][:avatar_url].presence),
                       size: :xs %>
               </span>
               <a class="font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate cursor-pointer">

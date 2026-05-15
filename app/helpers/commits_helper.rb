@@ -143,7 +143,7 @@ module CommitsHelper
                   else
                     commit.send("safe_#{options[:source]}_name".to_sym)
                   end
-    image_path = user_is_manager_gpg_whitelist ? User.new(name: source_name).avatar_url : ''
+    image_path = user&.avatar_url.presence || ''
     {
       name: source_name,
       email: source_email,
