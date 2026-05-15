@@ -583,6 +583,9 @@ zh-CN:
       releases: 发行版
       tags: 标签
       upload_file: 上传文件
+      branch_switcher:
+        switch_title: 切换分支/标签
+        search_placeholder: 搜索分支/标签…
     settings:
       nav:
         basic: 基本设置

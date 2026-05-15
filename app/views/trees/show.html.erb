@@ -96,8 +96,8 @@
            data-branch-switcher-i18n-loading-value="<%= t('shared.loading') %>"
            data-branch-switcher-i18n-no-results-value="<%= t('shared.no_results') %>"
            data-branch-switcher-i18n-load-failed-value="<%= t('shared.load_failed') %>"
-           data-branch-switcher-i18n-switch-title-value="Switch branches/tags"
-           data-branch-switcher-i18n-search-placeholder-value="Find or create a branch..."
+           data-branch-switcher-i18n-switch-title-value="<%= t('repos.show.branch_switcher.switch_title') %>"
+           data-branch-switcher-i18n-search-placeholder-value="<%= t('repos.show.branch_switcher.search_placeholder') %>"
            data-branch-switcher-i18n-branches-value="<%= t('repos.nav.branches') %>"
            data-branch-switcher-i18n-tags-value="<%= t('repos.nav.tags') %>">
         <button data-action="click->branch-switcher#toggle" data-branch-switcher-target="trigger"
@@ -126,9 +126,9 @@
           </div>
           <div class="flex border-b border-gray-200">
             <button data-action="click->branch-switcher#showBranches" data-branch-switcher-target="branchesTab"
-                    class="flex-1 py-2 text-sm font-semibold text-gray-900 border-b-2 border-gray-900"></button>
+                    class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
             <button data-action="click->branch-switcher#showTags" data-branch-switcher-target="tagsTab"
-                    class="flex-1 py-2 text-sm text-gray-500 hover:text-gray-700 border-b-2 border-transparent"></button>
+                    class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
           </div>
           <div class="max-h-64 overflow-y-auto py-1" data-branch-switcher-target="list"></div>
         </div>

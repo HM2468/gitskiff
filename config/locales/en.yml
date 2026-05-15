@@ -583,6 +583,9 @@ en:
       releases: Releases
       tags: Tags
       upload_file: Upload file
+      branch_switcher:
+        switch_title: Switch branches/tags
+        search_placeholder: Find a branch/tag...
     settings:
       nav:
         basic: Basic
