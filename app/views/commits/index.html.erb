@@ -1,11 +1,14 @@
 <% content_for :full_width_main, "1" %>
 
+<%= render 'shared/code_page_tabs' %>
+
 <div class="gs-page-container py-6">
 
   <%# ── Title + filter bar ─────────────────────────────────────── %>
   <div class="flex items-center justify-between mb-5 gap-4 flex-wrap">
     <h1 class="text-lg font-semibold text-gray-900">
       <%= t('repos.commits.title') %>
+      <span class="ml-1 text-gray-400 font-normal text-base"><%= number_with_delimiter(@commits_total) %></span>
     </h1>
 
     <%# Filter form — GET, auto-submits when date range changes %>
