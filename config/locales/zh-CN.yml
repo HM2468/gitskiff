@@ -464,6 +464,7 @@ zh-CN:
       new_tag: 新建标签
       modal:
         title: 新建标签
+      total: "共 %{count} 个"
       search_placeholder: 请输入关键字
       no_tags: 暂无标签
       no_tags_desc: 标签用于标记仓库历史中的特定节点。

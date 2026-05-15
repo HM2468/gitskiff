@@ -12,8 +12,9 @@ class TagsController < RepoResourceController
     all_tags = @repo.repository.tags
     all_tags = all_tags.select { |t| t.name.include?(@search) } if @search.present?
 
-    paginated  = Kaminari.paginate_array(all_tags).page(@page).per(per_page)
-    @tags      = paginated
+    @tags_total = all_tags.size
+    paginated   = Kaminari.paginate_array(all_tags).page(@page).per(per_page)
+    @tags       = paginated
     @total_pages = paginated.total_pages
     @can_admin = can?(current_user, :push_code, @repo)
     @refs      = @repo.repository.branch_names + @repo.repository.tag_names
