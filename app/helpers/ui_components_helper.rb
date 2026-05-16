@@ -5,6 +5,7 @@ module UiComponentsHelper
   #
   #   --color-primary       #0284c7   sky-600
   #   --color-primary-hover #0369a1   sky-700 (hover)
+  #   --border-default      #9ca3af   gray-400 — default border for buttons and inputs
   #   --input-focus-border  #0969da   blue border on focused inputs and search boxes
   #   --input-focus-ring    #dbeafe   light-blue glow ring on focused inputs and search boxes
   #

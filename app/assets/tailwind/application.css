@@ -147,21 +147,24 @@
   /*
    * --color-primary:      #0284c7  — sky-600
    * --color-primary-hover:#0369a1  — sky-700
+   * --border-default:     #9ca3af  — gray-400 (buttons, inputs)
    * --input-focus-border: #0969da  — blue border on focused input/search
    * --input-focus-ring:   #dbeafe  — light blue ring on focused input/search (blue-100)
    */
   :root {
     --color-primary:       #0284c7;
     --color-primary-hover: #0369a1;
+    --border-default:      #9ca3af;
     --input-focus-border:  #0969da;
     --input-focus-ring:    #dbeafe;
   }
 
   /* ── Form inputs ─────────────────────────────────────────────── */
   .form-input {
-    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-1.5
+    @apply w-full rounded-md bg-white px-3 py-1.5
            text-sm text-gray-900 placeholder-gray-400
            focus:outline-none focus:ring-2;
+    border: 1px solid var(--border-default);
     --tw-ring-color: var(--input-focus-ring);
     --tw-border-color: var(--input-focus-border);
   }
@@ -179,9 +182,10 @@
     box-shadow: 0 0 0 3px #fee2e2;
   }
   .form-textarea {
-    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2
+    @apply w-full rounded-md bg-white px-3 py-2
            text-sm text-gray-900 placeholder-gray-400 resize-none
            focus:outline-none focus:ring-2;
+    border: 1px solid var(--border-default);
   }
   .form-textarea:focus {
     border-color: var(--input-focus-border);
