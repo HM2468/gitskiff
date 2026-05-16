@@ -12,44 +12,41 @@
 
 <div class="gs-page-container py-6">
 
-  <%# code_page_tabs + New branch button %>
-  <div class="flex items-center justify-between mb-5">
+  <%# code_page_tabs (left) | search + new branch button (right) %>
+  <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
     <%= render 'shared/code_page_tabs' %>
-    <%= render 'repos/new_branch_modal' %>
+    <div class="flex items-center gap-2">
+      <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
+                    method: :get, local: true,
+                    data: { controller: 'branches-search' } do |f| %>
+        <%= f.hidden_field :tab, value: (@search.present? ? 'all' : @tab),
+              data: { 'branches-search-target': 'tabField' } %>
+        <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white input-focus-within">
+          <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+          <%= f.text_field :q, value: @search,
+                placeholder: t('repos.branches.search_placeholder'),
+                autocomplete: 'off',
+                class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-36',
+                data: {
+                  action: 'input->branches-search#switchTab',
+                  'branches-search-target': 'input'
+                } %>
+        </div>
+      <% end %>
+      <%= render 'repos/new_branch_modal' %>
+    </div>
   </div>
 
-  <%# Tab bar + search %>
-  <div class="flex items-center justify-between mb-4 gap-4 flex-wrap">
-    <div class="flex items-center gap-1 flex-wrap">
-      <% [['overview', nil], ['yours', @counts[:yours]], ['active', @counts[:active]], ['stale', @counts[:stale]], ['all', @counts[:all]]].each do |tab_key, count| %>
-        <%= link_to repo_branches_path(params[:owner], params[:repo_path], tab: tab_key, q: @search),
-              class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'border border-gray-300 text-gray-600 bg-white hover:bg-gray-50'}" do %>
-          <%= t("repos.branches.tabs.#{tab_key}") %>
-          <% if count %>
-            <span class="text-xs <%= @tab == tab_key ? 'text-gray-300' : 'text-gray-400' %>"><%= count %></span>
-          <% end %>
+  <%# Tab bar %>
+  <div class="flex items-center mb-4 gap-1 flex-wrap">
+    <% [['overview', nil], ['yours', @counts[:yours]], ['active', @counts[:active]], ['stale', @counts[:stale]], ['all', @counts[:all]]].each do |tab_key, count| %>
+      <%= link_to repo_branches_path(params[:owner], params[:repo_path], tab: tab_key, q: @search),
+            class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'border border-gray-300 text-gray-600 bg-white hover:bg-gray-50'}" do %>
+        <%= t("repos.branches.tabs.#{tab_key}") %>
+        <% if count %>
+          <span class="text-xs <%= @tab == tab_key ? 'text-gray-300' : 'text-gray-400' %>"><%= count %></span>
         <% end %>
       <% end %>
-    </div>
-
-    <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
-                  method: :get, local: true,
-                  data: { controller: 'branches-search' } do |f| %>
-      <%# Switch to 'all' tab when searching so results are shown in flat list %>
-      <%= f.hidden_field :tab, value: (@search.present? ? 'all' : @tab),
-            data: { 'branches-search-target': 'tabField' } %>
-      <%= ui_search_input_with_clear(
-            name: :q,
-            placeholder: t('repos.branches.search_placeholder'),
-            value: @search,
-            size: :sm,
-            extra_class: 'w-64',
-            clear_url: repo_branches_path(params[:owner], params[:repo_path]),
-            data: {
-              action: 'input->branches-search#switchTab',
-              'branches-search-target': 'input'
-            }
-          ) %>
     <% end %>
   </div>
 
