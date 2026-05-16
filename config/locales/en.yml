@@ -464,7 +464,6 @@ en:
       new_tag: New tag
       modal:
         title: Create a tag
-      total: "Total: %{count}"
       search_placeholder: Search tags…
       no_tags: No tags found
       no_tags_desc: Tags mark specific points in repository history.
