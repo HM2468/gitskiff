@@ -45,6 +45,13 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     delete 'tags/:tag_name',                    to: 'tags#destroy',        as: :repo_delete_tag,       constraints: { tag_name: /[^\/]+/ }
     patch  'tags/:tag_name/message',            to: 'tags#update_message', as: :repo_update_tag_message, constraints: { tag_name: /[^\/]+/ }
     get    'tags/:tag_name/archive',            to: 'tags#archive',        as: :repo_tag_archive,      constraints: { tag_name: /[^\/]+/ }
+    get    'releases',                          to: 'releases#index',      as: :repo_releases
+    get    'releases/new',                      to: 'releases#new',        as: :repo_new_release
+    post   'releases',                          to: 'releases#create',     as: :repo_create_release
+    get    'releases/:id',                      to: 'releases#show',       as: :repo_release,           constraints: { id: /\d+/ }
+    get    'releases/:id/edit',                 to: 'releases#edit',       as: :repo_edit_release,      constraints: { id: /\d+/ }
+    patch  'releases/:id',                      to: 'releases#update',     as: :repo_update_release,    constraints: { id: /\d+/ }
+    delete 'releases/:id',                      to: 'releases#destroy',    as: :repo_delete_release,    constraints: { id: /\d+/ }
     get    'commit/:sha',                       to: 'commits#show',         as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
     get    'commit_file',                       to: 'commits#file_content', as: :repo_commit_file
     get    'commits',                           to: 'commits#index',       as: :repo_commits

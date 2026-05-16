@@ -488,6 +488,12 @@ zh-CN:
         target: 起点
         target_hint: 分支名、标签名或提交 SHA
         submit: 新建
+    releases:
+      title: 发行版
+      new_release: 新建发行版
+      create_success: "发行版 '%{name}' 创建成功。"
+      update_success: "发行版 '%{name}' 更新成功。"
+      delete_success: "发行版 '%{name}' 删除成功。"
     branches:
       title: 分支
       new_branch: 新建分支

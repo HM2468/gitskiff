@@ -488,6 +488,12 @@ en:
         target: "Starting point"
         target_hint: Branch name, tag name, or commit SHA
         submit: Create
+    releases:
+      title: Releases
+      new_release: New release
+      create_success: "Release '%{name}' created successfully."
+      update_success: "Release '%{name}' updated successfully."
+      delete_success: "Release '%{name}' deleted successfully."
     branches:
       title: Branches
       new_branch: New branch
