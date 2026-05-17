@@ -69,8 +69,7 @@
         <label class="form-label"><%= t('repos.releases.form.description_label') %></label>
         <%= render 'shared/markdown_editor',
                    content: release.description.to_s,
-                   input_name: 'release[description]',
-                   preview_url: '' %>
+                   input_name: 'release[description]' %>
       </div>
 
       <%# File attachments (create only) %>

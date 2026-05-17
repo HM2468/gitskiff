@@ -89,7 +89,7 @@ export default class extends Controller {
   }
 
   async showPreview() {
-    if (!this.hasPreviewPaneTarget || !this.previewUrlValue) return
+    if (!this.hasPreviewPaneTarget || !this.previewUrlValue.trim()) return
 
     this.editorMountTarget.classList.add("hidden")
     this.previewPaneTarget.classList.remove("hidden")

@@ -114,8 +114,7 @@
       <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.description_label') %></label>
       <%= render 'shared/markdown_editor',
                  content: @draft_body.to_s,
-                 input_name: 'pull_request[body]',
-                 preview_url: '/m/markdown_preview' %>
+                 input_name: 'pull_request[body]' %>
     </div>
 
     <%# Options row %>

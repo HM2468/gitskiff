@@ -2,13 +2,12 @@
   locals:
     content     (String)  — initial markdown content
     input_name  (String)  — form field name, e.g. "content" or "wiki[content]"
-    preview_url (String)  — optional POST endpoint for server-side preview
 %>
 
 <div class="border border-gray-300 rounded-md overflow-hidden"
      data-controller="markdown-editor"
      data-markdown-editor-content-value="<%= h(content.to_s) %>"
-     data-markdown-editor-preview-url-value="<%= preview_url.to_s %>">
+     data-markdown-editor-preview-url-value="/m/markdown_preview">
 
   <%# Tab bar + toolbar %>
   <div class="flex items-center justify-between border-b border-gray-300 bg-[#f6f8fa] px-3">
