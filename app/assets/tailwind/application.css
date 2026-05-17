@@ -139,7 +139,10 @@
 .gs-page-container {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 40px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  padding-left: 40px;
+  padding-right: 40px;
 }
 
 @layer components {

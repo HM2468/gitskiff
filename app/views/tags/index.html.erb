@@ -1,6 +1,6 @@
 <% content_for :full_width_main, "1" %>
 
-<div class="gs-page-container py-6">
+<div class="gs-page-container pb-6" style="padding-top:0">
 
   <% content_for :code_page_actions do %>
     <%= form_with url: repo_tags_path(params[:owner], params[:repo_path]),
@@ -17,7 +17,9 @@
     <% end %>
   <% end %>
 
+  <% content_for :code_page_tabs_bar do %>
   <%= render 'shared/code_page_tabs' %>
+<% end %>
 
   <%# Tag list %>
   <% if @tags.empty? %>

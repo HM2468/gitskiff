@@ -18,9 +18,14 @@
       <%= render 'layouts/flash' %>
     </div>
 
-    <% if @repo.present? %>
-      <%= render 'repos/repo_header' %>
-    <% end %>
+    <div class="sticky top-14 z-20 bg-white">
+      <% if @repo.present? %>
+        <%= render 'repos/repo_header' %>
+      <% end %>
+      <div class="max-w-[1280px] mx-auto">
+        <%= yield :code_page_tabs_bar %>
+      </div>
+    </div>
 
     <main class="<%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
       <%= yield %>

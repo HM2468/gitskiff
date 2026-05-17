@@ -10,7 +10,7 @@
      repo_path:            params[:repo_path]
    } %>
 
-<div class="gs-page-container py-6">
+<div class="gs-page-container pb-6" style="padding-top:0">
 
   <% content_for :code_page_actions do %>
     <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
@@ -33,7 +33,9 @@
     <%= render 'repos/new_branch_modal' %>
   <% end %>
 
+  <% content_for :code_page_tabs_bar do %>
   <%= render 'shared/code_page_tabs' %>
+<% end %>
 
   <%# Tab bar %>
   <div class="flex items-center mb-4 gap-1 flex-wrap">
