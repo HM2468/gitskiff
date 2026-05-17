@@ -2,25 +2,22 @@
 
 <div class="gs-page-container py-6">
 
-  <%# code_page_tabs + count | search + new tag button %>
-  <div class="flex items-center justify-between mb-5 gap-4 flex-wrap">
-    <%= render 'shared/code_page_tabs' %>
+  <% content_for :code_page_actions do %>
+    <%= form_with url: repo_tags_path(params[:owner], params[:repo_path]),
+                  method: :get, local: true, class: 'flex items-center' do |f| %>
+      <div class="search-box input-focus-within">
+        <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+        <%= f.text_field :q, value: @search,
+              placeholder: t('repos.tags.search_placeholder'),
+              class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-36' %>
+      </div>
+    <% end %>
+    <% if @can_admin %>
+      <%= render 'tags/new_tag_modal' %>
+    <% end %>
+  <% end %>
 
-    <div class="flex items-center gap-2">
-<%= form_with url: repo_tags_path(params[:owner], params[:repo_path]),
-                    method: :get, local: true, class: 'flex items-center' do |f| %>
-        <div class="search-box input-focus-within">
-          <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
-          <%= f.text_field :q, value: @search,
-                placeholder: t('repos.tags.search_placeholder'),
-                class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-36' %>
-        </div>
-      <% end %>
-      <% if @can_admin %>
-        <%= render 'tags/new_tag_modal' %>
-      <% end %>
-    </div>
-  </div>
+  <%= render 'shared/code_page_tabs' %>
 
   <%# Tag list %>
   <% if @tags.empty? %>
