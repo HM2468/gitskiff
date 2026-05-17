@@ -135,7 +135,6 @@ zh-CN:
       task_list: 任务列表
       link: 链接
       image: 图片
-      attach_hint: 可拖拽、选择或粘贴文件以上传附件。
     sidebar:
       new_page: 新建页面
       pages: 页面

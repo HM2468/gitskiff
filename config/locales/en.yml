@@ -135,7 +135,6 @@ en:
       task_list: Task list
       link: Link
       image: Image
-      attach_hint: Attach files by dragging & dropping, selecting or pasting them.
     sidebar:
       new_page: New page
       pages: Pages
