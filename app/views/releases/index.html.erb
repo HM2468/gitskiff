@@ -2,11 +2,9 @@
 
 <% content_for :code_page_actions do %>
   <% if @can_admin %>
-    <%= link_to repo_new_release_path(params[:owner], params[:repo_path]),
-          class: 'btn btn-primary btn-sm' do %>
-      <%= remix_icon(:add, extra_class: 'text-sm') %>
-      <%= t('repos.releases.new_release') %>
-    <% end %>
+    <%= link_to t('repos.releases.new_release'),
+          repo_new_release_path(params[:owner], params[:repo_path]),
+          class: 'btn btn-primary btn-md rounded-md' %>
   <% end %>
 <% end %>
 
@@ -25,7 +23,7 @@
       <% if @can_admin %>
         <%= link_to t('repos.releases.empty_state.cta'),
               repo_new_release_path(params[:owner], params[:repo_path]),
-              class: 'btn btn-primary' %>
+              class: 'text-[#0969da] hover:underline text-sm' %>
       <% end %>
     </div>
 
