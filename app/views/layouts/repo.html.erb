@@ -19,7 +19,7 @@
     </div>
 
     <div class="sticky top-14 z-20 bg-white">
-      <% if @repo.present? %>
+      <% if @repo&.persisted? %>
         <%= render 'repos/repo_header' %>
       <% end %>
       <div class="max-w-[1280px] mx-auto">
