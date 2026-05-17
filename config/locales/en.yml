@@ -530,6 +530,11 @@ en:
         submit_create: Publish release
         submit_update: Update release
         cancel: Cancel
+        tips:
+          tagging_title: Tagging suggestions
+          tagging_body: "It's common practice to prefix version names with the letter v. Good tag names might be v1.0.0 or v2.3.4. If the tag isn't meant for production use, add a pre-release version after the version name, such as v0.2.0-alpha or v5.9-beta.3."
+          semver_title: Semantic versioning
+          semver_body: "A newly published release will automatically be labeled as the latest release for this repository. The latest release will be determined by the highest semantic version number."
       show:
         assets: Assets
         source_code: Source code

@@ -6,83 +6,110 @@
     upload_url   (String)   — POST endpoint for file uploads
 %>
 
-<%= form_with url: form_url, method: form_method, local: true,
-              class: 'flex flex-col gap-6' do |f| %>
+<%= form_with url: form_url, method: form_method, local: true do |f| %>
 
-  <%# Tag version + ref %>
-  <div class="flex items-start gap-3">
-    <div class="flex-1">
-      <label class="form-label"><%= t('repos.releases.form.tag_label') %></label>
-      <%= f.text_field :tag_version,
-            value: release.tag_version,
-            placeholder: t('repos.releases.form.tag_placeholder'),
-            class: 'form-input font-mono',
-            required: true %>
-      <p class="text-xs text-gray-400 mt-1"><%= t('repos.releases.form.tag_hint') %></p>
+  <div class="flex gap-10 items-start">
+
+    <%# ── Left: main form ── %>
+    <div class="flex-1 min-w-0 flex flex-col gap-6">
+
+      <%# Tag version + Target ref row %>
+      <div>
+        <div class="flex items-center gap-3 flex-wrap">
+
+          <%# Tag version input styled like a button row %>
+          <div class="flex items-center gap-1.5 border border-gray-400 rounded-md px-3 py-1.5 bg-white focus-within:ring-2 focus-within:ring-blue-300 focus-within:border-blue-400">
+            <%= remix_icon(:tag, extra_class: 'text-gray-500 flex-shrink-0 text-sm') %>
+            <span class="text-sm text-gray-500 flex-shrink-0"><%= t('repos.releases.form.tag_label') %>:</span>
+            <%= f.text_field :tag_version,
+                  value: release.tag_version,
+                  placeholder: t('repos.releases.form.tag_placeholder'),
+                  class: 'text-sm font-mono outline-none bg-transparent w-32 placeholder-gray-400' %>
+          </div>
+
+          <%# Target ref selector %>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm text-gray-500 flex-shrink-0"><%= t('repos.releases.form.ref_label') %>:</span>
+            <%= render 'shared/ref_selector',
+                       branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                       tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                       current_ref:    release.ref.presence || @repo.default_branch.to_s,
+                       input_name:     'release[ref]',
+                       title:          t('repos.releases.form.ref_placeholder') %>
+          </div>
+
+        </div>
+        <p class="text-xs text-gray-400 mt-2"><%= t('repos.releases.form.tag_hint') %></p>
+      </div>
+
+      <%# Release title %>
+      <div>
+        <label class="form-label"><%= t('repos.releases.form.title_label') %></label>
+        <%= f.text_field :title,
+              value: release.title,
+              placeholder: t('repos.releases.form.title_placeholder'),
+              class: 'form-input',
+              required: true %>
+      </div>
+
+      <%# Description (Markdown editor) %>
+      <div>
+        <label class="form-label"><%= t('repos.releases.form.description_label') %></label>
+        <%= render 'shared/markdown_editor',
+                   content: release.description.to_s,
+                   input_name: 'release[description]',
+                   preview_url: '' %>
+      </div>
+
+      <%# File attachments %>
+      <div>
+        <label class="form-label"><%= t('repos.releases.form.attachments_label') %></label>
+        <%= render 'shared/uploader',
+                   upload_url: upload_url,
+                   field_name: 'attach_id_array[]',
+                   hint: t('repos.releases.form.attachments_hint'),
+                   existing: release.persisted? ? release.attach_files.to_a : [] %>
+      </div>
+
+      <%# Pre-release checkbox %>
+      <div class="flex items-start gap-3 py-4 border-t border-gray-200">
+        <%= f.check_box :release_type,
+              { checked: release.is_prerelease?, class: 'mt-0.5 flex-shrink-0' },
+              Release::IS_PRERELEASE, Release::NOT_PRERELEASE %>
+        <div>
+          <label class="text-sm font-semibold text-gray-800 cursor-pointer" for="release_release_type">
+            <%= t('repos.releases.form.pre_release_label') %>
+          </label>
+          <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.releases.form.pre_release_hint') %></p>
+        </div>
+      </div>
+
+      <%# Submit / Cancel %>
+      <div class="flex items-center gap-3 pt-1 border-t border-gray-200">
+        <%= f.submit form_method == :patch ? t('repos.releases.form.submit_update') : t('repos.releases.form.submit_create'),
+              class: 'btn btn-primary cursor-pointer' %>
+        <%= link_to t('repos.releases.form.cancel'),
+              repo_releases_path(params[:owner], params[:repo_path]),
+              class: 'btn btn-secondary' %>
+      </div>
+
     </div>
 
-    <div class="pt-6 text-gray-400 font-semibold select-none">@</div>
+    <%# ── Right: tips sidebar ── %>
+    <div class="w-72 flex-shrink-0 text-sm text-gray-600 flex flex-col gap-5 pt-1">
 
-    <div class="flex-1">
-      <label class="form-label"><%= t('repos.releases.form.ref_label') %></label>
-      <%= render 'shared/ref_selector',
-                 branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-                 tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
-                 current_ref:    release.ref.presence || @repo.default_branch.to_s,
-                 input_name:     'release[ref]',
-                 title:          t('repos.releases.form.ref_placeholder') %>
+      <div>
+        <p class="font-semibold text-gray-800 mb-1"><%= t('repos.releases.form.tips.tagging_title') %></p>
+        <p class="text-xs leading-relaxed"><%= t('repos.releases.form.tips.tagging_body') %></p>
+      </div>
+
+      <div>
+        <p class="font-semibold text-gray-800 mb-1"><%= t('repos.releases.form.tips.semver_title') %></p>
+        <p class="text-xs leading-relaxed"><%= t('repos.releases.form.tips.semver_body') %></p>
+      </div>
+
     </div>
-  </div>
 
-  <%# Title %>
-  <div>
-    <label class="form-label"><%= t('repos.releases.form.title_label') %></label>
-    <%= f.text_field :title,
-          value: release.title,
-          placeholder: t('repos.releases.form.title_placeholder'),
-          class: 'form-input',
-          required: true %>
-  </div>
-
-  <%# Description (Markdown) %>
-  <div>
-    <label class="form-label"><%= t('repos.releases.form.description_label') %></label>
-    <%= render 'shared/markdown_editor',
-               content: release.description.to_s,
-               input_name: 'release[description]',
-               preview_url: '' %>
-  </div>
-
-  <%# Pre-release checkbox %>
-  <div class="flex items-start gap-3">
-    <%= f.check_box :release_type,
-          { checked: release.is_prerelease?, class: 'mt-0.5 flex-shrink-0' },
-          Release::IS_PRERELEASE, Release::NOT_PRERELEASE %>
-    <div>
-      <label class="text-sm font-medium text-gray-700 cursor-pointer" for="release_release_type">
-        <%= t('repos.releases.form.pre_release_label') %>
-      </label>
-      <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.releases.form.pre_release_hint') %></p>
-    </div>
-  </div>
-
-  <%# File attachments %>
-  <div>
-    <label class="form-label"><%= t('repos.releases.form.attachments_label') %></label>
-    <%= render 'shared/uploader',
-               upload_url: upload_url,
-               field_name: 'attach_id_array[]',
-               hint: t('repos.releases.form.attachments_hint'),
-               existing: release.persisted? ? release.attach_files.to_a : [] %>
-  </div>
-
-  <%# Submit / Cancel %>
-  <div class="flex items-center gap-3 pt-2">
-    <%= f.submit form_method == :patch ? t('repos.releases.form.submit_update') : t('repos.releases.form.submit_create'),
-          class: 'btn btn-primary cursor-pointer' %>
-    <%= link_to t('repos.releases.form.cancel'),
-          repo_releases_path(params[:owner], params[:repo_path]),
-          class: 'btn btn-secondary' %>
   </div>
 
 <% end %>

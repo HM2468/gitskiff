@@ -4,19 +4,21 @@
   <%= render 'shared/code_page_tabs' %>
 <% end %>
 
-<div class="gs-page-container pb-8" style="padding-top:0">
+<div class="gs-page-container pb-10" style="padding-top:0">
 
-  <div class="flex items-center gap-3 mb-6">
-    <%= render 'shared/back_button' %>
-    <h2 class="text-lg font-semibold text-gray-900">
+  <div class="flex items-start justify-between mb-6">
+    <h2 class="text-2xl font-semibold text-gray-900">
       <%= t('repos.releases.index.edit') %>: <%= @release.title %>
     </h2>
+    <%= render 'shared/back_button' %>
   </div>
 
-  <%= render 'form',
-             release: @release,
-             form_url: repo_update_release_path(params[:owner], params[:repo_path], @release.id),
-             form_method: :patch,
-             upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}") %>
+  <div class="border-t border-gray-200 pt-6">
+    <%= render 'form',
+               release: @release,
+               form_url: repo_update_release_path(params[:owner], params[:repo_path], @release.id),
+               form_method: :patch,
+               upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}") %>
+  </div>
 
 </div>

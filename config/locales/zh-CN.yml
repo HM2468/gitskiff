@@ -530,6 +530,11 @@ zh-CN:
         submit_create: 发布
         submit_update: 更新发行版
         cancel: 取消
+        tips:
+          tagging_title: 标签建议
+          tagging_body: "通常建议在版本号前加字母 v，例如 v1.0.0 或 v2.3.4。如果标签不面向生产环境，可以在版本号后加预发布后缀，例如 v0.2.0-alpha 或 v5.9-beta.3。"
+          semver_title: 语义化版本
+          semver_body: "新发布的版本将自动被标记为该仓库的最新发行版。最新发行版由最高语义化版本号决定。"
       show:
         assets: 资源
         source_code: 源代码
