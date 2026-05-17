@@ -115,13 +115,11 @@ development: &development
     secret_key: <%= ENV['MINIO_SECRET_KEY'] %>
     region: <%= ENV.fetch('MINIO_REGION', 'us-east-1') %>
     buckets:
-      default: 'gitskiff'
-      private: 'gitskiff-private'
-      attach_file: 'gitskiff-attachments'
+      attach: 'gitskiff-attach'
+      code: 'gitskiff-code'
+      lfs: 'gitskiff-lfs'
       images: 'gitskiff-images'
       avatar: 'gitskiff-avatars'
-      tempfile: 'gitskiff-temp'
-      apk: 'gitskiff-apk'
 
 test:
   <<: *development

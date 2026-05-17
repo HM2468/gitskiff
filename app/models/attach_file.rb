@@ -337,7 +337,7 @@ class AttachFile < ActiveRecord::Base
     tmp_file_path = "#{options[:upload].tempfile.path}#{ext_name}"
     FileUtils.mv(options[:upload].tempfile.path, tmp_file_path)
     upload_opts = {
-      bucket: Gitskiff.config.minio.buckets['attach_file'],
+      bucket: Gitskiff.config.minio.buckets['attach'],
       file_name: options[:file_name].presence || options[:upload].original_filename
     }
     res = MinioClient.new.upload(tmp_file_path, upload_opts)

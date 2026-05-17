@@ -33,18 +33,6 @@ class MinioClient
     nil
   end
 
-  def upload_apk(file, type:, expires_at:, file_name: nil, is_private: true)
-    bucket = Gitskiff.config.minio.buckets['apk'] || default_bucket
-    fname  = file_name || File.basename(file)
-    res    = upload(file, bucket:, file_name: fname)
-    return unless res
-
-    "#{res[:file_blob_id]}.#{res[:extension]}"
-  rescue => e
-    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}: #{e}"
-    nil
-  end
-
   def download(path)
     bucket, key = parse_path(path)
     resp = s3.get_object(bucket:, key:)
@@ -127,7 +115,7 @@ class MinioClient
   end
 
   def default_bucket
-    Gitskiff.config.minio.buckets['default']
+    Gitskiff.config.minio.buckets['attach']
   end
 
   def build_key(filename)
@@ -155,8 +143,7 @@ class MinioClient
     {
       '.jpg' => 'image/jpeg', '.jpeg' => 'image/jpeg',
       '.png' => 'image/png', '.gif' => 'image/gif',
-      '.pdf' => 'application/pdf', '.zip' => 'application/zip',
-      '.apk' => 'application/vnd.android.package-archive'
+      '.pdf' => 'application/pdf', '.zip' => 'application/zip'
     }[ext] || 'application/octet-stream'
   end
 end
