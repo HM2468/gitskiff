@@ -4,6 +4,7 @@
 <% trigger_label      ||= nil %>
 <% input_name         ||= nil %>  <%# when set, selecting a ref updates a hidden input instead of navigating %>
 <% panel_width        ||= "w-80" %>
+<% align              ||= :left %>  <%# :left or :right — which edge of the trigger the panel aligns to %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"
      data-ref-selector-tags-url-value="<%= tags_url %>"
@@ -23,7 +24,7 @@
   <% end %>
   <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
           class="flex items-center gap-1.5 text-sm font-medium border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
-    <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0') %>
+    <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0', data: { 'ref-selector-target': 'icon' }) %>
     <% if trigger_label %>
       <span class="text-gray-500 text-xs flex-shrink-0"><%= trigger_label %>:</span>
     <% end %>
@@ -32,7 +33,7 @@
   </button>
   <%# Dropdown panel %>
   <div data-ref-selector-target="panel"
-       class="hidden absolute left-0 top-full mt-1 <%= panel_width %> bg-white border border-gray-200 rounded-xl shadow-xl z-50">
+       class="hidden absolute <%= align == :right ? 'right-0' : 'left-0' %> top-full mt-1 <%= panel_width %> bg-white border border-gray-200 rounded-xl shadow-xl z-50">
     <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
       <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
       <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600">

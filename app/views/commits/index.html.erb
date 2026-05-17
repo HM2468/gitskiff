@@ -8,35 +8,13 @@
                   method: :get, local: true,
                   class: 'flex items-center gap-2' do |f| %>
 
-      <%= ui_dropdown(icon: :branch,
-                      label: (tag.span(@ref, class: 'font-mono max-w-[140px] truncate') +
-                              tag.span(number_with_delimiter(@commits_total), class: 'ml-1.5 text-gray-400 font-normal tabular-nums')).html_safe,
-                      align: :left,
-                      menu_data: { controller: 'list-filter' }) do %>
-        <div class="dropdown-header"><%= t('repos.commits.switch_branch') %></div>
-        <div class="dropdown-filter">
-          <div class="relative">
-            <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-            <input type="text" placeholder="<%= t('repos.commits.find_branch') %>"
-                   data-list-filter-target="input" data-action="input->list-filter#filter"
-                   autocomplete="off">
-          </div>
-        </div>
-        <ul class="max-h-56 overflow-y-auto divide-y divide-gray-50" data-list-filter-target="list">
-          <% @branches.each do |branch_name| %>
-            <li>
-              <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: branch_name),
-                    class: "dropdown-item #{@ref == branch_name ? 'selected' : ''}" do %>
-                <%= remix_icon(:branch, extra_class: 'flex-shrink-0') %>
-                <span class="font-mono truncate"><%= branch_name %></span>
-                <%= remix_icon(:check, extra_class: 'ml-auto text-blue-600 flex-shrink-0') if @ref == branch_name %>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-
-      <%= f.hidden_field :ref, value: @ref %>
+      <%= render 'shared/ref_selector',
+                 branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                 tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                 current_ref:    @ref,
+                 default_branch: @repo.default_branch,
+                 url_template:   "/#{params[:owner]}/#{params[:repo_path]}/commits?ref={ref}",
+                 align:          :right %>
 
       <%= ui_dropdown(icon: :user,
                       label: @author.present? ? @author : t('repos.commits.all_users'),
@@ -72,6 +50,7 @@
         </div>
       <% end %>
 
+      <%= f.hidden_field :ref, value: @ref %>
       <%= f.hidden_field :author, value: @author if @author.present? %>
 
       <%= render 'shared/date_range_picker',

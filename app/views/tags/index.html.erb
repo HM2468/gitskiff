@@ -23,9 +23,18 @@
 
   <%# Tag list %>
   <% if @tags.empty? %>
-    <%= render 'shared/empty_state',
-               title: t('repos.tags.no_tags'),
-               description: t('repos.tags.no_tags_desc') %>
+    <div class="flex flex-col items-center justify-center py-24 text-center">
+      <%= remix_icon(:tag, extra_class: 'text-gray-300 text-7xl mb-6') %>
+      <h3 class="text-xl font-semibold text-gray-700 mb-2"><%= t('repos.tags.no_tags') %></h3>
+      <p class="text-sm text-gray-500 mb-4"><%= t('repos.tags.no_tags_desc') %></p>
+      <% if @can_admin %>
+        <a href="#"
+           onclick="document.getElementById('new-tag-trigger').click(); return false"
+           class="text-[#0969da] hover:underline text-sm">
+          <%= t('repos.tags.new_tag') %>
+        </a>
+      <% end %>
+    </div>
   <% else %>
     <div class="border border-gray-200 rounded-lg bg-white overflow-visible">
 

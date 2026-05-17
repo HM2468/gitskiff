@@ -72,25 +72,25 @@
       </div>
 
       <%# Pre-release checkbox %>
-      <div class="flex items-start gap-3 py-4 border-t border-gray-200">
-        <%= f.check_box :release_type,
-              { checked: release.is_prerelease?, class: 'mt-0.5 flex-shrink-0' },
-              Release::IS_PRERELEASE, Release::NOT_PRERELEASE %>
-        <div>
-          <label class="text-sm font-semibold text-gray-800 cursor-pointer" for="release_release_type">
+      <div class="py-4 border-t border-gray-200">
+        <label class="flex items-center gap-3 cursor-pointer" for="release_release_type">
+          <%= f.check_box :release_type,
+                { checked: release.is_prerelease?, class: 'flex-shrink-0' },
+                Release::IS_PRERELEASE, Release::NOT_PRERELEASE %>
+          <span class="text-sm font-semibold text-gray-800">
             <%= t('repos.releases.form.pre_release_label') %>
-          </label>
-          <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.releases.form.pre_release_hint') %></p>
-        </div>
+          </span>
+        </label>
+        <p class="text-xs text-gray-400 mt-1 ml-7"><%= t('repos.releases.form.pre_release_hint') %></p>
       </div>
 
       <%# Submit / Cancel %>
-      <div class="flex items-center gap-3 pt-1 border-t border-gray-200">
-        <%= f.submit form_method == :patch ? t('repos.releases.form.submit_update') : t('repos.releases.form.submit_create'),
-              class: 'btn btn-primary cursor-pointer' %>
-        <%= link_to t('repos.releases.form.cancel'),
+      <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-200">
+        <%= link_to t('shared.cancel'),
               repo_releases_path(params[:owner], params[:repo_path]),
               class: 'btn btn-secondary' %>
+        <%= f.submit form_method == :patch ? t('shared.save') : t('shared.create'),
+              class: 'btn btn-primary cursor-pointer' %>
       </div>
 
     </div>

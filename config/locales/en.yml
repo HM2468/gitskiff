@@ -736,6 +736,7 @@ en:
     back: Back
     confirm: OK
     cancel: Cancel
+    create: Create
     uploader:
       hint: Drop files here or click to upload
     save: Save

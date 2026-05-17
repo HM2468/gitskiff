@@ -27,7 +27,8 @@
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_compare'),
         trigger_label:  t('repos.compare.from_label'),
-        url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}" %>
+        url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}",
+        align:          :right %>
 
 <% end %>
 

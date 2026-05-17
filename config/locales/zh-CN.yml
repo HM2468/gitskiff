@@ -724,6 +724,7 @@ zh-CN:
     back: 返回
     confirm: 确认
     cancel: 取消
+    create: 创建
     uploader:
       hint: 将文件拖放到此处或点击上传
     save: 保存

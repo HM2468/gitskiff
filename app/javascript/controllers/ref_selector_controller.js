@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["trigger", "panel", "label", "search", "list", "branchesTab", "tagsTab", "panelTitle", "hiddenInput"]
+  static targets = ["trigger", "panel", "label", "icon", "search", "list", "branchesTab", "tagsTab", "panelTitle", "hiddenInput"]
   static values  = {
     branchesUrl:   String,
     tagsUrl:       String,
@@ -26,6 +26,26 @@ export default class extends Controller {
     if (this.hasSearchTarget)      this.searchTarget.placeholder      = this.i18nSearchPlaceholderValue
     if (this.hasBranchesTabTarget) this.branchesTabTarget.textContent = this.i18nBranchesValue
     if (this.hasTagsTabTarget)     this.tagsTabTarget.textContent     = this.i18nTagsValue
+    this._detectRefType()
+  }
+
+  async _detectRefType() {
+    const cur = this.currentRefValue
+    if (!cur || !this.hasIconTarget) return
+    // Check branches first; if not found, check tags
+    try {
+      const branchUrl = new URL(this.branchesUrlValue, location.href)
+      branchUrl.searchParams.set("q", cur)
+      const resp = await fetch(branchUrl, { headers: { Accept: "application/json" } })
+      if (resp.ok) {
+        const data = await resp.json()
+        const names = (data.refs || []).map(r => r.name || r)
+        if (names.includes(cur)) return  // it's a branch, icon stays as branch
+      }
+    } catch(_) {}
+    // Not found in branches — assume tag
+    this.iconTarget.className = this.iconTarget.className
+      .replace(/ri-\S+/, "ri-price-tag-3-line")
   }
 
   disconnect() {
@@ -98,6 +118,13 @@ export default class extends Controller {
     const curRef      = this.currentRefValue
     const isBranch    = (data.type || this._currentType) === "branches"
     const iconClass   = isBranch ? "ri-git-branch-line" : "ri-price-tag-3-line"
+
+    // sync trigger icon if the current ref is found in this list
+    const names = refs.map(r => r.name || r)
+    if (this.hasIconTarget && names.includes(curRef)) {
+      this.iconTarget.className = this.iconTarget.className
+        .replace(/ri-\S+/, iconClass)
+    }
     const hasTemplate  = this.urlTemplateValue.length > 0
     const hasInputName = this.inputNameValue.length > 0
     const useButton    = hasTemplate || hasInputName
@@ -132,6 +159,11 @@ export default class extends Controller {
     const ref = btn.dataset.ref
     this.labelTarget.textContent = ref
     this.currentRefValue = ref
+    if (this.hasIconTarget) {
+      const isBranch = this._currentType === "branches"
+      this.iconTarget.className = this.iconTarget.className
+        .replace(/ri-\S+/, isBranch ? "ri-git-branch-line" : "ri-price-tag-3-line")
+    }
     this.close()
 
     if (this.inputNameValue.length > 0) {
