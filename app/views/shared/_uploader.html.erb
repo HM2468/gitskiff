@@ -1,0 +1,53 @@
+<%#
+  File uploader component backed by uploader_controller.js.
+  Required locals:
+    upload_url    (String)  — POST endpoint that accepts `file` and returns { id, name, size, url }
+    field_name    (String)  — hidden input name for submitted IDs, e.g. "attach_id_array[]"
+  Optional locals:
+    hint          (String)  — drop-zone hint text (defaults to generic drag-drop message)
+    existing      (Array)   — array of objects responding to .id, .name, .size, .download_url
+                              rendered as already-uploaded items in edit mode
+%>
+<% hint     ||= t('shared.uploader.hint') %>
+<% existing ||= [] %>
+
+<div data-controller="uploader"
+     data-uploader-upload-url-value="<%= upload_url %>"
+     data-uploader-csrf-token-value="<%= form_authenticity_token %>">
+
+  <%# Existing attachments (edit mode) %>
+  <% if existing.any? %>
+    <div class="mb-3 border border-gray-200 rounded-md divide-y divide-gray-100 bg-white">
+      <% existing.each do |af| %>
+        <div class="flex items-center gap-2 px-4 py-2.5 text-sm" data-attach-id="<%= af.id %>">
+          <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
+          <a href="<%= af.download_url %>" class="flex-1 truncate text-[#0969da] hover:underline">
+            <%= af.name %>
+          </a>
+          <span class="text-xs text-gray-400 flex-shrink-0">
+            <%= number_to_human_size(af.size, precision: 1) if af.size %>
+          </span>
+          <button type="button"
+                  data-action="click->uploader#removeFile"
+                  class="text-gray-400 hover:text-red-500 flex-shrink-0">
+            <%= remix_icon(:close, extra_class: 'text-sm') %>
+          </button>
+          <input type="hidden" name="<%= field_name %>" value="<%= af.id %>" data-attach-hidden-id="<%= af.id %>">
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# Drop zone %>
+  <div data-uploader-target="dropzone"
+       data-action="click->uploader#triggerFilePicker"
+       class="border-2 border-dashed border-gray-300 rounded-md px-6 py-8 text-center cursor-pointer hover:border-gray-400 transition-colors">
+    <%= remix_icon(:upload, extra_class: 'text-2xl text-gray-300 mx-auto block mb-2') %>
+    <p class="text-sm text-gray-500"><%= hint %></p>
+  </div>
+
+  <%# Newly uploaded files list (appended by JS) %>
+  <div data-uploader-target="list"
+       class="mt-2 divide-y divide-gray-100 border border-gray-200 rounded-md bg-white empty:hidden"></div>
+
+</div>

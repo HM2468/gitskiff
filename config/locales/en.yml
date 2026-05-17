@@ -731,6 +731,8 @@ en:
     back: Back
     confirm: OK
     cancel: Cancel
+    uploader:
+      hint: Drop files here or click to upload
     save: Save
     copy: Copy
     copied: Copied
