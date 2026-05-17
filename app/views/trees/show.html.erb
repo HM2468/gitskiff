@@ -20,7 +20,7 @@
     <div class="px-3 py-2 relative"
          data-repo-sidebar-target="fileSearch"
          data-action="keydown->repo-sidebar#fileSearchKeydown">
-      <div class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white input-focus-within">
+      <div class="flex items-center gap-2 border border-gray-400 rounded-md px-3 py-1.5 bg-white input-focus-within">
         <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
         <input type="text" placeholder="<%= t('repos.show.go_to_file') %>"
                data-repo-sidebar-target="fileSearchInput"
@@ -96,6 +96,11 @@
             title:          t('repos.show.branch_switcher.switch_title') %>
 
       <div class="flex items-center gap-4 text-sm">
+        <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@tree[:ref]}...#{@tree[:ref]}"),
+              class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
+          <%= remix_icon(:compare, extra_class: 'text-gray-500') %>
+          <span class="text-gray-500"><%= t('repos.show.compare') %></span>
+        <% end %>
         <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @tree[:ref]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:commit, extra_class: 'text-gray-500') %>
@@ -133,7 +138,7 @@
         <% if @summary[:can_admin_file] %>
           <div class="relative" data-controller="dropdown">
             <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
-                    class="flex items-center gap-1 text-sm border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
+                    class="flex items-center gap-1 text-sm border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
               <%= t('repos.show.add_file') %>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-500') %>
             </button>
