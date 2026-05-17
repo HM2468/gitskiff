@@ -4,7 +4,6 @@
     form_url     (String)   — form action URL
     form_method  (Symbol)   — :post or :patch
     upload_url   (String)   — POST endpoint for file uploads
-    refs         (Array)    — branch/tag names for ref selector
 %>
 
 <%= form_with url: form_url, method: form_method, local: true,
@@ -26,14 +25,12 @@
 
     <div class="flex-1">
       <label class="form-label"><%= t('repos.releases.form.ref_label') %></label>
-      <select name="release[ref]" class="form-input">
-        <option value="" disabled <%= release.ref.blank? ? 'selected' : '' %>>
-          <%= t('repos.releases.form.ref_placeholder') %>
-        </option>
-        <% refs.each do |ref| %>
-          <option value="<%= ref %>" <%= release.ref == ref ? 'selected' : '' %>><%= ref %></option>
-        <% end %>
-      </select>
+      <%= render 'shared/ref_selector',
+                 branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+                 tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                 current_ref:    release.ref.presence || @repo.default_branch.to_s,
+                 input_name:     'release[ref]',
+                 title:          t('repos.releases.form.ref_placeholder') %>
     </div>
   </div>
 

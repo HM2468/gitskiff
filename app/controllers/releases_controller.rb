@@ -18,7 +18,6 @@ class ReleasesController < RepoResourceController
   # GET /:owner/:repo_path/releases/new
   def new
     @release = Release.new
-    @refs    = @repo.repository.branch_names + @repo.repository.tag_names
   end
 
   # POST /:owner/:repo_path/releases
@@ -33,7 +32,6 @@ class ReleasesController < RepoResourceController
                   notice: t('repos.releases.create_success', name: result[:release].title)
     else
       @release = Release.new(release_params)
-      @refs    = @repo.repository.branch_names + @repo.repository.tag_names
       flash.now[:alert] = result[:message]
       render :new, status: :unprocessable_entity
     end
@@ -46,7 +44,6 @@ class ReleasesController < RepoResourceController
 
   # GET /:owner/:repo_path/releases/:id/edit
   def edit
-    @refs = @repo.repository.branch_names + @repo.repository.tag_names
   end
 
   # PATCH /:owner/:repo_path/releases/:id
@@ -61,7 +58,6 @@ class ReleasesController < RepoResourceController
       redirect_to repo_releases_path(params[:owner], params[:repo_path]),
                   notice: t('repos.releases.update_success', name: result[:release].title)
     else
-      @refs = @repo.repository.branch_names + @repo.repository.tag_names
       flash.now[:alert] = result[:message]
       render :edit, status: :unprocessable_entity
     end

@@ -6,16 +6,15 @@
 
 <div class="gs-page-container pb-8" style="padding-top:0">
 
-  <div class="flex items-center gap-3 mb-6">
-    <%= render 'shared/back_button' %>
+  <div class="flex items-center justify-between mb-6">
     <h2 class="text-lg font-semibold text-gray-900"><%= t('repos.releases.new_release') %></h2>
+    <%= render 'shared/back_button' %>
   </div>
 
   <%= render 'form',
              release: @release,
              form_url: repo_create_release_path(params[:owner], params[:repo_path]),
              form_method: :post,
-             upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}"),
-             refs: @refs %>
+             upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}") %>
 
 </div>
