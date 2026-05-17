@@ -75,22 +75,24 @@ class TagsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/tags/:tag_name/archive
+  # GET /:owner/:repo_path/tags/:tag_name/archive?format=zip|tar.gz
   def archive
     tag_name = params[:tag_name].to_s.strip
-    tag      = @repo.repository.find_tag(tag_name)
+    format   = params[:fmt].to_s == 'tar.gz' ? 'tar.gz' : 'zip'
+
+    tag = @repo.repository.find_tag(tag_name)
     return render_404 unless tag
 
     commit = tag.dereferenced_target
     return render_404 unless commit
 
-    archive = Gitskiff::RepositoryArchive.new(@repo, commit.id, 'zip')
-    archive.archive unless archive.archived?
+    arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
+    arc.archive unless arc.archived?
 
-    filename = archive.filename(tag_name)
-    send_file archive.archive_path,
-              filename:,
-              type:     'application/zip',
+    mime = format == 'tar.gz' ? 'application/gzip' : 'application/zip'
+    send_file arc.archive_path,
+              filename:    arc.filename(tag_name),
+              type:        mime,
               disposition: 'attachment'
   end
 

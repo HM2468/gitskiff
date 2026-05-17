@@ -94,17 +94,15 @@
       <%# Source code archives %>
       <div class="flex items-center gap-2 py-2 text-sm border-b border-gray-100">
         <%= remix_icon(:file_code, extra_class: 'text-gray-400 flex-shrink-0') %>
-        <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/archive/<%= ERB::Util.url_encode(@release.tag_version) %>.zip"
-           class="flex-1 text-[#0969da] hover:underline">
-          <%= t('repos.releases.show.source_code') %> (<%= t('repos.releases.show.zip') %>)
-        </a>
+        <%= link_to "#{t('repos.releases.show.source_code')} (#{t('repos.releases.show.zip')})",
+              repo_tag_archive_path(params[:owner], params[:repo_path], tag_name: @release.tag_version, fmt: 'zip'),
+              class: 'flex-1 text-[#0969da] hover:underline' %>
       </div>
       <div class="flex items-center gap-2 py-2 text-sm">
         <%= remix_icon(:file_code, extra_class: 'text-gray-400 flex-shrink-0') %>
-        <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/archive/<%= ERB::Util.url_encode(@release.tag_version) %>.tar.gz"
-           class="flex-1 text-[#0969da] hover:underline">
-          <%= t('repos.releases.show.source_code') %> (<%= t('repos.releases.show.tar_gz') %>)
-        </a>
+        <%= link_to "#{t('repos.releases.show.source_code')} (#{t('repos.releases.show.tar_gz')})",
+              repo_tag_archive_path(params[:owner], params[:repo_path], tag_name: @release.tag_version, fmt: 'tar.gz'),
+              class: 'flex-1 text-[#0969da] hover:underline' %>
       </div>
     </div>
 

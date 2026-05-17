@@ -42,7 +42,10 @@
         <p class="text-xs text-gray-400 mt-2"><%= t('repos.releases.form.tag_hint') %></p>
       </div>
       <% else %>
-      <%# Edit mode: show tag/ref as read-only info %>
+      <%# Edit mode: carry existing tag/ref as hidden fields %>
+      <%= hidden_field_tag 'release[tag_version]', release.tag_version %>
+      <%= hidden_field_tag 'release[ref]', release.ref %>
+      <%# Show tag/ref as read-only info %>
       <div class="flex items-center gap-3 text-sm text-gray-600">
         <%= remix_icon(:tag, extra_class: 'text-gray-400 text-sm') %>
         <span class="font-mono font-medium text-gray-800"><%= release.tag_version %></span>
