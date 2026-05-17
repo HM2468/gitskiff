@@ -2,120 +2,101 @@
 <% content_for :title, "#{@from}...#{@to} · #{@repo.name_with_namespace}" %>
 <% content_for :full_width_main, "1" %>
 
-<div class="px-6 pt-1 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+<% compare_base = "/#{params[:owner]}/#{params[:repo_path]}/compare/" %>
 
-  <%# ── Branch/tag picker ── %>
-  <% compare_base = "/#{params[:owner]}/#{params[:repo_path]}/compare/" %>
-  <div id="compare-sticky-bar"
-       class="sticky top-[96px] z-20 bg-white -mx-6 px-6 pt-2 pb-2 mb-3 border-b border-gray-200">
+<% content_for :code_page_actions do %>
+  <%= render 'shared/ref_selector',
+        branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+        tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+        current_ref:    @from,
+        default_branch: @repo.default_branch,
+        title:          t('repos.compare.pick_base'),
+        trigger_label:  t('repos.compare.to_label'),
+        url_template:   "#{compare_base}{ref}...#{ERB::Util.url_encode(@to)}" %>
 
-    <div id="compare-picker-header" class="flex items-center gap-2 mb-2">
-      <h2 class="text-base font-semibold text-gray-900 flex-shrink-0"><%= t('repos.compare.header') %></h2>
-      <% unless @compare.same? %>
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 ml-auto">
-          <%= remix_icon(:info, extra_class: 'text-xs flex-shrink-0') %>
-          <%= t('repos.compare.compare_hint') %>
-        </span>
-      <% end %>
-    </div>
+  <%= link_to "#{compare_base}#{ERB::Util.url_encode(@to)}...#{ERB::Util.url_encode(@from)}",
+        class: 'btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0' do %>
+    <%= remix_icon(:swap, extra_class: 'text-base') %>
+    <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
+  <% end %>
 
-    <div id="compare-picker-row" class="flex items-center gap-2 flex-wrap">
-      <%# From (compare) ref selector %>
-      <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
-            current_ref:    @from,
-            default_branch: @repo.default_branch,
-            title:          t('repos.compare.pick_base'),
-            trigger_label:  t('repos.compare.to_label'),
-            url_template:   "#{compare_base}{ref}...#{ERB::Util.url_encode(@to)}" %>
+  <%= render 'shared/ref_selector',
+        branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+        tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+        current_ref:    @to,
+        default_branch: @repo.default_branch,
+        title:          t('repos.compare.pick_compare'),
+        trigger_label:  t('repos.compare.from_label'),
+        url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}" %>
 
-      <%# Swap — simple link swapping from and to %>
-      <%= link_to "#{compare_base}#{ERB::Util.url_encode(@to)}...#{ERB::Util.url_encode(@from)}",
-            class: 'btn btn-secondary tooltip-wrap w-8 h-8 p-0 rounded-full flex-shrink-0 border-0' do %>
-        <%= remix_icon(:swap, extra_class: 'text-base') %>
-        <span class="tooltip-tip tooltip-tip--below"><%= t('repos.compare.swap') %></span>
-      <% end %>
+<% end %>
 
-      <%# To (base) ref selector %>
-      <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
-            current_ref:    @to,
-            default_branch: @repo.default_branch,
-            title:          t('repos.compare.pick_compare'),
-            trigger_label:  t('repos.compare.from_label'),
-            url_template:   "#{compare_base}#{ERB::Util.url_encode(@from)}...{ref}" %>
+<% if @compare.same? %>
+  <% content_for :code_page_tabs_bar do %>
+    <%= render 'shared/code_page_tabs' %>
+  <% end %>
+<% end %>
 
-      <% if !@compare.same? && user_signed_in? %>
-        <%= link_to repo_new_pull_request_path(params[:owner], params[:repo_path], base: @to, compare: @from),
-                    class: "btn btn-sm btn-secondary flex-shrink-0 ml-auto !h-8" do %>
-          <%= remix_icon(:pr, extra_class: 'text-sm') %>
-          <%= t('repos.compare.new_pull_request') %>
-        <% end %>
-      <% end %>
+<div class="px-6 pt-3 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-      <%# Stats inline — only shown when there are diffs %>
-      <% unless @compare.same? || @diff_files.empty? %>
-        <% total_add_inline = @all_diff_files.sum(&:added_lines) %>
-        <% total_del_inline = @all_diff_files.sum(&:removed_lines) %>
-        <div class="compare-stats-bar flex items-center gap-2 w-full mt-1 ml-3 text-sm text-gray-600 flex-wrap">
-          <%# Sidebar toggle — leftmost %>
-          <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
-                  data-action="click->diff-view#toggleSidebar"
-                  data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-                  data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
-            <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-            <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-            <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-          </button>
-          <%# Fullscreen toggle %>
-          <button id="compare-fullscreen-btn"
-                  class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
-                  onclick="compareToggleFullscreen()">
-            <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
-            <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
-            <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
-          </button>
-          <%# Settings / view toggle — second from left %>
-          <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
-            <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
-                    data-action="click->diff-view#togglePanel">
-              <%= remix_icon(:settings, extra_class: 'text-lg') %>
-              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
-            </button>
-            <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-              <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-              <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-                <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-                <%= t('repos.commits.show.unified') %>
-              </div>
-              <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-                <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-                <%= t('repos.commits.show.split') %>
-              </div>
-            </div>
+  <%# ── Stats bar (only when diffs exist) ── %>
+  <% unless @compare.same? || @diff_files.empty? %>
+    <% total_add_inline = @all_diff_files.sum(&:added_lines) %>
+    <% total_del_inline = @all_diff_files.sum(&:removed_lines) %>
+    <div id="compare-sticky-bar"
+         class="flex items-center gap-2 mb-3 text-sm text-gray-600 flex-wrap sticky bg-white border-b border-gray-200 py-2 -mx-6 px-6 z-10" style="top: var(--layout-sticky-bottom, 0)">
+      <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+              data-action="click->diff-view#toggleSidebar"
+              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
+              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
+        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
+        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
+        <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+      </button>
+      <button id="compare-fullscreen-btn"
+              class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap flex-shrink-0"
+              onclick="compareToggleFullscreen()">
+        <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
+        <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
+        <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
+      </button>
+      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
+        <button class="text-gray-500 hover:text-gray-700 flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100 tooltip-wrap"
+                data-action="click->diff-view#togglePanel">
+          <%= remix_icon(:settings, extra_class: 'text-lg') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
+        </button>
+        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
+          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
+          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
+            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
+            <%= t('repos.commits.show.unified') %>
           </div>
-          <span class="text-gray-300">·</span>
-          <button id="compare-stat-commits" onclick="compareTabSwitch('commits')"
-                  class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors">
-            <%= remix_icon(:commit, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
-            <%= t('repos.compare.commits_heading', count: @total_commits) %>
-          </button>
-          <span class="text-gray-300">·</span>
-          <button id="compare-stat-files" onclick="compareTabSwitch('files')"
-                  class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:bg-gray-100 transition-colors">
-            <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-            <%= t('repos.compare.files_changed', count: @total_diff_files) %>
-          </button>
-          <span class="text-gray-300">·</span>
-          <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
-          <span class="text-gray-300">/</span>
-          <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
+          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
+            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
+            <%= t('repos.commits.show.split') %>
+          </div>
         </div>
-      <% end %>
+      </div>
+      <span class="text-gray-300">·</span>
+      <button id="compare-stat-commits" onclick="compareTabSwitch('commits')"
+              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors">
+        <%= remix_icon(:commit, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
+        <%= t('repos.compare.commits_heading', count: @total_commits) %>
+      </button>
+      <span class="text-gray-300">·</span>
+      <button id="compare-stat-files" onclick="compareTabSwitch('files')"
+              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:bg-gray-100 transition-colors">
+        <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+        <%= t('repos.compare.files_changed', count: @total_diff_files) %>
+      </button>
+      <span class="text-gray-300">·</span>
+      <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
+      <span class="text-gray-300">/</span>
+      <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
+      <div class="ml-auto"><%= render 'shared/back_button' %></div>
     </div>
-  </div>
+  <% end %>
 
   <% if @compare.same? || @diff_files.empty? %>
     <% if @compare.same? %>
@@ -300,19 +281,30 @@
     if (hashTab === 'commits' || hashTab === 'files') compareTabSwitch(hashTab)
   }
 
-  // Dynamically position the fixed sidebar below the sticky bar
+  // Set --layout-sticky-bottom CSS var and position fixed sidebar
   {
-    const stickyBar = document.getElementById('compare-sticky-bar')
-    const sidebar   = document.getElementById('compare-sidebar')
-    if (stickyBar && sidebar) {
-      const updateSidebarTop = () => {
-        const rect = stickyBar.getBoundingClientRect()
-        sidebar.style.top    = (rect.bottom + 8) + 'px'
+    const layoutSticky = document.querySelector('div.sticky.top-14')
+    const statsBar     = document.getElementById('compare-sticky-bar')
+    const sidebar      = document.getElementById('compare-sidebar')
+
+    const update = () => {
+      const layoutBottom = layoutSticky ? layoutSticky.getBoundingClientRect().bottom : 0
+      document.documentElement.style.setProperty('--layout-sticky-bottom', layoutBottom + 'px')
+
+      if (sidebar) {
+        let top = layoutBottom + 8
+        if (statsBar) {
+          const statsBottom = statsBar.getBoundingClientRect().bottom + 8
+          if (statsBottom > top) top = statsBottom
+        }
+        sidebar.style.top    = top + 'px'
         sidebar.style.bottom = '0'
       }
-      new ResizeObserver(updateSidebarTop).observe(stickyBar)
-      window.addEventListener('scroll', updateSidebarTop, { passive: true })
-      updateSidebarTop()
     }
+
+    if (layoutSticky) new ResizeObserver(update).observe(layoutSticky)
+    if (statsBar)     new ResizeObserver(update).observe(statsBar)
+    window.addEventListener('scroll', update, { passive: true })
+    update()
   }
 </script>

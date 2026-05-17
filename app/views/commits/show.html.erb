@@ -46,11 +46,7 @@
         <% end %>
       </div>
     </div>
-    <%= link_to repo_tree_path(params[:owner], params[:repo_path], @commit.sha),
-          class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
-      <%= remix_icon(:repo, extra_class: 'text-sm') %>
-      <%= t('repos.commits.show.browse_files') %>
-    <% end %>
+    <%= render 'shared/back_button' %>
   </div>
 
   <%# ── Commit stats bar ── %>

@@ -25,15 +25,6 @@
       </li>
     <% end %>
 
-    <%# Compare %>
-    <li>
-      <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
-            class: repo_nav_tab_class(:compare) do %>
-        <%= remix_icon(:compare) %>
-        <%= t('repos.show.compare') %>
-      <% end %>
-    </li>
-
     <%# Pull requests %>
     <% if @repo.pull_requests_enabled %>
       <li>

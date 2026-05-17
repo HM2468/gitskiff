@@ -684,6 +684,7 @@ en:
     cancel: Cancel
     confirm: OK
   shared:
+    back: Back
     confirm: OK
     cancel: Cancel
     save: Save
