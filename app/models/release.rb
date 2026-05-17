@@ -25,6 +25,8 @@ class Release < ActiveRecord::Base
 
   has_many :attach_files, as: :attachable, dependent: :destroy
   has_many :content_reviews, as: :reviewable
+  belongs_to :zip_attach_file,    class_name: 'AttachFile', optional: true
+  belongs_to :tar_gz_attach_file, class_name: 'AttachFile', optional: true
   # has_one  :team, through: :repo, source: :team
 
   delegate :team, to: :repo, allow_nil: true
@@ -58,6 +60,18 @@ class Release < ActiveRecord::Base
 
   def is_prerelease?
     release_type == IS_PRERELEASE
+  end
+
+  def zip_download_url
+    zip_attach_file&.download_url('attachment')
+  end
+
+  def tar_gz_download_url
+    tar_gz_attach_file&.download_url('attachment')
+  end
+
+  def archives_ready?
+    zip_attach_file_id.present? && tar_gz_attach_file_id.present?
   end
 
   def web_url

@@ -23,6 +23,12 @@ module Releases
 
       attach_files.update_all(attachable_id: release.id) if attach_files.present?
 
+      if MinioClient.new.available?
+        ReleaseArchiveWorker.perform_async(release.id)
+      else
+        Gitskiff::AppLogger.error "ReleaseArchiveWorker skipped for release=#{release.id}: MinIO unavailable"
+      end
+
       success(tag:, release:, message: 'Create release successful')
     rescue => e
       attach_files.destroy_all if attach_files.present?

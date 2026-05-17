@@ -66,6 +66,14 @@ class MinioClient
     nil
   end
 
+  def available?
+    s3.list_buckets
+    true
+  rescue => e
+    Gitskiff::AppLogger.error "MinioClient.available? check failed: #{e.message}"
+    false
+  end
+
   def ensure_bucket(bucket, public_read: false)
     begin
       s3.head_bucket(bucket:)
