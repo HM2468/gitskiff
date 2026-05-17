@@ -1,0 +1,122 @@
+<%#
+  locals:
+    release      (Release)  — record to populate form fields
+    form_url     (String)   — form action URL
+    form_method  (Symbol)   — :post or :patch
+    upload_url   (String)   — POST endpoint for file uploads
+    refs         (Array)    — branch/tag names for ref selector
+%>
+
+<%= form_with url: form_url, method: form_method, local: true,
+              class: 'flex flex-col gap-6' do |f| %>
+
+  <%# Tag version + ref %>
+  <div class="flex items-start gap-3">
+    <div class="flex-1">
+      <label class="form-label"><%= t('repos.releases.form.tag_label') %></label>
+      <%= f.text_field :tag_version,
+            value: release.tag_version,
+            placeholder: t('repos.releases.form.tag_placeholder'),
+            class: 'form-input font-mono',
+            required: true %>
+      <p class="text-xs text-gray-400 mt-1"><%= t('repos.releases.form.tag_hint') %></p>
+    </div>
+
+    <div class="pt-6 text-gray-400 font-semibold select-none">@</div>
+
+    <div class="flex-1">
+      <label class="form-label"><%= t('repos.releases.form.ref_label') %></label>
+      <select name="release[ref]" class="form-input">
+        <option value="" disabled <%= release.ref.blank? ? 'selected' : '' %>>
+          <%= t('repos.releases.form.ref_placeholder') %>
+        </option>
+        <% refs.each do |ref| %>
+          <option value="<%= ref %>" <%= release.ref == ref ? 'selected' : '' %>><%= ref %></option>
+        <% end %>
+      </select>
+    </div>
+  </div>
+
+  <%# Title %>
+  <div>
+    <label class="form-label"><%= t('repos.releases.form.title_label') %></label>
+    <%= f.text_field :title,
+          value: release.title,
+          placeholder: t('repos.releases.form.title_placeholder'),
+          class: 'form-input',
+          required: true %>
+  </div>
+
+  <%# Description (Markdown) %>
+  <div>
+    <label class="form-label"><%= t('repos.releases.form.description_label') %></label>
+    <%= render 'shared/markdown_editor',
+               content: release.description.to_s,
+               input_name: 'release[description]',
+               preview_url: '' %>
+  </div>
+
+  <%# Pre-release checkbox %>
+  <div class="flex items-start gap-3">
+    <%= f.check_box :release_type,
+          { checked: release.is_prerelease?, class: 'mt-0.5 flex-shrink-0' },
+          Release::IS_PRERELEASE, Release::NOT_PRERELEASE %>
+    <div>
+      <label class="text-sm font-medium text-gray-700 cursor-pointer" for="release_release_type">
+        <%= t('repos.releases.form.pre_release_label') %>
+      </label>
+      <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.releases.form.pre_release_hint') %></p>
+    </div>
+  </div>
+
+  <%# File attachments %>
+  <div data-controller="release-uploader"
+       data-release-uploader-upload-url-value="<%= upload_url %>"
+       data-release-uploader-csrf-token-value="<%= form_authenticity_token %>">
+
+    <label class="form-label"><%= t('repos.releases.form.attachments_label') %></label>
+
+    <%# Existing attachments (edit mode) %>
+    <% if release.persisted? && release.attach_files.any? %>
+      <div class="mb-3 border border-gray-200 rounded-md divide-y divide-gray-100 bg-white">
+        <% release.attach_files.each do |af| %>
+          <div class="flex items-center gap-2 px-4 py-2.5 text-sm" data-attach-id="<%= af.id %>">
+            <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
+            <a href="<%= af.download_url %>" class="flex-1 truncate text-[#0969da] hover:underline">
+              <%= af.name %>
+            </a>
+            <span class="text-xs text-gray-400 flex-shrink-0"><%= number_to_human_size(af.size, precision: 1) if af.size %></span>
+            <button type="button"
+                    data-action="click->release-uploader#removeFile"
+                    class="text-gray-400 hover:text-red-500 flex-shrink-0">
+              <%= remix_icon(:close, extra_class: 'text-sm') %>
+            </button>
+            <input type="hidden" name="attach_id_array[]" value="<%= af.id %>" data-attach-hidden-id="<%= af.id %>">
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# Drop zone %>
+    <div data-release-uploader-target="dropzone"
+         data-action="click->release-uploader#triggerFilePicker"
+         class="border-2 border-dashed border-gray-300 rounded-md px-6 py-8 text-center cursor-pointer hover:border-gray-400 transition-colors">
+      <%= remix_icon(:upload, extra_class: 'text-2xl text-gray-300 mx-auto block mb-2') %>
+      <p class="text-sm text-gray-500"><%= t('repos.releases.form.attachments_hint') %></p>
+    </div>
+
+    <%# Upload list (new files appended here by JS) %>
+    <div data-release-uploader-target="list"
+         class="mt-2 divide-y divide-gray-100 border border-gray-200 rounded-md bg-white empty:hidden"></div>
+  </div>
+
+  <%# Submit / Cancel %>
+  <div class="flex items-center gap-3 pt-2">
+    <%= f.submit form_method == :patch ? t('repos.releases.form.submit_update') : t('repos.releases.form.submit_create'),
+          class: 'btn btn-primary cursor-pointer' %>
+    <%= link_to t('repos.releases.form.cancel'),
+          repo_releases_path(params[:owner], params[:repo_path]),
+          class: 'btn btn-secondary' %>
+  </div>
+
+<% end %>

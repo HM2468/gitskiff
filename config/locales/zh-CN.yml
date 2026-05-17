@@ -494,6 +494,50 @@ zh-CN:
       create_success: "发行版 '%{name}' 创建成功。"
       update_success: "发行版 '%{name}' 更新成功。"
       delete_success: "发行版 '%{name}' 删除成功。"
+      empty_state:
+        title: 暂无发行版
+        description: 发行版是可部署的软件版本，可以打包供更多用户下载使用。
+        cta: 创建第一个发行版
+      index:
+        latest_badge: 最新
+        pre_release_badge: 预发布
+        assets: 资源
+        source_code: 源代码
+        edit: 编辑
+        delete: 删除
+        confirm_delete:
+          title: 删除发行版
+          message_html: "确定要删除发行版 <strong>%{name}</strong> 吗？此操作无法撤销。"
+          cancel: 取消
+          confirm: 删除
+      form:
+        tag_label: 标签版本
+        tag_placeholder: "例如 v1.0.0"
+        tag_hint: 选择已有标签或发布时创建新标签。
+        ref_label: "@ 目标"
+        ref_placeholder: 选择分支或标签
+        title_label: 发行版标题
+        title_placeholder: 例如：首次发布
+        description_label: 描述
+        description_placeholder: 描述此发行版…
+        pre_release_label: 这是一个预发布版本
+        pre_release_hint: 预发布版本不被视为生产就绪版本。
+        attachments_label: 上传附件
+        attachments_hint: 将文件拖放到此处或点击上传
+        attachments_uploading: 上传中…
+        attachments_uploaded: "%{name} (%{size})"
+        attachments_remove: 移除
+        submit_create: 发布
+        submit_update: 更新发行版
+        cancel: 取消
+      show:
+        assets: 资源
+        source_code: 源代码
+        zip: zip 压缩包
+        tar_gz: tar.gz 压缩包
+        downloads: 次下载
+        edit: 编辑发行版
+        delete: 删除发行版
     branches:
       title: 分支
       new_branch: 新建分支

@@ -494,6 +494,50 @@ en:
       create_success: "Release '%{name}' created successfully."
       update_success: "Release '%{name}' updated successfully."
       delete_success: "Release '%{name}' deleted successfully."
+      empty_state:
+        title: No releases yet
+        description: Releases are deployable software iterations you can package and make available for a wider audience to download and use.
+        cta: Create a new release
+      index:
+        latest_badge: Latest
+        pre_release_badge: Pre-release
+        assets: Assets
+        source_code: Source code
+        edit: Edit
+        delete: Delete
+        confirm_delete:
+          title: Delete release
+          message_html: "Are you sure you want to delete release <strong>%{name}</strong>? This action cannot be undone."
+          cancel: Cancel
+          confirm: Delete
+      form:
+        tag_label: Tag version
+        tag_placeholder: "e.g. v1.0.0"
+        tag_hint: Choose an existing tag or create a new one when publishing.
+        ref_label: "@ Target"
+        ref_placeholder: Select a branch or tag
+        title_label: Release title
+        title_placeholder: e.g. Initial release
+        description_label: Description
+        description_placeholder: Describe this release…
+        pre_release_label: This is a pre-release
+        pre_release_hint: Pre-releases are not considered production-ready.
+        attachments_label: Attach binaries
+        attachments_hint: Drop files here or click to upload
+        attachments_uploading: Uploading…
+        attachments_uploaded: "%{name} (%{size})"
+        attachments_remove: Remove
+        submit_create: Publish release
+        submit_update: Update release
+        cancel: Cancel
+      show:
+        assets: Assets
+        source_code: Source code
+        zip: zip
+        tar_gz: tar.gz
+        downloads: downloads
+        edit: Edit release
+        delete: Delete release
     branches:
       title: Branches
       new_branch: New branch

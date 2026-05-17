@@ -85,7 +85,8 @@ module UiIconsHelper
     sidebar_fold:     'ri-sidebar-fold-line',
     fullscreen:       'ri-fullscreen-line',
     fullscreen_exit:  'ri-fullscreen-exit-line',
-    info:             'ri-information-line'
+    info:             'ri-information-line',
+    attachment:       'ri-attachment-2'
   }.freeze
 
   SVG_ICONS = {

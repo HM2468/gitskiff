@@ -1,0 +1,21 @@
+<% content_for :full_width_main, "1" %>
+
+<% content_for :code_page_tabs_bar do %>
+  <%= render 'shared/code_page_tabs' %>
+<% end %>
+
+<div class="gs-page-container pb-8" style="padding-top:0">
+
+  <div class="flex items-center gap-3 mb-6">
+    <%= render 'shared/back_button' %>
+    <h2 class="text-lg font-semibold text-gray-900"><%= t('repos.releases.new_release') %></h2>
+  </div>
+
+  <%= render 'form',
+             release: @release,
+             form_url: repo_create_release_path(params[:owner], params[:repo_path]),
+             form_method: :post,
+             upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}"),
+             refs: @refs %>
+
+</div>

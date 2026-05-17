@@ -23,7 +23,10 @@ class ReleasesController < RepoResourceController
 
   # POST /:owner/:repo_path/releases
   def create
-    result = Releases::CreateService.new(@repo, current_user, { release: release_params }).execute
+    result = Releases::CreateService.new(@repo, current_user, {
+      release: release_params,
+      attach_id_array: attach_id_array_param
+    }).execute
 
     if result[:status] == :success
       redirect_to repo_releases_path(params[:owner], params[:repo_path]),
@@ -38,6 +41,7 @@ class ReleasesController < RepoResourceController
 
   # GET /:owner/:repo_path/releases/:id
   def show
+    @can_admin = can?(current_user, :push_code, @repo)
   end
 
   # GET /:owner/:repo_path/releases/:id/edit
@@ -47,7 +51,11 @@ class ReleasesController < RepoResourceController
 
   # PATCH /:owner/:repo_path/releases/:id
   def update
-    result = Releases::UpdateService.new(@repo, current_user, { id: @release.id, release: release_params }).execute
+    result = Releases::UpdateService.new(@repo, current_user, {
+      id: @release.id,
+      release: release_params,
+      attach_id_array: attach_id_array_param
+    }).execute
 
     if result[:status] == :success
       redirect_to repo_releases_path(params[:owner], params[:repo_path]),
@@ -76,6 +84,10 @@ class ReleasesController < RepoResourceController
 
   def release_params
     params.require(:release).permit(:tag_version, :title, :description, :ref, :release_type)
+  end
+
+  def attach_id_array_param
+    Array(params[:attach_id_array]).map(&:to_i).reject(&:zero?)
   end
 
   def require_write_access
