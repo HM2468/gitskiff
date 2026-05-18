@@ -4,16 +4,7 @@ require 'sidekiq/web'
 # These must be at the top level (outside draw block) so compact-syntax
 # requires like `module Common::Befores` can resolve the parent constant.
 module Common; module Helpers; end; end
-module TeamV1
-  module Helpers; end
-  module Entities
-    module Basic; end; module Blobs; end; module Tickets; end
-    module MeasureBoards; end; module MigrateTickets; end; module Policies; end
-    module Repos; end; module PrReviewRules; end; module Statistics; end
-    module StatsMetrics; end; module Workflow; end
-    module CustomField; end; module Automation; end
-  end
-end
+
 module V2; module Helpers; end; end
 module V3
   module Helpers; end
@@ -40,10 +31,10 @@ Gitskiff::Application.routes.draw do
   draw :api
   draw :auth
   draw :misc
+  draw :admin
   draw :team
   draw :profile
   draw :notification
   draw :repo
   draw :user
-  draw :admin
 end

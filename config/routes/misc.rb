@@ -26,19 +26,6 @@ root to: 'home#index'
   get  '/login/account-confirm',  to: 'profiles#account_confirm'
 
   post 'm/markdown_preview'      => 'markdown_preview#index'
-  get  'auto_complete_resources' => 'resources_mention#auto_complete_resources'
-  get  'specify_resources'       => 'resources_mention#specify_resources'
-  post 'check_user_captcha'      => 'application#check_user_captcha'
-
-  get 'my_collections' => 'star_collections#my_collections'
-  post '/star_collections/endorse/:id'   => 'star_collections#endorse',   as: :endorse_star_collection
-  post '/star_collections/unendorse/:id' => 'star_collections#unendorse', as: :unendorse_star_collection
 
   resources :keys, only: [ :create, :show, :destroy ]
-
   patch '/locale', to: 'locales#update', as: :update_locale
-
-  constraint = lambda { |request| request.env['warden'].authenticate? and request.env['warden'].user.sys_admin? }
-  constraints constraint do
-    mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
-  end

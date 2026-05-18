@@ -1,8 +1,12 @@
-namespace :admin do
-  namespace :system do
-    get 'minio' => 'minio#show'
-    post 'minio' => 'minio#update'
-    get 'sidekiq' => 'sidekiq#show'
+super_admin_only = lambda { |request|
+  request.env['warden'].authenticate? && request.env['warden'].user.super_admin?
+}
+
+constraints super_admin_only do
+  namespace :admin do
+    root to: 'system#show'
+    get 'minio', to: 'minio#show', as: :minio
   end
-  root to: 'system#show'
+
+  mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
 end
