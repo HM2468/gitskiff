@@ -5,8 +5,12 @@ super_admin_only = lambda { |request|
 constraints super_admin_only do
   namespace :admin do
     root to: 'system#show'
-    get 'minio', to: 'minio#show', as: :minio
   end
 
   mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
+end
+
+# Auth enforced by Admin::BaseController (login_required + require_super_admin)
+namespace :admin do
+  get 'minio', to: 'minio#show', as: :minio
 end

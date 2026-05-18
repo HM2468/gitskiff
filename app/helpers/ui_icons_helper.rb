@@ -62,6 +62,8 @@ module UiIconsHelper
     folder_fill:   'ri-folder-fill',
     home:          'ri-home-3-line',
     hard_drive:    'ri-hard-drive-line',
+    object_storage: 'ri-cloud-line',
+    queue:          'ri-stack-line',
     # misc
     project:       'ri-layout-grid-line',
     markdown:      'ri-markdown-line',
@@ -86,6 +88,8 @@ module UiIconsHelper
     fullscreen:       'ri-fullscreen-line',
     fullscreen_exit:  'ri-fullscreen-exit-line',
     info:             'ri-information-line',
+    check_circle:     'ri-checkbox-circle-line',
+    error:            'ri-close-circle-line',
     attachment:       'ri-attachment-2'
   }.freeze
 

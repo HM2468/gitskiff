@@ -1,5 +1,11 @@
 ---
 zh-CN:
+  admin:
+    title: 管理后台
+    sidebar:
+      infrastructure: 基础设施
+    minio:
+      login_failed: 无法连接到 MinIO 控制台
   date:
     formats:
       long: "%Y年%-m月%-d日"

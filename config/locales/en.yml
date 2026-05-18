@@ -1,5 +1,11 @@
 ---
 en:
+  admin:
+    title: Admin
+    sidebar:
+      infrastructure: Infrastructure
+    minio:
+      login_failed: Failed to connect to MinIO Console
   date:
     formats:
       long: "%B %-d, %Y"
