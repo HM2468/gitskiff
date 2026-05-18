@@ -2,6 +2,11 @@
 en:
   admin:
     title: Admin
+    home:
+      title: Admin Dashboard
+      subtitle: Manage infrastructure and background services.
+      sidekiq_desc: Monitor background job queues and workers.
+      minio_desc: Browse and manage object storage buckets.
     sidebar:
       infrastructure: Infrastructure
     minio:

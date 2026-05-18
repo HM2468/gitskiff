@@ -2,6 +2,11 @@
 zh-CN:
   admin:
     title: 管理后台
+    home:
+      title: 管理控制台
+      subtitle: 管理基础设施和后台服务。
+      sidekiq_desc: 监控后台任务队列和 Worker 状态。
+      minio_desc: 浏览和管理对象存储 Bucket。
     sidebar:
       infrastructure: 基础设施
     minio:

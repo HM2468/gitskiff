@@ -4,7 +4,7 @@ super_admin_only = lambda { |request|
 
 constraints super_admin_only do
   namespace :admin do
-    root to: 'system#show'
+    root to: 'home#index'
   end
 
   mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
