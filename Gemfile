@@ -68,7 +68,6 @@ gem 'tailwindcss-rails'
 
 group :development do
   gem 'rubocop-rails-omakase'
-  gem 'dotenv-rails'
   gem 'foreman'
   gem 'letter_opener'
   gem 'email_spec'
@@ -83,6 +82,7 @@ group :development do
 end
 
 group :development, :test do
+  gem 'dotenv-rails'
   gem 'byebug'
   gem 'pry-rails'
 end
