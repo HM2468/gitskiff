@@ -148,9 +148,10 @@
                           class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
                 <%= remix_icon(:add) %><%= t('repos.show.new_file') %>
               <% end %>
-              <a class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer">
+              <%= link_to repo_upload_files_path(params[:owner], params[:repo_path]),
+                          class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
                 <%= remix_icon(:upload) %><%= t('repos.show.upload_file') %>
-              </a>
+              <% end %>
             </div>
           </div>
         <% end %>

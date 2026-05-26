@@ -1,0 +1,59 @@
+<%# Upload files to repository page %>
+
+<%= form_tag repo_commit_upload_path(params[:owner], params[:repo_path]),
+             method: :post, id: "blob-upload-form",
+             multipart: true, data: { turbo: false } %>
+
+<%# Breadcrumb + ref selector %>
+<div class="flex items-center gap-1 text-sm mb-4 flex-wrap">
+  <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+     class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
+  <span class="text-gray-400">/</span>
+  <%= render 'shared/ref_selector',
+             branches_url:  repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+             current_ref:   @ref,
+             input_name:    'branch_name',
+             tags_enabled:  false %>
+</div>
+
+<%# File drop zone card %>
+<div class="flex flex-col border border-gray-200 rounded-md overflow-hidden mb-4 bg-white"
+     data-controller="file-drop"
+     data-file-drop-form-id-value="blob-upload-form">
+
+  <%# Drop zone %>
+  <div data-file-drop-target="dropzone"
+       data-action="click->file-drop#triggerPicker dragover->file-drop#onDragOver dragleave->file-drop#onDragLeave drop->file-drop#onDrop"
+       class="border-2 border-dashed border-gray-300 rounded-md m-4 px-6 py-12 text-center cursor-pointer hover:border-gray-400 transition-colors">
+    <%= remix_icon(:upload, extra_class: 'text-3xl text-gray-300 mx-auto block mb-3') %>
+    <p class="text-sm text-gray-500"><%= t('repos.blob.upload_hint') %></p>
+    <p class="text-xs text-gray-400 mt-1"><%= t('repos.blob.upload_hint_sub') %></p>
+    <input type="file" name="files[]" form="blob-upload-form"
+           multiple
+           data-file-drop-target="input"
+           class="hidden">
+  </div>
+
+  <%# Selected files list %>
+  <div data-file-drop-target="list"
+       class="empty:hidden mx-4 mb-4 divide-y divide-gray-100 border border-gray-200 rounded-md bg-white text-sm"></div>
+
+</div>
+
+<%# Commit message card %>
+<div class="border border-gray-200 rounded-md bg-white px-5 py-4 flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <label class="form-label"><%= t('repos.blob.commit_message') %></label>
+    <input type="text" name="commit_message" form="blob-upload-form"
+           class="form-input"
+           placeholder="<%= t('repos.blob.upload_commit_message_placeholder') %>">
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="submit" form="blob-upload-form" class="btn btn-md btn-primary">
+      <%= t('repos.blob.commit_changes') %>
+    </button>
+    <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">
+      <%= t('repos.blob.cancel_changes') %>
+    </a>
+  </div>
+</div>

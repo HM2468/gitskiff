@@ -618,6 +618,16 @@ en:
       filename_hint: "Tip: type / to create in a new folder"
       commit_message_placeholder_new: Create new file
       target_branch: Target branch
+      upload_hint: Drag files here or click to select
+      upload_hint_sub: Multiple files supported
+      upload_no_files: Please select at least one file
+      upload_success:
+        one: Successfully uploaded 1 file.
+        other: Successfully uploaded %{count} files.
+      upload_commit_message_default:
+        one: Upload 1 file
+        other: Upload %{count} files
+      upload_commit_message_placeholder: Upload files
       raw: Raw
       view_raw: View raw file
       unsupported: Cannot preview this file type

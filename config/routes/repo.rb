@@ -35,6 +35,8 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     end
     get    'new_file',                           to: 'blobs#new',           as: :repo_new_file
     post   'files',                              to: 'blobs#create',        as: :repo_create_file
+    get    'upload_files',                       to: 'blobs#upload',        as: :repo_upload_files
+    post   'upload_files',                       to: 'blobs#commit_upload', as: :repo_commit_upload
     get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'blob/:blob_id/edit',                to: 'blobs#edit',          as: :repo_blob_edit,     constraints: { blob_id: /[0-9a-f]{4,64}/ }
     post   'blob/:blob_id/preview',             to: 'blobs#preview',       as: :repo_blob_preview,  constraints: { blob_id: /[0-9a-f]{4,64}/ }

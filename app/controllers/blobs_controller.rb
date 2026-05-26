@@ -1,12 +1,55 @@
 # frozen_string_literal: true
 
 class BlobsController < RepoResourceController
-  before_action :load_blob_params, except: [:new, :create]
-  before_action :require_write_access, only: [:new, :create]
+  before_action :load_blob_params, except: [:new, :create, :upload, :commit_upload]
+  before_action :require_write_access, only: [:new, :create, :upload, :commit_upload]
 
   # GET /:owner/:repo_path/new_file
   def new
     @ref = @repo.default_branch
+  end
+
+  # GET /:owner/:repo_path/upload_files
+  def upload
+    @ref = @repo.default_branch
+  end
+
+  # POST /:owner/:repo_path/upload_files
+  def commit_upload
+    files = Array(params[:files]).reject { |f| f.blank? || !f.respond_to?(:read) }
+
+    if files.empty?
+      flash.now[:alert] = t('repos.blob.upload_no_files')
+      @ref = params[:branch_name].presence || @repo.default_branch
+      render :upload, status: :unprocessable_entity
+      return
+    end
+
+    actions = files.map do |file|
+      {
+        action:       :create,
+        file_path:    file.original_filename,
+        file_content: file.read,
+      }
+    end
+
+    commit_message = params[:commit_message].presence ||
+                     t('repos.blob.upload_commit_message_default', count: files.size)
+
+    result = Filex::MultiService.new(@repo, current_user, {
+      actions:        actions,
+      commit_message: commit_message,
+      branch_name:    params[:branch_name].presence || @repo.default_branch,
+    }).execute
+
+    if result[:status] == :success
+      redirect_to repo_path(params[:owner], params[:repo_path]),
+                  notice: t('repos.blob.upload_success', count: files.size)
+    else
+      @ref = params[:branch_name].presence || @repo.default_branch
+      flash.now[:alert] = result[:message]
+      render :upload, status: :unprocessable_entity
+    end
   end
 
   # POST /:owner/:repo_path/files
