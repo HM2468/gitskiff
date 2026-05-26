@@ -40,7 +40,7 @@ class CommitsController < RepoResourceController
   def index
     @ref        = params[:ref].presence || @repo.default_branch
     @page       = (params[:page] || 1).to_i
-    per_page    = 35
+    per_page    = PAGE_SIZE_XL
     @author     = params[:author].presence
     @since      = params[:since].presence
     @until      = params[:until].presence

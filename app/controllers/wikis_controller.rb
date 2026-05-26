@@ -95,7 +95,7 @@ class WikisController < RepoResourceController
   # GET /:owner/:repo_path/wiki/pages/:sort_id/history
   def history
     @page_num  = (params[:page] || 1).to_i
-    @per_page  = 20
+    @per_page  = PAGE_SIZE_LG
     service    = Wikis::WikiService.new(nil, current_user, @wiki_info, params)
     @commits, @total_count = service.history(limit: @per_page, offset: (@page_num - 1) * @per_page)
     @total_pages = (@total_count.to_f / @per_page).ceil

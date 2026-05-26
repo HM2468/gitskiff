@@ -3,6 +3,12 @@
 class ApplicationController < ActionController::Base
   include PunditCan
 
+  # Standard pagination sizes — pick the one that fits the content density.
+  PAGE_SIZE_SM = 5   # compact lists (releases, milestones)
+  PAGE_SIZE_MD = 10  # medium-density lists (events, dashboard feeds)
+  PAGE_SIZE_LG = 20  # standard tables (tags, branches, wiki history)
+  PAGE_SIZE_XL = 50  # large datasets (commits, contributors)
+
   protect_from_forgery with: :exception
 
   before_action :set_locale
@@ -55,7 +61,7 @@ class ApplicationController < ActionController::Base
     [params[:page].to_i, 1].max
   end
 
-  def per_page_param(default: 20, max: 100)
+  def per_page_param(default: PAGE_SIZE_LG, max: 100)
     requested = params[:per_page].to_i
     requested > 0 ? [requested, max].min : default
   end

@@ -7,7 +7,7 @@ class TagsController < RepoResourceController
   def index
     @search  = params[:q].presence
     @page    = (params[:page] || 1).to_i
-    per_page = 20
+    per_page = PAGE_SIZE_LG
 
     all_tags = @repo.repository.tags
     all_tags = all_tags.select { |t| t.name.include?(@search) } if @search.present?

@@ -5,7 +5,7 @@ class EventsController < ApplicationController
 
   # GET /dashboard/events
   def index
-    limit   = per_page_param(default: 15, max: 50)
+    limit   = per_page_param(default: PAGE_SIZE_MD, max: 50)
     prev_id = params[:prev_id].to_i
 
     events = Event.with_event(current_user.id, prev_id > 0 ? prev_id : nil, limit)
