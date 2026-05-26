@@ -18,7 +18,7 @@
    end
    extra = (local_assigns[:options].presence || {}).to_h %>
 <% if total > 1 %>
-  <nav data-pagination class="mt-4 flex items-center justify-center" aria-label="<%= t('shared.pagination.aria_label') %>">
+  <nav data-pagination class="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center py-3 bg-white" aria-label="<%= t('shared.pagination.aria_label') %>">
     <div class="inline-flex items-center gap-2">
 
       <%# Prev %>
