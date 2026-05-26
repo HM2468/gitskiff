@@ -39,7 +39,9 @@ class BlobsController < RepoResourceController
 
     minio = MinioClient.new
     actions = attach_files.map do |af|
-      result = minio.download(af.remote_file_name)
+      # af.url is the full MinIO URL; extract "bucket/key" path for download
+      minio_path = URI.parse(af.url).path.delete_prefix('/')
+      result = minio.download(minio_path)
       raise "Failed to read staged file: #{af.name}" unless result[:status]
 
       content = result[:result].read
