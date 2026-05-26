@@ -14,12 +14,24 @@ class BlobsController < RepoResourceController
     @ref = @repo.default_branch
   end
 
+  MAX_UPLOAD_SIZE = 100.megabytes
+
   # POST /:owner/:repo_path/upload_files
   def commit_upload
     files = Array(params[:files]).reject { |f| f.blank? || !f.respond_to?(:read) }
 
     if files.empty?
       flash.now[:alert] = t('repos.blob.upload_no_files')
+      @ref = params[:branch_name].presence || @repo.default_branch
+      render :upload, status: :unprocessable_entity
+      return
+    end
+
+    oversized = files.find { |f| f.size > MAX_UPLOAD_SIZE }
+    if oversized
+      flash.now[:alert] = t('repos.blob.upload_file_too_large',
+                            name: oversized.original_filename,
+                            max: number_to_human_size(MAX_UPLOAD_SIZE))
       @ref = params[:branch_name].presence || @repo.default_branch
       render :upload, status: :unprocessable_entity
       return

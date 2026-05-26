@@ -628,6 +628,7 @@ en:
         one: Upload 1 file
         other: Upload %{count} files
       upload_commit_message_placeholder: Upload files
+      upload_file_too_large: "File %{name} exceeds size limit (max %{max})"
       raw: Raw
       view_raw: View raw file
       unsupported: Cannot preview this file type
