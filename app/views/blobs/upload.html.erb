@@ -1,7 +1,7 @@
 <%# Upload files to repository page %>
 
 <%= form_tag repo_commit_upload_path(params[:owner], params[:repo_path]),
-             method: :post, multipart: true, data: { turbo: false },
+             method: :post, data: { turbo: false },
              class: "flex flex-col gap-4" do %>
 
   <%# Breadcrumb + ref selector %>
@@ -18,7 +18,10 @@
 
   <%# File drop zone card %>
   <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden bg-white"
-       data-controller="file-drop">
+       data-controller="file-drop"
+       data-file-drop-upload-url-value="<%= stage_upload_path(repo_path: "#{params[:owner]}/#{params[:repo_path]}") %>"
+       data-file-drop-csrf-token-value="<%= form_authenticity_token %>"
+       data-file-drop-retry-label-value="<%= t('shared.retry') %>">
 
     <%# Drop zone %>
     <div data-file-drop-target="dropzone"
@@ -27,12 +30,10 @@
       <%= remix_icon(:upload, extra_class: 'text-3xl text-gray-300 mx-auto block mb-3') %>
       <p class="text-sm text-gray-500"><%= t('repos.blob.upload_hint') %></p>
       <p class="text-xs text-gray-400 mt-1"><%= t('repos.blob.upload_hint_sub') %></p>
-      <input type="file" name="files[]" multiple
-             data-file-drop-target="input"
-             class="hidden">
+      <input type="file" multiple data-file-drop-target="input" class="hidden">
     </div>
 
-    <%# Selected files list %>
+    <%# Uploaded files list (populated by JS, hidden inputs injected here) %>
     <div data-file-drop-target="list"
          class="empty:hidden mx-4 mb-4 divide-y divide-gray-100 border border-gray-200 rounded-md bg-white text-sm"></div>
 
@@ -46,7 +47,8 @@
              placeholder="<%= t('repos.blob.upload_commit_message_placeholder') %>">
     </div>
     <div class="flex items-center gap-2">
-      <button type="submit" class="btn btn-md btn-primary">
+      <button type="submit" class="btn btn-md btn-primary"
+              data-file-drop-target="submitBtn">
         <%= t('repos.blob.commit_changes') %>
       </button>
       <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">

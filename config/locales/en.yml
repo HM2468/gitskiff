@@ -764,6 +764,7 @@ en:
     confirm: OK
     cancel: Cancel
     create: Create
+    retry: Retry
     uploader:
       hint: Drop files here or click to upload
     save: Save

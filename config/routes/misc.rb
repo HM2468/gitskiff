@@ -28,5 +28,7 @@ root to: 'home#index'
   post 'preview/markdown'        => 'preview#markdown',     as: :markdown_preview
   post 'preview/editor'          => 'preview#editor',       as: :editor_preview
 
+  post 'uploads/stage'           => 'uploads#stage',        as: :stage_upload
+
   resources :keys, only: [ :create, :show, :destroy ]
   patch '/locale', to: 'locales#update', as: :update_locale

@@ -4,6 +4,8 @@ class BlobsController < RepoResourceController
   before_action :load_blob_params, except: [:new, :create, :upload, :commit_upload]
   before_action :require_write_access, only: [:new, :create, :upload, :commit_upload]
 
+  MAX_UPLOAD_SIZE = 100.megabytes
+
   # GET /:owner/:repo_path/new_file
   def new
     @ref = @repo.default_branch
@@ -14,39 +16,39 @@ class BlobsController < RepoResourceController
     @ref = @repo.default_branch
   end
 
-  MAX_UPLOAD_SIZE = 100.megabytes
-
   # POST /:owner/:repo_path/upload_files
   def commit_upload
-    files = Array(params[:files]).reject { |f| f.blank? || !f.respond_to?(:read) }
+    attach_file_ids = Array(params[:attach_file_ids]).map(&:to_i).reject(&:zero?)
 
-    if files.empty?
+    if attach_file_ids.empty?
       flash.now[:alert] = t('repos.blob.upload_no_files')
       @ref = params[:branch_name].presence || @repo.default_branch
       render :upload, status: :unprocessable_entity
       return
     end
 
-    oversized = files.find { |f| f.size > MAX_UPLOAD_SIZE }
-    if oversized
-      flash.now[:alert] = t('repos.blob.upload_file_too_large',
-                            name: oversized.original_filename,
-                            max: number_to_human_size(MAX_UPLOAD_SIZE))
+    attach_files = AttachFile.where(id: attach_file_ids, attachable_type: 'GitUpload',
+                                    user_id: current_user.id, repo_id: @repo.id)
+
+    if attach_files.empty?
+      flash.now[:alert] = t('repos.blob.upload_no_files')
       @ref = params[:branch_name].presence || @repo.default_branch
       render :upload, status: :unprocessable_entity
       return
     end
 
-    actions = files.map do |file|
-      {
-        action:    :create,
-        file_path: file.original_filename,
-        content:   file.read,
-      }
+    minio = MinioClient.new
+    actions = attach_files.map do |af|
+      result = minio.download(af.remote_file_name)
+      raise "Failed to read staged file: #{af.name}" unless result[:status]
+
+      content = result[:result].read
+      result[:result].close!
+      { action: :create, file_path: af.name, content: content }
     end
 
     commit_message = params[:commit_message].presence ||
-                     t('repos.blob.upload_commit_message_default', count: files.size)
+                     t('repos.blob.upload_commit_message_default', count: actions.size)
 
     result = Filex::MultiService.new(@repo, current_user, {
       actions:        actions,
@@ -55,13 +57,22 @@ class BlobsController < RepoResourceController
     }).execute
 
     if result[:status] == :success
+      CleanupGitUploadWorker.deregister(current_user.id, 'Repo', @repo.id, attach_files.pluck(:id))
+      DestroyAttachFilesWorker.perform_async(
+        attach_files.pluck(:id),
+        attach_files.pluck(:remote_file_name).compact
+      )
       redirect_to repo_path(params[:owner], params[:repo_path]),
-                  notice: t('repos.blob.upload_success', count: files.size)
+                  notice: t('repos.blob.upload_success', count: actions.size)
     else
       @ref = params[:branch_name].presence || @repo.default_branch
       flash.now[:alert] = result[:message]
       render :upload, status: :unprocessable_entity
     end
+  rescue StandardError => e
+    @ref = params[:branch_name].presence || @repo.default_branch
+    flash.now[:alert] = e.message
+    render :upload, status: :unprocessable_entity
   end
 
   # POST /:owner/:repo_path/files
@@ -131,7 +142,6 @@ class BlobsController < RepoResourceController
   def update
     result = Filex::UpdateService.new(@repo, current_user, update_params).execute
     if result[:status] == :success
-      # result[:result] is the new commit SHA; resolve the file's blob SHA via ref + path
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
       redirect_to repo_blob_path(params[:owner], params[:repo_path], blob_sha,
@@ -202,8 +212,6 @@ class BlobsController < RepoResourceController
     render_403 unless can?(current_user, :push_code, @repo)
   end
 
-  # Match the original file's line ending style.
-  # Browsers always submit textarea content with CRLF; normalize to match the original.
   def normalize_line_endings(content)
     original = @repo.repository.raw_repository.blob_raw(@blob_id)&.data.to_s
     lf_content = content.gsub("\r\n", "\n")
