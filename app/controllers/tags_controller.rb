@@ -75,7 +75,7 @@ class TagsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/tags/:tag_name/archive?format=zip|tar.gz
+  # GET /:owner/:repo_path/tags/:tag_name/archive?fmt=zip|tar.gz
   def archive
     tag_name = params[:tag_name].to_s.strip
     format   = params[:fmt].to_s == 'tar.gz' ? 'tar.gz' : 'zip'
@@ -86,17 +86,33 @@ class TagsController < RepoResourceController
     commit = tag.dereferenced_target
     return render_404 unless commit
 
-    arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
-    arc.archive unless arc.archived?
+    bucket   = Gitskiff.config.minio.buckets['code']
+    minio_key = "#{bucket}/archives/#{@repo.id}/#{commit.id}.#{format}"
+    client   = MinioClient.new
 
-    mime = format == 'tar.gz' ? 'application/gzip' : 'application/zip'
-    send_file arc.archive_path,
-              filename:    arc.filename(tag_name),
-              type:        mime,
-              disposition: 'attachment'
+    unless client.object_exists?(minio_key)
+      arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
+      arc.archive unless arc.archived?
+
+      client.upload(
+        arc.archive_path,
+        bucket: bucket,
+        key:    "archives/#{@repo.id}/#{commit.id}.#{format}",
+        content_type: format == 'tar.gz' ? 'application/gzip' : 'application/zip'
+      )
+      FileUtils.rm_f(arc.archive_path)
+    end
+
+    url = client.presigned_url(minio_key, expires_in: 300,
+            response_content_disposition: "attachment; filename=\"#{arc_filename(@repo, tag_name, format)}\"")
+    redirect_to url, allow_other_host: true
   end
 
   private
+
+  def arc_filename(repo, tag_name, format)
+    "#{repo.path_with_namespace}-#{tag_name}.#{format}".gsub('/', '-')
+  end
 
   def require_write_access
     render_403 unless can?(current_user, :push_code, @repo)

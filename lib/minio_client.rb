@@ -66,6 +66,17 @@ class MinioClient
     nil
   end
 
+  def object_exists?(path)
+    bucket, key = parse_path(path)
+    s3.head_object(bucket:, key:)
+    true
+  rescue Aws::S3::Errors::NotFound, Aws::S3::Errors::NoSuchKey
+    false
+  rescue => e
+    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}: #{e}"
+    false
+  end
+
   def available?
     s3.list_buckets
     true

@@ -250,12 +250,14 @@ class AttachFile < ActiveRecord::Base
     "#{host}/gitskiff_preview_handle/#{self.id}/attach_files?id=#{self.id}"
   end
 
+  DOWNLOAD_URL_EXPIRES = 300 # 5 minutes — short-lived to prevent link sharing
+
   def download_url(disposition = 'attachment')
     uri = Addressable::URI.parse(self.url)
     files_uri = URI(Settings.gitskiff['files'])
     uri.host = files_uri.host
     uri.scheme = files_uri.scheme
-    get_download_url_with_tmp_token(name: url_encode(self.name), url: uri.to_s, disposition:)
+    get_download_url_with_tmp_token(name: url_encode(self.name), url: uri.to_s, disposition:, expires_in: DOWNLOAD_URL_EXPIRES)
   end
 
   def authorize_download_file?(user, team = nil)

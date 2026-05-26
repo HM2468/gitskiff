@@ -10,3 +10,7 @@ sso_schedule_work:
   cron: "0 23 * * *"
   class: "SsoScheduleWork"
   queue: schedule
+clean_orphan_attach_files:
+  cron: "0 3 * * *"
+  class: "CleanOrphanAttachFilesWorker"
+  queue: common

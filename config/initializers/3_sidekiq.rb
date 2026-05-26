@@ -56,6 +56,14 @@ end
 
 schedule_file = Rails.root.join('config/sidekiq_cron.yml')
 
+Sidekiq.configure_server do |config|
+  config.on(:startup) do
+    if schedule_file.exist?
+      Sidekiq::Cron::Job.load_from_hash(YAML.load_file(schedule_file))
+    end
+  end
+end
+
 module RequestStore
   module Sidekiq
     class ServerMiddleware
