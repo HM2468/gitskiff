@@ -84,8 +84,6 @@ class AttachFile < ActiveRecord::Base
     create_ticket_operate_log(:delete)
   end
 
-  after_commit :push_ticket_changeset_v1
-
   # @param action in [:upload, :delete]
   def create_ticket_operate_log(action)
     if attachable_type == 'Ticket' && attachable.blank?
@@ -248,11 +246,7 @@ class AttachFile < ActiveRecord::Base
   DOWNLOAD_URL_EXPIRES = 300 # 5 minutes — short-lived to prevent link sharing
 
   def download_url(disposition = 'attachment')
-    uri = Addressable::URI.parse(self.url)
-    files_uri = URI(Settings.gitskiff['files'])
-    uri.host = files_uri.host
-    uri.scheme = files_uri.scheme
-    get_download_url_with_tmp_token(name: url_encode(self.name), url: uri.to_s, disposition:, expires_in: DOWNLOAD_URL_EXPIRES)
+    get_download_url_with_tmp_token(name: self.name, url: self.url, disposition:, expires_in: DOWNLOAD_URL_EXPIRES)
   end
 
   def authorize_download_file?(user, team = nil)

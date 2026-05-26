@@ -23,8 +23,6 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
 
     Repo.skip_callback(:commit, :after, :on_repo_commit)
     Release.skip_callback(:commit, :after, :expire_latest_release_key)
-    AttachFile.define_method(:push_ticket_changeset_v1) { nil } unless AttachFile.method_defined?(:push_ticket_changeset_v1)
-
     Event.define_singleton_method(:create_ref_event)      { |*_| nil }
     Event.define_singleton_method(:update_ref_event_data) { |*_| nil }
     NotificationWorker.define_singleton_method(:perform_async) { |*_| nil }

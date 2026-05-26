@@ -23,7 +23,10 @@ class Release < ActiveRecord::Base
   belongs_to :repo
   belongs_to :author, class_name: 'User'
 
-  has_many :attach_files, as: :attachable, dependent: :destroy
+  has_many :attach_files, as: :attachable, dependent: :nullify
+
+  before_destroy  :collect_attach_files_for_cleanup
+  after_commit    :enqueue_attach_files_cleanup, on: :destroy
   has_many :content_reviews, as: :reviewable
   belongs_to :zip_attach_file,    class_name: 'AttachFile', optional: true
   belongs_to :tar_gz_attach_file, class_name: 'AttachFile', optional: true
@@ -82,5 +85,16 @@ class Release < ActiveRecord::Base
 
   def expire_latest_release_key
     Rails.cache.delete(CacheKey.latest_release(repo_id))
+  end
+
+  def collect_attach_files_for_cleanup
+    afs = attach_files.where.not(remote_file_name: [nil, ''])
+    @cleanup_attach_ids          = afs.pluck(:id)
+    @cleanup_attach_remote_names = afs.pluck(:remote_file_name)
+  end
+
+  def enqueue_attach_files_cleanup
+    return if @cleanup_attach_ids.blank?
+    DestroyAttachFilesWorker.perform_async(@cleanup_attach_ids, @cleanup_attach_remote_names)
   end
 end

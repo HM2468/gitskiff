@@ -17,11 +17,6 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     # We only suppress the named one that hits Redis cache key lookup.
     Release.skip_callback(:commit, :after, :expire_latest_release_key)
 
-    # push_ticket_changeset_v1 is registered as after_commit on AttachFile but has
-    # no implementation. Patch the method onto the class so the callback doesn't
-    # raise NoMethodError when attach files are created/updated.
-    AttachFile.define_method(:push_ticket_changeset_v1) { nil } unless AttachFile.method_defined?(:push_ticket_changeset_v1)
-
     @user = User.create!(
       username:              "svc_user_#{SecureRandom.hex(4)}",
       email:                 "svc_#{SecureRandom.hex(4)}@example.com",
