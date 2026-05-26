@@ -613,6 +613,11 @@ en:
       commit_message_placeholder: "Update %{file}"
       commit_message_hint: An optional description of the changes you made.
       update_success: File updated successfully.
+      create_success: File created successfully.
+      filename_placeholder: Enter file name
+      filename_hint: "Tip: type / to create in a new folder"
+      commit_message_placeholder_new: Create new file
+      target_branch: Target branch
       raw: Raw
       view_raw: View raw file
       unsupported: Cannot preview this file type

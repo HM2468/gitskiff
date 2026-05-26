@@ -1,7 +1,29 @@
 # frozen_string_literal: true
 
 class BlobsController < RepoResourceController
-  before_action :load_blob_params
+  before_action :load_blob_params, except: [:new, :create]
+  before_action :require_write_access, only: [:new, :create]
+
+  # GET /:owner/:repo_path/new_file
+  def new
+    @ref = params[:ref].presence || @repo.default_branch
+  end
+
+  # POST /:owner/:repo_path/files
+  def create
+    result = Filex::CreateService.new(@repo, current_user, create_params).execute
+    if result[:status] == :success
+      commit_sha = result[:result]
+      blob_sha   = @repo.repository.blob_at(commit_sha, create_params[:file_path])&.id || commit_sha
+      redirect_to repo_blob_path(params[:owner], params[:repo_path], blob_sha,
+                                 ref: create_params[:branch_name], path: create_params[:file_path]),
+                  notice: t('repos.blob.create_success')
+    else
+      @ref = create_params[:branch_name].presence || @repo.default_branch
+      flash.now[:alert] = result[:message]
+      render :new, status: :unprocessable_entity
+    end
+  end
 
   # GET /:owner/:repo_path/blob/:blob_id
   def show
@@ -101,6 +123,15 @@ class BlobsController < RepoResourceController
     @blob_path = params[:path].presence
   end
 
+  def create_params
+    {
+      file_path:      params[:file_path],
+      file_content:   params[:file_content].to_s.gsub("\r\n", "\n"),
+      commit_message: params[:commit_message],
+      branch_name:    params[:branch_name],
+    }
+  end
+
   def update_params
     content = normalize_line_endings(params[:file_content].to_s)
     {
@@ -110,6 +141,10 @@ class BlobsController < RepoResourceController
       last_commit_sha: params[:last_commit_sha],
       branch_name:     params[:branch_name],
     }
+  end
+
+  def require_write_access
+    render_403 unless can?(current_user, :push_code, @repo)
   end
 
   # Match the original file's line ending style.

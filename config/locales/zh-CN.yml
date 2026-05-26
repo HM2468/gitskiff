@@ -613,6 +613,11 @@ zh-CN:
       commit_message_placeholder: "更新 %{file}"
       commit_message_hint: 可选，描述此次修改的内容。
       update_success: 文件更新成功。
+      create_success: 文件创建成功。
+      filename_placeholder: 输入文件名称
+      filename_hint: 提示：输入 / 可以将文件创建到新文件夹下
+      commit_message_placeholder_new: 新建文件
+      target_branch: 目标分支
       raw: 原始文件
       view_raw: 查看原始文件
       unsupported: 无法预览此文件类型
