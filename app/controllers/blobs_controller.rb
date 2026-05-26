@@ -27,9 +27,9 @@ class BlobsController < RepoResourceController
 
     actions = files.map do |file|
       {
-        action:       :create,
-        file_path:    file.original_filename,
-        file_content: file.read,
+        action:    :create,
+        file_path: file.original_filename,
+        content:   file.read,
       }
     end
 
