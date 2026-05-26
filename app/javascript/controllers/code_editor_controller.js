@@ -287,7 +287,9 @@ export default class extends Controller {
     this._setTabActive(this.previewTabTarget, true)
 
     const content  = this._view ? this._view.state.doc.toString() : this.inputTarget.value
-    const filename = this.element.dataset.codeEditorFilenameValue || ""
+    const filename = this.filenameValue ||
+                     document.querySelector("input[name='file_path']")?.value ||
+                     this.element.dataset.codeEditorFilenameValue || ""
     this.previewPaneTarget.innerHTML = '<span class="text-gray-400 text-sm px-4 py-3 block">Loading…</span>'
 
     try {

@@ -22,10 +22,11 @@ root to: 'home#index'
   get '/401', to: 'home#error_401'
   get '/400', to: 'home#error_400'
 
-  get  '/images/*filepath',        to: 'images#download',  format: false
+  get  '/images/*filepath',       to: 'images#download',  format: false
   get  '/login/account-confirm',  to: 'profiles#account_confirm'
 
-  post 'm/markdown_preview'      => 'markdown_preview#index'
+  post 'preview/markdown'        => 'preview#markdown',     as: :markdown_preview
+  post 'preview/editor'          => 'preview#editor',       as: :editor_preview
 
   resources :keys, only: [ :create, :show, :destroy ]
   patch '/locale', to: 'locales#update', as: :update_locale
