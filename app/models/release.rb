@@ -24,13 +24,9 @@ class Release < ActiveRecord::Base
   belongs_to :author, class_name: 'User'
 
   has_many :attach_files, as: :attachable, dependent: :nullify
-
-  before_destroy  :collect_attach_files_for_cleanup
-  after_commit    :enqueue_attach_files_cleanup, on: :destroy
   has_many :content_reviews, as: :reviewable
   belongs_to :zip_attach_file,    class_name: 'AttachFile', optional: true
   belongs_to :tar_gz_attach_file, class_name: 'AttachFile', optional: true
-  # has_one  :team, through: :repo, source: :team
 
   delegate :team, to: :repo, allow_nil: true
   delegate :namespace, to: :repo
@@ -43,6 +39,8 @@ class Release < ActiveRecord::Base
   validates :ref, presence: true
   validates :description, presence: true
 
+  before_destroy  :collect_attach_files_for_cleanup
+  after_commit    :enqueue_attach_files_cleanup, on: :destroy
   after_commit do
     if self.send(:transaction_include_any_action?, [ :create ])
       NotificationWorker.perform_async(:repo, action: :release, actor: author.id, repo: repo.id, target_id: self.id, target_type: self.class.name)
