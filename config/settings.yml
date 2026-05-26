@@ -116,7 +116,7 @@ development: &development
     secret_key: <%= ENV['MINIO_SECRET_KEY'] %>
     region: <%= ENV.fetch('MINIO_REGION', 'us-east-1') %>
     buckets:
-      attach: 'gitskiff-attach'
+      attach: 'gitskiff-attachments'
       code: 'gitskiff-code'
       lfs: 'gitskiff-lfs'
       images: 'gitskiff-images'

@@ -131,12 +131,7 @@ class AttachFile < ActiveRecord::Base
 
   def size_limit
     if repo && repo.team_id == 0
-      if repo.recomm?
-        errors.add(:size, ('Exceeded recommended project attachment quota: %{size_helper_recomm_max_space}' % { size_helper_recomm_max_space: size_helper(RECOMM_MAX_SPACE) })) if repo.attach_files.sum(:size) + size > RECOMM_MAX_SPACE
-      else
-        errors.add(:size, ('Exceeded repository attachment quota: %{size_helper_max_space}' % { size_helper_max_space: size_helper(MAX_SPACE) })) if repo.attach_files.sum(:size) + size > MAX_SPACE
-      end
-
+      errors.add(:size, ('Exceeded repository attachment quota: %{size_helper_max_space}' % { size_helper_max_space: size_helper(MAX_SPACE) })) if repo.attach_files.sum(:size) + size > MAX_SPACE
       errors.add(:size, ('Exceeded limit: %{size_helper_max_size}' % { size_helper_max_size: size_helper(MAX_SIZE) })) if size > MAX_SIZE
     elsif size > MAX_SIZE
       errors.add(:size, ('Exceeded limit: %{size_helper_max_size}' % { size_helper_max_size: size_helper(MAX_SIZE) }))

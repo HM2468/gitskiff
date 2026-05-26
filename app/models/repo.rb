@@ -616,11 +616,11 @@ class Repo < ActiveRecord::Base
   end
 
   def can_add_attach?
-    recomm? || in_team? || (repo_category_tags.present?)
+    in_team? || repo_category_tags.present?
   end
 
   def special?
-    recomm? || repo_category_tags.present?
+    repo_category_tags.present?
   end
 
   def too_big?
@@ -2651,7 +2651,7 @@ class Repo < ActiveRecord::Base
     begin
       now_version = RepoRadar.maximum(:version).to_i
       return if RepoRadar.find_by(repo_id: self.id, version: now_version)
-      if (self.recomm? || self.category_id != 0) && self.root_id.blank? && self.visibility_public?
+      if self.category_id != 0 && self.root_id.blank? && self.visibility_public?
         url = "#{Settings.repo_exponent.updated_host}/caculate?token=#{Settings.repo_exponent.token}&repo_id=#{self.id}"
         res = RestClient::Request.execute(method: :get, url:, timeout: 5.seconds)
         AddRepoRadarWorker.perform_in(1800.second, self.id)

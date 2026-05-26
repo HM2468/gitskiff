@@ -36,7 +36,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       path:         "test-repo-#{SecureRandom.hex(4)}",
       namespace_id: ns.id,
       creator_id:   @user.id,
-      public:       Repo::PUBLIC
+      visibility:   Repo::PUBLIC
     )
 
     stub_gitaly
@@ -86,11 +86,13 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   def stub_minio_available
-    MinioClient.define_singleton_method(:new) { build_minio_stub(available: true) }
+    stub = build_minio_stub(available: true)
+    MinioClient.define_singleton_method(:new) { stub }
   end
 
   def stub_minio_unavailable
-    MinioClient.define_singleton_method(:new) { build_minio_stub(available: false) }
+    stub = build_minio_stub(available: false)
+    MinioClient.define_singleton_method(:new) { stub }
   end
 
   def build_minio_stub(available:)
@@ -137,6 +139,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   # Builds an AttachFile owned by @user with no attachable (pre-upload state).
+  # attachable_type: 'Release' is required to pass repo_or_team_limit validation
+  # on repos that are not in a team and have no category tags.
   def orphan_attach_file(name: "file-#{SecureRandom.hex(4)}.pdf")
     AttachFile.create!(
       name:             name,
@@ -147,7 +151,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       repo_id:          @repo.id,
       team_id:          @repo.team_id,
       user_id:          @user.id,
-      group_name:       'gitskiff-attach'
+      group_name:       'gitskiff-attach',
+      attachable_type:  'Release'
     )
   end
 
@@ -210,7 +215,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       remote_file_name: 'gitskiff-attach/xx/other.pdf',
       url: 'http://minio/other.pdf',
       repo_id: @repo.id, team_id: @repo.team_id,
-      user_id: other.id, group_name: 'gitskiff-attach'
+      user_id: other.id, group_name: 'gitskiff-attach',
+      attachable_type: 'Release'
     )
 
     result = create_service(default_params(attach_id_array: [af.id])).execute
@@ -234,13 +240,15 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   test 'destroys pre-uploaded files when release creation fails' do
     af = orphan_attach_file
 
-    Release.define_singleton_method(:create!) { |*_| raise ActiveRecord::RecordInvalid }
+    # Stub Release#save! (called internally by create!) to raise on the relation.
+    # We patch the instance method so the AR relation path is also intercepted.
+    Release.define_method(:save!) { |*_| raise ActiveRecord::RecordInvalid.new(self) }
     result = create_service(default_params(attach_id_array: [af.id])).execute
 
     assert_equal :error, result[:status]
     assert_not AttachFile.exists?(af.id), 'orphan file should be cleaned up on failure'
   ensure
-    Release.singleton_class.remove_method(:create!) rescue nil
+    Release.remove_method(:save!) rescue nil
   end
 
   # ---------------------------------------------------------------------------
