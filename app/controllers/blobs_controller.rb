@@ -27,7 +27,7 @@ class BlobsController < RepoResourceController
       return
     end
 
-    attach_files = AttachFile.where(id: attach_file_ids, attachable_type: 'GitUpload',
+    attach_files = AttachFile.where(id: attach_file_ids,
                                     user_id: current_user.id, repo_id: @repo.id)
 
     if attach_files.empty?

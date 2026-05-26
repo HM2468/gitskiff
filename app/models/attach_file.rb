@@ -138,7 +138,7 @@ class AttachFile < ActiveRecord::Base
 
   def repo_or_team_limit
     return if attachable_type == 'Release'
-    return if attachable_type == 'GitUpload'
+    return if attachable_type == 'Repo'
     if repo.present?
       errors.add(' ', 'Only team repositories, GVP repositories, and Gitskiff recommended repositories can use the attachment service') if !repo.can_add_attach?
     elsif team.blank?
@@ -276,7 +276,7 @@ class AttachFile < ActiveRecord::Base
   def self.format_attach_file(params = {})
     options = params.dup
     namespace = options[:repo].present? ? options[:repo] : options[:team]
-    attach_type = options[:attach_type].to_s.capitalize if options[:attach_type].present?
+    attach_type = options[:attach_type].to_s if options[:attach_type].present?
     return raise 'upload file or user or namespace is nil' if options[:upload].blank? || options[:user].blank? || namespace.blank?
     if namespace.is_a?(Repo)
       repo_id = namespace.id

@@ -33,7 +33,7 @@ class UploadsController < ApplicationController
       user:        current_user,
       repo:        repo,
       team:        team,
-      attach_type: 'GitUpload'
+      attach_type: 'Repo'
     )
 
     CleanupGitUploadWorker.register(
