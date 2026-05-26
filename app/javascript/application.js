@@ -2,6 +2,26 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 
+// Stick pagination to the bottom of the viewport when page content is shorter than the window.
+function anchorPagination() {
+  const nav = document.querySelector("[data-pagination]")
+  if (!nav) return
+
+  // Reset first so measurements are accurate
+  nav.classList.remove("!fixed", "bottom-4", "left-0", "right-0", "z-10")
+  nav.style.marginTop = ""
+
+  const contentHeight = document.documentElement.scrollHeight
+  const viewportHeight = window.innerHeight
+
+  if (contentHeight <= viewportHeight) {
+    nav.classList.add("!fixed", "bottom-4", "left-0", "right-0", "z-10")
+  }
+}
+
+document.addEventListener("turbo:load", anchorPagination)
+document.addEventListener("turbo:render", anchorPagination)
+
 // Custom confirm dialog — replaces native window.confirm so buttons respect the page locale.
 // message may be a plain string or a JSON string: { title, body } where body may contain HTML.
 Turbo.config.forms.confirm = (message) => {
