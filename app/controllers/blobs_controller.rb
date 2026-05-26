@@ -6,7 +6,7 @@ class BlobsController < RepoResourceController
 
   # GET /:owner/:repo_path/new_file
   def new
-    @ref = params[:ref].presence || @repo.default_branch
+    @ref = @repo.default_branch
   end
 
   # POST /:owner/:repo_path/files

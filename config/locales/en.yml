@@ -655,6 +655,7 @@ en:
       upload_file: Upload file
       branch_switcher:
         switch_title: Switch branches/tags
+        switch_branches_title: Switch branches
         search_placeholder: Find a branch/tag...
     settings:
       nav:

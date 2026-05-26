@@ -1,4 +1,5 @@
-<% title             ||= t('repos.show.branch_switcher.switch_title') %>
+<% tags_enabled        = local_assigns.key?(:tags_enabled) ? tags_enabled : true %>
+<% title             ||= tags_enabled ? t('repos.show.branch_switcher.switch_title') : t('repos.show.branch_switcher.switch_branches_title') %>
 <% search_placeholder ||= t('repos.show.branch_switcher.search_placeholder') %>
 <% url_template       ||= nil %>
 <% trigger_label      ||= nil %>
@@ -7,7 +8,7 @@
 <% align              ||= :left %>  <%# :left or :right — which edge of the trigger the panel aligns to %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"
-     data-ref-selector-tags-url-value="<%= tags_url %>"
+     data-ref-selector-tags-url-value="<%= tags_enabled ? tags_url : '' %>"
      data-ref-selector-current-ref-value="<%= current_ref %>"
      data-ref-selector-default-branch-value="<%= defined?(default_branch) ? default_branch : '' %>"
      data-ref-selector-url-template-value="<%= url_template.to_s %>"
@@ -49,12 +50,14 @@
                class="flex-1 text-sm text-gray-700 placeholder-gray-400 outline-none bg-transparent min-w-0">
       </div>
     </div>
-    <div class="flex border-b border-gray-200">
-      <button type="button" data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
-              class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
-      <button type="button" data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"
-              class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
-    </div>
+    <% if tags_enabled %>
+      <div class="flex border-b border-gray-200">
+        <button type="button" data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
+                class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
+        <button type="button" data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"
+                class="flex-1 py-2 text-sm border-b-2 tab-inactive"></button>
+      </div>
+    <% end %>
     <div class="max-h-64 overflow-y-auto py-1" data-ref-selector-target="list"></div>
   </div>
 </div>

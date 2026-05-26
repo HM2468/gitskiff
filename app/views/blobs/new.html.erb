@@ -1,93 +1,76 @@
 <%# New file page %>
-<% content_for :full_width_main, "1" %>
 
 <%= form_tag repo_create_file_path(params[:owner], params[:repo_path]),
              method: :post, id: "blob-new-form", data: { turbo: false } %>
 
-<div class="flex flex-col h-full" style="min-height: calc(100vh - 56px - 45px);">
+<%# Breadcrumb + filename input + ref selector %>
+<div class="flex items-center gap-1 text-sm mb-4 flex-wrap">
+  <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+     class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
+  <span class="text-gray-400">/</span>
+  <%= render 'shared/ref_selector',
+             branches_url:  repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+             current_ref:   @ref,
+             input_name:    'branch_name',
+             tags_enabled:  false %>
+  <span class="text-gray-400">/</span>
+  <input type="text" name="file_path" form="blob-new-form"
+         class="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 w-52"
+         placeholder="<%= t('repos.blob.filename_placeholder') %>"
+         autofocus>
+  <span class="text-xs text-gray-400 ml-2"><%= t('repos.blob.filename_hint') %></span>
+</div>
 
-  <%# Top bar: breadcrumb + actions %>
-  <div class="flex items-center gap-3 px-6 py-3 bg-white border-b border-gray-200 flex-shrink-0">
+<%# Editor card %>
+<div class="flex flex-col border border-gray-200 rounded-md overflow-hidden mb-4"
+     data-controller="code-editor"
+     data-code-editor-language-value=""
+     data-code-editor-filename-value="">
 
-    <%# Breadcrumb + filename input %>
-    <div class="flex items-center gap-1 text-sm flex-1 min-w-0 flex-wrap">
-      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
-         class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
-      <span class="text-gray-400">/</span>
-      <input type="text" name="file_path" form="blob-new-form"
-             class="border border-gray-300 rounded px-2 py-0.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400 w-52"
-             placeholder="<%= t('repos.blob.filename_placeholder') %>"
-             autofocus>
-      <span class="text-xs text-gray-400 ml-2"><%= t('repos.blob.filename_hint') %></span>
-    </div>
+  <textarea name="file_content" form="blob-new-form"
+            data-code-editor-target="input"
+            style="display:none"></textarea>
 
-    <%# Action buttons %>
-    <div class="flex items-center gap-2 flex-shrink-0">
-      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
-         class="btn btn-md btn-secondary">
-        <%= t('repos.blob.cancel_changes') %>
-      </a>
-      <button type="submit" form="blob-new-form"
-              class="btn btn-md btn-primary">
-        <%= t('repos.blob.commit_changes') %>
-      </button>
-    </div>
+  <%# Editor toolbar %>
+  <div class="flex items-center px-4 py-2 bg-[#f6f8fa] border-b border-gray-200 text-sm">
+    <button type="button"
+            data-code-editor-target="writeTab"
+            data-action="click->code-editor#showWrite"
+            class="px-4 py-2 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] bg-white">
+      <%= t('wikis.editor.tab_write') %>
+    </button>
+    <button type="button"
+            data-code-editor-target="previewTab"
+            data-action="click->code-editor#showPreview"
+            class="px-4 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
+      <%= t('wikis.editor.tab_preview') %>
+    </button>
   </div>
 
-  <%# Main area %>
-  <div class="flex-1 flex flex-col overflow-hidden px-6 py-4 gap-4">
+  <%# CodeMirror mount %>
+  <div class="overflow-auto" data-code-editor-target="editorMount"
+       style="min-height: 400px;"></div>
 
-    <%# Editor card %>
-    <div class="flex flex-col border border-gray-200 rounded-md overflow-hidden flex-1 min-h-0"
-         data-controller="code-editor"
-         data-code-editor-language-value=""
-         data-code-editor-filename-value="">
+  <%# Preview pane %>
+  <div class="hidden overflow-auto bg-white" data-code-editor-target="previewPane"
+       style="min-height: 400px;"></div>
 
-      <textarea name="file_content" form="blob-new-form"
-                data-code-editor-target="input"
-                style="display:none"></textarea>
+</div>
 
-      <%# Editor toolbar %>
-      <div class="flex items-center px-4 py-2 bg-[#f6f8fa] border-b border-gray-200 flex-shrink-0 text-sm">
-        <button type="button"
-                data-code-editor-target="writeTab"
-                data-action="click->code-editor#showWrite"
-                class="px-4 py-2 text-sm font-medium text-gray-900 border-b-2 border-[#fd8c73] bg-white">
-          <%= t('wikis.editor.tab_write') %>
-        </button>
-        <button type="button"
-                data-code-editor-target="previewTab"
-                data-action="click->code-editor#showPreview"
-                class="px-4 py-2 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700">
-          <%= t('wikis.editor.tab_preview') %>
-        </button>
-      </div>
-
-      <%# CodeMirror mount %>
-      <div class="flex-1 overflow-auto" data-code-editor-target="editorMount"
-           style="min-height: 400px;"></div>
-
-      <%# Preview pane %>
-      <div class="hidden flex-1 overflow-auto bg-white" data-code-editor-target="previewPane"
-           style="min-height: 400px;"></div>
-
-    </div>
-
-    <%# Commit message card %>
-    <div class="border border-gray-200 rounded-md bg-white px-5 py-4 flex flex-col gap-3 flex-shrink-0">
-      <div class="flex flex-col gap-1">
-        <label class="form-label"><%= t('repos.blob.commit_message') %></label>
-        <input type="text" name="commit_message" form="blob-new-form"
-               class="form-input"
-               placeholder="<%= t('repos.blob.commit_message_placeholder_new') %>">
-      </div>
-      <div class="flex flex-col gap-1">
-        <label class="form-label"><%= t('repos.blob.target_branch') %></label>
-        <input type="text" name="branch_name" form="blob-new-form"
-               class="form-input w-64"
-               value="<%= @ref %>">
-      </div>
-    </div>
-
+<%# Commit message card %>
+<div class="border border-gray-200 rounded-md bg-white px-5 py-4 flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <label class="form-label"><%= t('repos.blob.commit_message') %></label>
+    <input type="text" name="commit_message" form="blob-new-form"
+           class="form-input"
+           placeholder="<%= t('repos.blob.commit_message_placeholder_new') %>">
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="submit" form="blob-new-form" class="btn btn-md btn-primary">
+      <%= t('repos.blob.commit_changes') %>
+    </button>
+    <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">
+      <%= t('repos.blob.cancel_changes') %>
+    </a>
   </div>
 </div>

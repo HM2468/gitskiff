@@ -655,6 +655,7 @@ zh-CN:
       upload_file: 上传文件
       branch_switcher:
         switch_title: 切换分支/标签
+        switch_branches_title: 切换分支
         search_placeholder: 搜索分支/标签…
     settings:
       nav:
