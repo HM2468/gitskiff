@@ -21,28 +21,9 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
   def setup
     skip 'MinIO unavailable' unless MinioClient.new.available?
 
-    Repo.skip_callback(:commit, :after, :on_repo_commit)
-    Release.skip_callback(:commit, :after, :expire_latest_release_key)
-    Event.define_singleton_method(:create_ref_event)      { |*_| nil }
-    Event.define_singleton_method(:update_ref_event_data) { |*_| nil }
-    NotificationWorker.define_singleton_method(:perform_async) { |*_| nil }
-
-    @user = User.create!(
-      username:              "integ_#{SecureRandom.hex(4)}",
-      email:                 "integ_#{SecureRandom.hex(4)}@example.com",
-      password:              'password123',
-      password_confirmation: 'password123',
-      name:                  'Integration User'
-    )
-
-    ns = @user.namespace
-    @repo = Repo.create!(
-      name:         "integ-repo-#{SecureRandom.hex(4)}",
-      path:         "integ-repo-#{SecureRandom.hex(4)}",
-      namespace_id: ns.id,
-      creator_id:   @user.id,
-      visibility:   Repo::PUBLIC
-    )
+    setup_release_test_context
+    stub_event_class
+    stub_notification_worker
 
     # Override disk_path + storages so Gitaly resolves to the real git repo on disk.
     # This bypasses the hashed-path after_create without triggering callbacks.
@@ -52,21 +33,11 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
   end
 
   def teardown
-    Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
-
-    [:create_ref_event, :update_ref_event_data].each do |m|
-      Event.singleton_class.remove_method(m) rescue nil
-    end
-    NotificationWorker.singleton_class.remove_method(:perform_async) rescue nil
-
-    if @repo
-      AttachFile.where(repo_id: @repo.id).each(&:delete)
-      Release.where(repo_id: @repo.id).each(&:delete)
-      @repo.delete
-    end
+    restore_singleton_method(Event,               :create_ref_event)
+    restore_singleton_method(Event,               :update_ref_event_data)
+    restore_singleton_method(NotificationWorker,  :perform_async)
     @user&.namespace&.delete
-    @user&.delete
+    teardown_release_test_context
   end
 
   test 'ReleaseArchiveWorker uploads zip and tar.gz to MinIO gitskiff-code bucket' do

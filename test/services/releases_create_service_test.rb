@@ -8,32 +8,10 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   # ---------------------------------------------------------------------------
 
   def setup
-    # Suppress callbacks that need Redis / Gitaly / full request context.
-    Repo.skip_callback(:commit, :after, :on_repo_commit)
-
-    # Release has two after_commit blocks; skip the ones that hit external services.
-    # The anonymous block (NotificationWorker + expire_release_count_cache) stays
-    # because expire_release_count_cache only touches Rails.cache — harmless in test.
-    # We only suppress the named one that hits Redis cache key lookup.
-    Release.skip_callback(:commit, :after, :expire_latest_release_key)
-
-    @user = User.create!(
-      username:              "svc_user_#{SecureRandom.hex(4)}",
-      email:                 "svc_#{SecureRandom.hex(4)}@example.com",
-      password:              'password123',
-      password_confirmation: 'password123',
-      name:                  'Service User'
-    )
-
-    ns = @user.namespace
-    @repo = Repo.create!(
-      name:         "test-repo-#{SecureRandom.hex(4)}",
-      path:         "test-repo-#{SecureRandom.hex(4)}",
-      namespace_id: ns.id,
-      creator_id:   @user.id,
-      visibility:   Repo::PUBLIC
-    )
-
+    setup_release_test_context
+    # The anonymous after_commit block (NotificationWorker + expire_release_count_cache)
+    # stays because expire_release_count_cache only touches Rails.cache — harmless in test.
+    # We only suppress the named callback that hits the Redis cache key lookup.
     stub_gitaly
     stub_event_class
     stub_workers
@@ -41,19 +19,12 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   def teardown
-    Repo.set_callback(:commit, :after, :on_repo_commit)
-    Release.set_callback(:commit, :after, :expire_latest_release_key)
-
-    restore_singleton_method(Event,               :create_ref_event)
-    restore_singleton_method(Event,               :update_ref_event_data)
-    restore_singleton_method(NotificationWorker,  :perform_async)
+    restore_singleton_method(Event,                :create_ref_event)
+    restore_singleton_method(Event,                :update_ref_event_data)
+    restore_singleton_method(NotificationWorker,   :perform_async)
     restore_singleton_method(ReleaseArchiveWorker, :perform_async)
     restore_singleton_method(MinioClient,          :new)
-
-    AttachFile.where(repo_id: @repo.id).each(&:delete)
-    Release.where(repo_id: @repo.id).each(&:delete)
-    @repo&.delete
-    @user&.delete
+    teardown_release_test_context
   end
 
   # ---------------------------------------------------------------------------
@@ -70,14 +41,9 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     @repo.repository.define_singleton_method(:tag_names)    { [] }
   end
 
-  def stub_event_class
-    Event.define_singleton_method(:create_ref_event)    { |*_| nil }
-    Event.define_singleton_method(:update_ref_event_data) { |*_| nil }
-  end
-
   def stub_workers
-    NotificationWorker.define_singleton_method(:perform_async)   { |*_| nil }
-    ReleaseArchiveWorker.define_singleton_method(:perform_async)  { |*_| nil }
+    stub_notification_worker
+    ReleaseArchiveWorker.define_singleton_method(:perform_async) { |*_| nil }
   end
 
   def stub_minio_available
@@ -102,14 +68,6 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     m.define_singleton_method(:delete)        { |*_| true }
     m.define_singleton_method(:presigned_url) { |*_| 'http://minio/presigned' }
     m
-  end
-
-  # Removes a singleton method added during a test, ignoring NameError if it
-  # was never added (e.g. the test was skipped or never reached that stub).
-  def restore_singleton_method(klass, method_name)
-    klass.singleton_class.remove_method(method_name)
-  rescue NameError
-    nil
   end
 
   # ---------------------------------------------------------------------------
