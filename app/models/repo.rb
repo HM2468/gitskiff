@@ -530,7 +530,7 @@ class Repo < ActiveRecord::Base
   end
 
   def concurrence_quota
-    5
+    ENV.fetch('REPO_CONCURRENCY_QUOTA', 5).to_i
   end
 
   def send_public_application(creator)
@@ -675,15 +675,6 @@ class Repo < ActiveRecord::Base
   def send_move_instructions
     self.users_repos.each do |member|
       Notify.delay.repo_was_moved(member.id)
-    end
-  end
-
-  def create_or_update_forced_synchronization(args)
-    return unless args.present?
-    if sync_pro = ForcedSynchronization.find_by_repo_id(id)
-      sync_pro.update(args)
-    else
-      create_forced_synchronization(args)
     end
   end
 
