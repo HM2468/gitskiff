@@ -32,6 +32,11 @@ class RepoPullRequestsController < RepoResourceController
     head :no_content
   end
 
+  # GET /:owner/:repo_path/pull/:iid
+  def show
+    @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
+  end
+
   # POST /:owner/:repo_path/pull
   def create
     result = PullRequests::CreateService.new(
@@ -81,10 +86,15 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def pull_request_params
-    p = params.require(:pull_request).permit(
+    nested = params.fetch(:pull_request, {}).permit(
       :title, :body, :source_branch, :target_branch,
       :draft, :prune_branch, :close_related_ticket
     ).to_h.symbolize_keys
+
+    # title and options may arrive at the top level when form_with uses url: without model:
+    top_level = params.permit(:title, :draft, :prune_branch, :close_related_ticket).to_h.symbolize_keys
+
+    p = top_level.merge(nested)
     p[:source_repo] = @repo.id
     p
   end

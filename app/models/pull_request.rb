@@ -850,9 +850,9 @@ class PullRequest < ActiveRecord::Base
 
     elsif type == OperateLog::PUSH || type == OperateLog::FORCE_PUSH || type == OperateLog::REOPENED_ACTION || type == OperateLog::CHANGE_TARGET_BRANCH_STR
       comment_arr = []
-      comment_arr << 'uncheck' if check_state == PASS_STATE
-      comment_arr << 'untest' if test_state == PASS_STATE
-      comment_arr << 'unapireview' if api_review_state == PASS_STATE
+      comment_arr << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
+      comment_arr << 'untest' if PullRequest.test_states[test_state] == PASS_STATE
+      comment_arr << 'unapireview' if PullRequest.api_review_states[api_review_state] == PASS_STATE
       comment = comment_arr.join('_')
     elsif type == OperateLog::MERGED_ACTION
       comment = merge_by_things
@@ -1036,7 +1036,7 @@ class PullRequest < ActiveRecord::Base
   def update_repo_pr_statistic
     return if destroyed_by_association.present?
 
-    pstat = RepoPrStatistic.find_or_initialize_by(repo_id:)
+    pstat = RepoPrStatistic.find_or_create_by!(repo_id:)
 
     if transaction_include_any_action?([ :create ])
       case state
