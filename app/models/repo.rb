@@ -348,7 +348,6 @@ class Repo < ActiveRecord::Base
   REPO_TO = {
     'PERSON' => 'REPO_TO_PERSON',
     'MEMBER' => 'REPO_TO_MEMBER',
-    'REPO_GROUP' => 'REPO_TO_REPO_GROUP',
     'GROUP' => 'REPO_TO_GROUP',
     'TEAM' => 'REPO_TO_TEAM'
   }.freeze
