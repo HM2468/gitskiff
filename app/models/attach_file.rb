@@ -337,7 +337,7 @@ class AttachFile < ActiveRecord::Base
 
     attach_file.update!(
       group_name: res[:group_name],
-      remote_file_name: "#{res[:file_blob_id]}.#{res[:extension]}",
+      remote_file_name: "#{res[:group_name]}/#{res[:id]}",
       url: res[:url]
     )
     attach_file
