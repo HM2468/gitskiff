@@ -88,7 +88,6 @@ module RepoGitRepository
 
     clean_readonly_items
 
-    self.block = 'unblock'
     self.save
 
     releases.destroy_all

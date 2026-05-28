@@ -4,18 +4,8 @@ class RepoResourceController < ApplicationController
   before_action :load_repo
   before_action :load_repository
   after_action  :release_resource
-  before_action :check_block
   before_action :check_content_review
   before_action :set_repo_nav_counts
-
-  def check_block
-    return unless @repo.present? && @repo.block? && !current_user.try(:is_admin?)
-    if !can?(current_user, :is_team_member, @repo)
-      render_403
-    else
-      render_blocked_repo
-    end
-  end
 
   def release_resource
     @repo&.close_repo
@@ -50,10 +40,6 @@ class RepoResourceController < ApplicationController
     return if @repo.visibility_public?
     return if logged_in?
     render_403
-  end
-
-  def render_blocked_repo
-    render plain: 'This repository has been blocked.', status: :forbidden
   end
 
   def can_push_to_branch?(branch_name)

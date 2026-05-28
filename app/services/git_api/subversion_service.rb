@@ -40,7 +40,6 @@ module GitApi
 
     def validate_subject!
       raise_error!(MSG_REPO_NOT_FOUND) if subject.nil?
-      raise_error!(MSG_REPO_BLOCKED) if subject.try(:block?)
     end
 
     def validate_team!

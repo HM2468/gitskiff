@@ -19,8 +19,6 @@ module GitApi
     STATUS_ACCESS_DENIED = 4
     # 400
     STATUS_BAD_REQUEST = 12
-    # 423
-    STATUS_REPO_BLOCKED = 15
     # 451
     STATUS_REPO_INVISIBLE = 16
     # 301
@@ -34,7 +32,6 @@ module GitApi
     MSG_NOT_FOUND = '404 not found!'
     MSG_WIKI_NOT_ENABLED = 'wiki not enabled!'
     MSG_REPO_NOT_FOUND = 'Repository not found'
-    MSG_REPO_BLOCKED = 'The Repository has been blocked'
     MSG_UNAUTHORIZED = 'Unauthorized'
     MSG_PUBLIC_KEY_NOT_FOUND = 'Public key not found'
     MSG_BAD_ACTION = 'Disallowed action'

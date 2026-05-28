@@ -1,7 +1,5 @@
 class RepoPolicy < ApplicationPolicy
-  per_interrupt :creator_block!, false
   per_interrupt :is_admin!, true, except: [ :is_team_member!, :push_code!, :merge_pull_request! ]
-  per_interrupt :repo_block!, false, except: [ :read!, :destroy!, :unblock!, :is_team_member! ]
   attr_reader :user, :repo
 
   include RepoConcerns::Ticket
@@ -201,13 +199,7 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def change_namespace!
-    repo_block!
     destroy!
-  end
-
-  def unblock!
-    block_without_toobig!
-    base_setting!
   end
 
   def setting!
@@ -365,33 +357,10 @@ class RepoPolicy < ApplicationPolicy
     false
   end
 
-  def repo_block!
-    if @repo.block?
-      raise Pundit::NotAuthorizedError, 'The repository has been blocked and you cannot access it'
-    else
-      true
-    end
-  end
-
-  def block_without_toobig!
-    if @repo.block? && !@repo.too_big?
-      raise Pundit::NotAuthorizedError.new(@repo.block_desc)
-    else
-      true
-    end
-  end
-
   def is_owner!
     @repo.owner == @user
   end
 
-  def creator_block!
-    if @repo.creator.block?
-      raise Pundit::NotAuthorizedError.new('The repository creator has been blocked and you cannot access this repository')
-    else
-      true
-    end
-  end
 
   def group
     return nil unless @repo.present?

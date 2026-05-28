@@ -106,7 +106,6 @@ class Repo < ActiveRecord::Base
   include RepoBranches
   include RepoFork
   include RepoMembership
-  include RepoBlock
   include RepoImport
   include RepoSizeStats
   include RepoGitGc
@@ -129,7 +128,7 @@ class Repo < ActiveRecord::Base
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
 
-  attr_accessor :ban_blocked_notify, :destroyed_without
+  attr_accessor :destroyed_without
 
   attr_accessor :model, :new_way
 
@@ -265,7 +264,6 @@ class Repo < ActiveRecord::Base
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { joins(:users_repos).where('"users_repos".user_id = ?', user) }
   scope :public_only, -> { where(visibility: PUBLIC) }
-  scope :unblock, -> { where(block: 'unblock') }
   scope :template_enabled, -> { where(template_enabled: true) }
   scope :internal_only, -> { where(visibility: INTERNAL).where('repos.parent_id > -1') }
   scope :public_or_internal_only, -> { where(visibility: [ PUBLIC, INTERNAL ]).where('repos.parent_id > -1') }
@@ -286,14 +284,13 @@ class Repo < ActiveRecord::Base
   scope :with_0_or_5_contributors, -> { joins(:repo_info).where('contributors_count = 0 or contributors_count >= 5') }
   scope :public_and_team_internal, ->(team_id) { where('team_id = ? and visibility = ? or visibility = ?', team_id, INTERNAL, PUBLIC) }
   scope :public_and_team_all, ->(team_id) { where('team_id = ? or visibility = ?', team_id, PUBLIC) }
-  scope :block_repos, -> { where("block <> 'unblock'") }
   scope :belong_to_team, -> { where('team_id != 0') }
   scope :without_team, -> { where(team_id: 0) }
   scope :in_team, ->(team_id) { where(team_id:) }
 
   scope :started, -> { where(status: START) }
   scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
-  scope :explore_topic_repo, ->(ident) { joins(:repo_labels).uniq.where(repo_labels: { block: 'unblock', ident: }) }
+  scope :explore_topic_repo, ->(ident) { joins(:repo_labels).uniq.where(repo_labels: { ident: }) }
   scope :not_belong_any_project, -> do
     joins('LEFT JOIN "project_repo_refs" ON "project_repo_refs"."repo_id" = "repos"."id"')
       .where(project_repo_refs: { id: nil })
@@ -326,8 +323,6 @@ class Repo < ActiveRecord::Base
   DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]
   DENIED_POSTFIX = %w[.git .wiki .code .team]
   REPO_DESCRIPTION_MIN_LEN = 10
-  BLOCK_PUSH_LIMIT = 4
-  BLOCK_PUSH_KEY = 'BLOCK_PUSH_KEY'.freeze
   REPO_TO = {
     'PERSON' => 'REPO_TO_PERSON',
     'MEMBER' => 'REPO_TO_MEMBER',
@@ -784,7 +779,7 @@ class Repo < ActiveRecord::Base
   end
 
   def search_code_commits_record(commits)
-    return if !self.visibility_public? || self.fork? || self.block?
+    return if !self.visibility_public? || self.fork?
     commits.reverse().each do |commit|
       RepoChangeRecord.create(
         action: RepoChangeRecord::UNDEIFIN_RECORD, repo_id: self.id,

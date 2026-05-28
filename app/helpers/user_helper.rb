@@ -69,8 +69,8 @@ module UserHelper
       starred: 0,
       watched: 0
     } unless user.is_a?(User)
-    stared_repos = user.stared_repos.unblock
-    watched_repos = user.watched_repos.unblock
+    stared_repos = user.stared_repos
+    watched_repos = user.watched_repos
     is_authorized = authorized_user?(user)
     stared_repos = stared_repos.public_only unless is_authorized
     watched_repos = watched_repos.public_only unless is_authorized

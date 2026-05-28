@@ -96,7 +96,6 @@ module GitApi
 
     # after auth
     def validate_subject_extend!
-      raise_error!("The Repository has been blocked. see: https://#{Settings.gitskiff.host}/#{@pwn}") if subject.try(:block?)
       return unless subject.is_a?(Repo) && push?
       raise_error!("The Repository is garbage collecting, please wait a moment. see: https://#{Settings.gitskiff.host}/#{@pwn}/settings#git-gc") if subject&.try(:git_gc_locked?)
     end

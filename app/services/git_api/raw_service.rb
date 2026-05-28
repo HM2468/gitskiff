@@ -35,8 +35,6 @@ module GitApi
     def validate_repo!
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.nil?
       raise_error!(MSG_RAW_ONLY_REPO) unless subject.is_a?(Repo)
-      return if @user&.shumei_content_admin?
-      raise_error!("The Repository has been blocked. see: https://#{Settings.gitskiff.host}/#{@pwn}", STATUS_REPO_BLOCKED) if subject.block?
     end
 
     def validate_ref_with_path!
