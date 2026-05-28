@@ -37,13 +37,13 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     post   'files',                             to: 'blobs#create',                  as: :repo_create_file
     get    'upload_files',                      to: 'blobs#upload',                  as: :repo_upload_files
     post   'upload_files',                      to: 'blobs#commit_upload',           as: :repo_commit_upload
-    get    'blob/:blob_id',                     to: 'blobs#show',                    as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get    'blob/:blob_id/edit',                to: 'blobs#edit',                    as: :repo_blob_edit,     constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    post   'blob/:blob_id/preview',             to: 'blobs#preview',                 as: :repo_blob_preview,  constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    patch  'blob/:blob_id',                     to: 'blobs#update',                  as: :repo_blob_update,   constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'blob/:blob_id',                     to: 'blobs#show',                    as: :repo_blob,               constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'blob/:blob_id/edit',                to: 'blobs#edit',                    as: :repo_blob_edit,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    post   'blob/:blob_id/preview',             to: 'blobs#preview',                 as: :repo_blob_preview,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    patch  'blob/:blob_id',                     to: 'blobs#update',                  as: :repo_blob_update,        constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'branches',                          to: 'branches#index',                as: :repo_branches
     post   'branches',                          to: 'branches#create',               as: :repo_create_branch
-    delete 'branches/:branch_name',             to: 'branches#destroy',              as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
+    delete 'branches/:branch_name',             to: 'branches#destroy',              as: :repo_delete_branch,      constraints: { branch_name: /[^\/]+/ }
     get    'tags',                              to: 'tags#index',                    as: :repo_tags
     post   'tags',                              to: 'tags#create',                   as: :repo_create_tag
     delete 'tags/:tag_name',                    to: 'tags#destroy',                  as: :repo_delete_tag,         constraints: { tag_name: /[^\/]+/ }
