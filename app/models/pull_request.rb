@@ -439,14 +439,6 @@ class PullRequest < ActiveRecord::Base
     self.review_strategy == ::PrReviewRule::SCORE
   end
 
-  def source_branch
-    super
-  end
-
-  def title
-    super()
-  end
-
   def check_runs
     return @check_runs if defined?(@check_runs)
 
@@ -469,30 +461,28 @@ class PullRequest < ActiveRecord::Base
     check_runs.any? { |check| check.strict && !check.passed? }
   end
 
-  %w[body].each do |method|
-    define_method method do
-      eval("@#{method} ||= pull_request_info.try('#{method}')")
-    end
+  def body
+    @body ||= pull_request_info.try(:body)
+  end
 
-    define_method "#{method}_from_lite_info" do
-      eval("@#{method}_from_lite_info ||= lite_pull_request_info.try('#{method}')")
-    end
+  def body_from_lite_info
+    @body_from_lite_info ||= lite_pull_request_info.try(:body)
+  end
 
-    define_method "#{method}_before_type_cast" do
-      pull_request_info.try("#{method}_before_type_cast")
-    end
+  def body_before_type_cast
+    pull_request_info.try(:body_before_type_cast)
+  end
 
-    define_method "#{method}_changed?" do
-      send(method) != pull_request_info.try(method)
-    end
+  def body_changed?
+    body != pull_request_info.try(:body)
+  end
 
-    define_method "#{method}_was" do
-      pull_request_info.try(method)
-    end
+  def body_was
+    pull_request_info.try(:body)
+  end
 
-    define_method "#{method}_change" do
-      [ pull_request_info.try(method), send(method) ] if pull_request_info.try(method) != send(method)
-    end
+  def body_change
+    [ pull_request_info.try(:body), body ] if pull_request_info.try(:body) != body
   end
 
   def can_create_pull_requests
