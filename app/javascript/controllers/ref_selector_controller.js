@@ -167,8 +167,11 @@ export default class extends Controller {
     this.close()
 
     if (this.inputNameValue.length > 0) {
-      // input mode: update hidden field, no navigation
-      if (this.hasHiddenInputTarget) this.hiddenInputTarget.value = ref
+      // input mode: update hidden field and fire change so parent controllers can react
+      if (this.hasHiddenInputTarget) {
+        this.hiddenInputTarget.value = ref
+        this.hiddenInputTarget.dispatchEvent(new Event("change", { bubbles: true }))
+      }
     } else {
       window.location.href = this.urlTemplateValue.replace("{ref}", encodeURIComponent(ref))
     }

@@ -23,7 +23,10 @@
 
     <%# Branch selectors row %>
     <% branches_url = repo_refs_path(params[:owner], params[:repo_path], type: 'branches') %>
-    <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-2">
+    <% new_pr_url   = repo_new_pull_request_path(params[:owner], params[:repo_path]) %>
+    <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-2"
+         data-controller="pr-branch-selector"
+         data-pr-branch-selector-url-value="<%= new_pr_url %>">
       <%= remix_icon(:prs, extra_class: 'text-gray-400 text-base flex-shrink-0') %>
 
       <%= render 'shared/ref_selector',
@@ -33,7 +36,8 @@
             current_ref:    @base_branch,
             default_branch: @repo.default_branch,
             input_name:     'pull_request[target_branch]',
-            trigger_label:  'base' %>
+            trigger_label:  'base',
+            input_data:     { 'pr-branch-selector-target': 'base' } %>
 
       <span class="text-gray-400 flex-shrink-0">←</span>
 
@@ -44,7 +48,8 @@
             current_ref:    @compare_branch,
             default_branch: @repo.default_branch,
             input_name:     'pull_request[source_branch]',
-            trigger_label:  'compare' %>
+            trigger_label:  'compare',
+            input_data:     { 'pr-branch-selector-target': 'compare' } %>
     </div>
 
     <%# PR title %>

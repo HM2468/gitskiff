@@ -4,6 +4,7 @@
 <% url_template       ||= nil %>
 <% trigger_label      ||= nil %>
 <% input_name         ||= nil %>  <%# when set, selecting a ref updates a hidden input instead of navigating %>
+<% input_data         ||= {} %>   <%# extra data-* attributes for the hidden input %>
 <% panel_width        ||= "w-80" %>
 <% align              ||= :left %>  <%# :left or :right — which edge of the trigger the panel aligns to %>
 <div class="relative" data-controller="ref-selector"
@@ -21,7 +22,8 @@
      data-ref-selector-i18n-branches-value="<%= t('repos.nav.branches') %>"
      data-ref-selector-i18n-tags-value="<%= t('repos.nav.tags') %>">
   <% if input_name %>
-    <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>" data-ref-selector-target="hiddenInput">
+    <input type="hidden" name="<%= input_name %>" value="<%= current_ref %>"
+           data-ref-selector-target="hiddenInput" <%= input_data.map { |k, v| "data-#{k}=\"#{v}\"" }.join(' ').html_safe %>>
   <% end %>
   <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
           class="flex items-center gap-1.5 text-sm font-medium border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
