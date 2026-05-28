@@ -50,7 +50,7 @@ module RepoGitRepository
   def valid_repo?
     repository.has_visible_content?
   rescue
-    errors.add(:path, 'Invalid git repository path!')
+    errors.add(:path, 'Git repository path is invalid or inaccessible')
     false
   end
 

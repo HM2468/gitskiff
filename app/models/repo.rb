@@ -240,6 +240,7 @@ class Repo < ActiveRecord::Base
   validate :repo_path_new_validate, if: -> { path_new_changed? }
   validate :filter_repo_path
   validate :public_validate
+  validate :check_empty_repo, if: -> { visibility_changed? && visibility_public? && !new_record? }
 
   before_validation :sync_name_new, if: :name_changed?
   before_validation :sync_path_new, if: :path_changed?
@@ -248,9 +249,6 @@ class Repo < ActiveRecord::Base
   after_update :on_repo_after_update
   after_destroy :on_repo_after_destroy
   after_commit :on_repo_commit
-  before_update :check_ban_change_private, if: -> { visibility_changed? }
-
-  validate :check_empty_repo, if: -> { visibility_changed? && visibility_public? && !new_record? }
 
   # Scopes
   scope :recent, -> { order(id: :desc) }
@@ -811,7 +809,7 @@ class Repo < ActiveRecord::Base
   end
 
   def check_empty_repo
-    self.errors.add(:base, 'Empty repository cannot be set as public repository') if repository.empty?
+    self.errors.add(:base, 'An empty repository cannot be made public') if repository.empty?
   end
 
   def check_limit
@@ -821,10 +819,10 @@ class Repo < ActiveRecord::Base
                   else
                     'personal'
                   end
-      errors[:count_limit] << "You have reached the #{i18n_text} repository limit of #{namespace.repo_count_quota}"
+      errors[:count_limit] << "You have reached the #{i18n_text} plan limit of #{namespace.repo_count_quota} repositories"
     end
   rescue
-    errors[:base] << 'Unable to check if you can create a repository, please contact the administrator!'
+    errors[:base] << 'Could not verify repository quota. Please contact your administrator.'
   end
 
   def repo_path_validate
@@ -833,11 +831,11 @@ class Repo < ActiveRecord::Base
     end
 
     if DENIED_PATHS.include?(path)
-      errors.add(:path, ('Repository names that are not allowed: %{path}' % { path: }))
+      errors.add(:path, ("'%{path}' is a reserved name and cannot be used" % { path: }))
     end
 
     DENIED_POSTFIX.each do |postfix|
-      errors.add(:path, ('Repository path cannot end with %{postfix}' % { postfix: })) if path.end_with?(postfix)
+      errors.add(:path, ("Repository path cannot end with '%{postfix}'" % { postfix: })) if path.end_with?(postfix)
     end
   end
 
@@ -851,7 +849,7 @@ class Repo < ActiveRecord::Base
     end
 
     DENIED_POSTFIX.each do |postfix|
-      errors.add(:path_new, ('Repository path cannot end with %{postfix}' % { postfix: })) if path_new.end_with?(postfix)
+      errors.add(:path_new, ("Repository path cannot end with '%{postfix}'" % { postfix: })) if path_new.end_with?(postfix)
     end
   end
 
@@ -910,10 +908,10 @@ class Repo < ActiveRecord::Base
     if self.merge_disabled && repo_info.pr_merge_default_option == 'merge' ||
        self.squash_disabled && repo_info.pr_merge_default_option == 'squash' ||
        self.rebase_disabled && repo_info.pr_merge_default_option == 'rebase'
-      errors.add(:base, ('>- The current repository Pull Request has been closed %{close_pr} merge and does not support setting it as the default merge method. The' % { close_pr: res_true.join('/'), open_pr: res_false.join('/') }))
+      errors.add(:base, ("'%{method}' is disabled and cannot be set as the default merge method" % { method: repo_info.pr_merge_default_option }))
     end
 
-    errors.add(:base, 'Please select at least one merge method') if repo_bits.values.all?(true)
+    errors.add(:base, 'At least one merge method must be enabled') if repo_bits.values.all?(true)
   end
 
   def ban_change_private?
@@ -921,13 +919,6 @@ class Repo < ActiveRecord::Base
     return false if current_user&.is_admin?
 
     page.present? && page.status.present?
-  end
-
-  def check_ban_change_private
-    if ban_change_private? && !visibility_public?
-      errors.add(:base, 'This repository has enabled Gitskiff Pages service and cannot be converted to a private repository')
-      false
-    end
   end
 
   def modify_repo_category_tag_by_ids(repo_tag_ids)
