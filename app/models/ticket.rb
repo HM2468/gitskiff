@@ -2,83 +2,83 @@
 
 # == Schema Information
 #
-# Table name: tickets(Tickets)
+# Table name: tickets(Issues)
 #
-#  id                  :integer          not null, primary key
-#  branch              :string(191)
-#  deadline            :datetime
-#  depth               :integer          default(0), not null
-#  description         :text
-#  duration            :integer          default(0)
-#  finished_at         :datetime
-#  ident               :string(60)
-#  iid                 :integer
+#  id                   :integer          not null, primary key
+#  branch               :string(191)
+#  deadline             :datetime
+#  depth                :integer          default(0), not null
+#  description          :text
+#  duration             :integer          default(0)
+#  finished_at          :datetime
+#  ident                :string(60)
+#  iid                  :integer
+#  noteable_count       :integer          default(0)
+#  plan_started_at      :datetime
+#  position             :integer          default(0)
+#  priority             :integer          default(0)
+#  security_hole        :boolean          default(FALSE), not null
+#  sort                 :integer          default(0), not null
+#  source               :string(32)
+#  started_at           :datetime
+#  state                :string(20)
+#  state_int            :integer
 #  ticket_type_category :integer          default(0), not null
-#  noteable_count      :integer          default(0)
-#  plan_started_at     :datetime
-#  position            :integer          default(0)
-#  priority            :integer          default(0)
-#  security_hole       :boolean          default(FALSE), not null
-#  sort                :integer          default(0), not null
-#  source              :string(32)
-#  started_at          :datetime
-#  state               :string(20)
-#  state_int           :integer
-#  title               :string(191)
-#  top_level           :integer          default(0)
-#  weights             :integer          default(0)
-#  created_at          :datetime
-#  updated_at          :datetime
-#  assignee_id         :integer          default(0)
-#  author_id           :integer
+#  title                :string(191)
+#  top_level            :integer          default(0)
+#  weights              :integer          default(0)
+#  created_at           :datetime
+#  updated_at           :datetime
+#  assignee_id          :integer          default(0)
+#  author_id            :integer
+#  milestone_id         :integer          default(0)
+#  parent_id            :integer          default(0)
+#  project_id           :integer          default(0)
+#  repo_id              :integer          default(0)
+#  root_id              :integer          default(0), not null
+#  scrum_sprint_id      :integer          default(0), not null
+#  scrum_version_id     :integer          default(0), not null
+#  team_id              :integer          default(0), not null
 #  ticket_state_id      :integer          default(1)
 #  ticket_type_id       :integer          default(1)
-#  milestone_id        :integer          default(0)
-#  parent_id           :integer          default(0)
-#  project_id          :integer          default(0)
-#  repo_id             :integer          default(0)
-#  root_id             :integer          default(0), not null
-#  scrum_sprint_id     :integer          default(0), not null
-#  scrum_version_id    :integer          default(0), not null
-#  team_id             :integer          default(0), not null
-#  updated_by_id       :integer
+#  updated_by_id        :integer
 #
 # Indexes
 #
-#  index_ticket_on_t_r_state                                 (team_id,repo_id,ticket_type_id,ticket_state_id)
-#  index_tickets_on_assignee_id                              (assignee_id)
-#  index_tickets_on_author_id_and_updated_at                 (author_id,updated_at)
-#  index_tickets_on_created_at                               (created_at)
-#  index_tickets_on_ident                                    (ident)
-#  index_tickets_on_ticket_type_id                            (ticket_type_id)
+#  index_on_projid_cate_mid                                   (project_id,ticket_type_category,milestone_id)
+#  index_on_tickets_rid_sint_priority_created_at              (repo_id,state_int,priority,created_at)
+#  index_on_tickets_tid_projid_sint_priority_created_at       (team_id,project_id,state_int,priority,created_at)
+#  index_on_tickets_tid_sint_priority_created_at              (team_id,state_int,priority,created_at)
+#  index_on_tid_cate_mid                                      (team_id,ticket_type_category,milestone_id)
+#  index_ticket_on_t_r_state                                  (team_id,repo_id,ticket_type_id,ticket_state_id)
+#  index_tickets_on_assignee_id                               (assignee_id)
+#  index_tickets_on_author_id_and_updated_at                  (author_id,updated_at)
+#  index_tickets_on_created_at                                (created_at)
+#  index_tickets_on_ident                                     (ident)
 #  index_tickets_on_milestone_id_and_ticket_state_id          (milestone_id,ticket_state_id)
-#  index_tickets_on_parent_id                                (parent_id)
-#  index_tickets_on_project_id_and_parent_id                 (project_id,parent_id)
-#  index_tickets_on_repo_id_and_created_at                   (repo_id,created_at)
-#  index_tickets_on_repo_id_and_iid                          (repo_id,iid)
-#  index_tickets_on_repo_id_and_milestone_id                 (repo_id,milestone_id)
-#  index_tickets_on_repo_id_and_state_and_created_at         (repo_id,state,created_at)
-#  index_tickets_on_rid_aid_type_id                          (repo_id,author_id,ticket_type_id)
-#  index_tickets_on_root_id_and_sort                         (root_id,sort)
-#  index_tickets_on_scrum_sprint_id                          (scrum_sprint_id)
-#  index_tickets_on_scrum_version_id                         (scrum_version_id)
-#  index_tickets_on_source                                   (source)
-#  index_tickets_on_state_type                               (ticket_state_id,ticket_type_id)
-#  index_tickets_on_t_id_and_id_and_c_at                     (team_id,id,created_at)
-#  index_tickets_on_t_r_c                                    (team_id,repo_id,created_at)
-#  index_tickets_on_t_state_r_c                              (team_id,ticket_state_id,repo_id,created_at)
-#  index_tickets_on_team_id_and_created_at                   (team_id,created_at)
-#  index_tickets_on_team_id_and_deadline                     (team_id,deadline)
+#  index_tickets_on_parent_id                                 (parent_id)
+#  index_tickets_on_project_id_and_parent_id                  (project_id,parent_id)
+#  index_tickets_on_repo_id_and_created_at                    (repo_id,created_at)
+#  index_tickets_on_repo_id_and_iid                           (repo_id,iid)
+#  index_tickets_on_repo_id_and_milestone_id                  (repo_id,milestone_id)
+#  index_tickets_on_repo_id_and_state_and_created_at          (repo_id,state,created_at)
+#  index_tickets_on_rid_aid_type_id                           (repo_id,author_id,ticket_type_id)
+#  index_tickets_on_root_id_and_sort                          (root_id,sort)
+#  index_tickets_on_scrum_sprint_id                           (scrum_sprint_id)
+#  index_tickets_on_scrum_version_id                          (scrum_version_id)
+#  index_tickets_on_source                                    (source)
+#  index_tickets_on_state_type                                (ticket_state_id,ticket_type_id)
+#  index_tickets_on_t_id_and_id_and_c_at                      (team_id,id,created_at)
+#  index_tickets_on_t_r_c                                     (team_id,repo_id,created_at)
+#  index_tickets_on_t_state_r_c                               (team_id,ticket_state_id,repo_id,created_at)
+#  index_tickets_on_team_id_and_created_at                    (team_id,created_at)
+#  index_tickets_on_team_id_and_deadline                      (team_id,deadline)
+#  index_tickets_on_team_id_and_project_id_and_state          (team_id,project_id,state)
+#  index_tickets_on_team_id_and_repo_id_and_state             (team_id,repo_id,state)
 #  index_tickets_on_team_id_and_ticket_type_id                (team_id,ticket_type_id)
 #  index_tickets_on_team_id_and_ticket_type_id_and_parent_id  (team_id,ticket_type_id,parent_id)
-#  index_tickets_on_team_id_and_project_id_and_state         (team_id,project_id,state)
-#  index_tickets_on_team_id_and_repo_id_and_state            (team_id,repo_id,state)
-#  index_tickets_on_title                                    (title)
-#  index_on_tickets_rid_sint_priority_created_at             (repo_id,state_int,priority,created_at)
-#  index_on_tickets_tid_projid_sint_priority_created_at      (team_id,project_id,state_int,priority,created_at)
-#  index_on_tickets_tid_sint_priority_created_at             (team_id,state_int,priority,created_at)
-#  index_on_projid_cate_mid                                 (project_id,ticket_type_category,milestone_id)
-#  index_on_tid_cate_mid                                    (team_id,ticket_type_category,milestone_id)
+#  index_tickets_on_ticket_type_id                            (ticket_type_id)
+#  index_tickets_on_title                                     (title)
 #
 
 class Ticket < ActiveRecord::Base

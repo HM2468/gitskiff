@@ -4,7 +4,7 @@
 #
 #  id          :integer          not null, primary key
 #  description :string(191)
-#  field_type  :integer
+#  field_type  :string           not null
 #  is_system   :boolean          default(FALSE)
 #  length      :integer
 #  name        :string(191)

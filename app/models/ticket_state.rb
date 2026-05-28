@@ -2,7 +2,7 @@
 
 # == Schema Information
 #
-# Table name: ticket_states(Ticket states)
+# Table name: ticket_states(Issue states)
 #
 #  id         :integer          not null, primary key
 #  color      :string(191)

@@ -2,16 +2,18 @@
 #
 # Table name: releases(Releases)
 #
-#  id           :integer          not null, primary key
-#  description  :text             not null
-#  ref          :string(191)
-#  release_type :string(191)      default("normal"), not null
-#  tag_version  :string(191)      not null
-#  title        :string(191)      not null
-#  created_at   :datetime
-#  updated_at   :datetime
-#  author_id    :integer          not null
-#  repo_id      :integer          not null
+#  id                    :integer          not null, primary key
+#  description           :text             not null
+#  ref                   :string(191)
+#  release_type          :string(191)      default("normal"), not null
+#  tag_version           :string(191)      not null
+#  title                 :string(191)      not null
+#  created_at            :datetime
+#  updated_at            :datetime
+#  author_id             :integer          not null
+#  repo_id               :integer          not null
+#  tar_gz_attach_file_id :integer
+#  zip_attach_file_id    :integer
 #
 # Indexes
 #

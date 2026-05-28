@@ -1,17 +1,17 @@
 # == Schema Information
 #
-# Table name: ticket_collaborators(Ticket collaborators)
+# Table name: ticket_collaborators(Issue collaborators)
 #
 #  id         :integer          not null, primary key
 #  created_at :datetime
 #  updated_at :datetime
-#  ticket_id   :integer          not null
+#  ticket_id  :integer          not null
 #  user_id    :integer          not null
 #
 # Indexes
 #
 #  index_ticket_collaborators_on_ticket_id_and_user_id  (ticket_id,user_id) UNIQUE
-#  index_ticket_collaborators_on_user_id               (user_id)
+#  index_ticket_collaborators_on_user_id                (user_id)
 #
 
 class TicketCollaborator < ActiveRecord::Base

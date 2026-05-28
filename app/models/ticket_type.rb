@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: ticket_types(Ticket types)
+# Table name: ticket_types(Issue types)
 #
 #  id             :integer          not null, primary key
 #  builtin_fields :text

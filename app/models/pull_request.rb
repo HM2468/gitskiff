@@ -4,46 +4,46 @@
 #
 # Table name: pull_requests(Pull requests)
 #
-#  id                  :integer          not null, primary key
-#  api_review_state    :integer          default(0)
-#  bits                :integer          default(0), not null
-#  cache_bits          :integer          default(0), not null
-#  category            :integer          default(0), not null
-#  check_state         :integer
+#  id                   :integer          not null, primary key
+#  api_review_state     :integer          default("api_review_off")
+#  bits                 :integer          default(0), not null
+#  cache_bits           :integer          default(0), not null
+#  category             :integer          default(0), not null
+#  check_state          :integer
 #  close_related_ticket :integer          default(1)
-#  closed_at           :datetime
-#  draft               :boolean          default(FALSE)
-#  iid                 :integer
-#  lightweight         :boolean          default(FALSE)
-#  merge_commit_sha    :string(191)
-#  merge_status        :string(191)
-#  multiple            :integer          default(0)
-#  noteable_count      :integer          default(0)
-#  pr_api_review_num   :integer          default(0)
-#  pr_assign_num       :integer          default(0), not null
-#  pr_test_num         :integer          default(0), not null
-#  priority            :integer          default(0)
-#  prune_branch        :boolean          default(FALSE)
-#  review_score        :integer          default(0), not null
-#  review_strategy     :string(191)      default("num"), not null
-#  source_branch       :string(255)      not null
-#  source_repo         :integer          not null
-#  state               :string(191)
-#  state_int           :integer
-#  target_branch       :string(255)      not null
-#  test_state          :integer
-#  title               :string(191)
-#  created_at          :datetime
-#  updated_at          :datetime
-#  api_reviewer_id     :integer
-#  assignee_id         :integer          default(0)
-#  author_id           :integer
-#  milestone_id        :integer          default(0)
-#  repo_id             :integer          not null
-#  revert_id           :integer          default(0), not null
-#  team_id             :integer          default(0), not null
-#  tester_id           :integer          default(0)
-#  updated_by_id       :integer
+#  closed_at            :datetime
+#  draft                :boolean          default(FALSE)
+#  iid                  :integer
+#  lightweight          :boolean          default(FALSE)
+#  merge_commit_sha     :string(191)
+#  merge_status         :string(191)
+#  multiple             :integer          default(0)
+#  noteable_count       :integer          default(0)
+#  pr_api_review_num    :integer          default(0)
+#  pr_assign_num        :integer          default(0), not null
+#  pr_test_num          :integer          default(0), not null
+#  priority             :integer          default(0)
+#  prune_branch         :boolean          default(FALSE)
+#  review_score         :integer          default(0), not null
+#  review_strategy      :string(191)      default("num"), not null
+#  source_branch        :string(255)      not null
+#  source_repo          :integer          not null
+#  state                :string(191)
+#  state_int            :integer
+#  target_branch        :string(255)      not null
+#  test_state           :integer
+#  title                :string(191)
+#  created_at           :datetime
+#  updated_at           :datetime
+#  api_reviewer_id      :integer
+#  assignee_id          :integer          default(0)
+#  author_id            :integer
+#  milestone_id         :integer          default(0)
+#  repo_id              :integer          not null
+#  revert_id            :integer          default(0), not null
+#  team_id              :integer          default(0), not null
+#  tester_id            :integer          default(0)
+#  updated_by_id        :integer
 #
 # Indexes
 #

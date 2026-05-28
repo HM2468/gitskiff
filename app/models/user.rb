@@ -10,6 +10,7 @@
 #  authen_way             :string(191)      default("database"), not null
 #  authentication_token   :string(64)
 #  authentication_type    :integer          default("not_limit")
+#  avatar                 :string(191)
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string(64)
 #  confirmed_at           :datetime
@@ -27,7 +28,6 @@
 #  need_change_password   :boolean          default(FALSE), not null
 #  notification_level     :integer          default(3), not null
 #  oauth2_token           :string(100)
-#  avatar                 :string(191)
 #  private_count          :integer          default(1000)
 #  provider               :string(30)
 #  public_info            :integer          default(6), not null

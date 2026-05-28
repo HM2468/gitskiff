@@ -23,9 +23,6 @@
 #  hook_result           :string(255)
 #  hook_url              :string(255)
 #  import_url            :string(191)      default("")
-#  ticket_comment         :boolean          default(FALSE)
-#  tickets_enabled        :boolean          default(TRUE), not null
-#  tickets_tracker        :string(191)      default("gitskiff"), not null
 #  lang_stats            :text
 #  last_activity_at      :datetime
 #  last_push_at          :datetime
@@ -35,12 +32,15 @@
 #  origin_url            :string(255)
 #  path                  :string(191)
 #  path_new              :string(191)
-#  public                :integer          default(1), not null
 #  pull_requests_enabled :boolean          default(TRUE), not null
 #  stars_count           :integer          default(0)
-#  status                :integer          default(0)
+#  status                :string
 #  storages              :string(255)
 #  template_enabled      :boolean          default(FALSE), not null
+#  ticket_comment        :boolean          default(FALSE)
+#  tickets_enabled       :boolean          default(TRUE), not null
+#  tickets_tracker       :string(191)      default(NULL), not null
+#  visibility            :string(16)       default("public"), not null
 #  watches_count         :integer          default(0)
 #  wiki_enabled          :boolean          default(TRUE), not null
 #  created_at            :datetime
@@ -48,7 +48,6 @@
 #  category_id           :integer          default(0)
 #  creator_id            :integer
 #  domain_id             :integer          default(1)
-#  tickets_tracker_id     :string(191)
 #  lang_id               :integer          default(0)
 #  namespace_id          :integer
 #  parent_id             :integer          default(0), not null
@@ -57,35 +56,28 @@
 #  setting_template_id   :integer
 #  team_id               :integer          default(0), not null
 #  template_id           :integer
+#  tickets_tracker_id    :string(191)
 #
 # Indexes
 #
-#  index_repos_on_bits                                           (bits)
-#  index_repos_on_created_at_and_parent_id                       (created_at,parent_id)
-#  index_repos_on_creator_id                                     (creator_id)
-#  index_repos_on_disk_path                                      (disk_path)
-#  index_repos_on_import_url                                     (import_url)
-#  index_repos_on_license_last_push_at                           (parent_id,public,license,last_push_at)
-#  index_repos_on_license_stars_count                            (parent_id,public,license,stars_count)
-#  index_repos_on_namespace_id                                   (namespace_id)
-#  index_repos_on_namespace_id_and_created_at                    (namespace_id,created_at)
-#  index_repos_on_namespace_id_and_name_new                      (namespace_id,name_new) UNIQUE
-#  index_repos_on_namespace_id_and_path_new                      (namespace_id,path_new) UNIQUE
-#  index_repos_on_parent_id_and_created_at                       (parent_id,created_at)
-#  index_repos_on_parent_id_and_public_and_last_push_at          (parent_id,public,last_push_at)
-#  index_repos_on_parent_id_and_public_and_recomm_and_recomm_at  (parent_id,public,recomm,recomm_at)
-#  index_repos_on_parent_id_and_public_and_stars_count           (parent_id,public,stars_count)
-#  index_repos_on_parent_public_lang_license_push                (parent_id,public,lang_id,license,last_push_at)
-#  index_repos_on_parent_public_lang_license_stars               (parent_id,public,lang_id,license,stars_count)
-#  index_repos_on_parent_public_lang_push                        (parent_id,public,lang_id,last_push_at)
-#  index_repos_on_parent_public_lang_stars                       (parent_id,public,lang_id,stars_count)
-#  index_repos_on_path_and_namespace_id                          (path,namespace_id) UNIQUE
-#  index_repos_on_pool_repository_id                             (pool_repository_id)
-#  index_repos_on_public_and_status                              (public,status)
-#  index_repos_on_recomm_self_and_updated_at                     (recomm_self,updated_at)
-#  index_repos_on_root_id_and_created_at                         (root_id,created_at)
-#  index_repos_on_team_id                                        (team_id)
-#  index_repos_on_team_id_and_status                             (team_id,status)
+#  index_repos_on_bits                                       (bits)
+#  index_repos_on_created_at_and_parent_id                   (created_at,parent_id)
+#  index_repos_on_creator_id                                 (creator_id)
+#  index_repos_on_disk_path                                  (disk_path)
+#  index_repos_on_import_url                                 (import_url)
+#  index_repos_on_namespace_id                               (namespace_id)
+#  index_repos_on_namespace_id_and_created_at                (namespace_id,created_at)
+#  index_repos_on_namespace_id_and_name_new                  (namespace_id,name_new) UNIQUE
+#  index_repos_on_namespace_id_and_path_new                  (namespace_id,path_new) UNIQUE
+#  index_repos_on_parent_id_and_created_at                   (parent_id,created_at)
+#  index_repos_on_parent_id_and_visibility_and_last_push_at  (parent_id,visibility,last_push_at)
+#  index_repos_on_parent_id_and_visibility_and_stars_count   (parent_id,visibility,stars_count)
+#  index_repos_on_parent_public_lang_push                    (parent_id,visibility,lang_id,last_push_at)
+#  index_repos_on_parent_public_lang_stars                   (parent_id,visibility,lang_id,stars_count)
+#  index_repos_on_path_and_namespace_id                      (path,namespace_id) UNIQUE
+#  index_repos_on_pool_repository_id                         (pool_repository_id)
+#  index_repos_on_root_id_and_created_at                     (root_id,created_at)
+#  index_repos_on_team_id                                    (team_id)
 #
 
 class Repo < ActiveRecord::Base

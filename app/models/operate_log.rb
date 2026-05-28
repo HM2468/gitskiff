@@ -16,16 +16,16 @@
 #  updated_at          :datetime
 #  after_change_id     :integer
 #  before_change_id    :integer
-#  ticket_field_id      :integer
 #  operated_by_id      :integer
 #  target_id           :integer
 #  through_id          :integer
+#  ticket_field_id     :integer
 #  user_id             :integer
 #
 # Indexes
 #
-#  index_operate_logs_on_ticket_field_id                    (ticket_field_id)
 #  index_operate_logs_on_target_id_and_target_type_and_id  (target_id,target_type,id)
+#  index_operate_logs_on_ticket_field_id                   (ticket_field_id)
 #
 
 class OperateLog < ActiveRecord::Base

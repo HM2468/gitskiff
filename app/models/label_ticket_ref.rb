@@ -1,12 +1,12 @@
 # == Schema Information
 #
-# Table name: label_ticket_refs(Ticket - label mappings)
+# Table name: label_ticket_refs(Issue - label mappings)
 #
 #  id         :integer          not null, primary key
 #  created_at :datetime
 #  updated_at :datetime
-#  ticket_id   :integer          not null
 #  label_id   :integer          not null
+#  ticket_id  :integer          not null
 #
 
 class LabelTicketRef < ActiveRecord::Base
