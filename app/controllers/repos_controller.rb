@@ -5,7 +5,6 @@ class ReposController < RepoResourceController
 
   skip_before_action :load_repo,            only: NEW_ACTIONS
   skip_before_action :load_repository,      only: NEW_ACTIONS
-  skip_before_action :check_block,          only: NEW_ACTIONS
   skip_before_action :check_content_review, only: NEW_ACTIONS
   skip_before_action :set_repo_nav_counts,  only: NEW_ACTIONS
   skip_after_action  :release_resource,     only: NEW_ACTIONS
