@@ -137,9 +137,9 @@ class AttachFile < ActiveRecord::Base
     return if attachable_type == 'Release'
     return if attachable_type == 'Repo'
     if repo.present?
-      errors.add(' ', 'Only team repositories, GVP repositories, and Gitskiff recommended repositories can use the attachment service') if !repo.can_add_attach?
+      errors.add(' ', 'Only team repositories, and Gitskiff recommended repositories can use the attachment service') if !repo.can_add_attach?
     elsif team.blank?
-      errors.add(' ', 'Only team repositories, GVP repositories, and Gitskiff recommended repositories can use the attachment service')
+      errors.add(' ', 'Only team repositories, and Gitskiff recommended repositories can use the attachment service')
     end
   end
 

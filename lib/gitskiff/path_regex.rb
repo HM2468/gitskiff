@@ -75,11 +75,9 @@ module Gitskiff
       feature_visits
       features
       gists
-
       gitskiff-stars
       graphiql
       graphql
-      gvp
       indexpage
       invitation
       keys
