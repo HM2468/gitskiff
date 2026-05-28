@@ -442,6 +442,33 @@ zh-CN:
       fullscreen: 全屏
       exit_fullscreen: 退出全屏
     pull_requests:
+      index:
+        title: 合并请求
+        new_pull_request: 新建合并请求
+        open: 开启
+        closed: 已关闭
+        merged: 已合并
+        open_count: "%{count} 个开启"
+        closed_count: "%{count} 个已关闭"
+        merged_count: "%{count} 个已合并"
+        empty: 暂无合并请求
+        filter:
+          author: 作者
+          label: 标签
+          milestone: 里程碑
+          assignee: 负责人
+          sort: 排序
+        sort:
+          newest: 最新创建
+          oldest: 最早创建
+          recently_updated: 最近更新
+          least_recently_updated: 最久未更新
+        meta:
+          opened_by: "%{user} 创建于 %{time}"
+          by: 由
+          draft: 草稿
+          review_required: 待审核
+          approved: 已批准
       new:
         title: 新建合并请求
         no_conflict: 未存在冲突
@@ -744,6 +771,9 @@ zh-CN:
       seconds_ago: "%{count} 秒前"
       years_ago: "%{count} 年前"
   common:
+    all: 全部
+    created_by_me: 我创建的
+    assigned_to_me: 分配给我的
     delete: 删除
     cancel: 取消
     confirm: 确定

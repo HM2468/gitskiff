@@ -11,7 +11,7 @@ root to: 'home#index'
     get '/dashboard',               to: 'home#dashboard',          as: :dashboard
     get '/dashboard/events',        to: 'events#index'
     get '/dashboard/repos',         to: 'repos#index'
-    get '/dashboard/pull_requests', to: 'pull_requests#index'
+    get '/dashboard/pull_requests', to: 'pull_requests#index', as: :dashboard_pull_requests
     get '/dashboard/tickets',       to: 'tickets#index'
     get '/dashboard/teams',         to: 'teams#index'
   end

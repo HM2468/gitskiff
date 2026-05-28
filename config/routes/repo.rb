@@ -64,6 +64,7 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'diffs/file_content',                to: 'diffs#file_content',  as: :repo_diff_file_content
     get    'diffs/compare_commits',             to: 'diffs#compare_commits',  as: :repo_compare_commits
     get    'diffs/compare_diffs',               to: 'diffs#compare_diffs',    as: :repo_compare_diffs
+    get    'pulls',                             to: 'pull_requests#index',           as: :repo_pull_requests
     get    'pull/new',                          to: 'repo_pull_requests#new',        as: :repo_new_pull_request
     post   'pull/draft',                        to: 'repo_pull_requests#save_draft', as: :repo_pull_request_draft
     post   'pull',                              to: 'repo_pull_requests#create',     as: :repo_pull_requests

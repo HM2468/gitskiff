@@ -1,0 +1,246 @@
+<% content_for :title, t('repos.pull_requests.index.title') %>
+
+<div class="gs-page-container py-6">
+
+  <%# ── Top bar ── %>
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <%# Search %>
+    <%= form_with url: dashboard_pull_requests_path, method: :get, local: true, class: 'flex-1 flex items-center gap-2' do |f| %>
+      <%= f.hidden_field :state, value: @state %>
+      <%= f.hidden_field :author_id,    value: @filters[:author_id]    if @filters[:author_id].present? %>
+      <%= f.hidden_field :milestone_id, value: @filters[:milestone_id] if @filters[:milestone_id].present? %>
+      <%= f.hidden_field :assignee_id,  value: @filters[:assignee_id]  if @filters[:assignee_id].present? %>
+      <%= f.hidden_field :label_ids,    value: @filters[:label_ids]    if @filters[:label_ids].present? %>
+      <div class="flex-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+        <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
+        <%= f.text_field :search,
+              value: @filters[:search],
+              placeholder: 'is:pr is:open',
+              class: 'flex-1 text-sm text-gray-700 placeholder-gray-400 bg-transparent outline-none',
+              autocomplete: 'off' %>
+      </div>
+    <% end %>
+
+    <%# New PR button %>
+    <%= link_to t('repos.pull_requests.index.new_pull_request'),
+          repos_index_path,
+          class: 'btn-primary flex items-center gap-1.5 text-sm' %>
+  </div>
+
+  <%# ── Main panel ── %>
+  <div class="border border-gray-200 rounded-lg bg-white overflow-hidden">
+
+    <%# ── State tabs + column filters ── %>
+    <div class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-gray-50">
+
+      <%# State tabs %>
+      <div class="flex items-center gap-4">
+        <%= link_to dashboard_pull_requests_path(@filters.merge(state: 'open', page: nil)),
+              class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'open' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
+          <%= remix_icon(:pr, extra_class: 'text-base') %>
+          <%= t('repos.pull_requests.index.open_count', count: @open_count) %>
+        <% end %>
+
+        <%= link_to dashboard_pull_requests_path(@filters.merge(state: 'merged', page: nil)),
+              class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'merged' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
+          <%= remix_icon(:prs, extra_class: 'text-base') %>
+          <%= t('repos.pull_requests.index.merged_count', count: @merged_count) %>
+        <% end %>
+
+        <%= link_to dashboard_pull_requests_path(@filters.merge(state: 'closed', page: nil)),
+              class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'closed' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
+          <%= remix_icon(:close, extra_class: 'text-base') %>
+          <%= t('repos.pull_requests.index.closed_count', count: @closed_count) %>
+        <% end %>
+      </div>
+
+      <%# Column filter dropdowns %>
+      <div class="flex items-center gap-1 text-sm text-gray-600">
+
+        <%# Author filter %>
+        <div class="relative" data-controller="dropdown">
+          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+                  data-action="click->dropdown#toggle">
+            <%= t('repos.pull_requests.index.filter.author') %>
+            <%= remix_icon(:chevron_down, extra_class: 'text-xs') %>
+          </button>
+          <div class="dropdown-menu hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
+               data-dropdown-target="menu">
+            <%= link_to t('repos.pull_requests.index.filter.author') + ' — ' + t('common.all'),
+                  dashboard_pull_requests_path(@filters.except(:author_id).merge(state: @state, page: nil)),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters[:author_id].blank? ? 'font-semibold' : ''}" %>
+            <%= link_to t('common.created_by_me'),
+                  dashboard_pull_requests_path(@filters.merge(state: @state, author_id: current_user.id, page: nil)),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters[:author_id].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
+          </div>
+        </div>
+
+        <%# Assignee filter %>
+        <div class="relative" data-controller="dropdown">
+          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+                  data-action="click->dropdown#toggle">
+            <%= t('repos.pull_requests.index.filter.assignee') %>
+            <%= remix_icon(:chevron_down, extra_class: 'text-xs') %>
+          </button>
+          <div class="dropdown-menu hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
+               data-dropdown-target="menu">
+            <%= link_to t('repos.pull_requests.index.filter.assignee') + ' — ' + t('common.all'),
+                  dashboard_pull_requests_path(@filters.except(:assignee_id).merge(state: @state, page: nil)),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters[:assignee_id].blank? ? 'font-semibold' : ''}" %>
+            <%= link_to t('common.assigned_to_me'),
+                  dashboard_pull_requests_path(@filters.merge(state: @state, assignee_id: current_user.id, page: nil)),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters[:assignee_id].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
+          </div>
+        </div>
+
+        <%# Sort dropdown %>
+        <div class="relative" data-controller="dropdown">
+          <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
+                  data-action="click->dropdown#toggle">
+            <%= t('repos.pull_requests.index.filter.sort') %>
+            <%= remix_icon(:chevron_down, extra_class: 'text-xs') %>
+          </button>
+          <div class="dropdown-menu hidden absolute right-0 mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
+               data-dropdown-target="menu">
+            <% [
+                 ['updated_desc', t('repos.pull_requests.index.sort.recently_updated')],
+                 ['updated_asc',  t('repos.pull_requests.index.sort.least_recently_updated')],
+                 ['created_desc', t('repos.pull_requests.index.sort.newest')],
+                 ['created_asc',  t('repos.pull_requests.index.sort.oldest')]
+               ].each do |value, label| %>
+              <%= link_to label,
+                    dashboard_pull_requests_path(@filters.merge(state: @state, sort: value, page: nil)),
+                    class: "flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50" do %>
+                <%= label %>
+                <% if @filters[:sort] == value || (@filters[:sort].blank? && value == 'updated_desc') %>
+                  <%= remix_icon(:check, extra_class: 'text-blue-500 text-sm') %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <%# ── PR list ── %>
+    <% if @prs.empty? %>
+      <div class="flex flex-col items-center justify-center py-20 text-gray-400">
+        <%= remix_icon(:pr, extra_class: 'text-4xl mb-3') %>
+        <p class="text-sm"><%= t('repos.pull_requests.index.empty') %></p>
+      </div>
+    <% else %>
+      <ul class="divide-y divide-gray-100">
+        <% @prs.each do |pr| %>
+          <li class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50">
+            <%# Checkbox (UI only) %>
+            <input type="checkbox" class="mt-1 flex-shrink-0 rounded border-gray-300 text-blue-500">
+
+            <%# State icon %>
+            <div class="mt-0.5 flex-shrink-0">
+              <% if pr.merged? %>
+                <%= remix_icon(:prs, extra_class: 'text-purple-500 text-lg') %>
+              <% elsif pr.closed? %>
+                <%= remix_icon(:close, extra_class: 'text-red-400 text-lg') %>
+              <% elsif pr.draft? %>
+                <%= remix_icon(:pr, extra_class: 'text-gray-400 text-lg') %>
+              <% else %>
+                <%= remix_icon(:pr, extra_class: 'text-green-500 text-lg') %>
+              <% end %>
+            </div>
+
+            <%# Main content %>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <%# Title %>
+                <span class="font-medium text-gray-900 text-sm hover:text-blue-600 cursor-pointer">
+                  <%= pr.title %>
+                </span>
+
+                <%# Draft badge %>
+                <% if pr.draft? %>
+                  <span class="badge-gray text-xs">
+                    <%= t('repos.pull_requests.index.meta.draft') %>
+                  </span>
+                <% end %>
+
+                <%# Labels %>
+                <% pr.labels.each do |label| %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                        style="background-color: <%= "##{label.color}" %>">
+                    <%= label.name %>
+                  </span>
+                <% end %>
+              </div>
+
+              <%# Meta line %>
+              <div class="flex items-center gap-2 mt-0.5 text-xs text-gray-500">
+                <span>#<%= pr.iid %></span>
+                <span>
+                  <% if pr.repo %>
+                    <%= pr.repo.name_with_namespace %>
+                    &middot;
+                  <% end %>
+                  <%= t('repos.pull_requests.index.meta.opened_by',
+                        time: time_ago_in_words(pr.created_at),
+                        user: pr.author&.name.to_s) %>
+                </span>
+
+                <%# Review status badge %>
+                <% if !pr.draft? %>
+                  <% if pr.check_state_check_approved? %>
+                    <span class="text-green-600 flex items-center gap-0.5">
+                      <%= remix_icon(:check, extra_class: 'text-xs') %>
+                      <%= t('repos.pull_requests.index.meta.approved') %>
+                    </span>
+                  <% elsif pr.check_state_check_pending? %>
+                    <span class="text-orange-500"><%= t('repos.pull_requests.index.meta.review_required') %></span>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+
+            <%# Right side: assignees + comment count %>
+            <div class="flex items-center gap-3 flex-shrink-0 ml-2">
+              <%# Assignee avatars %>
+              <% if pr.assign_users.any? %>
+                <div class="flex -space-x-1">
+                  <% pr.assign_users.first(3).each do |u| %>
+                    <% if u.avatar.present? %>
+                      <img src="<%= u.avatar %>"
+                           title="<%= u.name %>"
+                           class="w-5 h-5 rounded-full border border-white ring-1 ring-gray-200 object-cover"
+                           alt="<%= u.name %>">
+                    <% else %>
+                      <span title="<%= u.name %>"
+                            class="w-5 h-5 rounded-full border border-white ring-1 ring-gray-200 bg-blue-500 text-white text-xs flex items-center justify-center font-medium">
+                        <%= u.name.first.upcase %>
+                      </span>
+                    <% end %>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <%# Comment count %>
+              <% if pr.noteable_count > 0 %>
+                <span class="flex items-center gap-1 text-xs text-gray-500">
+                  <%= remix_icon(:attachment, extra_class: 'text-sm') %>
+                  <%= pr.noteable_count %>
+                </span>
+              <% end %>
+            </div>
+
+          </li>
+        <% end %>
+      </ul>
+
+      <%# Pagination %>
+      <% if @prs.total_pages > 1 %>
+        <div class="flex items-center justify-center gap-2 px-4 py-3 border-t border-gray-100">
+          <%= paginate @prs %>
+        </div>
+      <% end %>
+    <% end %>
+
+  </div><%# /panel %>
+</div>

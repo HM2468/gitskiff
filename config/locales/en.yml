@@ -442,6 +442,33 @@ en:
       fullscreen: Fullscreen
       exit_fullscreen: Exit fullscreen
     pull_requests:
+      index:
+        title: Pull Requests
+        new_pull_request: New pull request
+        open: Open
+        closed: Closed
+        merged: Merged
+        open_count: "%{count} Open"
+        closed_count: "%{count} Closed"
+        merged_count: "%{count} Merged"
+        empty: No pull requests found
+        filter:
+          author: Author
+          label: Label
+          milestone: Milestone
+          assignee: Assignee
+          sort: Sort
+        sort:
+          newest: Newest
+          oldest: Oldest
+          recently_updated: Recently updated
+          least_recently_updated: Least recently updated
+        meta:
+          opened_by: "opened %{time} by %{user}"
+          by: by
+          draft: Draft
+          review_required: Review required
+          approved: Approved
       new:
         title: New pull request
         no_conflict: No conflict
@@ -756,6 +783,9 @@ en:
         one: "%{count} year ago"
         other: "%{count} years ago"
   common:
+    all: All
+    created_by_me: Created by me
+    assigned_to_me: Assigned to me
     delete: Delete
     cancel: Cancel
     confirm: OK
