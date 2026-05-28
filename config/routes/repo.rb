@@ -33,56 +33,56 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
       delete 'danger',        to: 'repo_settings#destroy_repo',            as: :repo_settings_destroy
     end
-    get    'new_file',                          to: 'blobs#new',           as: :repo_new_file
-    post   'files',                             to: 'blobs#create',        as: :repo_create_file
-    get    'upload_files',                      to: 'blobs#upload',        as: :repo_upload_files
-    post   'upload_files',                      to: 'blobs#commit_upload', as: :repo_commit_upload
-    get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get    'blob/:blob_id/edit',                to: 'blobs#edit',          as: :repo_blob_edit,     constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    post   'blob/:blob_id/preview',             to: 'blobs#preview',       as: :repo_blob_preview,  constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    patch  'blob/:blob_id',                     to: 'blobs#update',        as: :repo_blob_update,   constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get    'branches',                          to: 'branches#index',      as: :repo_branches
-    post   'branches',                          to: 'branches#create',     as: :repo_create_branch
-    delete 'branches/:branch_name',             to: 'branches#destroy',    as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
-    get    'tags',                              to: 'tags#index',          as: :repo_tags
-    post   'tags',                              to: 'tags#create',         as: :repo_create_tag
-    delete 'tags/:tag_name',                    to: 'tags#destroy',        as: :repo_delete_tag,       constraints: { tag_name: /[^\/]+/ }
-    patch  'tags/:tag_name/message',            to: 'tags#update_message', as: :repo_update_tag_message, constraints: { tag_name: /[^\/]+/ }
-    get    'tags/:tag_name/archive',            to: 'tags#archive',        as: :repo_tag_archive,      constraints: { tag_name: /[^\/]+/ }
-    get    'releases',                          to: 'releases#index',      as: :repo_releases
-    get    'releases/new',                      to: 'releases#new',        as: :repo_new_release
-    post   'releases',                          to: 'releases#create',     as: :repo_create_release
-    get    'releases/:id',                      to: 'releases#show',       as: :repo_release,           constraints: { id: /\d+/ }
-    get    'releases/:id/edit',                 to: 'releases#edit',       as: :repo_edit_release,      constraints: { id: /\d+/ }
-    patch  'releases/:id',                      to: 'releases#update',     as: :repo_update_release,    constraints: { id: /\d+/ }
-    delete 'releases/:id',                      to: 'releases#destroy',    as: :repo_delete_release,    constraints: { id: /\d+/ }
-    get    'commit/:sha',                       to: 'commits#show',         as: :repo_commit,        constraints: { sha: /[0-9a-f]{4,64}/ }
-    get    'commit_file',                       to: 'commits#file_content', as: :repo_commit_file
-    get    'commits',                           to: 'commits#index',       as: :repo_commits
-    get    'contributors',                      to: 'contributors#index',  as: :repo_contributors
-    get    'compare/*refs',                     to: 'diffs#compare',       as: :repo_compare,       format: false
-    get    'diffs/file_content',                to: 'diffs#file_content',  as: :repo_diff_file_content
-    get    'diffs/compare_commits',             to: 'diffs#compare_commits',  as: :repo_compare_commits
-    get    'diffs/compare_diffs',               to: 'diffs#compare_diffs',    as: :repo_compare_diffs
-    get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
-    get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
-    get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
-    get    'refs',                              to: 'trees#refs',          as: :repo_refs
-    get    'tree/*ref_and_path',                to: 'trees#tree',          as: :repo_tree,          format: false
+    get    'new_file',                          to: 'blobs#new',                     as: :repo_new_file
+    post   'files',                             to: 'blobs#create',                  as: :repo_create_file
+    get    'upload_files',                      to: 'blobs#upload',                  as: :repo_upload_files
+    post   'upload_files',                      to: 'blobs#commit_upload',           as: :repo_commit_upload
+    get    'blob/:blob_id',                     to: 'blobs#show',                    as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'blob/:blob_id/edit',                to: 'blobs#edit',                    as: :repo_blob_edit,     constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    post   'blob/:blob_id/preview',             to: 'blobs#preview',                 as: :repo_blob_preview,  constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    patch  'blob/:blob_id',                     to: 'blobs#update',                  as: :repo_blob_update,   constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'branches',                          to: 'branches#index',                as: :repo_branches
+    post   'branches',                          to: 'branches#create',               as: :repo_create_branch
+    delete 'branches/:branch_name',             to: 'branches#destroy',              as: :repo_delete_branch, constraints: { branch_name: /[^\/]+/ }
+    get    'tags',                              to: 'tags#index',                    as: :repo_tags
+    post   'tags',                              to: 'tags#create',                   as: :repo_create_tag
+    delete 'tags/:tag_name',                    to: 'tags#destroy',                  as: :repo_delete_tag,         constraints: { tag_name: /[^\/]+/ }
+    patch  'tags/:tag_name/message',            to: 'tags#update_message',           as: :repo_update_tag_message, constraints: { tag_name: /[^\/]+/ }
+    get    'tags/:tag_name/archive',            to: 'tags#archive',                  as: :repo_tag_archive,        constraints: { tag_name: /[^\/]+/ }
+    get    'releases',                          to: 'releases#index',                as: :repo_releases
+    get    'releases/new',                      to: 'releases#new',                  as: :repo_new_release
+    post   'releases',                          to: 'releases#create',               as: :repo_create_release
+    get    'releases/:id',                      to: 'releases#show',                 as: :repo_release,           constraints: { id: /\d+/ }
+    get    'releases/:id/edit',                 to: 'releases#edit',                 as: :repo_edit_release,      constraints: { id: /\d+/ }
+    patch  'releases/:id',                      to: 'releases#update',               as: :repo_update_release,    constraints: { id: /\d+/ }
+    delete 'releases/:id',                      to: 'releases#destroy',              as: :repo_delete_release,    constraints: { id: /\d+/ }
+    get    'commit/:sha',                       to: 'commits#show',                  as: :repo_commit,            constraints: { sha: /[0-9a-f]{4,64}/ }
+    get    'commit_file',                       to: 'commits#file_content',          as: :repo_commit_file
+    get    'commits',                           to: 'commits#index',                 as: :repo_commits
+    get    'contributors',                      to: 'contributors#index',            as: :repo_contributors
+    get    'compare/*refs',                     to: 'diffs#compare',                 as: :repo_compare,       format: false
+    get    'diffs/file_content',                to: 'diffs#file_content',            as: :repo_diff_file_content
+    get    'diffs/compare_commits',             to: 'diffs#compare_commits',         as: :repo_compare_commits
+    get    'diffs/compare_diffs',               to: 'diffs#compare_diffs',           as: :repo_compare_diffs
+    get    'files/search',                      to: 'trees#files_search',            as: :repo_files_search
+    get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',               as: :repo_logs_tree,     format: false
+    get    'raw/:blob_id',                      to: 'blobs#raw',                     as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'refs',                              to: 'trees#refs',                    as: :repo_refs
+    get    'tree/*ref_and_path',                to: 'trees#tree',                    as: :repo_tree,          format: false
 
     # Wiki
-    get    'wiki',                              to: 'wikis#show',          as: :repo_wiki
-    post   'wiki/init',                         to: 'wikis#init',          as: :repo_wiki_init_html
-    get    'wiki/new',                          to: 'wikis#new_page',      as: :repo_wiki_new
-    get    'wiki/pages/:sort_id/edit',          to: 'wikis#edit',          as: :repo_wiki_edit
-    get    'wiki/pages/:sort_id/history/:sha',  to: 'wikis#version',       as: :repo_wiki_version
-    get    'wiki/pages/:sort_id/history',       to: 'wikis#history',       as: :repo_wiki_history
-    get    'wiki/pages/:sort_id',               to: 'wikis#page',          as: :repo_wiki_page
-    post   'wiki/pages',                        to: 'wikis#create',        as: :repo_wiki_create
-    put    'wiki/pages/:sort_id',               to: 'wikis#update',        as: :repo_wiki_update_page
-    delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page',   as: :repo_wiki_delete_page
-    post   'wiki/preview',                      to: 'wikis#preview',       as: :repo_wiki_preview
-    get    'wiki/search',                       to: 'wikis#search',        as: :repo_wiki_search
+    get    'wiki',                              to: 'wikis#show',                    as: :repo_wiki
+    post   'wiki/init',                         to: 'wikis#init',                    as: :repo_wiki_init_html
+    get    'wiki/new',                          to: 'wikis#new_page',                as: :repo_wiki_new
+    get    'wiki/pages/:sort_id/edit',          to: 'wikis#edit',                    as: :repo_wiki_edit
+    get    'wiki/pages/:sort_id/history/:sha',  to: 'wikis#version',                 as: :repo_wiki_version
+    get    'wiki/pages/:sort_id/history',       to: 'wikis#history',                 as: :repo_wiki_history
+    get    'wiki/pages/:sort_id',               to: 'wikis#page',                    as: :repo_wiki_page
+    post   'wiki/pages',                        to: 'wikis#create',                  as: :repo_wiki_create
+    put    'wiki/pages/:sort_id',               to: 'wikis#update',                  as: :repo_wiki_update_page
+    delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page',             as: :repo_wiki_delete_page
+    post   'wiki/preview',                      to: 'wikis#preview',                 as: :repo_wiki_preview
+    get    'wiki/search',                       to: 'wikis#search',                  as: :repo_wiki_search
 
     # Pull Requests
     get    'pulls',                             to: 'pull_requests#index',           as: :repo_pull_requests
