@@ -161,11 +161,9 @@ class Repo < ActiveRecord::Base
   has_many :milestones, through: :repo_milestone_refs
   has_many :notes, dependent: :destroy
   has_many :snippets, dependent: :destroy
-
   has_many :hooks, dependent: :delete_all, class_name: 'RepoHook'
   has_many :protected_branches, dependent: :destroy
   has_many :really_protected_branches, -> { really_protected }, class_name: :ProtectedBranch
-
   has_many :users, through: :users_repos
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
@@ -196,20 +194,14 @@ class Repo < ActiveRecord::Base
   has_many :protection_rules, dependent: :destroy
   has_many :pull_request_reviews, dependent: :destroy
   has_many :pull_request_assigns
-
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
-
   has_many :pr_review_rules, dependent: :destroy
   has_many :repo_pr_assigns
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
-
   has_one :repo_pr_statistic, dependent: :destroy
-
   has_many :branches, dependent: :destroy
-
   has_many :branch_push_rules, dependent: :delete_all
-
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
@@ -235,7 +227,6 @@ class Repo < ActiveRecord::Base
 
   validates_uniqueness_of :name, scope: :namespace_id, if: -> { name_changed? || namespace_id_changed? }
   validates_uniqueness_of :path, scope: :namespace_id, if: -> { path_changed? || namespace_id_changed? }
-
   validates :import_url, allow_blank: true,
             url: {
               format: URI.regexp(%w[http https git]),
@@ -332,51 +323,36 @@ class Repo < ActiveRecord::Base
   PRIVATE = 'private'
   PUBLIC = 'public'
   INTERNAL = 'internal'
-
   PUBLIC_ENUM = [ PRIVATE, PUBLIC, INTERNAL ]
-
   ROOT_TEMPLATE_FILE = %w[.gitskiff .gitignore readme.en.md readme.md]
-
   DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]
   DENIED_POSTFIX = %w[.git .wiki .code .team]
-
   REPO_DESCRIPTION_MIN_LEN = 10
-
   BLOCK_PUSH_LIMIT = 4
   BLOCK_PUSH_KEY = 'BLOCK_PUSH_KEY'.freeze
-
   REPO_TO = {
     'PERSON' => 'REPO_TO_PERSON',
     'MEMBER' => 'REPO_TO_MEMBER',
-    'GROUP' => 'REPO_TO_GROUP',
     'TEAM' => 'REPO_TO_TEAM'
   }.freeze
-
   REJEECT_REPO = 'REJEECT_REPO'.freeze
   SYNC_FORK = 'SYNC_FORK'.freeze
-
   MAX_SEARCH_RESULT = 10000.freeze
   LARGE_LIMIT = 1000.freeze
-
   GIT_INGORE_LANGUAGE_GLOBAL = Dir.entries("#{Gitskiff.config.gitskiff.gitignore_path}/Global").
     select { |file| file.end_with?('.gitignore') }.
     map { |file| File.basename(file, '.gitignore') }
-
   GIT_INGORE_LANGUAGE = (Dir.entries(Gitskiff.config.gitskiff.gitignore_path).
     select { |file| file.end_with?('.gitignore') }.
     map { |file| File.basename(file, '.gitignore') } +
     GIT_INGORE_LANGUAGE_GLOBAL).sort
-
   ONE_HOUR = 3600
-
   REFRESHING = 'refreshing'
   REFRESHED = 'refreshed'
   PENDING = 'pending'
   REPO_REFRESH_COOL_DOWN_TIME = 1.day
   REPO_REFRESH_COOL_DOWN_COUNT = 5
-
   TOKEN_SECRET = Settings.gitskiff['git_password']
-
   VISIBILITY_OPTIONS = [
     [ 'public',   PUBLIC   ],
     [ 'private',  PRIVATE ],
