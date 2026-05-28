@@ -7,12 +7,11 @@
      data-pr-draft-compare-branch-value="<%= @compare_branch %>">
 
   <%# Header %>
-  <div class="flex items-center gap-3 mb-5">
-    <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.pull_requests.new.title') %></h2>
+  <div class="mb-5">
+    <h2 class="text-xl font-semibold text-gray-900 mb-1"><%= t('repos.pull_requests.new.title') %></h2>
+    <p class="text-sm text-gray-500"><%= t('repos.pull_requests.new.subtitle') %></p>
     <% if @pull_request.errors.any? %>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
-        <%= @pull_request.errors.full_messages.first %>
-      </span>
+      <p class="text-sm text-red-600 mt-1"><%= @pull_request.errors.full_messages.first %></p>
     <% end %>
   </div>
 
@@ -21,81 +20,29 @@
                 data: { pr_draft_target: "form" } do |f| %>
 
     <%# Branch selectors row %>
-    <% refs_url = repo_refs_path(params[:owner], params[:repo_path]) %>
-    <div class="flex items-end gap-3">
-      <%# Source branch (compare) %>
-      <div class="flex-1 min-w-0">
-        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.source_branch') %></label>
-        <div class="relative"
-             data-controller="branch-select"
-             data-branch-select-refs-url-value="<%= refs_url %>"
-             data-branch-select-selected-value="<%= @compare_branch %>">
-          <input type="hidden" name="pull_request[source_branch]"
-                 value="<%= @compare_branch %>"
-                 data-branch-select-target="input">
-          <button type="button"
-                  data-action="click->branch-select#toggle"
-                  class="dropdown-trigger w-full justify-start font-mono gap-2 !h-auto py-1.5">
-            <span class="text-xs text-gray-500 font-sans font-medium flex-shrink-0"><%= params[:owner] %>/<%= params[:repo_path] %></span>
-            <span class="text-gray-300 flex-shrink-0">·</span>
-            <span data-branch-select-target="label" class="flex-1 text-left truncate"><%= @compare_branch %></span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-base ml-auto flex-shrink-0') %>
-          </button>
-          <div data-branch-select-target="menu" class="dropdown-menu left-0 w-full hidden">
-            <div class="dropdown-filter">
-              <div class="relative">
-                <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-                <input type="text" placeholder="<%= t('repos.commits.find_branch') %>"
-                       autocomplete="off"
-                       data-branch-select-target="search"
-                       data-action="input->branch-select#filter">
-              </div>
-            </div>
-            <div data-branch-select-target="list" class="max-h-56 overflow-y-auto">
-              <p class="px-3 py-2 text-xs text-gray-400"><%= t('shared.loading') %></p>
-            </div>
-          </div>
-        </div>
-      </div>
+    <% branches_url = repo_refs_path(params[:owner], params[:repo_path], type: 'branches') %>
+    <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-2">
+      <%= remix_icon(:prs, extra_class: 'text-gray-400 text-base flex-shrink-0') %>
 
-      <div class="flex-shrink-0 pb-1 text-gray-400">
-        <%= remix_icon(:arrow_right, extra_class: 'text-gray-400') %>
-      </div>
+      <%= render 'shared/ref_selector',
+            branches_url:   branches_url,
+            tags_url:       '',
+            tags_enabled:   false,
+            current_ref:    @base_branch,
+            default_branch: @repo.default_branch,
+            input_name:     'pull_request[target_branch]',
+            trigger_label:  'base' %>
 
-      <%# Target branch (base) %>
-      <div class="flex-1 min-w-0">
-        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.target_branch') %></label>
-        <div class="relative"
-             data-controller="branch-select"
-             data-branch-select-refs-url-value="<%= refs_url %>"
-             data-branch-select-selected-value="<%= @base_branch %>">
-          <input type="hidden" name="pull_request[target_branch]"
-                 value="<%= @base_branch %>"
-                 data-branch-select-target="input">
-          <button type="button"
-                  data-action="click->branch-select#toggle"
-                  class="dropdown-trigger w-full justify-start font-mono gap-2 !h-auto py-1.5">
-            <span class="text-xs text-gray-500 font-sans font-medium flex-shrink-0"><%= params[:owner] %>/<%= params[:repo_path] %></span>
-            <span class="text-gray-300 flex-shrink-0">·</span>
-            <span data-branch-select-target="label" class="flex-1 text-left truncate"><%= @base_branch %></span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-base ml-auto flex-shrink-0') %>
-          </button>
-          <div data-branch-select-target="menu" class="dropdown-menu left-0 w-full hidden">
-            <div class="dropdown-filter">
-              <div class="relative">
-                <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
-                <input type="text" placeholder="<%= t('repos.commits.find_branch') %>"
-                       autocomplete="off"
-                       data-branch-select-target="search"
-                       data-action="input->branch-select#filter">
-              </div>
-            </div>
-            <div data-branch-select-target="list" class="max-h-56 overflow-y-auto">
-              <p class="px-3 py-2 text-xs text-gray-400"><%= t('shared.loading') %></p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <span class="text-gray-400 flex-shrink-0">←</span>
+
+      <%= render 'shared/ref_selector',
+            branches_url:   branches_url,
+            tags_url:       '',
+            tags_enabled:   false,
+            current_ref:    @compare_branch,
+            default_branch: @repo.default_branch,
+            input_name:     'pull_request[source_branch]',
+            trigger_label:  'compare' %>
     </div>
 
     <%# PR title %>

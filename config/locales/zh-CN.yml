@@ -474,6 +474,7 @@ zh-CN:
           approved: 已批准
       new:
         title: 新建合并请求
+        subtitle: 选择要合并的分支，比较变更后提交合并请求。
         no_conflict: 未存在冲突
         source_branch: 源分支
         target_branch: 目标分支

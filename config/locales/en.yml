@@ -474,6 +474,7 @@ en:
           approved: Approved
       new:
         title: New pull request
+        subtitle: Choose branches to compare and open a pull request.
         no_conflict: No conflict
         source_branch: Source branch
         target_branch: Target branch
