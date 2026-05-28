@@ -904,11 +904,9 @@ class Repo < ActiveRecord::Base
     wiki_info.update(last_updated_at: Time.now)
   end
 
-  def repository_merge_way(params)
+  def assign_merge_strategies(params)
     merge_disabled_params = params.has_key?(:merge_enabled) && !params[:merge_enabled] != self.merge_disabled ? !params[:merge_enabled] : self.merge_disabled
-
     squash_disabled_params = params.has_key?(:squash_enabled) && !params[:squash_enabled] != self.squash_disabled ? !params[:squash_enabled] : self.squash_disabled
-
     rebase_disabled_params = params.has_key?(:rebase_enabled) && !params[:rebase_enabled] != self.rebase_disabled ? !params[:rebase_enabled] : self.rebase_disabled
 
     if params.has_key?(:merge_enabled)
