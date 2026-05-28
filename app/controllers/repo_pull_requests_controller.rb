@@ -10,14 +10,14 @@ class RepoPullRequestsController < RepoResourceController
 
     draft = load_draft(@base_branch, @compare_branch)
 
-    @pull_request = PullRequest.new(
+    @pull_request = PullRequests::BuildService.new(@repo, current_user, {
       source_branch: @compare_branch,
       target_branch: @base_branch,
       source_repo:   @repo.id,
-      repo_id:       @repo.id
-    )
+      title:         draft[:title].presence || @compare_branch.to_s.gsub(/[-_]/, ' ').capitalize
+    }).execute
 
-    @suggested_title = draft[:title].presence || @compare_branch.to_s.gsub(/[-_]/, ' ').capitalize
+    @suggested_title = @pull_request.title
     @draft_body      = draft[:body]
     @draft_options   = draft
 

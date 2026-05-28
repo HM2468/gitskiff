@@ -10,8 +10,10 @@
   <div class="mb-5">
     <h2 class="text-xl font-semibold text-gray-900 mb-1"><%= t('repos.pull_requests.new.title') %></h2>
     <p class="text-sm text-gray-500"><%= t('repos.pull_requests.new.subtitle') %></p>
-    <% if @pull_request.errors.any? %>
-      <p class="text-sm text-red-600 mt-1"><%= @pull_request.errors.full_messages.first %></p>
+    <% unless @pull_request.can_be_created %>
+      <p class="text-sm text-red-600 mt-1">
+        <%= @pull_request.errors.full_messages.first %>
+      </p>
     <% end %>
   </div>
 
@@ -116,7 +118,9 @@
         <%= link_to t('repos.pull_requests.new.cancel'),
                     repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
                     class: "btn btn-md btn-secondary" %>
-        <%= f.submit t('repos.pull_requests.new.submit'), class: "btn btn-md btn-primary cursor-pointer" %>
+        <%= f.submit t('repos.pull_requests.new.submit'),
+              disabled: !@pull_request.can_be_created,
+              class: "btn btn-md #{@pull_request.can_be_created ? 'btn-primary cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}" %>
       </div>
     </div>
 
