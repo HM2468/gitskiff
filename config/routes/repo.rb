@@ -33,10 +33,10 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
       delete 'danger',        to: 'repo_settings#destroy_repo',            as: :repo_settings_destroy
     end
-    get    'new_file',                           to: 'blobs#new',           as: :repo_new_file
-    post   'files',                              to: 'blobs#create',        as: :repo_create_file
-    get    'upload_files',                       to: 'blobs#upload',        as: :repo_upload_files
-    post   'upload_files',                       to: 'blobs#commit_upload', as: :repo_commit_upload
+    get    'new_file',                          to: 'blobs#new',           as: :repo_new_file
+    post   'files',                             to: 'blobs#create',        as: :repo_create_file
+    get    'upload_files',                      to: 'blobs#upload',        as: :repo_upload_files
+    post   'upload_files',                      to: 'blobs#commit_upload', as: :repo_commit_upload
     get    'blob/:blob_id',                     to: 'blobs#show',          as: :repo_blob,          constraints: { blob_id: /[0-9a-f]{4,64}/ }
     get    'blob/:blob_id/edit',                to: 'blobs#edit',          as: :repo_blob_edit,     constraints: { blob_id: /[0-9a-f]{4,64}/ }
     post   'blob/:blob_id/preview',             to: 'blobs#preview',       as: :repo_blob_preview,  constraints: { blob_id: /[0-9a-f]{4,64}/ }
@@ -64,11 +64,6 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'diffs/file_content',                to: 'diffs#file_content',  as: :repo_diff_file_content
     get    'diffs/compare_commits',             to: 'diffs#compare_commits',  as: :repo_compare_commits
     get    'diffs/compare_diffs',               to: 'diffs#compare_diffs',    as: :repo_compare_diffs
-    get    'pulls',                             to: 'pull_requests#index',           as: :repo_pull_requests
-    get    'pull/new',                          to: 'repo_pull_requests#new',        as: :repo_new_pull_request
-    post   'pull/draft',                        to: 'repo_pull_requests#save_draft', as: :repo_pull_request_draft
-    post   'pull',                              to: 'repo_pull_requests#create',     as: :repo_create_pull_request
-    get    'pull/:iid',                         to: 'repo_pull_requests#show',       as: :repo_pull_request
     get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
     get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
     get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }
@@ -88,5 +83,12 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page',   as: :repo_wiki_delete_page
     post   'wiki/preview',                      to: 'wikis#preview',       as: :repo_wiki_preview
     get    'wiki/search',                       to: 'wikis#search',        as: :repo_wiki_search
+
+    # Pull Requests
+    get    'pulls',                             to: 'pull_requests#index',           as: :repo_pull_requests
+    get    'pull/new',                          to: 'repo_pull_requests#new',        as: :repo_new_pull_request
+    post   'pull/draft',                        to: 'repo_pull_requests#save_draft', as: :repo_pull_request_draft
+    post   'pull',                              to: 'repo_pull_requests#create',     as: :repo_create_pull_request
+    get    'pull/:iid',                         to: 'repo_pull_requests#show',       as: :repo_pull_request
   end
 end
