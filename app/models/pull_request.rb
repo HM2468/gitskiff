@@ -14,7 +14,6 @@
 #  closed_at            :datetime
 #  draft                :boolean          default(FALSE)
 #  iid                  :integer
-#  lightweight          :boolean          default(FALSE)
 #  merge_commit_sha     :string(191)
 #  merge_status         :string(191)
 #  multiple             :integer          default(0)
