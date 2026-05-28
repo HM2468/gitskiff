@@ -197,8 +197,7 @@ class Repo < ActiveRecord::Base
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
-  delegate :lightweight_pr_enabled, :lightweight_pr_enabled?, :online_edit_enabled, :online_edit_enabled?,
-           to: :repo_info, allow_nil: true
+  delegate :online_edit_enabled, :online_edit_enabled?, to: :repo_info, allow_nil: true
   delegate :pr_merge_default_option, to: :repo_info, allow_nil: true
   delegate :forbid_md_catalog, :forbid_md_catalog?, :forbid_md_catalog=, to: :repo_info, allow_nil: true
   delegate :pr_make_ticket_complete, :pr_make_ticket_complete?, to: :repo_info, allow_nil: true

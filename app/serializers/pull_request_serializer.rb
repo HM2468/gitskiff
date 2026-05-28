@@ -41,11 +41,7 @@ class PullRequestSerializer
   end
 
   attribute :source_branch do |o|
-    source_name = if o.lightweight?
-                    o.source_branch
-                  else
-                    "#{o.source&.namespace&.human_name rescue nil}:#{o.source_branch}"
-                  end
+    source_name = "#{o.source&.namespace&.human_name rescue nil}:#{o.source_branch}"
     { name: source_name }
   end
 

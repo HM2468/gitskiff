@@ -441,12 +441,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_branch
-    lightweight? ? 'N/A' : super
+    super
   end
 
   def title
-    real_title = super()
-    lightweight? ? "#{'\'\'Lightweight PR\'\':'}#{real_title}" : real_title
+    super()
   end
 
   def check_runs
@@ -514,8 +513,6 @@ class PullRequest < ActiveRecord::Base
   end
 
   def duplicate_pull
-    return false if lightweight?
-
     PullRequest.find_by(
       state: :opened,
       repo_id: self.repo_id,
@@ -571,8 +568,6 @@ class PullRequest < ActiveRecord::Base
   end
 
   def fetch_ref!
-    return if lightweight?
-
     target_repo.repository.fetch_source_branch!(source_repo.repository, source_branch, pull_head)
   rescue Gitskiff::Git::Repository::GitError => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{self.id}, #{e.message}"
@@ -622,7 +617,7 @@ class PullRequest < ActiveRecord::Base
         diff_refs.base_sha,
         diff_refs.head_sha,
         straight: false)
-    elsif saved? || lightweight?
+    elsif saved?
       Gitskiff::Git::Compare.new(
         target_repo.repository.raw_repository,
         target_repo_branch,
@@ -724,12 +719,8 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_branch_exists?
-    if lightweight?
-      source_repo.repository.ref_exists?(pull_head)
-    else
-      source_repo.repository.expire_branches_cache
-      source_repo.repository.branch_exists?(source_branch)
-    end
+    source_repo.repository.expire_branches_cache
+    source_repo.repository.branch_exists?(source_branch)
   end
 
   def valid_diffs?
@@ -1000,7 +991,6 @@ class PullRequest < ActiveRecord::Base
 
   def destroy_source_branch
     return unless prune_branch
-    return update(state_event: 'close') if lightweight?
 
     result = ::Branches::DestroyService.new(source_repo, author)
                .execute(source_branch, ref_pr_id: id)
@@ -1123,8 +1113,6 @@ class PullRequest < ActiveRecord::Base
   def source_branch_sha
     @source_branch_sha ||= if merged?
       merge_commit.merge_commit? ? merge_commit.parent_ids.last : merge_commit.id
-                           elsif lightweight?
-      pull_head_sha
                            else
       new_record? ? compare.head.id : pull_head_sha
                            end

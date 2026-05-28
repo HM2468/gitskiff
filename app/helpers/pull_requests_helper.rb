@@ -280,14 +280,8 @@ module PullRequestsHelper
       protection_branch_icon = content_tag(:i, nil, class: 'iconfont icon-shieldlock protected-branch-popup', 'data-title' => 'Protected Branch', 'data-content' => ('Protection rule: %{wildcard}' % { wildcard: protection_rule.wildcard }))
     end
 
-    if pull_request.lightweight?
-      text = pull_request.source_branch
-      link = '#'
-    else
-      text = "#{pull_request.source.namespace.human_name rescue t('removed_user') }:#{pull_request.source_branch}"
-      link = repo_tree_path(pull_request.source, pull_request.source_branch) rescue '#'
-    end
-
+    text = "#{pull_request.source.namespace.human_name rescue t('removed_user') }:#{pull_request.source_branch}"
+    link = repo_tree_path(pull_request.source, pull_request.source_branch) rescue '#'
     content = link_with_copy(text, pull_request.source_branch, protection_branch_icon, options[:with_copy])
     link_to(content, link, options)
   end

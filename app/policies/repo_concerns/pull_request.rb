@@ -39,17 +39,6 @@ module RepoConcerns
       end
       alias :modify_pull_request! :update_pull_request!
 
-      def create_lightweight_pr_allow_blank!
-        create_lightweight_pr!(true)
-      end
-
-      def create_lightweight_pr!(allow_blank = false)
-        if @repo.lightweight_pr_enabled? && @repo.online_edit_enabled? && @repo.pull_requests_enabled?
-          allow_blank || create_pull_request!(@repo.visibility_internal? && @team.try(:has_member?, @user) || repo_viewer?)
-        else
-          false
-        end
-      end
 
       def create_pull_request!(can_create = repo_developer?)
         return false if @user.blank?
@@ -71,21 +60,6 @@ module RepoConcerns
         end
       end
       alias :write_pull_request! :create_pull_request!
-
-      # def admin_pull_request!
-      #    admin_access = -> {
-      #      return true if repo_developer? || is_owner!
-      #      return false if !repo_reporter? && !@repo.visibility_public?
-      #      block_given? ? yield : false
-      #   }
-      #   if group.present?
-      #     GroupPolicy.new(@user, group).admin_pull_request! {admin_access.call}
-      #   elsif @team.present?
-      #     TeamPolicy.new(@user, @team).admin_pull_request! {admin_access.call}
-      #   else
-      #     admin_access.call
-      #   end
-      # end
 
       def merge_pull_request!
         merge_access = -> {
@@ -122,18 +96,6 @@ module RepoConcerns
           access.call
         end
       end
-
-      # def test_pull_request!
-      #   return true if @repo.visibility_public? && merge_access.call
-
-      #   if group.present?
-      #     Pundit.policy(@user, group).merge_pull_request!(@repo.visibility) { merge_access.call }
-      #   elsif @team.present?
-      #     Pundit.policy(@user, @team).merge_pull_request! { merge_access.call }
-      #   else
-      #     merge_access.call
-      #   end
-      # end
     end
   end
 end

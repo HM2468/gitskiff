@@ -28,8 +28,6 @@ module Gitskiff
       sitemap.xml.gz
       m
       contact_us
-      2018annual
-      2017annual
       graphiql_v1
       businesses
       languages
