@@ -74,7 +74,6 @@
 class PullRequest < ActiveRecord::Base
   include Issuable
   include InternalId
-
   include Reaction::Reactionable
   include HasCodeOwnerReviewers
   include HasAssigns
@@ -82,12 +81,12 @@ class PullRequest < ActiveRecord::Base
   include HasDiffPositions
   include ReadonlyPullRequest
   include Bitfields
-  NO_SET = 0
+  include AASM
 
+  NO_SET = 0
   NO_NEED_STATE = 0
   NEED_STATE = 1
   PASS_STATE = 2
-
   API_MERGE =     'api_merge'.freeze
   WEB_MERGE =     'web_merge'.freeze
   COMMIT_MERGE =  'commit_merge'.freeze
@@ -115,28 +114,23 @@ class PullRequest < ActiveRecord::Base
   has_many :api_reviewers, -> { where("\"pull_request_assigns\".assign_type = 'api_review'") }, through: :assigns, source: :user
   has_many :assign_users, -> { where("\"pull_request_assigns\".assign_type = 'assign'") }, through: :assigns, source: :user
   has_many :test_users, -> { where("\"pull_request_assigns\".assign_type = 'test'") }, through: :assigns, source: :user
-
   has_many :task_assignments, as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks, -> { where({ targetable_type: 'Ticket', task_type: 'relatedticket' }) }, as: :assignmentable, class_name: 'TaskAssignment'
   has_many :related_tickets, through: :related_ticket_tasks, source: :targetable, source_type: 'Ticket'
   has_many :notes, class_name: 'Note', as: :noteable
   has_many :root_diff_notes, -> { where(ancestry: nil).where.not(diff_position_id: nil) }, class_name: 'Note', as: :noteable
   has_many :diff_positions, dependent: :destroy, inverse_of: :pull_request
-
   has_many :operate_logs, as: :target, dependent: :delete_all
   has_many :pass_review_logs, -> { pass_review.order(:id) }, as: :target, class_name: 'OperateLog'
-  has_one  :merged_log, -> { merged_pr }, as: :target, class_name: 'OperateLog'
-
   has_many :label_pull_request_refs, class_name: 'LabelPullRequestRef', foreign_key: 'pull_request_id', dependent: :delete_all
   has_many :labels, through: :label_pull_request_refs, class_name: 'Label', source: :label
   has_many :pull_request_reviews, dependent: :destroy
   has_many :conversations, foreign_key: 'pull_request_id', dependent: :destroy, class_name: 'PullRequestConversation'
   has_many :pull_request_blocks, dependent: :destroy
   has_many :ref_pull_requests, through: :pull_request_blocks, class_name: 'PullRequest', foreign_key: 'ref_pull_request_id', dependent: :destroy
-
+  has_one  :merged_log, -> { merged_pr }, as: :target, class_name: 'OperateLog'
   has_one :pull_request_info, dependent: :destroy, inverse_of: :pull_request
   has_one :lite_pull_request_info, -> { select(PullRequestInfo.column_names - %w[st_commits st_diffs]) }, class_name: 'PullRequestInfo'
-  include AASM
 
   aasm column: :state, whiny_transitions: false do
     state :opened, initial: true
@@ -276,13 +270,9 @@ class PullRequest < ActiveRecord::Base
   after_commit :update_repo_pr_statistic
 
   scope :opened, -> { where(state_int: STATE_INT[:opened]) }
-
   scope :reopened, -> { where(state_int: STATE_INT[:reopened]) }
-
   scope :merged, -> { where(state_int: STATE_INT[:merged]) }
-
   scope :closed, -> { where(state_int: STATE_INT[:closed]) }
-
   scope :by_branch, ->(branch_name) { where('source_branch LIKE :branch OR target_branch LIKE :branch', branch: branch_name) }
   scope :authored, ->(user) { where(author_id: user) }
   scope :assigned, ->(user) { joins(:assigns).where("assign_type = 'assign' AND user_id = ?", user.id) }
