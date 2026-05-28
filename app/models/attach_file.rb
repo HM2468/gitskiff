@@ -4,11 +4,8 @@
 #
 #  id               :integer          not null, primary key
 #  attachable_type  :string(191)
-#  branch           :string(191)
-#  description      :text
 #  download_count   :integer
 #  ext              :string(191)
-#  group_name       :string(191)      default("")
 #  name             :string(191)
 #  remote_file_name :string(191)      default("")
 #  size             :integer
@@ -285,9 +282,7 @@ class AttachFile < ActiveRecord::Base
       options[:team_id] = team_id
     else
       team_id = namespace.id
-      branch = nil
       options[:team_id] = team_id
-      options[:branch] = branch
     end
     options.merge!(
       {
@@ -307,8 +302,6 @@ class AttachFile < ActiveRecord::Base
 
     attach_file = AttachFile.new(options.slice(
       :type,
-      :branch,
-      :description,
       :repo_id,
       :team_id
     ).merge(
@@ -336,7 +329,6 @@ class AttachFile < ActiveRecord::Base
     raise 'AttachFile::upload_attach_file raise: File upload error' if res.blank?
 
     attach_file.update!(
-      group_name: res[:group_name],
       remote_file_name: "#{res[:group_name]}/#{res[:id]}",
       url: res[:url]
     )

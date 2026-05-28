@@ -149,7 +149,7 @@ module Wikis
 
     def update_attach_file(doc_node)
       attach_file = doc_node.file
-      update_params = params[:attach_file].slice(:name, :description, :repo_id, :project_id, :parent_id)
+      update_params = params[:attach_file].slice(:name, :repo_id, :project_id, :parent_id)
       parent_id = update_params.delete(:parent_id).to_i
       flag = doc_node.update(name: update_params[:name], parent_id:, project_id: update_params[:project_id]) rescue false
       raise DocFileError, 'A file with the same name already exists in this directory' unless flag
