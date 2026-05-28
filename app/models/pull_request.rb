@@ -71,9 +71,6 @@
 #  index_pull_requests_on_tester_id                                (tester_id)
 #
 
-require_relative '../models/commit'
-require_relative '../../lib/static_model'
-
 class PullRequest < ActiveRecord::Base
   include Issuable
   include InternalId
