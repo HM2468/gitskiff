@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
 class PullRequestsController < ApplicationController
+  # When accessed under a repo scope (:owner/:repo_path/pulls),
+  # RepoResourceController's before_actions handle load_repo, auth, etc.
+  # We swap the layout and run those hooks only when a repo is present.
+  before_action :maybe_use_repo_context
   before_action :authenticate_user!
-  before_action :load_repo, only: :index
 
   HTML_PER_PAGE = 25
   JSON_PER_PAGE = 5
 
-  # GET /dashboard/pull_requests          (cross-repo dashboard)
-  # GET /:owner/:repo_path/pulls          (single-repo list)
+  # GET /dashboard/pull_requests
+  # GET /:owner/:repo_path/pulls
   def index
     respond_to do |format|
       format.html { render_html }
@@ -18,17 +21,35 @@ class PullRequestsController < ApplicationController
 
   private
 
-  def load_repo
+  # ── Repo context setup ──────────────────────────────────────────────────────
+
+  def maybe_use_repo_context
     return unless params[:owner].present? && params[:repo_path].present?
 
-    @repo = Repo.find_with_namespace("#{params[:owner]}/#{params[:repo_path]}")
-    render_404 unless @repo
+    id = "#{params[:owner]}/#{params[:repo_path]}"
+    @repo = Repo.find_with_namespace(id.to_s.delete_suffix('.git'))
+
+    unless @repo
+      render_404 and return
+    end
+
+    unless @repo.visibility_public? || (current_user && can?(current_user, :read, @repo))
+      logged_in? ? render_403 : login_required
+      return
+    end
+
+    @repository = @repo.repository
+    @repo_open_tickets_count       = @repo.tickets.not_finished.count
+    @repo_open_pull_requests_count = @repo.pull_requests.opened.count
+
+    self.class.layout 'repo'
   end
 
-  # ── HTML ─────────────────────────────────────────────────────────────────
+  # ── HTML ────────────────────────────────────────────────────────────────────
 
   def render_html
-    result = PullRequests::ListService.new(current_user, index_params).execute(repo: @repo)
+    service = PullRequests::ListService.new(current_user, index_params)
+    result  = service.execute(repo: @repo)
 
     @prs          = result[:prs].distinct
                                 .includes(:author, :labels, :milestone, :repo)
@@ -36,7 +57,7 @@ class PullRequestsController < ApplicationController
     @open_count   = result[:open_count]
     @merged_count = result[:merged_count]
     @closed_count = result[:closed_count]
-    @state        = (index_params[:state].presence || 'open')
+    @state        = index_params[:state].presence || 'open'
     @filters      = index_params.to_h.compact_blank
 
     render :index
@@ -45,7 +66,8 @@ class PullRequestsController < ApplicationController
   # ── JSON (dashboard sidebar widget) ────────────────────────────────────────
 
   def render_json
-    result = PullRequests::ListService.new(current_user, { scope: 'all' }).execute(repo: @repo)
+    service = PullRequests::ListService.new(current_user, { scope: 'all' })
+    result  = service.execute(repo: @repo)
 
     prs = result[:prs].distinct
                       .reorder('pull_requests.updated_at desc')

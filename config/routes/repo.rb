@@ -67,7 +67,7 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     get    'pulls',                             to: 'pull_requests#index',           as: :repo_pull_requests
     get    'pull/new',                          to: 'repo_pull_requests#new',        as: :repo_new_pull_request
     post   'pull/draft',                        to: 'repo_pull_requests#save_draft', as: :repo_pull_request_draft
-    post   'pull',                              to: 'repo_pull_requests#create',     as: :repo_pull_requests
+    post   'pull',                              to: 'repo_pull_requests#create',     as: :repo_create_pull_request
     get    'files/search',                      to: 'trees#files_search',  as: :repo_files_search
     get    'logs_tree/*ref_and_path',           to: 'trees#logs_tree',     as: :repo_logs_tree,     format: false
     get    'raw/:blob_id',                      to: 'blobs#raw',           as: :repo_raw,           constraints: { blob_id: /[0-9a-f]{4,64}/ }

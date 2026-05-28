@@ -445,6 +445,9 @@ en:
       index:
         title: Pull Requests
         new_pull_request: New pull request
+        search_placeholder: Search pull requests
+        labels: Labels
+        milestones: Milestones
         open: Open
         closed: Closed
         merged: Merged

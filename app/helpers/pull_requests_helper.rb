@@ -338,6 +338,12 @@ module PullRequestsHelper
     end
   end
 
+  def url_for_filters(base_path, current_filters, overrides = {})
+    merged = current_filters.merge(overrides.stringify_keys).compact_blank
+    merged.delete('page')
+    merged.empty? ? base_path : "#{base_path}?#{merged.to_param}"
+  end
+
   private
   def link_with_copy(text, copy_text, protection_branch_icon, with_copy)
     content = content_tag(:span, text)

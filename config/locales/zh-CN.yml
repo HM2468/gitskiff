@@ -445,6 +445,9 @@ zh-CN:
       index:
         title: 合并请求
         new_pull_request: 新建合并请求
+        search_placeholder: 搜索合并请求
+        labels: 标签
+        milestones: 里程碑
         open: 开启
         closed: 已关闭
         merged: 已合并

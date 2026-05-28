@@ -16,7 +16,7 @@
     <% end %>
   </div>
 
-  <%= form_with url: repo_pull_requests_path(params[:owner], params[:repo_path]),
+  <%= form_with url: repo_create_pull_request_path(params[:owner], params[:repo_path]),
                 method: :post, local: true, class: "space-y-5",
                 data: { pr_draft_target: "form" } do |f| %>
 

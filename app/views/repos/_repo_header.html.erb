@@ -28,7 +28,8 @@
     <%# Pull requests %>
     <% if @repo.pull_requests_enabled %>
       <li>
-        <a href="#" class="<%= repo_nav_tab_class(:pull_requests) %>">
+        <%= link_to repo_pull_requests_path(params[:owner], params[:repo_path]),
+              class: repo_nav_tab_class(:pull_requests) do %>
           <%= remix_icon(:pr) %>
           <%= t('repos.nav.pull_requests') %>
           <% if @repo_open_pull_requests_count > 0 %>
@@ -36,7 +37,7 @@
               <%= @repo_open_pull_requests_count %>
             </span>
           <% end %>
-        </a>
+        <% end %>
       </li>
     <% end %>
 
