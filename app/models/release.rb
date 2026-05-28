@@ -88,7 +88,7 @@ class Release < ActiveRecord::Base
   end
 
   def collect_attach_files_for_cleanup
-    afs = attach_files.where.not(remote_file_name: [nil, ''])
+    afs = attach_files.where.not(remote_file_name: [ nil, '' ])
     @cleanup_attach_ids          = afs.pluck(:id)
     @cleanup_attach_remote_names = afs.pluck(:remote_file_name)
   end

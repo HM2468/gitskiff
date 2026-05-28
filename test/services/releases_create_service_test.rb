@@ -96,7 +96,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   # on repos that are not in a team and have no category tags.
   def orphan_attach_file(name: "file-#{SecureRandom.hex(4)}.pdf")
     AttachFile.create!(
-      name:             name,
+      name:,
       ext:              File.extname(name),
       size:             1024,
       remote_file_name: "gitskiff-attach/#{SecureRandom.hex(8)}/#{name}",
@@ -147,11 +147,11 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     af1 = orphan_attach_file(name: 'notes.pdf')
     af2 = orphan_attach_file(name: 'binary.zip')
 
-    result = create_service(default_params(attach_id_array: [af1.id, af2.id])).execute
+    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).execute
     assert_equal :success, result[:status]
 
     release_id = result[:release].id
-    [af1, af2].each do |af|
+    [ af1, af2 ].each do |af|
       af.reload
       assert_equal release_id, af.attachable_id,   "#{af.name}: attachable_id should point to the new release"
       assert_equal 'Release',  af.attachable_type,  "#{af.name}: attachable_type should be 'Release'"
@@ -172,7 +172,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       attachable_type: 'Release'
     )
 
-    result = create_service(default_params(attach_id_array: [af.id])).execute
+    result = create_service(default_params(attach_id_array: [ af.id ])).execute
     assert_equal :success, result[:status]
     assert_nil af.reload.attachable_id
   ensure
@@ -184,7 +184,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     af1 = orphan_attach_file(name: 'dup.pdf')
     af2 = orphan_attach_file(name: 'dup.pdf')
 
-    result = create_service(default_params(attach_id_array: [af1.id, af2.id])).execute
+    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).execute
 
     assert_equal :error, result[:status]
     assert_match /same name/i, result[:message]
@@ -196,7 +196,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     # Stub Release#save! (called internally by create!) to raise on the relation.
     # We patch the instance method so the AR relation path is also intercepted.
     Release.define_method(:save!) { |*_| raise ActiveRecord::RecordInvalid.new(self) }
-    result = create_service(default_params(attach_id_array: [af.id])).execute
+    result = create_service(default_params(attach_id_array: [ af.id ])).execute
 
     assert_equal :error, result[:status]
     assert_not AttachFile.exists?(af.id), 'orphan file should be cleaned up on failure'

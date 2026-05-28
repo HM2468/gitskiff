@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class TagsController < RepoResourceController
-  before_action :require_write_access, only: [:create, :destroy, :update_message]
+  before_action :require_write_access, only: [ :create, :destroy, :update_message ]
 
   # GET /:owner/:repo_path/tags
   def index
@@ -96,7 +96,7 @@ class TagsController < RepoResourceController
 
       client.upload(
         arc.archive_path,
-        bucket: bucket,
+        bucket:,
         key:    "archives/#{@repo.id}/#{commit.id}.#{format}",
         content_type: format == 'tar.gz' ? 'application/gzip' : 'application/zip'
       )

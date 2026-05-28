@@ -53,7 +53,7 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
       release: {
         title:        'Integration Test Release',
         description:  'Created by release_archive_minio_test',
-        tag_version:  tag_version,
+        tag_version:,
         ref:          commit_id,
         release_type: 'normal'
       }

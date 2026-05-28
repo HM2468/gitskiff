@@ -42,7 +42,7 @@ class ReposController < RepoResourceController
     # build a hash: { repo_id => [count_day0, count_day1, ..., count_day29] }
     days_range = (0..29).map { |i| (Date.today - (29 - i)) }
     @push_sparklines = repo_ids.index_with do |rid|
-      days_range.map { |d| rows[ [rid, d] ].to_i }
+      days_range.map { |d| rows[[ rid, d ]].to_i }
     end
 
     @starred_repo_ids = Star.where(creator_id: current_user.id, repo_id: repo_ids).pluck(:repo_id).to_set

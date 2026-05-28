@@ -489,10 +489,10 @@ class PullRequest < ActiveRecord::Base
   def duplicate_pull
     PullRequest.find_by(
       state: :opened,
-      repo_id: repo_id,
-      target_branch: target_branch,
-      source_repo: source_repo,
-      source_branch: source_branch
+      repo_id:,
+      target_branch:,
+      source_repo:,
+      source_branch:
     )
   end
 

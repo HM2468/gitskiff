@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class BlobsController < RepoResourceController
-  before_action :load_blob_params, except: [:new, :create, :upload, :commit_upload]
-  before_action :require_write_access, only: [:new, :create, :upload, :commit_upload]
+  before_action :load_blob_params, except: [ :new, :create, :upload, :commit_upload ]
+  before_action :require_write_access, only: [ :new, :create, :upload, :commit_upload ]
 
   MAX_UPLOAD_SIZE = 100.megabytes
 
@@ -46,16 +46,16 @@ class BlobsController < RepoResourceController
 
       content = result[:result].read
       result[:result].close!
-      { action: :create, file_path: af.name, content: content }
+      { action: :create, file_path: af.name, content: }
     end
 
     commit_message = params[:commit_message].presence ||
                      t('repos.blob.upload_commit_message_default', count: actions.size)
 
     result = Filex::MultiService.new(@repo, current_user, {
-      actions:        actions,
-      commit_message: commit_message,
-      branch_name:    params[:branch_name].presence || @repo.default_branch,
+      actions:,
+      commit_message:,
+      branch_name:    params[:branch_name].presence || @repo.default_branch
     }).execute
 
     if result[:status] == :success
@@ -168,14 +168,14 @@ class BlobsController < RepoResourceController
     filename = result[:name].presence || File.basename(result[:path].to_s)
 
     if result[:is_binary] && !result[:is_image]
-      send_data result[:raw_content].to_s,
+      send_data(result[:raw_content].to_s,
                 type: result[:mime_type] || 'application/octet-stream',
                 disposition: 'inline',
-                filename: filename
+                filename:)
     else
       response.headers['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(
         disposition: 'inline',
-        filename: filename
+        filename:
       )
       render plain: result[:raw_content].to_s,
              content_type: result[:mime_type] || 'text/plain; charset=utf-8'
@@ -195,7 +195,7 @@ class BlobsController < RepoResourceController
       file_path:      params[:file_path],
       file_content:   params[:file_content].to_s.gsub("\r\n", "\n"),
       commit_message: params[:commit_message],
-      branch_name:    params[:branch_name],
+      branch_name:    params[:branch_name]
     }
   end
 
@@ -206,7 +206,7 @@ class BlobsController < RepoResourceController
       file_content:    content,
       commit_message:  params[:commit_message],
       last_commit_sha: params[:last_commit_sha],
-      branch_name:     params[:branch_name],
+      branch_name:     params[:branch_name]
     }
   end
 

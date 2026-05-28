@@ -34,7 +34,7 @@ module Repos
     def filter_by_query(repos)
       q = params[:q].to_s.strip
       return repos if q.blank?
-      repos.where("repos.name ILIKE :q OR repos.path ILIKE :q", q: "%#{q}%")
+      repos.where('repos.name ILIKE :q OR repos.path ILIKE :q', q: "%#{q}%")
     end
 
     def filter_by_type(repos)

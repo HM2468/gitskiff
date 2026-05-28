@@ -68,7 +68,7 @@ class TreesController < RepoResourceController
       { path: e.path.to_s, blob_id: e.id, type: e.type.to_s }
     end
 
-    render json: { files: files }
+    render json: { files: }
   end
 
   # GET /:owner/:repo_path/refs?type=branches|tags&q=filter

@@ -20,18 +20,18 @@ class CommitsController < RepoResourceController
   def file_content
     sha  = params[:sha].presence
     path = params[:path].presence
-    return render json: { error: "missing params" }, status: :bad_request unless sha && path
+    return render json: { error: 'missing params' }, status: :bad_request unless sha && path
 
     commit = @repo.repository.commit(sha)
-    return render json: { error: "commit not found" }, status: :not_found unless commit
+    return render json: { error: 'commit not found' }, status: :not_found unless commit
 
-    diffs     = commit.diffs(@repo, expanded: true, paths: [path])
+    diffs     = commit.diffs(@repo, expanded: true, paths: [ path ])
     diff_file = diffs.diff_files.first
-    return render json: { error: "file not found in diff" }, status: :not_found unless diff_file
-    return render json: { error: "binary file" }, status: :unprocessable_entity if diff_file.binary?
+    return render json: { error: 'file not found in diff' }, status: :not_found unless diff_file
+    return render json: { error: 'binary file' }, status: :unprocessable_entity if diff_file.binary?
 
     new_blob = @repo.repository.blob_at(sha, path)
-    return render json: { error: "blob not found" }, status: :not_found unless new_blob
+    return render json: { error: 'blob not found' }, status: :not_found unless new_blob
 
     render json: DiffFileExpansionService.new(diff_file, new_blob).call
   end
@@ -60,7 +60,7 @@ class CommitsController < RepoResourceController
 
     count_opts     = { ref: @ref, author: @author, after: after_time, before: before_time }.compact
     filtered_count = @repo.repository.raw_repository.count_commits(count_opts)
-    @total_pages   = [(filtered_count.to_f / per_page).ceil, 1].max
+    @total_pages   = [ (filtered_count.to_f / per_page).ceil, 1 ].max
     @commits_total = @repo.repository.raw_repository.count_commits(ref: @ref)
 
     @contributors = @repo.repository.commits(@ref, limit: 200)

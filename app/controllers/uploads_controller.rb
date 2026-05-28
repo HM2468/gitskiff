@@ -29,10 +29,10 @@ class UploadsController < ApplicationController
     end
 
     attach_file = AttachFile.upload_attach_file(
-      upload:      upload,
+      upload:,
       user:        current_user,
-      repo:        repo,
-      team:        team,
+      repo:,
+      team:,
       attach_type: 'Repo'
     )
 

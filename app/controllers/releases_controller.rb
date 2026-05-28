@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class ReleasesController < RepoResourceController
-  before_action :require_write_access, only: [:new, :create, :edit, :update, :destroy]
-  before_action :load_release, only: [:show, :edit, :update, :destroy]
+  before_action :require_write_access, only: [ :new, :create, :edit, :update, :destroy ]
+  before_action :load_release, only: [ :show, :edit, :update, :destroy ]
 
   # GET /:owner/:repo_path/releases
   def index

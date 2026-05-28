@@ -32,23 +32,23 @@ class BranchesController < RepoResourceController
     if @tab == 'overview'
       @active_branches = by_state['active'].reject { |b| b.name == @repo.default_branch }.first(10)
       @stale_branches  = by_state['stale'].first(5)
-      visible_branches = ([@default_branch_obj] + @active_branches + @stale_branches).compact
+      visible_branches = ([ @default_branch_obj ] + @active_branches + @stale_branches).compact
       @total_pages     = 1
     else
       raw_branches = case @tab
-        when 'yours'
+                     when 'yours'
           current_user ? by_state['all'].select(&yours_filter) : []
-        when 'active'
+                     when 'active'
           by_state['active'].reject { |b| b.name == @repo.default_branch }
-        when 'stale'
+                     when 'stale'
           by_state['stale']
-        else
+                     else
           by_state['all'].reject { |b| b.name == @repo.default_branch }
-        end
+                     end
       paginated        = Kaminari.paginate_array(raw_branches).page(@page).per(per_page)
       @branches        = paginated
       @total_pages     = paginated.total_pages
-      visible_branches = ([@default_branch_obj] + @branches.to_a).compact
+      visible_branches = ([ @default_branch_obj ] + @branches.to_a).compact
     end
 
     @counts = {
@@ -74,9 +74,9 @@ class BranchesController < RepoResourceController
         branch_sha = b.dereferenced_target&.id
         next unless branch_sha
         behind, ahead = @repo.repository.diverging_commit_count(default_sha, branch_sha)
-        @diverge_by_branch[b.name] = [behind, ahead]
+        @diverge_by_branch[b.name] = [ behind, ahead ]
       rescue => e
-        @diverge_by_branch[b.name] = [nil, nil]
+        @diverge_by_branch[b.name] = [ nil, nil ]
       end
     end
 

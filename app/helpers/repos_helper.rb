@@ -48,9 +48,9 @@ module ReposHelper
 
     n = counts.size
     pts = counts.each_with_index.map do |v, i|
-      x = pad + (w - 2 * pad) * i.to_f / [n - 1, 1].max
+      x = pad + (w - 2 * pad) * i.to_f / [ n - 1, 1 ].max
       y = max.zero? ? (h / 2.0) : (h - pad - (h - 2 * pad) * (v / max))
-      [x.round(2), y.round(2)]
+      [ x.round(2), y.round(2) ]
     end
 
     # Build smooth cubic bezier path
@@ -68,7 +68,7 @@ module ReposHelper
     tag.svg(width: w, height: h, viewBox: "0 0 #{w} #{h}",
             class: 'overflow-visible', fill: 'none',
             xmlns: 'http://www.w3.org/2000/svg') do
-      tag.path(d: d, stroke: '#3fb950', 'stroke-width': '1.5',
+      tag.path(d:, stroke: '#3fb950', 'stroke-width': '1.5',
                'stroke-linejoin': 'round', 'stroke-linecap': 'round',
                fill: 'none')
     end

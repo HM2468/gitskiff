@@ -20,7 +20,7 @@ post 'repos',               to: 'repos#create',         as: :repos
 
 scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
   scope ':repo_path', constraints: { repo_path: REPO_PATH_CONSTRAINT } do
-    get    '/',                                 to: 'trees#show',          as: :repo
+    get '/',                                 to: 'trees#show',          as: :repo
 
     # Settings
     scope 'settings' do

@@ -1,8 +1,8 @@
 namespace :setup do
-  desc "Create MinIO buckets with correct access policies (idempotent, safe to re-run)"
+  desc 'Create MinIO buckets with correct access policies (idempotent, safe to re-run)'
   task minio: :environment do
     unless Gitskiff.config.minio['enabled']
-      puts "MinIO is disabled, skipping."
+      puts 'MinIO is disabled, skipping.'
       next
     end
 
@@ -24,6 +24,6 @@ namespace :setup do
       puts "bucket ready (public):  #{buckets[key]}"
     end
 
-    puts "Done."
+    puts 'Done.'
   end
 end

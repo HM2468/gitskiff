@@ -187,7 +187,7 @@ module UiComponentsHelper
       extra_class
     ].compact.join(' ')
 
-    tag.div(letter, class: classes, style: [inline_style, color_style].compact.join)
+    tag.div(letter, class: classes, style: [ inline_style, color_style ].compact.join)
   end
 
   def _build_input_field(attr, f:, type:, opts:)

@@ -58,12 +58,12 @@ class ApplicationController < ActionController::Base
   end
 
   def page_param
-    [params[:page].to_i, 1].max
+    [ params[:page].to_i, 1 ].max
   end
 
   def per_page_param(default: PAGE_SIZE_LG, max: 100)
     requested = params[:per_page].to_i
-    requested > 0 ? [requested, max].min : default
+    requested > 0 ? [ requested, max ].min : default
   end
 
   def warden
