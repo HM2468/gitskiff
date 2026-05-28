@@ -87,9 +87,9 @@ class PullRequest < ActiveRecord::Base
   NO_NEED_STATE = 0
   NEED_STATE = 1
   PASS_STATE = 2
-  API_MERGE =     'api_merge'.freeze
-  WEB_MERGE =     'web_merge'.freeze
-  COMMIT_MERGE =  'commit_merge'.freeze
+  API_MERGE    = 'api_merge'.freeze
+  WEB_MERGE    = 'web_merge'.freeze
+  COMMIT_MERGE = 'commit_merge'.freeze
   FILTER_STATE = %w[all opened merged closed].freeze
 
   bitfield :bits, 2 ** 0 => :squash_merge_choose
@@ -111,9 +111,9 @@ class PullRequest < ActiveRecord::Base
 
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
   belongs_to :test_user, foreign_key: 'tester_id', class_name: 'User'
-  has_many :api_reviewers, -> { where("\"pull_request_assigns\".assign_type = 'api_review'") }, through: :assigns, source: :user
-  has_many :assign_users, -> { where("\"pull_request_assigns\".assign_type = 'assign'") }, through: :assigns, source: :user
-  has_many :test_users, -> { where("\"pull_request_assigns\".assign_type = 'test'") }, through: :assigns, source: :user
+  has_many :api_reviewers, -> { where(pull_request_assigns: { assign_type: 'api_review' }) }, through: :assigns, source: :user
+  has_many :assign_users,  -> { where(pull_request_assigns: { assign_type: 'assign' }) },      through: :assigns, source: :user
+  has_many :test_users,    -> { where(pull_request_assigns: { assign_type: 'test' }) },         through: :assigns, source: :user
   has_many :task_assignments, as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks, -> { where({ targetable_type: 'Ticket', task_type: 'relatedticket' }) }, as: :assignmentable, class_name: 'TaskAssignment'
   has_many :related_tickets, through: :related_ticket_tasks, source: :targetable, source_type: 'Ticket'
@@ -338,11 +338,11 @@ class PullRequest < ActiveRecord::Base
 
   MULTIPLE.each do |key, value|
     define_method "#{key}?" do
-      self.multiple & value == value
+      multiple & value == value
     end
 
     define_method "#{key}=" do |bool|
-      self.multiple = self.multiple ^ value if self.send("#{key}?") != !!bool
+      self.multiple = multiple ^ value if send("#{key}?") != !!bool
     end
   end
 
@@ -389,8 +389,7 @@ class PullRequest < ActiveRecord::Base
     end
 
     def find_by_repo_id!(repo_id, id)
-      pr = find_by_repo_id(repo_id, id)
-      pr.present? ? pr : raise(ActiveRecord::RecordNotFound.new)
+      find_by_repo_id(repo_id, id) || raise(ActiveRecord::RecordNotFound)
     end
 
     def find_by_repo_iid(repo_id, iid)
@@ -401,29 +400,28 @@ class PullRequest < ActiveRecord::Base
     end
 
     def find_by_repo_iid!(repo_id, iid)
-      pr = find_by_repo_iid(repo_id, iid)
-      pr.present? ? pr : raise(ActiveRecord::RecordNotFound.new)
+      find_by_repo_iid(repo_id, iid) || raise(ActiveRecord::RecordNotFound)
     end
 
     def tagged_with_labels(labels)
-      pull_requests = self.joins('INNER JOIN "label_pull_request_refs" ON "label_pull_request_refs"."pull_request_id" = "pull_requests"."id"
-                          INNER JOIN "labels" ON "labels"."id" = "label_pull_request_refs"."label_id"')
-      pull_requests = pull_requests.where(labels: { name: labels })
+      joins('INNER JOIN "label_pull_request_refs" ON "label_pull_request_refs"."pull_request_id" = "pull_requests"."id"
+             INNER JOIN "labels" ON "labels"."id" = "label_pull_request_refs"."label_id"')
+        .where(labels: { name: labels })
     end
 
     def tagged_with_label_ids(ids)
       ids = ids.is_a?(Array) ? ids : ids.split(',')
       ids = ids.take(20)
-      self.joins(:label_pull_request_refs).where(label_pull_request_refs: { label_id: ids })
+      joins(:label_pull_request_refs).where(label_pull_request_refs: { label_id: ids })
     end
   end
 
   def num_strategy?
-    self.review_strategy == ::PrReviewRule::NUM
+    review_strategy == ::PrReviewRule::NUM
   end
 
   def score_strategy?
-    self.review_strategy == ::PrReviewRule::SCORE
+    review_strategy == ::PrReviewRule::SCORE
   end
 
   def check_runs
@@ -474,14 +472,14 @@ class PullRequest < ActiveRecord::Base
 
   def can_create_pull_requests
     unless target_repo.pull_requests_enabled?
-      self.errors.add(:base, 'The target repository has closed the Pull Request request. Failed to create the Pull Request.')
+      errors.add(:base, 'The target repository has closed the Pull Request request. Failed to create the Pull Request.')
     end
   end
 
   def non_duplicate_pull
     return true unless new_record?
 
-    self.errors.add(:base, 'The Pull Request from the current branch to the target repository already exists. Would you like to switch to a different branch?') if duplicate_pull
+    errors.add(:base, 'The Pull Request from the current branch to the target repository already exists. Would you like to switch to a different branch?') if duplicate_pull
   end
 
   def source_repo_owner_name
@@ -491,10 +489,10 @@ class PullRequest < ActiveRecord::Base
   def duplicate_pull
     PullRequest.find_by(
       state: :opened,
-      repo_id: self.repo_id,
-      target_branch: self.target_branch,
-      source_repo: self.source_repo,
-      source_branch: self.source_branch
+      repo_id: repo_id,
+      target_branch: target_branch,
+      source_repo: source_repo,
+      source_branch: source_branch
     )
   end
 
@@ -533,20 +531,20 @@ class PullRequest < ActiveRecord::Base
       iid:,
       message: e.message
     }
-    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{self.id}, #{info.to_json}"
+    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{info.to_json}"
 
     self.pull_request_info ||= PullRequestInfo.find_or_create_by(pull_request_id: id)
     raise e
   end
 
   def pull_head
-    "#{Gitskiff::Git::PULL_REF_PREFIX}#{self.iid}/head"
+    "#{Gitskiff::Git::PULL_REF_PREFIX}#{iid}/head"
   end
 
   def fetch_ref!
     target_repo.repository.fetch_source_branch!(source_repo.repository, source_branch, pull_head)
   rescue Gitskiff::Git::Repository::GitError => e
-    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{self.id}, #{e.message}"
+    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{e.message}"
     if opened? && e.message.include?("couldn't find remote ref")
       update(state_event: 'close')
     else
@@ -556,12 +554,12 @@ class PullRequest < ActiveRecord::Base
 
   def merge_by_commit(user_id, commit_id)
     update_columns(updated_by_id: user_id, merge_commit_sha: commit_id)
-    self.merge # event->merged
+    merge # event->merged
     mark_as_mergeable if unchecked?
   end
 
   def merge_reference_name
-    "#{Gitskiff::Git::PULL_REF_PREFIX}#{self.iid}/MERGE"
+    "#{Gitskiff::Git::PULL_REF_PREFIX}#{iid}/MERGE"
   end
 
   def merge_commit
@@ -613,11 +611,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def merged_event
-    self.repo.events.where(target_id: self.id, target_type: 'PullRequest', action: Event::MERGED).last
+    repo.events.where(target_id: id, target_type: 'PullRequest', action: Event::MERGED).last
   end
 
   def closed_event
-    self.repo.events.where(target_id: self.id, target_type: 'PullRequest', action: Event::CLOSED).last
+    repo.events.where(target_id: id, target_type: 'PullRequest', action: Event::CLOSED).last
   end
 
   def commits(pagination_params = {})
@@ -644,9 +642,9 @@ class PullRequest < ActiveRecord::Base
   end
 
   def pr_and_commit_notes
-    commit_ids = commits.map(&:id).to_s.gsub(/\[|\]/, '')
+    commit_ids = commits.map(&:id).join(',')
     commit_ids = '00' if commit_ids.blank?
-    notes = Note.find_by_sql("SELECT * FROM notes where (noteable_type = 'PullRequest' AND noteable_id = #{id}) UNION SELECT * FROM notes WHERE (noteable_type = 'Commit' AND commit_id IN (#{commit_ids}) AND repo_id = #{repo_id}) ORDER BY id DESC, created_at DESC")
+    Note.find_by_sql("SELECT * FROM notes where (noteable_type = 'PullRequest' AND noteable_id = #{id}) UNION SELECT * FROM notes WHERE (noteable_type = 'Commit' AND commit_id IN (#{commit_ids}) AND repo_id = #{repo_id}) ORDER BY id DESC, created_at DESC")
   end
 
   def pr_notes
@@ -737,7 +735,7 @@ class PullRequest < ActiveRecord::Base
     return compare.diffs(diff_options) if new_record?
 
     head_sha = diff_options.delete(:head_sha)
-    head_sha = self.diff_refs.head_sha if head_sha.nil?
+    head_sha = diff_refs.head_sha if head_sha.nil?
     if head_sha.present? && commits.any? { |c| c.id.start_with?(head_sha) }
       base_sha = diff_options.delete(:base_sha) || diff_refs.base_sha
 
@@ -781,23 +779,23 @@ class PullRequest < ActiveRecord::Base
   end
 
   def need_close_related_ticket?
-    !self.close_related_ticket.zero?
+    !close_related_ticket.zero?
   end
 
   def in_team?
-    self.repo.in_team?
+    repo.in_team?
   end
 
   def team_id
-    self.repo.team_id
+    repo.team_id
   end
 
   def team
-    self.repo.team
+    repo.team
   end
 
   def is_opened?
-    self.opened? || self.reopened?
+    opened? || reopened?
   end
 
   def opened?
@@ -837,27 +835,27 @@ class PullRequest < ActiveRecord::Base
   end
 
   def review?
-    self.pull_request_reviews.reviewed.exists?
+    pull_request_reviews.reviewed.exists?
   end
 
   def create_operation_log(type, log_message = nil)
     if %w[milestone assignee tester].include?(type)
-      if self.send("#{type}_id").to_i > 0
-        operated_by = self.send(type)
+      if send("#{type}_id").to_i > 0
+        operated_by = send(type)
         comment = type == 'milestone' ? operated_by.try(:title) : operated_by.try(:name)
         state_type = OperateLog.const_get("SET_#{type.upcase}")
-      elsif self.send("#{type}_id_was").to_i > 0
+      elsif send("#{type}_id_was").to_i > 0
         state_type = OperateLog.const_get("UNSET_#{type.upcase}")
       end
 
     elsif type == OperateLog::PUSH || type == OperateLog::FORCE_PUSH || type == OperateLog::REOPENED_ACTION || type == OperateLog::CHANGE_TARGET_BRANCH_STR
       comment_arr = []
-      comment_arr << 'uncheck' if self.check_state == PASS_STATE
-      comment_arr << 'untest' if self.test_state == PASS_STATE
-      comment_arr << 'unapireview' if self.api_review_state == PASS_STATE
+      comment_arr << 'uncheck' if check_state == PASS_STATE
+      comment_arr << 'untest' if test_state == PASS_STATE
+      comment_arr << 'unapireview' if api_review_state == PASS_STATE
       comment = comment_arr.join('_')
-    elsif type === OperateLog::MERGED_ACTION
-      comment = self.merge_by_things
+    elsif type == OperateLog::MERGED_ACTION
+      comment = merge_by_things
     elsif %w[add_block_pr remove_block_pr check_pass check_over].include?(type)
       after_change_value = log_message
     end
@@ -865,7 +863,7 @@ class PullRequest < ActiveRecord::Base
     state_type ||= OperateLog.const_get("#{type.upcase}")
     operated_by ||= nil
     comment ||= nil
-    @operate_log = OperateLog.create_operation_log(self, self.updated_by_id, operated_by, comment, state_type)
+    @operate_log = OperateLog.create_operation_log(self, updated_by_id, operated_by, comment, state_type)
 
     if %w[add_block_pr remove_block_pr check_pass check_over].include?(type)
       return @operate_log.update(after_change_value:)
@@ -873,13 +871,13 @@ class PullRequest < ActiveRecord::Base
 
     if type == 'update_body'
       log = {
-        before_change_value: self.pull_request_info&.body || '',
-        after_change_value: self.body
+        before_change_value: pull_request_info&.body || '',
+        after_change_value: body
       }
       return @operate_log.update(log)
     end
 
-    changes_map = self.changes.presence || self.previous_changes.presence || {}
+    changes_map = changes.presence || previous_changes.presence || {}
     return if changes_map.blank?
     changes_map.each do |key, value|
       next unless %w[title milestone_id].include?(key)
@@ -890,12 +888,8 @@ class PullRequest < ActiveRecord::Base
       when 'milestone_id'
         log[:before_change_id], log[:after_change_id] = value
         log[:change_type] = 'Milestone'
-        if OperateLog::NOT_SET.exclude?(log[:before_change_id])
-          log[:before_change_value] = Milestone.find(log[:before_change_id]).send('title')
-        end
-        if OperateLog::NOT_SET.exclude?(log[:after_change_id])
-          log[:after_change_value] = Milestone.find(log[:after_change_id]).send('title')
-        end
+        log[:before_change_value] = Milestone.find(log[:before_change_id]).title if OperateLog::NOT_SET.exclude?(log[:before_change_id])
+        log[:after_change_value]  = Milestone.find(log[:after_change_id]).title  if OperateLog::NOT_SET.exclude?(log[:after_change_id])
       end
       @operate_log.update(log)
     end
@@ -905,9 +899,8 @@ class PullRequest < ActiveRecord::Base
     old_ticket_ids = related_ticket_tasks.pluck(:targetable_id)
     self.stale_related_ticket_ids = old_ticket_ids
     if add_relate_ticket_by_id(link_ticket.id, user)
-      self.touch
+      touch
       WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_link_ticket')
-
     end
   end
 
@@ -922,7 +915,7 @@ class PullRequest < ActiveRecord::Base
     self.stale_related_ticket_ids = old_ticket_ids
     if task = related_ticket_tasks.find_by_targetable_id(link_ticket.id)
       task.destroy(user)
-      self.touch
+      touch
       WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_link_ticket')
     end
   end
@@ -948,7 +941,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def reviews_with_state(state, author_id: nil, review_id: nil, sort_by_id: nil)
-    reviews = self.pull_request_reviews_with_cache
+    reviews = pull_request_reviews_with_cache
     if author_id.present?
       reviews.select! { |review| review.state == state && review.author_id == author_id.to_i }
     elsif review_id.present?
@@ -1009,14 +1002,13 @@ class PullRequest < ActiveRecord::Base
 
   def ref_pull_requests_state_with_cache
     total_count = ref_pull_request_ids.size
-    ref_pull_request_states = PullRequest.find(ref_pull_request_ids).map(&:state)
-    ref_pull_requests_count = lambda do |state|
-                                ref_pull_request_states.select { |ref_pull_request_state| ref_pull_request_state == state }.size
-                              end
-    opened_count = ref_pull_requests_count.call('opened')
-    merged_count = ref_pull_requests_count.call('merged')
-    closed_count = ref_pull_requests_count.call('closed')
-    { total_count:, opened_count:, closed_count:, merged_count: }
+    state_counts = PullRequest.find(ref_pull_request_ids).map(&:state).tally
+    {
+      total_count:,
+      opened_count: state_counts['opened'].to_i,
+      closed_count: state_counts['closed'].to_i,
+      merged_count: state_counts['merged'].to_i
+    }
   end
 
   private
@@ -1047,7 +1039,7 @@ class PullRequest < ActiveRecord::Base
     pstat = RepoPrStatistic.find_or_initialize_by(repo_id:)
 
     if transaction_include_any_action?([ :create ])
-      case self.state
+      case state
       when 'opened'
         pstat.increment!(:opened_pr_count)
       when 'merged'
@@ -1067,11 +1059,11 @@ class PullRequest < ActiveRecord::Base
           pstat.decrement!(:opened_pr_count) if previous_state == 'opened' && pstat.opened_pr_count.positive?
         when 'closed'
           pstat.increment!(:closed_pr_count)
-          pstat.decrement!(:opened_pr_count) if previous_state == 'opened'  && pstat.opened_pr_count.positive?
+          pstat.decrement!(:opened_pr_count) if previous_state == 'opened' && pstat.opened_pr_count.positive?
         end
       end
     elsif transaction_include_any_action?([ :destroy ])
-      case self.state
+      case state
       when 'opened'
         pstat.decrement!(:opened_pr_count) if pstat.opened_pr_count.positive?
       when 'merged'
@@ -1112,7 +1104,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def sync_state_int
-    self.state_int = STATE_INT[self.state] if self.state_changed?
+    self.state_int = STATE_INT[state] if state_changed?
   end
 
   def on_pr_before_save
