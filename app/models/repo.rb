@@ -122,9 +122,9 @@ class Repo < ActiveRecord::Base
   USE_TEAM_TEMPLATE = '1'
   USE_REPO_TEMPLATE = '2'
 
-  bitfield :bits, 2 ** 0 => :visible, 2 ** 1 => :reviewing, 2 ** 2 => :cla_enabled,
-                  2 ** 3 => :cla_must_sign, 2 ** 4 => :merge_disabled, 2 ** 5 => :squash_disabled, 2 ** 6 => :rebase_disabled,
-                  2 ** 7 => :readonly_ticket, 2 ** 8 => :readonly_pull_request, 2 ** 9 => :use_team_template, 2 ** 10 => :use_repo_template
+  bitfield :bits, 2 ** 0 => :visible, 2 ** 1 => :reviewing,
+                  2 ** 2 => :merge_disabled, 2 ** 3 => :squash_disabled, 2 ** 4 => :rebase_disabled,
+                  2 ** 5 => :readonly_ticket, 2 ** 6 => :readonly_pull_request, 2 ** 7 => :use_team_template, 2 ** 8 => :use_repo_template
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
