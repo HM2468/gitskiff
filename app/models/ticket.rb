@@ -33,7 +33,6 @@
 #  author_id            :integer
 #  milestone_id         :integer          default(0)
 #  parent_id            :integer          default(0)
-#  project_id           :integer          default(0)
 #  repo_id              :integer          default(0)
 #  root_id              :integer          default(0), not null
 #  scrum_sprint_id      :integer          default(0), not null
@@ -45,9 +44,7 @@
 #
 # Indexes
 #
-#  index_on_projid_cate_mid                                   (project_id,ticket_type_category,milestone_id)
 #  index_on_tickets_rid_sint_priority_created_at              (repo_id,state_int,priority,created_at)
-#  index_on_tickets_tid_projid_sint_priority_created_at       (team_id,project_id,state_int,priority,created_at)
 #  index_on_tickets_tid_sint_priority_created_at              (team_id,state_int,priority,created_at)
 #  index_on_tid_cate_mid                                      (team_id,ticket_type_category,milestone_id)
 #  index_ticket_on_t_r_state                                  (team_id,repo_id,ticket_type_id,ticket_state_id)
@@ -57,7 +54,6 @@
 #  index_tickets_on_ident                                     (ident)
 #  index_tickets_on_milestone_id_and_ticket_state_id          (milestone_id,ticket_state_id)
 #  index_tickets_on_parent_id                                 (parent_id)
-#  index_tickets_on_project_id_and_parent_id                  (project_id,parent_id)
 #  index_tickets_on_repo_id_and_created_at                    (repo_id,created_at)
 #  index_tickets_on_repo_id_and_iid                           (repo_id,iid)
 #  index_tickets_on_repo_id_and_milestone_id                  (repo_id,milestone_id)
@@ -73,7 +69,6 @@
 #  index_tickets_on_t_state_r_c                               (team_id,ticket_state_id,repo_id,created_at)
 #  index_tickets_on_team_id_and_created_at                    (team_id,created_at)
 #  index_tickets_on_team_id_and_deadline                      (team_id,deadline)
-#  index_tickets_on_team_id_and_project_id_and_state          (team_id,project_id,state)
 #  index_tickets_on_team_id_and_repo_id_and_state             (team_id,repo_id,state)
 #  index_tickets_on_team_id_and_ticket_type_id                (team_id,ticket_type_id)
 #  index_tickets_on_team_id_and_ticket_type_id_and_parent_id  (team_id,ticket_type_id,parent_id)

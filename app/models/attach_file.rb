@@ -16,18 +16,16 @@
 #  updated_at       :datetime
 #  attachable_id    :integer
 #  node_id          :integer          default(0), not null
-#  project_id       :integer          default(0)
 #  repo_id          :integer          default(0)
 #  team_id          :integer          default(0), not null
 #  user_id          :integer
 #
 # Indexes
 #
-#  index_attach_files_on_node_id     (node_id)
-#  index_attach_files_on_project_id  (project_id)
-#  index_attach_files_on_repo_id     (repo_id)
-#  index_attach_files_on_team_id     (team_id)
-#  index_attach_on_attachable        (attachable_id,attachable_type)
+#  index_attach_files_on_node_id  (node_id)
+#  index_attach_files_on_repo_id  (repo_id)
+#  index_attach_files_on_team_id  (team_id)
+#  index_attach_on_attachable     (attachable_id,attachable_type)
 #
 
 class AttachFile < ActiveRecord::Base

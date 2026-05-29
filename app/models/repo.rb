@@ -6,7 +6,6 @@
 #
 #  id                    :integer          not null, primary key
 #  bits                  :integer          default(0), not null
-#  block                 :string(255)
 #  can_comment           :boolean          default(TRUE)
 #  can_hook              :boolean          default(FALSE)
 #  can_send_email        :boolean          default(TRUE)
