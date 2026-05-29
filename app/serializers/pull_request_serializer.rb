@@ -6,13 +6,13 @@ class PullRequestSerializer
   attributes :id, :iid, :created_at, :updated_at
   attribute(:title)       { |o| o.title }
   attribute(:state)       { |o| o.state }
-  attribute(:is_opened)   { |o| o.is_opened? }
+  attribute(:is_opened)   { |o| o.opened? }
   attribute(:is_merged)   { |o| o.merged? }
   attribute(:is_closed)   { |o| o.closed? }
   attribute(:is_draft)    { |o| o.draft? }
   attribute(:is_review)   { |o| o.review? }
   attribute(:can_merge)   { |o| o.can_merge?(include_draft: true) }
-  attribute(:conflicted)  { |o| o.is_opened? && !o.can_be_merged? && !o.exists_auto_pr_key? }
+  attribute(:conflicted)  { |o| o.opened? && !o.can_be_merged? && !o.auto_create_pending? }
   attribute(:notes_count) { |o| o.notes_count }
 
   attribute :author do |o|
