@@ -379,17 +379,6 @@ module TeamRoleRule
                     }
                   }
               },
-              project_config: {
-                rules: {
-                  read: {
-                    value: 0b01
-                  },
-                  setting: {
-                    value: 0b10,
-                    rely: :read
-                  }
-                }
-              },
               info: {
                   rules: {
                     read: {
