@@ -33,11 +33,6 @@
         <a href="<%= repo[:path] %>" class="font-semibold text-gray-700 hover:text-blue-600">
           <%= h(repo[:name_with_namespace]) %>
         </a>
-        <% if action.dig(:project, :description).present? %>
-          <div class="text-xs text-gray-400 mt-0.5 line-clamp-2">
-            <%= h(action[:project][:description]) %>
-          </div>
-        <% end %>
       </div>
     </div>
   <% end %>
