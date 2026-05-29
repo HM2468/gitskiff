@@ -211,7 +211,7 @@ module Tickets
 
       tickets = filter_by_project(tickets, belongs_to) if params[:project_id].present?
 
-      if params[:top_level].present? && Ticket::ALL_TOP_LEVEL.include?(params[:top_level].to_i)
+      if params[:top_level].present? && Ticket::ALL_TOP_LEVELS.include?(params[:top_level].to_i)
         tickets = tickets.where(top_level: params[:top_level])
       end
 

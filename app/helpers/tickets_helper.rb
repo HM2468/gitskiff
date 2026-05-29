@@ -327,10 +327,10 @@ module TicketsHelper
 
   def ticket_top_level
     {
-      'Not pinned'    => Ticket::Top_Level_Null,
-      'Priority: High'    => Ticket::Top_Level_High,
-      'Priority: Medium'  => Ticket::Top_Level_Medium,
-      'Priority: Low'     => Ticket::Top_Level_Low
+      'Not pinned'    => Ticket::TOP_LEVEL_NONE,
+      'Priority: High'    => Ticket::TOP_LEVEL_HIGH,
+      'Priority: Medium'  => Ticket::TOP_LEVEL_MEDIUM,
+      'Priority: Low'     => Ticket::TOP_LEVEL_LOW
     }
   end
 
@@ -370,13 +370,13 @@ module TicketsHelper
 
   def top_level_text(top_level, local = I18n.locale.to_s)
     case top_level
-    when Ticket::Top_Level_Null
+    when Ticket::TOP_LEVEL_NONE
       'Not pinned'
-    when Ticket::Top_Level_Low
+    when Ticket::TOP_LEVEL_LOW
       'Low'
-    when Ticket::Top_Level_Medium
+    when Ticket::TOP_LEVEL_MEDIUM
       'Medium'
-    when Ticket::Top_Level_High
+    when Ticket::TOP_LEVEL_HIGH
       'High'
     end
   end
@@ -453,13 +453,13 @@ module TicketsHelper
 
       if pre_ticket.id == ticket.id
         pre_ticket_message = 'This Ticket'
-        latter_ticket_message = "#{ticket_message}#{latter_ticket.title_to_link}"
+        latter_ticket_message = "#{ticket_message}#{latter_ticket.linked_title}"
       elsif latter_ticket.id == ticket.id
-        pre_ticket_message = "#{ticket_message}#{pre_ticket.title_to_link}"
+        pre_ticket_message = "#{ticket_message}#{pre_ticket.linked_title}"
         latter_ticket_message = 'This Ticket'
       else
-        latter_ticket_message = "#{ticket_message}#{latter_ticket.title_to_link}"
-        pre_ticket_message = "#{ticket_message}#{pre_ticket.title_to_link}"
+        latter_ticket_message = "#{ticket_message}#{latter_ticket.linked_title}"
+        pre_ticket_message = "#{ticket_message}#{pre_ticket.linked_title}"
       end
 
       ticket_data = {
