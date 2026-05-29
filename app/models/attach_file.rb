@@ -52,7 +52,6 @@ class AttachFile < ActiveRecord::Base
   belongs_to :team
   belongs_to :user
   belongs_to :attachable, polymorphic: true
-  belongs_to :project
   belongs_to :origin_node, class_name: 'DocNode', foreign_key: 'node_id'
   has_one    :doc_node, as: :file, dependent: :destroy
   has_many   :content_reviews, as: :reviewable
@@ -137,7 +136,6 @@ class AttachFile < ActiveRecord::Base
           attachable_id: options[:attach_id],
           attachable_type: options[:attach_type],
           size:          options[:upload].tempfile.size,
-          project_id:    options[:project_id].presence.to_i,
           node_id:       options[:node_id] || 0,
           version:       options[:version]
         )
@@ -251,8 +249,7 @@ class AttachFile < ActiveRecord::Base
 
     if doc_node.present?
       doc_node.update(name:) if name != doc_node.name
-      doc_node.related_access_to(repo)     if repo_id_changed?
-      doc_node.related_access_to(project)  if project_id_changed?
+      doc_node.related_access_to(repo) if repo_id_changed?
     end
 
     sync_node_file_versions
@@ -298,9 +295,8 @@ class AttachFile < ActiveRecord::Base
     return if version.blank? || node_id == 0 || doc_node.blank?
 
     file_id = doc_node.file_id
-    doc_node.file_versions.where.not(id: file_id).update_all(repo_id:)    if repo_id_changed?
-    doc_node.file_versions.where.not(id: file_id).update_all(name:)       if name_changed?
-    doc_node.file_versions.where.not(id: file_id).update_all(project_id:) if project_id_changed?
+    doc_node.file_versions.where.not(id: file_id).update_all(repo_id:) if repo_id_changed?
+    doc_node.file_versions.where.not(id: file_id).update_all(name:)    if name_changed?
   end
 
   def size_helper(bytes)

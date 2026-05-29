@@ -78,7 +78,6 @@ class Team < Namespace
   has_many :ticket_states, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
   has_many :ticket_extras, class_name: 'TicketExtra'
-  has_many :project_extras, class_name: 'ProjectExtra', dependent: :destroy
   has_many :ticket_fields, dependent: :destroy
   has_many :project_fields, dependent: :destroy
   has_many :ticket_fields_types_refs
@@ -489,7 +488,7 @@ class Team < Namespace
   end
 
   def all_web_hook_types
-    %w[repo project team]
+    %w[repo team]
   end
 
   def all_web_hooks(scope = 'all')
@@ -498,11 +497,9 @@ class Team < Namespace
       hooks.order('created_at DESC')
     when 'repo'
       WebHook.joins("INNER JOIN repos p ON \"web_hooks\".repo_id = p.id WHERE p.team_id = #{id} AND \"web_hooks\".type = 'RepoHook'").order('created_at DESC')
-    when 'project'
-      WebHook.where(team_id: id, type: :ProjectHook).order('created_at DESC')
     else
       query = [
-        WebHook.where(team_id: id, type: [ :TeamHook, :ProjectHook ]).to_sql,
+        WebHook.where(team_id: id, type: :TeamHook).to_sql,
         WebHook.joins("INNER JOIN repos p ON \"web_hooks\".repo_id = p.id WHERE p.team_id = #{id} AND \"web_hooks\".type = 'RepoHook'").to_sql
       ].join(' UNION ').concat('ORDER BY created_at DESC')
       WebHook.from("(#{query}) as web_hooks")
@@ -683,9 +680,6 @@ class Team < Namespace
     TeamNavigate::DEFAULTS
   end
 
-  def change_project_category_progress_cache
-    Rails.cache.read(Project.change_category_cache_key(id))
-  end
 
   def renew_price_for_admin
     0

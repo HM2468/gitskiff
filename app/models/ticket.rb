@@ -199,7 +199,6 @@ class Ticket < ActiveRecord::Base
 
   belongs_to :ticket_type
   belongs_to :ticket_state
-  belongs_to :project
   belongs_to :milestone
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
 
@@ -224,19 +223,13 @@ class Ticket < ActiveRecord::Base
   validate :parent_validate
   validate :duration_validate
   validate :branch_validate
-  validate :validate_scrum_sprint_project
-  validate :validate_scrum_version_project
-  validate :validate_kanban_project
   validate :validate_migrate_ticket_setting_state,      if: -> { ticket_type_id_changed? }
   validate :validate_migrate_ticket_state,              if: -> { ticket_state_id_changed? }
-  validate :project_block_because_change_category_validate
   validate :schedule_validate,       on: :update,      if: -> { deadline_changed? || plan_started_at_changed? }
-  validate :project_validate,        on: :update
   validate :workflow_validate,       on: :update,      if: -> { ticket_state_id_changed? }
   validate :collaborator_validate
   validate :ticket_type_status_validate
   validate :validate_started_at_and_finished_at
-  validates_with ProjectValidator
   validates_with TicketFieldValidator, on: :create
   validates_with TicketFieldValidator, on: :update
 
@@ -422,10 +415,6 @@ class Ticket < ActiveRecord::Base
     repo_id.present? && repo_id != 0
   end
 
-  def in_project?
-    !project_id.to_i.zero?
-  end
-
   def saved?
     id && persisted?
   end
@@ -436,17 +425,6 @@ class Ticket < ActiveRecord::Base
 
   def migrate_ticket_key
     "migrate_ticket_id:#{id}"
-  end
-
-  def biz_attribute_keys
-    keys = attributes.keys
-    return keys if project.blank?
-
-    case project.category
-    when Project::SCRUM    then keys - %w[milestone_id]
-    when Project::STANDARD then keys - %w[scrum_sprint_id scrum_version_id]
-    else keys
-    end
   end
 
   def star_by?(user)
@@ -646,13 +624,7 @@ class Ticket < ActiveRecord::Base
     category = resolve_category_string(category)
     return unless category.present?
 
-    default_ticket_type = if project_id.positive?
-                            project.ticket_types.where(category:)
-                                   .where(ticket_type_project_settings: { is_defaulted: true }).first
-                          else
-                            team.ticket_types.where(category:).order(:serial).first
-                          end
-
+    default_ticket_type = team.ticket_types.where(category:).order(:serial).first
     return unless default_ticket_type.present?
 
     default_ticket_state = default_ticket_type.ticket_states.first
@@ -776,18 +748,6 @@ class Ticket < ActiveRecord::Base
     errors.add(:branch, :wrong_format) unless branch.blank? || branch =~ /refs\/(heads|tags)+\/\S+/
   end
 
-  def validate_scrum_sprint_project
-    return unless scrum_sprint_id_changed?
-    return if scrum_sprint_id.zero?
-    errors.add(:scrum_sprint_id, :not_belongs_to_same_project) unless scrum_sprint&.project_id == project_id
-  end
-
-  def validate_scrum_version_project
-    return unless scrum_version_id_changed?
-    return if scrum_version_id.zero?
-    errors.add(:scrum_version_id, :not_belongs_to_same_project) unless scrum_version&.project_id == project_id
-  end
-
   def schedule_validate
     return if plan_started_at.blank? || deadline.blank?
     return errors.add(:schedule, :wrong_around) if plan_started_at.end_of_day > deadline.end_of_day
@@ -798,48 +758,12 @@ class Ticket < ActiveRecord::Base
     end
   end
 
-  def validate_kanban_project
-    return unless project_id_changed? || (kanban_id.present? && kanban_column_id.present?)
-    return if project_id&.zero?
-    return unless project&.is_kanban?
-
-    unless kanban_id.present? && kanban_column_id.present? &&
-           project.kanban_columns.where(kanban_id:, id: kanban_column_id).exists?
-      errors.add(:base, 'The Kanban column does not belong to the associated repo')
-    end
-  end
-
-  def project_block_because_change_category_validate
-    return unless project_id_changed? || milestone_id_changed?
-
-    old_project_id, new_project_id = changes[:project_id]
-    m_project_id = milestone_id.to_i.zero? ? nil : milestone&.project_id
-
-    changing = ->(p_id) { Project.change_category_doing?(team_id, p_id) }
-
-    if changing.(old_project_id) || changing.(new_project_id) || changing.(m_project_id) ||
-       Milestone.lock_by_project?(team_id, milestone_id)
-      errors.add(:base, 'Cannot modify resources while the repo type change is in progress')
-    end
-  end
-
-  def project_validate
-    return unless project_id_changed?
-    return if project_id_was == 0
-    return unless parent_id > 0
-
-    unless parent.project_id == project_id
-      errors.add(:base, 'Cannot change the associated repo when the ticket has a parent or sibling tickets')
-    end
-  end
-
   def workflow_validate
     return true if team_id.zero?
     return true if ticket_type_id_changed?
 
-    is_team_admin    = -> { !!updated_by&.team_member(team)&.is_admin? }
-    is_project_admin = -> { project_id > 0 && !!project&.is_assignee?(updated_by&.id) }
-    return true if is_team_admin.call || is_project_admin.call
+    is_team_admin = -> { !!updated_by&.team_member(team)&.is_admin? }
+    return true if is_team_admin.call
 
     old_state_id, new_state_id = ticket_state_id_change
     ref      = ticket_type.ticket_type_state_refs.find_by(ticket_state_id: old_state_id)
@@ -888,9 +812,8 @@ class Ticket < ActiveRecord::Base
   end
 
   def ticket_type_status_validate
-    return if project_id_changed? && project_id == 0 && !ticket_type_id_changed?
     return if ticket_type_exist_or_closed
-    return unless new_record? || ticket_type_id_changed? || project_id_changed?
+    return unless new_record? || ticket_type_id_changed?
     return if team.blank?
 
     ticket_type = team.ticket_types.find_by(id: ticket_type_id)
@@ -898,19 +821,7 @@ class Ticket < ActiveRecord::Base
 
     unless ticket_type.state?
       self.ticket_type_exist_or_closed = TicketType::TICKET_TYPE_CLOSED
-      return errors.add(:base, "Ticket type '#{ticket_type.i18n_title}' has been closed in this team")
-    end
-
-    if project_id > 0
-      setting = ticket_type.ticket_type_project_settings.find_by(team_id:, project_id:)
-      unless setting
-        self.ticket_type_exist_or_closed = TicketType::TICKET_TYPE_NOT_EXIST
-        return errors.add(:base, "Ticket type '#{ticket_type.i18n_title}' does not exist in repo '#{project.name}'")
-      end
-      unless setting.state?
-        self.ticket_type_exist_or_closed = TicketType::TICKET_TYPE_CLOSED
-        errors.add(:base, "Ticket type '#{ticket_type.i18n_title}' has been closed in repo '#{project.name}'")
-      end
+      errors.add(:base, "Ticket type '#{ticket_type.i18n_title}' has been closed in this team")
     end
   end
 
@@ -945,8 +856,7 @@ class Ticket < ActiveRecord::Base
   private
 
   def set_default_values
-    self.project_id      = 0 if project_id.nil?
-    self.scrum_sprint_id = 0 if scrum_sprint_id.nil?
+    self.scrum_sprint_id  = 0 if scrum_sprint_id.nil?
     self.scrum_version_id = 0 if scrum_version_id.nil?
   end
 
@@ -962,12 +872,12 @@ class Ticket < ActiveRecord::Base
   end
 
   def sync_value_stream
-    return unless project_id_changed? || scrum_sprint_id_changed? || milestone_id_changed? ||
+    return unless scrum_sprint_id_changed? || milestone_id_changed? ||
                   repo_id_changed? || ticket_state_id_changed?
 
     stream = TicketValueStream.find_or_initialize_by(ticket_id: id, ticket_state_id:)
     attrs = {
-      team_id:, state_int:, project_id:, scrum_sprint_id:, milestone_id:, repo_id:,
+      team_id:, state_int:, scrum_sprint_id:, milestone_id:, repo_id:,
       updated_by_id: Gitskiff::SafeRequestStore.store[:current_user]&.id || updated_by_id || author_id
     }
     attrs[:changed_at] = Time.current if ticket_state_id_changed? || stream.changed_at.blank?
@@ -1062,24 +972,6 @@ class Ticket < ActiveRecord::Base
 
     sync_started_finished_dates
 
-    if project_id_changed? && project_id.positive? &&
-       !project.ticket_type_project_settings.where(ticket_type_id:).exists?
-      fill_ticket_type_category(ticket_type_category)
-    end
-
-    if project_id_changed? && (project&.is_scrum? || project_id != milestone.try(:project_id))
-      self.milestone_id = 0
-    elsif milestone_id_changed? && milestone.try(:project).present?
-      self.project_id = milestone.project_id
-    end
-
-    if project_id_changed? && project_id != 0 && project&.is_kanban?
-      self.scrum_version_id = 0
-      self.scrum_sprint_id  = 0
-    end
-
-    self.sort = calculate_sort if project_id_changed? && parent_id.zero?
-
     if new_record? && parent_id.positive? && scrum_sprint_id.to_i.zero?
       self.scrum_sprint_id = parent&.scrum_sprint_id.to_i
     end
@@ -1091,13 +983,6 @@ class Ticket < ActiveRecord::Base
 
     handle_parent_id_change if parent_id_changed?
 
-    if scrum_sprint_id != 0 && project_id_changed? && project_id_was != 0
-      self.scrum_sprint_id = 0 if project_id == 0 || scrum_sprint&.project_id != project_id
-    end
-
-    if scrum_version_id != 0 && project_id_changed? && project_id_was != 0
-      self.scrum_version_id = 0 if project_id == 0 || scrum_version&.project_id != project_id
-    end
   end
 
   def derive_state_string
@@ -1137,7 +1022,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def calculate_sort
-    return 0 if project_id.zero? && parent_id.zero?
+    return 0 if parent_id.zero?
     sibling_max_sort + DEFAULT_SORT
   end
 
@@ -1225,7 +1110,6 @@ class Ticket < ActiveRecord::Base
     sync_collaborator_ids if collaborator_ids.is_a?(Array)
 
     sync_description
-    handle_kanban_project
     persist_cannot_modify_attrs
   end
 
@@ -1337,44 +1221,6 @@ class Ticket < ActiveRecord::Base
     ticket_desc.description_json = description_json_tmp unless description_json_tmp.nil?
     ticket_desc.description_type = description_type_tmp unless description_type_tmp.nil?
     ticket_desc.save!
-  end
-
-  def handle_kanban_project
-    return unless project_id_changed? || (kanban_column_id.present? && kanban_id.present?)
-
-    if !project_id_changed? && kanban_column_id.present? && kanban_id.present?
-      exists = KanbanColumn.where(team_id:, project_id:, kanban_id:, id: kanban_column_id).exists?
-      return unless exists
-
-      ref = KanbanColumnTicketRef.find_or_initialize_by(ticket_id: id)
-      ref.update!(kanban_id:, kanban_column_id:, operator_id: updated_by&.id)
-      return
-    end
-
-    children_exist = children.exists?
-    Ticket.where(team_id:, id: descendant_ids).update_all(project_id:) if children_exist
-
-    old_project = project_id_was.to_i.zero? ? nil : Project.find_by(id: project_id_was)
-    new_project = project_id.zero? ? nil : project
-
-    if old_project&.is_kanban? && new_project&.is_kanban?
-      kanban_column_ticket_refs.first&.update(kanban_id:, kanban_column_id:, operator_id: updated_by&.id)
-      if children_exist
-        KanbanColumnTicketRef.where(ticket_id: descendant_ids).each do |ref|
-          ref.update(kanban_id:, kanban_column_id:, operator_id: updated_by&.id)
-        end
-      end
-    elsif old_project&.is_kanban? && !new_project&.is_kanban?
-      ids = children_exist ? [ id ] + descendant_ids : [ id ]
-      KanbanColumnTicketRef.where(ticket_id: ids).destroy_all
-    elsif new_project&.is_kanban? && !old_project&.is_kanban?
-      kanban_column_ticket_refs.create(kanban_id:, kanban_column_id:, operator_id: updated_by&.id)
-      if children_exist
-        descendant_ids.each do |tid|
-          KanbanColumnTicketRef.create(ticket_id: tid, kanban_id:, kanban_column_id:, operator_id: updated_by&.id)
-        end
-      end
-    end
   end
 
   def persist_cannot_modify_attrs
