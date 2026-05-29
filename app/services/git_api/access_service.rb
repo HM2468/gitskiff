@@ -102,7 +102,7 @@ module GitApi
 
     # Override By Premium
     def ignore_ip_checking(team, user = nil)
-      true if user&.is_admin? || team.is_admin?(user)
+      true if user&.super_admin? || user&.team_admin?
     end
 
     def validate_team!(user = nil)
@@ -206,7 +206,7 @@ module GitApi
       return unless team_wiki?
       raise_error!(MSG_ENT_WIKI_NOT_PUSH) if push?
       users.each do |user|
-        return success(user) if user&.is_admin?
+        return success(user) if user&.super_admin?
       end
       raise_error!(MSG_ENT_WIKI_ONLY_ADMIN)
     end
@@ -236,7 +236,7 @@ module GitApi
 
     def send_access_log(user = nil)
       return unless subject.is_a?(Repo)
-      return if user&.is_admin? && !UsersRepo.where(user_id: user.id, repo_id: subject.id)
+      return if user&.super_admin? && !UsersRepo.where(user_id: user.id, repo_id: subject.id)
 
       access_type = if ssh?
                       pull? ? AccessLog::SSH_PULL : AccessLog::SSH_PUSH
@@ -353,7 +353,7 @@ module GitApi
 
       if user.present?
         res[:uid] = user.id
-        res[:su] = true if user.is_admin?
+        res[:su] = true if user.super_admin?
         broken_expose_email_enabled_and_exit = user.try(:broken_expose_email_enabled?) && user.emails.present?
       end
 

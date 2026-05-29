@@ -757,7 +757,7 @@ class Ticket < ActiveRecord::Base
     return true if team_id.zero?
     return true if ticket_type_id_changed?
 
-    is_team_admin = -> { !!updated_by&.team_member(team)&.is_admin? }
+    is_team_admin = -> { !!updated_by&.team_member(team)&.super_admin? }
     return true if is_team_admin.call
 
     old_state_id, new_state_id = ticket_state_id_change

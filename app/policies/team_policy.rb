@@ -361,7 +361,7 @@ class TeamPolicy < ApplicationPolicy
       @user = user
       @team = team
 
-      @member_role = if user.is_admin?
+      @member_role = if user.super_admin?
                        team.team_roles.find_by_ident('super_admin')
                      else
                        valid_member_role!

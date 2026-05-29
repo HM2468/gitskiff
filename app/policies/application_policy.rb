@@ -104,7 +104,7 @@ class ApplicationPolicy
   def is_admin!
     return false unless ENV['INTERNAL_RAILS']
 
-    @user.present? && @user.is_admin?
+    @user.present? && @user.super_admin?
   end
 
   def public_repo_guest!

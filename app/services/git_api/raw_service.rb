@@ -56,7 +56,7 @@ module GitApi
     def validate_team!
       return unless subject.in_team?
       # 65535 admin skip
-      return if @user&.is_admin?
+      return if @user&.super_admin?
 
       team = subject.team
 
@@ -65,7 +65,7 @@ module GitApi
       end
 
       # user nil safe
-      return if team.is_admin?(@user)
+      return if @user&.super_admin?
       return if team.legal_ip?(client_ip)
 
       raise_error!("'#{client_ip}' is forbidden due to team's security setting ip whitelist(or blacklist)")

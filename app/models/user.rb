@@ -540,17 +540,12 @@ class User < ActiveRecord::Base
     keys.none?
   end
 
-  def is_admin?
-    super_admin?
-  end
-  alias_method :admin?, :is_admin?
-
   def can_change_username?
-    is_admin?
+    super_admin?
   end
 
   def can_select_namespace?
-    namespaces.many? || is_admin?
+    namespaces.many? || super_admin?
   end
 
   def can?(action, subject)

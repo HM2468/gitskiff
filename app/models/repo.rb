@@ -508,7 +508,7 @@ class Repo < ActiveRecord::Base
   end
 
   def display_content(method)
-    return self.send(method) if Gitskiff::SafeRequestStore.store[:current_user]&.is_admin?
+    return self.send(method) if Gitskiff::SafeRequestStore.store[:current_user]&.super_admin?
     return self.send(method) unless self.visibility_public?
 
     self.send(method)
@@ -899,7 +899,7 @@ class Repo < ActiveRecord::Base
 
   def ban_change_private?
     current_user = Gitskiff::SafeRequestStore.store[:current_user]
-    return false if current_user&.is_admin?
+    return false if current_user&.super_admin?
 
     page.present? && page.status.present?
   end

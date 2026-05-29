@@ -44,7 +44,7 @@ module GitApi
 
     def validate_team!
       return unless subject.in_team?
-      nil if @user&.is_admin?
+      nil if @user&.super_admin?
     end
 
     def validate_branch!

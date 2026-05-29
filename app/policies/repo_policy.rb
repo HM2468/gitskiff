@@ -280,7 +280,7 @@ class RepoPolicy < ApplicationPolicy
 
   def is_team_member!
     return true if @repo.visibility_public? && repo_reporter?
-    return false if @user.present? && @user.is_admin? && @user.get_access(@repo) == 0
+    return false if @user.present? && @user.super_admin? && @user.get_access(@repo) == 0
 
     whitelist_ip!
 

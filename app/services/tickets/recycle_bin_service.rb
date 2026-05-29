@@ -99,7 +99,8 @@ module Tickets
     #
     #
     def recover_operate(ticket)
-      return true if @team.is_admin?(current_user)
+      return true if current_user&.super_admin?
+
       if ticket.repo_id.positive?
         repo = ticket.repo
         if repo.blank?
@@ -270,7 +271,7 @@ module Tickets
         can_global_operate: false,
         operate_auth: {}
       }
-      if @team.is_admin?(current_user)
+      if current_user&.super_admin?
         operate_auth[:can_global_operate] = true
       elsif !can?(current_user, :read_ticket, @team)
         operate_auth[:can_global_operate] = false
@@ -478,10 +479,6 @@ module Tickets
       ticket_recycle_bins
     end
 
-    #
-    #
-    #
-    #
     def init_ticket_recycle_bin(ticket)
       create_params = ticket.attributes
       create_params['ticket_created_at'] = create_params['created_at']
@@ -493,12 +490,9 @@ module Tickets
       ticket_re_bin
     end
 
-    #
-    #
-    #
-    #
     def after_ticket_delete(ticket)
-      raise RecycleBinServiceError.new('The current ticket has multiple participants and you cannot delete this ticket. If you need to delete it, please contact the repository author or administrator.') if ticket.contain_action_other_than_the_creator? && !@team.is_admin?(current_user)
+      msg = 'The current ticket has multiple participants and you cannot delete this ticket. If you need to delete it, please contact the repository author or administrator.'
+      raise RecycleBinServiceError.new(msg) if ticket.contain_action_other_than_the_creator? && !current_user.super_admin?
       TicketChangeRecord.create(ticket_id: ticket.id, action: TicketChangeRecord::DELETE_RECORD)
 
       keys = [ "#{Ticket::COUNT_HASH_KEY}#{ticket.repo_id}" ]

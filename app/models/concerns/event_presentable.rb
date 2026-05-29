@@ -50,7 +50,7 @@ module EventPresentable
 
   def proper?(current_user = nil)
     return @proper unless @proper.nil?
-    @proper = (valid_action? || valid_target?) && (!author.try(:blocked?) || current_user.try(:is_admin?))
+    @proper = (valid_action? || valid_target?) && (!author&.blocked? || current_user&.super_admin?)
   end
 
   # Action naming

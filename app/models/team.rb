@@ -446,10 +446,6 @@ class Team < Namespace
     [ Gitskiff.config.gitskiff.url, path ].join('/')
   end
 
-  def is_admin?(user)
-    member(user)&.is_admin?
-  end
-
   def default_type
     @default_type ||= self.ticket_types.order(:serial).first
   end
@@ -632,9 +628,9 @@ class Team < Namespace
     legal_ip?(user.login_ip_first)
   end
 
-  # Override By Premium
+
   def admin_check(user)
-    !!is_admin?(user) || user.is_admin?
+    user.super_admin? || user.team_admin?
   end
 
 
