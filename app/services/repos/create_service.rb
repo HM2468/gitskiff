@@ -24,11 +24,7 @@ module Repos
       end
       params[:repo][:creator_id] ||= current_user.id
 
-      if @team.present? && params[:repo][:project_ids].is_a?(Array)
-        params[:repo][:project_ids] = params[:repo][:project_ids].map(&:to_i) & @team.projects_by_user(current_user).pluck(:id)
-      else
-        params[:repo].delete(:project_ids)
-      end
+      params[:repo].delete(:project_ids)
 
       @repo = Repo.new(params[:repo])
       @repo.come_from = params[:come_from] if params[:come_from].present?
