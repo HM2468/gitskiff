@@ -353,7 +353,6 @@ class TeamPolicy < ApplicationPolicy
     attr_reader :user, :team, :member_role
     include ScopeConcerns::DocNode
     include ScopeConcerns::Ticket
-    include ScopeConcerns::Project
     include ScopeConcerns::Repo
     include ScopeConcerns::PullRequest
     include ScopeConcerns::Milestone

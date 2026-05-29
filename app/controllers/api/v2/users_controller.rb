@@ -39,7 +39,7 @@ class Api::V2::UsersController < Api::BaseController
                                          .exclude_private_repos
 
     state_counts = base_tickets.unscope(where: :state_int).unscope(:offset, :order).group(:state).count
-    paginated    = paginate(base_tickets.includes(:author, :ticket_state, :project, :assignee))
+    paginated    = paginate(base_tickets.includes(:author, :ticket_state, :assignee))
 
     render json: {
       open_count:        state_counts['open'].to_i,
