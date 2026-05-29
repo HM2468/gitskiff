@@ -161,7 +161,6 @@ class Team < Namespace
   OPEN_HARMONY_MASTER_STORAGES = 'h01-praefect-pub-gitskiff'
   OPEN_HARMONY_FORK_STORAGES = '192.168.3.125'
 
-  FREE_LEVEL_PROJECT_LIMIT = 10
   REPO_SIZE_FLUSH_TIME = 10
 
   def get_priority_template

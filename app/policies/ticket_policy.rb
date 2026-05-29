@@ -143,14 +143,4 @@ class TicketPolicy < ApplicationPolicy
       end
     end
   end
-
-  def project_policy!(action)
-    ProjectPolicy.new(@user, @project).send(action) do
-      if action == :update_ticket!
-        participant? && @user.in_the_team?(@team)
-      else
-        participant?
-      end
-    end
-  end
 end

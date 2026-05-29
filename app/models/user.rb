@@ -1370,11 +1370,6 @@ class User < ActiveRecord::Base
     @user_remarks_with_cache ||= UserRemark.user_remarks_with_cache(self)
   end
 
-  def projects
-    project_ids = project_user_refs.pluck(:project_id)
-    Project.where(id: project_ids.uniq)
-  end
-
   def gpg_cache_key
     CacheKey.user_gpg_keys_cache_key(id)
   end
