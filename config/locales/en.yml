@@ -214,7 +214,6 @@ en:
         target_label:
           milestone: milestone
           note: a comment
-          project: project
           pull_request: pull request
           repo: repository
           ticket: ticket

@@ -125,16 +125,12 @@ class TeamRole < ActiveRecord::Base
       rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' },
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' }
     },
-    'project' => {
-      rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow me to delete created repos', 'setting' => 'Manage repos I created (member management, modify description).' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow to delete any repo', 'setting' => 'Manage any repo (member management, modify description)' }
-    },
     'repo' => {
       rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow to delete repositories created by me', 'setting' => 'Manage (members, basic settings of repositories)', 'open_source' => 'Repository open source management', 'pull' => 'Pull Code', 'push' => 'Push Code', 'read_internal_source' => 'Access to internal open-source repositories', 'merge_pr' => 'Merge Pull Request' },
       global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow deleting any repository within team', 'setting' => 'Manage (members, basic settings of repositories)', 'open_source' => 'Repository open source management', 'pull' => 'Pull Code', 'push' => 'Push Code', 'read_internal_source' => 'Access to internal open-source repositories', 'merge_pr' => 'Merge Pull Request' }
     },
     'ip_restrictions' => {
-      rules: { 'read' => 'View', 'read_project' => 'View repo IP whitelist/blacklist', 'update_project' => 'Set repo IP whitelist/blacklist', 'read_repo' => 'View repository IP whitelist/blacklist', 'update_repo' => 'Set repository IP whitelist/blacklist' }
+      rules: { 'read' => 'View', 'read_repo' => 'View repository IP whitelist/blacklist', 'update_repo' => 'Set repository IP whitelist/blacklist' }
     },
 
     'doc' => {

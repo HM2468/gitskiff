@@ -214,7 +214,6 @@ zh-CN:
         target_label:
           milestone: 里程碑
           note: 一条评论
-          project: 项目
           pull_request: 合并请求
           repo: 仓库
           ticket: 工单
