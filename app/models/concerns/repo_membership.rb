@@ -177,14 +177,6 @@ module RepoMembership
     @can_assignee_users ||= users_proc.call
   end
 
-  def projects_with_cache
-    ProjectRepoRef.projects_with_cache(id)
-  end
-
-  def projects_ids_with_cache
-    ProjectRepoRef.project_ids_set_with_cache(id)
-  end
-
   def human_brief_role(user)
     if creator_id == user.id
       'Owner'

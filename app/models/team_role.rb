@@ -54,7 +54,6 @@ class TeamRole < ActiveRecord::Base
 
   belongs_to :team
   has_many :team_members, foreign_key: :role_id
-  has_many :project_component_role_refs, foreign_key: :role_id, dependent: :delete_all
   validates :name, presence: { message: 'Cannot be empty!' }, uniqueness: { scope: :team_id, message: 'Not allowed to duplicate!' }
 
   has_many :workflow_auths, -> { where(auth_type: 'team_role') }, foreign_key: :auth_id, class_name: 'WorkflowAuth', dependent: :delete_all

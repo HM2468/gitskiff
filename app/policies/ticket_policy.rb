@@ -18,7 +18,6 @@ class TicketPolicy < ApplicationPolicy
     @ticket = ticket
     @repo = ticket.repo if ticket.in_repo?
     @team = ticket.team if ticket.in_team?
-    @project = ticket.project if ticket.in_project?
   end
 
   # ------------------------------------------------------------
@@ -39,15 +38,10 @@ class TicketPolicy < ApplicationPolicy
 
     if @repo.present?
       return security_hole_check.call if ticket.security_hole? && @repo.visibility_public?
-      return true if repo_policy(:read_ticket!)
-      @project.present? && project_policy!(:read_ticket!)
+      repo_policy(:read_ticket!)
     elsif @team.present?
-      if @project.present?
-        project_policy!(:read_ticket!)
-      else
-        TeamPolicy.new(@user, @team).read_ticket! do
-          true
-        end
+      TeamPolicy.new(@user, @team).read_ticket! do
+        true
       end
     else
       false
@@ -64,15 +58,10 @@ class TicketPolicy < ApplicationPolicy
 
   def update!
     if @repo.present?
-      return true if repo_policy(:update_ticket!)
-      @project.present? && project_policy!(:update_ticket!)
+      repo_policy(:update_ticket!)
     elsif @team.present?
-      if @project.present?
-        project_policy!(:update_ticket!)
-      else
-        TeamPolicy.new(@user, @team).update_ticket! do
-          participant?
-        end
+      TeamPolicy.new(@user, @team).update_ticket! do
+        participant?
       end
     else
       false
@@ -81,15 +70,10 @@ class TicketPolicy < ApplicationPolicy
 
   def update_main!
     if @repo.present?
-      return true if repo_policy(:update_ticket_main!)
-      @project.present? && project_policy!(:update_ticket_main!)
+      repo_policy(:update_ticket_main!)
     elsif @team.present?
-      if @project.present?
-        project_policy!(:update_ticket_main!)
-      else
-        TeamPolicy.new(@user, @team).update_ticket_main! do
-          participant?
-        end
+      TeamPolicy.new(@user, @team).update_ticket_main! do
+        participant?
       end
     else
       false
@@ -104,16 +88,9 @@ class TicketPolicy < ApplicationPolicy
         block_given? ? yield : false
       end
     elsif @team.present?
-      if @project.present?
-        ProjectPolicy.new(@user, @project).destroy_ticket! do
-          return true if owner?
-          block_given? ? yield : false
-        end
-      else
-        TeamPolicy.new(@user, @team).destroy_ticket! do
-          return true if owner?
-          block_given? ? yield : false
-        end
+      TeamPolicy.new(@user, @team).destroy_ticket! do
+        return true if owner?
+        block_given? ? yield : false
       end
     else
       false

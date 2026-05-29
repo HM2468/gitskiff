@@ -62,7 +62,6 @@ class TicketType < ActiveRecord::Base
   has_many :ticket_fields, through: :ticket_fields_types_refs
   has_many :ticket_type_settings, dependent: :delete_all
   has_many :migrate_ticket_settings, foreign_key: 'source_type_id'
-  has_many :ticket_type_project_settings, dependent: :delete_all
   after_create :init_system_field
 
   scope :default_types, -> { where(team_id: DEFAULT_TYPE) }
@@ -113,7 +112,6 @@ class TicketType < ActiveRecord::Base
     'assignee_or_collaborators',
     'description',
     'plan_time',
-    'project_id',
     'scrum_sprint_id',
     'scrum_version_id'
   ]
@@ -172,12 +170,8 @@ class TicketType < ActiveRecord::Base
     @progressing_state_ids ||= ticket_type_state_refs.where(category: :progressing).pluck(:ticket_state_id)
   end
 
-  def using?(project_id = nil)
-    if project_id.present?
-      tickets.where(project_id:).exists?
-    else
-      tickets.exists?
-    end
+  def using?
+    tickets.exists?
   end
 
   def title_limit_validate

@@ -42,11 +42,7 @@ module TicketTree
   end
 
   def siblings
-    base = if !parent_id.zero?
-             Ticket.where(parent_id:)
-           elsif !project_id.zero?
-             Ticket.where(project_id:, parent_id: 0)
-           end
+    base = Ticket.where(parent_id:) if !parent_id.zero?
     base = base&.where('id != ?', id) unless new_record?
     base
   end
@@ -55,13 +51,6 @@ module TicketTree
     siblings&.order('sort asc')&.last&.sort.to_i
   end
 
-  def update_descendant_project
-    return false unless root_id.zero?
-
-    tree_tickets = Ticket.where(team_id:, root_id: id)
-    tree_tickets.update_all(project_id:)
-    Ticket.add_operate_log_with(tree_tickets, self)
-  end
 
   def move_subtree(position = {})
     ActiveRecord::Base.transaction do
@@ -77,10 +66,6 @@ module TicketTree
         if pre_ticket.present? && next_ticket.present? && pre_ticket.parent_id != next_ticket.parent_id
           return errors.add(:base, 'Reference tickets for the move belong to different parents')
         end
-        if sibling_ref.parent_id.zero? && sibling_ref.project_id != project_id
-          return errors.add(:base, 'Reference tickets for the move belong to a different repo')
-        end
-
         new_parent_id = sibling_ref.parent_id
         new_root_id   = sibling_ref.root_id
         new_depth     = sibling_ref.depth
@@ -91,7 +76,7 @@ module TicketTree
 
         if interval.zero?
           new_sort    = sibling_ref.sort + Ticket::DEFAULT_SORT
-          siblings_q  = team.tickets.where(project_id: sibling_ref.project_id, parent_id: sibling_ref.parent_id)
+          siblings_q  = team.tickets.where(parent_id: sibling_ref.parent_id)
           _pre_siblings = siblings_q.where('sort >= ?', pre_sort).order('sort asc')
         else
           new_sort = sibling_ref.sort - interval

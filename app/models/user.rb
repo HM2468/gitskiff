@@ -208,9 +208,7 @@ class User < ActiveRecord::Base
   has_many :own_public_repos, -> { where('repos.visibility = 1') }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :own_private_repos, -> { where('repos.visibility = 0') }, foreign_key: :creator_id, class_name: 'Repo'
 
-  has_many :project_collections, dependent: :delete_all
   has_many :credentials, as: :target, dependent: :destroy
-  has_many :project_access_infos, dependent: :delete_all
   has_many :member_intros, dependent: :delete_all
   has_many :import_records, foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
 
@@ -294,9 +292,8 @@ class User < ActiveRecord::Base
   end
 
   class << self
-    def dropdown_filter(project_id = nil)
-      users = where(id: ProjectUserRef.where(project_id:).pluck(:user_id)) if project_id.present?
-      (users || self).order('"users".id ASC')
+    def dropdown_filter
+      order('"users".id ASC')
     end
 
     # Email-only authentication

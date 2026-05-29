@@ -5,8 +5,7 @@ module ScopeConcerns
       def resolve_tickets
         team_tickets = @team.tickets
         return team_tickets if member_role && member_role.global_read_ticket?
-        my_project_ids = resolve_projects.pluck(:id) + [ 0 ]
-        team_tickets.where(project_id: my_project_ids).from('tickets USE INDEX(index_tickets_on_team_id_and_project_id_and_state)')
+        team_tickets
       end
 
       def resolve_my_tickets
@@ -22,13 +21,6 @@ module ScopeConcerns
       def resolve_repo_tickets(repo)
         tickets = repo.tickets
         return tickets if repo.visibility_public? || (member_role && member_role.global_read_ticket?)
-        return ::Ticket.none unless member_role && member_role.read_ticket?
-        tickets
-      end
-
-      def resolve_project_tickets(project)
-        tickets = project.tickets
-        return tickets if member_role && member_role.global_read_ticket?
         return ::Ticket.none unless member_role && member_role.read_ticket?
         tickets
       end

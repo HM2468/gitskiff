@@ -79,17 +79,14 @@ class Team < Namespace
   has_many :ticket_types, dependent: :delete_all
   has_many :ticket_extras, class_name: 'TicketExtra'
   has_many :ticket_fields, dependent: :destroy
-  has_many :project_fields, dependent: :destroy
   has_many :ticket_fields_types_refs
 
   has_many :hooks, class_name: 'TeamHook', dependent: :delete_all
   has_many :hook_services, -> { where({ service: true }) }, class_name: 'WebHook'
   has_many :milestones, dependent: :destroy
-  has_many :projects, dependent: :destroy
 
   has_many :pull_requests
   has_many :ticket_type_settings, dependent: :delete_all
-  has_many :project_ticket_field_refs
   has_many :kanbans
   has_many :kanban_columns
   has_many :doc_nodes, dependent: :destroy
@@ -282,22 +279,21 @@ class Team < Namespace
 
   DES_KEY = 'key_of_team_transfer_code'
 
-  def generate_transfer_code(source, project_id = nil)
-    Rails.cache.fetch("Team_#{source}_transfer_code_#{id}_project_#{project_id}", expires_in:  1.hour) do
+  def generate_transfer_code(source)
+    Rails.cache.fetch("Team_#{source}_transfer_code_#{id}", expires_in:  1.hour) do
       time = Time.now.to_s(:date_to_sec_consec)
-      Crypt.des_encrypt(DES_KEY, "#{source}-#{id}-#{time}-#{project_id}").upcase
+      Crypt.des_encrypt(DES_KEY, "#{source}-#{id}-#{time}").upcase
     end
   end
 
   def self.find_by_transfer_code(code, source)
     begin
-      origin, team_id, time, project_id= Crypt.des_decrypt(DES_KEY, code).split('-')
+      origin, team_id, time = Crypt.des_decrypt(DES_KEY, code).split('-')
       return [] if origin != source
       time = DateTime.parse(time)
       return [] if time < Time.now - 1.hour
       team = Team.find_by_id(team_id)
-      project = team.projects.find_by_id(project_id) if project_id.present?
-      [ team, project ]
+      [ team ]
     rescue
       []
     end
@@ -509,29 +505,11 @@ class Team < Namespace
     repo_ids = ::Teams::TeamService.new(self, current_user).user_filter_repo_ids
     return milestones if repo_ids.nil?
 
-    project_ids = current_user.projects.where(team_id: id).pluck(:id) << 0
-
     milestones.joins('left join "repo_milestone_refs" on "milestones".id = "repo_milestone_refs".milestone_id')
       .where("\"milestones\".author_id = :uid or \"milestones\".assignee_id = :uid or
               \"repo_milestone_refs\".repo_id in (:repo_ids) or \"repo_milestone_refs\".repo_id is null",
              uid: current_user.id, repo_ids:)
-      .where(project_id: project_ids).uniq.active
-  end
-
-  def projects_by_user(current_user)
-    if current_user.can?(:global_read_project, self)
-      projects
-    else
-      current_user.projects.where(team_id: id)
-    end
-  end
-
-  def projects_array_with_user(current_user)
-    # admin_projects = projects.where(assignee_id: current_user.id).order('id desc')
-    # create_projects = projects.where(author_id: current_user.id).order('id desc')
-    participation_projects = current_user.projects.where(team_id: id).default_order(current_user)
-    team_projects = current_user.can?(:global_read_project, self) ? projects.order('id desc') : []
-    (participation_projects + team_projects).uniq
+      .uniq.active
   end
 
   def repos_by_user(current_user)

@@ -287,13 +287,6 @@ class Repo < ActiveRecord::Base
   scope :started, -> { where(status: START) }
   scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
   scope :explore_topic_repo, ->(ident) { joins(:repo_labels).uniq.where(repo_labels: { ident: }) }
-  scope :not_belong_any_project, -> do
-    joins('LEFT JOIN "project_repo_refs" ON "project_repo_refs"."repo_id" = "repos"."id"')
-      .where(project_repo_refs: { id: nil })
-  end
-  scope :belong_project, ->(project_id) do
-    joins(:project_repo_refs).where(project_repo_refs: { project_id: })
-  end
   scope :belong_milestone, ->(milestone_id) do
     joins(:repo_milestone_refs).where(repo_milestone_refs: { milestone_id: })
   end
@@ -351,9 +344,8 @@ class Repo < ActiveRecord::Base
   require_dependency 'repo_tag'
 
   class << self
-    def dropdown_filter(project_id = nil, milestone_id = nil)
+    def dropdown_filter(milestone_id = nil)
       repos = self
-      repos = repos.where(id: ProjectRepoRef.repo_ids(project_id)) if project_id.present? && project_id.to_i > 0
 
       if (priority_repo_ids = RepoMilestoneRef.where(milestone_id:).order('id desc').pluck(:repo_id)).present?
         repos = repos.order("CASE WHEN \"repos\".id in (#{priority_repo_ids.join(',')}) THEN 0 ELSE 1 END")
