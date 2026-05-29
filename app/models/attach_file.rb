@@ -57,7 +57,6 @@ class AttachFile < ActiveRecord::Base
   validates :name, length: { maximum: 180 }
   validate  :size_limit
   validate  :repo_or_team_limit
-  validates_with ProjectValidator
   validate  :repo_id_not_null
   validate  :name_cannot_contain_emoji
 

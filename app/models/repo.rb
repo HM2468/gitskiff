@@ -90,7 +90,6 @@ class Repo < ActiveRecord::Base
   include SetTags
 
   include CacheModel
-  include RepoProjectStatus
   include Gitskiff::Utils::StrongMemoize
   include Gitskiff::Routes.url_helpers
   include PunditCan
@@ -186,8 +185,6 @@ class Repo < ActiveRecord::Base
   has_many :backups, dependent: :destroy
   has_many :member_applications, as: :destination, dependent: :delete_all
   has_many :repo_contributions, dependent: :delete_all
-  has_many :project_repo_refs, dependent: :destroy
-  has_many :projects, through: :project_repo_refs
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy
   has_many :pull_request_reviews, dependent: :destroy

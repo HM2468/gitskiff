@@ -133,7 +133,6 @@ Schema 版本: `ActiveRecord::Schema[8.1].define(version: 2026_04_12_000000)`，
 9. **Locale/Timezone**：`zh-CN`，时区 `Beijing`（原为 `ru`/`Moscow`）
 10. **全局概念重命名**（均通过 `scripts/rename_*.py` 全量替换，含文件名/目录名/代码内容）：
     - `enterprise` → `team`（企业 → 团队）：`Enterprise`/`enterprises` 表、模型、路由全部重命名
-    - `program` → `project`（计划 → 项目）：`programs`/`program_components` 等表重命名
     - `project` → `repo`（项目 → 仓库）：原 GitLab `project` 概念统一改为 `repo`，`repository`/`Repository` **不受影响**（Gitaly 层对象）
     - `issue` → `ticket`（议题 → 工单）：`issues`/`label_issues` 等表重命名
 

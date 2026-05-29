@@ -74,67 +74,16 @@ module TicketsHelper
     if @repo.present?
       return @repo.milestones.active
     end
-
-    if project_id.blank?
-      @team.milestones_by_user(current_user)
-    elsif project_id.to_i.zero?
-      @team.milestones_by_user(current_user).where(project_id: 0)
-    else
-      project = @team.projects.find_by_id(project_id)
-      return Milestone.none unless current_user.can?(:read_project, project)
-
-      project.milestones.active
-    end
   end
 
   def get_ticket_types
     return TicketType.default_types.order(:serial) if @repo&.team_id.to_i.zero? || @team.blank?
 
-    project_ids = (params[:project_id]&.split(',').presence || @repo.projects.pluck(:id)) - [ 0 ]
-    return get_project_ticket_types(@team.id, project_ids) if project_ids.present?
-
     get_team_ticket_types(@team.id)
-  end
-
-  def get_project_ticket_types(team_id, project_ids)
-    return TicketType.default_types if team_id.to_i.zero?
-
-    settings = TicketTypeProjectSetting.where(team_id:, project_id: project_ids)
-
-    return get_team_ticket_types(team_id) unless settings.exists?
-
-    ticket_types = TicketType.joins(:ticket_type_project_settings).where(
-      ticket_type_project_settings: {
-        team_id:,
-        project_id: project_ids,
-        state: TicketTypeProjectSetting::OPEN_INT
-      },
-      ticket_types: { team_id: }
-    ).distinct.order('ticket_type_project_settings.sort')
-
-    ticket_types.present? ? ticket_types : get_team_ticket_types(team_id).where(is_system: true)
   end
 
   def get_team_ticket_types(team_id)
     TicketType.where(state: TicketType::OPEN_INT, team_id:).order(:serial)
-  end
-
-  def tickets_active_projects
-    return Project.none if @repo.blank? && @group.blank?
-
-    if @team.present? && can?(current_user, :access, @team)
-      @team.projects_by_user(current_user).order('id desc').to_a
-    elsif @group.present?
-      Project.joins(:repos).where(repos: { namespace_id: @group.id }).order(id: :desc).to_a
-    else
-      projects = @repo.projects_with_cache.sort { |a, b| b.id <=> a.id }
-      if @team.present? && !@team.find_member_in_cached(user_id: current_user&.id)
-        no_auth_project_ids = @team.projects.joins(:repos).where(repos: { id: @repo.id }).ids
-        projects.delete_if { |project| project.id.in?(no_auth_project_ids) }
-      else
-        projects
-      end
-    end
   end
 
   def tickets_repo_member
@@ -187,7 +136,6 @@ module TicketsHelper
       sort: params[:sort],
       branch: params[:branch],
       state: params[:state],
-      project_id: params[:project_id],
       priority: params[:priority],
       private_ticket: params[:private_ticket],
       repo_type: params[:repo_type],
@@ -501,20 +449,6 @@ module TicketsHelper
     end
   end
 
-  def project_filter_title
-    case params[:project_id]
-    when nil
-      'Repo'
-    when '0'
-      'Unrepoed tickets'
-    when 'all'
-      'Associated repos'
-    else
-      project = @team.projects.find_by(id: params[:project_id])
-      project.present? ? project.name : 'Repo'
-    end
-  end
-
   def can_operated_more
     return false if current_user.blank?
     if can?(current_user, :setting, @repo)
@@ -554,7 +488,6 @@ module TicketsHelper
     count = Rails.cache.hget(hash_key, key)
     return count if count.present?
 
-    tmp_params[:project_id] = tickets_active_projects.map(&:id) if params[:project_id] == 'all'
     count = ::Tickets::ListService.new(user, tmp_params).repo_tickets(@repo).count
     Rails.cache.hset(hash_key, key, count)
     Rails.cache.expireat(hash_key, (Time.now + CACHE_VALID_TIME.day).to_i)
@@ -565,15 +498,12 @@ module TicketsHelper
     hash_key = "#{Ticket::COUNT_GROUP_HASH_KEY}#{@group.id}"
     key_str  = tmp_params.slice(
                                 :milestone_id, :label_name, :author_id,
-                                :ticket_state_id, :assignee_id, :state,
-                                :project_id
+                                :ticket_state_id, :assignee_id, :state
                                ).values.join(':')
     key = "#{key.join(':')}:count_key:" + key_str
     count = Rails.cache.hget(hash_key, key)
     return count if count.present?
 
-    tmp_params[:project_id] = tickets_active_projects.map(&:id) if params[:project_id] == 'all'
-    count = ::Projects::Tickets::ListService.new(user, tmp_params).community_group_tickets(@group).count
     Rails.cache.hset(hash_key, key, count)
     Rails.cache.expireat(hash_key, (Time.now + CACHE_VALID_TIME.day).to_i)
     count
@@ -591,12 +521,6 @@ module TicketsHelper
     return if ticket.blank?
 
     enterpise = ticket.team
-    project = ticket.project
-    if can_link_team?(current_user, ticket)
-      project.present? ? ProUrl.project_ticket(ticket, team: enterpise, project:) : ProUrl.ticket(ticket, team:)
-    elsif ticket.repo
-      repo_ticket_path(ticket.repo, ticket)
-    end
   end
 
   def task_or_ticket_url(ticket = nil, user = nil)

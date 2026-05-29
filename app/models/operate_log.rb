@@ -142,7 +142,7 @@ class OperateLog < ActiveRecord::Base
         repo = through.try(:repo)
       elsif through_type == 'Commit'
         repo = Repo.find_by_id(through_value.split('-')[0])
-      elsif %w[Repo Project].include?(change_type)
+      elsif %w[Repo].include?(change_type)
         return (NOT_SET.include?(before_change_value) || can_read_resource?(current_user, before_change)) &&
           (NOT_SET.include?(after_change_value) || can_read_resource?(current_user, after_change))
       else

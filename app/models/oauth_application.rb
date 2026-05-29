@@ -75,7 +75,7 @@ class OauthApplication < Doorkeeper::Application
   }
 
   USER_SCOPE = %w[user_info repos pull_requests tickets notes keys hook groups gists teams emails]
-  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos projects members groups pull_requests notes statistics attach_files doc_nodes]
+  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos members groups pull_requests notes statistics attach_files doc_nodes]
 
   GITSKIFF_PLUS = 'gitskiff-plus'
 
