@@ -13,11 +13,6 @@ module Wikis
 
       doc[:path] = TranslationService.translate(doc[:name])
       directory_id = doc[:directory_id].to_i
-      project_id = doc[:project_id].to_i
-      unless directory_id.zero?
-        parent_node = team.doc_nodes.find_by(id: directory_id)
-        project_id = parent_node&.project_id
-      end
 
       unless can?(current_user, :global_create_doc, @team)
         unless directory_id.zero?
@@ -33,25 +28,18 @@ module Wikis
 
       doc_params = doc.slice(:path, :name, :description)
       doc_params[:creator_id] = current_user.id
-      doc_params[:project_id] = project_id
       wiki_info = @team.wiki_infos.new(doc_params)
 
       ActiveRecord::Base.transaction do
         wiki_info.save!
-        doc_node = team.doc_nodes.create!(
+        team.doc_nodes.create!(
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
           parent_id: doc[:directory_id].to_i,
-          project_id:,
-          public: project_id > 0 ? DocNode::PRIVATE : doc[:auth].to_i,
+          public: doc[:auth].to_i,
           creator_id: wiki_info.creator_id
         )
-
-        if project_id > 0
-          project = @team.projects.find_by_id(project_id)
-          doc_node.related_access_to(project, doc[:auth].to_i)
-        end
       end
 
       begin
@@ -93,7 +81,7 @@ module Wikis
         ActiveRecord::Base.transaction do
           wiki_info = WikiInfo.create!(name: doc_name, path: doc_path, creator_id: current_user.id, team_id: team.id)
           parent_id = create_directory_by_import(dir_name) if dir_name.present?
-          wiki_info.create_doc_node!(parent_id: parent_id.to_i, project_id: params[:project_id].to_i)
+          wiki_info.create_doc_node!(parent_id: parent_id.to_i)
         end
 
         wiki = wiki_info.wiki
@@ -145,25 +133,19 @@ module Wikis
     end
 
     def create_sample_doc(target = 'Team', extra = {})
-      project_id = params[:project_id].to_i
-      wiki_info = @team.wiki_infos.new(params.slice(:path, :name, :project_id, :creator_id))
+      wiki_info = @team.wiki_infos.new(params.slice(:path, :name, :creator_id))
 
       ActiveRecord::Base.transaction do
         wiki_info.save!
-        doc_node = team.doc_nodes.create!(
+        team.doc_nodes.create!(
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
-          project_id:,
-          public: project_id > 0 ? DocNode::PRIVATE : params[:auth].to_i,
+          public: params[:auth].to_i,
           creator_id: wiki_info.creator_id,
           parent_id: params[:parent_id].to_i,
           scrum_sprint_id: params[:scrum_sprint_id].to_i,
         )
-        if project_id > 0
-          project = @team.projects.find_by_id(project_id)
-          doc_node.related_access_to(project, params[:auth].to_i)
-        end
       end
 
       options = sample_options(target, extra)
@@ -172,8 +154,7 @@ module Wikis
     end
 
     def create_sprint_demo_doc
-      project_id = params[:project_id].to_i
-      wiki_info = @team.wiki_infos.new(params.slice(:path, :name, :project_id, :creator_id))
+      wiki_info = @team.wiki_infos.new(params.slice(:path, :name, :creator_id))
 
       doc_node = nil
       ActiveRecord::Base.transaction do
@@ -182,16 +163,11 @@ module Wikis
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
-          project_id:,
-          public: project_id > 0 ? DocNode::PRIVATE : params[:auth].to_i,
+          public: params[:auth].to_i,
           creator_id: wiki_info.creator_id,
           parent_id: params[:parent_id].to_i,
           scrum_sprint_id: params[:scrum_sprint_id].to_i,
-          )
-        if project_id > 0
-          project = @team.projects.find_by_id(project_id)
-          doc_node.related_access_to(project, params[:auth].to_i)
-        end
+        )
       end
 
       options = sprint_doc_demo_options(params[:name])

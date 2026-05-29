@@ -51,12 +51,11 @@ class Event < ActiveRecord::Base
   FOLLOWED      = 20
   TRANSFER      = 21
   SYNCED        = 22
-  CHANGE_PROJECT_CATEGORY = 23
 
   EVENT_ACTION_ARRAY = [ PUSHED, TAG_PUSHED, CREATED, UPDATED, CLOSED, REOPENED, COMMENTED, MERGED,
                         JOINED, LEFT, FORKED, BE_FORKED, STARRED, DESTROYED, CLEARED,
-                        CHANGED_STATE, KICK_OUT, BE_LEFT, FOLLOWED, TRANSFER, SYNCED,
-                        CHANGE_PROJECT_CATEGORY ].freeze
+                        CHANGED_STATE, KICK_OUT, BE_LEFT, FOLLOWED, TRANSFER, SYNCED
+                        ].freeze
   TAG_OR_PUSHED = [ PUSHED, TAG_PUSHED ].freeze
 
   COMMITS_LIMIT = 12

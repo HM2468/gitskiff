@@ -112,7 +112,7 @@ class TeamRole < ActiveRecord::Base
     'ticket_type_status' => 'Backlog settings',
     'automation'        => 'Automated configuration',
     'label_manage'      => 'Label',
-    'project_config'    => 'Repo configuration',
+    'repo_config'       => 'Repo configuration',
     'info'              => 'team information settings',
     'role'              => 'Role configuration'
   }.freeze

@@ -28,9 +28,6 @@ module Wikis
 
       files = files.where(parent_id: params[:directory].to_i) if scope == 'root' || params[:directory].present?
 
-      if params[:directory].to_i.zero?
-        files = files.where(project_id: params[:project_id].to_i)
-      end
 
       if scope.blank?
         files = files.join_wiki_infos.where('wiki_infos.repo_id = 0')
@@ -43,11 +40,7 @@ module Wikis
           files = files.join_wiki_infos.where('wiki_infos.repo_id IN (?)', repos.pluck(:id))
         when 'my_collection'
           node_ids = current_user.file_collections.where(team_id: @team.id).pluck(:node_id)
-          if params[:project_id].to_i.zero?
-            files = @team.doc_nodes.where(id: node_ids)
-          else
-            files = files.where(id: node_ids)
-          end
+          files = @team.doc_nodes.where(id: node_ids)
         when 'attach_file'
           files = files.join_attach_files
           files = files.where('"doc_nodes".name like ?', "%#{params[:search]}%") if params[:search].present?
@@ -55,11 +48,10 @@ module Wikis
           files = @team.doc_nodes
           files = files.where(parent_id: params[:directory]) if params[:directory].present?
           files = files.where(creator_id: current_user.id) if !can?(current_user, :global_read_doc, @team)
-          files = files.where(project_id: params[:project_id].to_i) if params[:project_id].present?
           files = files.only_deleted
           files = filter_by_recycle(files) if params[:directory].to_i.zero?
         when 'project'
-          files = files.where(project_id: params[:project_id].to_i, parent_id: params[:directory].to_i)
+          files = files.where(parent_id: params[:directory].to_i)
         end
       end
 
@@ -69,7 +61,6 @@ module Wikis
     def tiles
       files = TeamPolicy::Scope.new(current_user, team).resolve_doc_nodes
       files = files.without_deleted
-      files = files.where(project_id: params[:project_id].to_i)
       case params[:scope].to_s.downcase
       when 'create_by_me'
         files = files.doc_or_attach_files.where('doc_nodes.creator_id = ?', current_user.id)
@@ -98,7 +89,6 @@ module Wikis
       else
         files = files.without_deleted
       end
-      files = files.where(project_id: params[:project_id].to_i) if params[:parent_id].to_i == 0
       files = files.where(parent_id: params[:parent_id].to_i)
       files = files.join_directories if params[:scope] == 'directory'
       files = TeamPolicy::Scope.new(current_user, team).resolve_doc_nodes(files)
@@ -118,15 +108,14 @@ module Wikis
       files = @team.doc_nodes.only_deleted.order(deleted_at: :desc)
       files = files.where(parent_id: params[:parent_id]) if params[:parent_id].present?
       files = files.where(creator_id: current_user.id) unless can?(current_user, :global_read_doc, @team)
-      files = files.where(project_id: params[:project_id].to_i) if params[:project_id].present?
       files = filter_by_recycle(files) if params[:parent_id].to_i.zero?
       files = filter_file_type(files)
       files_sort_filter(files)
     end
 
     def update_file(doc_node)
-      if !doc_node.attach_file? && @team.doc_nodes.where('BINARY name = ? AND file_type = ? AND parent_id = ? AND project_id = ?',
-                                                               params[:name], doc_node.file_type, doc_node.parent_id, doc_node.project_id).exists?
+      if !doc_node.attach_file? && @team.doc_nodes.where('BINARY name = ? AND file_type = ? AND parent_id = ?',
+                                                               params[:name], doc_node.file_type, doc_node.parent_id).exists?
          raise DocFileError, 'A file with the same name already exists in this directory'
 
       end
@@ -186,37 +175,24 @@ module Wikis
       directory.destroy if directory.present?
     end
 
-    def breadcrumb_data(parent_id, project_id = nil)
+    def breadcrumb_data(parent_id)
       breadcrumbs = []
-      project_ids = []
-      project_id = project_id || params[:project_id]
-      project_ids << project_id if project_id.present?
       loop do
         doc_node = @team.doc_nodes.directories.find_by(id: parent_id)
         break if doc_node.blank?
         breadcrumbs << doc_node
-        project_ids << doc_node.project_id
         parent_id = doc_node.parent_id
         break if parent_id.zero?
       end
-      project_ids = project_ids.uniq
 
-      data = breadcrumbs.reverse.collect do |breadcrumb|
+      breadcrumbs.reverse.collect do |breadcrumb|
         { id: breadcrumb.id, type: 'directory', name: breadcrumb.name }
       end
-
-      unless project_ids.length == 1 && project_ids.first == 0
-        project = @team.projects.where(id: project_ids).first
-        data = [ { id: project.id, type: 'project', name: project.name } ] + data if project.present?
-      end
-
-      data
     end
 
     def recent_edit_list
       files = TeamPolicy::Scope.new(current_user, @team).resolve_doc_nodes
       files = files.without_deleted
-      files = files.where(project_id: params[:project_id].to_i) if params[:project_id].present?
       files = files.where(scrum_sprint_id: params[:scrum_sprint_id].to_i) if params[:scrum_sprint_id].present?
       files = filter_file_type(files, true)
       wiki_info_ids = files.join_wiki_infos.select('wiki_infos.id').collect(&:id)
@@ -236,7 +212,6 @@ module Wikis
       doc_nodes = TeamPolicy::Scope.new(current_user, @team).resolve_doc_nodes
       doc_nodes = doc_nodes.wiki_infos
       doc_nodes = doc_nodes.without_deleted
-      doc_nodes = doc_nodes.where(project_id: params[:project_id].to_i) if params[:project_id].present?
       doc_nodes = doc_nodes.order('doc_nodes.updated_at desc')
       doc_nodes
     end
@@ -247,9 +222,6 @@ module Wikis
 
       access_level = [ ::DocAuthority::AUTH_READ, ::DocAuthority::AUTH_WRITE ]
       doc_ids += doc_authorities.where(target_type: 'User', target_id: current_user.id, access_level:).pluck(:node_id).uniq
-      project_ids = ProjectUserRef.where(user_id: current_user.id).pluck(:project_id)
-      project_ids.uniq!
-      doc_ids += doc_authorities.where(target_type: 'Project', target_id: project_ids, access_level:).pluck(:node_id).uniq
 
       return DocNode.none if doc_ids.blank?
 
@@ -261,9 +233,6 @@ module Wikis
         doc_nodes = doc_nodes.where('name LIKE ?', "%#{params[:search]}%")
       end
 
-      if params[:project_id].to_i.positive?
-        doc_nodes = doc_nodes.where(project_id: params[:project_id])
-      end
       doc_nodes
     end
 
