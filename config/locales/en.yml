@@ -175,7 +175,6 @@ en:
         action_verb:
           be_forked: was forked by
           be_left: left
-          change_project_category: changed category of
           changed_state: changed state of
           cleared: cleared
           closed: closed

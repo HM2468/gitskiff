@@ -175,7 +175,6 @@ zh-CN:
         action_verb:
           be_forked: 被 Fork 了
           be_left: 离开了
-          change_project_category: 变更了分类
           changed_state: 更改了状态
           cleared: 清空了
           closed: 关闭了

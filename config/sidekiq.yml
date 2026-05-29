@@ -1,6 +1,7 @@
 :queues:
 - [ default, 1 ]
 - [ common, 3 ]
+
 # - [post_receive, 10]
 # - [git_hook, 10]
 # - [notification, 8]
@@ -48,7 +49,6 @@
 # - [user_repo_worker, 2]
 # - [login_log, 2]
 # - [path_history, 2]
-# - [change_project_category_worker, 1]
 # - [code_owner_check, 1]
 # - [create_gpg_signature, 1]
 # - [invalid_gpg_signature_update, 1]
@@ -58,4 +58,3 @@
 # - [object_pool_join, 2]
 # - [object_pool_schedule_join, 2]
 # - [schedule, 1]
-

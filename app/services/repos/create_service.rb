@@ -24,8 +24,6 @@ module Repos
       end
       params[:repo][:creator_id] ||= current_user.id
 
-      params[:repo].delete(:project_ids)
-
       @repo = Repo.new(params[:repo])
       @repo.come_from = params[:come_from] if params[:come_from].present?
       @repo.model = params[:model] if params[:model].present?
