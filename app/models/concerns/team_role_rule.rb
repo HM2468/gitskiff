@@ -50,43 +50,6 @@ module TeamRoleRule
                       }
                   }
               },
-              project: {
-                  switch: 'general.read',
-                  general: {
-                      rules: {
-                          read: {
-                              value: 0b0001
-                          },
-                          create: {
-                              value: 0b0010
-                          },
-                          destroy: {
-                              value: 0b0100
-                          },
-                          setting: {
-                              value: 0b1000
-                          }
-                      }
-                  },
-                  global: {
-                      rules: {
-                          read: {
-                              value: 0b00010000
-                          },
-                          create: {
-                              value: 0b00100000
-                          },
-                          destroy: {
-                              value: 0b01000000,
-                              rely: :read
-                          },
-                          setting: {
-                              value: 0b10000000,
-                              rely: :read
-                          }
-                      }
-                  }
-              },
               repo: {
                   switch: 'general.read',
                   general: {
@@ -209,12 +172,6 @@ module TeamRoleRule
                       read: {
                         value: 0b00001
                       },
-                      read_project: {
-                        value: 0b00010
-                      },
-                      update_project: {
-                        value: 0b00100
-                      },
                       read_repo: {
                         value: 0b01000
                       },
@@ -226,12 +183,6 @@ module TeamRoleRule
                 global: {
                     rules: {
                       read: {
-                        value: 0
-                      },
-                      read_project: {
-                        value: 0
-                      },
-                      update_project: {
                         value: 0
                       },
                       read_repo: {

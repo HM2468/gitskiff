@@ -23,10 +23,6 @@ class TeamPolicy < ApplicationPolicy
   # modify_pull_request!
   # merge_pull_request!
   # close_pull_request!
-  # read_project!
-  # create_project!
-  # destroy_project!
-  # setting_project!
   # read_repo!
   # create_repo!
   # destroy_repo!

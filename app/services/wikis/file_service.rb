@@ -50,8 +50,6 @@ module Wikis
           files = files.where(creator_id: current_user.id) if !can?(current_user, :global_read_doc, @team)
           files = files.only_deleted
           files = filter_by_recycle(files) if params[:directory].to_i.zero?
-        when 'project'
-          files = files.where(parent_id: params[:directory].to_i)
         end
       end
 
