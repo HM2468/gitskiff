@@ -467,7 +467,7 @@ class Event < ActiveRecord::Base
   end
 
   def update_last_push_event
-    author.set_recent_push(id) if show_last_push_widget? && !already_has_pull_request?
+    author.cache_recent_push(id) if show_last_push_widget? && !already_has_pull_request?
   end
 
   def already_has_pull_request?
