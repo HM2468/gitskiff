@@ -42,8 +42,6 @@ class EventSerializer
 
   private
 
-  PROJECT_CATEGORY_LABELS = { 'standard' => 'Standard repo', 'scrum' => 'Agile repo' }.freeze
-
   def build_action_text(event, event_action)
     return '' unless event_action
 
@@ -89,8 +87,6 @@ class EventSerializer
       serialize_ticket_event(event)
     elsif event.pull_request?
       serialize_pull_request_event(event)
-    elsif event.project?
-      serialize_project_event(event)
     elsif event.follow?
       serialize_follow_event(event)
     else
@@ -145,15 +141,6 @@ class EventSerializer
     }
   end
 
-  def serialize_project_event(event)
-    {
-      type:         'project',
-      target:       serialize_target(event),
-      before_value: project_category_value(event, :before),
-      after_value:  project_category_value(event, :after)
-    }
-  end
-
   def serialize_follow_event(event)
     follow_target = event.target&.follow
     {
@@ -178,7 +165,7 @@ class EventSerializer
     end
 
     if (event.starred? || event.created?) && event.repo
-      result[:project] = {
+      result[:repo_meta] = {
         description: event.repo.description,
         updated_at:  event.repo.updated_at
       }
@@ -306,13 +293,4 @@ class EventSerializer
     }
   end
 
-  def project_category_value(event, position)
-    return nil unless event.change_project_category?
-
-    parts    = event.title&.split('|')
-    category = position == :before ? parts&.first : parts&.last
-    return nil if category.blank?
-
-    PROJECT_CATEGORY_LABELS.fetch(category, category)
-  end
 end
