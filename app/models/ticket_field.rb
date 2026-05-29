@@ -46,7 +46,7 @@ class TicketField < ActiveRecord::Base
   SYSTEM_FIELD_KEYS = %w[
     priority label repo milestone branch
     estimated_duration state ident title created_at updated_at
-    collaborators ticket_type project plan_date assignee creator
+    collaborators ticket_type plan_date assignee creator
     kanban kanban_column version sprint
     registered_duration left_duration started_at finished_at
   ].freeze
@@ -57,7 +57,7 @@ class TicketField < ActiveRecord::Base
   # Fields that cannot be deleted or renamed by users
   RESERVED_FIELD_KEYS = %w[
     state ident title created_at updated_at assignee collaborators
-    ticket_type project plan_date creator kanban kanban_column
+    ticket_type plan_date creator kanban kanban_column
     version sprint estimated_duration registered_duration left_duration
   ].freeze
 
