@@ -110,18 +110,8 @@ module Tickets
           owner?(ticket) ? true : false
         end
       elsif @team.present?
-        if ticket.project_id.positive?
-          project = ticket.project
-          if project.blank?
-            return owner?(ticket)
-          end
-          ProjectPolicy.new(current_user, ticket.project).destroy_ticket! do
-            owner?(ticket) ? true : false
-          end
-        else
-          TeamPolicy.new(current_user, @team).destroy_ticket! do
-            owner?(ticket) ? true : false
-          end
+        TeamPolicy.new(current_user, @team).destroy_ticket! do
+          owner?(ticket) ? true : false
         end
       else
         false
@@ -184,9 +174,6 @@ module Tickets
           end
           unless ticket.repo_id.zero?
             ticket_recycle_bin.repo_id = 0 if ticket.repo.blank?
-          end
-          unless ticket.project_id.zero?
-            ticket_recycle_bin.project_id = 0 if ticket.project.blank?
           end
           ticket_attributes = ticket_recycle_bin.attributes
           ticket_attributes.delete('ticket_id')
@@ -441,10 +428,6 @@ module Tickets
         params[:filter_conditions].each do |condition|
           if condition[:property] == 'ticket_type'
             ticket_recycle_bins = ticket_recycle_bins.where(ticket_type_id: condition[:value])
-            next
-          end
-          if condition[:property] == 'ticket_project'
-            ticket_recycle_bins = ticket_recycle_bins.where(project_id: condition[:value])
             next
           end
           if condition[:property] == 'ticket_repo'

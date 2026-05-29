@@ -209,8 +209,6 @@ module Tickets
 
       tickets = filter_by_milestone(tickets, belongs_to) if params[:milestone_id].present?
 
-      tickets = filter_by_project(tickets, belongs_to) if params[:project_id].present?
-
       if params[:top_level].present? && Ticket::ALL_TOP_LEVELS.include?(params[:top_level].to_i)
         tickets = tickets.where(top_level: params[:top_level])
       end
@@ -277,7 +275,6 @@ module Tickets
 
       tickets = filter_by_search_text(belongs_to, tickets)
 
-      tickets = tickets.from('tickets USE INDEX(index_on_tickets_eid_pgid_sint_priority_created_at)') if belongs_to.is_a?(Team) && params[:project_id].present?
       tickets
     end
 
@@ -312,22 +309,6 @@ module Tickets
         tickets.no_assigned
       when 'my-favorite'
         tickets.joins(:ticket_collections).where('ticket_collections.user_id = ?', current_user.id)
-      else
-        tickets
-      end
-    end
-
-    def filter_by_project(tickets, belongs_to)
-      return tickets if params[:project_id].blank?
-
-      if params[:project_id] == 'all'
-        if belongs_to.is_a?(Team) || (belongs_to.respond_to?(:team_id) && !belongs_to.team_id.zero?)
-          tickets.joins(:project)
-        else
-          ::Ticket.none
-        end
-      elsif params[:project_id].present? && params[:project_id] != 'everything'
-        tickets.where(project_id: params[:project_id])
       else
         tickets
       end
