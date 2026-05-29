@@ -65,7 +65,6 @@ module UiIconsHelper
     object_storage: 'ri-cloud-line',
     queue:          'ri-stack-line',
     # misc
-    project:       'ri-layout-grid-line',
     markdown:      'ri-markdown-line',
     link:          'ri-link',
     webhook:       'ri-webhook-line',

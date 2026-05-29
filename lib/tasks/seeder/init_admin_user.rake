@@ -1,4 +1,4 @@
-desc 'Seed rake of admin user for Gitskiff project'
+desc 'Seed rake of admin user for Gitskiff'
 
 namespace :seeder do
   task init_admin_user:  :environment do

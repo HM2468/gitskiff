@@ -97,7 +97,6 @@ class TeamRole < ActiveRecord::Base
   RESOURCE_NAMES = {
     'ticket'             => 'Backlog',
     'pull_request'      => 'Pull Request',
-    'project'           => 'Repo',
     'repo'              => 'Repositories',
     'ip_restrictions'   => 'IP settings',
     'doc'               => 'Wiki',
