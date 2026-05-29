@@ -26,8 +26,6 @@
 #  name                    :string(191)
 #  notice_rule             :integer          default(0)
 #  order_rule              :integer          default(0)
-#  project_config_rule     :integer          default(0)
-#  project_mgmt_rule       :integer          default(0)
 #  pull_request_rule       :integer          default(0)
 #  repo_rule               :integer          default(0)
 #  role_rule               :integer          default(0)
