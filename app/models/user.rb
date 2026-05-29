@@ -202,8 +202,6 @@ class User < ActiveRecord::Base
   has_many :be_invited_applications, foreign_key: :applicant_id, class_name: 'MemberApplication',  dependent: :delete_all
   has_many :team_infos, foreign_key: :inviter_id
 
-  has_many :project_user_refs, dependent: :destroy
-  has_many :projects, through: :project_user_refs
   has_many :search_templates, foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
   has_many :stared_repos, through: :stars, foreign_key: :repo_id, source: :repo
   has_many :watched_repos, through: :watches, foreign_key: :repo_id, source: :repo

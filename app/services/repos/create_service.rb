@@ -76,14 +76,6 @@ module Repos
       if @repo.in_team?
         added_member_ids = [ @repo.creator.id ]
 
-        if params[:import_project_users].present? && ProjectRepoRef.project_ids_set_with_cache(@repo.id).present?
-          @repo.projects.joins(:project_user_refs).where('"project_user_refs".user_id not in (?)', added_member_ids).pluck(:user_id).uniq.each do |user_id|
-            @repo.team(true) << [ user_id, UsersRepo::DEVELOPER ]
-            notifying_users(user_id, @repo)
-            added_member_ids << user_id
-          end
-        end
-
         if @members.present?
           flag = @members.is_a?(Array) && @members[0].is_a?(Integer) ? 'id' : 'username'
           @repo.team.users.where({ flag => @members }).where('"users".id not in (?)', added_member_ids).each do |user|
