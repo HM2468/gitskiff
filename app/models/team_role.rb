@@ -155,7 +155,6 @@ class TeamRole < ActiveRecord::Base
     'ticket_type_status' => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'automation'        => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'project_config'    => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } }
   }.freeze

@@ -16,7 +16,7 @@ module EventPresentable
   # Action predicates
 
   %w[merged created closed reopened joined left kick_out be_left forked be_forked starred destroyed
-     cleared changed_state followed transfer synced change_project_category].each do |act|
+     cleared changed_state followed transfer synced ].each do |act|
     define_method "#{act}?" do
       self.action == Event.const_get(act.upcase)
     end
@@ -73,8 +73,7 @@ module EventPresentable
     14 => 'destroyed',
     15 => 'cleared',
     16 => 'changed_state',
-    20 => 'followed',
-    23 => 'change_project_category'
+    20 => 'followed'
   }.freeze
 
   def action_name
