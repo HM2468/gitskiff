@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Lists repository branches with filtering, sorting, and pagination.
     #
@@ -11,7 +11,7 @@ module Repo
     # When the SQL and Git counts diverge, a background sync is triggered.
     #
     # Usage:
-    #   result = Repo::Branches::ListService.new(repo, current_user).call(
+    #   result = Repos::Branches::ListService.new(repo, current_user).call(
     #     scope:            'all',        # all | active | stale | deleted | created_by_me
     #     page:             1,
     #     per_page:         20,

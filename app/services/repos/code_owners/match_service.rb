@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module CodeOwners
     # Resolves the set of code owners responsible for the files changed in a pull request.
     #
@@ -13,7 +13,7 @@ module Repo
     #   - No CODEOWNERS file exists at the target branch
     #
     # Usage:
-    #   owners = Repo::CodeOwners::MatchService.new(pull_request).fetch
+    #   owners = Repos::CodeOwners::MatchService.new(pull_request).fetch
     #   # => [{ user: <User>, line_num: 12, pattern: '*.rb' }, ...]
     class MatchService
       def initialize(pull_request)
@@ -54,7 +54,7 @@ module Repo
           @pull_request.target_branch_sha
         )
       rescue Gitskiff::CodeOwners::Matcher::CodeOwnersFileNotFound, ArgumentError => ex
-        Rails.logger.warn("Repo::CodeOwners::MatchService: failed for PR #{@pull_request.id}: #{ex.message}")
+        Rails.logger.warn("Repos::CodeOwners::MatchService: failed for PR #{@pull_request.id}: #{ex.message}")
         nil
       end
     end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Creates a new git branch in the repository.
     #
@@ -9,7 +9,7 @@ module Repo
     # database and initialises protection status.
     #
     # Usage:
-    #   result = Repo::Branches::CreateService.new(
+    #   result = Repos::Branches::CreateService.new(
     #     repo, current_user,
     #     branch_name: 'feature/my-feature',
     #     ref:         'main'

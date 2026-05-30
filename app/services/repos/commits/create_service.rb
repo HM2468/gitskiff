@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Commits
     # Base service for operations that write a new commit to the repository.
     #

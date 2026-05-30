@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Restores a previously soft-deleted branch from the database records.
     #
@@ -9,7 +9,7 @@ module Repo
     # Optionally renames the branch on restore via the :new_name option.
     #
     # Usage:
-    #   result = Repo::Branches::RestoreService.new(
+    #   result = Repos::Branches::RestoreService.new(
     #     repo, current_user,
     #     branch_name: 'fix/old-fix',
     #     ref:         'abc123'

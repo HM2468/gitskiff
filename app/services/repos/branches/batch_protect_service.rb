@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Applies a protection type to multiple branches in a background job.
     #
@@ -12,7 +12,7 @@ module Repo
     # Progress is stored in Rails cache with a 6-hour TTL.
     #
     # Usage:
-    #   svc = Repo::Branches::BatchProtectService.new(repo, current_user, branch_names, options)
+    #   svc = Repos::Branches::BatchProtectService.new(repo, current_user, branch_names, options)
     #   result = svc.enqueue_worker   # => ServiceResponse
     #   svc.run_worker                # called by BatchBranchesWorker
     #   svc.progress                  # => { status: 'doing', total_count: 10, ... }
@@ -52,7 +52,7 @@ module Repo
         error_info    = {}
 
         @branch_names.each do |branch_name|
-          result = Repo::Branches::UpdateService.new(repo, current_user, branch_name:)
+          result = Repos::Branches::UpdateService.new(repo, current_user, branch_name:)
                                                .call(type: @options['type'])
           if result.success?
             success_count += 1

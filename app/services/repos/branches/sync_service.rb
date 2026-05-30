@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Syncs the SQL Branch table to match the live Gitaly branch list.
     #
@@ -9,7 +9,7 @@ module Repo
     # flag is written to cache so the UI can surface a warning.
     #
     # Usage:
-    #   result = Repo::Branches::SyncService.new(repo, current_user).call
+    #   result = Repos::Branches::SyncService.new(repo, current_user).call
     #   result.success?  # => true / false
     class SyncService < Service::RepoBase
       def call

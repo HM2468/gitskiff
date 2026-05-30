@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module CodeOwners
     # Synchronises the code owner review assignments for a pull request.
     #
@@ -19,7 +19,7 @@ module Repo
     #   - Re-checks when the approved state no longer satisfies the poll threshold
     #
     # Usage:
-    #   Repo::CodeOwners::AssignService.new(pull_request).call
+    #   Repos::CodeOwners::AssignService.new(pull_request).call
     class AssignService
       def initialize(pull_request)
         @pull_request = pull_request
@@ -72,7 +72,7 @@ module Repo
       end
 
       def code_owners
-        @code_owners ||= Repo::CodeOwners::MatchService.new(@pull_request).fetch
+        @code_owners ||= Repos::CodeOwners::MatchService.new(@pull_request).fetch
       end
     end
   end

@@ -93,7 +93,7 @@ class TreesController < RepoResourceController
         }
       }
     else
-      result = Repo::Branches::ListService.new(@repo, current_user).call(
+      result = Repos::Branches::ListService.new(@repo, current_user).call(
         scope:    'all',
         search:   params[:q].to_s.presence,
         page:     1,

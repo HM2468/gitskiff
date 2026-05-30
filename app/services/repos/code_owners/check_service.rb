@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module CodeOwners
     # Runs CODEOWNERS assignment with a distributed lock to prevent concurrent execution.
     #
@@ -9,7 +9,7 @@ module Repo
     # assignment run is active at a time per pull request.
     #
     # Usage:
-    #   Repo::CodeOwners::CheckService.new(pull_request).call
+    #   Repos::CodeOwners::CheckService.new(pull_request).call
     class CheckService
       def initialize(pull_request)
         @pull_request = pull_request
@@ -19,7 +19,7 @@ module Repo
         return if locked?
 
         lock
-        Repo::CodeOwners::AssignService.new(@pull_request).call
+        Repos::CodeOwners::AssignService.new(@pull_request).call
       ensure
         unlock
       end

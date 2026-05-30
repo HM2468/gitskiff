@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Full branch teardown: removes the git ref and cascades to related records.
     #
@@ -14,7 +14,7 @@ module Repo
     #   - Fires a ref-removal event
     #
     # Usage:
-    #   result = Repo::Branches::DestroyService.new(
+    #   result = Repos::Branches::DestroyService.new(
     #     repo, current_user,
     #     branch_name:    'fix/old-feature',
     #     skip_db_record: false,

@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Updates branch metadata: protection type, remark, or name (rename).
     #
     # Rename is a create-then-destroy operation:
-    #   1. Create the new branch at the current HEAD via Repo::Branches::CreateService
-    #   2. Destroy the old branch via Repo::Branches::DestroyService
+    #   1. Create the new branch at the current HEAD via Repos::Branches::CreateService
+    #   2. Destroy the old branch via Repos::Branches::DestroyService
     #
     # Usage:
-    #   result = Repo::Branches::UpdateService.new(repo, current_user, branch_name: 'main').call(
+    #   result = Repos::Branches::UpdateService.new(repo, current_user, branch_name: 'main').call(
     #     type:     'protected',
     #     remark:   'Release branch',
     #     new_name: 'release/v2'   # optional rename
@@ -49,7 +49,7 @@ module Repo
       def rename!(new_name, options)
         old_sql_branch = repo.branches.find_by(name: @branch_name)
 
-        create_result = Repo::Branches::CreateService.new(
+        create_result = Repos::Branches::CreateService.new(
           repo, current_user,
           branch_name: new_name,
           ref:         @branch_name,
@@ -60,7 +60,7 @@ module Repo
 
         raise Service::Error.new(create_result.message, http_status: 422) unless create_result.success?
 
-        destroy_result = Repo::Branches::DestroyService.new(
+        destroy_result = Repos::Branches::DestroyService.new(
           repo, current_user,
           branch_name:    @branch_name,
           skip_db_record: true

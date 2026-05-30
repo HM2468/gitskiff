@@ -91,7 +91,7 @@ class BranchesController < RepoResourceController
     branch_name = params[:branch_name].to_s.strip
     source_ref  = params[:source_ref].to_s.strip.presence || @repo.default_branch
 
-    result = Repo::Branches::CreateService.new(@repo, current_user, branch_name:, ref: source_ref).call
+    result = Repos::Branches::CreateService.new(@repo, current_user, branch_name:, ref: source_ref).call
 
     if result.success?
       redirect_to repo_branches_path(params[:owner], params[:repo_path]),
@@ -106,7 +106,7 @@ class BranchesController < RepoResourceController
   def destroy
     branch_name = params[:branch_name].to_s.strip
 
-    result = Repo::Branches::DeleteService.new(@repo, current_user, branch_name:).call
+    result = Repos::Branches::DeleteService.new(@repo, current_user, branch_name:).call
 
     if result.success?
       redirect_to repo_branches_path(params[:owner], params[:repo_path]),

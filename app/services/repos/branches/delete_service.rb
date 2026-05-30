@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Repo
+module Repos
   module Branches
     # Deletes a git branch (lightweight, no cascade).
     #
@@ -8,7 +8,7 @@ module Repo
     # Does NOT close related pull requests — use DestroyService for full teardown.
     #
     # Usage:
-    #   result = Repo::Branches::DeleteService.new(repo, current_user, branch_name: 'fix/typo').call
+    #   result = Repos::Branches::DeleteService.new(repo, current_user, branch_name: 'fix/typo').call
     #   result.success?  # => true / false
     class DeleteService < Service::RepoBase
       include Validatable
