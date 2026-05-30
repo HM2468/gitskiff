@@ -30,28 +30,14 @@ module Sidekiq
   end
 end
 
-def redis_resque_url
-  path = Rails.root.join('config', 'resque.yml')
-  YAML.load(ERB.new(File.read(path)).result)[Rails.env] if path.exist?
-end
-
-def redis_sidekiq_url
-  path = Rails.root.join('config', 'redis.sidekiq.yml')
-  YAML.load(ERB.new(File.read(path)).result)[Rails.env] if path.exist?
-end
-
-default_redis_sidekiq_url = 'redis://localhost:6379'
+REDIS_URL = ENV.fetch("REDIS_URL", "redis://localhost:6379")
 
 Sidekiq.configure_server do |config|
-  config.redis = {
-    url: redis_resque_url || redis_sidekiq_url || default_redis_sidekiq_url
-  }
+  config.redis = { url: REDIS_URL }
 end
 
 Sidekiq.configure_client do |config|
-  config.redis = {
-    url: redis_sidekiq_url || redis_resque_url || default_redis_sidekiq_url
-  }
+  config.redis = { url: REDIS_URL }
 end
 
 schedule_file = Rails.root.join('config/sidekiq_cron.yml')
@@ -82,8 +68,6 @@ module RequestStore
     end
   end
 end
-
-# Sidekiq::Extensions.enable_delay! was removed in Sidekiq 6+
 
 # Symbol args are used throughout the codebase for action dispatch in workers.
 # Workers' perform methods convert string args back to symbols as needed.
