@@ -313,7 +313,7 @@ class User < ActiveRecord::Base
       candidate = username if candidate.size > 35
 
       if candidate.first.match?(/\d/)
-        prefix    = [*'a'..'z', *'A'..'Z'].sample(5).join
+        prefix    = [ *'a'..'z', *'A'..'Z' ].sample(5).join
         candidate = "#{prefix}_#{candidate}"
       end
 
@@ -328,7 +328,7 @@ class User < ActiveRecord::Base
     def where_group_email(emails)
       return {}.freeze if emails.blank?
 
-      all_virtual_domains = [Email::VIRTUAL] + Email::VIRTUAL_LEGACY
+      all_virtual_domains = [ Email::VIRTUAL ] + Email::VIRTUAL_LEGACY
       user_ids, user_usernames, real_emails = [], [], []
 
       emails.each do |email|
@@ -351,7 +351,7 @@ class User < ActiveRecord::Base
         end
       end
 
-      users = select([:id, :username, :email]).active
+      users = select([ :id, :username, :email ]).active
       users_by_ids        = user_ids.present?       ? users.where(id: user_ids) : []
       users_by_usernames  = user_usernames.present? ? users.where(username: user_usernames) : []
       users_by_emails     = []
@@ -373,7 +373,7 @@ class User < ActiveRecord::Base
       end
 
       users_hash.define_singleton_method :find_user do |email|
-        vd = ([Email::VIRTUAL] + Email::VIRTUAL_LEGACY).find { |d| email.end_with?(d) }
+        vd = ([ Email::VIRTUAL ] + Email::VIRTUAL_LEGACY).find { |d| email.end_with?(d) }
         unless vd
           users_hash[email]
         else
@@ -430,7 +430,7 @@ class User < ActiveRecord::Base
     end
 
     def user_devise_authenticate(user, params, request, opts = {}, &block)
-      return [false, 'not_found_in_database'] unless user
+      return [ false, 'not_found_in_database' ] unless user
 
       from_to      = opts.delete(:from_to) || 'login'
       scope        = opts.delete(:scope) || 'user'
@@ -441,13 +441,13 @@ class User < ActiveRecord::Base
       user.login_type ||= params[scope]['login_type']
 
       if user.failed_attempts.to_i > 2 && request.env['devise.captcha_validate_result'] != 'succeed'
-        [false, request.env['devise.captcha_validate_result']]
+        [ false, request.env['devise.captcha_validate_result'] ]
       elsif block_given? ? block.call : user.valid_password?(params[scope]['password'])
-        [true, '1']
+        [ true, '1' ]
       else
         login = params[scope][:login] || params[scope][:email] || params[:username] || params[:email] rescue nil
         LoginLog.create_or_upadte_login_log(user, remote_data, login:, state: LoginLog::FAIL_STATUS, error_action: 'password_error')
-        user.failed_attempts.to_i > 2 ? [false, 'not_found_and_show_captcha'] : [false, 'not_found_in_database']
+        user.failed_attempts.to_i > 2 ? [ false, 'not_found_and_show_captcha' ] : [ false, 'not_found_in_database' ]
       end
     end
   end
@@ -734,16 +734,16 @@ class User < ActiveRecord::Base
   end
 
   def pull_counts
-    stat_types = [AccessLog::SSH_PULL, AccessLog::HTTP_PULL]
+    stat_types = [ AccessLog::SSH_PULL, AccessLog::HTTP_PULL ]
     Adapters::AccessLog.user_access_log_count(
-      { user_ids: [id], stat_types:, earliest_created_at: created_at.to_i }
+      { user_ids: [ id ], stat_types:, earliest_created_at: created_at.to_i }
     ) { access_logs.where(stat_type: stat_types).count }
   end
 
   def push_counts
-    stat_types = [AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH]
+    stat_types = [ AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH ]
     Adapters::AccessLog.user_access_log_count(
-      { user_ids: [id], stat_types:, earliest_created_at: created_at.to_i }
+      { user_ids: [ id ], stat_types:, earliest_created_at: created_at.to_i }
     ) { access_logs.where(stat_type: stat_types).count }
   end
 
@@ -773,7 +773,7 @@ class User < ActiveRecord::Base
   def login_from_frequent_ip?(ip = login_ip_first)
     return true if IpAnalysis.lan_ip?(ip)
     return true if current_sign_in_ip.include?(ip) || last_sign_in_ip.include?(ip)
-    return true if [ip, current_sign_in_ip, last_sign_in_ip].any?(&:blank?)
+    return true if [ ip, current_sign_in_ip, last_sign_in_ip ].any?(&:blank?)
 
     login_province   = SM.find_by_ip(ip)[:province]
     current_province = SM.find_by_ip(current_sign_in_ip.to_s.split(',').first)[:province]
@@ -1026,11 +1026,11 @@ class User < ActiveRecord::Base
   def process_commit_hooks
     prev_changes = previous_changes
 
-    if transaction_include_any_action?([:create])
+    if transaction_include_any_action?([ :create ])
       User::DrcImportJob.perform_later(id)
-    elsif transaction_include_any_action?([:update])
+    elsif transaction_include_any_action?([ :update ])
       if prev_changes.key?('encrypted_password')
-        extra_email = emails.pluck(:email).include?(param_email) ? [email, param_email] : [email]
+        extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
         Notify.delay.reset_password(name, extra_email)
       end
 

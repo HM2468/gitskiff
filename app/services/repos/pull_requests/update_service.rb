@@ -180,7 +180,7 @@ module Repos
       end
 
       def format_reviewer_params
-        return [nil, {}] if params[:assignee_id].nil? && params[:reviewers].nil?
+        return [ nil, {} ] if params[:assignee_id].nil? && params[:reviewers].nil?
 
         user_ids  = []
         score_map = {}
@@ -196,7 +196,7 @@ module Repos
         end
 
         code_owner_ids = pull_request.code_owner_assigns.pluck(:user_id)
-        [(user_ids + code_owner_ids).uniq, score_map]
+        [ (user_ids + code_owner_ids).uniq, score_map ]
       end
 
       def normalise_label_ids(val)

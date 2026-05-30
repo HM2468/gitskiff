@@ -86,7 +86,7 @@ module Repos
 
       def idle?
         info = read_cache
-        info.blank? || [STATUS_DONE, STATUS_NONE].include?(info[:status])
+        info.blank? || [ STATUS_DONE, STATUS_NONE ].include?(info[:status])
       end
 
       def cache_key

@@ -148,8 +148,8 @@ module Repos
         return if readonly_items.blank?
 
         @files.each do |file|
-          paths_to_check = [file[:path], file[:new_path]].compact.uniq.reject { |p| p == file[:path] && file[:new_path].nil? }
-          paths_to_check = [file[:path]] if paths_to_check.empty?
+          paths_to_check = [ file[:path], file[:new_path] ].compact.uniq.reject { |p| p == file[:path] && file[:new_path].nil? }
+          paths_to_check = [ file[:path] ] if paths_to_check.empty?
           if paths_to_check.any? { |p| ReadonlyItem.path_readonly?(readonly_items, p) }
             raise Service::ForbiddenStateError, I18n.t('repos.files.errors.readonly_path', path: file[:path])
           end

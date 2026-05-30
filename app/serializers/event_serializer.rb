@@ -292,5 +292,4 @@ class EventSerializer
       path:                "/#{repo.path_with_namespace}"
     }
   end
-
 end

@@ -106,7 +106,7 @@ module Repos
         def apply_repo_type(scope)
           return scope unless @opts[:repo_type].present?
 
-          type = @opts[:repo_type].to_s == '0' ? [0, 2] : 1
+          type = @opts[:repo_type].to_s == '0' ? [ 0, 2 ] : 1
           @params_can_cached = (type == 1)
           scope.joins(:repo).where(repos: { public: type })
         end
@@ -181,7 +181,7 @@ module Repos
           when 'latest_updated'
             scope.order("pull_requests.updated_at #{direction}")
           when 'oldest_created'
-            scope.order("pull_requests.id asc")
+            scope.order('pull_requests.id asc')
           else
             scope.order("pull_requests.id #{direction}")
           end

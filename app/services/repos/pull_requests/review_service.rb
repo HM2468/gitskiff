@@ -191,9 +191,9 @@ module Repos
 
       def role_methods_for(action)
         case action
-        when 'check'      then ['is_pending_assignee?',    'add_assigner',    'check_pass',      :force_check_pass]
-        when 'test'       then ['is_pending_tester?',      'add_tester',      'test_pass',       :force_test_pass]
-        when 'api_review' then ['is_pending_api_reviewer?','add_api_reviewer','api_review_pass', :force_api_review_pass]
+        when 'check'      then [ 'is_pending_assignee?',    'add_assigner',    'check_pass',      :force_check_pass ]
+        when 'test'       then [ 'is_pending_tester?',      'add_tester',      'test_pass',       :force_test_pass ]
+        when 'api_review' then [ 'is_pending_api_reviewer?', 'add_api_reviewer', 'api_review_pass', :force_api_review_pass ]
         end
       end
 

@@ -72,7 +72,7 @@ module TicketsHelper
     end
 
     if @repo.present?
-      return @repo.milestones.active
+      @repo.milestones.active
     end
   end
 

@@ -977,7 +977,6 @@ class Ticket < ActiveRecord::Base
     end
 
     handle_parent_id_change if parent_id_changed?
-
   end
 
   def derive_state_string

@@ -72,14 +72,14 @@ module Auth
     # Returns [private_key_b64, public_key_b64].
     def create_kes
       existing = AccessSecretKey.find_by(app_key:)
-      return [existing.private_key, existing.public_key] if existing.present?
+      return [ existing.private_key, existing.public_key ] if existing.present?
 
       rsa         = OpenSSL::PKey::RSA.generate(KEY_SIZE, EXPONENT)
       private_key = Base64.strict_encode64(rsa.to_pem)
       public_key  = Base64.strict_encode64(rsa.public_key.to_pem)
 
       AccessSecretKey.create!(app_key:, private_key:, public_key:)
-      [private_key, public_key]
+      [ private_key, public_key ]
     rescue => ex
       Gitskiff::AppLogger.error("Auth::RsaService#create_kes error=#{ex.message}")
       raise RsaError, I18n.t('auth.rsa.key_generation_failed')

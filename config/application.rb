@@ -55,7 +55,6 @@ module Gitskiff
         'gitskiff_html' => 'GitskiffHTML',
         'infra'         => 'Service'
       )
-
     end
 
     foss_eager_load_paths = config.eager_load_paths.dup.freeze

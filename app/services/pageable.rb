@@ -20,12 +20,12 @@ module Pageable
   MAX_PER_PAGE     = 100
 
   def page
-    [params[:page].to_i, DEFAULT_PAGE].max
+    [ params[:page].to_i, DEFAULT_PAGE ].max
   end
 
   def per_page
     requested = params[:per_page].to_i
     return DEFAULT_PER_PAGE if requested <= 0
-    [requested, MAX_PER_PAGE].min
+    [ requested, MAX_PER_PAGE ].min
   end
 end

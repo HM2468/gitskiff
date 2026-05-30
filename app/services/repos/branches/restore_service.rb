@@ -69,8 +69,8 @@ module Repos
                          repo.protected_branches.find_by(name: @branch_name)&.branch_type ||
                          ::ProtectedBranch::PB_TYPE_ALL
 
-        return unless [::ProtectedBranch::PB_TYPE_PROTECTED,
-                       ::ProtectedBranch::PB_TYPE_READONLY].include?(effective_type)
+        return unless [ ::ProtectedBranch::PB_TYPE_PROTECTED,
+                       ::ProtectedBranch::PB_TYPE_READONLY ].include?(effective_type)
 
         pb = repo.protected_branches.find_or_initialize_by(name: @new_name)
         pb.branch_type = effective_type

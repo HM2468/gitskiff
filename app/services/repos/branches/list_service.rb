@@ -59,8 +59,8 @@ module Repos
       end
 
       def fetch(scope, paginate: false, to_raw: false)
-        page     = [@query[:page].to_i, 1].max
-        per_page = [(@query[:per_page].presence || DEFAULT_PER_PAGE).to_i, 1].max
+        page     = [ @query[:page].to_i, 1 ].max
+        per_page = [ (@query[:per_page].presence || DEFAULT_PER_PAGE).to_i, 1 ].max
 
         if SQL_SCOPES.include?(scope) || @query[:creator_id].present?
           branches = sql_fetch(scope)
@@ -101,7 +101,7 @@ module Repos
         raw_key, raw_dir = @query[:sort].to_s.split('_')
         key = key_map[raw_key] || (@query[:scope] == 'deleted' ? 'deleted_at' : 'updated_at')
         dir = %w[asc desc].include?(raw_dir) ? raw_dir : 'desc'
-        [key, dir]
+        [ key, dir ]
       end
 
       # Ensure default branch appears first in the list.

@@ -46,9 +46,9 @@ class Repository::FetchJob < ApplicationJob
   def wiki_url
     @wiki_url ||= if authenticated_url.end_with?('.git')
       authenticated_url.gsub(/\.git$/, '.wiki.git')
-    else
+                  else
       authenticated_url + '.wiki.git'
-    end
+                  end
   end
 
   def fetch_repo(set_config = {}, prune: false)

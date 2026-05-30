@@ -60,7 +60,7 @@ module Repos
           # Fetch the commit from the source repo into this repo via internal fetch.
           repository.raw_repository.fetch_internal(
             @ref_repo.repository.raw_repository,
-            refmaps: ["#{@commit.id}:refs/heads/#{@branch_name}"],
+            refmaps: [ "#{@commit.id}:refs/heads/#{@branch_name}" ],
             no_tags: true
           )
           repository.find_branch(@branch_name)

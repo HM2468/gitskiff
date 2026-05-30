@@ -34,14 +34,14 @@ module Validatable
     # Register a validation method name, called as an instance method during validate!.
     # The method should raise Service::ValidationError (or a subclass) on failure.
     def validate(method_name)
-      self._validations = _validations + [method_name]
+      self._validations = _validations + [ method_name ]
     end
 
     # Register a Pundit authorization check.
     # action:  the policy action symbol (e.g. :push_code)
     # on:      a lambda evaluated in instance context; must return the policy subject
     def authorize(action, on:)
-      self._authorizations = _authorizations + [{ action:, subject_proc: on }]
+      self._authorizations = _authorizations + [ { action:, subject_proc: on } ]
     end
   end
 

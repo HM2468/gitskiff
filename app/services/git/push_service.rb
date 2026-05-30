@@ -72,11 +72,11 @@ module Git
     def last_push_commits
       @last_push_commits ||= if removing_branch?
                                 []
-                              elsif creating_branch?
+                             elsif creating_branch?
                                 repo.repository.raw_repository.log(ref: newrev, limit: 100)
-                              else
+                             else
                                 Gitskiff::Git::Commit.between(repo.repository.raw_repository, oldrev, newrev)
-                              end
+                             end
     end
 
     def build_push_event_data(batch_refs = nil, force_push = nil)
@@ -103,7 +103,7 @@ module Git
 
     def record_access_log(options)
       return unless options[:stat_type].present? && options[:ip].present?
-      return unless [AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH].include?(options[:stat_type])
+      return unless [ AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH ].include?(options[:stat_type])
 
       AccessLog.create_access(repo, user, options[:stat_type], options[:ip])
     end

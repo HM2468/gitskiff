@@ -44,9 +44,9 @@ module PullRequestTickets
       else
         ent.tickets.with_public.where(tickets: { ident: new_idents.uniq })
       end
-    else
+              else
       repo.tickets.where(ident: new_idents.uniq)
-    end
+              end
 
     new_ids = tickets.pluck(:id)
     old_ids = related_tickets.where(ident: old_idents).pluck(:id)
