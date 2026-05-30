@@ -340,6 +340,47 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   repos:
+    files:
+      errors:
+        no_access: You do not have permission to access this repository.
+        empty_repo: Repository cannot be empty.
+        gc_in_progress: The repository is currently running GC, please try again later.
+        online_edit_disabled: Online editing has been disabled for this repository.
+        no_push_permission: You do not have permission to push to this branch.
+        same_branch: The target branch and starting branch cannot be the same.
+        branch_not_found: This branch does not exist.
+        file_not_found: This file does not exist.
+        empty_file_list: File list cannot be empty.
+        empty_commit_message: Commit message cannot be empty.
+        commit_failed: Failed to commit file changes.
+        update_failed: Update failed, please try again.
+        member_limit: Private repository member limit has been reached.
+        file_modified: "File has been modified by someone else: %{path}"
+        readonly_path: "Editing is not allowed for read-only path: %{path}"
+        invalid_action: "Unsupported file action: %{action}"
+        branch_name_conflicts_with_tag: "Branch name '%{branch}' conflicts with an existing tag."
+    filex:
+      errors:
+        empty_file_path: File path cannot be empty.
+        readonly_path: "Read-only path cannot be modified: %{path}"
+        stale_content: The file has been modified since you started editing. Please refresh and try again.
+        unsupported_action: "Unsupported action: %{action}"
+    tags:
+      errors:
+        invalid_name: Invalid tag name.
+        already_exists: A tag with this name already exists.
+        target_not_found: Starting point does not exist.
+        create_failed: Failed to create tag.
+        not_found: Tag does not exist.
+    submodules:
+      default_commit_message: "Update submodule %{submodule} with oid %{sha}"
+      errors:
+        empty_repo: Repository is empty.
+        invalid_params: Invalid submodule parameters.
+    suggestions:
+      errors:
+        no_apply_permission: You do not have permission to apply suggestions on this branch.
+        apply_failed: Failed to apply suggestions.
     pull_requests:
       errors:
         target_repo_missing: Target repository does not exist.

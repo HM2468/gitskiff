@@ -340,6 +340,47 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       title: SSH 密钥
   repos:
+    files:
+      errors:
+        no_access: 您没有权限访问该仓库。
+        empty_repo: 仓库不能为空。
+        gc_in_progress: 仓库正在执行 GC 操作，请稍后重试。
+        online_edit_disabled: 该仓库已禁用在线编辑。
+        no_push_permission: 您没有权限推送到该分支。
+        same_branch: 目标分支和起始分支不能相同。
+        branch_not_found: 该分支不存在。
+        file_not_found: 该文件不存在。
+        empty_file_list: 文件列表不能为空。
+        empty_commit_message: 提交信息不能为空。
+        commit_failed: 文件提交失败。
+        update_failed: 更新失败，请重试。
+        member_limit: 私有仓库成员数量已达上限。
+        file_modified: "文件已被他人修改：%{path}"
+        readonly_path: "不允许修改只读路径：%{path}"
+        invalid_action: "不支持的文件操作：%{action}"
+        branch_name_conflicts_with_tag: "分支名 '%{branch}' 与已有标签冲突。"
+    filex:
+      errors:
+        empty_file_path: 文件路径不能为空。
+        readonly_path: "只读路径不可修改：%{path}"
+        stale_content: 文件已被他人修改，请刷新后重试。
+        unsupported_action: "不支持的操作：%{action}"
+    tags:
+      errors:
+        invalid_name: 标签名称无效。
+        already_exists: 同名标签已存在。
+        target_not_found: 起始点不存在。
+        create_failed: 创建标签失败。
+        not_found: 标签不存在。
+    submodules:
+      default_commit_message: "更新子模块 %{submodule} 至 %{sha}"
+      errors:
+        empty_repo: 仓库为空。
+        invalid_params: 子模块参数无效。
+    suggestions:
+      errors:
+        no_apply_permission: 您没有权限在该分支上应用建议。
+        apply_failed: 建议应用失败。
     pull_requests:
       errors:
         target_repo_missing: 目标仓库不存在。

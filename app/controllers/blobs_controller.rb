@@ -52,7 +52,7 @@ class BlobsController < RepoResourceController
     commit_message = params[:commit_message].presence ||
                      t('repos.blob.upload_commit_message_default', count: actions.size)
 
-    result = Filex::MultiService.new(@repo, current_user, {
+    result = Repos::Filex::MultiService.new(@repo, current_user, {
       actions:,
       commit_message:,
       branch_name:    params[:branch_name].presence || @repo.default_branch
@@ -79,7 +79,7 @@ class BlobsController < RepoResourceController
 
   # POST /:owner/:repo_path/files
   def create
-    result = Filex::CreateService.new(@repo, current_user, create_params).call
+    result = Repos::Filex::CreateService.new(@repo, current_user, create_params).call
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, create_params[:file_path])&.id || commit_sha
@@ -142,7 +142,7 @@ class BlobsController < RepoResourceController
 
   # PATCH /:owner/:repo_path/blob/:blob_id
   def update
-    result = Filex::UpdateService.new(@repo, current_user, update_params).call
+    result = Repos::Filex::UpdateService.new(@repo, current_user, update_params).call
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
