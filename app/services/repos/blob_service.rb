@@ -4,7 +4,7 @@ module Repos
   class BlobService < BaseService
     include MarkupHelper
     include BlobHelper
-    include Repos::CommitPresenter
+    include CommitSerializer
 
     RENDERABLE_TEXT_LIMIT = 2.megabytes
 

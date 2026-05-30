@@ -5,7 +5,7 @@ module Repos
     include ExtractsPath
     include MarkupHelper
     include BlobHelper
-    include Repos::CommitPresenter
+    include CommitSerializer
 
     def initialize(repo, current_user, ref_and_path:)
       super(repo, current_user)

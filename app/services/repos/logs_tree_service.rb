@@ -3,7 +3,7 @@
 module Repos
   class LogsTreeService < BaseService
     include ExtractsPath
-    include Repos::CommitPresenter
+    include CommitSerializer
 
     LIMIT = 25
     MAX_ENTRIES   = 200
