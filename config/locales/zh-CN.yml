@@ -340,6 +340,71 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       title: SSH 密钥
   repos:
+    pull_requests:
+      errors:
+        target_repo_missing: 目标仓库不存在。
+        source_repo_missing: 来源仓库不存在。
+        target_repo_not_ready: 目标仓库处于待处理或关闭状态，无法创建 Pull Request。
+        target_repo_gc: 目标仓库正在执行 GC，请稍后重试。
+        pr_disabled: 该仓库未开启 Pull Request 功能。
+        no_write_permission: 您没有权限创建 Pull Request。
+        no_source_read_permission: 您没有权限读取来源仓库。
+        target_repo_empty: 目标仓库为空仓库。
+        source_repo_empty: 来源仓库为空仓库。
+        branches_required: 请选择来源分支和目标分支。
+        same_branch: 来源分支与目标分支不能相同。
+        target_branch_missing: "目标分支 '%{branch}' 不存在。"
+        source_branch_missing: "来源分支 '%{branch}' 不存在。"
+        target_branch_readonly: "目标分支 '%{branch}' 为只读分支。"
+        duplicate: "已存在相同分支的 Pull Request：%{url}"
+        not_closed: 该 Pull Request 未关闭，无法重新打开。
+        no_read_permission: 您没有该 Pull Request 的读取权限。
+        no_push_permission: 您没有该仓库的推送权限。
+        reviewers_required: 必须选择审核人。
+        testers_required: 必须选择测试人。
+        api_reviewers_required: 必须选择 API 审核人。
+        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
+        no_diff: "%{target} 与 %{source} 之间没有差异。"
+        too_many_blocks: "Pull Request 依赖数不能超过 %{max} 个。"
+        cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
+        merge_draft: 草稿 Pull Request 无法合并。
+        merge_no_permission: 您没有权限合并该 Pull Request。
+        merge_already_done: 该 Pull Request 已被合并或关闭。
+        merge_not_mergeable: 该 Pull Request 无法自动合并。
+        merge_review_pending: 该 Pull Request 未通过所需审核。
+        merge_test_pending: 该 Pull Request 未通过所需测试。
+        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
+        merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
+        merge_type_disabled: "合并方式 '%{type}' 已禁用，可用方式：%{available}。"
+        code_owner_checking: Code Owner 审核进行中，无法合并。
+        squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
+        cherry_pick_timeout: Cherry Pick 操作超时，请本地处理。
+        cherry_pick_no_target_branch: Cherry Pick 目标分支不存在。
+        cherry_pick_conflict: Cherry Pick 发生冲突，请本地处理。
+        cherry_pick_no_target_repo: Cherry Pick 目标仓库不存在。
+        cherry_pick_empty_oids: Cherry Pick 至少需要选择一个提交。
+        cherry_pick_invalid_oids: 所选提交 ID 无效或超出该 PR 的范围。
+        cherry_pick_merge_commit: "提交 %{id} 是合并提交，无法 Cherry Pick。"
+        cherry_pick_all_empty: 所有选中的提交在目标分支上已存在。
+        cherry_pick_failed: "Cherry Pick 失败：%{message}"
+      diffs:
+        overflow: "变更文件数超过 %{count} 个，请本地拉取查看完整差异。"
+        nothing_to_merge: 没有可合并的内容。
+        check_locally: 请本地查看此差异。
+        download_hint: 您可以下载差异文件。
+      cherry_pick_comment: "Cherry Pick 提交到分支 [%{branch}](%{url})\n"
+      cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
+      review:
+        no_permission: "%{action} 失败 — 您没有操作权限。"
+        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
+        accepted: "%{action} 已通过。"
+        completed: "%{action} 已完成。"
+        reject_failed: "%{action} 失败：%{detail}"
+        neutral_failed: "%{action} 失败：%{detail}"
+        accept_failed: "%{action} 失败：%{detail}"
+        reset_permission: "无法撤销 %{action} — 只有操作者本人可以撤销。"
+        reset_success: "%{action} 已成功撤销。"
+        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
     branches:
       errors:
         name_too_long: 分支名称不能超过 250 字节。

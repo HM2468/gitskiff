@@ -48,7 +48,7 @@ class PullRequestsController < ApplicationController
   # ── HTML ────────────────────────────────────────────────────────────────────
 
   def render_html
-    service = PullRequests::ListService.new(current_user, index_params)
+    service = Repos::PullRequests::ListService.new(current_user, index_params)
     result  = service.call(repo: @repo)
 
     @prs          = result[:prs].distinct
@@ -66,7 +66,7 @@ class PullRequestsController < ApplicationController
   # ── JSON (dashboard sidebar widget) ────────────────────────────────────────
 
   def render_json
-    service = PullRequests::ListService.new(current_user, { scope: 'all' })
+    service = Repos::PullRequests::ListService.new(current_user, { scope: 'all' })
     result  = service.call(repo: @repo)
 
     prs = result[:prs].distinct

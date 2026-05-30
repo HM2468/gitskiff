@@ -1,63 +1,108 @@
 # frozen_string_literal: true
 
-module PullRequests
-  class ReloadDiffsService
-    attr_reader :pull_request, :current_user_id
-
-    def initialize(pull_request, current_user_id)
-      @pull_request = pull_request
-      @current_user_id = current_user_id
-    end
-
-    def call(log: true, review: true, is_force_push: false, branch_type: 'source_branch_changed')
-      pull_request.reload
-
-      return unless pull_request.opened?
-
-      unless pull_request.source && pull_request.target_branch_exists?
-        message = "#{pull_request.repo.path_with_namespace}/pulls/#{pull_request.iid} close: source or target branch not exist"
-        Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{message}"
-        return pull_request.update(state_event: 'close')
+module Repos
+  module PullRequests
+    # Reloads the diff data for an open pull request after a branch push.
+    #
+    # Responsibilities:
+    #   - Closes the PR if the source branch or target branch is gone
+    #   - Syncs commit-to-ticket links for newly added commits
+    #   - Updates diff positions after a force push
+    #   - Creates an operation log entry
+    #   - Triggers re-check / re-test / reload assign status when review=true
+    #   - Fires the merge_request_hooks webhook
+    #
+    # Usage:
+    #   Repos::PullRequests::ReloadDiffsService.new(pull_request, pusher_id).call(
+    #     log:           true,
+    #     review:        true,
+    #     is_force_push: false,
+    #     branch_type:   'source_branch_changed'
+    #   )
+    class ReloadDiffsService
+      def initialize(pull_request, current_user_id)
+        @pull_request    = pull_request
+        @current_user_id = current_user_id
       end
 
-      begin
-        old_st_commits = pull_request.st_commits
-        pull_request.reload_code
-        new_st_commits = pull_request.st_commits
-        messages       = new_st_commits.map { |c| c[:message] } - old_st_commits.map { |c| c[:message] }
-        ids            = pull_request.commit_link_ticket_ids(messages) if messages.present?
-        ids.uniq.each { |ticket_id| pull_request.add_relate_ticket_by_id(ticket_id) } if ids.present?
-      rescue => e
-        Rails.logger.error("#{self.class}##{__method__}: #{e.message}")
+      def call(log: true, review: true, is_force_push: false, branch_type: 'source_branch_changed')
+        @pull_request.reload
+
+        return unless @pull_request.opened?
+        return close_if_branch_gone unless branches_exist?
+
+        sync_ticket_links
+        sync_diff_positions
+        update_updater
+        write_operation_log(log:, is_force_push:, branch_type:)
+        trigger_review_actions if review
+        fire_webhook(branch_type)
       end
 
-      pull_request.diff_positions.each do |dp|
-        dp.update_position
-        dp.save if dp.changed?
+      private
+
+      def branches_exist?
+        @pull_request.source.present? && @pull_request.target_branch_exists?
       end
 
-      pull_request.update(updated_by_id: current_user_id) if current_user_id != pull_request.updated_by_id
-
-      if log
-        target_action_code = is_force_push ? OperateLog::FORCE_PUSH : OperateLog::PUSH
-        target_action_code = 'reopened_pr' if branch_type == 'reopen'
-        target_action_code = branch_type if branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR
-        pull_request.create_operation_log(target_action_code)
+      def close_if_branch_gone
+        Gitskiff::AppLogger.info(
+          "#{self.class.name}: closing PR #{@pull_request.repo.path_with_namespace}##{@pull_request.iid} — branch gone"
+        )
+        @pull_request.update(state_event: 'close')
       end
 
-      if review
-        pull_request.re_check
-        pull_request.re_test
-        pull_request.reload_assign_status
+      def sync_ticket_links
+        old_msgs = @pull_request.st_commits.to_a.map { |c| c[:message] }
+        @pull_request.reload_code
+        new_msgs = @pull_request.st_commits.to_a.map { |c| c[:message] }
+        new_msgs = new_msgs - old_msgs
+        return if new_msgs.blank?
+
+        ids = @pull_request.commit_link_ticket_ids(new_msgs)
+        ids.uniq.each { |id| @pull_request.add_relate_ticket_by_id(id) }
+      rescue => ex
+        Rails.logger.error("#{self.class}#sync_ticket_links: #{ex.message}")
       end
 
-      after_refresh_source(branch_type)
-    end
+      def sync_diff_positions
+        @pull_request.diff_positions.each do |dp|
+          dp.update_position
+          dp.save if dp.changed?
+        end
+      end
 
-    def after_refresh_source(branch_type)
-      branch_type = 'target_branch_changed' if branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR
+      def update_updater
+        return if @current_user_id == @pull_request.updated_by_id
 
-      WebHook.execute(:merge_request_hooks, pull_request, action: 'update', action_desc: branch_type)
+        @pull_request.update(updated_by_id: @current_user_id)
+      end
+
+      def write_operation_log(log:, is_force_push:, branch_type:)
+        return unless log
+
+        action = if is_force_push
+                   OperateLog::FORCE_PUSH
+                 elsif branch_type == 'reopen'
+                   'reopened_pr'
+                 elsif branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR
+                   branch_type
+                 else
+                   OperateLog::PUSH
+                 end
+        @pull_request.create_operation_log(action)
+      end
+
+      def trigger_review_actions
+        @pull_request.re_check
+        @pull_request.re_test
+        @pull_request.reload_assign_status
+      end
+
+      def fire_webhook(branch_type)
+        action_desc = branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR ? 'target_branch_changed' : branch_type
+        WebHook.execute(:merge_request_hooks, @pull_request, action: 'update', action_desc:)
+      end
     end
   end
 end

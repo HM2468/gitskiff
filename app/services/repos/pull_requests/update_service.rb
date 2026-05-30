@@ -1,274 +1,207 @@
-module PullRequests
-  class UpdateService < BaseService
-    def pull_request_params
-      [
-        :title,
-        :body,
-        :milestone_id,
-        :label_names,
-        :priority,
-        :state_event,
-        :prune_branch,
-        :close_related_ticket,
-        :pr_assign_num,
-        :pr_test_num,
-        :pr_api_review_num,
-        :review_score
-      ]
-    end
+# frozen_string_literal: true
 
-    def call(pull_request)
-      @pull_request = pull_request
+module Repos
+  module PullRequests
+    # Updates pull request attributes: title, body, labels, assignees,
+    # target branch, draft state, merge options, and blocking PR dependencies.
+    #
+    # Usage:
+    #   result = Repos::PullRequests::UpdateService.new(repo, current_user, params).call(pull_request)
+    #   result.success?  # => true / false
+    class UpdateService < BaseService
+      PERMITTED_PARAMS = %i[
+        title body milestone_id label_names priority state_event
+        prune_branch close_related_ticket
+        pr_assign_num pr_test_num pr_api_review_num review_score
+      ].freeze
 
-      return error('Parameter Error') unless params.is_a?(Hash)
-      return error('No operation permission') unless can?(current_user, :modify_pull_request, pull_request)
+      def call(pull_request)
+        @pull_request = pull_request
 
-      attrs = params.slice(*pull_request_params)
-      attrs[:label_ids] = params[:label_ids].is_a?(Array) ? params[:label_ids] : params[:label_ids].split(',') unless params[:label_ids].nil?
-      attrs = attrs.slice(:title, :body, :milestone_id, :label_ids, :label_names, :priority) if pull_request.merged?
-      attrs.delete(:pr_assign_num) unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
-      attrs.delete(:review_score) unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
-      attrs.delete(:pr_test_num) unless current_user.can_change_pr_tester?(pull_request)
-      attrs.delete(:pr_api_review_num) unless current_user.can_change_pr_api_reviewer?(pull_request)
+        return error(I18n.t('errors.bad_request'))     unless params.is_a?(Hash)
+        return error(I18n.t('errors.forbidden'))       unless can?(current_user, :modify_pull_request, pull_request)
 
-      attrs.merge!(draft: params[:draft]) unless params[:draft].nil?
+        attrs = build_attrs
+        apply_squash_option
+        handle_target_branch_change
 
-      pr_squash_options(pull_request)
+        PullRequest.transaction do
+          pull_request.updated_by_id = current_user.id
+          update_assignees(pull_request)
+          update_testers(pull_request)
+          update_api_reviewers(pull_request)
+          attrs.merge!(
+            check_state:      pull_request.current_check_state,
+            test_state:       pull_request.current_test_state,
+            api_review_state: pull_request.current_api_review_state
+          )
 
-      change_target_branch
+          if params.key?('ref_pull_request_numbers') && update_blocking_prs(pull_request) == :limit_exceeded
+            return error(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PullRequestBlock::MAX_REF_COUNT))
+          end
 
-      PullRequest.transaction do
-        pull_request.updated_by_id = current_user.id
-        handle_assign_refs(pull_request)
-        attrs.merge!(
-          check_state:      pull_request.current_check_state,
-          test_state:       pull_request.current_test_state,
-          api_review_state: pull_request.current_api_review_state
+          pull_request.update!(attrs)
+        end
+
+        update_related_tickets(pull_request) if params[:state_event] != 'close'
+        pull_request.update_attribute(:updated_at, Time.current)
+        success(payload: { pull_request: })
+      rescue ActiveRecord::RecordInvalid => ex
+        error(ex.message)
+      rescue PullRequestAssign::ForbiddenCancelCodeOwnerAssign
+        error(I18n.t('repos.pull_requests.errors.cannot_cancel_code_owner'))
+      rescue Service::ValidationError => ex
+        error(ex.message)
+      end
+
+      private
+
+      def build_attrs
+        attrs = params.slice(*PERMITTED_PARAMS)
+        attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
+        # Merged PRs can only update cosmetic fields.
+        attrs = attrs.slice(:title, :body, :milestone_id, :label_ids, :label_names, :priority) if pull_request.merged?
+        attrs.delete(:pr_assign_num)     unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
+        attrs.delete(:review_score)      unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
+        attrs.delete(:pr_test_num)       unless current_user.can_change_pr_tester?(pull_request)
+        attrs.delete(:pr_api_review_num) unless current_user.can_change_pr_api_reviewer?(pull_request)
+        attrs[:draft] = params[:draft]   unless params[:draft].nil?
+        attrs
+      end
+
+      def apply_squash_option
+        pull_request.squash_merge_choose = params[:squash_merge_choose] if params[:squash_merge_choose].present?
+      end
+
+      def handle_target_branch_change
+        new_branch = params[:target_branch].presence
+        return unless new_branch && new_branch != pull_request.target_branch
+        return unless current_user.can_change_pr_target_branch?(pull_request)
+
+        pull_request.target_branch = new_branch
+        validate_branches!
+        pull_request.save!
+
+        Repos::PullRequests::ReloadDiffsService.new(pull_request, current_user.id)
+                                               .call(branch_type: OperateLog::CHANGE_TARGET_BRANCH_STR)
+        sync_assigns_for_target_branch_change(pull_request, new_branch)
+        Repos::CodeOwners::CheckService.new(pull_request).call
+      end
+
+      def sync_assigns_for_target_branch_change(pull_request, target_branch)
+        rule = Repos::ReviewRules::MatchService.new(pull_request.repo, target_branch).call
+        return unless rule.present?
+
+        current_assigners  = pull_request.assigns.assigners.index_by(&:user_id)
+        matched_assigners  = rule.repo_pr_assigns.assigners.index_by(&:user_id)
+        matched_tester_ids = rule.repo_pr_assigns.testers.pluck(:user_id)
+        current_tester_ids = pull_request.assigns.testers.pluck(:user_id)
+
+        if rule.strategy != pull_request.review_strategy
+          delete_ids  = current_assigners.keys
+          create_ids  = matched_assigners.keys
+        else
+          delete_ids = current_assigners.keys - matched_assigners.keys
+          create_ids = matched_assigners.keys - current_assigners.keys
+          # Re-sync users whose score changed.
+          (current_assigners.keys & matched_assigners.keys).each do |uid|
+            if current_assigners[uid].score != matched_assigners[uid].score
+              delete_ids << uid
+              create_ids << uid
+            end
+          end
+        end
+
+        pull_request.delete_tester(current_tester_ids - matched_tester_ids)
+        pull_request.delete_assigner(delete_ids, force_remove_code_owner: true)
+        (matched_tester_ids - current_tester_ids).each { |uid| pull_request.add_tester(uid) }
+        create_ids.each { |uid| pull_request.add_assigner(uid, score: matched_assigners[uid].score.to_i) }
+
+        pull_request.update_columns(
+          review_strategy:  rule.strategy,
+          review_score:     rule.score? ? rule.review_condition : PullRequestAssign::DEFAULT_SCORE,
+          pr_assign_num:    rule.num?   ? rule.review_condition : PullRequestAssign::DEFAULT_SCORE,
+          pr_test_num:      rule.test_condition,
+          pr_api_review_num: rule.api_review_condition
         )
-        if params.keys.include?('ref_pull_request_numbers') && update_pull_request_blocks(pull_request) == 'error'
-          return error(('Pull Request dependencies support up to %{max_ref_count}. If you need more, please provide feedback in the feedback repository.' % { max_ref_count: PullRequestBlock::MAX_REF_COUNT }))
-        end
-
-        pull_request.update!(attrs)
       end
 
-      if params[:state_event] != 'close'
-        handle_changes(pull_request)
+      def update_assignees(pull_request)
+        return unless current_user.can_change_pr_assigner?(pull_request)
+
+        user_ids, score_map = format_reviewer_params
+        return if user_ids.nil?
+
+        pull_request.update_assigner(user_ids, score_map:)
+        pull_request.sync_update_assign_num   if pull_request.num_strategy?
+        pull_request.sync_update_assign_score if pull_request.score_strategy?
       end
-      success(message: 'Pull Request update successful')
-    rescue ActiveRecord::RecordInvalid => e
-      error(e.message)
-    rescue PullRequestAssign::ForbiddenCancelCodeOwnerAssign
-      error('Cannot cancel review assignment of Code Owner')
-    rescue ::PullRequests::BaseService::ValidationError => e
-      error(e.message)
-    end
 
-    def pr_squash_options(pull_request)
-      if params[:squash_merge_choose].present?
-        pull_request.squash_merge_choose = params[:squash_merge_choose]
+      def update_testers(pull_request)
+        return if params[:tester_id].nil?
+        return unless current_user.can_change_pr_tester?(pull_request)
+
+        pull_request.update_tester(params[:tester_id].to_s.split(',').map(&:to_i))
+        pull_request.sync_update_test_num
       end
-    end
 
-    private
+      def update_api_reviewers(pull_request)
+        return if params[:api_reviewer_id].nil?
+        return unless current_user.can_change_pr_api_reviewer?(pull_request)
 
-    def change_target_branch
-      return unless target_branch = params[:target_branch].presence
-      return if target_branch == pull_request.target_branch
-      return unless current_user.can_change_pr_target_branch?(pull_request)
+        pull_request.update_api_reviewer(params[:api_reviewer_id].to_s.split(',').map(&:to_i))
+        pull_request.sync_update_api_review_num
+      end
 
-      pull_request.target_branch = target_branch
-      validate_branches!
-      pull_request.save!
+      def update_related_tickets(pull_request)
+        ticket_ids = params[:related_ticket_id].to_s.split(',')
+        return if ticket_ids.blank?
 
-      ::PullRequests::ReloadDiffsService.new(pull_request, current_user.id).call(branch_type: OperateLog::CHANGE_TARGET_BRANCH_STR)
-
-      handle_assigns_by_target_branch_changed(pull_request, target_branch)
-
-      Repos::CodeOwners::CheckService.new(pull_request).call
-    end
-
-    def handle_assigns_by_target_branch_changed(pull_request, target_branch)
-      matched_rule = Repos::ReviewRules::MatchService.new(pull_request.repo, target_branch).call
-      return unless matched_rule.present?
-
-      current_assigns = pull_request.assigns.assigners
-      current_assign_ids = current_assigns.pluck(:user_id)
-      _current_assigns = current_assigns.index_by(&:user_id)
-
-      matched_assigns = matched_rule.repo_pr_assigns.assigners
-      matched_assign_ids = matched_assigns.map(&:user_id)
-      _matched_assigns = matched_assigns.index_by(&:user_id)
-
-      matched_test_ids = matched_rule.repo_pr_assigns.testers.pluck(:user_id)
-      current_tester_ids = pull_request.assigns.testers.pluck(:user_id)
-      delete_tester_ids = current_tester_ids - matched_test_ids
-      create_tester_ids = matched_test_ids - current_tester_ids
-
-      if matched_rule.strategy != pull_request.review_strategy
-        delete_assigner_ids = current_assign_ids
-        create_assigner_ids = matched_assign_ids
-      else
-        delete_assigner_ids =  current_assign_ids - matched_assign_ids
-        create_assigner_ids = matched_assign_ids - current_assign_ids
-
-        (current_assign_ids & matched_assign_ids).each do |user_id|
-          if _current_assigns[user_id].score != _matched_assigns[user_id].score
-            delete_assigner_ids << user_id
-            create_assigner_ids << user_id
-          end
+        scope = repo.team.present? ? repo.team.tickets : repo.tickets
+        scope.where(id: ticket_ids).pluck(:id).each do |ticket_id|
+          TaskAssignment.find_or_create_by(
+            targetable_id: ticket_id, targetable_type: 'Ticket',
+            assignmentable_id: pull_request.id, assignmentable_type: 'PullRequest',
+            task_type: 'relatedticket'
+          )
         end
       end
 
-      pull_request.delete_tester(delete_tester_ids)
-      pull_request.delete_assigner(delete_assigner_ids, force_remove_code_owner: true)
+      def update_blocking_prs(pull_request)
+        return pull_request.remove_blocking_prs if params[:ref_pull_request_numbers].blank?
 
-      create_tester_ids.each do |user_id|
-        pull_request.add_tester(user_id)
-      end
-      create_assigner_ids.each do |user_id|
-        pull_request.add_assigner(user_id, score: _matched_assigns[user_id].score.to_i)
-      end
+        numbers = params[:ref_pull_request_numbers].gsub(' ', '').split(',')
+        return :limit_exceeded if numbers.size > PullRequestBlock::MAX_REF_COUNT
 
-      strategy = matched_rule.strategy
-      attrs = {
-        pr_test_num: matched_rule.test_condition,
-        pr_api_review_num: matched_rule.api_review_condition,
-        review_strategy: strategy,
-        review_score: ::PullRequestAssign::DEFAULT_SCORE,
-        pr_assign_num: ::PullRequestAssign::DEFAULT_SCORE
-      }
-
-      if matched_rule.score?
-        attrs = attrs.merge(review_score: matched_rule.review_condition)
-      else
-        attrs = attrs.merge(pr_assign_num: matched_rule.review_condition)
+        prs = repo.pull_requests.where(iid: numbers)
+        pull_request.add_blocking_prs(prs)
+        pull_request.remove_blocking_prs(prs) if pull_request.save!
+        nil
       end
 
-      pull_request.update_columns(attrs)
-    end
+      def format_reviewer_params
+        return [nil, {}] if params[:assignee_id].nil? && params[:reviewers].nil?
 
-    def handle_assign_refs(pull_request)
-      update_assigners(pull_request)
-      update_testers(pull_request)
-      update_api_reviewers(pull_request)
-    end
+        user_ids  = []
+        score_map = {}
+        score_for = ->(s) {
+          v = PullRequestAssign::SUPPORT_SCORE.include?(s) ? s : PullRequestAssign::REVIEWER_SCORE
+          pull_request.score_strategy? ? v : PullRequestAssign::DEFAULT_SCORE
+        }
 
-    def handle_changes(pull_request)
-      update_related_tickets(pull_request)
-      pull_request.update_attribute(:updated_at, Time.now)
-    end
-
-    def update_assigners(pull_request)
-      return unless current_user.can_change_pr_assigner?(pull_request)
-
-      assigner_ids, score_map = format_assignee_info
-      return if assigner_ids.nil?
-
-      pull_request.update_assigner(assigner_ids, score_map:)
-      pull_request.sync_update_assign_num if pull_request.num_strategy?
-      pull_request.sync_update_assign_score if pull_request.score_strategy?
-    end
-
-    def update_testers(pull_request)
-      return if tester_id.nil?
-      return unless current_user.can_change_pr_tester?(pull_request)
-
-      tester_ids = tester_id.to_s.split(',').map(&:to_i)
-      pull_request.update_tester(tester_ids)
-      pull_request.sync_update_test_num
-    end
-
-    def update_api_reviewers(pull_request)
-      return if api_reviewer_id.nil?
-      return unless current_user.can_change_pr_api_reviewer?(pull_request)
-
-      api_reviewer_ids = api_reviewer_id.to_s.split(',').map(&:to_i)
-      pull_request.update_api_reviewer(api_reviewer_ids)
-      pull_request.sync_update_api_review_num
-    end
-
-    def update_related_tickets(pull_request)
-      if related_ticket_id.present?
-        ticket_ids = related_ticket_id.to_s.split(',')
-        if ticket_ids.present?
-          team = repo.team
-          tickets = team.present? ? team.tickets : repo.tickets
-          ticket_ids = tickets.where(id: ticket_ids).pluck(:id)
-          ticket_ids.each do |ticket_id|
-            TaskAssignment.find_or_create_by(
-              targetable_id: ticket_id,
-              targetable_type: 'Ticket',
-              assignmentable_id: pull_request.id,
-              assignmentable_type: 'PullRequest',
-              task_type: 'relatedticket'
-            )
-          end
+        if params[:reviewers].present?
+          params[:reviewers].each { |r| user_ids << r[:user_id]; score_map[r[:user_id]] = score_for.(r[:score]) }
+        elsif params[:assignee_id].present?
+          params[:assignee_id].to_s.split(',').each { |uid| user_ids << uid.to_i; score_map[uid.to_i] = score_for.(PullRequestAssign::REVIEWER_SCORE) }
         end
-      end
-    end
 
-    def delete_all_related_ticket_records(pull_request)
-      TaskAssignment.where(
-        assignmentable_id: pull_request.id,
-        assignmentable_type: 'PullRequest',
-        task_type: 'relatedticket').delete_all
-    end
-
-    def update_pull_request_blocks(pull_request)
-      return pull_request.remove_blocking_prs if params[:ref_pull_request_numbers].blank?
-
-      ref_pull_request_numbers = params[:ref_pull_request_numbers].gsub(' ', '').split(',')
-      return 'error' if ref_pull_request_numbers.size > PullRequestBlock::MAX_REF_COUNT
-
-      ref_pull_requests = repo.pull_requests.where(iid: ref_pull_request_numbers)
-      pull_request.add_blocking_prs(ref_pull_requests)
-      pull_request.remove_blocking_prs(ref_pull_requests) if pull_request.save!
-    end
-
-    def assignee_id
-      params[:assignee_id]
-    end
-
-    def tester_id
-      params[:tester_id]
-    end
-
-    def api_reviewer_id
-      params[:api_reviewer_id]
-    end
-
-    def related_ticket_id
-      params[:related_ticket_id]
-    end
-
-    def format_assignee_info
-      return [ nil, {} ] if params[:assignee_id].nil? && params[:reviewers].nil?
-
-      user_ids = []
-      score_map = {}
-
-      score_proc = ->(score) {
-        _score = ::PullRequestAssign::SUPPORT_SCORE.include?(score) ? score : ::PullRequestAssign::REVIEWER_SCORE
-        pull_request.score_strategy? ? _score : ::PullRequestAssign::DEFAULT_SCORE
-      }
-
-      if params[:reviewers].present?
-        params[:reviewers].each do |item|
-          user_ids << item[:user_id]
-          score_map[item[:user_id]] = score_proc.(item[:score])
-        end
-      elsif params[:assignee_id].present?
-        params[:assignee_id].to_s.split(',').each do |user_id|
-          user_ids << user_id.to_i
-          score_map[user_id.to_i] = score_proc.(::PullRequestAssign::REVIEWER_SCORE)
-        end
+        code_owner_ids = pull_request.code_owner_assigns.pluck(:user_id)
+        [(user_ids + code_owner_ids).uniq, score_map]
       end
 
-      code_owner_assigner_ids = pull_request.code_owner_assigns.pluck(:user_id)
-      user_ids = (user_ids + code_owner_assigner_ids).uniq
-
-      [ user_ids, score_map ]
+      def normalise_label_ids(val)
+        val.is_a?(Array) ? val : val.split(',')
+      end
     end
   end
 end

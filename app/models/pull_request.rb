@@ -621,7 +621,7 @@ class PullRequest < ActiveRecord::Base
     return unless opened?
     return unless unchecked? || recheck
 
-    PullRequests::MergeabilityCheckService.new(self).call
+    Repos::PullRequests::MergeabilityCheckService.new(self).call
   end
 
   def check_runs

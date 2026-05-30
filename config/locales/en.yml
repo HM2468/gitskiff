@@ -340,6 +340,71 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   repos:
+    pull_requests:
+      errors:
+        target_repo_missing: Target repository does not exist.
+        source_repo_missing: Source repository does not exist.
+        target_repo_not_ready: Cannot create a Pull Request — the target repository is pending or closed.
+        target_repo_gc: The target repository is running GC, please try again later.
+        pr_disabled: Pull Request is not enabled for this repository.
+        no_write_permission: You do not have permission to create a Pull Request.
+        no_source_read_permission: You do not have permission to read the source repository.
+        target_repo_empty: Target repository is empty.
+        source_repo_empty: Source repository is empty.
+        branches_required: Please select both a source branch and a target branch.
+        same_branch: Source branch and target branch must be different.
+        target_branch_missing: "Target branch '%{branch}' does not exist."
+        source_branch_missing: "Source branch '%{branch}' does not exist."
+        target_branch_readonly: "Target branch '%{branch}' is read-only."
+        duplicate: "A Pull Request with the same branches already exists: %{url}"
+        not_closed: This pull request is not closed and cannot be reopened.
+        no_read_permission: You do not have read permission on this pull request.
+        no_push_permission: You do not have push permission on this repository.
+        reviewers_required: Reviewers must be selected for this pull request.
+        testers_required: Testers must be selected for this pull request.
+        api_reviewers_required: API reviewers must be selected for this pull request.
+        no_fork_relation: The source and target repositories have no fork relationship.
+        no_diff: "No differences between %{target} and %{source}."
+        too_many_blocks: "Pull Request dependencies cannot exceed %{max}."
+        cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
+        merge_draft: Cannot merge a draft Pull Request.
+        merge_no_permission: You do not have permission to merge this Pull Request.
+        merge_already_done: This Pull Request has already been merged or closed.
+        merge_not_mergeable: This Pull Request cannot be merged automatically.
+        merge_review_pending: This Pull Request has not passed the required reviews.
+        merge_test_pending: This Pull Request has not passed the required tests.
+        merge_check_failed: The check failed. Only administrators can skip the merge check.
+        merge_blocked_prs: There are unresolved Pull Request dependencies.
+        merge_type_disabled: "Merge type '%{type}' is disabled. Available types: %{available}."
+        code_owner_checking: Cannot merge while a code owner review is in progress.
+        squash_conflict: Squash merge conflict. Please try the default merge method.
+        cherry_pick_timeout: CherryPick timed out. Please resolve it locally.
+        cherry_pick_no_target_branch: CherryPick target branch does not exist.
+        cherry_pick_conflict: CherryPick conflict. Please resolve it locally.
+        cherry_pick_no_target_repo: CherryPick target repository does not exist.
+        cherry_pick_empty_oids: CherryPick requires at least one commit to be selected.
+        cherry_pick_invalid_oids: The selected commit IDs are invalid or outside this Pull Request's range.
+        cherry_pick_merge_commit: "Commit %{id} is a merge commit and cannot be cherry-picked."
+        cherry_pick_all_empty: All selected commits already exist on the target branch.
+        cherry_pick_failed: "CherryPick failed: %{message}"
+      diffs:
+        overflow: "The number of changed files exceeds %{count}. Pull locally to view all changes."
+        nothing_to_merge: Nothing to merge.
+        check_locally: Please check this diff locally.
+        download_hint: You can download the diff file.
+      cherry_pick_comment: "CherryPick commits to branch [%{branch}](%{url})\n"
+      cherry_pick_strikethrough_note: Commits with strikethrough already exist on the target branch.
+      review:
+        no_permission: "%{action} failed — you do not have permission."
+        cannot_force_rejected: "%{action} failed — you have already rejected this PR."
+        accepted: "%{action} approved."
+        completed: "%{action} completed."
+        reject_failed: "%{action} failed: %{detail}"
+        neutral_failed: "%{action} failed: %{detail}"
+        accept_failed: "%{action} failed: %{detail}"
+        reset_permission: "Cannot reset %{action} — only the reviewer can reset their own result."
+        reset_success: "%{action} cancelled successfully."
+        reset_not_approved: "%{action} reset failed — the target is not in an approved state."
     branches:
       errors:
         name_too_long: Branch name cannot exceed 250 bytes in length.

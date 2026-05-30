@@ -1,33 +1,36 @@
-module PullRequests
-  class ReopenService < ::PullRequests::BaseService
-    def initialize(current_user, repo, params, pull_request)
-      @repo, @params, @current_user = repo, params, current_user
-      self.pull_request = pull_request
-    end
+# frozen_string_literal: true
 
-    def call
-      unless pull_request.closed?
-        pull_request.errors.add(:base, 'A non-closed pull request cannot be reopened')
-        return pull_request
-      end
-      if check_reopen
-        PullRequests::UpdateService.new(@repo, @current_user, { state_event: :reopen }).call(pull_request)
-      end
-
-      pull_request
-    end
-
-    def check_reopen
-      if research_pull_request.source.blank?
-        errors.add(:base, 'Source branch does not exist')
-        return false
+module Repos
+  module PullRequests
+    # Reopens a closed pull request after validating that the source branch still exists.
+    #
+    # Usage:
+    #   result = Repos::PullRequests::ReopenService.new(repo, current_user, {}, pr).call
+    #   result.success?  # => true / false
+    class ReopenService < BaseService
+      def initialize(repo, current_user, params, pull_request)
+        super(repo, current_user, params)
+        self.pull_request = pull_request
       end
 
-      repos_and_branches_valid?
-    end
+      def call
+        unless pull_request.closed?
+          return error(I18n.t('repos.pull_requests.errors.not_closed'))
+        end
 
-    def research_pull_request
-      @research_pull_request ||= @repo.pull_requests.find_by(id: pull_request.id)
+        return error(I18n.t('repos.pull_requests.errors.source_branch_missing', branch: ''))           unless source_branch_present?
+
+        return error(pull_request.errors.full_messages.first) unless repos_and_branches_valid?
+
+        Repos::PullRequests::UpdateService.new(repo, current_user, { state_event: :reopen }).call(pull_request)
+        success(payload: { pull_request: })
+      end
+
+      private
+
+      def source_branch_present?
+        repo.pull_requests.find_by(id: pull_request.id)&.source.present?
+      end
     end
   end
 end

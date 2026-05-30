@@ -10,7 +10,7 @@ class RepoPullRequestsController < RepoResourceController
 
     draft = load_draft(@base_branch, @compare_branch)
 
-    @pull_request = PullRequests::BuildService.new(@repo, current_user, {
+    @pull_request = Repos::PullRequests::BuildService.new(@repo, current_user, {
       source_branch: @compare_branch,
       target_branch: @base_branch,
       source_repo:   @repo.id,
@@ -39,7 +39,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:owner/:repo_path/pull
   def create
-    result = PullRequests::CreateService.new(
+    result = Repos::PullRequests::CreateService.new(
       @repo, current_user, pull_request_params
     ).call
 
