@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Teams::AfterCreateService < ApplicationService
+class Teams::AfterCreateService < Service::Base
   attr_reader :team_id, :team, :team_owner
 
   def self.call(team_id)

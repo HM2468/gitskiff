@@ -10,7 +10,7 @@ module Repos
     # Usage:
     #   pr = Repos::PullRequests::BuildService.new(repo, current_user, params).call
     #   pr.can_be_created  # => true / false
-    class BuildService < BaseService
+    class BuildService < Service::Base
       def call
         self.pull_request = PullRequest.new
         pull_request.title         = params[:title]

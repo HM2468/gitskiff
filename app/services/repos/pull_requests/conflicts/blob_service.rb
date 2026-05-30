@@ -9,7 +9,7 @@ module Repos
       #   svc    = Repos::PullRequests::Conflicts::BlobService.new(user, pr, path: 'src/foo.rb')
       #   result = svc.call
       #   result # => conflict file JSON hash or {}
-      class BlobService < BaseService
+      class BlobService < Service::Base
         include ::MarkupHelper
 
         def call

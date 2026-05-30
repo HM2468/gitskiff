@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class BlobService < BaseService
+  class BlobService < Service::Base
     include MarkupHelper
     include BlobHelper
     include CommitSerializer

@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 module Wikis
-  class VersionService < BaseService
+  class VersionService < Service::Base
     include CommitsHelper
     def versions
       page = (params[:page] || 1).to_i

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class DestroyService < ApplicationService
+  class DestroyService < Service::Base
     def initialize(repo, current_user, request: nil)
       @repo         = repo
       @current_user = current_user

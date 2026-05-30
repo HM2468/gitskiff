@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 module Wikis
-  class ImportService < BaseService
+  class ImportService < Service::Base
     require 'zip'
 
     def import

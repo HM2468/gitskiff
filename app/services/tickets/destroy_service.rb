@@ -1,5 +1,5 @@
 module Tickets
-  class DestroyService < ApplicationService
+  class DestroyService < Service::Base
     attr_reader :current_user, :params
     def initialize(current_user, params = {})
       @current_user, @params = current_user, params

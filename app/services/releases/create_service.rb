@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Releases
-  class CreateService < ::BaseService
+  class CreateService < ::Service::Base
     include Concerns
 
     def call

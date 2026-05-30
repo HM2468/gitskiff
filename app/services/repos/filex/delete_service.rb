@@ -6,7 +6,7 @@ module Repos
     #
     # Usage:
     #   Repos::Filex::DeleteService.new(repo, current_user, params).call
-    class DeleteService < BaseService
+    class DeleteService < Service::Base
       private
 
       def create_commit!

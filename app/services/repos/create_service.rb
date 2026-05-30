@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 module Repos
-  class CreateService < ApplicationService
+  class CreateService < Service::Base
     attr_accessor :repo, :current_user, :params
 
     def initialize(user, params, repo = nil, team = nil, set_config = {})

@@ -11,7 +11,7 @@ module Repos
     #   result = Repos::Files::TreeService.new(repo, current_user, ref).call
     #   result[:status] == :success
     #   result[:data]   # => nested tree array
-    class TreeService < BaseService
+    class TreeService < Service::Base
       def initialize(repo, current_user, ref, options = {})
         super(repo, current_user, options)
         @ref = ref

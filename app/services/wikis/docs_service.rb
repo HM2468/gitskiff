@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 module Wikis
-  class DocsService < BaseService
+  class DocsService < Service::Base
     require 'zip'
     def initialize(team, current_user, params)
       @team, @current_user, @params = team, current_user, params.with_indifferent_access

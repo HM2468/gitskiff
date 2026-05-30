@@ -48,18 +48,14 @@ module Gitskiff
       # explicitly in application.rb, so just tell Zeitwerk to skip it.
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
 
-      # Teach Zeitwerk the acronyms used in lib/ so that, e.g., ip.rb maps to
-      # class IP (not Ip), gitskiff_html.rb maps to GitskiffHTML (not GitskiffHtml).
+      # Teach Zeitwerk the acronyms and directory-to-constant mappings.
+      # ip.rb => IP, gitskiff_html.rb => GitskiffHTML, infra/ dir => Service namespace.
       Rails.autoloaders.main.inflector.inflect(
         'ip'            => 'IP',
-        'gitskiff_html' => 'GitskiffHTML'
+        'gitskiff_html' => 'GitskiffHTML',
+        'infra'         => 'Service'
       )
 
-      # app/services/infra/ is a physical grouping directory, not a namespace.
-      # Collapse it so that infra/base.rb defines Service::Base (not Infra::Base).
-      # Same for infra/concerns/ which holds plain modules (Validatable, Pageable, etc.).
-      Rails.autoloaders.main.collapse(Rails.root.join('app/services/infra'))
-      Rails.autoloaders.main.collapse(Rails.root.join('app/services/infra/concerns'))
     end
 
     foss_eager_load_paths = config.eager_load_paths.dup.freeze

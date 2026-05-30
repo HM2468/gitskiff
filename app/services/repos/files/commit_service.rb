@@ -11,7 +11,7 @@ module Repos
     #
     # Usage:
     #   result = Repos::Files::CommitService.new(current_user, repo, files, options).call
-    class CommitService < BaseService
+    class CommitService < Service::Base
       # Raised when a file has been concurrently modified.
       ConflictError = Class.new(Service::ConflictError)
 

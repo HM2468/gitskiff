@@ -1,6 +1,6 @@
 # encoding: utf-8
 
-class Repos::TicketsService < ApplicationService
+class Repos::TicketsService < Service::Base
   attr_accessor :repo, :current_user, :params
 
   def initialize(current_user, repo, params)

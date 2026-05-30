@@ -7,7 +7,7 @@ module Repos
     # Usage:
     #   result = Repos::PullRequests::ReopenService.new(repo, current_user, {}, pr).call
     #   result.success?  # => true / false
-    class ReopenService < BaseService
+    class ReopenService < Service::Base
       def initialize(repo, current_user, params, pull_request)
         super(repo, current_user, params)
         self.pull_request = pull_request

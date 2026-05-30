@@ -105,7 +105,7 @@ module Wikis
     end
   end
 
-  class Validator < BaseService
+  class Validator < Service::Base
     class << self
       def check!(action, payload)
         case action

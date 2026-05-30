@@ -10,7 +10,7 @@ module Repos
     # Usage:
     #   pr = Repos::PullRequests::CreateService.new(repo, current_user, params).call
     #   pr.persisted?  # => true on success
-    class CreateService < BaseService
+    class CreateService < Service::Base
       include PullRequestsHelper
 
       PERMITTED_PARAMS = %i[

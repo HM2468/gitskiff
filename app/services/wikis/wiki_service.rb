@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 module Wikis
-  class WikiService < BaseService
+  class WikiService < Service::Base
     include MarkupHelper
 
     def get_wiki

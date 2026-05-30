@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class TreeService < BaseService
+  class TreeService < Service::Base
     include ExtractsPath
     include MarkupHelper
     include BlobHelper
