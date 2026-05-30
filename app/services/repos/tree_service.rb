@@ -12,7 +12,7 @@ module Repos
       @ref, @path = extract_ref_and_path(ref_and_path)
     end
 
-    def execute
+    def call
       commit = repository.commit(@ref)
       return error('Branch or tag does not exist', 404) unless commit
 

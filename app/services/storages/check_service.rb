@@ -8,7 +8,7 @@ module Storages
       @target = target
     end
 
-    def execute
+    def call
       return success if exists?(target.storages, target.disk_path)
 
       storages_list.each do |storages|

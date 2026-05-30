@@ -9,7 +9,7 @@ module Tickets
       @params = params
     end
 
-    def execute
+    def call
       if team.present? && !can?(current_user, :access, team)
         return OperateLog.none
       end

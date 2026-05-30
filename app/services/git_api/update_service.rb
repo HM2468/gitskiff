@@ -7,7 +7,7 @@ module GitApi
       @request = @params[:request]
     end
 
-    def execute
+    def call
       validate!
       success
     rescue ValidationError => ex

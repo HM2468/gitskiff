@@ -8,7 +8,7 @@ module Storages
       @target = target
     end
 
-    def execute
+    def call
       return success if target.hashed_disk_path?
 
       hashed_disk_path = target.hashed_disk_path

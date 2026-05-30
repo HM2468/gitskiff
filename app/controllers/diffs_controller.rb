@@ -7,7 +7,7 @@ class DiffsController < RepoResourceController
   # GET /:owner/:repo_path/compare/*refs
   def compare
     @from, @to, @straight = parse_compare_refs(params[:refs])
-    @compare    = CompareService.new(@repo, @from).execute(@repo, @to, straight: @straight)
+    @compare    = CompareService.new(@repo, @from).call(@repo, @to, straight: @straight)
     @diff_view  = parse_diff_view
 
     all_commits  = @compare.commits
@@ -29,7 +29,7 @@ class DiffsController < RepoResourceController
   # GET /:owner/:repo_path/diffs/compare_commits?from=&to=&page=
   def compare_commits
     from, to, straight = parse_compare_refs_from_params
-    compare  = CompareService.new(@repo, from).execute(@repo, to, straight:)
+    compare  = CompareService.new(@repo, from).call(@repo, to, straight:)
     page     = (params[:page] || 1).to_i
     all      = compare.commits
     commits  = all.drop((page - 1) * COMMITS_PER_PAGE).first(COMMITS_PER_PAGE)
@@ -52,7 +52,7 @@ class DiffsController < RepoResourceController
   def compare_diffs
     from, to, straight = parse_compare_refs_from_params
     diff_view = parse_diff_view
-    compare   = CompareService.new(@repo, from).execute(@repo, to, straight:)
+    compare   = CompareService.new(@repo, from).call(@repo, to, straight:)
 
     if (path = params[:path].presence)
       file = compare.diffs(expanded: true).diff_files.find { |f| f.file_path == path }
@@ -108,7 +108,7 @@ class DiffsController < RepoResourceController
       diff_file = diffs.diff_files.first
       blob_ref  = sha
     elsif params[:from].present? && params[:to].present?
-      compare   = CompareService.new(@repo, params[:from]).execute(@repo, params[:to])
+      compare   = CompareService.new(@repo, params[:from]).call(@repo, params[:to])
       diffs     = compare.diffs(paths: [ path ], expanded: true)
       diff_file = diffs.diff_files.find { |f| f.file_path == path }
       blob_ref  = params[:to]

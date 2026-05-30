@@ -14,7 +14,7 @@ module GitApi
       @href = nil
     end
 
-    def execute
+    def call
       validate!
 
       handle!

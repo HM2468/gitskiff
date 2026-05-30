@@ -17,7 +17,7 @@ class ReposController < RepoResourceController
     @sort = params[:sort].presence || 'updated'
     @type = params[:type].presence || 'all'
 
-    @repos = Repos::ListService.new(current_user, nil, params).execute
+    @repos = Repos::ListService.new(current_user, nil, params).call
 
     repo_ids = @repos.map(&:id)
 

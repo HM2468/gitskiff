@@ -61,7 +61,7 @@ module PullRequestMerge
     return unless prune_branch
 
     result = ::Branches::DestroyService.new(source_repo, author)
-               .execute(source_branch, ref_pr_id: id)
+               .call(source_branch, ref_pr_id: id)
     result[:status] == :success
   end
 

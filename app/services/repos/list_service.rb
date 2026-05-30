@@ -18,7 +18,7 @@ module Repos
     end
 
     # Returns a filtered, sorted, paginated Kaminari relation for the current user's repos.
-    def execute
+    def call
       repos = current_user.repos
                           .joins(:namespace).readonly(false)
                           .includes(namespace: [ :team ], lang: [])

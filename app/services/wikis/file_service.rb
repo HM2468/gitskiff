@@ -2,7 +2,7 @@
 
 module Wikis
   DocFileError = Class.new(StandardError)
-  class FileService < Teams::TeamService
+  class FileService < Teams::BaseService
     attr_accessor :current_user, :team, :params
 
     def initialize(current_user, team, params = {})

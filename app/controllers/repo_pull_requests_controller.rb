@@ -15,7 +15,7 @@ class RepoPullRequestsController < RepoResourceController
       target_branch: @base_branch,
       source_repo:   @repo.id,
       title:         draft[:title].presence || @compare_branch.to_s.gsub(/[-_]/, ' ').capitalize
-    }).execute
+    }).call
 
     @suggested_title = @pull_request.title
     @draft_body      = draft[:body]
@@ -41,7 +41,7 @@ class RepoPullRequestsController < RepoResourceController
   def create
     result = PullRequests::CreateService.new(
       @repo, current_user, pull_request_params
-    ).execute
+    ).call
 
     if result.persisted?
       delete_draft(
@@ -104,7 +104,7 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def load_compare_stats
-    compare = CompareService.new(@repo, @compare_branch).execute(@repo, @base_branch)
+    compare = CompareService.new(@repo, @compare_branch).call(@repo, @base_branch)
     @commit_count    = compare.commit_count
     @diff_file_count = compare.diffs(expanded: false).diff_files.size
   rescue => e

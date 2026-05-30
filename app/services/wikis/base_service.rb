@@ -4,7 +4,7 @@ module Wikis
   ValidationError = Class.new(StandardError)
   ConflictError = Class.new(StandardError)
   RepoActionError = Class.new(StandardError)
-  class BaseService < Teams::TeamService
+  class BaseService < Teams::BaseService
     attr_accessor :team, :current_user, :repo, :params, :wiki_info
     include ApplicationHelper
     include Gitskiff::EncodingHelper

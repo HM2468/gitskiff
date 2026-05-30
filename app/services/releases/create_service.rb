@@ -4,7 +4,7 @@ module Releases
   class CreateService < ::BaseService
     include Concerns
 
-    def execute
+    def call
       return error('Parameter Error') unless params[:release]
 
       if attach_files.present?

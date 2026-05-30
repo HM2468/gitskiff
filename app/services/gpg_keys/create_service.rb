@@ -9,7 +9,7 @@ module GpgKeys
       @ip_address = @params.delete(:ip_address) # TODO
     end
 
-    def execute
+    def call
       user.gpg_keys.create(params)
     end
   end

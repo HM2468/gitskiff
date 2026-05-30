@@ -49,7 +49,7 @@ class PullRequestsController < ApplicationController
 
   def render_html
     service = PullRequests::ListService.new(current_user, index_params)
-    result  = service.execute(repo: @repo)
+    result  = service.call(repo: @repo)
 
     @prs          = result[:prs].distinct
                                 .includes(:author, :labels, :milestone, :repo)
@@ -67,7 +67,7 @@ class PullRequestsController < ApplicationController
 
   def render_json
     service = PullRequests::ListService.new(current_user, { scope: 'all' })
-    result  = service.execute(repo: @repo)
+    result  = service.call(repo: @repo)
 
     prs = result[:prs].distinct
                       .reorder('pull_requests.updated_at desc')

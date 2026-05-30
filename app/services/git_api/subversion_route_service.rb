@@ -4,7 +4,7 @@ module GitApi
       @pwn = pwn
     end
 
-    def execute
+    def call
       validate!
       success
 

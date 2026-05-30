@@ -7,7 +7,7 @@ module Repos
       @ref = ref.presence || repo.default_branch
     end
 
-    def execute
+    def call
       {
         ref:                 @ref,
         default_branch:      repo.default_branch,

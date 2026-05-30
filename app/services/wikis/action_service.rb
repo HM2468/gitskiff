@@ -4,7 +4,7 @@
 module Wikis
   class ActionService < ::Wikis::BaseService
     # Usage Example
-    # Wikis::ActionService.execute(:update, payload)
+    # Wikis::ActionService.call(:update, payload)
     #
     # The payload format:
     # When action: update
@@ -12,7 +12,7 @@ module Wikis
     # When action: create_file || create_folder
     #   payload: { title: 'test', parent: 'topic'}
     # When ...
-    def self.execute(action, user, wiki_info, payload)
+    def self.call(action, user, wiki_info, payload)
       srv = new(nil, user, wiki_info, payload)
       case action.to_s
       when 'search'

@@ -25,7 +25,7 @@ class TagsController < RepoResourceController
     target   = params[:target].to_s.strip
     message  = params[:message].to_s.strip.presence
 
-    result = Tags::CreateService.new(@repo, current_user).execute(tag_name, target, message)
+    result = Tags::CreateService.new(@repo, current_user).call(tag_name, target, message)
 
     if result[:status] == :success
       redirect_to repo_tags_path(params[:owner], params[:repo_path]),
@@ -39,7 +39,7 @@ class TagsController < RepoResourceController
   # DELETE /:owner/:repo_path/tags/:tag_name
   def destroy
     tag_name = params[:tag_name].to_s.strip
-    result   = Tags::DestroyService.new(@repo, current_user).execute(tag_name)
+    result   = Tags::DestroyService.new(@repo, current_user).call(tag_name)
 
     if result[:status] == :success
       redirect_to repo_tags_path(params[:owner], params[:repo_path]),

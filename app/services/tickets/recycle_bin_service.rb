@@ -184,7 +184,7 @@ module Tickets
           ticket_attributes['updated_at'] = Time.now
           columns = ticket_attributes.keys.join(', ')
           values = ticket_attributes.values.map { |v| ActiveRecord::Base.connection.quote(v) }.join(', ')
-          ActiveRecord::Base.connection.execute("INSERT INTO \"tickets\" (#{columns}) VALUES (#{values})")
+          ActiveRecord::Base.connection.call("INSERT INTO \"tickets\" (#{columns}) VALUES (#{values})")
           ticket = Ticket.find_by(id: ticket_recycle_bin.ticket_id)
           ticket.workload&.send(:sync_deleted_duration, true, '-')
           result[:success_count] += 1
@@ -324,7 +324,7 @@ module Tickets
     def operate_logs
       ticket = transfer_ticket_object(find_ticket_recycle_bin)
       service = ::Tickets::OperatorLogService.new(ticket, current_user, @team, params)
-      operate_logs = service.execute
+      operate_logs = service.call
       operate_logs.includes(:user, :operated_by, :before_change, :after_change, :through)
     end
 

@@ -71,7 +71,7 @@ class Api::V2::UsersController < Api::BaseController
 
     service = FilterContext.new(pull_requests, filter_params, 'pull_request')
     service.need_count = true
-    pull_requests = service.execute.distinct
+    pull_requests = service.call.distinct
 
     paginated = paginate(pull_requests)
 

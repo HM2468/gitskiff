@@ -4,7 +4,7 @@ module Releases
   class UpdateService < ::BaseService
     include Concerns
 
-    def execute
+    def call
       return error('Parameter Error') unless params[:release]
       return error('Release does not exist') unless release.present?
 

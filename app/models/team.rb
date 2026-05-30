@@ -498,7 +498,7 @@ class Team < Namespace
   end
 
   def milestones_by_user(current_user)
-    repo_ids = ::Teams::TeamService.new(self, current_user).user_filter_repo_ids
+    repo_ids = ::Teams::BaseService.new(self, current_user).user_filter_repo_ids
     return milestones if repo_ids.nil?
 
     milestones.joins('left join "repo_milestone_refs" on "milestones".id = "repo_milestone_refs".milestone_id')
@@ -509,7 +509,7 @@ class Team < Namespace
   end
 
   def repos_by_user(current_user)
-    ::Teams::TeamService.new(self, current_user).user_filter_repos
+    ::Teams::BaseService.new(self, current_user).user_filter_repos
   end
 
   def admin_repos_by_user(current_user)

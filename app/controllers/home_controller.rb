@@ -16,7 +16,7 @@ class HomeController < ApplicationController
       @q    = params[:q].to_s.strip
       @sort = params[:sort].presence || 'updated'
       @type = params[:type].presence || 'all'
-      @repos = Repos::ListService.new(current_user, nil, params).execute
+      @repos = Repos::ListService.new(current_user, nil, params).call
 
       repo_ids = @repos.map(&:id)
       latest_event_ids = Event.where(repo_id: repo_ids)
@@ -41,7 +41,7 @@ class HomeController < ApplicationController
       pr_base = current_user.cared_pull_requests.not_internal_repo
       service = FilterContext.new(pr_base, { scope: 'all' }, 'pull_request')
       service.need_count = true
-      @pull_requests  = service.execute.distinct.page(page_param).per(per_page_param)
+      @pull_requests  = service.call.distinct.page(page_param).per(per_page_param)
       @open_count     = service.open_count.to_i
       @merged_count   = service.merged_count.to_i
       @closed_count   = service.close_count.to_i

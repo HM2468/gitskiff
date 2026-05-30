@@ -8,7 +8,7 @@ module GitApi
       @commit_id = @params[:commit_id]
     end
 
-    def execute
+    def call
       validate!
 
       handle!

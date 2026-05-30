@@ -56,7 +56,7 @@ class BlobsController < RepoResourceController
       actions:,
       commit_message:,
       branch_name:    params[:branch_name].presence || @repo.default_branch
-    }).execute
+    }).call
 
     if result[:status] == :success
       CleanupGitUploadWorker.deregister(current_user.id, 'Repo', @repo.id, attach_files.pluck(:id))
@@ -79,7 +79,7 @@ class BlobsController < RepoResourceController
 
   # POST /:owner/:repo_path/files
   def create
-    result = Filex::CreateService.new(@repo, current_user, create_params).execute
+    result = Filex::CreateService.new(@repo, current_user, create_params).call
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, create_params[:file_path])&.id || commit_sha
@@ -96,7 +96,7 @@ class BlobsController < RepoResourceController
   # GET /:owner/:repo_path/blob/:blob_id
   def show
     result = Repos::BlobService.new(@repo, current_user,
-                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).execute
+                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call
     if result[:status] == :error
       @error = result[:message]
       render :error, status: result[:http_status] || :unprocessable_entity
@@ -104,7 +104,7 @@ class BlobsController < RepoResourceController
     end
 
     @blob    = result
-    @summary = Repos::SummaryService.new(@repo, current_user, ref: @blob_ref || @repo.default_branch).execute
+    @summary = Repos::SummaryService.new(@repo, current_user, ref: @blob_ref || @repo.default_branch).call
 
     respond_to do |fmt|
       fmt.html
@@ -115,7 +115,7 @@ class BlobsController < RepoResourceController
   # GET /:owner/:repo_path/blob/:blob_id/edit
   def edit
     result = Repos::BlobService.new(@repo, current_user,
-                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).execute
+                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call
     if result[:status] == :error
       @error = result[:message]
       render :error, status: result[:http_status] || :unprocessable_entity
@@ -142,7 +142,7 @@ class BlobsController < RepoResourceController
 
   # PATCH /:owner/:repo_path/blob/:blob_id
   def update
-    result = Filex::UpdateService.new(@repo, current_user, update_params).execute
+    result = Filex::UpdateService.new(@repo, current_user, update_params).call
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
@@ -159,7 +159,7 @@ class BlobsController < RepoResourceController
   # GET /:owner/:repo_path/raw/:blob_id
   def raw
     result = Repos::BlobService.new(@repo, current_user,
-                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).execute
+                                    ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call
     if result[:status] == :error
       render plain: result[:message], status: result[:http_status] || :not_found
       return

@@ -298,7 +298,7 @@ class Ticket < ActiveRecord::Base
 
       when_clauses  = ticket_ids.each_with_index.map { |id, i| " WHEN #{id} THEN #{(i + 1) * 20 + starting_sort.to_i}" }.join
       id_list       = ticket_ids.join(',')
-      ActiveRecord::Base.connection.execute(
+      ActiveRecord::Base.connection.call(
         "UPDATE \"tickets\" SET \"sort\" = CASE \"id\" #{when_clauses} END WHERE id IN (#{id_list})"
       )
     end

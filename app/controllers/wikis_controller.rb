@@ -12,7 +12,7 @@ class WikisController < RepoResourceController
 
   # POST /:owner/:repo_path/wiki/init
   def init
-    wiki_info, error = Wikis::RepoWikiService.new(@repo, current_user).init_wiki
+    wiki_info, error = Wikis::RepoService.new(@repo, current_user).init_wiki
     if error
       redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: error
     else
@@ -35,7 +35,7 @@ class WikisController < RepoResourceController
   def create
     # Auto-initialize wiki repo on first page creation
     if @repo.wiki_info.nil?
-      @wiki_info, error = Wikis::RepoWikiService.new(@repo, current_user).init_repo_only
+      @wiki_info, error = Wikis::RepoService.new(@repo, current_user).init_repo_only
       if error
         flash.now[:alert] = error
         @initial_title   = params[:title].to_s

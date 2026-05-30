@@ -15,7 +15,7 @@ module Repos
       @offset     = [ offset.to_i, 0 ].max
     end
 
-    def execute
+    def call
       commit = repository.commit(@ref)
       return error('Branch or tag does not exist', 404) unless commit
 

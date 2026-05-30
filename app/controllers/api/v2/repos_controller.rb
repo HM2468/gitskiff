@@ -5,13 +5,13 @@ class Api::V2::ReposController < Api::BaseController
 
   # GET /api/v2/repos/*repo_path/summary
   def summary
-    result = Repos::SummaryService.new(@repo, current_user, ref: params[:ref]).execute
+    result = Repos::SummaryService.new(@repo, current_user, ref: params[:ref]).call
     render json: RepoSummarySerializer.new(result).as_json
   end
 
   # GET /api/v2/repos/*repo_path/tree/*ref_and_path
   def tree
-    result = Repos::TreeService.new(@repo, current_user, ref_and_path: params[:ref_and_path]).execute
+    result = Repos::TreeService.new(@repo, current_user, ref_and_path: params[:ref_and_path]).call
     return render_error(result[:message], result[:http_status] || :unprocessable_entity) if result[:status] == :error
     render json: RepoTreeSerializer.new(result).as_json
   end
@@ -22,7 +22,7 @@ class Api::V2::ReposController < Api::BaseController
       @repo, current_user,
       ref_and_path: params[:ref_and_path],
       offset:       params[:offset].to_i
-    ).execute
+    ).call
     return render_error(result[:message], result[:http_status] || :unprocessable_entity) if result[:status] == :error
     render json: RepoLogsTreeSerializer.new(result).as_json
   end

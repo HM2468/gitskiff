@@ -166,7 +166,7 @@ class Email < ActiveRecord::Base
     def email_valid
       return errors.add(:email, 'Email cannot be empty') if email.nil?
 
-      invalid, message = EmailVerifyService.new(email).execute
+      invalid, message = EmailVerifyService.new(email).call
       errors.add(:email, message) if invalid
     end
 

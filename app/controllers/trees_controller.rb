@@ -5,14 +5,14 @@ class TreesController < RepoResourceController
 
   # GET /:owner/:repo_path
   def show
-    result = Repos::SummaryService.new(@repo, current_user, ref: @ref).execute
+    result = Repos::SummaryService.new(@repo, current_user, ref: @ref).call
     @summary = result
 
     if @repo.empty_repo?
       render :empty and return
     end
 
-    tree_result = Repos::TreeService.new(@repo, current_user, ref_and_path: @ref).execute
+    tree_result = Repos::TreeService.new(@repo, current_user, ref_and_path: @ref).call
     if tree_result[:status] == :error
       @error = tree_result[:message]
       render :error, status: tree_result[:http_status] || :unprocessable_entity
@@ -28,7 +28,7 @@ class TreesController < RepoResourceController
 
   # GET /:owner/:repo_path/tree/*ref_and_path
   def tree
-    result = Repos::TreeService.new(@repo, current_user, ref_and_path: params[:ref_and_path]).execute
+    result = Repos::TreeService.new(@repo, current_user, ref_and_path: params[:ref_and_path]).call
     if result[:status] == :error
       @error = result[:message]
       respond_to do |fmt|
@@ -38,7 +38,7 @@ class TreesController < RepoResourceController
       return
     end
     @tree = result
-    @summary = Repos::SummaryService.new(@repo, current_user, ref: result[:ref]).execute
+    @summary = Repos::SummaryService.new(@repo, current_user, ref: result[:ref]).call
     respond_to do |fmt|
       fmt.html { render :show }
       fmt.json { render json: result }
@@ -93,7 +93,7 @@ class TreesController < RepoResourceController
         }
       }
     else
-      result = Branches::ListService.new(@repo, current_user).execute(
+      result = Branches::ListService.new(@repo, current_user).call(
         scope:    'all',
         search:   params[:q].to_s.presence,
         page:     1,
@@ -121,7 +121,7 @@ class TreesController < RepoResourceController
       @repo, current_user,
       ref_and_path: params[:ref_and_path],
       offset:       params[:offset].to_i
-    ).execute
+    ).call
 
     if result[:status] == :error
       render plain: result[:message], status: result[:http_status] || :unprocessable_entity

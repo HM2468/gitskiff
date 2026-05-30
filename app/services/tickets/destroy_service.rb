@@ -5,7 +5,7 @@ module Tickets
       @current_user, @params = current_user, params
     end
 
-    def execute(ticket)
+    def call(ticket)
       unless ticket
         return ServiceResponse.error(
           message: 'Ticket not found',

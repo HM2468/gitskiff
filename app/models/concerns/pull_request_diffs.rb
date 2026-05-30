@@ -111,7 +111,7 @@ module PullRequestDiffs
     head_sha = diff_refs.head_sha if head_sha.nil?
     if head_sha.present? && commits.any? { |c| c.id.start_with?(head_sha) }
       base_sha = diff_options.delete(:base_sha) || diff_refs.base_sha
-      CompareService.new(repo, head_sha).execute(repo, base_sha, base_sha:).diffs(diff_options)
+      CompareService.new(repo, head_sha).call(repo, base_sha, base_sha:).diffs(diff_options)
     else
       Gitskiff::Diff::FileCollection::PullRequest.new(self, diff_options:)
     end

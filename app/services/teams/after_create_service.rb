@@ -4,7 +4,7 @@ class Teams::AfterCreateService < ApplicationService
   attr_reader :team_id, :team, :team_owner
 
   def self.call(team_id)
-    new(team_id).execute
+    new(team_id).call
   end
 
   def initialize(team_id)
@@ -13,7 +13,7 @@ class Teams::AfterCreateService < ApplicationService
     @team_owner = @team.admin_user
   end
 
-  def execute
+  def call
     Notify.delay.new_team(team)
     create_default_labels
     create_demo_wiki

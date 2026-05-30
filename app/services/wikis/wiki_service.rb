@@ -8,7 +8,7 @@ module Wikis
       raise ValidationError, 'You do not have permission to write to the document' unless wiki_info && wiki_info.can?(:read, current_user)
 
       params[:version_id] ||= 'master'
-      ActionService.execute(:search, current_user, wiki_info, params)
+      ActionService.call(:search, current_user, wiki_info, params)
     end
 
     # params example
@@ -30,7 +30,7 @@ module Wikis
       extname = '.md'
       content = params[:content].presence
       message = params.dig(:wiki, :message).presence
-      wiki_page = ActionService.execute(action, current_user, wiki_info, {
+      wiki_page = ActionService.call(action, current_user, wiki_info, {
         title: params[:title], parent: parent_path, extname:, content:, message:
       })
 
@@ -88,7 +88,7 @@ module Wikis
         commit_message: wiki[:message],
         extname: params[:extname] || get_extname(wiki_sort)
       }
-      wiki_page = ActionService.execute(:update, current_user, wiki_info, repo_payload)
+      wiki_page = ActionService.call(:update, current_user, wiki_info, repo_payload)
       wiki_sort.content = wiki_page.content
       team = wiki_sort.team
       valid_mentioned_user_ids = team.present? ? team.all_users.where(id: mentioned_user_ids).pluck(:id) : []

@@ -15,7 +15,7 @@ module Repos
       @path    = path.presence
     end
 
-    def execute
+    def call
       raw_blob = repository.raw_repository.blob_raw(@blob_id)
       return error('File does not exist', 404) unless raw_blob
 

@@ -24,7 +24,7 @@ class ReleasesController < RepoResourceController
     result = Releases::CreateService.new(@repo, current_user, {
       release: release_params,
       attach_id_array: attach_id_array_param
-    }).execute
+    }).call
 
     if result[:status] == :success
       redirect_to repo_releases_path(params[:owner], params[:repo_path]),
@@ -51,7 +51,7 @@ class ReleasesController < RepoResourceController
       id: @release.id,
       release: release_params,
       attach_id_array: attach_id_array_param
-    }).execute
+    }).call
 
     if result[:status] == :success
       redirect_to repo_releases_path(params[:owner], params[:repo_path]),
