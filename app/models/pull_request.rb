@@ -468,7 +468,7 @@ class PullRequest < ActiveRecord::Base
 
       note_text = "Ticket(s) #{ticket_notes.join(', ')} could not be auto-closed: a related-ticket dependency prevents auto-close on merge."
       params = { note: { note: note_text, noteable_id: pull_request.id, noteable_type: 'PullRequest', repo_id: pull_request.repo_id } }
-      Notes::CreateContext.new(nil, pull_request.author, params).call
+      Notes::CreateService.new(nil, pull_request.author, params).call
     rescue => e
       Gitskiff::AppLogger.info "#{name}##{__method__} error: #{e.message}"
     end

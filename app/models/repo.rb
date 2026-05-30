@@ -569,7 +569,7 @@ class Repo < ActiveRecord::Base
     end
     pull_requests = self.pull_requests.where.not(id: exclude_pull_request_ids)
     params[:status] = 'opened'
-    service = FilterContext.new(pull_requests, params, 'pull_request')
+    service = Gitskiff::FilterService.new(pull_requests, params, 'pull_request')
     service.call
   end
 

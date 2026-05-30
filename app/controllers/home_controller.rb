@@ -39,7 +39,7 @@ class HomeController < ApplicationController
 
     when 'pull_requests'
       pr_base = current_user.cared_pull_requests.not_internal_repo
-      service = FilterContext.new(pr_base, { scope: 'all' }, 'pull_request')
+      service = Gitskiff::FilterService.new(pr_base, { scope: 'all' }, 'pull_request')
       service.need_count = true
       @pull_requests  = service.call.distinct.page(page_param).per(per_page_param)
       @open_count     = service.open_count.to_i

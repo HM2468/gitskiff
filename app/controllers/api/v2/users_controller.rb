@@ -69,7 +69,7 @@ class Api::V2::UsersController < Api::BaseController
 
     filter_params = params.permit(:scope, :search, :status, :sort, :repo_id).to_h.symbolize_keys
 
-    service = FilterContext.new(pull_requests, filter_params, 'pull_request')
+    service = Gitskiff::FilterService.new(pull_requests, filter_params, 'pull_request')
     service.need_count = true
     pull_requests = service.call.distinct
 
