@@ -45,7 +45,7 @@ class Release < ActiveRecord::Base
   after_commit    :enqueue_attach_files_cleanup, on: :destroy
   after_commit do
     if self.send(:transaction_include_any_action?, [ :create ])
-      NotificationWorker.perform_async(:repo, action: :release, actor: author.id, repo: repo.id, target_id: self.id, target_type: self.class.name)
+      Notification::DispatchJob.perform_later(:repo, action: :release, actor: author.id, repo: repo.id, target_id: self.id, target_type: self.class.name)
     end
     unless self.send(:transaction_include_any_action?, [ :update ])
       self.expire_release_count_cache
@@ -95,6 +95,6 @@ class Release < ActiveRecord::Base
 
   def enqueue_attach_files_cleanup
     return if @cleanup_attach_ids.blank?
-    DestroyAttachFilesWorker.perform_async(@cleanup_attach_ids, @cleanup_attach_remote_names)
+    Files::DestroyAttachmentsJob.perform_later(@cleanup_attach_ids, @cleanup_attach_remote_names)
   end
 end

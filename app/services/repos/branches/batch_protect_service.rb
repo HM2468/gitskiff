@@ -33,7 +33,7 @@ module Repos
 
         write_cache(status: STATUS_DOING, total_count: @branch_names.size,
                     success_count: 0, failed_count: 0)
-        BatchBranchesWorker.perform_async(repo.id, current_user.id, @branch_names, @options)
+        Branch::BatchProtectJob.perform_later(repo.id, current_user.id, @branch_names, @options)
         success
       rescue Service::Error => ex
         write_cache(status: STATUS_DONE)

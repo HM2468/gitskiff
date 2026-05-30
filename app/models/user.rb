@@ -836,7 +836,7 @@ class User < ActiveRecord::Base
     result = super(pwd)
 
     if team_check && @already_check.blank?
-      TeamWorker.perform_async('check_warning', id, login_ip, result, from)
+      Team::ManageJob.perform_later('check_warning', id, login_ip, result, from)
       @already_check = true
     end
 
@@ -948,7 +948,7 @@ class User < ActiveRecord::Base
     end
 
     previous_state = aasm.from_state.to_s
-    DestroyUserWorker.perform_in(1.second, id, previous_state)
+    User::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
   end
 
   def generate_password
@@ -1027,7 +1027,7 @@ class User < ActiveRecord::Base
     prev_changes = previous_changes
 
     if transaction_include_any_action?([:create])
-      DrcImportWorker.perform_async(id)
+      User::DrcImportJob.perform_later(id)
     elsif transaction_include_any_action?([:update])
       if prev_changes.key?('encrypted_password')
         extra_email = emails.pluck(:email).include?(param_email) ? [email, param_email] : [email]

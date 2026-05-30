@@ -67,6 +67,6 @@ module RepoToken
   end
 
   def fetch_lfs(user_id, authenticated_url)
-    LfsFetchWorker.perform_async(id, user_id, authenticated_url)
+    Lfs::FetchJob.perform_later(id, user_id, authenticated_url)
   end
 end

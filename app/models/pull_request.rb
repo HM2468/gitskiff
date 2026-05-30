@@ -266,7 +266,7 @@ class PullRequest < ActiveRecord::Base
       transitions from: :check_pending, to: :check_approved
     end
 
-    event :re_check, after: -> { NotificationWorker.perform_async(:pull_request, action: :assign, actor: author_id, target_id: id) } do
+    event :re_check, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :assign, actor: author_id, target_id: id) } do
       transitions from: :check_approved, to: :check_pending
     end
   end
@@ -282,7 +282,7 @@ class PullRequest < ActiveRecord::Base
       transitions from: :test_pending, to: :test_approved
     end
 
-    event :re_test, after: -> { NotificationWorker.perform_async(:pull_request, action: :test, actor: author_id, target_id: id) } do
+    event :re_test, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :test, actor: author_id, target_id: id) } do
       transitions from: :test_approved, to: :test_pending
     end
   end
@@ -298,7 +298,7 @@ class PullRequest < ActiveRecord::Base
       transitions from: :api_review_pending, to: :api_review_approved
     end
 
-    event :re_api_review, after: -> { NotificationWorker.perform_async(:pull_request, action: :api_review, actor: author_id, target_id: id) } do
+    event :re_api_review, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :api_review, actor: author_id, target_id: id) } do
       transitions from: :api_review_approved, to: :api_review_pending
     end
   end

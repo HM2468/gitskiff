@@ -70,6 +70,8 @@ module Gitskiff
       config.paths['app/views'].unshift "#{config.root}/#{dir}/app/views"
     end
 
+    config.active_job.queue_adapter = :sidekiq
+
     config.i18n.default_locale = :en
     config.i18n.available_locales = [ :en, :"zh-CN" ]
     config.i18n.enforce_available_locales = true

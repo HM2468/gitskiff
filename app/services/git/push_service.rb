@@ -45,7 +45,7 @@ module Git
       protect_new_branches
       cleanup_deleted_tags
       cleanup_deleted_branches
-      ContributionStatisticWorker.perform_async(repo.id, oldrev, newrev, Gitskiff::Git.ref_name(ref))
+      Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, Gitskiff::Git.ref_name(ref))
       handle_default_branch_change
       update_gpg_signatures if Settings.gitskiff['gpg']
       refresh_code_owner_checks
@@ -121,7 +121,7 @@ module Git
     def enqueue_pr_refresh(options)
       return unless update_to_branch?
 
-      UpdatePullRequestsWorker.perform_async(repo.id, user.id, oldrev, newrev, ref, options['force_push'])
+      PullRequest::UpdateJob.perform_later(repo.id, user.id, oldrev, newrev, ref, options['force_push'])
     end
 
     def protect_new_branches
@@ -169,7 +169,7 @@ module Git
         shas = collect_tag_shas(:add_tags)
         unless shas.empty?
           new_shas = shas - GpgSignatures::Tag.where(commit_sha: shas).pluck(:commit_sha)
-          CreateGpgSignatureWorker.perform_async(new_shas, repo.id, 'tag') if new_shas.present?
+          Gpg::CreateSignatureJob.perform_later(new_shas, repo.id, 'tag') if new_shas.present?
         end
       end
 
@@ -189,7 +189,7 @@ module Git
       return if shas.empty?
 
       shas = Gitskiff::Git::Commit.shas_with_signatures(repo.repository, shas)
-      CreateGpgSignatureWorker.perform_async(shas, repo.id, 'commit') if shas.present?
+      Gpg::CreateSignatureJob.perform_later(shas, repo.id, 'commit') if shas.present?
     end
 
     def collect_tag_shas(type)
@@ -203,7 +203,7 @@ module Git
       refs[:modify_branches].each do |r|
         name      = Gitskiff::Git.ref_name(r)
         commit_id = repo.repository.commit(name).id
-        CodeOwnerCheckWorker.perform_async(repo.id, commit_id, name)
+        Repo::CodeOwnerJob.perform_later(repo.id, commit_id, name)
       end
     rescue => ex
       Gitskiff::AppLogger.error("Git::PushService#refresh_code_owner_checks error: #{ex}")

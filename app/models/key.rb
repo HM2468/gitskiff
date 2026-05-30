@@ -74,7 +74,7 @@ class Key < ActiveRecord::Base
   def update_visit_async
     # update after 5 minutes
     Rails.cache.fetch("update_key_visit_#{id}", expires_in: 5.minutes) do
-      GitApiWorker.perform_async('update_key_visit', id, Time.now.to_i)
+      Git::ApiJob.perform_later('update_key_visit', id, Time.now.to_i)
     end
   end
 
@@ -91,7 +91,7 @@ class Key < ActiveRecord::Base
 
   def on_key_commit
     if transaction_include_any_action?([ :create ]) && self.type.blank?
-      NotificationWorker.perform_async(:system, action: :new_key, key_id: id)
+      Notification::DispatchJob.perform_later(:system, action: :new_key, key_id: id)
     end
   end
 

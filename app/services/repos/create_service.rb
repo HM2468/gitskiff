@@ -191,17 +191,17 @@ module Repos
       return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
 
       if (source_repo = Repo.find_by_url(url)) && can?(current_user, :download_code, source_repo)
-        jid = RepositoryImportInternalWorker.perform_async(@repo.id, source_repo.id, current_user.id)
+        jid = Repository::ImportInternalJob.perform_later(@repo.id, source_repo.id, current_user.id).job_id
       else
         authenticated_url = Gitskiff::HttpRequest.format_url(url, params[:user_sync_code], params[:password_sync_code])
-        jid = RepositoryImportWorker.perform_async(@repo.id, authenticated_url, @set_config, current_user.id)
+        jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, @set_config, current_user.id).job_id
       end
       @repo.repo_fetch_key_cache(url, jid)
       current_user.inc_remote_fetch_queue
     end
 
     def fetch_template
-      jid = RepositoryTemplateWorker.perform_async(@repo.id, !params[:normal_refs], current_user.id, params[:demo_repo])
+      jid = Repository::TemplateJob.perform_later(@repo.id, !params[:normal_refs], current_user.id, params[:demo_repo]).job_id
       @repo.repo_fetch_key_cache(@repo.template.http_url_to_repo, jid)
     end
 

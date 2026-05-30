@@ -70,7 +70,7 @@ module Teams
           ::Teams::Ticket::StateService.new(team).create_type_states_template
           [ team, admin_user ]
         end
-        TeamWorker.perform_async('after_create_team', team.id)
+        Team::ManageJob.perform_later('after_create_team', team.id)
         [ team, admin_user ]
       end
 
@@ -115,7 +115,7 @@ module Teams
         end
 
         TransferCodeWorker.perform_async(current_user.codes.pluck(:id))
-        TeamWorker.perform_async('after_create_team', team.id)
+        Team::ManageJob.perform_later('after_create_team', team.id)
         team
       end
 

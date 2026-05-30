@@ -53,13 +53,13 @@ module PullRequestCallbacks
 
   def cleanup_after_destroy
     UserNotification.where(target_type: 'PullRequest', target_id: id.to_s).delete_all
-    NoteWorker.perform_async(:delete_notes, pull_request_id: id)
+    PullRequest::NoteJob.perform_later(:delete_notes, pull_request_id: id)
   end
 
   def dispatch_post_commit_events
     if transaction_include_any_action?([ :create ])
       PullRequestInfo.find_or_create_by(pull_request_id: id)
-      NotificationWorker.perform_async(:pull_request, action: :new, actor: updated_by_id, target_id: id)
+      Notification::DispatchJob.perform_later(:pull_request, action: :new, actor: updated_by_id, target_id: id)
       Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     elsif transaction_include_any_action?([ :update ])
       dispatch_state_change_events
@@ -88,8 +88,8 @@ module PullRequestCallbacks
       WebHook.execute(:merge_request_hooks, self, action: 'merge')
     when 'opened'
       if previous_changes['state'].first == 'closed'
-        PullRequestWorker2.perform_async(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
-        NotificationWorker.perform_async(:pull_request, action: :reopen, actor: updated_by_id, target_id: id)
+        PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
+        Notification::DispatchJob.perform_later(:pull_request, action: :reopen, actor: updated_by_id, target_id: id)
       end
     end
   end

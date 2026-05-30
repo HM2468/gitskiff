@@ -55,7 +55,7 @@ class AccessLog < ActiveRecord::Base
 
     def create_access_async(repo, user, stat_type, ip)
       user_id = user&.id || 0
-      GitApiWorker.perform_async('create_access_log', repo.id, '', user_id, stat_type, ip)
+      Git::ApiJob.perform_later('create_access_log', repo.id, '', user_id, stat_type, ip)
     end
 
     def create_access(repo, user, stat_type, ip)

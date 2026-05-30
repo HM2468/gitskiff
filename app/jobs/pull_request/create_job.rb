@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+class PullRequest::CreateJob < ApplicationJob
+  queue_as :create_pull_request
+  sidekiq_options retry: 3
+
+  def perform(pull_request_id)
+    return unless pull_request = PullRequest.find_by(id: pull_request_id)
+
+    pull_request.fetch_ref!
+    pull_request.reload_code
+    pull_request.delete_auto_create_key
+    WebHook.execute(:merge_request_hooks, pull_request, action: 'open')
+  end
+end

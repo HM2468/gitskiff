@@ -40,7 +40,7 @@ class TicketCollaborator < ActiveRecord::Base
 
   def on_ticket_collaborator_commit
     if transaction_include_any_action?([ :create ])
-      NotificationWorker.perform_async(:ticket, action: :collaboration, actor: current_user_id, target_id: ticket_id, collaboration_id: user_id)
+      Notification::DispatchJob.perform_later(:ticket, action: :collaboration, actor: current_user_id, target_id: ticket_id, collaboration_id: user_id)
       WebHook.execute(:ticket_hooks, ticket, action: 'collaborate', sender_id: current_user_id, target_user_id: user_id)
     elsif transaction_include_any_action?([ :destroy ])
       WebHook.execute(:ticket_hooks, ticket, action: 'uncollaborate', sender_id: current_user_id, target_user_id: user_id)

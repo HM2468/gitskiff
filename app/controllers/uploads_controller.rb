@@ -36,7 +36,7 @@ class UploadsController < ApplicationController
       attach_type: 'Repo'
     )
 
-    CleanupGitUploadWorker.register(
+    Files::CleanupUploadsJob.register(
       current_user.id,
       namespace.class.name,
       namespace.id,

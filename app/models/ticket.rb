@@ -1130,18 +1130,18 @@ class Ticket < ActiveRecord::Base
     }
 
     if transaction_include_any_action?([ :create ])
-      NotificationWorker.perform_async(:ticket, gen_params.(:new)) unless skip_notify
+      Notification::DispatchJob.perform_later(:ticket, gen_params.(:new)) unless skip_notify
       WebHook.execute(:ticket_hooks, self, action: 'open') unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
       if previous_changes.has_key?(:ticket_state_id)
-        NotificationWorker.perform_async(:ticket, gen_params.(:state_change)) unless bulk_operate
+        Notification::DispatchJob.perform_later(:ticket, gen_params.(:state_change)) unless bulk_operate
         WebHook.execute(:ticket_hooks, self, action: 'state_change')
       end
 
       if previous_changes.has_key?(:assignee_id)
         prev_id, curr_id = previous_changes[:assignee_id]
-        NotificationWorker.perform_async(:ticket, gen_params.(:assign, curr_id)) unless bulk_operate
+        Notification::DispatchJob.perform_later(:ticket, gen_params.(:assign, curr_id)) unless bulk_operate
         if curr_id.to_i.zero?
           WebHook.execute(:ticket_hooks, self, action: 'unassign', target_user_id: prev_id)
         else

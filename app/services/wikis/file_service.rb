@@ -164,7 +164,7 @@ module Wikis
 
       end
 
-      DocFileWorker.perform_async('del', { wiki_info_id: wiki_info.id, user_id: current_user.id })
+      Doc::FileJob.perform_later('del', { wiki_info_id: wiki_info.id, user_id: current_user.id })
     end
 
     def delete_directory(doc_node)

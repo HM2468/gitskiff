@@ -59,8 +59,8 @@ class BlobsController < RepoResourceController
     }).call
 
     if result[:status] == :success
-      CleanupGitUploadWorker.deregister(current_user.id, 'Repo', @repo.id, attach_files.pluck(:id))
-      DestroyAttachFilesWorker.perform_async(
+      Files::CleanupUploadsJob.deregister(current_user.id, 'Repo', @repo.id, attach_files.pluck(:id))
+      Files::DestroyAttachmentsJob.perform_later(
         attach_files.pluck(:id),
         attach_files.pluck(:remote_file_name).compact
       )

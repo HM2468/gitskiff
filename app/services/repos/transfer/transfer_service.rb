@@ -32,9 +32,9 @@ module Repos
         end
 
         Events::Factory.transfer_repo(old_path_with_ns, repo, options.fetch(:user_id, actor_id))
-        LfsTransferWorker.perform_async(repo.id, old_path_with_ns, new_namespace.path) if is_in_team
+        Lfs::TransferJob.perform_later(repo.id, old_path_with_ns, new_namespace.path) if is_in_team
         old_namespace.incr_transfer_count
-        RepositoryTransferWorker.perform_async(
+        Repository::TransferJob.perform_later(
           repo.id,
           action:       kind,
           target_id:    actor_id,

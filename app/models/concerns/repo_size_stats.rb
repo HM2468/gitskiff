@@ -25,7 +25,7 @@ module RepoSizeStats
     size = repo_info.repo_size rescue 0.1
 
     Rails.cache.fetch(count_repo_size_key, expires_in: 7.days) do
-      RepoWorker.perform_async('count_repo_size', id)
+      Repo::StatsJob.perform_later('count_repo_size', id)
     end
 
     size
@@ -45,13 +45,13 @@ module RepoSizeStats
 
   def update_commits_count
     Rails.cache.fetch(commit_size_key, expires_in: 7.days) do
-      RepoWorker.perform_async('commits_count', id)
+      Repo::StatsJob.perform_later('commits_count', id)
     end
   end
 
   def update_files_count
     Rails.cache.fetch(files_count_key, expires_in: 7.days) do
-      RepoWorker.perform_async('files_count', id)
+      Repo::StatsJob.perform_later('files_count', id)
     end
   end
 
@@ -68,7 +68,7 @@ module RepoSizeStats
     return if lang_stats.blank? && fork?
 
     Rails.cache.fetch(repo_lang_stats_key, expires_in: 1.day) do
-      RepoWorker.perform_async('lang_stats', id)
+      Repo::StatsJob.perform_later('lang_stats', id)
     end
   end
 

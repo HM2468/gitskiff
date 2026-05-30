@@ -133,7 +133,7 @@ class Repository
 
     return unless branch_update&.valid?
 
-    PostReceive.perform_async(
+    Git::PostReceiveJob.perform_later(
       repo.path_with_namespace,
       branch_update.oldrev || Gitskiff::Git::BLANK_SHA,
       branch_update.newrev,

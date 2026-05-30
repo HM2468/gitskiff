@@ -32,7 +32,7 @@ module RepoGitRepository
   def join_pool_repository
     return unless pool_repository
 
-    ObjectPool::JoinWorker.perform_async(pool_repository.id, self.id)
+    ObjectPool::JoinJob.perform_later(pool_repository.id, self.id)
   end
 
   def link_pool_repository

@@ -32,7 +32,7 @@ module Repos
         if pull_request.can_be_created && diff_exists? && pull_request.save!
           if async
             pull_request.set_auto_create_key
-            CreatePullRequestWorker.perform_async(pull_request.id)
+            PullRequest::CreateJob.perform_later(pull_request.id)
           else
             pull_request.fetch_ref!    rescue nil
             pull_request.reload_code   rescue nil

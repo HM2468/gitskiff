@@ -17,7 +17,7 @@ module Repos
           super
 
           pull_request.mark_as_resolving
-          PullRequestWorker2.perform_async(:resolve_conflicts, pull_request.id,
+          PullRequest::ManageJob.perform_later(:resolve_conflicts, pull_request.id,
                                            user_id: current_user.id, parameters: options)
           { pull_request_url: repo_pull_request_url(target_repo, pull_request) }
         end
@@ -31,7 +31,7 @@ module Repos
             target_branch: pull_request.target_branch
           )
 
-          PostReceive.perform_async(
+          Git::PostReceiveJob.perform_later(
             source_repo.path_with_namespace,
             update.oldrev, update.newrev, update.ref_name,
             "user-#{current_user.id}",

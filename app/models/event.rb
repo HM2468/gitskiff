@@ -452,7 +452,7 @@ class Event < ActiveRecord::Base
     if transaction_include_any_action?([ :create ])
       if push?
         if repo.watches_count > 0
-          NotificationWorker.perform_async(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
+          Notification::DispatchJob.perform_later(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
         end
 
         hook_name = tag? ? :tag_push_hooks : :push_hooks

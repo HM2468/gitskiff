@@ -95,7 +95,7 @@ module Events
       end
       async_save = options.delete(:async_save)
       event.options = options
-      async_save ? EventWorker.perform_async(event.attributes, event.data, event.options) : event.tap(&:save!)
+      async_save ? Event::RecordJob.perform_later(event.attributes, event.data, event.options) : event.tap(&:save!)
       event
     rescue => ex
       Gitskiff::AppLogger.error("#{name}::#{__method__} raised #{ex}")

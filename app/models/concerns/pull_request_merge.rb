@@ -68,13 +68,13 @@ module PullRequestMerge
   private
 
   def after_close
-    NotificationWorker.perform_async(:pull_request, action: :close, actor: updated_by_id, target_id: id)
+    Notification::DispatchJob.perform_later(:pull_request, action: :close, actor: updated_by_id, target_id: id)
     update_column(:closed_at, Time.now)
     Events::Factory.create_activity(self, Event::CLOSED)
   end
 
   def after_merge
-    NotificationWorker.perform_async(:pull_request, action: :merge, actor: updated_by_id, target_id: id)
+    Notification::DispatchJob.perform_later(:pull_request, action: :merge, actor: updated_by_id, target_id: id)
     update_column(:closed_at, Time.now)
     close_related_tickets_after_merge if need_close_related_tickets?
     return if merged_event

@@ -365,7 +365,7 @@ class Namespace < ActiveRecord::Base
 
   def record_path_history_async(prev_changes)
     record_option = namespace_get_action
-    NamespacePathHistoryWorker.perform_async(:record_path_history, id, prev_changes, path, record_option) unless record_option.blank?
+    Namespace::PathHistoryJob.perform_later(:record_path_history, id, prev_changes, path, record_option) unless record_option.blank?
   rescue => e
     # use sentry here
   end

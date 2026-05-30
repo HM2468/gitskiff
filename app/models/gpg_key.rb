@@ -101,7 +101,7 @@ class GpgKey < ActiveRecord::Base
   end
 
   def update_invalid_gpg_signatures
-    InvalidGpgSignatureUpdateWorker.perform_async(self.id) if self.persisted?
+    Gpg::UpdateSignatureJob.perform_later(self.id) if self.persisted?
   end
 
   def revoke
