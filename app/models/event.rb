@@ -133,7 +133,7 @@ class Event < ActiveRecord::Base
                         [ ref.commit.id, Gitskiff::Git::BLANK_SHA ]
                       end
 
-      EventCreateService.push(repo, user.id, {
+      Events::Factory.push(repo, user.id, {
         ref: prefix.present? ? "#{prefix}/#{ref.name}" : ref,
         before:,
         after:,

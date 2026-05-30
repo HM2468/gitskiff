@@ -29,7 +29,7 @@ module PullRequestCallbacks
 
   def record_create_assign_and_activity
     assigns.find_or_create_by(assign_type: 'create', user_id: author_id)
-    EventCreateService.create_activity(self, Event.determine_action(self))
+    Events::Factory.create_activity(self, Event.determine_action(self))
   end
 
   def process_labels_and_changes

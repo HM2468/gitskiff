@@ -21,7 +21,7 @@ class SessionsController < Devise::SessionsController
 
   def write_default_locale
     return unless current_user
-    svc = UserLocaleService.new(current_user.id)
-    svc.set(UserLocaleService::DEFAULT_LOCALE) unless svc.exists?
+    svc = Users::LocaleService.new(current_user.id)
+    svc.set(Users::LocaleService::DEFAULT_LOCALE) unless svc.exists?
   end
 end

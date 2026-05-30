@@ -33,7 +33,7 @@ class CommitsController < RepoResourceController
     new_blob = @repo.repository.blob_at(sha, path)
     return render json: { error: 'blob not found' }, status: :not_found unless new_blob
 
-    render json: DiffFileExpansionService.new(diff_file, new_blob).call
+    render json: Git::DiffExpansionService.new(diff_file, new_blob).call
   end
 
   # GET /:owner/:repo_path/commits?ref=

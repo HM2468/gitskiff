@@ -5,8 +5,8 @@ class LocalesController < ApplicationController
 
   def update
     locale = params[:locale].to_s
-    if UserLocaleService::AVAILABLE_LOCALES.include?(locale)
-      UserLocaleService.new(current_user.id).set(locale)
+    if Users::LocaleService::AVAILABLE_LOCALES.include?(locale)
+      Users::LocaleService.new(current_user.id).set(locale)
       head :ok
     else
       head :unprocessable_entity

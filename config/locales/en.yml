@@ -339,7 +339,25 @@ en:
       read_write: Read/write
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
+  teams:
+    dropdown:
+      errors:
+        invalid_type: Invalid search type. Supported types are user, repo, and group.
+  reactions:
+    errors:
+      operation_failed: Operation failed.
+    success:
+      created: Reaction added.
+      destroyed: Reaction removed.
   repos:
+    transfer:
+      errors:
+        namespace_missing: Transfer target namespace does not exist.
+        path_taken: The target namespace already has a repository at this path (case-insensitive).
+        name_taken: The target namespace already has a repository with this name (case-insensitive).
+        quota_exceeded: "Transfer failed — the target namespace has reached its repository limit of %{count}."
+        personal_quota_exceeded: The target user's private repository member quota has been exceeded.
+        team_quota_exceeded: The target team's total private repository member quota has been exceeded.
     files:
       errors:
         no_access: You do not have permission to access this repository.

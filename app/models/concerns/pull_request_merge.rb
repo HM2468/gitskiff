@@ -70,7 +70,7 @@ module PullRequestMerge
   def after_close
     NotificationWorker.perform_async(:pull_request, action: :close, actor: updated_by_id, target_id: id)
     update_column(:closed_at, Time.now)
-    EventCreateService.create_activity(self, Event::CLOSED)
+    Events::Factory.create_activity(self, Event::CLOSED)
   end
 
   def after_merge
@@ -78,7 +78,7 @@ module PullRequestMerge
     update_column(:closed_at, Time.now)
     close_related_tickets_after_merge if need_close_related_tickets?
     return if merged_event
-    EventCreateService.create_activity(self, Event::MERGED, (instance_variable_get(:@user_id) || updated_by_id rescue nil))
+    Events::Factory.create_activity(self, Event::MERGED, (instance_variable_get(:@user_id) || updated_by_id rescue nil))
   end
 
   def close_related_tickets_after_merge

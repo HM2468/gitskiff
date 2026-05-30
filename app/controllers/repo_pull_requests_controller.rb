@@ -104,7 +104,7 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def load_compare_stats
-    compare = CompareService.new(@repo, @compare_branch).call(@repo, @base_branch)
+    compare = Git::CompareService.new(@repo, @compare_branch).call(@repo, @base_branch)
     @commit_count    = compare.commit_count
     @diff_file_count = compare.diffs(expanded: false).diff_files.size
   rescue => e

@@ -111,7 +111,7 @@ module Teams
         un_select_repo.each do |p|
           msg = "Transfer(upgrade2e): user_upgrade_to_team, current_user(new target path): #{current_user.username}, " +
               "old repo path: #{p.path_with_namespace}, team(old source path): #{team.path}"
-          RepoTransferService.new.transfer(p, current_user.namespace, nil, msg:)
+          Repos::Transfer::TransferService.new.transfer(p, current_user.namespace, nil, msg:)
         end
 
         TransferCodeWorker.perform_async(current_user.codes.pluck(:id))

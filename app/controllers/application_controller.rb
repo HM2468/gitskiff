@@ -51,7 +51,7 @@ class ApplicationController < ActionController::Base
 
   def set_locale
     if current_user
-      I18n.locale = UserLocaleService.new(current_user.id).get.to_sym
+      I18n.locale = Users::LocaleService.new(current_user.id).get.to_sym
     else
       I18n.locale = I18n.default_locale
     end

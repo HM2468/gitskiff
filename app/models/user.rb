@@ -735,14 +735,14 @@ class User < ActiveRecord::Base
 
   def pull_counts
     stat_types = [AccessLog::SSH_PULL, AccessLog::HTTP_PULL]
-    AccessLogAdaptService.user_access_log_count(
+    Adapters::AccessLog.user_access_log_count(
       { user_ids: [id], stat_types:, earliest_created_at: created_at.to_i }
     ) { access_logs.where(stat_type: stat_types).count }
   end
 
   def push_counts
     stat_types = [AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH]
-    AccessLogAdaptService.user_access_log_count(
+    Adapters::AccessLog.user_access_log_count(
       { user_ids: [id], stat_types:, earliest_created_at: created_at.to_i }
     ) { access_logs.where(stat_type: stat_types).count }
   end

@@ -339,7 +339,25 @@ zh-CN:
       read_write: 读/写
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       title: SSH 密钥
+  teams:
+    dropdown:
+      errors:
+        invalid_type: 无效的搜索类型，支持 user、repo、group。
+  reactions:
+    errors:
+      operation_failed: 操作失败。
+    success:
+      created: 已添加表情。
+      destroyed: 已取消表情。
   repos:
+    transfer:
+      errors:
+        namespace_missing: 转让目标命名空间不存在。
+        path_taken: 目标命名空间下已存在相同路径的仓库（不区分大小写）。
+        name_taken: 目标命名空间下已存在相同名称的仓库（不区分大小写）。
+        quota_exceeded: "转让失败 — 目标命名空间的仓库数量已达上限 %{count} 个。"
+        personal_quota_exceeded: 目标用户的私有仓库成员配额已达上限。
+        team_quota_exceeded: 目标团队的私有仓库总成员配额已达上限。
     files:
       errors:
         no_access: 您没有权限访问该仓库。

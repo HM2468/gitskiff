@@ -11,7 +11,7 @@ module Wikis
       doc = params[:doc]
       return error 'Parameter error, please refresh the page and try again' if doc.blank?
 
-      doc[:path] = TranslationService.translate(doc[:name])
+      doc[:path] = Util::TranslationService.translate(doc[:name])
       directory_id = doc[:directory_id].to_i
 
       unless can?(current_user, :global_create_doc, @team)

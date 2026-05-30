@@ -1188,7 +1188,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def create_activity_event(status, uid = nil, title = nil)
-    EventCreateService.create_activity(self, status, uid, title)
+    Events::Factory.create_activity(self, status, uid, title)
   end
 
   # ---------------------------------------------------------------------------
