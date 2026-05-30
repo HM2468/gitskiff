@@ -357,6 +357,7 @@ en:
         cannot_rename_readonly: Cannot rename a read-only branch.
         cannot_rename_protected: Cannot rename a protected branch.
         invalid_type: Invalid branch protection type.
+        update_protection_failed: Failed to update branch protection status.
         type_blocked_by_rule: This branch is covered by the protection rule "%{rule}". Remove or edit the rule first.
         create_failed: Failed to create branch.
         create_blocked_by_file: Cannot use "%{branch}" because "%{blocker}" already exists as a file.
