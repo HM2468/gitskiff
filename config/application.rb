@@ -54,6 +54,12 @@ module Gitskiff
         'ip'            => 'IP',
         'gitskiff_html' => 'GitskiffHTML'
       )
+
+      # app/services/infra/ is a physical grouping directory, not a namespace.
+      # Collapse it so that infra/base.rb defines Service::Base (not Infra::Base).
+      # Same for infra/concerns/ which holds plain modules (Validatable, Pageable, etc.).
+      Rails.autoloaders.main.collapse(Rails.root.join('app/services/infra'))
+      Rails.autoloaders.main.collapse(Rails.root.join('app/services/infra/concerns'))
     end
 
     foss_eager_load_paths = config.eager_load_paths.dup.freeze

@@ -1,14 +1,15 @@
-# encoding: utf-8
+# frozen_string_literal: true
 
 module Teams
-  class BaseService
-    include Gitskiff::Routes.url_helpers
-    include PunditCan
-    attr_accessor :team, :current_user, :params
+  # Base class for all team-scoped service objects.
+  # Inherits team accessor, authorize!, success/error helpers from Service::TeamBase.
+  class BaseService < Service::TeamBase
+    include Gitskiff::Utils::StrongMemoize
 
+    # controller is kept for legacy callers that pass it; it is not used by new services.
     def initialize(team, current_user = nil, params = {}, controller = nil)
-      @team, @current_user, @params, @controller = team, current_user, params.dup, controller
-      raise StandardError.new('team err') unless @team.is_a?(Team)
+      super(team, current_user, params)
+      @controller = controller
     end
 
     class << self
