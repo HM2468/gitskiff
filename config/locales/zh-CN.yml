@@ -81,7 +81,24 @@ zh-CN:
       title: 服务器内部错误
     back_to_home: 返回首页
     forbidden: 您没有权限访问该资源。
+    not_found: 请求的资源不存在。
     go_to_login: 去登录
+  auth:
+    email_verify:
+      blank: 不能为空
+      new_email_blank: 新邮箱不能为空
+      invalid_format: 邮箱格式无效
+      same_as_old: 新旧邮箱不能相同
+      not_found: 邮箱不存在
+      already_registered: 该邮箱已被注册
+      already_taken_html: 邮箱已存在，请换一个邮箱或 <a href='%{url}'>尝试登录</a>。
+    rsa:
+      missing_app_key: 缺少 app_key
+      no_permission: 应用无访问权限
+      signature_mismatch: 请求签名验证失败
+      key_generation_failed: RSA 密钥生成失败
+      encrypt_failed: RSA 公钥加密失败
+      decrypt_failed: RSA 私钥解密失败
   wikis:
     init_success: Wiki 初始化成功。
     create_success: 页面创建成功。

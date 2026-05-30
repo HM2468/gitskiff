@@ -81,7 +81,24 @@ en:
       title: Internal Server Error
     back_to_home: Back to home
     forbidden: You do not have permission to access this resource.
+    not_found: The requested resource was not found.
     go_to_login: Go to login
+  auth:
+    email_verify:
+      blank: Cannot be empty
+      new_email_blank: New email cannot be empty
+      invalid_format: Invalid email format
+      same_as_old: Emails cannot be the same
+      not_found: Email does not exist
+      already_registered: Email has already been registered
+      already_taken_html: The email already exists. Please try a different email or <a href='%{url}'>attempt to login</a>.
+    rsa:
+      missing_app_key: App key is required
+      no_permission: App has no permission
+      signature_mismatch: Request signature verification failed
+      key_generation_failed: RSA key generation failed
+      encrypt_failed: RSA public key encryption failed
+      decrypt_failed: RSA private key decryption failed
   wikis:
     init_success: Wiki initialized successfully.
     create_success: Page created successfully.
