@@ -340,6 +340,38 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   repos:
+    branches:
+      errors:
+        name_too_long: Branch name cannot exceed 250 bytes in length.
+        name_invalid: Invalid branch name.
+        already_exists: Branch name already exists.
+        rule_violation: The branch name does not comply with the repository's branch naming rules.
+        ref_repo_not_found: Starting repository does not exist.
+        ref_not_found: Starting point does not exist.
+        deleted_not_found: Branch "%{name}" was not found in deleted branches or the commit has changed.
+        not_found: Branch does not exist.
+        cannot_delete_default: Cannot delete the default branch.
+        cannot_delete_protected: Cannot delete a protected branch.
+        cannot_delete_readonly: Cannot delete a read-only branch.
+        cannot_delete_protected_no_permission: You do not have permission to delete this protected branch.
+        cannot_rename_readonly: Cannot rename a read-only branch.
+        cannot_rename_protected: Cannot rename a protected branch.
+        invalid_type: Invalid branch protection type.
+        type_blocked_by_rule: This branch is covered by the protection rule "%{rule}". Remove or edit the rule first.
+        create_failed: Failed to create branch.
+        create_blocked_by_file: Cannot use "%{branch}" because "%{blocker}" already exists as a file.
+        create_blocked_by_dir: Cannot use "%{branch}" because "%{blocker}" already exists as a directory.
+        repo_empty: This repository is empty.
+        sync_failed: Failed to sync branches.
+        batch_already_running: A batch protection update is already in progress.
+    commits:
+      errors:
+        no_push_permission: You do not have permission to push to this branch.
+        not_on_branch: Files can only be created or updated on branches.
+        branch_already_exists: Branch "%{branch}" already exists. Switch to that branch to continue.
+        update_failed: Update failed. Please try again.
+        empty_commit: Generated commit is empty.
+        conflict: Conflicts exist and must be resolved before merging.
     errors:
       namespace_not_found: Namespace not found or you do not have access.
       no_create_permission: You do not have permission to create a repository in this namespace.
