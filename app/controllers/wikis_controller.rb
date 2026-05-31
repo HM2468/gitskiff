@@ -1,18 +1,18 @@
 # frozen_string_literal: true
 
 class WikisController < RepoResourceController
-  before_action :load_wiki_info,           except: %i[show init new_page create preview search]
-  before_action :load_wiki_sort,           only:   %i[page history version edit update delete_page]
+  before_action :load_wiki_space,          except: %i[show init new_page create preview search]
+  before_action :load_wiki_node,           only:   %i[page history version edit update delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
 
   # GET /:owner/:repo_path/wiki
   def show
-    @wiki_info = @repo.wiki_info
+    @wiki_space = @repo.wiki_space
   end
 
   # POST /:owner/:repo_path/wiki/init
   def init
-    wiki_info, error = Wikis::RepoService.new(@repo, current_user).init_wiki
+    wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_wiki
     if error
       redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: error
     else
@@ -27,15 +27,14 @@ class WikisController < RepoResourceController
 
   # GET /:owner/:repo_path/wiki/new
   def new_page
-    @initial_title   = @repo.wiki_info.nil? ? 'Home' : ''
-    @initial_content = @repo.wiki_info.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
+    @initial_title   = @repo.wiki_space.nil? ? 'Home' : ''
+    @initial_content = @repo.wiki_space.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
   end
 
   # POST /:owner/:repo_path/wiki/pages
   def create
-    # Auto-initialize wiki repo on first page creation
-    if @repo.wiki_info.nil?
-      @wiki_info, error = Wikis::RepoService.new(@repo, current_user).init_repo_only
+    if @repo.wiki_space.nil?
+      @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
       if error
         flash.now[:alert] = error
         @initial_title   = params[:title].to_s
@@ -43,15 +42,15 @@ class WikisController < RepoResourceController
         return render :new_page, status: :unprocessable_entity
       end
     else
-      @wiki_info = @repo.wiki_info
+      @wiki_space = @repo.wiki_space
     end
 
-    service = Wikis::WikiService.new(nil, current_user, @wiki_info, params)
-    wiki_sort, = service.create
+    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, params)
+    wiki_node, = service.create
 
-    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_sort.id),
+    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_node.id),
                 notice: t('wikis.create_success')
-  rescue Wikis::ValidationError => e
+  rescue Repos::Wikis::ValidationError => e
     flash.now[:alert] = e.message
     @initial_title   = params[:title].to_s
     @initial_content = params[:content].to_s
@@ -60,19 +59,18 @@ class WikisController < RepoResourceController
 
   # GET /:owner/:repo_path/wiki/search
   def search
-    wiki_info = @repo.wiki_info
+    wiki_space = @repo.wiki_space
     q = params[:q].to_s.strip
-    if wiki_info.nil? || q.blank?
+    if wiki_space.nil? || q.blank?
       @title_results   = []
       @content_results = []
     else
-      base = wiki_info.wiki_sorts.where(file_type: WikiSort::FILE_TYPE)
-      @title_results = base.where('name ILIKE ?', "%#{q}%").order(:name).limit(10)
-      title_ids = @title_results.pluck(:id)
-      @content_results = base.joins(:wiki_data)
-                             .where('wiki_data.content ILIKE ?', "%#{q}%")
-                             .where.not(id: title_ids)
-                             .order('wiki_sorts.name').limit(10)
+      base = wiki_space.wiki_nodes.where(node_type: WikiNode::FILE_TYPE)
+      @title_results   = base.where('name ILIKE ?', "%#{q}%").order(:name).limit(10)
+      title_ids        = @title_results.pluck(:id)
+      @content_results = base.where.not(id: title_ids)
+                             .where('git_path ILIKE ?', "%#{q}%")
+                             .order(:name).limit(10)
     end
     @q = q
     render partial: 'wikis/search_results', locals: {
@@ -83,12 +81,12 @@ class WikisController < RepoResourceController
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id
   def page
-    @rendered = helpers.render_wiki_content(@wiki_sort)
-    service = Wikis::WikiService.new(nil, current_user, @wiki_info,
-                params.merge(extname: @wiki_sort.extname.presence || '.md'))
+    @rendered = helpers.render_wiki_content(@wiki_node)
+    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
+                params.merge(extname: @wiki_node.extname.presence || '.md'))
     commits, = service.history(limit: 1000, offset: 0)
     @revision_count = commits.size
-  rescue Wikis::ValidationError
+  rescue Repos::Wikis::ValidationError
     @revision_count = 0
   end
 
@@ -96,10 +94,10 @@ class WikisController < RepoResourceController
   def history
     @page_num  = (params[:page] || 1).to_i
     @per_page  = PAGE_SIZE_LG
-    service    = Wikis::WikiService.new(nil, current_user, @wiki_info, params)
+    service    = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, params)
     @commits, @total_count = service.history(limit: @per_page, offset: (@page_num - 1) * @per_page)
     @total_pages = (@total_count.to_f / @per_page).ceil
-  rescue Wikis::ValidationError => e
+  rescue Repos::Wikis::ValidationError => e
     redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], params[:sort_id]),
                 alert: e.message
   end
@@ -107,20 +105,20 @@ class WikisController < RepoResourceController
   # GET /:owner/:repo_path/wiki/pages/:sort_id/history/:sha
   def version
     sha     = params[:sha]
-    service = Wikis::WikiService.new(nil, current_user, @wiki_info,
-                params.merge(extname: @wiki_sort.extname.presence || '.md'))
-    wiki_page = service.send(:find_page, @wiki_sort.title, @wiki_sort.parent_path, sha)
+    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
+                params.merge(extname: @wiki_node.extname.presence || '.md'))
+    wiki_page = service.send(:find_page, @wiki_node.title, @wiki_node.parent_path, sha)
     if wiki_page.nil?
-      redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+      redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
                   alert: t('wikis.history.version_not_found')
       return
     end
     @sha      = sha
     @rendered = helpers.render_wiki_content(wiki_page)
-    raw_commit = @wiki_info.wiki.repository.commit(sha)
+    raw_commit = @wiki_space.wiki.repository.commit(sha)
     @commit = Commit.new(raw_commit) if raw_commit
   rescue => e
-    redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+    redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
                 alert: e.message
   end
 
@@ -130,47 +128,47 @@ class WikisController < RepoResourceController
 
   # PUT /:owner/:repo_path/wiki/pages/:sort_id
   def update
-    merged = params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))
-    service = Wikis::WikiService.new(nil, current_user, @wiki_info, merged)
-    wiki_sort = service.update
-    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_sort.id),
+    merged  = params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))
+    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, merged)
+    wiki_node = service.update
+    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_node.id),
                 notice: t('wikis.update_success')
-  rescue Wikis::ValidationError, Wikis::ConflictError => e
+  rescue Repos::Wikis::ValidationError, Repos::Wikis::ConflictError => e
     flash.now[:alert] = e.message
-    @wiki_sort = @wiki_info.wiki_sorts.find_by(id: params[:sort_id]) || WikiSort.new
+    @wiki_node = @wiki_space.wiki_nodes.find_by(id: params[:sort_id]) || WikiNode.new
     render :edit, status: :unprocessable_entity
   end
 
   # DELETE /:owner/:repo_path/wiki/pages/:sort_id
   def delete_page
-    service = Wikis::WikiService.new(nil, current_user, @wiki_info, params.merge(
+    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, params.merge(
       sort_id: params[:sort_id],
-      is_file: 1
+      is_file:  1
     ))
     service.delete
     redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
                 notice: t('wikis.delete_success')
-  rescue Wikis::ValidationError => e
+  rescue Repos::Wikis::ValidationError => e
     redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: e.message
   end
 
   private
 
-  def load_wiki_sort
-    @wiki_sort = @wiki_info.wiki_sorts.find(params[:sort_id])
+  def load_wiki_node
+    @wiki_node = @wiki_space.wiki_nodes.find(params[:sort_id])
   end
 
-  def load_wiki_info
-    @wiki_info = @repo.wiki_info
-    unless @wiki_info
+  def load_wiki_space
+    @wiki_space = @repo.wiki_space
+    unless @wiki_space
       redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
                   alert: t('wikis.errors.not_initialized')
     end
   end
 
   def require_write_permission
-    allowed = if @wiki_info
-                @wiki_info.can?(:write, current_user)
+    allowed = if @wiki_space
+                @wiki_space.can?(:write, current_user)
               else
                 RepoPolicy.new(current_user, @repo).write_wiki?
               end

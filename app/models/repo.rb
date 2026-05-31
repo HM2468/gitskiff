@@ -142,7 +142,6 @@ class Repo < ActiveRecord::Base
 
   # service
   has_many :services, -> { where({ service: true }) }, class_name: 'WebHook'
-  has_one :wiki_info,  foreign_key: 'repo_id', dependent: :destroy
   has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
@@ -591,7 +590,7 @@ class Repo < ActiveRecord::Base
   end
 
   def wiki_count
-    return 0 unless wiki = wiki_info&.wiki
+    return 0 unless wiki = wiki_space&.wiki
     return 0 unless wiki.exists?
 
     Rails.cache.fetch([ 'wiki_count', self.id, wiki.commit.short_id ].join(':'), expires_in: 1.week) do
