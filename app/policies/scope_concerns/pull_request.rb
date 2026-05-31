@@ -15,11 +15,10 @@ module ScopeConcerns
 
       def resolve_repo_pull_requests(repo)
         return repo.pull_requests if repo.visibility_public?
-        if repo.in_team?
-          return repo.pull_requests if member_role.global_read_pull_request?
-          return repo.pull_requests if repo.visibility_internal? && member_role.global_read_internal_source_repo?
-          return ::PullRequest.none unless member_role.read_pull_request?
-        end
+        return ::PullRequest.none unless member_role
+        return repo.pull_requests if member_role.global_read_pull_request?
+        return repo.pull_requests if repo.visibility_internal? && member_role.global_read_internal_source_repo?
+        return ::PullRequest.none unless member_role.read_pull_request?
         repo.pull_requests
       end
     end

@@ -81,6 +81,7 @@ class TeamPolicy < ApplicationPolicy
   def read_rules(action, resource, visible, block)
     whitelist_ip!
     member_active! unless visible == 'public'
+    customer_restricted! unless visible == 'public'
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
     return global_rule_value if TeamRole.admin_rules.include?("#{action}_#{resource}".to_sym) || global_rule_value
@@ -98,6 +99,7 @@ class TeamPolicy < ApplicationPolicy
     end
     whitelist_ip!
     member_active!
+    customer_restricted!
     if block.is_a?(Proc)
       # return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
       global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
@@ -114,6 +116,7 @@ class TeamPolicy < ApplicationPolicy
   def destroy_rules(action, resource, block)
     whitelist_ip!
     member_active!
+    customer_restricted!
     return true if resource.is_a?(Team) && resource.owner_id == @user.id
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
     return global_rule_value if TeamRole.admin_rules.include?("#{action}_#{resource}".to_sym) || global_rule_value
@@ -337,6 +340,23 @@ class TeamPolicy < ApplicationPolicy
   def whitelist_ip!
     return unless team
     raise Pundit::NotWhitelistIpError.new('team IP whitelist (or blacklist) verification failed.') unless team.verified_ip?(user)
+  end
+
+  # CUSTOMER role cannot access any team-level management area; they may only
+  # access repository content via community pages. Raise OutOfTeam so callers
+  # handle it the same way as non-members.
+  def customer_restricted!
+    return unless member_role&.ident == TeamRole::CUSTOMER
+    raise Pundit::OutOfTeam.new('Customer role cannot access team pages')
+  end
+
+  # OUTSOURCED_MEMBER write operations must be scoped to resources the member
+  # is directly involved in (author / assignee). Callers pass a block that
+  # returns true when the resource belongs to this user; if no block is given
+  # the check is skipped (read-only paths don't need it).
+  def outsourced_scope_check!(&block)
+    return unless member_role&.ident == TeamRole::OUTSOURCED_MEMBER
+    raise Pundit::NotAuthorizedError.new('Outsourced member can only modify their own resources') unless block_given? && yield
   end
 
   class Scope
