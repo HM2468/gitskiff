@@ -39,6 +39,7 @@
 #  ticket_comment        :boolean          default(FALSE)
 #  tickets_enabled       :boolean          default(TRUE), not null
 #  tickets_tracker       :string(191)      default(NULL), not null
+#  type                  :string(64)
 #  visibility            :string(16)       default("public"), not null
 #  watches_count         :integer          default(0)
 #  wiki_enabled          :boolean          default(TRUE), not null
@@ -77,9 +78,12 @@
 #  index_repos_on_pool_repository_id                         (pool_repository_id)
 #  index_repos_on_root_id_and_created_at                     (root_id,created_at)
 #  index_repos_on_team_id                                    (team_id)
+#  index_repos_on_type                                       (type)
 #
 
 class Repo < ActiveRecord::Base
+  self.inheritance_column = :type
+
   serialize :lang_stats, coder: LangStatsCoder
 
   extend Enumerize

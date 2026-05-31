@@ -59,7 +59,8 @@ class Team < Namespace
   has_many :all_users, class_name: 'User', through: :all_team_members, source: 'user'
   has_many :viewer_members, -> { where [ 'team_roles.ident = ?', TeamRole::VIEWER ] }, dependent: :destroy, source: :team_members, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :namespaces, foreign_key: 'team_id'
-  has_many :repos, foreign_key: 'team_id'
+  has_many :repos,     -> { where(type: 'Repo') }, foreign_key: 'team_id'
+  has_one  :repo_wiki, foreign_key: 'team_id'
   has_many :wiki_groups, foreign_key: 'team_id', class_name: 'WikiGroup', dependent: :destroy
   has_one  :team_info, dependent: :destroy, foreign_key: :team_id
   has_many :team_invitations, dependent: :destroy, foreign_key: :team_id, class_name: 'TeamInvitation'
