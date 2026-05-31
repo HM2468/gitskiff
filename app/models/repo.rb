@@ -10,8 +10,6 @@
 #  default_branch      :string(191)
 #  description         :text
 #  disk_path           :string(540)
-#  forbid_force_push   :boolean          default(FALSE)
-#  forbid_force_sync   :boolean          default(FALSE)
 #  forks_count         :integer          default(0)
 #  homepage            :string(191)
 #  hook_password       :string(255)
