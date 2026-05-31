@@ -4,59 +4,54 @@
 #
 # Table name: repos(Repositories)
 #
-#  id                    :integer          not null, primary key
-#  bits                  :integer          default(0), not null
-#  can_comment           :boolean          default(TRUE)
-#  can_hook              :boolean          default(FALSE)
-#  can_send_email        :boolean          default(TRUE)
-#  come_from             :string(191)
-#  default_branch        :string(191)
-#  description           :text
-#  disk_path             :string(540)
-#  forbid_force_push     :boolean          default(FALSE)
-#  forbid_force_sync     :boolean          default(FALSE)
-#  fork_enabled          :boolean          default(TRUE), not null
-#  forks_count           :integer          default(0)
-#  homepage              :string(191)
-#  hook_password         :string(255)
-#  hook_result           :string(255)
-#  hook_url              :string(255)
-#  import_url            :string(191)      default("")
-#  lang_stats            :text
-#  last_activity_at      :datetime
-#  last_push_at          :datetime
-#  level                 :integer          default(0)
-#  name                  :string(191)
-#  name_new              :string(191)
-#  origin_url            :string(255)
-#  path                  :string(191)
-#  path_new              :string(191)
-#  pull_requests_enabled :boolean          default(TRUE), not null
-#  stars_count           :integer          default(0)
-#  status                :string
-#  storages              :string(255)
-#  template_enabled      :boolean          default(FALSE), not null
-#  ticket_comment        :boolean          default(FALSE)
-#  tickets_enabled       :boolean          default(TRUE), not null
-#  tickets_tracker       :string(191)      default(NULL), not null
-#  type                  :string(64)
-#  visibility            :string(16)       default("public"), not null
-#  watches_count         :integer          default(0)
-#  wiki_enabled          :boolean          default(TRUE), not null
-#  created_at            :datetime
-#  updated_at            :datetime
-#  category_id           :integer          default(0)
-#  creator_id            :integer
-#  domain_id             :integer          default(1)
-#  lang_id               :integer          default(0)
-#  namespace_id          :integer
-#  parent_id             :integer          default(0), not null
-#  pool_repository_id    :bigint(8)
-#  root_id               :integer
-#  setting_template_id   :integer
-#  team_id               :integer          default(0), not null
-#  template_id           :integer
-#  tickets_tracker_id    :string(191)
+#  id                  :integer          not null, primary key
+#  bits                :integer          default(127), not null
+#  can_comment         :boolean          default(TRUE)
+#  can_hook            :boolean          default(FALSE)
+#  can_send_email      :boolean          default(TRUE)
+#  come_from           :string(191)
+#  default_branch      :string(191)
+#  description         :text
+#  disk_path           :string(540)
+#  forbid_force_push   :boolean          default(FALSE)
+#  forbid_force_sync   :boolean          default(FALSE)
+#  forks_count         :integer          default(0)
+#  homepage            :string(191)
+#  hook_password       :string(255)
+#  hook_result         :string(255)
+#  hook_url            :string(255)
+#  import_url          :string(191)      default("")
+#  lang_stats          :text
+#  last_activity_at    :datetime
+#  last_push_at        :datetime
+#  level               :integer          default(0)
+#  name                :string(191)
+#  name_new            :string(191)
+#  origin_url          :string(255)
+#  path                :string(191)
+#  path_new            :string(191)
+#  stars_count         :integer          default(0)
+#  status              :string
+#  storages            :string(255)
+#  ticket_comment      :boolean          default(FALSE)
+#  tickets_tracker     :string(191)      default(NULL), not null
+#  type                :string(64)
+#  visibility          :string(16)       default("public"), not null
+#  watches_count       :integer          default(0)
+#  created_at          :datetime
+#  updated_at          :datetime
+#  category_id         :integer          default(0)
+#  creator_id          :integer
+#  domain_id           :integer          default(1)
+#  lang_id             :integer          default(0)
+#  namespace_id        :integer
+#  parent_id           :integer          default(0), not null
+#  pool_repository_id  :bigint(8)
+#  root_id             :integer
+#  setting_template_id :integer
+#  team_id             :integer          default(0), not null
+#  template_id         :integer
+#  tickets_tracker_id  :string(191)
 #
 # Indexes
 #
