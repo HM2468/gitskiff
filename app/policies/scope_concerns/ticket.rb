@@ -5,7 +5,8 @@ module ScopeConcerns
       def resolve_tickets
         team_tickets = @team.tickets
         return team_tickets if member_role && member_role.global_read_ticket?
-        team_tickets
+        return ::Ticket.none unless member_role && member_role.read_ticket?
+        team_tickets.where(repo_id: resolve_repo_ids)
       end
 
       def resolve_my_tickets

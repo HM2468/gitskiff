@@ -66,6 +66,10 @@ class ApplicationPolicy
     false
   end
 
+  def create_team!
+    true
+  end
+
   def method_missing(method_name, *args)
     if method_name.to_s.end_with?('?')
       force_method = method_name.to_s.sub(/\?$/, '!')
