@@ -624,18 +624,6 @@ class Repo < ActiveRecord::Base
     visibility_internal? || visibility_private?
   end
 
-  def pro_contest?
-    ![ 'gitosc', 'github', 'csdn' ].include?(come_from)
-  end
-
-  def from_github?
-    self.come_from == 'github'
-  end
-
-  def from_sync_group?
-    self.come_from == 'sync-org-repos'
-  end
-
   def user_star(user)
     return nil if !user.is_a?(User)
     Star.find_by(creator_id: user.id, repo_id: self.id)
@@ -729,10 +717,6 @@ class Repo < ActiveRecord::Base
 
   def language
     RepoTag.find_by(id: lang_id)
-  end
-
-  def android_repo?
-    language.try(:name) == 'Android'
   end
 
   def keywords
