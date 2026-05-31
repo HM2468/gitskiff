@@ -235,6 +235,7 @@ module Gitskiff
     config.middleware.delete Rack::ConditionalGet
     config.exceptions_app = self.routes
     config.paths['config/routes.rb'] = [ 'config/routes.rb' ]
+    config.paths['db/migrate'] << 'db/migrate_new'
     config.action_view.sanitized_allowed_attributes = %w[id class checked disabled type target]
     config.action_view.sanitized_allowed_tags = %w[table input tr td th s strike]
 
