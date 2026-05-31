@@ -157,7 +157,6 @@ class Repo < ActiveRecord::Base
   has_many :repo_milestone_refs
   has_many :milestones, through: :repo_milestone_refs
   has_many :notes, dependent: :destroy
-  has_many :snippets, dependent: :destroy
   has_many :hooks, dependent: :delete_all, class_name: 'RepoHook'
   has_many :protected_branches, dependent: :destroy
   has_many :really_protected_branches, -> { really_protected }, class_name: :ProtectedBranch
