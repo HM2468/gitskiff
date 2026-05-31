@@ -41,14 +41,7 @@ module Repos
 
         gollum_wiki.update_file(current_user, file_path, new_content, previous_path:, message: commit_message.presence)
 
-        wiki_page = gollum_wiki.get_wiki_page(file_path)
-        if wiki_page.present?
-          wiki_node.wiki_node_versions.create(
-            sha: wiki_page.version_id, description: wiki_page.message,
-            creator_id: current_user.id, commit_at: wiki_page.created_at
-          )
-        end
-        wiki_page
+        gollum_wiki.get_wiki_page(file_path)
       end
 
       def create_file(title, parent, content: nil)
