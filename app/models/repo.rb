@@ -118,16 +118,19 @@ class Repo < ActiveRecord::Base
   USE_TEAM_TEMPLATE = '1'
   USE_REPO_TEMPLATE = '2'
 
-  bitfield :bits, 2 ** 0 => :merge_enabled,
-                  2 ** 1 => :squash_enabled,
-                  2 ** 2 => :rebase_enabled,
-                  2 ** 3 => :fork_enabled,
-                  2 ** 4 => :pr_enabled,
-                  2 ** 5 => :wiki_enabled,
-                  2 ** 6 => :issue_enabled,
-                  2 ** 7 => :template_enabled,
-                  2 ** 8 => :use_team_template,
-                  2 ** 9 => :use_repo_template
+  bitfield :bits, 2 ** 0  => :merge_enabled,
+                  2 ** 1  => :squash_enabled,
+                  2 ** 2  => :rebase_enabled,
+                  2 ** 3  => :fork_enabled,
+                  2 ** 4  => :pr_enabled,
+                  2 ** 5  => :wiki_enabled,
+                  2 ** 6  => :issue_enabled,
+                  2 ** 7  => :template_enabled,
+                  2 ** 8  => :use_team_template,
+                  2 ** 9  => :use_repo_template,
+                  2 ** 10 => :can_comment,
+                  2 ** 11 => :can_send_email,
+                  2 ** 12 => :can_hook
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
@@ -242,7 +245,6 @@ class Repo < ActiveRecord::Base
 
   before_validation :sync_name_new, if: :name_changed?
   before_validation :sync_path_new, if: :path_changed?
-  before_save :on_repo_before_save
   after_create :on_repo_after_create
   after_update :on_repo_after_update
   after_destroy :on_repo_after_destroy
@@ -752,9 +754,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def can_send_email?
-    can_send_email
-  end
 
   def search_code_commits_record(commits)
     return if !self.visibility_public? || self.fork?
