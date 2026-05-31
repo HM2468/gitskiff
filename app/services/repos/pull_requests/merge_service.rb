@@ -11,7 +11,7 @@ module Repos
     #   result = Repos::PullRequests::MergeService.new(repo, current_user, params).call(pull_request)
     #   result.success?  # => true
     #   result.error?    # => true + result.message for failure reason
-    class MergeService < Service::Base
+    class MergeService < Service::RepoBase
       READONLY_ITEMS_DISPLAY_LIMIT = 100
 
       attr_reader :readonly_items

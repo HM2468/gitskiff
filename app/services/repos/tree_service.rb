@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class TreeService < Service::Base
+  class TreeService < Service::RepoBase
     include ExtractsPath
     include MarkupHelper
     include BlobHelper
@@ -20,7 +20,7 @@ module Repos
       folders, files, submodules = tree.groups_entries
       recent_commit = repository.last_commit_for_path(commit.id, tree.path)
 
-      success(
+      success(payload: {
         ref:             @ref,
         path:            @path,
         add_readme_tip:  !(tree.readme || tree.up_dir?),
@@ -34,7 +34,7 @@ module Repos
           folders:    folders.map    { |t|   serialize_folder(t) },
           files:      files.map      { |b|   serialize_file(b) }
         }
-      )
+      })
     end
 
     private

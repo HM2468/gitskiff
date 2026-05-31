@@ -7,7 +7,7 @@ module Repos
     # Usage:
     #   result = Repos::PullRequests::ToggleDraftService.new(repo, current_user, {}, pull_request).call(draft: true)
     #   result  # => true (success) / false (failure)
-    class ToggleDraftService < Service::Base
+    class ToggleDraftService < Service::RepoBase
       def initialize(repo, current_user, params, pull_request)
         super(repo, current_user, params)
         @pull_request = pull_request

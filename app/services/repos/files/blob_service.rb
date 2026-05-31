@@ -8,7 +8,7 @@ module Repos
     #   result = Repos::Files::BlobService.new(repo, current_user, path_with_ref).call
     #   result[:status] == :success
     #   result[:data]   # => Gitaly blob object
-    class BlobService < Service::Base
+    class BlobService < Service::RepoBase
       include ExtractsPath
 
       def initialize(repo, current_user, path_with_ref, options = {})

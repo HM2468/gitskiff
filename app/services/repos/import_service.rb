@@ -1,5 +1,5 @@
 module Repos
-  class ImportService < Service::Base
+  class ImportService < Service::RepoBase
     attr_accessor :repo, :current_user, :params
 
     def initialize(user, params, team = nil)

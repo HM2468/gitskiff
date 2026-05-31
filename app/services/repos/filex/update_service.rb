@@ -6,7 +6,7 @@ module Repos
     #
     # Usage:
     #   Repos::Filex::UpdateService.new(repo, current_user, params).call
-    class UpdateService < Service::Base
+    class UpdateService < Service::RepoBase
       private
 
       def create_commit!

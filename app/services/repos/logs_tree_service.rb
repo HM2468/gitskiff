@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class LogsTreeService < Service::Base
+  class LogsTreeService < Service::RepoBase
     include ExtractsPath
     include CommitSerializer
 
