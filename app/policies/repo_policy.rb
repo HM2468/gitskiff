@@ -108,22 +108,11 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def manage_readonly_pull_request!
-    if @repo.present?
-      return true unless @repo.readonly_pull_request?
-      RepoPolicy.new(@user, @repo).manage!
-    else
-      false
-    end
+    @repo.present? ? RepoPolicy.new(@user, @repo).manage! : false
   end
 
   def manage_readonly_ticket!
-    if @repo.present?
-      return true unless @repo.readonly_ticket?
-
-      RepoPolicy.new(@user, @repo).manage!
-    else
-      false
-    end
+    @repo.present? ? RepoPolicy.new(@user, @repo).manage! : false
   end
 
   def fork_repo!

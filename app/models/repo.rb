@@ -123,20 +123,16 @@ class Repo < ActiveRecord::Base
   USE_TEAM_TEMPLATE = '1'
   USE_REPO_TEMPLATE = '2'
 
-  bitfield :bits, 2 ** 0  => :merge_enabled,
-                  2 ** 1  => :squash_enabled,
-                  2 ** 2  => :rebase_enabled,
-                  2 ** 3  => :fork_enabled,
-                  2 ** 4  => :pr_enabled,
-                  2 ** 5  => :wiki_enabled,
-                  2 ** 6  => :issue_enabled,
-                  2 ** 7  => :template_enabled,
-                  2 ** 8  => :use_team_template,
-                  2 ** 9  => :use_repo_template,
-                  2 ** 10 => :visible,
-                  2 ** 11 => :reviewing,
-                  2 ** 12 => :readonly_ticket,
-                  2 ** 13 => :readonly_pull_request
+  bitfield :bits, 2 ** 0 => :merge_enabled,
+                  2 ** 1 => :squash_enabled,
+                  2 ** 2 => :rebase_enabled,
+                  2 ** 3 => :fork_enabled,
+                  2 ** 4 => :pr_enabled,
+                  2 ** 5 => :wiki_enabled,
+                  2 ** 6 => :issue_enabled,
+                  2 ** 7 => :template_enabled,
+                  2 ** 8 => :use_team_template,
+                  2 ** 9 => :use_repo_template
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
@@ -157,7 +153,6 @@ class Repo < ActiveRecord::Base
 
   # service
   has_many :services, -> { where({ service: true }) }, class_name: 'WebHook'
-  has_one :repo_public_application, dependent: :destroy
   has_one :wiki_info, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
@@ -502,18 +497,6 @@ class Repo < ActiveRecord::Base
     ENV.fetch('REPO_CONCURRENCY_QUOTA', 5).to_i
   end
 
-  def send_public_application(creator)
-    @repo_public_application = RepoPublicApplication.find_by(repo_id: id)
-    @repo_public_application.blank? ? RepoPublicApplication.create(repo_id: id, namespace_id:, creator_id: creator.id) : @repo_public_application
-  end
-
-  def public_audit_passed?
-    self.visible?
-  end
-
-  def public_rejected?
-    self.repo_public_application&.rejected?
-  end
 
   def open_application?
     !!self.repo_info.try(:open_application)

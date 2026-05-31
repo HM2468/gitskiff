@@ -38,15 +38,6 @@ module Repos
 
         params[:language] = params[:repo].delete(:lang_id) if params[:repo][:lang_id].present?
 
-        if params[:repo][:readonly_pull_request].present?
-          repo.readonly_pull_request = params[:repo][:readonly_pull_request] == '1'
-          params[:repo].delete(:readonly_pull_request)
-        end
-
-        if params[:repo][:readonly_ticket].present?
-          repo.readonly_ticket = params[:repo][:readonly_ticket] == '1'
-          params[:repo].delete(:readonly_ticket)
-        end
 
         team = repo.team
         if team

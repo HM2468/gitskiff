@@ -108,8 +108,7 @@ module GitApi
       return { result: STATUS_INTERNAL_ERROR, message: 'The format of the error message is incorrect' } unless err_msg.length == 2
       {
         result: err_msg[1],
-        message: err_msg[0],
-        is_visible: subject&.visible?
+        message: err_msg[0]
       }
     end
 
@@ -122,8 +121,7 @@ module GitApi
         rid: subject.id,
         address: rime_address,
         path: full_path,
-        is_public: subject.visibility_public?,
-        is_visible: subject.visible?
+        is_public: subject.visibility_public?
       }
     end
   end
