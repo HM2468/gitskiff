@@ -170,7 +170,7 @@ module RepoBranches
 
   def set_forbid_force_push
     return unless forbid_force_push
-    return update_column(:forbid_force_push, false) unless is_paid_team_repo?
+    return (self.forbid_force_push = false; update_column(:bits, bits)) unless is_paid_team_repo?
     entries = { 'receive.denyNonFastForwards' => forbid_force_push }
     repository.set_config(entries)
   end

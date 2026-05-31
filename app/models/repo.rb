@@ -127,7 +127,9 @@ class Repo < ActiveRecord::Base
                   2 ** 9  => :use_repo_template,
                   2 ** 10 => :can_comment,
                   2 ** 11 => :can_send_email,
-                  2 ** 12 => :can_hook
+                  2 ** 12 => :can_hook,
+                  2 ** 13 => :forbid_force_push,
+                  2 ** 14 => :forbid_force_sync
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
