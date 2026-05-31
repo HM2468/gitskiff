@@ -26,7 +26,7 @@ module Repos
 
       @repo = Repo.new(params[:repo])
       @repo.come_from = params[:come_from] if params[:come_from].present?
-      @repo.model = params[:model] if params[:model].present?
+      @repo.branch_model = params[:model] if params[:model].present?
       invalid_namespace
       return @repo unless @repo.errors.empty?
       check_import

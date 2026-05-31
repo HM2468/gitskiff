@@ -110,7 +110,6 @@ class Repo < ActiveRecord::Base
   include RepoDeployKeys
   include RepoLifecycleCallbacks
 
-
   bitfield :bits, 2 ** 0  => :merge_enabled,
                   2 ** 1  => :squash_enabled,
                   2 ** 2  => :rebase_enabled,
@@ -127,10 +126,9 @@ class Repo < ActiveRecord::Base
                   2 ** 13 => :forbid_force_push,
                   2 ** 14 => :forbid_force_sync
 
-  attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
-  attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
-  attr_accessor :destroyed_without
-  attr_accessor :model, :new_way
+  attr_accessor :watched, :relation, :namespace_path, :operator, :request, :action,
+                :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
+                :destroyed_without, :branch_model
 
   # Relations
   belongs_to :creator, foreign_key: 'creator_id', class_name: 'User'
@@ -218,7 +216,6 @@ class Repo < ActiveRecord::Base
             if: -> { name_changed? || namespace_id_changed? || new_record? }
   validates :path, presence: true
   validates :tickets_tracker_id, length: { maximum: 255 }
-
   validates_uniqueness_of :name, scope: :namespace_id, if: -> { name_changed? || namespace_id_changed? }
   validates_uniqueness_of :path, scope: :namespace_id, if: -> { path_changed? || namespace_id_changed? }
   validates :import_url, allow_blank: true,
@@ -280,7 +277,6 @@ class Repo < ActiveRecord::Base
   scope :belong_to_team, -> { where('team_id != 0') }
   scope :without_team, -> { where(team_id: 0) }
   scope :in_team, ->(team_id) { where(team_id:) }
-
   scope :started, -> { where(status: START) }
   scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
   scope :explore_topic_repo, ->(ident) { joins(:repo_labels).uniq.where(repo_labels: { ident: }) }
