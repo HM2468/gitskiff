@@ -18,7 +18,6 @@ class WikiSpace < ApplicationRecord
   belongs_to :repo
   belongs_to :team
   belongs_to :creator,  class_name: 'User', foreign_key: :creator_id, optional: true
-  belongs_to :category, class_name: 'WikiGroup',  foreign_key: :category_id, optional: true
 
   has_one  :wiki_entry, -> { where(entry_type: 'WikiSpace') }, foreign_key: :target_id,
            class_name: 'WikiEntry', primary_key: :id
