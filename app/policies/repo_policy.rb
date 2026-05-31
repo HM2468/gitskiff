@@ -31,7 +31,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     read = -> { repo_reporter? || repo_admin? }
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).read_repo!(@repo.visibility) { read.call }
     else
       read.call
@@ -61,7 +61,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).setting_repo! { destroy_access.call }
     else
       destroy_access.call
@@ -76,7 +76,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).admin_repo!(@repo.visibility) { admin.call }
     else
       admin.call
@@ -93,7 +93,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     download = -> { repo_admin? || repo_viewer? }
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).pull_repo!(@repo.visibility) { download.call }
     else
       download.call
@@ -124,7 +124,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     is_can_fork = -> { repo_admin? || repo_developer? }
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).fork_repo!(@repo.visibility) { is_can_fork.call }
     else
       is_can_fork.call
@@ -137,7 +137,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).setting_repo!(@repo.visibility) { is_can_release.call }
     else
       is_can_release.call
@@ -151,7 +151,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).destroy_repo! do
         return true if repo_admin? || repo_creator?
         block_given? ? yield : false
@@ -186,7 +186,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present? && @team.try(:type) == 'Team'
+    if team_namespace?
       Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_developer? || repo_admin? }
     else
       repo_developer? || repo_admin?
@@ -200,7 +200,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_master? || repo_admin? }
     else
       repo_master? || repo_admin?
@@ -222,7 +222,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).open_source_repo! { repo_admin? }
     else
       repo_admin?
@@ -235,7 +235,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).read_repo!(@repo.visibility) { repo_reporter? || repo_admin? }
     else
       repo_reporter? || repo_admin?
@@ -248,7 +248,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if team_namespace?
       Pundit.policy(@user, @team).global_setting_repo! { repo_reporter? || repo_admin? }
     else
       repo_reporter? || repo_admin?
@@ -302,7 +302,7 @@ class RepoPolicy < ApplicationPolicy
   def base_setting!
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-    if @team.present?
+    if team_namespace?
       TeamPolicy.new(@user, @team).setting_repo! { repo_master? || repo_admin? }
     else
       repo_master? || repo_admin?
@@ -330,4 +330,11 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def whitelist_ip!;end
+
+  # True only when @team is an actual Team namespace (not a personal Namespace).
+  # Personal namespaces have type=nil; delegating to TeamPolicy on them causes
+  # NamespacePolicy#method_missing to return false for every permission check.
+  def team_namespace?
+    @team.present? && @team.try(:type) == 'Team'
+  end
 end
