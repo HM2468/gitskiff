@@ -9,8 +9,8 @@ class RepoPolicy < ApplicationPolicy
 
   def initialize(user, repo)
     super
-    @user       = user
-    @repo    = repo
+    @user = user
+    @repo = repo
     @team = repo.namespace if repo.try(:in_team?)
   end
 
@@ -30,19 +30,11 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    read = -> { repo_reporter? || repo_admin? }
-    if team_namespace?
-      Pundit.policy(@user, @team).read_repo!(@repo.visibility) { read.call }
-    else
-      read.call
-    end
+    team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
 
   alias :read_repo! :read!
-
   alias :read_note! :read!
-  # alias :write_note! :read!
-  # alias :create_note! :read!
 
   def create_note!
     return false unless @user.kind_of?(User)
@@ -52,20 +44,12 @@ class RepoPolicy < ApplicationPolicy
   alias :write_note! :create_note!
 
   def destroy_note!
-    destroy_access = -> {
-      return true if repo_admin? || repo_master?
-
-      block_given? ? yield : false
-    }
+    destroy_access = -> { (repo_admin? || repo_master?) || (block_given? ? yield : false) }
     return true if @repo.visibility_public? && destroy_access.call
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).setting_repo! { destroy_access.call }
-    else
-      destroy_access.call
-    end
+    team_gate!(:setting_repo!) { destroy_access.call }
   end
 
   alias :delete_note! :destroy_note!
@@ -76,11 +60,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).admin_repo!(@repo.visibility) { admin.call }
-    else
-      admin.call
-    end
+    team_gate!(:admin_repo!, @repo.visibility) { admin.call }
   end
 
   alias :admin_repo! :admin!
@@ -92,19 +72,13 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    download = -> { repo_admin? || repo_viewer? }
-    if team_namespace?
-      Pundit.policy(@user, @team).pull_repo!(@repo.visibility) { download.call }
-    else
-      download.call
-    end
+    team_gate!(:pull_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
   end
 
   def manage!
     whitelist_ip!
 
-    return true if repo_admin? || repo_master?
-    false
+    repo_admin? || repo_master?
   end
 
   def manage_readonly_pull_request!
@@ -123,12 +97,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    is_can_fork = -> { repo_admin? || repo_developer? }
-    if team_namespace?
-      Pundit.policy(@user, @team).fork_repo!(@repo.visibility) { is_can_fork.call }
-    else
-      is_can_fork.call
-    end
+    team_gate!(:fork_repo!, @repo.visibility) { repo_admin? || repo_developer? }
   end
 
   def release_update!
@@ -137,11 +106,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).setting_repo!(@repo.visibility) { is_can_release.call }
-    else
-      is_can_release.call
-    end
+    team_gate!(:setting_repo!, @repo.visibility) { is_can_release.call }
   end
 
   alias :write_release! :release_update!
@@ -163,8 +128,7 @@ class RepoPolicy < ApplicationPolicy
   end
 
   alias :remove_repo! :destroy!
-  # alias :change_namespace! :destroy!
-  # alias :rename_repo! :destroy!
+
   def rename_repo!
     repo_block!
     destroy!
@@ -178,7 +142,7 @@ class RepoPolicy < ApplicationPolicy
     base_setting!
   end
 
-  alias :admin_doc! :setting!
+  alias :admin_doc!         :setting!
   alias :admin_team_member! :setting!
 
   def push_code!
@@ -186,11 +150,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_developer? || repo_admin? }
-    else
-      repo_developer? || repo_admin?
-    end
+    team_gate!(:push_repo!, @repo.visibility) { repo_developer? || repo_admin? }
   end
 
   alias :scan_code! :push_code!
@@ -200,18 +160,10 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_master? || repo_admin? }
-    else
-      repo_master? || repo_admin?
-    end
+    team_gate!(:push_repo!, @repo.visibility) { repo_master? || repo_admin? }
   end
 
   def open_source!
-    # if @repo.visibility_public? && @repo.fork? && @repo.root && @repo.root.in_team?
-    #   raise Pundit::ModifyEntForkRepoPublicProperty.new('Changing the open source attribute of the Fork repository of the team repository is prohibited.')
-    # end
-
     if @repo.visibility_public? && !@repo.allow_change_private?('private')
       raise Pundit::RepoMembersOverFlow.new(('The current repository members have exceeded the limit. The maximum number of collaborators for this repository is %{limit_count}.' % { limit_count: @repo.member_limit_count }))
     end
@@ -222,11 +174,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).open_source_repo! { repo_admin? }
-    else
-      repo_admin?
-    end
+    team_gate!(:open_source_repo!, nil) { repo_admin? }
   end
 
   def read_team_member!
@@ -235,11 +183,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).read_repo!(@repo.visibility) { repo_reporter? || repo_admin? }
-    else
-      repo_reporter? || repo_admin?
-    end
+    team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
 
   def is_team_member!
@@ -248,11 +192,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if team_namespace?
-      Pundit.policy(@user, @team).global_setting_repo! { repo_reporter? || repo_admin? }
-    else
-      repo_reporter? || repo_admin?
-    end
+    team_gate!(:global_setting_repo!, nil) { repo_reporter? || repo_admin? }
   end
 
   def create_branch!
@@ -260,6 +200,32 @@ class RepoPolicy < ApplicationPolicy
   end
 
   protected
+
+  # Delegates permission to TeamPolicy when the repo lives in a team namespace;
+  # otherwise evaluates the block directly. This removes the repeated
+  # `if team_namespace? … else … end` pattern from every permission method.
+  #
+  # Pass visibility explicitly when the team method accepts it; omit or pass
+  # nil to call the team method with no positional argument (e.g. open_source_repo!).
+  #
+  # Usage:
+  #   team_gate!(:read_repo!, @repo.visibility) { repo_reporter? }
+  #   team_gate!(:push_repo!, @repo.visibility) { repo_developer? }
+  #   team_gate!(:open_source_repo!)            { repo_admin? }
+  def team_gate!(team_method, visibility = :_default, &local_check)
+    if team_namespace?
+      policy = Pundit.policy(@user, @team)
+      if visibility == :_default
+        policy.public_send(team_method, @repo.visibility, &local_check)
+      elsif visibility.nil?
+        policy.public_send(team_method, &local_check)
+      else
+        policy.public_send(team_method, visibility, &local_check)
+      end
+    else
+      local_check.call
+    end
+  end
 
   def in_fetch
     @in_fetch ||= (!@repo.import_url.blank? || @repo.fork?) && @repo.in_fetch || wait_fork
@@ -302,11 +268,7 @@ class RepoPolicy < ApplicationPolicy
   def base_setting!
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-    if team_namespace?
-      TeamPolicy.new(@user, @team).setting_repo! { repo_master? || repo_admin? }
-    else
-      repo_master? || repo_admin?
-    end
+    team_gate!(:setting_repo!) { repo_master? || repo_admin? }
   end
 
   def pro_contest?
@@ -329,7 +291,7 @@ class RepoPolicy < ApplicationPolicy
       @user.get_access(@repo) < UsersRepo::MASTER
   end
 
-  def whitelist_ip!;end
+  def whitelist_ip!; end
 
   # True only when @team is an actual Team namespace (not a personal Namespace).
   # Personal namespaces have type=nil; delegating to TeamPolicy on them causes

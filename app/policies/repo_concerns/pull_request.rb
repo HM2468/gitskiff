@@ -6,85 +6,39 @@ module RepoConcerns
         return true if @repo.visibility_public?
         return true if pro_contest?
 
-        read_access = -> {
-          return true if repo_reporter? || is_owner!
-          return false unless repo_reporter?
-
-          block_given? ? yield : false
-        }
-        if @team.present?
-          Pundit.policy(@user, @team).read_pull_request!(@repo.visibility) { read_access.call }
-        else
-          read_access.call
-        end
+        team_gate!(:read_pull_request!, @repo.visibility) { repo_reporter? || is_owner! }
       end
 
       def update_pull_request!
-        update_access = -> {
-          return true if repo_master? || is_owner!
+        return true if @repo.visibility_public? && (repo_master? || is_owner!)
 
-          block_given? ? yield : false
-        }
-        return true if @repo.visibility_public? && update_access.call
-
-        if @team.present?
-          Pundit.policy(@user, @team).update_pull_request!(@repo.visibility) { update_access.call }
-        else
-          update_access.call
-        end
+        team_gate!(:modify_pull_request!, @repo.visibility) { repo_master? || is_owner! }
       end
-      alias :modify_pull_request! :update_pull_request!
 
+      alias :modify_pull_request! :update_pull_request!
 
       def create_pull_request!(can_create = repo_developer?)
         return false if @user.blank?
-        return true if repo.visibility_public?
+        return true if @repo.visibility_public?
         return true if pro_contest?
 
-        create_access = -> {
-          return true if @repo.visibility_public? && @user.is_a?(User)
-          return true if is_owner? || can_create
-
-          block_given? ? yield : false
-        }
-        if @team.present?
-          Pundit.policy(@user, @team).create_pull_request!(@repo.visibility) { create_access.call }
-        else
-          create_access.call
-        end
+        team_gate!(:create_pull_request!, @repo.visibility) { is_owner? || can_create }
       end
+
       alias :write_pull_request! :create_pull_request!
 
       def merge_pull_request!
-        merge_access = -> {
-          return true if repo_developer?
-          return false unless repo_reporter?
+        return true if @repo.visibility_public? && repo_developer?
 
-          block_given? ? yield : false
-        }
-        return true if @repo.visibility_public? && merge_access.call
-
-        if @team.present?
-          Pundit.policy(@user, @team).merge_pull_request! { merge_access.call }
-        else
-          merge_access.call
-        end
+        team_gate!(:merge_pull_request!) { repo_developer? }
       end
+
       alias :accept_pr! :merge_pull_request!
 
       def close_pull_request!
-        access = -> {
-          return true if repo_master? || repo_admin?
+        return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-          block_given? ? yield : false
-        }
-        return true if @repo.visibility_public? && access.call
-
-        if @team.present?
-          Pundit.policy(@user, @team).close_pull_request!(@repo.visibility) { access.call }
-        else
-          access.call
-        end
+        team_gate!(:close_pull_request!, @repo.visibility) { repo_master? || repo_admin? }
       end
     end
   end
