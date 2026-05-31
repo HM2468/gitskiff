@@ -78,8 +78,8 @@ module UserHelper
     key = "#{user.id}_#{type}_followers_starred_following_watched"
     Rails.cache.fetch(key, expires_in: 1.day) do
       {
-        followers: user.followers_ref.self_active.count,
-        following: user.following_ref.user_active.count + user.following_ref.left_join_namespace.count,
+        followers: 0,
+        following: 0,
         starred: stared_repos.count,
         watched: watched_repos.count
       }

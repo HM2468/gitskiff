@@ -156,10 +156,6 @@ class User < ActiveRecord::Base
   has_many :repo_label_refs
   has_many :repo_labels,     through: :repo_label_refs
 
-  has_many :followers_ref,  as: :follow,      class_name: 'Follow',    dependent: :delete_all
-  has_many :following_ref,  dependent: :destroy, class_name: 'Follow', foreign_key: 'self_id', inverse_of: :self
-  has_many :following,      through: :following_ref, source: :follow,  source_type: 'User'
-  has_many :followers,      through: :followers_ref, class_name: 'User', source: :self
 
   has_many :watches,           dependent: :delete_all, class_name: 'Watch',      foreign_key: 'self_id'
   has_many :reactions,         dependent: :destroy
@@ -615,24 +611,6 @@ class User < ActiveRecord::Base
     @access[key] = access.to_i
   end
 
-  def follow(object)
-    ref = following_ref.find_or_initialize_by(follow: object)
-    return ref if ref.persisted?
-    ref.save
-    ref
-  end
-
-  def unfollow(object)
-    following_ref.find_by(follow_id: object.id, follow_type: object.class.base_class.name)&.destroy
-  end
-
-  def following?(object)
-    following_ref.exists?(follow_id: object, follow_type: object.class.base_class.name)
-  end
-
-  def following_refs_for(objects)
-    following_ref.where(follow_id: objects)
-  end
 
   def manage_deploy_key?(key)
     return false if key.blank? || key.system?

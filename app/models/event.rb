@@ -171,35 +171,6 @@ class Event < ActiveRecord::Base
                  .pluck(:id)
       end
 
-      ids << where(public: true)
-               .where.not(action: SYNCED)
-               .joins('INNER JOIN "follows" ON "events"."author_id" = "follows"."follow_id"')
-               .where("\"follows\".\"self_id\" = #{user_id} AND \"follows\".\"follow_type\" = 'User'")
-               .where(received_cond)
-               .where(prev_id_cond)
-               .order('events.id DESC')
-               .limit(limit)
-               .pluck(:id)
-
-      ids << where(target_type: 'Follow')
-               .joins("INNER JOIN \"follows\" ON \"follows\".\"id\" = \"events\".\"target_id\" AND \"follows\".follow_id = #{user_id}")
-               .where(received_cond)
-               .where(prev_id_cond)
-               .order('events.id DESC')
-               .limit(limit)
-               .pluck(:id)
-
-      ids << where(public: true)
-               .where.not(action: SYNCED)
-               .joins('INNER JOIN "repos" ON "repos"."id" = "events"."repo_id"')
-               .joins('INNER JOIN "follows" ON "repos"."namespace_id" = "follows"."follow_id"')
-               .where("\"follows\".\"self_id\" = #{user_id} AND \"follows\".\"follow_type\" = 'Namespace'")
-               .where(received_cond)
-               .where(prev_id_cond)
-               .order('events.id DESC')
-               .distinct
-               .limit(limit)
-               .pluck(:id)
 
       ids << where(public: true)
                .where.not(action: SYNCED)

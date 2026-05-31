@@ -174,14 +174,14 @@ module EventPresentable
 
   # Target type predicates
 
-  %w[repo note milestone ticket pull_request user project follow].each do |t|
+  %w[repo note milestone ticket pull_request user project].each do |t|
     define_method "#{t}?" do
       self.target_type == t.camelcase
     end
   end
 
   def valid_target?
-    (repo? || ticket? || pull_request? || note? || milestone? || user? || project? || follow?) && !!target
+    (repo? || ticket? || pull_request? || note? || milestone? || user? || project?) && !!target
   end
 
   # Target accessors

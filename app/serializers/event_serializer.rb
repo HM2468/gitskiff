@@ -64,12 +64,6 @@ class EventSerializer
         I18n.t('home.dashboard.feed.commented')
       end
 
-    when 'follow'
-      follow_target = event_action[:target_follow]
-      name = follow_target && (follow_target[:name].presence || follow_target[:username])
-      name ? "#{I18n.t('home.dashboard.feed.followed')} <strong>#{name}</strong>"
-           : I18n.t('home.dashboard.feed.followed')
-
     else
       verb         = I18n.t("home.dashboard.feed.action_verb.#{action_key}", default: action_key.humanize.downcase)
       target_label = I18n.t("home.dashboard.feed.target_label.#{type}", default: type.humanize.downcase)
@@ -87,8 +81,6 @@ class EventSerializer
       serialize_ticket_event(event)
     elsif event.pull_request?
       serialize_pull_request_event(event)
-    elsif event.follow?
-      serialize_follow_event(event)
     else
       serialize_repo_event(event)
     end
@@ -138,15 +130,6 @@ class EventSerializer
       type:         'pull_request',
       target:       serialize_target(event),
       pull_request: pr ? serialize_pr_target(pr) : nil
-    }
-  end
-
-  def serialize_follow_event(event)
-    follow_target = event.target&.follow
-    {
-      type:          'follow',
-      followed:      event.followed?,
-      target_follow: follow_target ? serialize_follow_target(follow_target) : nil
     }
   end
 
