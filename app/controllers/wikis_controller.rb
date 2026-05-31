@@ -81,9 +81,15 @@ class WikisController < RepoResourceController
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id
   def page
-    @rendered = helpers.render_wiki_content(@wiki_node)
+    wiki_page = @wiki_space.wiki.get_wiki_page(
+      @wiki_node.git_path,
+      sha:  params[:version_id].presence || Gitskiff::Wiki::BRANCH,
+      type: @wiki_node.file? ? :blob : :tree
+    )
+    @rendered = wiki_page ? helpers.render_wiki_content(wiki_page) : ''
+
     service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
-                params.merge(extname: @wiki_node.extname.presence || '.md'))
+                params.merge(sort_id: @wiki_node.id, extname: @wiki_node.extname.presence || '.md'))
     commits, = service.history(limit: 1000, offset: 0)
     @revision_count = commits.size
   rescue Repos::Wikis::ValidationError

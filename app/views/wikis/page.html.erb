@@ -9,26 +9,26 @@
       <%# Page header %>
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
         <div>
-          <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_sort.name %></h1>
+          <h1 class="text-2xl font-semibold text-gray-900"><%= @wiki_node.name %></h1>
           <p class="mt-1 text-xs text-gray-400">
-            <% if @wiki_sort.editor.present? %>
-              <%= @wiki_sort.editor.name %>
+            <% if @wiki_node.editor.present? %>
+              <%= @wiki_node.editor.name %>
             <% end %>
             <%= t('wikis.page.edited_this_page') %>
-            <% if @wiki_sort.last_edit_time.present? %>
-              <%= t('wikis.page.on_date', date: @wiki_sort.last_edit_time.strftime('%b %-d')) %>
+            <% if @wiki_node.last_updated_at.present? %>
+              <%= t('wikis.page.on_date', date: @wiki_node.last_updated_at.strftime('%b %-d')) %>
             <% end %>
             &middot;
-            <%= link_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+            <%= link_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
                   class: 'text-[#0969da] hover:underline' do %>
               <%= t('wikis.page.revisions', count: @revision_count) %>
             <% end %>
           </p>
         </div>
 
-        <% if @wiki_info.can?(:write, current_user) %>
+        <% if @wiki_space.can?(:write, current_user) %>
           <div class="flex items-center gap-1 ml-4 flex-shrink-0">
-            <%= link_to repo_wiki_edit_path(params[:owner], params[:repo_path], @wiki_sort.id),
+            <%= link_to repo_wiki_edit_path(params[:owner], params[:repo_path], @wiki_node.id),
                   class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
               <%= remix_icon(:edit, extra_class: 'text-sm') %>
               <span class="tooltip-tip"><%= t('wikis.page.edit') %></span>
@@ -43,7 +43,7 @@
               <%= render 'shared/second_confirm',
                     title:          t('wikis.page.delete_title'),
                     message:        t('wikis.page.confirm_delete'),
-                    confirm_url:    repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                    confirm_url:    repo_wiki_delete_page_path(params[:owner], params[:repo_path], @wiki_node.id),
                     confirm_method: :delete %>
             </div>
           </div>
