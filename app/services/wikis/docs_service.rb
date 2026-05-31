@@ -93,7 +93,7 @@ module Wikis
 
         begin
           wiki.multi_action(current_user, message: 'upload file from team', actions:)
-        rescue Wiki::CouldNotCreateWikiError => ex
+        rescue Gitskiff::Wiki::CouldNotCreateWikiError => ex
           error_messages << "#{('%{doc_path} imported failed %{ex_message}' % { doc_path:, ex_message: ex.message })}"
         rescue => ex
           Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{ex.message}\n#{ex.backtrace.join("\n")}"

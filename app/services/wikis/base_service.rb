@@ -47,11 +47,11 @@ module Wikis
       if is_file.to_i == 1
         type = :blob
         ext = params[:extname].presence || '.md'
-        gollum_wiki.get_wiki_page("#{path}#{ext}", sha: version_id.presence || Wiki::BRANCH, type:) ||
-          gollum_wiki.get_wiki_page("#{path}.markdown", sha: version_id.presence || Wiki::BRANCH, type:)
+        gollum_wiki.get_wiki_page("#{path}#{ext}", sha: version_id.presence || Gitskiff::Wiki::BRANCH, type:) ||
+          gollum_wiki.get_wiki_page("#{path}.markdown", sha: version_id.presence || Gitskiff::Wiki::BRANCH, type:)
       else
         type = :tree
-        gollum_wiki.get_wiki_page(path, sha: version_id.presence || Wiki::BRANCH, type:)
+        gollum_wiki.get_wiki_page(path, sha: version_id.presence || Gitskiff::Wiki::BRANCH, type:)
       end
     end
 

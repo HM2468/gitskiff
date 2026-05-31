@@ -29,7 +29,7 @@ class WikiNode < ApplicationRecord
   def content(version: nil)
     page = wiki_space.wiki.get_wiki_page(
       git_path,
-      sha:  version || Wiki::BRANCH,
+      sha:  version || Gitskiff::Wiki::BRANCH,
       type: file? ? :blob : :tree
     )
     page&.content

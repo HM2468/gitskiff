@@ -338,7 +338,7 @@ module Wikis
         end
       end
 
-      WikiPage::EXTNAME
+      Gitskiff::WikiPage::EXTNAME
     end
   end
 end

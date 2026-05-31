@@ -52,7 +52,7 @@ module Wikis
       wiki_sort = get_sorts_by_id(sort_id)
       raise RepoActionError, 'File Not Found' if wiki_sort.blank?
 
-      extname = params[:extname].presence || WikiPage::EXTNAME
+      extname = params[:extname].presence || Gitskiff::WikiPage::EXTNAME
       new_title = new_title.presence || wiki_sort.name
       parent_path = Pathname.new(wiki_sort.parent_path)
 
@@ -74,7 +74,7 @@ module Wikis
         title = "#{FILE_EMPTY_NAME}(#{idx})"
       end
 
-      extname = params[:extname].presence || WikiPage::EXTNAME
+      extname = params[:extname].presence || Gitskiff::WikiPage::EXTNAME
       file_path = Pathname.new(parent.to_s).join(title + extname).to_s
       commit_message = params[:message].presence
 
@@ -101,7 +101,7 @@ module Wikis
     def get_empty_file_number(path)
       number = 1
 
-      tree = gollum_wiki.tree(Wiki::BRANCH, path)
+      tree = gollum_wiki.tree(Gitskiff::Wiki::BRANCH, path)
       return number if tree.nil?
 
       nums = []

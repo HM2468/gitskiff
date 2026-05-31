@@ -5,7 +5,7 @@ module Wikis
     def wikis(with_content = false)
       return { code: 200, msg: [] } if gollum_wiki.blank? || !gollum_wiki.exists? || !wiki_info.can?(:read, current_user)
 
-      @wiki_pages = gollum_wiki.pages(@params[:version_id].presence || Wiki::BRANCH)
+      @wiki_pages = gollum_wiki.pages(@params[:version_id].presence || Gitskiff::Wiki::BRANCH)
       return { code: 200, msg: [] } if @wiki_pages.blank?
 
       cache_wikis = Rails.cache.read(redis_key(with_content))

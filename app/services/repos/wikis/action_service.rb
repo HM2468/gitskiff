@@ -33,7 +33,7 @@ module Repos
         wiki_node = get_node_by_id(node_id)
         raise RepoActionError, 'File Not Found' if wiki_node.blank?
 
-        extname       = params[:extname].presence || WikiPage::EXTNAME
+        extname       = params[:extname].presence || Gitskiff::WikiPage::EXTNAME
         new_title     = new_title.presence || wiki_node.name
         parent_path   = Pathname.new(wiki_node.parent_path)
         file_path     = parent_path.join(new_title + extname).to_s
@@ -57,7 +57,7 @@ module Repos
           title = "#{FILE_EMPTY_NAME}(#{idx})"
         end
 
-        extname        = params[:extname].presence || WikiPage::EXTNAME
+        extname        = params[:extname].presence || Gitskiff::WikiPage::EXTNAME
         file_path      = Pathname.new(parent.to_s).join(title + extname).to_s
         commit_message = params[:message].presence
 
@@ -79,7 +79,7 @@ module Repos
 
       def get_empty_file_number(path)
         number = 1
-        tree   = gollum_wiki.tree(Wiki::BRANCH, path)
+        tree   = gollum_wiki.tree(Gitskiff::Wiki::BRANCH, path)
         return number if tree.nil?
 
         nums = []

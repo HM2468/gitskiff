@@ -40,7 +40,7 @@ class WikiSpace < ApplicationRecord
   # ── Gitaly wiki object ────────────────────────────────────────────────────────
 
   def wiki
-    @wiki ||= Wiki.new(self)
+    @wiki ||= Gitskiff::Wiki.new(self)
   end
 
   def create_doc(user = nil)

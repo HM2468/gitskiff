@@ -57,7 +57,7 @@ module Repos
         return false if path.blank?
 
         if gollum_wiki.reset_page(current_user, commit_id, path, content) == :update
-          file_path = Wiki.strip_extname(path)
+          file_path = Gitskiff::Wiki.strip_extname(path)
           WikiNode.create_by_path(file_path, @wiki_space.id)
         end
 

@@ -45,10 +45,10 @@ module Repos
         if is_file.to_i == 1
           type = :blob
           ext  = params[:extname].presence || '.md'
-          gollum_wiki.get_wiki_page("#{path}#{ext}", sha: version_id.presence || Wiki::BRANCH, type:) ||
-            gollum_wiki.get_wiki_page("#{path}.markdown", sha: version_id.presence || Wiki::BRANCH, type:)
+          gollum_wiki.get_wiki_page("#{path}#{ext}", sha: version_id.presence || Gitskiff::Wiki::BRANCH, type:) ||
+            gollum_wiki.get_wiki_page("#{path}.markdown", sha: version_id.presence || Gitskiff::Wiki::BRANCH, type:)
         else
-          gollum_wiki.get_wiki_page(path, sha: version_id.presence || Wiki::BRANCH, type: :tree)
+          gollum_wiki.get_wiki_page(path, sha: version_id.presence || Gitskiff::Wiki::BRANCH, type: :tree)
         end
       end
 
