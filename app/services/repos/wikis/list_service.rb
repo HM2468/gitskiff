@@ -41,7 +41,7 @@ module Repos
           }
         end
 
-        result = { code: 200, msg: insertion_sort(@wikis, :order), count: page_count }
+        result = { code: 200, msg: @wikis.sort_by { |w| w[:order].to_i }, count: page_count }
         Rails.cache.write(redis_key(with_content), result, expires_in: 3.days)
 
         stale_ids = old_node_ids.uniq - @new_node_ids.uniq

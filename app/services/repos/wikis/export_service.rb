@@ -115,7 +115,7 @@ module Repos
 
       def get_content(list, items, options = {})
         @get_content ||= ''
-        items = insertion_sort(items, :order)
+        items = items.sort_by { |w| w[:order].to_i }
         items.each do |item|
           h_level = item[:parent].to_s.split('/').length + 1
           @get_content << "<h#{h_level}>#{item[:name]}</h#{h_level}>\n"
