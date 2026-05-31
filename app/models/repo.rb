@@ -5,10 +5,7 @@
 # Table name: repos(Repositories)
 #
 #  id                  :integer          not null, primary key
-#  bits                :integer          default(127), not null
-#  can_comment         :boolean          default(TRUE)
-#  can_hook            :boolean          default(FALSE)
-#  can_send_email      :boolean          default(TRUE)
+#  bits                :integer          default(3199), not null
 #  come_from           :string(191)
 #  default_branch      :string(191)
 #  description         :text
