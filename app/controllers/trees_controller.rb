@@ -19,10 +19,10 @@ class TreesController < RepoResourceController
       return
     end
 
-    @tree = tree_result
+    @tree = tree_result.payload
     respond_to do |fmt|
       fmt.html
-      fmt.json { render json: tree_result }
+      fmt.json { render json: tree_result.payload }
     end
   end
 
@@ -37,8 +37,8 @@ class TreesController < RepoResourceController
       end
       return
     end
-    @tree = result
-    @summary = Repos::SummaryService.new(@repo, current_user, ref: result[:ref]).call
+    @tree = result.payload
+    @summary = Repos::SummaryService.new(@repo, current_user, ref: result.payload[:ref]).call
     respond_to do |fmt|
       fmt.html { render :show }
       fmt.json { render json: result }
@@ -103,7 +103,7 @@ class TreesController < RepoResourceController
       render json: {
         type:           'branches',
         default_branch:,
-        refs:           result[:branches].map { |b|
+        refs:           result.payload[:branches].map { |b|
           commit = b.commit
           {
             name:           b.name,
@@ -128,7 +128,7 @@ class TreesController < RepoResourceController
       return
     end
 
-    render json: RepoLogsTreeSerializer.new(result).as_json
+    render json: RepoLogsTreeSerializer.new(result.payload).as_json
   end
 
   private

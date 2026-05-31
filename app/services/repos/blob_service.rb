@@ -30,7 +30,7 @@ module Repos
                       commit ? repository.last_commit_for_path(commit.id, @path) : nil
                     end
 
-      success(
+      success(payload: {
         ref:         @ref,
         blob_id:     @blob_id,
         path:        @path || blob.name.to_s,
@@ -50,7 +50,7 @@ module Repos
         content:     render_content(blob),
         raw_content: (blob.data if blob.text? && !too_large?(blob)),
         language:    detect_language(blob)
-      )
+      })
     end
 
     private

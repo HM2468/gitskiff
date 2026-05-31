@@ -19,8 +19,8 @@
 
         <% [
           { field: :fork_enabled,           label: t('repos.settings.features.fork'),          hint: t('repos.settings.features.fork_hint') },
-          { field: :tickets_enabled,        label: t('repos.settings.features.issue'),         hint: t('repos.settings.features.issue_hint') },
-          { field: :pull_requests_enabled,  label: t('repos.settings.features.pull_requests'), hint: t('repos.settings.features.pull_requests_hint') },
+          { field: :issue_enabled,          label: t('repos.settings.features.issue'),         hint: t('repos.settings.features.issue_hint') },
+          { field: :pr_enabled,             label: t('repos.settings.features.pull_requests'), hint: t('repos.settings.features.pull_requests_hint') },
           { field: :wiki_enabled,           label: t('repos.settings.features.wiki'),          hint: t('repos.settings.features.wiki_hint') },
         ].each do |item| %>
           <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-feature-row>

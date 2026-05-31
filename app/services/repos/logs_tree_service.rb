@@ -23,8 +23,8 @@ module Repos
       tree_entries_count = tree.tree? ? tree.entries.count : 0
 
       if hide?(tree_entries_count, commit)
-        return success(path: @path, commit_count: 0, has_more: false,
-                       limit: LIMIT, logs_tree: {})
+        return success(payload: { path: @path, commit_count: 0, has_more: false,
+                                   limit: LIMIT, logs_tree: {} })
       end
 
       ensured_path = @path.empty? ? '' : File.join(@path, '')
@@ -46,13 +46,13 @@ module Repos
         }
       end
 
-      success(
+      success(payload: {
         path:         @path,
         commit_count: repository.commit_count_by_id(commit.id, { path: @path }),
         has_more:     tree_entries_count > (@offset + LIMIT),
         limit:        LIMIT,
         logs_tree:    logs
-      )
+      })
     end
 
     private
