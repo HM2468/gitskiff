@@ -186,7 +186,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if @team.present?
+    if @team.present? && @team.try(:type) == 'Team'
       Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_developer? || repo_admin? }
     else
       repo_developer? || repo_admin?

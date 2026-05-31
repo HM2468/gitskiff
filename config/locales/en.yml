@@ -112,6 +112,7 @@ en:
       welcome_title: Welcome to the %{repo} wiki!
       welcome_desc: Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.
       create_first_page: Create the first page
+      create_new_wiki: Create a new wiki
       pages_title: Pages
       new_page: New page
       no_pages: No pages yet.

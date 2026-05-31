@@ -94,7 +94,7 @@ class ApplicationPolicy
   private
 
   def user_block?
-    if @user.present? && @user.block?
+    if @user.present? && @user.blocked_user?
       raise Pundit::UserBlockedError.new('This user has been blocked or deactivated')
     else
       true

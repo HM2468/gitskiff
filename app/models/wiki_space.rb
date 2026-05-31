@@ -7,10 +7,6 @@
 #             space_path = "docs/{path}" (subdirectory prefix inside shared KB repo).
 #             Multiple WikiSpaces can share the same KnowledgeBase repo.
 class WikiSpace < ActiveRecord::Base
-  include Gitskiff::PathAdapter
-  include RepoUrl
-  include StoragesAndDiskPath
-
   WIKI_SUFFIX = '.team.wiki'
 
   attr_accessor :updated_by
@@ -47,12 +43,16 @@ class WikiSpace < ActiveRecord::Base
     wiki.init_repo(user || creator)
   end
 
-  def repository_prefix
-    StoragesAndDiskPath::WIKIS_REPOSITORY_PATH_PREFIX
+  def storages
+    repo.storages
   end
 
-  def storages
-    read_attribute(:storages).presence || repo.storages
+  def disk_path
+    repo.disk_path
+  end
+
+  def gl_repository
+    "wiki_space-#{id}"
   end
 
   # Root directory prefix for this space inside the wiki repo.
@@ -118,8 +118,10 @@ class WikiSpace < ActiveRecord::Base
         space_path: '',
         creator_id: creator_id || repo.creator_id
       )
-      entry = ws.send(:create_wiki_entry!, params)
-      entry.related_access_to(repo, WikiEntryPermission::AUTH_WRITE) if entry.present?
+      if ws.team.present?
+        entry = ws.send(:create_wiki_entry!, params)
+        entry.related_access_to(repo, WikiEntryPermission::AUTH_WRITE) if entry.present?
+      end
       ws
     rescue ActiveRecord::RecordNotUnique
       repo.wiki_space
