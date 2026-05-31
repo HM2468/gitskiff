@@ -3,11 +3,11 @@
 <div class="gs-page-container max-w-4xl">
   <div class="mb-6">
     <h1 class="text-xl font-semibold text-gray-900">
-      <%= t('wikis.edit.title', page: @wiki_sort.name) %>
+      <%= t('wikis.edit.title', page: @wiki_node.name) %>
     </h1>
   </div>
 
-  <%= form_with url: repo_wiki_update_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+  <%= form_with url: repo_wiki_update_page_path(params[:owner], params[:repo_path], @wiki_node.id),
                 method: :put,
                 data: { turbo: false } do |f| %>
 
@@ -17,13 +17,13 @@
       </div>
     <% end %>
 
-    <%= f.hidden_field :sort_id,        name: 'wiki[sort_id]',        value: @wiki_sort.id %>
-    <%= f.hidden_field :last_edit_time, name: 'wiki[last_edit_time]', value: @wiki_sort.last_edit_time&.iso8601 %>
+    <%= f.hidden_field :sort_id,        name: 'wiki[sort_id]',        value: @wiki_node.id %>
+    <%= f.hidden_field :last_edit_time, name: 'wiki[last_edit_time]', value: @wiki_node.last_updated_at&.iso8601 %>
 
     <div class="mb-4">
       <label class="form-label"><%= t('wikis.form.page_title') %></label>
       <%= f.text_field :new_title, name: 'wiki[new_title]',
-            value: @wiki_sort.name,
+            value: @wiki_node.name,
             class: 'form-input',
             required: true,
             autofocus: true %>
@@ -31,7 +31,7 @@
 
     <div class="mb-6">
       <%= render 'shared/markdown_editor',
-            content: @wiki_sort.content.to_s,
+            content: @wiki_node.content.to_s,
             input_name: 'wiki[content]' %>
     </div>
 
@@ -46,7 +46,7 @@
     <div class="flex items-center gap-3">
       <%= f.submit t('wikis.form.save_page'), class: 'btn btn-primary btn-md' %>
       <%= link_to t('common.cancel'),
-            repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+            repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_node.id),
             class: 'btn btn-secondary btn-md' %>
     </div>
   <% end %>

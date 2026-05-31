@@ -8,6 +8,9 @@ class WikisController < RepoResourceController
   # GET /:owner/:repo_path/wiki
   def show
     @wiki_space = @repo.wiki_space
+    if @wiki_space.present?
+      Repos::Wikis::ListService.new(nil, current_user, @wiki_space, {}).wikis
+    end
   end
 
   # POST /:owner/:repo_path/wiki/init

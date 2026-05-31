@@ -10,17 +10,17 @@
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
         <div>
           <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
-            <%= link_to @wiki_sort.name,
-                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+            <%= link_to @wiki_node.name,
+                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_node.id),
                   class: 'text-[#0969da] hover:underline' %>
             <span>/</span>
             <span><%= t('wikis.history.title') %></span>
           </div>
           <h1 class="text-xl font-semibold text-gray-900">
-            <%= t('wikis.history.heading', page: @wiki_sort.name) %>
+            <%= t('wikis.history.heading', page: @wiki_node.name) %>
           </h1>
         </div>
-        <%= link_to repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+        <%= link_to repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_node.id),
               class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center flex-shrink-0 self-start' do %>
           <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
           <span class="tooltip-tip"><%= t('wikis.history.back_to_page') %></span>
@@ -56,7 +56,7 @@
                     <%= t('wikis.history.latest') %>
                   </span>
                 <% end %>
-                <%= link_to repo_wiki_version_path(params[:owner], params[:repo_path], @wiki_sort.id, commit.id),
+                <%= link_to repo_wiki_version_path(params[:owner], params[:repo_path], @wiki_node.id, commit.id),
                       class: 'font-mono text-xs bg-gray-100 text-[#0969da] hover:bg-gray-200 px-2 py-0.5 rounded whitespace-nowrap' do %>
                   <%= commit.id.to_s[0, 7] %>
                 <% end %>
@@ -70,7 +70,7 @@
           <nav class="mt-6 flex items-center justify-center gap-2" aria-label="<%= t('shared.pagination.aria_label') %>">
             <% if @page_num > 1 %>
               <%= link_to t('shared.pagination.previous'),
-                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id, page: @page_num - 1),
+                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id, page: @page_num - 1),
                     class: 'btn btn-secondary btn-sm' %>
             <% end %>
             <span class="text-sm text-gray-600">
@@ -78,7 +78,7 @@
             </span>
             <% if @page_num < @total_pages %>
               <%= link_to t('shared.pagination.next'),
-                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id, page: @page_num + 1),
+                    repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id, page: @page_num + 1),
                     class: 'btn btn-secondary btn-sm' %>
             <% end %>
           </nav>

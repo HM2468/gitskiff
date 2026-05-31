@@ -2,7 +2,7 @@
 <aside class="w-64 flex-shrink-0">
 
   <%# New page button %>
-  <% if @wiki_info&.can?(:write, current_user) %>
+  <% if @wiki_space&.can?(:write, current_user) %>
     <div class="mb-4">
       <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
             class: 'btn btn-primary btn-sm w-full justify-center' do %>
@@ -12,8 +12,8 @@
   <% end %>
 
   <%# Pages list %>
-  <% if @wiki_info.present? %>
-    <% wiki_sorts = @wiki_info.wiki_sorts.where(parent_id: 0, file_type: WikiSort::FILE_TYPE).order(:order).limit(20) %>
+  <% if @wiki_space.present? %>
+    <% wiki_nodes = @wiki_space.wiki_nodes.where(parent_id: 0, node_type: WikiNode::FILE_TYPE).order(:sort_order).limit(20) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden"
          data-controller="wiki-search"
          data-wiki-search-url-value="<%= repo_wiki_search_path(params[:owner], params[:repo_path]) %>">
@@ -24,7 +24,7 @@
           <%= t('wikis.sidebar.pages') %>
         </h3>
         <span class="text-xs font-medium text-gray-600 bg-gray-200 rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center leading-tight">
-          <%= wiki_sorts.size %>
+          <%= wiki_nodes.size %>
         </span>
       </div>
 
@@ -43,14 +43,14 @@
 
       <%# Default list (hidden template for restore) %>
       <template data-wiki-search-target="defaultList">
-        <% if wiki_sorts.any? %>
+        <% if wiki_nodes.any? %>
           <ul class="divide-y divide-gray-100">
-            <% wiki_sorts.each do |ws| %>
-              <li data-wiki-search-target="item" data-name="<%= ws.name.downcase %>">
-                <%= link_to ws.name,
-                      repo_wiki_page_path(params[:owner], params[:repo_path], ws.id),
+            <% wiki_nodes.each do |node| %>
+              <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
+                <%= link_to node.name,
+                      repo_wiki_page_path(params[:owner], params[:repo_path], node.id),
                       class: "block px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50 truncate
-                              #{defined?(@wiki_sort) && @wiki_sort&.id == ws.id ? 'font-semibold bg-gray-50' : ''}" %>
+                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'font-semibold bg-gray-50' : ''}" %>
               </li>
             <% end %>
           </ul>
@@ -63,14 +63,14 @@
 
       <%# Live results area %>
       <div id="wiki-sidebar-results" data-wiki-search-target="results">
-        <% if wiki_sorts.any? %>
+        <% if wiki_nodes.any? %>
           <ul class="divide-y divide-gray-100">
-            <% wiki_sorts.each do |ws| %>
-              <li data-wiki-search-target="item" data-name="<%= ws.name.downcase %>">
-                <%= link_to ws.name,
-                      repo_wiki_page_path(params[:owner], params[:repo_path], ws.id),
+            <% wiki_nodes.each do |node| %>
+              <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
+                <%= link_to node.name,
+                      repo_wiki_page_path(params[:owner], params[:repo_path], node.id),
                       class: "block px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50 truncate
-                              #{defined?(@wiki_sort) && @wiki_sort&.id == ws.id ? 'font-semibold bg-gray-50' : ''}" %>
+                              #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'font-semibold bg-gray-50' : ''}" %>
               </li>
             <% end %>
           </ul>
