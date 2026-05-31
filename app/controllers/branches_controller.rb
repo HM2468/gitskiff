@@ -8,7 +8,7 @@ class BranchesController < RepoResourceController
     @page   = (params[:page] || 1).to_i
     per_page = PAGE_SIZE_LG
 
-    finder   = BranchesFinder.new(@repo.repository, { search: @search, sort: 'updated_desc' })
+    finder   = Gitskiff::BranchesQueryService.new(@repo.repository, { search: @search, sort: 'updated_desc' })
     by_state = finder.fetch_branches_by_state
 
     @default_branch_obj = by_state['all'].find { |b| b.name == @repo.default_branch }
