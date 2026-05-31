@@ -11,9 +11,8 @@ module Repos
 
       ticket_template_option = params[:repo].delete(:ticket_template_option)
       if ticket_template_option.present?
-        user_ent_template = ticket_template_option == Repo::USE_TEAM_TEMPLATE
-        repo.use_team_template = user_ent_template
-        repo.use_repo_template = !user_ent_template
+        repo.use_team_template = ticket_template_option == '1'
+        repo.use_repo_template = ticket_template_option != '1'
       end
       params[:repo].delete(:tickets_tracker)
       params[:repo].delete(:tickets_tracker_id)

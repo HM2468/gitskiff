@@ -110,8 +110,6 @@ class Repo < ActiveRecord::Base
   include RepoDeployKeys
   include RepoLifecycleCallbacks
 
-  USE_TEAM_TEMPLATE = '1'
-  USE_REPO_TEMPLATE = '2'
 
   bitfield :bits, 2 ** 0  => :merge_enabled,
                   2 ** 1  => :squash_enabled,
@@ -131,9 +129,7 @@ class Repo < ActiveRecord::Base
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
-
   attr_accessor :destroyed_without
-
   attr_accessor :model, :new_way
 
   # Relations
