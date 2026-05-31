@@ -93,7 +93,6 @@ module TreeHelper
   end
 
   # add_span_for_simplified
-  # author oscfox
   def add_span_for_simplified(pach)
     return [ nil, pach ] unless pach.rindex('/')
 
