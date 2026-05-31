@@ -197,12 +197,6 @@ class TeamPolicy < ApplicationPolicy
     yield if block_given?
   end
 
-  def read_group!(visible = nil)
-    whitelist_ip!
-    member_active! unless visible
-    yield if block_given?
-  end
-
   def pull_repo!(visible = 'private')
     whitelist_ip!
     member_active! unless visible == 'public'

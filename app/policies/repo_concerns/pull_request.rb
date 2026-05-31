@@ -12,9 +12,7 @@ module RepoConcerns
 
           block_given? ? yield : false
         }
-        if group.present?
-          Pundit.policy(@user, group).read_pull_request!(@repo.visibility) { read_access.call }
-        elsif @team.present?
+        if @team.present?
           Pundit.policy(@user, @team).read_pull_request!(@repo.visibility) { read_access.call }
         else
           read_access.call
@@ -29,10 +27,8 @@ module RepoConcerns
         }
         return true if @repo.visibility_public? && update_access.call
 
-        if group.present?
-          Pundit.policy(@user, group).update_pull_request!(@repo.visibility) { update_access.call }
-        elsif @team.present?
-          Pundit.policy(@user, @team).modify_pull_request!(@repo.visibility) { update_access.call }
+        if @team.present?
+          Pundit.policy(@user, @team).update_pull_request!(@repo.visibility) { update_access.call }
         else
           update_access.call
         end
@@ -51,9 +47,7 @@ module RepoConcerns
 
           block_given? ? yield : false
         }
-        if group.present?
-          Pundit.policy(@user, group).create_pull_request!(@repo.visibility) { create_access.call }
-        elsif @team.present?
+        if @team.present?
           Pundit.policy(@user, @team).create_pull_request!(@repo.visibility) { create_access.call }
         else
           create_access.call
@@ -70,9 +64,7 @@ module RepoConcerns
         }
         return true if @repo.visibility_public? && merge_access.call
 
-        if group.present?
-          Pundit.policy(@user, group).merge_pull_request!(@repo.visibility) { merge_access.call }
-        elsif @team.present?
+        if @team.present?
           Pundit.policy(@user, @team).merge_pull_request! { merge_access.call }
         else
           merge_access.call
@@ -88,9 +80,7 @@ module RepoConcerns
         }
         return true if @repo.visibility_public? && access.call
 
-        if group.present?
-          Pundit.policy(@user, group).close_pull_request!(@repo.visibility) { access.call }
-        elsif @team.present?
+        if @team.present?
           Pundit.policy(@user, @team).close_pull_request!(@repo.visibility) { access.call }
         else
           access.call

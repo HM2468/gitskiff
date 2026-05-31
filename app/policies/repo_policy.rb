@@ -31,9 +31,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     read = -> { repo_reporter? || repo_admin? }
-    if group.present?
-      Pundit.policy(@user, group).read_repo!(@repo.visibility) { read.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).read_repo!(@repo.visibility) { read.call }
     else
       read.call
@@ -63,9 +61,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).setting_repo!(@repo.visibility) { destroy_access.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).setting_repo! { destroy_access.call }
     else
       destroy_access.call
@@ -80,9 +76,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).admin_repo!(@repo.visibility) { admin.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).admin_repo!(@repo.visibility) { admin.call }
     else
       admin.call
@@ -99,9 +93,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     download = -> { repo_admin? || repo_viewer? }
-    if group.present?
-      Pundit.policy(@user, group).pull_repo!(@repo.visibility) { download.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).pull_repo!(@repo.visibility) { download.call }
     else
       download.call
@@ -143,9 +135,7 @@ class RepoPolicy < ApplicationPolicy
     whitelist_ip!
 
     is_can_fork = -> { repo_admin? || repo_developer? }
-    if group.present?
-      Pundit.policy(@user, group).fork_repo!(@repo.visibility) { is_can_fork.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).fork_repo!(@repo.visibility) { is_can_fork.call }
     else
       is_can_fork.call
@@ -158,9 +148,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).setting_repo!(@repo.visibility) { is_can_release.call }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).setting_repo!(@repo.visibility) { is_can_release.call }
     else
       is_can_release.call
@@ -174,12 +162,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).destroy_repo!(@repo.visibility) do
-        return true if repo_admin?
-        block_given? ? yield : false
-      end
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).destroy_repo! do
         return true if repo_admin? || repo_creator?
         block_given? ? yield : false
@@ -214,9 +197,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).push_repo!(@repo.visibility) { repo_developer? || repo_admin? }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_developer? || repo_admin? }
     else
       repo_developer? || repo_admin?
@@ -230,9 +211,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).push_repo!(@repo.visibility) { repo_master? || repo_admin? }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).push_repo!(@repo.visibility) { repo_master? || repo_admin? }
     else
       repo_master? || repo_admin?
@@ -254,9 +233,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).open_source_repo!(@repo.visibility) { repo_admin? }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).open_source_repo! { repo_admin? }
     else
       repo_admin?
@@ -269,9 +246,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).read_repo!(@repo.visibility) { repo_reporter? || repo_admin? }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).read_repo!(@repo.visibility) { repo_reporter? || repo_admin? }
     else
       repo_reporter? || repo_admin?
@@ -284,9 +259,7 @@ class RepoPolicy < ApplicationPolicy
 
     whitelist_ip!
 
-    if group.present?
-      Pundit.policy(@user, group).is_team_member!(@repo.visibility) { repo_reporter? || repo_admin? }
-    elsif @team.present?
+    if @team.present?
       Pundit.policy(@user, @team).global_setting_repo! { repo_reporter? || repo_admin? }
     else
       repo_reporter? || repo_admin?
@@ -340,9 +313,7 @@ class RepoPolicy < ApplicationPolicy
   def base_setting!
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-    if group.present?
-      GroupPolicy.new(@user, group).setting_repo!(@repo.visibility) { repo_master? || repo_admin? }
-    elsif @team.present?
+    if @team.present?
       TeamPolicy.new(@user, @team).setting_repo! { repo_master? || repo_admin? }
     else
       repo_master? || repo_admin?
@@ -359,13 +330,6 @@ class RepoPolicy < ApplicationPolicy
 
   def is_owner!
     @repo.owner == @user
-  end
-
-
-  def group
-    return nil unless @repo.present?
-
-    @group ||= nil
   end
 
   def is_repo_member_not_admin?
