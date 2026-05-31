@@ -66,18 +66,18 @@ class PullRequestsController < ApplicationController
   # ── JSON (dashboard sidebar widget) ────────────────────────────────────────
 
   def render_json
-    service = Repos::PullRequests::ListService.new(current_user, { scope: 'all' })
-    result  = service.call(repo: @repo)
+    scope = Repos::PullRequests::ListService.new(current_user, { scope: 'all' }).call(repo: @repo)
+    counts = RepoPrStatistic.counts_by_pr_state(scope)
 
-    prs = result[:prs].distinct
-                      .reorder('pull_requests.updated_at desc')
-                      .page(params[:page]).per(JSON_PER_PAGE)
+    prs = scope.distinct
+               .reorder('pull_requests.updated_at desc')
+               .page(params[:page]).per(JSON_PER_PAGE)
 
     render json: {
       items:        PullRequestSerializer.new(prs).as_json.map(&:deep_stringify_keys),
-      open_count:   result[:open_count],
-      merged_count: result[:merged_count],
-      closed_count: result[:closed_count]
+      open_count:   counts[:opened_count],
+      merged_count: counts[:merged_count],
+      closed_count: counts[:closed_count]
     }
   end
 
