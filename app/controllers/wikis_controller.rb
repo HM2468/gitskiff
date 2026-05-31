@@ -90,25 +90,30 @@ class WikisController < RepoResourceController
       type: @wiki_node.file? ? :blob : :tree
     )
     @rendered = wiki_page ? helpers.render_wiki_content(wiki_page) : ''
-
-    service = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
-                params.merge(sort_id: @wiki_node.id, extname: @wiki_node.extname.presence || '.md'))
-    commits, = service.history(limit: 1000, offset: 0)
-    @revision_count = commits.size
-  rescue Repos::Wikis::ValidationError
-    @revision_count = 0
+    @revision_count = wiki_page ? wiki_page.versions(limit: 1000, offset: 0).size : 0
   end
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id/history
   def history
-    @page_num  = (params[:page] || 1).to_i
-    @per_page  = PAGE_SIZE_LG
-    service    = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, params)
-    @commits, @total_count = service.history(limit: @per_page, offset: (@page_num - 1) * @per_page)
-    @total_pages = (@total_count.to_f / @per_page).ceil
-  rescue Repos::Wikis::ValidationError => e
-    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], params[:sort_id]),
-                alert: e.message
+    @page_num = (params[:page] || 1).to_i
+    @per_page = PAGE_SIZE_LG
+    options   = { limit: @per_page, offset: (@page_num - 1) * @per_page }
+
+    wiki_page = @wiki_space.wiki.get_wiki_page(
+      @wiki_node.git_path,
+      sha:  Gitskiff::Wiki::BRANCH,
+      type: @wiki_node.file? ? :blob : :tree
+    )
+
+    if wiki_page.nil?
+      @commits     = []
+      @total_count = 0
+      @total_pages = 0
+    else
+      @commits     = wiki_page.versions(options)
+      @total_count = wiki_page.commit_total(options)
+      @total_pages = (@total_count.to_f / @per_page).ceil
+    end
   end
 
   # GET /:owner/:repo_path/wiki/pages/:sort_id/history/:sha

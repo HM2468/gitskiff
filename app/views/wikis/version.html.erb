@@ -9,18 +9,18 @@
       <div class="flex items-start justify-between mb-6 pb-4 border-b border-gray-200">
         <div>
           <div class="flex items-center gap-2 text-sm text-gray-500 mb-1">
-            <%= link_to @wiki_sort.name,
-                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_sort.id),
+            <%= link_to @wiki_node.name,
+                  repo_wiki_page_path(params[:owner], params[:repo_path], @wiki_node.id),
                   class: 'text-[#0969da] hover:underline' %>
             <span>/</span>
             <%= link_to t('wikis.history.title'),
-                  repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+                  repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
                   class: 'text-[#0969da] hover:underline' %>
             <span>/</span>
             <code class="font-mono"><%= @sha[0, 7] %></code>
           </div>
           <h1 class="text-xl font-semibold text-gray-900">
-            <%= @wiki_sort.name %>
+            <%= @wiki_node.name %>
             <span class="text-gray-400 font-normal text-base ml-1">@ <%= @sha[0, 7] %></span>
           </h1>
           <% if @commit %>
@@ -34,7 +34,7 @@
           <% end %>
         </div>
         <%= link_to t('wikis.history.back_to_history'),
-              repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_sort.id),
+              repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
               class: 'btn btn-secondary btn-sm flex-shrink-0' %>
       </div>
 
