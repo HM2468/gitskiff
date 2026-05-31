@@ -64,8 +64,6 @@ module UserHelper
 
   def load_personal_info_data(user)
     return {
-      followers: 0,
-      following: 0,
       starred: 0,
       watched: 0
     } unless user.is_a?(User)
@@ -75,11 +73,9 @@ module UserHelper
     stared_repos = stared_repos.public_only unless is_authorized
     watched_repos = watched_repos.public_only unless is_authorized
     type = is_authorized ? 'self' : 'other'
-    key = "#{user.id}_#{type}_followers_starred_following_watched"
+    key = "#{user.id}_#{type}_starred_watched"
     Rails.cache.fetch(key, expires_in: 1.day) do
       {
-        followers: 0,
-        following: 0,
         starred: stared_repos.count,
         watched: watched_repos.count
       }

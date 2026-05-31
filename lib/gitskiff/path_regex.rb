@@ -311,10 +311,8 @@ module Gitskiff
       codes
       fork_code
       teams
-      stared_repos
+      starred_repos
       pull_requests
-      following
-      followers
       watched
       starred
       git-upload-pack
@@ -411,7 +409,6 @@ module Gitskiff
       verify_domain
       remove_domain
       refresh_verification
-      followers
       statistic
       notice
       overview

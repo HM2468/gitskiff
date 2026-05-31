@@ -13,9 +13,7 @@ get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user
       get :last_push_event
       put :delete_last_push_event_cache
       get :repos
-      get :stared_repos
-      get :followers
-      get :following
+      get :starred_repos
       get :watched
       get :labels
       post :add_tags
