@@ -230,6 +230,47 @@ module Repos
         end
       end
 
+      # Returns { rendered:, revision_count: } for the page view.
+      def page_result(wiki_node, version_id: nil)
+        wiki_page = wiki_space.wiki.get_wiki_page(
+          wiki_node.git_path,
+          sha:  version_id.presence || Gitskiff::Wiki::BRANCH,
+          type: wiki_node.file? ? :blob : :tree
+        )
+        rendered       = wiki_page ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [:HARDBREAKS]) : ''
+        revision_count = wiki_page ? wiki_page.versions(limit: 1000, offset: 0).size : 0
+        { rendered:, revision_count: }
+      end
+
+      # Returns { commits:, total_count:, total_pages: } for the history view.
+      def history_result(wiki_node, page_num: 1, per_page: 25)
+        options   = { limit: per_page, offset: (page_num - 1) * per_page }
+        wiki_page = wiki_space.wiki.get_wiki_page(
+          wiki_node.git_path,
+          sha:  Gitskiff::Wiki::BRANCH,
+          type: wiki_node.file? ? :blob : :tree
+        )
+        return { commits: [], total_count: 0, total_pages: 0 } if wiki_page.nil?
+
+        commits     = wiki_page.versions(options)
+        total_count = wiki_page.commit_total(options)
+        total_pages = (total_count.to_f / per_page).ceil
+        { commits:, total_count:, total_pages: }
+      end
+
+      # Returns { rendered:, commit: } for a specific historical version.
+      # Raises ValidationError if the version is not found.
+      def version_result(wiki_node, sha)
+        extname   = wiki_node.extname.presence || Gitskiff::WikiPage::EXTNAME
+        wiki_page = find_page(wiki_node.title, wiki_node.parent_path, sha)
+        raise ValidationError, I18n.t('wikis.history.version_not_found') if wiki_page.nil?
+
+        rendered   = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [:HARDBREAKS])
+        raw_commit = wiki_space.wiki.repository.commit(sha)
+        commit     = Commit.new(raw_commit) if raw_commit
+        { rendered:, commit: }
+      end
+
       def redis_key(with_content = false)
         ['list_server_', forbidden_nodes.join(':'), wiki_space.id, with_content, wiki_space.last_updated_at.to_i].join('@')
       end
