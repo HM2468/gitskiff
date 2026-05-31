@@ -93,42 +93,33 @@ module Repos
     private
 
     def pr_default_policy
-      params_merge_disabled = params.dig(:repo, :merge_disabled)
-      merge_disabled = params_merge_disabled.nil? ? repo.merge_disabled : params_merge_disabled == '0'
+      merge_enabled  = params.dig(:repo, :merge_enabled).nil?  ? repo.merge_enabled  : params.dig(:repo, :merge_enabled)  == '1'
+      squash_enabled = params.dig(:repo, :squash_enabled).nil? ? repo.squash_enabled : params.dig(:repo, :squash_enabled) == '1'
+      rebase_enabled = params.dig(:repo, :rebase_enabled).nil? ? repo.rebase_enabled : params.dig(:repo, :rebase_enabled) == '1'
 
-      params_squash_disabled = params.dig(:repo, :squash_disabled)
-      squash_disabled = params_squash_disabled.nil? ? repo.squash_disabled : params_squash_disabled == '0'
+      enabled_map = { 'merge' => merge_enabled, 'squash' => squash_enabled, 'rebase' => rebase_enabled }
 
-      params_rebase_disabled = params.dig(:repo, :rebase_disabled)
-      rebase_disabled = params_rebase_disabled.nil? ? repo.rebase_disabled : params_rebase_disabled == '0'
-
-      repo_bits = {
-        'merge': merge_disabled,
-        'squash': squash_disabled,
-        'rebase': rebase_disabled
-      }
-
-      if params[:repo][:merge_disabled].present?
-        repo.merge_disabled = merge_disabled
-        params[:repo].delete(:merge_disabled)
+      if params[:repo][:merge_enabled].present?
+        repo.merge_enabled = merge_enabled
+        params[:repo].delete(:merge_enabled)
       end
 
-      if params[:repo][:squash_disabled].present?
-        repo.squash_disabled = squash_disabled
-        params[:repo].delete(:squash_disabled)
+      if params[:repo][:squash_enabled].present?
+        repo.squash_enabled = squash_enabled
+        params[:repo].delete(:squash_enabled)
       end
 
-      if params[:repo][:rebase_disabled].present?
-        repo.rebase_disabled = rebase_disabled
-        params[:repo].delete(:rebase_disabled)
+      if params[:repo][:rebase_enabled].present?
+        repo.rebase_enabled = rebase_enabled
+        params[:repo].delete(:rebase_enabled)
       end
 
-      raise 'Please select at least one merge method' if repo_bits.values.all?(true)
+      raise 'Please select at least one merge method' if enabled_map.values.none?
 
       if params[:repo][:pr_merge_default_option].present?
         repo.repo_info.pr_merge_default_option = params[:repo][:pr_merge_default_option]
         params[:repo].delete(:pr_merge_default_option)
-        raise '>- The selected merge method is not checked, so it cannot be the default merge method' if repo_bits[repo.pr_merge_default_option.value.to_s.to_sym]
+        raise 'The selected merge method is not checked, so it cannot be the default merge method' unless enabled_map[repo.repo_info.pr_merge_default_option]
       end
     end
   end

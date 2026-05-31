@@ -173,7 +173,7 @@ module Repos
     end
 
     def check_template
-      return unless @repo.template && @repo.template_enabled
+      return unless @repo.template && @repo.template_enabled?
 
       if !@repo.template.default_branch?
         @repo.errors.add(:base, 'Invalid repository template')

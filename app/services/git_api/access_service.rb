@@ -91,7 +91,7 @@ module GitApi
 
       return unless wiki?
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.wiki_info.nil?
-      raise_error!(MSG_WIKI_NOT_ENABLED, STATUS_NOT_FOUND) unless subject.wiki_enabled
+      raise_error!(MSG_WIKI_NOT_ENABLED, STATUS_NOT_FOUND) unless subject.wiki_enabled?
     end
 
     # after auth

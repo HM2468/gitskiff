@@ -47,7 +47,7 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.source_repo_missing')       if source_repo.nil?
         raise_error I18n.t('repos.pull_requests.errors.target_repo_not_ready')     unless target_repo.started?
         raise_error I18n.t('repos.pull_requests.errors.target_repo_gc')            if target_repo.git_gc_locked?
-        raise_error I18n.t('repos.pull_requests.errors.pr_disabled')               unless target_repo.pull_requests_enabled?
+        raise_error I18n.t('repos.pull_requests.errors.pr_disabled')               unless target_repo.pr_enabled?
         raise_error I18n.t('repos.pull_requests.errors.no_write_permission')       unless can?(current_user, :write_pull_request, target_repo)
 
         unless can?(current_user, :download_code, source_repo)

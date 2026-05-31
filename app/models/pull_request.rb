@@ -810,7 +810,7 @@ class PullRequest < ActiveRecord::Base
   private
 
   def pr_feature_enabled
-    errors.add(:base, 'Pull Requests are disabled for the target repository.') unless target_repo.pull_requests_enabled?
+    errors.add(:base, 'Pull Requests are disabled for the target repository.') unless target_repo.pr_enabled?
   end
 
   def no_duplicate_pr

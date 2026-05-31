@@ -123,9 +123,20 @@ class Repo < ActiveRecord::Base
   USE_TEAM_TEMPLATE = '1'
   USE_REPO_TEMPLATE = '2'
 
-  bitfield :bits, 2 ** 0 => :visible, 2 ** 1 => :reviewing,
-                  2 ** 2 => :merge_disabled, 2 ** 3 => :squash_disabled, 2 ** 4 => :rebase_disabled,
-                  2 ** 5 => :readonly_ticket, 2 ** 6 => :readonly_pull_request, 2 ** 7 => :use_team_template, 2 ** 8 => :use_repo_template
+  bitfield :bits, 2 ** 0  => :merge_enabled,
+                  2 ** 1  => :squash_enabled,
+                  2 ** 2  => :rebase_enabled,
+                  2 ** 3  => :fork_enabled,
+                  2 ** 4  => :pr_enabled,
+                  2 ** 5  => :wiki_enabled,
+                  2 ** 6  => :issue_enabled,
+                  2 ** 7  => :template_enabled,
+                  2 ** 8  => :use_team_template,
+                  2 ** 9  => :use_repo_template,
+                  2 ** 10 => :visible,
+                  2 ** 11 => :reviewing,
+                  2 ** 12 => :readonly_ticket,
+                  2 ** 13 => :readonly_pull_request
 
   attr_accessor :stared, :watched, :relation, :namespace_path, :operator, :request, :action
   attr_accessor :oauth2_import_url, :skip_path_format, :transfer_skip_validate
@@ -220,7 +231,6 @@ class Repo < ActiveRecord::Base
                       message: 'The repository name can only contain letters, numbers, underscores (_), hyphens (-), periods (.), and plus signs (+). It must start with a letter, number, or period (.), and cannot end with an underscore/hyphen. The length should be between 2 and 191 characters.' },
             if: -> { name_changed? || namespace_id_changed? || new_record? }
   validates :path, presence: true
-  validates :tickets_enabled, :pull_requests_enabled, :wiki_enabled, :fork_enabled, inclusion: { in: [ true, false ] }
   validates :tickets_tracker_id, length: { maximum: 255 }
 
   validates_uniqueness_of :name, scope: :namespace_id, if: -> { name_changed? || namespace_id_changed? }
@@ -263,7 +273,6 @@ class Repo < ActiveRecord::Base
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { joins(:users_repos).where('"users_repos".user_id = ?', user) }
   scope :public_only, -> { where(visibility: PUBLIC) }
-  scope :template_enabled, -> { where(template_enabled: true) }
   scope :internal_only, -> { where(visibility: INTERNAL).where('repos.parent_id > -1') }
   scope :public_or_internal_only, -> { where(visibility: [ PUBLIC, INTERNAL ]).where('repos.parent_id > -1') }
   scope :not_fork, -> { where('repos.parent_id=0') }
@@ -605,7 +614,7 @@ class Repo < ActiveRecord::Base
   end
 
   def can_have_tickets_tracker_id?
-    self.tickets_enabled && !self.used_default_tickets_tracker?
+    self.issue_enabled? && !self.used_default_tickets_tracker?
   end
 
   def pr_visible_to_master?
@@ -856,48 +865,27 @@ class Repo < ActiveRecord::Base
   end
 
   def assign_merge_strategies(params)
-    merge_disabled_params = params.has_key?(:merge_enabled) && !params[:merge_enabled] != self.merge_disabled ? !params[:merge_enabled] : self.merge_disabled
-    squash_disabled_params = params.has_key?(:squash_enabled) && !params[:squash_enabled] != self.squash_disabled ? !params[:squash_enabled] : self.squash_disabled
-    rebase_disabled_params = params.has_key?(:rebase_enabled) && !params[:rebase_enabled] != self.rebase_disabled ? !params[:rebase_enabled] : self.rebase_disabled
+    merge_enabled_val  = params.has_key?(:merge_enabled)  ? params[:merge_enabled]  : self.merge_enabled
+    squash_enabled_val = params.has_key?(:squash_enabled) ? params[:squash_enabled] : self.squash_enabled
+    rebase_enabled_val = params.has_key?(:rebase_enabled) ? params[:rebase_enabled] : self.rebase_enabled
 
-    if params.has_key?(:merge_enabled)
-      self.merge_disabled = merge_disabled_params
-    end
+    self.merge_enabled  = merge_enabled_val  if params.has_key?(:merge_enabled)
+    self.squash_enabled = squash_enabled_val if params.has_key?(:squash_enabled)
+    self.rebase_enabled = rebase_enabled_val if params.has_key?(:rebase_enabled)
 
-    if params.has_key?(:squash_enabled)
-      self.squash_disabled = squash_disabled_params
-    end
+    repo_info.pr_merge_default_option = params[:default_merge_method] if params[:default_merge_method].present?
 
-    if params.has_key?(:rebase_enabled)
-      self.rebase_disabled = rebase_disabled_params
-    end
-
-    if params[:default_merge_method].present?
-      repo_info.pr_merge_default_option = params[:default_merge_method]
-    end
-
-    repo_bits = {
-      'merge': merge_disabled,
-      'squash': squash_disabled,
-      'rebase': rebase_disabled
+    enabled_map = {
+      'merge'  => merge_enabled_val,
+      'squash' => squash_enabled_val,
+      'rebase' => rebase_enabled_val
     }
-    res_true = []
-    res_false = []
-    repo_bits.each do |key, value|
-      if value
-        res_true.push(key)
-      else
-        res_false.push(key)
-      end
-    end
 
-    if self.merge_disabled && repo_info.pr_merge_default_option == 'merge' ||
-       self.squash_disabled && repo_info.pr_merge_default_option == 'squash' ||
-       self.rebase_disabled && repo_info.pr_merge_default_option == 'rebase'
+    errors.add(:base, 'At least one merge method must be enabled') if enabled_map.values.none?
+
+    if repo_info.pr_merge_default_option.present? && !enabled_map[repo_info.pr_merge_default_option]
       errors.add(:base, ("'%{method}' is disabled and cannot be set as the default merge method" % { method: repo_info.pr_merge_default_option }))
     end
-
-    errors.add(:base, 'At least one merge method must be enabled') if repo_bits.values.all?(true)
   end
 
   def ban_change_private?
