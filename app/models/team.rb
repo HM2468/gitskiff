@@ -74,8 +74,6 @@ class Team < Namespace
   has_many :securities, dependent: :destroy
   has_many :team_logs, dependent: :destroy
   has_many :labels
-  has_many :wiki_infos, dependent: :destroy
-  has_many :wiki_sorts, dependent: :destroy
   has_many :attach_files, dependent: :destroy
   has_many :events, dependent: :delete_all
   has_many :user_statistics
@@ -93,9 +91,6 @@ class Team < Namespace
   has_many :ticket_type_settings, dependent: :delete_all
   has_many :kanbans
   has_many :kanban_columns
-  has_many :doc_nodes, dependent: :destroy
-  has_many :doc_directories, dependent: :destroy
-  has_many :doc_authorities, dependent: :destroy
   has_many :recipients, class_name: 'TeamRecipient', dependent: :destroy
   has_many :oauth_refs, -> { where([ 'target_type = ?', 'Team' ]) }, foreign_key: 'target_id', dependent: :destroy
 

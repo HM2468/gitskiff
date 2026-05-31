@@ -178,7 +178,6 @@ class Repo < ActiveRecord::Base
   has_many :gpg_signatures, dependent: :delete_all
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
-  has_many :wiki_logs, foreign_key: 'repo_id', dependent: :destroy
   has_many :transfer_confirms, -> { where({ target_type: 'Repo' }) }, foreign_key: 'target_id', dependent: :destroy
   has_one :repo_info, dependent: :destroy, class_name: 'RepoInfo'
   has_many :backups, dependent: :destroy
@@ -797,22 +796,6 @@ class Repo < ActiveRecord::Base
     DENIED_POSTFIX.each do |postfix|
       errors.add(:path_new, ("Repository path cannot end with '%{postfix}'" % { postfix: })) if path_new.end_with?(postfix)
     end
-  end
-
-  def update_wiki_sorts
-    return if wiki_info.blank?
-    list_service = Wikis::ListService.new(nil, self.creator, wiki_info)
-    Rails.cache.delete(list_service.redis_key)
-    wikis = list_service.wikis
-    if wikis[:code] == 200 && wikis[:msg].present?
-      sort_ids = wikis[:msg].collect { |wiki| wiki[:sort_id] }
-      wiki_sorts = wiki_info.wiki_sorts
-      wiki_sort_ids = wiki_sorts.pluck(:id)
-      delete_ids = wiki_sort_ids - sort_ids
-      wiki_sorts.where(id: delete_ids).destroy_all if delete_ids.present?
-      wiki_sorts.where(id: sort_ids).update_all(team_id: self.team_id, editing_user_id: nil, version: nil) if sort_ids.present?
-    end
-    wiki_info.update(last_updated_at: Time.now)
   end
 
   def assign_merge_strategies(params)
