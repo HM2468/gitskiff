@@ -48,15 +48,15 @@ class PullRequestsController < ApplicationController
   # ── HTML ────────────────────────────────────────────────────────────────────
 
   def render_html
-    service = Repos::PullRequests::ListService.new(current_user, index_params)
-    result  = service.call(repo: @repo)
+    scope  = Repos::PullRequests::ListService.new(current_user, index_params).call(repo: @repo)
+    counts = RepoPrStatistic.counts_by_pr_state(scope)
 
-    @prs          = result[:prs].distinct
-                                .includes(:author, :labels, :milestone, :repo)
-                                .page(params[:page]).per(HTML_PER_PAGE)
-    @open_count   = result[:open_count]
-    @merged_count = result[:merged_count]
-    @closed_count = result[:closed_count]
+    @prs          = scope.distinct
+                         .includes(:author, :labels, :milestone, :repo)
+                         .page(params[:page]).per(HTML_PER_PAGE)
+    @open_count   = counts[:opened_count]
+    @merged_count = counts[:merged_count]
+    @closed_count = counts[:closed_count]
     @state        = index_params[:state].presence || 'open'
     @filters      = index_params.to_h.compact_blank
 
