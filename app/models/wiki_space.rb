@@ -6,7 +6,7 @@
 # Team KB:    repo is a KnowledgeBase (type='KnowledgeBase', invisible);
 #             space_path = "docs/{path}" (subdirectory prefix inside shared KB repo).
 #             Multiple WikiSpaces can share the same KnowledgeBase repo.
-class WikiSpace < ApplicationRecord
+class WikiSpace < ActiveRecord::Base
   include Gitskiff::PathAdapter
   include RepoUrl
   include StoragesAndDiskPath

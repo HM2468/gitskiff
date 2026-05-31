@@ -2,7 +2,7 @@
 
 # WikiEntryTicketRef — join between a WikiEntry and a Ticket.
 # Replaces TicketDocNodeRef (doc_node_id -> entry_id).
-class WikiEntryTicketRef < ApplicationRecord
+class WikiEntryTicketRef < ActiveRecord::Base
   attr_accessor :updated_by
 
   belongs_to :ticket

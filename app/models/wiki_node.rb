@@ -2,7 +2,7 @@
 
 # WikiNode — a file or directory node within a WikiSpace.
 # Replaces WikiSort. Content is never cached in DB; read from Gitaly via git_path.
-class WikiNode < ApplicationRecord
+class WikiNode < ActiveRecord::Base
   FILE_TYPE      = 1
   DIRECTORY_TYPE = 2
   UNKNOWN_TYPE   = 0

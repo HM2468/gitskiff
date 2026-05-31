@@ -2,7 +2,7 @@
 
 # WikiEntryPermission — per-entry access control record.
 # Replaces DocAuthority (node_id -> entry_id, target_type/target_id unchanged).
-class WikiEntryPermission < ApplicationRecord
+class WikiEntryPermission < ActiveRecord::Base
   NO_AUTH    = 0
   AUTH_READ  = 1
   AUTH_WRITE = 2

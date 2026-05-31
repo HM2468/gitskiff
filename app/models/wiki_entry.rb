@@ -7,7 +7,7 @@
 #   'WikiSpace'  — leaf pointing to a WikiSpace (repo wiki or team KB space)
 #   'Folder'     — virtual folder (no backing file, replaces DocDirectory)
 #   'AttachFile' — attachment
-class WikiEntry < ApplicationRecord
+class WikiEntry < ActiveRecord::Base
   # ── constants (mirrors DocNode) ───────────────────────────────────────────────
 
   NO_AUTH_AND_NO_AUTH   = 11
