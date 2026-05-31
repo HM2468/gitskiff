@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repos
-  class SummaryService < Service::Base
+  class SummaryService < Service::RepoBase
     def initialize(repo, current_user, ref: nil)
       super(repo, current_user)
       @ref = ref.presence || repo.default_branch
