@@ -5,7 +5,7 @@ module Gitskiff
   # Non-CJK input is returned unchanged (after truncation).
   #
   # Usage:
-  #   Util::TranslationService.translate('中文文档')  # => 'zhongwenwendan'
+  #   Gitskiff::TranslationService.translate('中文文档')  # => 'zhongwenwendan'
   class TranslationService
     MAX_LENGTH = 30
 
@@ -37,4 +37,4 @@ module Gitskiff
 end
 
 # Backward-compatibility alias — remove after all callers are updated.
-TranslationService = Util::TranslationService
+TranslationService = Gitskiff::TranslationService
