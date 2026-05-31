@@ -555,8 +555,7 @@ module Tickets
       # has_many :kanban_column_ticket_refs, dependent: :delete_all
       ticket.migrate_ticket_refs&.destroy
       # has_many :migrate_ticket_refs, dependent: :destroy
-      ticket.ticket_doc_node_refs&.destroy_all
-      # has_many :ticket_doc_node_refs, dependent: :destroy_all
+      ticket.wiki_entry_ticket_refs&.destroy_all
       ticket.ticket_description&.destroy
       # has_one :ticket_description, dependent: :destroy
       ticket.ticket_extras&.destroy_all

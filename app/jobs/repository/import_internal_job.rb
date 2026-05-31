@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Repository::ImportInternalJob < ApplicationJob
+  include WikiSync
   queue_as :repository_import_internal
   sidekiq_options retry: false
 
@@ -37,14 +38,14 @@ class Repository::ImportInternalJob < ApplicationJob
   def import_wiki
     return unless source_wiki_info = source_repo.wiki_info
 
-    source_wiki_repository = source_wiki_info.wiki.repository
+    source_wiki_repository = source_wiki_space.wiki.repository
 
-    wiki_info = WikiInfo.init_data(repo)
-    wiki_repository = wiki_info.wiki.repository
+    wiki_space = WikiSpace.init_for_repo(repo)
+    wiki_repository = wiki_space.wiki.repository
     wiki_repository.fork_repository(source_wiki_repository)
 
-    wiki_info.wiki.reload_repository
-    repo.update_wiki_sorts
+    wiki_space.wiki.reload_repository
+    sync_wiki_nodes(repo)
   rescue => e
     info = {
       repo: repo.id,

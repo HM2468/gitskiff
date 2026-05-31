@@ -105,6 +105,21 @@ class WikiSpace < ActiveRecord::Base
 
   # ── class methods ─────────────────────────────────────────────────────────────
 
+  # Find a team KB wiki space by its path_with_namespace (ends with .team.wiki).
+  # Used by git_api authentication to resolve the wiki repo subject.
+  def self.find_by_path_with_namespace(pwn)
+    # e.g. "acme/api-guide.team.wiki" -> team path "acme", space path "api-guide"
+    return nil unless pwn.end_with?(WIKI_SUFFIX)
+    stripped = pwn.delete_suffix(WIKI_SUFFIX)
+    team_path, space_path = stripped.split('/', 2)
+    return nil if team_path.blank? || space_path.blank?
+
+    team = Team.find_by(path: team_path)
+    return nil unless team
+
+    team.wiki_spaces.find_by(path: space_path)
+  end
+
   # Initialize a repo's built-in wiki space.
   def self.init_for_repo(repo, creator_id: nil, params: {})
     return repo.wiki_space if repo.wiki_space.present?

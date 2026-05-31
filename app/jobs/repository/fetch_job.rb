@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Repository::FetchJob < ApplicationJob
+  include WikiSync
   queue_as :repository_fetch
   sidekiq_options retry: 0
 
@@ -62,15 +63,15 @@ class Repository::FetchJob < ApplicationJob
   end
 
   def fetch_wiki
-    wiki_info = WikiInfo.init_data(repo)
-    wiki_repository = wiki_info.wiki.repository
+    wiki_space = WikiSpace.init_for_repo(repo)
+    wiki_repository = wiki_space.wiki.repository
     unless wiki_repository.exists?
       wiki_repository.create_repository
     end
     wiki_repository.fetch_remote(wiki_url)
 
-    wiki_info.wiki.reload_repository
-    repo.update_wiki_sorts
+    wiki_space.wiki.reload_repository
+    sync_wiki_nodes(repo)
   rescue => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} fetch wiki #{logger_url})"
   end

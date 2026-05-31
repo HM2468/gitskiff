@@ -29,12 +29,6 @@ class Teams::AfterCreateService < Service::Base
   end
 
   def create_demo_wiki
-    team_doc_params = {
-      name: '[Sample Data] Document Hub guide, sharing work knowledge, protecting important file security with configurable permissions',
-      path: 'shiliwendang_1',
-      creator_id: team_owner.id,
-      auth: DocNode::WRITE_AND_NO_AUTH
-    }
-    Wikis::DocsService.new(team, team_owner, team_doc_params).create_sample_doc
+    KnowledgeBases::SpaceService.new(team, team_owner, {}).create_sample_space('Team')
   end
 end

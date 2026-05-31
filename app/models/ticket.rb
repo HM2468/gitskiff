@@ -188,7 +188,7 @@ class Ticket < ActiveRecord::Base
   has_many :kanban_column_ticket_refs, dependent: :delete_all
   has_many :migrate_ticket_refs, dependent: :destroy
   has_many :automation_event_logs, as: :event_source
-  has_many :ticket_doc_node_refs, dependent: :delete_all
+  has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
   has_many :ticket_extras, foreign_key: :ticket_id, class_name: 'TicketExtra', dependent: :delete_all
   has_many :ticket_versions, dependent: :delete_all
 

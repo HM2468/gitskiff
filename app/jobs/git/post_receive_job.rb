@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Git::PostReceiveJob < ApplicationJob
+  include WikiSync
   queue_as :post_receive
   sidekiq_options retry: 5
 
@@ -15,7 +16,7 @@ class Git::PostReceiveJob < ApplicationJob
     if repo.nil?
       wiki_repo_path = repo_path.gsub(/.wiki$/, '')
       repo = Repo.find_with_namespace(wiki_repo_path)
-      repo.update_wiki_sorts if repo.present?
+      sync_wiki_nodes(repo) if repo.present?
       return false
     end
 

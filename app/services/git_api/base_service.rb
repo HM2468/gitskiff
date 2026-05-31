@@ -70,7 +70,7 @@ module GitApi
     protected
     def subject
       @subject ||= if team_wiki?
-                     WikiInfo.ent_wiki_find_with_namespace(@pwn)
+                     WikiSpace.find_by_path_with_namespace(@pwn)
                    elsif wiki?
                      Repo.find_with_namespace(@pwn.gsub(/\.wiki$/, ''))
                    else

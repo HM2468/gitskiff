@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Repository::TransferJob < ApplicationJob
+  include WikiSync
   queue_as :repository_transfer
   sidekiq_options retry: 3
 
@@ -62,7 +63,7 @@ class Repository::TransferJob < ApplicationJob
     end
 
     wiki_info.wiki.reload_repository
-    repo.update_wiki_sorts
+    sync_wiki_nodes(repo)
   rescue Exception => e
     info = @info.merge(error: e.message)
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info.to_json}"

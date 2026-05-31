@@ -170,7 +170,6 @@ class User < ActiveRecord::Base
   has_many :contributions,     foreign_key: 'user_id', dependent: :destroy
   has_many :emergencies,       dependent: :delete_all
   has_many :coin_logs,         dependent: :destroy
-  has_many :wiki_infos,        foreign_key: 'creator_id', dependent: :destroy
   has_many :ticket_collaborators,  dependent: :delete_all
   has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
