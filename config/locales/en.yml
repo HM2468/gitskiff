@@ -82,6 +82,7 @@ en:
     back_to_home: Back to home
     forbidden: You do not have permission to access this resource.
     not_found: The requested resource was not found.
+    invalid_permission: "Invalid permission check: %{user} action '%{action}' on %{subject}"
     go_to_login: Go to login
   auth:
     email_verify:

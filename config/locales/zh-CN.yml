@@ -82,6 +82,7 @@ zh-CN:
     back_to_home: 返回首页
     forbidden: 您没有权限访问该资源。
     not_found: 请求的资源不存在。
+    invalid_permission: "无效的权限检查：%{user} 对 %{subject} 执行 '%{action}'"
     go_to_login: 去登录
   auth:
     email_verify:
