@@ -61,6 +61,9 @@ class Team < Namespace
   has_many :namespaces, foreign_key: 'team_id'
   has_many :repos,     -> { where(type: 'Repo') }, foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
+  has_many :wiki_spaces,  foreign_key: 'team_id', dependent: :destroy
+  has_many :wiki_entries, foreign_key: 'team_id', dependent: :destroy
+  has_many :wiki_entry_permissions, foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_groups, foreign_key: 'team_id', class_name: 'WikiGroup', dependent: :destroy
   has_one  :team_info, dependent: :destroy, foreign_key: :team_id
   has_many :team_invitations, dependent: :destroy, foreign_key: :team_id, class_name: 'TeamInvitation'

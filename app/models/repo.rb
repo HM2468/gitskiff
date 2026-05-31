@@ -142,7 +142,8 @@ class Repo < ActiveRecord::Base
 
   # service
   has_many :services, -> { where({ service: true }) }, class_name: 'WebHook'
-  has_one :wiki_info, foreign_key: 'repo_id', dependent: :destroy
+  has_one :wiki_info,  foreign_key: 'repo_id', dependent: :destroy
+  has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
   has_many :users_repos, dependent: :destroy

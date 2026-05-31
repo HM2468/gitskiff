@@ -1,0 +1,212 @@
+# frozen_string_literal: true
+
+# WikiSpace — one wiki unit, always backed by a real Repo's wiki git repository.
+#
+# Repo Wiki:  repo is the user-visible repo; space_path = "" (wiki root).
+# Team KB:    repo is a KnowledgeBase (type='KnowledgeBase', invisible);
+#             space_path = "docs/{path}" (subdirectory prefix inside shared KB repo).
+#             Multiple WikiSpaces can share the same KnowledgeBase repo.
+class WikiSpace < ApplicationRecord
+  include Gitskiff::PathAdapter
+  include RepoUrl
+  include StoragesAndDiskPath
+
+  WIKI_SUFFIX = '.team.wiki'
+
+  attr_accessor :updated_by
+
+  belongs_to :repo
+  belongs_to :team
+  belongs_to :creator,  class_name: 'User', foreign_key: :creator_id, optional: true
+  belongs_to :category, class_name: 'WikiGroup',  foreign_key: :category_id, optional: true
+
+  has_one  :wiki_entry, -> { where(entry_type: 'WikiSpace') }, foreign_key: :target_id,
+           class_name: 'WikiEntry', primary_key: :id
+  has_many :wiki_nodes, foreign_key: :space_id, dependent: :destroy
+
+  validates :name,    presence: true, length: { within: 1..255 }
+  validates :path,    presence: true
+  validates :repo_id, presence: true
+
+  before_save    :strip_emoji_in_name
+  before_destroy :set_path_with_namespace
+  after_destroy  :remove_kb_repo_wiki_if_last
+  after_destroy  :cleanup_wiki_entry
+
+  # ── type helpers ─────────────────────────────────────────────────────────────
+
+  def team_kb?   = repo.type == 'KnowledgeBase'
+  def repo_wiki? = !team_kb?
+
+  # ── Gitaly wiki object ────────────────────────────────────────────────────────
+
+  def wiki
+    @wiki ||= Wiki.new(self)
+  end
+
+  def create_doc(user = nil)
+    wiki.init_repo(user || creator)
+  end
+
+  def repository_prefix
+    StoragesAndDiskPath::WIKIS_REPOSITORY_PATH_PREFIX
+  end
+
+  def storages
+    read_attribute(:storages).presence || repo.storages
+  end
+
+  # Root directory prefix for this space inside the wiki repo.
+  # Repo wiki: "" (root). Team KB: "docs/api-guide" etc.
+  def root_git_path
+    space_path.presence || ""
+  end
+
+  def path_with_namespace
+    @path_with_namespace ||=
+      if repo_wiki?
+        "#{repo.path_with_namespace}.wiki"
+      else
+        "#{team.path}/#{path}#{WIKI_SUFFIX}"
+      end
+  end
+
+  def full_path
+    repo_wiki? ? repo.path_with_namespace : "#{team.path}/#{path}"
+  end
+
+  # ── access control ────────────────────────────────────────────────────────────
+
+  def all_public?
+    if repo_wiki?
+      repo.visibility_public?
+    else
+      wiki_entry.present? &&
+        [WikiEntry::READ_AND_READ, WikiEntry::WRITE_AND_READ].include?(wiki_entry.public)
+    end
+  end
+
+  def can?(access, user)
+    if repo_wiki?
+      policy = RepoPolicy.new(user, repo)
+      access.to_s == 'read' ? policy.read_wiki? : policy.write_wiki?
+    elsif wiki_entry.present?
+      team_policy = TeamPolicy.new(user, team)
+      if access.to_s == 'read'
+        return true if team_policy.global_read_doc?
+        wiki_entry.can_read?(user) && WikiSpacePolicy.new(user, self).read?
+      else
+        return true if team_policy.global_update_doc?
+        wiki_entry.can_write?(user) && WikiSpacePolicy.new(user, self).read?
+      end
+    else
+      false
+    end
+  end
+
+  # ── class methods ─────────────────────────────────────────────────────────────
+
+  # Initialize a repo's built-in wiki space.
+  def self.init_for_repo(repo, creator_id: nil, params: {})
+    return repo.wiki_space if repo.wiki_space.present?
+
+    begin
+      ws = create!(
+        repo_id:    repo.id,
+        team_id:    repo.team_id,
+        name:       repo.name,
+        path:       repo.path,
+        space_path: '',
+        creator_id: creator_id || repo.creator_id
+      )
+      entry = ws.send(:create_wiki_entry!, params)
+      entry.related_access_to(repo, WikiEntryPermission::AUTH_WRITE) if entry.present?
+      ws
+    rescue ActiveRecord::RecordNotUnique
+      repo.wiki_space
+    end
+  end
+
+  # Initialize a team KB wiki space.
+  # team.knowledge_base is created on demand (invisible system repo).
+  def self.init_for_team_kb(team, name:, path:, creator:, parent_id: 0)
+    kb_repo = team.knowledge_base || create_kb_repo!(team, creator)
+
+    begin
+      ws = create!(
+        repo_id:    kb_repo.id,
+        team_id:    team.id,
+        name:,
+        path:,
+        space_path: "docs/#{path}",
+        creator_id: creator.id
+      )
+      ws.send(:create_wiki_entry!, parent_id:)
+      ws
+    rescue ActiveRecord::RecordNotUnique
+      team.wiki_spaces.find_by(path:)
+    end
+  end
+
+  private
+
+  def self.create_kb_repo!(team, creator)
+    KnowledgeBase.create!(
+      name:         "#{team.path}.kb",
+      path:         "#{team.path}.kb",
+      namespace:    team,
+      team_id:      team.id,
+      creator_id:   creator.id,
+      visibility:   Repo::PRIVATE,
+      wiki_enabled: true
+    )
+  end
+
+  def strip_emoji_in_name
+    self.name &&= name.strip_emoji
+  end
+
+  def set_path_with_namespace
+    @path_with_namespace = path_with_namespace
+  end
+
+  # Remove the underlying git wiki repo when this was the last WikiSpace backed by it.
+  def remove_kb_repo_wiki_if_last
+    return unless team_kb?
+    kb_repo = repo
+    return if WikiSpace.where(repo_id: kb_repo.id).exists?
+    kb_repo.wiki.repository.remove
+  end
+
+  def cleanup_wiki_entry
+    WikiEntry.where(entry_type: 'WikiSpace', target_id: id).each(&:destroy)
+  end
+
+  def create_wiki_entry!(options = {})
+    return if wiki_entry.present?
+
+    params = {
+      name:,
+      parent_id:  options[:parent_id].to_i,
+      entry_type: 'WikiSpace',
+      target_id:  id,
+      public:     WikiEntry::INTERNAL,
+      creator_id:,
+      repo_id:    repo_wiki? ? repo_id : 0
+    }.merge(options.except(:parent_id))
+
+    retry_index = 0
+    while retry_index < 100
+      begin
+        return team.wiki_entries.create!(params)
+      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+        params[:name] = if retry_index.zero? && repo_wiki? && repo&.namespace
+          "#{repo.namespace.path}_#{name}"
+        else
+          "#{retry_index}_#{name}"
+        end
+        retry_index += 1
+      end
+    end
+  end
+end
