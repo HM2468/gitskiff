@@ -269,17 +269,6 @@ module TeamRoleRule
                       }
                   }
               },
-              order: {
-                  rules: {
-                      read: {
-                          value: 0b01
-                      },
-                      setting: {
-                          value: 0b10,
-                          rely: :read
-                      }
-                  }
-              },
               hook: {
                   rules: {
                       read: {
