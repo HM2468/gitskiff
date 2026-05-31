@@ -23,11 +23,6 @@ class WikisController < RepoResourceController
     end
   end
 
-  # POST /:owner/:repo_path/wiki/preview
-  def preview
-    render html: helpers.markup('content.md', params[:content].to_s, pipeline: :wiki).html_safe
-  end
-
   # GET /:owner/:repo_path/wiki/new
   def new_page
     @initial_title   = @repo.wiki_space.nil? ? 'Home' : ''

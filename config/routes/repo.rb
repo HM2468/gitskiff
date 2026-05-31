@@ -82,7 +82,6 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
     post   'wiki/pages',                        to: 'wikis#create',                  as: :repo_wiki_create
     put    'wiki/pages/:sort_id',               to: 'wikis#update',                  as: :repo_wiki_update_page
     delete 'wiki/pages/:sort_id',               to: 'wikis#delete_page',             as: :repo_wiki_delete_page
-    post   'wiki/preview',                      to: 'wikis#preview',                 as: :repo_wiki_preview
     get    'wiki/search',                       to: 'wikis#search',                  as: :repo_wiki_search
 
     # Pull Requests
