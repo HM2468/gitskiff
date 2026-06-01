@@ -277,7 +277,8 @@ class TeamRole < ActiveRecord::Base
 
   def validate(resource, rule_value)
     return false if rule_value == 0
-    self.read_attribute("#{resource}_rule") & rule_value == rule_value
+    col, offset = TeamRoleRule.column_and_offset_for(resource)
+    (self.read_attribute(col).to_i >> offset) & rule_value == rule_value
   end
 
   def rules_hash
@@ -285,8 +286,11 @@ class TeamRole < ActiveRecord::Base
   end
 
   def can_enter_repos_bulk_mode
-    (self.repo_rule & TeamRole.resource_rules[:repo].slice(:destroy, :global_destroy,
-      :setting, :global_setting, :global_open_source, :global_read_internal_source).values.sum) > 0
+    rules = TeamRole.resource_rules[:repo]
+    mask = rules.slice(:destroy, :global_destroy, :setting, :global_setting,
+                       :global_open_source, :global_read_internal_source).values.sum
+    _, offset = TeamRoleRule.column_and_offset_for(:repo)
+    (self.permissions_1.to_i >> offset) & mask > 0
   end
 
   def rules_json
@@ -367,90 +371,122 @@ class TeamRole < ActiveRecord::Base
 
   def update_rules(json)
     rules_hash = JSON.parse(json)
-    attrs = {}
+    p1 = self.permissions_1.to_i
+    p2 = self.permissions_2.to_i
+
     if rules_hash['general_function'].present?
-      build_general_params(rules_hash['general_function']['resources'], attrs)
+      p1, p2 = apply_general_params(rules_hash['general_function']['resources'], p1, p2)
     end
 
     if rules_hash['resident_function'].present?
-      build_resident_params(rules_hash['resident_function']['resources'], attrs)
+      p1, p2 = apply_resident_params(rules_hash['resident_function']['resources'], p1, p2)
     end
 
     if rules_hash['admin_function'].present?
       admin_team = rules_hash['admin_function'].delete('checked')
-      attrs['team_rule'] = self.read_attribute(:team_rule)
+      hide_val = RULES[:hide_function][:resources][:team][:rules][:admin][:value]
+      _, team_offset = TeamRoleRule.column_and_offset_for(:team)
+      shifted = hide_val << team_offset
       if admin_team
-        attrs['team_rule'] = attrs['team_rule'] | RULES[:hide_function][:resources][:team][:rules][:admin][:value]
+        p2 |= shifted
       else
-        attrs['team_rule'] = attrs['team_rule'] & ~RULES[:hide_function][:resources][:team][:rules][:admin][:value]
+        p2 &= ~shifted
       end
-      build_admin_params(rules_hash['admin_function']['resources'], attrs)
+      p1, p2 = apply_admin_params(rules_hash['admin_function']['resources'], p1, p2)
     end
 
-    update(attrs)
+    update(permissions_1: p1, permissions_2: p2)
   end
 
-  def build_general_params(resources, attrs)
+  def apply_general_params(resources, p1, p2)
     resources.each do |resource_data|
-      resource = resource_data['key']
-      attrs["#{resource}_rule"] ||= self.read_attribute("#{resource}_rule")
+      resource = resource_data['key'].to_sym
+      col, offset = TeamRoleRule.column_and_offset_for(resource)
+      current = (col == :permissions_1 ? p1 : p2)
 
       if resource_data['general'].present?
         resource_data['general']['rules'].each do |action_data|
-          action = action_data['key']
+          action = action_data['key'].to_sym
+          val = RULES[:general_function][:resources][resource]&.dig(:general, :rules, action, :value)
+          next unless val
+          shifted = val << offset
           if action_data['checked']
-            attrs["#{resource}_rule"] = attrs["#{resource}_rule"] | RULES[:general_function][:resources][resource.to_sym][:general][:rules][action.to_sym][:value]
+            current |= shifted
           else
-            attrs["#{resource}_rule"] = attrs["#{resource}_rule"] & ~RULES[:general_function][:resources][resource.to_sym][:general][:rules][action.to_sym][:value]
+            current &= ~shifted
           end
         end
       end
 
       if resource_data['global'].present?
         resource_data['global']['rules'].each do |action_data|
-          action = action_data['key']
+          action = action_data['key'].to_sym
+          val = RULES[:general_function][:resources][resource]&.dig(:global, :rules, action, :value)
+          next unless val&.nonzero?
+          shifted = val << offset
           if action_data['checked']
-            attrs["#{resource}_rule"] = attrs["#{resource}_rule"] | RULES[:general_function][:resources][resource.to_sym][:global][:rules][action.to_sym][:value]
+            current |= shifted
           else
-            attrs["#{resource}_rule"] = attrs["#{resource}_rule"] & ~RULES[:general_function][:resources][resource.to_sym][:global][:rules][action.to_sym][:value]
+            current &= ~shifted
           end
         end
       end
+
+      col == :permissions_1 ? p1 = current : p2 = current
     end
-    attrs
+    [p1, p2]
   end
 
-  def build_resident_params(resources, attrs)
+  def apply_resident_params(resources, p1, p2)
     resources.each do |resource_data|
-      resource = resource_data['key']
-      attrs["#{resource}_rule"] ||= self.read_attribute("#{resource}_rule")
+      resource = resource_data['key'].to_sym
+      col, offset = TeamRoleRule.column_and_offset_for(resource)
+      current = (col == :permissions_1 ? p1 : p2)
 
       resource_data['rules'].each do |action_data|
-        action = action_data['key']
+        action = action_data['key'].to_sym
+        val = RULES[:resident_function][:resources][resource]&.dig(:rules, action, :value)
+        next unless val
+        shifted = val << offset
         if action_data['checked']
-          attrs["#{resource}_rule"] = attrs["#{resource}_rule"] | RULES[:resident_function][:resources][resource.to_sym][:rules][action.to_sym][:value]
+          current |= shifted
         else
-          attrs["#{resource}_rule"] = attrs["#{resource}_rule"] & ~RULES[:resident_function][:resources][resource.to_sym][:rules][action.to_sym][:value]
+          current &= ~shifted
         end
       end
+
+      col == :permissions_1 ? p1 = current : p2 = current
     end
-    attrs
+    [p1, p2]
   end
 
-  def build_admin_params(resources, attrs)
+  def apply_admin_params(resources, p1, p2)
     resources.each do |resource_data|
-      resource = resource_data['key']
-      attrs["#{resource}_rule"] ||= self.read_attribute("#{resource}_rule")
+      resource = resource_data['key'].to_sym
+      # admin member ops use ADMIN_MEMBER_OFFSET, others use RESOURCE_OFFSETS
+      offset = if resource == :member
+                 TeamRoleRule::ADMIN_MEMBER_OFFSET
+               else
+                 TeamRoleRule.column_and_offset_for(resource).last
+               end
+      col, _ = TeamRoleRule.column_and_offset_for(resource)
+      current = (col == :permissions_1 ? p1 : p2)
+
       resource_data['rules'].each do |action_data|
-        action = action_data['key']
+        action = action_data['key'].to_sym
+        val = RULES[:admin_function][:resources][resource]&.dig(:rules, action, :value)
+        next unless val
+        shifted = val << offset
         if action_data['checked']
-          attrs["#{resource}_rule"] = attrs["#{resource}_rule"] | RULES[:admin_function][:resources][resource.to_sym][:rules][action.to_sym][:value]
+          current |= shifted
         else
-          attrs["#{resource}_rule"] = attrs["#{resource}_rule"] & ~RULES[:admin_function][:resources][resource.to_sym][:rules][action.to_sym][:value]
+          current &= ~shifted
         end
       end
+
+      col == :permissions_1 ? p1 = current : p2 = current
     end
-    attrs
+    [p1, p2]
   end
 
   def can_add_to_team?(target_role)
