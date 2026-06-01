@@ -8,7 +8,7 @@ class ApplicationPolicy
   class Pundit::OutOfTeam < StandardError; end
   class Pundit::UnActiveTeamError < StandardError; end
   class Pundit::UnActiveMemberError < StandardError; end
-  class Pundit::NotWhitelistIpError < StandardError; end
+
   class Pundit::UserBlockedError < StandardError; end
   class Pundit::InterceptorError < StandardError; end
 

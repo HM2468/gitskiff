@@ -10,7 +10,7 @@ module TeamRoleRule
   #   [0–9]   ticket         general user(5) + global(5)
   #   [10–27] repo           general user(9) + global(9)
   #   [28–37] doc            general user(5) + global(5)
-  #   [38–42] ip_restrictions general user(5)
+  #   [38–42] (reserved)
   #   [43]    member.read    resident
   #   [44]    statistic.read resident
   #   [45]    access.read    resident
@@ -39,7 +39,7 @@ module TeamRoleRule
     ticket:            { col: :permissions_1, offset: 0  },
     repo:              { col: :permissions_1, offset: 10 },
     doc:               { col: :permissions_1, offset: 28 },
-    ip_restrictions:   { col: :permissions_1, offset: 38 },
+
     # resident / admin member rules share the member_rule column space:
     # resident member.read  -> col1 offset 43 (value=1, but stored shifted)
     # admin member ops      -> col1 offset 46
@@ -153,23 +153,7 @@ module TeamRoleRule
             }
           }
         },
-        ip_restrictions: {
-          switch: 'general.read',
-          general: {
-            rules: {
-              read:        { value: 0b00001 },
-              read_repo:   { value: 0b01000 },
-              update_repo: { value: 0b10000 },
-            }
-          },
-          global: {
-            rules: {
-              read:        { value: 0 },
-              read_repo:   { value: 0 },
-              update_repo: { value: 0 },
-            }
-          }
-        }
+
       }
     },
     resident_function: {

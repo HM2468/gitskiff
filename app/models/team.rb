@@ -89,7 +89,7 @@ class Team < Namespace
   has_many :ticket_type_settings, dependent: :delete_all
   has_many :kanbans
   has_many :kanban_columns
-  has_many :recipients, class_name: 'TeamRecipient', dependent: :destroy
+
   has_many :oauth_refs, -> { where([ 'target_type = ?', 'Team' ]) }, foreign_key: 'target_id', dependent: :destroy
 
 
@@ -117,7 +117,7 @@ class Team < Namespace
   scope :public_only, -> { where(public: PUBLIC) }
   validates :email, presence: true
   validates :name, presence: true, length: { within: 1..35 }, if: -> { new_record? || name_changed? }
-  delegate :oauth_scopes, :webhooks_count, :priority_template, :ip_check_type,
+  delegate :oauth_scopes, :webhooks_count, :priority_template,
            to: :team_info, allow_nil: true
 
   before_save do
@@ -599,31 +599,6 @@ class Team < Namespace
     Rails.cache.hdel(bulk_gc_repos_progress_key, repo_id)
   end
 
-  def limit_remote_operation?
-    # @limit_remote_operation ||= securities.exists_limit_remote_operation_setting?
-    @limit_remote_operation ||= securities_with_cache.find { |s| s.security_type == Security::SECURITY_TYPE[:forbidden][:remote_login] }.present?
-  end
-
-  def verified_ip?(user)
-    return true unless user
-    return true if admin_check(user)
-
-    legal_ip?(user.login_ip_first)
-  end
-
-
-  def admin_check(user)
-    user.super_admin? || user.team_admin?
-  end
-
-
-  def legal_ip?(login_ip_first)
-    return true unless limit_remote_operation?
-
-    !login_in_unexpected_region?(login_ip_first)
-  end
-
-
   def all_filters
     Filter.where(team_id: [ 0, self.id ])
   end
@@ -652,62 +627,4 @@ class Team < Namespace
     team_modules
   end
 
-  private
-
-  def login_in_expected_region?(login_ip_first)
-    return true if login_ip_first.blank?
-    expected_ips = team.recipients.where(recipient_type: TeamRecipient::IP).pluck(:content)
-    expected_ip_region?(login_ip_first, expected_ips) if expected_ips.present?
-  end
-
-  def login_in_unexpected_region?(login_ip_first)
-    return false if login_ip_first.blank?
-    unexpected_ips = team.recipients.where(recipient_type: TeamRecipient::BLACK_IP).pluck(:content)
-    unexpected_ips.present? ? unexpected_ip_region?(login_ip_first, unexpected_ips) : false
-  end
-
-  def expected_ip_region?(login_ip_first, expected_ips)
-    login_ip_first_object = get_ip_object(login_ip_first)
-    return true unless login_ip_first_object
-
-    [ '127.0.0.1', '192.168.0.0/16' ].each do |ip|
-      return true if (get_ip_object(ip, 'Net').contains(login_ip_first_object) rescue nil)
-    end
-
-    expected_ips.each do |ip|
-      ip = ip.strip
-      expected = get_ip_object(ip, 'Net')
-      return true if expected && (expected.contains(login_ip_first_object) rescue nil)
-    end
-
-    false
-  end
-
-  def unexpected_ip_region?(login_ip_first, unexpected_ips)
-    login_ip_first_object = get_ip_object(login_ip_first)
-    return false unless login_ip_first_object
-
-    [ '127.0.0.1', '192.168.0.0/16' ].each do |ip|
-      return false if (get_ip_object(ip, 'Net').contains(login_ip_first_object) rescue nil)
-    end
-
-    unexpected_ips.each do |ip|
-      ip = ip.strip
-      unexpected = get_ip_object(ip, 'Net')
-      return true if unexpected && (unexpected.contains(login_ip_first_object) rescue nil)
-    end
-
-    false
-  end
-
-  def get_ip_object(ip, type = '')
-    return nil if ip.blank?
-    v = NetAddr.const_get("IPv4#{type}").parse(ip) rescue nil
-    v || begin
-           NetAddr.const_get("IPv6#{type}").parse(ip)
-         rescue => e
-           Gitskiff::AppLogger.error "SecurityService.get_ip_object #{ip} parse error: #{e.message}" if '' == type
-           nil
-         end
-  end
 end

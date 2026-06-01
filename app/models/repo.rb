@@ -845,11 +845,4 @@ class Repo < ActiveRecord::Base
     @default_repo_tag ||= RepoTag.find_by(ident: 'other-open-source')
   end
 
-  def verified_ip?
-    true
-  end
-
-  def legal_ip?(login_ip_first)
-    true
-  end
 end

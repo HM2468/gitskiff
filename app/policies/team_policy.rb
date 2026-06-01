@@ -32,7 +32,6 @@ class TeamPolicy < ApplicationPolicy
   end
 
   def destroy_repo!
-    whitelist_ip!
     member_active!
     return true if member_role && member_role.global_destroy_repo?
     return false unless member_role && member_role.destroy_repo?
@@ -40,13 +39,11 @@ class TeamPolicy < ApplicationPolicy
   end
 
   def open_source_repo!
-    whitelist_ip!
     member_active!
     member_role && member_role.global_open_source_repo?
   end
 
   def pull_repo!(visible = 'private')
-    whitelist_ip!
     member_active! unless visible == 'public'
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member && member_role.global_pull_repo?
@@ -57,7 +54,6 @@ class TeamPolicy < ApplicationPolicy
   def push_repo!(visible = 'private')
     unless visible == 'public'
       team_active!
-      whitelist_ip!
       member_active!
       return true if member && member_role.global_push_repo?
       return false unless member && member_role.push_repo?
@@ -69,7 +65,6 @@ class TeamPolicy < ApplicationPolicy
 
   def fork_repo!(visible = Repo::CLOSE_SOURCE)
     unless visible == 'public'
-      whitelist_ip!
       member_active!
       team_active!
       return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
@@ -91,7 +86,6 @@ class TeamPolicy < ApplicationPolicy
 
   def create_pull_request!(visible = 'private')
     team_active!
-    whitelist_ip!
     member_active!
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member_role.try(:global_create_pull_request?)
@@ -117,7 +111,6 @@ class TeamPolicy < ApplicationPolicy
   # ---------------------------------------------------------------------------
 
   def read_ticket!(visible = 'private')
-    whitelist_ip!
     member_active!
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member && member_role.global_read_ticket?
@@ -127,7 +120,6 @@ class TeamPolicy < ApplicationPolicy
 
   def create_ticket!(visible = 'private')
     team_active!
-    whitelist_ip!
     member_active!
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member_role && member_role.global_create_ticket?
@@ -138,7 +130,6 @@ class TeamPolicy < ApplicationPolicy
   def modify_attr_ticket!(visible = 'private')
     unless visible == 'public'
       team_active!
-      whitelist_ip!
       member_active!
       return true if member_role && member_role.global_modify_attr_ticket?
       return false unless member_role && member_role.modify_attr_ticket?
@@ -151,7 +142,6 @@ class TeamPolicy < ApplicationPolicy
   def modify_main_ticket!(visible = 'private')
     unless visible == 'public'
       team_active!
-      whitelist_ip!
       member_active!
       return true if member_role && member_role.global_modify_main_ticket?
       return false unless member_role && member_role.modify_main_ticket?
@@ -165,7 +155,6 @@ class TeamPolicy < ApplicationPolicy
     if visible == 'public'
       return true if member && member_role.global_destroy_ticket?
     else
-      whitelist_ip!
       member_active!
       return true if member && member_role.global_destroy_ticket?
       return false unless member && member_role.destroy_ticket?
@@ -182,7 +171,6 @@ class TeamPolicy < ApplicationPolicy
   # ---------------------------------------------------------------------------
 
   def read_milestone!(visible = nil)
-    whitelist_ip!
     member_active! unless visible == 'public'
     return true if member_role && member_role.try(:global_admin_team?)
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
@@ -191,7 +179,6 @@ class TeamPolicy < ApplicationPolicy
 
   def create_milestone!(with_target = nil, &block)
     team_active!
-    whitelist_ip!
     member_active!
     return true unless with_target
     return true if member && member_role.try(:global_admin_team?)
@@ -200,14 +187,12 @@ class TeamPolicy < ApplicationPolicy
 
   def update_milestone!(with_target = nil, &block)
     team_active!
-    whitelist_ip!
     member_active!
     return true if member && member_role.try(:global_admin_team?)
     block.call if block.is_a?(Proc)
   end
 
   def destroy_milestone!(with_target = nil, &block)
-    whitelist_ip!
     member_active!
     return true if member && member_role.try(:global_admin_team?)
     block.call if block.is_a?(Proc)
@@ -227,7 +212,6 @@ class TeamPolicy < ApplicationPolicy
 
   # @deprecated
   def access!
-    whitelist_ip!
     member_active!
     return false unless member_role.validate('access', 1)
     return true if member.present?
@@ -250,7 +234,6 @@ class TeamPolicy < ApplicationPolicy
   #   read_member!
   #   read_statistic!     read_access!
   #   read_event!
-  #   read_ip_restrictions!  read_repo_ip_restrictions!  update_repo_ip_restrictions!
   #   read_log!           read_emergency_log! read_git_lfs!
   #   read_hook!          setting_hook!
   #   read_key!           setting_key!
@@ -267,13 +250,13 @@ class TeamPolicy < ApplicationPolicy
   #   destroy_member!     setting_member!     change_role_member!
   #   admin_team!         merge_pr_repo!
   #
-  # Global methods generated — all check team_active? + whitelist_ip? +
+  # Global methods generated — all check team_active? +
   # member_active? then delegate to the bitmask predicate:
   #
   #   global_read_doc!    global_create_doc!  global_update_doc!
   #   global_destroy_doc! global_setting_doc!
   #   global_read_member! global_read_statistic! global_read_access!
-  #   global_read_event!  global_read_ip_restrictions! ...
+  #   global_read_event! ...
   #   global_read_log!    global_read_emergency_log!  global_read_git_lfs!
   #   global_read_hook!   global_setting_hook! ...
   #   (all admin_function resources)
@@ -303,7 +286,6 @@ class TeamPolicy < ApplicationPolicy
         if action.to_s.start_with?('global_')
           define_method(method_name) do |&block|
             team_active! if TeamRole.team_unactive_rules.exclude?("#{action}_#{resource}")
-            whitelist_ip!
             member_active!
             if member_role && member_role.send("#{action}_#{resource}?")
               return true
@@ -350,13 +332,7 @@ class TeamPolicy < ApplicationPolicy
     true
   end
 
-  def whitelist_ip!
-    return unless team
-    raise Pundit::NotWhitelistIpError.new('team IP whitelist (or blacklist) verification failed.') unless team.verified_ip?(user)
-  end
-
   def read_rules(action, resource, visible, block)
-    whitelist_ip!
     member_active! unless visible == 'public'
     return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
@@ -371,7 +347,6 @@ class TeamPolicy < ApplicationPolicy
 
   def write_rules(action, resource, visible, block)
     team_active! if TeamRole.team_unactive_rules.exclude?("#{action}_#{resource}")
-    whitelist_ip!
     member_active!
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
     return global_rule_value if TeamRole.admin_rules.include?("#{action}_#{resource}".to_sym) || global_rule_value
@@ -384,7 +359,6 @@ class TeamPolicy < ApplicationPolicy
   end
 
   def destroy_rules(action, resource, block)
-    whitelist_ip!
     member_active!
     return true if resource.is_a?(Team) && resource.owner_id == @user.id
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
@@ -424,7 +398,6 @@ class TeamPolicy < ApplicationPolicy
       raise ScopeError.new('team or user does not exist') unless user.present? && team.present?
       raise ScopeError.new('This user has been blocked or deactivated') if user.block?
       raise ScopeError.new('The user is not a member of the team or has been blocked by the team!') unless user.team_member(team).try(:active?)
-      raise ScopeError.new('team IP whitelist (or blacklist) verification failed.') unless team.verified_ip?(user)
     end
   end
 end

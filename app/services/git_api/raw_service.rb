@@ -29,7 +29,6 @@ module GitApi
       validate_ref_with_path!
       validate_action!
       validate_permission!
-      validate_team!
     end
 
     def validate_repo!
@@ -51,24 +50,6 @@ module GitApi
       raise_error!(MSG_ACCESS_DENIED)
     rescue => ex
       raise_error!(ex.message)
-    end
-
-    def validate_team!
-      return unless subject.in_team?
-      # 65535 admin skip
-      return if @user&.super_admin?
-
-      team = subject.team
-
-      if subject.is_a?(Repo)
-        raise_error!("'#{client_ip}' is forbidden due to repo's  setting ip whitelist(or blacklist)") unless team.owner_id == @user&.id || subject.legal_ip?(client_ip)
-      end
-
-      # user nil safe
-      return if @user&.super_admin?
-      return if team.legal_ip?(client_ip)
-
-      raise_error!("'#{client_ip}' is forbidden due to team's security setting ip whitelist(or blacklist)")
     end
 
     def handle!

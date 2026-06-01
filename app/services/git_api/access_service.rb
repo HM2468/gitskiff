@@ -100,11 +100,6 @@ module GitApi
       raise_error!("The Repository is garbage collecting, please wait a moment. see: https://#{Settings.gitskiff.host}/#{@pwn}/settings#git-gc") if subject&.try(:git_gc_locked?)
     end
 
-    # Override By Premium
-    def ignore_ip_checking(team, user = nil)
-      true if user&.super_admin? || user&.team_admin?
-    end
-
     def validate_team!(user = nil)
       return unless subject.in_team?
       team = subject.team
@@ -115,16 +110,6 @@ module GitApi
 
       if http? && !team.https_push_pull?
         raise_error!(MSG_ENT_NOT_HTTP)
-      end
-
-      if subject.is_a?(Repo)
-        raise_error!("'#{client_ip}' is forbidden due to repo's  setting ip whitelist(or blacklist)") unless team.owner_id == user&.id || subject.legal_ip?(client_ip)
-      end
-
-      return if ignore_ip_checking(team, user)
-
-      unless team.legal_ip?(client_ip)
-        raise_error!("'#{client_ip}' is forbidden due to team's security setting ip whitelist(or blacklist)")
       end
     end
 

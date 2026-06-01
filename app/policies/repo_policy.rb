@@ -24,7 +24,6 @@ class RepoPolicy < ApplicationPolicy
     return true if pro_contest?
     return true if @repo.visibility_public?
 
-    whitelist_ip!
     team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
 
@@ -42,7 +41,6 @@ class RepoPolicy < ApplicationPolicy
     destroy_access = -> { (repo_admin? || repo_master?) || (block_given? ? yield : false) }
     return true if @repo.visibility_public? && destroy_access.call
 
-    whitelist_ip!
 
     team_gate!(:setting_repo!) { destroy_access.call }
   end
@@ -53,7 +51,6 @@ class RepoPolicy < ApplicationPolicy
     admin = -> { repo_admin? || repo_master? }
     return true if @repo.visibility_public? && admin.call
 
-    whitelist_ip!
 
     team_gate!(:admin_repo!, @repo.visibility) { admin.call }
   end
@@ -65,13 +62,11 @@ class RepoPolicy < ApplicationPolicy
     return true if pro_contest?
     return true if @repo.visibility_public?
 
-    whitelist_ip!
 
     team_gate!(:pull_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
   end
 
   def manage!
-    whitelist_ip!
 
     repo_admin? || repo_master?
   end
@@ -90,7 +85,6 @@ class RepoPolicy < ApplicationPolicy
     return true if pro_contest?
     return true if @repo.visibility_public?
 
-    whitelist_ip!
 
     team_gate!(:fork_repo!, @repo.visibility) { repo_admin? || repo_developer? }
   end
@@ -99,7 +93,6 @@ class RepoPolicy < ApplicationPolicy
     is_can_release = -> { repo_admin? || repo_developer? }
     return true if @repo.visibility_public? && is_can_release.call
 
-    whitelist_ip!
 
     team_gate!(:setting_repo!, @repo.visibility) { is_can_release.call }
   end
@@ -109,7 +102,6 @@ class RepoPolicy < ApplicationPolicy
   def destroy!
     block_without_toobig!
 
-    whitelist_ip!
 
     if team_namespace?
       Pundit.policy(@user, @team).destroy_repo! do
@@ -143,7 +135,6 @@ class RepoPolicy < ApplicationPolicy
   def push_code!
     return true if @repo.visibility_public? && (repo_developer? || repo_admin?)
 
-    whitelist_ip!
 
     team_gate!(:push_repo!, @repo.visibility) { repo_developer? || repo_admin? }
   end
@@ -153,7 +144,6 @@ class RepoPolicy < ApplicationPolicy
   def push_code_to_protected_branches!
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-    whitelist_ip!
 
     team_gate!(:push_repo!, @repo.visibility) { repo_master? || repo_admin? }
   end
@@ -167,7 +157,6 @@ class RepoPolicy < ApplicationPolicy
       raise Pundit::ModifyPrivateForkPublicProperty.new('The source repository is private, the forked repository cannot be set as public!')
     end
 
-    whitelist_ip!
 
     team_gate!(:open_source_repo!, nil) { repo_admin? }
   end
@@ -176,7 +165,6 @@ class RepoPolicy < ApplicationPolicy
     return true if @repo.visibility_public?
     return true if pro_contest?
 
-    whitelist_ip!
 
     team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
@@ -185,7 +173,6 @@ class RepoPolicy < ApplicationPolicy
     return true if @repo.visibility_public? && repo_reporter?
     return false if @user.present? && @user.super_admin? && @user.get_access(@repo) == 0
 
-    whitelist_ip!
 
     team_gate!(:global_setting_repo!, nil) { repo_reporter? || repo_admin? }
   end
@@ -285,8 +272,6 @@ class RepoPolicy < ApplicationPolicy
       Pundit.policy(@user, @repo).is_team_member! &&
       @user.get_access(@repo) < UsersRepo::MASTER
   end
-
-  def whitelist_ip!; end
 
   # True only when @team is an actual Team namespace (not a personal Namespace).
   # Personal namespaces have type=nil; delegating to TeamPolicy on them causes

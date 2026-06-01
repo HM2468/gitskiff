@@ -155,7 +155,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])
-    p1, p2 = apply_rule(:ip_restrictions, p1, p2, user_actions: [:read, :read_repo, :update_repo])
+
     p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [:admin])
     roles << { name: 'Manager', description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.',
                ident: TeamRole::MANAGER, system_default: true, permissions_1: p1, permissions_2: p2 }
@@ -191,7 +191,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])
-    p1, p2 = apply_rule(:ip_restrictions, p1, p2, user_actions: [:read, :read_repo, :update_repo])
+
     p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [:admin])
     roles << { name: 'Owner', description: 'Has all permissions within the team. There is only one Owner per team.',
                ident: TeamRole::OWNER, system_default: true, permissions_1: p1, permissions_2: p2 }
