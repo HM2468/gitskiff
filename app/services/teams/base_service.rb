@@ -203,12 +203,6 @@ module Teams
       end
 
       def invite_user_into_team(user_ids, team, current_user, group = nil)
-        team_invite_service = ::MemberInvitation::TeamService.new(current_user, team)
-        user_ids = user_ids - [ current_user.id ]
-        User.where(id: user_ids).each do |user|
-          team_invite_service.invite(user, nil, skip_validate_quota: true, role_id: team.team_info.default_role_id)
-          Teams::Admin::MemberService.send_notification(current_user.id, user.id, team, group, Team::GROUP_UPGRADE_TEAM)
-        end
       end
 
       def namespace_upgrade_to_team!(current_user, namespace, path, params)

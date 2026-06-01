@@ -179,7 +179,7 @@ class Repo < ActiveRecord::Base
   has_many :transfer_confirms, -> { where({ target_type: 'Repo' }) }, foreign_key: 'target_id', dependent: :destroy
   has_one :repo_info, dependent: :destroy, class_name: 'RepoInfo'
 
-  has_many :member_applications, as: :destination, dependent: :delete_all
+
   has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy

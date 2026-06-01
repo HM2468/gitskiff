@@ -172,7 +172,7 @@ class User < ActiveRecord::Base
   has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
   has_many :credentials,       as: :target, dependent: :destroy
-  has_many :member_intros,     dependent: :delete_all
+
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
   has_many :stared_repos,      through: :stars,   foreign_key: :repo_id, source: :repo
@@ -186,8 +186,7 @@ class User < ActiveRecord::Base
   has_many :test_pull_requests,    -> { where("task_type = 'test'") },   through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :pull_request_assigns,  dependent: :destroy
 
-  has_many :invited_applications,    foreign_key: :inviter_id,   class_name: 'MemberApplication', dependent: :delete_all
-  has_many :be_invited_applications, foreign_key: :applicant_id, class_name: 'MemberApplication', dependent: :delete_all
+
   has_many :team_infos,              foreign_key: :inviter_id
 
   # Validations
@@ -618,9 +617,7 @@ class User < ActiveRecord::Base
     repo.team_member_by_id(id)
   end
 
-  def already_applied?(destination)
-    destination.member_applications.find_by(applicant_id: id, state: 'pending').present?
-  end
+
 
   def remark_by(viewer)
     return unless viewer

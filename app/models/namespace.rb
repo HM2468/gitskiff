@@ -64,7 +64,7 @@ class Namespace < ActiveRecord::Base
 
   belongs_to :parent, class_name: 'Namespace'
   has_many :children, class_name: 'Namespace', foreign_key: :parent_id
-  has_many :member_applications, as: :destination, dependent: :delete_all
+
   has_many :repos
   has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
   has_many :members, foreign_key: :team_id
