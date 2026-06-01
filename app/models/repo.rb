@@ -278,7 +278,6 @@ class Repo < ActiveRecord::Base
   scope :in_team, ->(team_id) { where(team_id:) }
   scope :started, -> { where(status: START) }
   scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
-  scope :explore_topic_repo, ->(ident) { joins(:repo_labels).uniq.where(repo_labels: { ident: }) }
   scope :belong_milestone, ->(milestone_id) do
     joins(:repo_milestone_refs).where(repo_milestone_refs: { milestone_id: })
   end

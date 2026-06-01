@@ -498,10 +498,6 @@ class TeamRole < ActiveRecord::Base
     )
   end
 
-  def edu_ident
-    'edu_' + ident
-  end
-
   def i18n_name
     to_text || name
   end
