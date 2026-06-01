@@ -78,7 +78,6 @@ class User < ActiveRecord::Base
   include User::Notifications
 
 
-  acts_as_tagger
   include HasAvatar
 
   OUTSOURCED                   = 1

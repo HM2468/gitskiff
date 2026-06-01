@@ -81,7 +81,7 @@ class Repo < ActiveRecord::Base
   include Gitskiff::PathAdapter
   include RepoUrl
   include StoragesAndDiskPath
-  include SetTags
+
 
   include CacheModel
   include Gitskiff::Utils::StrongMemoize

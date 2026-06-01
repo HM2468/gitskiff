@@ -46,7 +46,7 @@ gem 'rubyzip'
 gem 'exception_notification'
 gem 'timezone'
 gem 'rack-cors'
-gem 'acts-as-taggable-on'
+
 gem 'amoeba'
 gem 'netaddr'
 gem 'ruby-progressbar'
