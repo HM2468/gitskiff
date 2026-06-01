@@ -68,8 +68,7 @@ class Team < Namespace
   has_many :tickets, dependent: :destroy
   has_many :ticket_recycle_bins, dependent: :destroy
   has_many :repo_statistics, dependent: :destroy, foreign_key: :team_id
-  has_many :emergencies, dependent: :destroy
-  has_many :securities, dependent: :destroy
+
   has_many :team_logs, dependent: :destroy
   has_many :labels
   has_many :attach_files, dependent: :destroy
@@ -412,19 +411,6 @@ class Team < Namespace
     end
   end
 
-  def securities_with_cache
-    Security.cache_with(self)
-  end
-
-  def password_overdue?(user)
-    security = securities_with_cache.find { |s| s.security_type == Security::SECURITY_TYPE[:forbidden][:pwd_overdue] }
-    return false if security.blank? || !user.in_the_team?(self)
-    time = user.confirmed_at || Time.now
-    time = time > self.created_at ? time : self.created_at
-    months = (Time.now.year * 12 + Time.now.month) - (time.year * 12 + time.month)
-    months > security.frequency
-  end
-
   def web_url
     [ Gitskiff.config.gitskiff.url, path ].join('/')
   end
@@ -437,24 +423,16 @@ class Team < Namespace
     @default_team_role ||= team_roles.find_by_id(team_info.default_role_id)
   end
 
-  def push_pull_security_settings
-    @push_pull_security_settings ||= securities_with_cache.select { |s| Security::SECURITY_TYPE[:pull_push].values.include?(s.security_type) }
-  end
-
-  def push_pull_security_types
-    @security_type ||= push_pull_security_settings.map(&:security_type)
-  end
-
   def ssh_push_pull?
-    push_pull_security_types.size.zero? || push_pull_security_types.include?(Security::SECURITY_TYPE[:pull_push][:ssh])
+    true
   end
 
   def https_push_pull?
-    push_pull_security_types.size.zero? || push_pull_security_types.include?(Security::SECURITY_TYPE[:pull_push][:https])
+    true
   end
 
   def zip_push_pull?
-    push_pull_security_types.include?(Security::SECURITY_TYPE[:pull_push][:zip])
+    false
   end
 
   def lfs_space_catch_key

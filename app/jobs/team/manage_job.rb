@@ -10,9 +10,6 @@ class Team::ManageJob < ApplicationJob
 
   private
 
-  def check_warning(action, *arg)
-    Teams::Admin::SecurityService.send(action, *arg)
-  end
 
   def send_promotion(action, *arg)
   end

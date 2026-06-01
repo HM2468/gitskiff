@@ -28,7 +28,7 @@ module TeamRoleRule
   #   [4–5]   info
   #   [6–8]   role   (3 bits: read/setting/export)
   #   [9–10]  emergency
-  #   [11–12] security
+  #   [11–12] (reserved)
   #   [13–14] notice
   #   [15–16] message
   #   [17]    enterprise (hide: admin flag)
@@ -56,7 +56,6 @@ module TeamRoleRule
     label_manage:      { col: :permissions_2, offset: 2  },
     info:              { col: :permissions_2, offset: 4  },
     role:              { col: :permissions_2, offset: 6  },
-    security:          { col: :permissions_2, offset: 11 },
     notice:            { col: :permissions_2, offset: 13 },
     message:           { col: :permissions_2, offset: 15 },
     team:              { col: :permissions_2, offset: 17 },
@@ -181,7 +180,6 @@ module TeamRoleRule
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } },
-        security:          { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         notice:            { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
         message:           { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
       }

@@ -152,7 +152,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [:read])
 
-    p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
+
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])
 
@@ -188,7 +188,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [:read, :setting, :export])
 
-    p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
+
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])
 

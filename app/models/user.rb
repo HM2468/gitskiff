@@ -802,17 +802,7 @@ class User < ActiveRecord::Base
   end
 
   def valid_password?(pwd, team_check = false, from = nil)
-    return super(pwd) unless in_team?
-
-    ::Teams::Admin::SecurityService.check_forbidden(self)
-    result = super(pwd)
-
-    if team_check && @already_check.blank?
-      Team::ManageJob.perform_later('check_warning', id, login_ip, result, from)
-      @already_check = true
-    end
-
-    result
+    super(pwd)
   end
 
   def update_password(params)
@@ -877,9 +867,6 @@ class User < ActiveRecord::Base
     end
   end
 
-  def send_password_overdue_instructions
-    send_devise_notification(:pwd_overdue_instructions, password_overdue_instructions_opts)
-  end
 
   def confirmation_required?
     super
@@ -937,9 +924,6 @@ class User < ActiveRecord::Base
     }
   end
 
-  def password_overdue_instructions_opts
-    { to: email, subject: 'Gitskiff - Password change reminder', template_name: 'pwd_overdue_instructions' }
-  end
 
   def namespace_uniq
     errors.add(:username, 'has already been taken') if Namespace.exist_path?(username)
