@@ -13,23 +13,8 @@ module Teams
     end
 
     class << self
-      def upgrade_to_team(current_user, params)
-        check_params!(current_user, params, false)
-        Gitskiff::DangerOperationLogger.info "Upgrade2Enp: user: #{current_user.id} - #{current_user.username}, params: #{params}"
-        team =  if params[:type] == 'user_upgrade'
-                        user_upgrade_to_team(current_user, params)
-                elsif params[:type] == 'group_upgrade'
-                        group_upgrade_to_team(current_user, params)
-                else
-                        raise 'Upgrade Type Error'
-
-                end
-        team
-      end
-
       # params[:team] name path from
       # params[:team_info]
-
       def create_team(current_user, params)
         check_params!(current_user, params)
         create_from = current_user.present? ? 'old-user-create' : 'new-user-create'
@@ -72,51 +57,6 @@ module Teams
         end
         Team::ManageJob.perform_later('after_create_team', team.id)
         [ team, admin_user ]
-      end
-
-      def user_pseudo_deletion(user)
-      end
-
-      def user_upgrade_to_team(current_user, params)
-        check_user!(current_user, params)
-
-        team = ActiveRecord::Base.transaction do
-          begin
-            path = current_user.namespace.path
-            current_user.update_column(:username, params[:new_user_username])
-            current_user.namespace.update_columns(
-              path: params[:new_user_username],
-              complete_path: params[:new_user_username],
-            )
-            team = namespace_upgrade_to_team!(current_user, current_user.namespace, path, params)
-            invite_user_into_team(current_user.namespace.private_user_ids, team, current_user)
-            repos = current_user.namespace.repos.without_team.includes(:wiki_info)
-            repos.each do |p|
-              p.update_column(:namespace_id, team.id)
-              p.update!(team_id: team.id)
-              wiki_info = p.wiki_info
-              wiki_info.upgrade_to(team) if wiki_info.present?
-            end
-            ::Teams::Ticket::StateService.new(team).create_type_states_template
-            team
-          rescue Exception => e
-            Gitskiff::AppLogger.info("user_upgrade_to_team ex=#{e.message}")
-            raise e
-          ensure
-          end
-        end
-
-        un_select_repo = team.repos
-        un_select_repo = un_select_repo.where("repos.id NOT IN (#{params[:repo_ids].map(&:to_i).join(',')})") if params[:repo_ids].present?
-        un_select_repo.each do |p|
-          msg = "Transfer(upgrade2e): user_upgrade_to_team, current_user(new target path): #{current_user.username}, " +
-              "old repo path: #{p.path_with_namespace}, team(old source path): #{team.path}"
-          Repos::Transfer::TransferService.new.transfer(p, current_user.namespace, nil, msg:)
-        end
-
-        TransferCodeWorker.perform_async(current_user.codes.pluck(:id))
-        Team::ManageJob.perform_later('after_create_team', team.id)
-        team
       end
 
       def around_create_team(team, params, current_user)
@@ -196,32 +136,9 @@ module Teams
 
           rescue Exception => e
             msg[:alert] = 'Failed to change team owner'
-
           end
           msg
         end
-      end
-
-      def invite_user_into_team(user_ids, team, current_user, group = nil)
-      end
-
-      def namespace_upgrade_to_team!(current_user, namespace, path, params)
-        team = namespace.dup
-
-        team.path = path
-        team.type = 'Team'
-        team.name = params[:team][:name]
-        team.from = params[:team][:from]
-        team.level = 1
-        team.email = current_user.email
-        team.remove_avatar!
-        team.public = false
-        team.save(validate: false)
-        team = Team.find(team.id)
-        OauthRef.create(oauth_application_id: Settings.gitskiff['new_team_app_id'], target_type: 'Team', target_id: team.id)
-        around_create_team(team, params, current_user)
-        create_team_owner!(current_user, team)
-        team
       end
 
       def create_team_owner!(user, team)
