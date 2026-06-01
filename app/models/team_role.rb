@@ -46,7 +46,7 @@
 #
 
 class TeamRole < ActiveRecord::Base
-  extend TeamDefaultRole
+  extend TeamBuiltinRoles
 
   attr_accessor :operator
 
@@ -56,40 +56,31 @@ class TeamRole < ActiveRecord::Base
 
   has_many :workflow_auths, -> { where(auth_type: 'team_role') }, foreign_key: :auth_id, class_name: 'WorkflowAuth', dependent: :delete_all
 
-  SYSTEM_IDENTS = %w[viewer customer member outsourced_member human_resources admin super_admin team_owner].freeze
+  SYSTEM_IDENTS = %w[owner manager developer member contractor].freeze
 
   DEFAULT_IDENT = 'custom_role'
-  VIEWER = 'viewer'
-  CUSTOMER = 'customer'
-  MEMBER = 'member'
-  OUTSOURCED_MEMBER = 'outsourced_member'
-  HUMAN_RESOURCES = 'human_resources'
-  ADMIN = 'admin'
-  SUPER_ADMIN = 'super_admin'
-  TEAM_OWNER = 'team_owner'
+  OWNER      = 'owner'
+  MANAGER    = 'manager'
+  DEVELOPER  = 'developer'
+  MEMBER     = 'member'
+  CONTRACTOR = 'contractor'
 
-  ADMIN_IDENTS = [ HUMAN_RESOURCES, ADMIN, SUPER_ADMIN, TEAM_OWNER ]
+  ADMIN_IDENTS = [ OWNER, MANAGER ].freeze
 
   DISPLAY_NAMES = {
-    'viewer'            => 'Customer',
-    'customer'          => 'Customer',
-    'member'            => 'Regular Member',
-    'outsourced_member' => 'Outsourced Member',
-    'human_resources'   => 'HR Administrator',
-    'admin'             => 'Administrator',
-    'super_admin'       => 'Super Administrator',
-    'team_owner'        => 'Team Owner'
+    'owner'      => 'Owner',
+    'manager'    => 'Manager',
+    'developer'  => 'Developer',
+    'member'     => 'Member',
+    'contractor' => 'Contractor',
   }.freeze
 
   DISPLAY_DESCRIPTIONS = {
-    'viewer'            => 'Cannot access team pages, but can join team repositories and only access repository content on community pages',
-    'customer'          => 'Cannot access team pages, but can join team repositories and only access repository content on community pages',
-    'member'            => 'Includes Outsourced Member permissions, can view team member list and internal open-source repositories, no team management permissions',
-    'outsourced_member' => 'Can only view and edit data related to this member',
-    'human_resources'   => 'Includes Regular Member permissions, can manage team members',
-    'admin'             => 'Includes HR Administrator permissions, can manage repositories',
-    'super_admin'       => 'Team creator defaults to Super Administrator, includes Administrator permissions and can assign Administrators',
-    'team_owner'        => 'Has all permissions within the team'
+    'owner'      => 'Has all permissions within the team. There is only one Owner per team.',
+    'manager'    => 'Full read/write access to all team resources. Cannot promote members to Manager or Owner.',
+    'developer'  => 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
+    'member'     => 'Read/write access to documents and tickets. Read-only access to all repositories.',
+    'contractor' => 'Read-only access to repositories, documents and tickets.',
   }.freeze
 
   RESOURCE_NAMES = {
@@ -152,7 +143,7 @@ class TeamRole < ActiveRecord::Base
     'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } }
   }.freeze
 
-  scope :super_admin, -> { where(ident: SUPER_ADMIN) }
+  scope :owner_role, -> { where(ident: OWNER) }
   scope :admin_roles, -> { where('team_roles.ident IN (?)', ADMIN_IDENTS) }
   scope :admin_order_roles, -> { where('team_roles.order_rule & :rule = :rule', rule: RULES[:admin_function][:resources][:order][:rules][:setting][:value]) }
   include TeamRoleRule
@@ -468,13 +459,9 @@ class TeamRole < ActiveRecord::Base
   def can_add_to_team?(target_role)
     if self.system_default && target_role.system_default
       case ident
-      when TeamRole::HUMAN_RESOURCES
-        [ TeamRole::VIEWER, TeamRole::MEMBER, TeamRole::OUTSOURCED_MEMBER ].include?(target_role.ident)
-      when TeamRole::ADMIN
-        [ TeamRole::VIEWER, TeamRole::MEMBER, TeamRole::OUTSOURCED_MEMBER, TeamRole::HUMAN_RESOURCES ].include?(target_role.ident)
-      when TeamRole::SUPER_ADMIN
-        [ TeamRole::VIEWER, TeamRole::MEMBER, TeamRole::OUTSOURCED_MEMBER, TeamRole::HUMAN_RESOURCES, TeamRole::ADMIN ].include?(target_role.ident)
-      when TeamRole::TEAM_OWNER
+      when TeamRole::MANAGER
+        [ TeamRole::DEVELOPER, TeamRole::MEMBER, TeamRole::CONTRACTOR ].include?(target_role.ident)
+      when TeamRole::OWNER
         true
       else
         false

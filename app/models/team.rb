@@ -50,14 +50,13 @@ class Team < Namespace
   attr_accessor :skip_destroy_notification
   has_many :team_roles, dependent: :destroy
   # SELECT "team_roles".* FROM "team_roles" WHERE "team_roles"."team_id" = 9 ORDER BY "team_roles"."id" ASC LIMIT 1
-  # has_one  :outsourced_role, -> { where(ident: TeamRole::OUTSOURCED_MEMBER) }, class_name: 'TeamRole'
-  has_many :team_members, -> { where [ 'team_roles.ident != ?', TeamRole::VIEWER ] }, dependent: :destroy, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
+  has_many :team_members, dependent: :destroy, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :member_histories, class_name: 'TeamMemberHistory', dependent: :destroy
 
   has_many :users, class_name: 'User', through: :team_members
   has_many :all_team_members, dependent: :destroy, foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :all_users, class_name: 'User', through: :all_team_members, source: 'user'
-  has_many :viewer_members, -> { where [ 'team_roles.ident = ?', TeamRole::VIEWER ] }, dependent: :destroy, source: :team_members, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
+  has_many :contractor_members, -> { where [ 'team_roles.ident = ?', TeamRole::CONTRACTOR ] }, dependent: :destroy, source: :team_members, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :namespaces, foreign_key: 'team_id'
   has_many :repos,     -> { where(type: 'Repo') }, foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
@@ -113,7 +112,7 @@ class Team < Namespace
   has_many :import_records, dependent: :delete_all
   has_many :custom_fields, -> { where(table_type: 'Team') }, foreign_key: 'table_id'
 
-  extend TeamDefaultRole
+  extend TeamBuiltinRoles
 
   scope :public_only, -> { where(public: PUBLIC) }
   validates :email, presence: true
@@ -166,12 +165,8 @@ class Team < Namespace
     name
   end
 
-  def outsourced_role
-    TeamRole.find_by(ident: TeamRole::OUTSOURCED_MEMBER, team_id: id, system_default: true)
-  end
-
-  def viewer_role
-    TeamRole.find_by(ident: TeamRole::VIEWER, team_id: id, system_default: true)
+  def contractor_role
+    TeamRole.find_by(ident: TeamRole::CONTRACTOR, team_id: id, system_default: true)
   end
 
   def last_interview
@@ -402,7 +397,7 @@ class Team < Namespace
 
   def inside_member(user)
     member = member(user)
-    member&.role_id == viewer_role&.id ? nil : member
+    member&.role_id == contractor_role&.id ? nil : member
   end
 
   # fixme

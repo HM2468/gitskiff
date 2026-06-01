@@ -62,7 +62,7 @@ module Teams
               password_confirmation: password
             }
 
-            team_role = team.team_roles.find_by_ident(TeamRole::TEAM_OWNER)
+            team_role = team.team_roles.find_by_ident(TeamRole::OWNER)
             admin_user      = team.create_user(user_params, team_role&.id, true)
             team.update!(owner_id: admin_user.id)
           end
@@ -124,7 +124,7 @@ module Teams
 
         team.create_team_info!({})
 
-        team.team_roles.create(Team._default_roles)
+        team.team_roles.create(Team.builtin_roles)
         default_role = team.team_roles.find_by_ident(TeamRole::MEMBER)
         team.team_info.update(default_role_id: default_role.id) if default_role.present?
         team.team_info.update_attribute(:version, true)
@@ -159,13 +159,13 @@ module Teams
         ActiveRecord::Base.transaction do
           team.update(owner_id: user.id, email: user.email)
           m = Member.find_by_user_id_and_group_id(user.id, team.id)
-          m.update(role_id: team.team_roles.find_by_ident(TeamRole::TEAM_OWNER).try(:id)) if m.present?
+          m.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).try(:id)) if m.present?
           TeamLog.add_log(current_user, user, team, TeamLog::EN_TRANSFER, user.name)
           if remove_current_user.present?
             Teams::Admin::MemberService.move_user_outside_team(current_user, current_user, team)
           else
             current_member = Member.find_by_user_id_and_group_id(current_user.id, team.id)
-            current_member.update(role_id: team.team_roles.find_by_ident(TeamRole::ADMIN).try(:id))
+            current_member.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).try(:id))
           end
         end
       end
@@ -187,10 +187,10 @@ module Teams
             ActiveRecord::Base.transaction do
               team.update(owner_id: new_owner.id, email: new_owner.email)
               being_new_owner = Member.find_by_user_id_and_group_id(new_owner.id, team.id)
-              being_new_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::TEAM_OWNER).id) if being_new_owner.present?
+              being_new_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id) if being_new_owner.present?
               TeamLog.add_log(operator, new_owner, team, TeamLog::BACKEND_TRANSFER, new_owner.name, reason)
               previous_owner = Member.find_by_user_id_and_group_id(current_owner.id, team.id)
-              previous_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::MEMBER).id)
+              previous_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).id)
             end
             msg[:notice] = 'Successfully changed team owner'
 
@@ -236,7 +236,7 @@ module Teams
           user_id: user.id,
           active: true,
           access_level: 0,
-          role_id: team.team_roles.find_by_ident(TeamRole::TEAM_OWNER).id
+          role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id
         }
         TeamMember.create!(owner_params)
       end
