@@ -64,7 +64,7 @@ class Team < Namespace
   has_many :wiki_entries, foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_entry_permissions, foreign_key: 'team_id', dependent: :destroy
   has_one  :team_info, dependent: :destroy, foreign_key: :team_id
-  has_many :team_invitations, dependent: :destroy, foreign_key: :team_id, class_name: 'TeamInvitation'
+
   has_many :tickets, dependent: :destroy
   has_many :ticket_recycle_bins, dependent: :destroy
   has_many :repo_statistics, dependent: :destroy, foreign_key: :team_id
