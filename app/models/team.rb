@@ -181,10 +181,6 @@ class Team < Namespace
     where('namespaces.email LIKE :query OR namespaces.name LIKE :query', query: "%#{query.strip}%")
   end
 
-  def open_application?
-    self.team_info.open_application
-  end
-
   def create_user(user_params, team_role_id, from_register = false)
     user_params[:team_id] = self.id
     user_params[:inviter_id] ||= self.owner_id

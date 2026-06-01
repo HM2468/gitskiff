@@ -480,11 +480,6 @@ class Repo < ActiveRecord::Base
     ENV.fetch('REPO_CONCURRENCY_QUOTA', 5).to_i
   end
 
-
-  def open_application?
-    !!self.repo_info.try(:open_application)
-  end
-
   def display_content(method)
     return self.send(method) if Gitskiff::SafeRequestStore.store[:current_user]&.super_admin?
     return self.send(method) unless self.visibility_public?

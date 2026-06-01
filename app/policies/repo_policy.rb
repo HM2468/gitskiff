@@ -20,16 +20,11 @@ class RepoPolicy < ApplicationPolicy
     !setting! && is_repo_member_not_admin?
   end
 
-  def apply_to_join!
-    @repo.open_application? && @user.present? && !@user.already_applied?(@repo) && @user.get_access(@repo).zero?
-  end
-
   def read!
     return true if pro_contest?
     return true if @repo.visibility_public?
 
     whitelist_ip!
-
     team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
 
