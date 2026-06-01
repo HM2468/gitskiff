@@ -186,12 +186,6 @@ class Team < Namespace
   end
 
   def create_user(user_params, team_role_id, from_register = false)
-    if self.left_member_count <= 0
-      error = 'The number of members exceeds the limit, please upgrade to Gitskiff Pro Core/Plus/Elite.'
-
-      raise ActiveRecord::Rollback, error
-    end
-
     user_params[:team_id] = self.id
     user_params[:inviter_id] ||= self.owner_id
     user_params[:from] ||= 'Team'

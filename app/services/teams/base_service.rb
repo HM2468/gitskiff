@@ -176,7 +176,7 @@ module Teams
         elsif team.team_members.find_by(user_id: new_owner.id).nil?
           error_message = 'The target user is no longer a team member'
         elsif !new_owner.team_member(team)&.active?
-          error_message = 'Cannot transfer to locked Gitskiff Pro Users, please unlock if necessary'
+          error_message = 'Cannot transfer to locked Users, please unlock if necessary'
         end
         msg = {}
         if error_message.present?

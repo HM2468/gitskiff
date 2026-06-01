@@ -164,12 +164,7 @@ module Repos
       return if params[:repo][:import_url].blank?
 
       @repo.validate_import_repo_size
-
-      if params[:repo][:import_url].match(Gitskiff::Regex.ban_import_hosts) && !Namespace.belong_to_charged_team?(params[:repo][:namespace_path])
-        @repo.errors.add(:base, 'Gitskiff Pro Lite is not allowed to import repositories within the site, please use the fork repository function.')
-      elsif current_user.remote_fetch_queue >= Settings.gitskiff['git_remote_fetch_queue'].to_i && !current_user.reliable?
-        @repo.errors.add(:base, ('The number of forked or imported repositories exceeds %{count} on the current day, please try again later' % { count: Settings.gitskiff['git_remote_fetch_queue'] }))
-      end
+      @repo.errors.add(:base, ('The number of forked or imported repositories exceeds %{count} on the current day, please try again later' % { count: Settings.gitskiff['git_remote_fetch_queue'] }))
     end
 
     def check_template

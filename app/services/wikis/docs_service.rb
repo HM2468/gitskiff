@@ -238,7 +238,7 @@ module Wikis
       case target
       when 'Team'
         options = {
-          title: "#{('Grasp Gitskiff Pro Document Hub %{extname} in just 3 minutes' % { extname: })}",
+          title: "#{('Grasp Gitskiff Document Hub %{extname} in just 3 minutes' % { extname: })}",
           source: "public/team_tickets/wiki#{extname}"
         }
       when 'ScrumSprintDaily'
