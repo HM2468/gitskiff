@@ -237,12 +237,6 @@ module TeamRoleRule
                       setting: {
                           value: 0b001000
                       },
-                      create_group: {
-                          value: 0b010000
-                      },
-                      manage_group: {
-                          value: 0b100000
-                      },
                       change_role: {
                           value: 0b1000000
                       }

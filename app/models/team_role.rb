@@ -94,7 +94,6 @@ class TeamRole < ActiveRecord::Base
     'log'               => 'Operation log',
     'emergency_log'     => 'Alarm record',
     'git_lfs'           => 'Git LFS',
-    'order'             => 'Order invoice management',
     'hook'              => 'WebHooks',
     'key'               => 'Deploy Public Key',
     'ticket_type_status' => 'Backlog settings',
@@ -133,7 +132,6 @@ class TeamRole < ActiveRecord::Base
     'log'               => { rules: { 'read' => 'View' } },
     'emergency_log'     => { rules: { 'read' => 'View' } },
     'git_lfs'           => { rules: { 'read' => 'View' } },
-    'order'             => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'ticket_type_status' => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
@@ -145,7 +143,6 @@ class TeamRole < ActiveRecord::Base
 
   scope :owner_role, -> { where(ident: OWNER) }
   scope :admin_roles, -> { where('team_roles.ident IN (?)', ADMIN_IDENTS) }
-  scope :admin_order_roles, -> { where('team_roles.order_rule & :rule = :rule', rule: RULES[:admin_function][:resources][:order][:rules][:setting][:value]) }
   include TeamRoleRule
 
   after_commit :create_team_log, on: [ :create, :destroy ]
@@ -242,7 +239,7 @@ class TeamRole < ActiveRecord::Base
 
     RULES[:admin_function][:resources].each do |resource, actions|
       actions[:rules].each do |action, value|
-        if [ :add_member, :manage_group, :create_group ].exclude?(action)
+        if [ :add_member ].exclude?(action)
           @team_unactive_rules  << "#{action}_#{resource}"
           @team_unactive_rules  << "global_#{action}_#{resource}"
         end

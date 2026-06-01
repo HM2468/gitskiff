@@ -264,8 +264,7 @@ class TeamPolicy < ApplicationPolicy
   #   read_notice!        create_notice!
   #   read_message!       create_message!
   #   add_member_member!  add_other_team_member_member!
-  #   destroy_member!     setting_member!
-  #   create_group_member! manage_group_member! change_role_member!
+  #   destroy_member!     setting_member!     change_role_member!
   #   admin_team!         merge_pr_repo!
   #
   # Global methods generated — all check team_active? + whitelist_ip? +
