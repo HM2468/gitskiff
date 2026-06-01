@@ -37,6 +37,7 @@ module TeamBuiltinRoles
     [
       # ----- contractor (read-only guest) -----
       {
+        id: 5,
         name: 'Contractor',
         description: 'Read-only access to repositories, documents and tickets. Cannot view member list or perform any write operations.',
         ident: TeamRole::CONTRACTOR,
@@ -67,6 +68,7 @@ module TeamBuiltinRoles
       },
       # ----- member (docs + tickets r/w, repos read-only) -----
       {
+        id: 4,
         name: 'Member',
         description: 'Read/write access to documents and tickets. Read-only access to all repositories.',
         ident: TeamRole::MEMBER,
@@ -103,6 +105,7 @@ module TeamBuiltinRoles
       },
       # ----- developer (repos + docs full r/w, no team management) -----
       {
+        id: 3,
         name: 'Developer',
         description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
         ident: TeamRole::DEVELOPER,
@@ -141,6 +144,7 @@ module TeamBuiltinRoles
       },
       # ----- manager (full team access, cannot change_role to manager/owner) -----
       {
+        id: 2,
         name: 'Manager',
         description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.',
         ident: TeamRole::MANAGER,
@@ -181,6 +185,7 @@ module TeamBuiltinRoles
       },
       # ----- owner (all permissions, unique per team) -----
       {
+        id: 1,
         name: 'Owner',
         description: 'Has all permissions within the team. There is only one Owner per team. Ownership can only be transferred by the Owner themselves.',
         ident: TeamRole::OWNER,
