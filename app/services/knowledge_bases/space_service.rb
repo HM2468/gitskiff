@@ -189,7 +189,7 @@ module KnowledgeBases
     def sample_options(target, extra = {})
       case target
       when 'Team'
-        { title: 'Grasp Gitskiff Document Hub in just 3 minutes.md',
+        { title: 'Grasp Gitskiff Knowledge Base in just 3 minutes.md',
           source: 'public/team_tickets/wiki.md' }
       when 'ScrumSprintDaily'
         date = (extra[:date].presence || Time.now).to_s(:date)
