@@ -67,7 +67,7 @@ class TeamRole < ActiveRecord::Base
     'member'            => 'Member',
     'statistic'         => 'Stats',
     'log'               => 'Operation log',
-    'emergency_log'     => 'Alarm record',
+
     'git_lfs'           => 'Git LFS',
     'hook'              => 'WebHooks',
     'key'               => 'Deploy Public Key',
@@ -102,7 +102,7 @@ class TeamRole < ActiveRecord::Base
     },
     'statistic'         => { rules: { 'read' => 'View' } },
     'log'               => { rules: { 'read' => 'View' } },
-    'emergency_log'     => { rules: { 'read' => 'View' } },
+
     'git_lfs'           => { rules: { 'read' => 'View' } },
     'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },

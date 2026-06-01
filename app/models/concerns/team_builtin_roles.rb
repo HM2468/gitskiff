@@ -142,7 +142,7 @@ module TeamBuiltinRoles
       admin_actions: [:add_member, :add_other_team_member, :destroy, :setting])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:log,           p1, p2, user_actions: [:read])
-    p1, p2 = apply_rule(:emergency_log, p1, p2, user_actions: [:read])
+
     p1, p2 = apply_rule(:git_lfs,       p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:hook,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:key,           p1, p2, user_actions: [:read, :setting])
@@ -151,7 +151,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [:read])
-    p1, p2 = apply_rule(:emergency,     p1, p2, user_actions: [:read, :setting])
+
     p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])
@@ -178,7 +178,7 @@ module TeamBuiltinRoles
       admin_actions: [:add_member, :add_other_team_member, :destroy, :setting, :change_role])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:log,           p1, p2, user_actions: [:read])
-    p1, p2 = apply_rule(:emergency_log, p1, p2, user_actions: [:read])
+
     p1, p2 = apply_rule(:git_lfs,       p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:hook,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:key,           p1, p2, user_actions: [:read, :setting])
@@ -187,7 +187,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [:read, :setting, :export])
-    p1, p2 = apply_rule(:emergency,     p1, p2, user_actions: [:read, :setting])
+
     p1, p2 = apply_rule(:security,      p1, p2, user_actions: [:read, :setting])
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [:read, :create])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [:read, :create])

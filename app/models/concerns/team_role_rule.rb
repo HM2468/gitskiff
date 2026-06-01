@@ -16,7 +16,7 @@ module TeamRoleRule
   #   [45]    access.read    resident
   #   [46–53] member admin   add/add_other/destroy/setting/change_role (8 bits)
   #   [54]    log.read
-  #   [55]    emergency_log.read
+  #   [55]    (reserved)
   #   [56]    git_lfs.read
   #   [57–58] hook
   #   [59–60] key
@@ -48,7 +48,6 @@ module TeamRoleRule
     statistic:         { col: :permissions_1, offset: 44 },
     access:            { col: :permissions_1, offset: 45 },
     log:               { col: :permissions_1, offset: 54 },
-    emergency_log:     { col: :permissions_1, offset: 55 },
     git_lfs:           { col: :permissions_1, offset: 56 },
     hook:              { col: :permissions_1, offset: 57 },
     key:               { col: :permissions_1, offset: 59 },
@@ -57,7 +56,6 @@ module TeamRoleRule
     label_manage:      { col: :permissions_2, offset: 2  },
     info:              { col: :permissions_2, offset: 4  },
     role:              { col: :permissions_2, offset: 6  },
-    emergency:         { col: :permissions_2, offset: 9  },
     security:          { col: :permissions_2, offset: 11 },
     notice:            { col: :permissions_2, offset: 13 },
     message:           { col: :permissions_2, offset: 15 },
@@ -175,7 +173,6 @@ module TeamRoleRule
           }
         },
         log:               { rules: { read: { value: 0b01 } } },
-        emergency_log:     { rules: { read: { value: 0b01 } } },
         git_lfs:           { rules: { read: { value: 0b01 } } },
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
@@ -184,7 +181,6 @@ module TeamRoleRule
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } },
-        emergency:         { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         security:          { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         notice:            { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
         message:           { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
