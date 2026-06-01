@@ -7,6 +7,34 @@
 #   'WikiSpace'  — leaf pointing to a WikiSpace (repo wiki or team KB space)
 #   'Folder'     — virtual folder (no backing file, replaces DocDirectory)
 #   'AttachFile' — attachment
+# == Schema Information
+#
+# Table name: wiki_entries
+#
+#  id                                                                  :bigint(8)        not null, primary key
+#  deleted_at                                                          :datetime
+#  entry_type(polymorphic type: 'WikiSpace' | 'Folder' | 'AttachFile') :string(191)      not null
+#  is_top                                                              :boolean          default(FALSE)
+#  name                                                                :string(191)      not null
+#  password                                                            :string(191)
+#  public                                                              :integer          default(0)
+#  sort                                                                :integer          default(0)
+#  status                                                              :integer          default(0)
+#  created_at                                                          :datetime         not null
+#  updated_at                                                          :datetime         not null
+#  creator_id                                                          :integer          default(0)
+#  parent_id                                                           :integer          default(0), not null
+#  repo_id                                                             :integer          default(0)
+#  scrum_sprint_id                                                     :integer          default(0), not null
+#  target_id(polymorphic FK to entry_type record)                      :integer          default(0), not null
+#  team_id                                                             :integer          default(0), not null
+#
+# Indexes
+#
+#  index_wiki_entries_on_entry_type_and_target_id              (entry_type,target_id)
+#  index_wiki_entries_on_team_id_and_entry_type_and_target_id  (team_id,entry_type,target_id)
+#  index_wiki_entries_on_team_id_and_scrum_sprint_id           (team_id,scrum_sprint_id)
+#
 class WikiEntry < ActiveRecord::Base
   # ── constants (mirrors DocNode) ───────────────────────────────────────────────
 

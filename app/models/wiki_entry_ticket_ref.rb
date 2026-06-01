@@ -2,6 +2,22 @@
 
 # WikiEntryTicketRef — join between a WikiEntry and a Ticket.
 # Replaces TicketDocNodeRef (doc_node_id -> entry_id).
+# == Schema Information
+#
+# Table name: wiki_entry_ticket_refs
+#
+#  id                           :bigint(8)        not null, primary key
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  entry_id(FK -> wiki_entries) :integer          not null
+#  team_id                      :integer          not null
+#  ticket_id                    :integer          not null
+#
+# Indexes
+#
+#  index_wiki_entry_ticket_refs_on_entry_id                (entry_id)
+#  index_wiki_entry_ticket_refs_on_ticket_id_and_entry_id  (ticket_id,entry_id) UNIQUE
+#
 class WikiEntryTicketRef < ActiveRecord::Base
   attr_accessor :updated_by
 

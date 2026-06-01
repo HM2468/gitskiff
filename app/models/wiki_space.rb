@@ -6,6 +6,29 @@
 # Team KB:    repo is a KnowledgeBase (type='KnowledgeBase', invisible);
 #             space_path = "docs/{path}" (subdirectory prefix inside shared KB repo).
 #             Multiple WikiSpaces can share the same KnowledgeBase repo.
+# == Schema Information
+#
+# Table name: wiki_spaces
+#
+#  id                                                                                         :bigint(8)        not null, primary key
+#  description                                                                                :text
+#  last_updated_at                                                                            :datetime
+#  name                                                                                       :string(191)      not null
+#  path                                                                                       :string(191)      not null
+#  space_path(Directory prefix inside wiki repo. '' for repo wiki, 'docs/{path}' for team KB) :string(255)      default(""), not null
+#  created_at                                                                                 :datetime         not null
+#  updated_at                                                                                 :datetime         not null
+#  category_id(wiki subgroup / category)                                                      :integer          default(0)
+#  creator_id                                                                                 :integer
+#  repo_id                                                                                    :integer          not null
+#  team_id                                                                                    :integer          not null
+#
+# Indexes
+#
+#  index_wiki_spaces_on_repo_id                       (repo_id)
+#  index_wiki_spaces_on_team_id                       (team_id)
+#  index_wiki_spaces_on_team_id_and_path_and_repo_id  (team_id,path,repo_id) UNIQUE
+#
 class WikiSpace < ActiveRecord::Base
   WIKI_SUFFIX = '.team.wiki'
 

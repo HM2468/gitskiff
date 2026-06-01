@@ -2,43 +2,18 @@
 #
 # Table name: team_roles
 #
-#  id                      :integer          not null, primary key
-#  access_rule             :integer          default(1)
-#  automation_rule         :integer          default(0)
-#  case_config_rule        :integer          default(0)
-#  description             :text
-#  doc_rule                :integer          default(0)
-#  emergency_log_rule      :integer          default(0)
-#  emergency_rule          :integer          default(0)
-#  enterprise_rule         :integer          default(0)
-#  event_rule              :integer          default(0)
-#  git_lfs_rule            :integer          default(0)
-#  group_rule              :integer          default(0)
-#  hook_rule               :integer          default(0)
-#  ident                   :string(191)      default("custom_role")
-#  info_rule               :integer          default(0)
-#  ip_restrictions_rule    :integer          default(0)
-#  key_rule                :integer          default(0)
-#  label_manage_rule       :integer          default(0)
-#  log_rule                :integer          default(0)
-#  member_rule             :integer          default(0)
-#  message_rule            :integer          default(0)
-#  name                    :string(191)
-#  notice_rule             :integer          default(0)
-#  order_rule              :integer          default(0)
-#  pull_request_rule       :integer          default(0)
-#  repo_rule               :integer          default(0)
-#  role_rule               :integer          default(0)
-#  security_rule           :integer          default(0)
-#  statistic_rule          :integer          default(0)
-#  system_default          :boolean          default(FALSE)
-#  test_plan_rule          :integer          default(0)
-#  test_repository_rule    :integer          default(0)
-#  ticket_rule             :integer          default(0)
-#  ticket_type_status_rule :integer          default(0)
-#  created_at              :datetime
-#  updated_at              :datetime
-#  team_id                 :integer          default(0), not null
+#  id                :integer          not null, primary key
+#  description       :text
+#  event_rule        :integer          default(0)
+#  ident             :string(191)      default("custom_role")
+#  name              :string(191)
+#  permissions_1     :bigint(8)        default(0), not null
+#  permissions_2     :bigint(8)        default(0), not null
+#  pull_request_rule :integer          default(0)
+#  system_default    :boolean          default(FALSE)
+#  created_at        :datetime
+#  updated_at        :datetime
+#  team_id           :integer          default(0), not null
 #
 # Indexes
 #

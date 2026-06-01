@@ -2,6 +2,25 @@
 
 # WikiEntryPermission — per-entry access control record.
 # Replaces DocAuthority (node_id -> entry_id, target_type/target_id unchanged).
+# == Schema Information
+#
+# Table name: wiki_entry_permissions
+#
+#  id                           :bigint(8)        not null, primary key
+#  access_level                 :integer          default(0)
+#  target_type                  :string(191)
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  entry_id(FK -> wiki_entries) :integer          not null
+#  target_id                    :integer
+#  team_id                      :integer          default(0), not null
+#
+# Indexes
+#
+#  index_wiki_entry_perms_on_entry_target          (entry_id,target_type,target_id)
+#  index_wiki_entry_perms_on_target                (target_type,target_id)
+#  index_wiki_entry_perms_on_team_id_and_entry_id  (team_id,entry_id)
+#
 class WikiEntryPermission < ActiveRecord::Base
   NO_AUTH    = 0
   AUTH_READ  = 1
