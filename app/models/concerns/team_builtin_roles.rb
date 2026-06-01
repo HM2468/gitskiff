@@ -83,7 +83,6 @@ module TeamBuiltinRoles
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket, p1, p2, user_actions: [:read], global_actions: [:read])
-    p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:repo,   p1, p2, user_actions: [:read, :pull])
     p1, p2 = apply_rule(:doc,    p1, p2, user_actions: [:read], global_actions: [:read])
     roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
@@ -96,7 +95,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [:read, :create, :modify_attr, :modify_main, :destroy],
       global_actions: [:read, :create])
-    p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [:read])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [:read, :pull],
       global_actions: [:read, :read_internal_source])
@@ -115,9 +113,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [:read, :create, :modify_attr, :modify_main, :destroy],
       global_actions: [:read, :create, :modify_attr, :modify_main])
-    p1, p2 = apply_rule(:pull_request, p1, p2,
-      user_actions: [:read, :create, :modify, :close, :merge],
-      global_actions: [:read, :create, :modify, :close, :merge])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [:read, :create, :setting, :pull, :push, :merge_pr],
       global_actions: [:read, :read_internal_source])
@@ -136,9 +131,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [:read, :create, :modify_attr, :modify_main, :destroy],
       global_actions: [:read, :create, :modify_attr, :modify_main, :destroy])
-    p1, p2 = apply_rule(:pull_request, p1, p2,
-      user_actions: [:read, :create, :modify, :merge, :close],
-      global_actions: [:read, :create, :modify, :merge, :close])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [:read, :create, :setting, :pull, :push, :destroy, :merge_pr],
       global_actions: [:read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr])
@@ -175,9 +167,6 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:ticket, p1, p2,
       user_actions: [:read, :create, :modify_attr, :modify_main, :destroy],
       global_actions: [:read, :create, :modify_attr, :modify_main, :destroy])
-    p1, p2 = apply_rule(:pull_request, p1, p2,
-      user_actions: [:read, :create, :modify, :merge, :close],
-      global_actions: [:read, :create, :modify, :merge, :close])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [:read, :create, :setting, :pull, :push, :destroy, :merge_pr],
       global_actions: [:read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr])
