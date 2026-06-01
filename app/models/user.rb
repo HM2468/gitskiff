@@ -153,8 +153,7 @@ class User < ActiveRecord::Base
   has_many :pinned_repos,    through: :pinned_users_repos, source: :repo
   has_many :stars,           dependent: :destroy,  class_name: 'Star',  foreign_key: 'creator_id'
   has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
-  has_many :repo_label_refs
-  has_many :repo_labels,     through: :repo_label_refs
+
 
 
   has_many :watches,           dependent: :delete_all, class_name: 'Watch',      foreign_key: 'self_id'

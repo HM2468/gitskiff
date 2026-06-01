@@ -166,8 +166,7 @@ class Repo < ActiveRecord::Base
   has_many :stars, dependent: :delete_all
   has_many :repo_tag_refs, dependent: :destroy
   has_many :repo_tags, through: :repo_tag_refs, class_name: 'RepoTag'
-  has_many :repo_label_refs, dependent: :destroy
-  has_many :repo_labels, through: :repo_label_refs, class_name: 'RepoLabel'
+
   has_many :repo_category_refs, dependent: :destroy
   has_many :repo_category_tags_without_cache, through: :repo_category_refs, class_name: 'RepoTag', source: :repo_tag
   has_many :watches, dependent: :delete_all
@@ -648,15 +647,6 @@ class Repo < ActiveRecord::Base
     User.joins(:stars).where(stars: { repo_id: self.id })
   end
 
-  def repo_labels_with_cache(unblock = false)
-    labels = RepoLabelRef.labels_with_cache(self)
-
-    if unblock
-      labels.select! { |l| l.block == RepoLabel::UNBLOCK }
-    end
-
-    labels
-  end
 
   def repo_category_tags
     begin

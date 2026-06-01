@@ -339,7 +339,7 @@ module Gitskiff
       comments
       check-runs
       notifications
-      repo_labels
+
       subscribers
       custom_assign_pulls
       git

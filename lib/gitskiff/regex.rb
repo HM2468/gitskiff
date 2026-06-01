@@ -46,9 +46,6 @@ module Gitskiff
       /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!\+)[-a-zA-Z0-9_.#{matchCountriesText}\uff00-\uffff+ ]+\z/.freeze
     end
 
-    def repo_label_name_regex
-      /\A[0-9A-Za-z#{matchCountriesText}]{1}[A-Za-z0-9\-#{matchCountriesText}]{0,34}\z/.freeze
-    end
 
     def path_regex
       /\A[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}\z/.freeze
