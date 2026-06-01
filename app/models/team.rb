@@ -92,7 +92,7 @@ class Team < Namespace
   has_many :recipients, class_name: 'TeamRecipient', dependent: :destroy
   has_many :oauth_refs, -> { where([ 'target_type = ?', 'Team' ]) }, foreign_key: 'target_id', dependent: :destroy
 
-  has_many :team_navigates, dependent: :destroy
+
   has_many :credentials, -> { where(target_type: 'Team') }, foreign_key: 'target_id'
   has_many :custom_header_refs, dependent: :destroy
 
@@ -632,9 +632,6 @@ class Team < Namespace
     MigrateTicketSetting.find_by(team_id:, state: MigrateTicketSetting::MIGRATING).present?
   end
 
-  def default_nav_setting
-    TeamNavigate::DEFAULTS
-  end
 
 
   def renew_price_for_admin
