@@ -36,7 +36,6 @@ module Gitskiff
       pwdauth
       my_collections
       tree_comment
-      star_collections
       insert_close_add_email_guide_session
       insert_close_active_email_guide_session
       contributions.js
