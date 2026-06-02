@@ -142,7 +142,7 @@ class Repo < ActiveRecord::Base
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
   has_many :users_repos, dependent: :destroy
-  has_many :pinned_users_repos, dependent: :destroy
+  has_many :user_pinned_repos, dependent: :destroy
   has_many :events
   has_many :repo_statistics, dependent: :destroy
   has_many :user_statistics, dependent: :destroy

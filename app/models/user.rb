@@ -146,8 +146,8 @@ class User < ActiveRecord::Base
   has_many :forked_repos,    -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: 'creator_id'
   has_many :repos,           through: :users_repos
   has_many :team_repos,      -> { where('repos.team_id > 0') }, through: :users_repos, class_name: 'Repo'
-  has_many :pinned_users_repos, dependent: :destroy
-  has_many :pinned_repos,    through: :pinned_users_repos, source: :repo
+  has_many :user_pinned_repos, dependent: :destroy
+  has_many :pinned_repos,    through: :user_pinned_repos, source: :repo
   has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
 
 
