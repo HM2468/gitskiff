@@ -8,7 +8,7 @@
 # Table name: repos(Repositories)
 #
 #  id                  :integer          not null, primary key
-#  bits                :integer          default(3199), not null
+#  bits                :integer          default(161123455), not null
 #  come_from           :string(191)
 #  default_branch      :string(191)
 #  description         :text
