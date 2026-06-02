@@ -25,14 +25,12 @@
 #  origin_url          :string(255)
 #  path                :string(191)
 #  path_new            :string(191)
-#  stars_count         :integer          default(0)
 #  status              :string
 #  storages            :string(255)
 #  ticket_comment      :boolean          default(FALSE)
 #  tickets_tracker     :string(191)      default(NULL), not null
 #  type                :string(64)
 #  visibility          :string(16)       default("public"), not null
-#  watches_count       :integer          default(0)
 #  created_at          :datetime
 #  updated_at          :datetime
 #  category_id         :integer          default(0)
@@ -61,9 +59,7 @@
 #  index_repos_on_namespace_id_and_path_new                  (namespace_id,path_new) UNIQUE
 #  index_repos_on_parent_id_and_created_at                   (parent_id,created_at)
 #  index_repos_on_parent_id_and_visibility_and_last_push_at  (parent_id,visibility,last_push_at)
-#  index_repos_on_parent_id_and_visibility_and_stars_count   (parent_id,visibility,stars_count)
 #  index_repos_on_parent_public_lang_push                    (parent_id,visibility,lang_id,last_push_at)
-#  index_repos_on_parent_public_lang_stars                   (parent_id,visibility,lang_id,stars_count)
 #  index_repos_on_path_and_namespace_id                      (path,namespace_id) UNIQUE
 #  index_repos_on_pool_repository_id                         (pool_repository_id)
 #  index_repos_on_root_id_and_created_at                     (root_id,created_at)

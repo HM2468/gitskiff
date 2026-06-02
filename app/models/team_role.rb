@@ -2,18 +2,16 @@
 #
 # Table name: team_roles
 #
-#  id                :integer          not null, primary key
-#  description       :text
-#  event_rule        :integer          default(0)
-#  ident             :string(191)      default("custom_role")
-#  name              :string(191)
-#  permissions_1     :bigint(8)        default(0), not null
-#  permissions_2     :bigint(8)        default(0), not null
-#  pull_request_rule :integer          default(0)
-#  system_default    :boolean          default(FALSE)
-#  created_at        :datetime
-#  updated_at        :datetime
-#  team_id           :integer          default(0), not null
+#  id             :integer          not null, primary key
+#  description    :text
+#  ident          :string(191)      default("custom_role")
+#  name           :string(191)
+#  permissions_1  :bigint(8)        default(0), not null
+#  permissions_2  :bigint(8)        default(0), not null
+#  system_default :boolean          default(FALSE)
+#  created_at     :datetime
+#  updated_at     :datetime
+#  team_id        :integer          default(0), not null
 #
 # Indexes
 #
