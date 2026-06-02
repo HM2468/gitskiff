@@ -27,7 +27,7 @@ module Repos
         pull_request.default_none_tester   = !default_assigns.testers.exists?
         pull_request.squash_merge_choose   = params[:squash_merge_choose] if params.key?(:squash_merge_choose)
 
-        return error_response(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PullRequestBlock::MAX_REF_COUNT))           if attach_blocking_prs == :limit_exceeded
+        return error_response(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))           if attach_blocking_prs == :limit_exceeded
 
         if pull_request.can_be_created && diff_exists? && pull_request.save!
           if async
@@ -100,7 +100,7 @@ module Repos
         tester_ids       = default_assigns.testers.pluck(:user_id)    unless can_choose_testers?
         api_reviewer_ids = default_assigns.api_reviewers.pluck(:user_id) unless can_choose_api_reviewers?
 
-        score_for = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PullRequestAssign::DEFAULT_SCORE }
+        score_for = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrAssign::DEFAULT_SCORE }
 
         assigner_ids.uniq.each     { |uid| pull_request.add_assigner(uid, score: score_for.(uid)) }
         tester_ids.uniq.each       { |uid| pull_request.add_tester(uid) }
@@ -154,7 +154,7 @@ module Repos
         return unless params[:ref_pull_request_numbers].present?
 
         numbers = params[:ref_pull_request_numbers].gsub(' ', '').split(',')
-        return :limit_exceeded if numbers.size > PullRequestBlock::MAX_REF_COUNT
+        return :limit_exceeded if numbers.size > PrBlock::MAX_REF_COUNT
 
         prs = repo.pull_requests.where(iid: numbers)
         pull_request.add_blocking_prs(prs)

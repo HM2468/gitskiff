@@ -178,7 +178,7 @@ class User < ActiveRecord::Base
   has_many :pull_requests_assign_to_self, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :assigned_pull_requests, -> { where("task_type = 'assign'") }, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :test_pull_requests,    -> { where("task_type = 'test'") },   through: :task_assignments, source: :targetable, source_type: 'PullRequest'
-  has_many :pull_request_assigns,  dependent: :destroy
+  has_many :pr_assigns,  dependent: :destroy
 
 
   has_many :team_infos,              foreign_key: :inviter_id

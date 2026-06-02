@@ -177,8 +177,8 @@ class Repo < ActiveRecord::Base
   has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy
-  has_many :pull_request_reviews, dependent: :destroy
-  has_many :pull_request_assigns
+  has_many :pr_reviews, dependent: :destroy
+  has_many :pr_assigns
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
   has_many :pr_review_rules, dependent: :destroy
   has_many :repo_pr_assigns
@@ -528,7 +528,7 @@ class Repo < ActiveRecord::Base
   def blockable_pulls(current_pull_request, search = nil)
     params = {}
     params[:search] = search if search.present?
-    exclude_pull_request_ids = self.pull_requests.joins(:pull_request_blocks).ids.uniq
+    exclude_pull_request_ids = self.pull_requests.joins(:pr_blocks).ids.uniq
     if current_pull_request.present?
       exclude_pull_request_ids = exclude_pull_request_ids + current_pull_request.ref_pull_requests.ids
       exclude_pull_request_ids = exclude_pull_request_ids.push(current_pull_request.id)

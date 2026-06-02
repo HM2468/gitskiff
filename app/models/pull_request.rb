@@ -155,9 +155,9 @@ class PullRequest < ActiveRecord::Base
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
   belongs_to :test_user,     foreign_key: 'tester_id',   class_name: 'User'
 
-  has_many :api_reviewers, -> { where(pull_request_assigns: { assign_type: 'api_review' }) }, through: :assigns, source: :user
-  has_many :assign_users,  -> { where(pull_request_assigns: { assign_type: 'assign' }) },     through: :assigns, source: :user
-  has_many :test_users,    -> { where(pull_request_assigns: { assign_type: 'test' }) },       through: :assigns, source: :user
+  has_many :api_reviewers, -> { where(pr_assigns: { assign_type: 'api_review' }) }, through: :assigns, source: :user
+  has_many :assign_users,  -> { where(pr_assigns: { assign_type: 'assign' }) },     through: :assigns, source: :user
+  has_many :test_users,    -> { where(pr_assigns: { assign_type: 'test' }) },       through: :assigns, source: :user
 
   has_many :task_assignments,     as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks,
@@ -175,21 +175,21 @@ class PullRequest < ActiveRecord::Base
            foreign_key: 'pull_request_id', dependent: :delete_all
   has_many :labels, through: :label_pull_request_refs, class_name: 'Label', source: :label
 
-  has_many :pull_request_reviews, dependent: :destroy
-  has_many :conversations,        foreign_key: 'pull_request_id', dependent: :destroy, class_name: 'PullRequestConversation'
-  has_many :pull_request_blocks,  dependent: :destroy
-  has_many :ref_pull_requests,    through: :pull_request_blocks, class_name: 'PullRequest',
+  has_many :pr_reviews, dependent: :destroy
+  has_many :conversations,        foreign_key: 'pull_request_id', dependent: :destroy, class_name: 'PrConversation'
+  has_many :pr_blocks,  dependent: :destroy
+  has_many :ref_pull_requests,    through: :pr_blocks, class_name: 'PullRequest',
            foreign_key: 'ref_pull_request_id', dependent: :destroy
 
   has_one :merged_log,             -> { merged_pr }, as: :target, class_name: 'OperateLog'
-  has_one :pull_request_info,      dependent: :destroy, inverse_of: :pull_request
-  has_one :lite_pull_request_info,
-          -> { select(PullRequestInfo.column_names - %w[st_commits st_diffs]) },
-          class_name: 'PullRequestInfo'
+  has_one :pr_info,      dependent: :destroy, inverse_of: :pull_request
+  has_one :lite_pr_info,
+          -> { select(PrInfo.column_names - %w[st_commits st_diffs]) },
+          class_name: 'PrInfo'
 
   delegate :st_commits, :commits_count, :diffs_real_size, :diffs_overflow?,
            :viewed_file?, :update_viewed_file,
-           to: :pull_request_info, allow_nil: true
+           to: :pr_info, allow_nil: true
 
   # ---------------------------------------------------------------------------
   # State machines
@@ -337,10 +337,10 @@ class PullRequest < ActiveRecord::Base
 
   scope :assigned,      ->(user) { joins(:assigns).where("assign_type = 'assign' AND user_id = ?", user.id) }
   scope :tested,        ->(user) { joins(:assigns).where("assign_type = 'test' AND user_id = ?", user.id) }
-  scope :cared,         ->(user) { joins(:assigns).where(pull_request_assigns: { user_id: user&.id }).distinct }
-  scope :assigned_or_test, ->(uid) { joins(:assigns).where('pull_request_assigns.user_id = ? AND pull_request_assigns.assign_type IN (?)', uid, [ 'assign', 'test' ]) }
-  scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pull_request_assigns.user_id = ? AND pull_request_assigns.assign_type = ?', uid, type) }
-  scope :related_to_me,    ->(uid) { joins(:assigns).where('pull_request_assigns.user_id = ? AND pull_request_assigns.assign_type IN (?)', uid, [ 'create', 'assign', 'test' ]).uniq }
+  scope :cared,         ->(user) { joins(:assigns).where(pr_assigns: { user_id: user&.id }).distinct }
+  scope :assigned_or_test, ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'assign', 'test' ]) }
+  scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type = ?', uid, type) }
+  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign', 'test' ]).uniq }
   scope :by_milestone,     ->(milestone) { where(milestone_id: milestone) }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
@@ -370,21 +370,21 @@ class PullRequest < ActiveRecord::Base
     if assignee.present?
       opts = { assign_type: 'assign' }
       opts[:user_id] = assignee if assignee.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pull_request_assigns: opts).pluck(:id)
+      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
       intersect.call(assignee.to_i == 0 ? all_ids - ids : ids)
     end
 
     if tester.present?
       opts = { assign_type: 'test' }
       opts[:user_id] = tester if tester.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pull_request_assigns: opts).pluck(:id)
+      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
       intersect.call(tester.to_i == 0 ? all_ids - ids : ids)
     end
 
     if api_reviewer.present?
       opts = { assign_type: 'api_review' }
       opts[:user_id] = api_reviewer if api_reviewer.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pull_request_assigns: opts).pluck(:id)
+      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
       intersect.call(api_reviewer.to_i == 0 ? all_ids - ids : ids)
     end
 
@@ -451,7 +451,7 @@ class PullRequest < ActiveRecord::Base
 
     def pr_ids_set_with_cache(repo_id, assign_type, is_group = nil, group_id = nil)
       Rails.cache.fetch(pr_ids_set_cache_key(repo_id, assign_type, is_group, group_id), expires_in: 1.day) do
-        PullRequestAssign.where(repo_id:, assign_type:).uniq.pluck(:user_id)
+        PrAssign.where(repo_id:, assign_type:).uniq.pluck(:user_id)
       end
     end
 
@@ -512,7 +512,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def review?
-    pull_request_reviews.reviewed.exists?
+    pr_reviews.reviewed.exists?
   end
 
   def tester
@@ -532,7 +532,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def head_sha
-    pull_request_info&.head_commit_sha.presence || pull_head_sha
+    pr_info&.head_commit_sha.presence || pull_head_sha
   end
 
   def target_branch_sha
@@ -676,12 +676,12 @@ class PullRequest < ActiveRecord::Base
   # Instance methods — reviews
   # ---------------------------------------------------------------------------
 
-  def pull_request_reviews_with_cache
-    PullRequestReview.review_with_caches(self)
+  def pr_reviews_with_cache
+    PrReview.review_with_caches(self)
   end
 
   def reviews_with_state(state, author_id: nil, review_id: nil, sort_by_id: nil)
-    reviews = pull_request_reviews_with_cache
+    reviews = pr_reviews_with_cache
     reviews.select! do |r|
       r.state == state &&
         (author_id.blank? || r.author_id == author_id.to_i) &&
@@ -702,13 +702,13 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def add_blocking_prs(ref_prs)
-    ref_prs.each { |ref_pr| pull_request_blocks.find_or_initialize_by(ref_pull_request: ref_pr) }
+    ref_prs.each { |ref_pr| pr_blocks.find_or_initialize_by(ref_pull_request: ref_pr) }
   end
 
   def remove_blocking_prs(ref_prs = nil)
-    return pull_request_blocks.destroy_all if ref_prs.blank?
+    return pr_blocks.destroy_all if ref_prs.blank?
 
-    pull_request_blocks.where.not(ref_pull_request: ref_prs).destroy_all
+    pr_blocks.where.not(ref_pull_request: ref_prs).destroy_all
   end
 
   # ---------------------------------------------------------------------------
@@ -770,7 +770,7 @@ class PullRequest < ActiveRecord::Base
     log = OperateLog.create_operation_log(self, updated_by_id, operated_by, comment, state_type)
 
     if type == 'update_body'
-      return log.update(before_change_value: pull_request_info&.body || '', after_change_value: body)
+      return log.update(before_change_value: pr_info&.body || '', after_change_value: body)
     end
 
     changes_map = changes.presence || previous_changes.presence || {}

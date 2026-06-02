@@ -40,10 +40,10 @@ class PullRequestPolicy < ApplicationPolicy
 
   def update!
     if @repo.present?
-      return true if @repo.visibility_public? && (pull_request_author? || pull_request_assigner?)
+      return true if @repo.visibility_public? && (pull_request_author? || pr_assigner?)
 
       RepoPolicy.new(@user, @repo).update_pull_request! do
-        return true if pull_request_author? || pull_request_assigner?
+        return true if pull_request_author? || pr_assigner?
         block_given? ? yield : false
       end
     else
@@ -94,7 +94,7 @@ class PullRequestPolicy < ApplicationPolicy
     @is_author ||= @user.present? && @pull_request.present? && @pull_request.author_id == @user.id
   end
 
-  def pull_request_assigner?
+  def pr_assigner?
     @is_assigner ||= @user.present? && @user.id.in?(@pull_request.assign_sets_with_cache&.map { |arr| arr.second })
   end
 end

@@ -4,27 +4,27 @@ module PullRequestDiffs
   extend ActiveSupport::Concern
 
   def body
-    @body ||= pull_request_info.try(:body)
+    @body ||= pr_info.try(:body)
   end
 
   def body_from_lite_info
-    @body_from_lite_info ||= lite_pull_request_info.try(:body)
+    @body_from_lite_info ||= lite_pr_info.try(:body)
   end
 
   def body_before_type_cast
-    pull_request_info.try(:body_before_type_cast)
+    pr_info.try(:body_before_type_cast)
   end
 
   def body_changed?
-    body != pull_request_info.try(:body)
+    body != pr_info.try(:body)
   end
 
   def body_was
-    pull_request_info.try(:body)
+    pr_info.try(:body)
   end
 
   def body_change
-    [ pull_request_info.try(:body), body ] if pull_request_info.try(:body) != body
+    [ pr_info.try(:body), body ] if pr_info.try(:body) != body
   end
 
   def raw_compare
@@ -56,7 +56,7 @@ module PullRequestDiffs
   def commits(pagination_params = {})
     @commits ||= {}
     @commits[pagination_params] ||= begin
-      if saved? && st_commits.present? && st_commits.length < PullRequestInfo::PER_PAGE_COMMIT_COUNT
+      if saved? && st_commits.present? && st_commits.length < PrInfo::PER_PAGE_COMMIT_COUNT
         limit = pagination_params[:limit].to_i
         commits = limit.positive? ? load_commits[0...limit] : load_commits
         Commit.decorate(commits, repo)
@@ -71,31 +71,31 @@ module PullRequestDiffs
   end
 
   def load_commits
-    (pull_request_info&.st_commits || []).map do |commit_hash|
+    (pr_info&.st_commits || []).map do |commit_hash|
       Gitskiff::Git::Commit.new(repo.repository.raw_repository, commit_hash)
     end
   end
 
   def diff_refs
-    @diff_refs ||= if pull_request_info.try(:diff_refs_valid?)
-      pull_request_info.diff_refs
+    @diff_refs ||= if pr_info.try(:diff_refs_valid?)
+      pr_info.diff_refs
                    else
       repository_diff_refs
                    end
   end
 
   def diff_refs_from_lite_info
-    @diff_refs_from_lite_info ||= if lite_pull_request_info.try(:diff_refs_valid?)
-      lite_pull_request_info.diff_refs
+    @diff_refs_from_lite_info ||= if lite_pr_info.try(:diff_refs_valid?)
+      lite_pr_info.diff_refs
                                   else
       repository_diff_refs
                                   end
   end
 
   def raw_diffs(options = {})
-    raw = pull_request_info.st_diffs || []
+    raw = pr_info.st_diffs || []
 
-    if pull_request_info.broken_diffs?
+    if pr_info.broken_diffs?
       Gitskiff::Git::DiffCollection.new([])
     elsif raw.respond_to?(:map)
       Gitskiff::Git::DiffCollection.new(raw, options)
@@ -119,7 +119,7 @@ module PullRequestDiffs
 
   def valid_diffs?
     return true if new_record?
-    diff_refs.complete? && !pull_request_info.broken_diffs?
+    diff_refs.complete? && !pr_info.broken_diffs?
   end
 
   def changed_file_paths
@@ -146,7 +146,7 @@ module PullRequestDiffs
   end
 
   def reload_code
-    pull_request_info.save_git_content
+    pr_info.save_git_content
 
     @diff_refs = nil
     @compare = nil
@@ -162,7 +162,7 @@ module PullRequestDiffs
     }
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{info.to_json}"
 
-    self.pull_request_info ||= PullRequestInfo.find_or_create_by(pull_request_id: id)
+    self.pr_info ||= PrInfo.find_or_create_by(pull_request_id: id)
     raise e
   end
 

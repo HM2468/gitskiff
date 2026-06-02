@@ -32,15 +32,15 @@ module Repos
                              .includes(:author, :repo, :diff_position, reactions: :user)
                              .order('notes.id')
 
-        excluded = PullRequestReview.unsubmitted_note_ids(pull_request, current_user)
+        excluded = PrReview.unsubmitted_note_ids(pull_request, current_user)
         @notes = @notes.where.not(id: excluded) if excluded.present?
 
         # Pre-attach review objects to avoid N+1 in downstream helpers.
-        root_ids = @notes.select { |n| n.is_pull_request_review }
+        root_ids = @notes.select { |n| n.is_pr_review }
                          .map { |n| n.parent_id? ? n.ancestor_ids.first : n.id }
                          .uniq
-        reviews  = PullRequestReview.where(note_root_id: root_ids).index_by(&:note_root_id)
-        @notes.each { |n| n.pull_request_review = reviews[n.id] if n.is_pull_request_review }
+        reviews  = PrReview.where(note_root_id: root_ids).index_by(&:note_root_id)
+        @notes.each { |n| n.pr_review = reviews[n.id] if n.is_pr_review }
 
         @team = @repo&.team
       end
@@ -64,7 +64,7 @@ module Repos
       end
 
       def group_review_notes(root_notes, conv_items)
-        review_notes = root_notes.select { |n| n[:pull_request_review] }
+        review_notes = root_notes.select { |n| n[:pr_review] }
 
         review_notes.each do |rn|
           sub_items = pr_diff_position_to_solve(@pull_request.diff_positions, rn[:descendants])
@@ -80,8 +80,8 @@ module Repos
             if sr[:item_kind] == 'note'
               sr[:descendants] = remaining.select { |n| n[:ancestor_ids][1] == sr[:id] }
             else
-              sr[:pull_request_review]       = rn[:pull_request_review]
-              sr[:pull_request_review_state] = rn[:pull_request_review_state]
+              sr[:pr_review]       = rn[:pr_review]
+              sr[:pr_review_state] = rn[:pr_review_state]
               tmp = []
               sr[:notes].each do |note|
                 note[:descendants] = sr[:notes].select { |n| n[:ancestor_ids][1] == note[:id] }
@@ -93,7 +93,7 @@ module Repos
           rn[:notes] = sub_roots
         end
 
-        root_notes.reject! { |n| n[:pull_request_review] }
+        root_notes.reject! { |n| n[:pr_review] }
         (conv_items + root_notes + review_notes).sort_by { |i| i[:created_at] }
       end
 
@@ -103,7 +103,7 @@ module Repos
           @current_user&.id,
           @pull_request.id,
           @notes.to_a.max_by(&:updated_at)&.updated_at.to_i,
-          @pull_request.pull_request_reviews_with_cache.max_by(&:updated_at)&.updated_at.to_i,
+          @pull_request.pr_reviews_with_cache.max_by(&:updated_at)&.updated_at.to_i,
           @pull_request.diff_positions.to_a.max_by(&:updated_at)&.updated_at.to_i,
           @notes.size,
           @notes.flat_map(&:reactions).max_by(&:id)&.id.to_i,

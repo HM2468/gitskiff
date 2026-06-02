@@ -58,7 +58,7 @@ module PullRequestCallbacks
 
   def dispatch_post_commit_events
     if transaction_include_any_action?([ :create ])
-      PullRequestInfo.find_or_create_by(pull_request_id: id)
+      PrInfo.find_or_create_by(pull_request_id: id)
       Notification::DispatchJob.perform_later(:pull_request, action: :new, actor: updated_by_id, target_id: id)
       Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     elsif transaction_include_any_action?([ :update ])
@@ -120,9 +120,9 @@ module PullRequestCallbacks
   end
 
   def persist_pr_info
-    pr_info = PullRequestInfo.find_or_create_by(pull_request_id: id)
+    pr_info = PrInfo.find_or_create_by(pull_request_id: id)
     pr_info.update!(body:) if body != pr_info.body
-    self.pull_request_info = pr_info
+    self.pr_info = pr_info
   end
 
   def sync_assign_states
