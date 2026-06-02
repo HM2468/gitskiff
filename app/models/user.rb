@@ -119,7 +119,6 @@ class User < ActiveRecord::Base
   has_many :team_members,     class_name: 'TeamMember',  foreign_key: 'user_id', dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id
-  has_many :user_remarks,     dependent: :destroy
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
@@ -615,19 +614,6 @@ class User < ActiveRecord::Base
 
 
 
-  def remark_by(viewer)
-    return unless viewer
-    viewer.user_remarks_with_cache.detect { |r| r.target_id == id && r.user_id == viewer.id }
-  end
-
-  def has_remark_by?(viewer)
-    remark_by(viewer)&.name.present?
-  end
-
-  def user_nickname(viewer)
-    viewer.remark_by(self)&.name.presence || viewer.name
-  end
-
   def nickname(viewer, team = nil)
     return display_name unless viewer.is_a?(User)
 
@@ -636,12 +622,7 @@ class User < ActiveRecord::Base
       return member_remark if member_remark.present?
     end
 
-    remark = viewer.user_remarks_with_cache.find { |r| r.target_id == id }
-    remark&.name.presence || display_name
-  end
-
-  def user_remarks_with_cache
-    @user_remarks_with_cache ||= UserRemark.user_remarks_with_cache(self)
+    display_name
   end
 
   LAST_PUSH_EVENT_CACHE_KEY = 'LAST_PUSH_EVENT_CACHE_KEY'

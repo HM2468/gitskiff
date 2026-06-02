@@ -7,11 +7,11 @@ module UserHelper
   }
   COLOR_SCHEMES.default = 'white'
 
-  def user_data(user, user_remark: false)
+  def user_data(user, **_opts)
     user = User.find_by_id(user) if user.is_a?(Integer)
     return if user.blank?
 
-    base = {
+    {
       id: user.id,
       name: user.display_name,
       nickname: user.display_name,
@@ -23,10 +23,6 @@ module UserHelper
       color_scheme_class: user_color_scheme_class,
       block: user.block?
     }
-
-    base = base.merge(name: user_nickname(user)) if user_remark && user_remark_id(user)
-
-    base
   end
 
   alias_method :expose_user_data, :user_data
@@ -48,18 +44,6 @@ module UserHelper
 
   def user_color_scheme_id
     1
-  end
-
-  def user_remark_description(user)
-    user.remark_by(current_user).try(:description) if defined?(current_user)
-  end
-
-  def user_nickname(user)
-    current_user.user_nickname(user) rescue user.display_name
-  end
-
-  def user_remark_id(user)
-    user.remark_by(current_user).try('id') if defined?(current_user)
   end
 
   def load_personal_info_data(_user)

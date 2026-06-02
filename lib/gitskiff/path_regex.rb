@@ -102,7 +102,6 @@ module Gitskiff
       upload
       uploads
       user
-      user_remarks
       users
       weixin
       cancel
