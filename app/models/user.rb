@@ -154,7 +154,6 @@ class User < ActiveRecord::Base
   has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :upload_assets
-  has_many :login_logs,        dependent: :delete_all
   has_many :app_shakes,        foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_applications, foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy
@@ -431,7 +430,6 @@ class User < ActiveRecord::Base
         [ true, '1' ]
       else
         login = params[scope][:login] || params[scope][:email] || params[:username] || params[:email] rescue nil
-        LoginLog.create_or_upadte_login_log(user, remote_data, login:, state: LoginLog::FAIL_STATUS, error_action: 'password_error')
         user.failed_attempts.to_i > 2 ? [ false, 'not_found_and_show_captcha' ] : [ false, 'not_found_in_database' ]
       end
     end
