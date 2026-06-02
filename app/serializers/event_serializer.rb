@@ -147,7 +147,7 @@ class EventSerializer
       result[:after_repo_path]  = data[:after_repo_path]
     end
 
-    if (event.starred? || event.created?) && event.repo
+    if event.created? && event.repo
       result[:repo_meta] = {
         description: event.repo.description,
         updated_at:  event.repo.updated_at

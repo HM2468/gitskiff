@@ -15,7 +15,7 @@ module EventPresentable
 
   # Action predicates
 
-  %w[merged created closed reopened joined left kick_out be_left forked be_forked starred destroyed
+  %w[merged created closed reopened joined left kick_out be_left forked be_forked destroyed
      cleared changed_state followed transfer synced ].each do |act|
     define_method "#{act}?" do
       self.action == Event.const_get(act.upcase)
@@ -45,7 +45,7 @@ module EventPresentable
   end
 
   def valid_action?
-    push? || starred? || destroyed? || membership_changed? || followed?
+    push? || destroyed? || membership_changed? || followed?
   end
 
   def proper?(current_user = nil)
@@ -69,7 +69,6 @@ module EventPresentable
     22 => 'synced',
     21 => 'transfer',
     1  => 'created',
-    13 => 'starred',
     14 => 'destroyed',
     15 => 'cleared',
     16 => 'changed_state',

@@ -35,7 +35,6 @@ class HomeController < ApplicationController
       @push_sparklines = repo_ids.index_with do |rid|
         days_range.map { |d| rows[[ rid, d ]].to_i }
       end
-      @starred_repo_ids = Star.where(creator_id: current_user.id, repo_id: repo_ids).pluck(:repo_id).to_set
 
     when 'pull_requests'
       pr_base = current_user.cared_pull_requests.not_internal_repo

@@ -3,11 +3,10 @@ OWNER_CONSTRAINT    = /[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}/
 # Paths used as user-profile member routes (/:username/X) must be excluded
 # so they are not swallowed by the /:owner/:repo_path repo scope.
 USER_PROFILE_PATHS = %w[
-  pull_requests tickets teams event_list last_push_event repos starred_repos
-  watched labels add_tags delete_tag contribution_calendar
+  pull_requests tickets teams event_list last_push_event repos
+  labels add_tags delete_tag contribution_calendar
   contribution_years contribution_timeline contribution_in_date follow unfollow
-  all_public_repos reorder_pinned_repos create_pinned_repos starred collections
-  collection_endorses user_star_repos pwdauth set_overflow_tips
+  all_public_repos reorder_pinned_repos create_pinned_repos pwdauth set_overflow_tips
   transfer_no_permission_tickets delete_last_push_event_cache
 ].freeze
 

@@ -44,14 +44,11 @@ class ReposController < RepoResourceController
       days_range.map { |d| rows[[ rid, d ]].to_i }
     end
 
-    @starred_repo_ids = Star.where(creator_id: current_user.id, repo_id: repo_ids).pluck(:repo_id).to_set
-
     if request.headers['X-Repos-List-Partial'] == '1'
       render partial: 'repos/repos_list_items', locals: {
         repos: @repos,
         latest_event_by_repo: @latest_event_by_repo,
-        push_sparklines: @push_sparklines,
-        starred_repo_ids: @starred_repo_ids
+        push_sparklines: @push_sparklines
       }
     elsif request.format.json?
       sidebar_repos = current_user.repos

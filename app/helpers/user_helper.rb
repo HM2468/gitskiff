@@ -62,24 +62,8 @@ module UserHelper
     user.remark_by(current_user).try('id') if defined?(current_user)
   end
 
-  def load_personal_info_data(user)
-    return {
-      starred: 0,
-      watched: 0
-    } unless user.is_a?(User)
-    stared_repos = user.stared_repos
-    watched_repos = user.watched_repos
-    is_authorized = authorized_user?(user)
-    stared_repos = stared_repos.public_only unless is_authorized
-    watched_repos = watched_repos.public_only unless is_authorized
-    type = is_authorized ? 'self' : 'other'
-    key = "#{user.id}_#{type}_starred_watched"
-    Rails.cache.fetch(key, expires_in: 1.day) do
-      {
-        starred: stared_repos.count,
-        watched: watched_repos.count
-      }
-    end
+  def load_personal_info_data(_user)
+    {}
   end
 
   def user_profile_i18n_data

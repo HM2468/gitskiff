@@ -163,13 +163,11 @@ class Repo < ActiveRecord::Base
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
-  has_many :stars, dependent: :delete_all
   has_many :repo_tag_refs, dependent: :destroy
   has_many :repo_tags, through: :repo_tag_refs, class_name: 'RepoTag'
 
   has_many :repo_category_refs, dependent: :destroy
   has_many :repo_category_tags_without_cache, through: :repo_category_refs, class_name: 'RepoTag', source: :repo_tag
-  has_many :watches, dependent: :delete_all
   has_many :deploy_keys_repos, dependent: :destroy
   has_many :deploy_keys, through: :deploy_keys_repos
   has_many :enabled_deploy_keys, -> { where('"deploy_keys_repos".enabled = 1') }, through: :deploy_keys_repos, source: :deploy_key
@@ -246,8 +244,7 @@ class Repo < ActiveRecord::Base
   scope :last_push_at_from, ->(time) { where('repos.last_push_at > ?', time) }
   scope :sorted_by_activity, -> { order('repos.last_activity_at DESC') }
   scope :sorted_by_push, -> { order('repos.last_push_at DESC') }
-  scope :sorted_by_stars_count, -> { order(stars_count: :desc) }
-  scope :sorted_by_watch_star_fork, -> { order('repos.forks_count + repos.stars_count + repos.watches_count desc') }
+  scope :sorted_by_forks_count, -> { order(forks_count: :desc) }
   scope :personal, ->(user) { where(namespace_id: user.namespace_id) }
   scope :joined, ->(user) { where('repos.namespace_id != ?', user.namespace_id) }
   scope :created_by, ->(user) { where(creator_id: user.id) }
@@ -615,33 +612,6 @@ class Repo < ActiveRecord::Base
   def team_internal?
     visibility_internal? || visibility_private?
   end
-
-  def user_star(user)
-    return nil if !user.is_a?(User)
-    Star.find_by(creator_id: user.id, repo_id: self.id)
-  end
-
-  def user_watch(user)
-    return nil if !user.is_a?(User)
-    Watch.find_by(self_id: user.id, repo_id: self.id)
-  end
-
-  def watchers
-    User.joins(:watches).where(watches: { repo_id: self.id })
-  end
-
-  def watchers_with_batches(watch_type = 0)
-    users = []
-    Watch.where(repo_id: self.id, watch_type:).includes(:self).find_each(batch_size: 100) do |watch|
-      users << watch.self
-    end
-    users
-  end
-
-  def stargazers
-    User.joins(:stars).where(stars: { repo_id: self.id })
-  end
-
 
   def repo_category_tags
     begin

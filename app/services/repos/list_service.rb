@@ -49,7 +49,7 @@ module Repos
     def sort(repos)
       case params[:sort].to_s
       when 'name'  then repos.reorder('repos.name asc')
-      when 'stars' then repos.reorder('repos.stars_count desc nulls last')
+      when 'forks' then repos.reorder('repos.forks_count desc nulls last')
       else              repos.reorder('repos.updated_at desc nulls last')
       end
     end

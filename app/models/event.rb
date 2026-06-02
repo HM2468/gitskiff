@@ -41,7 +41,6 @@ class Event < ActiveRecord::Base
   LEFT          = 9  # User left repo
   FORKED        = 11
   BE_FORKED     = 12
-  STARRED       = 13
   DESTROYED     = 14
   CLEARED       = 15
   CHANGED_STATE = 16
@@ -53,7 +52,7 @@ class Event < ActiveRecord::Base
   SYNCED        = 22
 
   EVENT_ACTION_ARRAY = [ PUSHED, TAG_PUSHED, CREATED, UPDATED, CLOSED, REOPENED, COMMENTED, MERGED,
-                        JOINED, LEFT, FORKED, BE_FORKED, STARRED, DESTROYED, CLEARED,
+                        JOINED, LEFT, FORKED, BE_FORKED, DESTROYED, CLEARED,
                         CHANGED_STATE, KICK_OUT, BE_LEFT, FOLLOWED, TRANSFER, SYNCED
                         ].freeze
   TAG_OR_PUSHED = [ PUSHED, TAG_PUSHED ].freeze
@@ -171,26 +170,6 @@ class Event < ActiveRecord::Base
                  .pluck(:id)
       end
 
-
-      ids << where(public: true)
-               .where.not(action: SYNCED)
-               .joins("INNER JOIN \"watches\" ON \"watches\".\"repo_id\" = \"events\".\"repo_id\" AND \"watches\".self_id = #{user_id}")
-               .where(received_cond)
-               .where(prev_id_cond)
-               .order('events.id DESC')
-               .limit(limit)
-               .pluck(:id)
-
-      ids << where(public: false)
-               .where.not(action: SYNCED)
-               .joins("INNER JOIN \"watches\" ON \"watches\".\"repo_id\" = \"events\".\"repo_id\" AND \"watches\".self_id = #{user_id}")
-               .joins('INNER JOIN "users_repos" ON "users_repos"."repo_id" = "watches"."repo_id" AND "users_repos".user_id = "watches".self_id')
-               .where(received_cond)
-               .where(prev_id_cond)
-               .order('events.id DESC')
-               .distinct
-               .limit(limit)
-               .pluck(:id)
 
       where(id: ids.flatten.uniq.sort { |a, b| b <=> a }.first(limit)).order('id desc')
     end
@@ -422,9 +401,7 @@ class Event < ActiveRecord::Base
 
     if transaction_include_any_action?([ :create ])
       if push?
-        if repo.watches_count > 0
-          Notification::DispatchJob.perform_later(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
-        end
+        Notification::DispatchJob.perform_later(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
 
         hook_name = tag? ? :tag_push_hooks : :push_hooks
         begin

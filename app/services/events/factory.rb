@@ -28,10 +28,6 @@ module Events
       build_event(repo, actor_id, Event::JOINED, attributes: { title: repo.namespace.human_name })
     end
 
-    def star_repo(repo, actor_id)
-      build_record_event(repo, actor_id, Event::STARRED, attributes: { public: false })
-    end
-
     def fork_repo(repo, actor_id)
       build_record_event(repo, actor_id, Event::BE_FORKED, attributes: { repo_id: repo.parent_id, public: false })
     end

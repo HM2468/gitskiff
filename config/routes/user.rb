@@ -13,8 +13,6 @@ get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user
       get :last_push_event
       put :delete_last_push_event_cache
       get :repos
-      get :starred_repos
-      get :watched
       get :labels
       post :add_tags
       delete :delete_tag
@@ -31,13 +29,6 @@ get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user
       post 'pwdauth'      => 'pwd_auth#auth'
       get  'pwdauth'      => 'pwd_auth#auth'
       post 'pwdauth/send' => 'pwd_auth#send_page'
-      get  'starred'      => 'users#stared_repos'
-      get  'collections'  => 'users#star_collections'
-      get  'collection_endorses' => 'users#star_collection_endorses'
-      get  '/:star_collection_type/:star_collection_id' => 'users#star_collection_show',
-           constraints: { star_collection_id: /\d+/, star_collection_type: /collections|collection_endorse/ },
-           as: :star_collection
-      get  'user_star_repos'
 
       post 'repos'    => 'repos#create'
       post '/fork_repo/:fork_repo_namespace' => 'repos#fork_repo',

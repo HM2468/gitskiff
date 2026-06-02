@@ -150,12 +150,10 @@ class User < ActiveRecord::Base
   has_many :team_repos,      -> { where('repos.team_id > 0') }, through: :users_repos, class_name: 'Repo'
   has_many :pinned_users_repos, dependent: :destroy
   has_many :pinned_repos,    through: :pinned_users_repos, source: :repo
-  has_many :stars,           dependent: :destroy,  class_name: 'Star',  foreign_key: 'creator_id'
   has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
 
 
 
-  has_many :watches,           dependent: :delete_all, class_name: 'Watch',      foreign_key: 'self_id'
   has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :upload_assets
@@ -175,8 +173,6 @@ class User < ActiveRecord::Base
 
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
-  has_many :stared_repos,      through: :stars,   foreign_key: :repo_id, source: :repo
-  has_many :watched_repos,     through: :watches, foreign_key: :repo_id, source: :repo
   has_many :own_public_repos,  -> { where('repos.visibility = 1') }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :own_private_repos, -> { where('repos.visibility = 0') }, foreign_key: :creator_id, class_name: 'Repo'
 
