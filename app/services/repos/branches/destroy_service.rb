@@ -95,7 +95,7 @@ module Repos
       end
 
       def clean_readonly_items
-        repo.clean_readonly_items_under_branch(@branch_name) if repo.can_readonly?
+        repo.clean_readonly_items_under_branch(@branch_name) if repo.readonly_enabled?
       end
 
       # ---------- validation ----------

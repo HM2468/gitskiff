@@ -345,7 +345,7 @@ module GitApi
       if subject.is_a?(Repo)
         res[:rid] = subject.id
         res[:dnffs] = subject.forbid_force_push
-        readonly_enable = subject.try(:can_readonly?)
+        readonly_enable = subject.try(:readonly_enabled?)
       end
 
       if push?

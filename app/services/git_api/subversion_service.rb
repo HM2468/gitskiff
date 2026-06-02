@@ -91,7 +91,7 @@ module GitApi
         flimit: subject.single_file_limit
       }
 
-      if subject.try(:can_readonly?)
+      if subject.try(:readonly_enabled?)
         res.merge!(dirs: subject.readonly_items_under_branch(@branch).pluck(:path))
       end
       res

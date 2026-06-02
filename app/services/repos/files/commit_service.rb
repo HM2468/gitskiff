@@ -69,7 +69,7 @@ module Repos
       def validate!
         super
         validate_member_limit!
-        validate_online_edit_enabled!
+        validate_web_edit_enabled!
         validate_push_permission!
         validate_branch_context!
         validate_file_list!
@@ -105,8 +105,8 @@ module Repos
         raise Service::BusinessError, I18n.t('repos.files.errors.member_limit') if repo.overflow_message.present?
       end
 
-      def validate_online_edit_enabled!
-        raise Service::ForbiddenStateError, I18n.t('repos.files.errors.online_edit_disabled') unless repo.online_edit_enabled
+      def validate_web_edit_enabled!
+        raise Service::ForbiddenStateError, I18n.t('repos.files.errors.online_edit_disabled') unless repo.web_edit_enabled
       end
 
       def validate_push_permission!
@@ -139,7 +139,7 @@ module Repos
       end
 
       def validate_no_readonly_edits!
-        return unless repo.paid_team_and_can_readonly?
+        return unless repo.paid_team_and_readonly_enabled?
 
         branch = repository.find_branch(options[:branch])
         return if branch.nil?

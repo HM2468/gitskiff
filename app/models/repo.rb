@@ -112,26 +112,26 @@ class Repo < ActiveRecord::Base
                   2 ** 3  => :fork_enabled,
                   2 ** 4  => :pr_enabled,
                   2 ** 5  => :wiki_enabled,
-                  2 ** 6  => :issue_enabled,
+                  2 ** 6  => :ticket_enabled,
                   2 ** 7  => :template_enabled,
-                  2 ** 8  => :use_team_template,
-                  2 ** 9  => :use_repo_template,
-                  2 ** 10 => :can_comment,
-                  2 ** 11 => :can_send_email,
-                  2 ** 12 => :can_hook,
+                  2 ** 8  => :team_template_enabled,
+                  2 ** 9  => :repo_template_enabled,
+                  2 ** 10 => :comment_enabled,
+                  2 ** 11 => :send_email_enabled,
+                  2 ** 12 => :hook_enabled,
                   2 ** 13 => :forbid_force_push,
                   2 ** 14 => :forbid_force_sync,
-                  2 ** 15 => :branch_authorisation_enabled,
-                  2 ** 16 => :can_readonly,
-                  2 ** 17 => :custom_git_hook,
-                  2 ** 18 => :forbid_md_catalog,
-                  2 ** 19 => :is_whitelist,
-                  2 ** 20 => :online_edit_enabled,
-                  2 ** 21 => :open_application,
-                  2 ** 22 => :pr_commit_review_check_enabled,
-                  2 ** 23 => :pr_make_ticket_complete,
-                  2 ** 24 => :project_pipeline_enabled,
-                  2 ** 25 => :security_hole_enabled,
+                  2 ** 15 => :branch_auth_enabled,
+                  2 ** 16 => :readonly_enabled,
+                  2 ** 17 => :git_hook_enabled,
+                  2 ** 18 => :forbid_md_toc,
+                  2 ** 19 => :whitelist_enabled,
+                  2 ** 20 => :web_edit_enabled,
+                  2 ** 21 => :open_apply_enabled,
+                  2 ** 22 => :pr_review_check_enabled,
+                  2 ** 23 => :pr_close_ticket_enabled,
+                  2 ** 24 => :pipeline_enabled,
+                  2 ** 25 => :security_scan_enabled,
                   2 ** 26 => :size_limit_enabled,
                   2 ** 27 => :tag_rule_enabled
 
@@ -577,7 +577,7 @@ class Repo < ActiveRecord::Base
   end
 
   def can_have_tickets_tracker_id?
-    self.issue_enabled? && !self.used_default_tickets_tracker?
+    self.ticket_enabled? && !self.used_default_tickets_tracker?
   end
 
   def pr_visible_to_master?

@@ -15,7 +15,7 @@ class RepoSummarySerializer
       :languages,
       :https_url, :ssh_url,
       :can_admin_file, :can_create_ticket, :can_download_zip,
-      :online_edit_enabled
+      :web_edit_enabled
     ).transform_keys(&:to_s)
   end
 end

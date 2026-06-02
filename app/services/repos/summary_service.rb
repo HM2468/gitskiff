@@ -22,7 +22,7 @@ module Repos
         can_admin_file:      can?(current_user, :push_code, repo),
         can_create_ticket:   can?(current_user, :create_ticket, repo),
         can_download_zip:    !repo.empty_repo? && can?(current_user, :download_code, repo),
-        online_edit_enabled: repo.online_edit_enabled?
+        web_edit_enabled: repo.web_edit_enabled?
       }
     end
 

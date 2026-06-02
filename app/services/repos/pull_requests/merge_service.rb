@@ -82,7 +82,7 @@ module Repos
       end
 
       def validate_readonly_items!
-        return unless repo.paid_team_and_can_readonly?
+        return unless repo.paid_team_and_readonly_enabled?
 
         readonly = repo.readonly_items_under_branch(pull_request.target_branch)
         return if readonly.blank?

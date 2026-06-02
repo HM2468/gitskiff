@@ -146,7 +146,7 @@ module Git
         name = Gitskiff::Git.ref_name(r)
         PullRequest.close_with_branch_and_repo_id(name, repo.id, user)
         repo.fetch_protected_branch_by_name(name)&.destroy
-        repo.clean_readonly_items_under_branch(name) if repo.can_readonly?
+        repo.clean_readonly_items_under_branch(name) if repo.readonly_enabled?
       end
     end
 

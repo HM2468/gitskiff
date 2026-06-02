@@ -117,7 +117,7 @@ module Repos
       def cleanup_readonly_if_needed(repo, old_team_id)
         return unless old_team_id.present? && old_team_id > 0 && !repo.is_paid_team_repo?
 
-        repo.update!(can_readonly: false) if repo.can_readonly?
+        repo.update!(readonly_enabled: false) if repo.readonly_enabled?
         repo.clean_readonly_items
       end
     end

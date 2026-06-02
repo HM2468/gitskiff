@@ -42,7 +42,7 @@ module GitApi
       res = { result: STATUS_SUCCESS }
       if  subject.is_a?(Repo)
         res.merge!(fetch_repo_push_rule(subject, @user))
-        if subject.try(:can_readonly?) && @branch.present?
+        if subject.try(:readonly_enabled?) && @branch.present?
           res.merge!(dirs: subject.readonly_items_under_branch(@branch).pluck(:path))
         end
       end

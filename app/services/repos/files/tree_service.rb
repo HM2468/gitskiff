@@ -40,7 +40,7 @@ module Repos
 
       def annotate_tree!(tree)
         mark_images!(tree) if options[:mark_image].present?
-        return unless repo.paid_team_and_can_readonly?
+        return unless repo.paid_team_and_readonly_enabled?
 
         readonly_items = repo.readonly_items_under_branch(@ref)
         mark_readonly!(tree, readonly_items) if readonly_items.exists?
