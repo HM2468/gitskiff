@@ -25,7 +25,7 @@
 #    2**1 draft
 #    2**2 prune_branch
 #    2**3 close_related_ticket  (default true → bits default 8)
-#    2**4 ref_pull_requests_exists
+#    2**4 ref_pr_exists
 #    2**5 default_none_reviewer
 #    2**6 default_none_tester
 #    2**7 default_none_api_reviewer
@@ -121,7 +121,7 @@ class PullRequest < ActiveRecord::Base
                   2 ** 1 => :draft,
                   2 ** 2 => :prune_branch,
                   2 ** 3 => :close_related_ticket,
-                  2 ** 4 => :ref_pull_requests_exists,
+                  2 ** 4 => :ref_pr_exists,
                   2 ** 5 => :default_none_reviewer,
                   2 ** 6 => :default_none_tester,
                   2 ** 7 => :default_none_api_reviewer

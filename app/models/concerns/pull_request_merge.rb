@@ -35,7 +35,7 @@ module PullRequestMerge
   end
 
   def pr_blocks_merged?
-    return true unless ref_pull_requests_exists?
+    return true unless ref_pr_exists?
 
     ref_pull_requests_state_with_cache[:merged_count] == ref_pull_requests_state_with_cache[:total_count]
   end
