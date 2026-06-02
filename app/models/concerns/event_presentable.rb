@@ -3,7 +3,7 @@
 # EventPresentable centralises all human-readable / display logic for Event.
 #
 # Covers:
-#   - action predicate methods  (push?, created?, starred?, …)
+#   - action predicate methods  (push?, created? …)
 #   - action naming             (action_name, push_action_name)
 #   - push detail helpers       (ref_name, branch_name, commits, …)
 #   - target helpers            (ticket, note, pull_request, target_title, …)

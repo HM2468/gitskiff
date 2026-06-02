@@ -309,10 +309,7 @@ module Gitskiff
       codes
       fork_code
       teams
-      starred_repos
       pull_requests
-      watched
-      starred
       git-upload-pack
       git-receive-pack
       HEAD

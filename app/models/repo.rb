@@ -135,7 +135,7 @@ class Repo < ActiveRecord::Base
                   2 ** 26 => :size_limit_enabled,
                   2 ** 27 => :tag_rule_enabled
 
-  attr_accessor :watched, :relation, :namespace_path, :operator, :request, :action,
+  attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
                 :destroyed_without, :branch_model
 

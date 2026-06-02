@@ -187,8 +187,6 @@ zh-CN:
         updated: 最近更新
         name: 名称
         stars: Stars
-      star: Star
-      starred: Starred
     dashboard:
       feed:
         action_verb:
@@ -207,7 +205,6 @@ zh-CN:
           left: 离开了
           merged: 合并了
           reopened: 重新开启了
-          starred: 收藏了
           synced: 同步了
           transfer: 转移了
           updated: 更新了

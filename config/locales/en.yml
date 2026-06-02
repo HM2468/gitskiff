@@ -186,9 +186,6 @@ en:
       sort:
         updated: Last updated
         name: Name
-        stars: Stars
-      star: Star
-      starred: Starred
     dashboard:
       feed:
         action_verb:
@@ -207,7 +204,6 @@ en:
           left: left
           merged: merged
           reopened: reopened
-          starred: starred
           synced: synced
           transfer: transferred
           updated: updated
