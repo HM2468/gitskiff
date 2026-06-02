@@ -120,7 +120,20 @@ class Repo < ActiveRecord::Base
                   2 ** 11 => :can_send_email,
                   2 ** 12 => :can_hook,
                   2 ** 13 => :forbid_force_push,
-                  2 ** 14 => :forbid_force_sync
+                  2 ** 14 => :forbid_force_sync,
+                  2 ** 15 => :branch_authorisation_enabled,
+                  2 ** 16 => :can_readonly,
+                  2 ** 17 => :custom_git_hook,
+                  2 ** 18 => :forbid_md_catalog,
+                  2 ** 19 => :is_whitelist,
+                  2 ** 20 => :online_edit_enabled,
+                  2 ** 21 => :open_application,
+                  2 ** 22 => :pr_commit_review_check_enabled,
+                  2 ** 23 => :pr_make_ticket_complete,
+                  2 ** 24 => :project_pipeline_enabled,
+                  2 ** 25 => :security_hole_enabled,
+                  2 ** 26 => :size_limit_enabled,
+                  2 ** 27 => :tag_rule_enabled
 
   attr_accessor :watched, :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
@@ -189,10 +202,7 @@ class Repo < ActiveRecord::Base
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
-  delegate :online_edit_enabled, :online_edit_enabled?, to: :repo_info, allow_nil: true
   delegate :pr_merge_default_option, to: :repo_info, allow_nil: true
-  delegate :forbid_md_catalog, :forbid_md_catalog?, :forbid_md_catalog=, to: :repo_info, allow_nil: true
-  delegate :pr_make_ticket_complete, :pr_make_ticket_complete?, to: :repo_info, allow_nil: true
   delegate :webhooks_count, to: :repo_info, allow_nil: true
 
   # Validations

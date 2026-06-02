@@ -1,10 +1,6 @@
 module RepoReadonlyItems
   extend ActiveSupport::Concern
 
-  def can_readonly?
-    repo_info&.can_readonly
-  end
-
   def paid_team_and_can_readonly?
     is_paid_team_repo? && can_readonly?
   end
