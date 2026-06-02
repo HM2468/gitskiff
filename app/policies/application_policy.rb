@@ -112,8 +112,7 @@ class ApplicationPolicy
   end
 
   def public_repo_guest!
-    @repo.try(:visibility_public?) && !(@team ? @team.has_member?(@user) :
-      @user.get_access(@repo) >= UsersRepo::REPORTER)
+    @repo.try(:visibility_public?) && !(@team ? @team.has_member?(@user) : @user.can_read_repo?(@repo))
   end
 
   class Scope

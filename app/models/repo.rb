@@ -141,7 +141,6 @@ class Repo < ActiveRecord::Base
   has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
-  has_many :users_repos, dependent: :destroy
   has_many :user_pinned_repos, dependent: :destroy
   has_many :events
   has_many :repo_statistics, dependent: :destroy
@@ -155,7 +154,7 @@ class Repo < ActiveRecord::Base
   has_many :hooks, dependent: :delete_all, class_name: 'RepoHook'
   has_many :protected_branches, dependent: :destroy
   has_many :really_protected_branches, -> { really_protected }, class_name: :ProtectedBranch
-  has_many :users, through: :users_repos
+  has_many :users, -> { distinct }, through: :team_members, source: :user, class_name: 'User'
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
@@ -244,7 +243,7 @@ class Repo < ActiveRecord::Base
   scope :personal, ->(user) { where(namespace_id: user.namespace_id) }
   scope :joined, ->(user) { where('repos.namespace_id != ?', user.namespace_id) }
   scope :created_by, ->(user) { where(creator_id: user.id) }
-  scope :joined_by, ->(user) { joins(:users_repos).where('"users_repos".user_id = ?', user) }
+  scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
   scope :public_only, -> { where(visibility: PUBLIC) }
   scope :internal_only, -> { where(visibility: INTERNAL).where('repos.parent_id > -1') }
   scope :public_or_internal_only, -> { where(visibility: [ PUBLIC, INTERNAL ]).where('repos.parent_id > -1') }
@@ -596,8 +595,8 @@ class Repo < ActiveRecord::Base
   end
 
   def send_move_instructions
-    self.users_repos.each do |member|
-      Notify.delay.repo_was_moved(member.id)
+    [ owner ].compact.each do |user|
+      Notify.delay.repo_was_moved(user.id)
     end
   end
 

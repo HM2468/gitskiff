@@ -131,7 +131,6 @@ class User < ActiveRecord::Base
   has_many :contact_sessions,   class_name: 'MessageSession', foreign_key: :contact_id, dependent: :delete_all
 
   has_many :views,              foreign_key: :creator_id, dependent: :destroy
-  has_many :users_repos,        dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
   has_many :transfer_confirms,  dependent: :destroy,      foreign_key: :user_id
@@ -144,8 +143,8 @@ class User < ActiveRecord::Base
 
   has_many :created_repos,   class_name: 'Repo',  foreign_key: 'creator_id'
   has_many :forked_repos,    -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: 'creator_id'
-  has_many :repos,           through: :users_repos
-  has_many :team_repos,      -> { where('repos.team_id > 0') }, through: :users_repos, class_name: 'Repo'
+  has_many :repos,           class_name: 'Repo', foreign_key: :creator_id
+  has_many :team_repos,      -> { where('repos.team_id > 0') }, class_name: 'Repo', foreign_key: :creator_id
   has_many :user_pinned_repos, dependent: :destroy
   has_many :pinned_repos,    through: :user_pinned_repos, source: :repo
   has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
@@ -249,7 +248,7 @@ class User < ActiveRecord::Base
   scope :alphabetically, -> { order('name ASC') }
   scope :in_team,        ->(team) { where(id: team.member_ids) }
   scope :not_in_team,    ->(team) { where('users.id NOT IN (:ids)', ids: team.member_ids) }
-  scope :without_repos,  -> { where('id NOT IN (SELECT DISTINCT(user_id) FROM users_repos)') }
+  scope :without_repos,  -> { where('id NOT IN (SELECT DISTINCT(creator_id) FROM repos)') }
   scope :unconfirm,      -> { where(confirmed_at: nil) }
   scope :alive,          -> { where(state: %w[active blocked]) }
 
@@ -586,19 +585,53 @@ class User < ActiveRecord::Base
     nil
   end
 
-  def get_access(subject)
-    @access ||= {}
-    key = "#{subject.class.name}:#{subject.id}:#{id}"
-    return @access[key] if @access.key?(key)
+  # Returns the TeamRole for this user in the repo's team, or nil for personal repos / non-members.
+  def repo_role(repo)
+    return nil unless repo.in_team?
+    team_role(repo.namespace)
+  end
 
-    access = case subject.class.name
-             when 'Repo'
-               subject.member(id)&.repo_access || subject.group_auth_by_member(self)&.access_level
-             when 'Team'
-               Gitskiff::AppLogger.info 'Wrong call: Team no longer uses access_level'
-               nil
-             end
-    @access[key] = access.to_i
+  # True if the user can read the repo (is owner, or team member with read access, or repo is public).
+  def can_read_repo?(repo)
+    return true if repo.visibility_public?
+    return true if repo.owner == self
+    return false unless repo.in_team?
+    role = repo_role(repo)
+    role&.read_repo? || role&.global_read_repo?
+  end
+
+  # True if the user can write (push) to the repo.
+  def can_write_repo?(repo)
+    return true if repo.owner == self
+    return false unless repo.in_team?
+    role = repo_role(repo)
+    role&.push_repo? || role&.global_push_repo?
+  end
+
+  # True if the user has admin/master level access to the repo.
+  def can_admin_repo?(repo)
+    return true if repo.owner == self
+    return false unless repo.in_team?
+    role = repo_role(repo)
+    role&.global_setting_repo?
+  end
+
+  # True if the user can merge pull requests on the repo.
+  def can_merge_repo?(repo)
+    return true if repo.owner == self
+    return false unless repo.in_team?
+    role = repo_role(repo)
+    role&.merge_pr_repo? || role&.global_merge_pr_repo?
+  end
+
+  # Legacy shim — kept so call-sites not yet migrated still compile.
+  # Returns 0 (no access) or 40 (master-equivalent) to satisfy >=MASTER comparisons.
+  def get_access(subject)
+    return 0 unless subject.is_a?(Repo)
+    return 40 if can_admin_repo?(subject)
+    return 30 if can_write_repo?(subject)
+    return 10 if can_read_repo?(subject)
+    0
   end
 
 

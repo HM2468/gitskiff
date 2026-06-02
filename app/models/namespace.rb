@@ -168,18 +168,11 @@ class Namespace < ActiveRecord::Base
   end
 
   def private_user_ids
-    @private_user_ids ||= repos.joins(:users_repos).where(repos: { team_id: 0, visibility: 'private' }).uniq.pluck('users_repos.user_id')
+    @private_user_ids ||= repos.where(team_id: 0, visibility: 'private').pluck(:creator_id).uniq
   end
 
-  def team_private_user_ids(type = :all)
-    p_s = repos.joins(:users_repos).where(repos: { team_id: id, visibility: [ 'private', 'internal' ] })
-    case type
-    when :viewer
-      p_s = p_s.where('users_repos.repo_access = ?', UsersRepo::VIEWER)
-    when :developer
-      p_s = p_s.where('users_repos.repo_access > ?', UsersRepo::VIEWER)
-    end
-    p_s.uniq.pluck('users_repos.user_id')
+  def team_private_user_ids(_type = :all)
+    users.pluck(:id).uniq
   end
 
   def self.check_valid_path(path, path_was = nil)
@@ -235,7 +228,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def send_update_instructions
-    receive_ids = namespace_repos.joins(:users_repos).pluck('users_repos.user_id').uniq
+    receive_ids = namespace_repos.pluck(:creator_id).uniq
     receive_ids.each do |receive_id|
       Notify.delay.namespace_path_was_changed(receive_id, self.id)
     end
@@ -262,7 +255,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def visible_repos(user)
-    joined_ids = user.is_a?(User) ? repos.joins(:users_repos).where(visibility: [ 'internal', 'private' ], users_repos: { user_id: user.id }).pluck('repos.id') : []
+    joined_ids = user.is_a?(User) ? repos.where(visibility: [ 'internal', 'private' ], creator_id: user.id).pluck(:id) : []
 
     if joined_ids.blank?
       repos.where(visibility: 'public')

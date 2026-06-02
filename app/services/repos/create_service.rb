@@ -64,22 +64,6 @@ module Repos
     protected
 
     def add_member
-      @repo.team(true) << [ @repo.creator, UsersRepo::MASTER ]
-      # @repo.users_repos.create(repo_access: UsersRepo::MASTER, user: @repo.creator)
-
-      if @repo.in_team?
-        added_member_ids = [ @repo.creator.id ]
-
-        if @members.present?
-          flag = @members.is_a?(Array) && @members[0].is_a?(Integer) ? 'id' : 'username'
-          @repo.team.users.where({ flag => @members }).where('"users".id not in (?)', added_member_ids).each do |user|
-            @repo.team(true) << [ user, UsersRepo::DEVELOPER ]
-            notifying_users(user, @repo)
-            added_member_ids << user.id
-          end
-        end
-
-      end
     end
 
     def init_label

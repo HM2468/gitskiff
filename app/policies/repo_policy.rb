@@ -218,23 +218,21 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def user_in_repo?
-    @user.present? && @user.get_access(@repo) > 0
+    @user.present? && @user.can_read_repo?(@repo)
   end
 
   def repo_reporter?
-    @user.present? && @user.get_access(@repo) >= UsersRepo::REPORTER
+    @user.present? && @user.can_read_repo?(@repo)
   end
 
-  def repo_viewer?
-    @user.present? && @user.get_access(@repo) >= UsersRepo::VIEWER
-  end
+  alias :repo_viewer? :repo_reporter?
 
   def repo_developer?
-    @user.present? && @user.get_access(@repo) >= UsersRepo::DEVELOPER
+    @user.present? && @user.can_write_repo?(@repo)
   end
 
   def repo_master?
-    @user.present? && @user.get_access(@repo) >= UsersRepo::MASTER
+    @user.present? && @user.can_admin_repo?(@repo)
   end
 
   def repo_admin?
@@ -267,10 +265,7 @@ class RepoPolicy < ApplicationPolicy
 
   def is_repo_member_not_admin?
     return false unless @user && @repo
-
-    @user.id != repo.creator_id &&
-      Pundit.policy(@user, @repo).is_team_member! &&
-      @user.get_access(@repo) < UsersRepo::MASTER
+    @user.id != repo.creator_id && Pundit.policy(@user, @repo).is_team_member!
   end
 
   # True only when @team is an actual Team namespace (not a personal Namespace).

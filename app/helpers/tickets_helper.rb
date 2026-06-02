@@ -87,7 +87,7 @@ module TicketsHelper
   end
 
   def tickets_repo_member
-    @repo.users_repos.includes(:user).select('user_id')
+    @repo.can_assignee_users
   end
 
   def url_for_repo_tickets

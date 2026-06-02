@@ -37,7 +37,7 @@ class RepoPushConfig < ActiveRecord::Base
   # @param [User] user
   def skip_manager?(current_repo, user)
     return false if current_repo.nil? || user.nil?
-    !current_repo.fork? && self.except_manager && user.get_access(current_repo) >= UsersRepo::MASTER
+    !current_repo.fork? && self.except_manager && user.can_admin_repo?(current_repo)
   end
 
   # @param [Repo] current_repo

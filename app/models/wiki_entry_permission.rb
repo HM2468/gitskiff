@@ -36,8 +36,7 @@ class WikiEntryPermission < ActiveRecord::Base
   scope :access_read,      ->       { where('access_level >= ?', AUTH_READ) }
   scope :repo_permissions, ->(user) do
     where(target_type: 'Repo')
-      .joins("INNER JOIN users_repos ON users_repos.user_id = #{user.id} " \
-             "AND users_repos.repo_id = wiki_entry_permissions.target_id")
+      .joins("INNER JOIN repos ON repos.id = wiki_entry_permissions.target_id AND repos.creator_id = #{user.id}")
   end
 
   def repo_type? = target_type == 'Repo'

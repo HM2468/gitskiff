@@ -221,7 +221,7 @@ module GitApi
 
     def send_access_log(user = nil)
       return unless subject.is_a?(Repo)
-      return if user&.super_admin? && !UsersRepo.where(user_id: user.id, repo_id: subject.id)
+      return if user&.super_admin?
 
       access_type = if ssh?
                       pull? ? AccessLog::SSH_PULL : AccessLog::SSH_PUSH
