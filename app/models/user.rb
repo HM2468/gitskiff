@@ -123,7 +123,6 @@ class User < ActiveRecord::Base
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
   has_many :associated_namespaces, through: :members, foreign_key: :team_id, class_name: 'Namespace', source: :namespace
-  has_many :user_token
 
   has_many :received_messages,  -> { where('user_id = to_user_id') }, class_name: 'UserMessage', foreign_key: :user_id, dependent: :delete_all
   has_many :user_messages,      foreign_key: :to_user_id,   dependent: :delete_all
