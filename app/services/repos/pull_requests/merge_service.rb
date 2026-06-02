@@ -56,7 +56,7 @@ module Repos
       end
 
       def validate_pull_request_state!
-        raise_error I18n.t('repos.pull_requests.errors.merge_draft')          if pull_request.draft
+        raise_error I18n.t('repos.pull_requests.errors.merge_draft')          if pull_request.draft?
         raise_error I18n.t('repos.pull_requests.errors.merge_no_permission')  unless can?(current_user, :accept_pr, repo)
         raise_error I18n.t('repos.pull_requests.errors.merge_already_done')   unless pull_request.opened?
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')  unless pull_request.can_be_merged? || pull_request.unchecked?

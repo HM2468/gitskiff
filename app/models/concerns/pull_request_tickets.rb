@@ -27,7 +27,7 @@ module PullRequestTickets
   end
 
   def need_close_related_tickets?
-    !close_related_ticket.zero?
+    close_related_ticket?
   end
 
   private

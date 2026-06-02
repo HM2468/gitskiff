@@ -6,24 +6,29 @@
 #
 #  id                   :integer          not null, primary key
 #  api_review_state     :integer          default("api_review_off")
-#  bits                 :integer          default(0), not null
-#  cache_bits           :integer          default(0), not null
+#  bits                 :integer          default(8), not null
 #  category             :integer          default(0), not null
 #  check_state          :integer
-#  close_related_ticket :integer          default(1)
 #  closed_at            :datetime
-#  draft                :boolean          default(FALSE)
 #  iid                  :integer
 #  merge_commit_sha     :string(191)
 #  merge_status         :string(191)
-#  multiple             :integer          default(0)
 #  noteable_count       :integer          default(0)
 #  pr_api_review_num    :integer          default(0)
 #  pr_assign_num        :integer          default(0), not null
 #  pr_test_num          :integer          default(0), not null
 #  priority             :integer          default(0)
-#  prune_branch         :boolean          default(FALSE)
 #  review_score         :integer          default(0), not null
+#
+#  bits layout:
+#    2**0 squash_merge_choose
+#    2**1 draft
+#    2**2 prune_branch
+#    2**3 close_related_ticket  (default true → bits default 8)
+#    2**4 ref_pull_requests_exists
+#    2**5 default_none_reviewer
+#    2**6 default_none_tester
+#    2**7 default_none_api_reviewer
 #  review_strategy      :string(191)      default("num"), not null
 #  source_branch        :string(255)      not null
 #  source_repo          :integer          not null
@@ -112,24 +117,14 @@ class PullRequest < ActiveRecord::Base
   # Bitfields
   # ---------------------------------------------------------------------------
 
-  bitfield :bits,       2 ** 0 => :squash_merge_choose
-  bitfield :cache_bits, 2 ** 0 => :ref_pull_requests_exists
-
-  MULTIPLE = {
-    default_none_reviewer:     0x1,
-    default_none_tester:       0x2,
-    default_none_api_reviewer: 0x4
-  }.freeze
-
-  MULTIPLE.each do |key, value|
-    define_method "#{key}?" do
-      multiple & value == value
-    end
-
-    define_method "#{key}=" do |bool|
-      self.multiple = multiple ^ value if send("#{key}?") != !!bool
-    end
-  end
+  bitfield :bits, 2 ** 0 => :squash_merge_choose,
+                  2 ** 1 => :draft,
+                  2 ** 2 => :prune_branch,
+                  2 ** 3 => :close_related_ticket,
+                  2 ** 4 => :ref_pull_requests_exists,
+                  2 ** 5 => :default_none_reviewer,
+                  2 ** 6 => :default_none_tester,
+                  2 ** 7 => :default_none_api_reviewer
 
   # ---------------------------------------------------------------------------
   # Virtual attributes

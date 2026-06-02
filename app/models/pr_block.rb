@@ -86,7 +86,7 @@ class PrBlock < ActiveRecord::Base
 
   def clear_ref_pull_requests_cache
     pull_request.ref_pull_requests_exists = pull_request.ref_pull_requests.exists?
-    pull_request.update(cache_bits: pull_request.cache_bits)
+    pull_request.save
     Rails.cache.delete(CacheKey.ref_pull_request_ids(pull_request.id))
   end
 end
