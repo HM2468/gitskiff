@@ -150,15 +150,12 @@ class Ticket < ActiveRecord::Base
                 :description_type_tmp, :description_json_tmp, :description, :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
   attr_accessor :custom_changes
-  attr_accessor :cannot_modify_attrs
   attr_accessor :skip_automation_rule
 
-  delegate :ticket_extra, to: :ticket_info, allow_nil: true
   delegate :description_json, :description_type, to: :ticket_description, allow_nil: true
 
   alias_attribute :notes_count, :noteable_count
 
-  has_one  :ticket_info,        dependent: :destroy
   has_one  :ticket_description, dependent: :destroy
   has_many :ticket_fields,      through: :ticket_type
   has_many :ticket_fields_types_refs, through: :ticket_type
@@ -475,32 +472,6 @@ class Ticket < ActiveRecord::Base
     ids += collaborators.pluck(:user_id)
     ids.push(assignee_id) if assignee_id.present?
     ids
-  end
-
-  # ---------------------------------------------------------------------------
-  # Custom fields sync
-  # ---------------------------------------------------------------------------
-
-  def extra_sync_info
-    fields = ticket_fields.where(is_system: false)
-    extras = fields.filter_map do |field|
-      res = ticket_extras.where(ticket_field_id: field.id)
-      next unless res.exists?
-
-      value = case field.field_type
-              when 'single_line'    then res.pluck(:value_string).join(',')
-              when 'date_select'    then res.pluck(:value_date).join(',')
-              when 'multiline_text' then res.pluck(:value_text).join(',')
-              when 'float_input'    then res.pluck(:value_float).join(',')
-              when 'int_input', 'mono_select', 'multi_select', 'radio', 'checkbox',
-                   'multiple_choice_member_type', 'radio_member_type'
-                then res.pluck(:value_int).join(',')
-              end
-      { ticket_field: field.id, value: }
-    end
-
-    ticket_info_rec = TicketInfo.find_or_create_by(ticket_id: id)
-    ticket_info_rec.update(ticket_extra: extras.to_json)
   end
 
   # ---------------------------------------------------------------------------
@@ -837,11 +808,11 @@ class Ticket < ActiveRecord::Base
   end
 
   def validate_started_at_and_finished_at
-    self.cannot_modify_attrs ||= []
+    @pending_cannot_modify_attrs ||= []
     changed_time_attrs = changes.keys & %w[started_at finished_at]
     return if changed_time_attrs.blank?
 
-    self.cannot_modify_attrs = changed_time_attrs
+    @pending_cannot_modify_attrs = changed_time_attrs
     return unless started_at.present? && finished_at.present?
     return if started_at <= finished_at
 
@@ -998,8 +969,7 @@ class Ticket < ActiveRecord::Base
   def sync_started_finished_dates
     return unless state_changed?
 
-    ticket_info_rec   = new_record? ? nil : ticket_info
-    locked_attrs      = ticket_info_rec&.cannot_modify_attrs.to_s.split(',') | (cannot_modify_attrs || [])
+    locked_attrs = cannot_modify_attrs.to_s.split(',') | (@pending_cannot_modify_attrs || [])
     return if (locked_attrs & %w[started_at finished_at]).present?
 
     self.skip_operate_log_attrs = %w[started_at finished_at]
@@ -1218,11 +1188,11 @@ class Ticket < ActiveRecord::Base
   end
 
   def persist_cannot_modify_attrs
-    return if cannot_modify_attrs.blank?
+    return if @pending_cannot_modify_attrs.blank?
 
-    rec = TicketInfo.find_or_initialize_by(ticket_id: id)
-    rec.cannot_modify_attrs = (rec.cannot_modify_attrs.to_s.split(',') | cannot_modify_attrs).join(',')
-    rec.save
+    merged = cannot_modify_attrs.to_s.split(',') | @pending_cannot_modify_attrs
+    update_column(:cannot_modify_attrs, merged.join(','))
+    @pending_cannot_modify_attrs = nil
   end
 
   def invalidate_count_caches

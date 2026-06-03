@@ -513,8 +513,6 @@ module Tickets
     #
     #
     def delete_linked_data(ticket)
-      ticket.ticket_info&.destroy
-      # has_one :ticket_info, dependent: :destroy
       ticket.task_assignments&.each do |task_assignment|
         task_assignment.destroy(current_user)
       end

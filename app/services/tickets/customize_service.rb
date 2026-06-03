@@ -12,7 +12,6 @@ module Tickets
           @extra_fields.each do |extra|
             create_extra_by_field(extra)
           end
-          @ticket.extra_sync_info
         end
       end
     end
@@ -68,7 +67,6 @@ module Tickets
               create_extra_by_field(extra_field, true)
             end
           end
-          @ticket.extra_sync_info
         end
       end
     end
