@@ -26,7 +26,6 @@
 #  sort                 :integer          default(0), not null
 #  source               :string(32)
 #  started_at           :datetime
-#  state_id            :integer
 #  ticket_type_category :integer          default(0), not null
 #  title                :string(191)
 #  top_level            :integer          default(0)
@@ -41,6 +40,7 @@
 #  root_id              :integer          default(0), not null
 #  scrum_sprint_id      :integer          default(0), not null
 #  scrum_version_id     :integer          default(0), not null
+#  state_id             :integer
 #  team_id              :integer          default(0), not null
 #  ticket_state_id      :integer          default(1)
 #  ticket_type_id       :integer          default(1)
@@ -48,8 +48,8 @@
 #
 # Indexes
 #
-#  index_on_tickets_rid_sint_priority_created_at              (repo_id,state_id,priority,created_at)
-#  index_on_tickets_tid_sint_priority_created_at              (team_id,state_id,priority,created_at)
+#  index_on_tickets_rid_sid_priority_created_at               (repo_id,state_id,priority,created_at)
+#  index_on_tickets_tid_sid_priority_created_at               (team_id,state_id,priority,created_at)
 #  index_on_tid_cate_mid                                      (team_id,ticket_type_category,milestone_id)
 #  index_ticket_on_t_r_state                                  (team_id,repo_id,ticket_type_id,ticket_state_id)
 #  index_tickets_on_assignee_id                               (assignee_id)
