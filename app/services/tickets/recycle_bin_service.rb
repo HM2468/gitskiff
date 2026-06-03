@@ -371,7 +371,6 @@ module Tickets
       ticket.related_pr_tasks&.destroy_all
       ticket.ticket_collaborators&.destroy_all
       ticket.operate_logs&.destroy_all
-      ticket.ticket_description&.destroy
       ticket.label_ticket_refs&.destroy_all
       ticket.pre_link_refs&.destroy_all
       ticket.latter_link_refs&.destroy_all

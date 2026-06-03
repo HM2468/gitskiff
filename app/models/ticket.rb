@@ -153,16 +153,11 @@ class Ticket < ActiveRecord::Base
                 :direction, :ref_type, :ticket_dependence, :schedule, :skip_notify, :bulk_operate,
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
                 :update_estimated_duration, :skip_ticket_type_validate, :ticket_type_exist_or_closed,
-                :description_type_tmp, :description_json_tmp, :description, :reopened, :reopened_at
+                :description_type_tmp, :description_json_tmp, :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
-  attr_accessor :custom_changes
   attr_accessor :skip_automation_rule
 
-  delegate :description_json, :description_type, to: :ticket_description, allow_nil: true
-
   alias_attribute :notes_count, :noteable_count
-
-  has_one  :ticket_description, dependent: :destroy
   has_many :ticket_fields,      through: :ticket_type
   has_many :ticket_fields_types_refs, through: :ticket_type
   has_many :task_assignments, as: :targetable, dependent: :delete_all
@@ -329,36 +324,11 @@ class Ticket < ActiveRecord::Base
     end
   end
 
-  # ---------------------------------------------------------------------------
-  # Description — stored in the associated TicketDescription record
-  # ---------------------------------------------------------------------------
-
   def body
     description
   end
 
-  def description
-    @description ||= ticket_description&.description
-  end
-
-  def description=(desc)
-    ticket_desc = ticket_description || TicketDescription.new(ticket_id: id)
-    ticket_desc.description = desc
-    self.custom_changes ||= {}
-    self.custom_changes['description'] = ticket_desc.changes['description'] if ticket_desc.description_changed?
-    @description = desc
-  end
-
-  def description_changed?
-    custom_changes&.key?('description') || false
-  end
-
-  def changes
-    super.present? ? super.merge(custom_changes || {}) : (custom_changes || {})
-  end
-
   def previous_changes
-    super.present? ? super.merge(custom_changes || {}) : (custom_changes || {})
   end
 
   # ---------------------------------------------------------------------------
@@ -983,6 +953,14 @@ class Ticket < ActiveRecord::Base
     end
 
     handle_parent_id_change if parent_id_changed?
+
+    self.description_json = description_json_tmp unless description_json_tmp.nil?
+    if description_type_tmp
+      self.description_type = description_type_tmp
+    elsif description_changed? && description_json_tmp.nil?
+      self.description_type = 'md'
+    end
+    self.description_type ||= 'md'
   end
 
   def derive_state_string
@@ -1108,7 +1086,6 @@ class Ticket < ActiveRecord::Base
 
     sync_collaborator_ids if collaborator_ids.is_a?(Array)
 
-    sync_description
     persist_cannot_modify_attrs
   end
 
@@ -1199,22 +1176,6 @@ class Ticket < ActiveRecord::Base
     attach_files = AttachFile.where(id: id_list, attachable_type: 'Ticket', user_id: updated_by_id)
     attach_files.update_all(attachable_id: id) if attach_files.exists?
     attach_files.each { |f| f.create_ticket_operate_log(:upload) }
-  end
-
-  def sync_description
-    return if description.nil? && description_json_tmp.nil?
-
-    ticket_desc = TicketDescription.find_or_initialize_by(ticket_id: id)
-    ticket_desc.description_type = TicketDescription::DESCRIPTION_MD if new_record?
-    ticket_desc.description = description
-
-    if ticket_desc.description_changed? && description_json_tmp.nil?
-      ticket_desc.description_type = TicketDescription::DESCRIPTION_MD
-    end
-
-    ticket_desc.description_json = description_json_tmp unless description_json_tmp.nil?
-    ticket_desc.description_type = description_type_tmp unless description_type_tmp.nil?
-    ticket_desc.save!
   end
 
   def persist_cannot_modify_attrs
