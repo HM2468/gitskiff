@@ -172,15 +172,12 @@ class Ticket < ActiveRecord::Base
   has_many :events,         as: :target, dependent: :delete_all
   has_many :label_ticket_refs,  class_name: 'LabelTicketRef', foreign_key: 'ticket_id', dependent: :delete_all
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
-  has_many :pre_link_refs,       class_name: 'TicketDependence', foreign_key: 'latter_ticket_id', dependent: :delete_all
-  has_many :pre_tickets,         -> { where('tickets.id = ticket_dependences.ticket_id') },
-           through: :pre_link_refs, class_name: 'Ticket', source: :pre_ticket
-  has_many :latter_link_refs,    class_name: 'TicketDependence', foreign_key: 'pre_ticket_id', dependent: :delete_all
-  has_many :latter_tickets,      -> { where('tickets.id = ticket_dependences.ticket_id') },
-           through: :latter_link_refs, class_name: 'Ticket', source: :latter_ticket
-  has_many :dependence_link_refs, class_name: 'TicketDependence', foreign_key: 'ticket_id'
-  has_many :link_tickets,        -> { where('tickets.id = ticket_dependences.target_id') },
-           through: :dependence_link_refs, class_name: 'Ticket', source: :target_ticket
+  has_many :ticket_links,        foreign_key: :ticket_id, dependent: :delete_all
+  has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
+  has_many :ticket_dependencies, foreign_key: :pre_ticket_id, dependent: :delete_all
+  has_many :latter_ticket_deps,  class_name: 'TicketDependency', foreign_key: :latter_ticket_id, dependent: :delete_all
+  has_many :pre_tickets,         through: :latter_ticket_deps, class_name: 'Ticket', source: :pre_ticket
+  has_many :latter_tickets,      through: :ticket_dependencies, class_name: 'Ticket', source: :latter_ticket
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
   has_many :migrate_ticket_refs, dependent: :destroy
@@ -426,6 +423,10 @@ class Ticket < ActiveRecord::Base
   def star_by?(user)
     return false unless user
     TicketCollection.exists?(ticket_id: id, user_id: user.id)
+  end
+
+  def all_ticket_dependencies
+    TicketDependency.where('pre_ticket_id = :id OR latter_ticket_id = :id', id:)
   end
 
   # ---------------------------------------------------------------------------
@@ -722,8 +723,8 @@ class Ticket < ActiveRecord::Base
     return if plan_started_at.blank? || deadline.blank?
     return errors.add(:schedule, :wrong_around) if plan_started_at.end_of_day > deadline.end_of_day
 
-    dependence_link_refs.where(ref_type: TicketDependence::DEPENDENCE_TYPE).includes(:pre_ticket, :latter_ticket).each do |dep|
-      target_ticket, direction = dep.pre_ticket_id == id ? [ dep.latter_ticket, TicketDependence::LATTER ] : [ dep.pre_ticket, TicketDependence::PRE ]
+    all_ticket_dependencies.includes(:pre_ticket, :latter_ticket).each do |dep|
+      target_ticket, direction = dep.pre_ticket_id == id ? [ dep.latter_ticket, TicketDependency::LATTER ] : [ dep.pre_ticket, TicketDependency::PRE ]
       return false unless link_ticket_schedule_check?(target_ticket, dep.ref_type, direction)
     end
   end

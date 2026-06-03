@@ -31,9 +31,9 @@ module ScopeConcerns
           if direction == 'pre'
             ticket.pre_tickets
           elsif direction == 'latter'
-            ticket.latter_tickets.where('"ticket_dependences".ref_type != :q', q: 'normal')
+            ticket.latter_tickets.where('"ticket_dependencies".ref_type != :q', q: 'normal')
           elsif direction == 'none'
-            ticket.latter_tickets.where('"ticket_dependences".ref_type = :q', q: 'normal')
+            ticket.latter_tickets.where('"ticket_dependencies".ref_type = :q', q: 'normal')
           end
                   else
           ticket.link_tickets

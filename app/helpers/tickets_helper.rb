@@ -391,8 +391,8 @@ module TicketsHelper
     return illegal_tickets if ticket.blank?
     return illegal_tickets unless [ :schedule, :state ].include?(type&.to_sym)
 
-    ticket.dependence_link_refs.where(ref_type: TicketDependence::DEPENDENCE_TYPE).includes(:pre_ticket, :latter_ticket).each do |dependence|
-      target_ticket, direction = dependence.pre_ticket_id == ticket.id ? [ dependence.latter_ticket, TicketDependence::LATTER ] : [ dependence.pre_ticket, TicketDependence::PRE ]
+    ticket.ticket_dependencies.includes(:pre_ticket, :latter_ticket).each do |dependence|
+      target_ticket, direction = dependence.pre_ticket_id == ticket.id ? [ dependence.latter_ticket, TicketDependency::LATTER ] : [ dependence.pre_ticket, TicketDependency::PRE ]
       pre_ticket, latter_ticket = dependence.pre_ticket_id == ticket.id ? [ ticket, dependence.latter_ticket ] : [ dependence.pre_ticket, ticket ]
 
       next if ticket.send("link_ticket_#{type}_check?".to_sym, target_ticket, dependence.ref_type, direction)

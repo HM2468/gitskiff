@@ -75,9 +75,9 @@ module Tickets
           if direction == 'pre'
             ticket.pre_tickets
           elsif direction == 'latter'
-            ticket.latter_tickets.where('"ticket_dependences".ref_type != :q', q: 'normal')
+            ticket.latter_tickets.where('"ticket_dependencies".ref_type != :q', q: 'normal')
           elsif direction == 'none'
-            ticket.latter_tickets.where('"ticket_dependences".ref_type = :q', q: 'normal')
+            ticket.latter_tickets.where('"ticket_dependencies".ref_type = :q', q: 'normal')
           end
         else
           ticket.link_tickets
@@ -87,7 +87,7 @@ module Tickets
                      end
       link_tickets = sort_for_team(link_tickets)
 
-      refs_map = ticket.dependence_link_refs.index_by(&:target_id)
+      refs_map = ticket.ticket_links.index_by(&:target_id)
 
       link_tickets.each do |ticket|
         ref = refs_map[ticket.id] || {}
