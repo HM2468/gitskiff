@@ -59,7 +59,6 @@ class TicketType < ActiveRecord::Base
   has_many :ticket_fields_types_refs, dependent: :destroy
   has_many :workflows
   has_many :ticket_fields, through: :ticket_fields_types_refs
-  has_many :ticket_type_settings, dependent: :delete_all
   has_many :migrate_ticket_settings, foreign_key: 'source_type_id'
   after_create :init_system_field
 

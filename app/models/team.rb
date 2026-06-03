@@ -84,7 +84,6 @@ class Team < Namespace
   has_many :milestones, dependent: :destroy
 
   has_many :pull_requests
-  has_many :ticket_type_settings, dependent: :delete_all
   has_many :kanbans
   has_many :kanban_columns
 
