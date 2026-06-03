@@ -12,6 +12,8 @@
 #  deleted_at           :datetime
 #  depth                :integer          default(0), not null
 #  description          :text
+#  description_json     :text
+#  description_type     :string(191)      default("md")
 #  duration             :integer          default(0)
 #  finished_at          :datetime
 #  ident                :string(60)
@@ -24,7 +26,6 @@
 #  sort                 :integer          default(0), not null
 #  source               :string(32)
 #  started_at           :datetime
-#  state                :string(20)
 #  state_int            :integer
 #  ticket_type_category :integer          default(0), not null
 #  title                :string(191)
@@ -61,7 +62,6 @@
 #  index_tickets_on_repo_id_and_created_at                    (repo_id,created_at)
 #  index_tickets_on_repo_id_and_iid                           (repo_id,iid)
 #  index_tickets_on_repo_id_and_milestone_id                  (repo_id,milestone_id)
-#  index_tickets_on_repo_id_and_state_and_created_at          (repo_id,state,created_at)
 #  index_tickets_on_rid_aid_type_id                           (repo_id,author_id,ticket_type_id)
 #  index_tickets_on_root_id_and_sort                          (root_id,sort)
 #  index_tickets_on_scrum_sprint_id                           (scrum_sprint_id)
@@ -75,7 +75,6 @@
 #  index_tickets_on_team_id_and_deadline                      (team_id,deadline)
 #  index_tickets_on_team_id_and_delete_by                     (team_id,delete_by)
 #  index_tickets_on_team_id_and_deleted_at                    (team_id,deleted_at)
-#  index_tickets_on_team_id_and_repo_id_and_state             (team_id,repo_id,state)
 #  index_tickets_on_team_id_and_ticket_type_id                (team_id,ticket_type_id)
 #  index_tickets_on_team_id_and_ticket_type_id_and_parent_id  (team_id,ticket_type_id,parent_id)
 #  index_tickets_on_ticket_type_id                            (ticket_type_id)
