@@ -413,7 +413,7 @@ module TicketsHelper
       ticket_data = {
         number: target_ticket.ident,
         ref_type: dependence.ref_type_name,
-        ref_type_describe: TicketDependence::ATTRIBUTE_NAMES[dependence.ref_type.to_s] || dependence.ref_type.to_s,
+        ref_type_describe: TicketDependency::ATTRIBUTE_NAMES[dependence.ref_type.to_s] || dependence.ref_type.to_s,
         message: ({
           'schedule' => {
             'finish_to_finish' => 'The end date of %{pre_ticket} needs to be earlier than the end date of %{latter_ticket}.',
@@ -582,19 +582,19 @@ module TicketsHelper
   end
 
   def ticket_dependence_types
-    TicketDependence.ref_type_abbreviation.map do |key, value|
+    TicketDependency.ref_type_abbreviation.map do |key, value|
       {}.tap do |i|
-        i[:label] = "#{value}: " + (TicketDependence::ATTRIBUTE_NAMES[key.to_s] || key.to_s)
+        i[:label] = "#{value}: " + (TicketDependency::ATTRIBUTE_NAMES[key.to_s] || key.to_s)
         i[:value] = key
       end
     end
   end
 
   def ticket_dependence_directions
-    directions = TicketDependence.directions.map do |direction|
+    directions = TicketDependency.directions.map do |direction|
       {}.tap do |i|
         i[:value] = direction
-        i[:label] = TicketDependence::ATTRIBUTE_NAMES[direction] || direction
+        i[:label] = TicketDependency::ATTRIBUTE_NAMES[direction] || direction
       end
     end
     directions.push({ value: 'none', label: 'None' })
