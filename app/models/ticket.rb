@@ -6,7 +6,10 @@
 #
 #  id                   :integer          not null, primary key
 #  branch               :string(191)
+#  cannot_modify_attrs  :string(191)
 #  deadline             :datetime
+#  delete_by            :integer
+#  deleted_at           :datetime
 #  depth                :integer          default(0), not null
 #  description          :text
 #  duration             :integer          default(0)
@@ -51,6 +54,7 @@
 #  index_tickets_on_assignee_id                               (assignee_id)
 #  index_tickets_on_author_id_and_updated_at                  (author_id,updated_at)
 #  index_tickets_on_created_at                                (created_at)
+#  index_tickets_on_deleted_at                                (deleted_at)
 #  index_tickets_on_ident                                     (ident)
 #  index_tickets_on_milestone_id_and_ticket_state_id          (milestone_id,ticket_state_id)
 #  index_tickets_on_parent_id                                 (parent_id)
@@ -69,6 +73,8 @@
 #  index_tickets_on_t_state_r_c                               (team_id,ticket_state_id,repo_id,created_at)
 #  index_tickets_on_team_id_and_created_at                    (team_id,created_at)
 #  index_tickets_on_team_id_and_deadline                      (team_id,deadline)
+#  index_tickets_on_team_id_and_delete_by                     (team_id,delete_by)
+#  index_tickets_on_team_id_and_deleted_at                    (team_id,deleted_at)
 #  index_tickets_on_team_id_and_repo_id_and_state             (team_id,repo_id,state)
 #  index_tickets_on_team_id_and_ticket_type_id                (team_id,ticket_type_id)
 #  index_tickets_on_team_id_and_ticket_type_id_and_parent_id  (team_id,ticket_type_id,parent_id)
