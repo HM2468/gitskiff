@@ -22,7 +22,7 @@ module Tickets
 
       team = ticket.team
       ticket.updated_by = current_user
-      if params[:is_ticket_recycle_bin] || ticket.destroy
+      if ticket.in_recycle_bin? || ticket.destroy
         Events::Factory.destroy_ticket(ticket)
         if team.present? && params[:request]
           remote_ip = params[:request].headers['X-Forwarded-For'] || params[:request].env['REMOTE_ADDR']

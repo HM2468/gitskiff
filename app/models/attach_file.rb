@@ -226,7 +226,7 @@ class AttachFile < ActiveRecord::Base
 
   # @param action [:upload, :delete]
   def create_ticket_operate_log(action)
-    resolved_attachable = attachable.presence || (attachable_type == 'Ticket' ? TicketRecycleBin.find_by_id(attachable_id) : nil)
+    resolved_attachable = attachable.presence || (attachable_type == 'Ticket' ? Ticket.find_by_id(attachable_id) : nil)
     return unless attachable_type == 'Ticket' && resolved_attachable
 
     OperateLog.create(

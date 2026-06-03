@@ -56,7 +56,6 @@ class TicketType < ActiveRecord::Base
   has_many :ticket_type_state_refs, dependent: :destroy
   has_many :ticket_states, through: :ticket_type_state_refs
   has_many :tickets
-  has_many :ticket_recycle_bins
   has_many :ticket_fields_types_refs, dependent: :destroy
   has_many :workflows
   has_many :ticket_fields, through: :ticket_fields_types_refs

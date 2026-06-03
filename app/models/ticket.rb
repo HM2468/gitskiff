@@ -259,7 +259,20 @@ class Ticket < ActiveRecord::Base
       .where('tickets.team_id = ? OR repos.visibility = ?', 0, 'public')
   }
 
+  scope :active,    -> { where(deleted_at: nil) }
+  scope :deleted,   -> { where.not(deleted_at: nil) }
+  scope :in_recycle_bin, -> { where.not(deleted_at: nil) }
+
   class << self
+    def my_ticket_recycle_bid_ids(current_user)
+      return [] if current_user.blank?
+      ids  = deleted.where(author_id: current_user.id).pluck(:id)
+      ids += deleted.where(assignee_id: current_user.id).pluck(:id)
+      ids += deleted.joins('INNER JOIN ticket_collaborators ON ticket_collaborators.ticket_id = tickets.id')
+                    .where(ticket_collaborators: { user_id: current_user.id }).pluck(:id)
+      ids.uniq
+    end
+
     def ticket_url_attr_accessible
       %w[title description]
     end
@@ -417,6 +430,22 @@ class Ticket < ActiveRecord::Base
 
   def migrate_ticket_key
     "migrate_ticket_id:#{id}"
+  end
+
+  def in_recycle_bin?
+    deleted_at.present?
+  end
+
+  def ticket_created_at
+    created_at
+  end
+
+  def soft_delete!(deleted_by_id)
+    update_columns(deleted_at: Time.current, delete_by: deleted_by_id)
+  end
+
+  def recover!
+    update_columns(deleted_at: nil, delete_by: nil)
   end
 
   def star_by?(user)

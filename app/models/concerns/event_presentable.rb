@@ -224,7 +224,7 @@ module EventPresentable
 
   def target_pre_iid
     if target.blank? && target_type == 'Ticket'
-      recycled = TicketRecycleBin.find_by_id(self.target_id)
+      recycled = Ticket.find_by_id(self.target_id)
       return "##{recycled&.ident}"
     end
     iid = target_iid

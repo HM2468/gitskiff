@@ -66,7 +66,6 @@ class Team < Namespace
   has_one  :team_info, dependent: :destroy, foreign_key: :team_id
 
   has_many :tickets, dependent: :destroy
-  has_many :ticket_recycle_bins, dependent: :destroy
   has_many :repo_statistics, dependent: :destroy, foreign_key: :team_id
 
   has_many :team_logs, dependent: :destroy
