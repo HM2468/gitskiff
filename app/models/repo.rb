@@ -522,14 +522,14 @@ class Repo < ActiveRecord::Base
 
   def ticket_authors(result_type = nil, state = nil)
     ticket_authors = User.joins(:tickets).where(tickets: { repo_id: id })
-    ticket_authors = ticket_authors.where(tickets: { state_int: Ticket::STATE_INT[state.to_s] }) if state.present?
+    ticket_authors = ticket_authors.where(tickets: { state_id: Ticket::STATE_INT[state.to_s] }) if state.present?
     ticket_authors = ticket_authors.active.group('users.id')
     result_type == :count ? ticket_authors.size.size : ticket_authors
   end
 
   def ticket_assignees(result_type = nil, state = nil)
     ticket_assignees = User.joins(:assigned_tickets).where(tickets: { repo_id: id })
-    ticket_assignees = ticket_assignees.where(tickets: { state_int: Ticket::STATE_INT[state.to_s] }) if state.present?
+    ticket_assignees = ticket_assignees.where(tickets: { state_id: Ticket::STATE_INT[state.to_s] }) if state.present?
     ticket_assignees = ticket_assignees.active.group('users.id')
     result_type == :count ? ticket_assignees.size.size : ticket_assignees
   end

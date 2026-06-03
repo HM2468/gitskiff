@@ -26,7 +26,7 @@
 #  sort                 :integer          default(0), not null
 #  source               :string(32)
 #  started_at           :datetime
-#  state_int            :integer
+#  state_id            :integer
 #  ticket_type_category :integer          default(0), not null
 #  title                :string(191)
 #  top_level            :integer          default(0)
@@ -48,8 +48,8 @@
 #
 # Indexes
 #
-#  index_on_tickets_rid_sint_priority_created_at              (repo_id,state_int,priority,created_at)
-#  index_on_tickets_tid_sint_priority_created_at              (team_id,state_int,priority,created_at)
+#  index_on_tickets_rid_sint_priority_created_at              (repo_id,state_id,priority,created_at)
+#  index_on_tickets_tid_sint_priority_created_at              (team_id,state_id,priority,created_at)
 #  index_on_tid_cate_mid                                      (team_id,ticket_type_category,milestone_id)
 #  index_ticket_on_t_r_state                                  (team_id,repo_id,ticket_type_id,ticket_state_id)
 #  index_tickets_on_assignee_id                               (assignee_id)
@@ -239,11 +239,11 @@ class Ticket < ActiveRecord::Base
   scope :authored,            ->(user) { where(author_id: user) }
   scope :recent,              -> { order('tickets.created_at DESC') }
   scope :no_assigned,         -> { where(assignee_id: 0) }
-  scope :opened,              -> { where(state_int: STATE_INT[OPEN_STATE]) }
-  scope :closed,              -> { where(state_int: STATE_INT[CLOSED_STATE]) }
-  scope :is_rejected,         -> { where(state_int: STATE_INT[REJECTED_STATE]) }
-  scope :progressing,         -> { where(state_int: STATE_INT[PROGRESSING_STATE]) }
-  scope :not_finished,        -> { where(state_int: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ]) }
+  scope :opened,              -> { where(state_id: STATE_INT[OPEN_STATE]) }
+  scope :closed,              -> { where(state_id: STATE_INT[CLOSED_STATE]) }
+  scope :is_rejected,         -> { where(state_id: STATE_INT[REJECTED_STATE]) }
+  scope :progressing,         -> { where(state_id: STATE_INT[PROGRESSING_STATE]) }
+  scope :not_finished,        -> { where(state_id: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ]) }
   scope :default_state,       -> { where(ticket_state_id: TicketState.default_state_ids) }
   scope :not_in_team,         -> { where(team_id: 0) }
   scope :not_security_hole,   -> { where(security_hole: false) }
@@ -335,7 +335,7 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def state_category
-    STATE_INT.invert[state_int]
+    STATE_INT.invert[state_id]
   end
 
   def is_closed?
@@ -847,7 +847,7 @@ class Ticket < ActiveRecord::Base
 
     stream = TicketValueStream.find_or_initialize_by(ticket_id: id, ticket_state_id:)
     attrs = {
-      team_id:, state_int:, scrum_sprint_id:, milestone_id:, repo_id:,
+      team_id:, state_id:, scrum_sprint_id:, milestone_id:, repo_id:,
       updated_by_id: Gitskiff::SafeRequestStore.store[:current_user]&.id || updated_by_id || author_id
     }
     attrs[:changed_at] = Time.current if ticket_state_id_changed? || stream.changed_at.blank?
@@ -931,7 +931,7 @@ class Ticket < ActiveRecord::Base
 
     if new_record? || ticket_state_id_changed? || ticket_type_id_changed?
       self.ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[ticket_type.category].to_i
-      self.state_int = STATE_INT[derive_state_string]
+      self.state_id = STATE_INT[derive_state_string]
       validate_dependence_state_on_save
     end
 
@@ -962,7 +962,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def state
-    STATE_INT.invert[state_int]
+    STATE_INT.invert[state_id]
   end
 
   def derive_state_string(sid = ticket_state_id)
@@ -1158,7 +1158,7 @@ class Ticket < ActiveRecord::Base
     return unless changes.has_key?(:ticket_state_id) && is_closed?
     return if close_by.is_a?(Ticket)
 
-    open_descendants = Ticket.where(id: descendant_ids, state_int: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ])
+    open_descendants = Ticket.where(id: descendant_ids, state_id: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ])
     open_descendants.each do |child|
       child.close_by = self
       child.update!(ticket_state_id: child.first_closed_state_id, updated_by_id:)

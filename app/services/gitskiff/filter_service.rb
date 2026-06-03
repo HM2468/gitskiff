@@ -86,7 +86,7 @@ module Gitskiff
       tickets = tickets.where(ticket_state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
       if params[:state].present? && params[:state] != 'all'
         state_int_val = Ticket::STATE_INT[params[:state].to_s]
-        tickets = tickets.where(state_int: state_int_val) if state_int_val
+        tickets = tickets.where(state_id: state_int_val) if state_int_val
       end
 
       tickets = case params[:deadline_type]
@@ -231,9 +231,9 @@ module Gitskiff
       elsif sort_key == 'gantt_tree'
         condition = '"tickets".parent_id ASC, "tickets".sort DESC'
       elsif sort_key.present? && sort_key.in?(Ticket.column_names)
-        condition = "case \"tickets\".state_int WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".id DESC"
+        condition = "case \"tickets\".state_id WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".id DESC"
       else
-        condition = "case \"tickets\".state_int WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".priority DESC, \"tickets\".id DESC"
+        condition = "case \"tickets\".state_id WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".priority DESC, \"tickets\".id DESC"
       end
 
       tickets.except(:order).order(condition)

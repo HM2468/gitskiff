@@ -133,13 +133,13 @@ module Tickets
         elsif sort_key == 'mp_created_at'
           condition = "\"tickets\".created_at #{sort_way}"
         elsif sort_key == 'priority'
-          condition = "tickets.priority #{sort_way}, tickets.state_int DESC, tickets.created_at DESC"
+          condition = "tickets.priority #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
         elsif sort_key.present? && sort_key.in?(Ticket.column_names)
-          condition = "\"tickets\".\"state_int\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
+          condition = "\"tickets\".\"state_id\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
         elsif params[:scope].to_s == 'my-favorite'
           condition = 'ticket_collections.created_at desc'
         else
-          condition = '"tickets"."state_int" DESC, "tickets".priority DESC, "tickets"."created_at" DESC'
+          condition = '"tickets"."state_id" DESC, "tickets".priority DESC, "tickets"."created_at" DESC'
         end
 
         tickets.except(:order).order(condition)
@@ -288,7 +288,7 @@ module Tickets
       when 'high_priority' then scope.order('tickets.priority DESC')
       when 'low_priority' then scope.order('tickets.priority ASC')
       else
-        tickets.order('"tickets"."state_int" DESC, "tickets".top_level DESC, "tickets"."created_at" DESC')
+        tickets.order('"tickets"."state_id" DESC, "tickets".top_level DESC, "tickets"."created_at" DESC')
       end
     end
 
@@ -404,7 +404,7 @@ module Tickets
       end.uniq.compact
 
       return tickets if states_int.blank?
-      tickets.where(state_int: states_int)
+      tickets.where(state_id: states_int)
     end
 
     def filter_by_ticket_type_category(tickets)

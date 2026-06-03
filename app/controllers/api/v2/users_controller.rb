@@ -38,7 +38,7 @@ class Api::V2::UsersController < Api::BaseController
     base_tickets = ::Tickets::ListService.new(current_user, list_params)
                                          .exclude_private_repos
 
-    state_counts = base_tickets.unscope(where: :state_int).unscope(:offset, :order).group(:state).count
+    state_counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order).group(:state).count
     paginated    = paginate(base_tickets.includes(:author, :ticket_state, :assignee))
 
     render json: {
