@@ -1003,7 +1003,6 @@ class User < ActiveRecord::Base
         end
 
         if prev_changes['state'][1] == 'blocked'
-          tickets.each { |t| TicketChangeRecord.create(ticket_id: t.id, action: TicketChangeRecord::DELETE_RECORD) }
           Repo.select(:id).where(namespace_id: namespaces.pluck(:id)).find_each do |repo|
             RepoChangeRecord.create(action: RepoChangeRecord::DELETE_RECORD, repo_id: repo.id)
           end

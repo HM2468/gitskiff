@@ -340,7 +340,6 @@ module Tickets
     def after_ticket_delete(ticket)
       msg = 'The current ticket has multiple participants and you cannot delete this ticket. If you need to delete it, please contact the repository author or administrator.'
       raise RecycleBinServiceError.new(msg) if ticket.contain_action_other_than_the_creator? && !current_user.super_admin?
-      TicketChangeRecord.create(ticket_id: ticket.id, action: TicketChangeRecord::DELETE_RECORD)
 
       keys = [ "#{Ticket::COUNT_HASH_KEY}#{ticket.repo_id}" ]
       keys << "#{Ticket::COUNT_GROUP_TICKETS}#{ticket.try(:repo).try(:namespace_id)}"

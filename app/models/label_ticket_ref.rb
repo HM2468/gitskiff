@@ -36,9 +36,6 @@ class LabelTicketRef < ActiveRecord::Base
     target_ticket = ticket
     if target_ticket
       target_ticket.async_update_document
-      if transaction_include_any_action?([ :create ]) || transaction_include_any_action?([ :destroy ])
-        TicketChangeRecord.create(ticket_id: target_ticket.id, action: TicketChangeRecord::UPDATE_RECORD)
-      end
     end
   end
 

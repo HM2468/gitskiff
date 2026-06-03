@@ -84,13 +84,6 @@ class Label < ActiveRecord::Base
   end
 
   def on_label_commit
-    if transaction_include_any_action?([ :update ])
-      if previous_changes.has_key?(:name)
-        label_ticket_record(TicketChangeRecord::UPDATE_RECORD)
-      end
-    elsif transaction_include_any_action?([ :destroy ])
-      label_ticket_record(TicketChangeRecord::UPDATE_RECORD)
-    end
   end
 
   def create_operate_logs_for_tickets
@@ -114,12 +107,4 @@ class Label < ActiveRecord::Base
     OperateLog.batch_insert(logs)
   end
 
-  def label_ticket_record(action)
-    ids = tickets.pluck(:id)
-    if ids.present?
-      ids.each do |ticket_id|
-        TicketChangeRecord.create(action:, ticket_id:)
-      end
-    end
-  end
 end

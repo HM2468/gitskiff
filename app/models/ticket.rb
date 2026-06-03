@@ -1147,17 +1147,12 @@ class Ticket < ActiveRecord::Base
         end
       end
 
-      if previous_changes.slice(*%w[author_id repo_id title description team_id noteable_count state]).present?
-        TicketChangeRecord.create(ticket_id: id, action: TicketChangeRecord::UPDATE_RECORD)
-      end
-
       if previous_changes.has_key?(:security_hole)
         prev_value, _ = previous_changes[:security_hole]
         operate_logs.where(state_type: TicketOperateLog::STATE_TYPE[:change_security_hole]).destroy_all if prev_value
       end
     else
       WebHook.execute(:ticket_hooks, self, action: 'delete')
-      TicketChangeRecord.create(ticket_id: id, action: TicketChangeRecord::DELETE_RECORD)
     end
   end
 
