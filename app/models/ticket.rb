@@ -932,8 +932,7 @@ class Ticket < ActiveRecord::Base
 
     if new_record? || ticket_state_id_changed? || ticket_type_id_changed?
       self.ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[ticket_type.category].to_i
-      self.state = derive_state_string
-      self.state_int = STATE_INT[state]
+      self.state_int = STATE_INT[derive_state_string]
       validate_dependence_state_on_save
     end
 
@@ -963,10 +962,14 @@ class Ticket < ActiveRecord::Base
     self.description_type ||= 'md'
   end
 
-  def derive_state_string
-    if closed_state_ids.include?(ticket_state_id)      then CLOSED_STATE
-    elsif rejected_state_ids.include?(ticket_state_id) then REJECTED_STATE
-    elsif progressing_state_ids.include?(ticket_state_id) then PROGRESSING_STATE
+  def state
+    STATE_INT.invert[state_int]
+  end
+
+  def derive_state_string(sid = ticket_state_id)
+    if closed_state_ids.include?(sid)      then CLOSED_STATE
+    elsif rejected_state_ids.include?(sid) then REJECTED_STATE
+    elsif progressing_state_ids.include?(sid) then PROGRESSING_STATE
     else OPEN_STATE
     end
   end
@@ -980,7 +983,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def sync_started_finished_dates
-    return unless state_changed?
+    return unless ticket_state_id_changed?
 
     locked_attrs = cannot_modify_attrs.to_s.split(',') | (@pending_cannot_modify_attrs || [])
     return if (locked_attrs & %w[started_at finished_at]).present?
@@ -1026,7 +1029,7 @@ class Ticket < ActiveRecord::Base
     invalidate_count_caches
 
     UserStatistic.ticket_statistics_add(self, :create)
-    TicketStatistics.add_statistics(self, changes['state'].join('-')) if changes['state']
+    TicketStatistics.add_statistics(self, "-#{state}")
 
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
@@ -1148,15 +1151,15 @@ class Ticket < ActiveRecord::Base
       close_open_children
       UserStatistic.ticket_statistics_add(self, :closed)
     end
-    UserStatistic.ticket_statistics_add(self, :reduce_closed) if state_was == CLOSED_STATE
-    TicketStatistics.add_statistics(self, changes['state'].join('-'))
+    UserStatistic.ticket_statistics_add(self, :reduce_closed) if derive_state_string(ticket_state_id_was) == CLOSED_STATE
+    TicketStatistics.add_statistics(self, "#{derive_state_string(ticket_state_id_was)}-#{state}")
   end
 
   def close_open_children
     return unless changes.has_key?(:ticket_state_id) && is_closed?
     return if close_by.is_a?(Ticket)
 
-    open_descendants = Ticket.where(id: descendant_ids, state: [ OPEN_STATE, PROGRESSING_STATE ])
+    open_descendants = Ticket.where(id: descendant_ids, state_int: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ])
     open_descendants.each do |child|
       child.close_by = self
       child.update!(ticket_state_id: child.first_closed_state_id, updated_by_id:)
