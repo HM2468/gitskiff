@@ -1,3 +1,21 @@
+# == Schema Information
+#
+# Table name: ticket_links
+#
+#  id         :bigint(8)        not null, primary key
+#  ref_type   :string           default("normal"), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  author_id  :integer
+#  target_id  :integer          not null
+#  ticket_id  :integer          not null
+#
+# Indexes
+#
+#  index_ticket_links_on_target_id                (target_id)
+#  index_ticket_links_on_ticket_id                (ticket_id)
+#  index_ticket_links_on_ticket_id_and_target_id  (ticket_id,target_id) UNIQUE
+#
 class TicketLink < ActiveRecord::Base
   NORMAL = 'normal'
   REF_TYPE = [NORMAL].freeze
