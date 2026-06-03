@@ -79,17 +79,17 @@ class TicketType < ActiveRecord::Base
 
   VALID_TYPES = [ TASK, BUG, REQUIREMENT ]
   TICKET_TYPE_CATEGORY_MAPS = {
-    TASK => 1,
-    BUG => 2,
-    REQUIREMENT => 3,
-    FEATURE => 3
-  }
+    TASK        => 1,
+    BUG         => 2,
+    FEATURE     => 3,
+    REQUIREMENT => 3  # legacy alias for FEATURE
+  }.freeze
 
   CATEGORY_INT_TO_STRING_MAPS = {
     1 => TASK,
     2 => BUG,
     3 => FEATURE
-  }
+  }.freeze
 
   SYSTEM_TITLE_KEYS = %w[task feature requirement bug].freeze
 
@@ -99,12 +99,6 @@ class TicketType < ActiveRecord::Base
     'requirement' => 'Requirement',
     'feature'     => 'Requirement'
   }.freeze
-
-  CATEGORY_NAME_MAPS = {
-    1 => TASK,
-    2 => BUG,
-    3 => FEATURE
-  }
 
   BUILTIN_FIELD_IDENTS = [
     'assignee_or_collaborators',

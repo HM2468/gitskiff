@@ -10,9 +10,10 @@ module Tickets
       if @extra_fields.present?
         ActiveRecord::Base.transaction do
           @extra_fields.each do |extra|
-            create_extra_by_field(extra)
+            create_extra_by_field(extra, false, skip_touch: true)
           end
         end
+        @ticket.touch
       end
     end
 
@@ -71,7 +72,7 @@ module Tickets
       end
     end
 
-    def create_extra_by_field(extra, is_update = false)
+    def create_extra_by_field(extra, is_update = false, skip_touch: false)
       ticket_field = @team.ticket_fields.find_by(id: extra[:ticket_field_id])
       value = extra[:value].to_s.strip
       if value.present? && ticket_field.present?
@@ -99,6 +100,7 @@ module Tickets
             extra.skip_automation_rule = @ticket.skip_automation_rule
             extra.updated_through_object = @ticket.updated_through_object
             extra.is_update = is_update
+            extra.skip_touch_ticket = skip_touch
             extra.team_id = @ticket.team_id
             extra.save!
           end
@@ -107,6 +109,7 @@ module Tickets
           ticket_extra.skip_automation_rule = @ticket.skip_automation_rule
           ticket_extra.updated_through_object = @ticket.updated_through_object
           ticket_extra.is_update = is_update
+          ticket_extra.skip_touch_ticket = skip_touch
           ticket_extra.team_id = @ticket.team_id
           ticket_extra.save!
         end

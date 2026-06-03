@@ -4,29 +4,20 @@ module TicketTree
   extend ActiveSupport::Concern
 
   def descendants
-    all_descendants = []
-    queue = children.to_a.dup
-
-    until queue.empty?
-      child = queue.shift
-      all_descendants << child
-      queue.concat(child.children)
-    end
-
-    all_descendants
+    Ticket.where(id: descendant_ids)
   end
 
-  def descendant_ids(child_ids = nil, all_ids = [])
+  def descendant_ids
     return [] if id == parent_id
 
-    child_ids = children.pluck(:id) if child_ids.nil?
-    if child_ids.present?
-      all_ids += child_ids
-      child_ids = Ticket.where(parent_id: child_ids).pluck(:id)
-      descendant_ids(child_ids, all_ids)
-    else
-      all_ids
-    end
+    Ticket.connection.select_values(<<~SQL.squish)
+      WITH RECURSIVE descendants AS (
+        SELECT id FROM tickets WHERE parent_id = #{id}
+        UNION ALL
+        SELECT t.id FROM tickets t INNER JOIN descendants d ON t.parent_id = d.id
+      )
+      SELECT id FROM descendants
+    SQL
   end
 
   def descendant_size
