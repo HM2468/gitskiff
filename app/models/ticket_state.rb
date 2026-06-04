@@ -36,12 +36,8 @@ class TicketState < ActiveRecord::Base
   scope :for_team,   ->(t) { where(team_id: t, preset: Ticktable::STATE_CUSTOM).order(:serial) }
 
   def display_title(locale = I18n.locale)
-    return title if title.present? && !system?
+    return title if title.present? && !is_system?
     I18n.t(title_i18n_key, locale: locale) if title_i18n_key.present?
-  end
-
-  def system?
-    Ticktable::STATE_PRESETS.include?(preset)
   end
 
   private
@@ -51,11 +47,11 @@ class TicketState < ActiveRecord::Base
   end
 
   def guard_system
-    throw(:abort) if system?
+    throw(:abort) if is_system?
   end
 
   def guard_system_core
-    if system? && (title_i18n_key_changed? || preset_changed? || category_changed?)
+    if is_system? && (title_i18n_key_changed? || preset_changed? || category_changed?)
       errors.add(:base, 'System state core attributes are immutable')
       throw(:abort)
     end

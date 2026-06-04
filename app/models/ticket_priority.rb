@@ -39,10 +39,6 @@ class TicketPriority < ActiveRecord::Base
     I18n.t(name_i18n_key, locale: locale) if name_i18n_key.present?
   end
 
-  def system?
-    Ticktable::PRIORITY_PRESETS.include?(preset)
-  end
-
   private
 
   def name_xor_i18n_key
@@ -50,11 +46,11 @@ class TicketPriority < ActiveRecord::Base
   end
 
   def guard_system
-    throw(:abort) if system?
+    throw(:abort) if is_system?
   end
 
   def guard_system_core
-    if system? && (level_changed? || preset_changed? || name_i18n_key_changed?)
+    if is_system? && (level_changed? || preset_changed? || name_i18n_key_changed?)
       errors.add(:base, 'System priority core attributes are immutable')
       throw(:abort)
     end
