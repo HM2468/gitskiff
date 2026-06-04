@@ -39,6 +39,7 @@
 class Team < Namespace
   include ModuleManagement
   include RecentlyVisitedResource
+  include Ticktable::Constants
   INDUSTRIES = [
     'E-commerce', 'Gaming', 'Financial Services', 'IT Services / Software',
     'Education / Training', 'Smart Hardware', 'Healthcare', 'Culture / Media',
@@ -73,7 +74,8 @@ class Team < Namespace
   has_many :attach_files, dependent: :destroy
   has_many :events, dependent: :delete_all
   has_many :user_statistics
-  has_many :ticket_states, dependent: :destroy
+  has_many :ticket_states,     dependent: :destroy
+  has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
   has_many :ticket_extras, class_name: 'TicketExtra'
   has_many :ticket_fields, dependent: :destroy
@@ -154,8 +156,28 @@ class Team < Namespace
 
   REPO_SIZE_FLUSH_TIME = 10
 
+  def effective_priorities
+    if priority_preset == PRIORITY_CUSTOM
+      ticket_priorities.order(:level)
+    else
+      TicketPriority.for_preset(priority_preset)
+    end
+  end
+
+  def effective_states
+    if state_preset == STATE_CUSTOM
+      ticket_states.where(preset: STATE_CUSTOM).order(:serial)
+    else
+      TicketState.for_preset(state_preset)
+    end
+  end
+
+  def priority_label(level, locale = I18n.locale)
+    effective_priorities.find { |p| p.level == level }&.display_name(locale) || 'None'
+  end
+
   def get_priority_template
-    Ticket.const_get("PRIORITY_OPTION_#{self.priority_template}") rescue {}
+    effective_priorities.each_with_object({}) { |p, h| h[p.level.to_s] = p.display_name }
   end
 
   def human_name

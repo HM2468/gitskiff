@@ -17,6 +17,7 @@ class Teams::AfterCreateService < Service::Base
     Notify.delay.new_team(team)
     create_default_labels
     create_demo_wiki
+    Teams::SetupDefaultsService.new(team).call
   end
 
   private

@@ -996,4 +996,35 @@ zh-CN:
       no_contributions: 暂无贡献记录
       settings: 个人设置
       teams: 组织
-      times: 次
+  ticket_priority_presets:
+    severity: "严重程度"
+    p_level: "P 级别"
+    urgency: "紧急程度"
+    custom: "自定义"
+  ticket_priorities:
+    none: "无"
+    trivial: "极低"
+    minor: "低"
+    major: "高"
+    critical: "紧急"
+    p0: "P0"
+    p1: "P1"
+    p2: "P2"
+    p3: "P3"
+    low: "低"
+    medium: "中"
+    high: "高"
+    urgent: "紧急"
+  ticket_state_presets:
+    kanban: "看板"
+    scrum: "Scrum"
+    linear: "线性"
+    custom: "自定义"
+  ticket_states:
+    todo: "待处理"
+    in_progress: "进行中"
+    done: "已完成"
+    canceled: "已取消"
+    backlog: "待排期"
+    in_sprint: "冲刺中"
+    in_review: "审核中"

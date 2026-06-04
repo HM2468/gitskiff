@@ -1,125 +1,41 @@
-# encoding: utf-8
-
-# == Schema Information
-#
-# Table name: ticket_states(Issue states)
-#
-#  id         :integer          not null, primary key
-#  color      :string(191)
-#  command    :string(191)
-#  icon       :string(191)
-#  serial     :integer
-#  title      :string(191)
-#  created_at :datetime
-#  updated_at :datetime
-#  team_id    :integer
-#
-# Indexes
-#
-#  index_ticket_states_on_team_id            (team_id)
-#  index_ticket_states_on_title_and_team_id  (title,team_id) UNIQUE
-#
-
 class TicketState < ActiveRecord::Base
-  include Serial
-  include TitleLengthValidatable
-  include NullableTeam
-
-  SYSTEM_STATE = 0
-
-  SYSTEM_TITLE_KEYS = %w[
-    backlog doing done accepted canceled
-    declined confirmed design development fix fixed pending_confirmation intention
-  ].freeze
-
-  # Title keys used when creating team-scoped states for the "feature" ticket type
-  FEATURE_STATE_TITLES = {
-    intention: 'intention',
-    doing:     'doing',
-    done:      'done',
-    declined:  'declined'
-  }.freeze
-
-  # Title keys used when creating team-scoped states for the "bug" ticket type
-  BUG_STATE_TITLES = {
-    pending_confirmation: 'pending_confirmation',
-    confirmed:            'confirmed',
-    fix:                  'fix',
-    fixed:                'fixed',
-    accepted:             'accepted',
-    declined:             'declined'
-  }.freeze
-
-  # Title key of the default "open" system state (team_id=0)
-  BACKLOG_TITLE = 'backlog'.freeze
-
-  # Display names for system-seeded states (title column stores the key)
-  DISPLAY_NAMES = {
-    'backlog'              => 'To-do',
-    'doing'                => 'Ongoing',
-    'done'                 => 'Done',
-    'accepted'             => 'Accepted',
-    'canceled'             => 'Cancelled',
-    'declined'             => 'Declined',
-    'confirmed'            => 'Confirmed',
-    'design'               => 'In design',
-    'development'          => 'In development',
-    'fix'                  => 'Fixing',
-    'fixed'                => 'Resolved',
-    'pending_confirmation' => 'Pending',
-    'intention'            => 'Planned'
-  }.freeze
+  include Ticktable::Constants
 
   belongs_to :team, optional: true
-  has_many :ticket_type_state_refs, dependent: :destroy
-  has_many :ticket_types, through: :ticket_type_state_refs
-  has_many :tickets
 
-  validates :title, presence: { message: 'Title cannot be empty' }, uniqueness: { scope: :team_id, message: 'Ticket status already exists' }
-  validates :icon, presence: { message: 'Icon cannot be empty' }
-  validates :command,
-            uniqueness: { scope: :team_id, message: 'Command already exists' },
-            format: { with: Gitskiff::Regex.ticket_state_command_regex, message: 'Command only allows letters or underscores' },
-            if: -> { command.present? }
-  scope :default_states, -> { where(team_id: SYSTEM_STATE) }
+  validates :category, inclusion: { in: STATE_CATEGORIES }
+  validates :color, presence: true
+  validate  :title_xor_i18n_key
 
-  def to_text
-    DISPLAY_NAMES.fetch(title, title)
+  before_destroy :guard_system
+  before_update  :guard_system_core
+
+  scope :for_preset, ->(p) { where(preset: p, team_id: nil).order(:serial) }
+  scope :for_team,   ->(t) { where(team_id: t, preset: STATE_CUSTOM).order(:serial) }
+
+  def display_title(locale = I18n.locale)
+    return title if title.present? && !system?
+    I18n.t(title_i18n_key, locale: locale) if title_i18n_key.present?
   end
 
-  alias i18n_title to_text
-
-  def is_system_state?
-    self.team_id == SYSTEM_STATE
+  def system?
+    STATE_PRESETS.include?(preset)
   end
 
-  class << self
-    def colors
-      %w[ #fe7300 #4a90e2 #8c92a4 #4baf50
-          #ec0019 #fd6206 #febc08 #b0d206
-          #20c22e #1dbaae #1083d6 #6a06d1
-          #b000cf #f1009a #ae6337 #767676
-          #1b1c1d #8c6e63 #cebc06 #648a8d ]
-    end
+  private
 
-    def open_id
-      @opened_id ||= self.where(team_id: SYSTEM_STATE, title: 'backlog').first.id
-    end
+  def title_xor_i18n_key
+    errors.add(:base, 'title or title_i18n_key must be present') if title.blank? && title_i18n_key.blank?
+  end
 
-    def started_id
-      @started_id ||= self.where(team_id: SYSTEM_STATE, title: 'doing').first.id
-    end
+  def guard_system
+    throw(:abort) if system?
+  end
 
-    def closed_id
-      @closed_id ||= self.where(team_id: SYSTEM_STATE, title: 'done').first.id
-    end
-
-    def rejected_id
-      @rejected_id ||= self.where(team_id: SYSTEM_STATE, title: 'canceled').first.id
-    end
-
-    def default_state_ids
-      @default_state_ids ||= TicketState.where(team_id: SYSTEM_STATE).pluck(:id)
+  def guard_system_core
+    if system? && (title_i18n_key_changed? || preset_changed? || category_changed?)
+      errors.add(:base, 'System state core attributes are immutable')
+      throw(:abort)
     end
   end
 end

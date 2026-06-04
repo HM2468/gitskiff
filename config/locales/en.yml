@@ -1007,4 +1007,35 @@ en:
       no_contributions: No contributions yet
       settings: Settings
       teams: Teams
-      times: times
+  ticket_priority_presets:
+    severity: "Severity"
+    p_level: "P Level"
+    urgency: "Urgency"
+    custom: "Custom"
+  ticket_priorities:
+    none: "None"
+    trivial: "Trivial"
+    minor: "Minor"
+    major: "Major"
+    critical: "Critical"
+    p0: "P0"
+    p1: "P1"
+    p2: "P2"
+    p3: "P3"
+    low: "Low"
+    medium: "Medium"
+    high: "High"
+    urgent: "Urgent"
+  ticket_state_presets:
+    kanban: "Kanban"
+    scrum: "Scrum"
+    linear: "Linear"
+    custom: "Custom"
+  ticket_states:
+    todo: "Todo"
+    in_progress: "In Progress"
+    done: "Done"
+    canceled: "Canceled"
+    backlog: "Backlog"
+    in_sprint: "In Sprint"
+    in_review: "In Review"
