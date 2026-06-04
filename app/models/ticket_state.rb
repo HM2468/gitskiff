@@ -22,6 +22,7 @@
 
 class TicketState < ActiveRecord::Base
   include Serial
+  include TitleLengthValidatable
 
   SYSTEM_STATE = 0
 
@@ -79,8 +80,6 @@ class TicketState < ActiveRecord::Base
             uniqueness: { scope: :team_id, message: 'Command already exists' },
             format: { with: Gitskiff::Regex.ticket_state_command_regex, message: 'Command only allows letters or underscores' },
             if: -> { command.present? }
-  validate :title_limit_validate
-
   scope :default_states, -> { where(team_id: SYSTEM_STATE) }
 
   def to_text
@@ -91,12 +90,6 @@ class TicketState < ActiveRecord::Base
 
   def is_system_state?
     self.team_id == SYSTEM_STATE
-  end
-
-  def title_limit_validate
-    if self.errors[:title].blank? && ApplicationController.helpers.limit_string_length(self.title) > 16
-      self.errors.add(:title, 'The status name can have a maximum of 8 Chinese characters or 16 English letters and symbols')
-    end
   end
 
   class << self

@@ -19,6 +19,8 @@
 #
 
 class TicketField < ActiveRecord::Base
+  serialize :options, coder: JSON, type: Array
+
   has_many :ticket_extra, dependent: :delete_all
   has_many :ticket_fields_types_refs
   has_many :operate_logs, dependent: :delete_all

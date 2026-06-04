@@ -30,6 +30,7 @@ class TicketType < ActiveRecord::Base
   serialize :builtin_fields, coder: JSON, type: Array
 
   include Serial
+  include TitleLengthValidatable
 
   OPEN = 'open'
   CLOSED  = 'closed'
@@ -49,7 +50,6 @@ class TicketType < ActiveRecord::Base
   validates :title, uniqueness: { scope: [ :team_id, :category ], message: 'Ticket type name already exists' }
 
   validates :state, presence: true, inclusion: { in: TICKET_TYPE_STATE.values }
-  validate :title_limit_validate
   validate :category_validate
 
   belongs_to :team
@@ -77,7 +77,7 @@ class TicketType < ActiveRecord::Base
   TICKET_TYPE_NOT_EXIST = 2
   TICKET_TYPE_OPEN      = 3
 
-  VALID_TYPES = [ TASK, BUG, REQUIREMENT ]
+  VALID_TYPES = [ TASK, BUG, REQUIREMENT, FEATURE ]
   TICKET_TYPE_CATEGORY_MAPS = {
     TASK        => 1,
     BUG         => 2,
@@ -164,13 +164,6 @@ class TicketType < ActiveRecord::Base
 
   def using?
     tickets.exists?
-  end
-
-  def title_limit_validate
-    if self.errors[:title].blank? && ApplicationController.helpers.limit_string_length(self.title) > 16
-      self.errors.add(:title, 'The status name can have a maximum of 8 Chinese characters or 16 English letters and symbols')
-
-    end
   end
 
   def category_validate

@@ -118,7 +118,7 @@ module Tickets
 
     def check_option(ticket_field, value)
       return true if [ 'multiple_choice_member_type', 'radio_member_type', 'int_input' ].include?(ticket_field.field_type)
-      options = JSON.parse(ticket_field.options) rescue []
+      options = Array(ticket_field.options)
       return false if options.blank?
       options.each do |option|
         return true if option['id'].to_i == value

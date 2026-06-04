@@ -982,7 +982,7 @@ class Ticket < ActiveRecord::Base
   def sync_started_finished_dates
     return unless ticket_state_id_changed?
 
-    locked_attrs = cannot_modify_attrs.to_s.split(',') | (@pending_cannot_modify_attrs || [])
+    locked_attrs = Array(cannot_modify_attrs) | (@pending_cannot_modify_attrs || [])
     return if (locked_attrs & %w[started_at finished_at]).present?
 
     self.skip_operate_log_attrs = %w[started_at finished_at]
@@ -1189,8 +1189,8 @@ class Ticket < ActiveRecord::Base
   def persist_cannot_modify_attrs
     return if @pending_cannot_modify_attrs.blank?
 
-    merged = cannot_modify_attrs.to_s.split(',') | @pending_cannot_modify_attrs
-    update_column(:cannot_modify_attrs, merged.join(','))
+    merged = Array(cannot_modify_attrs) | @pending_cannot_modify_attrs
+    update_column(:cannot_modify_attrs, merged)
     @pending_cannot_modify_attrs = nil
   end
 
