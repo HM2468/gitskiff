@@ -213,7 +213,7 @@ module Tickets
         tickets = tickets.where(top_level: params[:top_level])
       end
 
-      tickets = tickets.where(priority: params[:priority]) if params[:priority].present?
+      tickets = tickets.where(priority_id: params[:priority]) if params[:priority].present?
 
       if params[:collaborator_ids].present?
         tickets = tickets.joins(:ticket_collaborators).where('"ticket_collaborators".user_id IN (?)', params[:collaborator_ids])
