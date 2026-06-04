@@ -66,17 +66,17 @@
 #  index_tickets_on_scrum_sprint_id                           (scrum_sprint_id)
 #  index_tickets_on_scrum_version_id                          (scrum_version_id)
 #  index_tickets_on_source                                    (source)
-#  index_tickets_on_state_type                                (ticket_state_id,ticket_type_id)
+#  index_tickets_on_state_type                                (state_id,type_id)
 #  index_tickets_on_t_id_and_id_and_c_at                      (team_id,id,created_at)
 #  index_tickets_on_t_r_c                                     (team_id,repo_id,created_at)
-#  index_tickets_on_t_state_r_c                               (team_id,ticket_state_id,repo_id,created_at)
+#  index_tickets_on_t_state_r_c                               (team_id,state_id,repo_id,created_at)
 #  index_tickets_on_team_id_and_created_at                    (team_id,created_at)
 #  index_tickets_on_team_id_and_deadline                      (team_id,deadline)
 #  index_tickets_on_team_id_and_delete_by                     (team_id,delete_by)
 #  index_tickets_on_team_id_and_deleted_at                    (team_id,deleted_at)
-#  index_tickets_on_team_id_and_ticket_type_id                (team_id,ticket_type_id)
-#  index_tickets_on_team_id_and_ticket_type_id_and_parent_id  (team_id,ticket_type_id,parent_id)
-#  index_tickets_on_ticket_type_id                            (ticket_type_id)
+#  index_tickets_on_team_id_and_type_id                       (team_id,type_id)
+#  index_tickets_on_team_id_and_type_id_and_parent_id         (team_id,type_id,parent_id)
+#  index_tickets_on_type_id                                   (type_id)
 #  index_tickets_on_title                                     (title)
 #
 
@@ -170,10 +170,10 @@ class Ticket < ActiveRecord::Base
   validate :parent_validate
   validate :duration_validate
   validate :branch_validate
-  validate :validate_migrate_ticket_setting_state,      if: -> { ticket_type_id_changed? }
-  validate :validate_migrate_ticket_state,              if: -> { ticket_state_id_changed? }
+  validate :validate_migrate_ticket_setting_state,      if: -> { type_id_changed? }
+  validate :validate_migrate_ticket_state,              if: -> { state_id_changed? }
   validate :schedule_validate,       on: :update,      if: -> { deadline_changed? || plan_started_at_changed? }
-  validate :workflow_validate,       on: :update,      if: -> { ticket_state_id_changed? }
+  validate :workflow_validate,       on: :update,      if: -> { state_id_changed? }
   validate :collaborator_validate
   validate :ticket_type_status_validate
   validate :validate_started_at_and_finished_at
@@ -199,7 +199,7 @@ class Ticket < ActiveRecord::Base
   scope :is_rejected,         -> { where(state_id: STATE_INT[REJECTED_STATE]) }
   scope :progressing,         -> { where(state_id: STATE_INT[PROGRESSING_STATE]) }
   scope :not_finished,        -> { where(state_id: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ]) }
-  scope :default_state,       -> { where(ticket_state_id: TicketState.default_state_ids) }
+  scope :default_state,       -> { where(state_id: TicketState.default_state_ids) }
   scope :not_in_team,         -> { where(team_id: 0) }
   scope :not_security_hole,   -> { where(security_hole: false) }
   scope :security_hole,       -> { where(security_hole: true) }
@@ -325,7 +325,7 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def task?
-    ticket_type_id == TicketType.task_id
+    type_id == TicketType.task_id
   end
 
   def source_form_schema_web?
@@ -352,7 +352,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def migrating?
-    MigrateTicketSetting.find_by(team_id:, state: MigrateTicketSetting::MIGRATING, source_type_id: ticket_type_id).present?
+    MigrateTicketSetting.find_by(team_id:, state: MigrateTicketSetting::MIGRATING, source_type_id: type_id).present?
   end
 
   def migrate_ticket_key
@@ -472,7 +472,7 @@ class Ticket < ActiveRecord::Base
     Ticket.transaction(requires_new: true) do
       self.updated_by = pullrequest.author
       self.close_by   = pullrequest
-      update!(ticket_state_id: first_closed_state_id, updated_by_id: pullrequest.author_id)
+      update!(state_id: first_closed_state_id, updated_by_id: pullrequest.author_id)
     end
     true
   rescue ActiveRecord::RecordInvalid
@@ -529,16 +529,16 @@ class Ticket < ActiveRecord::Base
   # Ticket type / state checks
   # ---------------------------------------------------------------------------
 
-  def has_ticket_state?(ticket_state_id)
-    return false if ticket_state_id.blank?
-    ticket_type.ticket_states.where(id: ticket_state_id).exists?
+  def has_ticket_state?(state_id)
+    return false if state_id.blank?
+    ticket_type.ticket_states.where(id: state_id).exists?
   end
 
-  def has_ticket_type?(ticket_type_id)
+  def has_ticket_type?(type_id)
     if in_team?
-      team.ticket_types.where(id: ticket_type_id).exists?
+      team.ticket_types.where(id: type_id).exists?
     else
-      TicketType.default_types.where(id: ticket_type_id).exists?
+      TicketType.default_types.where(id: type_id).exists?
     end
   end
 
@@ -557,8 +557,8 @@ class Ticket < ActiveRecord::Base
     return if default_ticket_state.blank?
 
     self.ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[default_ticket_type.category]
-    self.ticket_type_id       = default_ticket_type.id
-    self.ticket_state_id      = default_ticket_state.id
+    self.type_id              = default_ticket_type.id
+    self.state_id             = default_ticket_state.id
   end
 
   def cancel_assigned(user)
@@ -610,28 +610,28 @@ class Ticket < ActiveRecord::Base
     if parent_category == TicketType::TICKET_TYPE_CATEGORY_MAPS[TicketType::FEATURE]
       unless [ TicketType::TICKET_TYPE_CATEGORY_MAPS[TicketType::FEATURE],
                TicketType::TICKET_TYPE_CATEGORY_MAPS[TicketType::TASK] ].include?(category)
-        errors.add(:ticket_type_id, 'Child ticket type must be a requirement or task when the parent is a feature')
+        errors.add(:type_id, 'Child ticket type must be a requirement or task when the parent is a feature')
       end
     elsif category != parent_category
-      errors.add(:ticket_type_id, 'Child ticket type must match the parent ticket type')
+      errors.add(:type_id, 'Child ticket type must match the parent ticket type')
     end
   end
 
   def ticket_type_state_validate
     if new_record?
-      unless has_ticket_type?(ticket_type_id)
-        self.ticket_type_id = in_team? ? team.default_type.id : TicketType.task_id
+      unless has_ticket_type?(type_id)
+        self.type_id = in_team? ? team.default_type.id : TicketType.task_id
       end
-      self.ticket_state_id = first_open_state_id unless has_ticket_state?(ticket_state_id)
+      self.state_id = first_open_state_id unless has_ticket_state?(state_id)
     else
-      if ticket_type_id_changed?
-        return errors.add(:ticket_type_id, :not_in_team) unless has_ticket_type?(ticket_type_id)
+      if type_id_changed?
+        return errors.add(:type_id, :not_in_team) unless has_ticket_type?(type_id)
         if ticket_versions.exists? && ticket_type.category != TicketType::FEATURE
           return errors.add(:base, 'Cannot change a ticket with linked versions to a defect or task type')
         end
-        self.ticket_state_id = first_open_state_id unless has_ticket_state?(ticket_state_id)
-      elsif ticket_state_id_changed? && !has_ticket_state?(ticket_state_id)
-        errors.add(:ticket_state_id, :not_belong_ticket_type)
+        self.state_id = first_open_state_id unless has_ticket_state?(state_id)
+      elsif state_id_changed? && !has_ticket_state?(state_id)
+        errors.add(:state_id, :not_belong_ticket_type)
       end
     end
   end
@@ -642,11 +642,11 @@ class Ticket < ActiveRecord::Base
     ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[ticket_type.category].to_i
     ticket_type_category_validate(ticket_type_category) if parent_id_changed?
 
-    if ticket_type_id_changed? && Rails.cache.get("migrate_ticket_id:#{id}").nil?
+    if type_id_changed? && Rails.cache.get("migrate_ticket_id:#{id}").nil?
       return if new_record?
       return if parent_id.zero? && !has_children?
 
-      prev_ticket_type_id, _  = changes[:ticket_type_id]
+      prev_ticket_type_id, _  = changes[:type_id]
       prev_ticket_type        = TicketType.find_by(id: prev_ticket_type_id)
       return unless prev_ticket_type.present?
 
@@ -686,12 +686,12 @@ class Ticket < ActiveRecord::Base
 
   def workflow_validate
     return true if team_id.zero?
-    return true if ticket_type_id_changed?
+    return true if type_id_changed?
 
     is_team_admin = -> { !!updated_by&.team_member(team)&.super_admin? }
     return true if is_team_admin.call
 
-    old_state_id, new_state_id = ticket_state_id_change
+    old_state_id, new_state_id = state_id_change
     ref      = ticket_type.ticket_type_state_refs.find_by(ticket_state_id: old_state_id)
     workflow = ticket_type.workflows.find_by(state_id: old_state_id, next_state_id: new_state_id)
     new_state = TicketState.find_by(id: new_state_id)
@@ -739,11 +739,11 @@ class Ticket < ActiveRecord::Base
 
   def ticket_type_status_validate
     return if ticket_type_exist_or_closed
-    return unless new_record? || ticket_type_id_changed?
+    return unless new_record? || type_id_changed?
     return if team.blank?
 
-    ticket_type = team.ticket_types.find_by(id: ticket_type_id)
-    return errors.add(:base, "Ticket type (id=#{ticket_type_id}) does not exist in this team") unless ticket_type
+    ticket_type = team.ticket_types.find_by(id: type_id)
+    return errors.add(:base, "Ticket type (id=#{type_id}) does not exist in this team") unless ticket_type
 
     unless ticket_type.state?
       self.ticket_type_exist_or_closed = TicketType::TICKET_TYPE_CLOSED
@@ -754,15 +754,15 @@ class Ticket < ActiveRecord::Base
   def validate_migrate_ticket_setting_state
     return if Rails.cache.get(migrate_ticket_key).to_i == 1
 
-    migrating = MigrateTicketSetting.find_by(team_id:, source_type_id: ticket_type_id_change, state: MigrateTicketSetting::MIGRATING)
+    migrating = MigrateTicketSetting.find_by(team_id:, source_type_id: type_id_change, state: MigrateTicketSetting::MIGRATING)
     errors.add(:base, 'This ticket type is currently being migrated and cannot be edited') if migrating.present?
   end
 
   def validate_migrate_ticket_state
-    locked_states = Rails.cache.read(::TicketTypes::StateMigrate.cache_key_for_lock(ticket_type_id))
+    locked_states = Rails.cache.read(::TicketTypes::StateMigrate.cache_key_for_lock(type_id))
     return unless locked_states.present?
 
-    if locked_states[:source_state_id] == ticket_state_id
+    if locked_states[:source_state_id] == state_id
       errors.add(:base, 'This ticket status is being migrated — switching to or creating tickets with this status is not allowed')
     end
   end
@@ -799,14 +799,14 @@ class Ticket < ActiveRecord::Base
 
   def sync_value_stream
     return unless scrum_sprint_id_changed? || milestone_id_changed? ||
-                  repo_id_changed? || ticket_state_id_changed?
+                  repo_id_changed? || state_id_changed?
 
-    stream = TicketValueStream.find_or_initialize_by(ticket_id: id, ticket_state_id:)
+    stream = TicketValueStream.find_or_initialize_by(ticket_id: id, state_id:)
     attrs = {
       team_id:, state_id:, scrum_sprint_id:, milestone_id:, repo_id:,
       updated_by_id: Gitskiff::SafeRequestStore.store[:current_user]&.id || updated_by_id || author_id
     }
-    attrs[:changed_at] = Time.current if ticket_state_id_changed? || stream.changed_at.blank?
+    attrs[:changed_at] = Time.current if state_id_changed? || stream.changed_at.blank?
     stream.update(attrs)
   end
 
@@ -879,20 +879,20 @@ class Ticket < ActiveRecord::Base
     self.description = description.is_a?(String) ? description[0..65535] : description
     self.deadline    = deadline.try(:end_of_day)
 
-    if ticket_type_id_changed? && ticket_versions.exists?
-      if TicketType.find_by(id: ticket_type_id)&.category != TicketType::FEATURE
-        self.ticket_type_id = ticket_type_id_was
+    if type_id_changed? && ticket_versions.exists?
+      if TicketType.find_by(id: type_id)&.category != TicketType::FEATURE
+        self.type_id = type_id_was
       end
     end
 
-    if new_record? || ticket_state_id_changed? || ticket_type_id_changed?
+    if new_record? || state_id_changed? || type_id_changed?
       self.ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[ticket_type.category].to_i
       self.state_id = STATE_INT[derive_state_string]
       validate_dependence_state_on_save
     end
 
     self.top_level = 0 if is_closed? || is_rejected?
-    self.priority  ||= 0
+    self.priority_id  ||= 0
     self.branch = nil if branch == '' || (persisted? && repo_id_changed?)
 
     sync_started_finished_dates
@@ -921,7 +921,7 @@ class Ticket < ActiveRecord::Base
     STATE_INT.invert[state_id]
   end
 
-  def derive_state_string(sid = ticket_state_id)
+  def derive_state_string(sid = state_id)
     if closed_state_ids.include?(sid)      then CLOSED_STATE
     elsif rejected_state_ids.include?(sid) then REJECTED_STATE
     elsif progressing_state_ids.include?(sid) then PROGRESSING_STATE
@@ -931,14 +931,14 @@ class Ticket < ActiveRecord::Base
 
   def validate_dependence_state_on_save
     return if new_record?
-    return unless ticket_state_id_changed?
+    return unless state_id_changed?
     return if dependency_state_valid?
 
     raise ActiveRecord::RecordInvalid.new(self)
   end
 
   def sync_started_finished_dates
-    return unless ticket_state_id_changed?
+    return unless state_id_changed?
 
     locked_attrs = Array(cannot_modify_attrs) | (@pending_cannot_modify_attrs || [])
     return if (locked_attrs & %w[started_at finished_at]).present?
@@ -1010,7 +1010,7 @@ class Ticket < ActiveRecord::Base
       add_collaborator(assignee_id_was)
     end
 
-    create_activity_event(Event::CHANGED_STATE, nil, state_display_message) if ticket_state_id_changed?
+    create_activity_event(Event::CHANGED_STATE, nil, state_display_message) if state_id_changed?
   end
 
   # ---------------------------------------------------------------------------
@@ -1073,7 +1073,7 @@ class Ticket < ActiveRecord::Base
       WebHook.execute(:ticket_hooks, self, action: 'open') unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
-      if previous_changes.has_key?(:ticket_state_id)
+      if previous_changes.has_key?(:state_id)
         Notification::DispatchJob.perform_later(:ticket, gen_params.(:state_change)) unless bulk_operate
         WebHook.execute(:ticket_hooks, self, action: 'state_change')
       end
@@ -1106,12 +1106,12 @@ class Ticket < ActiveRecord::Base
       close_open_children
       UserStatistic.ticket_statistics_add(self, :closed)
     end
-    UserStatistic.ticket_statistics_add(self, :reduce_closed) if derive_state_string(ticket_state_id_was) == CLOSED_STATE
-    TicketStatistics.add_statistics(self, "#{derive_state_string(ticket_state_id_was)}-#{state}")
+    UserStatistic.ticket_statistics_add(self, :reduce_closed) if derive_state_string(state_id_was) == CLOSED_STATE
+    TicketStatistics.add_statistics(self, "#{derive_state_string(state_id_was)}-#{state}")
   end
 
   def close_open_children
-    return unless changes.has_key?(:ticket_state_id) && is_closed?
+    return unless changes.has_key?(:state_id) && is_closed?
     return if close_by.is_a?(Ticket)
 
     open_descendants = Ticket.where(id: descendant_ids, state_id: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ])

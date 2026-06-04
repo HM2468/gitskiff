@@ -133,13 +133,13 @@ module Tickets
         elsif sort_key == 'mp_created_at'
           condition = "\"tickets\".created_at #{sort_way}"
         elsif sort_key == 'priority'
-          condition = "tickets.priority #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
+          condition = "tickets.priority_id #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
         elsif sort_key.present? && sort_key.in?(Ticket.column_names)
           condition = "\"tickets\".\"state_id\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
         elsif params[:scope].to_s == 'my-favorite'
           condition = 'ticket_collections.created_at desc'
         else
-          condition = '"tickets"."state_id" DESC, "tickets".priority DESC, "tickets"."created_at" DESC'
+          condition = '"tickets"."state_id" DESC, "tickets".priority_id DESC, "tickets"."created_at" DESC'
         end
 
         tickets.except(:order).order(condition)
@@ -164,10 +164,10 @@ module Tickets
     def filter(tickets, belongs_to = nil, destination = nil)
       return ::Ticket.none if tickets.nil?
       tickets = scope(tickets) unless params[:scope].to_s == 'my-tickets' && belongs_to.is_a?(Team)
-      tickets = filter_by_ticket_state_id(tickets)
+      tickets = filter_by_state_id(tickets)
 
       if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
-        tickets = tickets.where(ticket_type_id: params[:ticket_type_id])
+        tickets = tickets.where(type_id: params[:ticket_type_id])
       end
 
       if params[:repo_id].present? && (params[:repo_id].is_a?(Array) || Gitskiff::Regex.only_number_regex =~ params[:repo_id].to_s)
@@ -285,8 +285,8 @@ module Tickets
       when 'oldest' then scope.order('tickets.created_at ASC')
       when 'recently_updated' then scope.order('tickets.updated_at DESC')
       when 'last_updated' then scope.order('tickets.updated_at ASC')
-      when 'high_priority' then scope.order('tickets.priority DESC')
-      when 'low_priority' then scope.order('tickets.priority ASC')
+      when 'high_priority' then scope.order('tickets.priority_id DESC')
+      when 'low_priority' then scope.order('tickets.priority_id ASC')
       else
         tickets.order('"tickets"."state_id" DESC, "tickets".top_level DESC, "tickets"."created_at" DESC')
       end
@@ -390,9 +390,9 @@ module Tickets
       end
     end
 
-    def filter_by_ticket_state_id(tickets)
+    def filter_by_state_id(tickets)
       return tickets if ticket_state_ids.blank?
-      tickets.where(ticket_state_id: ticket_state_ids)
+      tickets.where(state_id: ticket_state_ids)
     end
 
     def filter_by_state_category(tickets)

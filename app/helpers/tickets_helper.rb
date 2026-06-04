@@ -498,7 +498,7 @@ module TicketsHelper
     hash_key = "#{Ticket::COUNT_GROUP_HASH_KEY}#{@group.id}"
     key_str  = tmp_params.slice(
                                 :milestone_id, :label_name, :author_id,
-                                :ticket_state_id, :assignee_id, :state
+                                :state_id, :assignee_id, :state
                                ).values.join(':')
     key = "#{key.join(':')}:count_key:" + key_str
     count = Rails.cache.hget(hash_key, key)

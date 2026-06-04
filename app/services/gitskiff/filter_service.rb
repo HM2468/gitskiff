@@ -70,7 +70,7 @@ module Gitskiff
       assignee_ids = params[:assignee_ids].presence || params[:assignee_id]
       tickets = tickets.where(assignee_id: assignee_ids) if assignee_ids.present?
 
-      tickets = tickets.where(priority: params[:priority]) if params[:priority].present?
+      tickets = tickets.where(priority_id: params[:priority]) if params[:priority].present?
       tickets = tickets.tagged_with_labels(params[:labels]) if params[:labels].present?
 
       if params[:collaborator_ids].present?
@@ -81,9 +81,9 @@ module Gitskiff
       tickets = date_filter(tickets, 'plan_started_at')
       tickets = date_filter(tickets, 'deadline')
 
-      tickets = tickets.where(ticket_type_id: params[:ticket_type_id]) if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
+      tickets = tickets.where(type_id: params[:ticket_type_id]) if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
       ticket_state_ids = params[:ticket_state_ids] || params[:ticket_state_id]
-      tickets = tickets.where(ticket_state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
+      tickets = tickets.where(state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
       if params[:state].present? && params[:state] != 'all'
         state_int_val = Ticket::STATE_INT[params[:state].to_s]
         tickets = tickets.where(state_id: state_int_val) if state_int_val

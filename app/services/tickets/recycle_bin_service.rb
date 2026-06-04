@@ -308,7 +308,7 @@ module Tickets
 
       params[:filter_conditions].each do |condition|
         tickets = case condition[:property]
-                  when 'ticket_type'      then tickets.where(ticket_type_id: condition[:value])
+                  when 'ticket_type'      then tickets.where(type_id: condition[:value])
                   when 'ticket_repo'      then tickets.where(repo_id: condition[:value])
                   when 'ticket_author'    then tickets.where(author_id: condition[:value])
                   when 'ticket_delete_by' then tickets.where(delete_by: condition[:value])
@@ -347,7 +347,7 @@ module Tickets
       keys << "@ticket_milestone@:#{ticket.id}"
       delete_cache keys
 
-      ticket.workload&.update(ticket_type_id: ticket.ticket_type_id, target_ident: ticket.ident, target_title: ticket.title)
+      ticket.workload&.update(type_id: ticket.type_id, target_ident: ticket.ident, target_title: ticket.title)
       ticket.workload&.send(:sync_deleted_duration, true, '+')
 
       creat_operate_log(ticket, OperateLog::MOVE_TO_TRASH)
