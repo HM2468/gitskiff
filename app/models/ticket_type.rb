@@ -31,6 +31,7 @@ class TicketType < ActiveRecord::Base
 
   include Serial
   include TitleLengthValidatable
+  include NullableTeam
 
   OPEN = 'open'
   CLOSED  = 'closed'
@@ -52,7 +53,7 @@ class TicketType < ActiveRecord::Base
   validates :state, presence: true, inclusion: { in: TICKET_TYPE_STATE.values }
   validate :category_validate
 
-  belongs_to :team
+  belongs_to :team, optional: true
   has_many :ticket_type_state_refs, dependent: :destroy
   has_many :ticket_states, through: :ticket_type_state_refs
   has_many :tickets

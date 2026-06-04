@@ -23,6 +23,7 @@
 class TicketState < ActiveRecord::Base
   include Serial
   include TitleLengthValidatable
+  include NullableTeam
 
   SYSTEM_STATE = 0
 
@@ -69,7 +70,7 @@ class TicketState < ActiveRecord::Base
     'intention'            => 'Planned'
   }.freeze
 
-  belongs_to :team
+  belongs_to :team, optional: true
   has_many :ticket_type_state_refs, dependent: :destroy
   has_many :ticket_types, through: :ticket_type_state_refs
   has_many :tickets

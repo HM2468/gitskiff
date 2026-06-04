@@ -24,7 +24,8 @@ class TicketField < ActiveRecord::Base
   has_many :ticket_extra, dependent: :delete_all
   has_many :ticket_fields_types_refs
   has_many :operate_logs, dependent: :delete_all
-  belongs_to :team
+  belongs_to :team, optional: true
+  include NullableTeam
 
   validates :name, uniqueness: { scope: [ :field_type, :team_id ], message: 'A field named "%{value}" already exists for this type' },
                    length: { maximum: 30, message: 'The name is too long, it must not exceed 30 characters' }
