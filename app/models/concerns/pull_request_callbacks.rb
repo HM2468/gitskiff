@@ -19,7 +19,7 @@ module PullRequestCallbacks
   def normalize_fields
     self.title    &&= self[:title]&.strip_4bytes
     self.body     &&= body.strip_4bytes
-    self.priority ||= 0
+    self.priority_id ||= 0
     self.team_id  = repo.team_id
   end
 
@@ -116,7 +116,7 @@ module PullRequestCallbacks
     sync_related_tickets_from_body if body_changed?
     create_operation_log("#{state}_pr") if state_changed? && %w[merged closed].include?(state)
     create_operation_log('milestone') if milestone_id_changed?
-    log_priority_change if priority_changed?
+    log_priority_change if priority_id_changed?
   end
 
   def persist_pr_info
@@ -136,11 +136,11 @@ module PullRequestCallbacks
   end
 
   def log_priority_change
-    state_type_name = OperateLog::NOT_SET.include?(priority_was) ? :setting_priority : :change_priority
+    state_type_name = OperateLog::NOT_SET.include?(priority_id_was) ? :setting_priority : :change_priority
     operate_logs.create(
       user_id: updated_by_id,
-      before_change_value: priority_was,
-      after_change_value: priority,
+      before_change_value: priority_id_was,
+      after_change_value: priority_id,
       state_type: TicketOperateLog::STATE_TYPE[state_type_name]
     )
   end

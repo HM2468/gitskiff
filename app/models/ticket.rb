@@ -21,7 +21,7 @@
 #  noteable_count       :integer          default(0)
 #  plan_started_at      :datetime
 #  position             :integer          default(0)
-#  priority             :integer          default(0)
+#  priority_id          :integer          default(0)
 #  security_hole        :boolean          default(FALSE), not null
 #  sort                 :integer          default(0), not null
 #  source               :string(32)
@@ -40,29 +40,28 @@
 #  root_id              :integer          default(0), not null
 #  scrum_sprint_id      :integer          default(0), not null
 #  scrum_version_id     :integer          default(0), not null
-#  state_id             :integer
+#  state_id             :integer          default(1)
 #  team_id              :integer          default(0), not null
-#  ticket_state_id      :integer          default(1)
-#  ticket_type_id       :integer          default(1)
+#  type_id              :integer          default(1)
 #  updated_by_id        :integer
 #
 # Indexes
 #
-#  index_on_tickets_rid_sid_priority_created_at               (repo_id,state_id,priority,created_at)
-#  index_on_tickets_tid_sid_priority_created_at               (team_id,state_id,priority,created_at)
+#  index_on_tickets_rid_sid_priority_created_at               (repo_id,state_id,priority_id,created_at)
+#  index_on_tickets_tid_sid_priority_created_at               (team_id,state_id,priority_id,created_at)
 #  index_on_tid_cate_mid                                      (team_id,ticket_type_category,milestone_id)
-#  index_ticket_on_t_r_state                                  (team_id,repo_id,ticket_type_id,ticket_state_id)
+#  index_ticket_on_t_r_state                                  (team_id,repo_id,type_id,state_id)
 #  index_tickets_on_assignee_id                               (assignee_id)
 #  index_tickets_on_author_id_and_updated_at                  (author_id,updated_at)
 #  index_tickets_on_created_at                                (created_at)
 #  index_tickets_on_deleted_at                                (deleted_at)
 #  index_tickets_on_ident                                     (ident)
-#  index_tickets_on_milestone_id_and_ticket_state_id          (milestone_id,ticket_state_id)
+#  index_tickets_on_milestone_id_and_state_id                 (milestone_id,state_id)
 #  index_tickets_on_parent_id                                 (parent_id)
 #  index_tickets_on_repo_id_and_created_at                    (repo_id,created_at)
 #  index_tickets_on_repo_id_and_iid                           (repo_id,iid)
 #  index_tickets_on_repo_id_and_milestone_id                  (repo_id,milestone_id)
-#  index_tickets_on_rid_aid_type_id                           (repo_id,author_id,ticket_type_id)
+#  index_tickets_on_rid_aid_type_id                           (repo_id,author_id,type_id)
 #  index_tickets_on_root_id_and_sort                          (root_id,sort)
 #  index_tickets_on_scrum_sprint_id                           (scrum_sprint_id)
 #  index_tickets_on_scrum_version_id                          (scrum_version_id)
@@ -189,20 +188,6 @@ class Ticket < ActiveRecord::Base
   after_destroy :on_ticket_after_destroy
   after_commit  :on_ticket_commit
   after_save    :sync_value_stream
-
-  # State string constants (local to Ticket; other models use TicketState#category directly)
-  OPEN_STATE        = 'open'.freeze
-  CLOSED_STATE      = 'closed'.freeze
-  REJECTED_STATE    = 'rejected'.freeze
-  PROGRESSING_STATE = 'progressing'.freeze
-
-  # Maps category string → legacy state_id integer stored in tickets.state_id
-  STATE_INT = {
-    OPEN_STATE        => 40,
-    PROGRESSING_STATE => 30,
-    CLOSED_STATE      => 20,
-    REJECTED_STATE    => 10
-  }.with_indifferent_access.freeze
 
   scope :cared,               ->(user) { where('tickets.assignee_id = :user OR tickets.author_id = :user', user: user.id) }
   scope :assigned,            ->(user) { where(assignee_id: user) }

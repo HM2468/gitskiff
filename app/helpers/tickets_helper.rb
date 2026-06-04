@@ -484,7 +484,7 @@ module TicketsHelper
   def fetch_ticket_count_by_repo(tmp_params, key, count_params, user)
     params = controller&.params || {}
     hash_key = "#{Ticket::COUNT_HASH_KEY}#{@repo.id}"
-    key = "#{key.join(':')}:count_key:#{tmp_params[:milestone_id]}:#{tmp_params[:label_name]}:#{tmp_params[:author_id]}:#{tmp_params[:ticket_state_id]}:#{params[:assignee_id]}:#{tmp_params[:state]}:#{Ticket.user_classification_for_security(user, @repo)}"
+    key = "#{key.join(':')}:count_key:#{tmp_params[:milestone_id]}:#{tmp_params[:label_name]}:#{tmp_params[:author_id]}:#{tmp_params[:state_id]}:#{params[:assignee_id]}:#{tmp_params[:state]}:#{Ticket.user_classification_for_security(user, @repo)}"
     count = Rails.cache.hget(hash_key, key)
     return count if count.present?
 

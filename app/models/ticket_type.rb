@@ -119,7 +119,7 @@ class TicketType < ActiveRecord::Base
         default_value: '',
         placeholder: '',
         ticket_field_id: field.id,
-        ticket_type_id: self.id,
+        type_id: self.id,
         sort: index
       })
     end

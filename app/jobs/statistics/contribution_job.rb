@@ -154,11 +154,11 @@ class Statistics::ContributionJob < ApplicationJob
         when /^state_to_/
           state_title = key.sub('state_to_', '')
           ticket_state = ticket_states.find { |state| state.title == state_title }
-          ticket.update(ticket_state_id: ticket_state.id, updated_by_id: user.id)
+          ticket.update(state_id: ticket_state.id, updated_by_id: user.id)
         when /^custom_command_/
           state_command = key.sub('custom_command_', '')
           ticket_state = ticket_states.find { |state| state.command == state_command }
-          ticket.update(ticket_state_id: ticket_state.id, updated_by_id: user.id)
+          ticket.update(state_id: ticket_state.id, updated_by_id: user.id)
         end
       end
     end
