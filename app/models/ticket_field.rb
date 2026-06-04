@@ -1,3 +1,21 @@
+# == Schema Information
+#
+# Table name: ticket_fields
+#
+#  id          :bigint(8)        not null, primary key
+#  description :string(191)
+#  field_type  :string(32)       not null
+#  name        :string(64)       not null
+#  options     :text
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  team_id     :integer          not null
+#
+# Indexes
+#
+#  idx_tf_team_id    (team_id)
+#  idx_tf_team_name  (team_id,name) UNIQUE
+#
 class TicketField < ActiveRecord::Base
   FIELD_TYPES = %w[
     single_line multiline_text int_input date_select
