@@ -190,6 +190,20 @@ class Ticket < ActiveRecord::Base
   after_commit  :on_ticket_commit
   after_save    :sync_value_stream
 
+  # State string constants (local to Ticket; other models use TicketState#category directly)
+  OPEN_STATE        = 'open'.freeze
+  CLOSED_STATE      = 'closed'.freeze
+  REJECTED_STATE    = 'rejected'.freeze
+  PROGRESSING_STATE = 'progressing'.freeze
+
+  # Maps category string → legacy state_id integer stored in tickets.state_id
+  STATE_INT = {
+    OPEN_STATE        => 40,
+    PROGRESSING_STATE => 30,
+    CLOSED_STATE      => 20,
+    REJECTED_STATE    => 10
+  }.with_indifferent_access.freeze
+
   scope :cared,               ->(user) { where('tickets.assignee_id = :user OR tickets.author_id = :user', user: user.id) }
   scope :assigned,            ->(user) { where(assignee_id: user) }
   scope :authored,            ->(user) { where(author_id: user) }

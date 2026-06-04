@@ -233,7 +233,7 @@ module TicketsHelper
 
   def the_count
     case params[:state]
-    when Ticket::ALL_STATE
+    when 'all'
         total_count
     when Ticket::CLOSED_STATE
         closed_count
@@ -251,7 +251,7 @@ module TicketsHelper
   end
 
   def total_count
-    fetch_ticket_count([ '@total_count@' ], { state: Ticket::ALL_STATE })
+    fetch_ticket_count([ '@total_count@' ], { state: 'all' })
   end
 
   def open_count
@@ -287,11 +287,11 @@ module TicketsHelper
       from_team.get_priority_template.invert
     else
       {
-        'Priority: Unspecified ' => Ticket::Priority_Null,
-        'Priority: Trivial' => Ticket::Priority_Trivial,
-        'Priority: Minor' => Ticket::Priority_Minor,
-        'Priority: Major' => Ticket::Priority_Major,
-        'Priority: Critical' => Ticket::Priority_Critical
+        'Priority: Unspecified ' => Ticket::PRIORITY_NONE,
+        'Priority: Trivial' => Ticket::PRIORITY_LOW,
+        'Priority: Minor' => Ticket::PRIORITY_MEDIUM,
+        'Priority: Major' => Ticket::PRIORITY_HIGH,
+        'Priority: Critical' => Ticket::PRIORITY_CRITICAL
       }
     end
   end
@@ -302,15 +302,15 @@ module TicketsHelper
       priority_template[priority]
     else
       case priority
-      when Ticket::Priority_Null
+      when Ticket::PRIORITY_NONE
         'Unspecified'
-      when Ticket::Priority_Trivial
+      when Ticket::PRIORITY_LOW
         'Trivial'
-      when Ticket::Priority_Minor
+      when Ticket::PRIORITY_MEDIUM
         'Minor'
-      when Ticket::Priority_Major
+      when Ticket::PRIORITY_HIGH
         'Major'
-      when Ticket::Priority_Critical
+      when Ticket::PRIORITY_CRITICAL
         'Critical'
       end
     end
@@ -535,11 +535,11 @@ module TicketsHelper
 
   def ticket_priority_hash
     {
-      Ticket::Priority_Null => { color: '#B0B0B0', text: t('repo.tickets.tickets_detail.priority_null') },
-      Ticket::Priority_Critical => { color: '#EF0016', text: t('repo.tickets.tickets_detail.priority_critical') },
-      Ticket::Priority_Major => { color: '#FF8F00', text: t('repo.tickets.tickets_detail.priority_major') },
-      Ticket::Priority_Minor => { color: '#008AFF', text: t('repo.tickets.tickets_detail.priority_minor') },
-      Ticket::Priority_Trivial => { color: '#73E06F', text: t('repo.tickets.tickets_detail.priority_trivial') }
+      Ticket::PRIORITY_NONE => { color: '#B0B0B0', text: t('repo.tickets.tickets_detail.priority_null') },
+      Ticket::PRIORITY_CRITICAL => { color: '#EF0016', text: t('repo.tickets.tickets_detail.priority_critical') },
+      Ticket::PRIORITY_HIGH => { color: '#FF8F00', text: t('repo.tickets.tickets_detail.priority_major') },
+      Ticket::PRIORITY_MEDIUM => { color: '#008AFF', text: t('repo.tickets.tickets_detail.priority_minor') },
+      Ticket::PRIORITY_LOW => { color: '#73E06F', text: t('repo.tickets.tickets_detail.priority_trivial') }
     }
   end
 
