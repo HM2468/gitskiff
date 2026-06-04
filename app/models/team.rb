@@ -102,8 +102,6 @@ class Team < Namespace
 
   has_many :case_modules
 
-  has_many :ticket_custom_header_refs, dependent: :delete_all
-
   has_many :automation_rule_groups, dependent: :destroy
   has_many :automation_rules, dependent: :destroy
   has_many :automation_logs, dependent: :destroy
