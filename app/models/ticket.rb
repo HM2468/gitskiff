@@ -1117,13 +1117,13 @@ class Ticket < ActiveRecord::Base
     open_descendants = Ticket.where(id: descendant_ids, state_id: [ STATE_INT[OPEN_STATE], STATE_INT[PROGRESSING_STATE] ])
     return if open_descendants.empty?
 
-    # Group by ticket_type_id so each type needs only one UPDATE instead of one per ticket.
-    open_descendants.group_by(&:ticket_type_id).each do |type_id, tickets|
+    # Group by type_id so each type needs only one UPDATE instead of one per ticket.
+    open_descendants.group_by(&:type_id).each do |type_id, tickets|
       closed_state_id = TicketType.find_by(id: type_id)&.first_closed_state_id
       next if closed_state_id.nil?
 
       Ticket.where(id: tickets.map(&:id)).update_all(
-        ticket_state_id: closed_state_id,
+        state_id: closed_state_id,
         updated_by_id: updated_by_id
       )
     end
