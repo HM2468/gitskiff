@@ -4,28 +4,30 @@
 #
 # Table name: namespaces(Namespaces)
 #
-#  id             :integer          not null, primary key
-#  address        :string(191)
-#  avatar         :string(191)
-#  complete_name  :string(191)
-#  complete_path  :string(191)
-#  description    :string(191)      default("")
-#  email          :string(191)
-#  from           :string(100)
-#  initial_branch :string(191)      default("master")
-#  level          :integer          default(0)
-#  location       :string(191)
-#  name           :string(191)
-#  outsourced     :boolean          default(FALSE)
-#  path           :string(191)
-#  public         :boolean          default(TRUE)
-#  type           :string(20)
-#  url            :string(191)
-#  created_at     :datetime
-#  updated_at     :datetime
-#  owner_id       :integer          not null
-#  parent_id      :integer          default(0), not null
-#  team_id        :integer          default(0), not null
+#  id              :integer          not null, primary key
+#  address         :string(191)
+#  avatar          :string(191)
+#  complete_name   :string(191)
+#  complete_path   :string(191)
+#  description     :string(191)      default("")
+#  email           :string(191)
+#  from            :string(100)
+#  initial_branch  :string(191)      default("master")
+#  level           :integer          default(0)
+#  location        :string(191)
+#  name            :string(191)
+#  outsourced      :boolean          default(FALSE)
+#  path            :string(191)
+#  priority_preset :integer          default(3), not null
+#  public          :boolean          default(TRUE)
+#  state_preset    :integer          default(1), not null
+#  type            :string(20)
+#  url             :string(191)
+#  created_at      :datetime
+#  updated_at      :datetime
+#  owner_id        :integer          not null
+#  parent_id       :integer          default(0), not null
+#  team_id         :integer          default(0), not null
 #
 # Indexes
 #

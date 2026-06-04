@@ -1,3 +1,26 @@
+# == Schema Information
+#
+# Table name: ticket_priorities
+#
+#  id            :bigint(8)        not null, primary key
+#  color         :string(16)       default("#8C92A4"), not null
+#  icon          :string(64)       default("priority-none"), not null
+#  is_system     :boolean          default(FALSE), not null
+#  level         :integer          not null
+#  name          :string(64)
+#  name_i18n_key :string(128)
+#  preset        :integer          default(0), not null
+#  serial        :integer
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  team_id       :integer
+#
+# Indexes
+#
+#  idx_tp_preset_level                 (preset,level) UNIQUE WHERE (team_id IS NULL)
+#  idx_tp_team_level                   (team_id,level) UNIQUE WHERE (team_id IS NOT NULL)
+#  index_ticket_priorities_on_team_id  (team_id)
+#
 class TicketPriority < ActiveRecord::Base
   include Ticktable::Constants
 

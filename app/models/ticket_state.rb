@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: ticket_states
+#
+#  id             :bigint(8)        not null, primary key
+#  category       :string(32)       default("open"), not null
+#  color          :string(16)       default("#8C92A4"), not null
+#  icon           :string(64)       default("state-open"), not null
+#  is_system      :boolean          default(FALSE), not null
+#  preset         :integer          default(0), not null
+#  serial         :integer
+#  title          :string(64)
+#  title_i18n_key :string(128)
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  team_id        :integer
+#
+# Indexes
+#
+#  idx_ts_preset_i18n              (preset,title_i18n_key) UNIQUE WHERE (team_id IS NULL)
+#  idx_ts_team_serial              (team_id,serial) WHERE (team_id IS NOT NULL)
+#  index_ticket_states_on_preset   (preset)
+#  index_ticket_states_on_team_id  (team_id)
+#
 class TicketState < ActiveRecord::Base
   include Ticktable::Constants
 

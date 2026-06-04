@@ -97,47 +97,6 @@ class Ticket < ActiveRecord::Base
   include TicketCollaboratorSync
   include TicketOperateLog
 
-  # ---------------------------------------------------------------------------
-  # Priority label sets — used when importing tickets to map strings → integers
-  # ---------------------------------------------------------------------------
-  ALL_PRIORITY_NULL_VALUES     = %w[None].freeze
-  ALL_PRIORITY_TRIVIAL_VALUES  = %w[Trivial P3 Low].freeze
-  ALL_PRIORITY_MINOR_VALUES    = %w[Minor P2 Medium].freeze
-  ALL_PRIORITY_MAJOR_VALUES    = %w[Major P1 High].freeze
-  ALL_PRIORITY_CRITICAL_VALUES = %w[Urgent P0].freeze
-
-  # Priority display option sets (keyed by integer priority level).
-  # Team#get_priority_template resolves these via VALID_PRIORITY_OPTIONS.
-  PRIORITY_OPTION_1 = { '0' => 'None', '1' => 'Trivial', '2' => 'Minor', '3' => 'Major',  '4' => 'Urgent'  }.freeze
-  PRIORITY_OPTION_2 = { '0' => 'None', '1' => 'P3',      '2' => 'P2',    '3' => 'P1',     '4' => 'P0'      }.freeze
-  PRIORITY_OPTION_3 = { '0' => 'None', '1' => 'Low',     '2' => 'Medium', '3' => 'High',  '4' => 'Urgent'  }.freeze
-
-  # Top-level pin values — referenced by tickets_helper and filter contexts
-  TOP_LEVEL_HIGH   = 3
-  TOP_LEVEL_MEDIUM = 2
-  TOP_LEVEL_LOW    = 1
-  TOP_LEVEL_NONE   = 0
-  ALL_TOP_LEVELS   = [ TOP_LEVEL_HIGH, TOP_LEVEL_MEDIUM, TOP_LEVEL_LOW, TOP_LEVEL_NONE ].freeze
-
-  TYPE_IS_TICKET = 0
-  TYPE_IS_TASK   = 1
-
-  STATES_AND_ALL    = %w[all open progressing closed rejected].freeze
-  STATES            = %w[open progressing closed rejected].freeze
-  ALL_STATE         = 'all'
-  OPEN_STATE        = 'open'
-  CLOSED_STATE      = 'closed'
-  REJECTED_STATE    = 'rejected'
-  PROGRESSING_STATE = 'progressing'
-  ASSIGNEE          = 'assignee'
-
-  STATE_INT = {
-    OPEN_STATE        => 40,
-    PROGRESSING_STATE => 30,
-    CLOSED_STATE      => 20,
-    REJECTED_STATE    => 10
-  }.with_indifferent_access.freeze
-
   COUNT_HASH_KEY        = '@ticket_count_hash@:'
   COUNT_GROUP_HASH_KEY  = '@group_ticket_count_hash@:'
   COUNT_GROUP_TICKETS   = '@group_tickets_count@:'
