@@ -82,7 +82,7 @@
 #
 
 class Ticket < ActiveRecord::Base
-  include Issuable
+  include Ticktable
   include InternalId
   include Ident
 

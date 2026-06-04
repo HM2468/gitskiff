@@ -67,7 +67,7 @@
 #
 
 class PullRequest < ActiveRecord::Base
-  include Issuable
+  include Ticktable
   include InternalId
   include Reaction::Reactionable
   include HasCodeOwnerReviewers
