@@ -1031,6 +1031,12 @@ en:
     scrum: "Scrum"
     linear: "Linear"
     custom: "Custom"
+  ticket_categories:
+    task:     "Task"
+    bug:      "Bug"
+    feature:  "Feature"
+    question: "Question"
+    chore:    "Chore"
   ticket_states:
     todo: "Todo"
     in_progress: "In Progress"

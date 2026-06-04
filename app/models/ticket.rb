@@ -109,14 +109,11 @@ class Ticket < ActiveRecord::Base
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
                 :direction, :ref_type, :ticket_dependence, :schedule, :skip_notify, :bulk_operate,
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
-                :update_estimated_duration, :skip_ticket_type_validate, :ticket_type_exist_or_closed,
                 :description_type_tmp, :description_json_tmp, :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
   attr_accessor :skip_automation_rule
 
   alias_attribute :notes_count, :noteable_count
-  has_many :ticket_fields,      through: :ticket_type
-  has_many :ticket_fields_types_refs, through: :ticket_type
   has_many :task_assignments, as: :targetable, dependent: :delete_all
   has_many :related_tickets,      through: :related_ticket_tasks, source: :targetable, source_type: 'Ticket'
   has_many :related_ticket_tasks, -> { where(task_type: 'ticketRelatedTicket', targetable_type: 'Ticket') },
@@ -141,10 +138,10 @@ class Ticket < ActiveRecord::Base
   has_many :migrate_ticket_refs, dependent: :destroy
   has_many :automation_event_logs, as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
-  has_many :ticket_extras, foreign_key: :ticket_id, class_name: 'TicketExtra', dependent: :delete_all
   has_many :ticket_versions, dependent: :delete_all
 
-  belongs_to :ticket_type
+  belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
+  has_many :field_values, dependent: :delete_all
   belongs_to :ticket_state
   belongs_to :milestone
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
@@ -164,22 +161,15 @@ class Ticket < ActiveRecord::Base
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
 
   validate :assigned_validate,                          if: -> { skip_notify.nil? }
-  validate :ticket_type_validate
   validate :milestone_validate
-  validate :ticket_type_state_validate
   validate :parent_validate
   validate :duration_validate
   validate :branch_validate
   validate :validate_migrate_ticket_setting_state,      if: -> { type_id_changed? }
   validate :validate_migrate_ticket_state,              if: -> { state_id_changed? }
   validate :schedule_validate,       on: :update,      if: -> { deadline_changed? || plan_started_at_changed? }
-  validate :workflow_validate,       on: :update,      if: -> { state_id_changed? }
   validate :collaborator_validate
-  validate :ticket_type_status_validate
   validate :validate_started_at_and_finished_at
-  validates_with TicketFieldValidator, on: :create
-  validates_with TicketFieldValidator, on: :update
-
   before_create :on_ticket_before_create
   before_save   :on_ticket_before_save
   after_create  :on_ticket_after_create
@@ -332,12 +322,12 @@ class Ticket < ActiveRecord::Base
     source == SOURCE_FORM_SCHEMA_WEB
   end
 
-  def first_open_state_id      = ticket_type.first_open_state_id
-  def first_closed_state_id    = ticket_type.first_closed_state_id
-  def first_progressing_state_id = ticket_type.first_progressing_state_id
-  def closed_state_ids         = ticket_type.closed_state_ids
-  def rejected_state_ids       = ticket_type.rejected_state_ids
-  def progressing_state_ids    = ticket_type.progressing_state_ids
+  def first_open_state_id        = category&.first_open_state_id
+  def first_closed_state_id      = category&.closed_state_ids&.first
+  def first_progressing_state_id = category&.progressing_state_ids&.first
+  def closed_state_ids           = category&.closed_state_ids || []
+  def rejected_state_ids         = category&.rejected_state_ids || []
+  def progressing_state_ids      = category&.progressing_state_ids || []
 
   def in_team?
     team_id.present? && team_id > 0 && team.present?

@@ -1020,6 +1020,12 @@ zh-CN:
     scrum: "Scrum"
     linear: "线性"
     custom: "自定义"
+  ticket_categories:
+    task:     "任务"
+    bug:      "缺陷"
+    feature:  "需求"
+    question: "问题"
+    chore:    "杂项"
   ticket_states:
     todo: "待处理"
     in_progress: "进行中"
