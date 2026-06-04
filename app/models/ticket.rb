@@ -6,7 +6,7 @@
 #
 #  id                   :integer          not null, primary key
 #  branch               :string(191)
-#  cannot_modify_attrs  :string(191)
+#  cannot_modify_attrs  :string           default([]), is an Array
 #  deadline             :datetime
 #  delete_by            :integer
 #  deleted_at           :datetime
