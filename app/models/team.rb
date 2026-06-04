@@ -41,7 +41,6 @@
 class Team < Namespace
   include ModuleManagement
   include RecentlyVisitedResource
-  include Ticktable::Constants
   INDUSTRIES = [
     'E-commerce', 'Gaming', 'Financial Services', 'IT Services / Software',
     'Education / Training', 'Smart Hardware', 'Healthcare', 'Culture / Media',
@@ -159,7 +158,7 @@ class Team < Namespace
   REPO_SIZE_FLUSH_TIME = 10
 
   def effective_priorities
-    if priority_preset == PRIORITY_CUSTOM
+    if priority_preset == Ticktable::PRIORITY_CUSTOM
       ticket_priorities.order(:level)
     else
       TicketPriority.for_preset(priority_preset)
@@ -167,8 +166,8 @@ class Team < Namespace
   end
 
   def effective_states
-    if state_preset == STATE_CUSTOM
-      ticket_states.where(preset: STATE_CUSTOM).order(:serial)
+    if state_preset == Ticktable::STATE_CUSTOM
+      ticket_states.where(preset: Ticktable::STATE_CUSTOM).order(:serial)
     else
       TicketState.for_preset(state_preset)
     end
