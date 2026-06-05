@@ -27,17 +27,11 @@ module ScopeConcerns
       end
 
       def resolve_link_tickets(ticket, direction = '')
-        tickets = if direction.present?
-          if direction == 'pre'
-            ticket.pre_tickets
-          elsif direction == 'latter'
-            ticket.latter_tickets.where('"ticket_dependencies".ref_type != :q', q: 'normal')
-          elsif direction == 'none'
-            ticket.latter_tickets.where('"ticket_dependencies".ref_type = :q', q: 'normal')
-          end
-                  else
+        tickets = if direction == 'pre'
+          ticket.pre_tickets
+        else
           ticket.link_tickets
-                  end
+        end
         return tickets if member_role && member_role.global_read_ticket?
         return ::Ticket.none unless member_role && member_role.read_ticket?
         tickets

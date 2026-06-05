@@ -73,8 +73,6 @@ module Repos
         tree&.transfer_out_team(tickets.pluck(:id), new_team)
       end
 
-      def ticket_dependences_handler(repo); end
-
       private
 
       def validate_namespace!(repo, ns)

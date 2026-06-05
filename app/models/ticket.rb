@@ -86,7 +86,6 @@ class Ticket < ActiveRecord::Base
   include ReadonlyTicket
 
   include TicketTree
-  include TicketDependenceLinks
   include TicketLabelSync
   include TicketCollaboratorSync
   include TicketOperateLog
@@ -102,7 +101,7 @@ class Ticket < ActiveRecord::Base
   SOURCE_FORM_SCHEMA_WEB = 'form-schema-web'
 
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
-                :direction, :ref_type, :ticket_dependence, :schedule, :skip_notify, :bulk_operate,
+                :skip_notify, :bulk_operate,
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
                 :description_type_tmp, :description_json_tmp, :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
@@ -124,10 +123,7 @@ class Ticket < ActiveRecord::Base
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
   has_many :ticket_links,        foreign_key: :ticket_id, dependent: :delete_all
   has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
-  has_many :ticket_dependencies, foreign_key: :pre_ticket_id, dependent: :delete_all
-  has_many :latter_ticket_deps,  class_name: 'TicketDependency', foreign_key: :latter_ticket_id, dependent: :delete_all
   has_many :pre_tickets,         through: :latter_ticket_deps, class_name: 'Ticket', source: :pre_ticket
-  has_many :latter_tickets,      through: :ticket_dependencies, class_name: 'Ticket', source: :latter_ticket
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
   has_many :migrate_ticket_refs, dependent: :destroy
@@ -363,10 +359,6 @@ class Ticket < ActiveRecord::Base
   def star_by?(user)
     return false unless user
     TicketCollection.exists?(ticket_id: id, user_id: user.id)
-  end
-
-  def all_ticket_dependencies
-    TicketDependency.where('pre_ticket_id = :id OR latter_ticket_id = :id', id:)
   end
 
   # ---------------------------------------------------------------------------
@@ -662,11 +654,6 @@ class Ticket < ActiveRecord::Base
   def schedule_validate
     return if plan_started_at.blank? || deadline.blank?
     return errors.add(:schedule, :wrong_around) if plan_started_at.end_of_day > deadline.end_of_day
-
-    all_ticket_dependencies.includes(:pre_ticket, :latter_ticket).each do |dep|
-      target_ticket, direction = dep.pre_ticket_id == id ? [ dep.latter_ticket, TicketDependency::LATTER ] : [ dep.pre_ticket, TicketDependency::PRE ]
-      return false unless link_ticket_schedule_check?(target_ticket, dep.ref_type, direction)
-    end
   end
 
   def workflow_validate
@@ -873,7 +860,6 @@ class Ticket < ActiveRecord::Base
     if new_record? || state_id_changed? || type_id_changed?
       self.ticket_type_category = TicketType::TICKET_TYPE_CATEGORY_MAPS[ticket_type.category].to_i
       self.state_id = STATE_INT[derive_state_string]
-      validate_dependence_state_on_save
     end
 
     self.top_level = 0 if is_closed? || is_rejected?
@@ -912,14 +898,6 @@ class Ticket < ActiveRecord::Base
     elsif progressing_state_ids.include?(sid) then PROGRESSING_STATE
     else OPEN_STATE
     end
-  end
-
-  def validate_dependence_state_on_save
-    return if new_record?
-    return unless state_id_changed?
-    return if dependency_state_valid?
-
-    raise ActiveRecord::RecordInvalid.new(self)
   end
 
   def sync_started_finished_dates

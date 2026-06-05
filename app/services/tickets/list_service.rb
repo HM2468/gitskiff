@@ -71,17 +71,7 @@ module Tickets
       link_tickets = if team.present?
         TeamPolicy::Scope.new(current_user, team).resolve_link_tickets(ticket, params[:direction])
                      elsif can?(current_user, :read_ticket, ticket.repo)
-        if params[:direction].present?
-          if direction == 'pre'
-            ticket.pre_tickets
-          elsif direction == 'latter'
-            ticket.latter_tickets.where('"ticket_dependencies".ref_type != :q', q: 'normal')
-          elsif direction == 'none'
-            ticket.latter_tickets.where('"ticket_dependencies".ref_type = :q', q: 'normal')
-          end
-        else
-          ticket.link_tickets
-        end
+        ticket.link_tickets
                      else
         return ::Ticket.none
                      end
@@ -91,7 +81,6 @@ module Tickets
 
       link_tickets.each do |ticket|
         ref = refs_map[ticket.id] || {}
-        ticket.ticket_dependence = ref
         ticket.ref_type = ref[:ref_type]
         ticket.direction = ref.direction(ticket) if ref.present?
       end

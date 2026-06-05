@@ -386,54 +386,6 @@ module TicketsHelper
     Ticket.not_internal_repo.cared(current_user).count
   end
 
-  def illegal_link_tickets(ticket, type = nil)
-    illegal_tickets = []
-    return illegal_tickets if ticket.blank?
-    return illegal_tickets unless [ :schedule, :state ].include?(type&.to_sym)
-
-    ticket.ticket_dependencies.includes(:pre_ticket, :latter_ticket).each do |dependence|
-      target_ticket, direction = dependence.pre_ticket_id == ticket.id ? [ dependence.latter_ticket, TicketDependency::LATTER ] : [ dependence.pre_ticket, TicketDependency::PRE ]
-      pre_ticket, latter_ticket = dependence.pre_ticket_id == ticket.id ? [ ticket, dependence.latter_ticket ] : [ dependence.pre_ticket, ticket ]
-
-      next if ticket.send("link_ticket_#{type}_check?".to_sym, target_ticket, dependence.ref_type, direction)
-
-      ticket_message = 'Ticket'
-
-      if pre_ticket.id == ticket.id
-        pre_ticket_message = 'This Ticket'
-        latter_ticket_message = "#{ticket_message}#{latter_ticket.linked_title}"
-      elsif latter_ticket.id == ticket.id
-        pre_ticket_message = "#{ticket_message}#{pre_ticket.linked_title}"
-        latter_ticket_message = 'This Ticket'
-      else
-        latter_ticket_message = "#{ticket_message}#{latter_ticket.linked_title}"
-        pre_ticket_message = "#{ticket_message}#{pre_ticket.linked_title}"
-      end
-
-      ticket_data = {
-        number: target_ticket.ident,
-        ref_type: dependence.ref_type_name,
-        ref_type_describe: TicketDependency::ATTRIBUTE_NAMES[dependence.ref_type.to_s] || dependence.ref_type.to_s,
-        message: ({
-          'schedule' => {
-            'finish_to_finish' => 'The end date of %{pre_ticket} needs to be earlier than the end date of %{latter_ticket}.',
-            'start_to_finish'  => 'The start date of %{pre_ticket} needs to be earlier than the end date of %{latter_ticket}.',
-            'finish_to_start'  => 'The end date of %{pre_ticket} needs to be earlier than the start date of %{latter_ticket}',
-            'start_to_start'   => 'The start date of %{pre_ticket} needs to be earlier than the start date of %{latter_ticket}'
-          },
-          'state' => {
-            'finish_to_finish' => 'After %{pre_ticket} is completed, %{latter_ticket} can be completed.',
-            'start_to_finish'  => 'After %{pre_ticket} starts, %{latter_ticket} can be completed.',
-            'finish_to_start'  => '%{pre_ticket} must be completed before %{latter_ticket} can start',
-            'start_to_start'   => 'After %{pre_ticket} starts, %{latter_ticket} can start'
-          }
-        }.dig(type.to_s, dependence.ref_type.to_s) || '').then { |tmpl| tmpl % { pre_ticket: pre_ticket_message, latter_ticket: latter_ticket_message } }
-      }
-      illegal_tickets.push(ticket_data)
-    end
-    illegal_tickets
-  end
-
   def tickets_quick_filter_title
     return 'All' if current_user.blank?
     if params[:collaborator_ids].to_i == current_user.id
@@ -581,22 +533,4 @@ module TicketsHelper
     }
   end
 
-  def ticket_dependence_types
-    TicketDependency.ref_type_abbreviation.map do |key, value|
-      {}.tap do |i|
-        i[:label] = "#{value}: " + (TicketDependency::ATTRIBUTE_NAMES[key.to_s] || key.to_s)
-        i[:value] = key
-      end
-    end
-  end
-
-  def ticket_dependence_directions
-    directions = TicketDependency.directions.map do |direction|
-      {}.tap do |i|
-        i[:value] = direction
-        i[:label] = TicketDependency::ATTRIBUTE_NAMES[direction] || direction
-      end
-    end
-    directions.push({ value: 'none', label: 'None' })
-  end
 end

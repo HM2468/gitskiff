@@ -373,7 +373,6 @@ module Tickets
       ticket.operate_logs&.destroy_all
       ticket.label_ticket_refs&.destroy_all
       ticket.ticket_links&.destroy_all
-      ticket.ticket_dependencies&.destroy_all
       ticket.latter_ticket_deps&.destroy_all
       ticket.ticket_collections&.destroy_all
       ticket.kanban_column_ticket_refs&.destroy_all
