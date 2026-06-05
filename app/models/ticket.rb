@@ -123,7 +123,7 @@ class Ticket < ActiveRecord::Base
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
   has_many :ticket_links,        foreign_key: :ticket_id, dependent: :delete_all
   has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
-  has_many :pre_tickets,         through: :latter_ticket_deps, class_name: 'Ticket', source: :pre_ticket
+
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
   has_many :migrate_ticket_refs, dependent: :destroy

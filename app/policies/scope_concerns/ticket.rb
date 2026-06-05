@@ -27,11 +27,7 @@ module ScopeConcerns
       end
 
       def resolve_link_tickets(ticket, direction = '')
-        tickets = if direction == 'pre'
-          ticket.pre_tickets
-        else
-          ticket.link_tickets
-        end
+        tickets = ticket.link_tickets
         return tickets if member_role && member_role.global_read_ticket?
         return ::Ticket.none unless member_role && member_role.read_ticket?
         tickets
