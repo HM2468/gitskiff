@@ -376,7 +376,7 @@ module Tickets
 
       ticket.ticket_collections&.destroy_all
       ticket.kanban_column_ticket_refs&.destroy_all
-      ticket.migrate_ticket_refs&.destroy
+
       ticket.wiki_entry_ticket_refs&.destroy_all
       ticket.ticket_extras&.destroy_all
       ticket.ticket_versions&.destroy_all

@@ -96,7 +96,7 @@ class WikiEntry < ActiveRecord::Base
   # ── callbacks ─────────────────────────────────────────────────────────────────
 
   after_create  :inherit_parent_permissions
-  after_destroy :clear_ticket_recycle_bin_link
+
 
   # ── type helpers ──────────────────────────────────────────────────────────────
 
@@ -225,7 +225,4 @@ class WikiEntry < ActiveRecord::Base
     end
   end
 
-  def clear_ticket_recycle_bin_link
-    WikiEntryTicketRef.where(entry_id: id).each(&:destroy)
-  end
 end

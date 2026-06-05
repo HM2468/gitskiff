@@ -126,7 +126,7 @@ class Ticket < ActiveRecord::Base
 
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
-  has_many :migrate_ticket_refs, dependent: :destroy
+
   has_many :automation_event_logs, as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
   has_many :ticket_versions, dependent: :delete_all
@@ -156,8 +156,7 @@ class Ticket < ActiveRecord::Base
   validate :parent_validate
   validate :duration_validate
   validate :branch_validate
-  validate :validate_migrate_ticket_setting_state,      if: -> { type_id_changed? }
-  validate :validate_migrate_ticket_state,              if: -> { state_id_changed? }
+
   validate :schedule_validate,       on: :update,      if: -> { deadline_changed? || plan_started_at_changed? }
   validate :collaborator_validate
   validate :validate_started_at_and_finished_at
@@ -168,7 +167,6 @@ class Ticket < ActiveRecord::Base
   after_save    :on_ticket_after_save
   after_destroy :on_ticket_after_destroy
   after_commit  :on_ticket_commit
-  after_save    :sync_value_stream
 
   scope :cared,               ->(user) { where('tickets.assignee_id = :user OR tickets.author_id = :user', user: user.id) }
   scope :assigned,            ->(user) { where(assignee_id: user) }
@@ -656,46 +654,6 @@ class Ticket < ActiveRecord::Base
     return errors.add(:schedule, :wrong_around) if plan_started_at.end_of_day > deadline.end_of_day
   end
 
-  def workflow_validate
-    return true if team_id.zero?
-    return true if type_id_changed?
-
-    is_team_admin = -> { !!updated_by&.team_member(team)&.super_admin? }
-    return true if is_team_admin.call
-
-    old_state_id, new_state_id = state_id_change
-    ref      = ticket_type.ticket_type_state_refs.find_by(ticket_state_id: old_state_id)
-    workflow = ticket_type.workflows.find_by(state_id: old_state_id, next_state_id: new_state_id)
-    new_state = TicketState.find_by(id: new_state_id)
-
-    return true if ref&.state_to_any? && workflow.blank?
-
-    unless ref&.state_to_any? || workflow.present?
-      if new_state
-        errors.add(:base, "Cannot transition to '%{state}' due to workflow state restrictions" % { state: new_state.i18n_title })
-      end
-      return false
-    end
-
-    return true if close_by.is_a?(Ticket)
-    return true unless workflow&.workflow_auths&.exists?
-
-    if updated_by.blank?
-      errors.add(:base, "Cannot transition to '%{state}' — no permission configured in the workflow" % { state: new_state&.title })
-      return false
-    end
-
-    updated_role = []
-    updated_role << WorkflowAuth::TICKET_CREATOR     if updated_by.id == author_id
-    updated_role << WorkflowAuth::TICKET_ASSIGNEE    if updated_by.id == assignee_id
-    updated_role << WorkflowAuth::TICKET_COLLABORATOR if ticket_collaborators.where(user_id: updated_by.id).exists?
-    return true if workflow.workflow_auths.where(auth_type: updated_role, auth_id: 0).exists?
-
-    role_id = team.all_team_members.find_by(user_id: updated_by.id)&.role_id
-    unless workflow.workflow_auths.where(auth_type: WorkflowAuth::TEAM_ROLE, auth_id: role_id).exists?
-      errors.add(:base, "Cannot transition to '%{state}' — your role does not have permission in the workflow" % { state: new_state&.title })
-    end
-  end
 
   def collaborator_validate
     old_ids = ticket_collaborators.pluck(:user_id)
@@ -723,21 +681,6 @@ class Ticket < ActiveRecord::Base
     end
   end
 
-  def validate_migrate_ticket_setting_state
-    return if Rails.cache.get(migrate_ticket_key).to_i == 1
-
-    migrating = MigrateTicketSetting.find_by(team_id:, source_type_id: type_id_change, state: MigrateTicketSetting::MIGRATING)
-    errors.add(:base, 'This ticket type is currently being migrated and cannot be edited') if migrating.present?
-  end
-
-  def validate_migrate_ticket_state
-    locked_states = Rails.cache.read(::TicketTypes::StateMigrate.cache_key_for_lock(type_id))
-    return unless locked_states.present?
-
-    if locked_states[:source_state_id] == state_id
-      errors.add(:base, 'This ticket status is being migrated — switching to or creating tickets with this status is not allowed')
-    end
-  end
 
   def validate_started_at_and_finished_at
     @pending_cannot_modify_attrs ||= []
@@ -769,18 +712,6 @@ class Ticket < ActiveRecord::Base
     false
   end
 
-  def sync_value_stream
-    return unless scrum_sprint_id_changed? || milestone_id_changed? ||
-                  repo_id_changed? || state_id_changed?
-
-    stream = TicketValueStream.find_or_initialize_by(ticket_id: id, state_id:)
-    attrs = {
-      team_id:, state_id:, scrum_sprint_id:, milestone_id:, repo_id:,
-      updated_by_id: Gitskiff::SafeRequestStore.store[:current_user]&.id || updated_by_id || author_id
-    }
-    attrs[:changed_at] = Time.current if state_id_changed? || stream.changed_at.blank?
-    stream.update(attrs)
-  end
 
   def dispatch_automation_events
     event_params = {

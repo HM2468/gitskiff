@@ -375,7 +375,7 @@ class TeamPolicy < ApplicationPolicy
     include ScopeConcerns::PullRequest
     include ScopeConcerns::Milestone
     include ScopeConcerns::Member
-    include ScopeConcerns::TicketRecycleBin
+
 
     class ScopeError < StandardError; end
 

@@ -27,7 +27,6 @@ class TeamRole < ActiveRecord::Base
   has_many :team_members, foreign_key: :role_id
   validates :name, presence: { message: 'Cannot be empty!' }, uniqueness: { scope: :team_id, message: 'Not allowed to duplicate!' }
 
-  has_many :workflow_auths, -> { where(auth_type: 'team_role') }, foreign_key: :auth_id, class_name: 'WorkflowAuth', dependent: :delete_all
 
   SYSTEM_IDENTS = %w[owner manager developer member contractor].freeze
 
