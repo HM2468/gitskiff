@@ -104,7 +104,7 @@ class Team < Namespace
   has_many :automation_event_logs, dependent: :destroy
 
   has_many :import_records, dependent: :delete_all
-  has_many :custom_fields, -> { where(table_type: 'Team') }, foreign_key: 'table_id'
+  has_many :fields, -> { where(is_system: false) }, foreign_key: 'team_id', class_name: 'Field'
 
   extend TeamBuiltinRoles
 

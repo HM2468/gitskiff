@@ -103,7 +103,7 @@ class Ticket < ActiveRecord::Base
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
                 :skip_notify, :bulk_operate,
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
-                :description_type_tmp, :description_json_tmp, :reopened, :reopened_at
+                :description_type_tmp, :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
   attr_accessor :skip_automation_rule
 
@@ -133,8 +133,8 @@ class Ticket < ActiveRecord::Base
 
   belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
   belongs_to :ticket_state
-  belongs_to :milestone
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
+  has_many :field_values, dependent: :destroy
 
   before_validation :set_default_values
 
@@ -151,13 +151,9 @@ class Ticket < ActiveRecord::Base
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
 
   validate :assigned_validate,                          if: -> { skip_notify.nil? }
-  validate :milestone_validate
   validate :parent_validate
-  validate :branch_validate
 
-  validate :schedule_validate,       on: :update,      if: -> { deadline_changed? || plan_started_at_changed? }
   validate :collaborator_validate
-  validate :validate_started_at_and_finished_at
   before_create :on_ticket_before_create
   before_save   :on_ticket_before_save
   after_create  :on_ticket_after_create
@@ -177,13 +173,9 @@ class Ticket < ActiveRecord::Base
   scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { category: 'progressing' }) }
   scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { category: %w[open progressing] }) }
   scope :not_in_team,         -> { where(team_id: 0) }
-  scope :not_security_hole,   -> { where(security_hole: false) }
-  scope :security_hole,       -> { where(security_hole: true) }
-  scope :overdue_tickets,     -> { where('"tickets".deadline < ?', Time.current) }
-  scope :filter_security_for_anonymity, ->(_user = nil) { where(security_hole: false) }
-  scope :filter_security_for_visitor,   ->(user) {
-    where('"tickets".author_id = :author_id or "tickets".security_hole = :security_hole',
-          { author_id: user.id, security_hole: false })
+  scope :overdue_tickets, -> {
+    joins("INNER JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+      .where("fv.value_dt < ?", Time.current)
   }
   scope :not_internal_repo, -> {
     joins('INNER JOIN repos ON repos.id = tickets.repo_id')
@@ -490,8 +482,8 @@ class Ticket < ActiveRecord::Base
     category&.ticket_states&.exists?(id: state_id)
   end
 
-  def has_system_field?(field_name)
-    category&.custom_fields&.any? { |f| f.name == field_name && f.is_system? }
+  def has_system_field?(field_key)
+    category&.fields&.any? { |f| f.field_key == field_key && f.is_system? }
   end
 
   def cancel_assigned(user)
@@ -527,16 +519,6 @@ class Ticket < ActiveRecord::Base
     end
   end
 
-  def milestone_validate
-    self.milestone_id ||= 0
-    return unless milestone_id_changed?
-    return if milestone_id == 0
-
-    if in_team?
-      errors.add(:milestone_id, :not_in_team) unless team.milestones.exists?(id: milestone_id)
-    end
-  end
-
   def parent_validate
     self.parent_id ||= 0
     return unless parent_id_changed?
@@ -547,16 +529,6 @@ class Ticket < ActiveRecord::Base
     self.parent_id = 0 unless parent.present? && updated_by.can?(:read_ticket, parent)
     errors.add(:parent_id, :is_descendant_relation) if descendant_ids.include?(parent_id)
   end
-
-  def branch_validate
-    errors.add(:branch, :wrong_format) unless branch.blank? || branch =~ /refs\/(heads|tags)+\/\S+/
-  end
-
-  def schedule_validate
-    return if plan_started_at.blank? || deadline.blank?
-    return errors.add(:schedule, :wrong_around) if plan_started_at.end_of_day > deadline.end_of_day
-  end
-
 
   def collaborator_validate
     old_ids = ticket_collaborators.pluck(:user_id)
@@ -570,23 +542,10 @@ class Ticket < ActiveRecord::Base
     errors.add(:base, 'The assignee and collaborator cannot be the same person') if new_ids.include?(assignee_id)
   end
 
-  def validate_started_at_and_finished_at
-    @pending_cannot_modify_attrs ||= []
-    changed_time_attrs = changes.keys & %w[started_at finished_at]
-    return if changed_time_attrs.blank?
-
-    @pending_cannot_modify_attrs = changed_time_attrs
-    return unless started_at.present? && finished_at.present?
-    return if started_at <= finished_at
-
-    errors.add(:base, 'Actual start time cannot be later than actual completion time')
-  end
-
   private
 
   def set_default_values
-    self.scrum_sprint_id  = 0 if scrum_sprint_id.nil?
-    self.scrum_version_id = 0 if scrum_version_id.nil?
+    # intentionally blank after removing migrated fields
   end
 
   def check_action_other_than_the_creator
@@ -637,22 +596,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def auto_schedule_from_parent
-    return if deadline.present? || plan_started_at.present?
-
-    par = parent_id.to_i > 0 ? parent : nil
-    return if par.blank?
-
-    if par.deadline.present?
-      self.plan_started_at = Time.now.beginning_of_day
-      self.deadline = par.expired? ? Time.now.end_of_day : par.deadline
-      return
-    end
-
-    parent_milestone = par.milestone_id.to_i > 0 ? par.milestone : nil
-    return unless parent_milestone&.due_date.present?
-
-    self.plan_started_at = Time.now.beginning_of_day
-    self.deadline = parent_milestone.expired? ? Time.now.end_of_day : parent_milestone.due_date
+    # deadline/plan_started_at are now stored in field_values; scheduling handled at service layer
   end
 
   # ---------------------------------------------------------------------------
@@ -662,51 +606,17 @@ class Ticket < ActiveRecord::Base
   def on_ticket_before_save
     self.title       = title.is_a?(String) ? title[0..191] : title
     self.description = description.is_a?(String) ? description[0..65535] : description
-    self.deadline    = deadline.try(:end_of_day)
 
-    self.top_level = 0 if is_closed? || is_rejected?
-    self.priority_id  ||= 0
-    self.branch = nil if branch == '' || (persisted? && repo_id_changed?)
-
-    sync_started_finished_dates
-
-    if new_record? && parent_id.positive? && scrum_sprint_id.to_i.zero?
-      self.scrum_sprint_id = parent&.scrum_sprint_id.to_i
-    end
-
-    if scrum_sprint_id != 0 && plan_started_at.blank? && deadline.blank?
-      self.plan_started_at = scrum_sprint.started_at
-      self.deadline        = scrum_sprint.finished_at
-    end
+    self.priority_id ||= 0
 
     handle_parent_id_change if parent_id_changed?
 
-    self.description_json = description_json_tmp unless description_json_tmp.nil?
     if description_type_tmp
       self.description_type = description_type_tmp
-    elsif description_changed? && description_json_tmp.nil?
+    elsif description_changed?
       self.description_type = 'md'
     end
     self.description_type ||= 'md'
-  end
-
-  def sync_started_finished_dates
-    return unless state_id_changed?
-
-    locked_attrs = Array(cannot_modify_attrs) | (@pending_cannot_modify_attrs || [])
-    return if (locked_attrs & %w[started_at finished_at]).present?
-
-    self.skip_operate_log_attrs = %w[started_at finished_at]
-    self.started_at = Time.now if is_progressing?
-
-    if skip_notify.nil?
-      if is_closed? || is_rejected?
-        self.started_at  ||= Time.now
-        self.finished_at = Time.now
-      else
-        self.finished_at = nil
-      end
-    end
   end
 
   def calculate_sort
