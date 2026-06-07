@@ -426,7 +426,7 @@ module Tickets
       return ::Ticket.none if ticket_extras.blank?
       filtered_ticket_ids = []
       custom_conditions.each_with_index do |condition, index|
-        ticket_field_id = condition[:ticket_field_id].to_i
+        custom_field_id = condition[:ticket_field_id].to_i
         ticket_field_type = condition[:ticket_field_type].to_i
         comparator = condition[:comparator]
         value = condition[:value]
@@ -434,70 +434,70 @@ module Tickets
         when FilterCondition::CONTAINS
           if [ 'multi_select', 'checkbox', 'multiple_choice_member_type' ].include?(ticket_field_type)
             value = value.is_a?(Array) ? value.map(&:to_i) : value.split(',').map(&:to_i)
-            filtered_ticket_ids[index] = ticket_extras.where(ticket_field_id:, value_int: value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where(custom_field_id:, value_int: value).pluck(:ticket_id)
           end
         when FilterCondition::NOT_CONTAIN
           if [ 'multi_select', 'checkbox' ].include?(ticket_field_type)
             value = value.is_a?(Array) ? value.map(&:to_i) : value.split(',').map(&:to_i)
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int NOT IN (?)', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int NOT IN (?)', custom_field_id, value).pluck(:ticket_id)
           end
         when FilterCondition::LESS_THAN
           case ticket_field_type
           when 'int_input'
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int < ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int < ?', custom_field_id, value).pluck(:ticket_id)
           when 'float_input'
             value = value.to_f
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_float < ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_float < ?', custom_field_id, value).pluck(:ticket_id)
           when 'date_select'
             value = Time.parse(value) rescue nil
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_date < ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_date < ?', custom_field_id, value).pluck(:ticket_id)
           end
         when FilterCondition::GREATER_THAN
           case ticket_field_type
           when 'int_input'
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int > ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int > ?', custom_field_id, value).pluck(:ticket_id)
           when 'float_input'
             value = value.to_f
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_float > ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_float > ?', custom_field_id, value).pluck(:ticket_id)
           when 'date_select'
             value = Time.parse(value) rescue nil
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_date > ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_date > ?', custom_field_id, value).pluck(:ticket_id)
           end
         when FilterCondition::GREATER_THAN_OR_EQUAL
           case ticket_field_type
           when 'int_input'
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int >= ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int >= ?', custom_field_id, value).pluck(:ticket_id)
           when 'float_input'
             value = value.to_f
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_float >= ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_float >= ?', custom_field_id, value).pluck(:ticket_id)
           when 'date_select'
             value = Time.parse(value) rescue nil
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_date >= ?', ticket_field_id, value).pluck(:ticket_id) unless value.blank?
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_date >= ?', custom_field_id, value).pluck(:ticket_id) unless value.blank?
           end
         when FilterCondition::LESS_THAN_OR_EQUAL
           case ticket_field_type
           when 'int_input'
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int <= ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int <= ?', custom_field_id, value).pluck(:ticket_id)
           when 'float_input'
             value = value.to_f
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_float <= ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_float <= ?', custom_field_id, value).pluck(:ticket_id)
           when 'date_select'
             value = Time.parse(value) rescue nil
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_date <= ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_date <= ?', custom_field_id, value).pluck(:ticket_id)
           end
         when FilterCondition::EQUAL
           if [ 'mono_select', 'radio', 'radio_member_type' ].include?(ticket_field_type)
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where(ticket_field_id:, value_int: value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where(custom_field_id:, value_int: value).pluck(:ticket_id)
           end
         when FilterCondition::NOT_EQUAL
           if [ 'mono_select', 'radio' ].include?(ticket_field_type)
             value = value.to_i
-            filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int != ?', ticket_field_id, value).pluck(:ticket_id)
+            filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int != ?', custom_field_id, value).pluck(:ticket_id)
           end
         when FilterCondition::BETWEEN
           if 'date_select' == ticket_field_type
@@ -505,14 +505,14 @@ module Tickets
             before_value = Time.parse(before_value) rescue nil
             after_value = Time.parse(after_value) rescue nil
             if before_value.present? && after_value.present?
-              filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_date >= ? AND value_date <= ?', ticket_field_id, before_value, after_value).pluck(:ticket_id)
+              filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_date >= ? AND value_date <= ?', custom_field_id, before_value, after_value).pluck(:ticket_id)
             end
           end
           if 'int_input' == ticket_field_type
             before_value, after_value = value.split('-')
             before_value, after_value = after_value, before_value if before_value > after_value
             if before_value.present? && after_value.present? && before_value.to_i <= after_value.to_i
-              filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_int >= ? AND value_int <= ?', ticket_field_id, before_value, after_value).pluck(:ticket_id)
+              filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_int >= ? AND value_int <= ?', custom_field_id, before_value, after_value).pluck(:ticket_id)
             end
           end
           if 'float_input' == ticket_field_type
@@ -520,7 +520,7 @@ module Tickets
             before_value, after_value = after_value, before_value  if before_value > after_value
 
             unless before_value == after_value
-              filtered_ticket_ids[index] = ticket_extras.where('ticket_field_id = ? AND value_float >= ? AND value_float <= ?', ticket_field_id, before_value, after_value).pluck(:ticket_id)
+              filtered_ticket_ids[index] = ticket_extras.where('custom_field_id = ? AND value_float >= ? AND value_float <= ?', custom_field_id, before_value, after_value).pluck(:ticket_id)
             end
           end
         end

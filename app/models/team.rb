@@ -78,9 +78,7 @@ class Team < Namespace
   has_many :ticket_states,     dependent: :destroy
   has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
-  has_many :ticket_extras, class_name: 'TicketExtra'
-  has_many :ticket_fields, dependent: :destroy
-  has_many :ticket_fields_types_refs
+  has_many :custom_fields, -> { where(table_type: 'Team') }, foreign_key: :team_id
 
   has_many :hooks, class_name: 'TeamHook', dependent: :delete_all
   has_many :hook_services, -> { where({ service: true }) }, class_name: 'WebHook'

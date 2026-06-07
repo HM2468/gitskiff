@@ -132,7 +132,6 @@ class Ticket < ActiveRecord::Base
   has_many :ticket_versions, dependent: :delete_all
 
   belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
-  has_many :field_values, dependent: :delete_all
   belongs_to :ticket_state
   belongs_to :milestone
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
@@ -518,7 +517,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def has_system_field?(field_name)
-    ticket_fields.any? { |f| f.name == field_name && TicketField::SYSTEM_FIELD_KEYS.include?(f.name) }
+    category&.custom_fields&.any? { |f| f.name == field_name && f.is_system? }
   end
 
   def fill_ticket_type_category(category)

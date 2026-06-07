@@ -22,15 +22,16 @@ module Tickets
       if extra_fields.present?
         ActiveRecord::Base.transaction do
           extra_fields.each do |extra_field|
-            extra = @ticket.ticket_extras.find_by(ticket_field_id: extra_field[:ticket_field_id])
-            field = @ticket.ticket_fields.find_by(id: extra_field[:ticket_field_id].to_i)
+            cf_id = extra_field[:custom_field_id] || extra_field[:ticket_field_id]
+            extra = @ticket.ticket_extras.find_by(custom_field_id: cf_id)
+            field = @team.custom_fields.find_by(id: cf_id.to_i)
             if extra.present?
               extra.updated_by = @ticket.updated_by
               extra.skip_automation_rule = @ticket.skip_automation_rule
               extra.updated_through_object = @ticket.updated_through_object
 
               extra.is_update = true
-              field_type = @team.ticket_fields.find_by(id: extra_field[:ticket_field_id].to_i).field_type
+              field_type = field&.field_type_string
               case field_type
               when 'single_line'
                 extra.update!(value_string: extra_field[:value].to_s.strip)
@@ -46,11 +47,11 @@ module Tickets
                 extra.update!(value_int: value) if check_option(field, extra_field[:value].to_i)
               when 'multi_select', 'checkbox', 'multiple_choice_member_type'
                 params_option_ids = extra_field[:value].to_s.split(',').map(&:to_i).uniq
-                exist_option_ids = @ticket.ticket_extras.where(ticket_field_id: extra_field[:ticket_field_id].to_i).map(&:value_int).uniq
+                exist_option_ids = @ticket.ticket_extras.where(custom_field_id: cf_id.to_i).map(&:value_int).uniq
                 new_option_ids = params_option_ids - exist_option_ids
                 delete_option_ids = exist_option_ids - params_option_ids
                 if delete_option_ids.present?
-                  @ticket.ticket_extras.where(ticket_field_id: extra_field[:ticket_field_id].to_i, value_int: delete_option_ids).find_each do |record|
+                  @ticket.ticket_extras.where(custom_field_id: cf_id.to_i, value_int: delete_option_ids).find_each do |record|
                     record.updated_by = @ticket.updated_by
                     record.skip_automation_rule = @ticket.skip_automation_rule
                     record.updated_through_object = @ticket.updated_through_object
@@ -59,7 +60,7 @@ module Tickets
                 end
                 new_option_ids.each do |id|
                   @ticket.ticket_extras.create!(
-                    ticket_field_id: extra_field[:ticket_field_id], value_int: id.to_i, team_id: @ticket.team_id,
+                    custom_field_id: cf_id, value_int: id.to_i, team_id: @ticket.team_id,
                     updated_by: @ticket.updated_by, skip_automation_rule: @ticket.skip_automation_rule, updated_through_object: @ticket.updated_through_object
                   ) if check_option(field, id.to_i)
                 end
@@ -73,24 +74,25 @@ module Tickets
     end
 
     def create_extra_by_field(extra, is_update = false, skip_touch: false)
-      ticket_field = @team.ticket_fields.find_by(id: extra[:ticket_field_id])
+      cf_id = extra[:custom_field_id] || extra[:ticket_field_id]
+      custom_field = @team.custom_fields.find_by(id: cf_id)
       value = extra[:value].to_s.strip
-      if value.present? && ticket_field.present?
-        ticket_extra = case ticket_field.field_type
+      if value.present? && custom_field.present?
+        ticket_extra = case custom_field.field_type_string
                        when 'single_line'
-                        @ticket.ticket_extras.new(ticket_field_id: extra[:ticket_field_id], value_string: value)
+                        @ticket.ticket_extras.new(custom_field_id: cf_id, value_string: value)
                        when 'date_select'
-                        @ticket.ticket_extras.new(ticket_field_id: extra[:ticket_field_id], value_date: (value.to_date.to_s(:date) rescue nil))
+                        @ticket.ticket_extras.new(custom_field_id: cf_id, value_date: (value.to_date.to_s(:date) rescue nil))
                        when 'multiline_text'
-                        @ticket.ticket_extras.new(ticket_field_id: extra[:ticket_field_id], value_text: value)
+                        @ticket.ticket_extras.new(custom_field_id: cf_id, value_text: value)
                        when 'float_input'
-                        @ticket.ticket_extras.new(ticket_field_id: extra[:ticket_field_id], value_float: value.to_f)
+                        @ticket.ticket_extras.new(custom_field_id: cf_id, value_float: value.to_f)
                        when 'int_input', 'mono_select', 'multi_select', 'radio', 'checkbox', 'radio_member_type', 'multiple_choice_member_type'
                         index = 1
                         extra[:value].to_s.split(',').map do |value|
                           next if index > 1
-                          index += 1 if ticket_field.field_type == 'radio_member_type'
-                          @ticket.ticket_extras.new(ticket_field_id: extra[:ticket_field_id], value_int: value.to_i) if check_option(ticket_field, value.to_i)
+                          index += 1 if custom_field.field_type_string == 'radio_member_type'
+                          @ticket.ticket_extras.new(custom_field_id: cf_id, value_int: value.to_i) if check_option(custom_field, value.to_i)
                         end
                        end
         if ticket_extra.is_a?(Array)
@@ -116,9 +118,9 @@ module Tickets
       end
     end
 
-    def check_option(ticket_field, value)
-      return true if [ 'multiple_choice_member_type', 'radio_member_type', 'int_input' ].include?(ticket_field.field_type)
-      options = Array(ticket_field.options)
+    def check_option(custom_field, value)
+      return true if [ 'multiple_choice_member_type', 'radio_member_type', 'int_input' ].include?(custom_field.field_type_string)
+      options = Array(custom_field.options)
       return false if options.blank?
       options.each do |option|
         return true if option['id'].to_i == value
@@ -134,8 +136,8 @@ module Tickets
         return 'Invalid Value'
 
       end
-      return ('Cannot exceed %{field_max}' % { field_max: TicketExtra::INT_MAX }) if value.to_i > TicketExtra::INT_MAX
-      return ('Must not be less than %{field_min}' % { field_min: -TicketExtra::INT_MAX }) if value.to_i < -TicketExtra::INT_MAX
+      return ('Cannot exceed %{field_max}' % { field_max: CustomField::INT_MAX }) if value.to_i > CustomField::INT_MAX
+      return ('Must not be less than %{field_min}' % { field_min: -CustomField::INT_MAX }) if value.to_i < -CustomField::INT_MAX
       ''
     end
 
@@ -147,8 +149,8 @@ module Tickets
         return 'Invalid Value'
 
       end
-      return ('Cannot exceed %{field_max}' % { field_max: TicketExtra::FLOAT_MAX }) if value.to_f > TicketExtra::FLOAT_MAX
-      ('Must not be less than %{field_min}' % { field_min: -TicketExtra::FLOAT_MAX }) if value.to_f < -TicketExtra::FLOAT_MAX
+      return ('Cannot exceed %{field_max}' % { field_max: CustomField::FLOAT_MAX }) if value.to_f > CustomField::FLOAT_MAX
+      ('Must not be less than %{field_min}' % { field_min: -CustomField::FLOAT_MAX }) if value.to_f < -CustomField::FLOAT_MAX
     end
   end
 end
