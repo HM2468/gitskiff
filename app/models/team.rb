@@ -92,7 +92,6 @@ class Team < Namespace
 
 
   has_many :credentials, -> { where(target_type: 'Team') }, foreign_key: 'target_id'
-  has_many :custom_header_refs, dependent: :destroy
 
   has_many :trigger
 
