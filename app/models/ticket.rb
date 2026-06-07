@@ -4,45 +4,29 @@
 #
 # Table name: tickets(Issues)
 #
-#  id                  :integer          not null, primary key
-#  branch              :string(191)
-#  cannot_modify_attrs :string           default([]), is an Array
-#  deadline            :datetime
-#  delete_by           :integer
-#  deleted_at          :datetime
-#  depth               :integer          default(0), not null
-#  description         :text
-#  description_json    :text
-#  description_type    :string(191)      default("md")
-#  effort_point        :integer          default(0), not null
-#  finished_at         :datetime
-#  ident               :string(60)
-#  iid                 :integer
-#  noteable_count      :integer          default(0)
-#  plan_started_at     :datetime
-#  position            :integer          default(0)
-#  security_hole       :boolean          default(FALSE), not null
-#  sort                :integer          default(0), not null
-#  source              :string(32)
-#  started_at          :datetime
-#  title               :string(191)
-#  top_level           :integer          default(0)
-#  weights             :integer          default(0)
-#  created_at          :datetime
-#  updated_at          :datetime
-#  assignee_id         :integer          default(0)
-#  author_id           :integer
-#  category_id         :integer
-#  milestone_id        :integer          default(0)
-#  parent_id           :integer          default(0)
-#  priority_id         :integer          default(0)
-#  repo_id             :integer          default(0)
-#  root_id             :integer          default(0), not null
-#  scrum_sprint_id     :integer          default(0), not null
-#  scrum_version_id    :integer          default(0), not null
-#  state_id            :integer          default(1)
-#  team_id             :integer          default(0), not null
-#  updated_by_id       :integer
+#  id               :integer          not null, primary key
+#  deleted_at       :datetime
+#  depth            :integer          default(0), not null
+#  description      :text
+#  description_type :string(191)      default("md")
+#  ident            :string(60)
+#  iid              :integer
+#  noteable_count   :integer          default(0)
+#  sort             :integer          default(0), not null
+#  source           :string(32)
+#  title            :string(191)
+#  created_at       :datetime
+#  updated_at       :datetime
+#  assignee_id      :integer          default(0)
+#  author_id        :integer
+#  category_id      :integer
+#  parent_id        :integer          default(0)
+#  priority_id      :integer          default(0)
+#  repo_id          :integer          default(0)
+#  root_id          :integer          default(0), not null
+#  state_id         :integer          default(1)
+#  team_id          :integer          default(0), not null
+#  updated_by_id    :integer
 #
 # Indexes
 #
@@ -56,21 +40,15 @@
 #  index_tickets_on_created_at                   (created_at)
 #  index_tickets_on_deleted_at                   (deleted_at)
 #  index_tickets_on_ident                        (ident)
-#  index_tickets_on_milestone_id_and_state_id    (milestone_id,state_id)
 #  index_tickets_on_parent_id                    (parent_id)
 #  index_tickets_on_repo_id_and_created_at       (repo_id,created_at)
 #  index_tickets_on_repo_id_and_iid              (repo_id,iid)
-#  index_tickets_on_repo_id_and_milestone_id     (repo_id,milestone_id)
 #  index_tickets_on_root_id_and_sort             (root_id,sort)
-#  index_tickets_on_scrum_sprint_id              (scrum_sprint_id)
-#  index_tickets_on_scrum_version_id             (scrum_version_id)
 #  index_tickets_on_source                       (source)
 #  index_tickets_on_t_id_and_id_and_c_at         (team_id,id,created_at)
 #  index_tickets_on_t_r_c                        (team_id,repo_id,created_at)
 #  index_tickets_on_t_state_r_c                  (team_id,state_id,repo_id,created_at)
 #  index_tickets_on_team_id_and_created_at       (team_id,created_at)
-#  index_tickets_on_team_id_and_deadline         (team_id,deadline)
-#  index_tickets_on_team_id_and_delete_by        (team_id,delete_by)
 #  index_tickets_on_team_id_and_deleted_at       (team_id,deleted_at)
 #  index_tickets_on_title                        (title)
 #
