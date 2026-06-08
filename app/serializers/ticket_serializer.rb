@@ -10,7 +10,7 @@ class TicketSerializer
   attribute(:state_icon)  { |o| o.ticket_state&.icon }
   attribute(:state_color) { |o| o.ticket_state&.color }
   attribute(:notes_count) { |o| o.notes_count }
-  attribute(:top_level)   { |o| o.top_level }
+  attribute(:top_level)   { |o| o.field_values.joins(:field).find_by(fields: { field_key: 'cf_top_level' })&.value_bool ? 1 : 0 }
 
   attribute :author do |o|
     author = o.author

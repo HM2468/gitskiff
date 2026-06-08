@@ -131,10 +131,7 @@ module Tickets
     # Validate associations and recover (un-soft-delete) a ticket.
     #
     def recover_ticket_record(ticket, result)
-      ticket.milestone_id    = 0 if !ticket.milestone_id.zero?  && ticket.milestone.blank?
-      ticket.scrum_version_id = 0 if !ticket.scrum_version_id.zero? && ticket.scrum_version.blank?
-      ticket.scrum_sprint_id  = 0 if !ticket.scrum_sprint_id.zero?  && ticket.scrum_sprint.blank?
-      ticket.repo_id          = 0 if !ticket.repo_id.zero?          && ticket.repo.blank?
+      ticket.repo_id = 0 if !ticket.repo_id.zero? && ticket.repo.blank?
 
       ticket.recover!
       ticket.workload&.send(:sync_deleted_duration, true, '-')

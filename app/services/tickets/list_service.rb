@@ -35,11 +35,15 @@ module Tickets
       when 'todo'
         tickets = tickets.not_finished
       when 'today'
-        tickets = tickets.where('"tickets".deadline >= ? and "tickets".deadline <= ?', Time.now.beginning_of_day, Time.now.end_of_day)
+        tickets = tickets.overdue_tickets.or(
+          Ticket.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+                .where("fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?", Time.now.beginning_of_day, Time.now.end_of_day)
+        )
       when 'week'
-        tickets = tickets.where('"tickets".deadline >= ? and "tickets".deadline <= ?', Time.now.beginning_of_week, Time.now.end_of_week)
+        tickets = tickets.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+                         .where("fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?", Time.now.beginning_of_week, Time.now.end_of_week)
       when 'overdue'
-        tickets = tickets.where('"tickets".deadline < ?', Time.now)
+        tickets = tickets.overdue_tickets
       end
 
       filter(tickets, team)
@@ -111,14 +115,20 @@ module Tickets
         sort_key, sort_way = (params[:sort] || '').split(' ')
         sort_way =  params[:direction].presence || sort_way
         sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
-        if sort_key.in?(%w[created_at updated_at deadline plan_started_at finished_at started_at])
+        if sort_key.in?(%w[created_at updated_at])
           condition = "\"tickets\".#{sort_key} #{sort_way}"
+        elsif sort_key.in?(%w[deadline plan_started_at finished_at started_at])
+          fkey = { 'deadline' => 'cf_deadline', 'plan_started_at' => 'cf_plan_started_at',
+                   'finished_at' => 'cf_finished_at', 'started_at' => 'cf_started_at' }[sort_key]
+          tickets = tickets.joins("LEFT JOIN field_values fv_sort ON fv_sort.ticket_id = tickets.id AND fv_sort.field_id = (SELECT id FROM fields WHERE field_key = '#{fkey}' LIMIT 1)")
+          condition = "fv_sort.value_dt #{sort_way} NULLS LAST"
         elsif sort_key == 'assignee_id'
-          condition = "\"tickets\".assignee_id #{sort_way}, \"tickets\".plan_started_at ASC"
+          condition = "\"tickets\".assignee_id #{sort_way}"
         elsif sort_key == 'gantt_tree'
           condition = '"tickets".parent_id ASC, "tickets".sort DESC'
         elsif sort_key == 'mp_deadline'
-          condition = "\"tickets\".deadline #{sort_way}, \"tickets\".created_at desc"
+          tickets = tickets.joins("LEFT JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+          condition = "fv_dl.value_dt #{sort_way} NULLS LAST, \"tickets\".created_at desc"
         elsif sort_key == 'mp_created_at'
           condition = "\"tickets\".created_at #{sort_way}"
         elsif sort_key == 'priority'
@@ -196,55 +206,20 @@ module Tickets
       assignee_ids = params[:assignee_ids].presence || params[:assignee_id]
       tickets = tickets.where(assignee_id: assignee_ids) if assignee_ids.present?
 
-      tickets = filter_by_milestone(tickets, belongs_to) if params[:milestone_id].present?
-
-      if params[:top_level].present? && Ticket::ALL_TOP_LEVELS.include?(params[:top_level].to_i)
-        tickets = tickets.where(top_level: params[:top_level])
-      end
-
       tickets = tickets.where(priority_id: params[:priority]) if params[:priority].present?
 
       if params[:collaborator_ids].present?
         tickets = tickets.joins(:ticket_collaborators).where('"ticket_collaborators".user_id IN (?)', params[:collaborator_ids])
       end
 
-      if params[:scrum_sprint_ids].present?
-        tickets = tickets.where(tickets: { scrum_sprint_id: params[:scrum_sprint_ids] })
-      end
-
-      if params[:scrum_version_ids].present?
-        tickets = tickets.where(tickets: { scrum_version_id: params[:scrum_version_ids] })
-      end
-
       tickets = filter_by_kanban(tickets, belongs_to) if params[:kanban_column_ids].present? || params[:kanban_ids].present?
 
       tickets = filter_by_date(tickets, 'created_at')
-      tickets = filter_by_date(tickets, 'plan_started_at')
-      tickets = filter_by_date(tickets, 'deadline')
-      tickets = filter_by_date(tickets, 'finished_at')
+      tickets = filter_by_field_date(tickets, 'cf_deadline')
+      tickets = filter_by_field_date(tickets, 'cf_plan_started_at')
+      tickets = filter_by_field_date(tickets, 'cf_finished_at')
 
-      tickets = case params[:deadline_type]
-                when 'today'
-               today = Date.today
-               tickets.where('plan_started_at <= ? AND deadline >= ?', Time.now.end_of_day, today)
-                when 'week'
-               start_of_week = Date.today.beginning_of_week(:monday)
-               end_of_week = Date.today.end_of_week(:monday)
-               tickets1 = tickets.where('"tickets".plan_started_at BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
-               tickets2 = tickets.where('"tickets".deadline BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
-               tickets3 = tickets.where('"tickets".plan_started_at < ? AND "tickets".deadline > ?', start_of_week, end_of_week)
-               tickets.from("(#{tickets1.to_sql} UNION #{tickets2.to_sql} UNION #{tickets3.to_sql}) AS tickets")
-                when 'month'
-               tickets.where('"tickets".deadline >= ? and "tickets".deadline <= ?', Time.now.beginning_of_month, Time.now.end_of_month)
-                when 'expired'
-               tickets.where('"tickets".deadline < ? and ("tickets".finished_at is null OR "tickets".finished_at > "tickets".deadline)', Time.now)
-                when 'not_expired'
-               tickets.where('"tickets".deadline > ?', Time.now)
-                when 'none'
-               tickets.where(deadline: nil)
-                else
-               tickets
-                end
+      tickets = filter_by_deadline_type(tickets, params[:deadline_type]) if params[:deadline_type].present?
 
       tickets = tickets.where(parent_id: 0) if params[:filter_child].to_i.positive?
 
@@ -268,7 +243,7 @@ module Tickets
     end
 
     def sort_for_community(tickets)
-      scope = tickets.except(:order).order('tickets.top_level DESC')
+      scope = tickets.except(:order)
       case params[:sort]
       when 'newest' then scope.order('tickets.created_at DESC')
       when 'oldest' then scope.order('tickets.created_at ASC')
@@ -277,7 +252,7 @@ module Tickets
       when 'high_priority' then scope.order('tickets.priority_id DESC')
       when 'low_priority' then scope.order('tickets.priority_id ASC')
       else
-        tickets.order('"tickets"."state_id" DESC, "tickets".top_level DESC, "tickets"."created_at" DESC')
+        tickets.order('"tickets"."state_id" DESC, "tickets"."created_at" DESC')
       end
     end
 
@@ -314,25 +289,56 @@ module Tickets
       tickets
     end
 
-    def filter_by_milestone(tickets, belongs_to = nil)
-      return tickets if params[:milestone_id].blank?
-      if 'active' == params[:milestone_id]
-        if belongs_to.is_a?(Team) || (belongs_to.respond_to?(:team_id) && !belongs_to.team_id.zero?)
-          tickets.joins(:milestone).where(milestones: { state: 'active' })
-        else
-          tickets.joins(:milestone).where(tickets: { milestone_id: params[:milestone_id] }, milestones: { state: 'active' })
-        end
-      else
-        tickets.where(milestone_id: params[:milestone_id])
-      end
-    end
-
     def filter_by_date(tickets, field)
       start_time = params["#{field}_start"]
-      end_time = params["#{field}_end"]
+      end_time   = params["#{field}_end"]
       return tickets if start_time.blank? || end_time.blank?
-      start_time = (Time.parse(start_time) rescue nil) || start_time if start_time.present?
-      tickets.where("\"tickets\".#{field} >= ? and \"tickets\".#{field} <= ?", start_time, Date.parse(end_time).end_of_day) rescue tickets
+      start_time = (Time.parse(start_time) rescue nil) || start_time
+      tickets.where("\"tickets\".#{field} >= ? AND \"tickets\".#{field} <= ?", start_time, Date.parse(end_time).end_of_day) rescue tickets
+    end
+
+    def filter_by_field_date(tickets, field_key)
+      param_prefix = field_key.sub(/^cf_/, '')
+      start_time = params["#{param_prefix}_start"]
+      end_time   = params["#{param_prefix}_end"]
+      return tickets if start_time.blank? || end_time.blank?
+      start_t = (Time.parse(start_time) rescue nil)
+      end_t   = (Date.parse(end_time).end_of_day rescue nil)
+      return tickets unless start_t && end_t
+      tickets.joins("INNER JOIN field_values fv_#{param_prefix} ON fv_#{param_prefix}.ticket_id = tickets.id AND fv_#{param_prefix}.field_id = (SELECT id FROM fields WHERE field_key = '#{field_key}' LIMIT 1)")
+             .where("fv_#{param_prefix}.value_dt >= ? AND fv_#{param_prefix}.value_dt <= ?", start_t, end_t)
+    end
+
+    def filter_by_deadline_type(tickets, deadline_type)
+      dl_join = "LEFT JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)"
+      ps_join = "LEFT JOIN field_values fv_ps ON fv_ps.ticket_id = tickets.id AND fv_ps.field_id = (SELECT id FROM fields WHERE field_key = 'cf_plan_started_at' LIMIT 1)"
+      ft_join = "LEFT JOIN field_values fv_ft ON fv_ft.ticket_id = tickets.id AND fv_ft.field_id = (SELECT id FROM fields WHERE field_key = 'cf_finished_at' LIMIT 1)"
+      case deadline_type
+      when 'today'
+        today = Date.today
+        tickets.joins(ps_join).joins(dl_join)
+               .where('fv_ps.value_dt <= ? AND fv_dl.value_dt >= ?', Time.now.end_of_day, today)
+      when 'week'
+        start_of_week = Date.today.beginning_of_week(:monday)
+        end_of_week   = Date.today.end_of_week(:monday)
+        t1 = tickets.joins(ps_join).where('fv_ps.value_dt BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
+        t2 = tickets.joins(dl_join).where('fv_dl.value_dt BETWEEN ? AND ?', start_of_week, Time.now.end_of_week)
+        t3 = tickets.joins(ps_join).joins(dl_join)
+                    .where('fv_ps.value_dt < ? AND fv_dl.value_dt > ?', start_of_week, end_of_week)
+        tickets.from("(#{t1.to_sql} UNION #{t2.to_sql} UNION #{t3.to_sql}) AS tickets")
+      when 'month'
+        tickets.joins(dl_join)
+               .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_month, Time.now.end_of_month)
+      when 'expired'
+        tickets.joins(dl_join).joins(ft_join)
+               .where('fv_dl.value_dt < ? AND (fv_ft.value_dt IS NULL OR fv_ft.value_dt > fv_dl.value_dt)', Time.now)
+      when 'not_expired'
+        tickets.joins(dl_join).where('fv_dl.value_dt > ?', Time.now)
+      when 'none'
+        tickets.where('NOT EXISTS (SELECT 1 FROM field_values WHERE ticket_id = tickets.id AND field_id = (SELECT id FROM fields WHERE field_key = \'cf_deadline\' LIMIT 1))')
+      else
+        tickets
+      end
     end
 
     def filter_by_security_hole(tickets, repo)
@@ -437,39 +443,48 @@ module Tickets
           case comparator
           when FilterCondition::CONTAINS
             case field_type
-            when 'multi_enum', 'user'
+            when 'user'
               ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
               fv.where(value_int: ids).pluck(:ticket_id)
+            when 'multi_enum'
+              ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(',')
+              ids.flat_map { |id| fv.where('value_text LIKE ?', "%#{id}%").pluck(:ticket_id) }.uniq
             when 'text', 'textarea'
               fv.where('value_text LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
           when FilterCondition::NOT_CONTAIN
             case field_type
             when 'multi_enum'
-              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
-              fv.where.not(value_int: ids).pluck(:ticket_id)
+              ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(',')
+              all_ids = fv.pluck(:ticket_id)
+              matched = ids.flat_map { |id| fv.where('value_text LIKE ?', "%#{id}%").pluck(:ticket_id) }.uniq
+              (all_ids - matched).uniq
             when 'text', 'textarea'
               fv.where('value_text NOT LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
           when FilterCondition::LESS_THAN
+            t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num < ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then fv.where('value_dt < ?', Time.parse(value.to_s) rescue nil).pluck(:ticket_id)
+            when 'date', 'datetime' then t ? fv.where('value_dt < ?', t).pluck(:ticket_id) : []
             end
           when FilterCondition::GREATER_THAN
+            t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num > ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then fv.where('value_dt > ?', Time.parse(value.to_s) rescue nil).pluck(:ticket_id)
+            when 'date', 'datetime' then t ? fv.where('value_dt > ?', t).pluck(:ticket_id) : []
             end
           when FilterCondition::GREATER_THAN_OR_EQUAL
+            t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num >= ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then fv.where('value_dt >= ?', Time.parse(value.to_s) rescue nil).pluck(:ticket_id)
+            when 'date', 'datetime' then t ? fv.where('value_dt >= ?', t).pluck(:ticket_id) : []
             end
           when FilterCondition::LESS_THAN_OR_EQUAL
+            t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num <= ?', value.to_f).pluck(:ticket_id)
-            when 'date', 'datetime' then fv.where('value_dt <= ?', Time.parse(value.to_s) rescue nil).pluck(:ticket_id)
+            when 'date', 'datetime' then t ? fv.where('value_dt <= ?', t).pluck(:ticket_id) : []
             end
           when FilterCondition::EQUAL
             case field_type

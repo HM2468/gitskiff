@@ -120,12 +120,6 @@ class Ticket < ActiveRecord::Base
 
   after_commit :dispatch_automation_events
 
-  validates_each :plan_started_at, :deadline do |record, attr, value|
-    if value.present? && (value.year <= 1900 || 1900 + 0xffff <= value.year)
-      record.errors.add(attr, :not_in_range)
-    end
-  end
-  validates :branch, length: { maximum: 191 }
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
 
   validate :assigned_validate,                          if: -> { skip_notify.nil? }
@@ -253,7 +247,18 @@ class Ticket < ActiveRecord::Base
   end
 
   def expired?
-    deadline < Time.now
+    deadline_fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_deadline' })
+    return false unless deadline_fv&.value_dt
+    deadline_fv.value_dt < Time.now
+  end
+
+  def security_hole
+    fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_security_hole' })
+    fv&.value_bool || false
+  end
+
+  def security_hole?
+    security_hole
   end
 
   # Returns a compact string describing the current ticket state for activity events.
@@ -298,11 +303,11 @@ class Ticket < ActiveRecord::Base
   end
 
   def soft_delete!(deleted_by_id)
-    update_columns(deleted_at: Time.current, delete_by: deleted_by_id)
+    update_column(:deleted_at, Time.current)
   end
 
   def recover!
-    update_columns(deleted_at: nil, delete_by: nil)
+    update_column(:deleted_at, nil)
   end
 
   def star_by?(user)
@@ -421,7 +426,9 @@ class Ticket < ActiveRecord::Base
   end
 
   def branch_name
-    branch.present? ? branch.to_s.split('/', 3)[2] : nil
+    fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_branch' })
+    val = fv&.value_text
+    val.present? ? val.split('/', 3)[2] : nil
   end
 
   def delete_attributes
@@ -729,10 +736,7 @@ class Ticket < ActiveRecord::Base
         end
       end
 
-      if previous_changes.has_key?(:security_hole)
-        prev_value, _ = previous_changes[:security_hole]
-        operate_logs.where(state_type: TicketOperateLog::STATE_TYPE[:change_security_hole]).destroy_all if prev_value
-      end
+      # security_hole is now stored in field_values; no direct change tracking here
     else
       WebHook.execute(:ticket_hooks, self, action: 'delete')
     end
@@ -789,11 +793,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def persist_cannot_modify_attrs
-    return if @pending_cannot_modify_attrs.blank?
-
-    merged = Array(cannot_modify_attrs) | @pending_cannot_modify_attrs
-    update_column(:cannot_modify_attrs, merged)
-    @pending_cannot_modify_attrs = nil
+    # cannot_modify_attrs column removed; no-op
   end
 
   def invalidate_count_caches
