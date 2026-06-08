@@ -2,6 +2,7 @@
 
 ## 项目概述
 
+Gitskiff 是一个基于 GitLab 早期开源版本深度定制的 Git 托管平台。提供代码仓库管理、Ticket 跟踪、Pull Request、团队管理等 DevOps 功能。
 
 **版本**: 5.3.3
 **当前分支**: rails8（主分支: main）
@@ -187,6 +188,73 @@ RAILS_ENV=development rake sidekiq:start
 3. **Alba 序列化**：V2 API 统一使用 Alba 3.x，传集合时需 `.to_a`
 4. **Sidekiq 队列**：post_receive, mailer, system_hook, repo_web_hook, common, default
 5. **Pundit 权限**：控制器/API 使用 Pundit 策略
+
+---
+
+## Ticket 动态表设计（重要）
+
+Ticket 是系统核心的**动态表**，字段因 Category 而异，通过自定义字段系统动态扩展。
+
+### 核心表关系
+
+```
+tickets  ──────────────────────────────────────────────────┐
+  │ category_id → ticket_categories                        │
+  │ state_id    → ticket_states                            │
+  │ priority_id → ticket_priorities                        │
+  └── (动态字段值) ──→ field_values (ticket_id + field_id) │
+                                                           │
+ticket_categories ──→ category_state_refs ──→ ticket_states│
+ticket_categories ──→ field_category_refs ──→ fields       │
+                                                           │
+fields (系统+自定义字段定义)                               │
+field_values (字段值存储，每行一个字段一个 ticket)          ─┘
+```
+
+### 表说明
+
+| 表名 | Model | 作用 |
+|------|-------|------|
+| `tickets` | `Ticket` | 极简核心表，仅存所有 Category 共有字段（title/state/category/priority/assignee 等约22列） |
+| `fields` | `Field` | 字段定义表（原 `custom_fields` 重命名）；`is_system=true` 的系统字段不可删改，通过 `name_i18n_key` 做 i18n |
+| `field_values` | `FieldValue` | 字段值存储；多列分型（`value_text/value_num/value_dt/value_int/value_bool`），每型有独立索引 |
+| `ticket_categories` | `TicketCategory` | 5种系统分类：task/bug/feature/question/chore |
+| `field_category_refs` | `FieldCategoryRef` | 字段 × Category 的绑定关系；`is_system=true` 的系统绑定不可删除 |
+| `category_state_refs` | `CategoryStateRef` | Category × State 的可用状态配置（不同 Category 可用状态集不同） |
+| `ticket_states` | `TicketState` | 状态定义，3种 preset（Kanban/Scrum/Linear） |
+| `ticket_priorities` | `TicketPriority` | 优先级定义，3种 preset（Severity/P-Level/Urgency） |
+
+### 关键设计约定
+
+- **tickets 表不存业务字段**：deadline、branch、sprint 等全部存 `field_values`，按需通过 LEFT JOIN 加载
+- **field_values 写入规则**：根据 `fields.value_type` 决定写哪一列（datetime→`value_dt`，number→`value_num`，boolean→`value_bool`，user/enum/relation→`value_int`，其余→`value_text`）
+- **排序/过滤走索引**：按动态字段排序时用 `LEFT JOIN field_values ON field_id=X`，走 `idx_fv_dt/num/int` 索引
+- **批量加载防 N+1**：列表页用 `FieldValue.where(ticket_id: ids).group_by(&:ticket_id)` 一次批量，不在循环里查
+- **系统字段保护**：`Field#before_update` 阻止修改 `field_key/value_type/name_i18n_key`；`Field#before_destroy` 阻止删除 `is_system=true` 的记录
+- **description_json 已删除**：使用 Rails markdown editor，不需要富文本 JSON 结构
+
+### 14个系统默认 fields（field_key → value_type）
+
+| id | field_key | value_type | 适用 Category |
+|----|-----------|-----------|--------------|
+| 1 | `cf_deadline` | datetime | task/bug/feature/chore |
+| 2 | `cf_started_at` | datetime | task/bug/feature/chore |
+| 3 | `cf_finished_at` | datetime | task/bug/feature/chore |
+| 4 | `cf_plan_started_at` | datetime | task/feature |
+| 5 | `cf_effort_point` | number | task/feature |
+| 6 | `cf_weights` | number | task |
+| 7 | `cf_branch` | text | bug/feature |
+| 8 | `cf_security_hole` | boolean | bug |
+| 9 | `cf_milestone` | relation | task/feature |
+| 10 | `cf_sprint` | relation | task/feature |
+| 11 | `cf_version` | relation | task/bug/feature |
+| 12 | `cf_top_level` | boolean | task |
+| 13 | `cf_environment` | text | bug |
+| 14 | `cf_steps_to_repro` | textarea | bug |
+
+### 种子数据入口
+
+`db/seeds/ticket_data.rb` — 幂等脚本，含 TicketPriority / TicketState / TicketCategory / Field / FieldCategoryRef / CategoryStateRef 全量初始化数据。
 
 ---
 
