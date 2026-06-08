@@ -1036,7 +1036,8 @@ en:
     bug:      "Bug"
     feature:  "Feature"
     question: "Question"
-    chore:    "Chore"
+    chore:      "Chore"
+    repo_issue: "Issue"
   ticket_states:
     todo: "Todo"
     in_progress: "In Progress"

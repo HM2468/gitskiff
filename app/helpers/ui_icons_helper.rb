@@ -18,6 +18,7 @@ module UiIconsHelper
     ticket:        'ri-list-check',
     ticket_done:   'ri-task-line',
     issue:         'ri-record-circle-line',
+    category_issue: 'ri-record-circle-line',
     teams:         'ri-group-fill',
     feed:          'ri-pulse-line',
     inbox:         'ri-inbox-line',

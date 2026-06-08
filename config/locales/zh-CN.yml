@@ -1025,7 +1025,8 @@ zh-CN:
     bug:      "缺陷"
     feature:  "需求"
     question: "问题"
-    chore:    "杂项"
+    chore:      "杂项"
+    repo_issue: "议题"
   ticket_states:
     todo: "待处理"
     in_progress: "进行中"
