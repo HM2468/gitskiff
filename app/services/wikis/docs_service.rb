@@ -144,7 +144,7 @@ module Wikis
           public: params[:auth].to_i,
           creator_id: wiki_info.creator_id,
           parent_id: params[:parent_id].to_i,
-          scrum_sprint_id: params[:scrum_sprint_id].to_i,
+          sprint_id: params[:sprint_id].to_i,
         )
       end
 
@@ -166,7 +166,7 @@ module Wikis
           public: params[:auth].to_i,
           creator_id: wiki_info.creator_id,
           parent_id: params[:parent_id].to_i,
-          scrum_sprint_id: params[:scrum_sprint_id].to_i,
+          sprint_id: params[:sprint_id].to_i,
         )
       end
 

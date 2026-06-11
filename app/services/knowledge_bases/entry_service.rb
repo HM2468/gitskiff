@@ -117,7 +117,7 @@ module KnowledgeBases
     def recent_edit_list
       entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
       entries = entries.without_deleted
-      entries = entries.where(scrum_sprint_id: params[:scrum_sprint_id].to_i) if params[:scrum_sprint_id].present?
+      entries = entries.where(sprint_id: params[:sprint_id].to_i) if params[:sprint_id].present?
       entries = filter_entry_type(entries, true)
 
       space_ids  = entries.spaces.pluck(:target_id)
@@ -182,7 +182,7 @@ module KnowledgeBases
     def entries_sort_filter(entries)
       filter_keys   = %w[name updated_at created_at creator_id public]
       filter_values = %w[asc desc]
-      entries = entries.where(scrum_sprint_id: params[:scrum_sprint_id].to_i) if params[:scrum_sprint_id].present?
+      entries = entries.where(sprint_id: params[:sprint_id].to_i) if params[:sprint_id].present?
 
       if params[:sort].present? && params[:direction].present? && filter_values.include?(params[:direction]) &&
          filter_keys.include?(params[:sort])

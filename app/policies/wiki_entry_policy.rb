@@ -31,7 +31,7 @@ class WikiEntryPolicy < ApplicationPolicy
   end
 
   def is_sprint_assigner?
-    return false if wiki_entry.scrum_sprint_id.zero?
-    user.present? && wiki_entry.scrum_sprint.present? && wiki_entry.scrum_sprint.assignee_id == user.id
+    return false if wiki_entry.sprint_id.zero?
+    user.present? && wiki_entry.sprint.present? && wiki_entry.sprint.assignee_id == user.id
   end
 end

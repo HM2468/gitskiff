@@ -191,7 +191,7 @@ module Wikis
     def recent_edit_list
       files = TeamPolicy::Scope.new(current_user, @team).resolve_doc_nodes
       files = files.without_deleted
-      files = files.where(scrum_sprint_id: params[:scrum_sprint_id].to_i) if params[:scrum_sprint_id].present?
+      files = files.where(sprint_id: params[:sprint_id].to_i) if params[:sprint_id].present?
       files = filter_file_type(files, true)
       wiki_info_ids = files.join_wiki_infos.select('wiki_infos.id').collect(&:id)
       wiki_sorts = @team.wiki_sorts
@@ -296,7 +296,7 @@ module Wikis
     def files_sort_filter(files)
       filter_keys = %w[name size updated_at created_at creator_id public]
       filter_values = %w[asc desc]
-      files = files.where(scrum_sprint_id: params[:scrum_sprint_id].to_i) if params[:scrum_sprint_id].present?
+      files = files.where(sprint_id: params[:sprint_id].to_i) if params[:sprint_id].present?
       if params[:filter].present? && params[:filter][:name].present? && filter_values.include?(params[:filter][:type])
         if params[:filter][:name] == 'size'
           files = files.order("size #{params[:filter][:type]}")
