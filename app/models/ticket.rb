@@ -114,8 +114,6 @@ class Ticket < ActiveRecord::Base
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
   has_many :field_values, dependent: :destroy
 
-  before_validation :set_default_values
-
   before_destroy :check_action_other_than_the_creator, prepend: true
 
   after_commit :dispatch_automation_events
@@ -145,8 +143,10 @@ class Ticket < ActiveRecord::Base
   scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { category: 'progressing' }) }
   scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { category: %w[open progressing] }) }
   scope :not_in_team,         -> { where(team_id: 0) }
+  DEADLINE_FIELD_ID = 1
+
   scope :overdue_tickets, -> {
-    joins("INNER JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+    joins("INNER JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = #{DEADLINE_FIELD_ID}")
       .where("fv.value_dt < ?", Time.current)
   }
   scope :not_internal_repo, -> {
@@ -161,11 +161,11 @@ class Ticket < ActiveRecord::Base
   class << self
     def my_ticket_recycle_bid_ids(current_user)
       return [] if current_user.blank?
-      ids  = deleted.where(author_id: current_user.id).pluck(:id)
-      ids += deleted.where(assignee_id: current_user.id).pluck(:id)
-      ids += deleted.joins('INNER JOIN ticket_collaborators ON ticket_collaborators.ticket_id = tickets.id')
-                    .where(ticket_collaborators: { user_id: current_user.id }).pluck(:id)
-      ids.uniq
+      deleted
+        .joins('LEFT JOIN ticket_collaborators ON ticket_collaborators.ticket_id = tickets.id')
+        .where('tickets.author_id = :u OR tickets.assignee_id = :u OR ticket_collaborators.user_id = :u', u: current_user.id)
+        .pluck(:id)
+        .uniq
     end
 
     def ticket_url_attr_accessible
@@ -203,18 +203,17 @@ class Ticket < ActiveRecord::Base
 
       when_clauses  = ticket_ids.each_with_index.map { |id, i| " WHEN #{id} THEN #{(i + 1) * 20 + starting_sort.to_i}" }.join
       id_list       = ticket_ids.join(',')
-      ActiveRecord::Base.connection.call(
+      ActiveRecord::Base.connection.execute(
         "UPDATE \"tickets\" SET \"sort\" = CASE \"id\" #{when_clauses} END WHERE id IN (#{id_list})"
       )
     end
 
     def my_ticket_ids(current_user)
       return [] if current_user.blank?
-
-      ticket_ids  = where(author_id: current_user.id).pluck(:id)
-      ticket_ids += where(assignee_id: current_user.id).pluck(:id)
-      ticket_ids += joins(:ticket_collaborators).where(ticket_collaborators: { user_id: current_user.id }).pluck(:id)
-      ticket_ids.uniq
+      joins('LEFT JOIN ticket_collaborators ON ticket_collaborators.ticket_id = tickets.id')
+        .where('tickets.author_id = :u OR tickets.assignee_id = :u OR ticket_collaborators.user_id = :u', u: current_user.id)
+        .pluck(:id)
+        .uniq
     end
   end
 
@@ -247,14 +246,12 @@ class Ticket < ActiveRecord::Base
   end
 
   def expired?
-    deadline_fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_deadline' })
-    return false unless deadline_fv&.value_dt
-    deadline_fv.value_dt < Time.now
+    dt = field_value_for('cf_deadline')&.value_dt
+    dt.present? && dt < Time.current
   end
 
   def security_hole
-    fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_security_hole' })
-    fv&.value_bool || false
+    field_value_for('cf_security_hole')&.value_bool || false
   end
 
   def security_hole?
@@ -263,8 +260,8 @@ class Ticket < ActiveRecord::Base
 
   # Returns a compact string describing the current ticket state for activity events.
   def state_display_message
-    title = ticket_state.to_text
-    "system:#{ticket_state.is_system_state?}|#{ticket_state.icon}|#{ticket_state.color}|#{title}"
+    title = ticket_state.display_title
+    "system:#{ticket_state.is_system?}|#{ticket_state.icon}|#{ticket_state.color}|#{title}"
   end
 
   # ---------------------------------------------------------------------------
@@ -303,7 +300,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def soft_delete!(deleted_by_id)
-    update_column(:deleted_at, Time.current)
+    update_columns(deleted_at: Time.current, updated_by_id: deleted_by_id)
   end
 
   def recover!
@@ -360,7 +357,7 @@ class Ticket < ActiveRecord::Base
 
   def participant_ids
     ids = [ author_id ]
-    ids += collaborators.pluck(:user_id)
+    ids += ticket_collaborators.pluck(:user_id)
     ids.push(assignee_id) if assignee_id.present?
     ids
   end
@@ -426,8 +423,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def branch_name
-    fv = field_values.joins(:field).find_by(fields: { field_key: 'cf_branch' })
-    val = fv&.value_text
+    val = field_value_for('cf_branch')&.value_text
     val.present? ? val.split('/', 3)[2] : nil
   end
 
@@ -468,7 +464,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def has_system_field?(field_key)
-    category&.fields&.any? { |f| f.field_key == field_key && f.is_system? }
+    category&.fields&.exists?(field_key: field_key, is_system: true)
   end
 
   def cancel_assigned(user)
@@ -484,7 +480,7 @@ class Ticket < ActiveRecord::Base
     if Rails.cache.fetch(key)
       Rails.cache.incr(key)
     else
-      ex_at = (Date.today.to_time + day_num).to_i - Time.now.to_i
+      ex_at = (Date.today.to_time + day_num).to_i - Time.current.to_i
       Rails.cache.setex(key, ex_at, 1)
     end
   end
@@ -529,8 +525,8 @@ class Ticket < ActiveRecord::Base
 
   private
 
-  def set_default_values
-    # intentionally blank after removing migrated fields
+  def field_value_for(field_key)
+    field_values.joins(:field).find_by(fields: { field_key: field_key })
   end
 
   def check_action_other_than_the_creator
@@ -541,7 +537,9 @@ class Ticket < ActiveRecord::Base
   end
 
   def contain_action_other_than_the_creator?
-    false
+    ticket_collaborators.exists? ||
+      notes.where.not(author_id: author_id).exists? ||
+      (assignee_id.present? && assignee_id != 0 && assignee_id != author_id)
   end
 
 
@@ -589,8 +587,8 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def on_ticket_before_save
-    self.title       = title.is_a?(String) ? title[0..191] : title
-    self.description = description.is_a?(String) ? description[0..65535] : description
+    self.title       = title.is_a?(String) ? title.first(191) : title
+    self.description = description.is_a?(String) ? description.first(65535) : description
 
     self.priority_id ||= 0
 
@@ -632,7 +630,7 @@ class Ticket < ActiveRecord::Base
     invalidate_count_caches
 
     UserStatistic.ticket_statistics_add(self, :create)
-    TicketStatistics.add_statistics(self, "-#{state}")
+    TicketStatistics.add_statistics(self, "-#{ticket_state&.category}")
 
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
@@ -647,7 +645,7 @@ class Ticket < ActiveRecord::Base
 
     notes.update_all(repo_id:) if repo_id_changed?
 
-    handle_state_change if state_changed?
+    handle_state_change if state_id_changed?
 
     if link_children.present?
       # link_children handling delegated to subclasses if needed
@@ -681,8 +679,7 @@ class Ticket < ActiveRecord::Base
       )
     end
 
-    is_new = changes.keys.include?('id') && changes['id'].first.blank?
-    add_attachments(attachment_ids) if is_new && attachment_ids.present?
+    add_attachments(attachment_ids) if previous_new_record? && attachment_ids.present?
 
     if label_ids.is_a?(Array)
       sync_label_ids
@@ -721,12 +718,12 @@ class Ticket < ActiveRecord::Base
       WebHook.execute(:ticket_hooks, self, action: 'open') unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
-      if previous_changes.has_key?(:state_id)
+      if previous_changes.has_key?('state_id')
         Notification::DispatchJob.perform_later(:ticket, gen_params.(:state_change)) unless bulk_operate
         WebHook.execute(:ticket_hooks, self, action: 'state_change')
       end
 
-      if previous_changes.has_key?(:assignee_id)
+      if previous_changes.has_key?('assignee_id')
         prev_id, curr_id = previous_changes[:assignee_id]
         Notification::DispatchJob.perform_later(:ticket, gen_params.(:assign, curr_id)) unless bulk_operate
         if curr_id.to_i.zero?
@@ -765,12 +762,16 @@ class Ticket < ActiveRecord::Base
                              .where(ticket_states: { category: %w[open progressing] })
     return if open_descendants.empty?
 
-    # Group by category_id so each category needs only one UPDATE instead of one per ticket.
-    open_descendants.group_by(&:category_id).each do |cat_id, tickets|
-      closed_state_id = TicketCategory.find_by(id: cat_id)&.first_closed_state_id
+    cat_ids      = open_descendants.map(&:category_id).uniq
+    category_map = TicketCategory.where(id: cat_ids)
+                                 .includes(:category_state_refs)
+                                 .index_by(&:id)
+
+    open_descendants.group_by(&:category_id).each do |cat_id, desc_tickets|
+      closed_state_id = category_map[cat_id]&.closed_state_ids&.first
       next if closed_state_id.nil?
 
-      Ticket.where(id: tickets.map(&:id)).update_all(
+      Ticket.where(id: desc_tickets.map(&:id)).update_all(
         state_id: closed_state_id,
         updated_by_id: updated_by_id
       )
