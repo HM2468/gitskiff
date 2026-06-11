@@ -1006,7 +1006,7 @@ zh-CN:
     trivial: "极低"
     minor: "低"
     major: "高"
-    critical: "紧急"
+    critical: "严重"
     p0: "P0"
     p1: "P1"
     p2: "P2"
