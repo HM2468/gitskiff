@@ -17,7 +17,7 @@ module OperateLogs::PullRequestHelper
         'fa-check-circle icon'
     when OperateLog::PUSH_CODE, OperateLog::FORCE_PUSH_CODE
         'arrow circle up icon'
-    when OperateLog::LABEL, OperateLog::UNLABEL, TicketOperateLog::STATE_TYPE[:add_label], TicketOperateLog::STATE_TYPE[:remove_label]
+    when OperateLog::ADD_LABEL, OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:add_label], TicketOperateLog::STATE_TYPE[:remove_label]
         'tag icon'
     when OperateLog::CHANGE_DRAFT, OperateLog::CANCEL_DRAFT
         is_ent_call ? 'gitskiff-icon ic_draft' : 'icon iconfont icon-ic_draft'
@@ -146,9 +146,9 @@ module OperateLogs::PullRequestHelper
     when OperateLog::RESET_API_REVIEW_RESULT
       user_link = build_user_link.call
       reset_content('apireview', log, user, user_link)
-    when OperateLog::LABEL, TicketOperateLog::STATE_TYPE[:add_label]
+    when OperateLog::ADD_LABEL, TicketOperateLog::STATE_TYPE[:add_label]
       "#{new_operate_log_t(:add_label, change_text: labels_html(log.after_change))}"
-    when OperateLog::UNLABEL, TicketOperateLog::STATE_TYPE[:remove_label]
+    when OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:remove_label]
       "#{new_operate_log_t(:remove_label, change_text: labels_html(log.after_change))}"
     when TicketOperateLog::STATE_TYPE[:setting_priority]
       options = {
