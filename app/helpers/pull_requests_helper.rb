@@ -299,7 +299,6 @@ module PullRequestsHelper
     arr = []
     arr <<  t('pull_request.unchecked') if pr.need_check?
     arr <<  t('pull_request.not_tested') if pr.need_test?
-    arr <<  t('pull_request.api_unreviewed') if pr.need_api_review?
     arr
   end
 
@@ -307,7 +306,6 @@ module PullRequestsHelper
     arr = []
     arr << t('pull_request.pull_request_need_review', num: pull_request.pr_assign_num) if pull_request.pr_assign_num > 0
     arr << t('pull_request.pull_request_need_test', num: pull_request.pr_test_num) if pull_request.pr_test_num > 0
-    arr << t('pull_request.pull_request_need_api_review', num: pull_request.pr_api_review_num) if pull_request.pr_api_review_num > 0
 
     "#{t('pull_request.pull_request_can_merge_after_approve')}#{arr.join(t('pull_request.pull_request_can_merger_with'))}#{t('pull_request.pull_request_can_merge_after_review')}"
   end

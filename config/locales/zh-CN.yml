@@ -418,7 +418,6 @@ zh-CN:
         no_read_permission: 您没有该 Pull Request 的读取权限。
         no_push_permission: 您没有该仓库的推送权限。
         reviewers_required: 必须选择审核人。
-        api_reviewers_required: 必须选择 API 审核人。
         no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
         no_diff: "%{target} 与 %{source} 之间没有差异。"
         too_many_blocks: "Pull Request 依赖数不能超过 %{max} 个。"

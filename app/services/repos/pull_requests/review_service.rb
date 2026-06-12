@@ -2,7 +2,7 @@
 
 module Repos
   module PullRequests
-    # Handles reviewer / API-reviewer accept, reject, neutral, and reset actions.
+    # Handles reviewer accept, reject, neutral, and reset actions.
     #
     # Extracted from the legacy PullRequestsService; the accept/reject/reset logic
     # is grouped here so it can be tested and extended without touching filter concerns.
@@ -21,10 +21,8 @@ module Repos
 
       # ---------- accept ----------
 
-      %w[check api_review].each do |action|
-        define_method(:"accept_#{action}") do |force_accept: false|
-          run_accept(action, force_accept:)
-        end
+      def accept_check(force_accept: false)
+        run_accept('check', force_accept:)
       end
 
       # ---------- reject ----------
@@ -40,12 +38,6 @@ module Repos
       end
 
       # ---------- reset ----------
-
-      %w[api_review].each do |action|
-        define_method(:"reset_#{action}") do |target_id: nil|
-          run_reset(action, target_id:)
-        end
-      end
 
       def reset_check(target_id: nil)
         label = action_label('check')
@@ -82,7 +74,7 @@ module Repos
           return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label))
         end
 
-        if action == 'check' && force_accept && assign&.rejected?
+        if force_accept && assign&.rejected?
           return failure_response(I18n.t('repos.pull_requests.review.cannot_force_rejected', action: label))
         end
 
@@ -97,7 +89,7 @@ module Repos
 
         if can_admin
           _, add_method, pass_method, log_type = role_methods_for(action)
-          unless @pull_request.send(:"is_pending_#{action == 'check' ? 'assignee' : 'api_reviewer'}?", current_user)
+          unless @pull_request.is_pending_assignee?(current_user)
             assign = @pull_request.send(add_method, current_user.id)
             if @pull_request.errors.present?
               return failure_response(I18n.t('repos.pull_requests.review.accept_failed',
@@ -162,10 +154,7 @@ module Repos
 
         if assign.approved?
           @pull_request.send(:"reset_#{action}_result", current_user)
-          min = case action
-                when 'test'       then @pull_request.pr_test_num
-                when 'api_review' then @pull_request.pr_api_review_num
-                end
+          min = @pull_request.pr_test_num
           @pull_request.send(:"re_#{action}") if assigns.accepts.count < min
           success_response_with_states(I18n.t('repos.pull_requests.review.reset_success', action: label))
         else
@@ -174,31 +163,23 @@ module Repos
       end
 
       def assigns_for(action)
-        case action
-        when 'check'      then @pull_request.assigns.assigners
-        when 'api_review' then @pull_request.assigns.api_reviewers
-        end
+        @pull_request.assigns.assigners
       end
 
-      def action_label(action)
-        { 'check' => 'Reviewer', 'api_review' => 'API Review' }.fetch(action, 'Reviewer')
+      def action_label(_action)
+        'Reviewer'
       end
 
-      def poll_method_for(action)
-        { 'check' => 'check_assign_poll?', 'api_review' => 'check_api_review_poll?' }.fetch(action)
+      def poll_method_for(_action)
+        'check_assign_poll?'
       end
 
-      def role_methods_for(action)
-        case action
-        when 'check'      then [ 'is_pending_assignee?',     'add_assigner',     'check_pass',      :force_check_pass ]
-        when 'api_review' then [ 'is_pending_api_reviewer?', 'add_api_reviewer', 'api_review_pass', :force_api_review_pass ]
-        end
+      def role_methods_for(_action)
+        [ 'is_pending_assignee?', 'add_assigner', 'check_pass', :force_check_pass ]
       end
 
       def success_response(msg)
-        { status: true, message: msg,
-          check_state: @pull_request.check_state,
-          api_review_state: @pull_request.api_review_state }
+        { status: true, message: msg, check_state: @pull_request.check_state }
       end
 
       alias success_response_with_states success_response

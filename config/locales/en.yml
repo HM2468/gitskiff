@@ -417,7 +417,6 @@ en:
         no_read_permission: You do not have read permission on this pull request.
         no_push_permission: You do not have push permission on this repository.
         reviewers_required: Reviewers must be selected for this pull request.
-        api_reviewers_required: API reviewers must be selected for this pull request.
         no_fork_relation: The source and target repositories have no fork relationship.
         no_diff: "No differences between %{target} and %{source}."
         too_many_blocks: "Pull Request dependencies cannot exceed %{max}."

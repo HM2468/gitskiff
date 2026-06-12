@@ -1,7 +1,7 @@
 module OperateLogs::PullRequestHelper
   def pr_operate_log_icon_helper(log, is_ent_call = false)
     case log.state_type
-    when OperateLog::SET_ASSIGNEE, OperateLog::SET_TESTER, OperateLog::SET_API_REVIEWER, OperateLog::SET_CODEOWNER, OperateLog::SET_CODEOWNER_WITH_ASSIGN
+    when OperateLog::SET_ASSIGNEE, OperateLog::SET_TESTER, OperateLog::SET_CODEOWNER, OperateLog::SET_CODEOWNER_WITH_ASSIGN
         'add user icon'
     when OperateLog::UNSET_ASSIGNEE, OperateLog::UNSET_TESTER, OperateLog::UNSET_CODEOWNER
         'remove user icon'
@@ -11,7 +11,7 @@ module OperateLogs::PullRequestHelper
         'fa-code-fork icon'
     when OperateLog::CLOSED_PR
         'remove icon'
-    when OperateLog::CHECK_PASS, OperateLog::FORCE_CHECK_PASS, OperateLog::API_REVIEW_PASS, OperateLog::FORCE_API_REVIEW_PASS, OperateLog::CHECK_OVER
+    when OperateLog::CHECK_PASS, OperateLog::FORCE_CHECK_PASS, OperateLog::CHECK_OVER
         'fa-calendar-check-o icon'
     when OperateLog::TEST_PASS, OperateLog::FORCE_TEST_PASS
         'fa-check-circle icon'
@@ -68,12 +68,6 @@ module OperateLogs::PullRequestHelper
     when OperateLog::UNSET_TESTER
       user_link = build_user_link.call
       ('Unassigned tester %{user_link}' % { user_link: })
-    when OperateLog::SET_API_REVIEWER
-      user_link = build_user_link.call
-      ('Assigned API reviewer %{user_link}' % { user_link: })
-    when OperateLog::UNSET_API_REVIEWER
-      user_link = build_user_link.call
-      ('Unassigned API reviewer %{user_link}' % { user_link: })
     when OperateLog::SET_CODEOWNER_WITH_ASSIGN
       user_link = build_user_link.call
       ('Assigned %{user_link} for review' % { user_link: })
@@ -113,10 +107,6 @@ module OperateLogs::PullRequestHelper
       pass_content('Complete Testing')
     when OperateLog::FORCE_TEST_PASS
       pass_content('Complete Testing (all)')
-    when OperateLog::API_REVIEW_PASS
-      pass_content('API approval')
-    when OperateLog::FORCE_API_REVIEW_PASS
-      pass_content('All approved via API')
     when OperateLog::CHANGE_DRAFT
       pass_content('Set as draft')
     when OperateLog::CANCEL_DRAFT
@@ -143,9 +133,6 @@ module OperateLogs::PullRequestHelper
     when OperateLog::RESET_TEST_RESULT
       user_link = build_user_link.call
       reset_content('test', log, user, user_link)
-    when OperateLog::RESET_API_REVIEW_RESULT
-      user_link = build_user_link.call
-      reset_content('apireview', log, user, user_link)
     when OperateLog::ADD_LABEL, TicketOperateLog::STATE_TYPE[:add_label]
       "#{new_operate_log_t(:add_label, change_text: labels_html(log.after_change))}"
     when OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:remove_label]

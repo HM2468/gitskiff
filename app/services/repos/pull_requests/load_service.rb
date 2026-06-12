@@ -23,7 +23,7 @@ module Repos
                         else pull_requests
                         end
 
-        pull_requests = pull_requests.filter_assigns(pull_requests, assignee: params[:assignee_id], api_reviewer: params[:api_reviewer_id])
+        pull_requests = pull_requests.filter_assigns(pull_requests, assignee: params[:assignee_id])
 
         pull_requests = pull_requests.cared(current_user) if params[:scope] == 'my-pulls'
 

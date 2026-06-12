@@ -70,8 +70,7 @@ module Repos
       end
 
       def valid_for_create?
-        errors.add(:assignee_id,   I18n.t('repos.pull_requests.errors.reviewers_required'))  if pull_request.need_check? && params[:assignee_id].blank?
-        errors.add(:api_reviewer_id, I18n.t('repos.pull_requests.errors.api_reviewers_required')) if pull_request.need_api_review? && params[:api_reviewer_id].blank?
+        errors.add(:assignee_id, I18n.t('repos.pull_requests.errors.reviewers_required')) if pull_request.need_check? && params[:assignee_id].blank?
         errors.add(:source_repo,   I18n.t('repos.pull_requests.errors.no_fork_relation')) unless source_repo.can_pull?(target_repo)
         errors.empty?
       end
@@ -88,38 +87,28 @@ module Repos
       end
 
       def setup_assigns
-        assigner_ids     = params[:assignee_id].to_s.split(',').map(&:to_i)
-        api_reviewer_ids = params[:api_reviewer_id].to_s.split(',').map(&:to_i)
-
         assigners_map = default_assigns.assigners.index_by(&:user_id)
+        assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
+        score_for     = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrAssign::DEFAULT_SCORE }
 
-        assigner_ids     = assigners_map.keys                             unless can_choose_assigners?
-        api_reviewer_ids = default_assigns.api_reviewers.pluck(:user_id) unless can_choose_api_reviewers?
-
-        score_for = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrAssign::DEFAULT_SCORE }
-
-        assigner_ids.uniq.each     { |uid| pull_request.add_assigner(uid, score: score_for.(uid)) }
-        api_reviewer_ids.uniq.each { |uid| pull_request.add_api_reviewer(uid) }
+        assigner_ids.uniq.each { |uid| pull_request.add_assigner(uid, score: score_for.(uid)) }
         pull_request.assigns.find_or_create_by(assign_type: 'create', user_id: current_user.id)
       end
 
       def apply_assign_numbers
         snapshot = {
-          review_strategy:  review_rule.strategy,
-          review_score:     review_rule.score? ? review_rule.review_condition : 0,
-          pr_assign_num:    review_rule.num? ? review_rule.review_condition : 0,
-          pr_test_num:      0,
-          pr_api_review_num: review_rule.api_review_condition
+          review_strategy: review_rule.strategy,
+          review_score:    review_rule.score? ? review_rule.review_condition : 0,
+          pr_assign_num:   review_rule.num?   ? review_rule.review_condition : 0,
+          pr_test_num:     0
         }
-        snapshot[:pr_assign_num]     = params[:pr_assign_num].to_i     if can_choose_assigners?
-        snapshot[:pr_api_review_num] = params[:pr_api_review_num].to_i if can_choose_api_reviewers?
+        snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
       end
 
       def sync_assign_counts
-        pull_request.sync_update_assign_num(force: false)     if pull_request.pr_assign_num > 0
-        pull_request.sync_update_assign_score(force: false)   if pull_request.review_score > 0
-        pull_request.sync_update_api_review_num(force: false) if pull_request.pr_api_review_num > 0
+        pull_request.sync_update_assign_num(force: false)   if pull_request.pr_assign_num > 0
+        pull_request.sync_update_assign_score(force: false) if pull_request.review_score > 0
       end
 
       def attach_code_owners
@@ -170,8 +159,7 @@ module Repos
         @review_rule ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
       end
 
-      def can_choose_assigners?     = default_assigns.assigners.count.zero?
-      def can_choose_api_reviewers? = default_assigns.api_reviewers.count.zero?
+      def can_choose_assigners? = default_assigns.assigners.count.zero?
 
       def normalise_label_ids(val)
         val.is_a?(Array) ? val : val.split(',')

@@ -4,38 +4,35 @@
 #
 # Table name: pull_requests(Pull requests)
 #
-#  id                :integer          not null, primary key
-#  api_review_state  :integer          default("api_review_off")
-#  bits              :integer          default(8), not null
-#  category          :integer          default(0), not null
-#  check_state       :integer
-#  closed_at         :datetime
-#  iid               :integer
-#  merge_commit_sha  :string(191)
-#  merge_status      :string(191)
-#  noteable_count    :integer          default(0)
-#  pr_api_review_num :integer          default(0)
-#  pr_assign_num     :integer          default(0), not null
-#  pr_test_num       :integer          default(0), not null
-#  priority          :integer          default(0)
-#  review_score      :integer          default(0), not null
-#  review_strategy   :string(191)      default("num"), not null
-#  source_branch     :string(255)      not null
-#  source_repo       :integer          not null
-#  state             :string(191)
-#  state_int         :integer
-#  target_branch     :string(255)      not null
-#  test_state        :integer
-#  title             :string(191)
-#  created_at        :datetime
-#  updated_at        :datetime
-#  api_reviewer_id   :integer
-#  assignee_id       :integer          default(0)
-#  author_id         :integer
-#  repo_id           :integer          not null
-#  revert_id         :integer          default(0), not null
-#  team_id           :integer          default(0), not null
-#  updated_by_id     :integer
+#  id               :integer          not null, primary key
+#  bits             :integer          default(8), not null
+#  category         :integer          default(0), not null
+#  check_state      :integer
+#  closed_at        :datetime
+#  iid              :integer
+#  merge_commit_sha :string(191)
+#  merge_status     :string(191)
+#  noteable_count   :integer          default(0)
+#  pr_assign_num    :integer          default(0), not null
+#  pr_test_num      :integer          default(0), not null
+#  priority         :integer          default(0)
+#  review_score     :integer          default(0), not null
+#  review_strategy  :string(191)      default("num"), not null
+#  source_branch    :string(255)      not null
+#  source_repo      :integer          not null
+#  state            :string(191)
+#  state_int        :integer
+#  target_branch    :string(255)      not null
+#  test_state       :integer
+#  title            :string(191)
+#  created_at       :datetime
+#  updated_at       :datetime
+#  assignee_id      :integer          default(0)
+#  author_id        :integer
+#  repo_id          :integer          not null
+#  revert_id        :integer          default(0), not null
+#  team_id          :integer          default(0), not null
+#  updated_by_id    :integer
 #
 # Indexes
 #
@@ -107,8 +104,7 @@ class PullRequest < ActiveRecord::Base
                   2 ** 2 => :prune_branch,
                   2 ** 3 => :close_related_ticket,
                   2 ** 4 => :ref_pr_exists,
-                  2 ** 5 => :default_none_reviewer,
-2 ** 7 => :default_none_api_reviewer
+                  2 ** 5 => :default_none_reviewer
 
   # ---------------------------------------------------------------------------
   # Virtual attributes
@@ -133,8 +129,7 @@ class PullRequest < ActiveRecord::Base
 
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
 
-  has_many :api_reviewers, -> { where(pr_assigns: { assign_type: 'api_review' }) }, through: :assigns, source: :user
-  has_many :assign_users,  -> { where(pr_assigns: { assign_type: 'assign' }) },     through: :assigns, source: :user
+  has_many :assign_users, -> { where(pr_assigns: { assign_type: 'assign' }) }, through: :assigns, source: :user
 
   has_many :task_assignments,     as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks,
@@ -248,22 +243,6 @@ class PullRequest < ActiveRecord::Base
     end
   end
 
-  enum :api_review_state, { api_review_off: NO_NEED_STATE, api_review_pending: NEED_STATE, api_review_approved: PASS_STATE }, prefix: :api_review_state
-
-  aasm :api_review_state, column: :api_review_state, enum: true, whiny_transitions: false do
-    state :api_review_off, initial: true
-    state :api_review_pending
-    state :api_review_approved
-
-    event :api_review_pass do
-      transitions from: :api_review_pending, to: :api_review_approved
-    end
-
-    event :re_api_review, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :api_review, actor: author_id, target_id: id) } do
-      transitions from: :api_review_approved, to: :api_review_pending
-    end
-  end
-
   # ---------------------------------------------------------------------------
   # Validations
   # ---------------------------------------------------------------------------
@@ -275,7 +254,6 @@ class PullRequest < ActiveRecord::Base
   validate  :no_duplicate_pr
   validate  :assignee_id_validate
   validate  :check_state_validate
-  validate  :api_review_state_validate
 
   # ---------------------------------------------------------------------------
   # Scopes
@@ -299,8 +277,7 @@ class PullRequest < ActiveRecord::Base
   scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign' ]).uniq }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
-  scope :with_check_state,      ->(*s) { where(check_state:      s.flatten.map { |v| check_states[v.to_s] }) }
-  scope :with_api_review_state, ->(*s) { where(api_review_state: s.flatten.map { |v| api_review_states[v.to_s] }) }
+  scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
 
   scope :with_public, -> {
     joins('INNER JOIN repos as proj ON proj.id = "pull_requests".repo_id')
@@ -314,28 +291,14 @@ class PullRequest < ActiveRecord::Base
     joins(:repo).where("\"repos\".visibility IN ('public', 'internal') AND repos.parent_id > -1")
   }
 
-  scope :filter_assigns, ->(pull_requests, assignee: nil, api_reviewer: nil) do
-    next unless assignee.present? || api_reviewer.present?
+  scope :filter_assigns, ->(pull_requests, assignee: nil) do
+    next unless assignee.present?
 
     all_ids = pull_requests.pluck(:id)
-    result  = nil
-    intersect = ->(ids) { result = result ? result & ids : ids }
-
-    if assignee.present?
-      opts = { assign_type: 'assign' }
-      opts[:user_id] = assignee if assignee.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
-      intersect.call(assignee.to_i == 0 ? all_ids - ids : ids)
-    end
-
-    if api_reviewer.present?
-      opts = { assign_type: 'api_review' }
-      opts[:user_id] = api_reviewer if api_reviewer.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
-      intersect.call(api_reviewer.to_i == 0 ? all_ids - ids : ids)
-    end
-
-    where(id: result || [])
+    opts = { assign_type: 'assign' }
+    opts[:user_id] = assignee if assignee.to_i != 0
+    ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
+    where(id: assignee.to_i == 0 ? all_ids - ids : ids)
   end
 
   # ---------------------------------------------------------------------------
@@ -455,7 +418,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def need_some_review?
-    need_check? || need_api_review?
+    need_check?
   end
 
   def review?
@@ -695,8 +658,7 @@ class PullRequest < ActiveRecord::Base
     elsif [ OperateLog::PUSH, OperateLog::FORCE_PUSH,
             OperateLog::REOPENED_ACTION, OperateLog::CHANGE_TARGET_BRANCH_STR ].include?(type)
       resets = []
-      resets << 'uncheck'     if PullRequest.check_states[check_state]           == PASS_STATE
-      resets << 'unapireview' if PullRequest.api_review_states[api_review_state] == PASS_STATE
+      resets << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
       comment = resets.join('_')
     elsif type == OperateLog::MERGED_ACTION
       comment = merge_by_things

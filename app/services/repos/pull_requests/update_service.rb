@@ -12,7 +12,7 @@ module Repos
       PERMITTED_PARAMS = %i[
         title body label_names priority state_event
         prune_branch close_related_ticket
-        pr_assign_num pr_api_review_num review_score
+        pr_assign_num review_score
       ].freeze
 
       def call(pull_request)
@@ -28,11 +28,7 @@ module Repos
         PullRequest.transaction do
           pull_request.updated_by_id = current_user.id
           update_assignees(pull_request)
-          update_api_reviewers(pull_request)
-          attrs.merge!(
-            check_state:      pull_request.current_check_state,
-            api_review_state: pull_request.current_api_review_state
-          )
+          attrs[:check_state] = pull_request.current_check_state
 
           if params.key?('ref_pull_request_numbers') && update_blocking_prs(pull_request) == :limit_exceeded
             return error(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))
@@ -59,9 +55,8 @@ module Repos
         attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
         # Merged PRs can only update cosmetic fields.
         attrs = attrs.slice(:title, :body, :label_ids, :label_names, :priority) if pull_request.merged?
-        attrs.delete(:pr_assign_num)     unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
-        attrs.delete(:review_score)      unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
-        attrs.delete(:pr_api_review_num) unless current_user.can_change_pr_api_reviewer?(pull_request)
+        attrs.delete(:pr_assign_num) unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
+        attrs.delete(:review_score)  unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs
       end
@@ -114,8 +109,7 @@ module Repos
           review_strategy:  rule.strategy,
           review_score:     rule.score? ? rule.review_condition : PrAssign::DEFAULT_SCORE,
           pr_assign_num:    rule.num?   ? rule.review_condition : PrAssign::DEFAULT_SCORE,
-          pr_test_num:      0,
-          pr_api_review_num: rule.api_review_condition
+          pr_test_num: 0
         )
       end
 
@@ -130,13 +124,6 @@ module Repos
         pull_request.sync_update_assign_score if pull_request.score_strategy?
       end
 
-      def update_api_reviewers(pull_request)
-        return if params[:api_reviewer_id].nil?
-        return unless current_user.can_change_pr_api_reviewer?(pull_request)
-
-        pull_request.update_api_reviewer(params[:api_reviewer_id].to_s.split(',').map(&:to_i))
-        pull_request.sync_update_api_review_num
-      end
 
       def update_related_tickets(pull_request)
         ticket_ids = params[:related_ticket_id].to_s.split(',')

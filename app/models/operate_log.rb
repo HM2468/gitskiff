@@ -110,11 +110,6 @@ class OperateLog < ActiveRecord::Base
   FORCE_PUSH_CODE         = 413
   RESET_ASSIGN_RESULT     = 414
   RESET_TEST_RESULT       = 415
-  SET_API_REVIEWER        = 416
-  UNSET_API_REVIEWER      = 417
-  API_REVIEW_PASS         = 418
-  FORCE_API_REVIEW_PASS   = 419
-  RESET_API_REVIEW_RESULT = 420
   LINK_TICKET             = 421
   UNLINK_TICKET           = 422
   REVIEW_RECHECK          = 423
@@ -159,9 +154,6 @@ class OperateLog < ActiveRecord::Base
     FORCE_CHECK_PASS => 'force_check_pass', FORCE_TEST_PASS => 'force_test_pass',
     FORCE_PUSH_CODE => 'force_push_code',
     RESET_ASSIGN_RESULT => 'reset_assign_result', RESET_TEST_RESULT => 'reset_test_result',
-    SET_API_REVIEWER => 'set_api_reviewer', UNSET_API_REVIEWER => 'unset_api_reviewer',
-    API_REVIEW_PASS => 'api_review_pass', FORCE_API_REVIEW_PASS => 'force_api_review_pass',
-    RESET_API_REVIEW_RESULT => 'reset_api_review_result',
     LINK_TICKET => 'link_ticket', UNLINK_TICKET => 'unlink_ticket',
     REVIEW_RECHECK => 'review_recheck',
     SET_CODEOWNER => 'set_codeowner', UNSET_CODEOWNER => 'unset_codeowner',

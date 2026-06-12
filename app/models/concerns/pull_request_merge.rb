@@ -27,7 +27,7 @@ module PullRequestMerge
 
   def can_merge_check?(opts = {})
     draft_status = opts[:include_draft] ? !draft : true
-    already_check? && already_test? && already_api_review? && draft_status && pr_blocks_merged?
+    already_check? && already_test? && draft_status && pr_blocks_merged?
   end
 
   def can_merge?(opts = {})

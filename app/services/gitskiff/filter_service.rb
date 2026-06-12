@@ -114,12 +114,8 @@ module Gitskiff
     end
 
     def pull_request_filter(pull_requests)
-      if params.values_at('assignee_id', 'api_reviewer_id').any?(&:present?)
-        pull_requests = pull_requests.filter_assigns(
-          pull_requests,
-          assignee: params[:assignee_id],
-          api_reviewer: params[:api_reviewer_id]
-        )
+      if params[:assignee_id].present?
+        pull_requests = pull_requests.filter_assigns(pull_requests, assignee: params[:assignee_id])
       end
 
       pull_requests = pull_requests.cared(@current_user) if params[:scope] == 'my-pulls'
