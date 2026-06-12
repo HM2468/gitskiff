@@ -25,7 +25,7 @@
 #  creator_id                                                          :integer          default(0)
 #  parent_id                                                           :integer          default(0), not null
 #  repo_id                                                             :integer          default(0)
-#  sprint_id                                                     :integer          default(0), not null
+#  scrum_sprint_id                                                     :integer          default(0), not null
 #  target_id(polymorphic FK to entry_type record)                      :integer          default(0), not null
 #  team_id                                                             :integer          default(0), not null
 #
@@ -33,7 +33,7 @@
 #
 #  index_wiki_entries_on_entry_type_and_target_id              (entry_type,target_id)
 #  index_wiki_entries_on_team_id_and_entry_type_and_target_id  (team_id,entry_type,target_id)
-#  index_wiki_entries_on_team_id_and_sprint_id           (team_id,sprint_id)
+#  index_wiki_entries_on_team_id_and_scrum_sprint_id           (team_id,scrum_sprint_id)
 #
 class WikiEntry < ActiveRecord::Base
   # ── constants (mirrors DocNode) ───────────────────────────────────────────────
