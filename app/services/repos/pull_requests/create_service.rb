@@ -14,7 +14,7 @@ module Repos
       include PullRequestsHelper
 
       PERMITTED_PARAMS = %i[
-        target_branch source_branch title body milestone_id label_names
+        target_branch source_branch title body label_names
         priority prune_branch close_related_ticket draft
       ].freeze
 

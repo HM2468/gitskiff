@@ -54,7 +54,6 @@ module Repos
           result = apply_assignee(result)
           result = apply_mention(result)
           result = apply_tester(result)
-          result = apply_milestone(result)
           result = apply_sort(result)
           result
         end
@@ -93,7 +92,6 @@ module Repos
         def filter_by_assignee   = update_result { apply_assignee(@pull_requests) }
         def filter_by_mention    = update_result { apply_mention(@pull_requests) }
         def filter_by_tester     = update_result { apply_tester(@pull_requests) }
-        def filter_by_milestone  = update_result { apply_milestone(@pull_requests) }
         def filter_by_sort       = update_result { apply_sort(@pull_requests) }
 
         private
@@ -169,10 +167,6 @@ module Repos
 
           @params_can_cached = false
           scope.tested_by(@opts[:tester_id])
-        end
-
-        def apply_milestone(scope)
-          @opts[:milestone_id].present? ? scope.where(milestone_id: @opts[:milestone_id]) : scope
         end
 
         def apply_sort(scope)

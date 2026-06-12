@@ -81,8 +81,6 @@ class Team < Namespace
 
   has_many :hooks, class_name: 'TeamHook', dependent: :delete_all
   has_many :hook_services, -> { where({ service: true }) }, class_name: 'WebHook'
-  has_many :milestones, dependent: :destroy
-
   has_many :pull_requests
   has_many :kanbans
   has_many :kanban_columns
@@ -473,16 +471,6 @@ class Team < Namespace
     end
   end
 
-  def milestones_by_user(current_user)
-    repo_ids = ::Teams::BaseService.new(self, current_user).user_filter_repo_ids
-    return milestones if repo_ids.nil?
-
-    milestones.joins('left join "repo_milestone_refs" on "milestones".id = "repo_milestone_refs".milestone_id')
-      .where("\"milestones\".author_id = :uid or \"milestones\".assignee_id = :uid or
-              \"repo_milestone_refs\".repo_id in (:repo_ids) or \"repo_milestone_refs\".repo_id is null",
-             uid: current_user.id, repo_ids:)
-      .uniq.active
-  end
 
   def repos_by_user(current_user)
     ::Teams::BaseService.new(self, current_user).user_filter_repos

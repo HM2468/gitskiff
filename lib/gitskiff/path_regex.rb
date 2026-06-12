@@ -157,7 +157,6 @@ module Gitskiff
       watchers
       stargazers
       user_abilities
-      milestone_branch_member
       tree
       blob
       commits
@@ -287,7 +286,6 @@ module Gitskiff
       services
       team
       members_info
-      milestones
       labels
       attach_files
       team_members

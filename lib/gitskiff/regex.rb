@@ -129,7 +129,7 @@ module Gitskiff
     end
 
     def contribution_raw_regx
-      /pid:(?<p_id>\d+).+:action:(?<action>\d+):(?<target_type>Ticket|PullRequest|Commit|Milestone):(?<target_id>[^:\s]+)(:ref:(?<ref>[^:\s]+))?/i
+      /pid:(?<p_id>\d+).+:action:(?<action>\d+):(?<target_type>Ticket|PullRequest|Commit):(?<target_id>[^:\s]+)(:ref:(?<ref>[^:\s]+))?/i
     end
 
     def contribution_statistic_team_regx(commit_id)

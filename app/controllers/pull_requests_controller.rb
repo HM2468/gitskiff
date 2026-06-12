@@ -52,7 +52,7 @@ class PullRequestsController < ApplicationController
     counts = RepoPrStatistic.counts_by_pr_state(scope)
 
     @prs          = scope.distinct
-                         .includes(:author, :labels, :milestone, :repo)
+                         .includes(:author, :labels, :repo)
                          .page(params[:page]).per(HTML_PER_PAGE)
     @open_count   = counts[:opened_count]
     @merged_count = counts[:merged_count]
@@ -82,7 +82,7 @@ class PullRequestsController < ApplicationController
   end
 
   def index_params
-    params.permit(:state, :author_id, :assignee_id, :milestone_id,
+    params.permit(:state, :author_id, :assignee_id,
                   :label_ids, :single_label_id, :search, :sort, :direction,
                   :page, :per_page)
   end

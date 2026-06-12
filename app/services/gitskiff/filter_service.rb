@@ -19,19 +19,15 @@ module Gitskiff
     end
 
     def apply_filter(items, type)
-      if type != 'milestone'
-        items = items.where(repo_id: params[:repo_id]) if params[:repo_id].present?
-        items = items.where(team_id: params[:team_id]) if params[:team_id].present?
-        items = items.search(params[:search]) if params[:search].present?
-        items = items.where(author_id: params[:author_id]) if params[:author_id].present?
-      end
+      items = items.where(repo_id: params[:repo_id]) if params[:repo_id].present?
+      items = items.where(team_id: params[:team_id]) if params[:team_id].present?
+      items = items.search(params[:search]) if params[:search].present?
+      items = items.where(author_id: params[:author_id]) if params[:author_id].present?
 
       if type == 'ticket'
         tickets_filter(items)
       elsif type == 'pull_request'
         pull_request_filter(items)
-      elsif type == 'milestone'
-        milestone_filter(items)
       end
     end
 
@@ -112,14 +108,6 @@ module Gitskiff
 
       tickets = tickets.fuzzy_search(params[:search]) if params[:search].present?
 
-      if params[:milestone_id].present?
-        tickets = if 'active' == params[:milestone_id] && @team
-                   tickets.where(milestone_id: @team.milestones.active.pluck(:id))
-                  else
-                   tickets.where(milestone_id: params[:milestone_id])
-                  end
-      end
-
       tickets = tickets.where(root_id: params[:root_id]) if params[:root_id].present?
 
       ticket_sort(tickets, params[:sort])
@@ -149,8 +137,6 @@ module Gitskiff
         label_ids += params[:label_ids].split(',') if params[:label_ids].present?
         pull_requests = pull_requests.tagged_with_label_ids(label_ids.uniq)
       end
-
-      pull_requests = pull_requests.where(milestone_id: params[:milestone_id]) if params[:milestone_id].present?
 
       pull_requests = pull_requests.where(priority: params[:priority]) if params[:priority].present?
 
@@ -183,45 +169,6 @@ module Gitskiff
       pull_requests_sort(pull_requests, sort_condition)
     end
 
-    def milestone_filter(milestones)
-      if params[:repo_id].present?
-        milestones = milestones.joins(:repo_milestone_refs).where(repo_milestone_refs: { repo_id: params[:repo_id] })
-      end
-
-      milestones = milestones.where(author_id: params[:author_id] || params[:author_ids]) if params[:author_id].present? || params[:author_ids].present?
-      milestones = milestones.where(assignee_id: params[:assignee_ids]) if params[:assignee_ids].present?
-
-      if params[:state].present?
-        state_val = params[:state]
-        unless state_val.empty?
-          today = Date.today
-          if state_val == 'processing'
-            milestones1 = milestones.processing
-            milestones2 = milestones.where("(\"milestones\".due_date >= ? AND \"milestones\".start_date IS NULL) AND \"milestones\".state != 'closed'", today)
-            milestones = milestones.from("(#{milestones1.to_sql} UNION #{milestones2.to_sql}) AS milestones")
-          end
-          if state_val == 'pending'
-            milestones = milestones.where("\"milestones\".start_date > ? AND \"milestones\".state != 'closed'", today)
-          end
-          if state_val == 'overdued'
-            milestones = milestones.overdued
-          end
-          if state_val == 'closed'
-            milestones = milestones.closed
-          end
-        end
-      end
-
-      if params[:scope] == 'joined'
-        milestones = milestones.joined_by(@current_user.id)
-      end
-
-      milestones = milestones.fuzzy_search(params[:search]) if params[:search].present?
-
-      dropbox_group = params[:dropbox_group].present? ? params[:dropbox_group] : false
-      milestones_sort(milestones, params[:sort], dropbox_group)
-    end
-
     def ticket_sort(tickets, condition)
       sort_key, sort_way = (condition || '').split(' ')
       sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
@@ -237,24 +184,6 @@ module Gitskiff
       end
 
       tickets.except(:order).order(condition)
-    end
-
-    def milestones_sort(milestones, condition, dropbox_group = false)
-      condition = [ 'title desc', 'title asc', 'title', 'created_at desc', 'created_at asc', 'created_at', 'start_date desc', 'start_date asc', 'start_date', 'due_date desc', 'due_date asc', 'due_date' ].include?(condition) ? condition : 'due_date'
-      dropbox_group_condition = ''
-      if dropbox_group
-        dropbox_group_condition = "WHEN \"milestones\".state = 'active' THEN 1
-                          WHEN \"milestones\".state = 'closed' THEN 8"
-      end
-      milestones.except(:order).order("CASE
-                                            #{dropbox_group_condition}
-                                            WHEN \"milestones\".sort > 0 THEN 2
-                                            WHEN \"milestones\".assignee_id = #{@current_user.id} THEN 3
-                                            WHEN \"milestones\".author_id = #{@current_user.id} THEN 4
-                                            WHEN \"milestones\".due_date >= '#{Date.today}' THEN 5
-                                            WHEN \"milestones\".due_date is not null THEN 6
-                                            ELSE 7 END,
-                                            \"milestones\".sort DESC, \"milestones\".\"sort\" DESC, \"milestones\".#{condition}, \"milestones\".id DESC")
     end
 
     def date_filter(tickets, field)

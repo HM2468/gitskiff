@@ -27,9 +27,9 @@ module TicketsHelper
   end
 
   # Returns an OpenStruct object suitable for use by <tt>options_from_collection_for_select</tt>
-  # to allow filtering tickets by an unassigned User or Milestone
+  # to allow filtering tickets by an unassigned User
   def unassigned_filter
-    # Milestone uses :title, Ticket uses :name
+    # Filter by :name for tickets
     OpenStruct.new(id: 0, title: 'Unspecified', name: 'No Assignee')
   end
 
@@ -55,25 +55,6 @@ module TicketsHelper
       by_me: 'created-by-me',
       collaborators: 'collaborators-by-me'
     }
-  end
-
-  def tickets_active_milestones
-    return Milestone.none if @repo.blank? && @group.blank?
-
-    unless @team.is_a?(Team) && can?(current_user, :access, @team)
-      data = if @group.present?
-               return Milestone.none if @repos.blank?
-
-               @group.milestones(@repos.ids)
-             else
-               @repo.milestones.active.recent
-             end
-      return data
-    end
-
-    if @repo.present?
-      @repo.milestones.active
-    end
   end
 
   def get_ticket_types
@@ -131,7 +112,6 @@ module TicketsHelper
     exits_opts = {
       label_ids: params[:label_ids],
       label_text: params[:label_text],
-      milestone_id: params[:milestone_id],
       ticket_search: params[:ticket_search],
       sort: params[:sort],
       branch: params[:branch],
@@ -168,7 +148,6 @@ module TicketsHelper
     sparams = [
         params[:status].blank? ? tickets_filter[:open] : params[:status],
         label.try(:cache_key),
-        params[:milestone_id],
         params[:assignee_id],
         params[:ticket_search],
         params[:page],
@@ -436,7 +415,7 @@ module TicketsHelper
   def fetch_ticket_count_by_repo(tmp_params, key, count_params, user)
     params = controller&.params || {}
     hash_key = "#{Ticket::COUNT_HASH_KEY}#{@repo.id}"
-    key = "#{key.join(':')}:count_key:#{tmp_params[:milestone_id]}:#{tmp_params[:label_name]}:#{tmp_params[:author_id]}:#{tmp_params[:state_id]}:#{params[:assignee_id]}:#{tmp_params[:state]}:#{Ticket.user_classification_for_security(user, @repo)}"
+    key = "#{key.join(':')}:count_key:#{tmp_params[:label_name]}:#{tmp_params[:author_id]}:#{tmp_params[:state_id]}:#{params[:assignee_id]}:#{tmp_params[:state]}:#{Ticket.user_classification_for_security(user, @repo)}"
     count = Rails.cache.hget(hash_key, key)
     return count if count.present?
 
@@ -449,7 +428,7 @@ module TicketsHelper
   def fetch_ticket_count_by_group(tmp_params, key, count_params, user)
     hash_key = "#{Ticket::COUNT_GROUP_HASH_KEY}#{@group.id}"
     key_str  = tmp_params.slice(
-                                :milestone_id, :label_name, :author_id,
+                                :label_name, :author_id,
                                 :state_id, :assignee_id, :state
                                ).values.join(':')
     key = "#{key.join(':')}:count_key:" + key_str

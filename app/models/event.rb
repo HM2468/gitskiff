@@ -89,7 +89,7 @@ class Event < ActiveRecord::Base
   scope :with_team_author, ->(author) { where(author_id: author) }
   scope :public_only,      -> { where(public: true) }
   scope :private_only,     -> { where(public: false) }
-  scope :relate_ticket,    -> { where(target_type: %w[Ticket PullRequest Milestone]) }
+  scope :relate_ticket,    -> { where(target_type: %w[Ticket PullRequest]) }
   scope :relate_repo,      -> { where(target_type: [ 'Repo', nil ]) }
   scope :during_day,       ->(day) { where('created_at >= ?', Time.now - day.days) }
   scope :since,            ->(datetime) { where('"events".created_at >= ?', datetime) }
@@ -108,7 +108,7 @@ class Event < ActiveRecord::Base
     end
 
     def determine_action(record)
-      if %w[Ticket PullRequest Milestone].include?(record.class.name)
+      if %w[Ticket PullRequest].include?(record.class.name)
         Event::CREATED
       elsif record.kind_of?(Note)
         Event::COMMENTED

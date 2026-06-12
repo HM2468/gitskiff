@@ -13,7 +13,6 @@
                   class: 'flex-1 flex items-center gap-2' do |f| %>
       <%= f.hidden_field :state,        value: @state %>
       <%= f.hidden_field :author_id,    value: @filters[:author_id]    if @filters[:author_id].present? %>
-      <%= f.hidden_field :milestone_id, value: @filters[:milestone_id] if @filters[:milestone_id].present? %>
       <%= f.hidden_field :assignee_id,  value: @filters[:assignee_id]  if @filters[:assignee_id].present? %>
       <%= f.hidden_field :label_ids,    value: @filters[:label_ids]    if @filters[:label_ids].present? %>
 
@@ -27,15 +26,11 @@
       </div>
     <% end %>
 
-    <%# Labels & Milestones links (repo context only) %>
+    <%# Labels link (repo context only) %>
     <% if @repo %>
       <a href="#" class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 bg-white">
         <%= remix_icon(:tag, extra_class: 'text-sm') %>
         <%= t('repos.pull_requests.index.labels') %>
-      </a>
-      <a href="#" class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 bg-white">
-        <%= remix_icon(:milestone, extra_class: 'text-sm') %>
-        <%= t('repos.pull_requests.index.milestones') %>
       </a>
     <% end %>
 
@@ -201,14 +196,6 @@
                         time: time_ago_in_words(pr.created_at),
                         user: pr.author&.name.to_s) %>
                 </span>
-
-                <% if pr.milestone.present? %>
-                  <span class="text-gray-300">&middot;</span>
-                  <span class="flex items-center gap-0.5">
-                    <%= remix_icon(:milestone, extra_class: 'text-xs') %>
-                    <%= pr.milestone.title %>
-                  </span>
-                <% end %>
 
                 <% if !pr.draft? %>
                   <% if pr.check_state_check_approved? %>

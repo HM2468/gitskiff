@@ -162,8 +162,6 @@ class Repo < ActiveRecord::Base
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :tickets
-  has_many :repo_milestone_refs
-  has_many :milestones, through: :repo_milestone_refs
   has_many :notes, dependent: :destroy
   has_many :hooks, dependent: :delete_all, class_name: 'RepoHook'
   has_many :protected_branches, dependent: :destroy
@@ -280,9 +278,6 @@ class Repo < ActiveRecord::Base
   scope :in_team, ->(team_id) { where(team_id:) }
   scope :started, -> { where(status: START) }
   scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
-  scope :belong_milestone, ->(milestone_id) do
-    joins(:repo_milestone_refs).where(repo_milestone_refs: { milestone_id: })
-  end
   scope :import_urls, ->(import_urls) do
     urls = Array(import_urls).each_with_object([]) do |import_url, array|
       next if import_url.blank?
@@ -337,13 +332,8 @@ class Repo < ActiveRecord::Base
   require_dependency 'repo_tag'
 
   class << self
-    def dropdown_filter(milestone_id = nil)
+    def dropdown_filter
       repos = self
-
-      if (priority_repo_ids = RepoMilestoneRef.where(milestone_id:).order('id desc').pluck(:repo_id)).present?
-        repos = repos.order("CASE WHEN \"repos\".id in (#{priority_repo_ids.join(',')}) THEN 0 ELSE 1 END")
-      end
-
       repos.order('CASE WHEN "repos".parent_id = 0 THEN 2 ELSE 3 END, "repos".name')
     end
 

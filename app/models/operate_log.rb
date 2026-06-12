@@ -58,8 +58,6 @@ class OperateLog < ActiveRecord::Base
   DESTROY   = 103
   ASSIGNE   = 104
   UNASSIGNE = 105
-  SET_MILESTONE = 106
-  UNSET_MILESTONE = 107
   UPDATE_TITLE    = 108
 
   CLOSE   = 201
@@ -71,8 +69,6 @@ class OperateLog < ActiveRecord::Base
   UNCOOPERATION     = 302
   RELATED_PR        = 304
   UNRELATED_PR      = 305
-  MILESTONE         = 306
-  UNMILESTONE       = 307
   DEAD_TIME         = 308
   LABEL             = 309
   UNLABEL           = 310

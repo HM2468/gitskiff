@@ -5,7 +5,6 @@ class RepoPolicy < ApplicationPolicy
   include RepoConcerns::Ticket
   include RepoConcerns::PullRequest
   include RepoConcerns::Doc
-  include RepoConcerns::Milestone
 
   def initialize(user, repo)
     super

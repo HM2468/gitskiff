@@ -110,7 +110,6 @@ module PullRequestsHelper
   def pull_request_query_builder(options = {})
     exits_opts = {
       status:       params[:status],
-      milestone_id: params[:milestone_id],
       sort:         params[:sort],
       search:       params[:search],
       label_ids:    params[:label_ids],

@@ -78,7 +78,6 @@ module UiIconsHelper
     error_warning: 'ri-error-warning-line',
     # time / misc
     calendar:      'ri-calendar-line',
-    milestone:     'ri-flag-line',
     # repo list
     star:          'ri-star-line',
     star_fill:     'ri-star-fill',

@@ -5,8 +5,6 @@ module OperateLogs::PullRequestHelper
         'add user icon'
     when OperateLog::UNSET_ASSIGNEE, OperateLog::UNSET_TESTER, OperateLog::UNSET_CODEOWNER
         'remove user icon'
-    when OperateLog::SET_MILESTONE, OperateLog::UNSET_MILESTONE
-        'flag icon'
     when OperateLog::MERGED_PR, OperateLog::REOPENED_PR
         'fa-code-fork icon'
     when OperateLog::ADD_BLOCK_PR, OperateLog::REMOVE_BLOCK_PR
@@ -85,22 +83,6 @@ module OperateLogs::PullRequestHelper
     when OperateLog::UNSET_CODEOWNER
       user_link = build_user_link.call
       ('%{user_link} was unset as %{codeowner}' % { user_link:, codeowner: log_codeowner })
-    when OperateLog::SET_MILESTONE
-      milestone = log.operated_by
-      operated_content = milestone_content(milestone, log.display_comment)
-      if log.before_change_id.to_i == 0
-        new_operate_log_t('setting', { attr: new_operate_log_t('milestone'), change: operated_content })
-      else
-        before_milestone = log.before_change
-        before_value = milestone_content(before_milestone, log.display_before_change_value)
-        new_operate_log_t('change', { through: nil, attr: new_operate_log_t('milestone'), before_change: before_value, after_change: operated_content })
-      end
-    when OperateLog::UNSET_MILESTONE
-      if log.before_change_id.present?
-        milestone = log.before_change
-        content = milestone_content(milestone, log.display_before_change_value)
-      end
-      new_operate_log_t('change', { through: nil, attr: new_operate_log_t('milestone'), before_change: content, after_change: new_operate_log_t('not_set') })
     when OperateLog::MERGED_PR
       'Merged Pull Request' + merged_pr_reasion(log.display_comment)
     when OperateLog::CLOSED_PR
@@ -202,10 +184,6 @@ module OperateLogs::PullRequestHelper
     else
       "Ticket #{log.display_after_change_value} (Deleted)"
     end
-  end
-
-  def milestone_content(milestone, content)
-    milestone.present? ? link_to_url(milestone.display_title, milestone_path(milestone)) : "#{content}(Deleted)"
   end
 
   def pass_content(content)

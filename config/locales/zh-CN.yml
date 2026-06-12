@@ -228,7 +228,6 @@ zh-CN:
         pushed_code: 推送了代码
         pushed_to: 推送到
         target_label:
-          milestone: 里程碑
           note: 一条评论
           pull_request: 合并请求
           repo: 仓库
@@ -618,7 +617,6 @@ zh-CN:
         new_pull_request: 新建合并请求
         search_placeholder: 搜索合并请求
         labels: 标签
-        milestones: 里程碑
         open: 开启
         closed: 已关闭
         merged: 已合并
@@ -629,7 +627,6 @@ zh-CN:
         filter:
           author: 作者
           label: 标签
-          milestone: 里程碑
           assignee: 负责人
           sort: 排序
         sort:
@@ -1044,7 +1041,6 @@ zh-CN:
     weights: "权重"
     branch: "关联分支"
     security_hole: "安全漏洞"
-    milestone: "里程碑"
     sprint: "迭代"
     version: "版本"
     top_level: "置顶"

@@ -32,7 +32,6 @@
 #  api_reviewer_id   :integer
 #  assignee_id       :integer          default(0)
 #  author_id         :integer
-#  milestone_id      :integer          default(0)
 #  repo_id           :integer          not null
 #  revert_id         :integer          default(0), not null
 #  team_id           :integer          default(0), not null
@@ -41,7 +40,6 @@
 #
 # Indexes
 #
-#  index_pr_on_milestone_and_state                                 (milestone_id,state)
 #  index_pr_on_pid_state_int_tb                                    (repo_id,state_int,target_branch,id)
 #  index_pr_tid_state_created_at                                   (team_id,state_int,created_at)
 #  index_pull_requests_on_author_id_and_updated_at                 (author_id,updated_at)
@@ -52,7 +50,6 @@
 #  index_pull_requests_on_repo_id_and_created_at                   (repo_id,created_at)
 #  index_pull_requests_on_repo_id_and_iid                          (repo_id,iid) UNIQUE
 #  index_pull_requests_on_repo_id_and_merge_commit_sha             (repo_id,merge_commit_sha,state_int)
-#  index_pull_requests_on_repo_id_and_milestone_id                 (repo_id,milestone_id)
 #  index_pull_requests_on_repo_id_and_state_int_and_closed_at      (repo_id,state_int,closed_at)
 #  index_pull_requests_on_repo_id_and_updated_at                   (repo_id,updated_at)
 #  index_pull_requests_on_repo_id_state_target_branch              (repo_id,state,target_branch)
@@ -297,7 +294,6 @@ class PullRequest < ActiveRecord::Base
   validates :target_branch, presence: true
   validate  :pr_feature_enabled,  on: :create
   validate  :no_duplicate_pr
-  validate  :milestone_exists
   validate  :assignee_id_validate
   validate  :tester_id_validate
   validate  :check_state_validate
@@ -315,7 +311,6 @@ class PullRequest < ActiveRecord::Base
   scope :active,       -> { where(state_int: [ STATE_INT[:opened], STATE_INT[:reopened] ]) }
   scope :authored,     ->(user) { where(author_id: user) }
   scope :by_branch,    ->(branch) { where('source_branch LIKE :b OR target_branch LIKE :b', b: branch) }
-  scope :by_milestone, ->(milestone) { where(milestone_id: milestone) }
   scope :with_states,  ->(*states) { where(state: states.flatten.map(&:to_s)) }
   scope :belongs_team, ->(team) { where(pull_requests: { team_id: team.id }) }
   scope :not_in_team,  -> { where(pull_requests: { team_id: 0 }) }
@@ -326,7 +321,6 @@ class PullRequest < ActiveRecord::Base
   scope :assigned_or_test, ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'assign', 'test' ]) }
   scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type = ?', uid, type) }
   scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign', 'test' ]).uniq }
-  scope :by_milestone,     ->(milestone) { where(milestone_id: milestone) }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state:      s.flatten.map { |v| check_states[v.to_s] }) }
@@ -726,10 +720,10 @@ class PullRequest < ActiveRecord::Base
     comment     = nil
     state_type  = nil
 
-    if %w[milestone assignee tester].include?(type)
+    if %w[assignee tester].include?(type)
       if send("#{type}_id").to_i > 0
         operated_by = send(type)
-        comment     = type == 'milestone' ? operated_by.try(:title) : operated_by.try(:name)
+        comment     = operated_by.try(:name)
         state_type  = OperateLog.const_get("SET_#{type.upcase}")
       elsif send("#{type}_id_was").to_i > 0
         state_type = OperateLog.const_get("UNSET_#{type.upcase}")
@@ -762,18 +756,8 @@ class PullRequest < ActiveRecord::Base
     return if changes_map.blank?
 
     changes_map.each do |key, value|
-      next unless %w[title milestone_id].include?(key)
-      attrs = {}
-      case key
-      when 'title'
-        attrs[:before_change_value], attrs[:after_change_value] = value
-      when 'milestone_id'
-        attrs[:before_change_id], attrs[:after_change_id] = value
-        attrs[:change_type] = 'Milestone'
-        attrs[:before_change_value] = Milestone.find(attrs[:before_change_id]).title if OperateLog::NOT_SET.exclude?(attrs[:before_change_id])
-        attrs[:after_change_value]  = Milestone.find(attrs[:after_change_id]).title  if OperateLog::NOT_SET.exclude?(attrs[:after_change_id])
-      end
-      log.update(attrs)
+      next unless key == 'title'
+      log.update(before_change_value: value[0], after_change_value: value[1])
     end
   end
 
@@ -804,11 +788,4 @@ class PullRequest < ActiveRecord::Base
     errors.add(:base, 'An open Pull Request already exists for this branch pair.') if duplicate_pull
   end
 
-  def milestone_exists
-    self.milestone_id ||= NO_SET
-    return unless milestone_id_changed?
-    return if milestone_id == NO_SET
-
-    errors.add(:milestone_id, 'does not exist') unless repo.milestones.exists?(id: milestone_id)
-  end
 end

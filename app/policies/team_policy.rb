@@ -166,37 +166,6 @@ class TeamPolicy < ApplicationPolicy
   alias :update_ticket_main! :modify_main_ticket!
   alias :write_ticket!       :create_ticket!
 
-  # ---------------------------------------------------------------------------
-  # Milestone
-  # ---------------------------------------------------------------------------
-
-  def read_milestone!(visible = nil)
-    member_active! unless visible == 'public'
-    return true if member_role && member_role.try(:global_admin_team?)
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
-    yield if block_given?
-  end
-
-  def create_milestone!(with_target = nil, &block)
-    team_active!
-    member_active!
-    return true unless with_target
-    return true if member && member_role.try(:global_admin_team?)
-    block.call if block.is_a?(Proc)
-  end
-
-  def update_milestone!(with_target = nil, &block)
-    team_active!
-    member_active!
-    return true if member && member_role.try(:global_admin_team?)
-    block.call if block.is_a?(Proc)
-  end
-
-  def destroy_milestone!(with_target = nil, &block)
-    member_active!
-    return true if member && member_role.try(:global_admin_team?)
-    block.call if block.is_a?(Proc)
-  end
 
   # ---------------------------------------------------------------------------
   # Other explicit methods
@@ -373,7 +342,6 @@ class TeamPolicy < ApplicationPolicy
     include ScopeConcerns::Ticket
     include ScopeConcerns::Repo
     include ScopeConcerns::PullRequest
-    include ScopeConcerns::Milestone
     include ScopeConcerns::Member
 
 

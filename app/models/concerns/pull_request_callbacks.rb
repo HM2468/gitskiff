@@ -115,7 +115,6 @@ module PullRequestCallbacks
   def track_attribute_changes
     sync_related_tickets_from_body if body_changed?
     create_operation_log("#{state}_pr") if state_changed? && %w[merged closed].include?(state)
-    create_operation_log('milestone') if milestone_id_changed?
     log_priority_change if priority_id_changed?
   end
 

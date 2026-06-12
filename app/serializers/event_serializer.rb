@@ -201,9 +201,6 @@ class EventSerializer
     when 'PullRequest'
       iid = event.target&.iid
       iid ? "/#{repo_path}/pulls/#{iid}" : nil
-    when 'Milestone'
-      iid = event.target&.iid
-      iid ? "/#{repo_path}/milestones/#{iid}" : nil
     end
   end
 

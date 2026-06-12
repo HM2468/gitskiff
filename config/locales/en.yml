@@ -227,7 +227,6 @@ en:
         pushed_code: Pushed code
         pushed_to: Pushed to
         target_label:
-          milestone: milestone
           note: a comment
           pull_request: pull request
           repo: repository
@@ -617,7 +616,6 @@ en:
         new_pull_request: New pull request
         search_placeholder: Search pull requests
         labels: Labels
-        milestones: Milestones
         open: Open
         closed: Closed
         merged: Merged
@@ -628,7 +626,6 @@ en:
         filter:
           author: Author
           label: Label
-          milestone: Milestone
           assignee: Assignee
           sort: Sort
         sort:
@@ -1055,7 +1052,6 @@ en:
     weights: "Weight"
     branch: "Branch"
     security_hole: "Security Issue"
-    milestone: "Milestone"
     sprint: "Sprint"
     version: "Version"
     top_level: "Pinned"

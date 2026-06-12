@@ -23,7 +23,7 @@ class Repos::TicketsService < Service::Base
 
   def check_ticket_params
     unless can?(@current_user, :modify_ticket, @repo)
-      params[:ticket].except!(:assignee_id, :milestone_id, :label_ids, :label_names, :collaborators_ids)
+      params[:ticket].except!(:assignee_id, :label_ids, :label_names, :collaborators_ids)
     end
 
     # if must_check_captcha && !verify_rucaptcha?(nil, captcha: params[:captcha])

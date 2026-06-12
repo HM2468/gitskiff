@@ -44,7 +44,6 @@ module Repos
 
       def handle_repo_relations(repo, old_team_id = nil)
         handle_ticket_relations(repo, old_team_id)
-        handle_milestone_relations(repo, old_team_id)
         handle_member_relations(repo) if old_team_id.present? && repo.in_team?
         cleanup_readonly_if_needed(repo, old_team_id)
       end
@@ -101,10 +100,6 @@ module Repos
       end
 
       def handle_ticket_relations(repo, old_team_id)
-        # implemented in downstream service
-      end
-
-      def handle_milestone_relations(repo, old_team_id)
         # implemented in downstream service
       end
 
