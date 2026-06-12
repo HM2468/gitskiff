@@ -126,7 +126,6 @@ module PullRequestsHelper
       exits_opts[:scope]= params[:scope]
       exits_opts[:assignee_id] = params[:assignee_id]
       exits_opts[:author_id] = params[:author_id]
-      exits_opts[:tester_id] = params[:tester_id]
     end
 
     exits_opts.merge(options)
@@ -231,9 +230,7 @@ module PullRequestsHelper
 
   def pull_requests_quick_filter_title
     return 'All' if current_user.blank?
-    if params[:tester_id].to_i == current_user.id
-      'My tests'
-    elsif params[:assignee_id].to_i == current_user.id
+    if params[:assignee_id].to_i == current_user.id
       'My reviews'
     elsif params[:author_id].to_i == current_user.id
       'My creations'

@@ -24,7 +24,6 @@ module Repos
         pull_request.source                = resolve_source_repo
         pull_request.can_be_created        = repos_and_branches_valid? && valid_for_create?
         pull_request.default_none_reviewer = !default_assigns.assigners.exists?
-        pull_request.default_none_tester   = !default_assigns.testers.exists?
         pull_request.squash_merge_choose   = params[:squash_merge_choose] if params.key?(:squash_merge_choose)
 
         return error_response(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))           if attach_blocking_prs == :limit_exceeded
@@ -72,7 +71,6 @@ module Repos
 
       def valid_for_create?
         errors.add(:assignee_id,   I18n.t('repos.pull_requests.errors.reviewers_required'))  if pull_request.need_check? && params[:assignee_id].blank?
-        errors.add(:tester_id,     I18n.t('repos.pull_requests.errors.testers_required'))    if pull_request.need_test? && params[:tester_id].blank?
         errors.add(:api_reviewer_id, I18n.t('repos.pull_requests.errors.api_reviewers_required')) if pull_request.need_api_review? && params[:api_reviewer_id].blank?
         errors.add(:source_repo,   I18n.t('repos.pull_requests.errors.no_fork_relation')) unless source_repo.can_pull?(target_repo)
         errors.empty?
@@ -91,19 +89,16 @@ module Repos
 
       def setup_assigns
         assigner_ids     = params[:assignee_id].to_s.split(',').map(&:to_i)
-        tester_ids       = params[:tester_id].to_s.split(',').map(&:to_i)
         api_reviewer_ids = params[:api_reviewer_id].to_s.split(',').map(&:to_i)
 
         assigners_map = default_assigns.assigners.index_by(&:user_id)
 
-        assigner_ids     = assigners_map.keys        unless can_choose_assigners?
-        tester_ids       = default_assigns.testers.pluck(:user_id)    unless can_choose_testers?
+        assigner_ids     = assigners_map.keys                             unless can_choose_assigners?
         api_reviewer_ids = default_assigns.api_reviewers.pluck(:user_id) unless can_choose_api_reviewers?
 
         score_for = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrAssign::DEFAULT_SCORE }
 
         assigner_ids.uniq.each     { |uid| pull_request.add_assigner(uid, score: score_for.(uid)) }
-        tester_ids.uniq.each       { |uid| pull_request.add_tester(uid) }
         api_reviewer_ids.uniq.each { |uid| pull_request.add_api_reviewer(uid) }
         pull_request.assigns.find_or_create_by(assign_type: 'create', user_id: current_user.id)
       end
@@ -113,19 +108,17 @@ module Repos
           review_strategy:  review_rule.strategy,
           review_score:     review_rule.score? ? review_rule.review_condition : 0,
           pr_assign_num:    review_rule.num? ? review_rule.review_condition : 0,
-          pr_test_num:      review_rule.test_condition,
+          pr_test_num:      0,
           pr_api_review_num: review_rule.api_review_condition
         }
-        snapshot[:pr_assign_num]     = params[:pr_assign_num].to_i    if can_choose_assigners?
-        snapshot[:pr_test_num]       = params[:pr_test_num].to_i      if can_choose_testers?
+        snapshot[:pr_assign_num]     = params[:pr_assign_num].to_i     if can_choose_assigners?
         snapshot[:pr_api_review_num] = params[:pr_api_review_num].to_i if can_choose_api_reviewers?
         pull_request.update!(snapshot)
       end
 
       def sync_assign_counts
-        pull_request.sync_update_assign_num(force: false)   if pull_request.pr_assign_num > 0
-        pull_request.sync_update_assign_score(force: false) if pull_request.review_score > 0
-        pull_request.sync_update_test_num(force: false)     if pull_request.pr_test_num > 0
+        pull_request.sync_update_assign_num(force: false)     if pull_request.pr_assign_num > 0
+        pull_request.sync_update_assign_score(force: false)   if pull_request.review_score > 0
         pull_request.sync_update_api_review_num(force: false) if pull_request.pr_api_review_num > 0
       end
 
@@ -177,8 +170,7 @@ module Repos
         @review_rule ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
       end
 
-      def can_choose_assigners?    = default_assigns.assigners.count.zero?
-      def can_choose_testers?      = default_assigns.testers.count.zero?
+      def can_choose_assigners?     = default_assigns.assigners.count.zero?
       def can_choose_api_reviewers? = default_assigns.api_reviewers.count.zero?
 
       def normalise_label_ids(val)

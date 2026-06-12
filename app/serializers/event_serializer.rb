@@ -250,8 +250,7 @@ class EventSerializer
         name: pr.target_branch,
         link: repo_path ? "/#{repo_path}/tree/#{pr.target_branch}" : nil
       },
-      assign_users:  pr.assign_users.map { |u| { id: u.id, name: u.name, avatar_url: u.avatar_url } },
-      test_users:    pr.test_users.map  { |u| { id: u.id, name: u.name, avatar_url: u.avatar_url } }
+      assign_users: pr.assign_users.map { |u| { id: u.id, name: u.name, avatar_url: u.avatar_url } }
     }
   end
 

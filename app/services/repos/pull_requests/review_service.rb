@@ -2,7 +2,7 @@
 
 module Repos
   module PullRequests
-    # Handles reviewer / tester / API-reviewer accept, reject, neutral, and reset actions.
+    # Handles reviewer / API-reviewer accept, reject, neutral, and reset actions.
     #
     # Extracted from the legacy PullRequestsService; the accept/reject/reset logic
     # is grouped here so it can be tested and extended without touching filter concerns.
@@ -21,7 +21,7 @@ module Repos
 
       # ---------- accept ----------
 
-      %w[check test api_review].each do |action|
+      %w[check api_review].each do |action|
         define_method(:"accept_#{action}") do |force_accept: false|
           run_accept(action, force_accept:)
         end
@@ -41,7 +41,7 @@ module Repos
 
       # ---------- reset ----------
 
-      %w[test api_review].each do |action|
+      %w[api_review].each do |action|
         define_method(:"reset_#{action}") do |target_id: nil|
           run_reset(action, target_id:)
         end
@@ -97,7 +97,7 @@ module Repos
 
         if can_admin
           _, add_method, pass_method, log_type = role_methods_for(action)
-          unless @pull_request.send(:"is_pending_#{action == 'check' ? 'assignee' : action == 'test' ? 'tester' : 'api_reviewer'}?", current_user)
+          unless @pull_request.send(:"is_pending_#{action == 'check' ? 'assignee' : 'api_reviewer'}?", current_user)
             assign = @pull_request.send(add_method, current_user.id)
             if @pull_request.errors.present?
               return failure_response(I18n.t('repos.pull_requests.review.accept_failed',
@@ -176,30 +176,28 @@ module Repos
       def assigns_for(action)
         case action
         when 'check'      then @pull_request.assigns.assigners
-        when 'test'       then @pull_request.assigns.testers
         when 'api_review' then @pull_request.assigns.api_reviewers
         end
       end
 
       def action_label(action)
-        { 'check' => 'Reviewer', 'test' => 'Tester', 'api_review' => 'API Review' }.fetch(action, 'Reviewer')
+        { 'check' => 'Reviewer', 'api_review' => 'API Review' }.fetch(action, 'Reviewer')
       end
 
       def poll_method_for(action)
-        { 'check' => 'check_assign_poll?', 'test' => 'check_test_poll?', 'api_review' => 'check_api_review_poll?' }.fetch(action)
+        { 'check' => 'check_assign_poll?', 'api_review' => 'check_api_review_poll?' }.fetch(action)
       end
 
       def role_methods_for(action)
         case action
-        when 'check'      then [ 'is_pending_assignee?',    'add_assigner',    'check_pass',      :force_check_pass ]
-        when 'test'       then [ 'is_pending_tester?',      'add_tester',      'test_pass',       :force_test_pass ]
+        when 'check'      then [ 'is_pending_assignee?',     'add_assigner',     'check_pass',      :force_check_pass ]
         when 'api_review' then [ 'is_pending_api_reviewer?', 'add_api_reviewer', 'api_review_pass', :force_api_review_pass ]
         end
       end
 
       def success_response(msg)
         { status: true, message: msg,
-          check_state: @pull_request.check_state, test_state: @pull_request.test_state,
+          check_state: @pull_request.check_state,
           api_review_state: @pull_request.api_review_state }
       end
 

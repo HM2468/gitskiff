@@ -114,11 +114,10 @@ module Gitskiff
     end
 
     def pull_request_filter(pull_requests)
-      if params.values_at('assignee_id', 'tester_id', 'api_reviewer_id').any?(&:present?)
+      if params.values_at('assignee_id', 'api_reviewer_id').any?(&:present?)
         pull_requests = pull_requests.filter_assigns(
           pull_requests,
           assignee: params[:assignee_id],
-          tester: params[:tester_id],
           api_reviewer: params[:api_reviewer_id]
         )
       end

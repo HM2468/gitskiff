@@ -12,7 +12,7 @@ module Repos
       PERMITTED_PARAMS = %i[
         title body label_names priority state_event
         prune_branch close_related_ticket
-        pr_assign_num pr_test_num pr_api_review_num review_score
+        pr_assign_num pr_api_review_num review_score
       ].freeze
 
       def call(pull_request)
@@ -28,11 +28,9 @@ module Repos
         PullRequest.transaction do
           pull_request.updated_by_id = current_user.id
           update_assignees(pull_request)
-          update_testers(pull_request)
           update_api_reviewers(pull_request)
           attrs.merge!(
             check_state:      pull_request.current_check_state,
-            test_state:       pull_request.current_test_state,
             api_review_state: pull_request.current_api_review_state
           )
 
@@ -63,7 +61,6 @@ module Repos
         attrs = attrs.slice(:title, :body, :label_ids, :label_names, :priority) if pull_request.merged?
         attrs.delete(:pr_assign_num)     unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
         attrs.delete(:review_score)      unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
-        attrs.delete(:pr_test_num)       unless current_user.can_change_pr_tester?(pull_request)
         attrs.delete(:pr_api_review_num) unless current_user.can_change_pr_api_reviewer?(pull_request)
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs
@@ -92,14 +89,12 @@ module Repos
         rule = Repos::ReviewRules::MatchService.new(pull_request.repo, target_branch).call
         return unless rule.present?
 
-        current_assigners  = pull_request.assigns.assigners.index_by(&:user_id)
-        matched_assigners  = rule.repo_pr_assigns.assigners.index_by(&:user_id)
-        matched_tester_ids = rule.repo_pr_assigns.testers.pluck(:user_id)
-        current_tester_ids = pull_request.assigns.testers.pluck(:user_id)
+        current_assigners = pull_request.assigns.assigners.index_by(&:user_id)
+        matched_assigners = rule.repo_pr_assigns.assigners.index_by(&:user_id)
 
         if rule.strategy != pull_request.review_strategy
-          delete_ids  = current_assigners.keys
-          create_ids  = matched_assigners.keys
+          delete_ids = current_assigners.keys
+          create_ids = matched_assigners.keys
         else
           delete_ids = current_assigners.keys - matched_assigners.keys
           create_ids = matched_assigners.keys - current_assigners.keys
@@ -112,16 +107,14 @@ module Repos
           end
         end
 
-        pull_request.delete_tester(current_tester_ids - matched_tester_ids)
         pull_request.delete_assigner(delete_ids, force_remove_code_owner: true)
-        (matched_tester_ids - current_tester_ids).each { |uid| pull_request.add_tester(uid) }
         create_ids.each { |uid| pull_request.add_assigner(uid, score: matched_assigners[uid].score.to_i) }
 
         pull_request.update_columns(
           review_strategy:  rule.strategy,
           review_score:     rule.score? ? rule.review_condition : PrAssign::DEFAULT_SCORE,
           pr_assign_num:    rule.num?   ? rule.review_condition : PrAssign::DEFAULT_SCORE,
-          pr_test_num:      rule.test_condition,
+          pr_test_num:      0,
           pr_api_review_num: rule.api_review_condition
         )
       end
@@ -135,14 +128,6 @@ module Repos
         pull_request.update_assigner(user_ids, score_map:)
         pull_request.sync_update_assign_num   if pull_request.num_strategy?
         pull_request.sync_update_assign_score if pull_request.score_strategy?
-      end
-
-      def update_testers(pull_request)
-        return if params[:tester_id].nil?
-        return unless current_user.can_change_pr_tester?(pull_request)
-
-        pull_request.update_tester(params[:tester_id].to_s.split(',').map(&:to_i))
-        pull_request.sync_update_test_num
       end
 
       def update_api_reviewers(pull_request)

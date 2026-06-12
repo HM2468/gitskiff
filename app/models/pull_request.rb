@@ -35,7 +35,6 @@
 #  repo_id           :integer          not null
 #  revert_id         :integer          default(0), not null
 #  team_id           :integer          default(0), not null
-#  tester_id         :integer          default(0)
 #  updated_by_id     :integer
 #
 # Indexes
@@ -60,7 +59,6 @@
 #  index_pull_requests_on_team_id_and_source_branch                (team_id,source_branch)
 #  index_pull_requests_on_team_id_and_state_and_repo_id            (team_id,state,repo_id)
 #  index_pull_requests_on_team_id_and_target_branch                (team_id,target_branch)
-#  index_pull_requests_on_tester_id                                (tester_id)
 #
 
 class PullRequest < ActiveRecord::Base
@@ -110,8 +108,7 @@ class PullRequest < ActiveRecord::Base
                   2 ** 3 => :close_related_ticket,
                   2 ** 4 => :ref_pr_exists,
                   2 ** 5 => :default_none_reviewer,
-                  2 ** 6 => :default_none_tester,
-                  2 ** 7 => :default_none_api_reviewer
+2 ** 7 => :default_none_api_reviewer
 
   # ---------------------------------------------------------------------------
   # Virtual attributes
@@ -135,11 +132,9 @@ class PullRequest < ActiveRecord::Base
   alias_attribute :notes_count, :noteable_count
 
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
-  belongs_to :test_user,     foreign_key: 'tester_id',   class_name: 'User'
 
   has_many :api_reviewers, -> { where(pr_assigns: { assign_type: 'api_review' }) }, through: :assigns, source: :user
   has_many :assign_users,  -> { where(pr_assigns: { assign_type: 'assign' }) },     through: :assigns, source: :user
-  has_many :test_users,    -> { where(pr_assigns: { assign_type: 'test' }) },       through: :assigns, source: :user
 
   has_many :task_assignments,     as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks,
@@ -253,22 +248,6 @@ class PullRequest < ActiveRecord::Base
     end
   end
 
-  enum :test_state, { test_off: NO_NEED_STATE, test_pending: NEED_STATE, test_approved: PASS_STATE }, prefix: :test_state
-
-  aasm :test_state, column: :test_state, enum: true, whiny_transitions: false do
-    state :test_off, initial: true
-    state :test_pending
-    state :test_approved
-
-    event :test_pass do
-      transitions from: :test_pending, to: :test_approved
-    end
-
-    event :re_test, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :test, actor: author_id, target_id: id) } do
-      transitions from: :test_approved, to: :test_pending
-    end
-  end
-
   enum :api_review_state, { api_review_off: NO_NEED_STATE, api_review_pending: NEED_STATE, api_review_approved: PASS_STATE }, prefix: :api_review_state
 
   aasm :api_review_state, column: :api_review_state, enum: true, whiny_transitions: false do
@@ -295,9 +274,7 @@ class PullRequest < ActiveRecord::Base
   validate  :pr_feature_enabled,  on: :create
   validate  :no_duplicate_pr
   validate  :assignee_id_validate
-  validate  :tester_id_validate
   validate  :check_state_validate
-  validate  :test_state_validate
   validate  :api_review_state_validate
 
   # ---------------------------------------------------------------------------
@@ -316,15 +293,13 @@ class PullRequest < ActiveRecord::Base
   scope :not_in_team,  -> { where(pull_requests: { team_id: 0 }) }
 
   scope :assigned,      ->(user) { joins(:assigns).where("assign_type = 'assign' AND user_id = ?", user.id) }
-  scope :tested,        ->(user) { joins(:assigns).where("assign_type = 'test' AND user_id = ?", user.id) }
   scope :cared,         ->(user) { joins(:assigns).where(pr_assigns: { user_id: user&.id }).distinct }
   scope :assigned_or_test, ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'assign', 'test' ]) }
   scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type = ?', uid, type) }
-  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign', 'test' ]).uniq }
+  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign' ]).uniq }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state:      s.flatten.map { |v| check_states[v.to_s] }) }
-  scope :with_test_state,       ->(*s) { where(test_state:       s.flatten.map { |v| test_states[v.to_s] }) }
   scope :with_api_review_state, ->(*s) { where(api_review_state: s.flatten.map { |v| api_review_states[v.to_s] }) }
 
   scope :with_public, -> {
@@ -339,8 +314,8 @@ class PullRequest < ActiveRecord::Base
     joins(:repo).where("\"repos\".visibility IN ('public', 'internal') AND repos.parent_id > -1")
   }
 
-  scope :filter_assigns, ->(pull_requests, assignee: nil, tester: nil, api_reviewer: nil) do
-    next unless assignee.present? || tester.present? || api_reviewer.present?
+  scope :filter_assigns, ->(pull_requests, assignee: nil, api_reviewer: nil) do
+    next unless assignee.present? || api_reviewer.present?
 
     all_ids = pull_requests.pluck(:id)
     result  = nil
@@ -351,13 +326,6 @@ class PullRequest < ActiveRecord::Base
       opts[:user_id] = assignee if assignee.to_i != 0
       ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
       intersect.call(assignee.to_i == 0 ? all_ids - ids : ids)
-    end
-
-    if tester.present?
-      opts = { assign_type: 'test' }
-      opts[:user_id] = tester if tester.to_i != 0
-      ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
-      intersect.call(tester.to_i == 0 ? all_ids - ids : ids)
     end
 
     if api_reviewer.present?
@@ -487,15 +455,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def need_some_review?
-    need_check? || need_test? || need_api_review?
+    need_check? || need_api_review?
   end
 
   def review?
     pr_reviews.reviewed.exists?
-  end
-
-  def tester
-    User.find_by_id tester_id
   end
 
   # ---------------------------------------------------------------------------
@@ -720,7 +684,7 @@ class PullRequest < ActiveRecord::Base
     comment     = nil
     state_type  = nil
 
-    if %w[assignee tester].include?(type)
+    if %w[assignee].include?(type)
       if send("#{type}_id").to_i > 0
         operated_by = send(type)
         comment     = operated_by.try(:name)
@@ -731,8 +695,7 @@ class PullRequest < ActiveRecord::Base
     elsif [ OperateLog::PUSH, OperateLog::FORCE_PUSH,
             OperateLog::REOPENED_ACTION, OperateLog::CHANGE_TARGET_BRANCH_STR ].include?(type)
       resets = []
-      resets << 'uncheck'     if PullRequest.check_states[check_state]         == PASS_STATE
-      resets << 'untest'      if PullRequest.test_states[test_state]           == PASS_STATE
+      resets << 'uncheck'     if PullRequest.check_states[check_state]           == PASS_STATE
       resets << 'unapireview' if PullRequest.api_review_states[api_review_state] == PASS_STATE
       comment = resets.join('_')
     elsif type == OperateLog::MERGED_ACTION
