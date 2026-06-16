@@ -84,8 +84,8 @@ module Repos
         rule = Repos::ReviewRules::MatchService.new(pull_request.repo, target_branch).call
         return unless rule.present?
 
-        current_assigners = pull_request.assigns.assigners.index_by(&:user_id)
-        matched_assigners = rule.repo_pr_assigns.assigners.index_by(&:user_id)
+        current_assigners = pull_request.assigns.reviewers.index_by(&:user_id)
+        matched_assigners = rule.rule_reviewers.index_by(&:user_id)
 
         if rule.strategy != pull_request.review_strategy
           delete_ids = current_assigners.keys
@@ -106,10 +106,9 @@ module Repos
         create_ids.each { |uid| pull_request.add_assigner(uid, score: matched_assigners[uid].score.to_i) }
 
         pull_request.update_columns(
-          review_strategy:  rule.strategy,
-          review_score:     rule.score? ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
-          pr_assign_num:    rule.num?   ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
-          pr_test_num: 0
+          review_strategy: rule.strategy,
+          review_score:    rule.score? ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
+          pr_assign_num:   rule.num?   ? rule.review_condition : PrReviewer::DEFAULT_SCORE
         )
       end
 

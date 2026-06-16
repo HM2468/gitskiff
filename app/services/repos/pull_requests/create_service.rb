@@ -23,7 +23,7 @@ module Repos
         pull_request.updated_by            = current_user
         pull_request.source                = resolve_source_repo
         pull_request.can_be_created        = repos_and_branches_valid? && valid_for_create?
-        pull_request.default_none_reviewer = !default_assigns.assigners.exists?
+        pull_request.default_none_reviewer = !default_rule_reviewers.exists?
         pull_request.squash_merge_choose   = params[:squash_merge_choose] if params.key?(:squash_merge_choose)
 
         return error_response(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))           if attach_blocking_prs == :limit_exceeded
@@ -87,7 +87,7 @@ module Repos
       end
 
       def setup_assigns
-        assigners_map = default_assigns.assigners.index_by(&:user_id)
+        assigners_map = default_rule_reviewers.index_by(&:user_id)
         assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
         score_for     = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrReviewer::DEFAULT_SCORE }
 
@@ -151,15 +151,15 @@ module Repos
         error(msg)
       end
 
-      def default_assigns
-        @default_assigns ||= review_rule.repo_pr_assigns
+      def default_rule_reviewers
+        @default_rule_reviewers ||= review_rule.rule_reviewers
       end
 
       def review_rule
         @review_rule ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
       end
 
-      def can_choose_assigners? = default_assigns.assigners.count.zero?
+      def can_choose_assigners? = default_rule_reviewers.none?
 
       def normalise_label_ids(val)
         val.is_a?(Array) ? val : val.split(',')
