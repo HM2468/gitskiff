@@ -15,7 +15,7 @@
 #
 
 class CodeOwnerDuty < ActiveRecord::Base
-  belongs_to :assign, foreign_key: :assign_id, class_name: 'PrAssign'
+  belongs_to :assign, foreign_key: :assign_id, class_name: 'PrReviewer'
 
   delegate :user, :accepted?, to: :assign
 

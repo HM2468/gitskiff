@@ -89,10 +89,10 @@ module Repos
       def setup_assigns
         assigners_map = default_assigns.assigners.index_by(&:user_id)
         assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
-        score_for     = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrAssign::DEFAULT_SCORE }
+        score_for     = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrReviewer::DEFAULT_SCORE }
 
         assigner_ids.uniq.each { |uid| pull_request.add_assigner(uid, score: score_for.(uid)) }
-        pull_request.assigns.find_or_create_by(assign_type: 'create', user_id: current_user.id)
+        pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       def apply_assign_numbers

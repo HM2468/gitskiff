@@ -28,7 +28,7 @@ module PullRequestCallbacks
   end
 
   def record_create_assign_and_activity
-    assigns.find_or_create_by(assign_type: 'create', user_id: author_id)
+    assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: author_id)
     Events::Factory.create_activity(self, Event.determine_action(self))
   end
 

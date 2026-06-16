@@ -42,7 +42,7 @@ module Repos
         success(payload: { pull_request: })
       rescue ActiveRecord::RecordInvalid => ex
         error(ex.message)
-      rescue PrAssign::ForbiddenCancelCodeOwnerAssign
+      rescue PrReviewer::ForbiddenCancelCodeOwnerReviewer
         error(I18n.t('repos.pull_requests.errors.cannot_cancel_code_owner'))
       rescue Service::ValidationError => ex
         error(ex.message)
@@ -107,8 +107,8 @@ module Repos
 
         pull_request.update_columns(
           review_strategy:  rule.strategy,
-          review_score:     rule.score? ? rule.review_condition : PrAssign::DEFAULT_SCORE,
-          pr_assign_num:    rule.num?   ? rule.review_condition : PrAssign::DEFAULT_SCORE,
+          review_score:     rule.score? ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
+          pr_assign_num:    rule.num?   ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
           pr_test_num: 0
         )
       end
@@ -157,14 +157,14 @@ module Repos
         user_ids  = []
         score_map = {}
         score_for = ->(s) {
-          v = PrAssign::SUPPORT_SCORE.include?(s) ? s : PrAssign::REVIEWER_SCORE
-          pull_request.score_strategy? ? v : PrAssign::DEFAULT_SCORE
+          v = PrReviewer::SUPPORT_SCORE.include?(s) ? s : PrReviewer::REVIEWER_SCORE
+          pull_request.score_strategy? ? v : PrReviewer::DEFAULT_SCORE
         }
 
         if params[:reviewers].present?
           params[:reviewers].each { |r| user_ids << r[:user_id]; score_map[r[:user_id]] = score_for.(r[:score]) }
         elsif params[:assignee_id].present?
-          params[:assignee_id].to_s.split(',').each { |uid| user_ids << uid.to_i; score_map[uid.to_i] = score_for.(PrAssign::REVIEWER_SCORE) }
+          params[:assignee_id].to_s.split(',').each { |uid| user_ids << uid.to_i; score_map[uid.to_i] = score_for.(PrReviewer::REVIEWER_SCORE) }
         end
 
         code_owner_ids = pull_request.code_owner_assigns.pluck(:user_id)

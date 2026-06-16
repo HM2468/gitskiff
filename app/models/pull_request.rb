@@ -115,7 +115,7 @@ class PullRequest < ActiveRecord::Base
   attr_accessor :body, :label_ids, :label_names, :skip_labels
   attr_accessor :can_be_created, :merge_by_things, :cared_tickets,
                 :stale_label_ids, :stale_related_ticket_ids
-  attr_accessor :merge_type, :is_appoint_review, :is_appoint_test
+  attr_accessor :merge_type, :is_appoint_review
 
   # ---------------------------------------------------------------------------
   # Associations
@@ -129,7 +129,7 @@ class PullRequest < ActiveRecord::Base
 
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
 
-  has_many :assign_users, -> { where(pr_assigns: { assign_type: 'assign' }) }, through: :assigns, source: :user
+  has_many :assign_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :assigns, source: :user
 
   has_many :task_assignments,     as: :targetable, dependent: :delete_all
   has_many :related_ticket_tasks,
@@ -270,11 +270,10 @@ class PullRequest < ActiveRecord::Base
   scope :belongs_team, ->(team) { where(pull_requests: { team_id: team.id }) }
   scope :not_in_team,  -> { where(pull_requests: { team_id: 0 }) }
 
-  scope :assigned,      ->(user) { joins(:assigns).where("assign_type = 'assign' AND user_id = ?", user.id) }
-  scope :cared,         ->(user) { joins(:assigns).where(pr_assigns: { user_id: user&.id }).distinct }
-  scope :assigned_or_test, ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'assign', 'test' ]) }
-  scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type = ?', uid, type) }
-  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_assigns.user_id = ? AND pr_assigns.assign_type IN (?)', uid, [ 'create', 'assign' ]).uniq }
+  scope :assigned,      ->(user) { joins(:assigns).where(pr_reviewers: { role: PrReviewer::REVIEWER, user_id: user.id }) }
+  scope :cared,         ->(user) { joins(:assigns).where(pr_reviewers: { user_id: user&.id }).distinct }
+  scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role = ?', uid, type) }
+  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [PrReviewer::CREATOR, PrReviewer::REVIEWER]).uniq }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
@@ -295,9 +294,9 @@ class PullRequest < ActiveRecord::Base
     next unless assignee.present?
 
     all_ids = pull_requests.pluck(:id)
-    opts = { assign_type: 'assign' }
+    opts    = { role: PrReviewer::REVIEWER }
     opts[:user_id] = assignee if assignee.to_i != 0
-    ids = pull_requests.joins(:assigns).where(pr_assigns: opts).pluck(:id)
+    ids = pull_requests.joins(:assigns).where(pr_reviewers: opts).pluck(:id)
     where(id: assignee.to_i == 0 ? all_ids - ids : ids)
   end
 
@@ -361,7 +360,7 @@ class PullRequest < ActiveRecord::Base
 
     def pr_ids_set_with_cache(repo_id, assign_type, is_group = nil, group_id = nil)
       Rails.cache.fetch(pr_ids_set_cache_key(repo_id, assign_type, is_group, group_id), expires_in: 1.day) do
-        PrAssign.where(repo_id:, assign_type:).uniq.pluck(:user_id)
+        PrReviewer.where(repo_id:, role: assign_type).uniq.pluck(:user_id)
       end
     end
 

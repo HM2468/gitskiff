@@ -99,7 +99,7 @@ module Repos
           assign.pass
           @pull_request.send(pass_method)
           @pull_request.create_operation_log(log_type)
-          assigns.update_all(result: PrAssign::ACCEPT)
+          assigns.update_all(result: 'approved')
           @pull_request.expire_assigns_cache
           UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.in_team?
           success_response_with_states(I18n.t('repos.pull_requests.review.accepted', action: label))

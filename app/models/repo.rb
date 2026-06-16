@@ -189,7 +189,7 @@ class Repo < ActiveRecord::Base
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy
   has_many :pr_reviews, dependent: :destroy
-  has_many :pr_assigns
+  has_many :pr_reviewers, class_name: 'PrReviewer'
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
   has_many :pr_review_rules, dependent: :destroy
   has_many :repo_pr_assigns
