@@ -23,7 +23,6 @@
 #  state            :string(191)
 #  state_int        :integer
 #  target_branch    :string(255)      not null
-#  test_state       :integer
 #  title            :string(191)
 #  created_at       :datetime
 #  updated_at       :datetime

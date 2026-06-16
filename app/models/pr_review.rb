@@ -4,7 +4,6 @@
 #
 #  id              :integer          not null, primary key
 #  commit_date     :datetime
-#  pass_option     :integer
 #  recheck         :boolean          default(FALSE)
 #  state           :integer          default(0), not null
 #  created_at      :datetime         not null
@@ -50,12 +49,6 @@ class PrReview < ActiveRecord::Base
   HISTORY_REVIEW = 4
 
   STATE_OPTIONS = [ PUBLISH_NOTE, PUBLISH_AND_APPROVE, PUBLISH_REVIEW ]
-
-  ALL_APPROVE = 1
-  REVIEWER_APPROVE = 2
-  TESTER_APPROVE = 3
-
-  PASS_OPTIONS = [ ALL_APPROVE, REVIEWER_APPROVE, TESTER_APPROVE ]
 
   def request_recheck(user)
     self.update(recheck: true)
