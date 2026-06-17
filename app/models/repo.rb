@@ -684,7 +684,7 @@ class Repo < ActiveRecord::Base
         action: RepoChangeRecord::UNDEIFIN_RECORD, repo_id: self.id,
         fields: ({ "commit": { "old": commit&.parent_id.to_s, "new": commit&.id.to_s },
                    "event_time": commit&.committed_date }).to_json,
-        baidu_opt: RepoChangeRecord::CHECKIN_OPT)
+)
     end
   end
 
