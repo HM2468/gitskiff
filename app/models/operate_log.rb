@@ -30,7 +30,6 @@
 
 class OperateLog < ActiveRecord::Base
   include PunditCan
-  include HasPrOperateLogConversation
 
   validates :state_type, presence: true
 
@@ -41,6 +40,7 @@ class OperateLog < ActiveRecord::Base
   belongs_to :through, polymorphic: true
   belongs_to :user
   after_commit :expired_collaborators_cache
+  after_commit :create_pr_conversation, on: :create, if: -> { target_type == 'PullRequest' }
 
   scope :latest, -> { order('id desc') }
   scope :pass_review, -> { where(state_type: [ CHECK_PASS, FORCE_CHECK_PASS ]) }
@@ -239,6 +239,17 @@ class OperateLog < ActiveRecord::Base
   end
 
   private
+
+  def create_pr_conversation
+    PrConversation.create(
+      pull_request_id: target_id,
+      resource_object_id: id,
+      resource_object_type: 'OperateLog',
+      public_state: 1,
+      created_at: created_at,
+      updated_at: updated_at
+    )
+  end
 
   def can_read_resource?(current_user, resource)
     return false if resource.blank?
