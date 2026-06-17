@@ -23,8 +23,6 @@
 #
 
 class PrReview < ActiveRecord::Base
-  include HasPrReviewConversation
-
   enum :state, {
     draft:             'draft',
     commented:         'commented',
@@ -42,22 +40,43 @@ class PrReview < ActiveRecord::Base
   belongs_to :repo
   belongs_to :author, class_name: 'User', foreign_key: :author_id
   belongs_to :note_root, class_name: 'Note', foreign_key: :note_root_id
+  has_one :pr_conversation, class_name: 'PrConversation', as: :resource_object, required: false
 
   scope :sort_by_self, ->(user) { order("case pr_reviews.author_id when #{user&.id || -1} then 1 else 2 end") }
 
-  after_commit :clear_note_root, on: :destroy
-  after_update :update_pr_note_count, if: :state_changed?
+  after_commit :add_pr_conversation, on: :create
+  after_commit :sync_pr_conversation, on: :update
+  after_commit :destroy_pr_conversation, on: :destroy
   after_commit :expire_review_ids_cache
+  after_update :update_pr_note_count, if: :state_changed?
 
   def self.draft_note_ids(pull_request, exclude_user = nil)
     note_root_ids_select = pull_request.reviews_with_state(states[:draft])
-    note_root_ids_select = note_root_ids_select.select { |review| review.author_id != exclude_user.id } if exclude_user.present?
+    note_root_ids_select = note_root_ids_select.reject { |r| r.author_id == exclude_user.id } if exclude_user.present?
     note_root_ids = note_root_ids_select.map(&:note_root_id)
-    return [] unless note_root_ids.present?
+    return [] if note_root_ids.empty?
+
     where_sql = Note.where(id: note_root_ids).arel.constraints.reduce.to_sql
     where_sql << ' OR ' << Note.where(ancestry: note_root_ids).arel.constraints.reduce.to_sql
     note_root_ids.each { |id| where_sql << " OR \"notes\".\"ancestry\" LIKE '#{id}/%'" }
     Note.where(where_sql).pluck(:id)
+  end
+
+  def self.review_with_caches(pull_request)
+    exception_cb = proc { |_| expire_reviews_cache(pull_request&.id) }
+    Retryable.retryable(exception_cb:, on: [ ::ActiveRecord::RecordNotFound ]) do
+      PrReview.find(review_ids_with_caches(pull_request))
+    end
+  end
+
+  def self.review_ids_with_caches(pull_request)
+    Rails.cache.fetch(CacheKey.review_cache_key(pull_request.id), expires_in: 1.hour) do
+      pull_request.pr_reviews.pluck(:id)
+    end
+  end
+
+  def self.expire_reviews_cache(pull_request_id)
+    Rails.cache.delete(CacheKey.review_cache_key(pull_request_id))
   end
 
   # TODO cache
@@ -66,42 +85,46 @@ class PrReview < ActiveRecord::Base
     DiffPosition.where(id: dp_ids)
   end
 
-  class << self
-    def review_with_caches(pull_request)
-      exception_cb = proc { |_| expire_reviews_cache(pull_request&.id) }
-      Retryable.retryable(exception_cb:, on: [ ::ActiveRecord::RecordNotFound ]) do
-        ids = review_ids_with_caches(pull_request)
-        PrReview.find(ids)
-      end
-    end
+  def pr_conversation_state
+    state_draft? ? 0 : 1
+  end
 
-    def review_ids_with_caches(pull_request)
-      Rails.cache.fetch(CacheKey.review_cache_key(pull_request.id), expires_in: 1.hour) do
-        pull_request.pr_reviews.pluck(:id)
-      end
-    end
+  private
 
-    def expire_reviews_cache(pull_request_id)
-      Rails.cache.delete(CacheKey.review_cache_key(pull_request_id))
-    end
+  def add_pr_conversation
+    PrConversation.create(
+      pull_request_id: pull_request_id,
+      owner_id: author_id,
+      resource_object_id: id,
+      resource_object_type: 'PrReview',
+      public_state: pr_conversation_state,
+      created_at: created_at,
+      updated_at: updated_at
+    )
+  end
+
+  def sync_pr_conversation
+    pr_conversation&.update(public_state: pr_conversation_state)
+  end
+
+  def destroy_pr_conversation
+    PrConversation.find_by(resource_object_type: 'PrReview', resource_object_id: id)&.destroy
   end
 
   def expire_review_ids_cache
     self.class.expire_reviews_cache(pull_request_id)
   end
 
-  private
-
   def clear_note_root
-    root = self.note_root.reload rescue nil
-    root.destroy if root.present?
+    root = note_root.reload rescue nil
+    root&.destroy
   end
 
   def update_pr_note_count
     return if state_outdated?
-    if pull_request.present? && note_root.present?
-      pull_request.update_attribute(:noteable_count, pull_request.noteable_count + note_root.subtree_ids.count)
-      note_root.subtree.each { |note| Events::Factory.create_activity(note, Event::COMMENTED, nil, nil) }
-    end
+    return unless pull_request.present? && note_root.present?
+
+    pull_request.update_attribute(:noteable_count, pull_request.noteable_count + note_root.subtree_ids.count)
+    note_root.subtree.each { |note| Events::Factory.create_activity(note, Event::COMMENTED, nil, nil) }
   end
 end
