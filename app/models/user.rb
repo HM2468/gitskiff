@@ -999,8 +999,5 @@ class User < ActiveRecord::Base
 
     end
 
-    if prev_changes.slice(*%w[name username state]).present?
-      UserChangeRecord.create(user_id: id, fields: prev_changes.keys.join(','))
-    end
   end
 end
