@@ -420,7 +420,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def review?
-    pr_reviews.reviewed.exists?
+    pr_reviews.where(state: %w[commented approved changes_requested]).exists?
   end
 
   # ---------------------------------------------------------------------------

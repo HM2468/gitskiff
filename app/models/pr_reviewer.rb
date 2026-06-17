@@ -180,7 +180,7 @@ class PrReviewer < ActiveRecord::Base
 
   def update_pr_review_state
     return unless accepted?
-    pr_review = pull_request.reviews_with_state(PrReview::PUBLISH_REVIEW, author_id: user_id).first
-    pr_review&.update(state: PrReview::HISTORY_REVIEW)
+    pr_review = pull_request.reviews_with_state(PrReview.states[:changes_requested], author_id: user_id).first
+    pr_review&.update(state: PrReview.states[:outdated])
   end
 end

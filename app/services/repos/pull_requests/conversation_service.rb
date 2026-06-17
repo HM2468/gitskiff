@@ -32,7 +32,7 @@ module Repos
                              .includes(:author, :repo, :diff_position, reactions: :user)
                              .order('notes.id')
 
-        excluded = PrReview.unsubmitted_note_ids(pull_request, current_user)
+        excluded = PrReview.draft_note_ids(pull_request, current_user)
         @notes = @notes.where.not(id: excluded) if excluded.present?
 
         # Pre-attach review objects to avoid N+1 in downstream helpers.
