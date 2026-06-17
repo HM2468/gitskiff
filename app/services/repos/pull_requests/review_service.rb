@@ -89,7 +89,7 @@ module Repos
 
         if can_admin
           _, add_method, pass_method, log_type = role_methods_for(action)
-          unless @pull_request.is_pending_assignee?(current_user)
+          unless @pull_request.pending_reviewer?(current_user)
             assign = @pull_request.send(add_method, current_user.id)
             if @pull_request.errors.present?
               return failure_response(I18n.t('repos.pull_requests.review.accept_failed',
@@ -175,7 +175,7 @@ module Repos
       end
 
       def role_methods_for(_action)
-        [ 'is_pending_assignee?', 'add_assigner', 'check_pass', :force_check_pass ]
+        [ 'pending_reviewer?', 'add_reviewer', 'check_pass', :force_check_pass ]
       end
 
       def success_response(msg)

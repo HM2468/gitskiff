@@ -102,8 +102,8 @@ module Repos
           end
         end
 
-        pull_request.delete_assigner(delete_ids, force_remove_code_owner: true)
-        create_ids.each { |uid| pull_request.add_assigner(uid, score: matched_assigners[uid].score.to_i) }
+        pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
+        create_ids.each { |uid| pull_request.add_reviewer(uid, score: matched_assigners[uid].score.to_i) }
 
         pull_request.update_columns(
           review_strategy: rule.strategy,
@@ -118,7 +118,7 @@ module Repos
         user_ids, score_map = format_reviewer_params
         return if user_ids.nil?
 
-        pull_request.update_assigner(user_ids, score_map:)
+        pull_request.sync_reviewers(user_ids, score_map:)
         pull_request.sync_update_assign_num   if pull_request.num_strategy?
         pull_request.sync_update_assign_score if pull_request.score_strategy?
       end

@@ -62,7 +62,7 @@ class PullRequest < ActiveRecord::Base
   include InternalId
   include Reaction::Reactionable
   include HasCodeOwnerReviewers
-  include HasAssigns
+  include PrReviewAssignable
   include CommitLinkTicket
   include HasDiffPositions
   include ReadonlyPullRequest

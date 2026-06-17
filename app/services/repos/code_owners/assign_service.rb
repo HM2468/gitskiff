@@ -41,7 +41,7 @@ module Repos
           assign = @pull_request.assigns.assigners.find_by(user_id: user.id)
 
           unless assign
-            assign = @pull_request.add_assigner(user.id, is_code_owner: true)
+            assign = @pull_request.add_reviewer(user.id, is_code_owner: true)
           end
 
           assign.add_code_owner(owner, new_assign: assign.new_record?)
