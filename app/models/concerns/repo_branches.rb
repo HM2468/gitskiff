@@ -83,11 +83,11 @@ module RepoBranches
   end
 
   def protected_branch?(branch_name)
-    protected_branches.exists?(name: branch_name, branch_type: ProtectedBranch::PB_TYPE_PROTECTED)
+    protected_branches.exists?(name: branch_name, branch_type: 'protected')
   end
 
   def protected_branch_isreadonly?(branch_name)
-    protected_branches.exists?(name: branch_name, branch_type: ProtectedBranch::PB_TYPE_READONLY)
+    protected_branches.exists?(name: branch_name, branch_type: 'readonly')
   end
 
   def get_branch_type(branch_name)
@@ -108,7 +108,7 @@ module RepoBranches
       end
       branch = fetch_protected_branch_by_name(branch) || protected_branches.create(name: branch)
       branch.save
-      branch.update_attribute(:branch_type, type.to_i)
+      branch.update_attribute(:branch_type, type)
     rescue => ex
       Gitskiff::AppLogger.error("add branch: #{branch}, error: #{ex.message}")
     end
@@ -146,7 +146,7 @@ module RepoBranches
 
   def update_branches_type
     protected_branches.each do |protected_branch|
-      next unless protected_branch.protected?
+      next unless protected_branch.branch_type_protected?
       next if protected_branch.current_protection_rule.present?
       protected_branch.set_to_normal
     end
@@ -155,8 +155,8 @@ module RepoBranches
   def allow_push?(user, branch_name = nil)
     branch = fetch_protected_branch_by_name(branch_name) if branch_name
 
-    return false if branch&.is_readonly?
-    if branch&.protected?
+    return false if branch&.branch_type_readonly?
+    if branch&.branch_type_protected?
       return false unless branch.really_protected_allow_push?(user)
     end
     can?(user, :push_code, self) && match_branch_rule?(user, branch_name)

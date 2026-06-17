@@ -78,7 +78,7 @@ module Repos
       # Apply the default protection level inferred from repo protection rules.
       def init_protection(branch_name)
         pb = repo.protected_branches.find_or_create_by(name: branch_name)
-        pb.branch_type = ProtectedBranch::PB_TYPE_PROTECTED
+        pb.branch_type = 'protected'
         pb.save if pb.current_protection_rule.present?
       end
 

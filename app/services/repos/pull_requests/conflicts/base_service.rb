@@ -58,9 +58,9 @@ module Repos
           allowed = can?(current_user, :push_code, source_repo)
 
           if allowed && (pb = source_repo.fetch_protected_branch_by_name(source_branch))
-            if pb.is_readonly?
+            if pb.branch_type_readonly?
               allowed = false
-            elsif pb.protected?
+            elsif pb.branch_type_protected?
               allowed = pb.really_protected_allow_push?(current_user)
             end
           end

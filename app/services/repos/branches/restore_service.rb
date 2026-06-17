@@ -64,13 +64,12 @@ module Repos
       end
 
       def init_protection
-        # Prefer the protection type that existed before deletion; fall back to PB_TYPE_ALL.
+        # Prefer the protection type that existed before deletion; fall back to 'all'.
         effective_type = @branch_type ||
                          repo.protected_branches.find_by(name: @branch_name)&.branch_type ||
-                         ::ProtectedBranch::PB_TYPE_ALL
+                         'all'
 
-        return unless [ ::ProtectedBranch::PB_TYPE_PROTECTED,
-                       ::ProtectedBranch::PB_TYPE_READONLY ].include?(effective_type)
+        return unless %w[protected readonly].include?(effective_type.to_s)
 
         pb = repo.protected_branches.find_or_initialize_by(name: @new_name)
         pb.branch_type = effective_type

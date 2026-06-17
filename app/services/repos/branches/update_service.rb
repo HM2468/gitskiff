@@ -101,12 +101,12 @@ module Repos
       end
 
       def validate_type!(branch_type)
-        unless ProtectedBranch::PB_TYPES.include?(branch_type)
+        unless ProtectedBranch.branch_type.values.include?(branch_type.to_s)
           raise Service::ValidationError, I18n.t('repos.branches.errors.invalid_type')
         end
 
-        return unless protected_branch&.branch_type == ::ProtectedBranch::PB_TYPE_PROTECTED &&
-                      protected_branch.branch_type != branch_type
+        return unless protected_branch&.branch_type_protected? &&
+                      protected_branch.branch_type.to_s != branch_type.to_s
 
         # Changing away from protected is blocked when a wildcard rule covers the branch.
         if (rule = protection_rule)
@@ -128,10 +128,10 @@ module Repos
         end
 
         pb = repo.branches.find_by(name: @branch_name)&.protected_branch
-        if pb&.is_readonly?
+        if pb&.branch_type_readonly?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_readonly')
         end
-        if pb&.protected?
+        if pb&.branch_type_protected?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
 

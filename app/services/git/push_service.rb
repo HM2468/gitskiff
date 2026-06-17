@@ -128,7 +128,7 @@ module Git
       refs[:add_branches].each do |ref_name|
         name = Gitskiff::Git.ref_name(ref_name)
         pb   = repo.protected_branches.find_or_create_by(name:)
-        pb.branch_type = ProtectedBranch::PB_TYPE_PROTECTED
+        pb.branch_type = 'protected'
         next if pb.current_protection_rule.blank?
         pb.save
       end

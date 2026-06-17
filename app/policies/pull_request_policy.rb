@@ -64,9 +64,9 @@ class PullRequestPolicy < ApplicationPolicy
   def merge!
     # FEAT feat-add-protection-rules
     target_protected_branch = @pull_request.target_repo.fetch_protected_branch_by_name(@pull_request.target_branch)
-    if target_protected_branch&.is_readonly?
+    if target_protected_branch&.branch_type_readonly?
       false
-    elsif target_protected_branch&.protected?
+    elsif target_protected_branch&.branch_type_protected?
       target_protected_branch.really_protected_allow_merge?(@user)
     else
       return RepoPolicy.new(@user, @repo).merge_pull_request! if @repo.present?

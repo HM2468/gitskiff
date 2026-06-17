@@ -471,7 +471,7 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def target_normal_branch?
-    target_protected_branch.nil? || target_protected_branch.normal?
+    target_protected_branch.nil? || target_protected_branch.branch_type_normal?
   end
 
   def target_protected_can_merge?(current_user)
@@ -479,15 +479,15 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_protected_branch?
-    source_protected_branch&.protected?
+    source_protected_branch&.branch_type_protected?
   end
 
   def target_protected_branch?
-    target_protected_branch&.protected?
+    target_protected_branch&.branch_type_protected?
   end
 
   def target_readonly_branch?
-    target_protected_branch&.is_readonly?
+    target_protected_branch&.branch_type_readonly?
   end
 
   def current_protection_rule

@@ -15,9 +15,9 @@ class BranchPolicy < ApplicationPolicy
 
     return false if in_fetch || is_default
 
-    return false if protected_branch&.is_readonly?
+    return false if protected_branch&.branch_type_readonly?
 
-    return false if protected_branch&.protected? && !protected_branch&.really_protected_allow_push?(@user)
+    return false if protected_branch&.branch_type_protected? && !protected_branch&.really_protected_allow_push?(@user)
 
     true
   end
@@ -37,13 +37,13 @@ class BranchPolicy < ApplicationPolicy
   def update!
     return true if can_admin_repo
 
-    return false if protected_branch&.protected? || protected_branch&.is_readonly?
+    return false if protected_branch&.branch_type_protected? || protected_branch&.branch_type_readonly?
 
     can_push_code_repo
   end
 
   def multiple_destroy!
-    !in_fetch && !is_default && can_admin_repo && !protected_branch&.is_readonly?
+    !in_fetch && !is_default && can_admin_repo && !protected_branch&.branch_type_readonly?
   end
 
   def download_code!

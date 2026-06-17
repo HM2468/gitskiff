@@ -58,15 +58,7 @@ class Branch < ActiveRecord::Base
   end
 
   def attribute
-    return ProtectedBranch::PB_TYPE_ALL unless protected_branch
-
-    if protected_branch.protected?
-      ProtectedBranch::PB_TYPE_PROTECTED
-    elsif protected_branch.is_readonly?
-      ProtectedBranch::PB_TYPE_READONLY
-    else
-      ProtectedBranch::PB_TYPE_ALL
-    end
+    protected_branch&.branch_type || 'all'
   end
 
   def protected_branch

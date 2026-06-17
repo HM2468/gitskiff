@@ -1,8 +1,8 @@
 module  Gitskiff
   class GitskiffFlow
-    NORMAL = ProtectedBranch::PB_TYPE_ALL # 0
-    PROTECT = ProtectedBranch::PB_TYPE_PROTECTED # 1
-    READONLY = ProtectedBranch::PB_TYPE_READONLY # 2
+    NORMAL   = 'all'
+    PROTECT  = 'protected'
+    READONLY = 'readonly'
 
     BRANCH_MODEL = {
       single_branch_model: '1',

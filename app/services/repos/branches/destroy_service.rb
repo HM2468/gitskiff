@@ -53,11 +53,11 @@ module Repos
         pb = repo.fetch_protected_branch_by_name(@branch_name)
         return unless pb
 
-        if pb.is_readonly?
+        if pb.branch_type_readonly?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_delete_readonly')
         end
 
-        if pb.protected? && !pb.really_protected_allow_push?(current_user)
+        if pb.branch_type_protected? && !pb.really_protected_allow_push?(current_user)
           raise Service::AuthorizationError, I18n.t('repos.branches.errors.cannot_delete_protected_no_permission')
         end
 
