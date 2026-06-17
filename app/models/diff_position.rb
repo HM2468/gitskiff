@@ -33,8 +33,6 @@
 #
 
 class DiffPosition < ActiveRecord::Base
-  include HasPrDiffPositionConversation
-
   serialize :original_backup, coder: JSON, type: Hash
 
   belongs_to :author, class_name: 'User'
@@ -56,6 +54,8 @@ class DiffPosition < ActiveRecord::Base
   validates :old_path, presence: true
   validates :line_code, presence: true
   validates :start_line_code, presence: true, if: -> { start_new_line.present? || start_old_line.present? }
+
+  after_commit :touch_pr_conversations_on_update, on: :update
 
   before_create :update_position, if: -> { errors.blank? && repository&.exists? }
 
@@ -138,6 +138,40 @@ class DiffPosition < ActiveRecord::Base
 
     ancestry_range = review_note_root_ids.map { |id| "'#{id}'" }.join(',')
     self.notes.where("\"notes\".\"ancestry\" IN (#{ancestry_range})").to_a
+  end
+
+  def create_pr_conversation
+    PrConversation.create(
+      pull_request_id: pull_request_id,
+      resource_object_id: id,
+      resource_object_type: 'DiffPosition',
+      public_state: 1,
+      created_at: created_at,
+      updated_at: updated_at
+    )
+  end
+
+  private def touch_pr_conversations_on_update
+    touch_dp_conversation
+    touch_review_conversations
+  end
+
+  private def touch_dp_conversation
+    PrConversation.where(pull_request_id: pull_request_id, resource_object: self)
+                  .each(&:reset_update_time)
+  end
+
+  private def touch_review_conversations
+    root_note_ids = notes.where(is_pr_review: true)
+                         .pluck(:ancestry)
+                         .select { |s| s&.include?('/') }
+                         .map(&:to_i)
+    review_ids = PrReview.where(pull_request_id: pull_request_id, note_root_id: root_note_ids).ids
+    PrConversation.where(
+      pull_request_id: pull_request_id,
+      resource_object_id: review_ids,
+      resource_object_type: 'PrReview'
+    ).each(&:reset_update_time)
   end
 
   private def set_default_diff_refs
