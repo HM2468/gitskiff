@@ -3,7 +3,7 @@
 # Table name: pr_conversations
 #
 #  id                   :integer          not null, primary key
-#  public_state         :integer          default(0), not null
+#  public_state         :integer          default("hidden"), not null
 #  resource_object_type :string(191)      not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null

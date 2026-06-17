@@ -12,7 +12,7 @@
 #  last_updated_at                                                            :datetime
 #  mentioned_user_ids(PG integer array (was varchar CSV in wiki_sorts))       :integer          default([]), not null, is an Array
 #  name                                                                       :string(1024)     not null
-#  node_type(1=File 2=Directory 0=Unknown)                                    :integer          default(0), not null
+#  node_type                                                                  :string           default("unknown"), not null
 #  sort_order(display order)                                                  :integer          default(0)
 #  status                                                                     :integer          default(0)
 #  created_at                                                                 :datetime         not null
