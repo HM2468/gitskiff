@@ -997,17 +997,6 @@ class User < ActiveRecord::Base
         Notify.delay.reset_password(name, extra_email)
       end
 
-      if prev_changes.key?('state')
-        Repo.created_by(self).pluck(:id).each do |pid|
-          RepoChangeRecord.create(action: RepoChangeRecord::UPDATE_RECORD, repo_id: pid)
-        end
-
-        if prev_changes['state'][1] == 'blocked'
-          Repo.select(:id).where(namespace_id: namespaces.pluck(:id)).find_each do |repo|
-            RepoChangeRecord.create(action: RepoChangeRecord::DELETE_RECORD, repo_id: repo.id)
-          end
-        end
-      end
     end
 
     if prev_changes.slice(*%w[name username state]).present?

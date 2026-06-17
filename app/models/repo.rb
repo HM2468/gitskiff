@@ -677,17 +677,6 @@ class Repo < ActiveRecord::Base
   end
 
 
-  def search_code_commits_record(commits)
-    return if !self.visibility_public? || self.fork?
-    commits.reverse().each do |commit|
-      RepoChangeRecord.create(
-        action: RepoChangeRecord::UNDEIFIN_RECORD, repo_id: self.id,
-        fields: ({ "commit": { "old": commit&.parent_id.to_s, "new": commit&.id.to_s },
-                   "event_time": commit&.committed_date }).to_json,
-)
-    end
-  end
-
   def find_service(list, name)
     list.find { |service| service.to_param == name }
   end
