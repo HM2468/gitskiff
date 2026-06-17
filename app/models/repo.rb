@@ -83,7 +83,6 @@ class Repo < ActiveRecord::Base
   include Gitskiff::Utils::StrongMemoize
   include Gitskiff::Routes.url_helpers
   include PunditCan
-  include HasPushConfig
   include RepoCounterCache
   include Bitfields
   include NamespaceRoutable
@@ -197,6 +196,7 @@ class Repo < ActiveRecord::Base
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
   has_one :repo_pr_statistic, dependent: :destroy
   has_many :branches, dependent: :destroy
+  has_one :push_config, class_name: 'RepoPushConfig', dependent: :destroy
   has_many :branch_push_rules, dependent: :delete_all
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
@@ -798,6 +798,30 @@ class Repo < ActiveRecord::Base
 
   def default_repo_tag
     @default_repo_tag ||= RepoTag.find_by(ident: 'other-open-source')
+  end
+
+  def fetch_push_config
+    if self.root.present?
+      self.root.fetch_push_config
+    else
+      self.push_config.nil? ? self.create_push_config : self.push_config
+    end
+  end
+
+  def fetch_push_config_without_create
+    self.root.present? ? self.root.fetch_push_config_without_create : self.push_config
+  end
+
+  def fetch_branch_rules
+    if self.root.present?
+      self.root.fetch_branch_rules
+    else
+      self.branch_push_rules.exists? ? self.branch_push_rules.reload : []
+    end
+  end
+
+  def can_update_push_config?
+    self.parent.nil?
   end
 
 end
