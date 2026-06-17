@@ -26,7 +26,7 @@ module ScopeConcerns
 
           if perms.present?
             perm = pick_permission_by_priority(perms)
-            if perm.present? && perm.access_level > WikiEntryPermission::NO_AUTH
+            if perm.present? && perm.access_level.in?(%w[read write])
               allowed_ids << entry.id
             elsif perm.blank? && ::WikiEntry::READ_AUTHS.include?(entry.public)
               allowed_ids << entry.id

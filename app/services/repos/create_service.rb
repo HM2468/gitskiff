@@ -320,7 +320,7 @@ module Repos
       message_params = {
         from_user_id: current_user.id,
         to_user_id: target_user.id,
-        message_type: UserMessage::TEAM_INVITATION,
+        message_type: 'team_invitation',
         content: notification_message(target_user, destination, 'no_confirm', inviter: current_user.name).html_safe
       }
       UserMessage.create(message_params)

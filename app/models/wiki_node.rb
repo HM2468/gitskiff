@@ -32,11 +32,9 @@
 #  index_wiki_nodes_on_space_id_and_parent_id  (space_id,parent_id)
 #
 class WikiNode < ActiveRecord::Base
-  FILE_TYPE      = 1
-  DIRECTORY_TYPE = 2
-  UNKNOWN_TYPE   = 0
+  enum :node_type, { unknown: 'unknown', file: 'file', directory: 'directory' }, prefix: :node
 
-  # Disable STI — node_type is an integer enum, not a class discriminator.
+  # Disable STI — node_type is a string enum, not a class discriminator.
   self.inheritance_column = nil
 
   belongs_to :wiki_space,   foreign_key: :space_id
@@ -48,8 +46,8 @@ class WikiNode < ActiveRecord::Base
   after_save   :touch_space_timestamp
   after_commit :trigger_mention_notification, on: [:create, :update]
 
-  def file?      = node_type == FILE_TYPE
-  def directory? = node_type == DIRECTORY_TYPE
+  def file?      = node_file?
+  def directory? = node_directory?
   def filename   = extname.present? ? "#{name}#{extname}" : "#{name}.md"
   def title      = name
 
@@ -79,7 +77,7 @@ class WikiNode < ActiveRecord::Base
       next if seg.blank?
 
       is_last   = idx == parts.length - 1
-      node_type = is_last ? FILE_TYPE : DIRECTORY_TYPE
+      node_type = is_last ? 'file' : 'directory'
       prefix    = space.root_git_path.present? ? "#{space.root_git_path}/" : ''
       git_path  = "#{prefix}#{parts[0..idx].join('/')}"
 

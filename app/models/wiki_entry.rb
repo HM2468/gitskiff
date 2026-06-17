@@ -138,8 +138,8 @@ class WikiEntry < ActiveRecord::Base
       return false if user.blank?
       return true  if creator_id == user.id
 
-      required = method == 'read' ? WikiEntryPermission::AUTH_READ : WikiEntryPermission::AUTH_WRITE
-      get_permission_for(user).access_level >= required
+      allowed = method == 'read' ? %w[read write] : %w[write]
+      allowed.include?(get_permission_for(user).access_level)
     end
   end
 
@@ -150,15 +150,15 @@ class WikiEntry < ActiveRecord::Base
     repo_perm = wiki_entry_permissions.repo_permissions(user).first
     return repo_perm if repo_perm.present?
 
-    access_level = WikiEntryPermission::NO_AUTH
-    access_level = WikiEntryPermission::AUTH_READ if READ_AUTHS.include?(self.public)
+    access_level = 'none'
+    access_level = 'read' if READ_AUTHS.include?(self.public)
     if WRITE_AUTHS.include?(self.public) && team.present? && user.in_the_team?(team)
-      access_level = WikiEntryPermission::AUTH_WRITE
+      access_level = 'write'
     end
     wiki_entry_permissions.new(access_level:)
   end
 
-  def related_access_to(subject, access_level = WikiEntryPermission::AUTH_READ)
+  def related_access_to(subject, access_level = 'read')
     return if subject.blank?
     perm = wiki_entry_permissions
              .where(target_type: subject.class.name, target_id: subject.id)

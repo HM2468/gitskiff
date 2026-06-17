@@ -18,12 +18,10 @@
 #
 
 class PrConversation < ActiveRecord::Base
-  STATE_PUBLIC = 1
-  STATE_PRIVATE = 0
+  enum :public_state, { hidden: 0, visible: 1 }, prefix: :visibility
 
   validates_presence_of :public_state, :created_at, :updated_at, :resource_object_id, :pull_request_id
   validates_presence_of :owner_id, if: Proc.new { |conversation| conversation.resource_object_type == 'PrReview' }
-  validates_inclusion_of :public_state, in: [ STATE_PRIVATE, STATE_PUBLIC ]
   validates_uniqueness_of :resource_object_id, scope: [ :resource_object_type ]
 
   belongs_to :pull_request

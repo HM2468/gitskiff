@@ -62,7 +62,7 @@ class WikisController < RepoResourceController
       @title_results   = []
       @content_results = []
     else
-      base = wiki_space.wiki_nodes.where(node_type: WikiNode::FILE_TYPE)
+      base = wiki_space.wiki_nodes.node_file
       @title_results   = base.where('name ILIKE ?', "%#{q}%").order(:name).limit(10)
       title_ids        = @title_results.pluck(:id)
       @content_results = base.where.not(id: title_ids)

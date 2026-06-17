@@ -134,7 +134,7 @@ module KnowledgeBases
 
     def shared
       entry_ids = []
-      access_levels = [WikiEntryPermission::AUTH_READ, WikiEntryPermission::AUTH_WRITE]
+      access_levels = %w[read write]
 
       entry_ids += @team.wiki_entry_permissions
                         .where(target_type: 'User', target_id: current_user.id, access_level: access_levels)

@@ -24,7 +24,7 @@ module Repos
           build_folder_data(wiki_parent) if wiki_parent.present?
           next if wiki_page.title == '.keep'
 
-          wiki_node = find_or_sync_node(wiki_page.title, WikiNode::FILE_TYPE, wiki_page.extname)
+          wiki_node = find_or_sync_node(wiki_page.title, 'file', wiki_page.extname)
           next if forbidden_nodes.include?(wiki_node.id)
 
           @wikis << {
@@ -57,14 +57,14 @@ module Repos
 
       def build_folder_data(parent)
         unless parent.include?('/')
-          return build_wikis(parent, parent, '', WikiNode::DIRECTORY_TYPE)
+          return build_wikis(parent, parent, '', 'directory')
         end
 
         parents = parent.split('/')
         parents.each_with_index do |name, level|
           sha    = level == 0 ? name : parents[0..level].join('-')
           parent_str = level == 0 ? '' : parents[0..level-1].join('/')
-          build_wikis(name, sha, parent_str, WikiNode::DIRECTORY_TYPE)
+          build_wikis(name, sha, parent_str, 'directory')
         end
       end
 
@@ -95,7 +95,7 @@ module Repos
         @pId       = sha_encryp
       end
 
-      def find_or_sync_node(name, node_type = WikiNode::FILE_TYPE, extname = nil)
+      def find_or_sync_node(name, node_type = 'file', extname = nil)
         wiki_node = wiki_space.wiki_nodes.find_by(name:, parent_id: @parent_id)
         if wiki_node.blank?
           wiki_node = WikiNode.create(

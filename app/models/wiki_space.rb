@@ -158,7 +158,7 @@ class WikiSpace < ActiveRecord::Base
       )
       if ws.team.present?
         entry = ws.send(:create_wiki_entry!, params)
-        entry.related_access_to(repo, WikiEntryPermission::AUTH_WRITE) if entry.present?
+        entry.related_access_to(repo, 'write') if entry.present?
       end
       ws
     rescue ActiveRecord::RecordNotUnique
