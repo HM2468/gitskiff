@@ -410,8 +410,6 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def linked_title
-    path = team ? ProUrl.ticket(self) : Gitskiff::Application.routes.url_helpers.repo_ticket_path(repo, self)
-    ActionController::Base.helpers.link_to("##{ident} #{truncated_title(14)}", path)
   end
 
   def truncated_title(max_length)
@@ -429,7 +427,6 @@ class Ticket < ActiveRecord::Base
     html_url = if in_repo?
                  repo ? repo_ticket_url(repo, self) : ''
                else
-                 team ? ProUrl.ticket(self) : ''
                end
     attributes.merge(
       'html_url'        => html_url,

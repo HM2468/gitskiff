@@ -278,7 +278,7 @@ module Wikis
     def member_path(user)
       return nil unless user
       if @team.present? && user.in_the_team?(@team)
-        ProUrl.member_stats(@team, user)
+
       else
         user_path(user)
       end

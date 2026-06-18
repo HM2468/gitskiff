@@ -149,7 +149,6 @@ module CommitsHelper
       email: source_email,
       username: user&.username,
       user_path: (options[:preview_url] ? user_url(user) : user_path(user) if user),
-      team_user_path: (ProUrl.member_stats(team, user) if is_team_user),
       image_path:,
       is_gitskiff_user: !!user,
       is_team_user:

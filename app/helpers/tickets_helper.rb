@@ -347,7 +347,7 @@ module TicketsHelper
   def ticket_path(ticket)
     if ticket.in_team?
       # Required for Banzai::Filter::ReferenceFilter
-      ProUrl.ticket(ticket)
+
     else
       # Required for Banzai::Filter::ReferenceFilter
       Gitskiff::Routes.url_helpers.repo_ticket_path(ticket.repo, ticket)
@@ -444,7 +444,6 @@ module TicketsHelper
     if ticket.in_repo?
       repo_ticket_path(ticket.repo, ticket)
     else
-      ProUrl.ticket(ticket)
     end
   end
 
@@ -458,7 +457,6 @@ module TicketsHelper
     return if ticket.blank?
     user ||= current_user if defined?(current_user)
     if user && team_member?(ticket.team, user)
-      ProUrl.ticket(ticket)
     elsif ticket.repo
       repo_ticket_url(ticket.repo, ticket)
     end

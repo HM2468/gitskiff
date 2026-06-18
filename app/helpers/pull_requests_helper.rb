@@ -188,9 +188,9 @@ module PullRequestsHelper
 
     if can_link_team?(user, pull_request)
       if show_files
-        ProUrl.pull_request(pull_request, tab: 'files')
+
       else
-        ProUrl.pull_request(pull_request)
+
       end
     else
       if show_files
