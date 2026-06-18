@@ -49,7 +49,7 @@ class TicketPolicy < ApplicationPolicy
   end
 
   def create_note!
-    if @repo.present? && @ticket.present? && (@repo.team.blank? || !.team.has_member?(user)) && !@repo.ticket_comment && (@ticket.is_closed? || @ticket.is_rejected?)
+    if @repo.present? && @ticket.present? && (@repo.team.blank? || !@repo.team.has_member?(user)) && !@repo.ticket_comment && (@ticket.is_closed? || @ticket.is_rejected?)
       raise Pundit::Error, 'Comment function of the current ticket has been closed'
     end
     return false if user.blank?
