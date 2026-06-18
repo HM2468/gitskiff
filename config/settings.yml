@@ -75,6 +75,19 @@ development: &development
   gitaly:
     port: <%= ENV.fetch('GITALY_PORT', '9999') %>
 
+  # Feature toggles — replaces watchdog.yml
+  feature_toggles:
+    lfs: true
+    member:
+      add_user_from_other_team: false
+      add_single_user_directly: false
+      batch_import_users: false
+      reset_password_email: true
+      reset_default_password: false
+      register_link_invitation: true
+    repo:
+      personal_namespace: true
+
   # UMS service feature toggles (stored in DB previously, now in config)
   ums_service_settings:
     send_ums: 0
@@ -87,9 +100,6 @@ development: &development
 
   # SSRF rules (list of blocked CIDR/IP ranges)
   ssrf_rules_setting: []
-
-  # Watchdog settings
-  watchdog_settings: {}
 
   # History path redirect settings
   history_path_redirect_setting:

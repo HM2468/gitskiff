@@ -104,10 +104,6 @@ module Setting
       []
     end
 
-    def watchdog_settings
-      value_to_json(:watchdog_settings) || {}
-    end
-
     private
 
     def default_resque_backend_list

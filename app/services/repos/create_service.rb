@@ -97,7 +97,7 @@ module Repos
       end
 
       if @team.present? && namespace.team_id != @team.id
-        if Watchdog.feature_enabled?(:repo, :personal_namespace)
+        if Settings.feature_toggles.repo.personal_namespace
           unless @team.member(namespace.owner).present?
             @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
             return
