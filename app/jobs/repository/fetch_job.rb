@@ -20,7 +20,7 @@ class Repository::FetchJob < ApplicationJob
       sync_default_branch if repo.can_sync_default_branch?
 
       user = User.find_by(id: user_id)
-      Events::Factory.sync_repo(repo, user_id) if user.present? && repo.has_member?(user) && refs_changed
+      Events::Factory.sync_repo(repo, user_id) if user.present? && repo.member?(user) && refs_changed
       Notification::RepoService.new(action: :syn_fork, actor: user, repo:, kind: Repo::SYNC_FORK).call if need_notify
 
       repo.page&.execute_hook(user)
@@ -77,7 +77,7 @@ class Repository::FetchJob < ApplicationJob
   end
 
   def sync_default_branch
-    branch_name = repo.parent.present? ? repo.parent.get_default_branch : nil
-    repo.update_default_branch(branch_name) if branch_name && repo.get_default_branch != branch_name
+    branch_name = repo.parent.present? ? repo.parent.stored_default_branch : nil
+    repo.update_default_branch(branch_name) if branch_name && repo.stored_default_branch != branch_name
   end
 end

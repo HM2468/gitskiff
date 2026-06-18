@@ -58,14 +58,13 @@
 #
 
 class PullRequest < ActiveRecord::Base
-  include Ticktable
+  include TicketAttributes
   include InternalId
   include Reaction::Reactionable
-  include HasCodeOwnerReviewers
+  include CodeOwnerReviewable
   include PrReviewAssignable
   include CommitLinkTicket
-  include HasDiffPositions
-  include ReadonlyPullRequest
+
   include Bitfields
   include AASM
   include PullRequestMerge
@@ -699,7 +698,31 @@ class PullRequest < ActiveRecord::Base
   # Private: validations
   # ---------------------------------------------------------------------------
 
+  def review_note_root_ids(current_user)
+    if current_user.present?
+      pr_reviews.where(
+        'state != :draft_state OR ( author_id = :user_id AND state = :draft_state )',
+        draft_state: PrReview.states[:draft],
+        user_id: current_user.id
+      ).pluck(:note_root_id)
+    else
+      pr_reviews.where(
+        'state != :draft_state',
+        draft_state: PrReview.states[:draft]
+      ).pluck(:note_root_id)
+    end
+  end
+
   private
+
+  def set_iid
+    old_iid = iid if iid.is_a?(Integer)
+    super
+    return unless old_iid
+    return if old_iid == iid
+
+    errors.add(:base, 'An unexpected error occurred. Please try again later!')
+  end
 
   def pr_feature_enabled
     errors.add(:base, 'Pull Requests are disabled for the target repository.') unless target_repo.pr_enabled?

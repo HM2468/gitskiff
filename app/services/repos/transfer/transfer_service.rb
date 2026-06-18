@@ -80,10 +80,6 @@ module Repos
         raise TransferError, I18n.t('repos.transfer.errors.name_taken')            if Repo.exists_same_path_with_name?(ns.id, repo.name)
         raise TransferError, I18n.t('repos.transfer.errors.quota_exceeded', count: ns.repo_count_quota) unless ns.can_create_repo?
 
-        unless repo.can_transfer_to?(ns)
-          msg = ns.personal? ? I18n.t('repos.transfer.errors.personal_quota_exceeded') : I18n.t('repos.transfer.errors.team_quota_exceeded')
-          raise TransferError, msg
-        end
       end
 
       def assign_team_and_kind(repo, ns, options)
@@ -108,7 +104,7 @@ module Repos
       end
 
       def cleanup_readonly_if_needed(repo, old_team_id)
-        return unless old_team_id.present? && old_team_id > 0 && !repo.is_paid_team_repo?
+        return unless old_team_id.present? && old_team_id > 0 && !repo.in_team?
 
         repo.update!(readonly_enabled: false) if repo.readonly_enabled?
         repo.clean_readonly_items

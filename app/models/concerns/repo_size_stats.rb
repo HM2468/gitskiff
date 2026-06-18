@@ -55,10 +55,6 @@ module RepoSizeStats
     end
   end
 
-  def update_contributors_count
-    set_contributors_count
-  end
-
   def set_contributors_count
     count = repository.contributors.count
     repo_info.update_column(:contributors_count, count)
@@ -97,32 +93,32 @@ module RepoSizeStats
     end
   end
 
-  def get_repo_refresh_status
+  def repo_refresh_status
     status = Rails.cache.read(refresh_repo_size_key)
     status.is_a?(Hash) ? status : { rest_count: Repo::REPO_REFRESH_COOL_DOWN_COUNT, status: Repo::PENDING }
   end
 
   def repo_size_refreshing?
-    Rails.cache.exist?(refresh_repo_size_key) && get_repo_refresh_status[:status] == Repo::REFRESHING
+    Rails.cache.exist?(refresh_repo_size_key) && repo_refresh_status[:status] == Repo::REFRESHING
   end
 
   def repo_size_refreshed?
-    Rails.cache.exist?(refresh_repo_size_key) && get_repo_refresh_status[:status] == Repo::REFRESHED
+    Rails.cache.exist?(refresh_repo_size_key) && repo_refresh_status[:status] == Repo::REFRESHED
   end
 
   def rest_refresh_count
-    get_repo_refresh_status[:rest_count]
+    repo_refresh_status[:rest_count]
   end
 
   def repo_size_refreshed
-    refresh_status = get_repo_refresh_status
+    refresh_status = repo_refresh_status
     refresh_status[:status] = Repo::REFRESHED
     Rails.cache.write(refresh_repo_size_key, refresh_status, expires_in: repo_size_refresh_expires_in)
     namespace.used_space_refreshed(repo_id) if in_team? && namespace.respond_to?(:used_space_refreshed)
   end
 
   def repo_size_refresh
-    refresh_status = get_repo_refresh_status
+    refresh_status = repo_refresh_status
     rest_count = refresh_status[:rest_count]
     status = refresh_status[:status]
 

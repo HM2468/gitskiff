@@ -1,25 +1,25 @@
 module RepoBranches
   extend ActiveSupport::Concern
 
-  def get_default_branch
+  def stored_default_branch
     read_attribute(:default_branch)
   end
 
   def default_branch
-    get_default_branch || discover_default_branch
+    stored_default_branch || discover_default_branch
   end
 
   def discover_default_branch
     return unless repository.exists?
 
     branch_name = repository.default_branch
-    return branch_name if get_default_branch == branch_name
+    return branch_name if stored_default_branch == branch_name
 
     update_column(:default_branch, branch_name)
     branch_name
   end
 
-  def get_initial_branch
+  def initial_branch
     @initial_branch ||= namespace.initial_branch
     @initial_branch ||= Gitskiff::Git::DEFAULT_REF_NAME
   end
@@ -27,7 +27,7 @@ module RepoBranches
   def update_default_branch(branch_name = nil)
     branch_name ||= repository.default_branch
 
-    return branch_name if get_default_branch == branch_name
+    return branch_name if stored_default_branch == branch_name
 
     raise ArgumentError, 'Branch name too long' if branch_name.length > 191
 
@@ -57,9 +57,9 @@ module RepoBranches
   def after_update_default_branch
     repo_info.update_code_of_conduct_path
 
-    update_contributors_count
+    set_contributors_count
     update_lang_stats
-    repository.copy_gitattributes(get_default_branch)
+    repository.copy_gitattributes(stored_default_branch)
     repository.expire_branches_cache
     save_readme
     update_files_count
@@ -90,7 +90,7 @@ module RepoBranches
     protected_branches.exists?(name: branch_name, branch_type: 'readonly')
   end
 
-  def get_branch_type(branch_name)
+  def branch_type(branch_name)
     fetch_protected_branch_by_name(branch_name).try(:branch_type)
   end
 
@@ -170,7 +170,7 @@ module RepoBranches
 
   def set_forbid_force_push
     return unless forbid_force_push
-    return (self.forbid_force_push = false; update_column(:bits, bits)) unless is_paid_team_repo?
+    return (self.forbid_force_push = false; update_column(:bits, bits)) unless in_team?
     entries = { 'receive.denyNonFastForwards' => forbid_force_push }
     repository.set_config(entries)
   end

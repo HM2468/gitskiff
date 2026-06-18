@@ -71,7 +71,7 @@ module Repos
       end
 
       def update_default_branch_if_needed
-        repo.update_default_branch if repo.get_default_branch == @branch_name
+        repo.update_default_branch if repo.stored_default_branch == @branch_name
       end
 
       def fire_event

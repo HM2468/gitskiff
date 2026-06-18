@@ -10,15 +10,8 @@ module StoragesAndDiskPath
   POOL_PATH_PREFIX = 'pools'
 
   included do
-    if respond_to?(:after_create)
-      after_create do
-        update_columns(storages: compute_storages, disk_path: hashed_disk_path)
-      end
-    end
-
-    if respond_to?(:after_commit)
-      after_commit :record_storage_change
-    end
+    after_create  { update_columns(storages: compute_storages, disk_path: hashed_disk_path) }
+    after_commit  :record_storage_change
   end
 
   def gl_repository

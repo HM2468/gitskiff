@@ -15,12 +15,22 @@ module EventPresentable
 
   # Action predicates
 
-  %w[merged created closed reopened joined left kick_out be_left forked be_forked destroyed
-     cleared changed_state followed transfer synced ].each do |act|
-    define_method "#{act}?" do
-      self.action == Event.const_get(act.upcase)
-    end
-  end
+  def merged?        = action == Event::MERGED
+  def created?       = action == Event::CREATED
+  def closed?        = action == Event::CLOSED
+  def reopened?      = action == Event::REOPENED
+  def joined?        = action == Event::JOINED
+  def left?          = action == Event::LEFT
+  def kick_out?      = action == Event::KICK_OUT
+  def be_left?       = action == Event::BE_LEFT
+  def forked?        = action == Event::FORKED
+  def be_forked?     = action == Event::BE_FORKED
+  def destroyed?     = action == Event::DESTROYED
+  def cleared?       = action == Event::CLEARED
+  def changed_state? = action == Event::CHANGED_STATE
+  def followed?      = action == Event::FOLLOWED
+  def transfer?      = action == Event::TRANSFER
+  def synced?        = action == Event::SYNCED
 
   def release?
     push? && data.is_a?(Hash) && data[:release]
@@ -173,11 +183,12 @@ module EventPresentable
 
   # Target type predicates
 
-  %w[repo note ticket pull_request user project].each do |t|
-    define_method "#{t}?" do
-      self.target_type == t.camelcase
-    end
-  end
+  def repo?         = target_type == 'Repo'
+  def note?         = target_type == 'Note'
+  def ticket?       = target_type == 'Ticket'
+  def pull_request? = target_type == 'PullRequest'
+  def user?         = target_type == 'User'
+  def project?      = target_type == 'Project'
 
   def valid_target?
     (repo? || ticket? || pull_request? || note? || user? || project?) && !!target
@@ -264,11 +275,10 @@ module EventPresentable
 
   # Note helpers
 
-  %w[commit comment ticket pull_request].each do |t|
-    define_method "note_#{t}?" do
-      self.target.try(:noteable_type) == t.camelcase
-    end
-  end
+  def note_commit?       = target.try(:noteable_type) == 'Commit'
+  def note_comment?      = target.try(:noteable_type) == 'Comment'
+  def note_ticket?       = target.try(:noteable_type) == 'Ticket'
+  def note_pull_request? = target.try(:noteable_type) == 'PullRequest'
 
   def note_target
     target.try(:noteable)

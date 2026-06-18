@@ -9,9 +9,6 @@ module RepoMembership
     end
   end
 
-  alias :belong_to_team? :in_team?
-  alias :is_paid_team_repo? :in_team?
-
   def owner
     namespace ? namespace_owner : creator
   end
@@ -24,7 +21,7 @@ module RepoMembership
     update_attribute(:creator_id, new_owner.id)
   end
 
-  def has_member?(user)
+  def member?(user)
     return user == owner unless in_team?
     namespace.try(:has_member?, user)
   end
@@ -59,10 +56,6 @@ module RepoMembership
     end
   end
 
-  def members
-    []
-  end
-
   def team_forbids?(action)
     return false if visibility_public?
     return false unless in_team?
@@ -78,7 +71,7 @@ module RepoMembership
   end
 
   def resource
-    return [ 'Team', team_id ] if belong_to_team?
+    return [ 'Team', team_id ] if in_team?
     [ 'User', creator_id ]
   end
 
@@ -86,35 +79,9 @@ module RepoMembership
     (!in_team? || !namespace.has_member?(current_user)) && !self.ticket_comment
   end
 
-  def member_limit_count
-    1000
-  end
-
-  def can_add_user?(_user)
-    true
-  end
-
-  def allow_change_private?(_need_change)
-    true
-  end
-
-  def can_transfer_to?(_namespace)
-    true
-  end
-
   def is_team_open_repo?(user)
     return true if in_team? && namespace.has_member?(user)
     visibility_public?
-  end
-
-  # group_auth_by_member kept for interface compatibility
-  def group_auth_by_member(_user)
-    nil
-  end
-
-  # team_member_by_id kept for git-layer hooks that look up a user by id
-  def team_member_by_id(_user_id)
-    nil
   end
 
   module ClassMethods

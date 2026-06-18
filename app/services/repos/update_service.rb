@@ -18,7 +18,7 @@ module Repos
       params[:repo].delete(:tickets_tracker_id)
       params[:repo].delete(:namespace_id)
       params[:repo].delete(:public) if repo.in_team? && params[:repo][:public] == '1' && !repo.visibility_public?
-      params[:repo].delete(:forbid_force_push) unless repo.is_paid_team_repo?
+      params[:repo].delete(:forbid_force_push) unless repo.in_team?
 
       params[:repo].delete(:public) if !repo.namespace.can_close_source_repo? && params[:repo][:public] != '1'
 

@@ -86,7 +86,7 @@ module RepoPathNamespace
   end
 
   def repo_record_path_history
-    return unless ResourcePathHistories::RepoPathHistory.is_enable_redirect_repo?(id)
+    return unless ResourcePathHistories::RepoPathHistory.redirect_enabled_for_repo?(id)
 
     history_paths = repo_set_history_paths
     ResourcePathHistories::RepoPathHistory.record_repo_paths(history_paths)

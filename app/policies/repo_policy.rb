@@ -148,10 +148,6 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def open_source!
-    if @repo.visibility_public? && !@repo.allow_change_private?('private')
-      raise Pundit::RepoMembersOverFlow.new(('The current repository members have exceeded the limit. The maximum number of collaborators for this repository is %{limit_count}.' % { limit_count: @repo.member_limit_count }))
-    end
-
     if @repo.visibility_private? && @repo.root && !repo.root.visibility_public?
       raise Pundit::ModifyPrivateForkPublicProperty.new('The source repository is private, the forked repository cannot be set as public!')
     end

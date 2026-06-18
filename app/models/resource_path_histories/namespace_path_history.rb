@@ -55,7 +55,7 @@ class ResourcePathHistories::NamespacePathHistory < ActiveRecord::Base
         namespace_id = fetch_history_in_same_path(used_path)&.namespace_id
         return if namespace_id.nil?
 
-        return unless is_enable_redirect_space?(namespace_id)
+        return unless redirect_enabled_for_space?(namespace_id)
         fetch_history_by_space_id(namespace_id)&.used_path
       rescue => e
         Gitskiff::AppLogger.warn "Get space path by history path: #{used_path} unsuccessful. #{e.message}"
@@ -182,7 +182,7 @@ class ResourcePathHistories::NamespacePathHistory < ActiveRecord::Base
       return nil if history_param[:namespace_id].to_i <= 0
 
       boundary_record = nil
-      threshold = get_change_path_threshold
+      threshold = change_path_threshold
       boundary_record = space_available_paths(history_param[:namespace_id]).offset(threshold - 1).first if threshold > 1
       record_new_or_boundary_data(init_data, boundary_record, history_param)
     end

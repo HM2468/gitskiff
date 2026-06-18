@@ -10,8 +10,6 @@
 #
 
 class LabelTicketRef < ActiveRecord::Base
-  include ReadonlyTicket
-
   attr_accessor :updated_by, :updated_through_object, :skip_operate_log, :skip_automation_rule
 
   validates :label, presence: true

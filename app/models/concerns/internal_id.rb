@@ -20,20 +20,4 @@ module InternalId
     nil
   end
 
-  if self == PullRequest
-    alias_method :source_set_iid, :set_iid
-
-    def set_iid
-      old_iid = self.iid if old_iid.is_a?(Integer)
-
-      source_set_iid
-
-      return unless old_iid
-      return if old_iid == self.iid
-
-      self.errors.add(:base, 'An unexpected error occurred. Please try again later!')
-
-      nil
-    end
-  end
 end

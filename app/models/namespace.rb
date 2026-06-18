@@ -52,7 +52,7 @@ class Namespace < ActiveRecord::Base
   extend Gitskiff::PathAdapter
   include Routable
 
-  include HasAvatar
+  include Avatarizable
 
   DEFAULT_PRIVATE_REPO_LIMIT = 1000
   NUMBER_OF_ANCESTORS_ALLOWED = 5

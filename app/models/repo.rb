@@ -85,7 +85,6 @@ class Repo < ActiveRecord::Base
   include PunditCan
   include RepoCounterCache
   include Bitfields
-  include NamespaceRoutable
   include RecentlyVisitedResource
 
   # Functional concern modules
@@ -251,6 +250,12 @@ class Repo < ActiveRecord::Base
   scope :sorted_by_forks_count, -> { order(forks_count: :desc) }
   scope :personal, ->(user) { where(namespace_id: user.namespace_id) }
   scope :joined, ->(user) { where('repos.namespace_id != ?', user.namespace_id) }
+  scope :inside_namespace_path, ->(complete_path) do
+    ids     = Namespace.inside_path(complete_path).ids
+    self_id = Namespace.find_by(complete_path:)&.id
+    ids << self_id if self_id.present?
+    where(namespace_id: ids)
+  end
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
   scope :public_only, -> { where(visibility: PUBLIC) }

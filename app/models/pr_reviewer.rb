@@ -22,8 +22,7 @@
 
 class PrReviewer < ActiveRecord::Base
   ForbiddenCancelCodeOwnerReviewer = Class.new(StandardError)
-  include ReadonlyPullRequest
-  include HasCodeOwnerDuty
+  include CodeOwnerAssignable
 
   REVIEWER = 'reviewer'
   CREATOR  = 'creator'
@@ -126,7 +125,7 @@ class PrReviewer < ActiveRecord::Base
   end
 
   def _score
-    is_code_owner_with_cache? ? MAINTAINER_SCORE : score
+    code_owner_with_cache? ? MAINTAINER_SCORE : score
   end
 
   private

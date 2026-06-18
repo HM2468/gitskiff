@@ -24,7 +24,7 @@
 class TicketPriority < ActiveRecord::Base
   belongs_to :team, optional: true
 
-  validates :level, presence: true, inclusion: { in: Ticktable::PRIORITY_LEVELS }
+  validates :level, presence: true, inclusion: { in: TicketAttributes::PRIORITY_LEVELS }
   validates :color, presence: true
   validate  :name_xor_i18n_key
 
@@ -32,7 +32,7 @@ class TicketPriority < ActiveRecord::Base
   before_update  :guard_system_core
 
   scope :for_preset, ->(p) { where(preset: p, team_id: nil).order(:level) }
-  scope :for_team,   ->(t) { where(team_id: t, preset: Ticktable::PRIORITY_CUSTOM).order(:level) }
+  scope :for_team,   ->(t) { where(team_id: t, preset: TicketAttributes::PRIORITY_CUSTOM).order(:level) }
 
   def display_name(locale = I18n.locale)
     return name if name.present?

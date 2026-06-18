@@ -25,7 +25,7 @@
 class TicketState < ActiveRecord::Base
   belongs_to :team, optional: true
 
-  validates :category, inclusion: { in: Ticktable::STATE_CATEGORIES }
+  validates :category, inclusion: { in: TicketAttributes::STATE_CATEGORIES }
   validates :color, presence: true
   validate  :title_xor_i18n_key
 
@@ -33,7 +33,7 @@ class TicketState < ActiveRecord::Base
   before_update  :guard_system_core
 
   scope :for_preset, ->(p) { where(preset: p, team_id: nil).order(:serial) }
-  scope :for_team,   ->(t) { where(team_id: t, preset: Ticktable::STATE_CUSTOM).order(:serial) }
+  scope :for_team,   ->(t) { where(team_id: t, preset: TicketAttributes::STATE_CUSTOM).order(:serial) }
 
   def display_title(locale = I18n.locale)
     return title if title.present? && !is_system?

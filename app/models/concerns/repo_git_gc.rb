@@ -49,10 +49,5 @@ module RepoGitGc
     return if git_gc_locked?
 
     GitGcUserTicket::TriggerJob.perform_later(id, prune_expire)
-
-    on_repo_after_git_gc
-  end
-
-  def on_repo_after_git_gc
   end
 end

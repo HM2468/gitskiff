@@ -6,8 +6,8 @@ module Teams
 
     def call
       @team.update_columns(
-        priority_preset: Ticktable::PRIORITY_URGENCY,
-        state_preset:    Ticktable::STATE_KANBAN
+        priority_preset: TicketAttributes::PRIORITY_URGENCY,
+        state_preset:    TicketAttributes::STATE_KANBAN
       )
     end
   end

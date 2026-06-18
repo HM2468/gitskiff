@@ -39,7 +39,6 @@
 #
 
 class Team < Namespace
-  include ModuleManagement
   include RecentlyVisitedResource
   INDUSTRIES = [
     'E-commerce', 'Gaming', 'Financial Services', 'IT Services / Software',
@@ -150,7 +149,7 @@ class Team < Namespace
   REPO_SIZE_FLUSH_TIME = 10
 
   def effective_priorities
-    if priority_preset == Ticktable::PRIORITY_CUSTOM
+    if priority_preset == TicketAttributes::PRIORITY_CUSTOM
       ticket_priorities.order(:level)
     else
       TicketPriority.for_preset(priority_preset)
@@ -158,8 +157,8 @@ class Team < Namespace
   end
 
   def effective_states
-    if state_preset == Ticktable::STATE_CUSTOM
-      ticket_states.where(preset: Ticktable::STATE_CUSTOM).order(:serial)
+    if state_preset == TicketAttributes::STATE_CUSTOM
+      ticket_states.where(preset: TicketAttributes::STATE_CUSTOM).order(:serial)
     else
       TicketState.for_preset(state_preset)
     end
@@ -606,6 +605,28 @@ class Team < Namespace
     team_modules = []
     team_modules << 'team_access_token' if is_unlimited?
     team_modules
+  end
+
+  # Function module feature flags (moved from ModuleManagement concern)
+  FUNCTION_MODULE_INDEX = {
+    workload:      0b001,
+    test:          0b010,
+    stats_board:   0b100,
+    workflow_auth: 0b1000,
+    recycle_bin:   0b10000
+  }.freeze
+
+  ALL_MODULES_ENABLED = FUNCTION_MODULE_INDEX.values.sum
+
+  def can_use_function_module?(function_module_name)
+    return false if function_module_name.blank?
+    send(:"can_use_#{function_module_name}_module?")
+  rescue
+    false
+  end
+
+  def can_use_function_modules
+    FUNCTION_MODULE_INDEX.filter_map { |name, _| name if can_use_function_module?(name) }
   end
 
 end

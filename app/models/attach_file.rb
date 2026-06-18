@@ -31,8 +31,6 @@
 class AttachFile < ActiveRecord::Base
   include PunditCan
   include Downloadable
-  include ReadonlyTicket
-
   attr_accessor :updated_by
 
   MAX_SIZE        = 1.gigabytes

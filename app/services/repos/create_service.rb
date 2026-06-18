@@ -194,7 +194,7 @@ module Repos
 
       ex_origin = nil
       3.times do
-        @repo.repository.create_repository(@repo.get_initial_branch)
+        @repo.repository.create_repository(@repo.initial_branch)
         return
       rescue => ex
         ex_origin = ex
@@ -211,7 +211,7 @@ module Repos
       add_pull_request_template
       add_education_example
       return if @actions.blank?
-      ref_name = "#{Gitskiff::Git::BRANCH_REF_PREFIX}#{@repo.get_initial_branch}"
+      ref_name = "#{Gitskiff::Git::BRANCH_REF_PREFIX}#{@repo.initial_branch}"
 
       @repo.repository.multi_action(
         current_user,

@@ -72,7 +72,7 @@ class AccessLog < ActiveRecord::Base
           day: now.day
       }
 
-      if !user&.super_admin? || repo.has_member?(user)
+      if !user&.super_admin? || repo.member?(user)
         Rails.cache.fetch("access_log:#{params.values.join('-')}", expires_in: 1.day) do
           # id = AccessLog.where(params).select(:id).limit(1)[0]&.id
           access_init(params)

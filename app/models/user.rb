@@ -68,9 +68,6 @@ class User < ActiveRecord::Base
   include MultiEmail
   include CacheModel
   include PunditCan
-  include ChangePathNumber
-  include HasUserAccountConfirm
-
   include User::Roles
   include User::TeamMembership
   include User::RepoInteractions
@@ -78,7 +75,7 @@ class User < ActiveRecord::Base
   include User::Notifications
 
 
-  include HasAvatar
+  include Avatarizable
 
   OUTSOURCED                   = 1
   SMS_LOGIN_TYPE               = 'sms'
@@ -115,6 +112,7 @@ class User < ActiveRecord::Base
   end
 
   has_one  :user_info, dependent: :destroy
+  has_one  :user_account_confirm, dependent: :destroy
   has_many :members, dependent: :destroy
   has_many :team_members,     class_name: 'TeamMember',  foreign_key: 'user_id', dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
@@ -210,7 +208,7 @@ class User < ActiveRecord::Base
   after_update      :confirm_on_password_change
   after_destroy     :cleanup_namespace
   after_commit      :process_commit_hooks
-  after_commit      :save_change_username_number, on: :update, if: -> { previous_changes.include?('username') && !skip_save_number }
+  after_commit      :save_change_username_count, on: :update, if: -> { previous_changes.include?('username') && !skip_save_number }
   after_commit      :save_sign_up_ip,             on: :create
 
   alias_attribute :private_token, :authentication_token
@@ -638,9 +636,6 @@ class User < ActiveRecord::Base
     id == key.user_id || can?(:setting, key.first_repo)
   end
 
-  def team_member_of(repo)
-    repo.team_member_by_id(id)
-  end
 
 
 
@@ -900,6 +895,57 @@ class User < ActiveRecord::Base
     else
       create_user_info(args.merge(user_id: id))
     end
+  end
+
+  # Username change rate limiting (moved from ChangePathNumber concern)
+  def change_username_exceed_limit?
+    change_username_count >= MAX_CHANGE_USERNAME_NUMBER
+  end
+
+  def surplus_change_username_count
+    MAX_CHANGE_USERNAME_NUMBER - change_username_count
+  end
+
+  def change_username_count
+    ttl = Rails.cache.ttl(CacheKey.change_username_number_cahce_key(self.class.to_s, id))
+    refresh_change_username_count if ttl.to_i / 60 / 60 / 24 > 30
+    Rails.cache.read(CacheKey.change_username_number_cahce_key(self.class.to_s, id)).to_i
+  end
+
+  def save_change_username_count
+    Rails.cache.write(
+      CacheKey.change_username_number_cahce_key(self.class.to_s, id),
+      change_username_count + 1,
+      expires_in: Time.now.end_of_month - Time.now
+    )
+  end
+
+  def refresh_change_username_count
+    Rails.cache.delete(CacheKey.change_username_number_cahce_key(self.class.to_s, id))
+  end
+
+  # Account confirmation (moved from HasUserAccountConfirm concern)
+  ACCOUNT_CONFIRM_EXPIRE_TIME   = 7.days
+  ACCOUNT_CONFIRM_REMINDER_TIME = 90.days
+
+  def create_or_update_account_confirm(args)
+    return unless args.present?
+    args = args.slice(:token, :token_expires_in, :reminder_at, :confirmed)
+    if account_confirm = UserAccountConfirm.find_by(user_id: id)
+      account_confirm.update(args)
+    else
+      create_user_account_confirm(args)
+    end
+  end
+
+  def need_confirm_account?
+    if (last_sign_in_at.present? && last_sign_in_at <= (Time.now - ACCOUNT_CONFIRM_REMINDER_TIME)) ||
+       (user_account_confirm.present? && user_account_confirm.need_confirm?)
+      token = OauthAccessToken.generate({ user_id: id })
+      create_or_update_account_confirm({ reminder_at: nil, token:, token_expires_in: Time.now + ACCOUNT_CONFIRM_EXPIRE_TIME })
+      return true
+    end
+    false
   end
 
   private

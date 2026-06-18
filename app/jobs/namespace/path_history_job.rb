@@ -14,7 +14,7 @@ class Namespace::PathHistoryJob < ApplicationJob
   private
 
   def record_path_history(namespace_id, previous_changes, space_path, option)
-    return unless ResourcePathHistories::NamespacePathHistory.is_enable_redirect_space?(namespace_id)
+    return unless ResourcePathHistories::NamespacePathHistory.redirect_enabled_for_space?(namespace_id)
 
     return if space_path.end_with?(RECYCLE_SUFFIX)
 

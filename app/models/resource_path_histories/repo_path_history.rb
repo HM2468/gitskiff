@@ -109,7 +109,7 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
       repo_path_history = get_repo_history_path(space_path, repo_path)
       return if repo_path_history.nil?
 
-      return unless is_enable_redirect_repo?(repo_path_history.repo_id)
+      return unless redirect_enabled_for_repo?(repo_path_history.repo_id)
 
       current_repo_path = fetch_real_history_by_repo_id(repo_path_history.repo_id)
 
@@ -211,7 +211,7 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
       return nil if history_param[:repo_id].to_i <= 0
 
       boundary_record = nil
-      threshold = get_change_path_threshold
+      threshold = change_path_threshold
       boundary_record = available_history.where(repo_id: history_param[:repo_id]).order(ORDER_BY_APPLIED_TIME_DESC).offset(threshold - 1).first if threshold > 1
 
       record_new_or_boundary_data(init_data, boundary_record, history_param)

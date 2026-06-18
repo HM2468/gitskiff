@@ -1,7 +1,7 @@
 module RepoUrl
   # require path_with_namespace
 
-  def get_url_of_repo(protocol = 'http', get_host = Gitskiff.config.gitskiff.ssh_host, get_host_url = Gitskiff.config.gitskiff.url)
+  def url_for_protocol(protocol = 'http', get_host = Gitskiff.config.gitskiff.ssh_host, get_host_url = Gitskiff.config.gitskiff.url)
     protocol ||= 'http'
 
     case protocol
