@@ -66,7 +66,6 @@
 
 class User < ActiveRecord::Base
   include MultiEmail
-  include CacheModel
   include PunditCan
   include User::Roles
   include User::TeamMembership

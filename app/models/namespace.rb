@@ -48,7 +48,6 @@ class Namespace < ActiveRecord::Base
     self
   end
 
-  include CacheModel
   extend Gitskiff::PathAdapter
   include Routable
 

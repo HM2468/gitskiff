@@ -79,7 +79,6 @@ class Repo < ActiveRecord::Base
   include StoragesAndDiskPath
 
 
-  include CacheModel
   include Gitskiff::Utils::StrongMemoize
   include Gitskiff::Routes.url_helpers
   include PunditCan
