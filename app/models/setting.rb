@@ -1,7 +1,7 @@
 # encoding: utf-8
 
 # Setting is a config proxy backed by Gitskiff.config (config/settings.yml).
-# Mutable lists (resque_backend, new_namespace_list) are persisted in Redis.
+# Mutable lists (new_namespace_list) are persisted in Redis.
 module Setting
   # Legacy key constants (kept for backward compatibility with call sites)
   ORDER_SUCCESS      = 'order-success'.freeze
@@ -10,10 +10,8 @@ module Setting
   NEW_TEAM           = 'new_team'.freeze
   HISTORY_PATH_REDIRECT = 'history_path_redirect_setting'.freeze
 
-  REDIS_RESQUE_BACKEND_KEY  = 'setting:resque_backend_machine_list'.freeze
   REDIS_NEW_NAMESPACE_KEY   = 'setting:new_namespace_list'.freeze
 
-  DEFAULT_BACKEND_MACHINE_LIST = [ [ 'sto1(127.0.0.1)', '127.0.0.1' ] ].freeze
   DEFAULT_NEW_NAMESPACE_LIST   = [ '127.0.0.1' ].freeze
 
   # Keys that live at a different path in Gitskiff.config than their legacy name
@@ -47,22 +45,6 @@ module Setting
     def get(name)
       val = value_to_json(name)
       OpenStruct.new(value: val)
-    end
-
-    # --- Resque backend machine list (Redis-backed) ---
-
-    def get_resque_backend_machine_list
-      raw = Sidekiq.redis { |r| r.get(REDIS_RESQUE_BACKEND_KEY) }
-      raw ? JSON.parse(raw) : default_resque_backend_list
-    rescue
-      default_resque_backend_list
-    end
-
-    def set_resque_backend_machine_list(value)
-      Sidekiq.redis { |r| r.set(REDIS_RESQUE_BACKEND_KEY, value.to_json) }
-      value
-    rescue
-      value
     end
 
     # --- New namespace routing list (Redis-backed) ---
@@ -105,13 +87,6 @@ module Setting
     end
 
     private
-
-    def default_resque_backend_list
-      cfg = Gitskiff.config.resque_backend
-      cfg.is_a?(Array) ? cfg : DEFAULT_BACKEND_MACHINE_LIST.dup
-    rescue
-      DEFAULT_BACKEND_MACHINE_LIST.dup
-    end
 
     def default_new_namespace_list
       cfg = Gitskiff.config.new_namespace_list
