@@ -37,7 +37,7 @@ class Git::PostReceiveJob < ApplicationJob
     begin
       Repos::Mirrors::PushService.after_post_receive(repo, nil, skip_same_remote: false)
     rescue ActiveRecord::StatementInvalid => e
-      Gitskiff::GitLogger.error("POST-RECEIVE: Repos::Mirrors::PushService error \"#{e.message} \"")
+      GitalyClient::Logger.error("POST-RECEIVE: Repos::Mirrors::PushService error \"#{e.message} \"")
     end
 
     user = if identifier.blank?
@@ -54,7 +54,7 @@ class Git::PostReceiveJob < ApplicationJob
            end
 
     unless user
-      Gitskiff::GitLogger.error("POST-RECEIVE: Triggered hook for non-existing user \"#{identifier} \"")
+      GitalyClient::Logger.error("POST-RECEIVE: Triggered hook for non-existing user \"#{identifier} \"")
       return false
     end
 
@@ -64,7 +64,7 @@ class Git::PostReceiveJob < ApplicationJob
     begin
       Git::PushService.new.call(repo, user, oldrev, newrev, ref, options)
     rescue ActiveRecord::StatementInvalid => e
-      Gitskiff::GitLogger.error("POST-RECEIVE: Git::PushService ActiveRecord::StatementInvalid \"#{e.message} \"")
+      GitalyClient::Logger.error("POST-RECEIVE: Git::PushService ActiveRecord::StatementInvalid \"#{e.message} \"")
       false
     end
   end

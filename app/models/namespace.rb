@@ -271,7 +271,7 @@ class Namespace < ActiveRecord::Base
 
   def incr_transfer_count
     Rails.cache.incr(repo_transfer_key)
-    Rails.cache.expire(repo_transfer_key, Gitskiff::GitalyClient.max_timeout)
+    Rails.cache.expire(repo_transfer_key, GitalyClient.max_timeout)
   end
 
   def decr_transfer_count
@@ -385,7 +385,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def gitaly_namespace_client
-    @gitaly_namespace_client ||= Gitskiff::GitalyClient::NamespaceService.new(address)
+    @gitaly_namespace_client ||= GitalyClient::NamespaceService.new(address)
   end
 
   def check_branch_name

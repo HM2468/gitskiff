@@ -82,9 +82,9 @@ module RepoImport
   end
 
   def repo_fetch_key_cache(url, jid = nil)
-    Rails.cache.setex(repo_fetch_key, Gitskiff::GitalyClient.max_timeout, url)
-    Rails.cache.setex(repo_fetch_times_key, Gitskiff::GitalyClient.max_timeout, 0)
-    Rails.cache.setex(repo_fetch_jid_key, Gitskiff::GitalyClient.max_timeout, jid) if jid
+    Rails.cache.setex(repo_fetch_key, GitalyClient.max_timeout, url)
+    Rails.cache.setex(repo_fetch_times_key, GitalyClient.max_timeout, 0)
+    Rails.cache.setex(repo_fetch_jid_key, GitalyClient.max_timeout, jid) if jid
   end
 
   def in_fetch
@@ -108,7 +108,7 @@ module RepoImport
              'fetch_failed'
            end
 
-    Rails.cache.setex(repo_fetch_error_message_key, Gitskiff::GitalyClient.max_timeout, code)
+    Rails.cache.setex(repo_fetch_error_message_key, GitalyClient.max_timeout, code)
   end
 
   def del_fetch_error_message
