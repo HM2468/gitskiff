@@ -113,7 +113,7 @@ module PullRequestDiffs
       base_sha = diff_options.delete(:base_sha) || diff_refs.base_sha
       Git::CompareService.new(repo, head_sha).call(repo, base_sha, base_sha:).diffs(diff_options)
     else
-      Gitskiff::Diff::FileCollection::PullRequest.new(self, diff_options:)
+      Diff::FileCollection::PullRequest.new(self, diff_options:)
     end
   end
 
@@ -198,7 +198,7 @@ module PullRequestDiffs
   end
 
   def repository_diff_refs
-    Gitskiff::Diff::DiffRefs.new(
+    Diff::DiffRefs.new(
       base_sha:  branch_merge_base_sha,
       start_sha: target_branch_sha,
       head_sha:  source_branch_sha

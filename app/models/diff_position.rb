@@ -88,11 +88,11 @@ class DiffPosition < ActiveRecord::Base
   end
 
   def position
-    @position ||= Gitskiff::Diff::Position.new(attrs.merge(repository:, diff_hunk:))
+    @position ||= Diff::Position.new(attrs.merge(repository:, diff_hunk:))
   end
 
   def original_position
-    @original_position ||= Gitskiff::Diff::Position.new(original_backup.symbolize_keys!.merge(repository:, diff_hunk:))
+    @original_position ||= Diff::Position.new(original_backup.symbolize_keys!.merge(repository:, diff_hunk:))
   end
 
   def update_position(diff_refs = self.pull_request.diff_refs)
@@ -101,7 +101,7 @@ class DiffPosition < ActiveRecord::Base
     return if self.diff_refs == diff_refs
 
     new_position = if self.diff_refs.head_sha != diff_refs.head_sha || self.diff_refs.base_sha != diff_refs.base_sha
-                     Gitskiff::Diff::PositionTracer.new(
+                     Diff::PositionTracer.new(
                        repo: self.repo,
                        old_diff_refs: self.diff_refs,
                        new_diff_refs: diff_refs,

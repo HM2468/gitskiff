@@ -39,7 +39,8 @@ module Gitskiff
                                    #{config.root}/app/models/hooks
                                    #{config.root}/app/models/members
                                    #{config.root}/app/models/operate_logs
-                                   #{config.root}/app/models/cache_keys])
+                                   #{config.root}/app/models/cache_keys
+                                   #{config.root}/app/git])
 
     # not try to autoload it; it is required explicitly in config/routes.rb.
     initializer 'gitskiff.ignore_api_dir', before: :setup_main_autoloader do

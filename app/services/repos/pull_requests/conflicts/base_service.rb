@@ -92,7 +92,7 @@ module Repos
         end
 
         def conflicts
-          @conflicts ||= Gitskiff::Conflict::FileCollection.new(pull_request)
+          @conflicts ||= Conflict::FileCollection.new(pull_request)
         end
       end
     end
