@@ -26,7 +26,7 @@ module GitObject
     end
 
     def initialize(repository, name, target, dereferenced_target)
-      @name = Gitskiff::Git.ref_name(name)
+      @name = GitObject.ref_name(name)
       @dereferenced_target = dereferenced_target
       @target = if target.respond_to?(:oid)
                   target.oid

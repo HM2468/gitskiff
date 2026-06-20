@@ -14,16 +14,16 @@ module Diff
 
     def ==(other)
       other.is_a?(self.class) &&
-        Gitskiff::Git.shas_eql?(base_sha, other.base_sha) &&
-        Gitskiff::Git.shas_eql?(start_sha, other.start_sha) &&
-        Gitskiff::Git.shas_eql?(head_sha, other.head_sha)
+        GitObject.shas_eql?(base_sha, other.base_sha) &&
+        GitObject.shas_eql?(start_sha, other.start_sha) &&
+        GitObject.shas_eql?(head_sha, other.head_sha)
     end
     alias_method :eql?, :==
 
     def same_base_and_head?(other)
       other.is_a?(self.class) &&
-        Gitskiff::Git.shas_eql?(base_sha, other.base_sha) &&
-        Gitskiff::Git.shas_eql?(head_sha, other.head_sha)
+        GitObject.shas_eql?(base_sha, other.base_sha) &&
+        GitObject.shas_eql?(head_sha, other.head_sha)
     end
 
     def hash
@@ -46,7 +46,7 @@ module Diff
 
     def compare_in(repo)
       # We're at the initial commit, so just get that as we can't compare to anything.
-      if Gitskiff::Git.blank_ref?(start_sha)
+      if GitObject.blank_ref?(start_sha)
         repo.repository.commit(head_sha)
       else
         straight = start_sha == base_sha

@@ -107,11 +107,11 @@ module EventPresentable
   end
 
   def branch_name
-    @branch_name ||= Gitskiff::Git.branch_name(event_data[:ref])
+    @branch_name ||= GitObject.branch_name(event_data[:ref])
   end
 
   def tag_name
-    @tag_name ||= Gitskiff::Git.tag_name(event_data[:ref])
+    @tag_name ||= GitObject.tag_name(event_data[:ref])
   end
 
   # Max 20 commits from push DESC

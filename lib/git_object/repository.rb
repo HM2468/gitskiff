@@ -145,7 +145,7 @@ module GitObject
     def branch_names(sort_by: nil)
       refs = list_refs([ GitObject::BRANCH_REF_PREFIX ], sort_by:)
 
-      refs.map { |ref| Gitskiff::Git.branch_name(ref.name) }
+      refs.map { |ref| GitObject.branch_name(ref.name) }
     end
 
     # Returns an Array of Branches
@@ -232,7 +232,7 @@ module GitObject
     def tag_names(sort_by: nil)
       refs = list_refs([ GitObject::TAG_REF_PREFIX ], sort_by:)
 
-      refs.map { |ref| Gitskiff::Git.tag_name(ref.name) }
+      refs.map { |ref| GitObject.tag_name(ref.name) }
     end
 
     # Returns an Array of Tags
@@ -490,7 +490,7 @@ module GitObject
     end
 
     def diff_stats(left_id, right_id)
-      if [ left_id, right_id ].any? { |ref| ref.blank? || Gitskiff::Git.blank_ref?(ref) }
+      if [ left_id, right_id ].any? { |ref| ref.blank? || GitObject.blank_ref?(ref) }
         return empty_diff_stats
       end
 
@@ -504,7 +504,7 @@ module GitObject
     end
 
     def find_changed_paths(commits)
-      processed_commits = commits.reject { |ref| ref.blank? || Gitskiff::Git.blank_ref?(ref) }
+      processed_commits = commits.reject { |ref| ref.blank? || GitObject.blank_ref?(ref) }
 
       return [] if processed_commits.empty?
 
@@ -908,12 +908,12 @@ module GitObject
 
     def blob_at(sha, path)
       sha = sha.try(:id) || sha.try(:oid) unless sha.is_a?(String)
-      GitObject::Blob.find(self, sha, path) unless Gitskiff::Git.blank_ref?(sha)
+      GitObject::Blob.find(self, sha, path) unless GitObject.blank_ref?(sha)
     end
 
     # sha: blob sha
     def blob_raw(sha)
-      GitObject::Blob.raw(self, sha) unless Gitskiff::Git.blank_ref?(sha)
+      GitObject::Blob.raw(self, sha) unless GitObject.blank_ref?(sha)
     end
 
     def all_lfs_pointers(limit = 64)
@@ -1167,7 +1167,7 @@ module GitObject
 
     def force_push?(oldrev, newrev)
       return false if empty?
-      return false if Gitskiff::Git.blank_ref?(oldrev) || Gitskiff::Git.blank_ref?(newrev)
+      return false if GitObject.blank_ref?(oldrev) || GitObject.blank_ref?(newrev)
 
       !ancestor?(oldrev, newrev)
     end

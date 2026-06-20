@@ -56,9 +56,9 @@ class Statistics::ContributionJob < ApplicationJob
 
   def no_statistics_commits
     @oldrev = new_branch_and_not_first_push? ? 'HEAD' : oldrev
-    if Gitskiff::Git.blank_ref?(oldrev)
+    if GitObject.blank_ref?(oldrev)
       repository.raw_repository.log(ref: newrev, limit: 10000)
-    elsif Gitskiff::Git.blank_ref?(newrev)
+    elsif GitObject.blank_ref?(newrev)
       []
     else
       repository.commits_between(oldrev, newrev)
@@ -67,7 +67,7 @@ class Statistics::ContributionJob < ApplicationJob
 
   def new_branch_and_not_first_push?
     branch_count = repository.raw_repository.branch_names.length
-    Gitskiff::Git.blank_ref?(oldrev) && branch_count > 1
+    GitObject.blank_ref?(oldrev) && branch_count > 1
   end
 
   def handle_commits!(user, commits, contribution_row)

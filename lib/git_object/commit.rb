@@ -110,7 +110,7 @@ module GitObject
       def between(repo, base, head, pagination_params = {})
         # In either of these cases, we are guaranteed to return no commits, so
         # shortcut the RPC call
-        return [] if Gitskiff::Git.blank_ref?(base) || Gitskiff::Git.blank_ref?(head)
+        return [] if GitObject.blank_ref?(base) || GitObject.blank_ref?(head)
 
         wrapped_gitaly_errors do
           revisions = [ head, "^#{base}" ] # base..head

@@ -468,7 +468,7 @@ class Repository
   end
 
   def commit_count_by_id(commit_id, options = {})
-    Gitskiff::Git.commit_id!(commit_id)
+    GitObject.commit_id!(commit_id)
 
     options_sha = ::Digest::SHA1.hexdigest(options.sort.to_s)
     cache_key = "commit_count_by_id:#{commit_id}:#{options_sha}"

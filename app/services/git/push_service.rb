@@ -45,7 +45,7 @@ module Git
       protect_new_branches
       cleanup_deleted_tags
       cleanup_deleted_branches
-      Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, Gitskiff::Git.ref_name(ref))
+      Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref))
       handle_default_branch_change
       update_gpg_signatures if Settings.gitskiff['gpg']
       refresh_code_owner_checks
@@ -89,14 +89,14 @@ module Git
       end
     end
 
-    def branch?       = Gitskiff::Git.branch_ref?(ref)
-    def tag?          = Gitskiff::Git.tag_ref?(ref)
-    def pull_branch?  = Gitskiff::Git.pull_ref?(ref)
-    def creating_branch? = branch? && Gitskiff::Git.blank_ref?(oldrev)
-    def removing_branch? = branch? && Gitskiff::Git.blank_ref?(newrev)
+    def branch?       = GitObject.branch_ref?(ref)
+    def tag?          = GitObject.tag_ref?(ref)
+    def pull_branch?  = GitObject.pull_ref?(ref)
+    def creating_branch? = branch? && GitObject.blank_ref?(oldrev)
+    def removing_branch? = branch? && GitObject.blank_ref?(newrev)
 
     def update_to_branch?
-      branch? && !Gitskiff::Git.blank_ref?(oldrev) && !Gitskiff::Git.blank_ref?(newrev)
+      branch? && !GitObject.blank_ref?(oldrev) && !GitObject.blank_ref?(newrev)
     end
 
     private
@@ -126,7 +126,7 @@ module Git
 
     def protect_new_branches
       refs[:add_branches].each do |ref_name|
-        name = Gitskiff::Git.ref_name(ref_name)
+        name = GitObject.ref_name(ref_name)
         pb   = repo.protected_branches.find_or_create_by(name:)
         pb.branch_type = 'protected'
         next if pb.current_protection_rule.blank?
@@ -137,13 +137,13 @@ module Git
     def cleanup_deleted_tags
       return if refs[:delete_tags].blank?
 
-      tag_names = refs[:delete_tags].map { |r| Gitskiff::Git.ref_name(r) }
+      tag_names = refs[:delete_tags].map { |r| GitObject.ref_name(r) }
       repo.releases.where(tag_version: tag_names).destroy_all
     end
 
     def cleanup_deleted_branches
       refs[:delete_branches].each do |r|
-        name = Gitskiff::Git.ref_name(r)
+        name = GitObject.ref_name(r)
         PullRequest.close_with_branch_and_repo_id(name, repo.id, user)
         repo.fetch_protected_branch_by_name(name)&.destroy
         repo.clean_readonly_items_under_branch(name) if repo.readonly_enabled?
@@ -151,7 +151,7 @@ module Git
     end
 
     def handle_default_branch_change
-      return unless branch? && Gitskiff::Git.branch_name(ref) == repo.default_branch
+      return unless branch? && GitObject.branch_name(ref) == repo.default_branch
 
       repo.after_update_default_branch
       repo.search_code_commits_record(last_push_commits)
@@ -195,13 +195,13 @@ module Git
     def collect_tag_shas(type)
       raw_tags = repo.repository.raw_repository.tags
       refs[type].take(MAX_SIGN_NUMBER).filter_map do |tag_ref|
-        raw_tags.find { |t| t.name == Gitskiff::Git.tag_name(tag_ref) }&.id
+        raw_tags.find { |t| t.name == GitObject.tag_name(tag_ref) }&.id
       end
     end
 
     def refresh_code_owner_checks
       refs[:modify_branches].each do |r|
-        name      = Gitskiff::Git.ref_name(r)
+        name      = GitObject.ref_name(r)
         commit_id = repo.repository.commit(name).id
         Repo::CodeOwnerJob.perform_later(repo.id, commit_id, name)
       end
@@ -225,13 +225,13 @@ module Git
 
     def add_single_ref_to_buckets(result)
       if branch?
-        if Gitskiff::Git.blank_ref?(oldrev)   then result[:add_branches] << ref
-        elsif Gitskiff::Git.blank_ref?(newrev) then result[:delete_branches] << ref
+        if GitObject.blank_ref?(oldrev)   then result[:add_branches] << ref
+        elsif GitObject.blank_ref?(newrev) then result[:delete_branches] << ref
         else                                        result[:modify_branches] << ref
         end
       elsif tag?
-        if Gitskiff::Git.blank_ref?(oldrev)   then result[:add_tags] << ref
-        elsif Gitskiff::Git.blank_ref?(newrev) then result[:delete_tags] << ref
+        if GitObject.blank_ref?(oldrev)   then result[:add_tags] << ref
+        elsif GitObject.blank_ref?(newrev) then result[:delete_tags] << ref
         else                                        result[:modify_tags] << ref
         end
       end

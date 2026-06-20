@@ -5,7 +5,7 @@ class Stats
 
   def initialize(repository, commit_id = nil)
     commit_id ||= repository.head_commit&.id
-    Gitskiff::Git.commit_id!(commit_id)
+    GitObject.commit_id!(commit_id)
 
     @repository = repository
     @raw = GitObject::Stats.new(@repository, commit_id)

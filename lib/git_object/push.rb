@@ -15,16 +15,16 @@ module GitObject
 
     def branch_name
       strong_memoize(:branch_name) do
-        Gitskiff::Git.branch_name(@ref)
+        GitObject.branch_name(@ref)
       end
     end
 
     def branch_added?
-      Gitskiff::Git.blank_ref?(@oldrev)
+      GitObject.blank_ref?(@oldrev)
     end
 
     def branch_removed?
-      Gitskiff::Git.blank_ref?(@newrev)
+      GitObject.blank_ref?(@newrev)
     end
 
     def branch_updated?
@@ -37,7 +37,7 @@ module GitObject
 
     def branch_push?
       strong_memoize(:branch_push) do
-        Gitskiff::Git.branch_ref?(@ref)
+        GitObject.branch_ref?(@ref)
       end
     end
 

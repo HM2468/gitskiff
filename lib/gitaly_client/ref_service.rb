@@ -51,19 +51,19 @@ module GitalyClient
     def default_branch_name
       request = Gitaly::FindDefaultBranchNameRequest.new(repository: @gitaly_repo)
       response = GitalyClient.call(@storage, :ref_service, :find_default_branch_name, request, timeout: GitalyClient.fast_timeout)
-      Gitskiff::Git.branch_name(response.name)
+      GitObject.branch_name(response.name)
     end
 
     def branch_names
       request = Gitaly::FindAllBranchNamesRequest.new(repository: @gitaly_repo)
       response = GitalyClient.call(@storage, :ref_service, :find_all_branch_names, request, timeout: GitalyClient.fast_timeout)
-      consume_refs_response(response) { |name| Gitskiff::Git.branch_name(name) }
+      consume_refs_response(response) { |name| GitObject.branch_name(name) }
     end
 
     def tag_names
       request = Gitaly::FindAllTagNamesRequest.new(repository: @gitaly_repo)
       response = GitalyClient.call(@storage, :ref_service, :find_all_tag_names, request, timeout: GitalyClient.fast_timeout)
-      consume_refs_response(response) { |name| Gitskiff::Git.tag_name(name) }
+      consume_refs_response(response) { |name| GitObject.tag_name(name) }
     end
 
     def count_tag_names
@@ -302,7 +302,7 @@ module GitalyClient
 
     def consume_ref_contains_sha_response(stream, collection_name)
       stream.each_with_object([]) do |response, array|
-        encoded_names = response.send(collection_name).map { |b| Gitskiff::Git.ref_name(b) } # rubocop:disable GitskiffSecurity/PublicSend
+        encoded_names = response.send(collection_name).map { |b| GitObject.ref_name(b) } # rubocop:disable GitskiffSecurity/PublicSend
         array.concat(encoded_names)
       end
     end

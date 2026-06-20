@@ -16,7 +16,7 @@ module Repos
         @oldrev = oldrev
         @newrev = newrev
         @ref    = ref
-        @branch_name = Gitskiff::Git.branch_name(ref)
+        @branch_name = GitObject.branch_name(ref)
 
         return unless branch_push?
 
@@ -29,9 +29,9 @@ module Repos
       private
 
       def branch_push?
-        Gitskiff::Git.branch_ref?(@ref) &&
-          !Gitskiff::Git.blank_ref?(@oldrev) &&
-          !Gitskiff::Git.blank_ref?(@newrev)
+        GitObject.branch_ref?(@ref) &&
+          !GitObject.blank_ref?(@oldrev) &&
+          !GitObject.blank_ref?(@newrev)
       end
 
       # Close PRs whose head commit appears in the push range (merged outside the platform).

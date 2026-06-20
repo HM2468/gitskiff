@@ -13,7 +13,7 @@ module Gitskiff
       CodeOwnersFileNotFound = Class.new(StandardError)
 
       def initialize(repo, commit_id)
-        Gitskiff::Git.commit_id!(commit_id)
+        GitObject.commit_id!(commit_id)
 
         @repo, @commit_id = repo, commit_id
 
