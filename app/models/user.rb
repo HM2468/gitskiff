@@ -744,7 +744,6 @@ class User < ActiveRecord::Base
   end
 
   def login_from_frequent_ip?(ip = login_ip_first)
-    return true if IpAnalysis.lan_ip?(ip)
     return true if current_sign_in_ip.include?(ip) || last_sign_in_ip.include?(ip)
     return true if [ ip, current_sign_in_ip, last_sign_in_ip ].any?(&:blank?)
 
