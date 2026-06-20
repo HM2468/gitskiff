@@ -211,7 +211,7 @@ module Repos
       add_pull_request_template
       add_education_example
       return if @actions.blank?
-      ref_name = "#{Gitskiff::Git::BRANCH_REF_PREFIX}#{@repo.initial_branch}"
+      ref_name = "#{GitObject::BRANCH_REF_PREFIX}#{@repo.initial_branch}"
 
       @repo.repository.multi_action(
         current_user,
@@ -271,7 +271,7 @@ module Repos
     def add_ignore
       return if params[:ignore].blank? || params[:ignore] == 'no'
 
-      path = Gitskiff::Git::PathHelper.normalize_path!("#{params[:ignore]}.gitignore")
+      path = GitObject::PathHelper.normalize_path!("#{params[:ignore]}.gitignore")
       File.open(File.join(Gitskiff.config.gitskiff.gitignore_path, path)) do |f|
         @actions << { action: :create, file_path: '.gitignore', content: f.read }
       end

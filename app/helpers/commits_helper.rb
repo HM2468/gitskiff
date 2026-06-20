@@ -72,7 +72,7 @@ module CommitsHelper
       parents: commit.parent_ids.map do |parent_id|
         {
           id: parent_id,
-          short_id: parent_id[0, Gitskiff::Git::Commit::MIN_SHA_LENGTH],
+          short_id: parent_id[0, GitObject::Commit::MIN_SHA_LENGTH],
           detail_path: repo_commit_path(@repo, parent_id)
         }
       end

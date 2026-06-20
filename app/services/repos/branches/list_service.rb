@@ -120,7 +120,7 @@ module Repos
           commit = commit_map[branch.commit_sha]
           next if commit.blank?
 
-          Gitskiff::Git::Branch.new(repo.repository, branch.name, branch.commit_sha, commit.raw)
+          GitObject::Branch.new(repo.repository, branch.name, branch.commit_sha, commit.raw)
         end
       end
 

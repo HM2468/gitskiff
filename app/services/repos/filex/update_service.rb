@@ -13,7 +13,7 @@ module Repos
         repository.update_file(
           current_user, @file_path, @file_content,
           message:              @commit_message,
-          ref_name:             Gitskiff::Git::BRANCH_REF_PREFIX + @branch_name,
+          ref_name:             GitObject::BRANCH_REF_PREFIX + @branch_name,
           previous_path:        @previous_path,
           author_email:         @author_email,
           author_name:          @author_name,

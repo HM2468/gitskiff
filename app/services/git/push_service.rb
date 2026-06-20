@@ -75,7 +75,7 @@ module Git
                              elsif creating_branch?
                                 repo.repository.raw_repository.log(ref: newrev, limit: 100)
                              else
-                                Gitskiff::Git::Commit.between(repo.repository.raw_repository, oldrev, newrev)
+                                GitObject::Commit.between(repo.repository.raw_repository, oldrev, newrev)
                              end
     end
 
@@ -188,7 +188,7 @@ module Git
       shas -= GpgSignatures::Commit.where(commit_sha: shas).pluck(:commit_sha)
       return if shas.empty?
 
-      shas = Gitskiff::Git::Commit.shas_with_signatures(repo.repository, shas)
+      shas = GitObject::Commit.shas_with_signatures(repo.repository, shas)
       Gpg::CreateSignatureJob.perform_later(shas, repo.id, 'commit') if shas.present?
     end
 
@@ -211,13 +211,13 @@ module Git
 
     def sync_branch_db_records
       refs[:add_branches].each do |b|
-        Branch.add_or_recovery_by!(repo, user.id, Gitskiff::Git::Ref.extract_branch_name(b), newrev)
+        Branch.add_or_recovery_by!(repo, user.id, GitObject::Ref.extract_branch_name(b), newrev)
       end
       refs[:modify_branches].each do |b|
-        Branch.modify!(repo, Gitskiff::Git::Ref.extract_branch_name(b), newrev, user.id)
+        Branch.modify!(repo, GitObject::Ref.extract_branch_name(b), newrev, user.id)
       end
       refs[:delete_branches].each do |b|
-        Branch.delete!(repo, Gitskiff::Git::Ref.extract_branch_name(b))
+        Branch.delete!(repo, GitObject::Ref.extract_branch_name(b))
       end
     rescue StandardError => ex
       Gitskiff::AppLogger.warn("Git::PushService#sync_branch_db_records: #{ex.message}")

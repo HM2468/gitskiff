@@ -54,10 +54,10 @@ module GitalyClient
       response = GitalyClient.call(@repository.storage, :conflicts_service, :resolve_conflicts, req_enum, remote_storage: target_repository.storage, timeout: GitalyClient.default_timeout)
 
       if response.resolution_error.present?
-        raise Gitskiff::Git::Conflict::Resolver::ResolutionError, response.resolution_error
+        raise GitObject::Conflict::Resolver::ResolutionError, response.resolution_error
       end
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     end
 
     private
@@ -71,7 +71,7 @@ module GitalyClient
         source_branch: encode_binary(source_branch),
         target_branch: encode_binary(target_branch),
         commit_message: encode_binary(resolution.commit_message),
-        user: Gitskiff::Git::User.from_gitskiff(resolution.user).to_gitaly,
+        user: GitObject::User.from_gitskiff(resolution.user).to_gitaly,
         timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
       )
     end

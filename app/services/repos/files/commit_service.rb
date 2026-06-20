@@ -51,7 +51,7 @@ module Repos
         { status: :success, data: { commit: ::Commit.new(commit), new_branch: } }
       rescue ConflictError => ex
         error_response(409, ex.message)
-      rescue Service::ValidationError, Gitskiff::Git::Index::IndexError => ex
+      rescue Service::ValidationError, GitObject::Index::IndexError => ex
         error_response(403, ex.message)
       rescue Repos::PushConfigs::Errors::BaseError => ex
         error_response(400, ex.message)

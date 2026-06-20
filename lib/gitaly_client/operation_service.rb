@@ -15,20 +15,20 @@ module GitalyClient
       request = Gitaly::UserDeleteTagRequest.new(
         repository: @gitaly_repo,
         tag_name: encode_binary(tag_name),
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly
+        user: GitObject::User.from_gitskiff(user).to_gitaly
       )
 
       response = GitalyClient.call(@repository.storage, :operation_service, :user_delete_tag, request, timeout: GitalyClient.long_timeout)
 
       if pre_receive_error = response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       end
     end
 
     def add_tag(tag_name, user, target, message)
       request = Gitaly::UserCreateTagRequest.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         tag_name: encode_binary(tag_name),
         target_revision: encode_binary(target),
         message: encode_binary(message.to_s),
@@ -37,44 +37,44 @@ module GitalyClient
 
       response = GitalyClient.call(@repository.storage, :operation_service, :user_create_tag, request, timeout: GitalyClient.long_timeout)
       if pre_receive_error = response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       elsif response.exists
-        raise Gitskiff::Git::Repository::TagExistsError
+        raise GitObject::Repository::TagExistsError
       end
 
-      Gitskiff::Git::Tag.new(@repository, response.tag)
+      GitObject::Tag.new(@repository, response.tag)
     rescue GRPC::FailedPrecondition => e
-      raise Gitskiff::Git::Repository::InvalidRef, e
+      raise GitObject::Repository::InvalidRef, e
     end
 
     def user_create_branch(branch_name, user, start_point)
       request = Gitaly::UserCreateBranchRequest.new(
         repository: @gitaly_repo,
         branch_name: encode_binary(branch_name),
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         start_point: encode_binary(start_point)
       )
       response = GitalyClient.call(@repository.storage, :operation_service,
                                    :user_create_branch, request, timeout: GitalyClient.long_timeout)
 
       if response.pre_receive_error.present?
-        raise Gitskiff::Git::PreReceiveError, response.pre_receive_error
+        raise GitObject::PreReceiveError, response.pre_receive_error
       end
 
       branch = response.branch
       return unless branch
 
-      target_commit = Gitskiff::Git::Commit.decorate(@repository, branch.target_commit)
-      Gitskiff::Git::Branch.new(@repository, branch.name, target_commit.id, target_commit)
+      target_commit = GitObject::Commit.decorate(@repository, branch.target_commit)
+      GitObject::Branch.new(@repository, branch.name, target_commit.id, target_commit)
     rescue GRPC::FailedPrecondition => ex
-      raise Gitskiff::Git::Repository::InvalidRef, ex
+      raise GitObject::Repository::InvalidRef, ex
     end
 
     def user_update_branch(branch_name, user, newrev, oldrev)
       request = Gitaly::UserUpdateBranchRequest.new(
         repository: @gitaly_repo,
         branch_name: encode_binary(branch_name),
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         newrev: encode_binary(newrev),
         oldrev: encode_binary(oldrev)
       )
@@ -83,7 +83,7 @@ module GitalyClient
                                    :user_update_branch, request, timeout: GitalyClient.long_timeout)
 
       if pre_receive_error = response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       end
     end
 
@@ -91,14 +91,14 @@ module GitalyClient
       request = Gitaly::UserDeleteBranchRequest.new(
         repository: @gitaly_repo,
         branch_name: encode_binary(branch_name),
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly
+        user: GitObject::User.from_gitskiff(user).to_gitaly
       )
 
       response = GitalyClient.call(@repository.storage, :operation_service,
                                    :user_delete_branch, request, timeout: GitalyClient.long_timeout)
 
       if pre_receive_error = response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       end
     end
 
@@ -108,7 +108,7 @@ module GitalyClient
         source_sha:,
         branch: encode_binary(branch),
         target_ref: encode_binary(target_ref),
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         message: encode_binary(message),
         first_parent_ref: encode_binary(first_parent_ref),
         allow_conflicts:,
@@ -119,7 +119,7 @@ module GitalyClient
                                    :user_merge_to_ref, request, timeout: GitalyClient.long_timeout)
 
       if pre_receive_error = response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       end
 
       response.commit_id
@@ -138,7 +138,7 @@ module GitalyClient
       request_enum.push(
         Gitaly::UserMergeBranchRequest.new(
           repository: @gitaly_repo,
-          user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+          user: GitObject::User.from_gitskiff(user).to_gitaly,
           commit_id: source_sha,
           branch: encode_binary(target_branch),
           message: encode_binary(message),
@@ -153,14 +153,14 @@ module GitalyClient
       second_response = response_enum.next
 
       if second_response.pre_receive_error.present?
-        raise Gitskiff::Git::PreReceiveError, second_response.pre_receive_error
+        raise GitObject::PreReceiveError, second_response.pre_receive_error
       end
 
       branch_update = second_response.branch_update
       return if branch_update.nil?
-      raise Gitskiff::Git::CommitError, 'failed to apply merge to branch' unless branch_update.commit_id.present?
+      raise GitObject::CommitError, 'failed to apply merge to branch' unless branch_update.commit_id.present?
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(branch_update)
     ensure
       request_enum.close
     end
@@ -168,7 +168,7 @@ module GitalyClient
     def user_ff_branch(user, source_sha, target_branch)
       request = Gitaly::UserFFBranchRequest.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         commit_id: source_sha,
         branch: encode_binary(target_branch)
       )
@@ -182,12 +182,12 @@ module GitalyClient
       )
 
       if response.pre_receive_error.present?
-        raise Gitskiff::Git::PreReceiveError.new(response.pre_receive_error, fallback_message: 'pre-receive hook failed.')
+        raise GitObject::PreReceiveError.new(response.pre_receive_error, fallback_message: 'pre-receive hook failed.')
       end
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     rescue GRPC::FailedPrecondition => e
-      raise Gitskiff::Git::CommitError, e
+      raise GitObject::CommitError, e
     end
 
     def user_cherry_pick(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
@@ -232,7 +232,7 @@ module GitalyClient
         Gitaly::UserRebaseRemoteRequest.new(
           header: Gitaly::UserRebaseRemoteRequest::Header.new(
             repository: @gitaly_repo,
-            user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+            user: GitObject::User.from_gitskiff(user).to_gitaly,
             branch: encode_binary(branch),
             branch_sha:,
             remote_repository: remote_repository.gitaly_repository,
@@ -262,9 +262,9 @@ module GitalyClient
       when :access_check
         access_check_error = detailed_error.access_check
         # These messages were returned from internal/allowed API calls
-        raise Gitskiff::Git::PreReceiveError.new(fallback_message: access_check_error.error_message)
+        raise GitObject::PreReceiveError.new(fallback_message: access_check_error.error_message)
       when :rebase_conflict
-        raise Gitskiff::Git::Repository::GitError, e.details
+        raise GitObject::Repository::GitError, e.details
       else
         raise e
       end
@@ -289,7 +289,7 @@ module GitalyClient
         Gitaly::UserRebaseConfirmableRequest.new(
           header: Gitaly::UserRebaseConfirmableRequest::Header.new(
             repository: @gitaly_repo,
-            user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+            user: GitObject::User.from_gitskiff(user).to_gitaly,
             rebase_id: rebase_id.to_s,
             branch: encode_binary(target_branch),
             commit_id: source_sha,
@@ -308,7 +308,7 @@ module GitalyClient
       request_enum.push(Gitaly::UserRebaseConfirmableRequest.new(apply: true))
 
       response = perform_next_gitaly_rebase_request(response_enum)
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     ensure
       request_enum.close
     end
@@ -316,10 +316,10 @@ module GitalyClient
     def user_squash(user, start_sha, end_sha, author, message, time = Time.now.utc)
       request = Gitaly::UserSquashRequest.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         start_sha:,
         end_sha:,
-        author: Gitskiff::Git::User.from_gitskiff(author).to_gitaly,
+        author: GitObject::User.from_gitskiff(author).to_gitaly,
         commit_message: encode_binary(message),
         timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i)
       )
@@ -333,7 +333,7 @@ module GitalyClient
       )
 
       if response.git_error.presence
-        raise Gitskiff::Git::Repository::GitError, response.git_error
+        raise GitObject::Repository::GitError, response.git_error
       end
 
       response.squash_sha
@@ -342,7 +342,7 @@ module GitalyClient
     def user_update_submodule(user:, submodule:, commit_sha:, branch:, url:, path:, action:, message:)
       request = Gitaly::UserUpdateSubmoduleRequest.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         commit_sha:,
         branch: encode_binary(branch),
         submodule: encode_binary(submodule),
@@ -362,11 +362,11 @@ module GitalyClient
       )
 
       if response.pre_receive_error.present?
-        raise Gitskiff::Git::PreReceiveError, response.pre_receive_error
+        raise GitObject::PreReceiveError, response.pre_receive_error
       elsif response.commit_error.present?
-        raise Gitskiff::Git::CommitError, response.commit_error
+        raise GitObject::CommitError, response.commit_error
       else
-        Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+        GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
       end
     end
 
@@ -404,21 +404,21 @@ module GitalyClient
                                    remote_storage: start_repository.storage)
 
       if (pre_receive_error = response.pre_receive_error.presence)
-        raise Gitskiff::Git::PreReceiveError, pre_receive_error
+        raise GitObject::PreReceiveError, pre_receive_error
       end
 
       if (index_error = response.index_error.presence)
-        raise Gitskiff::Git::Index::IndexError, index_error
+        raise GitObject::Index::IndexError, index_error
       end
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     end
     # rubocop:enable Metrics/ParameterLists
 
     def user_commit_patches(user, branch_name, patches)
       header = Gitaly::UserApplyPatchRequest::Header.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         target_branch: encode_binary(branch_name),
         timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
       )
@@ -437,13 +437,13 @@ module GitalyClient
       response = GitalyClient.call(@repository.storage, :operation_service,
                                    :user_apply_patch, chunks, timeout: GitalyClient.long_timeout)
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     end
 
     def user_rewrite_commit(user, commit_id, ref_name, message, action)
       request = Gitaly::UserRewriteCommitRequest.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         commit_id:,
         ref_name:,
         message:,
@@ -453,7 +453,7 @@ module GitalyClient
 
       response = GitalyClient.call(@repository.storage, :operation_service, :user_rewrite_commit, request, timeout: GitalyClient.long_timeout)
       if response.git_error.present?
-        raise Gitskiff::Git::Repository::GitError, response.git_error
+        raise GitObject::Repository::GitError, response.git_error
       end
 
       response.newrev
@@ -465,9 +465,9 @@ module GitalyClient
       response = response_enum.next
 
       if response.pre_receive_error.present?
-        raise Gitskiff::Git::PreReceiveError, response.pre_receive_error
+        raise GitObject::PreReceiveError, response.pre_receive_error
       elsif response.git_error.present?
-        raise Gitskiff::Git::Repository::GitError, response.git_error
+        raise GitObject::Repository::GitError, response.git_error
       end
 
       yield response if block_given?
@@ -480,7 +480,7 @@ module GitalyClient
 
       request = request_class.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         commit: commit.to_gitaly_commit,
         branch_name: encode_binary(branch_name),
         message: encode_binary(message),
@@ -504,14 +504,14 @@ module GitalyClient
 
     def handle_cherry_pick_or_revert_response(response)
       if response.pre_receive_error.presence
-        raise Gitskiff::Git::PreReceiveError, response.pre_receive_error
+        raise GitObject::PreReceiveError, response.pre_receive_error
       elsif response.commit_error.presence
-        raise Gitskiff::Git::CommitError, response.commit_error
+        raise GitObject::CommitError, response.commit_error
       elsif response.create_tree_error.presence
-        raise Gitskiff::Git::Repository::CreateTreeError, response.create_tree_error_code
+        raise GitObject::Repository::CreateTreeError, response.create_tree_error_code
       end
 
-      Gitskiff::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
+      GitObject::OperationService::BranchUpdate.from_gitaly(response.branch_update)
     end
 
     # rubocop:disable Metrics/ParameterLists
@@ -520,7 +520,7 @@ module GitalyClient
       start_branch_name, start_repository, force, start_sha)
       Gitaly::UserCommitFilesRequestHeader.new(
         repository: @gitaly_repo,
-        user: Gitskiff::Git::User.from_gitskiff(user).to_gitaly,
+        user: GitObject::User.from_gitskiff(user).to_gitaly,
         ref_name: encode_binary(ref_name),
         commit_message: encode_binary(commit_message),
         commit_author_name: encode_binary(author_name),

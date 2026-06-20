@@ -18,7 +18,7 @@
 #     private
 #
 #     def branch_name_valid?
-#       raise Service::ValidationError, '...' unless Gitskiff::GitRefValidator.validate(@branch_name)
+#       raise Service::ValidationError, '...' unless GitObject::RefValidator.validate(@branch_name)
 #     end
 #   end
 module Validatable

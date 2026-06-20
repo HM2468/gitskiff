@@ -50,7 +50,7 @@ module GitalyClient
       request = Gitaly::ApplyGitattributesRequest.new(repository: @gitaly_repo, revision: encode_binary(revision))
       GitalyClient.call(@storage, :repository_service, :apply_gitattributes, request, timeout: GitalyClient.fast_timeout)
     rescue GRPC::InvalidArgument => ex
-      raise Gitskiff::Git::Repository::InvalidRef, ex
+      raise GitObject::Repository::InvalidRef, ex
     end
 
     def info_attributes
@@ -326,7 +326,7 @@ module GitalyClient
       response = GitalyClient.call(@storage, :repository_service, :calculate_checksum, request, timeout: GitalyClient.fast_timeout)
       response.checksum.presence
     rescue GRPC::DataLoss => e
-      raise Gitskiff::Git::Repository::InvalidRepository, e
+      raise GitObject::Repository::InvalidRepository, e
     end
 
     def raw_changes_between(from, to)

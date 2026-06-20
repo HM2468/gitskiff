@@ -102,11 +102,11 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable') unless newrev
 
         pull_request.destroy_source_branch
-      rescue Gitskiff::Git::Repository::ConflictError => ex
+      rescue GitObject::Repository::ConflictError => ex
         pull_request.mark_as_unchecked
         pull_request.mark_as_unmergeable
         raise_error ex.message
-      rescue Gitskiff::Git::CommandError, Gitskiff::Git::Repository::GitError => ex
+      rescue GitObject::CommandError, GitObject::Repository::GitError => ex
         msg = ex.message
         msg = I18n.t('repos.pull_requests.errors.squash_conflict') + "\n#{msg}" if squash? && msg.include?('conflicts have not been resolved')
         raise_error msg

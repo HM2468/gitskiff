@@ -207,7 +207,7 @@ module Gitskiff
       return fallback if fallback && fallback_early?(name)
 
       yield
-    rescue Gitskiff::Git::Repository::NoRepository
+    rescue GitObject::Repository::NoRepository
       # Even if the `#exists?` check in `fallback_early?` passes, these errors
       # might still occur (for example because of a non-existing HEAD). We
       # want to gracefully handle this and not memoize anything.

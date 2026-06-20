@@ -11,7 +11,7 @@ module GitalyClient
       end
 
       def git_repository(gitaly_repository)
-        Gitskiff::Git::Repository.new(
+        GitObject::Repository.new(
           gitaly_repository.storage_name,
           gitaly_repository.relative_path.gsub(/\.git$/, '')
         )

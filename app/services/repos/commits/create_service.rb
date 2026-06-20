@@ -31,8 +31,8 @@ module Repos
         validate!
         success(payload: { result: create_commit! })
       rescue ValidationError, ChangeError,
-             Gitskiff::Git::Index::IndexError,
-             Gitskiff::Git::CommitError,
+             GitObject::Index::IndexError,
+             GitObject::CommitError,
              Repos::PushConfigs::Errors::BaseError => ex
         error(ex.message)
       rescue => ex
@@ -101,7 +101,7 @@ module Repos
       end
 
       def validate_new_branch_name!
-        unless Gitskiff::GitRefValidator.validate(@branch_name)
+        unless GitObject::RefValidator.validate(@branch_name)
           raise_validation_error I18n.t('repos.branches.errors.name_invalid')
         end
       end

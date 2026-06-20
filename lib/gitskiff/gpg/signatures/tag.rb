@@ -12,7 +12,7 @@ module Gitskiff
         @repo = repo
 
         repository = tag.repository
-        @signature_data = Gitskiff::Git::Tag.extract_signature_lazily(repository, tag.id)
+        @signature_data = GitObject::Tag.extract_signature_lazily(repository, tag.id)
       end
 
       def has_signature?

@@ -64,11 +64,11 @@ module TreeHelper
 
   def item_icon(mode)
     case mode
-    when Gitskiff::Git::MODE_TREE
+    when GitObject::MODE_TREE
       content_tag :i, '', class: 'iconfont icon-folders'
-    when Gitskiff::Git::MODE_LINK
+    when GitObject::MODE_LINK
       content_tag :i, '', class: 'iconfont icon-file-shortcut'
-    when Gitskiff::Git::MODE_COMMIT
+    when GitObject::MODE_COMMIT
       content_tag :i, '', class: 'iconfont icon-submodule'
     else
       content_tag :i, '', class: 'iconfont icon-file'
@@ -229,7 +229,7 @@ module TreeHelper
             name: truncate(blob.name, length: 40),
             path: repo_blob_path(@repo, tree_join(@ref || @commit.id, blob.path)),
             raw_path: blob.path,
-            is_symlink: blob.mode == Gitskiff::Git::MODE_LINK,
+            is_symlink: blob.mode == GitObject::MODE_LINK,
             commit: if (commit = tree_commits_hash[blob.path]).present?
                       commit_base_data(commit)
                     end

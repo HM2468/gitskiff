@@ -54,7 +54,7 @@ module Repos
           first_parent_ref: nil,
           allow_conflicts:  false
         )
-      rescue Gitskiff::Git::CommandError => ex
+      rescue GitObject::CommandError => ex
         Gitskiff::AppLogger.info(
           service:             self.class.name,
           repo_id:             repo.id,

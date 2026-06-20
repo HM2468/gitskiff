@@ -19,7 +19,7 @@ module GitalyClient
       'updated' => Gitaly::ListRefsRequest::SortBy::Key::CREATORDATE
     }.freeze
 
-    # 'repository' is a Gitskiff::Git::Repository
+    # 'repository' is a GitObject::Repository
     def initialize(repository)
       @repository = repository
       @gitaly_repo = repository.gitaly_repository
@@ -107,8 +107,8 @@ module GitalyClient
       branch = response.branch
       return unless branch
 
-      target_commit = Gitskiff::Git::Commit.decorate(@repository, branch.target_commit)
-      Gitskiff::Git::Branch.new(@repository, encode!(branch.name.dup), branch.target_commit.id, target_commit)
+      target_commit = GitObject::Commit.decorate(@repository, branch.target_commit)
+      GitObject::Branch.new(@repository, encode!(branch.name.dup), branch.target_commit.id, target_commit)
     end
 
     def delete_refs(refs: [], except_with_prefixes: [])
@@ -120,7 +120,7 @@ module GitalyClient
 
       response = GitalyClient.call(@repository.storage, :ref_service, :delete_refs, request, timeout: GitalyClient.medium_timeout)
 
-      raise Gitskiff::Git::Repository::GitError, response.git_error if response.git_error.present?
+      raise GitObject::Repository::GitError, response.git_error if response.git_error.present?
     end
 
     # Limit: 0 implies no limit, thus all tag names will be returned
@@ -184,7 +184,7 @@ module GitalyClient
     end
 
     # peel_tags slows down the request by a factor of 3-4
-    def list_refs(patterns = [ Gitskiff::Git::BRANCH_REF_PREFIX ], sort_by: nil)
+    def list_refs(patterns = [ GitObject::BRANCH_REF_PREFIX ], sort_by: nil)
       request = Gitaly::ListRefsRequest.new(
         repository: @gitaly_repo,
         patterns:,
@@ -239,7 +239,7 @@ module GitalyClient
     def consume_find_local_branches_response(response)
       response.flat_map do |message|
         message.branches.map do |gitaly_branch|
-          Gitskiff::Git::Branch.new(
+          GitObject::Branch.new(
             @repository,
             encode!(gitaly_branch.name.dup),
             gitaly_branch.commit_id,
@@ -252,8 +252,8 @@ module GitalyClient
     def consume_find_all_branches_response(response)
       response.flat_map do |message|
         message.branches.map do |branch|
-          target_commit = Gitskiff::Git::Commit.decorate(@repository, branch.target)
-          Gitskiff::Git::Branch.new(@repository, branch.name, branch.target.id, target_commit)
+          target_commit = GitObject::Commit.decorate(@repository, branch.target)
+          GitObject::Branch.new(@repository, branch.name, branch.target.id, target_commit)
         end
       end
     end
@@ -263,16 +263,16 @@ module GitalyClient
 
       response.flat_map do |message|
         message.branches.map do |branch|
-          target_commit = Gitskiff::Git::Commit.decorate(@repository, branch.target_commit)
+          target_commit = GitObject::Commit.decorate(@repository, branch.target_commit)
           branch_name = branch.name.sub(remote_name, '')
-          Gitskiff::Git::Branch.new(@repository, branch_name, branch.target_commit.id, target_commit)
+          GitObject::Branch.new(@repository, branch_name, branch.target_commit.id, target_commit)
         end
       end
     end
 
     def consume_tags_response(response)
       response.flat_map do |message|
-        message.tags.map { |gitaly_tag| Gitskiff::Git::Tag.new(@repository, gitaly_tag) }
+        message.tags.map { |gitaly_tag| GitObject::Tag.new(@repository, gitaly_tag) }
       end
     end
 
@@ -297,7 +297,7 @@ module GitalyClient
         committer_email: response.commit_committer.email.dup
       }
 
-      Gitskiff::Git::Commit.decorate(@repository, hash)
+      GitObject::Commit.decorate(@repository, hash)
     end
 
     def consume_ref_contains_sha_response(stream, collection_name)
@@ -308,7 +308,7 @@ module GitalyClient
     end
 
     def invalid_ref!(message)
-      raise Gitskiff::Git::Repository::InvalidRef, message
+      raise GitObject::Repository::InvalidRef, message
     end
   end
 end

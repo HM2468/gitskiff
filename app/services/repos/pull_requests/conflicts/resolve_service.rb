@@ -71,7 +71,7 @@ module Repos
             path = encode_binary(e[:file_path]) rescue e[:file_path]
             { old_path: path, new_path: path, content: e[:content] }
           end
-          Gitskiff::Git::Conflict::Resolution.new(current_user, files, commit_message)
+          GitObject::Conflict::Resolution.new(current_user, files, commit_message)
         end
 
         def commit_message

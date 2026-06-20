@@ -21,7 +21,7 @@ class Branch::SyncJob < ApplicationJob
     limit_exceeded = false
     branches.each do |raw_branch|
       branch_name = raw_branch.name
-      if branch_name.size > Gitskiff::Git::Branch::NAME_MAX_LENGTH
+      if branch_name.size > GitObject::Branch::NAME_MAX_LENGTH
         limit_exceeded = true
         Gitskiff::AppLogger.warn "Branch::SyncJob:perform branch name limit exceeded ,repo_id: #{repo.id} path: #{repo.to_param} branch_name: #{branch_name}}"
         next

@@ -389,7 +389,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def check_branch_name
-    valid_branch = Gitskiff::GitRefValidator.validate(self.initial_branch)
+    valid_branch = GitObject::RefValidator.validate(self.initial_branch)
     unless valid_branch
       errors.add(:name, 'Invalid Branch Name')
     end

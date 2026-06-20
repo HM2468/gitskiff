@@ -34,7 +34,7 @@ module GitalyClient
     def diff(from, to, options = {})
       from_id = case from
                 when NilClass
-                  Gitskiff::Git::EMPTY_TREE_ID
+                  GitObject::EMPTY_TREE_ID
                 else
                   if from.respond_to?(:oid)
                     from.oid
@@ -45,7 +45,7 @@ module GitalyClient
 
       to_id = case to
               when NilClass
-                Gitskiff::Git::EMPTY_TREE_ID
+                GitObject::EMPTY_TREE_ID
               else
                 if to.respond_to?(:oid)
                   to.oid
@@ -60,8 +60,8 @@ module GitalyClient
     end
 
     def diff_deltas(from, to, options = {})
-      from_id = from || Gitskiff::Git::EMPTY_TREE_ID
-      to_id = to || Gitskiff::Git::EMPTY_TREE_ID
+      from_id = from || GitObject::EMPTY_TREE_ID
+      to_id = to || GitObject::EMPTY_TREE_ID
 
       request_params = diff_between_commits_request_params(from_id, to_id, options)
 
@@ -134,7 +134,7 @@ module GitalyClient
       entries = response.flat_map do |message|
         cursor = message.pagination_cursor if message.pagination_cursor
         message.entries.map do |gitaly_tree_entry|
-          Gitskiff::Git::TreeEntry.new(
+          GitObject::TreeEntry.new(
             id: gitaly_tree_entry.oid,
             root_id: gitaly_tree_entry.root_oid,
             type: gitaly_tree_entry.type.downcase,
@@ -165,7 +165,7 @@ module GitalyClient
 
       response.flat_map do |message|
         message.entries.map do |gitaly_tree_entry|
-          Gitskiff::Git::TreeEntry.new(
+          GitObject::TreeEntry.new(
             id: gitaly_tree_entry.oid,
             type: gitaly_tree_entry.type.downcase,
             mode: gitaly_tree_entry.mode.to_s(8),
@@ -220,7 +220,7 @@ module GitalyClient
 
       response.each_with_object({}) do |gitaly_response, hsh|
         gitaly_response.commits.each do |commit_for_tree|
-          hsh[commit_for_tree.path_bytes] = Gitskiff::Git::Commit.new(@repository, commit_for_tree.commit)
+          hsh[commit_for_tree.path_bytes] = GitObject::Commit.new(@repository, commit_for_tree.commit)
         end
       end
     end
@@ -236,7 +236,7 @@ module GitalyClient
       gitaly_commit = GitalyClient.call(@repository.storage, :commit_service, :last_commit_for_path, request, timeout: GitalyClient.medium_timeout).commit
       return unless gitaly_commit
 
-      Gitskiff::Git::Commit.new(@repository, gitaly_commit)
+      GitObject::Commit.new(@repository, gitaly_commit)
     end
 
     def raw_diff(left_commit_sha, right_commit_sha)
@@ -280,7 +280,7 @@ module GitalyClient
       response = GitalyClient.call(@repository.storage, :diff_service, :find_changed_paths, request, timeout: GitalyClient.medium_timeout)
       response.flat_map do |msg|
         msg.paths.map do |path|
-          Gitskiff::Git::ChangedPath.new(
+          GitObject::ChangedPath.new(
             status: path.status,
             path:  Gitskiff::EncodingHelper.encode!(path.path)
           )
@@ -315,7 +315,7 @@ module GitalyClient
 
     # List all commits which are new in the repository. If commits have been pushed into the repo
     def list_new_commits(revisions, allow_quarantine: false)
-      git_env = Gitskiff::Git::HookEnv.all(@gitaly_repo.gl_repository)
+      git_env = GitObject::HookEnv.all(@gitaly_repo.gl_repository)
       if allow_quarantine && git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].present?
         # If we have a quarantine environment, then we can optimize the check
         # by doing a ListAllCommitsRequest. Instead of walking through
@@ -424,7 +424,7 @@ module GitalyClient
       )
       response = GitalyClient.call(@repository.storage, :commit_service, :commit_stats, request, timeout: GitalyClient.medium_timeout)
 
-      Gitskiff::Git::CommitStats.new(
+      GitObject::CommitStats.new(
         id: response.stats.oid,
         additions: response.stats.additions,
         deletions: response.stats.deletions,
@@ -448,7 +448,7 @@ module GitalyClient
 
       response.each_with_object({}) do |message, result|
         message.stats.each do |stat|
-          result[stat.oid] = Gitskiff::Git::CommitStats.new(
+          result[stat.oid] = GitObject::CommitStats.new(
             id: stat.oid,
             additions: stat.additions,
             deletions: stat.deletions,
@@ -567,7 +567,7 @@ module GitalyClient
 
       commit_refs = response.flat_map do |message|
         message.commit_refs.map do |commit_ref|
-          [ encode_utf8(commit_ref.ref_name), Gitskiff::Git::Commit.new(@repository, commit_ref.commit) ]
+          [ encode_utf8(commit_ref.ref_name), GitObject::Commit.new(@repository, commit_ref.commit) ]
         end
       end
 
@@ -585,7 +585,7 @@ module GitalyClient
       request_params[:ignore_whitespace_change] = options.fetch(:ignore_whitespace_change, false)
       request_params[:enforce_limits] = options.fetch(:limits, true)
       request_params[:collapse_diffs] = !options.fetch(:expanded, true)
-      request_params.merge!(Gitskiff::Git::DiffCollection.limits(options).to_h)
+      request_params.merge!(GitObject::DiffCollection.limits(options).to_h)
 
       request = Gitaly::CommitDiffRequest.new(request_params)
       response = GitalyClient.call(@repository.storage, :diff_service, :commit_diff, request, timeout: GitalyClient.medium_timeout)
@@ -593,7 +593,7 @@ module GitalyClient
     end
 
     def diff_from_parent_request_params(commit, options = {})
-      parent_id = commit.parent_ids.first || Gitskiff::Git::EMPTY_TREE_ID
+      parent_id = commit.parent_ids.first || GitObject::EMPTY_TREE_ID
 
       diff_between_commits_request_params(parent_id, commit.id, options)
     end
@@ -610,7 +610,7 @@ module GitalyClient
     def consume_commits_response(response)
       response.flat_map do |message|
         message.commits.map do |gitaly_commit|
-          Gitskiff::Git::Commit.new(@repository, gitaly_commit)
+          GitObject::Commit.new(@repository, gitaly_commit)
         end
       end
     end

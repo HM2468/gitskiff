@@ -32,7 +32,7 @@ module GitalyClient
     def new_blob(blob_data)
       data = blob_data[:data_parts].join
 
-      Gitskiff::Git::Blob.new(
+      GitObject::Blob.new(
         id: blob_data[:oid],
         mode: blob_data[:mode].to_s(8),
         name: File.basename(blob_data[:path]),
@@ -40,7 +40,7 @@ module GitalyClient
         size: blob_data[:size],
         commit_id: blob_data[:revision],
         data:,
-        binary: Gitskiff::Git::Blob.binary?(data, cache_key: blob_data[:oid])
+        binary: GitObject::Blob.binary?(data, cache_key: blob_data[:oid])
       )
     end
   end

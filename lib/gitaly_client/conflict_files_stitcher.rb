@@ -32,7 +32,7 @@ module GitalyClient
     private
 
     def file_from_gitaly_header(header)
-      Gitskiff::Git::Conflict::File.new(
+      GitObject::Conflict::File.new(
         GitalyClient::Util.git_repository(gitaly_repo),
         header.commit_oid,
         conflict_from_gitaly_file_header(header),

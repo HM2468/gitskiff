@@ -34,7 +34,7 @@ module Gitskiff
     end
 
     def page_token
-      "#{Gitskiff::Git::BRANCH_REF_PREFIX}#{@params[:page_token]}" if @params[:page_token]
+      "#{GitObject::BRANCH_REF_PREFIX}#{@params[:page_token]}" if @params[:page_token]
     end
 
     def pagination_params

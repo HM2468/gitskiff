@@ -40,7 +40,7 @@ module Gitskiff
     end
 
     def repository
-      @repository ||= Gitskiff::Git::Repository.new(
+      @repository ||= GitObject::Repository.new(
         wiki_space.storages,
         wiki_space.disk_path,
         wiki_space.gl_repository,
@@ -195,11 +195,11 @@ module Gitskiff
     end
 
     def multi_action(user, message:, actions:)
-      _, _, newrev = repository.multi_action(user, ref_name: Gitskiff::Git::DEFAULT_REF_NAME, message:, actions:)
+      _, _, newrev = repository.multi_action(user, ref_name: GitObject::DEFAULT_REF_NAME, message:, actions:)
       newrev
-    rescue Gitskiff::Git::Index::IndexError => ex
+    rescue GitObject::Index::IndexError => ex
       raise CouldNotCreateWikiError, ex.message
-    rescue Gitskiff::Git::CommandError => ex
+    rescue GitObject::CommandError => ex
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{path_with_namespace}, #{ex.message}"
       raise CouldNotCreateWikiError, 'An unexpected error occurred. Please try again later!'
     end

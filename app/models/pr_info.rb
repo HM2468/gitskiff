@@ -71,7 +71,7 @@ class PrInfo < ActiveRecord::Base
 
   def st_diffs
     if updated_at && updated_at < Time.local(2015, 8, 11, 20)
-      [ Gitskiff::Git::Diff::BROKEN_DIFF ]
+      [ GitObject::Diff::BROKEN_DIFF ]
     else
       super
     end
@@ -104,7 +104,7 @@ class PrInfo < ActiveRecord::Base
 
   # Old GitLab implementations may have generated diffs as ["--broken-diff"].
   def broken_diffs?
-    st_diffs.nil? || st_diffs == [ Gitskiff::Git::Diff::BROKEN_DIFF ]
+    st_diffs.nil? || st_diffs == [ GitObject::Diff::BROKEN_DIFF ]
   end
 
   def viewed_file?(user, path)

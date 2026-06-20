@@ -9,7 +9,7 @@ module Releases
         return tag
       end
 
-      unless Gitskiff::GitRefValidator.validate(tag_version)
+      unless GitObject::RefValidator.validate(tag_version)
         raise ArgumentError, 'Invalid tag name'
       end
 
@@ -19,7 +19,7 @@ module Releases
       Event.create_ref_event(repo, current_user, new_tag, 'add', 'refs/tags', release: true)
 
       new_tag
-    rescue Gitskiff::Git::Repository::TagExistsError, Gitskiff::Git::Repository::InvalidRef
+    rescue GitObject::Repository::TagExistsError, GitObject::Repository::InvalidRef
       raise ('Failed to create tag:' + tag_version)
     end
 

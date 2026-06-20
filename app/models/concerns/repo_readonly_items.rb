@@ -44,7 +44,7 @@ module RepoReadonlyItems
 
   def handle_readonly_path(path)
     path_is_dir = path.last == '/'
-    path = Gitskiff::Git::PathHelper.normalize_path!(path)
+    path = GitObject::PathHelper.normalize_path!(path)
     path_is_dir ? "#{path}/" : path
   end
 end

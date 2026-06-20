@@ -2,14 +2,14 @@
 
 module Git
   # Compares two refs — optionally across different repositories — and
-  # returns a Gitskiff::Git::Compare object that exposes commits and diffs.
+  # returns a GitObject::Compare object that exposes commits and diffs.
   #
   # Usage:
   #   compare = Git::CompareService.new(source_repo, source_ref).call(
   #     target_repo, target_ref, straight: false
   #   )
   #   compare.commits  # => Array<Commit>
-  #   compare.diffs    # => Gitskiff::Git::DiffCollection
+  #   compare.diffs    # => GitObject::DiffCollection
   class CompareService
     def initialize(source_repo, source_ref)
       @source_repo = source_repo

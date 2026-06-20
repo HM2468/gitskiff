@@ -77,7 +77,7 @@ module Gitskiff
         uri
       elsif url.start_with?('../')
         path = File.join(repository.repo.path_with_namespace, url)
-        path = Gitskiff::Git::PathHelper.normalize_path!(path)
+        path = GitObject::PathHelper.normalize_path!(path)
         return nil if path.index('/').nil?
 
         uri = URI::Generic.build(host: self_link_hosts[0], path: "/#{path}")
@@ -86,7 +86,7 @@ module Gitskiff
       else
         nil
       end
-    rescue URI::InvalidURIError, URI::InvalidComponentError, Gitskiff::Git::PathHelper::InvalidPath
+    rescue URI::InvalidURIError, URI::InvalidComponentError, GitObject::PathHelper::InvalidPath
       nil
     end
 

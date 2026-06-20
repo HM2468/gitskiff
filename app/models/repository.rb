@@ -10,7 +10,7 @@ class Repository
 
   def initialize(repo)
     @repo = repo
-    @raw_repository = Gitskiff::Git::Repository.new(
+    @raw_repository = GitObject::Repository.new(
       repo.storages,
       repo.disk_path,
       repo.gl_repository,
@@ -135,7 +135,7 @@ class Repository
 
     Git::PostReceiveJob.perform_later(
       repo.path_with_namespace,
-      branch_update.oldrev || Gitskiff::Git::BLANK_SHA,
+      branch_update.oldrev || GitObject::BLANK_SHA,
       branch_update.newrev,
       branch_update.ref_name,
       "user-#{user.id}",
@@ -183,10 +183,10 @@ class Repository
     end
     pull_request.merge_by_commit(user.id, newrev)
     newrev
-  rescue Gitskiff::Git::CommandError => e
+  rescue GitObject::CommandError => e
     # conflict message: "2:merge: could not auto-merge due to conflicts"
     if e.message.include?('conflicts')
-      raise Gitskiff::Git::Repository::ConflictError, e.message
+      raise GitObject::Repository::ConflictError, e.message
     end
     raise e
   end
@@ -204,7 +204,7 @@ class Repository
         remote_repository:,
         remote_branch:)
 
-      Gitskiff::Git::OperationService::BranchUpdate.new(ref_name, oldrev, newrev, false, false)
+      GitObject::OperationService::BranchUpdate.new(ref_name, oldrev, newrev, false, false)
     end
   end
 
@@ -220,10 +220,10 @@ class Repository
     end
     pull_request.merge_by_commit(user.id, newrev)
     newrev
-  rescue Gitskiff::Git::CommandError => e
+  rescue GitObject::CommandError => e
     # conflict message: "2:merge: could not auto-merge due to conflicts"
     if e.message.include?('conflicts')
-      raise Gitskiff::Git::Repository::ConflictError, e.message
+      raise GitObject::Repository::ConflictError, e.message
     end
     raise e
   end
@@ -247,15 +247,15 @@ class Repository
 
       write_ref(ref_name, newrev, old_ref: oldrev)
       pull_request.merge_by_commit(user.id, newrev)
-      Gitskiff::Git::OperationService::BranchUpdate.new(ref_name, oldrev, newrev, false, false)
+      GitObject::OperationService::BranchUpdate.new(ref_name, oldrev, newrev, false, false)
     end
-  rescue Gitskiff::Git::Repository::GitError => e
+  rescue GitObject::Repository::GitError => e
     # error: patch failed: README.en.md:1
     # Falling back to three-way merge...
     # Applied patch to \'README.en.md\' with conflicts.
     # U README.
     if e.message.start_with?('error: patch failed') && e.message.include?('with conflicts.')
-      raise Gitskiff::Git::Repository::ConflictError, e.message
+      raise GitObject::Repository::ConflictError, e.message
     end
     raise e
   end
@@ -270,7 +270,7 @@ class Repository
   end
 
   # items is an Array like: [[oid, path], [oid1, path1]]
-  def blobs_at(items, blob_size_limit: Gitskiff::Git::Blob::MAX_DATA_DISPLAY_SIZE)
+  def blobs_at(items, blob_size_limit: GitObject::Blob::MAX_DATA_DISPLAY_SIZE)
     return [] unless exists?
 
     raw_repository.batch_blobs(items, blob_size_limit:).map do |blob|
@@ -289,7 +289,7 @@ class Repository
     @block_blob_write ||= Rails.cache.hset("tree_check_#{self.repo.id}", "#{commit_id.first(7)}:#{path}", result)
   end
 
-  # @param sha [Commit, String, Gitskiff::Git::Commit]
+  # @param sha [Commit, String, GitObject::Commit]
   # @param path [String, nil]
   # @param recursive [Boolean]
   # @return [Tree]
@@ -304,7 +304,7 @@ class Repository
   def contributors(commit_id = nil)
     return [] if empty?
     stats(commit_id).authors
-  rescue Gitskiff::Git::Repository::InvalidRef, ArgumentError
+  rescue GitObject::Repository::InvalidRef, ArgumentError
     []
   end
 
@@ -316,14 +316,14 @@ class Repository
       raw_repository.list_last_commits_for_tree(sha, path, offset:, limit:).each do |key, val|
         path = Gitskiff::EncodingHelper.encode!(key)
         result[path] = {}
-        Gitskiff::Git::Commit::SERIALIZE_KEYS.each { |serialize_key| result[path][serialize_key] = val.send(serialize_key) }
+        GitObject::Commit::SERIALIZE_KEYS.each { |serialize_key| result[path][serialize_key] = val.send(serialize_key) }
       end
       result
     end
 
     commits_hash.each do |path, commit_hash|
       next unless commit_hash
-      commits_hash[path] = Commit.new(Gitskiff::Git::Commit.new(repo.repository.raw_repository, commit_hash))
+      commits_hash[path] = Commit.new(GitObject::Commit.new(repo.repository.raw_repository, commit_hash))
     end
   end
 
@@ -337,7 +337,7 @@ class Repository
       blobs = tree.entries[offset..offset + limit].select(&:blob?)
       return result if blobs.length.zero?
 
-      lfs_pointers = Gitskiff::Git::Blob.batch_lfs_pointers(raw_repository, blobs.map(&:id))
+      lfs_pointers = GitObject::Blob.batch_lfs_pointers(raw_repository, blobs.map(&:id))
       return result if lfs_pointers.length.zero?
 
       lfs_pointer_hash = lfs_pointers.each_with_object({}) do |lfs_pointer, hash|
@@ -386,13 +386,13 @@ class Repository
       all:
     }
 
-    commits = Gitskiff::Git::Commit.where(options)
+    commits = GitObject::Commit.where(options)
     commits = Commit.decorate(commits, repo) if commits.present?
     commits
   end
 
   def commits_between(oldrev, newrev, pagination_params = {})
-    commits = Gitskiff::Git::Commit.between(raw_repository, oldrev, newrev, pagination_params)
+    commits = GitObject::Commit.between(raw_repository, oldrev, newrev, pagination_params)
     commits = Commit.decorate(commits) if commits.present?
     commits
   end
@@ -400,7 +400,7 @@ class Repository
   def commits_by(oids:)
     return [] unless oids.present?
 
-    commits = Gitskiff::Git::Commit.batch_by_oid(raw_repository, oids)
+    commits = GitObject::Commit.batch_by_oid(raw_repository, oids)
 
     if commits.present?
       Commit.decorate(commits, repo)

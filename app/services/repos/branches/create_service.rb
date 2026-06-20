@@ -15,7 +15,7 @@ module Repos
     #     ref:         'main'
     #   ).call
     #   result.success?             # => true
-    #   result.payload[:branch]     # => Gitskiff::Git::Branch
+    #   result.payload[:branch]     # => GitObject::Branch
     class CreateService < Service::RepoBase
       include Validatable
 
@@ -89,11 +89,11 @@ module Repos
       # ---------- validation methods ----------
 
       def branch_name_format_valid?
-        if @branch_name.bytesize > Gitskiff::Git::Branch::NAME_MAX_LENGTH
+        if @branch_name.bytesize > GitObject::Branch::NAME_MAX_LENGTH
           raise Service::ValidationError, I18n.t('repos.branches.errors.name_too_long')
         end
 
-        unless Gitskiff::GitRefValidator.validate(@branch_name)
+        unless GitObject::RefValidator.validate(@branch_name)
           raise Service::ValidationError, I18n.t('repos.branches.errors.name_invalid')
         end
       end

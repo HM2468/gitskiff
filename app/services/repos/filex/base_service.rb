@@ -10,7 +10,7 @@ module Repos
       def initialize(*args)
         super
 
-        git_user = Gitskiff::Git::User.from_gitskiff(current_user)
+        git_user = GitObject::User.from_gitskiff(current_user)
 
         @author_email    = params[:author_email]    || git_user.email
         @author_name     = params[:author_name]     || git_user.name

@@ -427,11 +427,11 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def pull_head
-    "#{Gitskiff::Git::PULL_REF_PREFIX}#{iid}/head"
+    "#{GitObject::PULL_REF_PREFIX}#{iid}/head"
   end
 
   def target_repo_branch
-    @target_repo_branch ||= Gitskiff::Git::BRANCH_REF_PREFIX + target_branch
+    @target_repo_branch ||= GitObject::BRANCH_REF_PREFIX + target_branch
   end
 
   def head_sha
@@ -451,7 +451,7 @@ class PullRequest < ActiveRecord::Base
 
   def fetch_ref!
     target_repo.repository.fetch_source_branch!(source_repo.repository, source_branch, pull_head)
-  rescue Gitskiff::Git::Repository::GitError => e
+  rescue GitObject::Repository::GitError => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{e.message}"
     if opened? && e.message.include?("couldn't find remote ref")
       update(state_event: 'close')

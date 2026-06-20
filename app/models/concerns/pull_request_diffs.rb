@@ -29,13 +29,13 @@ module PullRequestDiffs
 
   def raw_compare
     if merged?
-      Gitskiff::Git::Compare.new(
+      GitObject::Compare.new(
         target_repo.repository.raw_repository,
         diff_refs.base_sha,
         diff_refs.head_sha,
         straight: false)
     elsif saved?
-      Gitskiff::Git::Compare.new(
+      GitObject::Compare.new(
         target_repo.repository.raw_repository,
         target_repo_branch,
         pull_head,
@@ -72,7 +72,7 @@ module PullRequestDiffs
 
   def load_commits
     (pr_info&.st_commits || []).map do |commit_hash|
-      Gitskiff::Git::Commit.new(repo.repository.raw_repository, commit_hash)
+      GitObject::Commit.new(repo.repository.raw_repository, commit_hash)
     end
   end
 
@@ -96,11 +96,11 @@ module PullRequestDiffs
     raw = pr_info.st_diffs || []
 
     if pr_info.broken_diffs?
-      Gitskiff::Git::DiffCollection.new([])
+      GitObject::DiffCollection.new([])
     elsif raw.respond_to?(:map)
-      Gitskiff::Git::DiffCollection.new(raw, options)
+      GitObject::DiffCollection.new(raw, options)
     else
-      Gitskiff::Git::DiffCollection.new([])
+      GitObject::DiffCollection.new([])
     end
   end
 

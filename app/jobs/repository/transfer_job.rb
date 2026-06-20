@@ -76,7 +76,7 @@ class Repository::TransferJob < ApplicationJob
 
     repo.repo_fetch_key_cache(source_repository.gl_repository)
 
-    target_repository = Gitskiff::Git::Repository.new(
+    target_repository = GitObject::Repository.new(
       storage,
       source_repository.relative_path,
       source_repository.gl_repository,

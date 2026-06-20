@@ -10,7 +10,7 @@ module PullRequestMerge
   end
 
   def merge_reference_name
-    "#{Gitskiff::Git::PULL_REF_PREFIX}#{iid}/MERGE"
+    "#{GitObject::PULL_REF_PREFIX}#{iid}/MERGE"
   end
 
   def merge_commit

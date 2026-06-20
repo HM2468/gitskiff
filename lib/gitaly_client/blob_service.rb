@@ -134,7 +134,7 @@ module GitalyClient
       # environment for incoming objects, then we can avoid doing the
       # necessary graph walk to detect only new LFS pointers and instead scan
       # through all quarantined objects.
-      git_env = ::Gitskiff::Git::HookEnv.all(@gitaly_repo.gl_repository)
+      git_env = ::GitObject::HookEnv.all(@gitaly_repo.gl_repository)
       if git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].present?
         repository = @gitaly_repo.dup
         repository.git_alternate_object_directories = Google::Protobuf::RepeatedField.new(:string)
@@ -178,22 +178,22 @@ module GitalyClient
 
       data = data.join
 
-      Gitskiff::Git::Blob.new(
+      GitObject::Blob.new(
         id: blob.oid,
         size: blob.size,
         data:,
-        binary: Gitskiff::Git::Blob.binary?(data)
+        binary: GitObject::Blob.binary?(data)
       )
     end
 
     def map_lfs_pointers(response)
       response.flat_map do |message|
         message.lfs_pointers.map do |lfs_pointer|
-          Gitskiff::Git::Blob.new(
+          GitObject::Blob.new(
             id: lfs_pointer.oid,
             size: lfs_pointer.size,
             data: lfs_pointer.data,
-            binary: Gitskiff::Git::Blob.binary?(lfs_pointer.data)
+            binary: GitObject::Blob.binary?(lfs_pointer.data)
           )
         end
       end

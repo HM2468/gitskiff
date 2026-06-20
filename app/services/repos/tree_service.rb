@@ -58,7 +58,7 @@ module Repos
 
     def serialize_file(blob)
       { name: blob.name, raw_path: blob.path, blob_id: blob.id,
-        is_symlink:  blob.mode == Gitskiff::Git::MODE_LINK,
+        is_symlink:  blob.mode == GitObject::MODE_LINK,
         is_readonly: repo.path_readonly?(@ref, blob.path) }
     end
 

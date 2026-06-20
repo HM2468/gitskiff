@@ -46,7 +46,7 @@ module Storages
     private
 
     def exists?(storages, disk_path)
-      Gitskiff::Git::Repository.new(storages, disk_path, target.gl_repository).exists?
+      GitObject::Repository.new(storages, disk_path, target.gl_repository).exists?
     end
 
     def skip?(storages, disk_path)

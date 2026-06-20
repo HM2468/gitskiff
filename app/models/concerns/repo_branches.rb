@@ -21,7 +21,7 @@ module RepoBranches
 
   def initial_branch
     @initial_branch ||= namespace.initial_branch
-    @initial_branch ||= Gitskiff::Git::DEFAULT_REF_NAME
+    @initial_branch ||= GitObject::DEFAULT_REF_NAME
   end
 
   def update_default_branch(branch_name = nil)
@@ -37,7 +37,7 @@ module RepoBranches
     after_update_default_branch
 
     branch_name
-  rescue ArgumentError, Gitskiff::Git::Repository::GitError, Gitskiff::Git::Repository::NoRepository => e
+  rescue ArgumentError, GitObject::Repository::GitError, GitObject::Repository::NoRepository => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}, #{path_with_namespace}"
     nil
   end

@@ -38,8 +38,8 @@ class Branch < ActiveRecord::Base
 
   scope :only_deleted, -> { where('deleted_at IS NOT NULL') }
   scope :without_deleted, -> { where('deleted_at IS NULL') }
-  scope :active, -> { where('committed_date >= ?', Gitskiff::Git::Branch::STALE_BRANCH_THRESHOLD.ago) }
-  scope :stale, -> { where('committed_date < ?', Gitskiff::Git::Branch::STALE_BRANCH_THRESHOLD.ago) }
+  scope :active, -> { where('committed_date >= ?', GitObject::Branch::STALE_BRANCH_THRESHOLD.ago) }
+  scope :stale, -> { where('committed_date < ?', GitObject::Branch::STALE_BRANCH_THRESHOLD.ago) }
   scope :without_deleted_by_name, ->(name) { without_deleted.where(name:) }
   scope :sort_deleted, -> { only_deleted.order(deleted_at: :desc) }
   scope :sort_owner, ->(user_id) { without_deleted.where(user_id:).order(updated_at: :desc) }
@@ -105,7 +105,7 @@ class Branch < ActiveRecord::Base
   end
 
   def active?
-    committed_date >= Gitskiff::Git::Branch::STALE_BRANCH_THRESHOLD.ago
+    committed_date >= GitObject::Branch::STALE_BRANCH_THRESHOLD.ago
   end
 
   def stale?
@@ -117,7 +117,7 @@ class Branch < ActiveRecord::Base
   end
 
   def commit
-    @commit ||= Gitskiff::Git::Commit.find(repo.repository, commit_sha)
+    @commit ||= GitObject::Commit.find(repo.repository, commit_sha)
   end
 
   def self.clean_invalid_branches(repo)
@@ -131,11 +131,11 @@ class Branch < ActiveRecord::Base
   # @param repo [Repo]
   # @param user_id [Integer]
   # @param name [String]
-  # @param commit [String|Gitskiff::Git::Commit|Commit]
+  # @param commit [String|GitObject::Commit|Commit]
   # @param time [Time]
   # @return [Branch]
   def self.add_or_recovery_by!(repo, user_id, name, commit, remark: nil, created_at: Time.now)
-    commit_sha = (commit.is_a?(Gitskiff::Git::Commit) || commit.is_a?(Commit)) ? commit.id : commit
+    commit_sha = (commit.is_a?(GitObject::Commit) || commit.is_a?(Commit)) ? commit.id : commit
     branch = repo.branches.without_deleted.find_by(name:)
     branch = repo.branches.find_or_initialize_by(name:, commit_sha:) unless branch
     branch.remark = remark
@@ -148,14 +148,14 @@ class Branch < ActiveRecord::Base
   end
 
   def set_commit_info(commit = nil)
-    commit = if commit.is_a?(Gitskiff::Git::Commit)
+    commit = if commit.is_a?(GitObject::Commit)
                Commit.new(commit)
              elsif commit.is_a?(Commit)
                commit
              elsif commit.is_a?(Hashie::Mash)
                commit
              else
-               raw_commit = Gitskiff::Git::Commit.find(repo.repository, commit_sha)
+               raw_commit = GitObject::Commit.find(repo.repository, commit_sha)
                Commit.new(raw_commit)
              end
     self.commit_author_id = commit.author&.id

@@ -9,7 +9,7 @@ module Gitskiff
         @object = commit
 
         repository = commit.repo.repository.raw_repository
-        @signature_data = Gitskiff::Git::Commit.extract_signature_lazily(repository, commit.id)
+        @signature_data = GitObject::Commit.extract_signature_lazily(repository, commit.id)
       end
 
       def signature

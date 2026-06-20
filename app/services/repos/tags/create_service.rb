@@ -31,7 +31,7 @@ module Repos
       private
 
       def validate_tag_name!(name)
-        raise Service::ValidationError, I18n.t('repos.tags.errors.invalid_name')           unless Gitskiff::GitRefValidator.validate(name)
+        raise Service::ValidationError, I18n.t('repos.tags.errors.invalid_name')           unless GitObject::RefValidator.validate(name)
         raise Service::ConflictError, I18n.t('repos.tags.errors.already_exists')           if repository.tag_exists?(name)
       end
 

@@ -127,9 +127,9 @@ class Event < ActiveRecord::Base
 
     def create_ref_event(repo, user, ref, action = 'add', prefix = 'refs/heads', ref_pr_id = nil, release: false)
       before, after = if action.to_s == 'add'
-                        [ Gitskiff::Git::BLANK_SHA, ref.commit.id ]
+                        [ GitObject::BLANK_SHA, ref.commit.id ]
                       else
-                        [ ref.commit.id, Gitskiff::Git::BLANK_SHA ]
+                        [ ref.commit.id, GitObject::BLANK_SHA ]
                       end
 
       Events::Factory.push(repo, user.id, {

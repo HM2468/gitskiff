@@ -37,7 +37,7 @@ module Repos
         limit_exceeded = false
 
         Branch.clean_invalid_branches(repo).each do |raw_branch|
-          if raw_branch.name.bytesize > Gitskiff::Git::Branch::NAME_MAX_LENGTH
+          if raw_branch.name.bytesize > GitObject::Branch::NAME_MAX_LENGTH
             limit_exceeded = true
             Gitskiff::AppLogger.warn(
               "#{self.class.name}: branch name exceeds limit " \

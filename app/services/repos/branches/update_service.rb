@@ -15,7 +15,7 @@ module Repos
     #     new_name: 'release/v2'   # optional rename
     #   )
     #   result.success?           # => true
-    #   result.payload[:branch]   # => Gitskiff::Git::Branch
+    #   result.payload[:branch]   # => GitObject::Branch
     class UpdateService < Service::RepoBase
       def initialize(repo, current_user, branch_name:)
         super(repo, current_user)
@@ -123,7 +123,7 @@ module Repos
           raise Service::ConflictError, I18n.t('repos.branches.errors.already_exists')
         end
 
-        unless Gitskiff::GitRefValidator.validate(new_name)
+        unless GitObject::RefValidator.validate(new_name)
           raise Service::ValidationError, I18n.t('repos.branches.errors.name_invalid')
         end
 
