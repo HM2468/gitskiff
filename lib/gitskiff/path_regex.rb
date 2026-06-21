@@ -526,10 +526,6 @@ module Gitskiff
       @repository_git_route_regex ||= /#{repository_route_regex}\.git/.freeze
     end
 
-    def repository_git_lfs_route_regex
-      @repository_git_lfs_route_regex ||= %r{#{repository_git_route_regex}\/(info\/lfs|gitskiff-lfs)\/}.freeze
-    end
-
     def repository_wiki_git_route_regex
       @repository_wiki_git_route_regex ||= /#{full_namespace_route_regex}\.*\.wiki\.git/.freeze
     end
@@ -593,22 +589,6 @@ module Gitskiff
       }x
     end
 
-    def full_snippets_repository_path_regex
-      %r{\A(#{personal_snippet_repository_path_regex}|#{repo_snippet_repository_path_regex})\z}
-    end
-
-    def container_image_regex
-      @container_image_regex ||= %r{([\w\.-]+\/){0,4}[\w\.-]+}.freeze
-    end
-
-    def container_image_blob_sha_regex
-      @container_image_blob_sha_regex ||= %r{[\w+.-]+:?\w+}.freeze
-    end
-
-    def dependency_proxy_route_regex
-      @dependency_proxy_route_regex ||= %r{\A/v2/#{full_namespace_route_regex}/dependency_proxy/containers/#{container_image_regex}/(manifests|blobs)/#{container_image_blob_sha_regex}\z}
-    end
-
     private
 
     def personal_snippet_path_regex
@@ -617,14 +597,6 @@ module Gitskiff
 
     def personal_snippet_repository_path_regex
       %r{#{personal_snippet_path_regex}/\d+}
-    end
-
-    def repo_snippet_path_regex
-      %r{#{full_namespace_route_regex}/#{repo_route_regex}/snippets}
-    end
-
-    def repo_snippet_repository_path_regex
-      %r{#{repo_snippet_path_regex}/\d+}
     end
 
     def single_line_regexp(regex)

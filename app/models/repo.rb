@@ -686,7 +686,11 @@ class Repo < ActiveRecord::Base
   end
 
   def filter_repo_path
-    errors.add(:path, :exclusion) if Gitskiff::Validate.filter_repo_path.include?(path)
+    reserved = %w[admin dashboard help profile repos search codes fork_repo fork_code
+                  events teams pull_requests tickets git-upload-pack git-receive-pack
+                  HEAD refs event_list last_push_event contribution_timeline
+                  custom_featured_repos create_pinned_repos contribution_in_date ..]
+    errors.add(:path, :exclusion) if reserved.include?(path)
   end
 
   def public_validate
