@@ -48,7 +48,7 @@ module Gitskiff
     end
 
     def encode_uri_component
-      URI.escape(self, Regexp.new("[^#{URI::PATTERN::UNRESERVED}]"))
+      URI.encode_www_form_component(self).gsub('+', '%20')
     end
 
     def is_crud_empty?

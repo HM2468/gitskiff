@@ -16,7 +16,8 @@ module Gitskiff
       end
 
       def has_signature?
-        false
+        # Tag GPG verification not yet implemented; @signature_data is extracted but not validated
+        !!(signature_text && signed_text)
       end
 
       def signature

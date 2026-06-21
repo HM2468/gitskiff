@@ -4,7 +4,6 @@ module Gitskiff
   module Middleware
     class CommonLogger
       CONTROLLER_KEY = 'action_controller.instance'
-      ENDPOINT_KEY = 'api.endpoint'
       ALLOWED_SUFFIXES = Set.new(%w[json js atom rss xml zip])
 
       GITSKIFF_USER = 'gitskiff.user'
@@ -51,8 +50,6 @@ module Gitskiff
       def controller_and_action(env)
         if env[CONTROLLER_KEY]
           from_controller(env)
-        elsif env[ENDPOINT_KEY]
-          from_endpoint(env)
         else
           { controller: '', action: '' }
         end
@@ -79,23 +76,6 @@ module Gitskiff
         { controller: controller.class.name, action: }
       end
 
-      def from_endpoint(env)
-        endpoint = env[ENDPOINT_KEY]
-
-        begin
-          route = endpoint.route
-        rescue
-          # endpoint.route is calling env[Grape::Env::GRAPE_ROUTING_ARGS][:route_info]
-          # but env[Grape::Env::GRAPE_ROUTING_ARGS] is nil in the case of a 405 response
-          # so we're rescuing exceptions and bailing out
-        end
-
-        if route
-          { controller: 'Grape', action: '' }
-        else
-          { controller: '', action: '' }
-        end
-      end
     end
   end
 end

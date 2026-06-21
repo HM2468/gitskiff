@@ -166,7 +166,7 @@ class Statistics::ContributionJob < ApplicationJob
   end
 
   def process_commit_messages_pull_request(user, commit)
-    pull_request_obj = Gitskiff::PullRequestExtractor.commment_pull_request_by_message(commit.safe_message)
+    pull_request_obj = Gitskiff::PullRequestExtractor.comment_pull_request_by_message(commit.safe_message)
     pull_request_obj.each do |key, value|
       pull_requests = repo.pull_requests.where(iid: value)
       pull_requests.each do |pull_request|

@@ -83,7 +83,7 @@ module Gitskiff
 
       CharlockHolmes::Converter.convert(message, 'GBK', 'UTF-8')
     rescue ArgumentError => e
-      Rails.logger.warn("Ignoring error converting #{detect[:encoding]} into UTF8: #{e.message}")
+      Rails.logger.warn("Ignoring error converting GBK into UTF8: #{e.message}")
 
       ''
     end

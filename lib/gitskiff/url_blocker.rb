@@ -128,12 +128,6 @@ module Gitskiff
           (uri.port.blank? || uri.port == config.gitskiff.port)
       end
 
-      def internal_shell?(uri)
-        uri.scheme == 'ssh' &&
-          config.gitskiff.hosts.include?(uri.hostname) &&
-          (uri.port.blank? || uri.port == config.gitskiff.ssh_port)
-      end
-
       def config
         Gitskiff.config
       end

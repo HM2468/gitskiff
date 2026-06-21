@@ -5,9 +5,5 @@ module Gitskiff
     def self.file_name
       'danger_operation.log'
     end
-
-    def format_message(severity, timestamp, progname, msg)
-      "#{timestamp.to_s(:long)}: #{msg}\n"
-    end
   end
 end

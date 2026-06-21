@@ -6,17 +6,17 @@ module Gitskiff
       def signature_text
         return @signature_text if defined?(@signature_text)
 
-        @signature_text = @signature_data.itself ? @signature_data[0] : nil
+        @signature_text = @signature_data ? @signature_data[0] : nil
       end
 
       def signed_text
         return @signed_text if defined?(@signed_text)
 
-        @signed_text = @signature_data.itself ? @signature_data[1] : nil
+        @signed_text = @signature_data ? @signature_data[1] : nil
       end
 
       def has_signature?
-        !!(signed_text && signed_text)
+        !!(signature_text && signed_text)
       end
 
       def signature
@@ -25,7 +25,7 @@ module Gitskiff
 
       def update_signature!(cached_signature)
         using_keychain do |gpg_key|
-          cached_signature.update_attributes!(attributes(gpg_key))
+          cached_signature.update!(attributes(gpg_key))
           @signature = cached_signature
         end
       end

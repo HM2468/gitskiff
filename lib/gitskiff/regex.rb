@@ -73,7 +73,7 @@ module Gitskiff
     end
 
     def pages_domain_regex
-      /(.+\.)?(gitskiff|gitskiff)\.io\z/.freeze
+      /(.+\.)?gitskiff\.io\z/.freeze
     end
 
     def blob_path_regex
