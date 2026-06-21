@@ -14,7 +14,7 @@ module Repos
     class ConversationService
       include Gitskiff::Routes.url_helpers
       include PunditCan
-      include Teams::Dashboard::NoteHelper, DiffJsonHelper, NotesHelper
+      include DashboardNoteHelper, DiffJsonHelper, NotesHelper
 
       CACHE_VERSION = 6
 
