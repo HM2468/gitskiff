@@ -1,16 +1,5 @@
 module CommitsHelper
-  include MarkupHelper, BasicJsonHelper
-
-  # Returns a link to the commit author. If the author has a matching user and
-  # is a member of the current @repo it will link to the team member page.
-  # Otherwise it will link to the author email as specified in the commit.
-  #
-  # options:
-  #  avatar: true will prepend the avatar image
-  #  size:   size of the avatar image in px
-  def commit_author_link(commit, options = {})
-    commit_person_link(commit, options.merge(source: :author))
-  end
+  include MarkupHelper
 
   def sort_commits(commits)
     if params[:sort] == 'authored_date'
@@ -18,65 +7,6 @@ module CommitsHelper
     else
       commits.chunk { |c| c.committed_date.to_date }
     end
-  end
-
-  # Just like #author_link but for the committer.
-  def commit_committer_link(commit, options = {})
-    commit_person_link(commit, options.merge(source: :committer))
-  end
-
-  def commit_to_html(commit)
-    escape_javascript(render 'commits/commit', commit:, repo: @repo)
-  end
-
-  # Breadcrumb links for a Repo and, if applicable, a tree path
-  def commits_breadcrumbs
-    return unless @repo && @ref
-
-    # Add the root repo link and the arrow icon
-    crumbs = content_tag(:li) do
-      content_tag(:span, nil, class: 'arrow') +
-      link_to(@repo.name, repo_commits_path(@repo, ref: @ref), class: 'repo-name')
-    end
-
-    if @path
-      parts = @path.split('/')
-
-      parts.each_with_index do |part, i|
-        crumbs += content_tag(:span, ' / ', class: 'divider')
-        crumbs += content_tag(:li) do
-          # The text is just the individual part, but the link needs all the parts before it
-          link_to part, repo_commits_path(@repo, ref: tree_join(@ref, parts[0..i].join('/')))
-        end
-      end
-    end
-
-    crumbs.html_safe
-  end
-
-  def commit_list_data(commit)
-    commit_base_data(commit).merge(
-      tree_path: repo_tree_path(@repo, tree_join(commit.id, @path == nil ? '' : @path))
-    )
-  end
-
-  def commit_detail_data(commit)
-    commit_base_data(commit).merge(
-      patch_path: repo_commit_path(@repo, commit, format: :patch),
-      diff_path: repo_commit_path(@repo, commit, format: :diff),
-      commit_branches_path: branches_repo_commit_path(@repo, commit),
-      branches_path: repo_branches_path(@repo, format: :json),
-      load_more_branches_path: load_more_repo_branches_path(@repo),
-      can_push_code: can?(current_user, :push_code, @repo),
-      revert_path: revert_repo_commit_path(@repo, commit),
-      parents: commit.parent_ids.map do |parent_id|
-        {
-          id: parent_id,
-          short_id: parent_id[0, GitObject::Commit::MIN_SHA_LENGTH],
-          detail_path: repo_commit_path(@repo, parent_id)
-        }
-      end
-    )
   end
 
   def commit_base_data(commit)

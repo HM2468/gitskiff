@@ -34,20 +34,8 @@ module UserHelper
     title
   end
 
-  def user_color_schema(_user = nil)
-    COLOR_SCHEMES[1]
-  end
-
   def user_color_scheme_class
     COLOR_SCHEMES[1]
-  end
-
-  def user_color_scheme_id
-    1
-  end
-
-  def load_personal_info_data(_user)
-    {}
   end
 
   def user_profile_i18n_data
@@ -65,18 +53,4 @@ module UserHelper
     ).to_json)
   end
 
-  def show_add_email_guide?
-    return false unless @user.is_a?(User)
-    is_current_user?(@user) && @user.is_virtual_email? && !session[:close_add_email_guide]
-  end
-
-  def show_active_email_guide?
-    return false unless @user.is_a?(User)
-    is_current_user?(@user) && !@user.is_virtual_email? && !@user.confirmed_at? && !session[:close_active_email_guide]
-  end
-
-  def team_member_path(user, team)
-    return user_path(user) unless team.is_a?(Team) && user.in_the_team?(team)
-    "/#{team.path}/dashboard/members/#{user.username}"
-  end
 end

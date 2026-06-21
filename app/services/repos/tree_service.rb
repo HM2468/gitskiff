@@ -4,7 +4,6 @@ module Repos
   class TreeService < Service::RepoBase
     include ExtractsPath
     include MarkupHelper
-    include BlobHelper
     include CommitSerializer
 
     def initialize(repo, current_user, ref_and_path:)

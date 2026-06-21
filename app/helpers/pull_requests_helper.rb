@@ -2,14 +2,6 @@ module PullRequestsHelper
   include OperateLogs::PullRequestHelper
   include ApplicationHelper
 
-  def pr_ticket_reactions(target, team)
-    res = [ { target_id: target.id, text: '+1', count: 0, users: [] }, { target_id: target.id, text: '-1', count: 0, users: [] } ]
-    reactions = target.reactions.format_h(current_user, team)
-    res[0] = res[0].merge(reactions.delete(reactions.find { |s| s[:text] == '+1' })) rescue res[0]
-    res[1] = res[1].merge(reactions.delete(reactions.find { |s| s[:text] == '-1' })) rescue res[1]
-    res + reactions
-  end
-
   def pull_request_base_data(pull_request)
     return {} if pull_request.blank?
     {
@@ -20,64 +12,11 @@ module PullRequestsHelper
     }
   end
 
-  def get_pr_assigners(target, repo_users)
-    ids = repo_users.map(&:id)
-    users = repo_users + target.select { |a| ids.exclude?(a.user_id) }.map(&:user)
-    users = (users - [ current_user ]).unshift(current_user) if users.include?(current_user)
-    users
-  end
-
   def pr_related_ticket_data(pull_request, ticket_id)
     return {} if pull_request.blank?
     pull_request_base_data(pull_request).merge({
       is_related: ticket_id.zero? ? false : pull_request.related_ticket_tasks.any? { |task| task.targetable_id == ticket_id }
     })
-  end
-
-  def new_pull_request_data(pull_request)
-    source = pull_request.source
-    target = pull_request.repo
-    return unless source && target
-    {
-      path_with_namespace: target.path_with_namespace,
-      repo_pull_path: repo_pull_path(target),
-      source_namespace: source.namespace.path,
-      source_branch: pull_request.source_branch,
-      source_branches_path: pull_request_branches_repo_path(source),
-      target_namespace: target.namespace.path,
-      target_branch: pull_request.target_branch,
-      target_branches_path: pull_request_branches_repo_path(target),
-      target_repos_path: pull_request_targets_repo_path(source),
-      source_repo: pull_request.source.id
-    }
-  end
-
-  def pull_request_tab(pull_request, tab, view)
-    tab ||= if view == 'parallel' || view == 'one'
-              'files'
-            else
-              'comments'
-            end
-  end
-
-  def pr_css_classes(pr)
-    classes = 'pull-request'
-    classes << ' closed' if pr.closed?
-    classes << ' merged' if pr.merged?
-    classes
-  end
-
-  def build_repo_items(pull_request, repos, field)
-    @items = repos.collect do |repo|
-      @data_link = repo_ubpull_path(
-          repo,
-          (field == 'source') ? repo.namespace.path : pull_request.source.namespace.path,
-          pull_request.source_branch,
-          (field == 'target') ? repo.namespace.path : pull_request.repo.namespace.path,
-          pull_request.target_branch
-      )
-      [ repo.to_param, repo.id, @data_link ]
-    end
   end
 
   TARGET_READONLY_ITEMS_DISPLAY_LIMIT = 100
@@ -139,48 +78,6 @@ module PullRequestsHelper
     path
   end
 
-  def pull_requests_path_url(repo, ref, options = {})
-    options[:source_repo] = repo.id
-
-    begin
-      target = repo.parent.present? && can?(current_user, :write_pull_request, repo.parent) ? repo.parent : repo
-      target_dufualt_branch = target.default_branch
-      @pull_requests_path_url = repo_ubpull_path(target, repo.namespace.path, ref, target.namespace.path, target_dufualt_branch, options)
-    rescue
-      @pull_requests_path_url = new_repo_pull_request_path(repo, options)
-    end
-  end
-
-  def sync_pull_requests_path_url(repo, ref, options = {})
-    options[:source_repo] = repo.id
-
-    begin
-      target = repo.parent.present? && can?(current_user, :write_pull_request, repo.parent) ? repo.parent : repo
-      target_dufualt_branch = target.default_branch
-      @pull_requests_path_url = repo_ubpull_path(target, target.namespace.path, target_dufualt_branch, repo.namespace.path, ref, options)
-    rescue
-      @pull_requests_path_url = new_repo_pull_request_path(repo, options)
-    end
-  end
-
-  def pr_states_text
-    {
-        open:   'Open',
-        merged: 'Merged',
-        closed: 'Closed'
-    }
-  end
-
-  def pr_sorts_text
-    {
-      'default': 'Sorting',
-      'created_at desc': 'created',
-      'closed_at desc':  'merged',
-      'priority desc': 'High priority',
-      'priority asc': 'Low priority'
-    }
-  end
-
   def pull_request_path(pull_request, user = nil, opts = {})
     url_helpers = Gitskiff::Routes.url_helpers
     show_files = opts[:show_files] || false
@@ -209,25 +106,6 @@ module PullRequestsHelper
     end
   end
 
-  def group_pr_or_ticket_state_count(id, object, state, query)
-    object = object.where(state:)
-    if query.present?
-      object = object.search(query)
-    else
-      query = 'none'
-    end
-    key_name = "#{Ticket::COUNT_GROUP_TICKETS}#{id}"
-    field = "#{object.klass.name.downcase}_state_#{state}_search_#{query}"
-    count = Rails.cache.hget(key_name, field)
-
-    if count.blank?
-      count = object.count
-      Rails.cache.hset(key_name, field, count)
-      Rails.cache.expireat(key_name, 1.day.to_i)
-    end
-    count.to_i
-  end
-
   def pull_requests_quick_filter_title
     return 'All' if current_user.blank?
     if params[:assignee_id].to_i == current_user.id
@@ -239,103 +117,6 @@ module PullRequestsHelper
     else
       'All'
     end
-  end
-
-  def pr_state_to_text(state)
-    case state
-    when 'all'
-        'All'
-    when nil, 'opened'
-        'Open'
-    when 'merged'
-        'Merged'
-    else
-        'Closed'
-    end
-  end
-
-  def pr_state_count_by(state)
-    case state
-    when 'all'
-      @total_count
-    when 'opened'
-      @open_count
-    when 'merged'
-      @merged_count
-    when 'closed'
-      @close_count
-    end
-  end
-
-  def pull_request_link(pull_request, **options)
-    repo = pull_request.repo
-    source_branch = pull_request.source_branch
-    protection_branch_icon = ''
-    if protection_branch = repo.protected_branches.really_protected.find_by_name(source_branch)
-      protection_rule = protection_branch.current_protection_rule
-      protection_branch_icon = content_tag(:i, nil, class: 'iconfont icon-shieldlock protected-branch-popup', 'data-title' => 'Protected Branch', 'data-content' => ('Protection rule: %{wildcard}' % { wildcard: protection_rule.wildcard }))
-    end
-
-    text = "#{pull_request.source.namespace.human_name rescue t('removed_user') }:#{pull_request.source_branch}"
-    link = repo_tree_path(pull_request.source, pull_request.source_branch) rescue '#'
-    content = link_with_copy(text, pull_request.source_branch, protection_branch_icon, options[:with_copy])
-    link_to(content, link, options)
-  end
-
-  def pull_request_target_link(pull_request, **options)
-    repo = pull_request.repo
-    target_branch = pull_request.target_branch
-    text = "#{pull_request.repo.namespace.human_name}:#{pull_request.target_branch}"
-    if protection_branch = repo.protected_branches.really_protected.find_by_name(target_branch)
-      protection_rule = protection_branch.current_protection_rule
-      protection_branch_icon = content_tag(:i, nil, class: 'iconfont icon-shieldlock protected-branch-popup', 'data-title' => 'Protected Branch', 'data-content' =>('Protection rule: %{wildcard}' % { wildcard: protection_rule.wildcard }))
-    end
-
-    content = link_with_copy(text, pull_request.target_branch, protection_branch_icon, options[:with_copy])
-    link_to content, repo_tree_path(repo, target_branch), options
-  end
-
-  def pr_merger_states(pr)
-    arr = []
-    arr <<  t('pull_request.unchecked') if pr.need_check?
-    arr <<  t('pull_request.not_tested') if pr.need_test?
-    arr
-  end
-
-  def merge_conditions_text(pull_request)
-    arr = []
-    arr << t('pull_request.pull_request_need_review', num: pull_request.pr_assign_num) if pull_request.pr_assign_num > 0
-    arr << t('pull_request.pull_request_need_test', num: pull_request.pr_test_num) if pull_request.pr_test_num > 0
-
-    "#{t('pull_request.pull_request_can_merge_after_approve')}#{arr.join(t('pull_request.pull_request_can_merger_with'))}#{t('pull_request.pull_request_can_merge_after_review')}"
-  end
-
-  def new_can_be_merged_tip
-    return if @pull_request.source_repo.blank? || @pull_request.errors.any? || @target_readonly_items.present?
-
-    merge_state = @pull_request.compare.can_be_merged? ? 'succ' : 'error'
-    content_tag :div, class: "merge-state #{merge_state}" do
-      content_tag(:i, nil, class: "iconfont icon-merge-#{merge_state}") + "\n#{t("pull_request.merge_text_of_#{merge_state}")}"
-    end
-  end
-
-  def new_pull_request_error_message
-    if @pull_request.errors.any?
-      content_tag :div, class: 'ui message red' do
-        @pull_request.errors.full_messages.map { |message| content_tag :p, message }.join().html_safe
-      end
-    elsif @target_readonly_items.present?
-      content_tag :div, class: 'ui message red' do
-        content_tag :b, t('readonly.pr_not_allowed_create') + \
-        @target_readonly_items.map { |readonly_file| content_tag :p, readonly_file }.join().html_safe
-      end
-    end
-  end
-
-  def url_for_filters(base_path, current_filters, overrides = {})
-    merged = current_filters.merge(overrides.stringify_keys).compact_blank
-    merged.delete('page')
-    merged.empty? ? base_path : "#{base_path}?#{merged.to_param}"
   end
 
   private

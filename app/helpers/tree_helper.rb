@@ -1,22 +1,4 @@
 module TreeHelper
-  # Sorts a repository's tree so that folders are before files and renders
-  # their corresponding partials
-  #
-  # contents - A Grit::Tree object for the current tree
-  def render_tree(tree)
-    # Render Folders before Files/Submodules
-    folders, files, submodules = tree.groups_entries
-    tree_html = ''
-    # Render submodules if we have any
-    tree_html += render partial: 'tree/submodule_item', collection: submodules, locals: { type: 'submodule' } if submodules.present?
-    # Render folders if we have any
-    tree_html += render partial: 'tree/tree_item', collection: folders, locals: { type: 'folder' } if folders.present?
-    # Render files if we have any
-    tree_html += render partial: 'tree/blob_item', collection: files, locals: { type: 'file' } if files.present?
-
-    tree_html.html_safe
-  end
-
   def submodule_link(blob, ref, repository = @repository)
     submodule_data = submodule_data(blob, ref, repository)
 
@@ -58,34 +40,9 @@ module TreeHelper
     @repo.repository.last_commit_for_path(@commit.id, object.path)
   end
 
-  # Return an image icon depending on the file type
-  #
-  # type - String type of the tree item; either 'folder' or 'file'
-
-  def item_icon(mode)
-    case mode
-    when GitObject::MODE_TREE
-      content_tag :i, '', class: 'iconfont icon-folders'
-    when GitObject::MODE_LINK
-      content_tag :i, '', class: 'iconfont icon-file-shortcut'
-    when GitObject::MODE_COMMIT
-      content_tag :i, '', class: 'iconfont icon-submodule'
-    else
-      content_tag :i, '', class: 'iconfont icon-file'
-    end
-  end
-
-  def tree_hex_class(content)
-    "file_#{hexdigest(content.name)}"
-  end
-
   # Simple shortcut to File.join
   def tree_join(*args)
     File.join(*args.compact)
-  end
-
-  def escape_every_path(path)
-    path.split('/').map { |p|Rack::Utils.escape(p) }.join('/')
   end
 
   def flatten_tree(root_path, tree)
@@ -132,23 +89,6 @@ module TreeHelper
   def up_dir_path(tree, ref)
     file = File.join(tree.path, '..')
     tree_join(ref, file)
-  end
-
-  # replace relative link path with tree/blob/raw url
-  def parse_link(link)
-    return link if !current_controller?(:tree, :blob, :repos)
-
-    link.gsub!(/\?.*$/, '')
-    base_path = @tree.tree? ? Pathname(@path).dirname.to_s : @path
-    absolute_path = Pathname(link).absolute? ? link : Pathname(base_path).join(link).to_s
-    absolute_path.gsub!(/^\//, '')
-    absolute_path = '' if absolute_path == '.'
-    absolute_path
-  end
-
-  # generate [tree|blob]/:ref/:path
-  def ref_tree_path(type, ref, path)
-    File.join(type, ref, path)
   end
 
   def tree_data(tree)
@@ -257,5 +197,13 @@ module TreeHelper
                h(readme.data)
              end if readme.text?)
     }
+  end
+
+  def readme_cache_key(blob)
+    if File.extname(blob.name) != File.extname(blob.path)
+      [ 'blob', @repo.path_with_namespace, blob.id, 'symlink_new' ]
+    else
+      [ 'blob', @repo.path_with_namespace, blob.id, 'new' ]
+    end
   end
 end
