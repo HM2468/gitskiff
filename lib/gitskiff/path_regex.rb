@@ -239,7 +239,6 @@ module Gitskiff
       pull_request_targets
       pull_request_branches
       link_label
-      mirrors
       github
       open_sca
       sync_tasks
