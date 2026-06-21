@@ -77,7 +77,7 @@ Doorkeeper.configure do
 
   default_scopes  :user_info
   optional_scopes :repos, :pull_requests, :tickets, :notes, :keys, :hook, :groups, :gists, :teams, :emails,
-                  :team_info, :members, :user_detail, :statistics, :attach_files, :doc_nodes
+                  :team_info, :members, :user_detail, :statistics, :attach_files, :wiki_entries
 
   # Change the way client credentials are retrieved from the request object.
   # By default it retrieves first from the `HTTP_AUTHORIZATION` header, then

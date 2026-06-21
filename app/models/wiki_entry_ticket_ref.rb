@@ -33,7 +33,7 @@ class WikiEntryTicketRef < ActiveRecord::Base
 
   def create_operate_log(type)
     create_params = {
-      state_type:          TicketOperateLog::STATE_TYPE["#{type}_doc_node".to_sym],
+      state_type:          TicketOperateLog::STATE_TYPE["#{type}_wiki_entry".to_sym],
       after_change:        wiki_entry,
       after_change_value:  wiki_entry.name,
       after_change_id:     wiki_entry.id,

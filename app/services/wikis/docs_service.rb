@@ -16,7 +16,7 @@ module Wikis
 
       unless can?(current_user, :global_create_doc, @team)
         unless directory_id.zero?
-          directory_node = @team.doc_nodes.find_by_id(directory_id)
+          directory_node = @team.wiki_entries.find_by_id(directory_id)
           unless directory_node.present? && directory_node.can_write?(current_user)
             return error 'You do not have permission to write to the document'
 
@@ -24,7 +24,7 @@ module Wikis
         end
       end
 
-      doc[:path] = DocNode.generate_path(doc[:name], @team)
+      doc[:path] = WikiEntry.generate_path(doc[:name], @team)
 
       doc_params = doc.slice(:path, :name, :description)
       doc_params[:creator_id] = current_user.id
@@ -32,7 +32,7 @@ module Wikis
 
       ActiveRecord::Base.transaction do
         wiki_info.save!
-        team.doc_nodes.create!(
+        team.wiki_entries.create!(
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
@@ -52,7 +52,7 @@ module Wikis
 
       end
 
-      { code: 200, msg: 'Document created successfully', redirect_url: redirect_url_after_create(wiki_info), data: file_item_data(current_user, wiki_info.doc_node) }
+      { code: 200, msg: 'Document created successfully', redirect_url: redirect_url_after_create(wiki_info), data: file_item_data(current_user, wiki_info.wiki_entry) }
 
     rescue => ex
       error(ex.message)
@@ -81,7 +81,7 @@ module Wikis
         ActiveRecord::Base.transaction do
           wiki_info = WikiInfo.create!(name: doc_name, path: doc_path, creator_id: current_user.id, team_id: team.id)
           parent_id = create_directory_by_import(dir_name) if dir_name.present?
-          wiki_info.create_doc_node!(parent_id: parent_id.to_i)
+          wiki_info.create_wiki_entry!(parent_id: parent_id.to_i)
         end
 
         wiki = wiki_info.wiki
@@ -126,10 +126,10 @@ module Wikis
 
       raise ValidationError, 'Please go to the repository Wiki page to delete' if wiki_info.repo_wiki?
 
-      doc_node = wiki_info.doc_node
-      raise ValidationError, 'You do not have permission to delete this document' if doc_node.blank?
+      wiki_entry = wiki_info.wiki_entry
+      raise ValidationError, 'You do not have permission to delete this document' if wiki_entry.blank?
 
-      doc_node.move_to_recycle
+      wiki_entry.move_to_recycle
     end
 
     def create_sample_doc(target = 'Team', extra = {})
@@ -137,7 +137,7 @@ module Wikis
 
       ActiveRecord::Base.transaction do
         wiki_info.save!
-        team.doc_nodes.create!(
+        team.wiki_entries.create!(
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
@@ -156,10 +156,10 @@ module Wikis
     def create_sprint_demo_doc
       wiki_info = @team.wiki_infos.new(params.slice(:path, :name, :creator_id))
 
-      doc_node = nil
+      wiki_entry = nil
       ActiveRecord::Base.transaction do
         wiki_info.save!
-        doc_node = team.doc_nodes.create!(
+        wiki_entry = team.wiki_entries.create!(
           name: wiki_info.name,
           file_type: wiki_info.class.name,
           file_id: wiki_info.id,
@@ -173,7 +173,7 @@ module Wikis
       options = sprint_doc_demo_options(params[:name])
       wiki_info.remove_wiki
       wiki_info.wiki.init_demo_repo(current_user, options)
-      doc_node
+      wiki_entry
     end
 
     private
@@ -183,7 +183,7 @@ module Wikis
     end
 
     def create_directory_by_import(directory_name)
-      directories = @team.doc_nodes.directories.where(name: directory_name, parent_id: params[:parent_id].to_i)
+      directories = @team.wiki_entries.directories.where(name: directory_name, parent_id: params[:parent_id].to_i)
       if directories.exists?
         parent_id = directories.first.id
       else
@@ -194,8 +194,8 @@ module Wikis
           file_id: direcotry.id,
           parent_id: params[:parent_id].to_i
         }
-        doc_node = @team.doc_nodes.create(create_params)
-        parent_id = doc_node.id if doc_node.present?
+        wiki_entry = @team.wiki_entries.create(create_params)
+        parent_id = wiki_entry.id if wiki_entry.present?
       end
       parent_id
     end

@@ -36,7 +36,7 @@
 #  index_wiki_entries_on_team_id_and_sprint_id                 (team_id,sprint_id)
 #
 class WikiEntry < ActiveRecord::Base
-  # ── constants (mirrors DocNode) ───────────────────────────────────────────────
+  # ── constants ────────────────────────────────────────────────────────────────
 
   NO_AUTH_AND_NO_AUTH   = 11
   READ_AND_NO_AUTH      = 21

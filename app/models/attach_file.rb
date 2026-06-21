@@ -63,7 +63,7 @@ class AttachFile < ActiveRecord::Base
   scope :with_repos,          ->(repo_ids) { where(repo_id: repo_ids) }
   scope :recent,              -> { order(created_at: :desc) }
 
-  after_save   :expire_count_cache, :sync_to_doc_node
+  after_save   :expire_count_cache, :sync_to_wiki_entry
   after_create { create_ticket_operate_log(:upload) }
 
   after_commit on: :destroy do |attach_file|
@@ -217,7 +217,7 @@ class AttachFile < ActiveRecord::Base
 
     return true if can?(user, :global_read_doc, team)
     return origin_node.can_read?(user) if node_id != 0 && origin_node.present?
-    return doc_node.can_read?(user) if doc_node.present?
+    return wiki_entry.can_read?(user) if wiki_entry.present?
 
     false
   end
@@ -239,12 +239,12 @@ class AttachFile < ActiveRecord::Base
 
   private
 
-  def sync_to_doc_node
+  def sync_to_wiki_entry
     return if team.blank? || attachable_type.present?
 
-    if doc_node.present?
-      doc_node.update(name:) if name != doc_node.name
-      doc_node.related_access_to(repo) if repo_id_changed?
+    if wiki_entry.present?
+      wiki_entry.update(name:) if name != wiki_entry.name
+      wiki_entry.related_access_to(repo) if repo_id_changed?
     end
 
     sync_node_file_versions
@@ -287,11 +287,11 @@ class AttachFile < ActiveRecord::Base
   end
 
   def sync_node_file_versions
-    return if version.blank? || node_id == 0 || doc_node.blank?
+    return if version.blank? || node_id == 0 || wiki_entry.blank?
 
-    file_id = doc_node.file_id
-    doc_node.file_versions.where.not(id: file_id).update_all(repo_id:) if repo_id_changed?
-    doc_node.file_versions.where.not(id: file_id).update_all(name:)    if name_changed?
+    file_id = wiki_entry.file_id
+    wiki_entry.file_versions.where.not(id: file_id).update_all(repo_id:) if repo_id_changed?
+    wiki_entry.file_versions.where.not(id: file_id).update_all(name:)    if name_changed?
   end
 
   def size_helper(bytes)
