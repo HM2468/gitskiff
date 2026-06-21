@@ -1,4 +1,3 @@
-require 'send_cloud_filter'
 require 'devise/mailer'
 
 # encoding: utf-8
