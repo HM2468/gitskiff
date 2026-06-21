@@ -14,8 +14,7 @@ module Gitskiff
       :rails_runner,
       :rake,
       :sidekiq,
-      :test_suite,
-      :unicorn
+      :test_suite
     ].freeze
 
     class << self
@@ -39,11 +38,6 @@ module Gitskiff
         !!defined?(::Puma) && !defined?(ACTION_CABLE_SERVER)
       end
 
-      # For unicorn, we need to check for actual server instances to avoid false positives.
-      def unicorn?
-        !!(defined?(::Unicorn) && defined?(::Unicorn::HttpServer))
-      end
-
       def sidekiq?
         !!(defined?(::Sidekiq) && Sidekiq.server?)
       end
@@ -65,7 +59,7 @@ module Gitskiff
       end
 
       def web_server?
-        puma? || unicorn? || action_cable?
+        puma? || action_cable?
       end
 
       def action_cable?

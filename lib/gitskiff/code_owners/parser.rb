@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Inlined from codeowner_parser gem (gitlab/codeowner_parser).
+# Inlined from codeowner_parser gem (vendored to remove git dependency).
 # Original gem had ~70 lines; vendored here to remove the git dependency.
 
 module Gitskiff

@@ -5,7 +5,6 @@ module Gitskiff
     IGNORE_BACKTRACES = %w[
       config/initializers
       lib/gitskiff/middleware/
-      lib/gitskiff/sidekiq_middleware/
     ].freeze
 
     IGNORED_BACKTRACES_REGEXP = Regexp.union(IGNORE_BACKTRACES).freeze

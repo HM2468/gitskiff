@@ -1,4 +1,4 @@
-# == GitLab Path Adapter
+# == Gitskiff Path Adapter
 #
 # Provide a magic_path method to convert path to real path
 #
