@@ -271,7 +271,7 @@ class PullRequest < ActiveRecord::Base
   scope :assigned,      ->(user) { joins(:assigns).where(pr_reviewers: { role: PrReviewer::REVIEWER, user_id: user.id }) }
   scope :cared,         ->(user) { joins(:assigns).where(pr_reviewers: { user_id: user&.id }).distinct }
   scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role = ?', uid, type) }
-  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [PrReviewer::CREATOR, PrReviewer::REVIEWER]).uniq }
+  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [ PrReviewer::CREATOR, PrReviewer::REVIEWER ]).uniq }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
@@ -733,5 +733,4 @@ class PullRequest < ActiveRecord::Base
 
     errors.add(:base, 'An open Pull Request already exists for this branch pair.') if duplicate_pull
   end
-
 end

@@ -106,5 +106,4 @@ class Label < ActiveRecord::Base
     end
     OperateLog.batch_insert(logs)
   end
-
 end

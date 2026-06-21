@@ -37,7 +37,7 @@ class TicketState < ActiveRecord::Base
 
   def display_title(locale = I18n.locale)
     return title if title.present? && !is_system?
-    I18n.t(title_i18n_key, locale: locale) if title_i18n_key.present?
+    I18n.t(title_i18n_key, locale:) if title_i18n_key.present?
   end
 
   private

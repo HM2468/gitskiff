@@ -46,7 +46,7 @@ module Repos
           extname:         wiki_page.extname.presence,
           git_path:        wiki_page.path
         )
-        [wiki_node, wiki_page]
+        [ wiki_node, wiki_page ]
       end
 
       def update
@@ -196,7 +196,7 @@ module Repos
           find_page_by_path(file_path, commit.id).present?
         end
         total_count = wiki_page.commit_total(options)
-        [commits, total_count]
+        [ commits, total_count ]
       end
 
       def update_access
@@ -237,7 +237,7 @@ module Repos
           sha:  version_id.presence || Gitskiff::Wiki::BRANCH,
           type: wiki_node.file? ? :blob : :tree
         )
-        rendered       = wiki_page ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [:HARDBREAKS]) : ''
+        rendered       = wiki_page ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [ :HARDBREAKS ]) : ''
         revision_count = wiki_page ? wiki_page.versions(limit: 1000, offset: 0).size : 0
         { rendered:, revision_count: }
       end
@@ -265,14 +265,14 @@ module Repos
         wiki_page = find_page(wiki_node.title, wiki_node.parent_path, sha)
         raise ValidationError, I18n.t('wikis.history.version_not_found') if wiki_page.nil?
 
-        rendered   = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [:HARDBREAKS])
+        rendered   = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [ :HARDBREAKS ])
         raw_commit = wiki_space.wiki.repository.commit(sha)
         commit     = Commit.new(raw_commit) if raw_commit
         { rendered:, commit: }
       end
 
       def redis_key(with_content = false)
-        ['list_server_', forbidden_nodes.join(':'), wiki_space.id, with_content, wiki_space.last_updated_at.to_i].join('@')
+        [ 'list_server_', forbidden_nodes.join(':'), wiki_space.id, with_content, wiki_space.last_updated_at.to_i ].join('@')
       end
 
       private
@@ -302,7 +302,7 @@ module Repos
       end
 
       def collect_node_ids(wiki_node)
-        ids = [wiki_node.id]
+        ids = [ wiki_node.id ]
         wiki_space.wiki_nodes.where(parent_id: wiki_node.id).each do |child|
           ids.concat(collect_node_ids(child))
         end
@@ -317,9 +317,9 @@ module Repos
 
         filenames = if wiki_node.parent_path.blank?
           space.wiki.tree('master').entries.map(&:name)
-        else
+                    else
           space.wiki.tree('master', wiki_node.parent_path).entries.map(&:name)
-        end
+                    end
 
         filenames.each do |filename|
           if wiki_node.name == filename.split('.')[0]

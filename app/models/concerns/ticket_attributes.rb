@@ -14,14 +14,14 @@ module TicketAttributes
   PRIORITY_SEVERITY = 1
   PRIORITY_P_LEVEL  = 2
   PRIORITY_URGENCY  = 3
-  PRIORITY_PRESETS  = [PRIORITY_SEVERITY, PRIORITY_P_LEVEL, PRIORITY_URGENCY].freeze
+  PRIORITY_PRESETS  = [ PRIORITY_SEVERITY, PRIORITY_P_LEVEL, PRIORITY_URGENCY ].freeze
 
   # ── State presets ────────────────────────────────────────────────────────
   STATE_CUSTOM  = 0
   STATE_KANBAN  = 1
   STATE_SCRUM   = 2
   STATE_LINEAR  = 3
-  STATE_PRESETS = [STATE_KANBAN, STATE_SCRUM, STATE_LINEAR].freeze
+  STATE_PRESETS = [ STATE_KANBAN, STATE_SCRUM, STATE_LINEAR ].freeze
 
   # ── Valid values for ticket_states.category ──────────────────────────────
   STATE_CATEGORIES = %w[open progressing closed rejected].freeze
@@ -31,7 +31,7 @@ module TicketAttributes
   TOP_LEVEL_MEDIUM = 2
   TOP_LEVEL_LOW    = 1
   TOP_LEVEL_NONE   = 0
-  ALL_TOP_LEVELS   = [TOP_LEVEL_HIGH, TOP_LEVEL_MEDIUM, TOP_LEVEL_LOW, TOP_LEVEL_NONE].freeze
+  ALL_TOP_LEVELS   = [ TOP_LEVEL_HIGH, TOP_LEVEL_MEDIUM, TOP_LEVEL_LOW, TOP_LEVEL_NONE ].freeze
 
   # ── Ticket type discriminator ────────────────────────────────────────────
   TYPE_IS_TICKET = 0
@@ -99,7 +99,7 @@ module TicketAttributes
   end
 
   def participates
-    participates = [author]
+    participates = [ author ]
     note_users = if self.is_a?(PullRequest)
                    self.notes.map(&:author_id) rescue []
                  else

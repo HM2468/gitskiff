@@ -44,7 +44,7 @@ class WikiNode < ActiveRecord::Base
   belongs_to :editing_user, class_name: 'User', foreign_key: :editing_user_id, optional: true
 
   after_save   :touch_space_timestamp
-  after_commit :trigger_mention_notification, on: [:create, :update]
+  after_commit :trigger_mention_notification, on: [ :create, :update ]
 
   def file?      = node_file?
   def directory? = node_directory?

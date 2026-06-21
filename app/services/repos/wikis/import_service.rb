@@ -6,7 +6,7 @@ module Repos
       require 'zip'
 
       def import
-        files = params[:files] || [params[:file]]
+        files = params[:files] || [ params[:file] ]
 
         Timeout.timeout(60) do
           actions = []

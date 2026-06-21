@@ -142,12 +142,12 @@ class DiffPosition < ActiveRecord::Base
 
   def create_pr_conversation
     PrConversation.create(
-      pull_request_id: pull_request_id,
+      pull_request_id:,
       resource_object_id: id,
       resource_object_type: 'DiffPosition',
       public_state: 1,
-      created_at: created_at,
-      updated_at: updated_at
+      created_at:,
+      updated_at:
     )
   end
 
@@ -157,7 +157,7 @@ class DiffPosition < ActiveRecord::Base
   end
 
   private def touch_dp_conversation
-    PrConversation.where(pull_request_id: pull_request_id, resource_object: self)
+    PrConversation.where(pull_request_id:, resource_object: self)
                   .each(&:reset_update_time)
   end
 
@@ -166,9 +166,9 @@ class DiffPosition < ActiveRecord::Base
                          .pluck(:ancestry)
                          .select { |s| s&.include?('/') }
                          .map(&:to_i)
-    review_ids = PrReview.where(pull_request_id: pull_request_id, note_root_id: root_note_ids).ids
+    review_ids = PrReview.where(pull_request_id:, note_root_id: root_note_ids).ids
     PrConversation.where(
-      pull_request_id: pull_request_id,
+      pull_request_id:,
       resource_object_id: review_ids,
       resource_object_type: 'PrReview'
     ).each(&:reset_update_time)

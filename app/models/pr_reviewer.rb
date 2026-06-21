@@ -30,7 +30,7 @@ class PrReviewer < ActiveRecord::Base
   MAINTAINER_SCORE = 2
   REVIEWER_SCORE   = 1
   DEFAULT_SCORE    = 0
-  SUPPORT_SCORE    = [MAINTAINER_SCORE, REVIEWER_SCORE, DEFAULT_SCORE]
+  SUPPORT_SCORE    = [ MAINTAINER_SCORE, REVIEWER_SCORE, DEFAULT_SCORE ]
 
   belongs_to :pull_request
   belongs_to :repo, required: false
@@ -156,18 +156,18 @@ class PrReviewer < ActiveRecord::Base
   def on_reviewer_destroy = touch_pr_if_needed
 
   def on_reviewer_commit
-    PullRequest.expire_pr_ids_set_cache([pull_request.repo_id], role)
+    PullRequest.expire_pr_ids_set_cache([ pull_request.repo_id ], role)
     return unless reviewer?
-    if transaction_include_any_action?([:create])
+    if transaction_include_any_action?([ :create ])
       WebHook.execute(:merge_request_hooks, pull_request, action: 'assign', target_user_id: user_id)
-    elsif transaction_include_any_action?([:destroy])
+    elsif transaction_include_any_action?([ :destroy ])
       WebHook.execute(:merge_request_hooks, pull_request, action: 'unassign', target_user_id: user_id)
     end
   end
 
   def touch_pr_if_needed
-    if transaction_include_any_action?([:create]) ||
-       transaction_include_any_action?([:destroy]) ||
+    if transaction_include_any_action?([ :create ]) ||
+       transaction_include_any_action?([ :destroy ]) ||
        result_changed?
       pull_request.touch
     end

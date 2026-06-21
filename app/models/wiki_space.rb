@@ -81,7 +81,7 @@ class WikiSpace < ActiveRecord::Base
   # Root directory prefix for this space inside the wiki repo.
   # Repo wiki: "" (root). Team KB: "docs/api-guide" etc.
   def root_git_path
-    space_path.presence || ""
+    space_path.presence || ''
   end
 
   def path_with_namespace
@@ -104,7 +104,7 @@ class WikiSpace < ActiveRecord::Base
       repo.visibility_public?
     else
       wiki_entry.present? &&
-        [WikiEntry::READ_AND_READ, WikiEntry::WRITE_AND_READ].include?(wiki_entry.public)
+        [ WikiEntry::READ_AND_READ, WikiEntry::WRITE_AND_READ ].include?(wiki_entry.public)
     end
   end
 
@@ -241,9 +241,9 @@ class WikiSpace < ActiveRecord::Base
       rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
         params[:name] = if retry_index.zero? && repo_wiki? && repo&.namespace
           "#{repo.namespace.path}_#{name}"
-        else
+                        else
           "#{retry_index}_#{name}"
-        end
+                        end
         retry_index += 1
       end
     end

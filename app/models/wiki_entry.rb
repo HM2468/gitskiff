@@ -44,17 +44,17 @@ class WikiEntry < ActiveRecord::Base
   WRITE_AND_NO_AUTH     = 31
   WRITE_AND_READ        = 32
 
-  AUTH_ASSOCIATIONS = [NO_AUTH_AND_NO_AUTH, READ_AND_NO_AUTH, READ_AND_READ,
-                       WRITE_AND_NO_AUTH, WRITE_AND_READ].freeze
-  READ_AUTHS  = (AUTH_ASSOCIATIONS - [NO_AUTH_AND_NO_AUTH]).freeze
-  WRITE_AUTHS = [WRITE_AND_NO_AUTH, WRITE_AND_READ].freeze
+  AUTH_ASSOCIATIONS = [ NO_AUTH_AND_NO_AUTH, READ_AND_NO_AUTH, READ_AND_READ,
+                       WRITE_AND_NO_AUTH, WRITE_AND_READ ].freeze
+  READ_AUTHS  = (AUTH_ASSOCIATIONS - [ NO_AUTH_AND_NO_AUTH ]).freeze
+  WRITE_AUTHS = [ WRITE_AND_NO_AUTH, WRITE_AND_READ ].freeze
 
   PRIVATE      = 11
   INTERNAL     = 21
   PUBLIC_READ  = 22
   PUBLIC_WRITE = 32
 
-  PUBLIC_AUTHS = [PUBLIC_READ, PUBLIC_WRITE, WRITE_AND_READ].freeze
+  PUBLIC_AUTHS = [ PUBLIC_READ, PUBLIC_WRITE, WRITE_AND_READ ].freeze
   PUBLIC_NAMES = {
     NO_AUTH_AND_NO_AUTH => 'Private',
     READ_AND_NO_AUTH    => 'Read-only for all members',
@@ -89,13 +89,13 @@ class WikiEntry < ActiveRecord::Base
   # ── validations ───────────────────────────────────────────────────────────────
 
   validates_uniqueness_of :name,
-    scope: [:parent_id, :team_id, :entry_type],
+    scope: [ :parent_id, :team_id, :entry_type ],
     message: 'A file named "%{value}" already exists in this directory',
     if: :name_changed?
 
   # ── callbacks ─────────────────────────────────────────────────────────────────
 
-  after_create  :inherit_parent_permissions
+  after_create :inherit_parent_permissions
 
 
   # ── type helpers ──────────────────────────────────────────────────────────────
@@ -127,10 +127,10 @@ class WikiEntry < ActiveRecord::Base
   def public_auth? = PUBLIC_AUTHS.include?(self.public)
 
   # can_read? / can_write?
-  ['read', 'write'].each do |method|
+  [ 'read', 'write' ].each do |method|
     define_method "can_#{method}?" do |user|
       if method == 'read'
-        return true if [PUBLIC_READ, PUBLIC_WRITE].include?(self.public)
+        return true if [ PUBLIC_READ, PUBLIC_WRITE ].include?(self.public)
         return true if team.present? && TeamPolicy.new(user, team).global_read_doc?
       else
         return true if team.present? && TeamPolicy.new(user, team).global_update_doc?
@@ -224,5 +224,4 @@ class WikiEntry < ActiveRecord::Base
       wiki_entry_permissions.create(param.merge(access_level: perm.access_level, team_id:))
     end
   end
-
 end

@@ -30,7 +30,7 @@ module Sidekiq
   end
 end
 
-REDIS_URL = ENV.fetch("REDIS_URL", "redis://localhost:6379")
+REDIS_URL = ENV.fetch('REDIS_URL', 'redis://localhost:6379')
 
 Sidekiq.configure_server do |config|
   config.redis = { url: REDIS_URL }

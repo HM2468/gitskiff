@@ -36,7 +36,7 @@ class TicketPriority < ActiveRecord::Base
 
   def display_name(locale = I18n.locale)
     return name if name.present?
-    I18n.t(name_i18n_key, locale: locale) if name_i18n_key.present?
+    I18n.t(name_i18n_key, locale:) if name_i18n_key.present?
   end
 
   private

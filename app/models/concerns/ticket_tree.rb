@@ -11,7 +11,7 @@ module TicketTree
     return [] if id == parent_id
 
     Ticket.connection.select_values(
-      Ticket.sanitize_sql_array([<<~SQL.squish, id])
+      Ticket.sanitize_sql_array([ <<~SQL.squish, id ])
         WITH RECURSIVE descendants AS (
           SELECT id FROM tickets WHERE parent_id = ?
           UNION ALL
@@ -89,7 +89,7 @@ module TicketTree
       desc_updates[:root_id] = resolved_root if root_id != resolved_root
 
       if depth != new_depth
-        Ticket.where(id: descendant_ids).update_all(["\"root_id\" = ?, \"depth\" = \"depth\" + (?)", resolved_root, depth_interval])
+        Ticket.where(id: descendant_ids).update_all([ '"root_id" = ?, "depth" = "depth" + (?)', resolved_root, depth_interval ])
       elsif desc_updates.present?
         Ticket.where(id: descendant_ids).update_all(desc_updates)
       end

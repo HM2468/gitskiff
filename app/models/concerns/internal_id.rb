@@ -19,5 +19,4 @@ module InternalId
 
     nil
   end
-
 end

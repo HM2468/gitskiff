@@ -22,7 +22,7 @@ module Repos
           { version_id: commit.id, message: commit.message, author: cache_author[email], date: commit.committed_date }
         end
 
-        [commits, commit_count]
+        [ commits, commit_count ]
       end
 
       def commit(commit_id)

@@ -37,11 +37,11 @@ module Tickets
       when 'today'
         tickets = tickets.overdue_tickets.or(
           Ticket.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
-                .where("fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?", Time.now.beginning_of_day, Time.now.end_of_day)
+                .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_day, Time.now.end_of_day)
         )
       when 'week'
         tickets = tickets.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
-                         .where("fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?", Time.now.beginning_of_week, Time.now.end_of_week)
+                         .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_week, Time.now.end_of_week)
       when 'overdue'
         tickets = tickets.overdue_tickets
       end

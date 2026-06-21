@@ -15,7 +15,7 @@ module Repos
       # Returns [wiki_space, error_message].
       def init_wiki
         wiki_space, error = ensure_wiki_space
-        return [nil, error] if error
+        return [ nil, error ] if error
 
         unless wiki_space.wiki.exists?
           begin
@@ -24,18 +24,18 @@ module Repos
           rescue => ex
             Gitskiff::AppLogger.info "#{self.class.name}#init_wiki: #{ex.message}"
             wiki_space.destroy
-            return [nil, I18n.t('wikis.errors.init_failed')]
+            return [ nil, I18n.t('wikis.errors.init_failed') ]
           end
         end
 
-        [wiki_space, nil]
+        [ wiki_space, nil ]
       end
 
       # Initialize WikiSpace record + bare git repo only — no Home.md commit.
       # Returns [wiki_space, error_message].
       def init_repo_only
         wiki_space, error = ensure_wiki_space
-        return [nil, error] if error
+        return [ nil, error ] if error
 
         unless wiki_space.wiki.exists?
           begin
@@ -44,24 +44,24 @@ module Repos
           rescue => ex
             Gitskiff::AppLogger.info "#{self.class.name}#init_repo_only: #{ex.message}"
             wiki_space.destroy
-            return [nil, I18n.t('wikis.errors.init_failed')]
+            return [ nil, I18n.t('wikis.errors.init_failed') ]
           end
         end
 
-        [wiki_space, nil]
+        [ wiki_space, nil ]
       end
 
       private
 
       def ensure_wiki_space
         unless RepoPolicy.new(current_user, repo).write_wiki?
-          return [nil, I18n.t('wikis.errors.no_permission')]
+          return [ nil, I18n.t('wikis.errors.no_permission') ]
         end
 
         wiki_space = WikiSpace.init_for_repo(repo, creator_id: current_user.id)
-        return [nil, I18n.t('wikis.errors.init_failed')] if wiki_space.nil?
+        return [ nil, I18n.t('wikis.errors.init_failed') ] if wiki_space.nil?
 
-        [wiki_space, nil]
+        [ wiki_space, nil ]
       end
     end
   end

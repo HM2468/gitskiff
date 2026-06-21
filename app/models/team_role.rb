@@ -44,7 +44,7 @@ class TeamRole < ActiveRecord::Base
     'manager'    => 'Manager',
     'developer'  => 'Developer',
     'member'     => 'Member',
-    'contractor' => 'Contractor',
+    'contractor' => 'Contractor'
   }.freeze
 
   DISPLAY_DESCRIPTIONS = {
@@ -52,7 +52,7 @@ class TeamRole < ActiveRecord::Base
     'manager'    => 'Full read/write access to all team resources. Cannot promote members to Manager or Owner.',
     'developer'  => 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
     'member'     => 'Read/write access to documents and tickets. Read-only access to all repositories.',
-    'contractor' => 'Read-only access to repositories, documents and tickets.',
+    'contractor' => 'Read-only access to repositories, documents and tickets.'
   }.freeze
 
   RESOURCE_NAMES = {
@@ -403,7 +403,7 @@ class TeamRole < ActiveRecord::Base
 
       col == :permissions_1 ? p1 = current : p2 = current
     end
-    [p1, p2]
+    [ p1, p2 ]
   end
 
   def apply_resident_params(resources, p1, p2)
@@ -426,7 +426,7 @@ class TeamRole < ActiveRecord::Base
 
       col == :permissions_1 ? p1 = current : p2 = current
     end
-    [p1, p2]
+    [ p1, p2 ]
   end
 
   def apply_admin_params(resources, p1, p2)
@@ -455,7 +455,7 @@ class TeamRole < ActiveRecord::Base
 
       col == :permissions_1 ? p1 = current : p2 = current
     end
-    [p1, p2]
+    [ p1, p2 ]
   end
 
   def can_add_to_team?(target_role)

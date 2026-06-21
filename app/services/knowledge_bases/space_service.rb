@@ -64,7 +64,7 @@ module KnowledgeBases
       parent_id = params[:parent_id]
 
       all_actions = zip_to_actions(tmp_path)
-      return ['1. Invalid format. 2. For non-text files use Upload Attachment.'] if all_actions.blank?
+      return [ '1. Invalid format. 2. For non-text files use Upload Attachment.' ] if all_actions.blank?
 
       doc_actions    = actions_with_doc_path(all_actions)
       error_messages = doc_actions.delete(:messages)
@@ -171,7 +171,7 @@ module KnowledgeBases
 
         doc_name, doc_path, dir_name = customize_path.split('|')
         doc_name = doc_name.gsub(/_(\d)+\.(\d)+(_(\d)+)?$/, '')
-        doc_path = ([*'a'..'z']).sample(8).join if doc_path.blank?
+        doc_path = ([ *'a'..'z' ]).sample(8).join if doc_path.blank?
 
         if doc_name.blank?
           result[:messages] << "#{original_path} import failed: document name is empty"

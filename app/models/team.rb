@@ -628,5 +628,4 @@ class Team < Namespace
   def can_use_function_modules
     FUNCTION_MODULE_INDEX.filter_map { |name, _| name if can_use_function_module?(name) }
   end
-
 end

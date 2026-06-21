@@ -63,7 +63,7 @@ module Repos
       end
 
       def dir_path
-        @dir_path ||= "#{Gitskiff.config.gitskiff.raw_cache_path}/#{[wiki_space.id, commit].join('/')}"
+        @dir_path ||= "#{Gitskiff.config.gitskiff.raw_cache_path}/#{[ wiki_space.id, commit ].join('/')}"
       end
 
       def can_export?

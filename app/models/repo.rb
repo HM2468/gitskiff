@@ -831,5 +831,4 @@ class Repo < ActiveRecord::Base
   def can_update_push_config?
     self.parent.nil?
   end
-
 end

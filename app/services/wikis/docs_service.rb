@@ -179,7 +179,6 @@ module Wikis
     private
 
     def redirect_url_after_create(wiki_info)
-
     end
 
     def create_directory_by_import(directory_name)

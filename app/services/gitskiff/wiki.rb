@@ -148,18 +148,18 @@ module Gitskiff
         action  = :create
       end
 
-      multi_action(user, message:, actions: [{ action:, file_path: path, content: }])
+      multi_action(user, message:, actions: [ { action:, file_path: path, content: } ])
       action
     end
 
     def create_file(user, path, content, message: nil)
       message ||= "New #{path}"
-      multi_action(user, message:, actions: [{ action: :create, file_path: path, content: }])
+      multi_action(user, message:, actions: [ { action: :create, file_path: path, content: } ])
     end
 
     def move_file(user, path, previous_path, message: nil)
       message ||= "Rename #{previous_path} to #{path}"
-      multi_action(user, message:, actions: [{ action: :move, file_path: path, previous_path:, infer_content: true }])
+      multi_action(user, message:, actions: [ { action: :move, file_path: path, previous_path:, infer_content: true } ])
     end
 
     def update_file(user, path, content, previous_path: nil, message: nil)
@@ -171,27 +171,27 @@ module Gitskiff
         message ||= "Update #{path}"
         action    = :update
       end
-      multi_action(user, message:, actions: [{ action:, file_path: path, previous_path:, content:, infer_content: }])
+      multi_action(user, message:, actions: [ { action:, file_path: path, previous_path:, content:, infer_content: } ])
     end
 
     def delete_file(user, path, message: nil)
       message ||= "Delete file #{path}"
-      multi_action(user, message:, actions: [{ action: :delete, file_path: path }])
+      multi_action(user, message:, actions: [ { action: :delete, file_path: path } ])
     end
 
     def create_dir(user, path, message: nil)
       message ||= "New #{path}"
-      multi_action(user, message:, actions: [{ action: :create_dir, file_path: path }])
+      multi_action(user, message:, actions: [ { action: :create_dir, file_path: path } ])
     end
 
     def move_dir(user, path, previous_path, message: nil)
       message ||= "Rename #{previous_path} to #{path}"
-      multi_action(user, message:, actions: [{ action: :move_dir, file_path: path, previous_path: }])
+      multi_action(user, message:, actions: [ { action: :move_dir, file_path: path, previous_path: } ])
     end
 
     def delete_dir(user, path, message: nil)
       message ||= "Delete file #{path}"
-      multi_action(user, message:, actions: [{ action: :delete_dir, file_path: path }])
+      multi_action(user, message:, actions: [ { action: :delete_dir, file_path: path } ])
     end
 
     def multi_action(user, message:, actions:)

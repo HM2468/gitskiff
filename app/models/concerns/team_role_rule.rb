@@ -51,14 +51,14 @@ module TeamRoleRule
     git_lfs:           { col: :permissions_1, offset: 56 },
     hook:              { col: :permissions_1, offset: 57 },
     key:               { col: :permissions_1, offset: 59 },
-    ticket_type_status:{ col: :permissions_1, offset: 61 },
+    ticket_type_status: { col: :permissions_1, offset: 61 },
     automation:        { col: :permissions_2, offset: 0  },
     label_manage:      { col: :permissions_2, offset: 2  },
     info:              { col: :permissions_2, offset: 4  },
     role:              { col: :permissions_2, offset: 6  },
     notice:            { col: :permissions_2, offset: 13 },
     message:           { col: :permissions_2, offset: 15 },
-    team:              { col: :permissions_2, offset: 17 },
+    team:              { col: :permissions_2, offset: 17 }
   }.freeze
 
   # resident member.read lives at col1[43], admin member ops live at col1[46].
@@ -89,7 +89,7 @@ module TeamRoleRule
               create:      { value: 0b00010 },
               modify_attr: { value: 0b00100 },
               modify_main: { value: 0b01000 },
-              destroy:     { value: 0b10000 },
+              destroy:     { value: 0b10000 }
             }
           },
           global: {
@@ -98,7 +98,7 @@ module TeamRoleRule
               create:      { value: 0b0001000000 },
               modify_attr: { value: 0b0010000000, rely: :read },
               modify_main: { value: 0b0100000000, rely: :read },
-              destroy:     { value: 0b1000000000, rely: :read },
+              destroy:     { value: 0b1000000000, rely: :read }
             }
           }
         },
@@ -112,20 +112,20 @@ module TeamRoleRule
               pull:     { value: 0b0010000 },
               push:     { value: 0b0100000 },
               merge_pr: { value: 0b10000000000000000 },
-              setting:  { value: 0b0001000 },
+              setting:  { value: 0b0001000 }
             }
           },
           global: {
             rules: {
               read:                { value: 0b0000000100000000 },
               create:              { value: 0b0000001000000000 },
-              destroy:             { value: 0b0000010000000000, rely: [:read, :setting] },
+              destroy:             { value: 0b0000010000000000, rely: [ :read, :setting ] },
               pull:                { value: 0b0001000000000000, rely: :read },
               push:                { value: 0b0010000000000000, rely: :read },
-              open_source:         { value: 0b0100000000000000, rely: [:read, :setting] },
-              read_internal_source:{ value: 0b1000000000000000 },
+              open_source:         { value: 0b0100000000000000, rely: [ :read, :setting ] },
+              read_internal_source: { value: 0b1000000000000000 },
               merge_pr:            { value: 0b100000000000000000, rely: :read },
-              setting:             { value: 0b0000100000000000, rely: :read },
+              setting:             { value: 0b0000100000000000, rely: :read }
             }
           }
         },
@@ -137,7 +137,7 @@ module TeamRoleRule
               create:  { value: 0b00010 },
               update:  { value: 0b00100 },
               destroy: { value: 0b01000 },
-              setting: { value: 0b10000 },
+              setting: { value: 0b10000 }
             }
           },
           global: {
@@ -146,10 +146,10 @@ module TeamRoleRule
               create:  { value: 0b0001000000 },
               update:  { value: 0b0010000000, rely: :read },
               destroy: { value: 0b0100000000, rely: :read },
-              setting: { value: 0b1000000000, rely: :read },
+              setting: { value: 0b1000000000, rely: :read }
             }
           }
-        },
+        }
 
       }
     },
@@ -157,7 +157,7 @@ module TeamRoleRule
       resources: {
         member:    { rules: { read: { value: 0b1 } } },
         statistic: { rules: { read: { value: 0b1 } } },
-        access:    { rules: { read: { value: 0b1 } } },
+        access:    { rules: { read: { value: 0b1 } } }
       }
     },
     admin_function: {
@@ -165,23 +165,23 @@ module TeamRoleRule
         member: {
           rules: {
             add_member:           { value: 0b000010 },
-            add_other_team_member:{ value: 0b10000000 },
+            add_other_team_member: { value: 0b10000000 },
             destroy:              { value: 0b000100 },
             setting:              { value: 0b001000 },
-            change_role:          { value: 0b1000000 },
+            change_role:          { value: 0b1000000 }
           }
         },
         log:               { rules: { read: { value: 0b01 } } },
         git_lfs:           { rules: { read: { value: 0b01 } } },
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        ticket_type_status:{ rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
+        ticket_type_status: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         automation:        { rules: { read: { value: 0b01 }, setting: { value: 0b10 } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } },
         notice:            { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
-        message:           { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
+        message:           { rules: { read: { value: 0b01 }, create: { value: 0b10 } } }
       }
     },
     hide_function: {
@@ -196,7 +196,7 @@ module TeamRoleRule
   def self.column_and_offset_for(resource)
     entry = RESOURCE_OFFSETS[resource.to_sym]
     raise ArgumentError, "Unknown resource: #{resource}" unless entry
-    [entry[:col], entry[:offset]]
+    [ entry[:col], entry[:offset] ]
   end
 
   # Folds all legacy *_rule columns on +role+ into [permissions_1, permissions_2].
@@ -243,6 +243,6 @@ module TeamRoleRule
     p1 |= (resident_read << 43)
     p1 |= (admin_ops << ADMIN_MEMBER_OFFSET)
 
-    [p1, p2]
+    [ p1, p2 ]
   end
 end

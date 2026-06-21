@@ -246,8 +246,8 @@ class OperateLog < ActiveRecord::Base
       resource_object_id: id,
       resource_object_type: 'OperateLog',
       public_state: 1,
-      created_at: created_at,
-      updated_at: updated_at
+      created_at:,
+      updated_at:
     )
   end
 

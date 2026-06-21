@@ -79,7 +79,6 @@ module Repos
         raise TransferError, I18n.t('repos.transfer.errors.path_taken')            if Repo.exists_same_path_with_namespace?(ns.id, repo.path)
         raise TransferError, I18n.t('repos.transfer.errors.name_taken')            if Repo.exists_same_path_with_name?(ns.id, repo.name)
         raise TransferError, I18n.t('repos.transfer.errors.quota_exceeded', count: ns.repo_count_quota) unless ns.can_create_repo?
-
       end
 
       def assign_team_and_kind(repo, ns, options)

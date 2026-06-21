@@ -105,7 +105,7 @@ module Repos
             space_id: wiki_space.id,
             node_type:,
             extname:  extname.presence,
-            git_path: [wiki_space.root_git_path, name].reject(&:blank?).join('/')
+            git_path: [ wiki_space.root_git_path, name ].reject(&:blank?).join('/')
           )
         else
           wiki_node.update(node_type:) if wiki_node.node_type != node_type

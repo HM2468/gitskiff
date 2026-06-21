@@ -145,7 +145,7 @@ class Ticket < ActiveRecord::Base
 
   scope :overdue_tickets, -> {
     joins("INNER JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = #{DEADLINE_FIELD_ID}")
-      .where("fv.value_dt < ?", Time.current)
+      .where('fv.value_dt < ?', Time.current)
   }
   scope :not_internal_repo, -> {
     joins('INNER JOIN repos ON repos.id = tickets.repo_id')
@@ -459,7 +459,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def has_system_field?(field_key)
-    category&.fields&.exists?(field_key: field_key, is_system: true)
+    category&.fields&.exists?(field_key:, is_system: true)
   end
 
   def cancel_assigned(user)
@@ -521,7 +521,7 @@ class Ticket < ActiveRecord::Base
   private
 
   def field_value_for(field_key)
-    field_values.joins(:field).find_by(fields: { field_key: field_key })
+    field_values.joins(:field).find_by(fields: { field_key: })
   end
 
   def check_action_other_than_the_creator
@@ -533,7 +533,7 @@ class Ticket < ActiveRecord::Base
 
   def contain_action_other_than_the_creator?
     ticket_collaborators.exists? ||
-      notes.where.not(author_id: author_id).exists? ||
+      notes.where.not(author_id:).exists? ||
       (assignee_id.present? && assignee_id != 0 && assignee_id != author_id)
   end
 
@@ -768,7 +768,7 @@ class Ticket < ActiveRecord::Base
 
       Ticket.where(id: desc_tickets.map(&:id)).update_all(
         state_id: closed_state_id,
-        updated_by_id: updated_by_id
+        updated_by_id:
       )
     end
   end
@@ -803,5 +803,4 @@ class Ticket < ActiveRecord::Base
       "#{COUNT_GROUP_TICKETS}#{try(:repo).try(:namespace_id)}"
     ]
   end
-
 end

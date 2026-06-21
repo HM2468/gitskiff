@@ -75,7 +75,6 @@ module Gitskiff
 
         { controller: controller.class.name, action: }
       end
-
     end
   end
 end

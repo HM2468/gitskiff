@@ -365,5 +365,4 @@ module TicketsHelper
       command: ticket_state.command
     }
   end
-
 end

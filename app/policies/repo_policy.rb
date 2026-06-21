@@ -66,7 +66,6 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def manage!
-
     repo_admin? || repo_master?
   end
 

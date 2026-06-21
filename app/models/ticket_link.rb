@@ -18,7 +18,7 @@
 #
 class TicketLink < ActiveRecord::Base
   NORMAL = 'normal'
-  REF_TYPE = [NORMAL].freeze
+  REF_TYPE = [ NORMAL ].freeze
 
   attr_accessor :updated_by_id, :updated_through_object
 

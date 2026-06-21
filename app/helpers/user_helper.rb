@@ -52,5 +52,4 @@ module UserHelper
       times:               t('users.profile.times'),
     ).to_json)
   end
-
 end
