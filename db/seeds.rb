@@ -1,2 +1,1 @@
-load Rails.root.join("db/seeds/ticket_fields.rb")
-load Rails.root.join("db/seeds/team_roles.rb")
+Dir[Rails.root.join("db/seeds/*.rb")].sort.each { |f| load f }
