@@ -122,10 +122,6 @@ module MarkupHelper
     when :note
       context[:repo] ||= @repo
       Banzai::Renderer.note(text, context)
-    when :markdown
-      Banzai::Renderer.markdown(text, context)
-    when :tagged_markdown
-      Banzai::Renderer.tagged_markdown(text, context)
     when :single_line
       # commit message
       context[:keep_username] = true
