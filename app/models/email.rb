@@ -21,9 +21,7 @@
 #
 
 class Email < ActiveRecord::Base
-  extend Enumerize
-
-  enumerize :state, in: { unconfirmed: 0, confirmed: 1, used: 2, replace_primary_email: 3 }, predicates: true, scope: true
+  enum :state, { unconfirmed: 0, confirmed: 1, used: 2, replace_primary_email: 3 }
 
   SCOPE = {
     primary:   { value: 0x1,     multi: false },
@@ -54,10 +52,10 @@ class Email < ActiveRecord::Base
   before_create  :init_necessary_attributes_value
   after_create   :add_today_count
 
-  scope :whole, -> { unscope(where: :state).with_state(*state.values) }
+  scope :whole, -> { unscope(where: :state).where(state: states.values) }
   scope :today_created, -> { where(created_at: Time.now.all_day) }
   scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: 1) }
-  default_scope { with_state(:confirmed, :used) }
+  default_scope { where(state: [ states[:confirmed], states[:used] ]) }
 
   def initialize(*args, &block)
     @skip_send_confirmation_email = false
@@ -158,7 +156,7 @@ class Email < ActiveRecord::Base
         errors.add(:email, 'Email limit has been reached')
       end
 
-      if replace_primary_email? && user.emails.with_state(:replace_primary_email).exists?
+      if replace_primary_email? && user.emails.where(state: :replace_primary_email).exists?
         errors.add(:email, 'Replacement email already exists')
       end
     end

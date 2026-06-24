@@ -27,16 +27,14 @@
 class GpgSignature < ActiveRecord::Base
   serialize :st_commit
 
-  extend Enumerize
-
-  enumerize :verification_status, in: {
-              unverified: 0,
-              verified: 1,
-              same_user_different_email: 2,
-              other_user: 3,
-              unverified_key: 4,
-              unknown_key: 5
-            }, predicates: true
+  enum :verification_status, {
+    unverified: 0,
+    verified: 1,
+    same_user_different_email: 2,
+    other_user: 3,
+    unverified_key: 4,
+    unknown_key: 5
+  }, default: :unverified
 
   belongs_to :repo
   belongs_to :gpg_key

@@ -72,7 +72,6 @@ class Repo < ActiveRecord::Base
 
   serialize :lang_stats, coder: LangStatsCoder
 
-  extend Enumerize
   extend Gitskiff::PathAdapter
   include Gitskiff::PathAdapter
   include RepoUrl
@@ -292,7 +291,10 @@ class Repo < ActiveRecord::Base
     where(import_url: urls)
   end
 
-  enumerize :tickets_tracker, in: (Gitskiff.config.gitskiff.tickets_tracker.keys).append(:gitskiff), default: :gitskiff
+  TICKETS_TRACKER_VALUES = (Gitskiff.config.gitskiff.tickets_tracker.keys.map(&:to_s) + ['gitskiff']).freeze
+  DEFAULT_TICKETS_TRACKER = 'gitskiff'
+
+  validates :tickets_tracker, inclusion: { in: TICKETS_TRACKER_VALUES }, allow_nil: true
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
 
@@ -568,7 +570,7 @@ class Repo < ActiveRecord::Base
   end
 
   def used_default_tickets_tracker?
-    self.tickets_tracker == Repo.tickets_tracker.default_value
+    self.tickets_tracker == DEFAULT_TICKETS_TRACKER
   end
 
   def can_have_tickets_tracker_id?
