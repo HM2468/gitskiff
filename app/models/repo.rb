@@ -76,6 +76,7 @@ class Repo < ActiveRecord::Base
   extend Gitskiff::PathAdapter
   include Gitskiff::PathAdapter
   include RepoUrl
+  include NullableTeam
   include StoragesAndDiskPath
 
 
@@ -143,7 +144,6 @@ class Repo < ActiveRecord::Base
   belongs_to :root, class_name: 'Repo'
   belongs_to :template, class_name: :Repo
   belongs_to :team, class_name: 'Team', optional: true
-  include NullableTeam
   belongs_to :lang, foreign_key: 'lang_id', class_name: 'RepoTag'
   belongs_to :pool_repository
 
