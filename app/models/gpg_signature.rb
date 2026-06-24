@@ -30,8 +30,8 @@ class GpgSignature < ActiveRecord::Base
   enum :verification_status, {
     unverified: 0,
     verified: 1,
-    same_user_different_email: 2,
-    other_user: 3,
+    unverified_email: 2,
+    different_user: 3,
     unverified_key: 4,
     unknown_key: 5
   }, default: :unverified

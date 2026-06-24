@@ -32,14 +32,14 @@ module CommitsHelper
   end
 
   SIGNATURE_STATUS_TITLES = {
-    'other_user'              => "The email in this signature does not match the committer's email.",
-    'same_user_different_email' => "No user associated with the committer's email",
-    'unknown_key'             => 'Upload your public GPG key to verify your signature',
-    'unverified'              => 'This commit is signed with an unverified signature',
-    'unverified_key'          => 'This user has not uploaded their public key',
-    'verified'                => "This commit is signed with the committer's verified signature",
-    'github'                  => "This commit was created on GitHub.com and signed with GitHub's verified signature.",
-    'gitskiff'                 => "This commit was created on Gitskiff.com and signed with Gitskiff's verification signature."
+    'different_user'     => "The email in this signature does not match the committer's email.",
+    'unverified_email'   => "No user associated with the committer's email",
+    'unknown_key'        => 'Upload your public GPG key to verify your signature',
+    'unverified'         => 'This commit is signed with an unverified signature',
+    'unverified_key'     => 'This user has not uploaded their public key',
+    'verified'           => "This commit is signed with the committer's verified signature",
+    'github'             => "This commit was created on GitHub.com and signed with GitHub's verified signature.",
+    'gitskiff'           => "This commit was created on Gitskiff.com and signed with Gitskiff's verification signature."
   }.freeze
 
   def commit_signature_title(signature)

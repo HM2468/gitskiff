@@ -98,9 +98,9 @@ module Gitskiff
         if gpg_key.verified_and_belongs_to_email?(@object.committer_email)
           :verified
         elsif gpg_key.user.all_emails.include?(@object.committer_email)
-          :same_user_different_email
+          :unverified_email
         else
-          :other_user
+          :different_user
         end
       end
 
