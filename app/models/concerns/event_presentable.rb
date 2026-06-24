@@ -275,10 +275,10 @@ module EventPresentable
 
   # Note helpers
 
-  def note_commit?       = target.try(:noteable_type) == 'Commit'
-  def note_comment?      = target.try(:noteable_type) == 'Comment'
-  def note_ticket?       = target.try(:noteable_type) == 'Ticket'
-  def note_pull_request? = target.try(:noteable_type) == 'PullRequest'
+  def note_commit?       = target.try(:for_commit?)
+  def note_comment?      = target.try(:for_comment?)
+  def note_ticket?       = target.try(:for_ticket?)
+  def note_pull_request? = target.try(:for_pull_request?)
 
   def note_target
     target.try(:noteable)
