@@ -74,12 +74,6 @@ class User < ActiveRecord::Base
   include User::Notifications
   include Avatarizable
 
-  OUTSOURCED                   = 1
-  SMS_LOGIN_TYPE               = 'sms'
-  PASSWORD_INVALID             = -1
-  NAMESPACE_IP_INVALID         = -2
-  UPDATE_USERNAME_SUCCESS      = 1
-  FETCH_MAX_GPG_KEY_NUM        = 20
 
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
@@ -667,7 +661,7 @@ class User < ActiveRecord::Base
 
   def fetch_valid_gpg_keys
     Rails.cache.fetch(gpg_cache_key, expires_in: 1.minute) do
-      gpg_keys.limit(FETCH_MAX_GPG_KEY_NUM).select(&:verified?).map(&:key).join("\n")
+      gpg_keys.limit(20).select(&:verified?).map(&:key).join("\n")
     end
   end
 
