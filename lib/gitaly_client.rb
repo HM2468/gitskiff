@@ -24,7 +24,7 @@ module GitalyClient
     end
 
     PEM_REGEX = /\-+BEGIN CERTIFICATE\-+.+?\-+END CERTIFICATE\-+/m.freeze
-    SERVER_VERSION_FILE = 'GITALY_SERVER_VERSION'
+
     MAXIMUM_GITALY_CALLS = 15
     CLIENT_NAME = (Gitskiff::Runtime.sidekiq? ? 'gitskiff-sidekiq' : 'gitskiff-web').freeze
     GITALY_METADATA_FILENAME = '.gitaly-metadata'
@@ -377,11 +377,6 @@ module GitalyClient
       # return [] unless Gitskiff::PerformanceBar.enabled_for_request?
 
       Gitskiff::SafeRequestStore['gitaly_call_details'] || []
-    end
-
-    def self.expected_server_version
-      path = Rails.root.join(SERVER_VERSION_FILE)
-      path.read.chomp
     end
 
     def self.timestamp(time)
