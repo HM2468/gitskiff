@@ -72,21 +72,15 @@ class User < ActiveRecord::Base
   include User::RepoInteractions
   include User::PullRequestAccess
   include User::Notifications
-
-
   include Avatarizable
 
   OUTSOURCED                   = 1
   SMS_LOGIN_TYPE               = 'sms'
-  MAX_CHANGE_USERNAME_NUMBER   = 5
-  MAX_CHANGE_USERNMAE_NUMBER   = MAX_CHANGE_USERNAME_NUMBER  # legacy alias
   PASSWORD_INVALID             = -1
   NAMESPACE_IP_INVALID         = -2
   UPDATE_USERNAME_SUCCESS      = 1
-  CHANGE_USERNAME_EXCEED_LIMIT = -3
   FETCH_MAX_GPG_KEY_NUM        = 20
 
-  INCLUDE_PLUS_USERNAME = 'gavin.kou+public'
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
          :recoverable, :rememberable, :trackable, :validatable, :registerable, :confirmable, :timeoutable
@@ -323,9 +317,7 @@ class User < ActiveRecord::Base
         end
 
         identity = email.split(virtual_domain).first
-        if identity == INCLUDE_PLUS_USERNAME
-          user_usernames << identity
-        elsif identity.include?('+')
+        if identity.include?('+')
           user_ids << identity.split('+').first
         else
           user_usernames << identity
@@ -359,7 +351,7 @@ class User < ActiveRecord::Base
           users_hash[email]
         else
           identity = email.split(vd).first
-          if identity != INCLUDE_PLUS_USERNAME && identity.include?('+')
+          if identity.include?('+')
             users_hash[identity.split('+').first]
           else
             users_hash[identity]
@@ -383,7 +375,6 @@ class User < ActiveRecord::Base
       end
 
       identity = email.split(Email::VIRTUAL).first
-      return find_by(username: identity) if identity == INCLUDE_PLUS_USERNAME
       identity.include?('+') ? find_by(id: identity.split('+').first) : find_by(username: identity)
     end
 
@@ -895,14 +886,6 @@ class User < ActiveRecord::Base
     end
   end
 
-  # Username change rate limiting (moved from ChangePathNumber concern)
-  def change_username_exceed_limit?
-    change_username_count >= MAX_CHANGE_USERNAME_NUMBER
-  end
-
-  def surplus_change_username_count
-    MAX_CHANGE_USERNAME_NUMBER - change_username_count
-  end
 
   def change_username_count
     ttl = Rails.cache.ttl(CacheKey.change_username_number_cahce_key(self.class.to_s, id))
