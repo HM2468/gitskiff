@@ -15,17 +15,9 @@ module CacheKey
     "markdown/#{note.cache_key}"
   end
 
-  def group_language_percents(group_id)
-    "group_language_percents_#{group_id}"
-  end
-
   def diffs(repo_path, from, to, mode = nil, hide_whitespace = false)
     mode = nil if mode != 'parallel'
     "#{repo_path}:repo_diffs:#{from}_#{to}:#{mode}:#{hide_whitespace}"
-  end
-
-  def change_username_number_cahce_key(type, id)
-    type == 'User' ? "users:#{id}:change_username_count" : "groups:#{id}:change_username_count"
   end
 
   def user_gpg_keys_cache_key(id)
@@ -66,10 +58,6 @@ module CacheKey
 
   def ref_pull_request_ids(pull_request_id)
     "pull_request:ref_pull_requests:#{pull_request_id}"
-  end
-
-  def user_team_groups(user_id)
-    "user_team_groups:#{user_id}"
   end
 
   def sort_key(key)

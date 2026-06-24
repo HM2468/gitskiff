@@ -74,8 +74,6 @@ class User < ActiveRecord::Base
   include User::Notifications
   include Avatarizable
 
-
-
   devise :database_authenticatable, :token_authenticatable, :lockable,
          :recoverable, :rememberable, :trackable, :validatable, :registerable, :confirmable, :timeoutable
 
@@ -195,7 +193,6 @@ class User < ActiveRecord::Base
   after_update      :confirm_on_password_change
   after_destroy     :cleanup_namespace
   after_commit      :process_commit_hooks
-  after_commit      :save_change_username_count, on: :update, if: -> { previous_changes.include?('username') && !skip_save_number }
   after_commit      :save_sign_up_ip,             on: :create
 
   alias_attribute :private_token, :authentication_token
@@ -878,25 +875,6 @@ class User < ActiveRecord::Base
     else
       create_user_info(args.merge(user_id: id))
     end
-  end
-
-
-  def change_username_count
-    ttl = Rails.cache.ttl(CacheKey.change_username_number_cahce_key(self.class.to_s, id))
-    refresh_change_username_count if ttl.to_i / 60 / 60 / 24 > 30
-    Rails.cache.read(CacheKey.change_username_number_cahce_key(self.class.to_s, id)).to_i
-  end
-
-  def save_change_username_count
-    Rails.cache.write(
-      CacheKey.change_username_number_cahce_key(self.class.to_s, id),
-      change_username_count + 1,
-      expires_in: Time.now.end_of_month - Time.now
-    )
-  end
-
-  def refresh_change_username_count
-    Rails.cache.delete(CacheKey.change_username_number_cahce_key(self.class.to_s, id))
   end
 
   # Account confirmation (moved from HasUserAccountConfirm concern)

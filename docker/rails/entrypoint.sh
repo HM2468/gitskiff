@@ -117,7 +117,6 @@ if [ "$START_SIDEKIQ" = "true" ]; then
     update_pull_requests
     slow_update_pull_requests
     contribution_statistic
-    group_language_percents
     mailer
     default
     webhook
