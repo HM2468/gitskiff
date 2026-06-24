@@ -35,7 +35,6 @@ module Gitskiff
       clone_way
       pwdauth
       my_collections
-      tree_comment
       insert_close_add_email_guide_session
       insert_close_active_email_guide_session
       contributions.js

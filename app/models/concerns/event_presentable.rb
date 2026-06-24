@@ -276,7 +276,6 @@ module EventPresentable
   # Note helpers
 
   def note_commit?       = target.try(:for_commit?)
-  def note_comment?      = target.try(:for_comment?)
   def note_ticket?       = target.try(:for_ticket?)
   def note_pull_request? = target.try(:for_pull_request?)
 
