@@ -144,10 +144,6 @@ class User < ActiveRecord::Base
   has_many :credentials,       as: :target, dependent: :destroy
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
-  has_many :entity_links,          as: :source
-  has_many :pull_requests_assign_to_self, through: :entity_links, source: :target, source_type: 'PullRequest'
-  has_many :assigned_pull_requests, -> { where(link_type: EntityLink::PR_ASSIGNEE) }, through: :entity_links, source: :target, source_type: 'PullRequest'
-  has_many :test_pull_requests,    -> { where(link_type: EntityLink::PR_TESTER) },   through: :entity_links, source: :target, source_type: 'PullRequest'
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
 
   belongs_to :inviter, class_name: 'User', foreign_key: :inviter_id, optional: true
