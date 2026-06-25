@@ -74,7 +74,6 @@ module RepoSizeStats
 
   def raw_repo_size_refresh
     Rails.cache.delete(count_repo_size_key)
-    Rails.cache.delete(namespace.repo_size_key) if in_team? && namespace.respond_to?(:repo_size_key)
     repo_size
   end
 
@@ -114,7 +113,6 @@ module RepoSizeStats
     refresh_status = repo_refresh_status
     refresh_status[:status] = Repo::REFRESHED
     Rails.cache.write(refresh_repo_size_key, refresh_status, expires_in: repo_size_refresh_expires_in)
-    namespace.used_space_refreshed(repo_id) if in_team? && namespace.respond_to?(:used_space_refreshed)
   end
 
   def repo_size_refresh

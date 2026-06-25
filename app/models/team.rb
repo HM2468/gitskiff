@@ -117,8 +117,6 @@ class Team < Namespace
     namespaces.update_all(team_id: 0)
   end
 
-  REPO_SIZE_FLUSH_TIME = 10
-
   def effective_priorities
     if priority_preset == TicketAttributes::PRIORITY_CUSTOM
       ticket_priorities.order(:level)
@@ -192,37 +190,6 @@ class Team < Namespace
   def find_member_in_cached(user_id: nil, member_id: nil)
     @team_members_with_cached ||= team_members_with_cache.group_by(&:user_id)
     @team_members_with_cached[user_id]&.first
-  end
-
-  def used_space
-    @used_space_g ||= Rails.cache.fetch(repo_size_key, expires_in: 1.days) do
-      Repo.where(team_id: self.id).joins('inner join repo_infos use index(index_repo_infos_on_repo_id_and_repo_size) on repos.id = repo_infos.repo_id').sum('repo_infos.repo_size').to_f / 1024
-    end
-  end
-
-  def used_space_no_cache
-    Rails.cache.delete(repo_size_key)
-    used_space
-  end
-
-  def used_space_human
-    used_space < 1 ? "#{(used_space * 1024).round(2)} M" : "#{used_space.round(2)} G"
-  end
-
-  def repo_size_key
-    "ent_repo_size_sum:#{id}"
-  end
-
-  def repo_size_flush_limit_key
-    "repo_size_flush_time#{id}#{Time.now.to_date}"
-  end
-
-  def free_space
-    Float::INFINITY
-  end
-
-  def attach_space
-    attach_files.sum(:size)
   end
 
   TRANSFER_CODE_KEY = 'key_of_team_transfer_code'
@@ -358,10 +325,6 @@ class Team < Namespace
   def ssh_push_pull?   = true
   def https_push_pull? = true
 
-  def lfs_space_catch_key
-    "team_#{id}_lfs_space_catch_key"
-  end
-
   def all_web_hook_types
     %w[repo team]
   end
@@ -390,94 +353,6 @@ class Team < Namespace
     repos.where(id: current_user.admin_team_repo_ids(self))
   end
 
-  def can_bulk_gc_repos?
-    Rails.cache.fetch(bulk_gc_repos_progress_key).blank? && Rails.cache.fetch(used_space_refresh_progress_key).blank?
-  end
-
-  def bulk_gc_repos_progress_key
-    "teams_#{id}_bulk_gc_repos_progress_key"
-  end
-
-  def bulk_gc_repos_progress
-    rest_count = Rails.cache.hlen(bulk_gc_repos_progress_key).to_i
-    total_count = Rails.cache.hget(bulk_gc_repos_progress_key, 0).to_i
-    gc_progress = rest_count > 0 ? [ total_count - rest_count + 1, total_count ] : [ 0, 0 ]
-    [ gc_progress, used_space_refresh_progress ].transpose.map(&:sum)
-  end
-
-  def bulk_gc_repos
-    return unless can_bulk_gc_repos?
-
-    pending_repos = repos.includes(:repo_info).to_a
-    repo_keys = pending_repos.flat_map { |r| [ r.id, true ] } + [ 0, pending_repos.length ]
-
-    Rails.cache.hmset(bulk_gc_repos_progress_key, repo_keys)
-    Rails.cache.expire(bulk_gc_repos_progress_key, 1.day)
-    Rails.cache.hmset(used_space_refresh_progress_key, repo_keys)
-    Rails.cache.expire(used_space_refresh_progress_key, 1.day)
-
-    pending_repos.each(&:async_git_gc)
-    pending_repos.each(&:repo_size_refresh)
-  end
-
-  def bulk_gcing_repos?
-    return false unless Rails.cache.fetch(bulk_gc_repos_progress_key) || Rails.cache.fetch(used_space_refresh_progress_key)
-    finished, total = bulk_gc_repos_progress
-    finished < total
-  end
-
-  def bulk_gced_repos?
-    return false unless Rails.cache.fetch(bulk_gc_repos_progress_key) || Rails.cache.fetch(used_space_refresh_progress_key)
-    finished, total = bulk_gc_repos_progress
-    finished == total
-  end
-
-  def refresh_used_space
-    if can_refresh_used_space?
-      key_value_array = repo_ids.flat_map { |repo_id| [ repo_id, true ] }
-      key_value_array += [ 0, repo_ids.length ]
-      Rails.cache.hmset(used_space_refresh_progress_key, key_value_array)
-      Rails.cache.expire(used_space_refresh_progress_key, 60 * 60 * 24) # 1 day
-      repos.each(&:repo_size_refresh)
-    end
-    used_space_refresh_progress
-  end
-
-  def can_refresh_used_space?
-    Rails.cache.fetch(used_space_refresh_progress_key).blank?
-  end
-
-  def used_space_refreshing?
-    return false unless Rails.cache.fetch(used_space_refresh_progress_key)
-    finished, total = used_space_refresh_progress
-    finished < total
-  end
-
-  def used_space_refreshed?
-    return false unless Rails.cache.fetch(used_space_refresh_progress_key)
-    finished, total = used_space_refresh_progress
-    finished == total
-  end
-
-  def used_space_refresh_progress
-    length      = Rails.cache.hlen(used_space_refresh_progress_key).to_i
-    total_count = Rails.cache.hget(used_space_refresh_progress_key, 0).to_i
-    return [ 0, 0 ] if length.zero?
-    [ total_count - length + 1, total_count ]
-  end
-
-  def used_space_refresh_progress_key
-    "teams_#{id}_used_space_refresh_progress_key"
-  end
-
-  def used_space_refreshed(repo_id)
-    Rails.cache.hdel(used_space_refresh_progress_key, repo_id)
-  end
-
-  def bulk_gc_repo_finished(repo_id)
-    Rails.cache.hdel(bulk_gc_repos_progress_key, repo_id)
-  end
-
   def all_filters
     Filter.where(team_id: [ 0, id ])
   end
@@ -494,29 +369,4 @@ class Team < Namespace
     oauth_applications.where('user_id > 0')
   end
 
-  def other_modules
-    []
-  end
-
-  # Function module feature flags (moved from ModuleManagement concern)
-  FUNCTION_MODULE_INDEX = {
-    workload:      0b001,
-    test:          0b010,
-    stats_board:   0b100,
-    workflow_auth: 0b1000,
-    recycle_bin:   0b10000
-  }.freeze
-
-  ALL_MODULES_ENABLED = FUNCTION_MODULE_INDEX.values.sum
-
-  def can_use_function_module?(function_module_name)
-    return false if function_module_name.blank?
-    send(:"can_use_#{function_module_name}_module?")
-  rescue
-    false
-  end
-
-  def can_use_function_modules
-    FUNCTION_MODULE_INDEX.filter_map { |name, _| name if can_use_function_module?(name) }
-  end
 end
