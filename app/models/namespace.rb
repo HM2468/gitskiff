@@ -68,7 +68,7 @@ class Namespace < ActiveRecord::Base
 
   has_many :repos
   has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
-  has_many :members, foreign_key: :team_id
+  has_many :team_members, class_name: 'TeamMember', foreign_key: :team_id
   has_many :oauth_applications, foreign_key: 'team_id', dependent: :destroy
   has_many :path_histories, class_name: 'ResourcePathHistories::NamespacePathHistory'
   belongs_to :owner, class_name: 'User'

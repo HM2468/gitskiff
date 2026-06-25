@@ -217,7 +217,6 @@ class Team < Namespace
           user_id: user.id,
           access_level: 10,
           active: 1,
-          invite_user_id: user.inviter_id,
           remark: user.name,
           role_id: team_role_id
         )

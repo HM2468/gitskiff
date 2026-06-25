@@ -98,8 +98,7 @@ class User < ActiveRecord::Base
 
   has_one  :user_info, dependent: :destroy
   has_one  :user_account_confirm, dependent: :destroy
-  has_many :members, dependent: :destroy
-  has_many :team_members,     class_name: 'TeamMember',  foreign_key: 'user_id', dependent: :destroy
+  has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
