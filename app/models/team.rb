@@ -99,7 +99,7 @@ class Team < Namespace
 
   extend TeamBuiltinRoles
 
-  scope :public_only, -> { where(public: PUBLIC) }
+  scope :public_only, -> { where(public: true) }
   validates :email, presence: true
   validates :name, presence: true, length: { within: 1..35 }, if: -> { new_record? || name_changed? }
   delegate :oauth_scopes, :webhooks_count, :priority_template,
@@ -122,14 +122,6 @@ class Team < Namespace
     # users.update_all(team_id: 0)
     namespaces.update_all(team_id: 0)
   end
-
-  GRAY_TEAM_IDS = [ 1, 2095951 ]
-
-  REPO_TRANSFER_TEAM = 1
-  GROUP_TRANSFER_TEAM = 2
-  GROUP_UPGRADE_TEAM = 3
-  PUBLIC = 1
-
 
   REPO_SIZE_FLUSH_TIME = 10
 
@@ -157,20 +149,10 @@ class Team < Namespace
     effective_priorities.each_with_object({}) { |p, h| h[p.level.to_s] = p.display_name }
   end
 
-  def human_name
-    name
-  end
+  alias_method :admin_user, :owner
 
   def contractor_role
     TeamRole.find_by(ident: TeamRole::CONTRACTOR, team_id: id, system_default: true)
-  end
-
-  def last_interview
-    team_interviews.last
-  end
-
-  def admin_user
-    self.owner
   end
 
   def self.search(query)
@@ -230,10 +212,6 @@ class Team < Namespace
     used_space
   end
 
-  def left_attach_space_human
-    'unlimited'
-  end
-
   def used_space_human
     used_space < 1 ? "#{(used_space * 1024).round(2)} M" : "#{used_space.round(2)} G"
   end
@@ -254,30 +232,21 @@ class Team < Namespace
     attach_files.sum(:size)
   end
 
-  DES_KEY = 'key_of_team_transfer_code'
+  TRANSFER_CODE_KEY = 'key_of_team_transfer_code'
 
   def generate_transfer_code(source)
-    Rails.cache.fetch("Team_#{source}_transfer_code_#{id}", expires_in:  1.hour) do
-      time = Time.now.to_s(:date_to_sec_consec)
-      Crypt.des_encrypt(DES_KEY, "#{source}-#{id}-#{time}").upcase
+    Rails.cache.fetch("Team_#{source}_transfer_code_#{id}", expires_in: 1.hour) do
+      Crypt.des_encrypt(TRANSFER_CODE_KEY, "#{source}-#{id}-#{Time.now.to_s(:date_to_sec_consec)}").upcase
     end
   end
 
   def self.find_by_transfer_code(code, source)
-    begin
-      origin, team_id, time = Crypt.des_decrypt(DES_KEY, code).split('-')
-      return [] if origin != source
-      time = DateTime.parse(time)
-      return [] if time < Time.now - 1.hour
-      team = Team.find_by_id(team_id)
-      [ team ]
-    rescue
-      []
-    end
-  end
-
-  def team_id
-    self.id
+    origin, team_id, time = Crypt.des_decrypt(TRANSFER_CODE_KEY, code).split('-')
+    return [] if origin != source
+    return [] if DateTime.parse(time) < Time.now - 1.hour
+    [ Team.find_by_id(team_id) ]
+  rescue
+    []
   end
 
   def ent_member_ids_set
@@ -300,32 +269,25 @@ class Team < Namespace
   end
 
   def users_with_cache
-    begin
-      retries ||= 0
-      user_ids = ent_member_ids_set.map { |set| set[1] }
-      User.find(user_ids)
-    rescue ActiveRecord::RecordNotFound
-      TeamMember.expire_member_ids_set_cache(id)
-      @ent_member_ids_set = nil
-      retry if (retries += 1) < 2
-    end
+    retries ||= 0
+    User.find(ent_member_ids_set.map { |set| set[1] })
+  rescue ActiveRecord::RecordNotFound
+    TeamMember.expire_member_ids_set_cache(id)
+    @ent_member_ids_set = nil
+    retry if (retries += 1) < 2
   end
 
   def member(user)
-    begin
-      retries ||= 0
-      user_id = user.is_a?(User)? user.id : user.to_i
-      ids_set = ent_member_ids_set.find { |id_set| id_set[1] == user_id }
-      return unless ids_set
-      TeamMember.find(ids_set[0])
-    rescue ActiveRecord::RecordNotFound
-      TeamMember.expire_member_ids_set_cache(id)
-      @ent_member_ids_set = nil
-      retry if (retries += 1) < 2
-    end
+    retries ||= 0
+    user_id = user.is_a?(User) ? user.id : user.to_i
+    ids_set = ent_member_ids_set.find { |id_set| id_set[1] == user_id }
+    return unless ids_set
+    TeamMember.find(ids_set[0])
+  rescue ActiveRecord::RecordNotFound
+    TeamMember.expire_member_ids_set_cache(id)
+    @ent_member_ids_set = nil
+    retry if (retries += 1) < 2
   end
-
-  #
 
   def repo_ids_cache_key
     "repo_ids_cache_eid_#{self.id}"
@@ -335,20 +297,11 @@ class Team < Namespace
     @repo_ids_with_cache_obj ||= {}
     @repo_ids_with_cache_obj[public] ||= begin
       repo_ids_hash = Rails.cache.fetch(repo_ids_cache_key, expires_in: 1.day) do
-        repos = Repo.where(team_id: self.id).select(:visibility, :id).group_by { |p| p.visibility }
-
-        repos.each do |k, v|
-          repos[k] = v.map(&:id)
-        end
-
-        repos
+        Repo.where(team_id: id).select(:visibility, :id)
+            .group_by(&:visibility)
+            .transform_values { |repos| repos.map(&:id) }
       end
-
-      if public.nil?
-        repo_ids_hash.values.flatten
-      else
-        repo_ids_hash[public] || []
-      end
+      public.nil? ? repo_ids_hash.values.flatten : (repo_ids_hash[public] || [])
     end
   end
 
@@ -372,7 +325,7 @@ class Team < Namespace
     @team_members_with_cache_obj ||= begin
       retries ||= 0
       TeamMember.find(ent_member_ids_set.map(&:first))
-    rescue => ex
+    rescue ActiveRecord::RecordNotFound
       TeamMember.expire_member_ids_set_cache(id)
       @ent_member_ids_set = nil
       retry if (retries += 1) < 2
@@ -384,17 +337,8 @@ class Team < Namespace
     member&.role_id == contractor_role&.id ? nil : member
   end
 
-  # fixme
   def has_member?(user)
     inside_member(user).present?
-  end
-
-  def team
-    self
-  end
-
-  def admin_title
-    title
   end
 
   def has_namespaces?(namespace)
@@ -418,17 +362,8 @@ class Team < Namespace
     @default_team_role ||= team_roles.find_by_id(team_info.default_role_id)
   end
 
-  def ssh_push_pull?
-    true
-  end
-
-  def https_push_pull?
-    true
-  end
-
-  def zip_push_pull?
-    false
-  end
+  def ssh_push_pull?   = true
+  def https_push_pull? = true
 
   def lfs_space_catch_key
     "team_#{id}_lfs_space_catch_key"
@@ -463,7 +398,7 @@ class Team < Namespace
   end
 
   def can_bulk_gc_repos?
-    !!!Rails.cache.fetch(bulk_gc_repos_progress_key) && !!!Rails.cache.fetch(used_space_refresh_progress_key)
+    Rails.cache.fetch(bulk_gc_repos_progress_key).blank? && Rails.cache.fetch(used_space_refresh_progress_key).blank?
   end
 
   def bulk_gc_repos_progress_key
@@ -473,45 +408,33 @@ class Team < Namespace
   def bulk_gc_repos_progress
     rest_count = Rails.cache.hlen(bulk_gc_repos_progress_key).to_i
     total_count = Rails.cache.hget(bulk_gc_repos_progress_key, 0).to_i
-    bulk_gc_progess = rest_count > 0 ? [ total_count - rest_count + 1, total_count ] : [ 0, 0 ]
-    [ bulk_gc_progess, used_space_refresh_progress ].transpose.map(&:sum)
+    gc_progress = rest_count > 0 ? [ total_count - rest_count + 1, total_count ] : [ 0, 0 ]
+    [ gc_progress, used_space_refresh_progress ].transpose.map(&:sum)
   end
 
   def bulk_gc_repos
-    if can_bulk_gc_repos?
+    return unless can_bulk_gc_repos?
 
-      generate_repos_keys = lambda do |repos_list|
-        repos_list
-          .map(&:id)
-          .flat_map { |id| [ id, true ] }
-          .+([ 0, repos_list.length ])
-      end
+    pending_repos = repos.includes(:repo_info).to_a
+    repo_keys = pending_repos.flat_map { |r| [ r.id, true ] } + [ 0, pending_repos.length ]
 
-      pending_repos = self.repos.includes(:repo_info)
+    Rails.cache.hmset(bulk_gc_repos_progress_key, repo_keys)
+    Rails.cache.expire(bulk_gc_repos_progress_key, 1.day)
+    Rails.cache.hmset(used_space_refresh_progress_key, repo_keys)
+    Rails.cache.expire(used_space_refresh_progress_key, 1.day)
 
-      pending_gc_repos = pending_repos[true] || []
-
-      pending_refresh_repos = pending_repos[false] || []
-
-      Rails.cache.hmset(bulk_gc_repos_progress_key, generate_repos_keys.(pending_gc_repos))
-      Rails.cache.expire(bulk_gc_repos_progress_key, 60 * 60 * 24) # 1 day
-
-      Rails.cache.hmset(used_space_refresh_progress_key, generate_repos_keys.(pending_refresh_repos))
-      Rails.cache.expire(used_space_refresh_progress_key, 60 * 60 * 24) # 1 day
-
-      pending_gc_repos.each(&:async_git_gc)
-      pending_refresh_repos.each(&:repo_size_refresh)
-    end
+    pending_repos.each(&:async_git_gc)
+    pending_repos.each(&:repo_size_refresh)
   end
 
   def bulk_gcing_repos?
-    return false unless !!Rails.cache.fetch(bulk_gc_repos_progress_key) || !!Rails.cache.fetch(used_space_refresh_progress_key)
+    return false unless Rails.cache.fetch(bulk_gc_repos_progress_key) || Rails.cache.fetch(used_space_refresh_progress_key)
     finished, total = bulk_gc_repos_progress
     finished < total
   end
 
   def bulk_gced_repos?
-    return false unless !!Rails.cache.fetch(bulk_gc_repos_progress_key) || !!Rails.cache.fetch(used_space_refresh_progress_key)
+    return false unless Rails.cache.fetch(bulk_gc_repos_progress_key) || Rails.cache.fetch(used_space_refresh_progress_key)
     finished, total = bulk_gc_repos_progress
     finished == total
   end
@@ -528,25 +451,25 @@ class Team < Namespace
   end
 
   def can_refresh_used_space?
-    !!!Rails.cache.fetch(used_space_refresh_progress_key)
+    Rails.cache.fetch(used_space_refresh_progress_key).blank?
   end
 
   def used_space_refreshing?
-    return false unless !!Rails.cache.fetch(used_space_refresh_progress_key)
+    return false unless Rails.cache.fetch(used_space_refresh_progress_key)
     finished, total = used_space_refresh_progress
     finished < total
   end
 
   def used_space_refreshed?
-    return false unless !!Rails.cache.fetch(used_space_refresh_progress_key)
+    return false unless Rails.cache.fetch(used_space_refresh_progress_key)
     finished, total = used_space_refresh_progress
     finished == total
   end
 
   def used_space_refresh_progress
-    length = Rails.cache.hlen(used_space_refresh_progress_key).to_i
+    length      = Rails.cache.hlen(used_space_refresh_progress_key).to_i
     total_count = Rails.cache.hget(used_space_refresh_progress_key, 0).to_i
-    return [ 0, 0 ] if 0 == length
+    return [ 0, 0 ] if length.zero?
     [ total_count - length + 1, total_count ]
   end
 
@@ -558,22 +481,16 @@ class Team < Namespace
     Rails.cache.hdel(used_space_refresh_progress_key, repo_id)
   end
 
-  def bulk_gc_repo_finshed(repo_id)
+  def bulk_gc_repo_finished(repo_id)
     Rails.cache.hdel(bulk_gc_repos_progress_key, repo_id)
   end
 
   def all_filters
-    Filter.where(team_id: [ 0, self.id ])
+    Filter.where(team_id: [ 0, id ])
   end
 
   def has_ticket_migrating?
     MigrateTicketSetting.find_by(team_id:, state: MigrateTicketSetting::MIGRATING).present?
-  end
-
-
-
-  def renew_price_for_admin
-    0
   end
 
   def team_system_application
@@ -585,9 +502,7 @@ class Team < Namespace
   end
 
   def other_modules
-    team_modules = []
-    team_modules << 'team_access_token' if is_unlimited?
-    team_modules
+    []
   end
 
   # Function module feature flags (moved from ModuleManagement concern)
