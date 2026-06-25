@@ -96,8 +96,7 @@ class Team < Namespace
 
   validates :email, presence: true
   validates :name, presence: true, length: { within: 1..35 }, if: -> { new_record? || name_changed? }
-  delegate :oauth_scopes, :webhooks_count, :priority_template,
-           to: :team_info, allow_nil: true
+  delegate :oauth_scopes, :webhooks_count, to: :team_info, allow_nil: true
 
   before_save do
     self.name &&= self.name.strip_emoji if self.name_changed?
