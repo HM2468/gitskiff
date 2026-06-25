@@ -40,12 +40,6 @@
 
 class Team < Namespace
   include RecentlyVisitedResource
-  INDUSTRIES = [
-    'E-commerce', 'Gaming', 'Financial Services', 'IT Services / Software',
-    'Education / Training', 'Smart Hardware', 'Healthcare', 'Culture / Media',
-    'Government / Public Services', 'Traditional Manufacturing', 'Telecommunications', 'Other'
-  ].freeze
-
   class CreateUserError < StandardError; end
 
   attr_accessor :skip_destroy_notification
@@ -136,15 +130,6 @@ class Team < Namespace
   GROUP_UPGRADE_TEAM = 3
   PUBLIC = 1
 
-
-  IS_MEMBER_CACHE_KEY = 'is_member:'
-  ADMIN_TEAMS_LIST_KEY = 'admin_teams_list_key'
-  SPACE_CACHE_KEY = 'ent_repo_size_sum:'
-  REPO_SIZE_FLUSH_TIME_KEY = 'repo_size_flush_time'
-
-  OPENHARMONY_ID = 6511493
-  OPEN_HARMONY_MASTER_STORAGES = 'h01-praefect-pub-gitskiff'
-  OPEN_HARMONY_FORK_STORAGES = '192.168.3.125'
 
   REPO_SIZE_FLUSH_TIME = 10
 
@@ -254,11 +239,11 @@ class Team < Namespace
   end
 
   def repo_size_key
-    "#{SPACE_CACHE_KEY}#{id}"
+    "ent_repo_size_sum:#{id}"
   end
 
   def repo_size_flush_limit_key
-    "#{REPO_SIZE_FLUSH_TIME_KEY}#{id}#{Time.now.to_date}"
+    "repo_size_flush_time#{id}#{Time.now.to_date}"
   end
 
   def free_space

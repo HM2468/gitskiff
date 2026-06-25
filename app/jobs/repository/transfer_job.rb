@@ -41,8 +41,6 @@ class Repository::TransferJob < ApplicationJob
     result = Storages::MigrateRepoService.new(repo).call
     if result[:status] != :success
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{result}"
-    elsif repo.team_id == Team::OPENHARMONY_ID
-      update_storage(repo, repo.repository.raw_repository)
     end
 
     repo.expire_repo_cache
@@ -58,8 +56,6 @@ class Repository::TransferJob < ApplicationJob
     result = Storages::MigrateWikiInfoService.new(wiki_info).call
     if result[:status] != :success
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{result}"
-    elsif repo.team_id == Team::OPENHARMONY_ID
-      update_storage(wiki_info, wiki_info.wiki.repository)
     end
 
     wiki_info.wiki.reload_repository

@@ -126,10 +126,6 @@ module RepoGitRepository
   end
 
   def legacy_storages
-    if team_id == Team::OPENHARMONY_ID
-      team&.address || namespace.address
-    else
-      namespace.address
-    end
+    namespace.address
   end
 end

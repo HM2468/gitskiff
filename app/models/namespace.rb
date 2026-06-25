@@ -322,26 +322,23 @@ class Namespace < ActiveRecord::Base
     self.initial_branch = 'main'
     return if address.present?
 
-    if team_id == Team::OPENHARMONY_ID
-      self.address = team&.address
-    end
     self.address ||= Setting.get_random_new_namespace_route
   end
 
   def on_namespace_after_create
     if type == 'Team'
-      if Rails.cache.exist?(Team::ADMIN_TEAMS_LIST_KEY)
-        value = Rails.cache.read(Team::ADMIN_TEAMS_LIST_KEY)
-        Rails.cache.write(Team::ADMIN_TEAMS_LIST_KEY, value.to_i + 1)
+      if Rails.cache.exist?('admin_teams_list_key')
+        value = Rails.cache.read('admin_teams_list_key')
+        Rails.cache.write('admin_teams_list_key', value.to_i + 1)
       end
     end
   end
 
   def on_namespace_after_destroy
     if type == 'Team'
-      if Rails.cache.exist?(Team::ADMIN_TEAMS_LIST_KEY)
-        value = Rails.cache.read(Team::ADMIN_TEAMS_LIST_KEY)
-        Rails.cache.write(Team::ADMIN_TEAMS_LIST_KEY, value.to_i - 1)
+      if Rails.cache.exist?('admin_teams_list_key')
+        value = Rails.cache.read('admin_teams_list_key')
+        Rails.cache.write('admin_teams_list_key', value.to_i - 1)
       end
     end
 
