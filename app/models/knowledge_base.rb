@@ -31,7 +31,7 @@
 #  status              :string
 #  storages            :string(255)
 #  ticket_comment      :boolean          default(FALSE)
-#  tickets_tracker     :string(191)      default(NULL), not null
+#  tickets_tracker     :string(191)      default("gitlab"), not null
 #  type                :string(64)
 #  visibility          :string(16)       default("public"), not null
 #  created_at          :datetime
