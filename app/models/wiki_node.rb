@@ -14,7 +14,7 @@
 #  name                                                                       :string(1024)     not null
 #  node_type                                                                  :string           default("unknown"), not null
 #  sort_order(display order)                                                  :integer          default(0)
-#  status                                                                     :integer          default(0)
+#  status                                                                     :integer          default("public")
 #  created_at                                                                 :datetime         not null
 #  updated_at                                                                 :datetime         not null
 #  creator_id                                                                 :integer          default(0)
