@@ -240,7 +240,6 @@ class Repo < ActiveRecord::Base
   # Scopes
   scope :recent, -> { order(id: :desc) }
   scope :without_user, ->(user) { where('repos.id NOT IN (:ids)', ids: user.authorized_repos.map(&:id)) }
-  scope :in_team, ->(team) { where('repos.id IN (:ids)', ids: team.repos.map(&:id)) }
   scope :in_namespace, ->(namespace) { where(namespace_id: namespace) }
   scope :last_push_at_from, ->(time) { where('repos.last_push_at > ?', time) }
   scope :sorted_by_activity, -> { order('repos.last_activity_at DESC') }
@@ -278,8 +277,8 @@ class Repo < ActiveRecord::Base
   scope :belong_to_team, -> { where('team_id != 0') }
   scope :without_team, -> { where(team_id: 0) }
   scope :in_team, ->(team_id) { where(team_id:) }
-  scope :started, -> { where(status: START) }
-  scope :stopped_and_closed, -> { where(status: [ STOP, CLOSE ]) }
+  scope :started, -> { where(status: 'started') }
+  scope :stopped_and_closed, -> { where(status: %w[stopped closed]) }
   scope :import_urls, ->(import_urls) do
     urls = Array(import_urls).each_with_object([]) do |import_url, array|
       next if import_url.blank?
@@ -306,10 +305,10 @@ class Repo < ActiveRecord::Base
     'MEMBER' => 'REPO_TO_MEMBER',
     'TEAM' => 'REPO_TO_TEAM'
   }.freeze
-  REJEECT_REPO = 'REJEECT_REPO'.freeze
-  SYNC_FORK = 'SYNC_FORK'.freeze
-  MAX_SEARCH_RESULT = 10000.freeze
-  LARGE_LIMIT = 1000.freeze
+  REJECT_REPO = 'REJECT_REPO'
+  SYNC_FORK = 'SYNC_FORK'
+  MAX_SEARCH_RESULT = 10000
+  LARGE_LIMIT = 1000
   GIT_INGORE_LANGUAGE_GLOBAL = Dir.entries("#{Gitskiff.config.gitskiff.gitignore_path}/Global").
     select { |file| file.end_with?('.gitignore') }.
     map { |file| File.basename(file, '.gitignore') }
@@ -324,12 +323,6 @@ class Repo < ActiveRecord::Base
   REPO_REFRESH_COOL_DOWN_TIME = 1.day
   REPO_REFRESH_COOL_DOWN_COUNT = 5
   TOKEN_SECRET = Settings.gitskiff['git_password']
-  VISIBILITY_OPTIONS = [
-    [ 'public',   'public'   ],
-    [ 'private',  'private'  ],
-    [ 'internal', 'internal' ]
-  ].freeze
-
   require_dependency 'repo_tag'
 
   class << self
@@ -422,24 +415,8 @@ class Repo < ActiveRecord::Base
 
   alias_method :to_param, :path_with_namespace
 
-  def saved?
-    id && persisted?
-  end
-
-  def repo_id
-    self.id
-  end
-
   def rime_id
     "R#{id}"
-  end
-
-  def author
-    creator
-  end
-
-  def code
-    path
   end
 
   def less_desc?
@@ -475,13 +452,10 @@ class Repo < ActiveRecord::Base
   end
 
   def display_content(method)
-    return self.send(method) if Gitskiff::SafeRequestStore.store[:current_user]&.super_admin?
-    return self.send(method) unless self.visibility_public?
-
-    self.send(method)
+    send(method)
   rescue => e
     Gitskiff::AppLogger.error "repo display_#{method} has error: #{e.message}"
-    self.send(method)
+    send(method)
   end
 
   def pull_request_with_iid(iid)
@@ -611,13 +585,11 @@ class Repo < ActiveRecord::Base
   end
 
   def repo_category_tags
-    begin
-      retries ||= 0
-      RepoTag.find(RepoCategoryRef.repo_category_ids(self))
-    rescue ActiveRecord::RecordNotFound
-      Rails.cache.delete_multi(Array(RepoCategoryRef.repo_category_key(id)))
-      retry if (retries += 1) < 2
-    end
+    retries ||= 0
+    RepoTag.find(RepoCategoryRef.repo_category_ids(self))
+  rescue ActiveRecord::RecordNotFound
+    Rails.cache.delete_multi(Array(RepoCategoryRef.repo_category_key(id)))
+    retry if (retries += 1) < 2
   end
 
   def fetch_repo_category
@@ -652,8 +624,8 @@ class Repo < ActiveRecord::Base
 
   def update_tags(tag_ids)
     current_tags = repo_tags.map(&:id)
-    tags_to_remove = current_tags.select { |tag_id| !tag_ids.include?(tag_id) }
-    tags_to_add = tag_ids.select { |tag_id| !current_tags.include?(tag_id) }
+    tags_to_remove = current_tags - tag_ids
+    tags_to_add = tag_ids - current_tags
 
     RepoTagRef.transaction do
       RepoTagRef.destroy_all(repo_id: id, repo_tag_id: tags_to_remove)
@@ -692,8 +664,8 @@ class Repo < ActiveRecord::Base
 
   def public_validate
     return unless visibility_changed?
-    valid_values = in_team? ? [ 'private', 'public', 'internal' ] : [ 'private', 'public' ]
-    self.visibility = :private unless valid_values.include?(visibility)
+    valid_values = in_team? ? visibilities.keys : %w[private public]
+    self.visibility = 'private' unless valid_values.include?(visibility)
   end
 
   def check_empty_repo
@@ -742,21 +714,13 @@ class Repo < ActiveRecord::Base
   end
 
   def assign_merge_strategies(params)
-    merge_enabled_val  = params.has_key?(:merge_enabled)  ? params[:merge_enabled]  : self.merge_enabled
-    squash_enabled_val = params.has_key?(:squash_enabled) ? params[:squash_enabled] : self.squash_enabled
-    rebase_enabled_val = params.has_key?(:rebase_enabled) ? params[:rebase_enabled] : self.rebase_enabled
-
-    self.merge_enabled  = merge_enabled_val  if params.has_key?(:merge_enabled)
-    self.squash_enabled = squash_enabled_val if params.has_key?(:squash_enabled)
-    self.rebase_enabled = rebase_enabled_val if params.has_key?(:rebase_enabled)
+    self.merge_enabled  = params[:merge_enabled]  if params.key?(:merge_enabled)
+    self.squash_enabled = params[:squash_enabled] if params.key?(:squash_enabled)
+    self.rebase_enabled = params[:rebase_enabled] if params.key?(:rebase_enabled)
 
     repo_info.pr_merge_default_option = params[:default_merge_method] if params[:default_merge_method].present?
 
-    enabled_map = {
-      'merge'  => merge_enabled_val,
-      'squash' => squash_enabled_val,
-      'rebase' => rebase_enabled_val
-    }
+    enabled_map = { 'merge' => merge_enabled, 'squash' => squash_enabled, 'rebase' => rebase_enabled }
 
     errors.add(:base, 'At least one merge method must be enabled') if enabled_map.values.none?
 
@@ -806,26 +770,20 @@ class Repo < ActiveRecord::Base
   end
 
   def fetch_push_config
-    if self.root.present?
-      self.root.fetch_push_config
-    else
-      self.push_config.nil? ? self.create_push_config : self.push_config
-    end
+    return root.fetch_push_config if root.present?
+    push_config || create_push_config
   end
 
   def fetch_push_config_without_create
-    self.root.present? ? self.root.fetch_push_config_without_create : self.push_config
+    root.present? ? root.fetch_push_config_without_create : push_config
   end
 
   def fetch_branch_rules
-    if self.root.present?
-      self.root.fetch_branch_rules
-    else
-      self.branch_push_rules.exists? ? self.branch_push_rules.reload : []
-    end
+    return root.fetch_branch_rules if root.present?
+    branch_push_rules.exists? ? branch_push_rules.reload : []
   end
 
   def can_update_push_config?
-    self.parent.nil?
+    parent.nil?
   end
 end
