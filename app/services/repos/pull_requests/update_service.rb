@@ -130,10 +130,12 @@ module Repos
 
         scope = repo.team.present? ? repo.team.tickets : repo.tickets
         scope.where(id: ticket_ids).pluck(:id).each do |ticket_id|
-          TaskAssignment.find_or_create_by(
-            targetable_id: ticket_id, targetable_type: 'Ticket',
-            assignmentable_id: pull_request.id, assignmentable_type: 'PullRequest',
-            task_type: 'relatedticket'
+          EntityLink.find_or_create_by(
+            target_id:   ticket_id,
+            target_type: 'Ticket',
+            source_id:   pull_request.id,
+            source_type: 'PullRequest',
+            link_type:   EntityLink::PR_TICKET
           )
         end
       end

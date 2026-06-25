@@ -84,12 +84,12 @@ class Ticket < ActiveRecord::Base
   attr_accessor :skip_automation_rule
 
   alias_attribute :notes_count, :noteable_count
-  has_many :task_assignments, as: :targetable, dependent: :delete_all
-  has_many :related_tickets,      through: :related_ticket_tasks, source: :targetable, source_type: 'Ticket'
-  has_many :related_ticket_tasks, -> { where(task_type: 'ticketRelatedTicket', targetable_type: 'Ticket') },
-           as: :assignmentable, class_name: 'TaskAssignment', dependent: :delete_all
-  has_many :related_pr_tasks,     -> { where(task_type: 'relatedticket', assignmentable_type: 'PullRequest') },
-           as: :targetable, class_name: 'TaskAssignment', dependent: :delete_all
+  has_many :entity_links,         as: :target, dependent: :delete_all
+  has_many :related_ticket_links, -> { where(link_type: EntityLink::TICKET_TICKET, target_type: 'Ticket') },
+           as: :source, class_name: 'EntityLink', dependent: :delete_all
+  has_many :related_tickets,      through: :related_ticket_links, source: :target, source_type: 'Ticket'
+  has_many :related_pr_links,     -> { where(link_type: EntityLink::PR_TICKET, source_type: 'PullRequest') },
+           as: :target, class_name: 'EntityLink', dependent: :delete_all
   has_many :ticket_collaborators, dependent: :delete_all
   has_many :collaborators,  through: :ticket_collaborators, source: :user
   has_many :operate_logs,   as: :target, dependent: :delete_all, inverse_of: :target
@@ -379,18 +379,18 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def related_pullrequest
-    @related_pullrequest ||= TaskAssignment.where(
-      targetable_id:   id,
-      targetable_type: 'Ticket',
-      task_type:       'relatedticket',
-      assignmentable_type: 'PullRequest'
-    ).first&.assignmentable
+    @related_pullrequest ||= EntityLink.where(
+      target_id:   id,
+      target_type: 'Ticket',
+      link_type:   EntityLink::PR_TICKET,
+      source_type: 'PullRequest'
+    ).first&.source
   end
 
   def pull_requests
     @pull_requests ||= PullRequest
-      .joins("JOIN task_assignments ON task_assignments.assignmentable_id = pull_requests.id AND task_assignments.assignmentable_type = 'PullRequest'")
-      .joins("JOIN tickets ON tickets.id = task_assignments.targetable_id AND task_assignments.targetable_type = 'Ticket' AND task_assignments.task_type = 'relatedticket'")
+      .joins("JOIN entity_links ON entity_links.source_id = pull_requests.id AND entity_links.source_type = 'PullRequest'")
+      .joins("JOIN tickets ON tickets.id = entity_links.target_id AND entity_links.target_type = 'Ticket' AND entity_links.link_type = '#{EntityLink::PR_TICKET}'")
       .where(tickets: { id: })
   end
 
