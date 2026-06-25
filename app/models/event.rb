@@ -272,23 +272,6 @@ class Event < ActiveRecord::Base
                  events.with_team_repo_ids(options[:repo_ids] || []).relate_ticket
                when 'my'
                  events.with_team_author(options[:user_ids])
-               when 'outsource'
-                 ou_ids   = options[:outsourced_user_ids]
-                 repo_ids = options[:repo_ids]
-                 if check_array.(ou_ids) && check_array.(repo_ids)
-                   event_ids = Event.where(author_id: ou_ids).where(prev_id_cond).order(created_at: :desc).limit(limit).pluck(:id) +
-                               Event.where(repo_id: repo_ids).where(prev_id_cond).order(created_at: :desc).limit(limit).pluck(:id)
-                   already_limit = true
-                   events.where(id: event_ids.uniq)
-                 elsif check_array.(ou_ids)
-                   already_limit = true
-                   events.where(author_id: ou_ids).where(prev_id_cond).limit(limit)
-                 elsif check_array.(repo_ids)
-                   already_limit = true
-                   events.with_team_repo_ids(repo_ids).where(prev_id_cond).limit(limit)
-                 else
-                   Event.none
-                 end
                else
                  events.with_team_repo_ids(options[:repo_ids] || [])
                end
