@@ -196,7 +196,7 @@ class WikiSpace < ActiveRecord::Base
       namespace:    team,
       team_id:      team.id,
       creator_id:   creator.id,
-      visibility:   Repo::PRIVATE,
+      visibility:   'private',
       wiki_enabled: true
     )
   end

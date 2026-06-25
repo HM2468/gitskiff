@@ -14,7 +14,7 @@ module ScopeConcerns
         if member_role && (member_role.read_ticket? || member_role.global_read_ticket?)
           @team.tickets.where(id: ticket_ids)
         else
-          public_repo_ids = @team.repos.public_only.pluck(:id)
+          public_repo_ids = @team.repos.visibility_public.pluck(:id)
           @team.tickets.where(id: ticket_ids, repo_id: public_repo_ids)
         end
       end

@@ -148,7 +148,7 @@ class Api::V2::UsersController < Api::BaseController
 
   def filter_repos_by_visibility(repos, visibility)
     case visibility
-    when 'public'   then repos.public_only
+    when 'public'   then repos.visibility_public
     when 'private'  then repos.private_only
     when 'internal' then repos.internal_only
     else repos

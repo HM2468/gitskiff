@@ -256,9 +256,8 @@ class Repo < ActiveRecord::Base
   end
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
-  scope :public_only, -> { where(visibility: PUBLIC) }
-  scope :internal_only, -> { where(visibility: INTERNAL).where('repos.parent_id > -1') }
-  scope :public_or_internal_only, -> { where(visibility: [ PUBLIC, INTERNAL ]).where('repos.parent_id > -1') }
+  scope :internal_only, -> { visibility_internal.where('repos.parent_id > -1') }
+  scope :public_or_internal_only, -> { where(visibility: %w[public internal]).where('repos.parent_id > -1') }
   scope :not_fork, -> { where('repos.parent_id=0') }
   scope :forked_but_parent_not_in, ->(team) { where('"repos".parent_id > 0 AND "repos".team_id = ?', team.id).joins("INNER JOIN \"repos\" parent ON (repos.parent_id = parent.id AND parent.team_id != #{team.id})") }
   scope :forked, -> { where('repos.parent_id != 0') }
@@ -266,16 +265,16 @@ class Repo < ActiveRecord::Base
   scope :not_fork_or_in, ->(team) { where('repos.parent_id=0 OR repos.namespace_id=?', team.id) }
   scope :forked_by, ->(user) { where('"repos".creator_id = ? AND "repos".parent_id != 0', user.id) }
   scope :had_forked_by, ->(repo_id, user_id) { where(parent_id: repo_id, creator_id: user_id) }
-  scope :private_only, -> { where(visibility: PRIVATE).where('repos.parent_id > -1') }
+  scope :private_only, -> { visibility_private.where('repos.parent_id > -1') }
   scope :with_target, ->(target_id) { joins(:repo_tag_refs).where(repo_tag_refs: { repo_tag_id: target_id }) }
   scope :with_category, ->(category_id) { joins(:repo_category_refs).where(repo_category_refs: { repo_tag_id: category_id }).uniq }
   scope :with_language, ->(lang_id) { where(lang_id:) }
-  scope :explore, -> { public_only.not_fork.joins(:repo_category_refs).uniq }
-  scope :public_in_team, ->(team_id) { where(team_id:, visibility: [ PUBLIC, INTERNAL ]) }
+  scope :explore, -> { visibility_public.not_fork.joins(:repo_category_refs).uniq }
+  scope :public_in_team, ->(team_id) { where(team_id:, visibility: %w[public internal]) }
   scope :not_private_ent_repo, -> () { where('"repos".team_id = ? OR "repos".visibility = ?', 0, 'public') }
   scope :with_0_or_5_contributors, -> { joins(:repo_info).where('contributors_count = 0 or contributors_count >= 5') }
-  scope :public_and_team_internal, ->(team_id) { where('team_id = ? and visibility = ? or visibility = ?', team_id, INTERNAL, PUBLIC) }
-  scope :public_and_team_all, ->(team_id) { where('team_id = ? or visibility = ?', team_id, PUBLIC) }
+  scope :public_and_team_internal, ->(team_id) { where('team_id = ? and visibility = ? or visibility = ?', team_id, 'internal', 'public') }
+  scope :public_and_team_all, ->(team_id) { where('team_id = ? or visibility = ?', team_id, 'public') }
   scope :belong_to_team, -> { where('team_id != 0') }
   scope :without_team, -> { where(team_id: 0) }
   scope :in_team, ->(team_id) { where(team_id:) }
@@ -298,10 +297,6 @@ class Repo < ActiveRecord::Base
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
 
-  PRIVATE = 'private'
-  PUBLIC = 'public'
-  INTERNAL = 'internal'
-  PUBLIC_ENUM = [ PRIVATE, PUBLIC, INTERNAL ]
   ROOT_TEMPLATE_FILE = %w[.gitskiff .gitignore readme.en.md readme.md]
   DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]
   DENIED_POSTFIX = %w[.git .wiki .code .team]
@@ -330,9 +325,9 @@ class Repo < ActiveRecord::Base
   REPO_REFRESH_COOL_DOWN_COUNT = 5
   TOKEN_SECRET = Settings.gitskiff['git_password']
   VISIBILITY_OPTIONS = [
-    [ 'public',   PUBLIC   ],
-    [ 'private',  PRIVATE ],
-    [ 'internal', INTERNAL ]
+    [ 'public',   'public'   ],
+    [ 'private',  'private'  ],
+    [ 'internal', 'internal' ]
   ].freeze
 
   require_dependency 'repo_tag'

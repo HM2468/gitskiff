@@ -19,7 +19,7 @@ module ScopeConcerns
       def resolve_repos
         team_repos = team.repos
         return team_repos if member_role.global_read_repo?
-        return team_repos.public_only unless member_role.read_repo?
+        return team_repos.visibility_public unless member_role.read_repo?
 
         team_repos.where(id: resolve_repo_ids)
       end

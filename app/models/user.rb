@@ -105,13 +105,11 @@ class User < ActiveRecord::Base
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
   has_many :associated_namespaces, through: :members, foreign_key: :team_id, class_name: 'Namespace', source: :namespace
-
   has_many :received_messages,  -> { where('user_id = to_user_id') }, class_name: 'UserMessage', foreign_key: :user_id, dependent: :delete_all
   has_many :user_messages,      foreign_key: :to_user_id,   dependent: :delete_all
   has_many :from_user_messages, class_name: 'UserMessage',  foreign_key: :from_user_id, dependent: :delete_all
   has_many :message_sessions,   dependent: :delete_all
   has_many :contact_sessions,   class_name: 'MessageSession', foreign_key: :contact_id, dependent: :delete_all
-
   has_many :views,              foreign_key: :creator_id, dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
@@ -122,7 +120,6 @@ class User < ActiveRecord::Base
   has_many :user_notifications, dependent: :delete_all
   has_many :user_notification_settings, dependent: :destroy
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'
-
   has_many :created_repos,   class_name: 'Repo',  foreign_key: 'creator_id'
   has_many :forked_repos,    -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: 'creator_id'
   has_many :repos,           class_name: 'Repo', foreign_key: :creator_id
@@ -130,9 +127,6 @@ class User < ActiveRecord::Base
   has_many :user_pinned_repos, dependent: :destroy
   has_many :pinned_repos,    through: :user_pinned_repos, source: :repo
   has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
-
-
-
   has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :upload_assets
@@ -148,12 +142,10 @@ class User < ActiveRecord::Base
   has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
   has_many :credentials,       as: :target, dependent: :destroy
-
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
-  has_many :own_public_repos,  -> { where('repos.visibility = 1') }, foreign_key: :creator_id, class_name: 'Repo'
-  has_many :own_private_repos, -> { where('repos.visibility = 0') }, foreign_key: :creator_id, class_name: 'Repo'
-
+  has_many :own_public_repos,  -> { visibility_public }, foreign_key: :creator_id, class_name: 'Repo'
+  has_many :own_private_repos, -> { visibility_private }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :task_assignments,      as: :assignmentable
   has_many :pull_requests_assign_to_self, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :assigned_pull_requests, -> { where("task_type = 'assign'") }, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
