@@ -17,19 +17,14 @@ module Teams
       # params[:team_info]
       def create_team(current_user, params)
         check_params!(current_user, params)
-        create_from = current_user.present? ? 'old-user-create' : 'new-user-create'
-        from        = params[:team][:from].present? ? "#{params[:team][:from]}->#{create_from}" : create_from
-        username    = current_user&.username || generate_username_by_path(params[:team][:path])
-        user        = current_user || User.new(username:, force_random_password: true)
-        email       = current_user&.email || user.virtual_email_without_id
+        username = current_user&.username || generate_username_by_path(params[:team][:path])
+        user     = current_user || User.new(username:, force_random_password: true)
+        email    = current_user&.email || user.virtual_email_without_id
 
         team, admin_user = ActiveRecord::Base.transaction do
           team = Team.create!(
             name:     params[:team][:name],
             path:     params[:team][:path],
-            from:,
-            public:   false,
-            level:    1,
             owner_id: current_user.try(:id) || User.first.id,
             email:,
           )
@@ -71,7 +66,6 @@ module Teams
       end
 
       def check_user!(current_user, params)
-        params[:team][:from] = params[:team][:from].present? ? "#{params[:team][:from]}->user-upgrade" : 'user-upgrade'
         result, message = Namespace.check_valid_path(params[:new_user_username])
         raise message unless result
         current_user

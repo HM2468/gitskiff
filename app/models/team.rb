@@ -9,15 +9,10 @@
 #  complete_path   :string(191)
 #  description     :string(191)      default("")
 #  email           :string(191)
-#  from            :string(100)
 #  initial_branch  :string(191)      default("master")
-#  level           :integer          default(0)
-#  location        :string(191)
 #  name            :string(191)
-#  outsourced      :boolean          default(FALSE)
 #  path            :string(191)
 #  priority_preset :integer          default(3), not null
-#  public          :boolean          default(TRUE)
 #  state_preset    :integer          default(1), not null
 #  type            :string(20)
 #  url             :string(191)
@@ -99,7 +94,6 @@ class Team < Namespace
 
   extend TeamBuiltinRoles
 
-  scope :public_only, -> { where(public: true) }
   validates :email, presence: true
   validates :name, presence: true, length: { within: 1..35 }, if: -> { new_record? || name_changed? }
   delegate :oauth_scopes, :webhooks_count, :priority_template,
@@ -162,7 +156,6 @@ class Team < Namespace
   def create_user(user_params, team_role_id, from_register = false)
     user_params[:team_id] = self.id
     user_params[:inviter_id] ||= self.owner_id
-    user_params[:from] ||= 'Team'
     user_params = user_params.merge(force_random_password: true) unless from_register
 
     user = User.new(user_params, as: :admin)
