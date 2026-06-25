@@ -104,7 +104,6 @@ class User < ActiveRecord::Base
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
-  has_many :associated_namespaces, through: :members, foreign_key: :team_id, class_name: 'Namespace', source: :namespace
   has_many :received_messages,  -> { where('user_id = to_user_id') }, class_name: 'UserMessage', foreign_key: :user_id, dependent: :delete_all
   has_many :user_messages,      foreign_key: :to_user_id,   dependent: :delete_all
   has_many :from_user_messages, class_name: 'UserMessage',  foreign_key: :from_user_id, dependent: :delete_all
@@ -120,13 +119,14 @@ class User < ActiveRecord::Base
   has_many :user_notifications, dependent: :delete_all
   has_many :user_notification_settings, dependent: :destroy
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'
-  has_many :created_repos,   class_name: 'Repo',  foreign_key: 'creator_id'
-  has_many :forked_repos,    -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: 'creator_id'
-  has_many :repos,           class_name: 'Repo', foreign_key: :creator_id
-  has_many :team_repos,      -> { where('repos.team_id > 0') }, class_name: 'Repo', foreign_key: :creator_id
+  has_many :repos,             class_name: 'Repo', foreign_key: :creator_id
+  has_many :forked_repos,      -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: :creator_id
+  has_many :team_repos,        -> { where('repos.team_id > 0') },   class_name: 'Repo', foreign_key: :creator_id
+  has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo'
+  has_many :own_public_repos,  -> { visibility_public },  foreign_key: :creator_id, class_name: 'Repo'
+  has_many :own_private_repos, -> { visibility_private }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :user_pinned_repos, dependent: :destroy
-  has_many :pinned_repos,    through: :user_pinned_repos, source: :repo
-  has_many :own_repos,       foreign_key: :creator_id, class_name: 'Repo'
+  has_many :pinned_repos,      through: :user_pinned_repos, source: :repo
   has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :upload_assets
@@ -144,16 +144,13 @@ class User < ActiveRecord::Base
   has_many :credentials,       as: :target, dependent: :destroy
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
-  has_many :own_public_repos,  -> { visibility_public }, foreign_key: :creator_id, class_name: 'Repo'
-  has_many :own_private_repos, -> { visibility_private }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :task_assignments,      as: :assignmentable
   has_many :pull_requests_assign_to_self, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :assigned_pull_requests, -> { where("task_type = 'assign'") }, through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :test_pull_requests,    -> { where("task_type = 'test'") },   through: :task_assignments, source: :targetable, source_type: 'PullRequest'
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
 
-
-  has_many :team_infos,              foreign_key: :inviter_id
+  belongs_to :inviter, class_name: 'User', foreign_key: :inviter_id, optional: true
 
   # Validations
   before_validation do
@@ -525,17 +522,11 @@ class User < ActiveRecord::Base
     created_at > 3.months.ago
   end
 
-  def inviter
-    User.find(inviter_id) unless inviter_id == 0
-  end
-
   def invited_users
     User.where(inviter_id: id)
   end
 
-  def blocked_user?
-    blocked?
-  end
+  alias_method :blocked_user?, :blocked?
 
   def timeout_in
     @timeout_in ||= 1.year
@@ -596,9 +587,6 @@ class User < ActiveRecord::Base
     return false if key.blank? || key.system?
     id == key.user_id || can?(:setting, key.first_repo)
   end
-
-
-
 
   def nickname(viewer, team = nil)
     return display_name unless viewer.is_a?(User)
@@ -731,40 +719,25 @@ class User < ActiveRecord::Base
     update_attribute(:forced_out, false)
   end
 
-  def remote_fetch_queue_key
-    @remote_fetch_queue_key ||= "remote_fetch_queue_#{id}_#{Time.now.to_s(:date_consec)}"
-  end
-
-  def local_fetch_queue_key
-    @local_fetch_queue_key ||= "local_fetch_queue_#{id}_#{Time.now.to_s(:date_consec)}"
-  end
-
   def remote_fetch_queue
-    @remote_fetch_queue ||= Rails.cache.get(remote_fetch_queue_key).to_i
+    @remote_fetch_queue ||= Rails.cache.get(fetch_queue_key(:remote)).to_i
   end
 
   def local_fetch_queue
-    @local_fetch_queue ||= Rails.cache.get(local_fetch_queue_key).to_i
+    @local_fetch_queue ||= Rails.cache.get(fetch_queue_key(:local)).to_i
   end
 
-  def inc_remote_fetch_queue
-    Rails.cache.incr(remote_fetch_queue_key)
-  end
+  def inc_remote_fetch_queue = Rails.cache.incr(fetch_queue_key(:remote))
+  def inc_local_fetch_queue  = Rails.cache.incr(fetch_queue_key(:local))
 
   def dec_remote_fetch_queue
-    Rails.cache.decr(remote_fetch_queue_key) > 0 || Rails.cache.delete_multi(Array(remote_fetch_queue_key))
-  end
-
-  def inc_local_fetch_queue
-    Rails.cache.incr(local_fetch_queue_key)
+    key = fetch_queue_key(:remote)
+    Rails.cache.decr(key) > 0 || Rails.cache.delete_multi(Array(key))
   end
 
   def dec_local_fetch_queue
-    Rails.cache.decr(local_fetch_queue_key) > 0 || Rails.cache.delete_multi(Array(local_fetch_queue_key))
-  end
-
-  def valid_password?(pwd, team_check = false, from = nil)
-    super(pwd)
+    key = fetch_queue_key(:local)
+    Rails.cache.decr(key) > 0 || Rails.cache.delete_multi(Array(key))
   end
 
   def update_password(params)
@@ -829,11 +802,6 @@ class User < ActiveRecord::Base
     end
   end
 
-
-  def confirmation_required?
-    super
-  end
-
   def send_signup_email_captcha(opts = {})
     send_devise_notification(:signup_email_captcha_instructions, opts)
   end
@@ -849,12 +817,7 @@ class User < ActiveRecord::Base
   def create_or_update_user_info(args)
     return unless args.present?
 
-    existing = UserInfo.find_by(user_id: id)
-    if existing
-      existing.update(args)
-    else
-      create_user_info(args.merge(user_id: id))
-    end
+    (user_info || build_user_info).update(args)
   end
 
   # Account confirmation (moved from HasUserAccountConfirm concern)
@@ -883,9 +846,6 @@ class User < ActiveRecord::Base
 
   private
 
-  def after_block
-  end
-
   def after_remove
     if team
       errors.add(:base, 'Cannot delete a user who belongs to or owns a team.')
@@ -894,6 +854,10 @@ class User < ActiveRecord::Base
 
     previous_state = aasm.from_state.to_s
     User::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
+  end
+
+  def fetch_queue_key(kind)
+    "#{kind}_fetch_queue_#{id}_#{Time.now.to_s(:date_consec)}"
   end
 
   def generate_password
@@ -909,7 +873,6 @@ class User < ActiveRecord::Base
       template_name: 'reconfirmation_instructions'
     }
   end
-
 
   def namespace_uniq
     errors.add(:username, 'has already been taken') if Namespace.exist_path?(username)
@@ -975,7 +938,6 @@ class User < ActiveRecord::Base
         extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
         Notify.delay.reset_password(name, extra_email)
       end
-
     end
   end
 end
