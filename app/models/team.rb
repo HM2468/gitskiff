@@ -215,7 +215,6 @@ class Team < Namespace
         ::TeamMember.create!(
           team_id: self.id,
           user_id: user.id,
-          access_level: 10,
           active: 1,
           remark: user.name,
           role_id: team_role_id

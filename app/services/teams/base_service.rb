@@ -146,7 +146,6 @@ module Teams
           team_id: team.id,
           user_id: user.id,
           active: true,
-          access_level: 0,
           role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id
         }
         TeamMember.create!(owner_params)

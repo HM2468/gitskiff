@@ -600,17 +600,6 @@ class User < ActiveRecord::Base
     role&.merge_pr_repo? || role&.global_merge_pr_repo?
   end
 
-  # Legacy shim — kept so call-sites not yet migrated still compile.
-  # Returns 0 (no access) or 40 (master-equivalent) to satisfy >=MASTER comparisons.
-  def get_access(subject)
-    return 0 unless subject.is_a?(Repo)
-    return 40 if can_admin_repo?(subject)
-    return 30 if can_write_repo?(subject)
-    return 10 if can_read_repo?(subject)
-    0
-  end
-
-
   def manage_deploy_key?(key)
     return false if key.blank? || key.system?
     id == key.user_id || can?(:setting, key.first_repo)

@@ -280,14 +280,16 @@ module Repos
       def forbidden_nodes
         return @forbidden_nodes unless @forbidden_nodes.nil?
         if current_user.present? && @repo.present? && !@repo.visibility_public?
-          if can?(current_user, :setting, @repo)
-            @forbidden_nodes = []
-          else
-            user_level = current_user.get_access(@repo).to_i
-            @forbidden_nodes = wiki_space.wiki_nodes.where('status > ?', user_level).pluck(:id)
-          end
+          @forbidden_nodes = wiki_space.wiki_nodes.reject { |n| can_access_node?(n) }.map(&:id)
         end
         @forbidden_nodes || []
+      end
+
+      def can_access_node?(node)
+        return true if node.access_public?
+        return can?(current_user, :admin_wiki, @repo) if node.access_admin_restricted?
+        return can?(current_user, :write_wiki, @repo) if node.access_write_restricted?
+        can?(current_user, :read_wiki, @repo)
       end
 
       def update_sort_order(sort_ids, wiki_node, parent_id = nil)

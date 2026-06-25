@@ -165,7 +165,7 @@ class RepoPolicy < ApplicationPolicy
 
   def is_team_member!
     return true if @repo.visibility_public? && repo_reporter?
-    return false if @user.present? && @user.super_admin? && @user.get_access(@repo) == 0
+    return false if @user.present? && @user.super_admin? && !@user.can_read_repo?(@repo)
 
 
     team_gate!(:global_setting_repo!, nil) { repo_reporter? || repo_admin? }

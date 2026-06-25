@@ -3,7 +3,6 @@
 # Table name: members(Team members)
 #
 #  id             :integer          not null, primary key
-#  access_level   :integer
 #  active         :boolean          default(TRUE)
 #  auth_source    :integer          default(0)
 #  block_message  :string(191)
@@ -42,7 +41,6 @@ class TeamMember < ApplicationRecord
   belongs_to :team_role, foreign_key: :role_id
   has_many :emails, primary_key: :user_id, foreign_key: :user_id
 
-  scope :get_access,                ->(access) { where('"members".access_level >= ?', access) }
   scope :members,                   -> { joins(:team_role).where('"team_roles".team_rule = 0') }
   scope :members_without_contractors, -> { joins(:team_role).where('"team_roles".ident != :om and "team_roles".team_rule = 0', om: TeamRole::CONTRACTOR) }
   scope :contractor_members,        -> { joins(:team_role).where(team_roles: { ident: TeamRole::CONTRACTOR }) }

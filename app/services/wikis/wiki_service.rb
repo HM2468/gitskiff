@@ -291,14 +291,16 @@ module Wikis
     def forbidden_wikis
       return @forbidden_wikis unless @forbidden_wikis.nil?
       if current_user.present? && @repo.present? && !@repo.visibility_public?
-        if can?(current_user, :setting, @repo)
-          @forbidden_wikis = []
-        else
-          user_level = current_user.get_access(@repo).to_i
-          @forbidden_wikis = @repo.wiki_info.wiki_sorts.where('access_level > ?', user_level).pluck(:id)
-        end
+        @forbidden_wikis = @repo.wiki_info.wiki_sorts.reject { |s| can_access_wiki_sort?(s) }.map(&:id)
       end
       @forbidden_wikis || []
+    end
+
+    def can_access_wiki_sort?(sort)
+      return true if sort.access_level.to_i == WikiNode.statuses[:public]
+      return can?(current_user, :admin_wiki, @repo) if sort.access_level.to_i == WikiNode.statuses[:admin_restricted]
+      return can?(current_user, :write_wiki, @repo) if sort.access_level.to_i == WikiNode.statuses[:write_restricted]
+      can?(current_user, :read_wiki, @repo)
     end
 
     def commit

@@ -33,6 +33,7 @@
 #
 class WikiNode < ActiveRecord::Base
   enum :node_type, { unknown: 'unknown', file: 'file', directory: 'directory' }, prefix: :node
+  enum :status, { public: 0, read_restricted: 10, write_restricted: 30, admin_restricted: 40 }, prefix: :access
 
   # Disable STI — node_type is a string enum, not a class discriminator.
   self.inheritance_column = nil
