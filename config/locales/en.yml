@@ -1055,3 +1055,11 @@ en:
     top_level: "Pinned"
     environment: "Environment"
     steps_to_repro: "Steps to Reproduce"
+  activerecord:
+    attributes:
+      rule:
+        event_kind:
+          created_ticket: "Ticket Created"
+          created_ticket_comment: "Ticket Comment Added"
+          updated_ticket_field: "Ticket Field Updated"
+          moved_to_kanban_column: "Ticket Moved to Kanban Column"

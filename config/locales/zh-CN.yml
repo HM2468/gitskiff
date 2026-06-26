@@ -1044,3 +1044,11 @@ zh-CN:
     top_level: "置顶"
     environment: "复现环境"
     steps_to_repro: "复现步骤"
+  activerecord:
+    attributes:
+      rule:
+        event_kind:
+          created_ticket: "Ticket 被创建"
+          created_ticket_comment: "Ticket 评论被添加"
+          updated_ticket_field: "Ticket 字段被更新"
+          moved_to_kanban_column: "Ticket 被移入看板列"
