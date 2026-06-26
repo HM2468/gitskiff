@@ -395,10 +395,6 @@ class Repo < ActiveRecord::Base
     def incr_total_count
       Rails.cache.increment('_repo_total_count_')
     end
-
-    def select_language_cache
-      []
-    end
   end
 
   alias_method :to_param, :path_with_namespace
