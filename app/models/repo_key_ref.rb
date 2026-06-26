@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: repo_key_refs
+# Table name: repo_key_refs(Deploy key - repository mappings)
 #
 #  id            :integer          not null, primary key
 #  enabled       :boolean          default(TRUE)

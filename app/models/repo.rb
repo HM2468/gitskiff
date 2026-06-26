@@ -315,7 +315,6 @@ class Repo < ActiveRecord::Base
   REPO_REFRESH_COOL_DOWN_TIME = 1.day
   REPO_REFRESH_COOL_DOWN_COUNT = 5
   TOKEN_SECRET = Settings.gitskiff['git_password']
-  require_dependency 'repo_tag'
 
   class << self
     def dropdown_filter
