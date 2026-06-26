@@ -103,7 +103,7 @@ class Ticket < ActiveRecord::Base
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
 
-  has_many :rule_triggers, class_name: 'Automation::RuleTrigger', as: :event_source
+  has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
   has_many :ticket_versions, dependent: :delete_all
 
