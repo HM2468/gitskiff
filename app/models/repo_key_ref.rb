@@ -24,29 +24,4 @@ class RepoKeyRef < ActiveRecord::Base
 
   validates :repo_id, presence: true
 
-  def create_team_log(action, team, current_user, key = nil)
-    return if action.blank? || team.blank? || current_user.blank?
-
-    actions = {
-      enable: TeamLog::ENABLE_DEPLOY_KEY,
-      disable: TeamLog::STOP_DEPLOY_KEY,
-      destroy: TeamLog::REMOVE_REPO_from_DEPLOY_KEY,
-      create: TeamLog::ADD_REPO_TO_DEPLOY_KEY
-    }
-    action_number = actions[action.to_sym]
-    return if action_number.blank?
-
-    key ||= deploy_key
-    return if key.blank?
-
-    TeamLog.add_log(
-      current_user,
-      key,
-      team,
-      action_number,
-      key.title,
-      repo.name_with_namespace,
-      repo
-    )
-  end
 end

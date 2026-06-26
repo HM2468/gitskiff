@@ -58,7 +58,6 @@ class Team < Namespace
   has_many :tickets, dependent: :destroy
   has_many :repo_statistics, dependent: :destroy, foreign_key: :team_id
 
-  has_many :team_logs, dependent: :destroy
   has_many :labels
   has_many :attach_files, dependent: :destroy
   has_many :events, dependent: :delete_all
@@ -176,7 +175,6 @@ class Team < Namespace
           remark: user.name,
           role_id: team_role_id
         )
-        TeamLog.add_log(user.inviter, user, self, TeamLog::CREATE, user.name) rescue nil
         ResourceStatistic.resource_statistics_add(self.id, 'user')
 
         return user

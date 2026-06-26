@@ -52,18 +52,4 @@ class DeployKey < Key
     @first_repo ||= repos.limit(1).to_a.first
   end
 
-  def create_team_log(action, team, current_user, key = nil)
-    return if action.blank? || team.blank? || current_user.blank?
-    actions = { create: TeamLog::CREATE, destroy: TeamLog::DELETE }
-    action_number = actions[action.to_sym]
-    return if action_number.blank?
-
-    TeamLog.add_log(
-      current_user,
-      self,
-      team,
-      action_number,
-      self.title
-    )
-  end
 end

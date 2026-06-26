@@ -94,7 +94,6 @@ module Teams
           team.update(owner_id: user.id, email: user.email)
           m = TeamMember.find_by_user_id_and_team_id(user.id, team.id)
           m.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).try(:id)) if m.present?
-          TeamLog.add_log(current_user, user, team, TeamLog::EN_TRANSFER, user.name)
           if remove_current_user.present?
             Teams::Admin::MemberService.move_user_outside_team(current_user, current_user, team)
           else
@@ -122,7 +121,6 @@ module Teams
               team.update(owner_id: new_owner.id, email: new_owner.email)
               being_new_owner = TeamMember.find_by_user_id_and_team_id(new_owner.id, team.id)
               being_new_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id) if being_new_owner.present?
-              TeamLog.add_log(operator, new_owner, team, TeamLog::BACKEND_TRANSFER, new_owner.name, reason)
               previous_owner = TeamMember.find_by_user_id_and_team_id(current_owner.id, team.id)
               previous_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).id)
             end

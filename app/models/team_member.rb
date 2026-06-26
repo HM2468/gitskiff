@@ -102,7 +102,6 @@ class TeamMember < ActiveRecord::Base
     self.block
     self.update(block_message: msg, block_status: status) if status.present? && msg.present?
     user = self.user
-    TeamLog.add_log(current_user, user, self.team, TeamLog::BLOCK, user.name)
     Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
                                       actor: current_user.id, act: :block, recipient: user.id)
     true
@@ -112,7 +111,6 @@ class TeamMember < ActiveRecord::Base
     self.activate
     user = self.user
     self.update(block_message: nil, block_status: nil)
-    TeamLog.add_log(current_user, user, self.team, TeamLog::UNBLOCK, user.name)
     Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
                                       actor: current_user.id, act: :activate, recipient: user.id)
     true
@@ -127,7 +125,6 @@ class TeamMember < ActiveRecord::Base
       team_role_was = TeamRole.find_by_id(self.previous_changes[:role_id].first)
       return unless team_role_was
 
-      TeamLog.add_log(update_by, self, self.team, TeamLog::UPDATE, "#{self.user.name},#{self.team_role.name}")
       Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
                                        actor: update_by.try(:id), act: :change_role, recipient: user.id)
     end

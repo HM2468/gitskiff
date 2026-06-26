@@ -111,8 +111,6 @@ class TeamRole < ActiveRecord::Base
   scope :admin_roles, -> { where('team_roles.ident IN (?)', ADMIN_IDENTS) }
   include TeamRoleRule
 
-  after_commit :create_team_log, on: [ :create, :destroy ]
-
   def to_text
     DISPLAY_NAMES.fetch(ident, name)
   end
@@ -468,25 +466,6 @@ class TeamRole < ActiveRecord::Base
     else
       true
     end
-  end
-
-  def create_team_log
-    action = if transaction_include_any_action?([ :destroy ])
-      TeamLog::DELETE
-             elsif transaction_include_any_action?([ :create ])
-      TeamLog::CREATE
-             end
-
-    return if action.blank?
-    log_title = self.name[0, TeamLog::MAX_LENGTH]
-
-    TeamLog.add_log(
-      self.operator,
-      self,
-      team,
-      action,
-      log_title # title
-    )
   end
 
   def i18n_name
