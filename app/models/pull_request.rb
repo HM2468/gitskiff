@@ -407,11 +407,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def num_strategy?
-    review_strategy == ::PrReviewRule::NUM
+    review_strategy == ::ReviewPolicy::NUM
   end
 
   def score_strategy?
-    review_strategy == ::PrReviewRule::SCORE
+    review_strategy == ::ReviewPolicy::SCORE
   end
 
   def need_some_review?

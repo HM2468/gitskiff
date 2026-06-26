@@ -12,7 +12,7 @@ module V3
     module Basic; end; module Blobs; end; module Contents; end
     module Events; end; module Tickets; end
     module MeasureBoards; end; module MigrateTickets; end; module Policies; end
-    module Repos; end; module PrReviewRules; end; module Statistics; end
+    module Repos; end; module ReviewPolicies; end; module Statistics; end
   end
 end
 module V4
@@ -21,7 +21,7 @@ module V4
     module Basic; end; module Blobs; end; module Contents; end
     module Events; end; module Group; end; module Tickets; end
     module MeasureBoards; end; module MigrateTickets; end; module Policies; end
-    module Repos; end; module PrReviewRules; end; module Statistics; end
+    module Repos; end; module ReviewPolicies; end; module Statistics; end
   end
 end
 

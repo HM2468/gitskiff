@@ -85,7 +85,7 @@ module Repos
         return unless rule.present?
 
         current_assigners = pull_request.assigns.reviewers.index_by(&:user_id)
-        matched_assigners = rule.rule_reviewers.index_by(&:user_id)
+        matched_assigners = rule.review_policy_members.index_by(&:user_id)
 
         if rule.strategy != pull_request.review_strategy
           delete_ids = current_assigners.keys

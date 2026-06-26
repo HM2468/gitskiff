@@ -151,13 +151,17 @@ module Repos
         error(msg)
       end
 
-      def default_rule_reviewers
-        @default_rule_reviewers ||= review_rule.rule_reviewers
+      def default_policy_members
+        @default_policy_members ||= review_policy.review_policy_members
       end
 
-      def review_rule
-        @review_rule ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
+      alias_method :default_rule_reviewers, :default_policy_members
+
+      def review_policy
+        @review_policy ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
       end
+
+      alias_method :review_rule, :review_policy
 
       def can_choose_assigners? = default_rule_reviewers.none?
 

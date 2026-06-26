@@ -187,8 +187,8 @@ class Repo < ActiveRecord::Base
   has_many :pr_reviews, dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer'
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
-  has_many :pr_review_rules, dependent: :destroy
-  has_many :rule_reviewers
+  has_many :review_policies, dependent: :destroy
+  has_many :review_policy_members
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
   has_one :repo_pr_statistic, dependent: :destroy
