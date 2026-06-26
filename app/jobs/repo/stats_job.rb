@@ -49,19 +49,6 @@ class Repo::StatsJob < ApplicationJob
     return unless repo = Repo.find_by(id: repo_id)
 
     languages_with_color = repo.repository.languages_with_color
-    lang_names = languages_with_color.map { |lang| lang[:language] }
-    if lang_names.blank?
-      repo.repo_tag_refs.where('repo_tag_refs.repo_tag_id != ?', repo.lang_id).delete_all
-    else
-      RepoTagRef.joins(:repo_tag).where(repo_id: repo.id).where.not(repo_tags: { name: lang_names, id: repo.lang_id }).delete_all
-      lang_names.each do |lang_name|
-        next if lang_name == 'Other'
-        tag = RepoTag.find_by(name: lang_name)
-        next if tag.nil?
-        RepoTagRef.find_or_create_by(repo_id:, repo_tag_id: tag.id)
-      end
-    end
-    Rails.cache.delete("uniq_group_repo_tags:#{repo.namespace_id}")
     repo.update_attribute(:lang_stats, languages_with_color)
   end
 

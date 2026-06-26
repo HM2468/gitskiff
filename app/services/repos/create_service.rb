@@ -41,7 +41,6 @@ module Repos
       if @repo.save
         @repo.reload
         ActiveRecord::Base.transaction do
-          repo_langage_tag
           init_label
           add_member
         end
@@ -224,19 +223,6 @@ module Repos
       gitskiff_flow_init
     rescue StandardError => ex
       Gitskiff::AppLogger.error("#{self.class.name}##{__method__} [#{@repo.path_with_namespace}]: #{ex.class}: #{ex.message}")
-    end
-
-    def repo_langage_tag
-      repo_tag = if params[:language].to_i != 0
-                      RepoTag.find_by(id: params[:language])
-                 elsif params[:language_name].present?
-                      RepoTag.find_by_name(params[:language_name])
-                 end
-
-      if repo_tag
-        @repo.repo_tag_refs.create(repo_tag_id: repo_tag.id)
-        @repo.update_column(:lang_id, repo_tag.id)
-      end
     end
 
     def allowed_namespace?(user, namespace)

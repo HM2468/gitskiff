@@ -143,7 +143,6 @@ class Repo < ActiveRecord::Base
   belongs_to :root, class_name: 'Repo'
   belongs_to :template, class_name: :Repo
   belongs_to :team, class_name: 'Team', optional: true
-  belongs_to :lang, foreign_key: 'lang_id', class_name: 'RepoTag'
   belongs_to :pool_repository
 
   # service
@@ -166,11 +165,6 @@ class Repo < ActiveRecord::Base
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
-  has_many :repo_tag_refs, dependent: :destroy
-  has_many :repo_tags, through: :repo_tag_refs, class_name: 'RepoTag'
-
-  has_many :repo_category_refs, dependent: :destroy
-  has_many :repo_category_tags_without_cache, through: :repo_category_refs, class_name: 'RepoTag', source: :repo_tag
   has_many :deploy_keys_repos, dependent: :destroy
   has_many :deploy_keys, through: :deploy_keys_repos
   has_many :enabled_deploy_keys, -> { where('"deploy_keys_repos".enabled = 1') }, through: :deploy_keys_repos, source: :deploy_key
@@ -265,10 +259,8 @@ class Repo < ActiveRecord::Base
   scope :forked_by, ->(user) { where('"repos".creator_id = ? AND "repos".parent_id != 0', user.id) }
   scope :had_forked_by, ->(repo_id, user_id) { where(parent_id: repo_id, creator_id: user_id) }
   scope :private_only, -> { visibility_private.where('repos.parent_id > -1') }
-  scope :with_target, ->(target_id) { joins(:repo_tag_refs).where(repo_tag_refs: { repo_tag_id: target_id }) }
-  scope :with_category, ->(category_id) { joins(:repo_category_refs).where(repo_category_refs: { repo_tag_id: category_id }).uniq }
   scope :with_language, ->(lang_id) { where(lang_id:) }
-  scope :explore, -> { visibility_public.not_fork.joins(:repo_category_refs).uniq }
+  scope :explore, -> { visibility_public.not_fork }
   scope :public_in_team, ->(team_id) { where(team_id:, visibility: %w[public internal]) }
   scope :not_private_ent_repo, -> () { where('"repos".team_id = ? OR "repos".visibility = ?', 0, 'public') }
   scope :with_0_or_5_contributors, -> { joins(:repo_info).where('contributors_count = 0 or contributors_count >= 5') }
@@ -405,11 +397,7 @@ class Repo < ActiveRecord::Base
     end
 
     def select_language_cache
-      return [] unless RepoTag.table_exists?
-
-      Rails.cache.fetch('repo_languages', expires_in: 1.month) do
-        RepoTag.unscoped.languages_without_cache.order('"order" ASC, repos_count DESC').to_a
-      end
+      []
     end
   end
 
@@ -584,61 +572,8 @@ class Repo < ActiveRecord::Base
     visibility_internal? || visibility_private?
   end
 
-  def repo_category_tags
-    retries ||= 0
-    RepoTag.find(RepoCategoryRef.repo_category_ids(self))
-  rescue ActiveRecord::RecordNotFound
-    Rails.cache.delete_multi(Array(RepoCategoryRef.repo_category_key(id)))
-    retry if (retries += 1) < 2
-  end
-
-  def fetch_repo_category
-    return @fetch_repo_category if defined?(@fetch_repo_category)
-    categories = self.repo_category_tags
-    has_first_category = false
-    @fetch_repo_category ||= {}
-    if categories.present?
-      categories.each do |category|
-        first_category = get_first_repo_category(category) unless has_first_category
-        if first_category
-          has_first_category = true
-          @fetch_repo_category[first_category[:ident]] = first_category[:name]
-        end
-        if first_category.nil? || first_category.id != category.id
-          @fetch_repo_category[category[:ident]] = category[:name]
-        end
-      end
-    end
-    @fetch_repo_category
-  rescue
-    {}
-  end
-
-  def get_first_repo_category(category)
-    if category.parent_id == RepoTag.repo_category_id
-      category
-    elsif category.parent.try(:parent_id) == RepoTag.repo_category_id
-      category.parent
-    end
-  end
-
-  def update_tags(tag_ids)
-    current_tags = repo_tags.map(&:id)
-    tags_to_remove = current_tags - tag_ids
-    tags_to_add = tag_ids - current_tags
-
-    RepoTagRef.transaction do
-      RepoTagRef.destroy_all(repo_id: id, repo_tag_id: tags_to_remove)
-      tags_to_add.each { |tag_id| RepoTagRef.create(repo_id: id, repo_tag_id: tag_id) }
-    end
-
-    true
-  rescue
-    false
-  end
-
   def language
-    RepoTag.find_by(id: lang_id)
+    nil
   end
 
   def keywords
@@ -736,21 +671,6 @@ class Repo < ActiveRecord::Base
     page.present? && page.status.present?
   end
 
-  def modify_repo_category_tag_by_ids(repo_tag_ids)
-    self.repo_category_tags_without_cache_ids = repo_tag_ids
-    Rails.cache.delete_multi(Array('explore_repos_count'))
-    self.reload.update_repo_radar
-  end
-
-  def modify_repo_category_tag_by_idents(repo_tag_idents)
-    return if repo_tag_idents.blank?
-    repo_tag_ids = RepoTag.joins(:parent).where("parents_repo_tags.parent_id = #{RepoTag.repo_category_id} or repo_tags.parent_id = #{RepoTag.repo_category_id}").where(ident: repo_tag_idents).pluck('repo_tags.id')
-    if repo_tag_ids.length < repo_tag_idents.to_a.length && default_repo_tag
-      repo_tag_ids << default_repo_tag.id
-    end
-    modify_repo_category_tag_by_ids(repo_tag_ids)
-  end
-
   def update_repo_radar
     begin
       now_version = RepoRadar.maximum(:version).to_i
@@ -763,10 +683,6 @@ class Repo < ActiveRecord::Base
     rescue => exception
       Gitskiff::AppLogger.error "#{self.class.name}##{__method__} raise #{exception}"
     end
-  end
-
-  def default_repo_tag
-    @default_repo_tag ||= RepoTag.find_by(ident: 'other-open-source')
   end
 
   def fetch_push_config

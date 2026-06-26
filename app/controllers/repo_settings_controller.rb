@@ -10,9 +10,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   # GET /:owner/:repo_path/settings/basic
-  def basic
-    @repo_tags = load_language_tags
-  end
+  def basic; end
 
   # PATCH /:owner/:repo_path/settings/basic
   def update_basic
@@ -20,7 +18,6 @@ class RepoSettingsController < RepoResourceController
       flash[:notice] = t('repos.settings.basic.save_success')
       redirect_to repo_settings_basic_path(params[:owner], params[:repo_path])
     else
-      @repo_tags = load_language_tags
       flash.now[:alert] = @repo.errors.full_messages.first
       render :basic, status: :unprocessable_entity
     end
@@ -71,12 +68,8 @@ class RepoSettingsController < RepoResourceController
 
   private
 
-  def load_language_tags
-    Array(RepoTag.languages).sort_by(&:name)
-  end
-
   def basic_params
-    params.require(:repo).permit(:name, :description, :lang_id, :default_branch)
+    params.require(:repo).permit(:name, :description, :default_branch)
   end
 
   def features_params

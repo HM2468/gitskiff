@@ -63,19 +63,6 @@ module Repos
           raise 'A repository with the same name already exists (case insensitive)'
         end
 
-        if params[:language].present? && params[:language].to_i != repo.lang_id && repo.valid?
-          RepoTagRef.find_by(repo_id: repo.id, repo_tag_id: repo.lang_id)&.destroy
-          lang = RepoTag.find_by(id: params[:language]) if params[:language].to_i != 0
-
-          if lang
-            RepoTagRef.find_or_create_by(repo_id: repo.id, repo_tag_id: lang.id)
-            repo.assign_attributes(lang_id: lang.id)
-          else
-            repo.assign_attributes(lang_id: 0)
-          end
-
-          Rails.cache.delete("uniq_group_repo_tags:#{repo.namespace_id}")
-        end
       end
       repo.save
     end
