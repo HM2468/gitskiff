@@ -32,8 +32,8 @@ module Repos
     end
 
     def cleanup_orphan_deploy_keys(repo)
-      DeployKeysRepo.where(repo_id: repo.id).each do |dkr|
-        DeployKey.find(dkr.deploy_key_id).destroy if DeployKeysRepo.where(deploy_key_id: dkr.deploy_key_id).count == 1
+      RepoKeyRef.where(repo_id: repo.id).each do |dkr|
+        DeployKey.find(dkr.deploy_key_id).destroy if RepoKeyRef.where(deploy_key_id: dkr.deploy_key_id).count == 1
       end
     end
   end

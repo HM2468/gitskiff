@@ -165,9 +165,9 @@ class Repo < ActiveRecord::Base
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
-  has_many :deploy_keys_repos, dependent: :destroy
-  has_many :deploy_keys, through: :deploy_keys_repos
-  has_many :enabled_deploy_keys, -> { where('"deploy_keys_repos".enabled = 1') }, through: :deploy_keys_repos, source: :deploy_key
+  has_many :repo_key_refs, dependent: :destroy
+  has_many :deploy_keys, through: :repo_key_refs
+  has_many :enabled_deploy_keys, -> { where('"repo_key_refs".enabled = 1') }, through: :repo_key_refs, source: :deploy_key
   has_many :gpg_signatures, dependent: :delete_all
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy

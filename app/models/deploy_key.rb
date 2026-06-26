@@ -28,14 +28,14 @@
 #
 
 class DeployKey < Key
-  has_many :deploy_keys_repos, dependent: :destroy
-  has_many :repos, through: :deploy_keys_repos
-  has_many :deployed_repos, -> { where('"deploy_keys_repos".enabled = 1') }, through: :deploy_keys_repos, source: :repo
+  has_many :repo_key_refs, dependent: :destroy
+  has_many :repos, through: :repo_key_refs
+  has_many :deployed_repos, -> { where('"repo_key_refs".enabled = 1') }, through: :repo_key_refs, source: :repo
 
-  scope :in_repos, ->(repos) { joins(:deploy_keys_repos).where('deploy_keys_repos.repo_id in (?)', repos) }
+  scope :in_repos, ->(repos) { joins(:repo_key_refs).where('repo_key_refs.repo_id in (?)', repos) }
 
-  scope :in_team, ->(team) { joins('INNER JOIN deploy_keys_repos ON deploy_keys_repos.deploy_key_id = keys.id INNER JOIN repos on repos.id = deploy_keys_repos.repo_id').
-      where('repos.team_id = ? AND deploy_keys_repos.enabled = 1', team.id).group('keys.id') }
+  scope :in_team, ->(team) { joins('INNER JOIN repo_key_refs ON repo_key_refs.deploy_key_id = keys.id INNER JOIN repos on repos.id = repo_key_refs.repo_id').
+      where('repos.team_id = ? AND repo_key_refs.enabled = 1', team.id).group('keys.id') }
 
   scope :recent, -> { order('"keys".created_at DESC') }
 

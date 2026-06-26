@@ -156,7 +156,7 @@ module GitApi
 
       return success if subject.visibility_public?
 
-      deploy_key_repo = DeployKeysRepo.find_by(repo_id: subject.id, deploy_key_id: key.id)
+      deploy_key_repo = RepoKeyRef.find_by(repo_id: subject.id, deploy_key_id: key.id)
 
       raise_error!(MSG_DEPLOY_KEY_NOT_ENABLED)  unless
         deploy_key_repo.present? && deploy_key_repo.enabled
