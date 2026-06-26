@@ -318,25 +318,24 @@ class Ticket < ActiveRecord::Base
     @assignable_users ||= begin
       return public_assignable_users if team.blank?
 
-      users    = []
+      active_user_ids = team.users_with_cache.map(&:id).to_set
+
+      users     = []
       assigneer = assignee
       if assignee_id_changed?
         old_assignee = User.find_by_id(assignee_id_was)
-        if old_assignee.present? && (old_assignee.is_team_member_history?(team_id) ||
-           team.users_with_cache.none? { |u| u.id == old_assignee.id })
-          assigneer = old_assignee
-        end
+        assigneer = old_assignee if old_assignee.present? && active_user_ids.include?(old_assignee.id)
       end
 
       ([ assigneer, author ] + collaborators).each do |user|
         next if user.blank? || users.include?(user)
-        users << user if user.is_team_member_history?(team_id)
+        users << user if active_user_ids.include?(user.id)
       end
 
       author_ids    = notes.pluck(:author_id).uniq
       comment_users = User.where(id: author_ids).select do |user|
         next if users.include?(user)
-        team.users_with_cache.none? { |u| u.id == user.id } || user.is_team_member_history?(team_id)
+        active_user_ids.include?(user.id)
       end
 
       result = users + comment_users

@@ -57,7 +57,6 @@ class TeamMember < ActiveRecord::Base
   before_save :set_admin
 
   after_create do
-    team.member_histories.find_by(user_id:)&.destroy
     user.information.update(oauth_scopes: team.oauth_scopes) if team.oauth_scopes
   end
 

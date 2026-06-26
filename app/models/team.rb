@@ -41,7 +41,7 @@ class Team < Namespace
   has_many :team_roles, dependent: :destroy
   # SELECT "team_roles".* FROM "team_roles" WHERE "team_roles"."team_id" = 9 ORDER BY "team_roles"."id" ASC LIMIT 1
   has_many :team_members, dependent: :destroy, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
-  has_many :member_histories, class_name: 'TeamMemberHistory', dependent: :destroy
+
 
   has_many :users, class_name: 'User', through: :team_members
   has_many :all_team_members, dependent: :destroy, foreign_key: 'team_id', class_name: 'TeamMember'
