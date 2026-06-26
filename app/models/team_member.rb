@@ -2,26 +2,26 @@
 #
 # Table name: members(Team members)
 #
-#  id             :integer          not null, primary key
-#  active         :boolean          default(TRUE)
-#  auth_source    :integer          default(0)
-#  block_message  :string(191)
-#  block_status   :string
-#  expired_at     :datetime
-#  insert_type    :integer          default(0), not null
-#  intro          :text
-#  remark         :string(255)
-#  type           :string(191)
-#  created_at     :datetime
-#  updated_at     :datetime
-#  role_id        :integer          default(0)
-#  team_id        :integer
-#  user_id        :integer
+#  id            :integer          not null, primary key
+#  active        :boolean          default(TRUE)
+#  auth_source   :integer          default(0)
+#  block_message :string(191)
+#  block_status  :string
+#  expired_at    :datetime
+#  insert_type   :integer          default(0), not null
+#  intro         :text
+#  remark        :string(255)
+#  created_at    :datetime
+#  updated_at    :datetime
+#  role_id       :integer          default(0)
+#  team_id       :integer
+#  user_id       :integer
 #
 # Indexes
 #
 #  index_members_on_expired_at_and_auth_source  (expired_at,auth_source)
 #  index_members_on_team_id_and_role_id         (team_id,role_id)
+#  index_members_on_user_id                     (user_id)
 #
 
 class TeamMember < ActiveRecord::Base
