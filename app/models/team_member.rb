@@ -24,7 +24,7 @@
 #  index_members_on_team_id_and_role_id         (team_id,role_id)
 #
 
-class TeamMember < ApplicationRecord
+class TeamMember < ActiveRecord::Base
   self.table_name = 'members'
 
   enum :block_status, {
