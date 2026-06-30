@@ -3,27 +3,33 @@
 module TicketTree
   extend ActiveSupport::Concern
 
+  # Returns all descendant tickets as an AR relation.
   def descendants
     Ticket.where(id: descendant_ids)
   end
 
+  # Returns descendant ids via a single recursive CTE.
   def descendant_ids
-    return [] if id == parent_id
-
-    Ticket.connection.select_values(
-      Ticket.sanitize_sql_array([ <<~SQL.squish, id ])
-        WITH RECURSIVE descendants AS (
-          SELECT id FROM tickets WHERE parent_id = ?
-          UNION ALL
-          SELECT t.id FROM tickets t INNER JOIN descendants d ON t.parent_id = d.id
-        )
-        SELECT id FROM descendants
-      SQL
-    )
+    Ticket.connection.select_values(<<~SQL.squish)
+      WITH RECURSIVE cte AS (
+        SELECT id FROM tickets WHERE parent_id = #{id} AND id != #{id}
+        UNION ALL
+        SELECT t.id FROM tickets t JOIN cte ON t.parent_id = cte.id
+      )
+      SELECT id FROM cte
+    SQL
   end
 
+  # Counts descendants without loading them into Ruby.
   def descendant_size
-    Ticket.where(id: descendant_ids).size
+    Ticket.connection.select_value(<<~SQL.squish).to_i
+      WITH RECURSIVE cte AS (
+        SELECT id FROM tickets WHERE parent_id = #{id} AND id != #{id}
+        UNION ALL
+        SELECT t.id FROM tickets t JOIN cte ON t.parent_id = cte.id
+      )
+      SELECT COUNT(*) FROM cte
+    SQL
   end
 
   def children?
@@ -34,16 +40,19 @@ module TicketTree
     root_id.zero? ? self : root_ticket
   end
 
+  # Returns siblings (other tickets with the same parent).
+  # Returns nil when this ticket has no parent (root-level).
   def siblings
-    base = Ticket.where(parent_id:) if !parent_id.zero?
-    base = base&.where('id != ?', id) unless new_record?
-    base
+    return nil if parent_id.to_i.zero?
+
+    base = Ticket.where(parent_id:)
+    new_record? ? base : base.where.not(id:)
   end
 
+  # Max sort value among siblings; uses PG MAX aggregate instead of order+last.
   def sibling_max_sort
-    siblings&.order('sort asc')&.last&.sort.to_i
+    siblings&.maximum(:sort).to_i
   end
-
 
   def move_subtree(position = {})
     ActiveRecord::Base.transaction do
@@ -55,24 +64,25 @@ module TicketTree
       next_ticket   = tickets[position[:next_id].to_i]
 
       sibling_ref = pre_ticket || next_ticket
+
       if sibling_ref.present?
         if pre_ticket.present? && next_ticket.present? && pre_ticket.parent_id != next_ticket.parent_id
           return errors.add(:base, 'Reference tickets for the move belong to different parents')
         end
+
         new_parent_id = sibling_ref.parent_id
         new_root_id   = sibling_ref.root_id
         new_depth     = sibling_ref.depth
-        pre_sort      = pre_ticket.try(:sort).to_i
-        next_sort     = next_ticket.try(:sort).to_i
 
-        interval = pre_ticket.present? ? (pre_sort - next_sort) / 2 : -Ticket::DEFAULT_SORT
-
-        if interval.zero?
-          new_sort    = sibling_ref.sort + Ticket::DEFAULT_SORT
-          siblings_q  = team.tickets.where(parent_id: sibling_ref.parent_id)
-          _pre_siblings = siblings_q.where('sort >= ?', pre_sort).order('sort asc')
+        if pre_ticket.present? && next_ticket.present?
+          # Insert between two siblings: bisect the sort gap.
+          gap = (next_ticket.sort - pre_ticket.sort) / 2
+          new_sort = gap.zero? ? pre_ticket.sort + Ticket::DEFAULT_SORT : pre_ticket.sort + gap
+        elsif pre_ticket.present?
+          new_sort = pre_ticket.sort + Ticket::DEFAULT_SORT
         else
-          new_sort = sibling_ref.sort - interval
+          # Insert before next_ticket.
+          new_sort = next_ticket.sort - Ticket::DEFAULT_SORT
         end
       else
         new_parent_id = parent_ticket.id
@@ -81,17 +91,31 @@ module TicketTree
         new_sort      = Ticket::DEFAULT_SORT
       end
 
-      Ticket.where(id:).update_all(parent_id: new_parent_id, root_id: new_root_id, depth: new_depth, sort: new_sort)
+      Ticket.where(id:).update_all(
+        parent_id: new_parent_id,
+        root_id:   new_root_id,
+        depth:     new_depth,
+        sort:      new_sort
+      )
 
-      depth_interval  = new_depth - depth
-      resolved_root   = new_root_id.zero? ? id : new_root_id
-      desc_updates    = {}
-      desc_updates[:root_id] = resolved_root if root_id != resolved_root
+      depth_delta   = new_depth - depth
+      resolved_root = new_root_id.zero? ? id : new_root_id
+      root_changed  = root_id != resolved_root
+      depth_changed = depth_delta.nonzero?
 
-      if depth != new_depth
-        Ticket.where(id: descendant_ids).update_all([ '"root_id" = ?, "depth" = "depth" + (?)', resolved_root, depth_interval ])
-      elsif desc_updates.present?
-        Ticket.where(id: descendant_ids).update_all(desc_updates)
+      if depth_changed || root_changed
+        # Update the entire subtree in a single PG statement via CTE.
+        Ticket.connection.execute(<<~SQL.squish)
+          WITH RECURSIVE cte AS (
+            SELECT id FROM tickets WHERE parent_id = #{id} AND id != #{id}
+            UNION ALL
+            SELECT t.id FROM tickets t JOIN cte ON t.parent_id = cte.id
+          )
+          UPDATE tickets
+             SET root_id = #{resolved_root},
+                 depth   = tickets.depth + (#{depth_delta})
+           WHERE tickets.id IN (SELECT id FROM cte)
+        SQL
       end
 
       self.parent_id = new_parent_id
