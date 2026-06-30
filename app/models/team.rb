@@ -34,7 +34,6 @@
 #
 
 class Team < Namespace
-  include RecentlyVisitedResource
   class CreateUserError < StandardError; end
 
   attr_accessor :skip_destroy_notification

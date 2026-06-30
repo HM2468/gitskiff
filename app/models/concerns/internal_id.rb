@@ -16,7 +16,6 @@ module InternalId
 
     max_iid = self.repo.send(self.class.name.tableize).maximum(:iid)
     self.iid = max_iid.to_i + 1
-
     nil
   end
 end

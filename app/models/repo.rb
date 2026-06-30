@@ -84,7 +84,6 @@ class Repo < ActiveRecord::Base
   include PunditCan
   include RepoCounterCache
   include Bitfields
-  include RecentlyVisitedResource
 
   # Functional concern modules
   include RepoGitRepository
