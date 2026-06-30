@@ -69,7 +69,6 @@ class User < ActiveRecord::Base
   include PunditCan
   include User::Roles
   include User::TeamMembership
-  include User::RepoInteractions
   include User::PullRequestAccess
   include Avatarizable
 
@@ -387,6 +386,19 @@ class User < ActiveRecord::Base
         login = params[scope][:login] || params[scope][:email] || params[:username] || params[:email] rescue nil
         user.failed_attempts.to_i > 2 ? [ false, 'not_found_and_show_captcha' ] : [ false, 'not_found_in_database' ]
       end
+    end
+  end
+
+  def authorized_repos
+    repos.order('public ASC, parent_id ASC')
+  end
+
+  def all_admin_repos
+    @all_admin_repos ||= begin
+      team_ids = team_members.includes(:team_role).filter_map { |m| m.team if m.team_role.global_setting_repo? }
+      repo_ids = own_repos.pluck(:id)
+      repo_ids += Repo.where(team_id: team_ids).pluck('repos.id')
+      Repo.where(id: repo_ids.flatten.uniq)
     end
   end
 
