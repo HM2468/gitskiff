@@ -694,7 +694,7 @@ class Ticket < ActiveRecord::Base
     keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]
     Rails.cache.delete_multi(keys)
 
-    UserNotification.where(target_type: 'Ticket', target_id: id.to_s).delete_all
+    NotifyDelivery.joins(:notify_event).where(notify_events: { subject_type: 'Ticket', subject_id: id }).delete_all
   end
 
   # ---------------------------------------------------------------------------

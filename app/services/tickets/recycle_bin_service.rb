@@ -362,7 +362,7 @@ module Tickets
         author_id: current_user.id,
         team_id: @team.id
       )
-      UserNotification.where(target_type: 'Ticket', target_id: ticket.id)&.delete_all
+      NotifyDelivery.joins(:notify_event).where(notify_events: { subject_type: 'Ticket', subject_id: ticket.id }).delete_all
       ticket.related_tickets&.destroy_all
       ticket.related_ticket_tasks&.destroy_all
       ticket.related_pr_tasks&.destroy_all
