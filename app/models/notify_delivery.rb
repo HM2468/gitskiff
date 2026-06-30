@@ -9,6 +9,10 @@
 #  channel         :string           not null
 #  delivered_at    :datetime
 #  idempotency_key :string           not null
+#  inbox_direct    :boolean          default(FALSE), not null
+#  inbox_mention   :boolean          default(FALSE), not null
+#  inbox_muted     :boolean          default(FALSE), not null
+#  inbox_read      :boolean          default(FALSE), not null
 #  last_error      :text
 #  payload         :jsonb            not null
 #  recipient_type  :string
@@ -19,10 +23,13 @@
 #  updated_at      :datetime         not null
 #  notify_event_id :bigint(8)        not null
 #  recipient_id    :bigint(8)
+#  repo_id         :bigint(8)
 #  target_id       :bigint(8)
 #
 # Indexes
 #
+#  idx_nd_inbox                                                (recipient_id,inbox_mention,inbox_read,updated_at) WHERE ((channel)::text = 'database'::text)
+#  idx_nd_repo                                                 (recipient_id,repo_id,inbox_read) WHERE ((channel)::text = 'database'::text)
 #  index_notify_deliveries_on_channel                          (channel)
 #  index_notify_deliveries_on_idempotency_key                  (idempotency_key) UNIQUE
 #  index_notify_deliveries_on_notify_event_id                  (notify_event_id)
