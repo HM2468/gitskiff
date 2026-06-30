@@ -71,7 +71,6 @@ class User < ActiveRecord::Base
   include User::TeamMembership
   include User::RepoInteractions
   include User::PullRequestAccess
-  include User::Notifications
   include Avatarizable
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
@@ -117,7 +116,6 @@ class User < ActiveRecord::Base
   has_many :pull_requests,      dependent: :destroy,      foreign_key: :author_id
   has_many :events,             dependent: :delete_all,   foreign_key: :author_id, class_name: 'Event'
   has_many :user_notifications, dependent: :delete_all
-  has_many :user_notification_settings, dependent: :destroy
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'
   has_many :repos,             class_name: 'Repo', foreign_key: :creator_id
   has_many :forked_repos,      -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: :creator_id

@@ -25,8 +25,7 @@ module EventBus
         pref = find_preference
         return pref.enabled if pref
 
-        # Fall back to legacy bitmask settings
-        LegacyAdapter.channel_enabled?(@user, @event.event_key, @channel)
+        true
       end
 
       private
