@@ -69,8 +69,8 @@ class User < ActiveRecord::Base
   include PunditCan
   include User::Roles
   include User::TeamMembership
-  include User::PullRequestAccess
   include Avatarizable
+  include AASM
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
          :recoverable, :rememberable, :trackable, :validatable, :registerable, :confirmable, :timeoutable
@@ -176,8 +176,6 @@ class User < ActiveRecord::Base
   delegate :team, :formatted_oauth_scopes, :role_type, :sign_up_ip, :sign_up_area,
            to: :user_info, allow_nil: true
   alias_method :personal_oauth_scopes, :formatted_oauth_scopes
-
-  include AASM
 
   aasm column: :state, whiny_transitions: false do
     state :active, initial: true
@@ -388,6 +386,23 @@ class User < ActiveRecord::Base
       end
     end
   end
+
+  def cared_pull_requests
+    PullRequest.cared(self)
+  end
+
+  def can_change_pr_target_branch?(pull_request)
+    !pull_request.merged? && can?(:modify_pull_request, pull_request)
+  end
+
+  def can_change_pr_assigner?(pull_request)
+    (pull_request.default_none_reviewer? || can?(:modify_pull_request, pull_request.repo)) && !pull_request.merged?
+  end
+
+  def can_change_pr_assigner_for_new?(repo, branch)
+    @can_change_pr_assigner_for_new ||= repo.default_rule_reviewers(branch).none?
+  end
+
 
   def authorized_repos
     repos.order('public ASC, parent_id ASC')

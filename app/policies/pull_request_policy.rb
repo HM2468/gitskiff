@@ -52,15 +52,6 @@ class PullRequestPolicy < ApplicationPolicy
   end
   alias :modify_pull_request! :update!
 
-  # def destroy!
-  #   if @repo.present?
-  #     RepoPolicy.new(@user, @repo).read_pull_request!&& pull_request_author?
-  #   else
-  #     false
-  #   end
-  # end
-  # alias :delete_pull_request! :destroy!
-
   def merge!
     # FEAT feat-add-protection-rules
     target_protected_branch = @pull_request.target_repo.fetch_protected_branch_by_name(@pull_request.target_branch)
