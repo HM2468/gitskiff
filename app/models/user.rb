@@ -46,7 +46,6 @@
 #  updated_at             :datetime
 #  default_team_id        :integer          default(0)
 #  domain_id              :integer          default(1)
-#  inviter_id             :integer          default(0)
 #
 # Indexes
 #
@@ -136,8 +135,6 @@ class User < ActiveRecord::Base
   has_many :import_records,    foreign_key: :operator_id, class_name: 'ImportRecord', dependent: :delete_all
   has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
-
-  belongs_to :inviter, class_name: 'User', foreign_key: :inviter_id, optional: true
 
   # Validations
   before_validation do
@@ -361,10 +358,6 @@ class User < ActiveRecord::Base
       user || find_by(name: identifier)
     end
 
-    def find_by_inviter(invite)
-      find_by_username(invite)
-    end
-
     def user_devise_authenticate(user, params, request, opts = {}, &block)
       return [ false, 'not_found_in_database' ] unless user
 
@@ -535,10 +528,6 @@ class User < ActiveRecord::Base
 
   def limited?
     created_at > 3.months.ago
-  end
-
-  def invited_users
-    User.where(inviter_id: id)
   end
 
   alias_method :blocked_user?, :blocked?

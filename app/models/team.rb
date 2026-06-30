@@ -150,14 +150,12 @@ class Team < Namespace
 
   def create_user(user_params, team_role_id, from_register = false)
     user_params[:team_id] = self.id
-    user_params[:inviter_id] ||= self.owner_id
     user_params = user_params.merge(force_random_password: true) unless from_register
 
     user = User.new(user_params, as: :admin)
     Team.transaction do
       user.skip_confirmation_notification!
       if user.save
-        user.update(inviter_id: user.id) if from_register
         self.update(email: user.email)
 
         user.confirm
