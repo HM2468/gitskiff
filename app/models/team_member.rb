@@ -73,15 +73,6 @@ class TeamMember < ActiveRecord::Base
   end
 
   after_commit on: :create do
-    if team.team_info.message_content.present?
-      message_params = {
-        from_user_id: team.owner_id,
-        to_user_id: user_id,
-        message_type: 'direct',
-        content: team.team_info.message_content.html_safe
-      }
-      UserMessage.create(message_params)
-    end
     Notify.delay.team_quick_start(self)
   end
 

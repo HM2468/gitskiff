@@ -302,14 +302,6 @@ module Repos
     end
 
     def notifying_users(target_user, destination)
-      target_user = User.find_by(id: target_user) if target_user.is_a?(Integer)
-      message_params = {
-        from_user_id: current_user.id,
-        to_user_id: target_user.id,
-        message_type: 'team_invitation',
-        content: notification_message(target_user, destination, 'no_confirm', inviter: current_user.name).html_safe
-      }
-      UserMessage.create(message_params)
     end
   end
 end

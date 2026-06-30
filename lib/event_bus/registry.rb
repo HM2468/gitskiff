@@ -186,6 +186,14 @@ module EventBus
         serializer: "EventBus::Serializers::CiPipeline",
         default_channels: %w[database webhook],
         configurable: true
+      },
+      "system.notice" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemNotice",
+        serializer:       "EventBus::Serializers::SystemNotice",
+        default_channels: %w[database],
+        configurable:     false
       }
     }.freeze
 

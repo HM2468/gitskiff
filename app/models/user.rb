@@ -103,11 +103,6 @@ class User < ActiveRecord::Base
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
-  has_many :received_messages,  -> { where('user_id = to_user_id') }, class_name: 'UserMessage', foreign_key: :user_id, dependent: :delete_all
-  has_many :user_messages,      foreign_key: :to_user_id,   dependent: :delete_all
-  has_many :from_user_messages, class_name: 'UserMessage',  foreign_key: :from_user_id, dependent: :delete_all
-  has_many :message_sessions,   dependent: :delete_all
-  has_many :contact_sessions,   class_name: 'MessageSession', foreign_key: :contact_id, dependent: :delete_all
   has_many :views,              foreign_key: :creator_id, dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
