@@ -53,6 +53,10 @@ class NotifyDelivery < ActiveRecord::Base
     status == "delivered"
   end
 
+  def processing!
+    update!(status: :processing)
+  end
+
   def mark_failed!(error)
     update!(
       status: :failed,

@@ -54,7 +54,9 @@ module Gitskiff
       Rails.autoloaders.main.inflector.inflect(
         'ip'            => 'IP',
         'gitskiff_html' => 'GitskiffHTML',
-        'infra'         => 'Service'
+        'infra'         => 'Service',
+        'ding_talk'     => 'DingTalk',
+        'wechat_work'   => 'WechatWork'
       )
     end
 

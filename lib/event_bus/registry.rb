@@ -1,0 +1,214 @@
+# frozen_string_literal: true
+
+module EventBus
+  class Registry
+    EVENTS = {
+      "ticket.created" => {
+        category: "ticket",
+        subject_class: "Ticket",
+        resolver: "EventBus::Recipients::TicketCreated",
+        serializer: "EventBus::Serializers::Ticket",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "ticket.assigned" => {
+        category: "ticket",
+        subject_class: "Ticket",
+        resolver: "EventBus::Recipients::TicketAssigned",
+        serializer: "EventBus::Serializers::Ticket",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "ticket.state_changed" => {
+        category: "ticket",
+        subject_class: "Ticket",
+        resolver: "EventBus::Recipients::TicketStatChanged",
+        serializer: "EventBus::Serializers::Ticket",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "ticket.collaborator_added" => {
+        category: "ticket",
+        subject_class: "Ticket",
+        resolver: "EventBus::Recipients::TicketCollaboratorAdded",
+        serializer: "EventBus::Serializers::Ticket",
+        default_channels: %w[database],
+        configurable: true
+      },
+      "ticket.bulk_updated" => {
+        category: "ticket",
+        subject_class: "Ticket",
+        resolver: "EventBus::Recipients::TicketBulkUpdated",
+        serializer: "EventBus::Serializers::Ticket",
+        default_channels: %w[database],
+        configurable: true
+      },
+      "note.created" => {
+        category: "note",
+        subject_class: "Note",
+        resolver: "EventBus::Recipients::NoteCreated",
+        serializer: "EventBus::Serializers::Note",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "pull_request.created" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestCreated",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email webhook],
+        configurable: true
+      },
+      "pull_request.reopened" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestReopened",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email webhook],
+        configurable: true
+      },
+      "pull_request.closed" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestClosed",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email webhook],
+        configurable: true
+      },
+      "pull_request.merged" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestMerged",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email webhook],
+        configurable: true
+      },
+      "pull_request.assigned" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestAssigned",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "pull_request.review_requested" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestReviewRequested",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "pull_request.recheck_requested" => {
+        category: "pull_request",
+        subject_class: "PullRequest",
+        resolver: "EventBus::Recipients::PullRequestRecheckRequested",
+        serializer: "EventBus::Serializers::PullRequest",
+        default_channels: %w[database],
+        configurable: true
+      },
+      "repo.push" => {
+        category: "repo",
+        subject_class: "Event",
+        resolver: "EventBus::Recipients::RepoPush",
+        serializer: "EventBus::Serializers::RepoPush",
+        default_channels: %w[webhook],
+        configurable: true
+      },
+      "repo.release_created" => {
+        category: "repo",
+        subject_class: "Release",
+        resolver: "EventBus::Recipients::RepoReleaseCreated",
+        serializer: "EventBus::Serializers::RepoRelease",
+        default_channels: %w[database webhook],
+        configurable: true
+      },
+      "wiki.document_mentioned" => {
+        category: "wiki",
+        subject_class: "WikiNode",
+        resolver: "EventBus::Recipients::WikiDocumentMentioned",
+        serializer: "EventBus::Serializers::WikiDocument",
+        default_channels: %w[database],
+        configurable: true
+      },
+      "team.member_changed" => {
+        category: "team",
+        subject_class: "TeamMember",
+        resolver: "EventBus::Recipients::TeamMemberChanged",
+        serializer: "EventBus::Serializers::TeamMember",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "team.member_added" => {
+        category: "team",
+        subject_class: "TeamMember",
+        resolver: "EventBus::Recipients::TeamMemberAdded",
+        serializer: "EventBus::Serializers::TeamMember",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "team.member_removed" => {
+        category: "team",
+        subject_class: "TeamMember",
+        resolver: "EventBus::Recipients::TeamMemberRemoved",
+        serializer: "EventBus::Serializers::TeamMember",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "team.member_role_changed" => {
+        category: "team",
+        subject_class: "TeamMember",
+        resolver: "EventBus::Recipients::TeamMemberRoleChanged",
+        serializer: "EventBus::Serializers::TeamMember",
+        default_channels: %w[database email],
+        configurable: true
+      },
+      "system.ssh_key_added" => {
+        category: "system",
+        subject_class: "Key",
+        resolver: "EventBus::Recipients::SystemSshKeyAdded",
+        serializer: "EventBus::Serializers::SystemSshKey",
+        default_channels: %w[email],
+        configurable: false
+      },
+      "ci.pipeline_succeeded" => {
+        category: "ci",
+        subject_class: "CheckRun",
+        resolver: "EventBus::Recipients::CiPipelineSucceeded",
+        serializer: "EventBus::Serializers::CiPipeline",
+        default_channels: %w[database webhook],
+        configurable: true
+      },
+      "ci.pipeline_failed" => {
+        category: "ci",
+        subject_class: "CheckRun",
+        resolver: "EventBus::Recipients::CiPipelineFailed",
+        serializer: "EventBus::Serializers::CiPipeline",
+        default_channels: %w[database webhook],
+        configurable: true
+      }
+    }.freeze
+
+    UnknownEventError = Class.new(StandardError)
+
+    def self.fetch!(event_key)
+      EVENTS.fetch(event_key) { raise UnknownEventError, "Unknown event: #{event_key}" }
+    end
+
+    def self.fetch(event_key)
+      EVENTS[event_key]
+    end
+
+    def self.all_keys
+      EVENTS.keys
+    end
+
+    def self.keys_for_category(category)
+      EVENTS.select { |_, v| v[:category] == category }.keys
+    end
+
+    def self.default_channels_for(event_key)
+      fetch!(event_key)[:default_channels]
+    end
+  end
+end
