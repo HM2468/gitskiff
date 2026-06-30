@@ -242,10 +242,6 @@ class Namespace < ActiveRecord::Base
     in_team?
   end
 
-  def can_create_repo?
-    true
-  end
-
   def web_url
     [ Gitskiff.config.gitskiff.url, to_param ].join('/')
   end

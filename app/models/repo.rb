@@ -216,7 +216,6 @@ class Repo < ActiveRecord::Base
             }, length: { maximum: 191 },
             if: -> { import_url_changed? }
 
-  validate :check_limit, :repo_path_validate, on: :create
   validate :repo_path_validate, if: -> { path_changed? }
   validate :repo_path_new_validate, if: -> { path_new_changed? }
   validate :filter_repo_path
@@ -599,19 +598,6 @@ class Repo < ActiveRecord::Base
 
   def check_empty_repo
     self.errors.add(:base, 'An empty repository cannot be made public') if repository.empty?
-  end
-
-  def check_limit
-    unless namespace.can_create_repo?
-      i18n_text = if namespace.type == 'Team' || namespace.in_team?
-                    'team'
-                  else
-                    'personal'
-                  end
-      errors[:count_limit] << "You have reached the #{i18n_text} plan limit of #{namespace.repo_count_quota} repositories"
-    end
-  rescue
-    errors[:base] << 'Could not verify repository quota. Please contact your administrator.'
   end
 
   def repo_path_validate
