@@ -95,10 +95,10 @@ class OauthAccessToken < Doorkeeper::AccessToken
   def on_access_token_commit
     return unless personal_access_token?
     if transaction_include_any_action?([ :create ])
-      Notify.delay.access_token_new(user, description, I18n.locale)
+      Dispatcher::Mailer.access_token_new(user, description, I18n.locale).deliver_later
     elsif transaction_include_any_action?([ :update ])
-      Notify.delay.access_token_regenerate(user, description, I18n.locale) if previous_changes.has_key?(:token)
-      Notify.delay.access_token_edit(user, description, I18n.locale) if previous_changes.has_key?(:scopes)
+      Dispatcher::Mailer.access_token_regenerate(user, description, I18n.locale).deliver_later if previous_changes.has_key?(:token)
+      Dispatcher::Mailer.access_token_edit(user, description, I18n.locale).deliver_later if previous_changes.has_key?(:scopes)
     end
   end
 

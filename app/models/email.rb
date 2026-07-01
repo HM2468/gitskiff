@@ -35,7 +35,6 @@ class Email < ActiveRecord::Base
   VIRTUAL_LEGACY = [].freeze.freeze
   INIT_EMAIL_SCOPE_VALUE = SCOPE.values.sum { |item| item[:value] } - SCOPE[:is_public][:value]
 
-  attr_accessor :send_user_quick_start_email
 
   default_value_for :state, :unconfirmed
 
@@ -45,7 +44,7 @@ class Email < ActiveRecord::Base
 
   belongs_to :user, inverse_of: :emails
 
-  after_commit   :send_user_quick_start, :send_email_notify, :update_invalid_gpg_signatures
+  after_commit   :send_email_notify, :update_invalid_gpg_signatures
   before_destroy :safe_destroy
   before_update  :ensure_persistent_scope, :replace_user_virtual_email
   after_update   :sync_confirmed_user
@@ -181,17 +180,13 @@ class Email < ActiveRecord::Base
       self.confirmation_sent_at = Time.now
     end
 
-    def send_user_quick_start
-      Notify.delay.user_quick_start(user.name, email,  :en) if self.send_user_quick_start_email && (confirmed? || used?)
-    end
-
     def send_email_notify
       if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
-        Notify.delay.multi_email(user, self, :binding_email)
+        Dispatcher::Mailer.multi_email(user, self, :binding_email).deliver_later
       elsif previous_changes.keys.include?('confirmed_at')
-        Notify.delay.multi_email(user, self, :bound_email)
+        Dispatcher::Mailer.multi_email(user, self, :bound_email).deliver_later
       elsif destroyed? && confirmed?
-        Notify.delay.multi_email(user, self, :unbound_email)
+        Dispatcher::Mailer.multi_email(user, self, :unbound_email).deliver_later
       end
     end
 

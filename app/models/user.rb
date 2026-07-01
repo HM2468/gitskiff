@@ -940,7 +940,7 @@ class User < ActiveRecord::Base
     elsif transaction_include_any_action?([ :update ])
       if prev_changes.key?('encrypted_password')
         extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
-        Notify.delay.reset_password(name, extra_email)
+        Dispatcher::Mailer.reset_password(name, extra_email).deliver_later
       end
     end
   end

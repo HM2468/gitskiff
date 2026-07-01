@@ -553,7 +553,7 @@ class Repo < ActiveRecord::Base
 
   def send_move_instructions
     [ owner ].compact.each do |user|
-      Notify.delay.repo_was_moved(user.id)
+      Dispatcher::Mailer.repo_was_moved(user.id).deliver_later
     end
   end
 

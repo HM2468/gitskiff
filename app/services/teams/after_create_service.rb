@@ -14,7 +14,7 @@ class Teams::AfterCreateService < Service::Base
   end
 
   def call
-    Notify.delay.new_team(team)
+    Dispatcher::Mailer.new_team(team).deliver_later
     create_default_labels
     create_demo_wiki
     Teams::SetupDefaultsService.new(team).call

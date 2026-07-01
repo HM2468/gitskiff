@@ -226,7 +226,7 @@ class Namespace < ActiveRecord::Base
   def send_update_instructions
     receive_ids = namespace_repos.pluck(:creator_id).uniq
     receive_ids.each do |receive_id|
-      Notify.delay.namespace_path_was_changed(receive_id, self.id)
+      Dispatcher::Mailer.namespace_path_was_changed(receive_id, self.id).deliver_later
     end
   end
 
@@ -339,7 +339,7 @@ class Namespace < ActiveRecord::Base
   def on_namespace_commit
     prev_changes = previous_changes
     if transaction_include_any_action?([ :destroy ])
-      Notify.delay.team_destroy(self) if is_a?(Team) && !skip_destroy_notification
+      Dispatcher::Mailer.team_destroy(self).deliver_later if is_a?(Team) && !skip_destroy_notification
     end
 
     record_path_history_async(prev_changes)

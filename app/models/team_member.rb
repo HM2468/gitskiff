@@ -72,10 +72,6 @@ class TeamMember < ActiveRecord::Base
       actor: update_by.try(:id), act: :remove, recipient: user_id)
   end
 
-  after_commit on: :create do
-    Notify.delay.team_quick_start(self)
-  end
-
   def block
     update_column(:active, false)
   end

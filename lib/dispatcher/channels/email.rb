@@ -4,15 +4,13 @@ module Dispatcher
   module Channels
     class Email
       MAILER_METHOD_MAP = {
-        "system.ssh_key_added"          => :new_ssh_key_email,
-        "note.created"                  => :note_new,
-        "pull_request.created"          => :pull_request_new,
-        "pull_request.assigned"         => :pull_request_assigned,
-        "pull_request.review_requested" => :pull_request_review_requested,
-        "pull_request.merged"           => :pull_request_merged,
-        "pull_request.closed"           => :pull_request_closed,
-        "ticket.created"                => :ticket_new,
-        "ticket.assigned"               => :ticket_assigned
+        "system.ssh_key_added"  => :new_ssh_key_email,
+        "note.created"          => :note_new,
+        "pull_request.created"  => :pull_request_new,
+        "pull_request.merged"   => :pull_request_merge,
+        "pull_request.closed"   => :pull_request_close,
+        "ticket.created"        => :ticket_new,
+        "ticket.assigned"       => :ticket_assign
       }.freeze
 
       def initialize(delivery)
@@ -23,7 +21,7 @@ module Dispatcher
         method_name = MAILER_METHOD_MAP[delivery.notify_event.event_key]
         return unless method_name
 
-        NotifyMailer.with(
+        Dispatcher::Mailer.with(
           recipient: delivery.recipient,
           event:     delivery.notify_event,
           payload:   delivery.payload
