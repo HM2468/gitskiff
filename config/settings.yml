@@ -98,16 +98,6 @@ development: &development
     repo:
       personal_namespace: true
 
-  # UMS service feature toggles (stored in DB previously, now in config)
-  ums_service_settings:
-    send_ums: 0
-    send_webhook: 0
-    supported_hooks: []
-    checkrun_repo_ids: []
-    hook_log_from_ums: []
-    hook_test_send_from_ums: []
-    msg_bus_enable: 0
-
   # SSRF rules (list of blocked CIDR/IP ranges)
   ssrf_rules_setting: []
 
