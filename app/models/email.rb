@@ -24,17 +24,17 @@ class Email < ActiveRecord::Base
   enum :state, { unconfirmed: 0, confirmed: 1, used: 2, replace_primary_email: 3 }
 
   SCOPE = {
-    primary:   { value: 0x1,     multi: false },
-    committed: { value: 0x2,     multi: false },
-    secure:    { value: 0x4,     multi: true  },
-    notified:  { value: 0x8,     multi: true  },
-    is_public: { value: 0x10,    multi: false }
-  }
+    primary:   { value: 0x1,  multi: false },
+    committed: { value: 0x2,  multi: false },
+    secure:    { value: 0x4,  multi: true  },
+    notified:  { value: 0x8,  multi: true  },
+    is_public: { value: 0x10, multi: false }
+  }.freeze
 
-  VIRTUAL = '@user.noreply.gitskiff.com'.freeze
-  VIRTUAL_LEGACY = [].freeze.freeze
-  INIT_EMAIL_SCOPE_VALUE = SCOPE.values.sum { |item| item[:value] } - SCOPE[:is_public][:value]
-
+  VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
+  VIRTUAL_LEGACY   = [].freeze.freeze
+  ACTIVE_STATES    = [ states[:confirmed], states[:used] ].freeze
+  INIT_EMAIL_SCOPE_VALUE = SCOPE.values.sum { |s| s[:value] } - SCOPE[:is_public][:value]
 
   default_value_for :state, :unconfirmed
 
@@ -51,10 +51,39 @@ class Email < ActiveRecord::Base
   before_create  :init_necessary_attributes_value
   after_create   :add_today_count
 
-  scope :whole, -> { unscope(where: :state).where(state: states.values) }
-  scope :today_created, -> { where(created_at: Time.now.all_day) }
-  scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: 1) }
-  default_scope { where(state: [ states[:confirmed], states[:used] ]) }
+  scope :whole,          -> { unscope(where: :state).where(state: states.values) }
+  scope :today_created,  -> { where(created_at: Time.now.all_day) }
+  scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:confirmed]) }
+  default_scope { where(state: ACTIVE_STATES) }
+
+  SCOPE.each do |key, cfg|
+    scope key, -> { where("scope & #{cfg[:value]} = #{cfg[:value]}") }
+
+    define_method :"#{key}?" do
+      scope & cfg[:value] == cfg[:value]
+    end
+
+    define_method :"toggle_#{key}" do |bool|
+      bit = cfg[:value]
+      self.scope = if bool
+        key == :primary ? (scope | bit | SCOPE[:secure][:value] | SCOPE[:notified][:value]) : (scope | bit)
+      else
+        key == :primary ? (scope & ~bit & ~SCOPE[:secure][:value] & ~SCOPE[:notified][:value]) : (scope & ~bit)
+      end
+    end
+
+    define_method :"open_#{key}" do
+      return true if send(:"#{key}?")
+      send(:"toggle_#{key}", true)
+      update_attribute(:scope, scope)
+    end
+
+    define_method :"close_#{key}!" do
+      return true unless send(:"#{key}?")
+      send(:"toggle_#{key}", false)
+      update_column(:scope, scope)
+    end
+  end
 
   def initialize(*args, &block)
     @skip_send_confirmation_email = false
@@ -62,56 +91,48 @@ class Email < ActiveRecord::Base
   end
 
   def self.find_active_by_email(email)
-    find_by(state: [ 1, 2 ], email:)
+    find_by(state: ACTIVE_STATES, email:)
   end
 
   def self.display_email(email)
     return email if email.blank?
 
     prefix, suffix = email.split('@')
-    prefix_size = prefix.size > 4 ? 4 : prefix.size - 1
-
-    new_prefix = prefix[0, prefix_size] + '*' * (prefix.size - prefix_size)
-    new_suffix = suffix.present? ? "@#{suffix}" : ''
-
-    "#{new_prefix}#{new_suffix}"
-  end
-
-  SCOPE.each do |key, value|
-    scope key, -> { where("scope & #{value[:value]} = #{value[:value]}") }
-
-    define_method "#{key}?" do
-      scope & value[:value] == value[:value]
-    end
-
-    define_method "toggle_#{key}" do |bool|
-      self.scope = if bool
-        key == :primary ? (self.scope | value[:value] | SCOPE[:secure][:value] | SCOPE[:notified][:value]) : (self.scope | value[:value])
-                   else
-        key == :primary ? (self.scope & ~value[:value] & ~SCOPE[:secure][:value] & ~SCOPE[:notified][:value]) : (self.scope & ~value[:value])
-                   end
-    end
-
-    define_method "open_#{key}" do
-      return true if send("#{key}?")
-      send("toggle_#{key}", true)
-      update_attribute(:scope, self.scope)
-    end
-
-    # skip callback
-    define_method "close_#{key}!" do
-      return true if !send("#{key}?")
-      send("toggle_#{key}", false)
-      update_column(:scope, self.scope)
-    end
+    keep = [ prefix.size - 1, 4 ].min
+    "#{prefix[0, keep]}#{'*' * (prefix.size - keep)}@#{suffix}"
   end
 
   def resend_email
     if self.class.unscoped.confirmed_email(email).exists?
       errors.add(:email, 'This email is already linked')
     else
+      @skip_send_confirmation_email = false
       update_attribute(:confirmation_sent_at, Time.now)
     end
+  end
+
+  def confirm!
+    self.class.transaction do
+      is_replacing_primary = replace_primary_email?
+      update!(state: :confirmed, confirmed_at: Time.now.utc, confirmation_token: nil)
+
+      if is_replacing_primary
+        old_primary = user.primary_email
+        toggle_primary(true)
+        toggle_committed(true) if old_primary&.committed?
+        toggle_is_public(true) if old_primary&.is_public?
+        save!
+        old_primary&.reload&.destroy!
+      end
+    end
+    true
+  rescue => ex
+    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}"
+    false
+  end
+
+  def skip_send_confirmation_email(bool)
+    @skip_send_confirmation_email = !!bool
   end
 
   def add_today_count
@@ -124,29 +145,6 @@ class Email < ActiveRecord::Base
 
   def redis_key
     "email:send_count:#{email}:#{Date.today}"
-  end
-
-  def confirm!
-    self.class.transaction do
-      replace_primary_email = replace_primary_email?
-      update!(state: :confirmed, confirmed_at: Time.now.utc, confirmation_token: nil)
-      if replace_primary_email
-        old_primary_email = user.primary_email
-        self.toggle_primary(true)
-        self.toggle_committed(true) if old_primary_email.committed?
-        self.toggle_public(true) if old_primary_email.is_public?
-        self.save!
-        old_primary_email.reload.destroy!
-      end
-    end
-    true
-  rescue => ex
-    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}"
-    false
-  end
-
-  def skip_send_confirmation_email(bool)
-    @skip_send_confirmation_email = !!bool
   end
 
   private
@@ -169,31 +167,30 @@ class Email < ActiveRecord::Base
   end
 
   def attributes_valid
-    errors.add(:base, 'Cannot modify sensitive properties') if user_id_changed? || email_changed?
-    errors.add(:state, 'This email has not been confirmed and bound') if unconfirmed?
+    errors.add(:base,  'Cannot modify sensitive properties') if user_id_changed? || email_changed?
+    # Prevent manually rolling an email back to unconfirmed via update
+    errors.add(:state, 'Cannot revert a confirmed email to unconfirmed') if state_changed? && unconfirmed?
   end
 
   def init_necessary_attributes_value
     return if confirmed?
 
     email.downcase!
-    self.confirmation_token = SecureRandom.urlsafe_base64
-    self.confirmation_sent_at = Time.now
+    self.confirmation_token    = SecureRandom.urlsafe_base64
+    self.confirmation_sent_at  = Time.now
   end
 
   def send_email_notify
-    action = if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
-                "binding_email"
-              elsif previous_changes.keys.include?('confirmed_at')
-                "bound_email"
-              elsif destroyed? && confirmed?
-                "unbound_email"
-              end
+    action = derive_notify_action
     return unless action
 
+    # When destroyed, the association may be unloaded; reload via id to be safe
+    owner = destroyed? ? User.find_by(id: user_id) : user
+    return unless owner
+
     addresses = case action
-                when "binding_email" then [self.email]
-                when "bound_email", "unbound_email" then [self.email, user.email].uniq
+                when "binding_email"              then [email]
+                when "bound_email", "unbound_email" then [email, owner.email].uniq
                 end
 
     EventBus.publish(
@@ -201,34 +198,44 @@ class Email < ActiveRecord::Base
       actor:    nil,
       subject:  nil,
       metadata: {
-        "user_id"         => user.id,
-        "email_id"        => self.id,
+        "user_id"         => owner.id,
+        "email_id"        => id,
         "action"          => action,
         "email_addresses" => addresses
       }
     )
   end
 
+  def derive_notify_action
+    if previous_changes.key?("confirmation_sent_at") && !confirmed? && !@skip_send_confirmation_email
+      "binding_email"
+    elsif previous_changes.key?("confirmed_at")
+      "bound_email"
+    elsif destroyed? && confirmed?
+      "unbound_email"
+    end
+  end
+
   def ensure_persistent_scope
     return unless scope_changed?
-    raise ActiveRecord::Rollback if !confirmed? && !used? && !user.is_virtual_email?
+    raise ActiveRecord::Rollback unless confirmed? || used? || user.is_virtual_email?
 
-    if primary? && user.primary_email && user.primary_email.id != id
+    if primary? && (current_primary = user.primary_email) && current_primary.id != id
       user.update_column(:email, email)
-      user.primary_email.close_primary!
+      current_primary.close_primary!
     end
 
-    if committed? && user.committed_email && user.committed_email.id != id
-      user.committed_email.close_committed!
+    if committed? && (current_committed = user.committed_email) && current_committed.id != id
+      current_committed.close_committed!
     end
 
-    if public? && user.is_public_email && user.is_public_email.id != id
-      user.is_public_email.close_public!
+    if is_public? && (current_public = user.is_public_email) && current_public.id != id
+      current_public.close_is_public!
     end
   end
 
   def sync_confirmed_user
-    user.update_column(:confirmed_at, confirmed_at) if confirmed_at_changed? && !user.confirmed_at?
+    user.update_column(:confirmed_at, confirmed_at) if confirmed_at_changed? && !user.confirmed_at
   end
 
   def safe_destroy
@@ -239,7 +246,7 @@ class Email < ActiveRecord::Base
   end
 
   def update_invalid_gpg_signatures
-    user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && confirmed?
+    user.update_invalid_gpg_signatures if previous_changes.key?("confirmed_at") && confirmed?
   end
 
   def replace_user_virtual_email
