@@ -51,5 +51,4 @@ class DeployKey < Key
   def first_repo
     @first_repo ||= repos.limit(1).to_a.first
   end
-
 end

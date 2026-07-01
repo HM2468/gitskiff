@@ -3,13 +3,13 @@
 module Dispatcher
   class Router
     CHANNELS = {
-      "database"    => "Dispatcher::Channels::Database",
-      "email"       => "Dispatcher::Channels::Email",
-      "webhook"     => "Dispatcher::Channels::Webhook",
-      "feishu"      => "Dispatcher::Channels::Feishu",
-      "slack"       => "Dispatcher::Channels::Slack",
-      "wechat_work" => "Dispatcher::Channels::WechatWork",
-      "dingtalk"    => "Dispatcher::Channels::DingTalk"
+      'database'    => 'Dispatcher::Channels::Database',
+      'email'       => 'Dispatcher::Channels::Email',
+      'webhook'     => 'Dispatcher::Channels::Webhook',
+      'feishu'      => 'Dispatcher::Channels::Feishu',
+      'slack'       => 'Dispatcher::Channels::Slack',
+      'wechat_work' => 'Dispatcher::Channels::WechatWork',
+      'dingtalk'    => 'Dispatcher::Channels::DingTalk'
     }.freeze
 
     UnknownChannelError = Class.new(StandardError)

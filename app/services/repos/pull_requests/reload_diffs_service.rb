@@ -101,7 +101,7 @@ module Repos
 
       def fire_webhook(branch_type)
         action_desc = branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR ? 'target_branch_changed' : branch_type
-        EventBus.publish("pull_request.push_code", actor: @pull_request.updated_by, subject: @pull_request, team: @pull_request.team)
+        EventBus.publish('pull_request.push_code', actor: @pull_request.updated_by, subject: @pull_request, team: @pull_request.team)
       end
     end
   end

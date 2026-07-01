@@ -67,9 +67,9 @@ class Email < ActiveRecord::Base
       bit = cfg[:value]
       self.scope = if bool
         key == :primary ? (scope | bit | SCOPE[:secure][:value] | SCOPE[:notified][:value]) : (scope | bit)
-      else
+                   else
         key == :primary ? (scope & ~bit & ~SCOPE[:secure][:value] & ~SCOPE[:notified][:value]) : (scope & ~bit)
-      end
+                   end
     end
 
     define_method :"open_#{key}" do
@@ -189,30 +189,30 @@ class Email < ActiveRecord::Base
     return unless owner
 
     addresses = case action
-                when "binding_email"              then [email]
-                when "bound_email", "unbound_email" then [email, owner.email].uniq
+                when 'binding_email'              then [ email ]
+                when 'bound_email', 'unbound_email' then [ email, owner.email ].uniq
                 end
 
     EventBus.publish(
-      "system.email_binding",
+      'system.email_binding',
       actor:    nil,
       subject:  nil,
       metadata: {
-        "user_id"         => owner.id,
-        "email_id"        => id,
-        "action"          => action,
-        "email_addresses" => addresses
+        'user_id'         => owner.id,
+        'email_id'        => id,
+        'action'          => action,
+        'email_addresses' => addresses
       }
     )
   end
 
   def derive_notify_action
-    if previous_changes.key?("confirmation_sent_at") && !confirmed? && !@skip_send_confirmation_email
-      "binding_email"
-    elsif previous_changes.key?("confirmed_at")
-      "bound_email"
+    if previous_changes.key?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
+      'binding_email'
+    elsif previous_changes.key?('confirmed_at')
+      'bound_email'
     elsif destroyed? && confirmed?
-      "unbound_email"
+      'unbound_email'
     end
   end
 
@@ -246,7 +246,7 @@ class Email < ActiveRecord::Base
   end
 
   def update_invalid_gpg_signatures
-    user.update_invalid_gpg_signatures if previous_changes.key?("confirmed_at") && confirmed?
+    user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && confirmed?
   end
 
   def replace_user_virtual_email

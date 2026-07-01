@@ -4,7 +4,7 @@ module EventBus
   module Recipients
     class TeamMemberChanged < Base
       def call
-        member_user_id = event.metadata["member_user_id"]
+        member_user_id = event.metadata['member_user_id']
         return [] unless member_user_id
 
         user = User.find_by(id: member_user_id)

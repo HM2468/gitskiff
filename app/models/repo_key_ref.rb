@@ -23,5 +23,4 @@ class RepoKeyRef < ActiveRecord::Base
   validates :deploy_key_id, uniqueness: { scope: [ :repo_id ], message: 'Already exists in the repository' }
 
   validates :repo_id, presence: true
-
 end

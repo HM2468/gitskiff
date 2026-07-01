@@ -138,7 +138,7 @@ class PrReviewer < ActiveRecord::Base
       :pull_request, action: :check_pass,
       actor: user_id, target_id: pull_request_id, target_user_id: user_id
     )
-    EventBus.publish("pull_request.review_passed", actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
+    EventBus.publish('pull_request.review_passed', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
   end
 
   def after_reject
@@ -159,9 +159,9 @@ class PrReviewer < ActiveRecord::Base
     PullRequest.expire_pr_ids_set_cache([ pull_request.repo_id ], role)
     return unless reviewer?
     if transaction_include_any_action?([ :create ])
-      EventBus.publish("pull_request.reviewer_assigned", actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
+      EventBus.publish('pull_request.reviewer_assigned', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
     elsif transaction_include_any_action?([ :destroy ])
-      EventBus.publish("pull_request.reviewer_unassigned", actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
+      EventBus.publish('pull_request.reviewer_unassigned', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
     end
   end
 

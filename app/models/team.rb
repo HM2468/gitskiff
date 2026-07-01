@@ -65,7 +65,7 @@ class Team < Namespace
   has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
 
-  has_many :hooks, class_name: "WebHook", dependent: :destroy
+  has_many :hooks, class_name: 'WebHook', dependent: :destroy
   has_many :pull_requests
   has_many :kanbans
   has_many :kanban_columns
@@ -326,7 +326,7 @@ class Team < Namespace
       WebHook.joins(:repo).where(repos: { team_id: id }).where.not(repo_id: nil).order(created_at: :desc)
     else
       WebHook.left_joins(:repo)
-             .where("web_hooks.team_id = ? OR repos.team_id = ?", id, id)
+             .where('web_hooks.team_id = ? OR repos.team_id = ?', id, id)
              .order(created_at: :desc)
     end
   end
@@ -355,5 +355,4 @@ class Team < Namespace
   def team_applications
     oauth_applications.where('user_id > 0')
   end
-
 end

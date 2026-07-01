@@ -30,18 +30,18 @@ module EventBus
           next unless PreferenceFilter.enabled?(recipient, event, channel)
 
           payload = serialize(event, definition)
-          key = idempotency_key(event, channel, "user", recipient.id)
+          key = idempotency_key(event, channel, 'user', recipient.id)
 
-          deliveries << { channel: channel, recipient: recipient, payload: payload, key: key }
+          deliveries << { channel:, recipient:, payload:, key: }
         end
       end
 
       # Webhook channel deliveries
-      if definition[:default_channels].include?("webhook")
+      if definition[:default_channels].include?('webhook')
         webhook_targets.each do |hook|
           payload = serialize(event, definition)
-          key = idempotency_key(event, "webhook", "webhook", hook.id)
-          deliveries << { channel: "webhook", target: hook, payload: payload, key: key }
+          key = idempotency_key(event, 'webhook', 'webhook', hook.id)
+          deliveries << { channel: 'webhook', target: hook, payload:, key: }
         end
       end
 
@@ -49,8 +49,8 @@ module EventBus
       integration_targets.each do |route|
         channel = route.notify_integration.provider
         payload = serialize(event, definition)
-        key = idempotency_key(event, channel, "route", route.id)
-        deliveries << { channel: channel, target: route, payload: payload, key: key }
+        key = idempotency_key(event, channel, 'route', route.id)
+        deliveries << { channel:, target: route, payload:, key: }
       end
 
       created_ids = []

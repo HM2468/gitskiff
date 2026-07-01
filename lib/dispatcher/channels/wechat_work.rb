@@ -12,16 +12,16 @@ module Dispatcher
         return unless route&.enabled?
 
         integration = route.notify_integration
-        webhook_url = integration.config["webhook_url"]
+        webhook_url = integration.config['webhook_url']
         return unless webhook_url
 
         body = build_body
         NotifyLog.record_attempt(delivery) do
           Gitskiff::HttpRequest.execute(
             url:     webhook_url,
-            method:  "POST",
+            method:  'POST',
             payload: body.to_json,
-            headers: { "Content-Type" => "application/json" }
+            headers: { 'Content-Type' => 'application/json' }
           )
         end
       end
@@ -32,9 +32,9 @@ module Dispatcher
 
       def build_body
         payload = delivery.payload
-        actor = payload.dig("actor", "name") || "Someone"
+        actor = payload.dig('actor', 'name') || 'Someone'
         {
-          msgtype: "text",
+          msgtype: 'text',
           text:    { content: "#{actor} triggered #{payload["event"]}" }
         }
       end

@@ -4,12 +4,12 @@ module EventBus
   class Publisher
     def self.call(event_key:, actor:, subject:, team: nil, sprint: nil, metadata: {})
       new(
-        event_key: event_key,
-        actor: actor,
-        subject: subject,
-        team: team,
-        sprint: sprint,
-        metadata: metadata
+        event_key:,
+        actor:,
+        subject:,
+        team:,
+        sprint:,
+        metadata:
       ).call
     end
 

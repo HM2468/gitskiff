@@ -40,20 +40,20 @@ module Dispatcher
         headers = base_headers.merge(@hook.sign_header(payload_body))
 
         Http::RequestJob.perform_later(
-          url:     url,
-          method:  "POST",
+          url:,
+          method:  'POST',
           payload: payload_body,
-          headers: headers,
+          headers:,
           response_opts: { notify_delivery_id: @delivery.id }
         )
       end
 
       def base_headers
         {
-          "Content-Type"         => "application/json",
-          "X-Gitskiff-Event"     => @event.event_key,
-          "X-Gitskiff-Delivery"  => @delivery.id.to_s,
-          "X-Gitskiff-Timestamp" => Time.current.to_i.to_s
+          'Content-Type'         => 'application/json',
+          'X-Gitskiff-Event'     => @event.event_key,
+          'X-Gitskiff-Delivery'  => @delivery.id.to_s,
+          'X-Gitskiff-Timestamp' => Time.current.to_i.to_s
         }
       end
 

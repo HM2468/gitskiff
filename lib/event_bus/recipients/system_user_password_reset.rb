@@ -7,7 +7,7 @@ module EventBus
     # single delivery record is created and PreferenceFilter can run.
     class SystemUserPasswordReset < Base
       def call
-        [User.find_by(id: event.metadata["user_id"])].compact
+        [ User.find_by(id: event.metadata['user_id']) ].compact
       end
     end
   end

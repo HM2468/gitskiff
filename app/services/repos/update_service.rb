@@ -62,7 +62,6 @@ module Repos
         if can_update_path_with_name
           raise 'A repository with the same name already exists (case insensitive)'
         end
-
       end
       repo.save
     end

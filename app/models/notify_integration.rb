@@ -24,7 +24,7 @@ class NotifyIntegration < ActiveRecord::Base
   PROVIDERS = %w[feishu slack wechat_work dingtalk].freeze
 
   belongs_to :team
-  belongs_to :created_by, class_name: "User", optional: true
+  belongs_to :created_by, class_name: 'User', optional: true
 
   has_many :notify_routes, dependent: :destroy
 

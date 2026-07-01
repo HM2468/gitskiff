@@ -11,14 +11,14 @@ module EventBus
 
       result = if repo && team_id
         scope.where(repo_id: repo.id)
-             .or(scope.where(repo_id: nil, team_id: team_id))
-      elsif repo
+             .or(scope.where(repo_id: nil, team_id:))
+               elsif repo
         scope.where(repo_id: repo.id)
-      elsif team_id
-        scope.where(team_id: team_id, repo_id: nil)
-      else
+               elsif team_id
+        scope.where(team_id:, repo_id: nil)
+               else
         WebHook.none
-      end
+               end
 
       result.to_a
     rescue => e
@@ -34,9 +34,8 @@ module EventBus
         .joins(:notify_integration)
         .where(
           notify_integrations: { team_id: team.id, enabled: true },
-          notify_routes: { event_key: [event.event_key, "*"], enabled: true }
+          notify_routes: { event_key: [ event.event_key, '*' ], enabled: true }
         )
     end
-
   end
 end

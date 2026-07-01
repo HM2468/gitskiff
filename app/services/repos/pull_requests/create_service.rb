@@ -128,7 +128,7 @@ module Repos
         ids.uniq.each { |id| pull_request.add_relate_ticket_by_id(id) }
 
         if pull_request.related_tickets.present?
-          EventBus.publish("pull_request.ticket_updated", actor: pull_request.author, subject: pull_request, team: pull_request.team)
+          EventBus.publish('pull_request.ticket_updated', actor: pull_request.author, subject: pull_request, team: pull_request.team)
         end
       end
 
@@ -144,7 +144,7 @@ module Repos
       end
 
       def after_create
-        EventBus.publish("pull_request.created", actor: pull_request.author, subject: pull_request, team: pull_request.team)
+        EventBus.publish('pull_request.created', actor: pull_request.author, subject: pull_request, team: pull_request.team)
       end
 
       def error_response(msg)

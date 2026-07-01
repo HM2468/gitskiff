@@ -145,7 +145,7 @@ class Repo < ActiveRecord::Base
   belongs_to :pool_repository
 
   # service
-  has_many :hooks, class_name: "WebHook", dependent: :destroy
+  has_many :hooks, class_name: 'WebHook', dependent: :destroy
   has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
@@ -278,7 +278,7 @@ class Repo < ActiveRecord::Base
     where(import_url: urls)
   end
 
-  TICKETS_TRACKER_VALUES = (Gitskiff.config.gitskiff.tickets_tracker.keys.map(&:to_s) + ['gitskiff']).freeze
+  TICKETS_TRACKER_VALUES = (Gitskiff.config.gitskiff.tickets_tracker.keys.map(&:to_s) + [ 'gitskiff' ]).freeze
   DEFAULT_TICKETS_TRACKER = 'gitskiff'
 
   validates :tickets_tracker, inclusion: { in: TICKETS_TRACKER_VALUES }, allow_nil: true
@@ -553,10 +553,10 @@ class Repo < ActiveRecord::Base
   def send_move_instructions
     [ owner ].compact.each do |user|
       EventBus.publish(
-        "system.repo_moved",
+        'system.repo_moved',
         actor:    nil,
         subject:  nil,
-        metadata: { "user_id" => user.id }
+        metadata: { 'user_id' => user.id }
       )
     end
   end

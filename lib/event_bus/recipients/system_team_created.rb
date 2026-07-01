@@ -7,7 +7,7 @@ module EventBus
     # is created; the mailer reads Setting.get_value(Setting::NEW_TEAM) itself.
     class SystemTeamCreated < Base
       def call
-        [User.find_by(id: event.metadata["owner_id"])].compact
+        [ User.find_by(id: event.metadata['owner_id']) ].compact
       end
     end
   end

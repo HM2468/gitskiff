@@ -84,7 +84,7 @@ class TeamMember < ActiveRecord::Base
     !active?
   end
 
-  def block!( current_user, status = nil, msg = nil)
+  def block!(current_user, status = nil, msg = nil)
     return false if self.user_id == team.owner_id
     self.block
     self.update(block_message: msg, block_status: status) if status.present? && msg.present?

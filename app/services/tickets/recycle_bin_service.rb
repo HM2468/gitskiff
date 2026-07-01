@@ -152,7 +152,7 @@ module Tickets
       tickets = find_ticket_recycle_bin('bulk')
       tickets.each do |ticket|
         ticket.updated_by_id = @current_user.id
-        EventBus.publish("ticket.deleted", actor: @current_user, subject: ticket, team: ticket.team)
+        EventBus.publish('ticket.deleted', actor: @current_user, subject: ticket, team: ticket.team)
         result = hard_delete_children_ticket(ticket, params[:delete_children], result)
         delete_linked_data(ticket)
         result[:success_idents] << ticket.ident
@@ -173,7 +173,7 @@ module Tickets
         if delete_children
           child.updated_by_id = @current_user.id
           delete_linked_data(child)
-          EventBus.publish("ticket.deleted", actor: @current_user, subject: child, team: child.team)
+          EventBus.publish('ticket.deleted', actor: @current_user, subject: child, team: child.team)
           child.destroy
           result[:success_idents] << child.ident
           result[:success_count] += 1

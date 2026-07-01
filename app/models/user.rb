@@ -941,10 +941,10 @@ class User < ActiveRecord::Base
       if prev_changes.key?('encrypted_password')
         extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
         EventBus.publish(
-          "system.user_password_reset",
+          'system.user_password_reset',
           actor:    nil,
           subject:  nil,
-          metadata: { "user_id" => id, "name" => name, "emails" => extra_email }
+          metadata: { 'user_id' => id, 'name' => name, 'emails' => extra_email }
         )
       end
     end

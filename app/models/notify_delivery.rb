@@ -54,7 +54,7 @@ class NotifyDelivery < ActiveRecord::Base
 
   scope :by_channel,   ->(ch) { where(channel: ch) }
   scope :for_event,    ->(event) { where(notify_event_id: event.id) }
-  scope :pending_send, -> { pending.where("scheduled_at IS NULL OR scheduled_at <= ?", Time.current) }
+  scope :pending_send, -> { pending.where('scheduled_at IS NULL OR scheduled_at <= ?', Time.current) }
 
   scope :database_inbox,          ->(user) { where(channel: 'database', recipient: user) }
   scope :inbox_unread,            -> { where(inbox_read: false) }
@@ -64,7 +64,7 @@ class NotifyDelivery < ActiveRecord::Base
   scope :inbox_unread_and_recent, -> { order(inbox_read: :asc, updated_at: :desc) }
 
   def delivered?
-    status == "delivered"
+    status == 'delivered'
   end
 
   def processing!

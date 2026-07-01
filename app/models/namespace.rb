@@ -227,10 +227,10 @@ class Namespace < ActiveRecord::Base
     receive_ids = namespace_repos.pluck(:creator_id).uniq
     receive_ids.each do |receive_id|
       EventBus.publish(
-        "system.namespace_path_changed",
+        'system.namespace_path_changed',
         actor:    nil,
         subject:  nil,
-        metadata: { "recipient_id" => receive_id, "namespace_id" => self.id }
+        metadata: { 'recipient_id' => receive_id, 'namespace_id' => self.id }
       )
     end
   end
@@ -345,10 +345,10 @@ class Namespace < ActiveRecord::Base
     prev_changes = previous_changes
     if transaction_include_any_action?([ :destroy ])
       EventBus.publish(
-        "system.team_destroyed",
+        'system.team_destroyed',
         actor:    nil,
         subject:  nil,
-        metadata: { "owner_id" => owner_id, "team_id" => id, "team_name" => name }
+        metadata: { 'owner_id' => owner_id, 'team_id' => id, 'team_name' => name }
       ) if is_a?(Team) && !skip_destroy_notification
     end
 

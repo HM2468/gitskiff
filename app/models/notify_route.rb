@@ -24,7 +24,7 @@ class NotifyRoute < ActiveRecord::Base
   validates :notify_integration_id, presence: true
   validates :event_key, uniqueness: {
     scope: :notify_integration_id,
-    message: "already routed to this integration"
+    message: 'already routed to this integration'
   }
 
   scope :enabled,     -> { where(enabled: true) }

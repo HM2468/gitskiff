@@ -15,10 +15,10 @@ class Teams::AfterCreateService < Service::Base
 
   def call
     EventBus.publish(
-      "system.team_created",
+      'system.team_created',
       actor:    nil,
       subject:  nil,
-      metadata: { "owner_id" => team.owner_id, "team_id" => team.id }
+      metadata: { 'owner_id' => team.owner_id, 'team_id' => team.id }
     )
     create_default_labels
     create_demo_wiki

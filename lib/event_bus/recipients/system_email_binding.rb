@@ -8,7 +8,7 @@ module EventBus
     # and the mailer reads the real to/cc list from payload[:email_addresses].
     class SystemEmailBinding < Base
       def call
-        [User.find_by(id: event.metadata["user_id"])].compact
+        [ User.find_by(id: event.metadata['user_id']) ].compact
       end
     end
   end
