@@ -2,180 +2,143 @@
 
 module EventBus
   class Registry
-    # -------------------------------------------------------------------------
-    # Internal DSL helpers — build the EVENTS hash from structured definitions
-    # -------------------------------------------------------------------------
+    UnknownEventError = Class.new(StandardError)
 
-    WEBHOOK_ONLY = {
-      resolver:         'EventBus::Recipients::WebhookOnly',
-      serializer:       'EventBus::Serializers::WebhookEvent',
-      default_channels: %w[webhook],
-      configurable:     true
-    }.freeze
+    # ── DSL ──────────────────────────────────────────────────────────────────
 
-    # Expand a compact event list into the canonical hash format.
-    # Entries may be:
-    #   [ key, subject_class ]               — uses category-level defaults
-    #   [ key, subject_class, overrides ]    — merges extra fields over defaults
-    def self.build_events(category, defaults, *entries)
-      entries.each_with_object({}) do |(key, subject_class, overrides), h|
-        h[key] = defaults
-          .merge(category:, subject_class:)
-          .merge(overrides || {})
+    @events = {}
+
+    # Short aliases — strip the repeated namespace prefix inside the block
+    R = 'EventBus::Recipients'
+    S = 'EventBus::Serializers'
+
+    def self.define(category, subject_class:, serializer:, configurable: true, &block)
+      ctx = Context.new(category, subject_class, serializer, configurable)
+      ctx.instance_eval(&block)
+      @events.merge!(ctx.events)
+    end
+
+    class Context
+      attr_reader :events
+
+      def initialize(category, subject_class, serializer, configurable)
+        @category      = category
+        @subject_class = subject_class
+        @serializer    = serializer
+        @configurable  = configurable
+        @events        = {}
+      end
+
+      # event 'ticket.created', channels: %w[database email webhook], resolver: TicketCreated
+      def event(key, channels:, resolver:, subject_class: nil, serializer: nil)
+        @events[key] = {
+          category:         @category,
+          subject_class:    subject_class || @subject_class,
+          resolver:         "#{R}::#{resolver}",
+          serializer:       "#{S}::#{serializer || @serializer}",
+          default_channels: channels,
+          configurable:     @configurable
+        }
+      end
+
+      # webhook 'ticket.imported', 'ticket.deleted', ...
+      def webhook(*keys, subject_class: nil)
+        keys.each do |key|
+          @events[key] = {
+            category:         @category,
+            subject_class:    subject_class || @subject_class,
+            resolver:         "#{R}::WebhookOnly",
+            serializer:       "#{S}::WebhookEvent",
+            default_channels: %w[webhook],
+            configurable:     true
+          }
+        end
       end
     end
-    private_class_method :build_events
 
-    # -------------------------------------------------------------------------
-    # Event definitions — grouped by category
-    # -------------------------------------------------------------------------
+    # ── Event definitions ─────────────────────────────────────────────────────
 
-    # ── Ticket ───────────────────────────────────────────────────────────────
-    TICKET_EVENTS = build_events('ticket',
-      { serializer: 'EventBus::Serializers::Ticket', configurable: true },
+    define 'ticket', subject_class: 'Ticket', serializer: 'Ticket' do
+      event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated'
+      event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned'
+      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStatChanged'
+      event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded'
+      event 'ticket.bulk_updated',       channels: %w[database],               resolver: 'TicketBulkUpdated'
 
-      # Multi-channel: database + email + webhook
-      [ 'ticket.created',              'Ticket', resolver: 'EventBus::Recipients::TicketCreated',            default_channels: %w[database email webhook] ],
-      [ 'ticket.assigned',             'Ticket', resolver: 'EventBus::Recipients::TicketAssigned',           default_channels: %w[database email webhook] ],
-      [ 'ticket.state_changed',        'Ticket', resolver: 'EventBus::Recipients::TicketStatChanged',        default_channels: %w[database email webhook] ],
-      [ 'ticket.collaborator_added',   'Ticket', resolver: 'EventBus::Recipients::TicketCollaboratorAdded',  default_channels: %w[database webhook] ],
-      [ 'ticket.bulk_updated',         'Ticket', resolver: 'EventBus::Recipients::TicketBulkUpdated',        default_channels: %w[database] ],
+      webhook 'ticket.imported', 'ticket.deleted', 'ticket.commented',
+              'ticket.unassigned', 'ticket.collaborator_removed',
+              'ticket.type_changed', 'ticket.plan_time_changed',
+              'ticket.duration_changed', 'ticket.file_uploaded',
+              'ticket.file_deleted', 'ticket.overdue'
+    end
 
-      # Webhook-only fine-grained
-      [ 'ticket.imported',             'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.deleted',              'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.commented',            'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.unassigned',           'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.collaborator_removed', 'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.type_changed',         'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.plan_time_changed',    'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.duration_changed',     'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.file_uploaded',        'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.file_deleted',         'Ticket', WEBHOOK_ONLY ],
-      [ 'ticket.overdue',              'Ticket', WEBHOOK_ONLY ]
-    ).freeze
+    define 'note', subject_class: 'Note', serializer: 'Note' do
+      event 'note.created', channels: %w[database email], resolver: 'NoteCreated'
+    end
 
-    # ── Note ─────────────────────────────────────────────────────────────────
-    NOTE_EVENTS = build_events('note',
-      { serializer: 'EventBus::Serializers::Note', configurable: true },
+    define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequest' do
+      event 'pull_request.created',           channels: %w[database email webhook], resolver: 'PullRequestCreated'
+      event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened'
+      event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed'
+      event 'pull_request.merged',            channels: %w[database email webhook], resolver: 'PullRequestMerged'
+      event 'pull_request.assigned',          channels: %w[database email],         resolver: 'PullRequestAssigned'
+      event 'pull_request.review_requested',  channels: %w[database email],         resolver: 'PullRequestReviewRequested'
+      event 'pull_request.recheck_requested', channels: %w[database],               resolver: 'PullRequestRecheckRequested'
 
-      [ 'note.created', 'Note', resolver: 'EventBus::Recipients::NoteCreated', default_channels: %w[database email] ]
-    ).freeze
+      webhook 'pull_request.reviewer_assigned', 'pull_request.reviewer_unassigned',
+              'pull_request.review_passed',      'pull_request.ticket_updated',
+              'pull_request.push_code',          'pull_request.commented',
+              'pull_request.label_updated',      'pull_request.draft_set',
+              'pull_request.draft_cancelled'
+    end
 
-    # ── Pull Request ─────────────────────────────────────────────────────────
-    PULL_REQUEST_EVENTS = build_events('pull_request',
-      { serializer: 'EventBus::Serializers::PullRequest', configurable: true },
+    define 'repo', subject_class: 'Event', serializer: 'RepoPush' do
+      event 'repo.push',            channels: %w[webhook],          resolver: 'RepoPush'
+      event 'repo.release_created', channels: %w[database webhook], resolver: 'RepoReleaseCreated',
+            subject_class: 'Release', serializer: 'RepoRelease'
 
-      # Multi-channel lifecycle events
-      [ 'pull_request.created',           'PullRequest', resolver: 'EventBus::Recipients::PullRequestCreated',          default_channels: %w[database email webhook] ],
-      [ 'pull_request.reopened',          'PullRequest', resolver: 'EventBus::Recipients::PullRequestReopened',         default_channels: %w[database email webhook] ],
-      [ 'pull_request.closed',            'PullRequest', resolver: 'EventBus::Recipients::PullRequestClosed',           default_channels: %w[database email webhook] ],
-      [ 'pull_request.merged',            'PullRequest', resolver: 'EventBus::Recipients::PullRequestMerged',           default_channels: %w[database email webhook] ],
-      [ 'pull_request.assigned',          'PullRequest', resolver: 'EventBus::Recipients::PullRequestAssigned',         default_channels: %w[database email] ],
-      [ 'pull_request.review_requested',  'PullRequest', resolver: 'EventBus::Recipients::PullRequestReviewRequested',  default_channels: %w[database email] ],
-      [ 'pull_request.recheck_requested', 'PullRequest', resolver: 'EventBus::Recipients::PullRequestRecheckRequested', default_channels: %w[database] ],
+      webhook 'repo.push_code', 'repo.push_branch', 'repo.delete_branch',
+              'repo.push_tag',  'repo.delete_tag'
+      webhook 'repo.comment', 'repo.comment_commit', subject_class: 'Note'
+    end
 
-      # Webhook-only fine-grained
-      [ 'pull_request.reviewer_assigned',   'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.reviewer_unassigned', 'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.review_passed',       'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.ticket_updated',      'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.push_code',           'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.commented',           'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.label_updated',       'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.draft_set',           'PullRequest', WEBHOOK_ONLY ],
-      [ 'pull_request.draft_cancelled',     'PullRequest', WEBHOOK_ONLY ]
-    ).freeze
+    define 'sprint', subject_class: 'ScrumSprint', serializer: 'WebhookEvent' do
+      webhook 'sprint.created', 'sprint.started', 'sprint.finished'
+    end
 
-    # ── Repo ─────────────────────────────────────────────────────────────────
-    REPO_EVENTS = build_events('repo',
-      { configurable: true },
+    define 'wiki', subject_class: 'WikiNode', serializer: 'WikiDocument' do
+      event 'wiki.document_mentioned', channels: %w[database], resolver: 'WikiDocumentMentioned'
+    end
 
-      [ 'repo.push',            'Event',   resolver: 'EventBus::Recipients::RepoPush',           serializer: 'EventBus::Serializers::RepoPush',    default_channels: %w[webhook] ],
-      [ 'repo.release_created', 'Release', resolver: 'EventBus::Recipients::RepoReleaseCreated', serializer: 'EventBus::Serializers::RepoRelease',  default_channels: %w[database webhook] ],
+    define 'team', subject_class: 'TeamMember', serializer: 'TeamMember' do
+      event 'team.member_added',        channels: %w[database email], resolver: 'TeamMemberAdded'
+      event 'team.member_removed',      channels: %w[database email], resolver: 'TeamMemberRemoved'
+      event 'team.member_changed',      channels: %w[database email], resolver: 'TeamMemberChanged'
+      event 'team.member_role_changed', channels: %w[database email], resolver: 'TeamMemberRoleChanged'
+    end
 
-      # Webhook-only fine-grained
-      [ 'repo.push_code',      'Event', WEBHOOK_ONLY ],
-      [ 'repo.push_branch',    'Event', WEBHOOK_ONLY ],
-      [ 'repo.delete_branch',  'Event', WEBHOOK_ONLY ],
-      [ 'repo.push_tag',       'Event', WEBHOOK_ONLY ],
-      [ 'repo.delete_tag',     'Event', WEBHOOK_ONLY ],
-      [ 'repo.comment',        'Note',  WEBHOOK_ONLY ],
-      [ 'repo.comment_commit', 'Note',  WEBHOOK_ONLY ]
-    ).freeze
+    define 'ci', subject_class: 'CheckRun', serializer: 'CiPipeline' do
+      event 'ci.pipeline_succeeded', channels: %w[database webhook], resolver: 'CiPipelineSucceeded'
+      event 'ci.pipeline_failed',    channels: %w[database webhook], resolver: 'CiPipelineFailed'
+    end
 
-    # ── Sprint ────────────────────────────────────────────────────────────────
-    SPRINT_EVENTS = build_events('sprint',
-      WEBHOOK_ONLY,
+    define 'system', subject_class: nil, serializer: nil, configurable: false do
+      event 'system.ssh_key_added',              channels: %w[email],    resolver: 'SystemSshKeyAdded',             serializer: 'SystemSshKey'
+      event 'system.notice',                     channels: %w[database], resolver: 'SystemNotice',                   serializer: 'SystemNotice'
+      event 'system.namespace_path_changed',     channels: %w[email],    resolver: 'SystemNamespacePathChanged',     serializer: 'SystemNamespacePathChanged'
+      event 'system.team_destroyed',             channels: %w[email],    resolver: 'SystemTeamDestroyed',            serializer: 'SystemTeamDestroyed'
+      event 'system.team_created',               channels: %w[email],    resolver: 'SystemTeamCreated',              serializer: 'SystemTeamCreated'
+      event 'system.email_binding',              channels: %w[email],    resolver: 'SystemEmailBinding',             serializer: 'SystemEmailBinding'
+      event 'system.access_token_created',       channels: %w[email],    resolver: 'SystemAccessTokenCreated',       serializer: 'SystemAccessToken'
+      event 'system.access_token_regenerated',   channels: %w[email],    resolver: 'SystemAccessTokenRegenerated',   serializer: 'SystemAccessToken'
+      event 'system.access_token_scopes_changed', channels: %w[email],   resolver: 'SystemAccessTokenScopesChanged', serializer: 'SystemAccessToken'
+      event 'system.user_password_reset',        channels: %w[email],    resolver: 'SystemUserPasswordReset',        serializer: 'SystemUserPasswordReset'
+      event 'system.repo_moved',                 channels: %w[email],    resolver: 'SystemRepoMoved',                serializer: 'SystemRepoMoved'
+    end
 
-      [ 'sprint.created',  'ScrumSprint' ],
-      [ 'sprint.started',  'ScrumSprint' ],
-      [ 'sprint.finished', 'ScrumSprint' ]
-    ).freeze
+    EVENTS = @events.freeze
 
-    # ── Wiki ─────────────────────────────────────────────────────────────────
-    WIKI_EVENTS = build_events('wiki',
-      { configurable: true },
-
-      [ 'wiki.document_mentioned', 'WikiNode', resolver: 'EventBus::Recipients::WikiDocumentMentioned', serializer: 'EventBus::Serializers::WikiDocument', default_channels: %w[database] ]
-    ).freeze
-
-    # ── Team ─────────────────────────────────────────────────────────────────
-    TEAM_EVENTS = build_events('team',
-      { serializer: 'EventBus::Serializers::TeamMember', default_channels: %w[database email], configurable: true },
-
-      [ 'team.member_added',        'TeamMember', resolver: 'EventBus::Recipients::TeamMemberAdded' ],
-      [ 'team.member_removed',      'TeamMember', resolver: 'EventBus::Recipients::TeamMemberRemoved' ],
-      [ 'team.member_changed',      'TeamMember', resolver: 'EventBus::Recipients::TeamMemberChanged' ],
-      [ 'team.member_role_changed', 'TeamMember', resolver: 'EventBus::Recipients::TeamMemberRoleChanged' ]
-    ).freeze
-
-    # ── CI ────────────────────────────────────────────────────────────────────
-    CI_EVENTS = build_events('ci',
-      { serializer: 'EventBus::Serializers::CiPipeline', default_channels: %w[database webhook], configurable: true },
-
-      [ 'ci.pipeline_succeeded', 'CheckRun', resolver: 'EventBus::Recipients::CiPipelineSucceeded' ],
-      [ 'ci.pipeline_failed',    'CheckRun', resolver: 'EventBus::Recipients::CiPipelineFailed' ]
-    ).freeze
-
-    # ── System ────────────────────────────────────────────────────────────────
-    SYSTEM_EVENTS = build_events('system',
-      { subject_class: nil, default_channels: %w[email], configurable: false },
-
-      [ 'system.ssh_key_added',              'Key',  resolver: 'EventBus::Recipients::SystemSshKeyAdded',             serializer: 'EventBus::Serializers::SystemSshKey' ],
-      [ 'system.notice',                      nil,   resolver: 'EventBus::Recipients::SystemNotice',                   serializer: 'EventBus::Serializers::SystemNotice',                default_channels: %w[database] ],
-      [ 'system.namespace_path_changed',      nil,   resolver: 'EventBus::Recipients::SystemNamespacePathChanged',     serializer: 'EventBus::Serializers::SystemNamespacePathChanged' ],
-      [ 'system.team_destroyed',              nil,   resolver: 'EventBus::Recipients::SystemTeamDestroyed',            serializer: 'EventBus::Serializers::SystemTeamDestroyed' ],
-      [ 'system.team_created',                nil,   resolver: 'EventBus::Recipients::SystemTeamCreated',              serializer: 'EventBus::Serializers::SystemTeamCreated' ],
-      [ 'system.email_binding',               nil,   resolver: 'EventBus::Recipients::SystemEmailBinding',             serializer: 'EventBus::Serializers::SystemEmailBinding' ],
-      [ 'system.access_token_created',        nil,   resolver: 'EventBus::Recipients::SystemAccessTokenCreated',       serializer: 'EventBus::Serializers::SystemAccessToken' ],
-      [ 'system.access_token_regenerated',    nil,   resolver: 'EventBus::Recipients::SystemAccessTokenRegenerated',   serializer: 'EventBus::Serializers::SystemAccessToken' ],
-      [ 'system.access_token_scopes_changed', nil,   resolver: 'EventBus::Recipients::SystemAccessTokenScopesChanged', serializer: 'EventBus::Serializers::SystemAccessToken' ],
-      [ 'system.user_password_reset',         nil,   resolver: 'EventBus::Recipients::SystemUserPasswordReset',        serializer: 'EventBus::Serializers::SystemUserPasswordReset' ],
-      [ 'system.repo_moved',                  nil,   resolver: 'EventBus::Recipients::SystemRepoMoved',                serializer: 'EventBus::Serializers::SystemRepoMoved' ]
-    ).freeze
-
-    # -------------------------------------------------------------------------
-    # Master registry — merge all categories
-    # -------------------------------------------------------------------------
-
-    EVENTS = [
-      TICKET_EVENTS,
-      NOTE_EVENTS,
-      PULL_REQUEST_EVENTS,
-      REPO_EVENTS,
-      SPRINT_EVENTS,
-      WIKI_EVENTS,
-      TEAM_EVENTS,
-      CI_EVENTS,
-      SYSTEM_EVENTS
-    ].reduce(:merge).freeze
-
-    # -------------------------------------------------------------------------
-    # Public API
-    # -------------------------------------------------------------------------
-
-    UnknownEventError = Class.new(StandardError)
+    # ── Public API ────────────────────────────────────────────────────────────
 
     def self.fetch!(event_key)
       EVENTS.fetch(event_key) { raise UnknownEventError, "Unknown event: #{event_key}" }
@@ -190,7 +153,7 @@ module EventBus
     end
 
     def self.keys_for_category(category)
-      EVENTS.select { |_, v| v[:category] == category }.keys
+      EVENTS.filter_map { |k, v| k if v[:category] == category }
     end
 
     def self.default_channels_for(event_key)
