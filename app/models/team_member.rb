@@ -68,8 +68,11 @@ class TeamMember < ActiveRecord::Base
     user.information.update(oauth_scopes: nil) if team.oauth_scopes
     user.search_templates.where(team_id: team.id).delete_all
 
-    Notification::DispatchJob.perform_later(:team, action: :act_member, team: team_id,
-      actor: update_by.try(:id), act: :remove, recipient: user_id)
+    EventBus.publish('team.member_removed',
+      actor:    update_by,
+      subject:  team,
+      team:,
+      metadata: { member_user_id: user_id, action: 'remove' })
   end
 
   def block
@@ -89,8 +92,11 @@ class TeamMember < ActiveRecord::Base
     self.block
     self.update(block_message: msg, block_status: status) if status.present? && msg.present?
     user = self.user
-    Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
-                                      actor: current_user.id, act: :block, recipient: user.id)
+    EventBus.publish('team.member_changed',
+      actor:    current_user,
+      subject:  team,
+      team:,
+      metadata: { member_user_id: user.id, action: 'block' })
     true
   end
 
@@ -98,8 +104,11 @@ class TeamMember < ActiveRecord::Base
     self.activate
     user = self.user
     self.update(block_message: nil, block_status: nil)
-    Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
-                                      actor: current_user.id, act: :activate, recipient: user.id)
+    EventBus.publish('team.member_changed',
+      actor:    current_user,
+      subject:  team,
+      team:,
+      metadata: { member_user_id: user.id, action: 'activate' })
     true
   end
 
@@ -112,8 +121,11 @@ class TeamMember < ActiveRecord::Base
       team_role_was = TeamRole.find_by_id(self.previous_changes[:role_id].first)
       return unless team_role_was
 
-      Notification::DispatchJob.perform_later(:team, action: :act_member, team: team.id,
-                                       actor: update_by.try(:id), act: :change_role, recipient: user.id)
+      EventBus.publish('team.member_role_changed',
+        actor:    update_by,
+        subject:  team,
+        team:,
+        metadata: { member_user_id: user.id, action: 'change_role' })
     end
   end
 
