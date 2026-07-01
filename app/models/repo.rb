@@ -553,7 +553,12 @@ class Repo < ActiveRecord::Base
 
   def send_move_instructions
     [ owner ].compact.each do |user|
-      Dispatcher::Mailer.repo_was_moved(user.id).deliver_later
+      EventBus.publish(
+        "system.repo_moved",
+        actor:    nil,
+        subject:  nil,
+        metadata: { "user_id" => user.id }
+      )
     end
   end
 

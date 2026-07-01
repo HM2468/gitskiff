@@ -226,7 +226,12 @@ class Namespace < ActiveRecord::Base
   def send_update_instructions
     receive_ids = namespace_repos.pluck(:creator_id).uniq
     receive_ids.each do |receive_id|
-      Dispatcher::Mailer.namespace_path_was_changed(receive_id, self.id).deliver_later
+      EventBus.publish(
+        "system.namespace_path_changed",
+        actor:    nil,
+        subject:  nil,
+        metadata: { "recipient_id" => receive_id, "namespace_id" => self.id }
+      )
     end
   end
 
@@ -339,7 +344,12 @@ class Namespace < ActiveRecord::Base
   def on_namespace_commit
     prev_changes = previous_changes
     if transaction_include_any_action?([ :destroy ])
-      Dispatcher::Mailer.team_destroy(self).deliver_later if is_a?(Team) && !skip_destroy_notification
+      EventBus.publish(
+        "system.team_destroyed",
+        actor:    nil,
+        subject:  nil,
+        metadata: { "owner_id" => owner_id, "team_id" => id, "team_name" => name }
+      ) if is_a?(Team) && !skip_destroy_notification
     end
 
     record_path_history_async(prev_changes)

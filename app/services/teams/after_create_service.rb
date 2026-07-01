@@ -14,7 +14,12 @@ class Teams::AfterCreateService < Service::Base
   end
 
   def call
-    Dispatcher::Mailer.new_team(team).deliver_later
+    EventBus.publish(
+      "system.team_created",
+      actor:    nil,
+      subject:  nil,
+      metadata: { "owner_id" => team.owner_id, "team_id" => team.id }
+    )
     create_default_labels
     create_demo_wiki
     Teams::SetupDefaultsService.new(team).call

@@ -13,7 +13,7 @@ module Dispatcher
 
       delivery.processing!
 
-      Dispatcher::Router.deliver!(delivery)
+      Dispatcher.deliver(delivery)
 
       delivery.update!(
         status:       :delivered,

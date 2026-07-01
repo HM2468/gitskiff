@@ -9,8 +9,17 @@ module Dispatcher
         "pull_request.created"  => :pull_request_new,
         "pull_request.merged"   => :pull_request_merge,
         "pull_request.closed"   => :pull_request_close,
-        "ticket.created"        => :ticket_new,
-        "ticket.assigned"       => :ticket_assign
+        "ticket.created"                         => :ticket_new,
+        "ticket.assigned"                        => :ticket_assign,
+        "system.namespace_path_changed"          => :namespace_path_was_changed,
+        "system.team_destroyed"                  => :team_destroy,
+        "system.email_binding"                   => :multi_email,
+        "system.access_token_created"            => :access_token_new,
+        "system.access_token_regenerated"        => :access_token_regenerate,
+        "system.access_token_scopes_changed"     => :access_token_edit,
+        "system.team_created"                    => :new_team,
+        "system.user_password_reset"             => :reset_password,
+        "system.repo_moved"                      => :repo_was_moved
       }.freeze
 
       def initialize(delivery)

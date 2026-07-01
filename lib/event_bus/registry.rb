@@ -194,6 +194,78 @@ module EventBus
         serializer:       "EventBus::Serializers::SystemNotice",
         default_channels: %w[database],
         configurable:     false
+      },
+      "system.namespace_path_changed" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemNamespacePathChanged",
+        serializer:       "EventBus::Serializers::SystemNamespacePathChanged",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.team_destroyed" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemTeamDestroyed",
+        serializer:       "EventBus::Serializers::SystemTeamDestroyed",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.email_binding" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemEmailBinding",
+        serializer:       "EventBus::Serializers::SystemEmailBinding",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.access_token_created" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemAccessTokenCreated",
+        serializer:       "EventBus::Serializers::SystemAccessToken",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.access_token_regenerated" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemAccessTokenRegenerated",
+        serializer:       "EventBus::Serializers::SystemAccessToken",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.access_token_scopes_changed" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemAccessTokenScopesChanged",
+        serializer:       "EventBus::Serializers::SystemAccessToken",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.team_created" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemTeamCreated",
+        serializer:       "EventBus::Serializers::SystemTeamCreated",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.user_password_reset" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemUserPasswordReset",
+        serializer:       "EventBus::Serializers::SystemUserPasswordReset",
+        default_channels: %w[email],
+        configurable:     false
+      },
+      "system.repo_moved" => {
+        category:         "system",
+        subject_class:    nil,
+        resolver:         "EventBus::Recipients::SystemRepoMoved",
+        serializer:       "EventBus::Serializers::SystemRepoMoved",
+        default_channels: %w[email],
+        configurable:     false
       }
     }.freeze
 

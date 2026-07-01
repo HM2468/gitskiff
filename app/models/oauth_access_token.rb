@@ -94,11 +94,12 @@ class OauthAccessToken < Doorkeeper::AccessToken
 
   def on_access_token_commit
     return unless personal_access_token?
+    metadata = { "user_id" => user.id, "token_desc" => description, "locale" => I18n.locale.to_s }
     if transaction_include_any_action?([ :create ])
-      Dispatcher::Mailer.access_token_new(user, description, I18n.locale).deliver_later
+      EventBus.publish("system.access_token_created",    actor: nil, subject: nil, metadata:)
     elsif transaction_include_any_action?([ :update ])
-      Dispatcher::Mailer.access_token_regenerate(user, description, I18n.locale).deliver_later if previous_changes.has_key?(:token)
-      Dispatcher::Mailer.access_token_edit(user, description, I18n.locale).deliver_later if previous_changes.has_key?(:scopes)
+      EventBus.publish("system.access_token_regenerated",    actor: nil, subject: nil, metadata:) if previous_changes.has_key?(:token)
+      EventBus.publish("system.access_token_scopes_changed", actor: nil, subject: nil, metadata:) if previous_changes.has_key?(:scopes)
     end
   end
 

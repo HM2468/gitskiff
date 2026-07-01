@@ -181,13 +181,31 @@ class Email < ActiveRecord::Base
     end
 
     def send_email_notify
-      if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
-        Dispatcher::Mailer.multi_email(user, self, :binding_email).deliver_later
-      elsif previous_changes.keys.include?('confirmed_at')
-        Dispatcher::Mailer.multi_email(user, self, :bound_email).deliver_later
-      elsif destroyed? && confirmed?
-        Dispatcher::Mailer.multi_email(user, self, :unbound_email).deliver_later
-      end
+      action = if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
+                 "binding_email"
+               elsif previous_changes.keys.include?('confirmed_at')
+                 "bound_email"
+               elsif destroyed? && confirmed?
+                 "unbound_email"
+               end
+      return unless action
+
+      addresses = case action
+                  when "binding_email" then [self.email]
+                  when "bound_email", "unbound_email" then [self.email, user.email].uniq
+                  end
+
+      EventBus.publish(
+        "system.email_binding",
+        actor:    nil,
+        subject:  nil,
+        metadata: {
+          "user_id"         => user.id,
+          "email_id"        => self.id,
+          "action"          => action,
+          "email_addresses" => addresses
+        }
+      )
     end
 
     def ensure_persistent_scope

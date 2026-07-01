@@ -940,7 +940,12 @@ class User < ActiveRecord::Base
     elsif transaction_include_any_action?([ :update ])
       if prev_changes.key?('encrypted_password')
         extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
-        Dispatcher::Mailer.reset_password(name, extra_email).deliver_later
+        EventBus.publish(
+          "system.user_password_reset",
+          actor:    nil,
+          subject:  nil,
+          metadata: { "user_id" => id, "name" => name, "emails" => extra_email }
+        )
       end
     end
   end
