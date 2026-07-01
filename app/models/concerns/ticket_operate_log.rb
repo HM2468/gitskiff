@@ -3,6 +3,84 @@
 module TicketOperateLog
   extend ActiveSupport::Concern
 
+  # ── Constants ──────────────────────────────────────────────────────────────
+
+  STATE_TYPE = {
+    setting_top_level:    1001, change_top_level:    1002,
+    setting_priority:     1003, change_priority:     1004,
+    setting_branch:       1005, change_branch:       1006,
+    setting_plan_started_at: 1007, change_plan_started_at: 1008,
+    setting_deadline:     1009, change_deadline:     1010,
+    change_title:         1011, change_description:  1012,
+    setting_started_at:   1013, change_started_at:   1014,
+    setting_finished_at:  1015, change_finished_at:  1016,
+
+    setting_assignee_id:  1101, change_assignee_id:  1102,
+    change_state_id:      1105, change_type_id:      1106,
+    setting_repo_id:      1107, change_repo_id:      1108,
+    setting_sprint_id:    1111, change_sprint_id:    1112,
+
+    add_label:            1201, remove_label:        1202,
+    link_pull_request:    1203, unlink_pull_request: 1204,
+    assign_collaborator:  1205, unassign_collaborator: 1206,
+    link_commit:          1207,
+    link_ticket:          1209, unlink_ticket:       1210,
+    upload_attach_file:   1211, delete_attach_file:  1212,
+    chlink_ticket:        1213,
+
+    setting_parent_id:    1214, change_parent_id:    1215,
+    setting_duration:     1216, change_duration:     1217,
+
+    change_security_hole: 1218,
+
+    setting_customize_value:     1219, change_customize_value:     1220,
+    add_customize_option:        1221, remove_customize_option:    1222,
+    change_customize_multiline:  1223,
+
+    copy_ticket:          1224, ticket_copied:       1225,
+
+    create:               1301,
+
+    setting_left_duration:       1401, setting_registered_duration: 1402,
+    setting_estimated_duration:  1403, change_left_duration:        1404,
+    change_registered_duration:  1405, change_estimated_duration:   1406,
+    add_workload_duration:       1407,
+
+    link_wiki_entry:      1501, unlink_wiki_entry:   1502,
+
+    create_version:       1601, update_version:      1602,
+    voided_version:       1603, reset_version:       1604
+  }.freeze
+
+  ATTRIBUTES    = %w[top_level priority_id branch plan_started_at deadline started_at finished_at
+                     title description security_hole registered_duration left_duration estimated_duration].freeze
+  BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id].freeze
+  MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
+  HAS_MANY      = %w[attach_file version].freeze
+  TICKET_FIELD  = (ATTRIBUTES + BELONGS_TO).freeze
+  STATE_TYPE_HIDE = [ STATE_TYPE[:change_title], STATE_TYPE[:change_description], STATE_TYPE[:change_customize_multiline] ].freeze
+
+  def self.value_base(change_type)
+    case change_type
+    when 'User', 'AttachFile' then :name
+    when 'Repo'               then :name_with_namespace
+    when 'PullRequest'        then :iid
+    when 'RuleRun'            then :operate_log_title
+    when 'TicketState'        then :to_text
+    else                           :title
+    end
+  end
+
+  def self.klass_base(change_key)
+    case change_key
+    when 'parent_id'  then 'Ticket'
+    when 'assignee_id' then 'User'
+    else change_key.chomp('_id').camelize
+    end
+  end
+
+  # ── Instance methods ───────────────────────────────────────────────────────
+
   def add_operate_log_with(through_obj = nil)
     log_params = operate_log_entries(through_obj)
     OperateLog.batch_insert(log_params)
