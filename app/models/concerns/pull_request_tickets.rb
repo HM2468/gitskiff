@@ -7,7 +7,7 @@ module PullRequestTickets
     self.stale_related_ticket_ids = related_ticket_tasks.pluck(:targetable_id)
     if add_relate_ticket_by_id(link_ticket.id, user)
       touch
-      WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_link_ticket')
+      EventBus.publish("pull_request.ticket_updated", actor: updated_by, subject: self, team: team)
     end
   end
 
@@ -22,7 +22,7 @@ module PullRequestTickets
     if (task = related_ticket_tasks.find_by_targetable_id(link_ticket.id))
       task.destroy(user)
       touch
-      WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_link_ticket')
+      EventBus.publish("pull_request.ticket_updated", actor: updated_by, subject: self, team: team)
     end
   end
 
@@ -61,7 +61,7 @@ module PullRequestTickets
     end
 
     if add_ids.present? && !transaction_include_any_action?([ :create ])
-      WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_link_ticket')
+      EventBus.publish("pull_request.ticket_updated", actor: updated_by, subject: self, team: team)
     end
   end
 end

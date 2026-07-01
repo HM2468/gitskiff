@@ -33,7 +33,7 @@ module PullRequestLabels
 
     if persisted? && opened? && (delete_ids.present? || insert_ids.present?)
       self.stale_label_ids = old_label_ids
-      WebHook.execute(:merge_request_hooks, self, action: 'update', action_desc: 'update_label')
+      EventBus.publish("pull_request.label_updated", actor: updated_by, subject: self, team: team)
     end
   end
 

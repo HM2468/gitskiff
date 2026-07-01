@@ -83,9 +83,9 @@ module PullRequestCallbacks
     changed_state = state
     case changed_state
     when 'closed'
-      WebHook.execute(:merge_request_hooks, self, action: 'close')
+      EventBus.publish("pull_request.closed", actor: updated_by, subject: self, team: team)
     when 'merged'
-      WebHook.execute(:merge_request_hooks, self, action: 'merge')
+      EventBus.publish("pull_request.merged", actor: updated_by, subject: self, team: team)
     when 'opened'
       if previous_changes['state'].first == 'closed'
         PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')

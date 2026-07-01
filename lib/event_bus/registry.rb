@@ -272,7 +272,7 @@ module EventBus
       # ── Webhook-only fine-grained events ───────────────────────────────
       # These events are only delivered via the webhook channel.
       # Resolver/serializer are shared stubs — payload is built by
-      # WebhookExecutor from the AR subject directly.
+      # Dispatcher::Webhooks::PayloadBuilder from the AR subject.
 
       # Sprint
       "sprint.created"  => { category: "sprint", subject_class: "ScrumSprint", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },

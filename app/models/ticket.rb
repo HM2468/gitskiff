@@ -709,27 +709,27 @@ class Ticket < ActiveRecord::Base
 
     if transaction_include_any_action?([ :create ])
       Notification::DispatchJob.perform_later(:ticket, gen_params.(:new)) unless skip_notify
-      WebHook.execute(:ticket_hooks, self, action: 'open') unless skip_notify
+      EventBus.publish("ticket.created", actor: updated_by, subject: self, team: team) unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
       if previous_changes.has_key?('state_id')
         Notification::DispatchJob.perform_later(:ticket, gen_params.(:state_change)) unless bulk_operate
-        WebHook.execute(:ticket_hooks, self, action: 'state_change')
+        EventBus.publish("ticket.state_changed", actor: updated_by, subject: self, team: team)
       end
 
       if previous_changes.has_key?('assignee_id')
         prev_id, curr_id = previous_changes[:assignee_id]
         Notification::DispatchJob.perform_later(:ticket, gen_params.(:assign, curr_id)) unless bulk_operate
         if curr_id.to_i.zero?
-          WebHook.execute(:ticket_hooks, self, action: 'unassign', target_user_id: prev_id)
+          EventBus.publish("ticket.unassigned", actor: updated_by, subject: self, team: team)
         else
-          WebHook.execute(:ticket_hooks, self, action: 'assign')
+          EventBus.publish("ticket.assigned", actor: updated_by, subject: self, team: team)
         end
       end
 
       # security_hole is now stored in field_values; no direct change tracking here
     else
-      WebHook.execute(:ticket_hooks, self, action: 'delete')
+      EventBus.publish("ticket.deleted", actor: updated_by, subject: self, team: team)
     end
   end
 

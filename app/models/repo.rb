@@ -145,7 +145,7 @@ class Repo < ActiveRecord::Base
   belongs_to :pool_repository
 
   # service
-  has_many :services, -> { where({ service: true }) }, class_name: 'WebHook'
+  has_many :hooks, class_name: "WebHook", dependent: :destroy
   has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy
@@ -157,7 +157,6 @@ class Repo < ActiveRecord::Base
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :tickets
   has_many :notes, dependent: :destroy
-  has_many :hooks, dependent: :delete_all, class_name: 'RepoHook'
   has_many :protected_branches, dependent: :destroy
   has_many :really_protected_branches, -> { really_protected }, class_name: :ProtectedBranch
   has_many :users, -> { distinct }, through: :team_members, source: :user, class_name: 'User'

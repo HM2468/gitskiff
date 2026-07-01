@@ -386,13 +386,8 @@ class Event < ActiveRecord::Base
       if push?
         Notification::DispatchJob.perform_later(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
 
-        hook_name = tag? ? :tag_push_hooks : :push_hooks
-        begin
-          WebHook.execute(hook_name, self)
-        rescue => ex
-          Gitskiff::AppLogger.error("[WebHook] #{id} #{__method__} raise #{ex.message} caller: #{caller[0..50]}\n backtrace: #{ex.backtrace.join("\n")}")
-          raise ex
-        end
+        event_key = tag? ? "repo.push_tag" : "repo.push_code"
+        EventBus.publish(event_key, actor: author, subject: self, team: repo&.team)
       end
     end
   end

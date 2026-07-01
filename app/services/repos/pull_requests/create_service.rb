@@ -128,7 +128,7 @@ module Repos
         ids.uniq.each { |id| pull_request.add_relate_ticket_by_id(id) }
 
         if pull_request.related_tickets.present?
-          WebHook.execute(:merge_request_hooks, pull_request, action: 'update', action_desc: 'update_link_ticket')
+          EventBus.publish("pull_request.ticket_updated", actor: pull_request.author, subject: pull_request, team: pull_request.team)
         end
       end
 
@@ -144,7 +144,7 @@ module Repos
       end
 
       def after_create
-        WebHook.execute(:merge_request_hooks, pull_request, action: 'open')
+        EventBus.publish("pull_request.created", actor: pull_request.author, subject: pull_request, team: pull_request.team)
       end
 
       def error_response(msg)

@@ -10,6 +10,6 @@ class PullRequest::CreateJob < ApplicationJob
     pull_request.fetch_ref!
     pull_request.reload_code
     pull_request.delete_auto_create_key
-    WebHook.execute(:merge_request_hooks, pull_request, action: 'open')
+    EventBus.publish("pull_request.created", actor: pull_request.author, subject: pull_request, team: pull_request.team)
   end
 end

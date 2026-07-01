@@ -65,8 +65,7 @@ class Team < Namespace
   has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
 
-  has_many :hooks, class_name: 'TeamHook', dependent: :delete_all
-  has_many :hook_services, -> { where({ service: true }) }, class_name: 'WebHook'
+  has_many :hooks, class_name: "WebHook", dependent: :destroy
   has_many :pull_requests
   has_many :kanbans
   has_many :kanban_columns
@@ -319,22 +318,16 @@ class Team < Namespace
   def ssh_push_pull?   = true
   def https_push_pull? = true
 
-  def all_web_hook_types
-    %w[repo team]
-  end
-
   def all_web_hooks(scope = 'all')
     case scope
     when 'team'
-      hooks.order('created_at DESC')
+      WebHook.where(team_id: id, repo_id: nil).order(created_at: :desc)
     when 'repo'
-      WebHook.joins("INNER JOIN repos p ON \"web_hooks\".repo_id = p.id WHERE p.team_id = #{id} AND \"web_hooks\".type = 'RepoHook'").order('created_at DESC')
+      WebHook.joins(:repo).where(repos: { team_id: id }).where.not(repo_id: nil).order(created_at: :desc)
     else
-      query = [
-        WebHook.where(team_id: id, type: :TeamHook).to_sql,
-        WebHook.joins("INNER JOIN repos p ON \"web_hooks\".repo_id = p.id WHERE p.team_id = #{id} AND \"web_hooks\".type = 'RepoHook'").to_sql
-      ].join(' UNION ').concat('ORDER BY created_at DESC')
-      WebHook.from("(#{query}) as web_hooks")
+      WebHook.left_joins(:repo)
+             .where("web_hooks.team_id = ? OR repos.team_id = ?", id, id)
+             .order(created_at: :desc)
     end
   end
 
