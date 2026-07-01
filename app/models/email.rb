@@ -150,103 +150,104 @@ class Email < ActiveRecord::Base
   end
 
   private
-    def limit_email
-      if user.emails.whole.size >= Settings.multi_email.max_sum
-        errors.add(:email, 'Email limit has been reached')
-      end
 
-      if replace_primary_email? && user.emails.where(state: :replace_primary_email).exists?
-        errors.add(:email, 'Replacement email already exists')
-      end
+  def limit_email
+    if user.emails.whole.size >= Settings.multi_email.max_sum
+      errors.add(:email, 'Email limit has been reached')
     end
 
-    def email_valid
-      return errors.add(:email, 'Email cannot be empty') if email.nil?
-
-      result = Auth::EmailVerifyService.new(email).call
-      errors.add(:email, result.message) if result.error?
+    if replace_primary_email? && user.emails.where(state: :replace_primary_email).exists?
+      errors.add(:email, 'Replacement email already exists')
     end
+  end
 
-    def attributes_valid
-      errors.add(:base, 'Cannot modify sensitive properties') if user_id_changed? || email_changed?
-      errors.add(:state, 'This email has not been confirmed and bound') if unconfirmed?
-    end
+  def email_valid
+    return errors.add(:email, 'Email cannot be empty') if email.nil?
 
-    def init_necessary_attributes_value
-      return if confirmed?
+    result = Auth::EmailVerifyService.new(email).call
+    errors.add(:email, result.message) if result.error?
+  end
 
-      email.downcase!
-      self.confirmation_token = SecureRandom.urlsafe_base64
-      self.confirmation_sent_at = Time.now
-    end
+  def attributes_valid
+    errors.add(:base, 'Cannot modify sensitive properties') if user_id_changed? || email_changed?
+    errors.add(:state, 'This email has not been confirmed and bound') if unconfirmed?
+  end
 
-    def send_email_notify
-      action = if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
-                 "binding_email"
-               elsif previous_changes.keys.include?('confirmed_at')
-                 "bound_email"
-               elsif destroyed? && confirmed?
-                 "unbound_email"
-               end
-      return unless action
+  def init_necessary_attributes_value
+    return if confirmed?
 
-      addresses = case action
-                  when "binding_email" then [self.email]
-                  when "bound_email", "unbound_email" then [self.email, user.email].uniq
-                  end
+    email.downcase!
+    self.confirmation_token = SecureRandom.urlsafe_base64
+    self.confirmation_sent_at = Time.now
+  end
 
-      EventBus.publish(
-        "system.email_binding",
-        actor:    nil,
-        subject:  nil,
-        metadata: {
-          "user_id"         => user.id,
-          "email_id"        => self.id,
-          "action"          => action,
-          "email_addresses" => addresses
-        }
-      )
-    end
+  def send_email_notify
+    action = if previous_changes.keys.include?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
+                "binding_email"
+              elsif previous_changes.keys.include?('confirmed_at')
+                "bound_email"
+              elsif destroyed? && confirmed?
+                "unbound_email"
+              end
+    return unless action
 
-    def ensure_persistent_scope
-      return unless scope_changed?
-      raise ActiveRecord::Rollback if !confirmed? && !used? && !user.is_virtual_email?
+    addresses = case action
+                when "binding_email" then [self.email]
+                when "bound_email", "unbound_email" then [self.email, user.email].uniq
+                end
 
-      if primary? && user.primary_email && user.primary_email.id != id
-        user.update_column(:email, email)
-        user.primary_email.close_primary!
-      end
+    EventBus.publish(
+      "system.email_binding",
+      actor:    nil,
+      subject:  nil,
+      metadata: {
+        "user_id"         => user.id,
+        "email_id"        => self.id,
+        "action"          => action,
+        "email_addresses" => addresses
+      }
+    )
+  end
 
-      if committed? && user.committed_email && user.committed_email.id != id
-        user.committed_email.close_committed!
-      end
+  def ensure_persistent_scope
+    return unless scope_changed?
+    raise ActiveRecord::Rollback if !confirmed? && !used? && !user.is_virtual_email?
 
-      if public? && user.is_public_email && user.is_public_email.id != id
-        user.is_public_email.close_public!
-      end
-    end
-
-    def sync_confirmed_user
-      user.update_column(:confirmed_at, confirmed_at) if confirmed_at_changed? && !user.confirmed_at?
-    end
-
-    def safe_destroy
-      return unless primary? || committed? || secure? || notified?
-
-      errors.add(:email, 'Before unbinding, please transfer the functionality of this email')
-      raise ActiveRecord::Rollback
-    end
-
-    def update_invalid_gpg_signatures
-      user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && confirmed?
-    end
-
-    def replace_user_virtual_email
-      return unless confirmed_at_changed?
-      return unless user.is_virtual_email?
-      return if user.primary_email
-
-      self.scope = INIT_EMAIL_SCOPE_VALUE
+    if primary? && user.primary_email && user.primary_email.id != id
       user.update_column(:email, email)
+      user.primary_email.close_primary!
     end
+
+    if committed? && user.committed_email && user.committed_email.id != id
+      user.committed_email.close_committed!
+    end
+
+    if public? && user.is_public_email && user.is_public_email.id != id
+      user.is_public_email.close_public!
+    end
+  end
+
+  def sync_confirmed_user
+    user.update_column(:confirmed_at, confirmed_at) if confirmed_at_changed? && !user.confirmed_at?
+  end
+
+  def safe_destroy
+    return unless primary? || committed? || secure? || notified?
+
+    errors.add(:email, 'Before unbinding, please transfer the functionality of this email')
+    raise ActiveRecord::Rollback
+  end
+
+  def update_invalid_gpg_signatures
+    user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && confirmed?
+  end
+
+  def replace_user_virtual_email
+    return unless confirmed_at_changed?
+    return unless user.is_virtual_email?
+    return if user.primary_email
+
+    self.scope = INIT_EMAIL_SCOPE_VALUE
+    user.update_column(:email, email)
+  end
 end
