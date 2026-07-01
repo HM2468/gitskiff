@@ -8,7 +8,7 @@ module EventBus
         subject_class: "Ticket",
         resolver: "EventBus::Recipients::TicketCreated",
         serializer: "EventBus::Serializers::Ticket",
-        default_channels: %w[database email],
+        default_channels: %w[database email webhook],
         configurable: true
       },
       "ticket.assigned" => {
@@ -16,7 +16,7 @@ module EventBus
         subject_class: "Ticket",
         resolver: "EventBus::Recipients::TicketAssigned",
         serializer: "EventBus::Serializers::Ticket",
-        default_channels: %w[database email],
+        default_channels: %w[database email webhook],
         configurable: true
       },
       "ticket.state_changed" => {
@@ -24,7 +24,7 @@ module EventBus
         subject_class: "Ticket",
         resolver: "EventBus::Recipients::TicketStatChanged",
         serializer: "EventBus::Serializers::Ticket",
-        default_channels: %w[database email],
+        default_channels: %w[database email webhook],
         configurable: true
       },
       "ticket.collaborator_added" => {
@@ -32,7 +32,7 @@ module EventBus
         subject_class: "Ticket",
         resolver: "EventBus::Recipients::TicketCollaboratorAdded",
         serializer: "EventBus::Serializers::Ticket",
-        default_channels: %w[database],
+        default_channels: %w[database webhook],
         configurable: true
       },
       "ticket.bulk_updated" => {
@@ -83,6 +83,7 @@ module EventBus
         default_channels: %w[database email webhook],
         configurable: true
       },
+      # pull_request.created/reopened/closed/merged above already carry webhook channel
       "pull_request.assigned" => {
         category: "pull_request",
         subject_class: "PullRequest",
@@ -266,7 +267,50 @@ module EventBus
         serializer:       "EventBus::Serializers::SystemRepoMoved",
         default_channels: %w[email],
         configurable:     false
-      }
+      },
+
+      # ── Webhook-only fine-grained events ───────────────────────────────
+      # These events are only delivered via the webhook channel.
+      # Resolver/serializer are shared stubs — payload is built by
+      # WebhookExecutor from the AR subject directly.
+
+      # Sprint
+      "sprint.created"  => { category: "sprint", subject_class: "ScrumSprint", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "sprint.started"  => { category: "sprint", subject_class: "ScrumSprint", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "sprint.finished" => { category: "sprint", subject_class: "ScrumSprint", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+
+      # Repo fine-grained
+      "repo.push_code"      => { category: "repo", subject_class: "Event",  resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.push_branch"    => { category: "repo", subject_class: "Event",  resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.delete_branch"  => { category: "repo", subject_class: "Event",  resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.push_tag"       => { category: "repo", subject_class: "Event",  resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.delete_tag"     => { category: "repo", subject_class: "Event",  resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.comment"        => { category: "repo", subject_class: "Note",   resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "repo.comment_commit" => { category: "repo", subject_class: "Note",   resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+
+      # Pull request fine-grained
+      "pull_request.reviewer_assigned"   => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.reviewer_unassigned" => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.review_passed"       => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.ticket_updated"      => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.push_code"           => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.commented"           => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.label_updated"       => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.draft_set"           => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "pull_request.draft_cancelled"     => { category: "pull_request", subject_class: "PullRequest", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+
+      # Ticket fine-grained (ticket.created/assigned/state_changed/collaborator_added already above)
+      "ticket.imported"             => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.deleted"              => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.commented"            => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.unassigned"           => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.collaborator_removed" => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.type_changed"         => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.plan_time_changed"    => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.duration_changed"     => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.file_uploaded"        => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.file_deleted"         => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true },
+      "ticket.overdue"              => { category: "ticket", subject_class: "Ticket", resolver: "EventBus::Recipients::WebhookOnly", serializer: "EventBus::Serializers::WebhookEvent", default_channels: %w[webhook], configurable: true }
     }.freeze
 
     UnknownEventError = Class.new(StandardError)
