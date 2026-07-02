@@ -26,7 +26,6 @@
 #  locked_at              :datetime
 #  name                   :string(191)
 #  need_change_password   :boolean          default(FALSE), not null
-#  notification_level     :integer          default(3), not null
 #  oauth2_token           :string(100)
 #  private_count          :integer          default(1000)
 #  provider               :string(30)
@@ -151,7 +150,6 @@ class User < ActiveRecord::Base
             length: { within: 2..35 },
             format: { with: Gitskiff::Regex.username_regex, message: :format },
             if: -> { username_changed? && !skip_save_number }
-  validates :notification_level, presence: true
   validates :public_info, presence: true
 
   validate :namespace_uniq, if: :username_changed?
