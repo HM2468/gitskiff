@@ -21,16 +21,7 @@ module Dispatcher
       private
 
       def build_payload_body
-        Dispatcher::Webhooks::PayloadBuilder.call(
-          event_key: @event.event_key,
-          subject:   @event.subject,
-          actor:     @event.actor,
-          team:      @event.team,
-          metadata:  @event.metadata
-        ).to_json
-      rescue => e
-        Gitskiff::AppLogger.error "Dispatcher::Channels::Webhook#build_payload failed for #{@event.event_key}: #{e.message}"
-        nil
+        @delivery.payload.to_json
       end
 
       def send_request(payload_body)

@@ -60,7 +60,7 @@ module EventBus
 
     # ── Event definitions ─────────────────────────────────────────────────────
 
-    define 'ticket', subject_class: 'Ticket', serializer: 'Ticket' do
+    define 'ticket', subject_class: 'Ticket', serializer: 'TicketSerializer' do
       event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated',            user_subscribable: true
       event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned',           user_subscribable: true
       event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged',       user_subscribable: true
@@ -80,11 +80,11 @@ module EventBus
       webhook 'ticket.file_deleted'
     end
 
-    define 'note', subject_class: 'Note', serializer: 'Note' do
+    define 'note', subject_class: 'Note', serializer: 'NoteSerializer' do
       event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated', user_subscribable: true
     end
 
-    define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequest' do
+    define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequestSerializer' do
       event 'pull_request.created',           channels: %w[database email webhook], resolver: 'PullRequestCreated',          user_subscribable: true
       event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened',         user_subscribable: true
       event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed',           user_subscribable: true
@@ -104,10 +104,10 @@ module EventBus
       webhook 'pull_request.draft_cancelled'
     end
 
-    define 'repo', subject_class: 'Event', serializer: 'RepoPush' do
+    define 'repo', subject_class: 'Event', serializer: 'RepoPushSerializer' do
       event 'repo.push',            channels: %w[webhook],          resolver: 'RepoPush',            user_subscribable: true
       event 'repo.release_created', channels: %w[database webhook], resolver: 'RepoReleaseCreated',  user_subscribable: true,
-            subject_class: 'Release', serializer: 'RepoRelease'
+            subject_class: 'Release', serializer: 'RepoReleaseSerializer'
 
       webhook 'repo.push_code',      user_subscribable: true
       webhook 'repo.push_branch',    user_subscribable: true
@@ -118,38 +118,38 @@ module EventBus
       webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Note'
     end
 
-    define 'sprint', subject_class: 'ScrumSprint', serializer: 'WebhookEvent' do
+    define 'sprint', subject_class: 'ScrumSprint', serializer: 'Base' do
       webhook 'sprint.created', 'sprint.started', 'sprint.finished'
     end
 
-    define 'wiki', subject_class: 'WikiNode', serializer: 'WikiDocument' do
+    define 'wiki', subject_class: 'WikiNode', serializer: 'WikiSerializer' do
       event 'wiki.document_mentioned', channels: %w[database], resolver: 'WikiDocumentMentioned'
     end
 
-    define 'team', subject_class: 'TeamMember', serializer: 'TeamMember' do
+    define 'team', subject_class: 'TeamMember', serializer: 'TeamMemberSerializer' do
       event 'team.member_added',        channels: %w[database email], resolver: 'TeamMemberAdded'
       event 'team.member_removed',      channels: %w[database email], resolver: 'TeamMemberRemoved'
       event 'team.member_changed',      channels: %w[database email], resolver: 'TeamMemberChanged'
       event 'team.member_role_changed', channels: %w[database email], resolver: 'TeamMemberRoleChanged'
     end
 
-    define 'ci', subject_class: 'CheckRun', serializer: 'CiPipeline' do
+    define 'ci', subject_class: 'CheckRun', serializer: 'CiPipelineSerializer' do
       event 'ci.pipeline_succeeded', channels: %w[database webhook], resolver: 'CiPipelineSucceeded'
       event 'ci.pipeline_failed',    channels: %w[database webhook], resolver: 'CiPipelineFailed'
     end
 
-    define 'system', subject_class: nil, serializer: nil, configurable: false do
-      event 'system.ssh_key_added',              channels: %w[email],    resolver: 'SystemSshKeyAdded',             serializer: 'SystemSshKey'
-      event 'system.notice',                     channels: %w[database], resolver: 'SystemNotice',                   serializer: 'SystemNotice'
-      event 'system.namespace_path_changed',     channels: %w[email],    resolver: 'SystemNamespacePathChanged',     serializer: 'SystemNamespacePathChanged'
-      event 'system.team_destroyed',             channels: %w[email],    resolver: 'SystemTeamDestroyed',            serializer: 'SystemTeamDestroyed'
-      event 'system.team_created',               channels: %w[email],    resolver: 'SystemTeamCreated',              serializer: 'SystemTeamCreated'
-      event 'system.email_binding',              channels: %w[email],    resolver: 'SystemEmailBinding',             serializer: 'SystemEmailBinding'
-      event 'system.access_token_created',       channels: %w[email],    resolver: 'SystemAccessTokenCreated',       serializer: 'SystemAccessToken'
-      event 'system.access_token_regenerated',   channels: %w[email],    resolver: 'SystemAccessTokenRegenerated',   serializer: 'SystemAccessToken'
-      event 'system.access_token_scopes_changed', channels: %w[email],   resolver: 'SystemAccessTokenScopesChanged', serializer: 'SystemAccessToken'
-      event 'system.user_password_reset',        channels: %w[email],    resolver: 'SystemUserPasswordReset',        serializer: 'SystemUserPasswordReset'
-      event 'system.repo_moved',                 channels: %w[email],    resolver: 'SystemRepoMoved',                serializer: 'SystemRepoMoved'
+    define 'system', subject_class: nil, serializer: 'SystemSerializer', configurable: false do
+      event 'system.ssh_key_added',               channels: %w[email],    resolver: 'SystemSshKeyAdded'
+      event 'system.notice',                      channels: %w[database], resolver: 'SystemNotice'
+      event 'system.namespace_path_changed',      channels: %w[email],    resolver: 'SystemNamespacePathChanged'
+      event 'system.team_destroyed',              channels: %w[email],    resolver: 'SystemTeamDestroyed'
+      event 'system.team_created',               channels: %w[email],    resolver: 'SystemTeamCreated'
+      event 'system.email_binding',              channels: %w[email],    resolver: 'SystemEmailBinding'
+      event 'system.access_token_created',       channels: %w[email],    resolver: 'SystemAccessTokenCreated'
+      event 'system.access_token_regenerated',   channels: %w[email],    resolver: 'SystemAccessTokenRegenerated'
+      event 'system.access_token_scopes_changed', channels: %w[email],   resolver: 'SystemAccessTokenScopesChanged'
+      event 'system.user_password_reset',        channels: %w[email],    resolver: 'SystemUserPasswordReset'
+      event 'system.repo_moved',                 channels: %w[email],    resolver: 'SystemRepoMoved'
     end
 
     EVENTS = @events.freeze

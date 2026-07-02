@@ -679,7 +679,7 @@ class Repository
   def packagist_url
     return unless packagist_name
 
-    "https://#{Dispatcher::Webhooks::Filters::Packagist::HOST}/packages/#{packagist_name}"
+    "https://packagist.org/packages/#{packagist_name}"
   end
 
   def diverging_commit_counts(from, to)
