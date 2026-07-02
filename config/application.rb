@@ -33,13 +33,8 @@ require 'html/pipeline'
 module Gitskiff
   class Application < Rails::Application
     config.eager_load_paths.push(*%W[#{config.root}/lib
-                                   #{config.root}/app/finders
                                    #{config.root}/app/controllers/concerns
                                    #{config.root}/app/models/concerns
-                                   #{config.root}/app/models/hooks
-                                   #{config.root}/app/models/members
-                                   #{config.root}/app/models/operate_logs
-                                   #{config.root}/app/models/cache_keys
                                    #{config.root}/app/git])
 
     # not try to autoload it; it is required explicitly in config/routes.rb.
