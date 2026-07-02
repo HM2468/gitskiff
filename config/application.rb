@@ -43,6 +43,7 @@ module Gitskiff
       # definition), so Zeitwerk cannot autoload it. It is already required
       # explicitly in application.rb, so just tell Zeitwerk to skip it.
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
+      Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/active_model.rb'))
 
       # Teach Zeitwerk the acronyms and directory-to-constant mappings.
       # ip.rb => IP, gitskiff_html.rb => GitskiffHTML, infra/ dir => Service namespace.

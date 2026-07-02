@@ -1,22 +1,14 @@
 # frozen_string_literal: true
 
-module Gitskiff
-  module ActiveModel
-    def human_value_name(attribute)
-      value = self.send(attribute)
-      return nil if value.blank?
+# Patches available on all ActiveRecord model instances.
+ActiveSupport.on_load(:active_record) do
+  # Returns true when this record was just persisted (previous_changes includes 'id').
+  def new_persisted?
+    previous_changes&.has_key?('id')
+  end
 
-      value.to_s
-    end
-
-    # @see https://api.rubyonrails.org/classes/ActiveRecord/Persistence.html#method-i-previously_new_record-3F
-    def new_persisted?
-      previous_changes&.has_key?('id')
-    end
-
-    # @return Hash
-    def initialize_attributes
-      @attributes.send(:attributes).send(:values)
-    end
+  # Returns raw attribute values; used by Pundit policies for identity comparison.
+  def initialize_attributes
+    @attributes.send(:attributes).send(:values)
   end
 end
