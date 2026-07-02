@@ -15,15 +15,13 @@ module Dispatcher
         webhook_url = integration.config['webhook_url']
         return unless webhook_url
 
-        body = build_body
-        NotifyLog.record_attempt(delivery) do
-          Gitskiff::HttpRequest.execute(
-            url:     webhook_url,
-            method:  'POST',
-            payload: body.to_json,
-            headers: { 'Content-Type' => 'application/json' }
-          )
-        end
+        Http::RequestJob.perform_later(
+          url:           webhook_url,
+          method:        'POST',
+          payload:       build_body.to_json,
+          headers:       { 'Content-Type' => 'application/json' },
+          response_opts: { notify_delivery_id: delivery.id }
+        )
       end
 
       private
