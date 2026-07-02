@@ -1063,3 +1063,49 @@ en:
           created_ticket_comment: "Ticket Comment Added"
           updated_ticket_field: "Ticket Field Updated"
           moved_to_kanban_column: "Ticket Moved to Kanban Column"
+  event_bus:
+    presentation:
+      field:
+        state:    "Status"
+        actor:    "By"
+        time:     "At"
+        assignee: "Assignee"
+      ticket:
+        created:            "%{actor} created %{type} #%{ident}: %{title}"
+        assigned:           "%{actor} assigned %{type} #%{ident} to you"
+        state_changed:      "%{type} #%{ident} status changed to %{state}"
+        collaborator_added: "%{actor} invited you to collaborate on %{type} #%{ident}"
+      note:
+        created:    "%{actor} commented on %{ref}"
+        comment_by: "%{actor} wrote:"
+      pull_request:
+        created:          "%{actor} opened PR !%{iid}: %{title}"
+        merged:           "%{actor} merged PR !%{iid}"
+        closed:           "%{actor} closed PR !%{iid}"
+        reopened:         "%{actor} reopened PR !%{iid}"
+        review_requested: "%{actor} requested your review on PR !%{iid}"
+      pr:
+        branch: "Branch"
+      team:
+        label:               "Team"
+        member:              "Member"
+        member_added:        "%{actor} added %{member} to %{team}"
+        member_removed:      "%{member} was removed from %{team}"
+        member_changed:      "%{member}'s membership in %{team} was updated"
+        member_role_changed: "%{member}'s role in %{team} was changed"
+      system:
+        ssh_key_added:               "New SSH key added: %{title}"
+        notice:                      "System Notice"
+        namespace_path_changed:      "Namespace path changed"
+        team_destroyed:              "Team %{team} was deleted"
+        team_created:                "Team %{team} was created"
+        email_binding:               "Email address verified"
+        access_token_created:        "New access token created"
+        access_token_regenerated:    "Access token regenerated"
+        access_token_scopes_changed: "Access token permissions changed"
+        user_password_reset:         "Your password has been reset"
+        repo_moved:                  "Repository was moved"
+    email:
+      view_detail: "View Details"
+      footer_html: "Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>"
+      footer_text: "Sent by %{site}"

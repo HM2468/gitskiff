@@ -35,6 +35,16 @@ module Dispatcher
     self.delivery_method = :smtp
     self.smtp_settings   = smtp_cfg
 
+    def event_notification
+      @recipient    = params[:recipient]
+      @presentation = params[:presentation]
+      @event_key    = params[:event_key]
+      @title        = @presentation['title']
+      @body_md      = @presentation['body_md']
+      @url          = @presentation['url']
+      mail(to: @recipient.email, subject: "[#{SITE_NAME}] #{@title}")
+    end
+
     private
 
     def get_user(user_id)

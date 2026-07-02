@@ -1,0 +1,12 @@
+<%= @title %>
+<%= '=' * [@title.to_s.length, 60].min %>
+
+<%= @body_md %>
+<% if @url.present? %>
+
+---
+<%= t('event_bus.email.view_detail') %>: <%= @url %>
+<% end %>
+
+---
+<%= t('event_bus.email.footer_text', site: Dispatcher::Mailer::SITE_NAME) %>

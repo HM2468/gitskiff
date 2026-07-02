@@ -1,0 +1,43 @@
+<table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0;background:#f4f4f4;">
+  <tr>
+    <td align="center">
+      <table width="600" cellpadding="0" cellspacing="0"
+             style="background:#fff;border-radius:6px;border:1px solid #e1e4e8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+
+        <tr>
+          <td style="padding:16px 24px;border-bottom:1px solid #e1e4e8;background:#f6f8fa;border-radius:6px 6px 0 0;">
+            <strong style="font-size:14px;color:#24292e;"><%= @title %></strong>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:20px 24px;font-size:14px;line-height:1.6;color:#24292e;">
+            <%= Commonmarker.to_html(@body_md,
+                  options:    { render: { unsafe: false } },
+                  extensions: %i[autolink table strikethrough]).html_safe %>
+          </td>
+        </tr>
+
+        <% if @url.present? %>
+        <tr>
+          <td style="padding:0 24px 20px;">
+            <a href="<%= @url %>"
+               style="display:inline-block;padding:8px 16px;background:#0969da;color:#fff;text-decoration:none;border-radius:6px;font-size:14px;">
+              <%= t('event_bus.email.view_detail') %>
+            </a>
+          </td>
+        </tr>
+        <% end %>
+
+        <tr>
+          <td style="padding:12px 24px;font-size:12px;color:#6e7781;border-top:1px solid #e1e4e8;">
+            <%= t('event_bus.email.footer_html',
+                  site:         Dispatcher::Mailer::SITE_NAME,
+                  settings_url: notifications_url).html_safe %>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>

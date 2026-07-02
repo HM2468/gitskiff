@@ -1052,3 +1052,49 @@ zh-CN:
           created_ticket_comment: "Ticket 评论被添加"
           updated_ticket_field: "Ticket 字段被更新"
           moved_to_kanban_column: "Ticket 被移入看板列"
+  event_bus:
+    presentation:
+      field:
+        state:    "状态"
+        actor:    "操作者"
+        time:     "时间"
+        assignee: "负责人"
+      ticket:
+        created:            "%{actor} 新建了 %{type} #%{ident}：%{title}"
+        assigned:           "%{actor} 将 %{type} #%{ident} 分配给你"
+        state_changed:      "%{type} #%{ident} 状态变更为 %{state}"
+        collaborator_added: "%{actor} 邀请你协作 %{type} #%{ident}"
+      note:
+        created:    "%{actor} 在 %{ref} 发表了评论"
+        comment_by: "%{actor} 写道："
+      pull_request:
+        created:          "%{actor} 新建了 PR !%{iid}：%{title}"
+        merged:           "%{actor} 合并了 PR !%{iid}"
+        closed:           "%{actor} 关闭了 PR !%{iid}"
+        reopened:         "%{actor} 重新开启了 PR !%{iid}"
+        review_requested: "%{actor} 请求你审查 PR !%{iid}"
+      pr:
+        branch: "分支"
+      team:
+        label:               "团队"
+        member:              "成员"
+        member_added:        "%{actor} 将 %{member} 加入了 %{team}"
+        member_removed:      "%{member} 已从 %{team} 移除"
+        member_changed:      "%{member} 在 %{team} 的成员信息已更新"
+        member_role_changed: "%{member} 在 %{team} 的角色已变更"
+      system:
+        ssh_key_added:               "新增 SSH Key：%{title}"
+        notice:                      "系统通知"
+        namespace_path_changed:      "命名空间路径已变更"
+        team_destroyed:              "团队 %{team} 已删除"
+        team_created:                "团队 %{team} 已创建"
+        email_binding:               "邮箱绑定成功"
+        access_token_created:        "新建了访问令牌"
+        access_token_regenerated:    "访问令牌已重新生成"
+        access_token_scopes_changed: "访问令牌权限已变更"
+        user_password_reset:         "你的密码已重置"
+        repo_moved:                  "仓库已迁移"
+    email:
+      view_detail: "查看详情"
+      footer_html: "来自 %{site} · <a href='%{settings_url}'>通知设置</a>"
+      footer_text: "来自 %{site}"
