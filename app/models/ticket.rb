@@ -84,12 +84,13 @@ class Ticket < ActiveRecord::Base
   attr_accessor :skip_automation_rule
 
   alias_attribute :notes_count, :noteable_count
-  has_many :entity_links,         as: :target, dependent: :delete_all
-  has_many :related_ticket_links, -> { where(link_type: EntityLink::TICKET_TICKET, target_type: 'Ticket') },
-           as: :source, class_name: 'EntityLink', dependent: :delete_all
-  has_many :related_tickets,      through: :related_ticket_links, source: :target, source_type: 'Ticket'
-  has_many :related_pr_links,     -> { where(link_type: EntityLink::PR_TICKET, source_type: 'PullRequest') },
-           as: :target, class_name: 'EntityLink', dependent: :delete_all
+  # Ticket ↔ Ticket links (source_type = 'Ticket')
+  has_many :ticket_links,        -> { where(source_type: 'Ticket') },
+           foreign_key: :ticket_id, dependent: :delete_all
+  has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
+  # PR → Ticket links (source_type = 'PullRequest', ticket_id = pull_request.id)
+  has_many :pr_ticket_links,     -> { where(source_type: 'PullRequest') },
+           class_name: 'TicketLink', foreign_key: :target_id, dependent: :delete_all
   has_many :ticket_collaborators, dependent: :delete_all
   has_many :collaborators,  through: :ticket_collaborators, source: :user
   has_many :operate_logs,   as: :target, dependent: :delete_all, inverse_of: :target
@@ -97,8 +98,6 @@ class Ticket < ActiveRecord::Base
   has_many :events,         as: :target, dependent: :delete_all
   has_many :label_ticket_refs,  class_name: 'LabelTicketRef', foreign_key: 'ticket_id', dependent: :delete_all
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
-  has_many :ticket_links,        foreign_key: :ticket_id, dependent: :delete_all
-  has_many :link_tickets,        through: :ticket_links, class_name: 'Ticket', source: :target_ticket
 
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
@@ -378,19 +377,31 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def related_pullrequest
-    @related_pullrequest ||= EntityLink.where(
-      target_id:   id,
-      target_type: 'Ticket',
-      link_type:   EntityLink::PR_TICKET,
-      source_type: 'PullRequest'
-    ).first&.source
+    @related_pullrequest ||= TicketLink
+      .where(target_id: id, source_type: 'PullRequest')
+      .first
+      .then { |link| PullRequest.find_by_id(link&.ticket_id) }
   end
 
   def pull_requests
     @pull_requests ||= PullRequest
-      .joins("JOIN entity_links ON entity_links.source_id = pull_requests.id AND entity_links.source_type = 'PullRequest'")
-      .joins("JOIN tickets ON tickets.id = entity_links.target_id AND entity_links.target_type = 'Ticket' AND entity_links.link_type = '#{EntityLink::PR_TICKET}'")
-      .where(tickets: { id: })
+      .joins("JOIN ticket_links ON ticket_links.ticket_id = pull_requests.id AND ticket_links.source_type = 'PullRequest'")
+      .where(ticket_links: { target_id: id })
+  end
+
+  def two_way_link_to_ticket(target_ticket, user, _ref_type = nil, _direction = nil)
+    return if target_ticket.blank?
+    actor_id = user&.id
+    link = TicketLink.find_or_initialize_by(
+      ticket_id:   id,
+      target_id:   target_ticket.id,
+      source_type: 'Ticket'
+    )
+    link.author_id      = actor_id
+    link.updated_by_id  = actor_id
+    link.ref_type       = TicketLink::NORMAL
+    link.save!
+    link
   end
 
   def close_by_pull_request(pullrequest)

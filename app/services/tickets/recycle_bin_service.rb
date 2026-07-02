@@ -351,7 +351,7 @@ module Tickets
     end
 
     def delete_linked_data(ticket)
-      ticket.entity_links&.each { |el| el.destroy(current_user) }
+      ticket.pr_ticket_links&.each { |link| link.destroy(current_user) }
       ticket.events&.destroy_all
       Event.create(
         target_type: 'Ticket',

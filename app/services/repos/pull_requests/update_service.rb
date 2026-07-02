@@ -130,13 +130,14 @@ module Repos
 
         scope = repo.team.present? ? repo.team.tickets : repo.tickets
         scope.where(id: ticket_ids).pluck(:id).each do |ticket_id|
-          EntityLink.find_or_create_by(
+          TicketLink.find_or_create_by(
+            ticket_id:   pull_request.id,
             target_id:   ticket_id,
-            target_type: 'Ticket',
-            source_id:   pull_request.id,
-            source_type: 'PullRequest',
-            link_type:   EntityLink::PR_TICKET
-          )
+            source_type: TicketLink::SOURCE_PULL_REQUEST
+          ) do |link|
+            link.ref_type  = TicketLink::NORMAL
+            link.author_id = pull_request.updated_by_id
+          end
         end
       end
 

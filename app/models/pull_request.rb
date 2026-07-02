@@ -129,11 +129,11 @@ class PullRequest < ActiveRecord::Base
 
   has_many :assign_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :assigns, source: :user
 
-  has_many :entity_links,       as: :target, dependent: :delete_all
   has_many :related_ticket_links,
-           -> { where(target_type: 'Ticket', link_type: EntityLink::PR_TICKET) },
-           as: :source, class_name: 'EntityLink'
-  has_many :related_tickets, through: :related_ticket_links, source: :target, source_type: 'Ticket'
+           -> { where(source_type: 'PullRequest') },
+           class_name: 'TicketLink', foreign_key: :ticket_id, dependent: :delete_all
+  has_many :related_tickets,
+           through: :related_ticket_links, class_name: 'Ticket', source: :target_ticket
 
   has_many :notes,            class_name: 'Note', as: :noteable
   has_many :root_diff_notes,  -> { where(ancestry: nil).where.not(diff_position_id: nil) }, class_name: 'Note', as: :noteable
