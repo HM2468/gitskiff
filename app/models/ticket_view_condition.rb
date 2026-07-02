@@ -4,16 +4,21 @@
 #
 # Table name: ticket_view_conditions
 #
-#  id              :bigint           not null, primary key
-#  ticket_view_id  :integer          not null
-#  property        :string(64)       not null
-#  comparator      :string(32)
-#  value           :string(191)
-#  logic           :string(16)       default("and"), not null
-#  field_id        :integer          default(0)
-#  field_type      :string           default("")
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
+#  id             :bigint(8)        not null, primary key
+#  comparator     :string
+#  field_type     :string           default("")
+#  logic          :string           default("and"), not null
+#  property       :string           not null
+#  value          :string
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  field_id       :integer          default(0)
+#  ticket_view_id :integer          not null
+#
+# Indexes
+#
+#  idx_tvc_uniqueness                              (ticket_view_id,property,comparator,value,field_id) UNIQUE
+#  index_ticket_view_conditions_on_ticket_view_id  (ticket_view_id)
 #
 class TicketViewCondition < ActiveRecord::Base
   MAX_COUNT = 20

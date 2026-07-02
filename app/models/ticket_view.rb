@@ -4,19 +4,24 @@
 #
 # Table name: ticket_views
 #
-#  id                   :bigint           not null, primary key
-#  title                :string(191)      not null
-#  visibility           :string           default("private"), not null
-#  ticket_type_category :integer          default(0), not null
-#  creator_id           :integer          not null
-#  team_id              :integer          not null
-#  display_type         :string
-#  mode                 :string
-#  sort_field           :string
-#  sort_direction       :string
-#  custom_field_id      :integer          default(0)
-#  created_at           :datetime         not null
-#  updated_at           :datetime         not null
+#  id              :bigint(8)        not null, primary key
+#  display_type    :string
+#  mode            :string
+#  sort_direction  :string
+#  sort_field      :string
+#  title           :string           not null
+#  type_category   :integer          default(0), not null
+#  visibility      :string           default("private"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  creator_id      :integer          not null
+#  custom_field_id :integer          default(0)
+#  team_id         :integer          not null
+#
+# Indexes
+#
+#  index_ticket_views_on_creator_id                                (creator_id)
+#  index_ticket_views_on_team_id_and_type_category_and_visibility  (team_id,type_category,visibility)
 #
 class TicketView < ActiveRecord::Base
   enum :visibility, { system_default: 'system', private: 'private', public: 'public' }, prefix: :visibility
@@ -55,9 +60,9 @@ class TicketView < ActiveRecord::Base
     self.title = title.strip_emoji if title_changed?
   end
 
-  def self.my_views(target, user, ticket_type_category = 0)
+  def self.my_views(target, user, type_category = 0)
     team_id = target.is_a?(Team) ? target.id : target.team_id
-    team_views = where(team_id:, ticket_type_category:)
+    team_views = where(team_id:, type_category:)
 
     ids  = system_defaults.pluck(:id)
     ids += team_views.visibility_public.pluck(:id)
@@ -73,13 +78,13 @@ class TicketView < ActiveRecord::Base
 
   def validate_count
     return unless new_record?
-    count = TicketView.where(team_id:, creator_id:, ticket_type_category:).count
+    count = TicketView.where(team_id:, creator_id:, type_category:).count
     errors.add(:base, ('A user can create a maximum of %{max} views' % { max: MAXIMUM_PERSONAL })) if count >= MAXIMUM_PERSONAL
   end
 
   def validate_title_uniqueness
     return unless title_changed? || visibility_changed?
-    scope = { team_id:, ticket_type_category:, visibility:, title: }
+    scope = { team_id:, type_category:, visibility:, title: }
     scope[:creator_id] = creator_id if visibility_private?
     errors.add(:title, 'View with the same name already exists') if TicketView.where(scope).exists?
   end
