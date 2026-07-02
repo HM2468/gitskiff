@@ -112,23 +112,6 @@ module Gitskiff
                  methods: :any
       end
 
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/api/v5/*',
-          credentials: true,
-          headers: :any,
-          methods: :any,
-          expose: %w[Etag total_count total_page]
-      end
-
-      allow do
-        origins '*'
-        resource '/api/v5/*',
-          credentials: false,
-          headers: :any,
-          methods: :any,
-          expose: %w[Etag total_count total_page]
-      end
 
       allow do
         origins Settings.gitskiff.hosts
@@ -146,15 +129,6 @@ module Gitskiff
                  headers: :any,
                  methods: :any,
                  expose: %w[Etag total_count total_page Api-Version]
-      end
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/search/translate',
-                 credentials: true,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page]
       end
 
       allow do
@@ -166,33 +140,11 @@ module Gitskiff
                  expose: %w[Etag]
       end
 
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/events/code_answer',
-                 credentials: false,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page]
-      end
-
-      allow do
-        origins '*'
-        resource '/events/code_answer',
-                 credentials: false,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page]
-      end
 
       allow do
         origins Settings.gitskiff.hosts
         resource '/activities/*',
                  credentials: true,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page]
-        resource '/activity/tenth_setting',
-                 credentials: false,
                  headers: :any,
                  methods: :any,
                  expose: %w[Etag total_count total_page]
@@ -208,26 +160,12 @@ module Gitskiff
 
       allow do
         origins Settings.gitskiff.hosts
-        resource '/api/v3/internal/my_resources',
-                 headers: :any,
-                 methods: :get
         resource '/notifications/notices',
                  headers: :any,
                  methods: :get
         resource '/notifications/unread_count',
                  headers: :any,
                  methods: :get
-        resource '/tours',
-                 headers: :any,
-                 methods: :get
-      end
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/businesses',
-          credentials: true,
-          headers: :any,
-          methods: :any
       end
     end
 
