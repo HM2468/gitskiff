@@ -37,8 +37,8 @@ module Dispatcher
       end
 
       def format_text(payload)
-        actor = payload.dig('actor', 'name') || 'Someone'
-        "#{actor} triggered #{payload["event"]}"
+        payload.dig('presentation', 'title').presence ||
+          "#{payload.dig('actor', 'name') || 'Someone'} triggered #{payload['event']}"
       end
     end
   end

@@ -30,10 +30,9 @@ module Dispatcher
 
       def build_body
         payload = delivery.payload
-        actor = payload.dig('actor', 'name') || 'Someone'
-        {
-          text: "#{actor} triggered #{payload["event"]}"
-        }
+        text = payload.dig('presentation', 'title').presence ||
+               "#{payload.dig('actor', 'name') || 'Someone'} triggered #{payload['event']}"
+        { text: text }
       end
     end
   end
