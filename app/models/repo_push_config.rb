@@ -4,16 +4,12 @@
 #
 #  id                              :integer          not null, primary key
 #  author_email_suffix             :string(191)      default("")
-#  branch_create_allowed           :string(512)
-#  branch_delete_allowed           :string(512)
 #  commit_message_regex            :string(1024)     default("")
 #  except_manager                  :boolean          default(FALSE)
 #  max_file_size                   :integer          default(0)
 #  require_author_email_registered :boolean          default(FALSE)
 #  restrict_author_email_suffix    :boolean          default(FALSE)
 #  restrict_branch                 :boolean          default(FALSE)
-#  restrict_branch_create          :boolean          default(FALSE)
-#  restrict_branch_delete          :boolean          default(FALSE)
 #  restrict_commit_message         :boolean          default(FALSE)
 #  restrict_file_size              :boolean          default(FALSE)
 #  restrict_push_own_commit        :boolean          default(FALSE)
