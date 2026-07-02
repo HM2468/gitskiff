@@ -89,7 +89,6 @@ class Team < Namespace
   has_many :rule_runs, class_name: 'RuleRun', dependent: :destroy
   has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
 
-  has_many :import_records, dependent: :delete_all
   has_many :fields, -> { where(is_system: false) }, foreign_key: 'team_id', class_name: 'Field'
 
   extend TeamBuiltinRoles
