@@ -236,7 +236,7 @@ class PullRequest < ActiveRecord::Base
       transitions from: :check_pending, to: :check_approved
     end
 
-    event :re_check, after: -> { Notification::DispatchJob.perform_later(:pull_request, action: :assign, actor: author_id, target_id: id) } do
+    event :re_check, after: -> { EventBus.publish('pull_request.recheck_requested', actor: author, subject: self, team:) } do
       transitions from: :check_approved, to: :check_pending
     end
   end

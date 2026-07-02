@@ -384,7 +384,7 @@ class Event < ActiveRecord::Base
 
     if transaction_include_any_action?([ :create ])
       if push?
-        Notification::DispatchJob.perform_later(:repo, action: :push, actor: author_id, repo: repo_id, event_id: id)
+        EventBus.publish('repo.push', actor: author, subject: self, team: repo&.team)
 
         event_key = tag? ? 'repo.push_tag' : 'repo.push_code'
         EventBus.publish(event_key, actor: author, subject: self, team: repo&.team)

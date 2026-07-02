@@ -708,22 +708,21 @@ class Ticket < ActiveRecord::Base
     }
 
     if transaction_include_any_action?([ :create ])
-      Notification::DispatchJob.perform_later(:ticket, gen_params.(:new)) unless skip_notify
       EventBus.publish('ticket.created', actor: updated_by, subject: self, team:) unless skip_notify
 
     elsif transaction_include_any_action?([ :update ])
       if previous_changes.has_key?('state_id')
-        Notification::DispatchJob.perform_later(:ticket, gen_params.(:state_change)) unless bulk_operate
-        EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:)
+        EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:) unless bulk_operate
       end
 
       if previous_changes.has_key?('assignee_id')
         prev_id, curr_id = previous_changes[:assignee_id]
-        Notification::DispatchJob.perform_later(:ticket, gen_params.(:assign, curr_id)) unless bulk_operate
-        if curr_id.to_i.zero?
-          EventBus.publish('ticket.unassigned', actor: updated_by, subject: self, team:)
-        else
-          EventBus.publish('ticket.assigned', actor: updated_by, subject: self, team:)
+        unless bulk_operate
+          if curr_id.to_i.zero?
+            EventBus.publish('ticket.unassigned', actor: updated_by, subject: self, team:)
+          else
+            EventBus.publish('ticket.assigned', actor: updated_by, subject: self, team:)
+          end
         end
       end
 

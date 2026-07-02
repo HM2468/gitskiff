@@ -91,7 +91,7 @@ class Key < ActiveRecord::Base
 
   def on_key_commit
     if transaction_include_any_action?([ :create ]) && self.type.blank?
-      Notification::DispatchJob.perform_later(:system, action: :new_key, key_id: id)
+      EventBus.publish('system.ssh_key_added', actor: user, subject: self, team: nil)
     end
   end
 

@@ -106,11 +106,12 @@ class WikiNode < ActiveRecord::Base
     new_ids    = after_ids - before_ids
     return if new_ids.blank?
 
-    Notification::DispatchJob.perform_later(
-      :doc,
-      actor_id:      editor_id,
-      wiki_node_id:  id,
-      recipient_ids: new_ids
+    EventBus.publish(
+      'wiki.document_mentioned',
+      actor:    User.find_by(id: editor_id),
+      subject:  self,
+      team:     wiki_space&.team,
+      metadata: { recipient_ids: new_ids }
     )
   end
 end

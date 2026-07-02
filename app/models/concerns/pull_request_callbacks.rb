@@ -59,7 +59,7 @@ module PullRequestCallbacks
   def dispatch_post_commit_events
     if transaction_include_any_action?([ :create ])
       PrInfo.find_or_create_by(pull_request_id: id)
-      Notification::DispatchJob.perform_later(:pull_request, action: :new, actor: updated_by_id, target_id: id)
+      EventBus.publish('pull_request.created', actor: updated_by, subject: self, team:)
       Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     elsif transaction_include_any_action?([ :update ])
       dispatch_state_change_events
@@ -80,17 +80,10 @@ module PullRequestCallbacks
   def dispatch_state_change_events
     return unless previous_changes.has_key?('state')
 
-    changed_state = state
-    case changed_state
-    when 'closed'
-      EventBus.publish('pull_request.closed', actor: updated_by, subject: self, team:)
-    when 'merged'
-      EventBus.publish('pull_request.merged', actor: updated_by, subject: self, team:)
-    when 'opened'
-      if previous_changes['state'].first == 'closed'
-        PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
-        Notification::DispatchJob.perform_later(:pull_request, action: :reopen, actor: updated_by_id, target_id: id)
-      end
+    # closed/merged events are published in after_close/after_merge AASM callbacks (pull_request_merge.rb)
+    if state == 'opened' && previous_changes['state'].first == 'closed'
+      PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
+      EventBus.publish('pull_request.reopened', actor: updated_by, subject: self, team:)
     end
   end
 

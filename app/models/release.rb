@@ -45,7 +45,7 @@ class Release < ActiveRecord::Base
   after_commit    :enqueue_attach_files_cleanup, on: :destroy
   after_commit do
     if self.send(:transaction_include_any_action?, [ :create ])
-      Notification::DispatchJob.perform_later(:repo, action: :release, actor: author.id, repo: repo.id, target_id: self.id, target_type: self.class.name)
+      EventBus.publish('repo.release_created', actor: author, subject: self, team: repo&.team)
     end
     unless self.send(:transaction_include_any_action?, [ :update ])
       self.expire_release_count_cache

@@ -134,10 +134,6 @@ class PrReviewer < ActiveRecord::Base
     pull_request.update(updated_by_id: user_id)
     score = pull_request.score_strategy? ? self.score : nil
     pull_request.create_operation_log('check_pass', score)
-    Notification::DispatchJob.perform_later(
-      :pull_request, action: :check_pass,
-      actor: user_id, target_id: pull_request_id, target_user_id: user_id
-    )
     EventBus.publish('pull_request.review_passed', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
   end
 
