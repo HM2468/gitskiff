@@ -441,7 +441,7 @@ module Tickets
 
         filtered_ticket_ids[index] =
           case comparator
-          when FilterCondition::CONTAINS
+          when TicketViewCondition::CONTAINS
             case field_type
             when 'user'
               ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
@@ -452,7 +452,7 @@ module Tickets
             when 'text', 'textarea'
               fv.where('value_text LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
-          when FilterCondition::NOT_CONTAIN
+          when TicketViewCondition::NOT_CONTAIN
             case field_type
             when 'multi_enum'
               ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(',')
@@ -462,31 +462,31 @@ module Tickets
             when 'text', 'textarea'
               fv.where('value_text NOT LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
-          when FilterCondition::LESS_THAN
+          when TicketViewCondition::LESS_THAN
             t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num < ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt < ?', t).pluck(:ticket_id) : []
             end
-          when FilterCondition::GREATER_THAN
+          when TicketViewCondition::GREATER_THAN
             t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num > ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt > ?', t).pluck(:ticket_id) : []
             end
-          when FilterCondition::GREATER_THAN_OR_EQUAL
+          when TicketViewCondition::GREATER_THAN_OR_EQUAL
             t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num >= ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt >= ?', t).pluck(:ticket_id) : []
             end
-          when FilterCondition::LESS_THAN_OR_EQUAL
+          when TicketViewCondition::LESS_THAN_OR_EQUAL
             t = (Time.parse(value.to_s) rescue nil)
             case field_type
             when 'number' then fv.where('value_num <= ?', value.to_f).pluck(:ticket_id)
             when 'date', 'datetime' then t ? fv.where('value_dt <= ?', t).pluck(:ticket_id) : []
             end
-          when FilterCondition::EQUAL
+          when TicketViewCondition::EQUAL
             case field_type
             when 'enum', 'relation' then fv.where(value_int: value.to_i).pluck(:ticket_id)
             when 'boolean' then fv.where(value_bool: ActiveModel::Type::Boolean.new.cast(value)).pluck(:ticket_id)
@@ -494,11 +494,11 @@ module Tickets
               t = Time.parse(value.to_s) rescue nil
               t ? fv.where(value_dt: t.beginning_of_day..t.end_of_day).pluck(:ticket_id) : []
             end
-          when FilterCondition::NOT_EQUAL
+          when TicketViewCondition::NOT_EQUAL
             case field_type
             when 'enum' then fv.where.not(value_int: value.to_i).pluck(:ticket_id)
             end
-          when FilterCondition::BETWEEN
+          when TicketViewCondition::BETWEEN
             case field_type
             when 'date', 'datetime'
               parts = value.to_s.split('-', 2)

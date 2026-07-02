@@ -80,7 +80,7 @@ class Team < Namespace
 
   has_many :trigger
 
-  has_many :filters
+  has_many :ticket_views
 
   has_many :case_modules
 
@@ -343,8 +343,8 @@ class Team < Namespace
     repos.where(id: current_user.admin_team_repo_ids(self))
   end
 
-  def all_filters
-    Filter.where(team_id: [ 0, id ])
+  def all_ticket_views
+    TicketView.where(team_id: [ 0, id ])
   end
 
   def has_ticket_migrating?
