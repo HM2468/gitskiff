@@ -66,7 +66,6 @@ class TeamMember < ActiveRecord::Base
   after_destroy do
     team.wiki_entry_permissions.where(target_type: 'User', target_id: user_id).destroy_all
     user.information.update(oauth_scopes: nil) if team.oauth_scopes
-    user.search_templates.where(team_id: team.id).delete_all
 
     EventBus.publish('team.member_removed',
       actor:    update_by,

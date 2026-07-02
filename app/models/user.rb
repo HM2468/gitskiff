@@ -133,7 +133,6 @@ class User < ActiveRecord::Base
   has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
   has_many :credentials,       as: :target, dependent: :destroy
-  has_many :search_templates,  foreign_key: :user_id, class_name: 'SearchTemplate', dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
 
   # Validations
