@@ -62,14 +62,11 @@ class Event < ActiveRecord::Base
   delegate :name, :email, to: :author, prefix: true, allow_nil: true
   delegate :title, to: :ticket, prefix: true, allow_nil: true
   delegate :title, to: :pull_request, prefix: true, allow_nil: true
-  delegate :through, :through_id, :through_type, to: :event_through_ref, allow_nil: true
-
   belongs_to :author, class_name: 'User'
   belongs_to :repo
   belongs_to :target, polymorphic: true
   belongs_to :team
   has_one :event_data_obj, class_name: 'EventData', dependent: :destroy
-  has_one :event_through_ref, dependent: :destroy
 
   before_save :set_team_id_and_action
   after_create :fresh_team_info_last_event_date

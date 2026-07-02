@@ -113,13 +113,9 @@ module Events
         team_id:   (record.team_id if record.is_a?(Ticket)),
         title:
       )
-      begin
-        event.save!
-        through = record.try(:updated_through_object)
-        EventThroughRef.create!(event:, through:) if through
-      rescue ActiveRecord::RecordInvalid => ex
-        # use sentry here
-      end
+      event.save!
+    rescue ActiveRecord::RecordInvalid => ex
+      # use sentry here
     end
   end
 end
