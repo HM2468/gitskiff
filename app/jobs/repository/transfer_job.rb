@@ -89,11 +89,11 @@ class Repository::TransferJob < ApplicationJob
     case action
     when Repo::REPO_TO['PERSON']
       return unless transfer = TransferConfirm.find_by(id: target_id)
-      Notification::RepoService.new(action: :transfer, actor: transfer.author, target: transfer, repo:, kind: action).call
+      EventBus::Notification::RepoService.new(action: :transfer, actor: transfer.author, target: transfer, repo:, kind: action).call
       transfer.author
     when Repo::REPO_TO['MEMBER'], Repo::REPO_TO['GROUP'], Repo::REPO_TO['TEAM']
       user = User.find_by(id: target_id)
-      Notification::RepoService.new(action: :transfer, actor: user, repo:, kind: action).call
+      EventBus::Notification::RepoService.new(action: :transfer, actor: user, repo:, kind: action).call
       user
     end
   end
