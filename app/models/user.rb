@@ -93,7 +93,6 @@ class User < ActiveRecord::Base
   end
 
   has_one  :user_info, dependent: :destroy
-  has_one  :user_account_confirm, dependent: :destroy
   has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id
@@ -824,29 +823,6 @@ class User < ActiveRecord::Base
     (user_info || build_user_info).update(args)
   end
 
-  # Account confirmation (moved from HasUserAccountConfirm concern)
-  ACCOUNT_CONFIRM_EXPIRE_TIME   = 7.days
-  ACCOUNT_CONFIRM_REMINDER_TIME = 90.days
-
-  def create_or_update_account_confirm(args)
-    return unless args.present?
-    args = args.slice(:token, :token_expires_in, :reminder_at, :confirmed)
-    if account_confirm = UserAccountConfirm.find_by(user_id: id)
-      account_confirm.update(args)
-    else
-      create_user_account_confirm(args)
-    end
-  end
-
-  def need_confirm_account?
-    if (last_sign_in_at.present? && last_sign_in_at <= (Time.now - ACCOUNT_CONFIRM_REMINDER_TIME)) ||
-       (user_account_confirm.present? && user_account_confirm.need_confirm?)
-      token = OauthAccessToken.generate({ user_id: id })
-      create_or_update_account_confirm({ reminder_at: nil, token:, token_expires_in: Time.now + ACCOUNT_CONFIRM_EXPIRE_TIME })
-      return true
-    end
-    false
-  end
 
   private
 
