@@ -65,7 +65,10 @@ class Team < Namespace
   has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
   has_many :ticket_types, dependent: :delete_all
 
-  has_many :hooks, class_name: 'WebHook', dependent: :destroy
+  has_many :hooks,               class_name: 'WebHook',           dependent: :destroy
+  has_many :notify_events,       class_name: 'NotifyEvent',        dependent: :destroy
+  has_many :notify_integrations, class_name: 'NotifyIntegration',  dependent: :destroy
+  has_many :notify_routes,       through: :notify_integrations
   has_many :pull_requests
   has_many :kanbans
   has_many :kanban_columns

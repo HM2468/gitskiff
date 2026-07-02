@@ -145,7 +145,8 @@ class Repo < ActiveRecord::Base
   belongs_to :pool_repository
 
   # service
-  has_many :hooks, class_name: 'WebHook', dependent: :destroy
+  has_many :hooks,             class_name: 'WebHook',      dependent: :destroy
+  has_many :notify_deliveries, class_name: 'NotifyDelivery', foreign_key: :repo_id, dependent: :destroy
   has_one :wiki_space, foreign_key: 'repo_id', dependent: :destroy
   has_one :last_event, -> { order('events.created_at DESC') }, class_name: 'Event', foreign_key: 'repo_id'
   has_many :releases, dependent: :destroy

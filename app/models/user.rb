@@ -122,6 +122,9 @@ class User < ActiveRecord::Base
   has_many :app_shakes,        foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_applications, foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy
+  has_many :notify_deliveries,  -> { where(recipient_type: 'User') },
+           foreign_key: :recipient_id, class_name: 'NotifyDelivery', dependent: :destroy
+  has_many :notify_preferences, foreign_key: :user_id, class_name: 'NotifyPreference', dependent: :destroy
   has_many :oauth_access_tokens, foreign_key: 'resource_owner_id', dependent: :destroy
   has_many :businesses,        foreign_key: 'user_id', dependent: :destroy
   has_many :contributions,     foreign_key: 'user_id', dependent: :destroy

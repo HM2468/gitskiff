@@ -30,27 +30,29 @@ module EventBus
       end
 
       # event 'ticket.created', channels: %w[database email webhook], resolver: TicketCreated
-      def event(key, channels:, resolver:, subject_class: nil, serializer: nil)
+      def event(key, channels:, resolver:, subject_class: nil, serializer: nil, user_subscribable: false)
         @events[key] = {
-          category:         @category,
-          subject_class:    subject_class || @subject_class,
-          resolver:         "#{R}::#{resolver}",
-          serializer:       "#{S}::#{serializer || @serializer}",
-          default_channels: channels,
-          configurable:     @configurable
+          category:          @category,
+          subject_class:     subject_class || @subject_class,
+          resolver:          "#{R}::#{resolver}",
+          serializer:        "#{S}::#{serializer || @serializer}",
+          default_channels:  channels,
+          configurable:      @configurable,
+          user_subscribable: user_subscribable
         }
       end
 
       # webhook 'ticket.imported', 'ticket.deleted', ...
-      def webhook(*keys, subject_class: nil)
+      def webhook(*keys, subject_class: nil, user_subscribable: false)
         keys.each do |key|
           @events[key] = {
-            category:         @category,
-            subject_class:    subject_class || @subject_class,
-            resolver:         "#{R}::WebhookOnly",
-            serializer:       "#{S}::WebhookEvent",
-            default_channels: %w[webhook],
-            configurable:     true
+            category:          @category,
+            subject_class:     subject_class || @subject_class,
+            resolver:          "#{R}::WebhookOnly",
+            serializer:        "#{S}::WebhookEvent",
+            default_channels:  %w[webhook],
+            configurable:      true,
+            user_subscribable: user_subscribable
           }
         end
       end
@@ -59,47 +61,61 @@ module EventBus
     # ── Event definitions ─────────────────────────────────────────────────────
 
     define 'ticket', subject_class: 'Ticket', serializer: 'Ticket' do
-      event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated'
-      event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned'
-      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged'
-      event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded'
+      event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated',            user_subscribable: true
+      event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned',           user_subscribable: true
+      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged',       user_subscribable: true
+      event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded',  user_subscribable: true
       event 'ticket.bulk_updated',       channels: %w[database],               resolver: 'TicketBulkUpdated'
 
-      webhook 'ticket.imported', 'ticket.deleted', 'ticket.commented',
-              'ticket.unassigned', 'ticket.collaborator_removed',
-              'ticket.type_changed', 'ticket.plan_time_changed',
-              'ticket.duration_changed', 'ticket.file_uploaded',
-              'ticket.file_deleted', 'ticket.overdue'
+      webhook 'ticket.commented',             user_subscribable: true
+      webhook 'ticket.unassigned',            user_subscribable: true
+      webhook 'ticket.collaborator_removed',  user_subscribable: true
+      webhook 'ticket.type_changed',          user_subscribable: true
+      webhook 'ticket.deleted',               user_subscribable: true
+      webhook 'ticket.overdue',               user_subscribable: true
+      webhook 'ticket.imported'
+      webhook 'ticket.plan_time_changed'
+      webhook 'ticket.duration_changed'
+      webhook 'ticket.file_uploaded'
+      webhook 'ticket.file_deleted'
     end
 
     define 'note', subject_class: 'Note', serializer: 'Note' do
-      event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated'
+      event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated', user_subscribable: true
     end
 
     define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequest' do
-      event 'pull_request.created',           channels: %w[database email webhook], resolver: 'PullRequestCreated'
-      event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened'
-      event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed'
-      event 'pull_request.merged',            channels: %w[database email webhook], resolver: 'PullRequestMerged'
+      event 'pull_request.created',           channels: %w[database email webhook], resolver: 'PullRequestCreated',          user_subscribable: true
+      event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened',         user_subscribable: true
+      event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed',           user_subscribable: true
+      event 'pull_request.merged',            channels: %w[database email webhook], resolver: 'PullRequestMerged',           user_subscribable: true
       event 'pull_request.assigned',          channels: %w[database email],         resolver: 'PullRequestAssigned'
       event 'pull_request.review_requested',  channels: %w[database email],         resolver: 'PullRequestReviewRequested'
       event 'pull_request.recheck_requested', channels: %w[database],               resolver: 'PullRequestRecheckRequested'
 
-      webhook 'pull_request.reviewer_assigned', 'pull_request.reviewer_unassigned',
-              'pull_request.review_passed',      'pull_request.ticket_updated',
-              'pull_request.push_code',          'pull_request.commented',
-              'pull_request.label_updated',      'pull_request.draft_set',
-              'pull_request.draft_cancelled'
+      webhook 'pull_request.commented',           user_subscribable: true
+      webhook 'pull_request.review_passed',       user_subscribable: true
+      webhook 'pull_request.push_code',           user_subscribable: true
+      webhook 'pull_request.reviewer_assigned'
+      webhook 'pull_request.reviewer_unassigned'
+      webhook 'pull_request.ticket_updated'
+      webhook 'pull_request.label_updated'
+      webhook 'pull_request.draft_set'
+      webhook 'pull_request.draft_cancelled'
     end
 
     define 'repo', subject_class: 'Event', serializer: 'RepoPush' do
-      event 'repo.push',            channels: %w[webhook],          resolver: 'RepoPush'
-      event 'repo.release_created', channels: %w[database webhook], resolver: 'RepoReleaseCreated',
+      event 'repo.push',            channels: %w[webhook],          resolver: 'RepoPush',            user_subscribable: true
+      event 'repo.release_created', channels: %w[database webhook], resolver: 'RepoReleaseCreated',  user_subscribable: true,
             subject_class: 'Release', serializer: 'RepoRelease'
 
-      webhook 'repo.push_code', 'repo.push_branch', 'repo.delete_branch',
-              'repo.push_tag',  'repo.delete_tag'
-      webhook 'repo.comment', 'repo.comment_commit', subject_class: 'Note'
+      webhook 'repo.push_code',      user_subscribable: true
+      webhook 'repo.push_branch',    user_subscribable: true
+      webhook 'repo.delete_branch',  user_subscribable: true
+      webhook 'repo.push_tag',       user_subscribable: true
+      webhook 'repo.delete_tag',     user_subscribable: true
+      webhook 'repo.comment',        user_subscribable: true, subject_class: 'Note'
+      webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Note'
     end
 
     define 'sprint', subject_class: 'ScrumSprint', serializer: 'WebhookEvent' do
@@ -158,6 +174,22 @@ module EventBus
 
     def self.default_channels_for(event_key)
       fetch!(event_key)[:default_channels]
+    end
+
+    # Returns event keys that custom hooks are allowed to subscribe to
+    def self.user_subscribable_keys
+      EVENTS.filter_map { |k, v| k if v[:user_subscribable] }
+    end
+
+    # Returns all event keys that include the webhook channel
+    def self.all_webhook_keys
+      EVENTS.filter_map { |k, v| k if v[:default_channels]&.include?('webhook') }
+    end
+
+    # Returns webhook event keys grouped by category, filtered by hook kind
+    def self.grouped_for_ui(kind: :system)
+      keys = kind == :custom ? user_subscribable_keys : all_webhook_keys
+      keys.group_by { |k| k.split('.').first }
     end
   end
 end
