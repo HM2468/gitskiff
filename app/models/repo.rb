@@ -158,8 +158,7 @@ class Repo < ActiveRecord::Base
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :tickets
   has_many :notes, dependent: :destroy
-  has_many :protected_branches, dependent: :destroy
-  has_many :really_protected_branches, -> { really_protected }, class_name: :ProtectedBranch
+  has_many :really_protected_branches, -> { really_protected }, class_name: :Branch
   has_many :users, -> { distinct }, through: :team_members, source: :user, class_name: 'User'
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo

@@ -5,7 +5,7 @@ module Repos
     # Full branch teardown: removes the git ref and cascades to related records.
     #
     # Cascade effects (all best-effort, logged on failure):
-    #   - Destroys the ProtectedBranch record
+    #   - Resets the branch protection to 'none'
     #   - Soft-deletes the Branch database row
     #   - Closes open pull requests targeting this branch
     #   - Clears readonly items under the branch
@@ -50,18 +50,18 @@ module Repos
       private
 
       def remove_protection
-        pb = repo.fetch_protected_branch_by_name(@branch_name)
-        return unless pb
+        b = repo.fetch_protected_branch_by_name(@branch_name)
+        return unless b && !b.protection_none?
 
-        if pb.branch_type_readonly?
+        if b.protection_readonly?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_delete_readonly')
         end
 
-        if pb.branch_type_protected? && !pb.really_protected_allow_push?(current_user)
+        if b.protection_protected? && !b.really_protected_allow_push?(current_user)
           raise Service::AuthorizationError, I18n.t('repos.branches.errors.cannot_delete_protected_no_permission')
         end
 
-        pb.destroy
+        b.update_column(:protection, 'none')
       end
 
       def record_deletion

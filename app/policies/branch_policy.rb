@@ -75,6 +75,6 @@ class BranchPolicy < ApplicationPolicy
   end
 
   def protected_branch
-    @protected_branch ||= @repo.protected_branches.find_by(name: @branch.name)
+    @protected_branch ||= @repo.fetch_protected_branch_by_name(@branch.name)
   end
 end

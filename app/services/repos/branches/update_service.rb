@@ -70,20 +70,17 @@ module Repos
 
         old_sql_branch&.destroy
 
-        # Apply type after rename if provided.
         if options[:type].present?
-          pb = repo.protected_branches.find_or_initialize_by(name: new_name)
-          pb.branch_type = options[:type]
-          pb.save!
+          b = repo.branches.without_deleted.find_by(name: new_name)
+          b&.update!(protection: options[:type])
         end
 
         create_result.payload[:branch]
       end
 
       def update_type!(branch_type)
-        pb = protected_branch || repo.protected_branches.new(name: @branch_name)
-        pb.branch_type = branch_type
-        pb.save!
+        b = repo.branches.without_deleted.find_or_initialize_by(name: @branch_name)
+        b.update!(protection: branch_type)
       end
 
       def update_remark!(remark)
@@ -101,12 +98,12 @@ module Repos
       end
 
       def validate_type!(branch_type)
-        unless ProtectedBranch.branch_type.values.include?(branch_type.to_s)
+        unless Branch.protections.keys.include?(branch_type.to_s)
           raise Service::ValidationError, I18n.t('repos.branches.errors.invalid_type')
         end
 
-        return unless protected_branch&.branch_type_protected? &&
-                      protected_branch.branch_type.to_s != branch_type.to_s
+        return unless protected_branch&.protection_protected? &&
+                      protected_branch.protection.to_s != branch_type.to_s
 
         # Changing away from protected is blocked when a wildcard rule covers the branch.
         if (rule = protection_rule)
@@ -127,11 +124,11 @@ module Repos
           raise Service::ValidationError, I18n.t('repos.branches.errors.name_invalid')
         end
 
-        pb = repo.branches.find_by(name: @branch_name)&.protected_branch
-        if pb&.branch_type_readonly?
+        b = repo.fetch_protected_branch_by_name(@branch_name)
+        if b&.protection_readonly?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_readonly')
         end
-        if pb&.branch_type_protected?
+        if b&.protection_protected?
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
 
@@ -141,7 +138,7 @@ module Repos
       end
 
       def protected_branch
-        @protected_branch ||= repo.fetch_protected_branch_by_name(@branch_name)
+        @protected_branch ||= repo.branches.without_deleted.find_by(name: @branch_name)
       end
 
       def protection_rule

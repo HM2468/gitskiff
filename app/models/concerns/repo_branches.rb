@@ -79,23 +79,23 @@ module RepoBranches
   end
 
   def fetch_protected_branch_by_name(name)
-    ProtectedBranch.find_by(name:, repo_id: id)
+    branches.without_deleted.find_by(name:)
   end
 
   def protected_branch?(branch_name)
-    protected_branches.exists?(name: branch_name, branch_type: 'protected')
+    branches.without_deleted.exists?(name: branch_name, protection: 'protected')
   end
 
   def protected_branch_isreadonly?(branch_name)
-    protected_branches.exists?(name: branch_name, branch_type: 'readonly')
+    branches.without_deleted.exists?(name: branch_name, protection: 'readonly')
   end
 
   def branch_type(branch_name)
-    fetch_protected_branch_by_name(branch_name).try(:branch_type)
+    branches.without_deleted.find_by(name: branch_name)&.protection
   end
 
   def protected_branch_names
-    @protected_branch_names ||= protected_branches.map(&:name)
+    @protected_branch_names ||= branches.without_deleted.where.not(protection: 'none').pluck(:name)
   end
 
   def create_or_update_gitskiff_flow_branch(branch, type = 0, ref = 'master')
@@ -106,9 +106,9 @@ module RepoBranches
         commit = repository.commit(ref)
         Branch.add!(self, creator.id, branch, commit)
       end
-      branch = fetch_protected_branch_by_name(branch) || protected_branches.create(name: branch)
-      branch.save
-      branch.update_attribute(:branch_type, type)
+      b = branches.without_deleted.find_or_initialize_by(name: branch)
+      b.protection = type.to_s
+      b.save
     rescue => ex
       Gitskiff::AppLogger.error("add branch: #{branch}, error: #{ex.message}")
     end
@@ -141,30 +141,29 @@ module RepoBranches
   end
 
   def can_discard_and_sync?(current_user, branch_name)
-    can?(current_user, :push_code, self) && !branch_name.in?(protected_branches.can_not_write.pluck(:name))
+    can?(current_user, :push_code, self) && !branch_name.in?(branches.can_not_write.pluck(:name))
   end
 
   def update_branches_type
-    protected_branches.each do |protected_branch|
-      next unless protected_branch.branch_type_protected?
-      next if protected_branch.current_protection_rule.present?
-      protected_branch.set_to_normal
+    branches.really_protected.each do |branch|
+      next if branch.current_protection_rule.present?
+      branch.set_to_normal
     end
   end
 
   def allow_push?(user, branch_name = nil)
     branch = fetch_protected_branch_by_name(branch_name) if branch_name
 
-    return false if branch&.branch_type_readonly?
-    if branch&.branch_type_protected?
+    return false if branch&.protection_readonly?
+    if branch&.protection_protected?
       return false unless branch.really_protected_allow_push?(user)
     end
     can?(user, :push_code, self) && match_branch_rule?(user, branch_name)
   end
 
   def really_protected_branches_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_protected_branches(id), ProtectedBranch) do
-      protected_branches.really_protected.ids
+    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_protected_branches(id), Branch) do
+      branches.really_protected.ids
     end
   end
 

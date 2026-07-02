@@ -127,10 +127,9 @@ module Git
     def protect_new_branches
       refs[:add_branches].each do |ref_name|
         name = GitObject.ref_name(ref_name)
-        pb   = repo.protected_branches.find_or_create_by(name:)
-        pb.branch_type = 'protected'
-        next if pb.current_protection_rule.blank?
-        pb.save
+        b = repo.branches.without_deleted.find_or_initialize_by(name:)
+        next if b.current_protection_rule.blank?
+        b.update_column(:protection, 'protected')
       end
     end
 

@@ -49,13 +49,14 @@ module GitApi
     end
 
     def validate_branch!(branch_name)
-      protected_branch = subject.fetch_protected_branch_by_name(branch_name)
-      return if protected_branch.nil?
-      protection_rule = protected_branch.repo.protection_rules.find { |rule| rule =~ protected_branch.name }
+      branch = subject.fetch_protected_branch_by_name(branch_name)
+      return if branch.nil? || branch.protection_none?
 
-      if protected_branch.try(:protected?)
-        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless protected_branch.really_protected_allow_push?(@user, false) || protection_rule&.review_mode?
-      elsif protected_branch.try(:is_readonly?)
+      protection_rule = branch.repo.protection_rules.find { |rule| rule =~ branch.name }
+
+      if branch.protection_protected?
+        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless branch.really_protected_allow_push?(@user, false) || protection_rule&.review_mode?
+      elsif branch.protection_readonly?
         raise_error!(MSG_REJECT_READONLY_BRANCH)
       end
     end

@@ -64,16 +64,14 @@ module Repos
       end
 
       def init_protection
-        # Prefer the protection type that existed before deletion; fall back to 'all'.
         effective_type = @branch_type ||
-                         repo.protected_branches.find_by(name: @branch_name)&.branch_type ||
-                         'all'
+                         repo.branches.find_by(name: @branch_name)&.protection ||
+                         'none'
 
         return unless %w[protected readonly].include?(effective_type.to_s)
 
-        pb = repo.protected_branches.find_or_initialize_by(name: @new_name)
-        pb.branch_type = effective_type
-        pb.save!
+        b = repo.branches.without_deleted.find_by(name: @new_name)
+        b&.update_column(:protection, effective_type)
       end
 
       # ---------- validation methods ----------

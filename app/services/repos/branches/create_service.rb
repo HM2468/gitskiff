@@ -75,11 +75,10 @@ module Repos
         Branch.add_or_recovery_by!(repo, @user_id, @branch_name, @commit, remark: @remark)
       end
 
-      # Apply the default protection level inferred from repo protection rules.
       def init_protection(branch_name)
-        pb = repo.protected_branches.find_or_create_by(name: branch_name)
-        pb.branch_type = 'protected'
-        pb.save if pb.current_protection_rule.present?
+        b = repo.branches.without_deleted.find_by(name: branch_name)
+        return unless b&.current_protection_rule.present?
+        b.update_column(:protection, 'protected')
       end
 
       def cross_repo?
