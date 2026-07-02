@@ -182,6 +182,6 @@ class Branch < ActiveRecord::Base
   private
 
   def expire_limit_exceeded_cache
-    Rails.cache.delete(CacheKey.branch_name_limit_key(repo_id))
+    Rails.cache.delete(CacheKey.branch_name_limit(repo_id))
   end
 end

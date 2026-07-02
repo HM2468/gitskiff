@@ -70,13 +70,13 @@ class PrReview < ActiveRecord::Base
   end
 
   def self.review_ids_with_caches(pull_request)
-    Rails.cache.fetch(CacheKey.review_cache_key(pull_request.id), expires_in: 1.hour) do
+    Rails.cache.fetch(CacheKey.pr_reviews(pull_request.id), expires_in: 1.hour) do
       pull_request.pr_reviews.pluck(:id)
     end
   end
 
   def self.expire_reviews_cache(pull_request_id)
-    Rails.cache.delete(CacheKey.review_cache_key(pull_request_id))
+    Rails.cache.delete(CacheKey.pr_reviews(pull_request_id))
   end
 
   # TODO cache

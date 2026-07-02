@@ -6,9 +6,9 @@ class Branch::SyncJob < ApplicationJob
 
   def perform(repo_id)
     return unless (repo = Repo.find_by(id: repo_id))
-    return if Rails.cache.read(CacheKey.repo_branch_sync_lock_key(repo_id))
+    return if Rails.cache.read(CacheKey.branch_sync_lock(repo_id))
 
-    Rails.cache.write(CacheKey.repo_branch_sync_lock_key(repo_id), true, expires_in: 1.hours)
+    Rails.cache.write(CacheKey.branch_sync_lock(repo_id), true, expires_in: 1.hours)
 
     return if repo.empty_repo?
 
@@ -29,11 +29,11 @@ class Branch::SyncJob < ApplicationJob
 
       handle_branch(repo, raw_branch)
     end
-    Rails.cache.write(CacheKey.branch_name_limit_key(repo.id), true, expires_in: 1.week) if limit_exceeded
+    Rails.cache.write(CacheKey.branch_name_limit(repo.id), true, expires_in: 1.week) if limit_exceeded
   rescue => ex
     # use sentry here
   ensure
-    Rails.cache.delete(CacheKey.repo_branch_sync_lock_key(repo_id))
+    Rails.cache.delete(CacheKey.branch_sync_lock(repo_id))
   end
 
   private
@@ -52,7 +52,7 @@ class Branch::SyncJob < ApplicationJob
     batch_size = 500
     last_id = event_last_id + 1
     loop do
-      events, is_break, events_last_id = Rails.cache.fetch(CacheKey.tmp_branch_sync_repo_event(repo.id, last_id), expires_in: 1.hours) do
+      events, is_break, events_last_id = Rails.cache.fetch(CacheKey.branch_sync_events(repo.id, last_id), expires_in: 1.hours) do
         events = Event.includes(:event_data_obj).where(repo_id: repo.id, action: Event::PUSHED).where('id < ?', last_id).order(id: :desc).limit(batch_size)
         events_last_id = events.last&.id
         is_break = events.length < batch_size

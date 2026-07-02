@@ -3,99 +3,73 @@
 module CacheKey
   extend self
 
-  def external_repo_size(uri)
-    "#{uri.host}/#{uri.path[1..-1].sub(/\.git$/i, '')}_repo_size"
-  end
-
-  def pull_requests_active_count(repo_id)
-    "#{repo_id}_pull_requests_active_count"
+  def pr_active_count(repo_id)
+    "repo:#{repo_id}:pr_active_count"
   end
 
   def note_markdown(note)
     "markdown/#{note.cache_key}"
   end
 
-  def diffs(repo_path, from, to, mode = nil, hide_whitespace = false)
+  def pr_diffs(repo_path, from, to, mode = nil, hide_whitespace = false)
     mode = nil if mode != 'parallel'
-    "#{repo_path}:repo_diffs:#{from}_#{to}:#{mode}:#{hide_whitespace}"
+    "pr:diffs:#{repo_path}:#{from}:#{to}:#{mode}:#{hide_whitespace}"
   end
 
-  def user_gpg_keys_cache_key(id)
-    "@user:gpg_keys:#{id}"
+  def user_gpg_keys(id)
+    "user:#{id}:gpg_keys"
   end
 
-  def repo_path_history_with_space(space_path, repo_path)
-    "repo_path_history:#{space_path}:#{repo_path}".downcase
+  def repo_path_history(space_path, repo_path)
+    "path_history:repo:#{space_path}:#{repo_path}".downcase
   end
 
-  def repo_path_history_with_repo_id(repo_id)
-    "repo_path_history:repo_id:#{repo_id}"
+  def repo_path_history_by_id(repo_id)
+    "path_history:repo_id:#{repo_id}"
   end
 
-  def namespace_path_history_only_path(space_path)
-    "space_path_history:#{space_path}".downcase
+  def namespace_path_history(space_path)
+    "path_history:namespace:#{space_path}".downcase
   end
 
-  def namespace_path_history_with_space_id(space_id)
-    "space_path_history:space_id:#{space_id}"
+  def namespace_path_history_by_id(space_id)
+    "path_history:namespace_id:#{space_id}"
   end
 
-  def alipay_auth_limit_key(user_id)
-    "#{user_id}_limit_alipay_auth"
+  def ticket_collaborators(ticket_id)
+    "ticket:#{ticket_id}:collaborators"
   end
 
-  def send_email_code_key(user_id)
-    "send_email_code_#{user_id}"
+  def pr_reviews(pull_request_id)
+    "pr:#{pull_request_id}:reviews"
   end
 
-  def own_other_collaborators(ticket_id)
-    "ticket:own_other_collaborators:#{ticket_id}"
+  def pr_ref_ids(pull_request_id)
+    "pr:#{pull_request_id}:ref_ids"
   end
 
-  def review_cache_key(pull_request_id)
-    "pull_request:reviews:#{pull_request_id}"
+  def repo_default_reviewers(repo_id)
+    "repo:#{repo_id}:default_reviewers"
   end
 
-  def ref_pull_request_ids(pull_request_id)
-    "pull_request:ref_pull_requests:#{pull_request_id}"
+  def repo_latest_release(repo_id)
+    "repo:#{repo_id}:latest_release"
   end
 
-  def sort_key(key)
-    key = key.to_s
-    key = Digest::MD5.hexdigest(key) if key.size >= 32
-    key
+  def repo_protected_branches(repo_id)
+    "repo:#{repo_id}:protected_branches"
   end
 
-  def default_reviewers_cache_key(repo_id)
-    "repo:default_reviewers:#{repo_id}"
+  def branch_sync_events(repo_id, last_id)
+    "branch:sync:events:#{repo_id}:#{last_id}"
   end
 
-  def default_testers_cache_key(repo_id)
-    "repo:default_testers:#{repo_id}"
+  def branch_sync_lock(repo_id)
+    "branch:sync:lock:#{repo_id}"
   end
 
-  def tours_key
-    'tour:all'
-  end
-
-  def latest_release(id)
-    "repo:latest_release:#{id}"
-  end
-
-  def really_protected_branches_list(repo_id)
-    "repo:really_protected_branches:#{repo_id}"
-  end
-
-  def tmp_branch_sync_repo_event(repo_id, last_id)
-    "tmp:repo_events:#{repo_id}:#{last_id}"
-  end
-
-  def repo_branch_sync_lock_key(repo_id)
-    "repo:branch:sync:lock:#{repo_id}"
-  end
-
-  def branch_name_limit_key(repo_id)
-    "repo:branch_name_limit:#{repo_id}"
+  def branch_name_limit(repo_id)
+    "branch:name_limit:#{repo_id}"
   end
 
   def repo_template_file(type, repo_id, last_push_at, default_branch)
@@ -104,9 +78,5 @@ module CacheKey
 
   def repo_template(type, repo_id, last_push_at, default_branch)
     "repo:template:#{type}:#{repo_id}:#{last_push_at}:#{default_branch}"
-  end
-
-  def repo_template_file(type, repo_id, last_push_at, default_branch)
-    "repo:template_file:#{type}:#{repo_id}:#{last_push_at}:#{default_branch}"
   end
 end

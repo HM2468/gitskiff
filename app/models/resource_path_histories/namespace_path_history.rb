@@ -37,11 +37,11 @@ class ResourcePathHistories::NamespacePathHistory < ActiveRecord::Base
 
   def expire_path_cache
     ResourcePathHistories::NamespacePathHistory.space_paths(namespace_id).each do |his|
-      path_cache_key = CacheKey.namespace_path_history_only_path(his.used_path)
+      path_cache_key = CacheKey.namespace_path_history(his.used_path)
       Rails.cache.delete(path_cache_key)
     end
 
-    space_id_cache_key = CacheKey.namespace_path_history_with_space_id(namespace_id)
+    space_id_cache_key = CacheKey.namespace_path_history_by_id(namespace_id)
     Rails.cache.delete(space_id_cache_key)
   end
 
@@ -64,14 +64,14 @@ class ResourcePathHistories::NamespacePathHistory < ActiveRecord::Base
     end
 
     def fetch_history_in_same_path(used_path)
-      cache_key_only_path = CacheKey.namespace_path_history_only_path(used_path)
+      cache_key_only_path = CacheKey.namespace_path_history(used_path)
       Rails.cache.fetch(cache_key_only_path, expires_in: 1.day) do
         same_paths(used_path)&.first
       end
     end
 
     def fetch_history_by_space_id(space_id)
-      cache_key_with_space_id = CacheKey.namespace_path_history_with_space_id(space_id)
+      cache_key_with_space_id = CacheKey.namespace_path_history_by_id(space_id)
       Rails.cache.fetch(cache_key_with_space_id, expires_in: 1.day) do
         space_available_paths(space_id)&.first
       end

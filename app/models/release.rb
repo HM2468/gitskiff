@@ -84,7 +84,7 @@ class Release < ActiveRecord::Base
   private
 
   def expire_latest_release_key
-    Rails.cache.delete(CacheKey.latest_release(repo_id))
+    Rails.cache.delete(CacheKey.repo_latest_release(repo_id))
   end
 
   def collect_attach_files_for_cleanup

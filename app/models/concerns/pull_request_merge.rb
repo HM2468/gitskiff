@@ -41,7 +41,7 @@ module PullRequestMerge
   end
 
   def ref_pull_request_ids
-    @ref_pull_request_ids ||= Rails.cache.fetch(CacheKey.ref_pull_request_ids(id), expires_in: 1.day) do
+    @ref_pull_request_ids ||= Rails.cache.fetch(CacheKey.pr_ref_ids(id), expires_in: 1.day) do
       ref_pull_requests.order(id: :desc).ids
     end
   end

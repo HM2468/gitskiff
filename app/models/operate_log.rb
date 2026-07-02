@@ -228,7 +228,7 @@ class OperateLog < ActiveRecord::Base
         log_keys = %i[target_id target_type state_type change_type user_id after_change_id before_change_value before_change_id after_change_value through_type through_id through_value]
         log_params.map do |log|
           log = log.select { |k, v| k.in?(log_keys) }
-          Rails.cache.delete(CacheKey.own_other_collaborators(log[:target_id])) if log[:target_type] == 'Ticket'
+          Rails.cache.delete(CacheKey.ticket_collaborators(log[:target_id])) if log[:target_type] == 'Ticket'
           logs << OperateLog.new(log)
         end
         OperateLog.import logs
@@ -258,6 +258,6 @@ class OperateLog < ActiveRecord::Base
   end
 
   def expired_collaborators_cache
-    Rails.cache.delete(CacheKey.own_other_collaborators(target_id)) if target_type == 'Ticket'
+    Rails.cache.delete(CacheKey.ticket_collaborators(target_id)) if target_type == 'Ticket'
   end
 end

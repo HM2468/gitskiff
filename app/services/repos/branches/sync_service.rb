@@ -58,19 +58,19 @@ module Repos
       end
 
       def flag_name_limit_exceeded
-        Rails.cache.write(CacheKey.branch_name_limit_key(repo.id), true, expires_in: 1.week)
+        Rails.cache.write(CacheKey.branch_name_limit(repo.id), true, expires_in: 1.week)
       end
 
       def sync_locked?
-        Rails.cache.read(CacheKey.repo_branch_sync_lock_key(repo.id))
+        Rails.cache.read(CacheKey.branch_sync_lock(repo.id))
       end
 
       def acquire_lock
-        Rails.cache.write(CacheKey.repo_branch_sync_lock_key(repo.id), true, expires_in: 1.hour)
+        Rails.cache.write(CacheKey.branch_sync_lock(repo.id), true, expires_in: 1.hour)
       end
 
       def release_lock
-        Rails.cache.delete(CacheKey.repo_branch_sync_lock_key(repo.id))
+        Rails.cache.delete(CacheKey.branch_sync_lock(repo.id))
       end
     end
   end

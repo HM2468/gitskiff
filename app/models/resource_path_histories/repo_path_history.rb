@@ -39,11 +39,11 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
 
   def expire_path_cache
     ResourcePathHistories::RepoPathHistory.repo_paths(repo_id).each do |his|
-      key_with_space = CacheKey.repo_path_history_with_space(his.belongs_namespace_path, his.used_path)
+      key_with_space = CacheKey.repo_path_history(his.belongs_namespace_path, his.used_path)
       Rails.cache.delete(key_with_space)
     end
 
-    key_with_repo_id = CacheKey.repo_path_history_with_repo_id(repo_id)
+    key_with_repo_id = CacheKey.repo_path_history_by_id(repo_id)
     Rails.cache.delete(key_with_repo_id)
   end
 
@@ -124,7 +124,7 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
     def get_repo_history_path(belongs_space_path, repo_path)
       return if belongs_space_path.blank? || repo_path.blank?
 
-      record_cache_key = CacheKey.repo_path_history_with_space(belongs_space_path, repo_path)
+      record_cache_key = CacheKey.repo_path_history(belongs_space_path, repo_path)
       Rails.cache.fetch(record_cache_key, expires_in: 1.day) do
         ResourcePathHistories::RepoPathHistory.where(belongs_namespace_path: belongs_space_path, used_path: repo_path, disabled: false, deleted: false)
           .order(ORDER_BY_APPLIED_TIME_DESC).first
@@ -132,7 +132,7 @@ class ResourcePathHistories::RepoPathHistory < ActiveRecord::Base
     end
 
     def fetch_real_history_by_repo_id(repo_id)
-      record_cache_key = CacheKey.repo_path_history_with_repo_id(repo_id)
+      record_cache_key = CacheKey.repo_path_history_by_id(repo_id)
       Rails.cache.fetch(record_cache_key, expires_in: 1.day) do
         ResourcePathHistories::RepoPathHistory.where(repo_id:, disabled: false, deleted: false)
           .order(ORDER_BY_APPLIED_TIME_DESC).first

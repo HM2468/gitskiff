@@ -65,8 +65,8 @@ class PrInfo < ActiveRecord::Base
     set_git_content
     save if changed?
 
-    Rails.cache.delete(CacheKey.diffs(pull_request.repo.to_param, diff_refs.base_sha, diff_refs.head_sha))
-    Rails.cache.delete(CacheKey.diffs(pull_request.repo.to_param, diff_refs.base_sha, diff_refs.head_sha, 'parallel'))
+    Rails.cache.delete(CacheKey.pr_diffs(pull_request.repo.to_param, diff_refs.base_sha, diff_refs.head_sha))
+    Rails.cache.delete(CacheKey.pr_diffs(pull_request.repo.to_param, diff_refs.base_sha, diff_refs.head_sha, 'parallel'))
   end
 
   def st_diffs

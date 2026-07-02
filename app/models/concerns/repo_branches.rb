@@ -163,7 +163,7 @@ module RepoBranches
   end
 
   def really_protected_branches_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.really_protected_branches_list(id), ProtectedBranch) do
+    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_protected_branches(id), ProtectedBranch) do
       protected_branches.really_protected.ids
     end
   end

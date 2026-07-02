@@ -69,7 +69,7 @@ module PullRequestCallbacks
 
     if previous_changes.has_key?('state')
       keys = [
-        CacheKey.pull_requests_active_count(repo_id),
+        CacheKey.pr_active_count(repo_id),
         "#{Ticket::COUNT_GROUP_TICKETS}#{repo.namespace_id}"
       ]
       Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?

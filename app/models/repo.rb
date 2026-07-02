@@ -514,7 +514,7 @@ class Repo < ActiveRecord::Base
   end
 
   def latest_release_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.latest_release(id), Release, blank_data: nil) do
+    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_latest_release(id), Release, blank_data: nil) do
       releases.recent.first&.id
     end
   end

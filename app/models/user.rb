@@ -626,7 +626,7 @@ class User < ActiveRecord::Base
   end
 
   def gpg_cache_key
-    CacheKey.user_gpg_keys_cache_key(id)
+    CacheKey.user_gpg_keys(id)
   end
 
   def fetch_valid_gpg_keys
