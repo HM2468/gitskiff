@@ -61,7 +61,7 @@ module EventBus
     define 'ticket', subject_class: 'Ticket', serializer: 'Ticket' do
       event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated'
       event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned'
-      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStatChanged'
+      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged'
       event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded'
       event 'ticket.bulk_updated',       channels: %w[database],               resolver: 'TicketBulkUpdated'
 
@@ -73,7 +73,7 @@ module EventBus
     end
 
     define 'note', subject_class: 'Note', serializer: 'Note' do
-      event 'note.created', channels: %w[database email], resolver: 'NoteCreated'
+      event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated'
     end
 
     define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequest' do
