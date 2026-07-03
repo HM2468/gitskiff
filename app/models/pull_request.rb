@@ -639,7 +639,7 @@ class PullRequest < ActiveRecord::Base
   # Instance methods — operation logs
   # ---------------------------------------------------------------------------
 
-  def create_operation_log(type, _log_message = nil)
+  def create_operation_log(type)
     reset_states = []
     reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
     ac = OperateLogs::ActionCode

@@ -53,7 +53,7 @@ class OperateLog < ActiveRecord::Base
 
   SEED_AND_CUSTOM_DATA_TABLES = %w[TicketType TicketState]
 
-  # String identifiers still used in create_operation_log dispatch and helpers.
+  # String identifiers still used in PullRequest#create_operation_log dispatch and helpers.
   PUSH                     = 'push_code'.freeze
   FORCE_PUSH               = 'force_push_code'.freeze
   MERGED_ACTION            = 'merged_pr'.freeze
@@ -165,18 +165,16 @@ class OperateLog < ActiveRecord::Base
   end
 
   class << self
-    # Kept for call-sites not yet migrated to PrWriter.
-    def create_operation_log(target, user_id, operated_by, _comment, state_type)
+    def create_operation_log(target, user_id, operated_by, state_type)
       operated_by_id = operated_by.class.name == 'Commit' ? operated_by.sha : operated_by.try(:id)
-      params = {
+      OperateLog.create(
         target_id:        target.id,
         target_type:      target.class.name,
         user_id:,
         operated_by_id:,
         operated_by_type: operated_by.present? ? operated_by.class.name : nil,
         state_type:
-      }
-      OperateLog.create(params)
+      )
     end
 
     def batch_insert(log_params = [])
