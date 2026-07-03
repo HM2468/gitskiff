@@ -47,8 +47,6 @@ module TicketOperateLog
     delete_attach_file:           AC::TICKET_DELETE_ATTACH,
     setting_parent_id:            AC::TICKET_SET_PARENT,
     change_parent_id:             AC::TICKET_CHANGE_PARENT,
-    setting_duration:             AC::TICKET_SET_ESTIMATED_DURATION,
-    change_duration:              AC::TICKET_CHANGE_ESTIMATED_DURATION,
     change_security_hole:         AC::TICKET_CHANGE_SECURITY_HOLE,
     setting_customize_value:      AC::TICKET_SET_CUSTOM_VALUE,
     change_customize_value:       AC::TICKET_CHANGE_CUSTOM_VALUE,
@@ -58,12 +56,6 @@ module TicketOperateLog
     copy_ticket:                  AC::TICKET_COPY,
     ticket_copied:                AC::TICKET_COPIED,
     create:                       AC::TICKET_CREATE,
-    setting_left_duration:        AC::TICKET_SET_LEFT_DURATION,
-    setting_registered_duration:  AC::TICKET_SET_REGISTERED_DURATION,
-    setting_estimated_duration:   AC::TICKET_SET_ESTIMATED_DURATION,
-    change_left_duration:         AC::TICKET_CHANGE_LEFT_DURATION,
-    change_registered_duration:   AC::TICKET_CHANGE_REGISTERED_DURATION,
-    change_estimated_duration:    AC::TICKET_CHANGE_ESTIMATED_DURATION,
     add_workload_duration:        AC::TICKET_ADD_WORKLOAD_DURATION,
     link_wiki_entry:              AC::TICKET_LINK_WIKI,
     unlink_wiki_entry:            AC::TICKET_UNLINK_WIKI,
@@ -71,8 +63,7 @@ module TicketOperateLog
   }.freeze
 
   ATTRIBUTES    = %w[top_level priority_id branch plan_started_at deadline started_at finished_at
-                     title description security_hole registered_duration left_duration
-                     estimated_duration].freeze
+                     title description security_hole].freeze
   BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id].freeze
   MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
   HAS_MANY      = %w[attach_file].freeze
