@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: oauth_applications(OAuth applications)
@@ -28,7 +30,38 @@
 class OauthApplication < Doorkeeper::Application
   LOGO_ALLOWED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
 
+  USER_SCOPE = %w[user_info repos pull_requests tickets notes keys hook groups gists teams emails].freeze
+  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos members groups pull_requests notes statistics attach_files wiki_entries].freeze
+
+  # UIDs of pre-installed system OAuth applications whose client_secret is
+  # configured via environment variables (OAUTH_APP_<UID>_SECRET).
+  # Add entries here when bootstrapping new built-in applications.
+  BUILTIN_APP_UIDS = (ENV['OAUTH_BUILTIN_APP_UIDS'] || '').split(',').map(&:freeze).freeze
+
+  belongs_to :user, class_name: 'User'
+  belongs_to :team, optional: true
+
+  has_many :authorized_tokens,
+           -> { where(revoked_at: nil) },
+           class_name:  'OauthAccessToken',
+           foreign_key: :application_id,
+           dependent:   :destroy
+  has_many :oauth_refs,      dependent: :destroy
+  has_many :access_grants,   dependent: :destroy, class_name: 'OauthAccessGrant', foreign_key: :application_id
+  has_many :content_reviews, as: :reviewable
+
   validates :logo, presence: true, on: :create, if: -> { user_id != 0 }
+
+  scope :with_team_type, -> { where(oauth_type: 'Team') }
+  scope :with_user_type, -> { where(oauth_type: 'User') }
+  scope :effective_applications, ->(user) {
+    joins(:authorized_tokens)
+      .where(oauth_access_tokens: { resource_owner_id: user.try(:id), provider_account: nil, revoked_at: nil })
+      .where('oauth_access_tokens.expires_in IS NULL OR oauth_access_tokens.created_at + (oauth_access_tokens.expires_in * interval \'1 second\') > ?', Time.current)
+      .group('oauth_applications.id')
+  }
+
+  # ── Logo ─────────────────────────────────────────────────────────────────────
 
   def logo_url
     v = read_attribute(:logo).presence
@@ -56,89 +89,57 @@ class OauthApplication < Doorkeeper::Application
     update_column(:logo, nil)
   end
 
-  belongs_to :user, class_name: 'User'
-  has_many :authorized_tokens, -> { where('"oauth_access_tokens"."revoked_at" IS NULL') }, class_name: 'OauthAccessToken', dependent: :destroy, foreign_key: 'application_id'
-  has_many :oauth_refs, dependent: :destroy
-  has_many :access_grants, dependent: :destroy, class_name: 'OauthAccessGrant', foreign_key: 'application_id'
-  has_many :content_reviews, as: :reviewable
-  belongs_to :team
+  # ── Type helpers ─────────────────────────────────────────────────────────────
 
-  scope :with_team_type, -> { where("\"oauth_applications\".oauth_type = 'Team'") }
-  scope :with_user_type, -> { where("\"oauth_applications\".oauth_type = 'User'") }
-  scope :effective_applications, ->(user) {
-    joins('INNER JOIN oauth_access_tokens on oauth_access_tokens.application_id = oauth_applications.id')
-    .where("oauth_access_tokens.resource_owner_id = #{user.try(:id)}")
-    .where('oauth_access_tokens.provider_account IS NULL')
-    .where('oauth_access_tokens.revoked_at IS NULL')
-    .where("(oauth_access_tokens.created_at + Interval oauth_access_tokens.expires_in second) > '#{Time.now}' OR oauth_access_tokens.expires_in IS NULL")
-    .group('oauth_applications.id')
-  }
-
-  USER_SCOPE = %w[user_info repos pull_requests tickets notes keys hook groups gists teams emails]
-  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos members groups pull_requests notes statistics attach_files wiki_entries]
-
-  GITSKIFF_PLUS = 'gitskiff-plus'
-
-  ACCESS_LIMIT_MAP = {
-    'team' => 100000
-  }
-
-  APP_RELANUCH_CONFIGS = {
-    'a686aebf2e0938ac11788f2e056986240e4f48e14abdb36c68833c0aa235f5cf' => {
-      'client_secret' => '67b5309f446f5813f9d79f466b83e47eda27fa5db404e1e2c8b2330adbb07340'
-    }
-  }
-
-  def self.find_by(*args)
-    super(*args)
-  end
-
-  def access?
-    self.access_limit == -1 || get_access_count <= self.access_limit
-  end
-
-  def oauth_team?
-    oauth_type == 'Team'
-  end
-
-  # Override By Premium
-  def oauth_user?
-    oauth_type == 'User'
-  end
-
-  def oauth_system?
-    id == Settings.gitskiff.system_oauth_application_id
-  end
+  def oauth_team?   = oauth_type == 'Team'
+  def oauth_user?   = oauth_type == 'User'
+  def oauth_system? = id == Settings.gitskiff.system_oauth_application_id
 
   def get_oauth_teams(user)
-    if team_id > 0
+    if team_id.to_i > 0
       user.teams.where(id: team_id)
     else
-      team_ids = oauth_refs.where("target_type = 'Team'").pluck(:target_id)
-      user.teams.where(id: team_ids)
+      user.teams.where(id: oauth_refs.where(target_type: 'Team').pluck(:target_id))
     end
+  end
+
+  # ── Built-in application secret resolution ───────────────────────────────────
+
+  # Returns the client_secret for built-in applications whose credentials
+  # are stored in environment variables rather than the database.
+  # ENV key format: OAUTH_APP_<UID_UPCASED_SLUG>_SECRET
+  def self.builtin_secret_for(uid)
+    slug = uid.gsub(/[^a-zA-Z0-9]/, '_').upcase
+    ENV["OAUTH_APP_#{slug}_SECRET"]
+  end
+
+  # ── Rate-limiting ─────────────────────────────────────────────────────────────
+
+  UNLIMITED = -1
+
+  def access?
+    access_limit == UNLIMITED || get_access_count <= access_limit
   end
 
   def redis_key
-    "oauth_application_access_count:#{self.uid}"
+    "oauth_application_access_count:#{uid}"
   end
 
   def add_access_count
-    if !!Rails.cache.fetch(redis_key)
-      Rails.cache.incr redis_key
-    else
-      ex_at = (Date.today.to_time + 1.day).to_i - Time.now.to_i
-      Rails.cache.setex redis_key, ex_at, 1
-    end
+    ttl = (Date.today.end_of_day.to_i - Time.current.to_i).clamp(1, 86_400)
+    redis.call('SET', redis_key, 0, 'EX', ttl, 'NX')
+    redis.call('INCR', redis_key)
   end
 
   def get_access_count
-    Rails.cache.get(redis_key).to_i
+    redis.call('GET', redis_key).to_i
   end
 
   def clear_access_count
-    Rails.cache.delete_multi(Array(redis_key))
+    redis.call('DEL', redis_key)
   end
+
+  # ── OpenID / third-party provider ────────────────────────────────────────────
 
   def is_openid_application?
     provider_type == 'third_party'
@@ -149,7 +150,13 @@ class OauthApplication < Doorkeeper::Application
       update(provider_type: 'third_party')
     else
       update(provider_type: nil)
-      authorized_tokens.where('provider_account is not null').update_all(revoked_at: Time.now)
+      authorized_tokens.where.not(provider_account: nil).update_all(revoked_at: Time.current)
     end
+  end
+
+  private
+
+  def redis
+    Redis.current
   end
 end
