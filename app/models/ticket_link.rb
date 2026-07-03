@@ -68,7 +68,7 @@ class TicketLink < ActiveRecord::Base
       action_map = {
         create:  OperateLogs::ActionCode::TICKET_LINK_TICKET,
         destroy: OperateLogs::ActionCode::TICKET_UNLINK_TICKET,
-        update:  OperateLogs::ActionCode::TICKET_CHLINK_TICKET
+        update:  OperateLogs::ActionCode::TICKET_CHANGE_LINK_TICKET
       }
       code = action_map[action.to_sym]
       return if code.blank?

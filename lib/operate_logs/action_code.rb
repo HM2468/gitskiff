@@ -1,108 +1,107 @@
 module OperateLogs
   module ActionCode
-    # Ticket action codes (1000-1999)
+    # ── Ticket action codes (1000-1099)
 
-    # 1000-1099: scalar attribute changes
-    TICKET_CREATE                       = 1000
-    TICKET_SET_TOP_LEVEL                = 1001
-    TICKET_CHANGE_TOP_LEVEL             = 1002
-    TICKET_SET_PRIORITY                 = 1003
-    TICKET_CHANGE_PRIORITY              = 1004
-    TICKET_SET_BRANCH                   = 1005
-    TICKET_CHANGE_BRANCH                = 1006
-    TICKET_SET_PLAN_STARTED_AT          = 1007
-    TICKET_CHANGE_PLAN_STARTED_AT       = 1008
-    TICKET_SET_DEADLINE                 = 1009
-    TICKET_CHANGE_DEADLINE              = 1010
-    TICKET_CHANGE_TITLE                 = 1011
-    TICKET_CHANGE_DESCRIPTION           = 1012
-    TICKET_SET_STARTED_AT               = 1013
-    TICKET_CHANGE_STARTED_AT            = 1014
-    TICKET_SET_FINISHED_AT              = 1015
-    TICKET_CHANGE_FINISHED_AT           = 1016
-    TICKET_CHANGE_SECURITY_HOLE         = 1018
+    TICKET_CREATE                  = 1000
 
-    # 1100-1199: belongs_to association changes
-    TICKET_SET_ASSIGNEE                 = 1101
-    TICKET_CHANGE_ASSIGNEE              = 1102
-    TICKET_CHANGE_STATE                 = 1105
-    TICKET_CHANGE_TYPE                  = 1106
-    TICKET_SET_REPO                     = 1107
-    TICKET_CHANGE_REPO                  = 1108
-    TICKET_SET_SPRINT                   = 1111
-    TICKET_CHANGE_SPRINT                = 1112
+    # scalar attribute changes
+    TICKET_SET_TOP_LEVEL           = 1001
+    TICKET_CHANGE_TOP_LEVEL        = 1002
+    TICKET_SET_BRANCH              = 1003
+    TICKET_CHANGE_BRANCH           = 1004
+    TICKET_SET_PLAN_STARTED_AT     = 1005
+    TICKET_CHANGE_PLAN_STARTED_AT  = 1006
+    TICKET_SET_DEADLINE            = 1007
+    TICKET_CHANGE_DEADLINE         = 1008
+    TICKET_CHANGE_TITLE            = 1009
+    TICKET_CHANGE_DESCRIPTION      = 1010
+    TICKET_SET_STARTED_AT          = 1011
+    TICKET_CHANGE_STARTED_AT       = 1012
+    TICKET_SET_FINISHED_AT         = 1013
+    TICKET_CHANGE_FINISHED_AT      = 1014
+    TICKET_CHANGE_SECURITY_HOLE    = 1015
 
-    # 1200-1299: many-to-many / has_many changes
-    TICKET_ADD_LABEL                    = 1201
-    TICKET_REMOVE_LABEL                 = 1202
-    TICKET_LINK_PR                      = 1203
-    TICKET_UNLINK_PR                    = 1204
-    TICKET_ADD_COLLABORATOR             = 1205
-    TICKET_REMOVE_COLLABORATOR          = 1206
-    TICKET_LINK_COMMIT                  = 1207
-    TICKET_LINK_TICKET                  = 1209
-    TICKET_UNLINK_TICKET                = 1210
-    TICKET_UPLOAD_ATTACH                = 1211
-    TICKET_DELETE_ATTACH                = 1212
-    TICKET_CHLINK_TICKET                = 1213
-    TICKET_SET_PARENT                   = 1214
-    TICKET_CHANGE_PARENT                = 1215
-    TICKET_COPY                         = 1224
-    TICKET_COPIED                       = 1225
+    # belongs_to association changes
+    TICKET_SET_ASSIGNEE            = 1016
+    TICKET_CHANGE_ASSIGNEE         = 1017
+    TICKET_CHANGE_STATE            = 1018
+    TICKET_CHANGE_TYPE             = 1019
+    TICKET_SET_REPO                = 1020
+    TICKET_CHANGE_REPO             = 1021
+    TICKET_SET_SPRINT              = 1022
+    TICKET_CHANGE_SPRINT           = 1023
+    TICKET_SET_PRIORITY            = 1024
+    TICKET_CHANGE_PRIORITY         = 1025
+    TICKET_SET_PARENT              = 1026
+    TICKET_CHANGE_PARENT           = 1027
 
-    # 1300-1399: custom field changes
-    TICKET_SET_CUSTOM_VALUE             = 1300
-    TICKET_CHANGE_CUSTOM_VALUE          = 1301
-    TICKET_ADD_CUSTOM_OPTION            = 1302
-    TICKET_REMOVE_CUSTOM_OPTION         = 1303
-    TICKET_CHANGE_CUSTOM_MULTILINE      = 1304
+    # many-to-many / has_many changes
+    TICKET_ADD_LABEL               = 1028
+    TICKET_REMOVE_LABEL            = 1029
+    TICKET_LINK_PR                 = 1030
+    TICKET_UNLINK_PR               = 1031
+    TICKET_ADD_COLLABORATOR        = 1032
+    TICKET_REMOVE_COLLABORATOR     = 1033
+    TICKET_LINK_COMMIT             = 1034
+    TICKET_LINK_TICKET             = 1035
+    TICKET_UNLINK_TICKET           = 1036
+    TICKET_CHANGE_LINK_TICKET      = 1037
+    TICKET_UPLOAD_ATTACH           = 1038
+    TICKET_DELETE_ATTACH           = 1039
+    TICKET_LINK_WIKI               = 1040
+    TICKET_UNLINK_WIKI             = 1041
 
-    # 1500-1599: wiki associations
-    TICKET_LINK_WIKI                    = 1501
-    TICKET_UNLINK_WIKI                  = 1502
+    # copy / lifecycle
+    TICKET_COPY                    = 1042
+    TICKET_COPIED                  = 1043
+    TICKET_MOVE_TO_TRASH           = 1044
+    TICKET_RECOVER                 = 1045
 
-    # 1900-1999: lifecycle
-    TICKET_MOVE_TO_TRASH                = 1900
-    TICKET_RECOVER                      = 1901
+    # custom field changes
+    TICKET_SET_CUSTOM_VALUE        = 1046
+    TICKET_CHANGE_CUSTOM_VALUE     = 1047
+    TICKET_ADD_CUSTOM_OPTION       = 1048
+    TICKET_REMOVE_CUSTOM_OPTION    = 1049
+    TICKET_CHANGE_CUSTOM_MULTILINE = 1050
 
-    # PullRequest action codes (2000-2999) 
+    # ── PullRequest action codes (2000-2999)
 
-    # 2000-2019: PR lifecycle
-    PR_CLOSE                            = 2001
-    PR_REOPEN                           = 2002
-    PR_MERGE                            = 2003
-    PR_CHANGE_TITLE                     = 2010
-    PR_CHANGE_BODY                      = 2011
-    PR_CHANGE_TARGET_BRANCH             = 2012
-    PR_CHANGE_DRAFT                     = 2013
-    PR_CANCEL_DRAFT                     = 2014
+    # PR lifecycle
+    PR_CLOSE                       = 2000
+    PR_REOPEN                      = 2001
+    PR_MERGE                       = 2002
+    PR_CHANGE_TITLE                = 2003
+    PR_CHANGE_BODY                 = 2004
+    PR_CHANGE_TARGET_BRANCH        = 2005
+    PR_CHANGE_DRAFT                = 2006
+    PR_CANCEL_DRAFT                = 2007
 
-    # 2100-2199: reviewer / assignee changes
-    PR_SET_ASSIGNEE                     = 2100
-    PR_UNSET_ASSIGNEE                   = 2101
-    PR_RESET_ASSIGN_RESULT              = 2102
-    PR_SET_CODEOWNER                    = 2106
-    PR_UNSET_CODEOWNER                  = 2107
-    PR_SET_CODEOWNER_WITH_ASSIGN        = 2108
+    # reviewer / assignee changes
+    PR_SET_ASSIGNEE                = 2008
+    PR_UNSET_ASSIGNEE              = 2009
+    PR_RESET_ASSIGN_RESULT         = 2010
+    PR_SET_CODEOWNER               = 2011
+    PR_UNSET_CODEOWNER             = 2012
+    PR_SET_CODEOWNER_WITH_ASSIGN   = 2013
 
-    # 2200-2299: review results
-    PR_CHECK_PASS                       = 2200
-    PR_FORCE_CHECK_PASS                 = 2201
-    PR_CHECK_OVER                       = 2202
+    # review results
+    PR_CHECK_PASS                  = 2014
+    PR_FORCE_CHECK_PASS            = 2015
+    PR_CHECK_OVER                  = 2016
 
-    # 2300-2399: code push
-    PR_PUSH_CODE                        = 2300
-    PR_FORCE_PUSH_CODE                  = 2301
+    # code push
+    PR_PUSH_CODE                   = 2017
+    PR_FORCE_PUSH_CODE             = 2018
 
-    # 2400-2499: association changes
-    PR_ADD_LABEL                        = 2400
-    PR_REMOVE_LABEL                     = 2401
-    PR_LINK_TICKET                      = 2402
-    PR_UNLINK_TICKET                    = 2403
-    PR_ADD_BLOCK_PR                     = 2404
-    PR_REMOVE_BLOCK_PR                  = 2405
+    # association changes
+    PR_ADD_LABEL                   = 2019
+    PR_REMOVE_LABEL                = 2020
+    PR_LINK_TICKET                 = 2021
+    PR_UNLINK_TICKET               = 2022
+    PR_ADD_BLOCK_PR                = 2023
+    PR_REMOVE_BLOCK_PR             = 2024
 
-    # Reverse lookup: integer code → lowercased constant name
+    # ── Reverse lookup: integer code → lowercased constant name ──────────────
     NAME_MAP = constants(false)
       .reject { |c| c == :NAME_MAP }
       .each_with_object({}) { |c, h|

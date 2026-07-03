@@ -58,7 +58,7 @@ module TicketOperateLog
     create:                       AC::TICKET_CREATE,
     link_wiki_entry:              AC::TICKET_LINK_WIKI,
     unlink_wiki_entry:            AC::TICKET_UNLINK_WIKI,
-    chlink_ticket:                AC::TICKET_CHLINK_TICKET,
+    chlink_ticket:                AC::TICKET_CHANGE_LINK_TICKET,
   }.freeze
 
   ATTRIBUTES    = %w[top_level branch plan_started_at deadline started_at finished_at
