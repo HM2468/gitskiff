@@ -134,7 +134,6 @@ module Tickets
       ticket.repo_id = 0 if !ticket.repo_id.zero? && ticket.repo.blank?
 
       ticket.recover!
-      ticket.workload&.send(:sync_deleted_duration, true, '-')
       result[:success_count] += 1
       result[:success_idents] << ticket.ident
     rescue => ex
@@ -343,9 +342,6 @@ module Tickets
       keys << "@ticket_assignee@:#{ticket.id}"
       keys << "@ticket_milestone@:#{ticket.id}"
       delete_cache keys
-
-      ticket.workload&.update(type_id: ticket.type_id, target_ident: ticket.ident, target_title: ticket.title)
-      ticket.workload&.send(:sync_deleted_duration, true, '+')
 
       creat_operate_log(ticket, OperateLog::MOVE_TO_TRASH)
     end

@@ -130,7 +130,7 @@ class Statistics::ContributionJob < ApplicationJob
   end
 
   def process_commit_messages_tickets(user, commit)
-    modified_msg = Tickets::CommitMsgHandler.call(repo, commit)
+    modified_msg = commit.safe_message
 
     ticket_states ||= repo.in_team? ? repo.team.ticket_states : TicketState.default_states
     tickets_obj = Gitskiff::TicketExtractor.new.tickets_by_message(modified_msg, ticket_states)

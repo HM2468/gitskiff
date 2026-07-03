@@ -56,7 +56,6 @@ module TicketOperateLog
     copy_ticket:                  AC::TICKET_COPY,
     ticket_copied:                AC::TICKET_COPIED,
     create:                       AC::TICKET_CREATE,
-    add_workload_duration:        AC::TICKET_ADD_WORKLOAD_DURATION,
     link_wiki_entry:              AC::TICKET_LINK_WIKI,
     unlink_wiki_entry:            AC::TICKET_UNLINK_WIKI,
     chlink_ticket:                AC::TICKET_CHLINK_TICKET,

@@ -1,6 +1,6 @@
 module OperateLogs
   module ActionCode
-    # ── Ticket action codes (1000-1999) ───────────────────────────────────────
+    # Ticket action codes (1000-1999)
 
     # 1000-1099: scalar attribute changes
     TICKET_CREATE                       = 1000
@@ -57,9 +57,6 @@ module OperateLogs
     TICKET_REMOVE_CUSTOM_OPTION         = 1303
     TICKET_CHANGE_CUSTOM_MULTILINE      = 1304
 
-    # 1400-1499: workload
-    TICKET_ADD_WORKLOAD_DURATION        = 1407
-
     # 1500-1599: wiki associations
     TICKET_LINK_WIKI                    = 1501
     TICKET_UNLINK_WIKI                  = 1502
@@ -68,7 +65,7 @@ module OperateLogs
     TICKET_MOVE_TO_TRASH                = 1900
     TICKET_RECOVER                      = 1901
 
-    # ── PullRequest action codes (2000-2999) ──────────────────────────────────
+    # PullRequest action codes (2000-2999) 
 
     # 2000-2019: PR lifecycle
     PR_CLOSE                            = 2001
@@ -105,7 +102,7 @@ module OperateLogs
     PR_ADD_BLOCK_PR                     = 2404
     PR_REMOVE_BLOCK_PR                  = 2405
 
-    # ── Reverse lookup: integer code → lowercased constant name ──────────────
+    # Reverse lookup: integer code → lowercased constant name
     NAME_MAP = constants(false)
       .reject { |c| c == :NAME_MAP }
       .each_with_object({}) { |c, h|
