@@ -1,24 +1,13 @@
 module OperateLogs
   module Writers
     class TicketWriter < BaseWriter
-      AC = OperateLogs::ActionCode
-
       NOT_SET = [0, nil].freeze
 
-      # Called from after_save callback: derives log entries from previous_changes.
+      # Triggered from after_save: derives log entries from previous_changes.
       def self.from_changes(ticket, user:, through: nil)
         writer  = new(target: ticket, user: user, action_code: nil)
         entries = writer.send(:build_entries_from_changes, ticket.previous_changes, through)
         bulk_write(entries) if entries.any?
-      end
-
-      # Single-record write for association changes (label, collaborator, link, attach, etc.)
-      def self.record(ticket:, user:, action:, before: nil, after: nil, through: nil, field_id: nil, **meta)
-        new(
-          target: ticket, user: user, action_code: action,
-          before: before, after: after, through: through,
-          field_id: field_id, meta: meta.presence
-        ).write
       end
 
       private
@@ -34,7 +23,7 @@ module OperateLogs
           through_type:        payload[:through]&.class&.name,
           ticket_field_id:     payload[:field_id],
           metadata:            payload[:meta]
-        }
+        }.compact
       end
 
       def change_type_for(before, after)
@@ -66,7 +55,7 @@ module OperateLogs
         end
 
         skip_attrs = target.respond_to?(:skip_operate_log_attrs) ? (target.skip_operate_log_attrs || []) : []
-        entries = []
+        entries    = []
 
         changes_map.each do |key, value|
           next unless ::TicketOperateLog::TICKET_FIELD.include?(key)
@@ -112,8 +101,8 @@ module OperateLogs
           end
         end
 
-        state_name = key == 'description' ? 'change_description' : nil
-        before_val = log[:before_change_value] || log[:before_change_id]
+        state_name  = key == 'description' ? 'change_description' : nil
+        before_val  = log[:before_change_value] || log[:before_change_id]
         state_name ||= NOT_SET.include?(before_val) ? "ticket_set_#{key}" : "ticket_change_#{key}"
         code = AC.const_get(state_name.upcase) rescue nil
         return nil unless code
@@ -122,7 +111,9 @@ module OperateLogs
 
         if through
           attach_through!(log, through)
-        elsif log[:change_type] == 'TicketState' && target.respond_to?(:is_closed?) && target.is_closed? && target.respond_to?(:close_by) && target.close_by.present?
+        elsif log[:change_type] == 'TicketState' &&
+              target.respond_to?(:is_closed?) && target.is_closed? &&
+              target.respond_to?(:close_by) && target.close_by.present?
           attach_close_by!(log)
         end
 
@@ -132,20 +123,20 @@ module OperateLogs
       end
 
       def attach_through!(log, through_obj)
-        log[:through_type]  = through_obj.class.name
-        log[:through_id]    = through_obj.id
-        log[:user_id]       = through_obj.author_id if through_obj.is_a?(PullRequest)
+        log[:through_type] = through_obj.class.name
+        log[:through_id]   = through_obj.id
+        log[:user_id]      = through_obj.author_id if through_obj.is_a?(PullRequest)
       end
 
       def attach_close_by!(log)
         close_by = target.close_by
         if close_by.is_a?(String)
-          log[:through_type]  = 'Commit'
-          log[:metadata]      = { 'commit_sha' => close_by }
+          log[:through_type] = 'Commit'
+          log[:metadata]     = { 'commit_sha' => close_by }
         else
-          log[:through_id]    = close_by.id
-          log[:through_type]  = close_by.class.name
-          log[:user_id]       = close_by.author_id if close_by.is_a?(PullRequest)
+          log[:through_id]   = close_by.id
+          log[:through_type] = close_by.class.name
+          log[:user_id]      = close_by.author_id if close_by.is_a?(PullRequest)
         end
       end
     end

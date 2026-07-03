@@ -41,8 +41,8 @@ class LabelTicketRef < ActiveRecord::Base
     return if skip_operate_log
     return if ticket.blank?
     action = type == :add ? OperateLogs::ActionCode::TICKET_ADD_LABEL : OperateLogs::ActionCode::TICKET_REMOVE_LABEL
-    OperateLogs::Writers::TicketWriter.record(
-      ticket:  ticket,
+    OperateLogs::Writers.record(
+      ticket,
       user:    updated_by.presence || User.find_by(id: ticket.updated_by_id),
       action:  action,
       after:   label,

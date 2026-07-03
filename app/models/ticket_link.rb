@@ -74,12 +74,9 @@ class TicketLink < ActiveRecord::Base
       return if code.blank?
 
       source = Ticket.find_by_id(ticket_id)
-      OperateLogs::Writers::TicketWriter.record(
-        ticket:  source || Ticket.new(id: ticket_id),
-        user:    actor,
-        action:  code,
-        after:   t,
-        through: updated_through_object
+      OperateLogs::Writers.record(
+        source || Ticket.new(id: ticket_id),
+        user: actor, action: code, after: t, through: updated_through_object
       )
 
     elsif pr_link_ticket? && action != :update
@@ -89,19 +86,8 @@ class TicketLink < ActiveRecord::Base
       pr_code     = action == :create ? OperateLogs::ActionCode::PR_LINK_TICKET   : OperateLogs::ActionCode::PR_UNLINK_TICKET
       ticket_code = action == :create ? OperateLogs::ActionCode::TICKET_LINK_PR   : OperateLogs::ActionCode::TICKET_UNLINK_PR
 
-      OperateLogs::Writers::PrWriter.new(
-        target: pr, user: actor,
-        action_code: pr_code,
-        after_change_id: t.id,
-        after_change_value: t.ident
-      ).write
-
-      OperateLogs::Writers::TicketWriter.record(
-        ticket: t,
-        user:   actor,
-        action: ticket_code,
-        after:  pr
-      )
+      OperateLogs::Writers.record(pr,    user: actor, action: pr_code,     after_change_id: t.id, after_change_value: t.ident)
+      OperateLogs::Writers.record(t,     user: actor, action: ticket_code, after: pr)
     end
   end
 end

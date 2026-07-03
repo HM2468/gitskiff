@@ -37,11 +37,6 @@ class WikiEntryTicketRef < ActiveRecord::Base
     action = type == :link ? OperateLogs::ActionCode::TICKET_LINK_WIKI : OperateLogs::ActionCode::TICKET_UNLINK_WIKI
     return unless t
 
-    OperateLogs::Writers::TicketWriter.record(
-      ticket: t,
-      user:   actor,
-      action: action,
-      after:  wiki_entry
-    )
+    OperateLogs::Writers.record(t, user: actor, action: action, after: wiki_entry)
   end
 end

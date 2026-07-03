@@ -48,8 +48,8 @@ class TicketCollaborator < ActiveRecord::Base
 
   def create_operate_log(type)
     action = type == :assign ? OperateLogs::ActionCode::TICKET_ADD_COLLABORATOR : OperateLogs::ActionCode::TICKET_REMOVE_COLLABORATOR
-    OperateLogs::Writers::TicketWriter.record(
-      ticket:  ticket,
+    OperateLogs::Writers.record(
+      ticket,
       user:    User.find_by(id: current_user_id),
       action:  action,
       after:   user,

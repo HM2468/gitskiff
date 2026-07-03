@@ -33,12 +33,13 @@ class LabelPullRequestRef < ActiveRecord::Base
   end
 
   def create_operate_log(type)
-    actor = updated_by.presence || pull_request.updated_by
-    if type == :add
-      OperateLogs::Writers::PrWriter.add_label(pull_request, user: actor, label: label)
-    else
-      OperateLogs::Writers::PrWriter.remove_label(pull_request, user: actor, label: label)
-    end
+    actor  = updated_by.presence || pull_request.updated_by
+    action = type == :add ? OperateLogs::ActionCode::PR_ADD_LABEL : OperateLogs::ActionCode::PR_REMOVE_LABEL
+    OperateLogs::Writers.record(
+      pull_request,
+      user: actor, action: action,
+      after_change_id: label.id, after_change_value: label.name
+    )
   end
 
   class << self

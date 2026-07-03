@@ -110,22 +110,18 @@ module TicketOperateLog
 
   module ClassMethods
     def add_operate_log_with(tickets, through_obj = nil)
-      tickets.each do |ticket|
-        next if ticket.skip_notify
-        OperateLogs::Writers::TicketWriter.from_changes(ticket, user: ticket.updated_by, through: through_obj)
-      end
+      OperateLogs::Writers.from_changes_for(tickets, through: through_obj)
     end
   end
 
-  # Kept for call-sites that still invoke the old interface directly.
   def add_operate_log_with(through_obj = nil)
-    OperateLogs::Writers::TicketWriter.from_changes(self, user: updated_by, through: through_obj)
+    OperateLogs::Writers.from_changes(self, user: updated_by, through: through_obj)
   end
 
   private
 
   def write_operate_logs
     return if skip_notify
-    OperateLogs::Writers::TicketWriter.from_changes(self, user: updated_by)
+    OperateLogs::Writers.from_changes(self, user: updated_by)
   end
 end

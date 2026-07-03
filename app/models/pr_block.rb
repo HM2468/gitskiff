@@ -34,11 +34,25 @@ class PrBlock < ActiveRecord::Base
   delegate :iid, :display_title, to: :ref_pull_request, prefix: :ref_pr
 
   def add_block_pr_log
-    OperateLogs::Writers::PrWriter.add_block(pull_request, user: pull_request.updated_by, ref_pr: ref_pull_request)
+    ref_pr = ref_pull_request
+    OperateLogs::Writers.record(
+      pull_request,
+      user: pull_request.updated_by,
+      action: OperateLogs::ActionCode::PR_ADD_BLOCK_PR,
+      after_change_id: ref_pr.id, after_change_value: ref_pr.iid.to_s,
+      ref_pr_iid: ref_pr.iid, ref_pr_title: ref_pr.title
+    )
   end
 
   def remove_block_pr_log
-    OperateLogs::Writers::PrWriter.remove_block(pull_request, user: pull_request.updated_by, ref_pr: ref_pull_request)
+    ref_pr = ref_pull_request
+    OperateLogs::Writers.record(
+      pull_request,
+      user: pull_request.updated_by,
+      action: OperateLogs::ActionCode::PR_REMOVE_BLOCK_PR,
+      after_change_id: ref_pr.id, after_change_value: ref_pr.iid.to_s,
+      ref_pr_iid: ref_pr.iid, ref_pr_title: ref_pr.title
+    )
   end
 
   private

@@ -12,7 +12,7 @@ module Tickets
 
     def call
       return OperateLog.none if team.present? && !can?(current_user, :access, team)
-      OperateLogs::Queries::TicketQuery.new(ticket: ticket, current_user: current_user).call(params)
+      OperateLogs::Queries.for(ticket, current_user: current_user).call(params)
     end
   end
 end

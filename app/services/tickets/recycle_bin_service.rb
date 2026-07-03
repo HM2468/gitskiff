@@ -380,11 +380,7 @@ module Tickets
 
     def creat_operate_log(ticket, state_type)
       code = state_type == OperateLog::RECOVER_TICKET ? OperateLogs::ActionCode::TICKET_RECOVER : OperateLogs::ActionCode::TICKET_MOVE_TO_TRASH
-      OperateLogs::Writers::TicketWriter.record(
-        ticket: ticket,
-        user:   current_user,
-        action: code
-      )
+      OperateLogs::Writers.record(ticket, user: current_user, action: code)
     end
   end
 end

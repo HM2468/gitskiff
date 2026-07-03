@@ -48,17 +48,17 @@ module PullRequestCallbacks
 
   def log_title_and_body_changes
     if title_changed?
-      OperateLogs::Writers::PrWriter.change_title(
+      OperateLogs::Writers.record(
         self, user: updated_by,
-        before: title_was,
-        after:  title
+        action: OperateLogs::ActionCode::PR_CHANGE_TITLE,
+        before_change_value: title_was, after_change_value: title
       )
     end
     if body_changed?
-      OperateLogs::Writers::PrWriter.change_body(
+      OperateLogs::Writers.record(
         self, user: updated_by,
-        before: pr_info&.body || '',
-        after:  body
+        action: OperateLogs::ActionCode::PR_CHANGE_BODY,
+        before_change_value: pr_info&.body || '', after_change_value: body
       )
     end
   end
@@ -121,7 +121,7 @@ module PullRequestCallbacks
     sync_related_tickets_from_body if body_changed?
     if state_changed? && %w[merged closed].include?(state)
       code = state == 'merged' ? OperateLogs::ActionCode::PR_MERGE : OperateLogs::ActionCode::PR_CLOSE
-      OperateLogs::Writers::PrWriter.new(target: self, user: updated_by, action_code: code).write
+      OperateLogs::Writers.record(self, user: updated_by, action: code)
     end
     log_priority_change if priority_id_changed?
   end
@@ -141,10 +141,10 @@ module PullRequestCallbacks
   end
 
   def log_priority_change
-    OperateLogs::Writers::PrWriter.change_priority(
-      self, user: updated_by,
-      before_id: priority_id_was,
-      after_id:  priority_id
+    code = priority_id_was.to_i == 0 ? OperateLogs::ActionCode::TICKET_SET_PRIORITY : OperateLogs::ActionCode::TICKET_CHANGE_PRIORITY
+    OperateLogs::Writers.record(
+      self, user: updated_by, action: code,
+      before_change_value: priority_id_was.to_s, after_change_value: priority_id.to_s
     )
   end
 end

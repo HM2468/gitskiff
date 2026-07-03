@@ -86,6 +86,6 @@ class Label < ActiveRecord::Base
         updated_at:        Time.current
       }
     end
-    OperateLogs::Writers::BaseWriter.bulk_write(rows.map { |r| OperateLog.new(r) })
+    OperateLogs::Writers.bulk_write(rows.map { |r| OperateLog.new(r) })
   end
 end

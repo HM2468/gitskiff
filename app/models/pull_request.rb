@@ -639,33 +639,33 @@ class PullRequest < ActiveRecord::Base
   # Instance methods — operation logs
   # ---------------------------------------------------------------------------
 
-  def create_operation_log(type, log_message = nil)
+  def create_operation_log(type, _log_message = nil)
     reset_states = []
     reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
+    AC = OperateLogs::ActionCode
 
     case type
     when OperateLog::PUSH
-      OperateLogs::Writers::PrWriter.push_code(self, user: updated_by, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_PUSH_CODE, reset_states: reset_states)
     when OperateLog::FORCE_PUSH
-      OperateLogs::Writers::PrWriter.push_code(self, user: updated_by, force: true, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_FORCE_PUSH_CODE, reset_states: reset_states)
     when OperateLog::REOPENED_ACTION
-      OperateLogs::Writers::PrWriter.reopen(self, user: updated_by, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_REOPEN, reset_states: reset_states)
     when OperateLog::CHANGE_TARGET_BRANCH_STR
-      changes_map = changes.presence || previous_changes.presence || {}
-      before_b, after_b = changes_map['target_branch'] || [target_branch, target_branch]
-      OperateLogs::Writers::PrWriter.change_target_branch(
-        self, user: updated_by,
-        before_branch: before_b, after_branch: after_b,
-        reset_states: reset_states
+      chmap = changes.presence || previous_changes.presence || {}
+      before_b, after_b = chmap['target_branch'] || [target_branch, target_branch]
+      OperateLogs::Writers.record(
+        self, user: updated_by, action: AC::PR_CHANGE_TARGET_BRANCH,
+        before_branch: before_b, after_branch: after_b, reset_states: reset_states
       )
     when OperateLog::MERGED_ACTION
-      OperateLogs::Writers::PrWriter.merge(self, user: updated_by, method: merge_by_things)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_MERGE, merge_method: merge_by_things)
     when 'change_draft'
-      OperateLogs::Writers::PrWriter.change_draft(self, user: updated_by, to_draft: true)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_CHANGE_DRAFT)
     when 'cancel_draft'
-      OperateLogs::Writers::PrWriter.change_draft(self, user: updated_by, to_draft: false)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_CANCEL_DRAFT)
     when :force_check_pass, 'force_check_pass'
-      OperateLogs::Writers::PrWriter.force_check_pass(self, user: updated_by)
+      OperateLogs::Writers.record(self, user: updated_by, action: AC::PR_FORCE_CHECK_PASS)
     end
   end
 
