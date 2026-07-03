@@ -59,7 +59,7 @@ module OperateLogs
 
         changes_map.each do |key, value|
           next unless ::TicketOperateLog::TICKET_FIELD.include?(key)
-          next if key == 'security_hole' && value[0] && !value[1]
+
           next if skip_attrs.include?(key)
 
           entry = build_change_entry(log_base, key, value, through)

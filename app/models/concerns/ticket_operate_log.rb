@@ -47,7 +47,6 @@ module TicketOperateLog
     delete_attach_file:           AC::TICKET_DELETE_ATTACH,
     setting_parent_id:            AC::TICKET_SET_PARENT,
     change_parent_id:             AC::TICKET_CHANGE_PARENT,
-    change_security_hole:         AC::TICKET_CHANGE_SECURITY_HOLE,
     setting_customize_value:      AC::TICKET_SET_CUSTOM_VALUE,
     change_customize_value:       AC::TICKET_CHANGE_CUSTOM_VALUE,
     add_customize_option:         AC::TICKET_ADD_CUSTOM_OPTION,
@@ -62,7 +61,7 @@ module TicketOperateLog
   }.freeze
 
   ATTRIBUTES    = %w[top_level branch plan_started_at deadline started_at finished_at
-                     title description security_hole].freeze
+                     title description].freeze
   BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id priority_id].freeze
   MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
   HAS_MANY      = %w[attach_file].freeze

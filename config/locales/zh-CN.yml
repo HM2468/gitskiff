@@ -1034,7 +1034,6 @@ zh-CN:
     effort_point: "故事点数"
     weights: "权重"
     branch: "关联分支"
-    security_hole: "安全漏洞"
     sprint: "迭代"
     version: "版本"
     top_level: "置顶"

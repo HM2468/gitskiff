@@ -246,14 +246,6 @@ class Ticket < ActiveRecord::Base
     dt.present? && dt < Time.current
   end
 
-  def security_hole
-    field_value_for('cf_security_hole')&.value_bool || false
-  end
-
-  def security_hole?
-    security_hole
-  end
-
   # Returns a compact string describing the current ticket state for activity events.
   def state_display_message
     title = ticket_state.display_title
@@ -736,7 +728,6 @@ class Ticket < ActiveRecord::Base
         end
       end
 
-      # security_hole is now stored in field_values; no direct change tracking here
     else
       EventBus.publish('ticket.deleted', actor: updated_by, subject: self, team:)
     end

@@ -19,50 +19,49 @@ module OperateLogs
     TICKET_CHANGE_STARTED_AT       = 1012
     TICKET_SET_FINISHED_AT         = 1013
     TICKET_CHANGE_FINISHED_AT      = 1014
-    TICKET_CHANGE_SECURITY_HOLE    = 1015
 
     # belongs_to association changes
-    TICKET_SET_ASSIGNEE            = 1016
-    TICKET_CHANGE_ASSIGNEE         = 1017
-    TICKET_CHANGE_STATE            = 1018
-    TICKET_CHANGE_TYPE             = 1019
-    TICKET_SET_REPO                = 1020
-    TICKET_CHANGE_REPO             = 1021
-    TICKET_SET_SPRINT              = 1022
-    TICKET_CHANGE_SPRINT           = 1023
-    TICKET_SET_PRIORITY            = 1024
-    TICKET_CHANGE_PRIORITY         = 1025
-    TICKET_SET_PARENT              = 1026
-    TICKET_CHANGE_PARENT           = 1027
+    TICKET_SET_ASSIGNEE            = 1015
+    TICKET_CHANGE_ASSIGNEE         = 1016
+    TICKET_CHANGE_STATE            = 1017
+    TICKET_CHANGE_TYPE             = 1018
+    TICKET_SET_REPO                = 1019
+    TICKET_CHANGE_REPO             = 1020
+    TICKET_SET_SPRINT              = 1021
+    TICKET_CHANGE_SPRINT           = 1022
+    TICKET_SET_PRIORITY            = 1023
+    TICKET_CHANGE_PRIORITY         = 1024
+    TICKET_SET_PARENT              = 1025
+    TICKET_CHANGE_PARENT           = 1026
 
     # many-to-many / has_many changes
-    TICKET_ADD_LABEL               = 1028
-    TICKET_REMOVE_LABEL            = 1029
-    TICKET_LINK_PR                 = 1030
-    TICKET_UNLINK_PR               = 1031
-    TICKET_ADD_COLLABORATOR        = 1032
-    TICKET_REMOVE_COLLABORATOR     = 1033
-    TICKET_LINK_COMMIT             = 1034
-    TICKET_LINK_TICKET             = 1035
-    TICKET_UNLINK_TICKET           = 1036
-    TICKET_CHANGE_LINK_TICKET      = 1037
-    TICKET_UPLOAD_ATTACH           = 1038
-    TICKET_DELETE_ATTACH           = 1039
-    TICKET_LINK_WIKI               = 1040
-    TICKET_UNLINK_WIKI             = 1041
+    TICKET_ADD_LABEL               = 1027
+    TICKET_REMOVE_LABEL            = 1028
+    TICKET_LINK_PR                 = 1029
+    TICKET_UNLINK_PR               = 1030
+    TICKET_ADD_COLLABORATOR        = 1031
+    TICKET_REMOVE_COLLABORATOR     = 1032
+    TICKET_LINK_COMMIT             = 1033
+    TICKET_LINK_TICKET             = 1034
+    TICKET_UNLINK_TICKET           = 1035
+    TICKET_CHANGE_LINK_TICKET      = 1036
+    TICKET_UPLOAD_ATTACH           = 1037
+    TICKET_DELETE_ATTACH           = 1038
+    TICKET_LINK_WIKI               = 1039
+    TICKET_UNLINK_WIKI             = 1040
 
     # copy / lifecycle
-    TICKET_COPY                    = 1042
-    TICKET_COPIED                  = 1043
-    TICKET_MOVE_TO_TRASH           = 1044
-    TICKET_RECOVER                 = 1045
+    TICKET_COPY                    = 1041
+    TICKET_COPIED                  = 1042
+    TICKET_MOVE_TO_TRASH           = 1043
+    TICKET_RECOVER                 = 1044
 
     # custom field changes
-    TICKET_SET_CUSTOM_VALUE        = 1046
-    TICKET_CHANGE_CUSTOM_VALUE     = 1047
-    TICKET_ADD_CUSTOM_OPTION       = 1048
-    TICKET_REMOVE_CUSTOM_OPTION    = 1049
-    TICKET_CHANGE_CUSTOM_MULTILINE = 1050
+    TICKET_SET_CUSTOM_VALUE        = 1045
+    TICKET_CHANGE_CUSTOM_VALUE     = 1046
+    TICKET_ADD_CUSTOM_OPTION       = 1047
+    TICKET_REMOVE_CUSTOM_OPTION    = 1048
+    TICKET_CHANGE_CUSTOM_MULTILINE = 1049
 
     # ── PullRequest action codes (2000-2999)
 

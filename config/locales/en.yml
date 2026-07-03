@@ -1045,7 +1045,6 @@ en:
     effort_point: "Story Points"
     weights: "Weight"
     branch: "Branch"
-    security_hole: "Security Issue"
     sprint: "Sprint"
     version: "Version"
     top_level: "Pinned"

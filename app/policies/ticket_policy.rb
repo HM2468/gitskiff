@@ -30,14 +30,7 @@ class TicketPolicy < ApplicationPolicy
   # ------------------------------------------------------------
 
   def read!
-    security_hole_check = lambda do
-      return false unless @user.is_a?(User)
-      return true if @team && @user.in_the_team?(@team)
-      @repo.member?(@user) || participant?
-    end
-
     if @repo.present?
-      return security_hole_check.call if ticket.security_hole? && @repo.visibility_public?
       repo_policy(:read_ticket!)
     elsif @team.present?
       TeamPolicy.new(@user, @team).read_ticket! do

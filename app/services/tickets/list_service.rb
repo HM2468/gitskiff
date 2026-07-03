@@ -55,15 +55,14 @@ module Tickets
         tickets = TeamPolicy::Scope.new(current_user, team).resolve_repo_tickets(repo)
         filter(tickets, repo, destination)
       elsif can?(current_user, :read_ticket, repo)
-        tickets = filter_by_security_hole(repo.tickets, repo)
-        filter(tickets, repo, destination)
+        filter(repo.tickets, repo, destination)
       else
         ::Ticket.none
       end
     end
 
     def pull_request_tickets(pull_request)
-      filter_by_security_hole(pull_request.related_tickets, pull_request.repo)
+      pull_request.related_tickets
     end
 
     def group_tickets(group, destination = 'community')
@@ -339,15 +338,6 @@ module Tickets
       else
         tickets
       end
-    end
-
-    def filter_by_security_hole(tickets, repo)
-      user_classification = Ticket.user_classification_for_security(current_user, repo)
-      return tickets if Ticket::AUTHORIZED == user_classification
-
-      return tickets unless [ Ticket::ANONYMITY, Ticket::VISITOR ].include?(user_classification)
-
-      tickets.send("filter_security_for_#{user_classification}", current_user)
     end
 
     def filter_by_label(tickets)
