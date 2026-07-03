@@ -36,11 +36,12 @@ module OperateLogs::PullRequestHelper
     c_user = user || current_user
     if log.operated_by.is_a?(User)
       user = log.operated_by
-      name = user&.nickname(c_user, team).presence || log.display_comment
+      name = user&.nickname(c_user, team).presence || log.metadata&.dig('reviewer_name')
     end
 
     build_user_link = -> do
-      user.present? ? link_to_url(name, ::Gitskiff::Routes.url_helpers.user_path(user)) : ('%{log_display_comment} (deleted)' % { log_display_comment: log.display_comment })
+      fallback_name = log.metadata&.dig('reviewer_name') || ''
+      user.present? ? link_to_url(name, ::Gitskiff::Routes.url_helpers.user_path(user)) : "#{fallback_name} (deleted)"
     end
 
     case log.state_type
@@ -78,11 +79,11 @@ module OperateLogs::PullRequestHelper
       user_link = build_user_link.call
       ('%{user_link} was unset as %{codeowner}' % { user_link:, codeowner: log_codeowner })
     when OperateLog::MERGED_PR
-      'Merged Pull Request' + merged_pr_reasion(log.display_comment)
+      'Merged Pull Request' + merged_pr_reasion(log.metadata&.dig('merge_method'))
     when OperateLog::CLOSED_PR
       'Closed Pull Request'
     when OperateLog::REOPENED_PR
-      'Reopened Pull Request' + operate_log_push_code_help(log.comment)
+      'Reopened Pull Request' + operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))
     when OperateLog::CHECK_PASS
       score = log.after_change_value
       if score.to_i.zero?
@@ -122,11 +123,11 @@ module OperateLogs::PullRequestHelper
     when OperateLog::UPDATE_BODY
       'Updated description'
     when OperateLog::CHANGE_TARGET_BRANCH
-      "Changed target branch #{operate_log_push_code_help(log.comment)}"
+      "Changed target branch #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
     when OperateLog::PUSH_CODE
-      "<b class= 'push_log'>Pushed code #{operate_log_push_code_help(log.display_comment)}"
+      "<b class= 'push_log'>Pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
     when OperateLog::FORCE_PUSH_CODE
-      "Force pushed code #{operate_log_push_code_help(log.comment)}"
+      "Force pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
     when OperateLog::RESET_ASSIGN_RESULT
       user_link = build_user_link.call
       reset_content('check', log, user, user_link)
@@ -158,7 +159,8 @@ module OperateLogs::PullRequestHelper
       "#{operate_log_t(:unrelated)} #{ticket_content(log)}"
     when OperateLog::REVIEW_RECHECK
       user_link = build_user_link.call
-      "Request #{user_link} <a href='#note_#{log.display_comment}'>Re-evaluate</a>"
+      note_id = log.metadata&.dig('note_id')
+      "Request #{user_link} <a href='#note_#{note_id}'>Re-evaluate</a>"
     else
       ''
     end

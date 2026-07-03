@@ -6,7 +6,6 @@
 #  after_change_value  :text
 #  before_change_value :text
 #  change_type         :string(60)
-#  comment             :string(191)
 #  metadata            :jsonb
 #  operated_by_type    :string(60)
 #  state_type          :integer
@@ -167,7 +166,7 @@ class OperateLog < ActiveRecord::Base
 
   class << self
     # Kept for call-sites not yet migrated to PrWriter.
-    def create_operation_log(target, user_id, operated_by, comment, state_type)
+    def create_operation_log(target, user_id, operated_by, _comment, state_type)
       operated_by_id = operated_by.class.name == 'Commit' ? operated_by.sha : operated_by.try(:id)
       params = {
         target_id:        target.id,
@@ -175,13 +174,9 @@ class OperateLog < ActiveRecord::Base
         user_id:,
         operated_by_id:,
         operated_by_type: operated_by.present? ? operated_by.class.name : nil,
-        comment:,
         state_type:
       }
-
-      # ActiveRecord::Base.connection.begin_db_transaction
       OperateLog.create(params)
-      # ActiveRecord::Base.connection.commit_db_transaction
     end
 
     def batch_insert(log_params = [])
