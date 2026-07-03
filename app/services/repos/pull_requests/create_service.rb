@@ -100,7 +100,7 @@ module Repos
           review_strategy: review_rule.strategy,
           review_score:    review_rule.score? ? review_rule.review_condition : 0,
           pr_assign_num:   review_rule.num?   ? review_rule.review_condition : 0,
-          pr_test_num:     0
+
         }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)

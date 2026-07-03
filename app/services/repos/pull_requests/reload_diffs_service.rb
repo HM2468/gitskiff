@@ -95,7 +95,6 @@ module Repos
 
       def trigger_review_actions
         @pull_request.re_check
-        @pull_request.re_test
         @pull_request.reload_assign_status
       end
 

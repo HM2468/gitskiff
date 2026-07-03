@@ -93,9 +93,6 @@ module OperateLogs
     PR_SET_ASSIGNEE                     = 2100
     PR_UNSET_ASSIGNEE                   = 2101
     PR_RESET_ASSIGN_RESULT              = 2102
-    PR_SET_TESTER                       = 2103
-    PR_UNSET_TESTER                     = 2104
-    PR_RESET_TEST_RESULT                = 2105
     PR_SET_CODEOWNER                    = 2106
     PR_UNSET_CODEOWNER                  = 2107
     PR_SET_CODEOWNER_WITH_ASSIGN        = 2108
@@ -104,8 +101,6 @@ module OperateLogs
     PR_CHECK_PASS                       = 2200
     PR_FORCE_CHECK_PASS                 = 2201
     PR_CHECK_OVER                       = 2202
-    PR_TEST_PASS                        = 2203
-    PR_FORCE_TEST_PASS                  = 2204
     PR_REVIEW_RECHECK                   = 2205
 
     # 2300-2399: code push

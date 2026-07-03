@@ -11,8 +11,6 @@ module Repos
     #   svc = Repos::PullRequests::ReviewService.new(repo, current_user, params, pull_request)
     #   svc.accept_check
     #   svc.reject_check
-    #   svc.accept_test
-    #   svc.reset_test(target_id: user.id)
     class ReviewService < Service::RepoBase
       def initialize(repo, current_user, params, pull_request)
         super(repo, current_user, params)
@@ -139,26 +137,6 @@ module Repos
         else
           failure_response(I18n.t('repos.pull_requests.review.neutral_failed',
                                     action: label, detail: @pull_request.errors.full_messages.join(' ')))
-        end
-      end
-
-      def run_reset(action, target_id: nil)
-        label   = action_label(action)
-        assigns = assigns_for(action)
-        assign  = assigns.find_by(user_id: current_user.id)
-        @pull_request.updated_by = current_user
-
-        unless assign.present? && assign.user_id == target_id.to_i
-          return failure_response(I18n.t('repos.pull_requests.review.reset_permission', action: label))
-        end
-
-        if assign.approved?
-          @pull_request.send(:"reset_#{action}_result", current_user)
-          min = @pull_request.pr_test_num
-          @pull_request.send(:"re_#{action}") if assigns.accepts.count < min
-          success_response_with_states(I18n.t('repos.pull_requests.review.reset_success', action: label))
-        else
-          failure_response(I18n.t('repos.pull_requests.review.reset_not_approved', action: label))
         end
       end
 

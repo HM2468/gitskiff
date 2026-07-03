@@ -14,7 +14,6 @@
 #  merge_status     :string(191)
 #  noteable_count   :integer          default(0)
 #  pr_assign_num    :integer          default(0), not null
-#  pr_test_num      :integer          default(0), not null
 #  priority         :integer          default(0)
 #  review_score     :integer          default(0), not null
 #  review_strategy  :string(191)      default("num"), not null
