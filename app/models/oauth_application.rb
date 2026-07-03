@@ -46,7 +46,6 @@ class OauthApplication < Doorkeeper::Application
            class_name:  'OauthAccessToken',
            foreign_key: :application_id,
            dependent:   :destroy
-  has_many :oauth_refs,      dependent: :destroy
   has_many :access_grants,   dependent: :destroy, class_name: 'OauthAccessGrant', foreign_key: :application_id
   has_many :content_reviews, as: :reviewable
 
@@ -94,14 +93,6 @@ class OauthApplication < Doorkeeper::Application
   def oauth_team?   = oauth_type == 'Team'
   def oauth_user?   = oauth_type == 'User'
   def oauth_system? = id == Settings.gitskiff.system_oauth_application_id
-
-  def get_oauth_teams(user)
-    if team_id.to_i > 0
-      user.teams.where(id: team_id)
-    else
-      user.teams.where(id: oauth_refs.where(target_type: 'Team').pluck(:target_id))
-    end
-  end
 
   # ── Built-in application secret resolution ───────────────────────────────────
 

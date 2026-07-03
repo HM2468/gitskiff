@@ -73,7 +73,6 @@ class Team < Namespace
   has_many :kanbans
   has_many :kanban_columns
 
-  has_many :oauth_refs, -> { where([ 'target_type = ?', 'Team' ]) }, foreign_key: 'target_id', dependent: :destroy
 
 
   has_many :credentials, -> { where(target_type: 'Team') }, foreign_key: 'target_id'
@@ -106,7 +105,6 @@ class Team < Namespace
   end
 
   after_create do
-    OauthRef.create(oauth_application_id: Settings.gitskiff['new_team_app_id'], target_type: 'Team', target_id: self.id)
     ::StatsBoard.init_stats_boards(self, owner_id)
   end
 
