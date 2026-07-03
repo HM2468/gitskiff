@@ -44,7 +44,7 @@ module OperateLogs
         when AC::PR_ADD_BLOCK_PR, AC::PR_REMOVE_BLOCK_PR
           meta['ref_pr_iid']   = payload[:ref_pr_iid]   if payload.key?(:ref_pr_iid)
           meta['ref_pr_title'] = payload[:ref_pr_title] if payload.key?(:ref_pr_title)
-        when AC::PR_SET_ASSIGNEE, AC::PR_UNSET_ASSIGNEE,
+        when AC::PR_SET_REVIEWER, AC::PR_UNSET_REVIEWER,
              AC::PR_SET_CODEOWNER, AC::PR_UNSET_CODEOWNER, AC::PR_SET_CODEOWNER_WITH_ASSIGN
           meta['score']         = payload[:score]         if payload.key?(:score)
           meta['reviewer_name'] = payload[:reviewer_name] if payload.key?(:reviewer_name)

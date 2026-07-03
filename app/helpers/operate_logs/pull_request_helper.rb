@@ -1,9 +1,9 @@
 module OperateLogs::PullRequestHelper
   def pr_operate_log_icon_helper(log, is_ent_call = false)
     case log.state_type
-    when OperateLog::SET_ASSIGNEE, OperateLog::SET_CODEOWNER, OperateLog::SET_CODEOWNER_WITH_ASSIGN
+    when OperateLog::SET_REVIEWER, OperateLog::SET_CODEOWNER, OperateLog::SET_CODEOWNER_WITH_ASSIGN
         'add user icon'
-    when OperateLog::UNSET_ASSIGNEE, OperateLog::UNSET_CODEOWNER
+    when OperateLog::UNSET_REVIEWER, OperateLog::UNSET_CODEOWNER
         'remove user icon'
     when OperateLog::MERGED_PR, OperateLog::REOPENED_PR
         'fa-code-fork icon'
@@ -41,7 +41,7 @@ module OperateLogs::PullRequestHelper
     end
 
     case log.state_type
-    when OperateLog::SET_ASSIGNEE
+    when OperateLog::SET_REVIEWER
       score = log.after_change_value
       if score.to_i.zero?
         user_link = build_user_link.call
@@ -50,7 +50,7 @@ module OperateLogs::PullRequestHelper
         role, _ = get_role_msg(score)
         ('Assigned %{role}%{user_link} to participate in review' % { role:, user_link: })
       end
-    when OperateLog::UNSET_ASSIGNEE
+    when OperateLog::UNSET_REVIEWER
       score = log.after_change_value
       user_link = build_user_link.call
       if score.to_i.zero?
@@ -114,7 +114,7 @@ module OperateLogs::PullRequestHelper
       "<b class= 'push_log'>Pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
     when OperateLog::FORCE_PUSH_CODE
       "Force pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
-    when OperateLog::RESET_ASSIGN_RESULT
+    when OperateLog::RESET_REVIEWER_RESULT
       user_link = build_user_link.call
       reset_content('check', log, user, user_link)
     when OperateLog::ADD_LABEL, TicketOperateLog::STATE_TYPE[:add_label]

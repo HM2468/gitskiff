@@ -76,10 +76,10 @@ module OperateLogs
     PR_CHANGE_DRAFT                = 2006
     PR_CANCEL_DRAFT                = 2007
 
-    # reviewer / assignee changes
-    PR_SET_ASSIGNEE                = 2008
-    PR_UNSET_ASSIGNEE              = 2009
-    PR_RESET_ASSIGN_RESULT         = 2010
+    # reviewer changes
+    PR_SET_REVIEWER                = 2008
+    PR_UNSET_REVIEWER              = 2009
+    PR_RESET_REVIEWER_RESULT       = 2010
     PR_SET_CODEOWNER               = 2011
     PR_UNSET_CODEOWNER             = 2012
     PR_SET_CODEOWNER_WITH_ASSIGN   = 2013

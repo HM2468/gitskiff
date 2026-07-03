@@ -50,7 +50,7 @@ module Repos
         end
 
         if assign.approved?
-          @pull_request.reset_assign_result(current_user)
+          @pull_request.reset_reviewer_result(current_user)
           @pull_request.re_check if @pull_request.can_re_check? && @pull_request.require_check? && !@pull_request.check_approved?
           success_response(I18n.t('repos.pull_requests.review.reset_success', action: label))
         else
