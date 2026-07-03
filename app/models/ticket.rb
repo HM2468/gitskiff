@@ -104,7 +104,6 @@ class Ticket < ActiveRecord::Base
 
   has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
-  has_many :ticket_versions, dependent: :delete_all
 
   belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
   belongs_to :ticket_state

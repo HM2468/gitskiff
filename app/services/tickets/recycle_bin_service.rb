@@ -376,7 +376,6 @@ module Tickets
 
       ticket.wiki_entry_ticket_refs&.destroy_all
       ticket.field_values&.destroy_all
-      ticket.ticket_versions&.destroy_all
     end
 
     def creat_operate_log(ticket, state_type)

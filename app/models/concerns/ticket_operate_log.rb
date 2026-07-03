@@ -48,15 +48,13 @@ module TicketOperateLog
 
     link_wiki_entry:      1501, unlink_wiki_entry:   1502,
 
-    create_version:       1601, update_version:      1602,
-    voided_version:       1603, reset_version:       1604
   }.freeze
 
   ATTRIBUTES    = %w[top_level priority_id branch plan_started_at deadline started_at finished_at
                      title description security_hole registered_duration left_duration estimated_duration].freeze
   BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id].freeze
   MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
-  HAS_MANY      = %w[attach_file version].freeze
+  HAS_MANY      = %w[attach_file].freeze
   TICKET_FIELD  = (ATTRIBUTES + BELONGS_TO).freeze
   STATE_TYPE_HIDE = [ STATE_TYPE[:change_title], STATE_TYPE[:change_description], STATE_TYPE[:change_customize_multiline] ].freeze
 
