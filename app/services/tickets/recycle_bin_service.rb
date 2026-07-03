@@ -216,7 +216,7 @@ module Tickets
     end
 
     def as_table
-      tickets = TeamPolicy::Scope.new(current_user, @team).resolve_ticket_recycle_bins
+      tickets = @team.tickets.deleted
       tickets = filter(tickets)
       params[:sort] = 'created_at' if params[:sort].in?(%w[ticket_created_at ticket_deleted_at])
       tickets = sort_by_field(tickets, params[:sort], params[:direction])
