@@ -392,10 +392,6 @@ en:
       errors:
         empty_repo: Repository is empty.
         invalid_params: Invalid submodule parameters.
-    suggestions:
-      errors:
-        no_apply_permission: You do not have permission to apply suggestions on this branch.
-        apply_failed: Failed to apply suggestions.
     pull_requests:
       errors:
         target_repo_missing: Target repository does not exist.

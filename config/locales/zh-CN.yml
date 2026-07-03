@@ -393,10 +393,6 @@ zh-CN:
       errors:
         empty_repo: 仓库为空。
         invalid_params: 子模块参数无效。
-    suggestions:
-      errors:
-        no_apply_permission: 您没有权限在该分支上应用建议。
-        apply_failed: 建议应用失败。
     pull_requests:
       errors:
         target_repo_missing: 目标仓库不存在。
