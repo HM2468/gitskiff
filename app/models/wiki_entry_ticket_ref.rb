@@ -32,22 +32,16 @@ class WikiEntryTicketRef < ActiveRecord::Base
   private
 
   def create_operate_log(type)
-    create_params = {
-      state_type:          TicketOperateLog::STATE_TYPE["#{type}_wiki_entry".to_sym],
-      after_change:        wiki_entry,
-      after_change_value:  wiki_entry.name,
-      after_change_id:     wiki_entry.id,
-      user_id:             updated_by&.id || ticket.updated_by&.id,
-      through_type:        nil,
-      through_id:          nil,
-      through_value:       nil
-    }
-    if ticket.blank? || ticket.new_record?
-      create_params[:target_id]   = ticket_id
-      create_params[:target_type] = 'Ticket'
-      OperateLog.create(create_params)
-    else
-      ticket.operate_logs.create(create_params)
-    end
+    t      = ticket.presence || Ticket.find_by(id: ticket_id)
+    actor  = updated_by.presence || t&.updated_by
+    action = type == :link ? OperateLogs::ActionCode::TICKET_LINK_WIKI : OperateLogs::ActionCode::TICKET_UNLINK_WIKI
+    return unless t
+
+    OperateLogs::Writers::TicketWriter.record(
+      ticket: t,
+      user:   actor,
+      action: action,
+      after:  wiki_entry
+    )
   end
 end

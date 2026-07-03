@@ -379,13 +379,11 @@ module Tickets
     end
 
     def creat_operate_log(ticket, state_type)
-      OperateLog.create!(
-        target_id: ticket.id,
-        target_type: 'Ticket',
-        user_id: current_user.id,
-        state_type:,
-        operated_by_id: current_user.id,
-        operated_by_type: 'User'
+      code = state_type == OperateLog::RECOVER_TICKET ? OperateLogs::ActionCode::TICKET_RECOVER : OperateLogs::ActionCode::TICKET_MOVE_TO_TRASH
+      OperateLogs::Writers::TicketWriter.record(
+        ticket: ticket,
+        user:   current_user,
+        action: code
       )
     end
   end

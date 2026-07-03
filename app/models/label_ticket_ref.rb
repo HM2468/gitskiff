@@ -40,18 +40,14 @@ class LabelTicketRef < ActiveRecord::Base
   def create_operate_log(type)
     return if skip_operate_log
     return if ticket.blank?
-    create_params = {
-      state_type: TicketOperateLog::STATE_TYPE["#{type}_label".to_sym],
-      after_change: label,
-      after_change_value: label.name,
-      user_id: updated_by.try(:id) || ticket.updated_by_id,
-      through_type: (updated_through_object.present? ? updated_through_object.class.name : nil),
-      through_id: updated_through_object&.id,
-      through_value: updated_through_object&.title
-    }
-    create_params[:target_id] = self.ticket_id
-    create_params[:target_type] = 'Ticket'
-    OperateLog.create(create_params)
+    action = type == :add ? OperateLogs::ActionCode::TICKET_ADD_LABEL : OperateLogs::ActionCode::TICKET_REMOVE_LABEL
+    OperateLogs::Writers::TicketWriter.record(
+      ticket:  ticket,
+      user:    updated_by.presence || User.find_by(id: ticket.updated_by_id),
+      action:  action,
+      after:   label,
+      through: updated_through_object
+    )
   end
 
   def expire_labels_cache

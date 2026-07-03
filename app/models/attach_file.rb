@@ -227,13 +227,12 @@ class AttachFile < ActiveRecord::Base
     resolved_attachable = attachable.presence || (attachable_type == 'Ticket' ? Ticket.find_by_id(attachable_id) : nil)
     return unless attachable_type == 'Ticket' && resolved_attachable
 
-    OperateLog.create(
-      user_id:     user.id,
-      state_type:  TicketOperateLog::STATE_TYPE[:"#{action}_attach_file"],
-      after_change: self,
-      after_change_value: send(TicketOperateLog.value_base(self.class.name)),
-      target_id:   ticket_id,
-      target_type: 'Ticket'
+    code = action == :upload ? OperateLogs::ActionCode::TICKET_UPLOAD_ATTACH : OperateLogs::ActionCode::TICKET_DELETE_ATTACH
+    OperateLogs::Writers::TicketWriter.record(
+      ticket: resolved_attachable,
+      user:   user,
+      action: code,
+      after:  self
     )
   end
 

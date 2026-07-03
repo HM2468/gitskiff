@@ -2,7 +2,7 @@
 
 # == Schema Information
 #
-# Table name: labels
+# Table name: labels(Labels)
 #
 #  id          :integer          not null, primary key
 #  color       :string(191)      not null
@@ -72,17 +72,20 @@ class Label < ActiveRecord::Base
   def create_operate_logs_for_tickets
     return if tickets.blank?
 
-    logs = tickets.map do |ticket|
+    rows = tickets.map do |ticket|
+      actor_id = updated_by_id || ticket.updated_by_id
       {
-        target_type:      'Ticket',
-        target_id:        ticket.id,
-        change_type:      self.class.name,
-        after_change_id:  id,
+        target_type:       'Ticket',
+        target_id:         ticket.id,
+        change_type:       self.class.name,
+        after_change_id:   id,
         after_change_value: name,
-        state_type:       TicketOperateLog::STATE_TYPE[:remove_label],
-        user_id:          updated_by_id || ticket.updated_by_id
+        state_type:        OperateLogs::ActionCode::TICKET_REMOVE_LABEL,
+        user_id:           actor_id,
+        created_at:        Time.current,
+        updated_at:        Time.current
       }
     end
-    OperateLog.batch_insert(logs)
+    OperateLogs::Writers::BaseWriter.bulk_write(rows.map { |r| OperateLog.new(r) })
   end
 end

@@ -132,19 +132,22 @@ class PrReviewer < ActiveRecord::Base
 
   def after_pass
     pull_request.update(updated_by_id: user_id)
-    score = pull_request.score_strategy? ? self.score : nil
-    pull_request.create_operation_log('check_pass', score)
-    EventBus.publish('pull_request.review_passed', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
+    actor = User.find_by(id: user_id)
+    score = pull_request.score_strategy? ? self.score : 0
+    OperateLogs::Writers::PrWriter.check_pass(pull_request, user: actor, score: score)
+    EventBus.publish('pull_request.review_passed', actor: actor, subject: pull_request, team: pull_request.team)
   end
 
   def after_reject
     return unless pull_request.score_strategy?
-    pull_request.create_operation_log('check_over', DEFAULT_SCORE)
+    actor = User.find_by(id: user_id)
+    OperateLogs::Writers::PrWriter.check_over(pull_request, user: actor, score: DEFAULT_SCORE)
   end
 
   def after_neutral
     return unless pull_request.score_strategy?
-    pull_request.create_operation_log('check_over', self.score)
+    actor = User.find_by(id: user_id)
+    OperateLogs::Writers::PrWriter.check_over(pull_request, user: actor, score: self.score)
   end
 
   def on_reviewer_create  = touch_pr_if_needed

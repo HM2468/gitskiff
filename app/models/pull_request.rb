@@ -640,46 +640,32 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def create_operation_log(type, log_message = nil)
-    operated_by = nil
-    comment     = nil
-    state_type  = nil
+    reset_states = []
+    reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
 
-    if %w[assignee].include?(type)
-      if send("#{type}_id").to_i > 0
-        operated_by = send(type)
-        comment     = operated_by.try(:name)
-        state_type  = OperateLog.const_get("SET_#{type.upcase}")
-      elsif send("#{type}_id_was").to_i > 0
-        state_type = OperateLog.const_get("UNSET_#{type.upcase}")
-      end
-    elsif [ OperateLog::PUSH, OperateLog::FORCE_PUSH,
-            OperateLog::REOPENED_ACTION, OperateLog::CHANGE_TARGET_BRANCH_STR ].include?(type)
-      resets = []
-      resets << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
-      comment = resets.join('_')
-    elsif type == OperateLog::MERGED_ACTION
-      comment = merge_by_things
-    end
-
-    if %w[add_block_pr remove_block_pr check_pass check_over].include?(type)
-      state_type ||= OperateLog.const_get(type.upcase)
-      log = OperateLog.create_operation_log(self, updated_by_id, operated_by, comment, state_type)
-      return log.update(after_change_value: log_message)
-    end
-
-    state_type ||= OperateLog.const_get(type.upcase)
-    log = OperateLog.create_operation_log(self, updated_by_id, operated_by, comment, state_type)
-
-    if type == 'update_body'
-      return log.update(before_change_value: pr_info&.body || '', after_change_value: body)
-    end
-
-    changes_map = changes.presence || previous_changes.presence || {}
-    return if changes_map.blank?
-
-    changes_map.each do |key, value|
-      next unless key == 'title'
-      log.update(before_change_value: value[0], after_change_value: value[1])
+    case type
+    when OperateLog::PUSH
+      OperateLogs::Writers::PrWriter.push_code(self, user: updated_by, reset_states: reset_states)
+    when OperateLog::FORCE_PUSH
+      OperateLogs::Writers::PrWriter.push_code(self, user: updated_by, force: true, reset_states: reset_states)
+    when OperateLog::REOPENED_ACTION
+      OperateLogs::Writers::PrWriter.reopen(self, user: updated_by, reset_states: reset_states)
+    when OperateLog::CHANGE_TARGET_BRANCH_STR
+      changes_map = changes.presence || previous_changes.presence || {}
+      before_b, after_b = changes_map['target_branch'] || [target_branch, target_branch]
+      OperateLogs::Writers::PrWriter.change_target_branch(
+        self, user: updated_by,
+        before_branch: before_b, after_branch: after_b,
+        reset_states: reset_states
+      )
+    when OperateLog::MERGED_ACTION
+      OperateLogs::Writers::PrWriter.merge(self, user: updated_by, method: merge_by_things)
+    when 'change_draft'
+      OperateLogs::Writers::PrWriter.change_draft(self, user: updated_by, to_draft: true)
+    when 'cancel_draft'
+      OperateLogs::Writers::PrWriter.change_draft(self, user: updated_by, to_draft: false)
+    when :force_check_pass, 'force_check_pass'
+      OperateLogs::Writers::PrWriter.force_check_pass(self, user: updated_by)
     end
   end
 

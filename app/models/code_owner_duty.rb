@@ -44,7 +44,8 @@ class CodeOwnerDuty < ActiveRecord::Base
   private
 
   def add_code_owner_revoke_log
-    OperateLog.create_operation_log(self.assign.pull_request, nil, user, user.try(:name), OperateLog::UNSET_CODEOWNER)
+    pr = self.assign.pull_request
+    OperateLogs::Writers::PrWriter.unset_codeowner(pr, user: pr.updated_by, assignee: user)
   end
 
   def expire_code_owner_user_ids_cache

@@ -7,6 +7,7 @@
 #  before_change_value :text
 #  change_type         :string(60)
 #  comment             :string(191)
+#  metadata            :jsonb
 #  operated_by_type    :string(60)
 #  state_type          :integer
 #  target_type         :string(60)
@@ -24,12 +25,17 @@
 #
 # Indexes
 #
+#  idx_operate_logs_metadata                               (metadata) USING gin
+#  idx_operate_logs_state_type                             (state_type)
+#  idx_operate_logs_user_id_created_at                     (user_id,created_at)
 #  index_operate_logs_on_target_id_and_target_type_and_id  (target_id,target_type,id)
 #  index_operate_logs_on_ticket_field_id                   (ticket_field_id)
 #
 
 class OperateLog < ActiveRecord::Base
   include PunditCan
+
+  AC = OperateLogs::ActionCode
 
   validates :state_type, presence: true
 
@@ -43,167 +49,124 @@ class OperateLog < ActiveRecord::Base
   after_commit :create_pr_conversation, on: :create, if: -> { target_type == 'PullRequest' }
 
   scope :latest, -> { order('id desc') }
-  scope :pass_review, -> { where(state_type: [ CHECK_PASS, FORCE_CHECK_PASS ]) }
-  scope :merged_pr, -> { where(state_type: MERGED_PR) }
+  scope :pass_review, -> { where(state_type: [ AC::PR_CHECK_PASS, AC::PR_FORCE_CHECK_PASS ]) }
+  scope :merged_pr,   -> { where(state_type: AC::PR_MERGE) }
 
   SEED_AND_CUSTOM_DATA_TABLES = %w[TicketType TicketState]
 
-  # String action identifiers used in PR operation log helpers
-  PUSH                    = 'push_code'.freeze
-  FORCE_PUSH              = 'force_push_code'.freeze
-  MERGED_ACTION           = 'merged_pr'.freeze
-  REOPENED_ACTION         = 'reopened_pr'.freeze
+  # String identifiers still used in create_operation_log dispatch and helpers.
+  PUSH                     = 'push_code'.freeze
+  FORCE_PUSH               = 'force_push_code'.freeze
+  MERGED_ACTION            = 'merged_pr'.freeze
+  REOPENED_ACTION          = 'reopened_pr'.freeze
   CHANGE_TARGET_BRANCH_STR = 'change_target_branch'.freeze
 
   NOT_SET = [ 0, nil ].freeze
 
-  # ── Ticket operation state_type codes ────────────────────────────────────
-  # 1xx: generic CRUD on ticket
-  CREATE       = 101
-  UPDATE       = 102
-  DESTROY      = 103
-  ASSIGN       = 104
-  UNASSIGN     = 105
-  UPDATE_TITLE = 108
+  # ── Compatibility aliases (legacy code paths / helpers) ───────────────────
+  # Map old integer constants to new ActionCode values so existing helpers and
+  # WHERE clauses keep working without code changes on their end.
+  RECOVER_TICKET    = AC::TICKET_RECOVER
+  MOVE_TO_TRASH     = AC::TICKET_MOVE_TO_TRASH
+  MIGRATE_TICKET    = AC::TICKET_MIGRATE
 
-  # 2xx: ticket lifecycle transitions
-  CLOSE   = 201
-  REOPEN  = 202
-  START   = 203
-  APPROVE = 204
+  # Ticket aliases used in ticket_helper.rb (old path display)
+  CREATE            = AC::TICKET_CREATE
+  UPDATE            = 102  # no direct new equivalent, kept for helper compat
+  DESTROY           = AC::TICKET_DESTROY
+  ASSIGN            = AC::TICKET_SET_ASSIGNEE
+  UNASSIGN          = AC::TICKET_REMOVE_COLLABORATOR
+  CLOSE             = AC::TICKET_MOVE_TO_TRASH
+  REOPEN            = AC::TICKET_RECOVER
+  START             = 203
+  APPROVE           = 204
+  ADD_COLLABORATOR  = AC::TICKET_ADD_COLLABORATOR
+  REMOVE_COLLABORATOR = AC::TICKET_REMOVE_COLLABORATOR
+  LINK_PR           = AC::TICKET_LINK_PR
+  UNLINK_PR         = AC::TICKET_UNLINK_PR
+  SET_DEADLINE      = AC::TICKET_SET_DEADLINE
+  ADD_LABEL         = AC::TICKET_ADD_LABEL
+  REMOVE_LABEL      = AC::TICKET_REMOVE_LABEL
+  CLOSE_BY_PR       = AC::TICKET_LINK_PR
+  CLOSE_BY_COMMIT   = AC::TICKET_LINK_COMMIT
+  SET_START_TIME    = AC::TICKET_SET_STARTED_AT
+  PIN_TICKET        = AC::TICKET_SET_TOP_LEVEL
+  CHANGE_PRIORITY   = AC::TICKET_CHANGE_PRIORITY
+  LINK_BRANCH       = AC::TICKET_SET_BRANCH
+  CHANGE_REPO       = AC::TICKET_CHANGE_REPO
+  CHANGE_TICKET_TYPE  = AC::TICKET_CHANGE_TYPE
+  LINK_TO_COMMIT    = AC::TICKET_LINK_COMMIT
+  CHANGE_TICKET_STATE = AC::TICKET_CHANGE_STATE
+  UPDATE_TITLE      = AC::TICKET_CHANGE_TITLE
 
-  # 3xx: ticket relation / attribute changes
-  ADD_COLLABORATOR   = 301
-  REMOVE_COLLABORATOR = 302
-  LINK_PR            = 304
-  UNLINK_PR          = 305
-  SET_DEADLINE       = 308
-  ADD_LABEL          = 309
-  REMOVE_LABEL       = 310
-  CLOSE_BY_PR        = 311
-  CLOSE_BY_COMMIT    = 312
-  SET_START_TIME     = 313
-  PIN_TICKET         = 314
-  CHANGE_PRIORITY    = 315
-  LINK_BRANCH        = 316
-  CHANGE_REPO        = 317
-  CHANGE_TICKET_TYPE  = 318
-  LINK_TO_COMMIT     = 319
-  CHANGE_TICKET_STATE = 320
-  MIGRATE_TICKET     = 321
-  MOVE_TO_TRASH      = 322
-  RECOVER_TICKET     = 323
-
-  # 4xx: pull request operation log codes
-  SET_ASSIGNEE            = 401
-  UNSET_ASSIGNEE          = 402
-  SET_TESTER              = 403
-  UNSET_TESTER            = 404
-  CHECK_PASS              = 405
-  TEST_PASS               = 406
-  MERGED_PR               = 407
-  CLOSED_PR               = 408
-  UPDATE_BODY             = 409
-  PUSH_CODE               = 410
-  FORCE_CHECK_PASS        = 411
-  FORCE_TEST_PASS         = 412
-  FORCE_PUSH_CODE         = 413
-  RESET_ASSIGN_RESULT     = 414
-  RESET_TEST_RESULT       = 415
-  LINK_TICKET             = 421
-  UNLINK_TICKET           = 422
-  REVIEW_RECHECK          = 423
-  SET_CODEOWNER           = 424
-  UNSET_CODEOWNER         = 425
-  SET_CODEOWNER_WITH_ASSIGN = 426
-  CHANGE_DRAFT            = 427
-  CANCEL_DRAFT            = 428
-  REOPENED_PR             = 429
-  ADD_BLOCK_PR            = 430
-  REMOVE_BLOCK_PR         = 431
-  CHANGE_TARGET_BRANCH    = 434
-  CHECK_OVER              = 435
-
-  # 5xx: ticket version codes (kept for historical log display only)
-  CREATE_VERSION = 501
-  VOIED_VERSIOH  = 502   # legacy typo kept for DB record compatibility
-  RESET_VERSION  = 503
-  UPDATE_VERSION = 504
-
-  # Reverse lookup: state_type integer → canonical constant name (lowercase).
-  # Uses canonical names only; legacy aliases are excluded.
-  STATE_TYPE_NAME = {
-    CREATE => 'create', UPDATE => 'update', DESTROY => 'destroy',
-    ASSIGN => 'assign', UNASSIGN => 'unassign', UPDATE_TITLE => 'update_title',
-    CLOSE => 'close', REOPEN => 'reopen', START => 'start', APPROVE => 'approve',
-    ADD_COLLABORATOR => 'add_collaborator', REMOVE_COLLABORATOR => 'remove_collaborator',
-    LINK_PR => 'link_pr', UNLINK_PR => 'unlink_pr',
-    SET_DEADLINE => 'set_deadline', ADD_LABEL => 'add_label', REMOVE_LABEL => 'remove_label',
-    CLOSE_BY_PR => 'close_by_pr', CLOSE_BY_COMMIT => 'close_by_commit',
-    SET_START_TIME => 'set_start_time', PIN_TICKET => 'pin_ticket',
-    CHANGE_PRIORITY => 'change_priority', LINK_BRANCH => 'link_branch',
-    CHANGE_REPO => 'change_repo', CHANGE_TICKET_TYPE => 'change_ticket_type',
-    LINK_TO_COMMIT => 'link_to_commit', CHANGE_TICKET_STATE => 'change_ticket_state',
-    MIGRATE_TICKET => 'migrate_ticket', MOVE_TO_TRASH => 'move_to_trash',
-    RECOVER_TICKET => 'recover_ticket',
-    SET_ASSIGNEE => 'set_assignee', UNSET_ASSIGNEE => 'unset_assignee',
-    SET_TESTER => 'set_tester', UNSET_TESTER => 'unset_tester',
-    CHECK_PASS => 'check_pass', TEST_PASS => 'test_pass',
-    MERGED_PR => 'merged_pr', CLOSED_PR => 'closed_pr',
-    UPDATE_BODY => 'update_body', PUSH_CODE => 'push_code',
-    FORCE_CHECK_PASS => 'force_check_pass', FORCE_TEST_PASS => 'force_test_pass',
-    FORCE_PUSH_CODE => 'force_push_code',
-    RESET_ASSIGN_RESULT => 'reset_assign_result', RESET_TEST_RESULT => 'reset_test_result',
-    LINK_TICKET => 'link_ticket', UNLINK_TICKET => 'unlink_ticket',
-    REVIEW_RECHECK => 'review_recheck',
-    SET_CODEOWNER => 'set_codeowner', UNSET_CODEOWNER => 'unset_codeowner',
-    SET_CODEOWNER_WITH_ASSIGN => 'set_codeowner_with_assign',
-    CHANGE_DRAFT => 'change_draft', CANCEL_DRAFT => 'cancel_draft',
-    REOPENED_PR => 'reopened_pr', ADD_BLOCK_PR => 'add_block_pr',
-    REMOVE_BLOCK_PR => 'remove_block_pr',
-    CHANGE_TARGET_BRANCH => 'change_target_branch', CHECK_OVER => 'check_over',
-    CREATE_VERSION => 'create_version', VOIED_VERSIOH => 'voided_version',
-    RESET_VERSION => 'reset_version', UPDATE_VERSION => 'update_version'
-  }.freeze
+  # PR aliases used in pull_request_helper.rb
+  SET_ASSIGNEE      = AC::PR_SET_ASSIGNEE
+  UNSET_ASSIGNEE    = AC::PR_UNSET_ASSIGNEE
+  SET_TESTER        = AC::PR_SET_TESTER
+  UNSET_TESTER      = AC::PR_UNSET_TESTER
+  CHECK_PASS        = AC::PR_CHECK_PASS
+  TEST_PASS         = AC::PR_TEST_PASS
+  MERGED_PR         = AC::PR_MERGE
+  CLOSED_PR         = AC::PR_CLOSE
+  UPDATE_BODY       = AC::PR_CHANGE_BODY
+  PUSH_CODE         = AC::PR_PUSH_CODE
+  FORCE_CHECK_PASS  = AC::PR_FORCE_CHECK_PASS
+  FORCE_TEST_PASS   = AC::PR_FORCE_TEST_PASS
+  FORCE_PUSH_CODE   = AC::PR_FORCE_PUSH_CODE
+  RESET_ASSIGN_RESULT = AC::PR_RESET_ASSIGN_RESULT
+  RESET_TEST_RESULT = AC::PR_RESET_TEST_RESULT
+  LINK_TICKET       = AC::PR_LINK_TICKET
+  UNLINK_TICKET     = AC::PR_UNLINK_TICKET
+  REVIEW_RECHECK    = AC::PR_REVIEW_RECHECK
+  SET_CODEOWNER     = AC::PR_SET_CODEOWNER
+  UNSET_CODEOWNER   = AC::PR_UNSET_CODEOWNER
+  SET_CODEOWNER_WITH_ASSIGN = AC::PR_SET_CODEOWNER_WITH_ASSIGN
+  CHANGE_DRAFT      = AC::PR_CHANGE_DRAFT
+  CANCEL_DRAFT      = AC::PR_CANCEL_DRAFT
+  REOPENED_PR       = AC::PR_REOPEN
+  ADD_BLOCK_PR      = AC::PR_ADD_BLOCK_PR
+  REMOVE_BLOCK_PR   = AC::PR_REMOVE_BLOCK_PR
+  CHANGE_TARGET_BRANCH = AC::PR_CHANGE_TARGET_BRANCH
+  CHECK_OVER        = AC::PR_CHECK_OVER
 
   def can_read_link?(current_user)
+    pr_link_codes   = [AC::TICKET_LINK_PR, AC::TICKET_UNLINK_PR]
+    commit_codes    = [AC::TICKET_LINK_COMMIT]
+
     begin
-      if [ CLOSE_BY_PR, LINK_PR, UNLINK_PR ].include?(state_type) || change_type == 'PullRequest'
+      if pr_link_codes.include?(state_type) || change_type == 'PullRequest'
         repo = after_change.try(:repo)
-      elsif [ CLOSE_BY_COMMIT, LINK_TO_COMMIT ].include?(state_type) || change_type == 'Commit'
-        return true unless after_change_value.include?('-')
-        repo = Repo.find_by_id(after_change_value.split('-')[0])
+      elsif commit_codes.include?(state_type) || change_type == 'Commit'
+        # commit stored as "repo_id-sha" in after_change_value (legacy) or metadata
+        sha_ref = metadata&.dig('commit_sha') || after_change_value.to_s
+        return true unless sha_ref.include?('-')
+        repo = Repo.find_by_id(sha_ref.split('-')[0])
       elsif through_type == 'PullRequest'
         repo = through.try(:repo)
       elsif through_type == 'Commit'
-        repo = Repo.find_by_id(through_value.split('-')[0])
-      elsif %w[Repo].include?(change_type)
+        commit_ref = metadata&.dig('commit_sha') || through_value.to_s
+        repo = Repo.find_by_id(commit_ref.split('-')[0]) if commit_ref.include?('-')
+      elsif change_type == 'Repo'
         return (NOT_SET.include?(before_change_value) || can_read_resource?(current_user, before_change)) &&
-          (NOT_SET.include?(after_change_value) || can_read_resource?(current_user, after_change))
+               (NOT_SET.include?(after_change_value)  || can_read_resource?(current_user, after_change))
       else
         return true
       end
 
-      can_read_resource?(current_user, repo) if repo.present?
-    rescue Exception => ex
+      repo.present? ? can_read_resource?(current_user, repo) : true
+    rescue StandardError => ex
       Gitskiff::AppLogger.info "OperateLog can_read_link? error: #{ex.message}"
       false
     end
   end
 
   def action_type
-    type = TicketOperateLog::STATE_TYPE.key(self.state_type).to_s.sub('_id', '')
-    return type if type.present?
-
-    case self.state_type
-    when ASSIGN, SET_ASSIGNEE    then 'set_assignee'
-    when UNASSIGN, UNSET_ASSIGNEE then 'unset_assignee'
-    when UPDATE_BODY             then 'update_description'
-    else STATE_TYPE_NAME.fetch(self.state_type, '')
-    end
+    name = AC.name_for(state_type)
+    name&.sub(/_id$/, '') || TicketOperateLog::STATE_TYPE.key(state_type).to_s.sub('_id', '')
   end
 
   class << self
+    # Kept for call-sites not yet migrated to PrWriter.
     def create_operation_log(target, user_id, operated_by, comment, state_type)
       operated_by_id = operated_by.class.name == 'Commit' ? operated_by.sha : operated_by.try(:id)
       params = {
@@ -224,16 +187,17 @@ class OperateLog < ActiveRecord::Base
     def batch_insert(log_params = [])
       return if log_params.blank?
       begin
-        logs = []
-        log_keys = %i[target_id target_type state_type change_type user_id after_change_id before_change_value before_change_id after_change_value through_type through_id through_value]
-        log_params.map do |log|
-          log = log.select { |k, v| k.in?(log_keys) }
+        log_keys = %i[target_id target_type state_type change_type user_id after_change_id
+                      before_change_value before_change_id after_change_value
+                      through_type through_id metadata ticket_field_id]
+        logs = log_params.map do |log|
+          log = log.select { |k, _| k.in?(log_keys) }
           Rails.cache.delete(CacheKey.ticket_collaborators(log[:target_id])) if log[:target_type] == 'Ticket'
-          logs << OperateLog.new(log)
+          OperateLog.new(log)
         end
         OperateLog.import logs
-      rescue Exception => e
-        Gitskiff::AppLogger.error("class:#{self.class}, err message = #{e.message}")
+      rescue StandardError => e
+        Gitskiff::AppLogger.error("OperateLog.batch_insert error: #{e.message}")
       end
     end
   end

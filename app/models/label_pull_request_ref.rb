@@ -33,12 +33,12 @@ class LabelPullRequestRef < ActiveRecord::Base
   end
 
   def create_operate_log(type)
-    pull_request.operate_logs.create(
-      state_type: TicketOperateLog::STATE_TYPE["#{type}_label".to_sym],
-      after_change: label,
-      after_change_value: label.name,
-      user_id: updated_by.try(:id) || pull_request.updated_by.try(:id)
-    )
+    actor = updated_by.presence || pull_request.updated_by
+    if type == :add
+      OperateLogs::Writers::PrWriter.add_label(pull_request, user: actor, label: label)
+    else
+      OperateLogs::Writers::PrWriter.remove_label(pull_request, user: actor, label: label)
+    end
   end
 
   class << self

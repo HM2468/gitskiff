@@ -47,20 +47,14 @@ class TicketCollaborator < ActiveRecord::Base
   end
 
   def create_operate_log(type)
-    create_params = {
-      state_type: TicketOperateLog::STATE_TYPE["#{type}_collaborator".to_sym],
-      target_id: ticket_id,
-      target_type: 'Ticket',
-      after_change: user,
-      after_change_value: user.name,
-      user_id: current_user_id,
-      through_type: (updated_through_object.present? ? updated_through_object.class.name : nil),
-      through_id: updated_through_object&.id,
-      through_value: updated_through_object&.title,
-      created_at: Time.now,
-      updated_at: Time.now
-    }
-    OperateLog.create(create_params)
+    action = type == :assign ? OperateLogs::ActionCode::TICKET_ADD_COLLABORATOR : OperateLogs::ActionCode::TICKET_REMOVE_COLLABORATOR
+    OperateLogs::Writers::TicketWriter.record(
+      ticket:  ticket,
+      user:    User.find_by(id: current_user_id),
+      action:  action,
+      after:   user,
+      through: updated_through_object
+    )
   end
 
   def dispatch_automation_events

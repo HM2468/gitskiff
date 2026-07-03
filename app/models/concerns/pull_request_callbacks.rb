@@ -47,8 +47,20 @@ module PullRequestCallbacks
   end
 
   def log_title_and_body_changes
-    create_operation_log('update_title') if title_changed?
-    create_operation_log('update_body') if body_changed?
+    if title_changed?
+      OperateLogs::Writers::PrWriter.change_title(
+        self, user: updated_by,
+        before: title_was,
+        after:  title
+      )
+    end
+    if body_changed?
+      OperateLogs::Writers::PrWriter.change_body(
+        self, user: updated_by,
+        before: pr_info&.body || '',
+        after:  body
+      )
+    end
   end
 
   def cleanup_after_destroy
@@ -107,7 +119,10 @@ module PullRequestCallbacks
 
   def track_attribute_changes
     sync_related_tickets_from_body if body_changed?
-    create_operation_log("#{state}_pr") if state_changed? && %w[merged closed].include?(state)
+    if state_changed? && %w[merged closed].include?(state)
+      code = state == 'merged' ? OperateLogs::ActionCode::PR_MERGE : OperateLogs::ActionCode::PR_CLOSE
+      OperateLogs::Writers::PrWriter.new(target: self, user: updated_by, action_code: code).write
+    end
     log_priority_change if priority_id_changed?
   end
 
@@ -126,12 +141,10 @@ module PullRequestCallbacks
   end
 
   def log_priority_change
-    state_type_name = OperateLog::NOT_SET.include?(priority_id_was) ? :setting_priority : :change_priority
-    operate_logs.create(
-      user_id: updated_by_id,
-      before_change_value: priority_id_was,
-      after_change_value: priority_id,
-      state_type: TicketOperateLog::STATE_TYPE[state_type_name]
+    OperateLogs::Writers::PrWriter.change_priority(
+      self, user: updated_by,
+      before_id: priority_id_was,
+      after_id:  priority_id
     )
   end
 end

@@ -34,11 +34,11 @@ class PrBlock < ActiveRecord::Base
   delegate :iid, :display_title, to: :ref_pull_request, prefix: :ref_pr
 
   def add_block_pr_log
-    pull_request.create_operation_log('add_block_pr', ref_pull_request_url)
+    OperateLogs::Writers::PrWriter.add_block(pull_request, user: pull_request.updated_by, ref_pr: ref_pull_request)
   end
 
   def remove_block_pr_log
-    pull_request.create_operation_log('remove_block_pr', ref_pull_request_url)
+    OperateLogs::Writers::PrWriter.remove_block(pull_request, user: pull_request.updated_by, ref_pr: ref_pull_request)
   end
 
   private
