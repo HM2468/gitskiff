@@ -1093,4 +1093,9 @@ zh-CN:
     email:
       view_detail: "查看详情"
       footer_html: "来自 %{site} · <a href='%{settings_url}'>通知设置</a>"
+  kanban:
+    default_columns:
+      todo: "待处理"
+      doing: "进行中"
+      done: "已完成"
       footer_text: "来自 %{site}"

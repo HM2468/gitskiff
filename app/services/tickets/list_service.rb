@@ -283,8 +283,8 @@ module Tickets
 
       team_id = belongs_to.is_a?(Team) ? belongs_to.id : (belongs_to.team_id rescue 0)
       return tickets if team_id.zero?
-      tickets = tickets.joins(:kanban_column_ticket_refs)
-      tickets = tickets.where(kanban_column_ticket_refs: { kanban_id: params[:kanban_ids] }) if params[:kanban_ids].present?
+      tickets = tickets.joins(kanban_column_ticket_refs: :kanban_column)
+      tickets = tickets.where(kanban_columns: { kanban_id: params[:kanban_ids] }) if params[:kanban_ids].present?
       tickets = tickets.where(kanban_column_ticket_refs: { kanban_column_id: params[:kanban_column_ids] }) if params[:kanban_column_ids].present?
       tickets
     end

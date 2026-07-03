@@ -1104,4 +1104,9 @@ en:
     email:
       view_detail: "View Details"
       footer_html: "Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>"
+  kanban:
+    default_columns:
+      todo: "Todo"
+      doing: "Ongoing"
+      done: "Done"
       footer_text: "Sent by %{site}"
