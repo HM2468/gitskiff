@@ -169,7 +169,6 @@ class Repo < ActiveRecord::Base
   has_many :gpg_signatures, dependent: :delete_all
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
-  has_many :transfer_confirms, -> { where({ target_type: 'Repo' }) }, foreign_key: 'target_id', dependent: :destroy
   has_one :repo_info, dependent: :destroy, class_name: 'RepoInfo'
 
 
@@ -294,7 +293,7 @@ class Repo < ActiveRecord::Base
     'MEMBER' => 'REPO_TO_MEMBER',
     'TEAM' => 'REPO_TO_TEAM'
   }.freeze
-  REJECT_REPO = 'REJECT_REPO'
+
   SYNC_FORK = 'SYNC_FORK'
   MAX_SEARCH_RESULT = 10000
   LARGE_LIMIT = 1000
