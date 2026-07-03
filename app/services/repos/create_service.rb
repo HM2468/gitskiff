@@ -69,7 +69,7 @@ module Repos
       return if @repo.labels.exists?
 
       now = Time.current
-      rows = Label::DEFAULT_LABEL.values.map do |lbl|
+      rows = Label::DEFAULT_LABELS.map do |lbl|
         { repo_id: @repo.id, name: lbl[:name], color: lbl[:color],
           created_at: now, updated_at: now }
       end

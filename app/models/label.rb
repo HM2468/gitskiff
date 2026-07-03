@@ -1,8 +1,8 @@
-# encoding: utf-8
+# frozen_string_literal: true
 
 # == Schema Information
 #
-# Table name: labels(Labels)
+# Table name: labels
 #
 #  id          :integer          not null, primary key
 #  color       :string(191)      not null
@@ -25,45 +25,36 @@
 class Label < ActiveRecord::Base
   attr_accessor :updated_by_id
 
-  has_many :label_ticket_refs # dependent destory in after_destory of LabelObserver
-  has_many :tickets, through: :label_ticket_refs, class_name: 'Ticket', source: :ticket
+  DEFAULT_LABELS = [
+    { name: 'bug',         color: 'DB2828' },
+    { name: 'enhancement', color: 'F2711C' },
+    { name: 'feature',     color: 'B5CC18' },
+    { name: 'duplicate',   color: '767676' },
+    { name: 'invalid',     color: '1B1C1D' },
+    { name: 'question',    color: '00B5AD' },
+    { name: 'wontfix',     color: '6435C9' }
+  ].freeze
 
+  belongs_to :repo, optional: true
+  belongs_to :team, optional: true
+
+  has_many :label_ticket_refs,       dependent: :delete_all
+  has_many :tickets,                 through: :label_ticket_refs, class_name: 'Ticket', source: :ticket
   has_many :label_pull_request_refs, dependent: :destroy
-  has_many :pull_requests, through: :label_pull_request_refs, class_name: 'PullRequest', source: :pull_request
-  has_many :migrate_ticket_settings, foreign_key: 'source_label_id'
-
-  belongs_to :repo
-  belongs_to :team
+  has_many :pull_requests,           through: :label_pull_request_refs, class_name: 'PullRequest', source: :pull_request
 
   validates :name, presence: true,
-            format: { with: Gitskiff::Regex.label_name_regex,
-                      message: :label_name_format }
+            format: { with: Gitskiff::Regex.label_name_regex, message: :label_name_format }
   validates :name, uniqueness: { scope: :team_id }, if: :in_team?
   validates :name, uniqueness: { scope: :repo_id }, unless: :in_team?
   validates :color, presence: true,
-            format: { with: Gitskiff::Regex.label_color_regex,
-                      message: :label_color_format }
+            format: { with: Gitskiff::Regex.label_color_regex, message: :label_color_format }
 
-  DEFAULT_LABEL = {
-      LABEL_BUG: { name: 'bug', color: 'DB2828' },
-      LABEL_ENHANCEMENT: { name: 'enhancement', color: 'F2711C' },
-      LABEL_FEATURE: { name: 'feature', color: 'B5CC18' },
-      LABEL_DUPLICATE: { name: 'duplicate', color: '767676' },
-      LABEL_INVALID: { name: 'invalid', color: '1B1C1D' },
-      LABEL_QUESTION: { name: 'question', color: '00B5AD' },
-      LABEL_WONTFIX: { name: 'wontfix', color: '6435C9' }
-  }
-
-  before_validation :init_attributes_value
-  after_destroy :on_label_destroy
-  after_commit :on_label_commit
-
-  def saved?
-    id && persisted?
-  end
+  before_validation :normalize_attributes
+  after_destroy     :create_operate_logs_for_tickets
 
   def in_team?
-    team_id > 0
+    team_id.to_i > 0
   end
 
   def self.fuzzy_search(key)
@@ -73,36 +64,24 @@ class Label < ActiveRecord::Base
 
   private
 
-  def init_attributes_value
-    self.color = '%06x' % (rand * 0xffffff) if color.blank?
+  def normalize_attributes
+    self.color       = format('%06x', rand * 0xffffff) if color.blank?
     self.description = description&.strip_emoji
-  end
-
-  def on_label_destroy
-    create_operate_logs_for_tickets
-    LabelTicketRef.where(label_id: id).delete_all
-  end
-
-  def on_label_commit
   end
 
   def create_operate_logs_for_tickets
     return if tickets.blank?
 
-    log = {
-      target_type: 'Ticket',
-      change_type: self.class.name,
-      after_change_id: id,
-      after_change_value: name,
-      state_type: TicketOperateLog::STATE_TYPE[:remove_label]
-    }
-
-    logs = []
-    tickets.each do |ticket|
-      log_params = {}.merge(log)
-      log_params[:target_id] = ticket.id
-      log_params[:user_id] = updated_by_id || ticket.updated_by_id
-      logs << log_params
+    logs = tickets.map do |ticket|
+      {
+        target_type:      'Ticket',
+        target_id:        ticket.id,
+        change_type:      self.class.name,
+        after_change_id:  id,
+        after_change_value: name,
+        state_type:       TicketOperateLog::STATE_TYPE[:remove_label],
+        user_id:          updated_by_id || ticket.updated_by_id
+      }
     end
     OperateLog.batch_insert(logs)
   end

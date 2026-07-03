@@ -28,7 +28,7 @@ class Teams::AfterCreateService < Service::Base
   private
 
   def create_default_labels
-    Label::DEFAULT_LABEL.values.each do |default_label|
+    Label::DEFAULT_LABELS.each do |default_label|
       labels = team.labels
       labels.create(default_label) if labels.where(default_label).blank?
     end
