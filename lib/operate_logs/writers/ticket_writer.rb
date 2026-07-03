@@ -101,9 +101,11 @@ module OperateLogs
           end
         end
 
-        state_name  = key == 'description' ? 'change_description' : nil
-        before_val  = log[:before_change_value] || log[:before_change_id]
-        state_name ||= NOT_SET.include?(before_val) ? "ticket_set_#{key}" : "ticket_change_#{key}"
+        # Strip trailing _id for BELONGS_TO keys so "assignee_id" → "ticket_set_assignee"
+        # matches AC::TICKET_SET_ASSIGNEE rather than the non-existent AC::TICKET_SET_ASSIGNEE_ID.
+        base_key   = ::TicketOperateLog::BELONGS_TO.include?(key) ? key.delete_suffix('_id') : key
+        before_val = log[:before_change_value] || log[:before_change_id]
+        state_name = NOT_SET.include?(before_val) ? "ticket_set_#{base_key}" : "ticket_change_#{base_key}"
         code = AC.const_get(state_name.upcase) rescue nil
         return nil unless code
 

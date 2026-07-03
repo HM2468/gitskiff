@@ -23,8 +23,6 @@ module OperateLogs::PullRequestHelper
         'linkify icon'
     when OperateLog::UNLINK_TICKET
         'unlinkify icon'
-    when OperateLog::REVIEW_RECHECK
-        'iconfont icon-ic_review icon'
     else
         'write icon'
     end
@@ -142,10 +140,6 @@ module OperateLogs::PullRequestHelper
       "#{operate_log_t(:related)} #{ticket_content(log)}"
     when OperateLog::UNLINK_TICKET
       "#{operate_log_t(:unrelated)} #{ticket_content(log)}"
-    when OperateLog::REVIEW_RECHECK
-      user_link = build_user_link.call
-      note_id = log.metadata&.dig('note_id')
-      "Request #{user_link} <a href='#note_#{note_id}'>Re-evaluate</a>"
     else
       ''
     end

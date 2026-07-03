@@ -67,12 +67,10 @@ class OperateLog < ActiveRecord::Base
   # WHERE clauses keep working without code changes on their end.
   RECOVER_TICKET    = AC::TICKET_RECOVER
   MOVE_TO_TRASH     = AC::TICKET_MOVE_TO_TRASH
-  MIGRATE_TICKET    = AC::TICKET_MIGRATE
 
   # Ticket aliases used in ticket_helper.rb (old path display)
   CREATE            = AC::TICKET_CREATE
   UPDATE            = 102  # no direct new equivalent, kept for helper compat
-  DESTROY           = AC::TICKET_DESTROY
   ASSIGN            = AC::TICKET_SET_ASSIGNEE
   UNASSIGN          = AC::TICKET_REMOVE_COLLABORATOR
   CLOSE             = AC::TICKET_MOVE_TO_TRASH
@@ -111,7 +109,6 @@ class OperateLog < ActiveRecord::Base
   RESET_ASSIGN_RESULT = AC::PR_RESET_ASSIGN_RESULT
   LINK_TICKET       = AC::PR_LINK_TICKET
   UNLINK_TICKET     = AC::PR_UNLINK_TICKET
-  REVIEW_RECHECK    = AC::PR_REVIEW_RECHECK
   SET_CODEOWNER     = AC::PR_SET_CODEOWNER
   UNSET_CODEOWNER   = AC::PR_UNSET_CODEOWNER
   SET_CODEOWNER_WITH_ASSIGN = AC::PR_SET_CODEOWNER_WITH_ASSIGN

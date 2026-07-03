@@ -62,9 +62,9 @@ module TicketOperateLog
     chlink_ticket:                AC::TICKET_CHLINK_TICKET,
   }.freeze
 
-  ATTRIBUTES    = %w[top_level priority_id branch plan_started_at deadline started_at finished_at
+  ATTRIBUTES    = %w[top_level branch plan_started_at deadline started_at finished_at
                      title description security_hole].freeze
-  BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id].freeze
+  BELONGS_TO    = %w[assignee_id state_id type_id repo_id parent_id sprint_id priority_id].freeze
   MANY_TO_MANY  = %w[label pull_request collaborator commit ticket wiki_entry].freeze
   HAS_MANY      = %w[attach_file].freeze
   TICKET_FIELD  = (ATTRIBUTES + BELONGS_TO).freeze
@@ -89,6 +89,9 @@ module TicketOperateLog
     case change_key
     when 'parent_id'   then 'Ticket'
     when 'assignee_id' then 'User'
+    when 'priority_id' then 'TicketPriority'
+    when 'state_id'    then 'TicketState'
+    when 'type_id'     then 'TicketType'
     else change_key.chomp('_id').camelize
     end
   end

@@ -67,13 +67,10 @@ module OperateLogs
     # 1900-1999: lifecycle
     TICKET_MOVE_TO_TRASH                = 1900
     TICKET_RECOVER                      = 1901
-    TICKET_MIGRATE                      = 1902
-    TICKET_DESTROY                      = 1903
 
     # ── PullRequest action codes (2000-2999) ──────────────────────────────────
 
     # 2000-2019: PR lifecycle
-    PR_CREATE                           = 2000
     PR_CLOSE                            = 2001
     PR_REOPEN                           = 2002
     PR_MERGE                            = 2003
@@ -95,7 +92,6 @@ module OperateLogs
     PR_CHECK_PASS                       = 2200
     PR_FORCE_CHECK_PASS                 = 2201
     PR_CHECK_OVER                       = 2202
-    PR_REVIEW_RECHECK                   = 2205
 
     # 2300-2399: code push
     PR_PUSH_CODE                        = 2300
