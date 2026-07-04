@@ -6,13 +6,13 @@ module Gitskiff
       def signature_text
         return @signature_text if defined?(@signature_text)
 
-        @signature_text = @signature_data ? @signature_data[0] : nil
+        @signature_text = (@signature_data.is_a?(Array) && @signature_data[0]) || nil
       end
 
       def signed_text
         return @signed_text if defined?(@signed_text)
 
-        @signed_text = @signature_data ? @signature_data[1] : nil
+        @signed_text = (@signature_data.is_a?(Array) && @signature_data[1]) || nil
       end
 
       def has_signature?
