@@ -103,12 +103,12 @@ class BlobsController < RepoResourceController
       return
     end
 
-    @blob    = result
+    @blob    = result.payload
     @summary = Repos::SummaryService.new(@repo, current_user, ref: @blob_ref || @repo.default_branch).call
 
     respond_to do |fmt|
       fmt.html
-      fmt.json { render json: result.except(:content, :raw_content) }
+      fmt.json { render json: result.payload.except(:content, :raw_content) }
     end
   end
 
@@ -122,14 +122,14 @@ class BlobsController < RepoResourceController
       return
     end
 
-    unless result[:file_type] == 'text'
+    unless result.payload[:file_type] == 'text'
       redirect_to repo_blob_path(params[:owner], params[:repo_path], @blob_id,
                                  ref: @blob_ref, path: @blob_path),
                   alert: t('repos.blob.edit_not_supported')
       return
     end
 
-    @blob = result
+    @blob = result.payload
   end
 
   # POST /:owner/:repo_path/blob/:blob_id/preview
@@ -165,11 +165,11 @@ class BlobsController < RepoResourceController
       return
     end
 
-    filename = result[:name].presence || File.basename(result[:path].to_s)
+    filename = result.payload[:name].presence || File.basename(result.payload[:path].to_s)
 
-    if result[:is_binary] && !result[:is_image]
-      send_data(result[:raw_content].to_s,
-                type: result[:mime_type] || 'application/octet-stream',
+    if result.payload[:is_binary] && !result.payload[:is_image]
+      send_data(result.payload[:raw_content].to_s,
+                type: result.payload[:mime_type] || 'application/octet-stream',
                 disposition: 'inline',
                 filename:)
     else
@@ -177,8 +177,8 @@ class BlobsController < RepoResourceController
         disposition: 'inline',
         filename:
       )
-      render plain: result[:raw_content].to_s,
-             content_type: result[:mime_type] || 'text/plain; charset=utf-8'
+      render plain: result.payload[:raw_content].to_s,
+             content_type: result.payload[:mime_type] || 'text/plain; charset=utf-8'
     end
   end
 
