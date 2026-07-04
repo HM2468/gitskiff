@@ -10,7 +10,7 @@
 #  expired_at    :datetime
 #  insert_type   :integer          default(0), not null
 #  intro         :text
-#  remark        :string(255)
+#  remark        :string
 #  created_at    :datetime
 #  updated_at    :datetime
 #  role_id       :integer          default(0)

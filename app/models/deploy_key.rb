@@ -7,7 +7,7 @@
 #  key                :text
 #  key_content        :text
 #  key_owner          :string           default("")
-#  key_salt           :string(255)
+#  key_salt           :string
 #  key_type           :string
 #  last_visited_at    :datetime
 #  sha256_fingerprint :string

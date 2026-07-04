@@ -15,9 +15,9 @@
 #  disk_path           :string(540)
 #  forks_count         :integer          default(0)
 #  homepage            :string
-#  hook_password       :string(255)
-#  hook_result         :string(255)
-#  hook_url            :string(255)
+#  hook_password       :string
+#  hook_result         :string
+#  hook_url            :string
 #  import_url          :string           default("")
 #  lang_stats          :text
 #  last_activity_at    :datetime
@@ -25,11 +25,11 @@
 #  level               :integer          default(0)
 #  name                :string
 #  name_new            :string
-#  origin_url          :string(255)
+#  origin_url          :string
 #  path                :string
 #  path_new            :string
 #  status              :string
-#  storages            :string(255)
+#  storages            :string
 #  ticket_comment      :boolean          default(FALSE)
 #  tickets_tracker     :string           default("gitlab"), not null
 #  type                :string(64)

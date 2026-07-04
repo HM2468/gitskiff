@@ -10,7 +10,7 @@
 #  deleted_at       :datetime
 #  name             :string(255)      not null
 #  protection       :string           default("none"), not null
-#  remark           :string(255)
+#  remark           :string
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  commit_author_id :integer

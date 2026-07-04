@@ -15,7 +15,7 @@
 #  last_updated_at                                                                            :datetime
 #  name                                                                                       :string           not null
 #  path                                                                                       :string           not null
-#  space_path(Directory prefix inside wiki repo. '' for repo wiki, 'docs/{path}' for team KB) :string(255)      default(""), not null
+#  space_path(Directory prefix inside wiki repo. '' for repo wiki, 'docs/{path}' for team KB) :string           default(""), not null
 #  created_at                                                                                 :datetime         not null
 #  updated_at                                                                                 :datetime         not null
 #  category_id(wiki subgroup / category)                                                      :integer          default(0)
