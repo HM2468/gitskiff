@@ -5,7 +5,7 @@
 #  id           :integer          not null, primary key
 #  contribution :text
 #  count        :integer          default(0)
-#  date         :string(191)
+#  date         :string
 #  date_time    :date
 #  created_at   :datetime
 #  updated_at   :datetime

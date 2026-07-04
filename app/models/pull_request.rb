@@ -10,19 +10,19 @@
 #  check_state      :integer
 #  closed_at        :datetime
 #  iid              :integer
-#  merge_commit_sha :string(191)
-#  merge_status     :string(191)
+#  merge_commit_sha :string
+#  merge_status     :string
 #  noteable_count   :integer          default(0)
 #  pr_assign_num    :integer          default(0), not null
 #  priority         :integer          default(0)
 #  review_score     :integer          default(0), not null
-#  review_strategy  :string(191)      default("num"), not null
+#  review_strategy  :string           default("num"), not null
 #  source_branch    :string(255)      not null
 #  source_repo      :integer          not null
-#  state            :string(191)
+#  state            :string
 #  state_int        :integer
 #  target_branch    :string(255)      not null
-#  title            :string(191)
+#  title            :string
 #  created_at       :datetime
 #  updated_at       :datetime
 #  assignee_id      :integer          default(0)

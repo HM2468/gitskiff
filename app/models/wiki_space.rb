@@ -13,8 +13,8 @@
 #  id                                                                                         :bigint(8)        not null, primary key
 #  description                                                                                :text
 #  last_updated_at                                                                            :datetime
-#  name                                                                                       :string(191)      not null
-#  path                                                                                       :string(191)      not null
+#  name                                                                                       :string           not null
+#  path                                                                                       :string           not null
 #  space_path(Directory prefix inside wiki repo. '' for repo wiki, 'docs/{path}' for team KB) :string(255)      default(""), not null
 #  created_at                                                                                 :datetime         not null
 #  updated_at                                                                                 :datetime         not null

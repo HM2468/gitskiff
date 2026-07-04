@@ -7,24 +7,24 @@
 #  id                     :integer          not null, primary key
 #  activate_code          :string(100)
 #  admin                  :boolean          default(FALSE), not null
-#  authen_way             :string(191)      default("database"), not null
+#  authen_way             :string           default("database"), not null
 #  authentication_token   :string(64)
 #  authentication_type    :integer          default("not_limit")
-#  avatar                 :string(191)
+#  avatar                 :string
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string(64)
 #  confirmed_at           :datetime
 #  current_sign_in_at     :datetime
-#  current_sign_in_ip     :string(191)
-#  email                  :string(191)
+#  current_sign_in_ip     :string
+#  email                  :string
 #  encrypted_password     :string(80)
 #  failed_attempts        :integer          default(0)
 #  forced_out             :boolean          default(FALSE)
 #  is_changed_username    :boolean          default(TRUE)
 #  last_sign_in_at        :datetime
-#  last_sign_in_ip        :string(191)
+#  last_sign_in_ip        :string
 #  locked_at              :datetime
-#  name                   :string(191)
+#  name                   :string
 #  need_change_password   :boolean          default(FALSE), not null
 #  oauth2_token           :string(100)
 #  private_count          :integer          default(1000)
@@ -36,11 +36,11 @@
 #  reset_password_token   :string(64)
 #  role                   :integer          default(0)
 #  score                  :integer          default(0)
-#  session_token          :string(191)
+#  session_token          :string
 #  sign_in_count          :integer          default(0)
 #  state                  :string(20)
-#  unconfirmed_email      :string(191)
-#  username               :string(191)
+#  unconfirmed_email      :string
+#  username               :string
 #  created_at             :datetime
 #  updated_at             :datetime
 #  default_team_id        :integer          default(0)

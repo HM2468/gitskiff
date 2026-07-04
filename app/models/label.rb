@@ -5,9 +5,9 @@
 # Table name: labels(Labels)
 #
 #  id          :integer          not null, primary key
-#  color       :string(191)      not null
-#  description :string(191)
-#  name        :string(191)      not null
+#  color       :string           not null
+#  description :string
+#  name        :string           not null
 #  serial      :integer          default(0)
 #  created_at  :datetime
 #  updated_at  :datetime

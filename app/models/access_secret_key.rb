@@ -5,7 +5,7 @@
 # Table name: access_secret_keys(API authentication secret keys)
 #
 #  id            :integer          not null, primary key
-#  app_key       :string(191)      not null
+#  app_key       :string           not null
 #  failed_count  :integer          default(0)
 #  private_key   :text
 #  public_key    :text

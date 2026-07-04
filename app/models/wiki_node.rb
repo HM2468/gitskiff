@@ -7,7 +7,7 @@
 # Table name: wiki_nodes
 #
 #  id                                                                         :bigint(8)        not null, primary key
-#  extname                                                                    :string(191)      default("")
+#  extname                                                                    :string           default("")
 #  git_path(Full path inside wiki repo e.g. 'Home' or 'docs/api-guide/Intro') :string(1024)     default(""), not null
 #  last_updated_at                                                            :datetime
 #  mentioned_user_ids(PG integer array (was varchar CSV in wiki_sorts))       :integer          default([]), not null, is an Array

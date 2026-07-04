@@ -3,11 +3,11 @@
 # Table name: code_owner_duties(Code owner duty assignments)
 #
 #  id         :integer          not null, primary key
-#  file_path  :string(191)
-#  line_num   :string(191)
-#  rule_regex :string(191)
+#  file_path  :string
+#  line_num   :string
+#  rule_regex :string
 #  assign_id  :integer
-#  commit_id  :string(191)
+#  commit_id  :string
 #
 # Indexes
 #

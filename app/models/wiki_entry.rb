@@ -13,10 +13,10 @@
 #
 #  id                                                                  :bigint(8)        not null, primary key
 #  deleted_at                                                          :datetime
-#  entry_type(polymorphic type: 'WikiSpace' | 'Folder' | 'AttachFile') :string(191)      not null
+#  entry_type(polymorphic type: 'WikiSpace' | 'Folder' | 'AttachFile') :string           not null
 #  is_top                                                              :boolean          default(FALSE)
-#  name                                                                :string(191)      not null
-#  password                                                            :string(191)
+#  name                                                                :string           not null
+#  password                                                            :string
 #  public                                                              :integer          default(0)
 #  sort                                                                :integer          default(0)
 #  status                                                              :integer          default(0)

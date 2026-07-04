@@ -6,29 +6,29 @@
 #
 #  id                  :integer          not null, primary key
 #  bits                :integer          default(161123455), not null
-#  come_from           :string(191)
-#  default_branch      :string(191)
+#  come_from           :string
+#  default_branch      :string
 #  description         :text
 #  disk_path           :string(540)
 #  forks_count         :integer          default(0)
-#  homepage            :string(191)
+#  homepage            :string
 #  hook_password       :string(255)
 #  hook_result         :string(255)
 #  hook_url            :string(255)
-#  import_url          :string(191)      default("")
+#  import_url          :string           default("")
 #  lang_stats          :text
 #  last_activity_at    :datetime
 #  last_push_at        :datetime
 #  level               :integer          default(0)
-#  name                :string(191)
-#  name_new            :string(191)
+#  name                :string
+#  name_new            :string
 #  origin_url          :string(255)
-#  path                :string(191)
-#  path_new            :string(191)
+#  path                :string
+#  path_new            :string
 #  status              :string
 #  storages            :string(255)
 #  ticket_comment      :boolean          default(FALSE)
-#  tickets_tracker     :string(191)      default("gitlab"), not null
+#  tickets_tracker     :string           default("gitlab"), not null
 #  type                :string(64)
 #  visibility          :string(16)       default("public"), not null
 #  created_at          :datetime
@@ -44,7 +44,7 @@
 #  setting_template_id :integer
 #  team_id             :integer          default(0), not null
 #  template_id         :integer
-#  tickets_tracker_id  :string(191)
+#  tickets_tracker_id  :string
 #
 # Indexes
 #

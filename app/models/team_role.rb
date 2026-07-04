@@ -4,8 +4,8 @@
 #
 #  id             :integer          not null, primary key
 #  description    :text
-#  ident          :string(191)      default("custom_role")
-#  name           :string(191)
+#  ident          :string           default("custom_role")
+#  name           :string
 #  permissions_1  :bigint(8)        default(0), not null
 #  permissions_2  :bigint(8)        default(0), not null
 #  system_default :boolean          default(FALSE)

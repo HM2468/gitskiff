@@ -4,7 +4,7 @@
 #
 #  id         :integer          not null, primary key
 #  day        :integer          not null
-#  ip         :string(191)      not null
+#  ip         :string           not null
 #  month      :integer          not null
 #  stat_type  :integer          default(0)
 #  year       :integer          not null

@@ -3,16 +3,16 @@
 # Table name: keys(SSH public keys)
 #
 #  id                 :integer          not null, primary key
-#  fingerprint        :string(191)
+#  fingerprint        :string
 #  key                :text
 #  key_content        :text
-#  key_owner          :string(191)      default("")
+#  key_owner          :string           default("")
 #  key_salt           :string(255)
-#  key_type           :string(191)
+#  key_type           :string
 #  last_visited_at    :datetime
-#  sha256_fingerprint :string(191)
+#  sha256_fingerprint :string
 #  title              :string(255)
-#  type               :string(191)
+#  type               :string
 #  used_count         :integer          default(0), not null
 #  created_at         :datetime
 #  updated_at         :datetime

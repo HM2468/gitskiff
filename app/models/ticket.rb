@@ -8,13 +8,13 @@
 #  deleted_at       :datetime
 #  depth            :integer          default(0), not null
 #  description      :text
-#  description_type :string(191)      default("md")
+#  description_type :string           default("md")
 #  ident            :string(60)
 #  iid              :integer
 #  noteable_count   :integer          default(0)
 #  sort             :integer          default(0), not null
 #  source           :string(32)
-#  title            :string(191)
+#  title            :string
 #  created_at       :datetime
 #  updated_at       :datetime
 #  assignee_id      :integer          default(0)

@@ -3,7 +3,7 @@
 # Table name: repo_push_configs
 #
 #  id                              :integer          not null, primary key
-#  author_email_suffix             :string(191)      default("")
+#  author_email_suffix             :string           default("")
 #  commit_message_regex            :string(1024)     default("")
 #  except_manager                  :boolean          default(FALSE)
 #  max_file_size                   :integer          default(0)

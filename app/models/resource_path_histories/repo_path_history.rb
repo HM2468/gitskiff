@@ -6,10 +6,10 @@
 #
 #  id                     :integer          not null, primary key
 #  applied_time           :datetime         not null
-#  belongs_namespace_path :string(191)      default(""), not null
+#  belongs_namespace_path :string           default(""), not null
 #  deleted                :boolean          default(FALSE), not null
 #  disabled               :boolean          default(FALSE), not null
-#  used_path              :string(191)      default(""), not null
+#  used_path              :string           default(""), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  repo_id                :integer          default(0), not null

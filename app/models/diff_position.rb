@@ -8,7 +8,7 @@
 #  base_sha         :string(40)       not null
 #  diff_hunk        :text
 #  head_sha         :string(40)       not null
-#  line_code        :string(191)      not null
+#  line_code        :string           not null
 #  new_line         :integer
 #  new_path         :text             not null
 #  old_line         :integer
@@ -16,7 +16,7 @@
 #  original_backup  :text             not null
 #  resolved_at      :datetime
 #  resolved_state   :boolean          default(FALSE), not null
-#  start_line_code  :string(191)
+#  start_line_code  :string
 #  start_new_line   :integer
 #  start_old_line   :integer
 #  start_sha        :string(40)       not null

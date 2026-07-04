@@ -4,14 +4,14 @@
 #
 #  id                :integer          not null, primary key
 #  available_access  :integer
-#  content           :string(191)      default(""), not null
-#  description       :string(191)
+#  content           :string           default(""), not null
+#  description       :string
 #  expires_in        :integer
-#  provider_account  :string(191)
-#  refresh_token     :string(191)
+#  provider_account  :string
+#  refresh_token     :string
 #  revoked_at        :datetime
-#  scopes            :string(191)
-#  token             :string(191)      not null
+#  scopes            :string
+#  token             :string           not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime
 #  application_id    :integer

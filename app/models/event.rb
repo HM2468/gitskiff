@@ -5,8 +5,8 @@
 #  id          :integer          not null, primary key
 #  action      :integer
 #  public      :boolean          default(TRUE)
-#  target_type :string(191)
-#  title       :string(191)
+#  target_type :string
+#  title       :string
 #  created_at  :datetime
 #  updated_at  :datetime
 #  author_id   :integer

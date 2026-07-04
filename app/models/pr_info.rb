@@ -6,16 +6,16 @@
 #
 #  id                :integer          not null, primary key
 #  additions         :integer
-#  base_commit_sha   :string(191)
+#  base_commit_sha   :string
 #  body              :text
 #  commits_count     :integer
 #  deletions         :integer
-#  head_commit_sha   :string(191)
-#  real_size         :string(191)
+#  head_commit_sha   :string
+#  real_size         :string
 #  st_commits        :text
 #  st_diffs          :text
-#  start_commit_sha  :string(191)
-#  state             :string(191)
+#  start_commit_sha  :string
+#  state             :string
 #  viewed_diff_files :text
 #  created_at        :datetime
 #  updated_at        :datetime

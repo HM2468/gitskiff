@@ -4,7 +4,7 @@
 #
 #  id                   :integer          not null, primary key
 #  public_state         :integer          default("hidden"), not null
-#  resource_object_type :string(191)      not null
+#  resource_object_type :string           not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
 #  owner_id             :integer

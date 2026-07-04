@@ -4,9 +4,9 @@
 #
 #  id                   :integer          not null, primary key
 #  confirmation_sent_at :datetime
-#  confirmation_token   :string(191)
+#  confirmation_token   :string
 #  confirmed_at         :datetime
-#  email                :string(191)      not null
+#  email                :string           not null
 #  scope                :integer          default(0), not null
 #  state                :integer          default("unconfirmed"), not null
 #  created_at           :datetime

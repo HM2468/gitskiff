@@ -3,8 +3,8 @@
 # Table name: readonly_items
 #
 #  id         :integer          not null, primary key
-#  branch     :string(191)
-#  path       :string(191)
+#  branch     :string
+#  path       :string
 #  created_at :datetime
 #  updated_at :datetime
 #  creator_id :integer

@@ -5,7 +5,7 @@
 #  id            :integer          not null, primary key
 #  active        :boolean          default(TRUE)
 #  auth_source   :integer          default(0)
-#  block_message :string(191)
+#  block_message :string
 #  block_status  :string
 #  expired_at    :datetime
 #  insert_type   :integer          default(0), not null

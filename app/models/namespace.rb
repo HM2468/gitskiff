@@ -5,19 +5,19 @@
 # Table name: namespaces(Namespaces)
 #
 #  id              :integer          not null, primary key
-#  address         :string(191)
-#  avatar          :string(191)
-#  complete_name   :string(191)
-#  complete_path   :string(191)
-#  description     :string(191)      default("")
-#  email           :string(191)
-#  initial_branch  :string(191)      default("master")
-#  name            :string(191)
-#  path            :string(191)
+#  address         :string
+#  avatar          :string
+#  complete_name   :string
+#  complete_path   :string
+#  description     :string           default("")
+#  email           :string
+#  initial_branch  :string           default("master")
+#  name            :string
+#  path            :string
 #  priority_preset :integer          default(3), not null
 #  state_preset    :integer          default(1), not null
 #  type            :string(20)
-#  url             :string(191)
+#  url             :string
 #  created_at      :datetime
 #  updated_at      :datetime
 #  owner_id        :integer          not null

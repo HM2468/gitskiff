@@ -7,15 +7,15 @@
 #  id            :integer          not null, primary key
 #  access_limit  :integer          default(10000)
 #  description   :text             not null
-#  logo          :string(191)
-#  name          :string(191)      not null
-#  oauth_type    :string(191)      default("User")
-#  provider_type :string(191)
+#  logo          :string
+#  name          :string           not null
+#  oauth_type    :string           default("User")
+#  provider_type :string
 #  redirect_uri  :text             not null
-#  scopes        :string(191)      default(""), not null
-#  secret        :string(191)      not null
-#  site_url      :string(191)      not null
-#  uid           :string(191)      not null
+#  scopes        :string           default(""), not null
+#  secret        :string           not null
+#  site_url      :string           not null
+#  uid           :string           not null
 #  created_at    :datetime
 #  updated_at    :datetime
 #  team_id       :integer          default(0)

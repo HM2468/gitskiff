@@ -4,10 +4,10 @@
 #
 #  id                    :integer          not null, primary key
 #  description           :text             not null
-#  ref                   :string(191)
-#  release_type          :string(191)      default("normal"), not null
-#  tag_version           :string(191)      not null
-#  title                 :string(191)      not null
+#  ref                   :string
+#  release_type          :string           default("normal"), not null
+#  tag_version           :string           not null
+#  title                 :string           not null
 #  created_at            :datetime
 #  updated_at            :datetime
 #  author_id             :integer          not null

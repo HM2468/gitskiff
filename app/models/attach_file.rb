@@ -3,15 +3,15 @@
 # Table name: attach_files(Attachments)
 #
 #  id               :integer          not null, primary key
-#  attachable_type  :string(191)
+#  attachable_type  :string
 #  download_count   :integer
-#  ext              :string(191)
-#  name             :string(191)
-#  remote_file_name :string(191)      default("")
+#  ext              :string
+#  name             :string
+#  remote_file_name :string           default("")
 #  size             :integer
-#  type             :string(191)
-#  url              :string(191)
-#  version          :string(191)
+#  type             :string
+#  url              :string
+#  version          :string
 #  created_at       :datetime
 #  updated_at       :datetime
 #  attachable_id    :integer

@@ -8,7 +8,7 @@
 #
 #  id                           :bigint(8)        not null, primary key
 #  access_level                 :string           default("none")
-#  target_type                  :string(191)
+#  target_type                  :string
 #  created_at                   :datetime         not null
 #  updated_at                   :datetime         not null
 #  entry_id(FK -> wiki_entries) :integer          not null

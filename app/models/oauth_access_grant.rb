@@ -6,8 +6,8 @@
 #  expires_in        :integer          not null
 #  redirect_uri      :text             not null
 #  revoked_at        :datetime
-#  scopes            :string(191)
-#  token             :string(191)      not null
+#  scopes            :string
+#  token             :string           not null
 #  created_at        :datetime         not null
 #  application_id    :integer          not null
 #  resource_owner_id :integer          not null
