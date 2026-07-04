@@ -15,9 +15,6 @@
 #  disk_path           :string(540)
 #  forks_count         :integer          default(0)
 #  homepage            :string
-#  hook_password       :string
-#  hook_result         :string
-#  hook_url            :string
 #  import_url          :string           default("")
 #  lang_stats          :text
 #  last_activity_at    :datetime
