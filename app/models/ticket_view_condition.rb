@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  idx_tvc_uniqueness                              (ticket_view_id,property,comparator,value,field_id) UNIQUE
-#  index_ticket_view_conditions_on_ticket_view_id  (ticket_view_id)
+#  idx_ticket_view_cond_view  (ticket_view_id)
+#  idx_tvc_uniqueness         (ticket_view_id,property,comparator,value,field_id) UNIQUE
 #
 class TicketViewCondition < ActiveRecord::Base
   MAX_COUNT = 20

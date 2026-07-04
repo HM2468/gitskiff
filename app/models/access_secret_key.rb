@@ -15,7 +15,7 @@
 #
 # Indexes
 #
-#  index_access_secret_keys_on_app_key  (app_key) UNIQUE
+#  uq_access_key_app_key  (app_key) UNIQUE
 #
 
 class AccessSecretKey < ActiveRecord::Base

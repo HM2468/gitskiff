@@ -15,8 +15,8 @@
 #
 # Indexes
 #
-#  index_wiki_entry_ticket_refs_on_entry_id                (entry_id)
-#  index_wiki_entry_ticket_refs_on_ticket_id_and_entry_id  (ticket_id,entry_id) UNIQUE
+#  idx_wiki_entry_ticket_entry_id        (entry_id)
+#  uq_wiki_entry_ticket_ticket_entry_id  (ticket_id,entry_id) UNIQUE
 #
 class WikiEntryTicketRef < ActiveRecord::Base
   attr_accessor :updated_by

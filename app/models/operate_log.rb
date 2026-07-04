@@ -24,11 +24,11 @@
 #
 # Indexes
 #
-#  idx_operate_logs_metadata                               (metadata) USING gin
-#  idx_operate_logs_state_type                             (state_type)
-#  idx_operate_logs_user_id_created_at                     (user_id,created_at)
-#  index_operate_logs_on_target_id_and_target_type_and_id  (target_id,target_type,id)
-#  index_operate_logs_on_ticket_field_id                   (ticket_field_id)
+#  idx_operate_logs_metadata            (metadata) USING gin
+#  idx_operate_logs_state_type          (state_type)
+#  idx_operate_logs_ticket_field_id     (ticket_field_id)
+#  idx_operate_logs_tid_ttype_id        (target_id,target_type,id)
+#  idx_operate_logs_user_id_created_at  (user_id,created_at)
 #
 
 class OperateLog < ActiveRecord::Base

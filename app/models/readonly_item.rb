@@ -12,7 +12,7 @@
 #
 # Indexes
 #
-#  index_readonly_items_on_repo_id_and_branch_and_path  (repo_id,branch,path)
+#  idx_readonly_repo_branch_path  (repo_id,branch,path)
 #
 
 class ReadonlyItem < ActiveRecord::Base

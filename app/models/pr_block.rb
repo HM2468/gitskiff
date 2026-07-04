@@ -10,8 +10,8 @@
 #
 # Indexes
 #
-#  index_pr_blocks_on_pull_request_id      (pull_request_id)
-#  index_pr_blocks_on_ref_pull_request_id  (ref_pull_request_id)
+#  idx_pr_blocks_pr                   (pull_request_id)
+#  idx_pr_blocks_ref_pull_request_id  (ref_pull_request_id)
 #
 
 class PrBlock < ActiveRecord::Base

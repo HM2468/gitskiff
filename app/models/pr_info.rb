@@ -23,8 +23,8 @@
 #
 # Indexes
 #
-#  index_pr_infos_on_head_commit_sha       (head_commit_sha)
-#  index_pr_infos_on_uniq_pull_request_id  (pull_request_id) UNIQUE
+#  idx_pr_infos_head_commit_sha  (head_commit_sha)
+#  uq_pr_infos_pr                (pull_request_id) UNIQUE
 #
 
 #

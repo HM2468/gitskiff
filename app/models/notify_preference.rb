@@ -16,8 +16,8 @@
 #
 # Indexes
 #
-#  idx_notify_preferences_unique        (user_id,scope_type,scope_id,event_key,channel) UNIQUE
-#  index_notify_preferences_on_user_id  (user_id)
+#  idx_notify_pref_user           (user_id)
+#  idx_notify_preferences_unique  (user_id,scope_type,scope_id,event_key,channel) UNIQUE
 #
 class NotifyPreference < ActiveRecord::Base
   GLOBAL_SCOPE  = 'global'

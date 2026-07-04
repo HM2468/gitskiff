@@ -14,8 +14,8 @@
 #
 # Indexes
 #
-#  idx_notify_routes_unique                      (notify_integration_id,event_key) UNIQUE
-#  index_notify_routes_on_notify_integration_id  (notify_integration_id)
+#  idx_notify_routes_integration  (notify_integration_id)
+#  idx_notify_routes_unique       (notify_integration_id,event_key) UNIQUE
 #
 class NotifyRoute < ActiveRecord::Base
   belongs_to :notify_integration

@@ -10,8 +10,8 @@
 #
 # Indexes
 #
-#  index_label_pull_request_refs_on_label_id                      (label_id)
-#  index_label_pull_request_refs_on_pull_request_id_and_label_id  (pull_request_id,label_id) UNIQUE
+#  idx_label_pr_label_id    (label_id)
+#  uq_label_pr_pr_label_id  (pull_request_id,label_id) UNIQUE
 #
 
 class LabelPullRequestRef < ActiveRecord::Base

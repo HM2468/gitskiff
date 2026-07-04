@@ -48,18 +48,18 @@
 #
 # Indexes
 #
-#  index_users_on_admin                    (admin)
-#  index_users_on_authentication_token     (authentication_token)
-#  index_users_on_confirmation_token       (confirmation_token) UNIQUE
-#  index_users_on_current_sign_in_at       (current_sign_in_at)
-#  index_users_on_current_sign_in_ip       (current_sign_in_ip)
-#  index_users_on_email                    (email) UNIQUE
-#  index_users_on_extern_uid_and_provider  (provider) UNIQUE
-#  index_users_on_last_sign_in_ip          (last_sign_in_ip)
-#  index_users_on_name                     (name)
-#  index_users_on_reset_password_token     (reset_password_token) UNIQUE
-#  index_users_on_unconfirmed_email        (unconfirmed_email)
-#  index_users_on_username                 (username)
+#  idx_users_admin                 (admin)
+#  idx_users_authentication_token  (authentication_token)
+#  idx_users_current_sign_in_at    (current_sign_in_at)
+#  idx_users_current_sign_in_ip    (current_sign_in_ip)
+#  idx_users_last_sign_in_ip       (last_sign_in_ip)
+#  idx_users_name                  (name)
+#  idx_users_unconfirmed_email     (unconfirmed_email)
+#  idx_users_username              (username)
+#  uq_users_confirmation_token     (confirmation_token) UNIQUE
+#  uq_users_email                  (email) UNIQUE
+#  uq_users_provider               (provider) UNIQUE
+#  uq_users_reset_password_token   (reset_password_token) UNIQUE
 #
 
 class User < ActiveRecord::Base

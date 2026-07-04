@@ -51,23 +51,23 @@
 #
 # Indexes
 #
-#  index_repos_on_bits                                       (bits)
-#  index_repos_on_created_at_and_parent_id                   (created_at,parent_id)
-#  index_repos_on_creator_id                                 (creator_id)
-#  index_repos_on_disk_path                                  (disk_path)
-#  index_repos_on_import_url                                 (import_url)
-#  index_repos_on_namespace_id                               (namespace_id)
-#  index_repos_on_namespace_id_and_created_at                (namespace_id,created_at)
-#  index_repos_on_namespace_id_and_name_new                  (namespace_id,name_new) UNIQUE
-#  index_repos_on_namespace_id_and_path_new                  (namespace_id,path_new) UNIQUE
-#  index_repos_on_parent_id_and_created_at                   (parent_id,created_at)
-#  index_repos_on_parent_id_and_visibility_and_last_push_at  (parent_id,visibility,last_push_at)
-#  index_repos_on_parent_public_lang_push                    (parent_id,visibility,lang_id,last_push_at)
-#  index_repos_on_path_and_namespace_id                      (path,namespace_id) UNIQUE
-#  index_repos_on_pool_repository_id                         (pool_repository_id)
-#  index_repos_on_root_id_and_created_at                     (root_id,created_at)
-#  index_repos_on_team_id                                    (team_id)
-#  index_repos_on_type                                       (type)
+#  idx_repos_bits                                    (bits)
+#  idx_repos_created_parent                          (created_at,parent_id)
+#  idx_repos_creator                                 (creator_id)
+#  idx_repos_disk_path                               (disk_path)
+#  idx_repos_import_url                              (import_url)
+#  idx_repos_ns                                      (namespace_id)
+#  idx_repos_ns_created                              (namespace_id,created_at)
+#  idx_repos_parent_created                          (parent_id,created_at)
+#  idx_repos_parent_visibility_lang_id_last_push_at  (parent_id,visibility,lang_id,last_push_at)
+#  idx_repos_parent_visibility_last_push_at          (parent_id,visibility,last_push_at)
+#  idx_repos_pool_repository_id                      (pool_repository_id)
+#  idx_repos_root_id_created                         (root_id,created_at)
+#  idx_repos_team                                    (team_id)
+#  idx_repos_type                                    (type)
+#  uq_repos_ns_name_new                              (namespace_id,name_new) UNIQUE
+#  uq_repos_ns_path_new                              (namespace_id,path_new) UNIQUE
+#  uq_repos_path_ns                                  (path,namespace_id) UNIQUE
 #
 class KnowledgeBase < Repo
   # Prevent KnowledgeBase records from leaking into Repo queries

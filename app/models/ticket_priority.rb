@@ -17,9 +17,9 @@
 #
 # Indexes
 #
-#  idx_tp_preset_level                 (preset,level) UNIQUE WHERE (team_id IS NULL)
-#  idx_tp_team_level                   (team_id,level) UNIQUE WHERE (team_id IS NOT NULL)
-#  index_ticket_priorities_on_team_id  (team_id)
+#  idx_ticket_priority_team  (team_id)
+#  idx_tp_preset_level       (preset,level) UNIQUE WHERE (team_id IS NULL)
+#  idx_tp_team_level         (team_id,level) UNIQUE WHERE (team_id IS NOT NULL)
 #
 class TicketPriority < ActiveRecord::Base
   belongs_to :team, optional: true

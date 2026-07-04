@@ -15,9 +15,9 @@
 #
 # Indexes
 #
-#  index_emails_on_confirmation_token  (confirmation_token) UNIQUE
-#  index_emails_on_email_and_state     (email,state)
-#  index_emails_on_user_id             (user_id)
+#  idx_emails_email_state        (email,state)
+#  idx_emails_user               (user_id)
+#  uq_emails_confirmation_token  (confirmation_token) UNIQUE
 #
 
 class Email < ActiveRecord::Base

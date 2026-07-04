@@ -10,7 +10,7 @@
 #
 # Indexes
 #
-#  index_event_data_on_event_id  (event_id)
+#  idx_event_data_event_id  (event_id)
 #
 
 class EventData < ActiveRecord::Base

@@ -20,11 +20,11 @@
 #
 # Indexes
 #
-#  index_notify_events_on_actor_type_and_actor_id      (actor_type,actor_id)
-#  index_notify_events_on_event_key                    (event_key)
-#  index_notify_events_on_occurred_at                  (occurred_at)
-#  index_notify_events_on_subject_type_and_subject_id  (subject_type,subject_id)
-#  index_notify_events_on_team_id                      (team_id)
+#  idx_notify_event_actor_type_actor  (actor_type,actor_id)
+#  idx_notify_event_event_key         (event_key)
+#  idx_notify_event_occurred_at       (occurred_at)
+#  idx_notify_event_subj_type_subj    (subject_type,subject_id)
+#  idx_notify_event_team              (team_id)
 #
 class NotifyEvent < ActiveRecord::Base
   belongs_to :actor,   polymorphic: true, optional: true

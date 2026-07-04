@@ -19,9 +19,9 @@
 #
 # Indexes
 #
-#  index_members_on_expired_at_and_auth_source  (expired_at,auth_source)
-#  index_members_on_team_id_and_role_id         (team_id,role_id)
-#  index_members_on_user_id                     (user_id)
+#  idx_members_expired_at_auth_source  (expired_at,auth_source)
+#  idx_members_team_role_id            (team_id,role_id)
+#  idx_members_user                    (user_id)
 #
 
 class TeamMember < ActiveRecord::Base

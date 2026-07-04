@@ -28,15 +28,15 @@
 #
 # Indexes
 #
-#  idx_nd_inbox                                                (recipient_id,inbox_mention,inbox_read,updated_at) WHERE ((channel)::text = 'database'::text)
-#  idx_nd_repo                                                 (recipient_id,repo_id,inbox_read) WHERE ((channel)::text = 'database'::text)
-#  index_notify_deliveries_on_channel                          (channel)
-#  index_notify_deliveries_on_idempotency_key                  (idempotency_key) UNIQUE
-#  index_notify_deliveries_on_notify_event_id                  (notify_event_id)
-#  index_notify_deliveries_on_recipient_type_and_recipient_id  (recipient_type,recipient_id)
-#  index_notify_deliveries_on_scheduled_at                     (scheduled_at)
-#  index_notify_deliveries_on_status                           (status)
-#  index_notify_deliveries_on_target_type_and_target_id        (target_type,target_id)
+#  idx_nd_inbox                        (recipient_id,inbox_mention,inbox_read,updated_at) WHERE ((channel)::text = 'database'::text)
+#  idx_nd_repo                         (recipient_id,repo_id,inbox_read) WHERE ((channel)::text = 'database'::text)
+#  idx_notify_delivery_channel         (channel)
+#  idx_notify_delivery_event           (notify_event_id)
+#  idx_notify_delivery_rcpt_type_rcpt  (recipient_type,recipient_id)
+#  idx_notify_delivery_scheduled_at    (scheduled_at)
+#  idx_notify_delivery_status          (status)
+#  idx_notify_delivery_ttype_tid       (target_type,target_id)
+#  uq_notify_delivery_idempotency_key  (idempotency_key) UNIQUE
 #
 class NotifyDelivery < ActiveRecord::Base
   belongs_to :notify_event

@@ -22,10 +22,10 @@
 #
 # Indexes
 #
-#  index_attach_files_on_node_id  (node_id)
-#  index_attach_files_on_repo_id  (repo_id)
-#  index_attach_files_on_team_id  (team_id)
-#  index_attach_on_attachable     (attachable_id,attachable_type)
+#  idx_attach_id_type  (attachable_id,attachable_type)
+#  idx_attach_node_id  (node_id)
+#  idx_attach_repo     (repo_id)
+#  idx_attach_team     (team_id)
 #
 
 class AttachFile < ActiveRecord::Base

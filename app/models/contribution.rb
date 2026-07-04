@@ -13,8 +13,8 @@
 #
 # Indexes
 #
-#  index_contributions_on_user_id_and_created_at           (user_id,created_at)
-#  index_contributions_on_user_id_and_date_time_and_count  (user_id,date_time,count)
+#  idx_contributions_user_created          (user_id,created_at)
+#  idx_contributions_user_date_time_count  (user_id,date_time,count)
 #
 
 class Contribution < ActiveRecord::Base

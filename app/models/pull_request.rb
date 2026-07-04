@@ -34,26 +34,26 @@
 #
 # Indexes
 #
-#  index_pr_on_pid_state_int_tb                                    (repo_id,state_int,target_branch,id)
-#  index_pr_tid_state_created_at                                   (team_id,state_int,created_at)
-#  index_pull_requests_on_author_id_and_updated_at                 (author_id,updated_at)
-#  index_pull_requests_on_created_at                               (created_at)
-#  index_pull_requests_on_pid_state_created                        (repo_id,state_int,created_at)
-#  index_pull_requests_on_repo_id_and_author_id                    (repo_id,author_id)
-#  index_pull_requests_on_repo_id_and_category                     (repo_id,category)
-#  index_pull_requests_on_repo_id_and_created_at                   (repo_id,created_at)
-#  index_pull_requests_on_repo_id_and_iid                          (repo_id,iid) UNIQUE
-#  index_pull_requests_on_repo_id_and_merge_commit_sha             (repo_id,merge_commit_sha,state_int)
-#  index_pull_requests_on_repo_id_and_state_int_and_closed_at      (repo_id,state_int,closed_at)
-#  index_pull_requests_on_repo_id_and_updated_at                   (repo_id,updated_at)
-#  index_pull_requests_on_repo_id_state_target_branch              (repo_id,state,target_branch)
-#  index_pull_requests_on_source_repo_and_source_branch            (source_repo,source_branch)
-#  index_pull_requests_on_source_repo_and_state_and_source_branch  (source_repo,state,source_branch)
-#  index_pull_requests_on_team_id_and_category                     (team_id,category)
-#  index_pull_requests_on_team_id_and_repo_id                      (team_id,repo_id)
-#  index_pull_requests_on_team_id_and_source_branch                (team_id,source_branch)
-#  index_pull_requests_on_team_id_and_state_and_repo_id            (team_id,state,repo_id)
-#  index_pull_requests_on_team_id_and_target_branch                (team_id,target_branch)
+#  idx_pr_author_updated               (author_id,updated_at)
+#  idx_pr_created                      (created_at)
+#  idx_pr_repo_author                  (repo_id,author_id)
+#  idx_pr_repo_category                (repo_id,category)
+#  idx_pr_repo_created                 (repo_id,created_at)
+#  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state_int)
+#  idx_pr_repo_state_closed_at         (repo_id,state_int,closed_at)
+#  idx_pr_repo_state_created           (repo_id,state_int,created_at)
+#  idx_pr_repo_state_tgt_branch        (repo_id,state,target_branch)
+#  idx_pr_repo_state_tgt_branch_id     (repo_id,state_int,target_branch,id)
+#  idx_pr_repo_updated                 (repo_id,updated_at)
+#  idx_pr_src_repo_src_branch          (source_repo,source_branch)
+#  idx_pr_src_repo_state_src_branch    (source_repo,state,source_branch)
+#  idx_pr_team_category                (team_id,category)
+#  idx_pr_team_repo                    (team_id,repo_id)
+#  idx_pr_team_src_branch              (team_id,source_branch)
+#  idx_pr_team_state_created           (team_id,state_int,created_at)
+#  idx_pr_team_state_repo              (team_id,state,repo_id)
+#  idx_pr_team_tgt_branch              (team_id,target_branch)
+#  uq_pr_repo_iid                      (repo_id,iid) UNIQUE
 #
 
 class PullRequest < ActiveRecord::Base

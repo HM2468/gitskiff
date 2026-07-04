@@ -19,12 +19,12 @@
 #
 # Indexes
 #
-#  branches_repo_id_name_commit_sha_uindex       (repo_id,name,commit_sha) UNIQUE
-#  index_branches_on_repo_id_and_committed_date  (repo_id,committed_date)
-#  index_branches_on_repo_id_and_deleted_at      (repo_id,deleted_at)
-#  index_branches_on_repo_id_and_protection      (repo_id,protection)
-#  index_branches_on_repo_id_and_updated_at      (repo_id,updated_at)
-#  index_branches_on_repo_id_and_user_id         (repo_id,user_id)
+#  branches_repo_id_name_commit_sha_uindex  (repo_id,name,commit_sha) UNIQUE
+#  idx_branches_repo_committed              (repo_id,committed_date)
+#  idx_branches_repo_deleted                (repo_id,deleted_at)
+#  idx_branches_repo_protection             (repo_id,protection)
+#  idx_branches_repo_updated                (repo_id,updated_at)
+#  idx_branches_repo_user                   (repo_id,user_id)
 #
 class Branch < ActiveRecord::Base
   include Gitskiff::Routes.url_helpers

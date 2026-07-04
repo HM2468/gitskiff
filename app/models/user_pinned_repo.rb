@@ -11,8 +11,8 @@
 #
 # Indexes
 #
-#  index_user_pinned_repos_on_repo_id_and_user_id  (repo_id,user_id) UNIQUE
-#  index_user_pinned_repos_on_user_id_and_order    (user_id,order)
+#  idx_user_pin_repo_user_order  (user_id,order)
+#  uq_user_pin_repo_repo_user    (repo_id,user_id) UNIQUE
 #
 
 class UserPinnedRepo < ActiveRecord::Base

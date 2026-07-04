@@ -26,10 +26,10 @@
 #
 # Indexes
 #
-#  index_wiki_nodes_on_git_path                (git_path)
-#  index_wiki_nodes_on_mentioned_user_ids      (mentioned_user_ids) USING gin
-#  index_wiki_nodes_on_space_id                (space_id)
-#  index_wiki_nodes_on_space_id_and_parent_id  (space_id,parent_id)
+#  idx_wiki_nodes_git_path            (git_path)
+#  idx_wiki_nodes_mentioned_user_ids  (mentioned_user_ids) USING gin
+#  idx_wiki_nodes_space_id            (space_id)
+#  idx_wiki_nodes_space_id_parent     (space_id,parent_id)
 #
 class WikiNode < ActiveRecord::Base
   enum :node_type, { unknown: 'unknown', file: 'file', directory: 'directory' }, prefix: :node

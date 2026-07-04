@@ -16,9 +16,9 @@
 #
 # Indexes
 #
-#  index_access_logs_on_tid  (team_id,created_at,stat_type)
-#  index_r_s_c_u             (repo_id,stat_type,created_at,user_id)
-#  index_r_s_y_m_d_u_ip      (repo_id,stat_type,year,month,day,user_id,ip)
+#  idx_access_log_repo_stat_created_user            (repo_id,stat_type,created_at,user_id)
+#  idx_access_log_repo_stat_year_month_day_user_ip  (repo_id,stat_type,year,month,day,user_id,ip)
+#  idx_access_log_team_created_stat                 (team_id,created_at,stat_type)
 #
 
 class AccessLog < ActiveRecord::Base

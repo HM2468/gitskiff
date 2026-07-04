@@ -14,10 +14,10 @@
 #
 # Indexes
 #
-#  index_pr_reviewers_on_pr_id_user_id_role           (pull_request_id,user_id,role) UNIQUE
-#  index_pr_reviewers_on_repo_id_and_role             (repo_id,role)
-#  index_pr_reviewers_on_user_id_and_pull_request_id  (user_id,pull_request_id)
-#  index_pr_reviewers_on_user_id_and_role             (user_id,role)
+#  idx_pr_reviewer_repo_role    (repo_id,role)
+#  idx_pr_reviewer_user_pr      (user_id,pull_request_id)
+#  idx_pr_reviewer_user_role    (user_id,role)
+#  uq_pr_reviewer_pr_user_role  (pull_request_id,user_id,role) UNIQUE
 #
 
 class PrReviewer < ActiveRecord::Base

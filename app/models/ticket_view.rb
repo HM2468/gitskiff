@@ -20,8 +20,8 @@
 #
 # Indexes
 #
-#  index_ticket_views_on_creator_id                                (creator_id)
-#  index_ticket_views_on_team_id_and_type_category_and_visibility  (team_id,type_category,visibility)
+#  idx_ticket_views_creator              (creator_id)
+#  idx_ticket_views_team_cat_visibility  (team_id,type_category,visibility)
 #
 class TicketView < ActiveRecord::Base
   enum :visibility, { system_default: 'system', private: 'private', public: 'public' }, prefix: :visibility

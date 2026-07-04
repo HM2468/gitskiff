@@ -16,13 +16,13 @@
 #
 # Indexes
 #
-#  index_events_on_author_id_and_created_at_and_public  (author_id,created_at,public)
-#  index_events_on_author_id_and_public_and_created_at  (author_id,public,created_at)
-#  index_events_on_created_at                           (created_at)
-#  index_events_on_repo_id_and_public                   (repo_id,public)
-#  index_events_on_target_id_and_target_type            (target_id,target_type)
-#  index_events_on_team_id_and_created_at               (team_id,created_at)
-#  index_repos_on_rid_c_action                          (repo_id,created_at,action)
+#  idx_events_author_created_public  (author_id,created_at,public)
+#  idx_events_author_public_created  (author_id,public,created_at)
+#  idx_events_created                (created_at)
+#  idx_events_repo_created_action    (repo_id,created_at,action)
+#  idx_events_repo_public            (repo_id,public)
+#  idx_events_team_created           (team_id,created_at)
+#  idx_events_tid_ttype              (target_id,target_type)
 #
 
 class Event < ActiveRecord::Base

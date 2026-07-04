@@ -21,11 +21,11 @@
 #
 # Indexes
 #
-#  index_web_hooks_on_creator_id  (creator_id)
-#  index_web_hooks_on_event_keys  (event_keys) USING gin
-#  index_web_hooks_on_hook_type   (hook_type)
-#  index_web_hooks_on_repo_id     (repo_id)
-#  index_web_hooks_on_team_id     (team_id)
+#  idx_web_hooks_creator     (creator_id)
+#  idx_web_hooks_event_keys  (event_keys) USING gin
+#  idx_web_hooks_hook_type   (hook_type)
+#  idx_web_hooks_repo        (repo_id)
+#  idx_web_hooks_team        (team_id)
 #
 # Foreign Keys
 #

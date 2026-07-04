@@ -22,11 +22,11 @@
 #
 # Indexes
 #
-#  index_keys_on_fingerprint         (fingerprint)
-#  index_keys_on_key                 (key)
-#  index_keys_on_key_content         (key_content)
-#  index_keys_on_sha256_fingerprint  (sha256_fingerprint) UNIQUE
-#  index_keys_on_user_id             (user_id)
+#  idx_keys_fingerprint        (fingerprint)
+#  idx_keys_key                (key)
+#  idx_keys_key_content        (key_content)
+#  idx_keys_user               (user_id)
+#  uq_keys_sha256_fingerprint  (sha256_fingerprint) UNIQUE
 #
 
 class Key < ActiveRecord::Base

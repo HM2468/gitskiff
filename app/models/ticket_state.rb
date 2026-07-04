@@ -17,10 +17,10 @@
 #
 # Indexes
 #
-#  idx_ts_preset_i18n              (preset,title_i18n_key) UNIQUE WHERE (team_id IS NULL)
-#  idx_ts_team_serial              (team_id,serial) WHERE (team_id IS NOT NULL)
-#  index_ticket_states_on_preset   (preset)
-#  index_ticket_states_on_team_id  (team_id)
+#  idx_ticket_states_preset  (preset)
+#  idx_ticket_states_team    (team_id)
+#  idx_ts_preset_i18n        (preset,title_i18n_key) UNIQUE WHERE (team_id IS NULL)
+#  idx_ts_team_serial        (team_id,serial) WHERE (team_id IS NOT NULL)
 #
 class TicketState < ActiveRecord::Base
   belongs_to :team, optional: true

@@ -20,7 +20,7 @@
 #
 # Indexes
 #
-#  index_repo_push_configs_on_repo_id  (repo_id)
+#  idx_repo_push_cfg_repo  (repo_id)
 #
 
 class RepoPushConfig < ActiveRecord::Base

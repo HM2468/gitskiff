@@ -23,8 +23,8 @@
 #
 # Indexes
 #
-#  index_oauth_applications_on_team_id_and_uid  (team_id,uid)
-#  index_oauth_applications_on_uid              (uid) UNIQUE
+#  idx_oauth_app_team_uid  (team_id,uid)
+#  uq_oauth_app_uid        (uid) UNIQUE
 #
 
 class OauthApplication < Doorkeeper::Application

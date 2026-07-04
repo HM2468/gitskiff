@@ -31,9 +31,9 @@
 #
 # Indexes
 #
-#  index_wiki_entries_on_entry_type_and_target_id              (entry_type,target_id)
-#  index_wiki_entries_on_team_id_and_entry_type_and_target_id  (team_id,entry_type,target_id)
-#  index_wiki_entries_on_team_id_and_sprint_id                 (team_id,sprint_id)
+#  idx_wiki_entry_entry_type_tid       (entry_type,target_id)
+#  idx_wiki_entry_team_entry_type_tid  (team_id,entry_type,target_id)
+#  idx_wiki_entry_team_sprint_id       (team_id,sprint_id)
 #
 class WikiEntry < ActiveRecord::Base
   # ── constants ────────────────────────────────────────────────────────────────

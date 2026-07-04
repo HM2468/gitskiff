@@ -16,10 +16,10 @@
 #
 # Indexes
 #
-#  index_labels_on_repo_id_and_description  (repo_id,description)
-#  index_labels_on_repo_id_and_name         (repo_id,name)
-#  index_labels_on_team_id_and_description  (team_id,description)
-#  index_labels_on_team_id_and_name         (team_id,name)
+#  idx_labels_repo_description  (repo_id,description)
+#  idx_labels_repo_name         (repo_id,name)
+#  idx_labels_team_description  (team_id,description)
+#  idx_labels_team_name         (team_id,name)
 #
 
 class Label < ActiveRecord::Base

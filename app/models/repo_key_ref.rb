@@ -11,8 +11,8 @@
 #
 # Indexes
 #
-#  index_deploy_key_repo           (repo_id,deploy_key_id)
-#  index_deploy_keys_repos_on_key  (deploy_key_id,enabled,repo_id)
+#  idx_repo_key_refs_deploy_key_id_enabled_repo  (deploy_key_id,enabled,repo_id)
+#  idx_repo_key_refs_repo_deploy_key_id          (repo_id,deploy_key_id)
 #
 
 class RepoKeyRef < ActiveRecord::Base

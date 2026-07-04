@@ -10,8 +10,8 @@
 #
 # Indexes
 #
-#  index_ticket_collections_on_ticket_id_and_user_id  (ticket_id,user_id) UNIQUE
-#  index_ticket_collections_on_user_id                (user_id)
+#  idx_ticket_collect_user        (user_id)
+#  uq_ticket_collect_ticket_user  (ticket_id,user_id) UNIQUE
 #
 
 class TicketCollection < ActiveRecord::Base

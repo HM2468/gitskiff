@@ -28,8 +28,8 @@
 #
 # Indexes
 #
-#  index_diff_positions_on_author_id        (author_id)
-#  index_diff_positions_on_pull_request_id  (pull_request_id)
+#  idx_diff_pos_author  (author_id)
+#  idx_diff_pos_pr      (pull_request_id)
 #
 
 class DiffPosition < ActiveRecord::Base

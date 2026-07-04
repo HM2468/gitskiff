@@ -15,9 +15,9 @@
 #
 # Indexes
 #
-#  index_ticket_links_on_source_target_unique  (ticket_id,target_id,source_type) UNIQUE
-#  index_ticket_links_on_target_id             (target_id)
-#  index_ticket_links_on_ticket_id             (ticket_id)
+#  idx_ticket_links_ticket                 (ticket_id)
+#  idx_ticket_links_tid                    (target_id)
+#  uq_ticket_links_ticket_tid_source_type  (ticket_id,target_id,source_type) UNIQUE
 #
 
 class TicketLink < ActiveRecord::Base

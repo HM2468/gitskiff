@@ -11,7 +11,7 @@
 #
 # Indexes
 #
-#  index_code_owner_duties_on_assign_id  (assign_id)
+#  idx_code_duty_assign_id  (assign_id)
 #
 
 class CodeOwnerDuty < ActiveRecord::Base

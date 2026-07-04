@@ -19,11 +19,11 @@
 #
 # Indexes
 #
-#  index_gpg_signatures_on_commit_sha             (commit_sha) UNIQUE
-#  index_gpg_signatures_on_gpg_key_id             (gpg_key_id)
-#  index_gpg_signatures_on_gpg_key_primary_keyid  (gpg_key_primary_keyid)
-#  index_gpg_signatures_on_gpg_key_subkey_id      (gpg_key_subkey_id)
-#  index_gpg_signatures_on_repo_id                (repo_id)
+#  idx_gpg_sig_key          (gpg_key_id)
+#  idx_gpg_sig_primary_key  (gpg_key_primary_keyid)
+#  idx_gpg_sig_repo         (repo_id)
+#  idx_gpg_sig_subkey       (gpg_key_subkey_id)
+#  uq_gpg_sig_commit        (commit_sha) UNIQUE
 #
 
 module GpgSignatures

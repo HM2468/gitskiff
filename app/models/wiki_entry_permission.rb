@@ -17,9 +17,9 @@
 #
 # Indexes
 #
-#  index_wiki_entry_perms_on_entry_target          (entry_id,target_type,target_id)
-#  index_wiki_entry_perms_on_target                (target_type,target_id)
-#  index_wiki_entry_perms_on_team_id_and_entry_id  (team_id,entry_id)
+#  idx_wiki_perm_entry_id_ttype_tid  (entry_id,target_type,target_id)
+#  idx_wiki_perm_team_entry_id       (team_id,entry_id)
+#  idx_wiki_perm_ttype_tid           (target_type,target_id)
 #
 class WikiEntryPermission < ActiveRecord::Base
   enum :access_level, { none: 'none', read: 'read', write: 'write' }, prefix: :access

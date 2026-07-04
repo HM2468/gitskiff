@@ -19,8 +19,8 @@
 #
 # Indexes
 #
-#  index_contribution_on_rid_uid_updated_date  (repo_id,user_id,updated_date)
-#  index_contribution_on_rid_updated_date_uid  (repo_id,updated_date,user_id) UNIQUE
+#  idx_repo_contrib_repo_user_updated_date  (repo_id,user_id,updated_date)
+#  uq_repo_contrib_repo_updated_date_user   (repo_id,updated_date,user_id) UNIQUE
 #
 
 class RepoContribution < ActiveRecord::Base

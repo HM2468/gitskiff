@@ -15,7 +15,7 @@
 #
 # Indexes
 #
-#  index_team_roles_on_id_name  (team_id,name)
+#  idx_team_roles_team_name  (team_id,name)
 #
 
 class TeamRole < ActiveRecord::Base

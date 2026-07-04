@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_releases_on_author_id  (author_id)
-#  index_releases_on_repo_id    (repo_id)
+#  idx_releases_author  (author_id)
+#  idx_releases_repo    (repo_id)
 #
 
 class Release < ActiveRecord::Base

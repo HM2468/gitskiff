@@ -16,10 +16,10 @@
 #
 # Indexes
 #
-#  index_pr_reviews_on_author_id        (author_id)
-#  index_pr_reviews_on_note_root_id     (note_root_id)
-#  index_pr_reviews_on_pull_request_id  (pull_request_id)
-#  index_pr_reviews_on_repo_id          (repo_id)
+#  idx_pr_reviews_author        (author_id)
+#  idx_pr_reviews_note_root_id  (note_root_id)
+#  idx_pr_reviews_pr            (pull_request_id)
+#  idx_pr_reviews_repo          (repo_id)
 #
 
 class PrReview < ActiveRecord::Base

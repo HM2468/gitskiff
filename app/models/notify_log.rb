@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_notify_logs_on_notify_delivery_id  (notify_delivery_id)
-#  index_notify_logs_on_status              (status)
+#  idx_notify_logs_delivery  (notify_delivery_id)
+#  idx_notify_logs_status    (status)
 #
 class NotifyLog < ActiveRecord::Base
   belongs_to :notify_delivery

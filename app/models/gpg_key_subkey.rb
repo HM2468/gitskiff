@@ -11,9 +11,9 @@
 #
 # Indexes
 #
-#  index_gpg_key_subkeys_on_fingerprint  (fingerprint) UNIQUE
-#  index_gpg_key_subkeys_on_gpg_key_id   (gpg_key_id)
-#  index_gpg_key_subkeys_on_keyid        (keyid) UNIQUE
+#  idx_gpg_subkey_key         (gpg_key_id)
+#  uq_gpg_subkey_fingerprint  (fingerprint) UNIQUE
+#  uq_gpg_subkey_keyid        (keyid) UNIQUE
 #
 
 class GpgKeySubkey < ActiveRecord::Base

@@ -26,13 +26,13 @@
 #
 # Indexes
 #
-#  index_namespaces_on_complete_path             (complete_path) UNIQUE
-#  index_namespaces_on_name                      (name)
-#  index_namespaces_on_owner_id_and_team_id      (owner_id,team_id)
-#  index_namespaces_on_parent_id                 (parent_id)
-#  index_namespaces_on_parent_id_and_updated_at  (parent_id,updated_at)
-#  index_namespaces_on_path_new                  (path)
-#  index_namespaces_on_team_id                   (team_id)
+#  idx_namespaces_name            (name)
+#  idx_namespaces_owner_id_team   (owner_id,team_id)
+#  idx_namespaces_parent          (parent_id)
+#  idx_namespaces_parent_updated  (parent_id,updated_at)
+#  idx_namespaces_path            (path)
+#  idx_namespaces_team            (team_id)
+#  uq_namespaces_complete_path    (complete_path) UNIQUE
 #
 
 class Namespace < ActiveRecord::Base

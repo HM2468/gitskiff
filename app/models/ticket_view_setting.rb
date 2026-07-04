@@ -15,8 +15,8 @@
 #
 # Indexes
 #
-#  index_ticket_view_settings_on_ticket_view_id       (ticket_view_id)
-#  index_ticket_view_settings_on_user_id_and_team_id  (user_id,team_id)
+#  idx_ticket_view_setting_user_team  (user_id,team_id)
+#  idx_ticket_view_setting_view       (ticket_view_id)
 #
 class TicketViewSetting < ActiveRecord::Base
   belongs_to :ticket_view

@@ -14,9 +14,9 @@
 #
 # Indexes
 #
-#  index_gpg_keys_on_fingerprint    (fingerprint) UNIQUE
-#  index_gpg_keys_on_primary_keyid  (primary_keyid) UNIQUE
-#  index_gpg_keys_on_user_id        (user_id)
+#  idx_gpg_keys_user          (user_id)
+#  uq_gpg_keys_fingerprint    (fingerprint) UNIQUE
+#  uq_gpg_keys_primary_keyid  (primary_keyid) UNIQUE
 #
 
 class GpgKey < ActiveRecord::Base

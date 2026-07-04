@@ -25,9 +25,9 @@
 #
 # Indexes
 #
-#  index_wiki_spaces_on_repo_id                       (repo_id)
-#  index_wiki_spaces_on_team_id                       (team_id)
-#  index_wiki_spaces_on_team_id_and_path_and_repo_id  (team_id,path,repo_id) UNIQUE
+#  idx_wiki_spaces_repo           (repo_id)
+#  idx_wiki_spaces_team           (team_id)
+#  uq_wiki_spaces_team_path_repo  (team_id,path,repo_id) UNIQUE
 #
 class WikiSpace < ActiveRecord::Base
   WIKI_SUFFIX = '.team.wiki'

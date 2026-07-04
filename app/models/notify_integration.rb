@@ -17,8 +17,8 @@
 #
 # Indexes
 #
-#  index_notify_integrations_on_team_id               (team_id)
-#  index_notify_integrations_on_team_id_and_provider  (team_id,provider)
+#  idx_notify_integration_team           (team_id)
+#  idx_notify_integration_team_provider  (team_id,provider)
 #
 class NotifyIntegration < ActiveRecord::Base
   PROVIDERS = %w[feishu slack wechat_work dingtalk].freeze

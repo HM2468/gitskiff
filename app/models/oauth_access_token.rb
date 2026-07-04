@@ -19,12 +19,12 @@
 #
 # Indexes
 #
-#  index_oauth_access_tokens_on_appid_ownerid_createdat  (application_id,resource_owner_id,created_at)
-#  index_oauth_access_tokens_on_application_id           (application_id)
-#  index_oauth_access_tokens_on_provider_account         (provider_account)
-#  index_oauth_access_tokens_on_refresh_token            (refresh_token) UNIQUE
-#  index_oauth_access_tokens_on_token                    (token) UNIQUE
-#  index_oauth_access_tokens_on_user_app                 (resource_owner_id,application_id)
+#  idx_oauth_token_app                (application_id)
+#  idx_oauth_token_app_owner_created  (application_id,resource_owner_id,created_at)
+#  idx_oauth_token_owner_app          (resource_owner_id,application_id)
+#  idx_oauth_token_provider_account   (provider_account)
+#  uq_oauth_token_refresh_token       (refresh_token) UNIQUE
+#  uq_oauth_token_token               (token) UNIQUE
 #
 
 class OauthAccessToken < Doorkeeper::AccessToken

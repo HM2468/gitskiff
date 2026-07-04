@@ -14,9 +14,9 @@
 #
 # Indexes
 #
-#  idx_owner_id                                (resource_owner_id)
-#  index_oauth_access_grants_on_app_and_owner  (application_id,resource_owner_id)
-#  index_oauth_access_grants_on_token          (token) UNIQUE
+#  idx_oauth_grant_app_owner  (application_id,resource_owner_id)
+#  idx_owner_id               (resource_owner_id)
+#  uq_oauth_grant_token       (token) UNIQUE
 #
 
 class OauthAccessGrant < Doorkeeper::AccessGrant
