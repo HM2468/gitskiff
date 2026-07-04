@@ -74,25 +74,13 @@ module TicketsHelper
   def url_for_repo_tickets
     return '' if @repo.nil?
 
-    if @repo.used_default_tickets_tracker?
-      repo_tickets_filter_path(@repo)
-    else
-      url = Gitskiff.config.gitskiff.tickets_tracker[@repo.tickets_tracker]['repo_url']
-      url.gsub(':repo_id', @repo.id.to_s)
-          .gsub(':tickets_tracker_id', @repo.tickets_tracker_id.to_s)
-    end
+    repo_tickets_filter_path(@repo)
   end
 
   def url_for_new_ticket
     return '' if @repo.nil?
 
-    if @repo.used_default_tickets_tracker?
-      url = new_repo_ticket_path repo_id: @repo
-    else
-      url = Gitskiff.config.gitskiff.tickets_tracker[@repo.tickets_tracker]['new_ticket_url']
-      url.gsub(':repo_id', @repo.id.to_s)
-          .gsub(':tickets_tracker_id', @repo.tickets_tracker_id.to_s)
-    end
+    new_repo_ticket_path repo_id: @repo
   end
 
   def ticket_sorts_text

@@ -25,12 +25,10 @@
 #  status              :string
 #  storages            :string
 #  ticket_comment      :boolean          default(FALSE)
-#  tickets_tracker     :string           default("gitlab"), not null
 #  type                :string(64)
 #  visibility          :string(16)       default("public"), not null
 #  created_at          :datetime
 #  updated_at          :datetime
-#  category_id         :integer          default(0)
 #  creator_id          :integer
 #  domain_id           :integer          default(1)
 #  lang_id             :integer          default(0)
@@ -41,7 +39,6 @@
 #  setting_template_id :integer
 #  team_id             :integer          default(0), not null
 #  template_id         :integer
-#  tickets_tracker_id  :string
 #
 # Indexes
 #
@@ -200,7 +197,6 @@ class Repo < ActiveRecord::Base
                       message: 'The repository name can only contain letters, numbers, underscores (_), hyphens (-), periods (.), and plus signs (+). It must start with a letter, number, or period (.), and cannot end with an underscore/hyphen. The length should be between 2 and 191 characters.' },
             if: -> { name_changed? || namespace_id_changed? || new_record? }
   validates :path, presence: true
-  validates :tickets_tracker_id, length: { maximum: 255 }
   validates_uniqueness_of :name, scope: :namespace_id, if: -> { name_changed? || namespace_id_changed? }
   validates_uniqueness_of :path, scope: :namespace_id, if: -> { path_changed? || namespace_id_changed? }
   validates :import_url, allow_blank: true,
@@ -273,11 +269,6 @@ class Repo < ActiveRecord::Base
     end
     where(import_url: urls)
   end
-
-  TICKETS_TRACKER_VALUES = (Gitskiff.config.gitskiff.tickets_tracker.keys.map(&:to_s) + [ 'gitskiff' ]).freeze
-  DEFAULT_TICKETS_TRACKER = 'gitskiff'
-
-  validates :tickets_tracker, inclusion: { in: TICKETS_TRACKER_VALUES }, allow_nil: true
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
 
@@ -514,14 +505,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def used_default_tickets_tracker?
-    self.tickets_tracker == DEFAULT_TICKETS_TRACKER
-  end
-
-  def can_have_tickets_tracker_id?
-    self.ticket_enabled? && !self.used_default_tickets_tracker?
-  end
-
   def pr_visible_to_master?
     !repo_info.pr_master_only.zero?
   end
@@ -575,11 +558,6 @@ class Repo < ActiveRecord::Base
     else
       self.name
     end
-  end
-
-
-  def find_service(list, name)
-    list.find { |service| service.to_param == name }
   end
 
   def filter_repo_path
@@ -649,20 +627,6 @@ class Repo < ActiveRecord::Base
     return false if current_user&.super_admin?
 
     page.present? && page.status.present?
-  end
-
-  def update_repo_radar
-    begin
-      now_version = RepoRadar.maximum(:version).to_i
-      return if RepoRadar.find_by(repo_id: self.id, version: now_version)
-      if self.category_id != 0 && self.root_id.blank? && self.visibility_public?
-        url = "#{Settings.repo_exponent.updated_host}/caculate?token=#{Settings.repo_exponent.token}&repo_id=#{self.id}"
-        res = RestClient::Request.execute(method: :get, url:, timeout: 5.seconds)
-        AddRepoRadarWorker.perform_in(1800.second, self.id)
-      end
-    rescue => exception
-      Gitskiff::AppLogger.error "#{self.class.name}##{__method__} raise #{exception}"
-    end
   end
 
   def fetch_push_config

@@ -28,12 +28,10 @@
 #  status              :string
 #  storages            :string
 #  ticket_comment      :boolean          default(FALSE)
-#  tickets_tracker     :string           default("gitlab"), not null
 #  type                :string(64)
 #  visibility          :string(16)       default("public"), not null
 #  created_at          :datetime
 #  updated_at          :datetime
-#  category_id         :integer          default(0)
 #  creator_id          :integer
 #  domain_id           :integer          default(1)
 #  lang_id             :integer          default(0)
@@ -44,7 +42,6 @@
 #  setting_template_id :integer
 #  team_id             :integer          default(0), not null
 #  template_id         :integer
-#  tickets_tracker_id  :string
 #
 # Indexes
 #

@@ -14,8 +14,6 @@ module Repos
         repo.team_template_enabled = ticket_template_option == '1'
         repo.repo_template_enabled = ticket_template_option != '1'
       end
-      params[:repo].delete(:tickets_tracker)
-      params[:repo].delete(:tickets_tracker_id)
       params[:repo].delete(:namespace_id)
       params[:repo].delete(:public) if repo.in_team? && params[:repo][:public] == '1' && !repo.visibility_public?
       params[:repo].delete(:forbid_force_push) unless repo.in_team?
