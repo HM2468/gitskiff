@@ -41,7 +41,7 @@ class TreesController < RepoResourceController
     @summary = Repos::SummaryService.new(@repo, current_user, ref: result.payload[:ref]).call
     respond_to do |fmt|
       fmt.html { render :show }
-      fmt.json { render json: result }
+      fmt.json { render json: result.payload }
     end
   end
 
