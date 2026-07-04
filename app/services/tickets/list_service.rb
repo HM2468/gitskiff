@@ -384,12 +384,11 @@ module Tickets
       return tickets if params[:state].blank? || params[:state] == 'all'
       states = params[:state].is_a?(Array) ? params[:state] : (params[:state].to_s.split(',') rescue [])
 
-      states_int = states.map do |state|
-        Ticket::STATE_INT[state.to_s]
-      end.uniq.compact
+      # Map state category strings (e.g., 'open', 'closed') to state IDs
+      state_ids = TicketState.where(category: states).pluck(:id)
 
-      return tickets if states_int.blank?
-      tickets.where(state_id: states_int)
+      return tickets if state_ids.blank?
+      tickets.where(state_id: state_ids)
     end
 
     def filter_by_ticket_type_category(tickets)
