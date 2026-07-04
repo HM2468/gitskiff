@@ -48,7 +48,11 @@ class HomeController < ApplicationController
     when 'tickets'
       base = ::Tickets::ListService.new(current_user, { scope: 'cared-by-me', state: params[:state].presence || 'open' })
                                    .exclude_private_repos
-      state_counts  = base.unscope(where: :state_id).unscope(:offset, :order).group(:state).count
+      state_counts  = base.unscope(where: :state_id)
+                          .unscope(:offset, :order)
+                          .joins(:ticket_state)
+                          .group('ticket_states.category')
+                          .count
       @tickets      = base.includes(:author, :ticket_state, :assignee).page(page_param).per(per_page_param)
       @open_count   = state_counts['open'].to_i
       @closed_count = state_counts['closed'].to_i
