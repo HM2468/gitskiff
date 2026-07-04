@@ -197,21 +197,21 @@ class Statistics::ContributionJob < ApplicationJob
       user = email_user.find_user(email)
 
       date_commits.each do |date, commits|
-        add_code_line, remove_code_line = 0, 0
+        loc_added_count, loc_deleted_count = 0, 0
 
         commits.each do |commit|
-          add_code_line += commit.stats.additions
-          remove_code_line += commit.stats.deletions
+          loc_added_count  += commit.stats.additions
+          loc_deleted_count += commit.stats.deletions
         end
 
-        next unless add_code_line > 0 || remove_code_line > 0
-        update_code_line_statistic(user, date, add_code_line, remove_code_line)
+        next unless loc_added_count > 0 || loc_deleted_count > 0
+        update_code_line_statistic(user, date, loc_added_count, loc_deleted_count)
       end
     end
   end
 
-  def update_code_line_statistic(user, date, add_code_line, remove_code_line)
-    UserStatistic.code_line_statistics(repo.team_id, user.id, repo.id, date, add_code_line, remove_code_line)
-    RepoStatistic.code_line_statistics(repo.team_id, repo.id, date, add_code_line)
+  def update_code_line_statistic(user, date, loc_added_count, loc_deleted_count)
+    UserStatistic.code_line_statistics(repo.team_id, user.id, repo.id, date, loc_added_count, loc_deleted_count)
+    RepoStatistic.code_line_statistics(repo.team_id, repo.id, date, loc_added_count)
   end
 end
