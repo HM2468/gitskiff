@@ -54,8 +54,9 @@
 
   </aside>
 
-  <%# Right content area %>
-  <div class="flex-1 min-w-0 flex flex-col overflow-hidden">
+  <%# Right content area — Turbo Frame so sidebar stays intact on file navigation %>
+  <turbo-frame id="blob-content" data-blob-id="<%= @blob[:blob_id] %>"
+               class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Breadcrumb navigation %>
     <div class="flex items-center gap-1 px-6 py-3 bg-white text-sm flex-wrap">
@@ -180,6 +181,6 @@
 
       </div>
     </div>
-  </div>
+  </turbo-frame>
 
 </div>

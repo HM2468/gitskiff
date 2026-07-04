@@ -15,8 +15,10 @@ export default class extends Controller {
 
     this._boundDocClick  = this._onDocClick.bind(this)
     this._boundDocKeydown = this._onDocKeydown.bind(this)
+    this._boundFrameLoad = this._onBlobFrameLoad.bind(this)
     document.addEventListener("click", this._boundDocClick)
     document.addEventListener("keydown", this._boundDocKeydown)
+    document.addEventListener("turbo:frame-load", this._boundFrameLoad)
 
     // blob page: auto-expand tree to the directory containing the current file
     const blobPath   = this.sidebarTreeTarget.dataset.blobPath
@@ -29,6 +31,7 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener("click", this._boundDocClick)
     document.removeEventListener("keydown", this._boundDocKeydown)
+    document.removeEventListener("turbo:frame-load", this._boundFrameLoad)
     clearTimeout(this._searchTimer)
   }
 
@@ -80,6 +83,7 @@ export default class extends Controller {
       a.href               = this._blobUrl(file)
       a.dataset.blobId     = file.blob_id || ""
       a.dataset.parentPath = path
+      a.dataset.turboFrame = "blob-content"
       a.className          = "flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
       a.style.paddingLeft  = `${indent + 12}px`
       a.innerHTML = `
@@ -228,6 +232,17 @@ export default class extends Controller {
     }
   }
 
+  _onBlobFrameLoad(event) {
+    if (event.target?.id !== "blob-content") return
+    const newBlobId = event.target.dataset.blobId
+    if (!newBlobId) return
+    // Clear previous highlight
+    this.sidebarTreeTarget.querySelectorAll("a.bg-blue-50").forEach(el => {
+      el.classList.remove("bg-blue-50", "text-[#0969da]", "font-semibold")
+    })
+    this._highlightSidebarFile(newBlobId)
+  }
+
   _onDocClick(e) {
     if (!this._searchActive) return
     if (this.hasFileSearchTarget && this.fileSearchTarget.contains(e.target)) return
@@ -338,6 +353,7 @@ export default class extends Controller {
       a.href               = this._blobUrl(file)
       a.dataset.blobId     = file.blob_id || ""
       a.dataset.parentPath = folderPath
+      a.dataset.turboFrame = "blob-content"
       a.className          = "flex items-center gap-2 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer sidebar-child-item"
       a.style.paddingLeft  = `${indent + 12}px`
       a.innerHTML = `
@@ -396,6 +412,7 @@ export default class extends Controller {
       ...files.map(file => `
         <a href="${this._esc(this._blobUrl(file))}"
            data-blob-id="${this._esc(file.blob_id || '')}"
+           data-turbo-frame="blob-content"
            class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
           <i class="ri-file-text-line text-gray-400 text-sm flex-shrink-0"></i>
           <span class="truncate font-medium text-gray-900">${this._esc(file.name)}</span>
