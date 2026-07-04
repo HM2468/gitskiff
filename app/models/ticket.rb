@@ -106,7 +106,7 @@ class Ticket < ActiveRecord::Base
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
   belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
-  belongs_to :ticket_state
+  belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
   has_many :field_values, dependent: :destroy
 
