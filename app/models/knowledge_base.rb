@@ -39,7 +39,6 @@
 #  parent_id           :integer          default(0), not null
 #  pool_repository_id  :bigint(8)
 #  root_id             :integer
-#  setting_template_id :integer
 #  team_id             :integer          default(0), not null
 #  template_id         :integer
 #

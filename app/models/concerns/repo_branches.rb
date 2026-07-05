@@ -55,7 +55,6 @@ module RepoBranches
   end
 
   def after_update_default_branch
-    repo_info.update_code_of_conduct_path
 
     set_contributors_count
     update_lang_stats

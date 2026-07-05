@@ -36,7 +36,6 @@
 #  parent_id           :integer          default(0), not null
 #  pool_repository_id  :bigint(8)
 #  root_id             :integer
-#  setting_template_id :integer
 #  team_id             :integer          default(0), not null
 #  template_id         :integer
 #
@@ -104,8 +103,6 @@ class Repo < ActiveRecord::Base
                   2 ** 5  => :wiki_enabled,
                   2 ** 6  => :ticket_enabled,
                   2 ** 7  => :template_enabled,
-                  2 ** 8  => :team_template_enabled,
-                  2 ** 9  => :repo_template_enabled,
                   2 ** 10 => :comment_enabled,
                   2 ** 11 => :send_email_enabled,
                   2 ** 12 => :hook_enabled,
