@@ -5,7 +5,7 @@
 # Table name: repos(Repositories)
 #
 #  id                 :integer          not null, primary key
-#  bits               :integer          default(161123455), not null
+#  bits               :integer          default(3199), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
@@ -99,25 +99,11 @@ class Repo < ActiveRecord::Base
                   2 ** 5  => :wiki_enabled,
                   2 ** 6  => :ticket_enabled,
                   2 ** 7  => :template_enabled,
-                  2 ** 10 => :comment_enabled,
-                  2 ** 11 => :send_email_enabled,
-                  2 ** 12 => :hook_enabled,
-                  2 ** 13 => :forbid_force_push,
-                  2 ** 14 => :forbid_force_sync,
-                  2 ** 15 => :branch_auth_enabled,
-                  2 ** 16 => :readonly_enabled,
-                  2 ** 17 => :git_hook_enabled,
-                  2 ** 18 => :forbid_md_toc,
-                  2 ** 19 => :whitelist_enabled,
-                  2 ** 20 => :web_edit_enabled,
-                  2 ** 21 => :open_apply_enabled,
-                  2 ** 22 => :pr_review_check_enabled,
-                  2 ** 23 => :pr_close_ticket_enabled,
-                  2 ** 24 => :pipeline_enabled,
-                  2 ** 25 => :security_scan_enabled,
-                  2 ** 26 => :size_limit_enabled,
-                  2 ** 27 => :tag_rule_enabled,
-                  2 ** 28 => :ticket_close_comment_enabled
+                  2 ** 8  => :forbid_force_push,
+                  2 ** 9  => :readonly_enabled,
+                  2 ** 10 => :web_edit_enabled,
+                  2 ** 11 => :pr_close_ticket_enabled,
+                  2 ** 12 => :ticket_close_comment_enabled
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
