@@ -7,7 +7,7 @@ module Tickets
     end
 
     def call
-      ticket = @repo.tickets.new(@ticket_params)
+      ticket = @repo.issues.new(@ticket_params)
       ticket.author = @current_user
       ticket.updated_by = @current_user
 

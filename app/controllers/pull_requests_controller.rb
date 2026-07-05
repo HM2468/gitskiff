@@ -39,7 +39,7 @@ class PullRequestsController < ApplicationController
     end
 
     @repository = @repo.repository
-    @repo_open_tickets_count       = @repo.tickets.not_finished.count
+    @repo_open_tickets_count       = @repo.issues.not_finished.count
     @repo_open_pull_requests_count = @repo.pull_requests.opened.count
 
     self.class.layout 'repo'

@@ -21,7 +21,7 @@ module Network
 
     def collect_notes
       h = Hash.new(0)
-      @repo.notes.where('noteable_type = ?', 'Commit').group('notes.commit_id').select('notes.commit_id, count(notes.id) as note_count').each do |item|
+      Note.where(repo_id: @repo.id, noteable_type: 'Commit').group('notes.commit_id').select('notes.commit_id, count(notes.id) as note_count').each do |item|
         h[item['commit_id']] = item['note_count']
       end
       h

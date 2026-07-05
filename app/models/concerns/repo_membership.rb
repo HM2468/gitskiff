@@ -66,8 +66,8 @@ module RepoMembership
     self.namespace_id == team.id
   end
 
-  def can_link_tickets(current_user)
-    self.in_team? && namespace.has_member?(current_user) ? namespace.tickets.where(repo_id: [ 0, self.id ]) : self.tickets
+  def can_link_issues(current_user)
+    in_team? && namespace.has_member?(current_user) ? namespace.tickets.where(repo_id: [ 0, id ]) : issues
   end
 
   def resource
@@ -75,8 +75,8 @@ module RepoMembership
     [ 'User', creator_id ]
   end
 
-  def ticket_close_comment(current_user)
-    (!in_team? || !namespace.has_member?(current_user)) && !self.ticket_close_comment_enabled?
+  def issue_close_comment(current_user)
+    (!in_team? || !namespace.has_member?(current_user)) && !issue_close_comment_enabled?
   end
 
   def is_team_open_repo?(user)
@@ -85,13 +85,13 @@ module RepoMembership
   end
 
   module ClassMethods
-    def ticket_authors_by_repos(repo_ids)
+    def issue_authors_by_repos(repo_ids)
       User.joins(:tickets)
           .where(tickets: { repo_id: repo_ids })
           .group('users.id')
     end
 
-    def ticket_assignees_by_repos(repo_ids)
+    def issue_assignees_by_repos(repo_ids)
       User.joins(:assigned_tickets)
           .where(tickets: { repo_id: repo_ids })
           .group('users.id')

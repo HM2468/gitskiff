@@ -45,7 +45,7 @@ module PullRequestTickets
         ent.tickets.with_public.where(tickets: { ident: new_idents.uniq })
       end
               else
-      repo.tickets.where(ident: new_idents.uniq)
+      repo.issues.where(ident: new_idents.uniq)
               end
 
     new_ids = tickets.pluck(:id)

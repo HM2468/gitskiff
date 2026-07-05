@@ -140,7 +140,7 @@ class Statistics::ContributionJob < ApplicationJob
         team = repo.team
         tickets = team.tickets.where(ident: value)
       else
-        tickets = repo.tickets.where(ident: value)
+        tickets = repo.issues.where(ident: value)
       end
 
       tickets.each do |ticket|

@@ -9,7 +9,7 @@ module CommitLinkTicket
         idents.concat(ticket_idents) if ticket_idents.present?
       end
     end
-    ids = self.target_repo.tickets.where(ident: idents.uniq).ids if idents.present?
+    ids = self.target_repo.issues.where(ident: idents.uniq).ids if idents.present?
     ids.presence || []
   end
 end

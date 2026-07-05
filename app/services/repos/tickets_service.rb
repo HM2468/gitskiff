@@ -9,7 +9,7 @@ class Repos::TicketsService < Service::Base
 
   def create
     check_ticket_params
-    ticket = repo.tickets.create!(params[:ticket])
+    ticket = repo.issues.create!(params[:ticket])
     { status: 1, ticket: }
   rescue => e
     Gitskiff::AppLogger.info "Repos::TicketsService create error === #{e.message}"

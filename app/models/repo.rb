@@ -97,13 +97,13 @@ class Repo < ActiveRecord::Base
                   2 ** 3  => :fork_enabled,
                   2 ** 4  => :pr_enabled,
                   2 ** 5  => :wiki_enabled,
-                  2 ** 6  => :ticket_enabled,
+                  2 ** 6  => :issue_enabled,
                   2 ** 7  => :template_enabled,
                   2 ** 8  => :forbid_force_push,
                   2 ** 9  => :readonly_enabled,
                   2 ** 10 => :web_edit_enabled,
-                  2 ** 11 => :pr_close_ticket_enabled,
-                  2 ** 12 => :ticket_close_comment_enabled
+                  2 ** 11 => :pr_close_issue_enabled,
+                  2 ** 12 => :issue_close_comment_enabled
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
@@ -130,8 +130,7 @@ class Repo < ActiveRecord::Base
   has_many :user_statistics, dependent: :destroy
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
-  has_many :tickets
-  has_many :notes, dependent: :destroy
+  has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
   has_many :really_protected_branches, -> { really_protected }, class_name: :Branch
   has_many :users, -> { distinct }, through: :team_members, source: :user, class_name: 'User'
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
@@ -295,7 +294,7 @@ class Repo < ActiveRecord::Base
     end
 
     def active
-      joins(:tickets, :notes, :pull_requests).order('tickets.created_at, notes.created_at, pull_requests.created_at DESC')
+      joins(:issues, :pull_requests).order('tickets.created_at, pull_requests.created_at DESC')
     end
 
     def search(query)
@@ -421,8 +420,8 @@ class Repo < ActiveRecord::Base
     PullRequest.find_by_repo_id!(id, iid)
   end
 
-  def ticket_with_ident_or_iid_or_id(identifier)
-    Ticket.find_by_ident_or_iid_or_id(id, identifier)
+  def issue_with_ident_or_iid_or_id(identifier)
+    RepoIssue.find_by_ident_or_iid_or_id(id, identifier)
   end
 
   def can_add_attach?
@@ -433,18 +432,18 @@ class Repo < ActiveRecord::Base
     repo_category_tags.present?
   end
 
-  def ticket_authors(result_type = nil, state = nil)
-    ticket_authors = User.joins(:tickets).where(tickets: { repo_id: id })
-    ticket_authors = ticket_authors.where(tickets: { state_id: Ticket::STATE_INT[state.to_s] }) if state.present?
-    ticket_authors = ticket_authors.active.group('users.id')
-    result_type == :count ? ticket_authors.size.size : ticket_authors
+  def issue_authors(result_type = nil, state = nil)
+    issue_authors = User.joins(:tickets).where(tickets: { repo_id: id })
+    issue_authors = issue_authors.joins(tickets: :ticket_state).where(ticket_states: { category: state }) if state.present?
+    issue_authors = issue_authors.active.group('users.id')
+    result_type == :count ? issue_authors.size.size : issue_authors
   end
 
-  def ticket_assignees(result_type = nil, state = nil)
-    ticket_assignees = User.joins(:assigned_tickets).where(tickets: { repo_id: id })
-    ticket_assignees = ticket_assignees.where(tickets: { state_id: Ticket::STATE_INT[state.to_s] }) if state.present?
-    ticket_assignees = ticket_assignees.active.group('users.id')
-    result_type == :count ? ticket_assignees.size.size : ticket_assignees
+  def issue_assignees(result_type = nil, state = nil)
+    issue_assignees = User.joins(:assigned_tickets).where(tickets: { repo_id: id })
+    issue_assignees = issue_assignees.joins(assigned_tickets: :ticket_state).where(ticket_states: { category: state }) if state.present?
+    issue_assignees = issue_assignees.active.group('users.id')
+    result_type == :count ? issue_assignees.size.size : issue_assignees
   end
 
   def blockable_pulls(current_pull_request, search = nil)
@@ -459,10 +458,6 @@ class Repo < ActiveRecord::Base
     params[:status] = 'opened'
     service = Gitskiff::FilterService.new(pull_requests, params, 'pull_request')
     service.call
-  end
-
-  def build_commit_note(commit)
-    notes.new(commit_id: commit.id, noteable_type: 'Commit')
   end
 
   def releases_tag
@@ -502,8 +497,8 @@ class Repo < ActiveRecord::Base
 
   def items_for(entity)
     case entity
-    when 'ticket' then
-      tickets
+    when 'issue' then
+      issues
     when 'pull_request' then
       pull_requests
     end

@@ -43,7 +43,7 @@ module Repos
       end
 
       def handle_repo_relations(repo, old_team_id = nil)
-        handle_ticket_relations(repo, old_team_id)
+        handle_issue_relations(repo, old_team_id)
         handle_member_relations(repo) if old_team_id.present? && repo.in_team?
         cleanup_readonly_if_needed(repo, old_team_id)
       end
@@ -59,17 +59,17 @@ module Repos
         end
       end
 
-      def grafting_tickets_tree(repo, new_team = nil)
-        tickets = repo.tickets.includes(:ticket_type, :ticket_states)
+      def grafting_issues_tree(repo, new_team = nil)
+        issues = repo.issues.includes(:ticket_type, :ticket_states)
 
         if new_team.present?
-          Repos::Ticket::StateService.new(new_team).transfer_to_team(tickets)
+          Repos::Ticket::StateService.new(new_team).transfer_to_team(issues)
         else
-          Repos::Ticket::StateService.new(nil).transfer_out_team(tickets)
+          Repos::Ticket::StateService.new(nil).transfer_out_team(issues)
         end
 
-        tree = Teams::Ticket::TreeService.new(tickets.where(root_id: 0).first) if tickets.where(root_id: 0).any?
-        tree&.transfer_out_team(tickets.pluck(:id), new_team)
+        tree = Teams::Ticket::TreeService.new(issues.where(root_id: 0).first) if issues.where(root_id: 0).any?
+        tree&.transfer_out_team(issues.pluck(:id), new_team)
       end
 
       private
@@ -93,7 +93,7 @@ module Repos
         end
       end
 
-      def handle_ticket_relations(repo, old_team_id)
+      def handle_issue_relations(repo, old_team_id)
         # implemented in downstream service
       end
 

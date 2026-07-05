@@ -19,8 +19,8 @@ module ScopeConcerns
         end
       end
 
-      def resolve_repo_tickets(repo)
-        tickets = repo.tickets
+      def resolve_repo_issues(repo)
+        tickets = repo.issues
         return tickets if repo.visibility_public? || (member_role && member_role.global_read_ticket?)
         return ::Ticket.none unless member_role && member_role.read_ticket?
         tickets

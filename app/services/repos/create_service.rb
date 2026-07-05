@@ -206,7 +206,7 @@ module Repos
       @actions = []
       add_readme
       add_ignore
-      add_ticket_template
+      add_issue_template
       add_pull_request_template
       add_education_example
       return if @actions.blank?
@@ -273,10 +273,10 @@ module Repos
       end
     end
 
-    def add_ticket_template
-      return unless params[:ticket_template].to_i == 1
+    def add_issue_template
+      return unless params[:issue_template].to_i == 1
 
-      path = "TICKET_TEMPLATE.#{params[:getlocal]}.md"
+      path = "ISSUE_TEMPLATE.#{params[:getlocal]}.md"
       File.open(Rails.root.join('.gitskiff', path)) do |f|
         @actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
       end

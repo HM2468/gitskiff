@@ -49,13 +49,13 @@ module Tickets
       filter(tickets, team)
     end
 
-    def repo_tickets(repo, destination = 'community')
+    def repo_issues(repo, destination = 'community')
       team = repo.team
       if !repo.visibility_public? && team.present? && current_user.present? && can?(current_user, :access, team)
-        tickets = TeamPolicy::Scope.new(current_user, team).resolve_repo_tickets(repo)
+        tickets = TeamPolicy::Scope.new(current_user, team).resolve_repo_issues(repo)
         filter(tickets, repo, destination)
       elsif can?(current_user, :read_ticket, repo)
-        filter(repo.tickets, repo, destination)
+        filter(repo.issues, repo, destination)
       else
         ::Ticket.none
       end

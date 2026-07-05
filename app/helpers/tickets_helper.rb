@@ -263,7 +263,7 @@ module TicketsHelper
     count = Rails.cache.hget(hash_key, key)
     return count if count.present?
 
-    count = ::Tickets::ListService.new(user, tmp_params).repo_tickets(@repo).count
+    count = ::Tickets::ListService.new(user, tmp_params).repo_issues(@repo).count
     Rails.cache.hset(hash_key, key, count)
     Rails.cache.expireat(hash_key, (Time.now + CACHE_VALID_TIME.day).to_i)
     count

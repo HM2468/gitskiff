@@ -103,16 +103,16 @@ def contributing
     entry.name if entry
   end
 
-  def ticket_template
-    @raw.get_blob(filename_regs('ticket_template')) rescue nil
+  def issue_template
+    @raw.get_blob(filename_regs('issue_template')) rescue nil
   end
 
   def pull_request_template
     @raw.get_blob(filename_regs('pull_request_template')) rescue nil
   end
 
-  def ticket_guidelines
-    @raw.get_blob(filename_regs('ticket_guidelines')) rescue nil
+  def issue_guidelines
+    @raw.get_blob(filename_regs('issue_guidelines')) rescue nil
   end
 
   def pom_xml

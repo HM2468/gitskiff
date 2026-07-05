@@ -99,8 +99,7 @@ module Repos
         snapshot = {
           review_strategy: review_rule.strategy,
           review_score:    review_rule.score? ? review_rule.review_condition : 0,
-          pr_assign_num:   review_rule.num?   ? review_rule.review_condition : 0,
-
+          pr_assign_num:   review_rule.num?   ? review_rule.review_condition : 0
         }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
@@ -120,7 +119,7 @@ module Repos
         ids         = pull_request.commit_link_ticket_ids(commit_msgs)
 
         if params[:cared_tickets].present?
-          scope      = repo.team.present? ? repo.team.tickets : repo.tickets
+          scope      = repo.team.present? ? repo.team.tickets : repo.issues
           ticket_ids = scope.where(id: params[:cared_tickets].to_s.split(',')).pluck(:id)
           ids.concat(ticket_ids)
         end

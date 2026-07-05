@@ -11,7 +11,7 @@
     </li>
 
     <%# Issues / Tickets %>
-    <% if @repo.ticket_enabled? %>
+    <% if @repo.issue_enabled? %>
       <li>
         <a href="#" class="<%= repo_nav_tab_class(:issues) %>">
           <%= remix_icon(:issue) %>

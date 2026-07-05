@@ -1,11 +1,11 @@
 module RepoCounterCache
   extend ActiveSupport::Concern
 
-  OPENED_TICKETS_KEY = 'opened_tickets'
+  OPENED_ISSUES_KEY = 'opened_issues'
 
-  def opened_tickets_count_with_cache
-    Rails.cache.fetch(count_cache_key(OPENED_TICKETS_KEY), expires_in: 1.days) do
-      self.tickets.opened.count(:id)
+  def opened_issues_count_with_cache
+    Rails.cache.fetch(count_cache_key(OPENED_ISSUES_KEY), expires_in: 1.days) do
+      issues.opened.count(:id)
     end
   end
 

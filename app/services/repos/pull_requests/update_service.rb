@@ -128,7 +128,7 @@ module Repos
         ticket_ids = params[:related_ticket_id].to_s.split(',')
         return if ticket_ids.blank?
 
-        scope = repo.team.present? ? repo.team.tickets : repo.tickets
+        scope = repo.team.present? ? repo.team.tickets : repo.issues
         scope.where(id: ticket_ids).pluck(:id).each do |ticket_id|
           TicketLink.find_or_create_by(
             ticket_id:   pull_request.id,
