@@ -8,7 +8,7 @@ A Git hosting platform deeply customized from an early open-source GitLab base, 
 
 ## Stack
 
-| | |
+| Item | Specification |
 |---|---|
 | Language | Ruby **4.0.2** (RVM) |
 | Framework | Rails **8.1.3** |
