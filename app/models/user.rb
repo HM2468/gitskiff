@@ -5,11 +5,8 @@
 # Table name: users(Users)
 #
 #  id                     :integer          not null, primary key
-#  activate_code          :string(100)
 #  admin                  :boolean          default(FALSE), not null
-#  authen_way             :string           default("database"), not null
 #  authentication_token   :string(64)
-#  authentication_type    :integer          default("not_limit")
 #  avatar                 :string
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string(64)
@@ -19,32 +16,24 @@
 #  email                  :string
 #  encrypted_password     :string(80)
 #  failed_attempts        :integer          default(0)
-#  forced_out             :boolean          default(FALSE)
-#  is_changed_username    :boolean          default(TRUE)
 #  last_sign_in_at        :datetime
 #  last_sign_in_ip        :string
 #  locked_at              :datetime
 #  name                   :string
 #  need_change_password   :boolean          default(FALSE), not null
-#  oauth2_token           :string(100)
 #  private_count          :integer          default(1000)
-#  provider               :string(30)
 #  public_info            :integer          default(6), not null
 #  remember_created_at    :datetime
 #  repos_limit            :integer          default(1000)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string(64)
 #  role                   :integer          default(0)
-#  score                  :integer          default(0)
-#  session_token          :string
 #  sign_in_count          :integer          default(0)
 #  state                  :string(20)
 #  unconfirmed_email      :string
 #  username               :string
 #  created_at             :datetime
 #  updated_at             :datetime
-#  default_team_id        :integer          default(0)
-#  domain_id              :integer          default(1)
 #
 # Indexes
 #
@@ -58,7 +47,6 @@
 #  idx_users_username              (username)
 #  uq_users_confirmation_token     (confirmation_token) UNIQUE
 #  uq_users_email                  (email) UNIQUE
-#  uq_users_provider               (provider) UNIQUE
 #  uq_users_reset_password_token   (reset_password_token) UNIQUE
 #
 
@@ -78,7 +66,6 @@ class User < ActiveRecord::Base
   # Virtual attribute for authenticating by either username or email
   attr_accessor :login, :access, :login_ip, :account, :login_type, :account_captcha, :verification_code
 
-  enum :authentication_type, { not_limit: 1, hold_id_card: 2, alipay_face: 3 }
 
   has_one :namespace, -> { where('type IS NULL') }, foreign_key: :owner_id, class_name: 'Namespace'
 
@@ -201,7 +188,7 @@ class User < ActiveRecord::Base
   scope :alive,          -> { where(state: %w[active blocked]) }
 
   def as_json(options = nil)
-    super(options).except('authentication_token', 'oauth2_token', 'admin')
+    super(options).except('authentication_token', 'admin')
   end
 
   class << self
@@ -251,10 +238,6 @@ class User < ActiveRecord::Base
       end
 
       candidate[0..34].gsub(/[^a-zA-Z0-9_\-.]/, '_')
-    end
-
-    def bound_oauth?(provider, account)
-      find_by_oauth(provider, account).present?
     end
 
     # @return [Hash] maps email/username/id strings to User records
@@ -716,9 +699,6 @@ class User < ActiveRecord::Base
     update_column(:current_sign_in_at, Time.now) if current_sign_in_at.to_i < Time.now.beginning_of_day.to_i
   end
 
-  def reset_forced_out
-    update_attribute(:forced_out, false)
-  end
 
   def remote_fetch_queue
     @remote_fetch_queue ||= Rails.cache.get(fetch_queue_key(:remote)).to_i
@@ -781,7 +761,7 @@ class User < ActiveRecord::Base
     update!({
       password:              Settings.gitskiff.default_password,
       password_confirmation: Settings.gitskiff.default_password,
-      need_change_password:  is_database? && true
+      need_change_password: true
     })
   end
 

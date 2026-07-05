@@ -76,7 +76,7 @@ module RepoMembership
   end
 
   def ticket_close_comment(current_user)
-    (!in_team? || !namespace.has_member?(current_user)) && !self.ticket_comment
+    (!in_team? || !namespace.has_member?(current_user)) && !self.ticket_close_comment_enabled?
   end
 
   def is_team_open_repo?(user)

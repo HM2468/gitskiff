@@ -7,40 +7,36 @@
 #
 # Table name: repos(Repositories)
 #
-#  id                  :integer          not null, primary key
-#  bits                :integer          default(161123455), not null
-#  come_from           :string
-#  default_branch      :string
-#  description         :text
-#  disk_path           :string(540)
-#  forks_count         :integer          default(0)
-#  homepage            :string
-#  import_url          :string           default("")
-#  lang_stats          :text
-#  last_activity_at    :datetime
-#  last_push_at        :datetime
-#  level               :integer          default(0)
-#  name                :string
-#  name_new            :string
-#  origin_url          :string
-#  path                :string
-#  path_new            :string
-#  status              :string
-#  storages            :string
-#  ticket_comment      :boolean          default(FALSE)
-#  type                :string(64)
-#  visibility          :string(16)       default("public"), not null
-#  created_at          :datetime
-#  updated_at          :datetime
-#  creator_id          :integer
-#  domain_id           :integer          default(1)
-#  lang_id             :integer          default(0)
-#  namespace_id        :integer
-#  parent_id           :integer          default(0), not null
-#  pool_repository_id  :bigint(8)
-#  root_id             :integer
-#  team_id             :integer          default(0), not null
-#  template_id         :integer
+#  id                 :integer          not null, primary key
+#  bits               :integer          default(161123455), not null
+#  come_from          :string
+#  default_branch     :string
+#  description        :text
+#  disk_path          :string(540)
+#  forks_count        :integer          default(0)
+#  homepage           :string
+#  import_url         :string           default("")
+#  lang_stats         :text
+#  last_activity_at   :datetime
+#  last_push_at       :datetime
+#  name               :string
+#  name_new           :string
+#  path               :string
+#  path_new           :string
+#  status             :string
+#  storages           :string
+#  type               :string(64)
+#  visibility         :string(16)       default("public"), not null
+#  created_at         :datetime
+#  updated_at         :datetime
+#  creator_id         :integer
+#  lang_id            :integer          default(0)
+#  namespace_id       :integer
+#  parent_id          :integer          default(0), not null
+#  pool_repository_id :bigint(8)
+#  root_id            :integer
+#  team_id            :integer          default(0), not null
+#  template_id        :integer
 #
 # Indexes
 #
