@@ -1,6 +1,6 @@
 # Gitskiff
 
-A Git hosting platform deeply customized from an early open-source GitLab base, providing repository management, ticket tracking, pull requests, team management, CI/CD and full DevOps functionality.
+A Git hosting platform deeply customized from an early open-source GitLab base, providing repository management, ticket tracking, pull requests, team management, knowledge base and full DevOps functionality.
 
 **Version**: 5.3.3
 
