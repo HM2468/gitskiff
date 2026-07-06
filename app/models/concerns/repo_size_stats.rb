@@ -5,14 +5,6 @@ module RepoSizeStats
     "count_repo_size_key_#{id}"
   end
 
-  def commit_size_key
-    "count_commit_size_key_#{id}"
-  end
-
-  def files_count_key
-    "count_files_key_#{id}"
-  end
-
   def repo_lang_stats_key
     "repo_lang_stats_key_#{id}"
   end
@@ -29,31 +21,6 @@ module RepoSizeStats
 
   def repo_size_without_recount
     repo_info.repo_size rescue 0
-  end
-
-  def commits_count
-    repo_info.commits_count rescue 0
-  end
-
-  def files_count
-    repo_info.files_count rescue 0
-  end
-
-  def update_commits_count
-    Rails.cache.fetch(commit_size_key, expires_in: 7.days) do
-      Repo::StatsJob.perform_later('commits_count', id)
-    end
-  end
-
-  def update_files_count
-    Rails.cache.fetch(files_count_key, expires_in: 7.days) do
-      Repo::StatsJob.perform_later('files_count', id)
-    end
-  end
-
-  def set_contributors_count
-    count = repository.contributors.count
-    repo_info.update_column(:contributors_count, count)
   end
 
   def update_lang_stats

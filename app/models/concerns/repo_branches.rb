@@ -55,14 +55,10 @@ module RepoBranches
   end
 
   def after_update_default_branch
-
-    set_contributors_count
     update_lang_stats
     repository.copy_gitattributes(stored_default_branch)
     repository.expire_branches_cache
     save_readme
-    update_files_count
-    update_commits_count
   end
 
   def default_protection_rule

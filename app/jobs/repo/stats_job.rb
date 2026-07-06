@@ -10,7 +10,7 @@ class Repo::StatsJob < ApplicationJob
 
   private
 
-  def count_repo_size(repo_id, del_or_trans = nil)
+  def count_repo_size(repo_id)
     return unless repo = Repo.find_by(id: repo_id)
 
     count_repo_size_sync(repo)
@@ -23,28 +23,7 @@ class Repo::StatsJob < ApplicationJob
     repo.space_limit_m
   end
 
-  def commits_count(repo_id, del_or_trans = nil)
-    return unless repo = Repo.find_by(id: repo_id)
-
-    commit_count = repo.repository.commit_count
-    repo_info = RepoInfo.find_or_create_by(repo_id:)
-    repo_info.update_attribute(:commits_count, commit_count)
-    commit_count
-  rescue
-    0
-  end
-
-  def files_count(repo_id, del_or_trans = nil)
-    return unless repo = Repo.find_by(id: repo_id)
-
-    files_count = repo.repository.stats.files_count
-    repo_info = RepoInfo.find_or_create_by(repo_id:)
-    repo_info.update_attribute(:files_count, files_count)
-  rescue
-    0
-  end
-
-  def lang_stats(repo_id, del_or_trans = nil)
+  def lang_stats(repo_id)
     return unless repo = Repo.find_by(id: repo_id)
 
     languages_with_color = repo.repository.languages_with_color

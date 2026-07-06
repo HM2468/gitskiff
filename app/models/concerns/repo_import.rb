@@ -129,15 +129,12 @@ module RepoImport
 
     update_default_branch
     update_lang_stats
-    set_contributors_count
     repository.expire_cache
     repository.expire_tags_cache
     repository.expire_branches_cache
     repository.expire_exists_cache
     repository.copy_gitattributes(get_default_branch)
     save_readme
-    update_files_count
-    update_commits_count
     async_update_size
     set_forbid_force_push
   end
