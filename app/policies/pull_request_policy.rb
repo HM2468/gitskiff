@@ -11,9 +11,6 @@ class PullRequestPolicy < ApplicationPolicy
 
   def read!
     if @repo.present?
-      if @repo.pr_visible_to_master? && @pull_request.opened?
-        return false if !update!
-      end
       RepoPolicy.new(@user, @repo).read_pull_request!
     else
       false
@@ -24,15 +21,6 @@ class PullRequestPolicy < ApplicationPolicy
 
   def create_note!
     return false if user.blank? || @repo.blank?
-    if @repo.pr_visible_to_master? && @pull_request.opened?
-      team = @repo.team
-      if team.present?
-        return false if !update! && !TeamPolicy.new(@user, team).read_pull_request!
-      else
-        return false if !update!
-      end
-    end
-
     RepoPolicy.new(@user, @repo).read_pull_request!
   end
 

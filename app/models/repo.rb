@@ -292,9 +292,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def pr_visible_to_master?
-    !repo_info.pr_master_only.zero?
-  end
 
   def wiki_count
     return 0 unless wiki = wiki_space&.wiki
