@@ -23,9 +23,11 @@
 #  path               :string
 #  path_new           :string
 #  pr_merge_option    :string           default("merge"), not null
+#  repo_size          :integer          default(0), not null
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null
+#  webhook_count      :integer          default(0), not null
 #  created_at         :datetime
 #  updated_at         :datetime
 #  creator_id         :integer
@@ -144,7 +146,6 @@ class Repo < ActiveRecord::Base
   has_many :gpg_signatures, dependent: :delete_all
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
-  has_one :repo_info, dependent: :destroy, class_name: 'RepoInfo'
   has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy
@@ -162,7 +163,6 @@ class Repo < ActiveRecord::Base
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
-  delegate :webhooks_count, to: :repo_info, allow_nil: true
 
   # Validations
   validates :creator, presence: true

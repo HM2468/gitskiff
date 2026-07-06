@@ -10,7 +10,7 @@ module RepoGitGc
   end
 
   def git_gc_lock
-    size = repo_info.repo_size.to_i
+    size = repo_size.to_i
     created_at = Time.now
     finish_at = created_at + [ size * 0.25, 30 ].max
     redis_cratos.set(git_gc_key, "#{created_at.iso8601},#{finish_at.iso8601}", ex: GitalyClient.max_timeout, nx: true)

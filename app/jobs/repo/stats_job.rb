@@ -18,8 +18,7 @@ class Repo::StatsJob < ApplicationJob
 
   def count_repo_size_sync(repo)
     size = repo.repository.size
-    repo_info = RepoInfo.find_or_create_by(repo_id: repo.id)
-    repo_info.update_attribute(:repo_size, size)
+    repo.update_column(:repo_size, size)
     repo.space_limit_m
   end
 

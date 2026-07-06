@@ -9,18 +9,8 @@ module RepoSizeStats
     "repo_lang_stats_key_#{id}"
   end
 
-  def repo_size
-    size = repo_info.repo_size rescue 0.1
-
-    Rails.cache.fetch(count_repo_size_key, expires_in: 7.days) do
-      Repo::StatsJob.perform_later('count_repo_size', id)
-    end
-
-    size
-  end
-
   def repo_size_without_recount
-    repo_info.repo_size rescue 0
+    repo_size
   end
 
   def update_lang_stats
@@ -32,12 +22,7 @@ module RepoSizeStats
   end
 
   def async_update_size
-    raw_repo_size_refresh
-  end
-
-  def raw_repo_size_refresh
-    Rails.cache.delete(count_repo_size_key)
-    repo_size
+    Repo::StatsJob.perform_later('count_repo_size', id)
   end
 
   def metrics_score

@@ -26,9 +26,11 @@
 #  path               :string
 #  path_new           :string
 #  pr_merge_option    :string           default("merge"), not null
+#  repo_size          :integer          default(0), not null
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null
+#  webhook_count      :integer          default(0), not null
 #  created_at         :datetime
 #  updated_at         :datetime
 #  creator_id         :integer
