@@ -902,6 +902,22 @@ en:
         pull_requests_hint: Enable pull requests for this repository.
         wiki: Wiki
         wiki_hint: Enable the wiki for this repository.
+        merge: Merge Commits
+        merge_hint: Allow merge commits when merging pull requests.
+        squash: Squash Merging
+        squash_hint: Allow squashing commits when merging pull requests.
+        rebase: Rebase Merging
+        rebase_hint: Allow rebase merging when merging pull requests.
+        template: Repository Template
+        template_hint: Allow this repository to be used as a template.
+        readonly: Readonly Files
+        readonly_hint: Allow specific files in this repository to be marked as read-only.
+        web_edit: Web Editor
+        web_edit_hint: Allow editing files directly in the browser.
+        pr_close_issue: Auto-close Issues via PR
+        pr_close_issue_hint: Automatically close linked issues when a pull request is merged.
+        forbid_force_push: Forbid Force Push
+        forbid_force_push_hint: Reject force pushes to all branches in this repository.
         save: Save
         save_success: Feature settings saved successfully.
       danger:

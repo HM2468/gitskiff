@@ -84,6 +84,11 @@ class RepoSettingsController < RepoResourceController
   end
 
   def features_params
-    params.require(:repo).permit(:fork_enabled, :issue_enabled, :pr_enabled, :wiki_enabled)
+    params.require(:repo).permit(
+      :fork_enabled, :issue_enabled, :pr_enabled, :wiki_enabled,
+      :merge_enabled, :squash_enabled, :rebase_enabled,
+      :template_enabled, :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
+      :forbid_force_push
+    )
   end
 end

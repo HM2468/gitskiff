@@ -18,10 +18,18 @@
            data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:owner], params[:repo_path]) %>">
 
         <% [
-          { field: :fork_enabled,           label: t('repos.settings.features.fork'),          hint: t('repos.settings.features.fork_hint') },
-          { field: :issue_enabled,           label: t('repos.settings.features.issue'),         hint: t('repos.settings.features.issue_hint') },
-          { field: :pr_enabled,             label: t('repos.settings.features.pull_requests'), hint: t('repos.settings.features.pull_requests_hint') },
-          { field: :wiki_enabled,           label: t('repos.settings.features.wiki'),          hint: t('repos.settings.features.wiki_hint') },
+          { field: :fork_enabled,         label: t('repos.settings.features.fork'),             hint: t('repos.settings.features.fork_hint') },
+          { field: :issue_enabled,         label: t('repos.settings.features.issue'),            hint: t('repos.settings.features.issue_hint') },
+          { field: :pr_enabled,            label: t('repos.settings.features.pull_requests'),    hint: t('repos.settings.features.pull_requests_hint') },
+          { field: :wiki_enabled,          label: t('repos.settings.features.wiki'),             hint: t('repos.settings.features.wiki_hint') },
+          { field: :merge_enabled,         label: t('repos.settings.features.merge'),            hint: t('repos.settings.features.merge_hint') },
+          { field: :squash_enabled,        label: t('repos.settings.features.squash'),           hint: t('repos.settings.features.squash_hint') },
+          { field: :rebase_enabled,        label: t('repos.settings.features.rebase'),           hint: t('repos.settings.features.rebase_hint') },
+          { field: :template_enabled,      label: t('repos.settings.features.template'),         hint: t('repos.settings.features.template_hint') },
+          { field: :readonly_enabled,      label: t('repos.settings.features.readonly'),         hint: t('repos.settings.features.readonly_hint') },
+          { field: :web_edit_enabled,      label: t('repos.settings.features.web_edit'),         hint: t('repos.settings.features.web_edit_hint') },
+          { field: :pr_close_issue_enabled, label: t('repos.settings.features.pr_close_issue'),  hint: t('repos.settings.features.pr_close_issue_hint') },
+          { field: :forbid_force_push,     label: t('repos.settings.features.forbid_force_push'), hint: t('repos.settings.features.forbid_force_push_hint') },
         ].each do |item| %>
           <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg" data-feature-row>
             <div>

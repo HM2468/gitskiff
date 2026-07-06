@@ -134,7 +134,6 @@ class Repo < ActiveRecord::Base
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
   has_many :really_protected_branches, -> { really_protected }, class_name: :Branch
-  has_many :users, -> { distinct }, through: :team_members, source: :user, class_name: 'User'
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
@@ -465,16 +464,17 @@ class Repo < ActiveRecord::Base
   end
 
   def repo_delete_cache
-    keys = []
-    locale_list = I18n.available_locales
-    usernames = users.pluck(:username)
-    locale_list.each do |l|
-      usernames.each do |username|
-        keys << "views/user-community-sidebar-#{username}-#{l}"
-        keys << "views/user-community-sidebar-#{username}-#{l}-public"
+    usernames = team&.users&.pluck(:username) || []
+    return if usernames.empty?
+    keys = I18n.available_locales.flat_map do |l|
+      usernames.flat_map do |username|
+        [
+          "views/user-community-sidebar-#{username}-#{l}",
+          "views/user-community-sidebar-#{username}-#{l}-public"
+        ]
       end
     end
-    Rails.cache.delete_multi(Array(keys)) if keys.any?
+    Rails.cache.delete_multi(keys)
   end
 
   def repo_delete_raw_cache_file

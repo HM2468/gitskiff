@@ -903,6 +903,22 @@ zh-CN:
         pull_requests_hint: 启用该仓库的 Pull Request 功能。
         wiki: Wiki
         wiki_hint: 启用该仓库的 Wiki 功能。
+        merge: 合并提交
+        merge_hint: 允许合并 Pull Request 时使用 Merge Commit 方式。
+        squash: Squash 合并
+        squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
+        rebase: Rebase 合并
+        rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
+        template: 仓库模板
+        template_hint: 允许将该仓库作为模板使用。
+        readonly: 只读文件
+        readonly_hint: 允许将仓库中的特定文件标记为只读，禁止修改。
+        web_edit: 在线编辑
+        web_edit_hint: 允许直接在浏览器中编辑文件。
+        pr_close_issue: PR 自动关闭 Issue
+        pr_close_issue_hint: Pull Request 合并后自动关闭关联的 Issue。
+        forbid_force_push: 禁止强制推送
+        forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
         save: 保存
         save_success: 功能设置已保存。
       danger:
