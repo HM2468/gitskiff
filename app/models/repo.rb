@@ -219,18 +219,6 @@ class Repo < ActiveRecord::Base
       repos.order('CASE WHEN "repos".parent_id = 0 THEN 2 ELSE 3 END, "repos".name')
     end
 
-    def abandoned
-      where('repos.last_activity_at < ?', 6.months.ago)
-    end
-
-    def with_push
-      where('repos.last_push_at IS NOT NULL')
-    end
-
-    def active
-      joins(:issues, :pull_requests).order('tickets.created_at, pull_requests.created_at DESC')
-    end
-
     def search(query)
       query = query.downcase.strip
       if query.include?('/')
@@ -262,58 +250,9 @@ class Repo < ActiveRecord::Base
         end
       end
     end
-
-    def handle_http_response(result)
-      status = result[:status] ? 'success' : 'error'
-      request_args = result[:request_args]
-      Gitskiff::AppLogger.info("baidu_search_request, status: #{status}, payload: #{request_args[:payload]}, params: #{request_args[:headers][:params]}, response_body: #{result[:response].body}")
-      result[:response].body
-    end
-
-    def preload_data(repos, associations, options = {})
-      ::ActiveRecord::Associations::Preloader.new.preload(repos, associations)
-      repos
-    end
-
-    def get_total_count
-      _total_count_ = Rails.cache.get('_repo_total_count_')
-      if _total_count_.blank?
-        _total_count_ = self.cache_total_count(self.count)
-      end
-      _total_count_.to_i
-    end
-
-    def cache_total_count(_total_count_)
-      Rails.cache.write('_repo_total_count_', _total_count_, expires_in: 48.hours)
-      _total_count_
-    end
-
-    def incr_total_count
-      Rails.cache.increment('_repo_total_count_')
-    end
   end
 
   alias_method :to_param, :path_with_namespace
-
-  def rime_id
-    "R#{id}"
-  end
-
-  def sort_desc
-    self.description.to_s.truncate(350)
-  end
-
-  def public_state_name
-    visibility
-  end
-
-  def last_activity
-    last_event
-  end
-
-  def last_activity_date
-    last_activity_at || updated_at
-  end
 
   def sync_name_new
     self.name_new = name
@@ -338,75 +277,17 @@ class Repo < ActiveRecord::Base
     PullRequest.find_by_repo_iid(id, iid)
   end
 
-  def pull_request_with_iid!(iid)
-    PullRequest.find_by_repo_iid!(id, iid)
-  end
-
   def pull_request_with_id(iid)
     PullRequest.find_by_repo_id(id, iid)
-  end
-
-  def pull_request_with_id!(iid)
-    PullRequest.find_by_repo_id!(id, iid)
-  end
-
-  def issue_with_ident_or_iid_or_id(identifier)
-    RepoIssue.find_by_ident_or_iid_or_id(id, identifier)
   end
 
   def can_add_attach?
     in_team? || repo_category_tags.present?
   end
 
-  def special?
-    repo_category_tags.present?
-  end
-
-  def issue_authors(result_type = nil, state = nil)
-    issue_authors = User.joins(:tickets).where(tickets: { repo_id: id })
-    issue_authors = issue_authors.joins(tickets: :ticket_state).where(ticket_states: { category: state }) if state.present?
-    issue_authors = issue_authors.active.group('users.id')
-    result_type == :count ? issue_authors.size.size : issue_authors
-  end
-
-  def issue_assignees(result_type = nil, state = nil)
-    issue_assignees = User.joins(:assigned_tickets).where(tickets: { repo_id: id })
-    issue_assignees = issue_assignees.joins(assigned_tickets: :ticket_state).where(ticket_states: { category: state }) if state.present?
-    issue_assignees = issue_assignees.active.group('users.id')
-    result_type == :count ? issue_assignees.size.size : issue_assignees
-  end
-
-  def blockable_pulls(current_pull_request, search = nil)
-    params = {}
-    params[:search] = search if search.present?
-    exclude_pull_request_ids = self.pull_requests.joins(:pr_blocks).ids.uniq
-    if current_pull_request.present?
-      exclude_pull_request_ids = exclude_pull_request_ids + current_pull_request.ref_pull_requests.ids
-      exclude_pull_request_ids = exclude_pull_request_ids.push(current_pull_request.id)
-    end
-    pull_requests = self.pull_requests.where.not(id: exclude_pull_request_ids)
-    params[:status] = 'opened'
-    service = Gitskiff::FilterService.new(pull_requests, params, 'pull_request')
-    service.call
-  end
-
-  def releases_tag
-    self.releases.map(&:tag_version)
-  end
-
-  def find_release(tag_version)
-    self.releases.where(tag_version:)
-  end
-
   def releases_count
     @releases_count ||= Rails.cache.fetch([ self.id, '@count@', :releases ].join(':')) do
       self.releases.count
-    end
-  end
-
-  def latest_release_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_latest_release(id), Release, blank_data: nil) do
-      releases.recent.first&.id
     end
   end
 
@@ -425,15 +306,6 @@ class Repo < ActiveRecord::Base
     0
   end
 
-  def items_for(entity)
-    case entity
-    when 'issue' then
-      issues
-    when 'pull_request' then
-      pull_requests
-    end
-  end
-
   def send_move_instructions
     [ owner ].compact.each do |user|
       EventBus.publish(
@@ -445,24 +317,8 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def team_public?
-    visibility_public? || visibility_internal?
-  end
-
   def team_internal?
     visibility_internal? || visibility_private?
-  end
-
-  def language
-    nil
-  end
-
-  def keywords
-    if self.language
-      [ self.name, self.language.name ].join(',')
-    else
-      self.name
-    end
   end
 
   def public_validate
@@ -498,22 +354,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def assign_merge_strategies(params)
-    self.merge_enabled  = params[:merge_enabled]  if params.key?(:merge_enabled)
-    self.squash_enabled = params[:squash_enabled] if params.key?(:squash_enabled)
-    self.rebase_enabled = params[:rebase_enabled] if params.key?(:rebase_enabled)
-
-    repo_info.pr_merge_default_option = params[:default_merge_method] if params[:default_merge_method].present?
-
-    enabled_map = { 'merge' => merge_enabled, 'squash' => squash_enabled, 'rebase' => rebase_enabled }
-
-    errors.add(:base, 'At least one merge method must be enabled') if enabled_map.values.none?
-
-    if repo_info.pr_merge_default_option.present? && !enabled_map[repo_info.pr_merge_default_option]
-      errors.add(:base, ("'%{method}' is disabled and cannot be set as the default merge method" % { method: repo_info.pr_merge_default_option }))
-    end
-  end
-
   def ban_change_private?
     current_user = Gitskiff::SafeRequestStore.store[:current_user]
     return false if current_user&.super_admin?
@@ -533,9 +373,5 @@ class Repo < ActiveRecord::Base
   def fetch_branch_rules
     return root.fetch_branch_rules if root.present?
     branch_push_rules.exists? ? branch_push_rules.reload : []
-  end
-
-  def can_update_push_config?
-    parent.nil?
   end
 end

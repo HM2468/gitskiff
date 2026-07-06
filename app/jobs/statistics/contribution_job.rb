@@ -184,7 +184,7 @@ class Statistics::ContributionJob < ApplicationJob
   end
 
   def status
-    @status ||= repo.public_state_name
+    @status ||= repo.visibility
   end
 
   def code_line_statistic?

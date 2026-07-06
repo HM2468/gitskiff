@@ -44,7 +44,7 @@ class Contribution < ActiveRecord::Base
       date = event.created_at&.to_date.to_s
       contribution = self.find_or_initialize_by(user_id: event.author_id, date_time: date)
       contribution_raw = contribution.contribution
-      contribution_raw = "#{contribution_raw},pid:#{event.repo_id}:#{event.repo.public_state_name}:action:#{event.action}:#{event.target_type}:#{event.target_id}"
+      contribution_raw = "#{contribution_raw},pid:#{event.repo_id}:#{event.repo.visibility}:action:#{event.action}:#{event.target_type}:#{event.target_id}"
       contribution.update(contribution: contribution_raw) rescue nil
     end
   end

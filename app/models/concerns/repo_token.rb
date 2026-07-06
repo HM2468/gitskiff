@@ -49,6 +49,6 @@ module RepoToken
   private
 
   def repo_token_secret
-    Settings.gitskiff['git_password'].presence || raise('GITSKIFF_GIT_PASSWORD is required')
+    Settings.gitskiff['git_password'].presence&.to_s || raise('GITSKIFF_GIT_PASSWORD is required')
   end
 end
