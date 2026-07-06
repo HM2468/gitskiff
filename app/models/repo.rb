@@ -200,21 +200,7 @@ class Repo < ActiveRecord::Base
   after_commit :on_repo_commit
 
   # Scopes
-  scope :recent, -> { order(id: :desc) }
-  scope :without_user, ->(user) { where('repos.id NOT IN (:ids)', ids: user.authorized_repos.map(&:id)) }
   scope :in_namespace, ->(namespace) { where(namespace_id: namespace) }
-  scope :last_push_at_from, ->(time) { where('repos.last_push_at > ?', time) }
-  scope :sorted_by_activity, -> { order('repos.last_activity_at DESC') }
-  scope :sorted_by_push, -> { order('repos.last_push_at DESC') }
-  scope :sorted_by_forks_count, -> { order(forks_count: :desc) }
-  scope :personal, ->(user) { where(namespace_id: user.namespace_id) }
-  scope :joined, ->(user) { where('repos.namespace_id != ?', user.namespace_id) }
-  scope :inside_namespace_path, ->(complete_path) do
-    ids     = Namespace.inside_path(complete_path).ids
-    self_id = Namespace.find_by(complete_path:)&.id
-    ids << self_id if self_id.present?
-    where(namespace_id: ids)
-  end
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
   scope :internal_only, -> { visibility_internal.where('repos.parent_id > -1') }
@@ -223,31 +209,8 @@ class Repo < ActiveRecord::Base
   scope :forked_but_parent_not_in, ->(team) { where('"repos".parent_id > 0 AND "repos".team_id = ?', team.id).joins("INNER JOIN \"repos\" parent ON (repos.parent_id = parent.id AND parent.team_id != #{team.id})") }
   scope :forked, -> { where('repos.parent_id != 0') }
   scope :fork_from, ->(id) { where('parent_id > 0 AND parent_id = ?', id) }
-  scope :not_fork_or_in, ->(team) { where('repos.parent_id=0 OR repos.namespace_id=?', team.id) }
-  scope :forked_by, ->(user) { where('"repos".creator_id = ? AND "repos".parent_id != 0', user.id) }
-  scope :had_forked_by, ->(repo_id, user_id) { where(parent_id: repo_id, creator_id: user_id) }
   scope :private_only, -> { visibility_private.where('repos.parent_id > -1') }
-  scope :with_language, ->(lang_id) { where(lang_id:) }
-  scope :explore, -> { visibility_public.not_fork }
-  scope :public_in_team, ->(team_id) { where(team_id:, visibility: %w[public internal]) }
-  scope :not_private_ent_repo, -> () { where('"repos".team_id = ? OR "repos".visibility = ?', 0, 'public') }
-  scope :with_0_or_5_contributors, -> { joins(:repo_info).where('contributors_count = 0 or contributors_count >= 5') }
-  scope :public_and_team_internal, ->(team_id) { where('team_id = ? and visibility = ? or visibility = ?', team_id, 'internal', 'public') }
-  scope :public_and_team_all, ->(team_id) { where('team_id = ? or visibility = ?', team_id, 'public') }
-  scope :belong_to_team, -> { where('team_id != 0') }
-  scope :without_team, -> { where(team_id: 0) }
   scope :in_team, ->(team_id) { where(team_id:) }
-  scope :started, -> { where(status: 'started') }
-  scope :stopped_and_closed, -> { where(status: %w[stopped closed]) }
-  scope :import_urls, ->(import_urls) do
-    urls = Array(import_urls).each_with_object([]) do |import_url, array|
-      next if import_url.blank?
-      without_git_url = import_url.sub(/\.git$/i, '')
-      with_git_url = "#{without_git_url}.git"
-      array << with_git_url << without_git_url
-    end
-    where(import_url: urls)
-  end
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
 
