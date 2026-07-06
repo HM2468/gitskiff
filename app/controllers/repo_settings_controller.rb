@@ -48,6 +48,17 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
   end
 
+  # PATCH /:owner/:repo_path/settings/archive
+  def update_archive
+    archived = ActiveModel::Type::Boolean.new.cast(params.require(:repo)[:archived])
+    if @repo.update(archived:)
+      flash[:notice] = t("repos.settings.danger.#{archived ? 'archive' : 'unarchive'}_success")
+    else
+      flash[:alert] = @repo.errors.full_messages.first
+    end
+    redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+  end
+
 
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo

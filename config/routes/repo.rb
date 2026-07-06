@@ -30,6 +30,7 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
       get    'danger',        to: 'repo_settings#danger_zone',             as: :repo_settings_danger
       patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
+      patch  'archive',       to: 'repo_settings#update_archive',          as: :repo_settings_update_archive
       delete 'danger',        to: 'repo_settings#destroy_repo',            as: :repo_settings_destroy
     end
 

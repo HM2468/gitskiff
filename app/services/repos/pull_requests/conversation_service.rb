@@ -110,7 +110,7 @@ module Repos
           @pull_request.diff_refs.base_sha,
           @pull_request.diff_refs.head_sha,
           @repo&.public,
-          @repo&.status,
+          @repo&.archived?,
           @is_api_call
         ].join('-')
       end

@@ -348,6 +348,7 @@ zh-CN:
       created: 已添加表情。
       destroyed: 已取消表情。
   repos:
+    archived_notice: 该仓库已归档，当前为只读状态。
     transfer:
       errors:
         namespace_missing: 转让目标命名空间不存在。
@@ -920,6 +921,11 @@ zh-CN:
         archive_title: 归档该仓库
         archive_desc: 将该仓库标记为归档，设为只读状态。
         archive_btn: 归档该仓库
+        archive_success: 仓库已成功归档。
+        unarchive_title: 取消归档该仓库
+        unarchive_desc: 恢复该仓库的写入操作。
+        unarchive_btn: 取消归档
+        unarchive_success: 仓库已成功取消归档。
         delete_repo: 删除该仓库
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
         delete_btn: 删除该仓库

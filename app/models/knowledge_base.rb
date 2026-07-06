@@ -8,6 +8,7 @@
 # Table name: repos(Repositories)
 #
 #  id                 :integer          not null, primary key
+#  archived           :boolean          default(FALSE), not null
 #  bits               :integer          default(3199), not null
 #  come_from          :string
 #  default_branch     :string
@@ -23,7 +24,6 @@
 #  name_new           :string
 #  path               :string
 #  path_new           :string
-#  status             :string
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null

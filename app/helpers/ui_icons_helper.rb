@@ -13,6 +13,7 @@ module UiIconsHelper
     commit:        'ri-git-commit-line',
     tag:           'ri-price-tag-3-line',
     release:       'ri-rocket-line',
+    archive:       'ri-archive-line',
     people:        'ri-group-line',
     tickets:       'ri-survey-fill',
     ticket:        'ri-list-check',

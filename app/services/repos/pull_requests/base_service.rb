@@ -45,7 +45,7 @@ module Repos
       def validate_repos!
         raise_error I18n.t('repos.pull_requests.errors.target_repo_missing')       if target_repo.nil?
         raise_error I18n.t('repos.pull_requests.errors.source_repo_missing')       if source_repo.nil?
-        raise_error I18n.t('repos.pull_requests.errors.target_repo_not_ready')     unless target_repo.started?
+        raise_error I18n.t('repos.pull_requests.errors.target_repo_not_ready')     if target_repo.archived?
         raise_error I18n.t('repos.pull_requests.errors.target_repo_gc')            if target_repo.git_gc_locked?
         raise_error I18n.t('repos.pull_requests.errors.pr_disabled')               unless target_repo.pr_enabled?
         raise_error I18n.t('repos.pull_requests.errors.no_write_permission')       unless can?(current_user, :write_pull_request, target_repo)

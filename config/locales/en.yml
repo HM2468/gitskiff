@@ -347,6 +347,7 @@ en:
       created: Reaction added.
       destroyed: Reaction removed.
   repos:
+    archived_notice: This repository is archived and read-only.
     transfer:
       errors:
         namespace_missing: Transfer target namespace does not exist.
@@ -919,6 +920,11 @@ en:
         archive_title: Archive this repository
         archive_desc: Mark this repository as archived and read-only.
         archive_btn: Archive this repository
+        archive_success: Repository archived successfully.
+        unarchive_title: Unarchive this repository
+        unarchive_desc: Restore write operations for this repository.
+        unarchive_btn: Unarchive this repository
+        unarchive_success: Repository unarchived successfully.
         delete_repo: Delete this repository
         delete_warning: "Once you delete a repository, there is no going back. Please be certain."
         delete_btn: Delete this repository

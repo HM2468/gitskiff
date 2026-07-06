@@ -5,6 +5,7 @@
 # Table name: repos(Repositories)
 #
 #  id                 :integer          not null, primary key
+#  archived           :boolean          default(FALSE), not null
 #  bits               :integer          default(3199), not null
 #  come_from          :string
 #  default_branch     :string
@@ -20,7 +21,6 @@
 #  name_new           :string
 #  path               :string
 #  path_new           :string
-#  status             :string
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null
@@ -143,8 +143,6 @@ class Repo < ActiveRecord::Base
   has_many :labels, dependent: :destroy
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
   has_one :repo_info, dependent: :destroy, class_name: 'RepoInfo'
-
-
   has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
   has_many :protection_rules, dependent: :destroy
@@ -211,9 +209,10 @@ class Repo < ActiveRecord::Base
   scope :fork_from, ->(id) { where('parent_id > 0 AND parent_id = ?', id) }
   scope :private_only, -> { visibility_private.where('repos.parent_id > -1') }
   scope :in_team, ->(team_id) { where(team_id:) }
+  scope :archived, -> { where(archived: true) }
+  scope :unarchived, -> { where(archived: false) }
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
-  enum :status, { started: 'started', pending: 'pending', closed: 'closed' }, default: :started, validate: true
 
   ROOT_TEMPLATE_FILE = %w[.gitskiff .gitignore readme.en.md readme.md]
   DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]

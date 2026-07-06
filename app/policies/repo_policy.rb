@@ -131,6 +131,7 @@ class RepoPolicy < ApplicationPolicy
   alias :admin_team_member! :setting!
 
   def push_code!
+    return false if @repo.archived?
     return true if @repo.visibility_public? && (repo_developer? || repo_admin?)
 
 
@@ -140,6 +141,7 @@ class RepoPolicy < ApplicationPolicy
   alias :scan_code! :push_code!
 
   def push_code_to_protected_branches!
+    return false if @repo.archived?
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
 

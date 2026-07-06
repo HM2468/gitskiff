@@ -51,19 +51,21 @@
           </button>
         </div>
 
-        <%# Archive %>
+        <%# Archive / unarchive %>
         <div class="flex items-center justify-between px-5 py-4 gap-4">
           <div>
             <p class="text-sm font-semibold text-gray-900">
-              <%= t('repos.settings.danger.archive_title') %>
+              <%= t("repos.settings.danger.#{@repo.archived? ? 'unarchive' : 'archive'}_title") %>
             </p>
             <p class="text-sm text-gray-600 mt-0.5">
-              <%= t('repos.settings.danger.archive_desc') %>
+              <%= t("repos.settings.danger.#{@repo.archived? ? 'unarchive' : 'archive'}_desc") %>
             </p>
           </div>
-          <button type="button" class="flex-shrink-0 btn btn-md btn-danger-outline" disabled>
-            <%= t('repos.settings.danger.archive_btn') %>
-          </button>
+          <%= button_to t("repos.settings.danger.#{@repo.archived? ? 'unarchive' : 'archive'}_btn"),
+                repo_settings_update_archive_path(params[:owner], params[:repo_path]),
+                method: :patch,
+                params: { repo: { archived: !@repo.archived? } },
+                class: 'flex-shrink-0 btn btn-md btn-danger-outline' %>
         </div>
 
         <%# Delete repository %>

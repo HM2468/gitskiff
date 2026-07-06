@@ -27,6 +27,13 @@
       </div>
     </div>
 
+    <% if @repo&.archived? %>
+      <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800">
+        <%= remix_icon(:archive, extra_class: 'mr-1 align-[-2px]') %>
+        <%= t('repos.archived_notice') %>
+      </div>
+    <% end %>
+
     <main class="<%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
       <%= yield %>
     </main>
