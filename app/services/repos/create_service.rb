@@ -30,7 +30,6 @@ module Repos
       invalid_namespace
       return @repo unless @repo.errors.empty?
       check_import
-      check_template if @repo.in_team?
       return @repo unless @repo.errors.empty?
       check_team_params
       return @repo unless @repo.errors.empty?
@@ -52,7 +51,6 @@ module Repos
 
     def init_repo
       return import_repository if @repo.import_url.present?
-      return fetch_template if @repo.in_team? && @repo.template
       create_git_repo_with_retry!
       @repo.reload_repository
       create_repo
@@ -150,20 +148,6 @@ module Repos
       @repo.errors.add(:base, ('The number of forked or imported repositories exceeds %{count} on the current day, please try again later' % { count: Settings.gitskiff['git_remote_fetch_queue'] }))
     end
 
-    def check_template
-      return unless @repo.template && @repo.template_enabled?
-
-      if !@repo.template.default_branch?
-        @repo.errors.add(:base, 'Invalid repository template')
-      elsif @repo.template.empty_repo?
-        @repo.errors.add(:base, 'Template repository is an empty repository')
-      elsif !can?(current_user, :download_code, @repo.template)
-        @repo.errors.add(:base, ('User does not have permission to pull %{identity} repository template' % { identity: @repo.template.name_with_namespace }))
-      elsif (@repo.team && !@repo.team.repos.exists?(@repo.template.id)) || !@repo.namespace.repos.exists?(@repo.template.id)
-        @repo.errors.add(:base, 'Initialize the repository with a repository template, and the')
-      end
-    end
-
     def import_repository
       url = @repo.oauth2_import_url.presence || @repo.import_url
       return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
@@ -176,11 +160,6 @@ module Repos
       end
       @repo.repo_fetch_key_cache(url, jid)
       current_user.inc_remote_fetch_queue
-    end
-
-    def fetch_template
-      jid = Repository::TemplateJob.perform_later(@repo.id, !params[:normal_refs], current_user.id, params[:demo_repo]).job_id
-      @repo.repo_fetch_key_cache(@repo.template.http_url_to_repo, jid)
     end
 
     def create_git_repo_with_retry!

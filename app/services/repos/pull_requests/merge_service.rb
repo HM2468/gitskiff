@@ -47,7 +47,7 @@ module Repos
       end
 
       def validate_merge_type_allowed!
-        enabled_map = { 'merge' => repo.merge_enabled?, 'squash' => repo.squash_enabled?, 'rebase' => repo.rebase_enabled? }
+        enabled_map = { 'merge' => true, 'squash' => repo.squash_enabled?, 'rebase' => repo.rebase_enabled? }
         if !enabled_map[params[:merge_type]]
           available = enabled_map.select { |_, v| v }.keys.join(' / ')
           raise_error I18n.t('repos.pull_requests.errors.merge_type_disabled',

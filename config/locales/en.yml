@@ -902,14 +902,10 @@ en:
         pull_requests_hint: Enable pull requests for this repository.
         wiki: Wiki
         wiki_hint: Enable the wiki for this repository.
-        merge: Merge Commits
-        merge_hint: Allow merge commits when merging pull requests.
         squash: Squash Merging
         squash_hint: Allow squashing commits when merging pull requests.
         rebase: Rebase Merging
         rebase_hint: Allow rebase merging when merging pull requests.
-        template: Repository Template
-        template_hint: Allow this repository to be used as a template.
         readonly: Readonly Files
         readonly_hint: Allow specific files in this repository to be marked as read-only.
         web_edit: Web Editor

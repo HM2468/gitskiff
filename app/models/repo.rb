@@ -6,7 +6,7 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(3199), not null
+#  bits               :integer          default(831), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
@@ -37,7 +37,6 @@
 #  pool_repository_id :bigint(8)
 #  root_id            :integer
 #  team_id            :integer          default(0), not null
-#  template_id        :integer
 #
 # Indexes
 #
@@ -94,18 +93,16 @@ class Repo < ActiveRecord::Base
   include RepoAccessLog
   include RepoDeployKeys
 
-  bitfield :bits, 2 ** 0  => :merge_enabled,
-                  2 ** 1  => :squash_enabled,
-                  2 ** 2  => :rebase_enabled,
-                  2 ** 3  => :fork_enabled,
-                  2 ** 4  => :pr_enabled,
-                  2 ** 5  => :wiki_enabled,
-                  2 ** 6  => :issue_enabled,
-                  2 ** 7  => :template_enabled,
-                  2 ** 8  => :forbid_force_push,
-                  2 ** 9  => :readonly_enabled,
-                  2 ** 10 => :web_edit_enabled,
-                  2 ** 11 => :pr_close_issue_enabled
+  bitfield :bits, 2 ** 0 => :squash_enabled,
+                  2 ** 1 => :rebase_enabled,
+                  2 ** 2 => :fork_enabled,
+                  2 ** 3 => :pr_enabled,
+                  2 ** 4 => :wiki_enabled,
+                  2 ** 5 => :issue_enabled,
+                  2 ** 6 => :forbid_force_push,
+                  2 ** 7 => :readonly_enabled,
+                  2 ** 8 => :web_edit_enabled,
+                  2 ** 9 => :pr_close_issue_enabled
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,
@@ -116,7 +113,6 @@ class Repo < ActiveRecord::Base
   belongs_to :namespace
   belongs_to :parent, class_name: 'Repo'
   belongs_to :root, class_name: 'Repo'
-  belongs_to :template, class_name: :Repo
   belongs_to :team, class_name: 'Team', optional: true
   belongs_to :pool_repository
 
@@ -135,7 +131,6 @@ class Repo < ActiveRecord::Base
   has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
   has_many :really_protected_branches, -> { really_protected }, class_name: :Branch
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
-  has_many :template_based_repo, foreign_key: :template_id, class_name: :Repo
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
   has_many :repo_key_refs, dependent: :destroy
   has_many :deploy_keys, through: :repo_key_refs

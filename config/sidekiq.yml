@@ -20,7 +20,6 @@
 # - [repository_fetch_internal, 4]
 # - [repository_fetch_local, 4]
 # - [repository_transfer, 4]
-# - [repository_template, 3]
 # - [repository_archive, 3]
 # - [branch, 4]
 # - [event, 4]

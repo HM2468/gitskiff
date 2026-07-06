@@ -62,16 +62,10 @@ module Repos
     private
 
     def pr_default_policy
-      merge_enabled  = params.dig(:repo, :merge_enabled).nil?  ? repo.merge_enabled  : params.dig(:repo, :merge_enabled)  == '1'
       squash_enabled = params.dig(:repo, :squash_enabled).nil? ? repo.squash_enabled : params.dig(:repo, :squash_enabled) == '1'
       rebase_enabled = params.dig(:repo, :rebase_enabled).nil? ? repo.rebase_enabled : params.dig(:repo, :rebase_enabled) == '1'
 
-      enabled_map = { 'merge' => merge_enabled, 'squash' => squash_enabled, 'rebase' => rebase_enabled }
-
-      if params[:repo][:merge_enabled].present?
-        repo.merge_enabled = merge_enabled
-        params[:repo].delete(:merge_enabled)
-      end
+      enabled_map = { 'merge' => true, 'squash' => squash_enabled, 'rebase' => rebase_enabled }
 
       if params[:repo][:squash_enabled].present?
         repo.squash_enabled = squash_enabled
@@ -82,8 +76,6 @@ module Repos
         repo.rebase_enabled = rebase_enabled
         params[:repo].delete(:rebase_enabled)
       end
-
-      raise 'Please select at least one merge method' if enabled_map.values.none?
 
       if params[:repo][:pr_merge_option].present?
         repo.pr_merge_option = params[:repo].delete(:pr_merge_option)
