@@ -26,7 +26,6 @@ class Release < ActiveRecord::Base
   belongs_to :author, class_name: 'User'
 
   has_many :attach_files, as: :attachable, dependent: :nullify
-  has_many :content_reviews, as: :reviewable
   belongs_to :zip_attach_file,    class_name: 'AttachFile', optional: true
   belongs_to :tar_gz_attach_file, class_name: 'AttachFile', optional: true
 

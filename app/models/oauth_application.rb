@@ -47,7 +47,6 @@ class OauthApplication < Doorkeeper::Application
            foreign_key: :application_id,
            dependent:   :destroy
   has_many :access_grants,   dependent: :destroy, class_name: 'OauthAccessGrant', foreign_key: :application_id
-  has_many :content_reviews, as: :reviewable
 
   validates :logo, presence: true, on: :create, if: -> { user_id != 0 }
 

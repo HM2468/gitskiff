@@ -17,6 +17,7 @@
 #  lang_stats         :text
 #  last_activity_at   :datetime
 #  last_push_at       :datetime
+#  min_pr_reviewers   :integer          default(1), not null
 #  name               :string
 #  name_new           :string
 #  path               :string
