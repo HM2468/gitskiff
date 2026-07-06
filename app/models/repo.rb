@@ -93,7 +93,6 @@ class Repo < ActiveRecord::Base
   include RepoReadonlyItems
   include RepoAccessLog
   include RepoDeployKeys
-  include RepoLifecycleCallbacks
 
   bitfield :bits, 2 ** 0  => :merge_enabled,
                   2 ** 1  => :squash_enabled,
@@ -372,5 +371,149 @@ class Repo < ActiveRecord::Base
   def fetch_branch_rules
     return root.fetch_branch_rules if root.present?
     branch_push_rules.exists? ? branch_push_rules.reload : []
+  end
+
+  def on_repo_after_create
+    init_default_review_rule
+  end
+
+  def on_repo_after_update
+    if path_changed?
+      page.try(:delete_page)
+    end
+
+    if namespace_id_changed?
+      page.try(:delete_page)
+    end
+
+    if team_id_changed?
+      pull_requests.update_all(team_id:)
+      Repos::Transfer::TransferService.new.handle_repo_relations(self, team_id_was)
+    end
+
+    if path_with_namespace_changed?
+      begin
+        Teams::Admin::LfsService.new.rename_repo_path(id, path_with_namespace, old_path_with_namespace)
+      rescue ::Teams::Admin::LfsAdapterService::NotSupportLfsTicket => e
+        Gitskiff::AppLogger.error "Transfer repo call back /api/lfs/storage/repos/#{id}/rename failed, error: #{e.message}"
+      end
+      Repos::Transfer::TransferService.new.handle_repo_wiki_relations(self)
+    end
+
+    repo_record_path_history
+    repo_delete_cache
+
+    if forbid_force_push_changed?
+      entries = { 'receive.denyNonFastForwards' => forbid_force_push }
+      repository.set_config(entries)
+    end
+
+    repo_delete_raw_cache_file if visibility_changed? && !visibility_public?
+  end
+
+  def on_repo_after_destroy
+    dependent_destroy_issues_observer
+    repo_update_forks_count
+
+    Gitskiff::SafeRequestStore.store[:request_source] = :auto_trigger
+    PullRequest.where(source_repo: id, state: 'opened').each do |pr|
+      pr.updated_by_id = operator.id if operator.present?
+      pr.close
+    end
+    repository.remove
+    repo_delete_raw_cache_file
+    repo_delete_cache
+
+    Events::Factory.destroy_repo(self, operator.id) if operator.present?
+    Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")
+    NotifyDelivery.where(channel: 'database', repo_id: id).delete_all
+    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if in_team?
+    ResourcePathHistories::RepoPathHistory.disable_repo(id, namespace&.path, path, true) rescue Gitskiff::AppLogger.warn 'Recording repo path history unsuccessful when deleting repo.'
+  end
+
+  def on_repo_commit
+    prev_changes = previous_changes
+    if transaction_include_any_action?([ :update ])
+      if prev_changes.has_key?(:namespace_id)
+        send_move_instructions
+        after_namespace_id = prev_changes[:namespace_id][1] rescue nil
+      end
+
+      if (prev_changes.keys & %w[visibility team_id]).present? && namespace.present?
+        namespace.expire_repo_ids_cache if namespace.respond_to?(:expire_repo_ids_cache)
+      end
+
+      repo_record_path_history
+    elsif transaction_include_any_action?([ :destroy ])
+      leave_pool_repository
+
+      Git::ApiJob.perform_later('delete_events_by_repo', id, Time.current.to_s)
+      namespace.expire_repo_ids_cache if namespace.present? && namespace.respond_to?(:expire_repo_ids_cache)
+    elsif transaction_include_any_action?([ :create ])
+      repo_create_statistics
+      namespace.expire_repo_ids_cache if namespace.present? && namespace.respond_to?(:expire_repo_ids_cache)
+    end
+  end
+
+  def on_repo_after_clear
+    repository.expire_cache
+    repository.expire_tags_cache
+    repository.expire_branches_cache
+    repository.expire_default_branch_cache
+    repository.expire_size_cache
+    repository.expire_exists_cache
+    expire_fragment "#{parent_id}_forked_count" if fork?
+
+    Events::Factory.clear_repo(self, operator.id)
+
+    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if in_team?
+  end
+
+  def repo_delete_cache
+    keys = []
+    locale_list = I18n.available_locales
+    usernames = users.pluck(:username)
+    locale_list.each do |l|
+      usernames.each do |username|
+        keys << "views/user-community-sidebar-#{username}-#{l}"
+        keys << "views/user-community-sidebar-#{username}-#{l}-public"
+      end
+    end
+    Rails.cache.delete_multi(Array(keys)) if keys.any?
+  end
+
+  def repo_delete_raw_cache_file
+    raw_path = "#{Gitskiff.config.gitskiff.raw_cache_path}/#{path_with_namespace}"
+    FileUtils.rm_rf(raw_path) if Dir.exist?(raw_path)
+  end
+
+  def dependent_destroy_issues_observer
+    Repos::Transfer::TransferService.new.grafting_issues_tree(self)
+    if destroyed_without == :issue && in_team?
+      issues.update_all(repo_id: 0)
+    else
+      issues.destroy_all
+    end
+  end
+
+  def repo_create_statistics
+    ActiveRecord::Base.transaction do
+      repo_update_forks_count
+
+      if parent.present?
+        Events::Factory.fork_repo(self, creator_id)
+        RepoStatistic.fork_statistics_add(root_repo.team_id, root_id)
+        Rails.logger.info("#{owner&.name} forked repo \"#{parent.name_with_namespace}\"")
+        return
+      end
+      Events::Factory.create_repo(self, creator_id)
+
+      repo_delete_cache
+
+      Rails.logger.info("#{owner.name} created a new repo \"#{name_with_namespace}\"")
+      if in_team?
+        ResourceStatistic.resource_statistics_add(team_id, 'repo')
+      end
+    end
   end
 end
