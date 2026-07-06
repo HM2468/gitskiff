@@ -160,8 +160,9 @@ class Api::V2::UsersController < Api::BaseController
     case type
     when 'owner'    then user.own_repos
     when 'personal' then Repo.in_namespace(user.namespace)
-    when 'public'   then user.repos.public_only
-    when 'private'  then user.repos.private_only
+    when 'public'   then user.repos.visibility_public
+    when 'private'  then user.repos.visibility_private
+    when 'internal' then user.repos.visibility_internal
     else user.repos
     end
   end

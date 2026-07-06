@@ -200,12 +200,10 @@ class Repo < ActiveRecord::Base
   scope :in_namespace, ->(namespace) { where(namespace_id: namespace) }
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
-  scope :public_or_internal_only, -> { where(visibility: %w[public internal]).where('repos.parent_id > -1') }
   scope :not_fork, -> { where('repos.parent_id=0') }
   scope :forked_but_parent_not_in, ->(team) { where('"repos".parent_id > 0 AND "repos".team_id = ?', team.id).joins("INNER JOIN \"repos\" parent ON (repos.parent_id = parent.id AND parent.team_id != #{team.id})") }
   scope :forked, -> { where('repos.parent_id != 0') }
   scope :fork_from, ->(id) { where('parent_id > 0 AND parent_id = ?', id) }
-  scope :private_only, -> { visibility_private.where('repos.parent_id > -1') }
   scope :in_team, ->(team_id) { where(team_id:) }
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
