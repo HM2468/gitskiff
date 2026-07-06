@@ -84,12 +84,12 @@ module Repos
         case ns.type
         when 'Team'
           repo.team_id = ns.id
-          Repo::REPO_TO['TEAM']
+          Kinds::TEAM
         else
           repo.team_id    = 0
           repo.visibility = 'public' if repo.visibility == 'internal'
           repo.changed_owner(ns.owner)
-          options[:in_team] ? Repo::REPO_TO['MEMBER'] : Repo::REPO_TO['PERSON']
+          options[:in_team] ? Kinds::MEMBER : Kinds::PERSON
         end
       end
 

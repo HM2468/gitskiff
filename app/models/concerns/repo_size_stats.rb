@@ -17,10 +17,6 @@ module RepoSizeStats
     "repo_lang_stats_key_#{id}"
   end
 
-  def refresh_repo_size_key
-    "repo_#{id}_refresh_repo_size_key"
-  end
-
   def repo_size
     size = repo_info.repo_size rescue 0.1
 
@@ -75,75 +71,6 @@ module RepoSizeStats
   def raw_repo_size_refresh
     Rails.cache.delete(count_repo_size_key)
     repo_size
-  end
-
-  def pack_time
-    case repo_size
-    when 0...10
-      '<3s'
-    when 10...100
-      '<10s'
-    when 100...500
-      '<15s'
-    when 500...1024
-      '<30s'
-    else
-      '>60s'
-    end
-  end
-
-  def repo_refresh_status
-    status = Rails.cache.read(refresh_repo_size_key)
-    status.is_a?(Hash) ? status : { rest_count: Repo::REPO_REFRESH_COOL_DOWN_COUNT, status: Repo::PENDING }
-  end
-
-  def repo_size_refreshing?
-    Rails.cache.exist?(refresh_repo_size_key) && repo_refresh_status[:status] == Repo::REFRESHING
-  end
-
-  def repo_size_refreshed?
-    Rails.cache.exist?(refresh_repo_size_key) && repo_refresh_status[:status] == Repo::REFRESHED
-  end
-
-  def rest_refresh_count
-    repo_refresh_status[:rest_count]
-  end
-
-  def repo_size_refreshed
-    refresh_status = repo_refresh_status
-    refresh_status[:status] = Repo::REFRESHED
-    Rails.cache.write(refresh_repo_size_key, refresh_status, expires_in: repo_size_refresh_expires_in)
-  end
-
-  def repo_size_refresh
-    refresh_status = repo_refresh_status
-    rest_count = refresh_status[:rest_count]
-    status = refresh_status[:status]
-
-    if status != Repo::REFRESHING && rest_count > 0
-      refresh_status = { rest_count: rest_count - 1, status: Repo::REFRESHING }
-      expires_in = (Repo::PENDING == status) ? Repo::REPO_REFRESH_COOL_DOWN_TIME : repo_size_refresh_expires_in
-      Rails.cache.write(refresh_repo_size_key, refresh_status, expires_in:)
-      raw_repo_size_refresh
-    end
-
-    refresh_status
-  end
-
-  def repo_size_refresh_cool_down_time
-    expires_at = Rails.cache.send(:read_entry, refresh_repo_size_key, {}).try(:expires_at)
-    return { hours: 0, minutes: 0 } unless expires_at
-
-    time_seconds = Time.at(expires_at) - Time.now
-    mm, _ss = time_seconds.divmod(60)
-    hh, mm = mm.divmod(60)
-    { hours: hh, minutes: mm }
-  end
-
-  def repo_size_refresh_expires_in
-    expires_at = Rails.cache.send(:read_entry, refresh_repo_size_key, {}).try(:expires_at)
-    expires_at = Time.at(expires_at) - Time.now if expires_at
-    expires_at.to_i <= 0 ? 1 : expires_at
   end
 
   def metrics_score

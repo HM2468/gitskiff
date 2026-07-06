@@ -14,7 +14,6 @@ class Repo::StatsJob < ApplicationJob
     return unless repo = Repo.find_by(id: repo_id)
 
     count_repo_size_sync(repo)
-    repo.repo_size_refreshed
   end
 
   def count_repo_size_sync(repo)

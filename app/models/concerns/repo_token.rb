@@ -5,12 +5,13 @@ module RepoToken
     user_id = 0 if user_id.blank?
     key_id = 0 if key_id.blank?
     str = "#{action}$#{self.id}$#{expires_at}$#{user_id}$#{key_id}"
-    sigss = OpenSSL::HMAC.digest('SHA256', Repo::TOKEN_SECRET, str)
+    sigss = OpenSSL::HMAC.digest('SHA256', repo_token_secret, str)
     b64_str = CGI.escape(Base64.strict_encode64(sigss))
     "#{expires_at}$#{user_id}$#{key_id}$#{b64_str}"
   end
 
   def validate_sharedtoken(token, action = 'download')
+    token = token.to_s
     token_arr = token.split('$')
     return nil if token_arr.length != 4
     expires_at = token_arr[0].to_i
@@ -18,34 +19,9 @@ module RepoToken
     key_id = token_arr[2].to_i
 
     return nil if expires_at < Time.now.to_i
-    return nil if token != generate_sharedtoken(user_id, key_id, expires_at, action)
+    expected_token = generate_sharedtoken(user_id, key_id, expires_at, action)
+    return nil unless ActiveSupport::SecurityUtils.secure_compare(token, expected_token)
     { user_id:, key_id:, expires_at: }
-  end
-
-  def generate_token(username, action = :download_code)
-    expires_at = (Time.now + 3.day)
-    str = "#{self.id}|#{expires_at.to_i}|#{username}|#{action}|#{SecureRandom.hex(2)}"
-    token = Crypt.des_encrypt(Repo::TOKEN_SECRET, str)
-    { token:, username:, expires_at: expires_at.iso8601 }
-  end
-
-  def validate_token(token)
-    begin
-      str = Crypt.des_decrypt(Repo::TOKEN_SECRET, token)
-      arr = str.split('|')
-      p_id = arr[0]
-      expires_at = Time.at(arr[1].to_i)
-      username = arr[2]
-      action = arr[3]
-
-      if expires_at > Time.now && p_id.to_i == self.id
-        { token:, username:, expires_at: expires_at.iso8601, action: }
-      else
-        nil
-      end
-    rescue => ex
-      nil
-    end
   end
 
   def blaze_archive_enabled?
@@ -68,5 +44,11 @@ module RepoToken
 
   def fetch_lfs(user_id, authenticated_url)
     Lfs::FetchJob.perform_later(id, user_id, authenticated_url)
+  end
+
+  private
+
+  def repo_token_secret
+    Settings.gitskiff['git_password'].presence || raise('GITSKIFF_GIT_PASSWORD is required')
   end
 end

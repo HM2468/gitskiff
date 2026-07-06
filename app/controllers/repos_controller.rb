@@ -90,7 +90,7 @@ class ReposController < RepoResourceController
   def new
     @repo = Repo.new(visibility: 'private')
     @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
-    @gitignore_options = Repo::GIT_INGORE_LANGUAGE
+    @gitignore_options = Repos::GitignoreOptionsService.call
   end
 
   # POST /repos
@@ -109,7 +109,7 @@ class ReposController < RepoResourceController
     else
       flash.now[:alert] = @repo.errors[:base].first if @repo.errors[:base].any?
       @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
-      @gitignore_options = Repo::GIT_INGORE_LANGUAGE
+      @gitignore_options = Repos::GitignoreOptionsService.call
       render :new, status: :unprocessable_entity
     end
   end

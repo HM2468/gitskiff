@@ -426,6 +426,7 @@ module Gitskiff
     ].freeze
 
     ILLEGAL_REPO_PATH_WORDS = REPO_WILDCARD_ROUTES
+    ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
     ILLEGAL_GROUP_PATH_WORDS = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
 
     # The namespace regex is used in JavaScript to validate usernames in the "Register" form. However, Javascript

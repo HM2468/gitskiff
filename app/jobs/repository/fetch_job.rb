@@ -21,7 +21,7 @@ class Repository::FetchJob < ApplicationJob
 
       user = User.find_by(id: user_id)
       Events::Factory.sync_repo(repo, user_id) if user.present? && repo.member?(user) && refs_changed
-      EventBus::RepoNotifier.new(action: :syn_fork, actor: user, repo:, kind: Repo::SYNC_FORK).call if need_notify
+      EventBus::RepoNotifier.new(action: :syn_fork, actor: user, repo:).call if need_notify
 
       repo.page&.execute_hook(user)
       repo.fetch_lfs(user_id, authenticated_url) if user.present?

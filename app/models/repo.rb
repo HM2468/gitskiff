@@ -186,7 +186,6 @@ class Repo < ActiveRecord::Base
 
   validate :repo_path_validate, if: -> { path_changed? }
   validate :repo_path_new_validate, if: -> { path_new_changed? }
-  validate :filter_repo_path
   validate :public_validate
   validate :check_empty_repo, if: -> { visibility_changed? && visibility_public? && !new_record? }
 
@@ -213,34 +212,6 @@ class Repo < ActiveRecord::Base
   scope :unarchived, -> { where(archived: false) }
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
-
-  ROOT_TEMPLATE_FILE = %w[.gitskiff .gitignore readme.en.md readme.md]
-  DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]
-  DENIED_POSTFIX = %w[.git .wiki .code .team]
-  REPO_DESCRIPTION_MIN_LEN = 10
-  REPO_TO = {
-    'PERSON' => 'REPO_TO_PERSON',
-    'MEMBER' => 'REPO_TO_MEMBER',
-    'TEAM' => 'REPO_TO_TEAM'
-  }.freeze
-
-  SYNC_FORK = 'SYNC_FORK'
-  MAX_SEARCH_RESULT = 10000
-  LARGE_LIMIT = 1000
-  GIT_INGORE_LANGUAGE_GLOBAL = Dir.entries("#{Gitskiff.config.gitskiff.gitignore_path}/Global").
-    select { |file| file.end_with?('.gitignore') }.
-    map { |file| File.basename(file, '.gitignore') }
-  GIT_INGORE_LANGUAGE = (Dir.entries(Gitskiff.config.gitskiff.gitignore_path).
-    select { |file| file.end_with?('.gitignore') }.
-    map { |file| File.basename(file, '.gitignore') } +
-    GIT_INGORE_LANGUAGE_GLOBAL).sort
-  ONE_HOUR = 3600
-  REFRESHING = 'refreshing'
-  REFRESHED = 'refreshed'
-  PENDING = 'pending'
-  REPO_REFRESH_COOL_DOWN_TIME = 1.day
-  REPO_REFRESH_COOL_DOWN_COUNT = 5
-  TOKEN_SECRET = Settings.gitskiff['git_password']
 
   class << self
     def dropdown_filter
@@ -326,10 +297,6 @@ class Repo < ActiveRecord::Base
 
   def rime_id
     "R#{id}"
-  end
-
-  def less_desc?
-    self.description&.size.to_i < REPO_DESCRIPTION_MIN_LEN
   end
 
   def sort_desc
@@ -498,14 +465,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def filter_repo_path
-    reserved = %w[admin dashboard help profile repos search codes fork_repo fork_code
-                  events teams pull_requests tickets git-upload-pack git-receive-pack
-                  HEAD refs event_list last_push_event contribution_timeline
-                  custom_featured_repos create_pinned_repos contribution_in_date ..]
-    errors.add(:path, :exclusion) if reserved.include?(path)
-  end
-
   def public_validate
     return unless visibility_changed?
     valid_values = in_team? ? visibilities.keys : %w[private public]
@@ -517,30 +476,25 @@ class Repo < ActiveRecord::Base
   end
 
   def repo_path_validate
-    unless skip_path_format || Gitskiff::Regex.repo_path_regex =~ path
-      errors.add(:path, :path_format_error)
-    end
-
-    if DENIED_PATHS.include?(path)
-      errors.add(:path, ("'%{path}' is a reserved name and cannot be used" % { path: }))
-    end
-
-    DENIED_POSTFIX.each do |postfix|
-      errors.add(:path, ("Repository path cannot end with '%{postfix}'" % { postfix: })) if path.end_with?(postfix)
-    end
+    validate_repo_path(:path, path)
   end
 
   def repo_path_new_validate
-    unless skip_path_format || Gitskiff::Regex.repo_path_regex =~ path_new
-      errors.add(:path_new, :path_format_error)
+    validate_repo_path(:path_new, path_new)
+  end
+
+  def validate_repo_path(attribute, value)
+    return if value.blank?
+
+    errors.add(attribute, :path_format_error) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
+
+    normalized = value.downcase
+    if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
+      errors.add(attribute, ("'%{path}' is a reserved name and cannot be used" % { path: value }))
     end
 
-    if DENIED_PATHS.include?(path_new)
-      errors.add(:path, ('Repository names that are not allowed: %{path}' % { path: path_new }))
-    end
-
-    DENIED_POSTFIX.each do |postfix|
-      errors.add(:path_new, ("Repository path cannot end with '%{postfix}'" % { postfix: })) if path_new.end_with?(postfix)
+    Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
+      errors.add(attribute, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if normalized.end_with?(suffix)
     end
   end
 
