@@ -213,6 +213,7 @@ class Repo < ActiveRecord::Base
   scope :in_team, ->(team_id) { where(team_id:) }
 
   enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
+  enum :status, { started: 'started', pending: 'pending', closed: 'closed' }, default: :started, validate: true
 
   ROOT_TEMPLATE_FILE = %w[.gitskiff .gitignore readme.en.md readme.md]
   DENIED_PATHS = %w[admin dashboard groups help profile repos search codes fork_repo fork_code git-upload-pack git-receive-pack HEAD refs]
