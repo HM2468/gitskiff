@@ -105,8 +105,7 @@ class Repo < ActiveRecord::Base
                   2 ** 8  => :forbid_force_push,
                   2 ** 9  => :readonly_enabled,
                   2 ** 10 => :web_edit_enabled,
-                  2 ** 11 => :pr_close_issue_enabled,
-                  2 ** 12 => :issue_close_comment_enabled
+                  2 ** 11 => :pr_close_issue_enabled
 
   attr_accessor :relation, :namespace_path, :operator, :request, :action,
                 :oauth2_import_url, :skip_path_format, :transfer_skip_validate,

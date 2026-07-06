@@ -75,9 +75,6 @@ module RepoMembership
     [ 'User', creator_id ]
   end
 
-  def issue_close_comment(current_user)
-    (!in_team? || !namespace.has_member?(current_user)) && !issue_close_comment_enabled?
-  end
 
   def is_team_open_repo?(user)
     return true if in_team? && namespace.has_member?(user)
