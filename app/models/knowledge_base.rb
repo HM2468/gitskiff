@@ -24,6 +24,7 @@
 #  name_new           :string
 #  path               :string
 #  path_new           :string
+#  pr_merge_option    :string           default("merge"), not null
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null

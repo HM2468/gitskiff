@@ -21,6 +21,7 @@
 #  name_new           :string
 #  path               :string
 #  path_new           :string
+#  pr_merge_option    :string           default("merge"), not null
 #  storages           :string
 #  type               :string(64)
 #  visibility         :string(16)       default("public"), not null
@@ -160,7 +161,6 @@ class Repo < ActiveRecord::Base
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
-  delegate :pr_merge_default_option, to: :repo_info, allow_nil: true
   delegate :webhooks_count, to: :repo_info, allow_nil: true
 
   # Validations
@@ -211,7 +211,8 @@ class Repo < ActiveRecord::Base
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
 
-  enum :visibility, { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
+  enum :visibility,      { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
+  enum :pr_merge_option, { merge: 'merge', squash: 'squash', rebase: 'rebase' },        prefix: :merge_option
 
   class << self
     def dropdown_filter

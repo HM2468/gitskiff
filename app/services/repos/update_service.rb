@@ -85,10 +85,9 @@ module Repos
 
       raise 'Please select at least one merge method' if enabled_map.values.none?
 
-      if params[:repo][:pr_merge_default_option].present?
-        repo.repo_info.pr_merge_default_option = params[:repo][:pr_merge_default_option]
-        params[:repo].delete(:pr_merge_default_option)
-        raise 'The selected merge method is not checked, so it cannot be the default merge method' unless enabled_map[repo.repo_info.pr_merge_default_option]
+      if params[:repo][:pr_merge_option].present?
+        repo.pr_merge_option = params[:repo].delete(:pr_merge_option)
+        raise 'The selected merge method is not checked, so it cannot be the default merge method' unless enabled_map[repo.pr_merge_option]
       end
     end
   end
