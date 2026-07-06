@@ -289,7 +289,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-
   def wiki_count
     return 0 unless wiki = wiki_space&.wiki
     return 0 unless wiki.exists?
