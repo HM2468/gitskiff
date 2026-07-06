@@ -13,7 +13,7 @@
 
   <%# Pages list %>
   <% if @wiki_space.present? %>
-    <% wiki_nodes = @wiki_space.wiki_nodes.where(parent_id: 0, node_type: WikiNode::FILE_TYPE).order(:sort_order).limit(20) %>
+    <% wiki_nodes = @wiki_space.wiki_nodes.node_file.where(parent_id: 0).order(:sort_order).limit(20) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden"
          data-controller="wiki-search"
          data-wiki-search-url-value="<%= repo_wiki_search_path(params[:owner], params[:repo_path]) %>">

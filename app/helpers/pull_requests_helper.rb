@@ -2,6 +2,11 @@ module PullRequestsHelper
   include OperateLogs::PullRequestHelper
   include ApplicationHelper
 
+  def url_for_filters(base_path, filters, **overrides)
+    merged = (filters || {}).stringify_keys.merge(overrides.stringify_keys.reject { |_, v| v.nil? })
+    merged.blank? ? base_path : "#{base_path}?#{merged.to_query}"
+  end
+
   def pull_request_base_data(pull_request)
     return {} if pull_request.blank?
     {
