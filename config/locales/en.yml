@@ -864,7 +864,7 @@ en:
     settings:
       nav:
         basic: Basic
-        features: Features
+        features: Feature Toggles
         danger_zone: Danger Zone
         rules: Rules
         branches: Branches
@@ -893,7 +893,7 @@ en:
         save: Save
         save_success: Repository settings saved successfully.
       features:
-        title: Features
+        title: Feature Toggles
         fork: Fork
         fork_hint: Allow users to fork this repository.
         issue: Issues

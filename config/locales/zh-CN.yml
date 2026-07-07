@@ -865,7 +865,7 @@ zh-CN:
     settings:
       nav:
         basic: 基本设置
-        features: 功能设置
+        features: 功能开关
         danger_zone: 危险操作
         rules: 规则
         branches: 分支
@@ -894,7 +894,7 @@ zh-CN:
         save: 保存
         save_success: 仓库设置已保存。
       features:
-        title: 功能设置
+        title: 功能开关
         fork: Fork
         fork_hint: 允许用户 Fork 该仓库。
         issue: Issue（议题）
