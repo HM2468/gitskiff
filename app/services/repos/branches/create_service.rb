@@ -78,7 +78,7 @@ module Repos
       def init_protection(branch_name)
         b = repo.branches.without_deleted.find_by(name: branch_name)
         return unless b&.current_protection_rule.present?
-        b.update_column(:protection, 'protected')
+        b.set_protected_by_policy
       end
 
       def cross_repo?

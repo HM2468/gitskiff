@@ -65,13 +65,13 @@ module Repos
 
       def init_protection
         effective_type = @branch_type ||
-                         repo.branches.find_by(name: @branch_name)&.protection ||
+                         repo.branches.find_by(name: @branch_name)&.protection_state ||
                          'none'
 
         return unless %w[protected readonly].include?(effective_type.to_s)
 
         b = repo.branches.without_deleted.find_by(name: @new_name)
-        b&.update_column(:protection, effective_type)
+        b&.update_column(:protection_state, effective_type)
       end
 
       # ---------- validation methods ----------

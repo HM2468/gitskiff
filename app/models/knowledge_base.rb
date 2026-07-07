@@ -9,7 +9,7 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(3199), not null
+#  bits               :integer          default(831), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
@@ -40,7 +40,6 @@
 #  pool_repository_id :bigint(8)
 #  root_id            :integer
 #  team_id            :integer          default(0), not null
-#  template_id        :integer
 #
 # Indexes
 #

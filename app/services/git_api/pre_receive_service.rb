@@ -52,10 +52,10 @@ module GitApi
       branch = subject.fetch_protected_branch_by_name(branch_name)
       return if branch.nil? || branch.protection_none?
 
-      protection_rule = branch.repo.protection_rules.find { |rule| rule =~ branch.name }
+      policy = BranchProtectionPolicy.resolve_for(branch.repo, branch.name)
 
       if branch.protection_protected?
-        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless branch.really_protected_allow_push?(@user, false) || protection_rule&.review_mode?
+        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless branch.really_protected_allow_push?(@user, false) || policy&.mode_review?
       elsif branch.protection_readonly?
         raise_error!(MSG_REJECT_READONLY_BRANCH)
       end

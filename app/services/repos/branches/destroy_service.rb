@@ -61,7 +61,7 @@ module Repos
           raise Service::AuthorizationError, I18n.t('repos.branches.errors.cannot_delete_protected_no_permission')
         end
 
-        b.update_column(:protection, 'none')
+        b.set_to_normal
       end
 
       def record_deletion

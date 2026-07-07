@@ -78,19 +78,19 @@ module RepoBranches
   end
 
   def protected_branch?(branch_name)
-    branches.without_deleted.exists?(name: branch_name, protection: 'protected')
+    branches.without_deleted.exists?(name: branch_name, protection_state: 'protected')
   end
 
   def protected_branch_isreadonly?(branch_name)
-    branches.without_deleted.exists?(name: branch_name, protection: 'readonly')
+    branches.without_deleted.exists?(name: branch_name, protection_state: 'readonly')
   end
 
   def branch_type(branch_name)
-    branches.without_deleted.find_by(name: branch_name)&.protection
+    branches.without_deleted.find_by(name: branch_name)&.protection_state
   end
 
   def protected_branch_names
-    @protected_branch_names ||= branches.without_deleted.where.not(protection: 'none').pluck(:name)
+    @protected_branch_names ||= branches.without_deleted.where.not(protection_state: 'none').pluck(:name)
   end
 
   def create_or_update_gitskiff_flow_branch(branch, type = 0, ref = 'master')
@@ -102,7 +102,7 @@ module RepoBranches
         Branch.add!(self, creator.id, branch, commit)
       end
       b = branches.without_deleted.find_or_initialize_by(name: branch)
-      b.protection = type.to_s
+      b.protection_state = type.to_s
       b.save
     rescue => ex
       Gitskiff::AppLogger.error("add branch: #{branch}, error: #{ex.message}")
@@ -141,7 +141,7 @@ module RepoBranches
 
   def update_branches_type
     branches.really_protected.each do |branch|
-      next if branch.current_protection_rule.present?
+      next if BranchProtectionPolicy.resolve_for(self, branch.name).present?
       branch.set_to_normal
     end
   end

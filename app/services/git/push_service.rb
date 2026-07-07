@@ -129,7 +129,7 @@ module Git
         name = GitObject.ref_name(ref_name)
         b = repo.branches.without_deleted.find_or_initialize_by(name:)
         next if b.current_protection_rule.blank?
-        b.update_column(:protection, 'protected')
+        b.set_protected_by_policy
       end
     end
 

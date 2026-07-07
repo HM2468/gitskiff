@@ -129,7 +129,10 @@ class Repo < ActiveRecord::Base
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
-  has_many :really_protected_branches, -> { really_protected }, class_name: :Branch
+  has_many :really_protected_branches,      -> { really_protected }, class_name: :Branch
+  has_many :branch_protection_policies,     dependent: :destroy
+  has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
+  has_many :branch_protection_policy_members, through: :branch_protection_policies, source: :members
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
   has_many :repo_key_refs, dependent: :destroy
@@ -140,18 +143,14 @@ class Repo < ActiveRecord::Base
   has_many :attach_files, foreign_key: 'repo_id', dependent: :destroy
   has_many :repo_contributions, dependent: :delete_all
   has_many :readonly_items, dependent: :destroy
-  has_many :protection_rules, dependent: :destroy
   has_many :pr_reviews, dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer'
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
-  has_many :review_policies, dependent: :destroy
-  has_many :review_policy_members
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
   has_one :repo_pr_statistic, dependent: :destroy
   has_many :branches, dependent: :destroy
   has_one :push_config, class_name: 'RepoPushConfig', dependent: :destroy
-  has_many :branch_push_rules, dependent: :delete_all
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :name, to: :lang, allow_nil: true, prefix: true
   delegate :name, to: :namespace, allow_nil: true, prefix: true
@@ -358,8 +357,7 @@ class Repo < ActiveRecord::Base
   end
 
   def fetch_branch_rules
-    return root.fetch_branch_rules if root.present?
-    branch_push_rules.exists? ? branch_push_rules.reload : []
+    []
   end
 
   def on_repo_after_create

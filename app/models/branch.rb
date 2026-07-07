@@ -4,32 +4,44 @@
 #
 # Table name: branches(Branches)
 #
-#  id               :integer          not null, primary key
-#  commit_sha       :string(40)       not null
-#  committed_date   :datetime         not null
-#  deleted_at       :datetime
-#  name             :string(255)      not null
-#  protection       :string           default("none"), not null
-#  remark           :string
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  commit_author_id :integer
-#  repo_id          :integer          not null
-#  user_id          :integer
+#  id                :integer          not null, primary key
+#  commit_sha        :string(40)       not null
+#  committed_date    :datetime         not null
+#  deleted_at        :datetime
+#  name              :string(255)      not null
+#  protection_source :string           default("none"), not null
+#  protection_state  :string           default("none"), not null
+#  remark            :string
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  commit_author_id  :integer
+#  repo_id           :integer          not null
+#  user_id           :integer
 #
 # Indexes
 #
 #  branches_repo_id_name_commit_sha_uindex  (repo_id,name,commit_sha) UNIQUE
 #  idx_branches_repo_committed              (repo_id,committed_date)
 #  idx_branches_repo_deleted                (repo_id,deleted_at)
-#  idx_branches_repo_protection             (repo_id,protection)
+#  idx_branches_repo_protection_source      (repo_id,protection_source)
+#  idx_branches_repo_protection_state       (repo_id,protection_state)
 #  idx_branches_repo_updated                (repo_id,updated_at)
 #  idx_branches_repo_user                   (repo_id,user_id)
 #
 class Branch < ActiveRecord::Base
   include Gitskiff::Routes.url_helpers
 
-  enum :protection, { none: 'none', protected: 'protected', readonly: 'readonly' }, prefix: :protection
+  enum :protection_state, {
+    none:      'none',
+    protected: 'protected',
+    readonly:  'readonly'
+  }, prefix: :protection
+
+  enum :protection_source, {
+    none:   'none',
+    policy: 'policy',
+    manual: 'manual'
+  }, prefix: :protection_source
 
   belongs_to :user,          optional: true
   belongs_to :commit_author, class_name: 'User', optional: true
@@ -51,40 +63,43 @@ class Branch < ActiveRecord::Base
   scope :sort_active,             -> { sort_without_deleted.active }
   scope :sort_stale,              -> { without_deleted.stale.order(committed_date: :asc) }
   scope :really_protected,        -> { without_deleted.protection_protected }
-  scope :can_not_write,           -> { without_deleted.where.not(protection: 'none') }
+  scope :can_not_write,           -> { without_deleted.where.not(protection_state: 'none') }
 
   after_commit :expire_limit_exceeded_cache
   after_commit :expire_protection_cache
 
-  # ── Protection helpers (formerly ProtectedBranch) ───────────────────────────
+  # ── Protection helpers ───────────────────────────────────────────────────────
 
-  def branch_type           = protection
+  def branch_type            = protection_state
   def branch_type_protected? = protection_protected?
   def branch_type_readonly?  = protection_readonly?
   def branch_type_normal?    = protection_none?
 
-  def current_protection_rule
-    return unless protection_protected?
-    repo.protection_rules.find { |rule| rule =~ name }
+  def effective_policy
+    @effective_policy ||= BranchProtectionPolicy.resolve_for(repo, name)
   end
 
-  def really_protected_allow_push?(user, allow_global_rule = true)
+  def really_protected_allow_push?(user, _allow_global_rule = true)
     raise 'Must be really protected branch' unless protection_protected?
-    current_protection_rule.user_can_push?(user, allow_global_rule)
+    effective_policy&.user_can_push?(user) || false
   end
 
   def really_protected_allow_merge?(user)
     raise 'Must be really protected branch' unless protection_protected?
-    current_protection_rule.user_can_merge?(user)
+    effective_policy&.user_can_merge?(user) || false
   end
 
   def set_to_normal
-    update_column(:protection, 'none')
+    update_columns(protection_state: 'none', protection_source: 'none')
+  end
+
+  def set_protected_by_policy
+    update_columns(protection_state: 'protected', protection_source: 'policy')
   end
 
   # ── Branch helpers ───────────────────────────────────────────────────────────
 
-  def attribute = protection
+  def attribute = protection_state
 
   def behind = diverging_commit_counts[0]
   def ahead  = diverging_commit_counts[1]
