@@ -4,9 +4,16 @@
   <%# New page button %>
   <% if @wiki_space&.can?(:write, current_user) %>
     <div class="mb-4">
-      <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
-            class: 'btn btn-primary btn-sm w-full justify-center' do %>
-        <%= t('wikis.sidebar.new_page') %>
+      <% if @repo.wiki_enabled? %>
+        <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
+              class: 'btn btn-primary btn-sm w-full justify-center' do %>
+          <%= t('wikis.sidebar.new_page') %>
+        <% end %>
+      <% else %>
+        <span class="btn btn-primary btn-sm w-full justify-center opacity-50 cursor-not-allowed"
+              title="<%= t('repos.feature_disabled.wiki') %>">
+          <%= t('wikis.sidebar.new_page') %>
+        </span>
       <% end %>
     </div>
   <% end %>

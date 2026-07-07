@@ -10,40 +10,37 @@
       <% end %>
     </li>
 
-    <%# Issues / Tickets %>
-    <% if @repo.issue_enabled? %>
-      <li>
-        <a href="#" class="<%= repo_nav_tab_class(:issues) %>">
-          <%= remix_icon(:issue) %>
-          <%= t('repos.nav.issues') %>
-          <% if @repo_open_tickets_count > 0 %>
-            <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
-              <%= @repo_open_tickets_count %>
-            </span>
-          <% end %>
-        </a>
-      </li>
-    <% end %>
-
-    <%# Pull requests %>
-    <% if @repo.pr_enabled? %>
-      <li>
-        <%= link_to repo_pull_requests_path(params[:owner], params[:repo_path]),
-              class: repo_nav_tab_class(:pull_requests) do %>
-          <%= remix_icon(:pr) %>
-          <%= t('repos.nav.pull_requests') %>
-          <% if @repo_open_pull_requests_count > 0 %>
-            <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
-              <%= @repo_open_pull_requests_count %>
-            </span>
-          <% end %>
-        <% end %>
-      </li>
-    <% end %>
-
-    <%# Wiki %>
+    <%# Issues / Tickets — always visible, readonly when disabled %>
     <li>
-      <%= link_to repo_wiki_path(params[:owner], params[:repo_path]), class: repo_nav_tab_class(:wiki) do %>
+      <a href="#" class="<%= repo_nav_tab_class(:issues) %> <%= 'opacity-60' unless @repo.issue_enabled? %>">
+        <%= remix_icon(:issue) %>
+        <%= t('repos.nav.issues') %>
+        <% if @repo.issue_enabled? && @repo_open_tickets_count > 0 %>
+          <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
+            <%= @repo_open_tickets_count %>
+          </span>
+        <% end %>
+      </a>
+    </li>
+
+    <%# Pull requests — always visible, readonly when disabled %>
+    <li>
+      <%= link_to repo_pull_requests_path(params[:owner], params[:repo_path]),
+            class: "#{repo_nav_tab_class(:pull_requests)} #{@repo.pr_enabled? ? '' : 'opacity-60'}" do %>
+        <%= remix_icon(:pr) %>
+        <%= t('repos.nav.pull_requests') %>
+        <% if @repo.pr_enabled? && @repo_open_pull_requests_count > 0 %>
+          <span class="ml-1 px-1.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-600 rounded-full leading-none">
+            <%= @repo_open_pull_requests_count %>
+          </span>
+        <% end %>
+      <% end %>
+    </li>
+
+    <%# Wiki — always visible, readonly when disabled %>
+    <li>
+      <%= link_to repo_wiki_path(params[:owner], params[:repo_path]),
+            class: "#{repo_nav_tab_class(:wiki)} #{@repo.wiki_enabled? ? '' : 'opacity-60'}" do %>
         <%= remix_icon(:wiki) %>
         <%= t('repos.nav.wiki') %>
       <% end %>

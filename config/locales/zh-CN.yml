@@ -349,6 +349,10 @@ zh-CN:
       destroyed: 已取消表情。
   repos:
     archived_notice: 该仓库已归档，当前为只读状态。
+    feature_disabled:
+      pull_requests: 该仓库已关闭 Pull Request 功能。
+      wiki: 该仓库已关闭 Wiki 功能。
+      issues: 该仓库已关闭 Issue 功能。
     transfer:
       errors:
         namespace_missing: 转让目标命名空间不存在。

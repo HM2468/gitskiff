@@ -348,6 +348,10 @@ en:
       destroyed: Reaction removed.
   repos:
     archived_notice: This repository is archived and read-only.
+    feature_disabled:
+      pull_requests: Pull Requests are disabled for this repository.
+      wiki: Wiki is disabled for this repository.
+      issues: Issues are disabled for this repository.
     transfer:
       errors:
         namespace_missing: Transfer target namespace does not exist.
