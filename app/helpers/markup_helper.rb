@@ -127,7 +127,10 @@ module MarkupHelper
       context[:keep_username] = true
       context[:repo] ||= @repo
       Banzai::Renderer.single_line(text, context)
-    end.html_safe
+    else
+      context[:repo] ||= @repo
+      Banzai::Renderer.wiki_pre(text, context)
+    end.to_s.html_safe
   end
 
   private

@@ -98,7 +98,7 @@
             <%# Description %>
             <% if release.description.present? %>
               <div class="px-5 py-4 prose prose-sm max-w-none text-sm">
-                <%= markup_s(release.description, pipeline: :markdown).html_safe %>
+                <%= markup_s(release.description, pipeline: :markdown) %>
               </div>
             <% end %>
 
