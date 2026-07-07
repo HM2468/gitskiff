@@ -122,14 +122,12 @@ module Repos
           raise Service::ValidationError, I18n.t('repos.branches.errors.name_invalid')
         end
 
-        b = repo.fetch_protected_branch_by_name(@branch_name)
-        if b&.protection_readonly?
+        case repo.effective_branch_protection_state(@branch_name)
+        when "readonly"
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_readonly')
-        end
-        if b&.protection_protected?
+        when "protected"
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
-
       end
 
     end

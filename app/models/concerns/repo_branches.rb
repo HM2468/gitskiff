@@ -61,10 +61,6 @@ module RepoBranches
     save_readme
   end
 
-  def default_protection_rule
-    BranchProtectionPolicy.resolve_for(self, default_branch)&.name
-  end
-
   def related_pull_request(branch)
     PullRequest.where(
       '(source_repo=:repo_id AND source_branch=:branch) OR (repo_id=:repo_id AND target_branch=:branch)',
@@ -85,8 +81,11 @@ module RepoBranches
     effective_branch_protection_state(branch_name) == 'readonly'
   end
 
-  def create_or_update_gitskiff_flow_branch(branch, type = 0, ref = 'master')
+  def create_or_update_gitskiff_flow_branch(branch, type = 'none', ref = 'master')
     return unless branch
+    state = type.to_s
+    return unless Branch.protection_states.key?(state)
+
     begin
       if repository.branch_names.exclude?(branch)
         repository.add_branch(branch, creator, ref)
@@ -94,7 +93,7 @@ module RepoBranches
         Branch.add!(self, creator.id, branch, commit)
       end
       b = branches.without_deleted.find_or_initialize_by(name: branch)
-      b.protection_state = type.to_s
+      b.protection_state = state
       b.protection_source = b.protection_state == 'none' ? 'none' : 'manual'
       b.save
     rescue => ex
@@ -129,14 +128,7 @@ module RepoBranches
   end
 
   def can_discard_and_sync?(current_user, branch_name)
-    can?(current_user, :push_code, self) && !branch_name.in?(branches.can_not_write.pluck(:name))
-  end
-
-  def update_branches_type
-    branches.really_protected.each do |branch|
-      next if BranchProtectionPolicy.resolve_for(self, branch.name).present?
-      branch.set_to_normal
-    end
+    allow_push?(current_user, branch_name)
   end
 
   def allow_push?(user, branch_name = nil)

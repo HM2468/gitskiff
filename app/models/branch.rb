@@ -62,7 +62,6 @@ class Branch < ActiveRecord::Base
   scope :sort_without_deleted,    -> { without_deleted.order(committed_date: :desc) }
   scope :sort_active,             -> { sort_without_deleted.active }
   scope :sort_stale,              -> { without_deleted.stale.order(committed_date: :asc) }
-  scope :really_protected,        -> { without_deleted.protection_protected }
   scope :can_not_write,           -> { without_deleted.where.not(protection_state: 'none') }
 
   after_commit :expire_limit_exceeded_cache

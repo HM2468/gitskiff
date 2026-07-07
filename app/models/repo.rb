@@ -182,7 +182,6 @@ class Repo < ActiveRecord::Base
 
   before_validation :sync_name_new, if: :name_changed?
   before_validation :sync_path_new, if: :path_changed?
-  after_create :on_repo_after_create
   after_update :on_repo_after_update
   after_destroy :on_repo_after_destroy
   after_commit :on_repo_commit
@@ -353,10 +352,6 @@ class Repo < ActiveRecord::Base
 
   def fetch_push_config_without_create
     root.present? ? root.fetch_push_config_without_create : push_config
-  end
-
-  def on_repo_after_create
-    create_default_branch_protection_policy
   end
 
   def on_repo_after_update

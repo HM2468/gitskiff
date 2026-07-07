@@ -90,7 +90,8 @@ class BranchProtectionPolicy < ActiveRecord::Base
   def self.resolve_for(repo, branch_name)
     sorted_matching_targets(repo, branch_name).each do |policy, _target|
       exception = policy.exception_for(branch_name)
-      next if exception&.exception_exclude? || exception&.exception_unprotected?
+      return nil if exception&.exception_unprotected?
+      next if exception&.exception_exclude?
       return policy
     end
 
@@ -101,7 +102,8 @@ class BranchProtectionPolicy < ActiveRecord::Base
     sorted_matching_targets(repo, branch_name).each do |policy, _target|
       exception = policy.exception_for(branch_name)
       return "readonly" if exception&.exception_readonly?
-      next if exception&.exception_exclude? || exception&.exception_unprotected?
+      return "none" if exception&.exception_unprotected?
+      next if exception&.exception_exclude?
       return "protected"
     end
 

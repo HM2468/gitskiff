@@ -8,12 +8,9 @@ module RepoBranchProtectionPolicies
 
   # The default policy: the first active policy with a `default` target.
   def default_branch_protection_policy
-    @default_branch_protection_policy ||= begin
-      branch_protection_policies.active_policies
-                                 .includes(:targets)
-                                 .find { |p| p.targets.any?(&:target_default?) } ||
-        init_default_branch_protection_policy
-    end
+    @default_branch_protection_policy ||= branch_protection_policies.active_policies
+                                                                   .includes(:targets)
+                                                                   .find { |p| p.targets.any?(&:target_default?) }
   end
 
   def create_default_branch_protection_policy
@@ -75,7 +72,7 @@ module RepoBranchProtectionPolicies
 
   # Update reviewer members for the default policy and sync min_pr_reviewers.
   def update_reviewer(assigners, assign_num)
-    policy = default_branch_protection_policy
+    policy = default_branch_protection_policy || create_default_branch_protection_policy
     return unless policy
 
     ActiveRecord::Base.transaction do
@@ -100,11 +97,4 @@ module RepoBranchProtectionPolicies
   end
 
   private
-
-  def init_default_branch_protection_policy
-    create_default_branch_protection_policy
-    branch_protection_policies.active_policies
-                               .includes(:targets)
-                               .find { |p| p.targets.any?(&:target_default?) }
-  end
 end
