@@ -288,7 +288,6 @@ module Gitskiff
       attach_files
       team_members
       teams
-      protection_rules
       badges
       builds
       files

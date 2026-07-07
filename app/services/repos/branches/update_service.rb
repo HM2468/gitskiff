@@ -103,12 +103,12 @@ module Repos
         end
 
         return unless protected_branch&.protection_protected? &&
-                      protected_branch.protection.to_s != branch_type.to_s
+                      protected_branch.protection_state.to_s != branch_type.to_s
 
-        # Changing away from protected is blocked when a wildcard rule covers the branch.
-        if (rule = protection_rule)
+        # Changing away from protected is blocked when a policy covers the branch.
+        if (policy = BranchProtectionPolicy.resolve_for(repo, @branch_name))
           raise Service::ForbiddenStateError,
-                I18n.t('repos.branches.errors.type_blocked_by_rule', rule: rule.wildcard)
+                I18n.t('repos.branches.errors.type_blocked_by_rule', rule: policy.name)
         end
       end
 
@@ -141,9 +141,6 @@ module Repos
         @protected_branch ||= repo.branches.without_deleted.find_by(name: @branch_name)
       end
 
-      def protection_rule
-        @protection_rule ||= repo.protection_rules.find { |rule| rule =~ @branch_name }
-      end
     end
   end
 end

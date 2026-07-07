@@ -406,11 +406,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def num_strategy?
-    review_strategy == ::ReviewPolicy::NUM
+    review_strategy == "count"
   end
 
   def score_strategy?
-    review_strategy == ::ReviewPolicy::SCORE
+    review_strategy == "score"
   end
 
   def need_some_review?
@@ -488,8 +488,8 @@ class PullRequest < ActiveRecord::Base
     target_protected_branch&.branch_type_readonly?
   end
 
-  def current_protection_rule
-    target_protected_branch&.current_protection_rule
+  def current_protection_policy
+    @current_protection_policy ||= target_protected_branch&.effective_policy
   end
 
   def source_protected_branch
@@ -531,8 +531,8 @@ class PullRequest < ActiveRecord::Base
 
     @check_runs = repo.check_runs.where(head_sha:).latest.to_a
 
-    if current_protection_rule&.strict?
-      (current_protection_rule.contexts || []).each do |check_name|
+    if current_protection_policy&.strict_status_checks? && current_protection_policy&.require_status_checks?
+      (current_protection_policy.required_status_check_contexts || []).each do |check_name|
         if (check = @check_runs.find { |c| c.name == check_name })
           check.strict = true
         else

@@ -62,7 +62,7 @@ module RepoBranches
   end
 
   def default_protection_rule
-    fetch_protected_branch_by_name(default_branch).try(:current_protection_rule).try(:wildcard)
+    BranchProtectionPolicy.resolve_for(self, default_branch)&.name
   end
 
   def related_pull_request(branch)

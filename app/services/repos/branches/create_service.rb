@@ -77,7 +77,7 @@ module Repos
 
       def init_protection(branch_name)
         b = repo.branches.without_deleted.find_by(name: branch_name)
-        return unless b&.current_protection_rule.present?
+        return unless b.present? && BranchProtectionPolicy.resolve_for(repo, branch_name).present?
         b.set_protected_by_policy
       end
 

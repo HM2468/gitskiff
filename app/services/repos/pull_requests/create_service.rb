@@ -89,17 +89,18 @@ module Repos
       def setup_assigns
         assigners_map = default_rule_reviewers.index_by(&:user_id)
         assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
-        score_for     = ->(uid) { review_rule.score? ? assigners_map[uid]&.score.to_i : PrReviewer::DEFAULT_SCORE }
+        score_for     = ->(uid) { review_rule.approval_score? ? assigners_map[uid]&.approval_weight.to_i : PrReviewer::DEFAULT_SCORE }
 
         assigner_ids.uniq.each { |uid| pull_request.add_reviewer(uid, score: score_for.(uid)) }
         pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       def apply_assign_numbers
+        strategy = review_rule&.approval_strategy || "count"
         snapshot = {
-          review_strategy: review_rule.strategy,
-          review_score:    review_rule.score? ? review_rule.review_condition : 0,
-          pr_assign_num:   review_rule.num?   ? review_rule.review_condition : 0
+          review_strategy: strategy,
+          review_score:    strategy == "score" ? review_rule.required_approval_score : 0,
+          pr_assign_num:   strategy == "count" ? review_rule.required_approval_count : 0
         }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
@@ -150,17 +151,17 @@ module Repos
         error(msg)
       end
 
-      def default_policy_members
-        @default_policy_members ||= review_policy.review_policy_members
+      def default_rule_reviewers
+        @default_rule_reviewers ||= begin
+          policy = review_rule
+          return BranchProtectionPolicyMember.none if policy.blank?
+          policy.members.where(permission_type: %w[reviewer maintainer])
+        end
       end
 
-      alias_method :default_rule_reviewers, :default_policy_members
-
-      def review_policy
-        @review_policy ||= Repos::ReviewRules::MatchService.new(repo, pull_request.target_branch).call
+      def review_rule
+        @review_rule ||= BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
       end
-
-      alias_method :review_rule, :review_policy
 
       def can_choose_assigners? = default_rule_reviewers.none?
 

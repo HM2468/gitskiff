@@ -128,7 +128,7 @@ module Git
       refs[:add_branches].each do |ref_name|
         name = GitObject.ref_name(ref_name)
         b = repo.branches.without_deleted.find_or_initialize_by(name:)
-        next if b.current_protection_rule.blank?
+        next if BranchProtectionPolicy.resolve_for(repo, name).blank?
         b.set_protected_by_policy
       end
     end

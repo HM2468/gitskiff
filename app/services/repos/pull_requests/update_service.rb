@@ -81,21 +81,21 @@ module Repos
       end
 
       def sync_assigns_for_target_branch_change(pull_request, target_branch)
-        rule = Repos::ReviewRules::MatchService.new(pull_request.repo, target_branch).call
-        return unless rule.present?
+        policy = BranchProtectionPolicy.resolve_for(pull_request.repo, target_branch)
+        return unless policy.present?
 
-        current_assigners = pull_request.assigns.reviewers.index_by(&:user_id)
-        matched_assigners = rule.review_policy_members.index_by(&:user_id)
+        new_strategy    = policy.approval_strategy
+        current_members = pull_request.assigns.reviewers.index_by(&:user_id)
+        new_members     = policy.members.where(permission_type: %w[reviewer maintainer]).index_by(&:user_id)
 
-        if rule.strategy != pull_request.review_strategy
-          delete_ids = current_assigners.keys
-          create_ids = matched_assigners.keys
+        if new_strategy != pull_request.review_strategy
+          delete_ids = current_members.keys
+          create_ids = new_members.keys
         else
-          delete_ids = current_assigners.keys - matched_assigners.keys
-          create_ids = matched_assigners.keys - current_assigners.keys
-          # Re-sync users whose score changed.
-          (current_assigners.keys & matched_assigners.keys).each do |uid|
-            if current_assigners[uid].score != matched_assigners[uid].score
+          delete_ids = current_members.keys - new_members.keys
+          create_ids = new_members.keys - current_members.keys
+          (current_members.keys & new_members.keys).each do |uid|
+            if current_members[uid].score != new_members[uid].approval_weight.to_i
               delete_ids << uid
               create_ids << uid
             end
@@ -103,12 +103,12 @@ module Repos
         end
 
         pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
-        create_ids.each { |uid| pull_request.add_reviewer(uid, score: matched_assigners[uid].score.to_i) }
+        create_ids.each { |uid| pull_request.add_reviewer(uid, score: new_members[uid].approval_weight.to_i) }
 
         pull_request.update_columns(
-          review_strategy: rule.strategy,
-          review_score:    rule.score? ? rule.review_condition : PrReviewer::DEFAULT_SCORE,
-          pr_assign_num:   rule.num?   ? rule.review_condition : PrReviewer::DEFAULT_SCORE
+          review_strategy: new_strategy,
+          review_score:    new_strategy == "score" ? policy.required_approval_score : PrReviewer::DEFAULT_SCORE,
+          pr_assign_num:   new_strategy == "count" ? policy.required_approval_count : PrReviewer::DEFAULT_SCORE
         )
       end
 

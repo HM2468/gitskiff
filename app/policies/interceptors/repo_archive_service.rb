@@ -44,9 +44,9 @@ module Interceptors
         ISSUE_WRITE_ACTIONS.include?(@action)
       when Note
         %w[update! destroy!].include?(@action)
-      when PullRequest, WikiSpace, ProtectionRule
+      when PullRequest, WikiSpace, BranchProtectionPolicy
         CHILD_WRITE_ACTIONS.include?(@action)
-      when ReadonlyItem, DeployKey, ReviewPolicyMember, WebHook
+      when ReadonlyItem, DeployKey, BranchProtectionPolicyMember, WebHook
         CHILD_WRITE_ACTIONS.include?(@action)
       else
         false
