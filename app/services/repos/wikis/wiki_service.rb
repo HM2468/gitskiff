@@ -24,7 +24,7 @@ module Repos
           parent_path = File.join(parent_node.parent_path, parent_node.name)
         end
 
-        action     = params[:type].to_s == 'file' ? 'create_file' : 'create_folder'
+        action     = params[:type].to_s == 'folder' ? 'create_folder' : 'create_file'
         extname    = '.md'
         content    = params[:content].presence
         message    = params.dig(:wiki, :message).presence
@@ -41,7 +41,7 @@ module Repos
           team_id:         @team&.id.to_i,
           editor_id:       current_user.id,
           creator_id:      current_user.id,
-          node_type:       params[:type].to_s.presence || 'file',
+          node_type:       'file',
           last_updated_at: Time.now,
           extname:         wiki_page.extname.presence,
           git_path:        wiki_page.path
