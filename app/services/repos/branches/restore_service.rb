@@ -22,7 +22,6 @@ module Repos
       authorize :push_code, on: -> { repo }
       validate  :branch_name_format_valid?
       validate  :branch_name_not_taken?
-      validate  :branch_rule_compliant?
       validate  :ref_exists?
       validate  :deleted_record_exists?
 
@@ -96,11 +95,6 @@ module Repos
         end
       end
 
-      def branch_rule_compliant?
-        unless repo.match_branch_rule?(current_user, @new_name)
-          raise Service::ValidationError, I18n.t('repos.branches.errors.rule_violation')
-        end
-      end
 
       def ref_exists?
         @commit = repository.commit(@ref)

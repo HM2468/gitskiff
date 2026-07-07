@@ -153,7 +153,7 @@ module RepoBranches
     if branch&.protection_protected?
       return false unless branch.really_protected_allow_push?(user)
     end
-    can?(user, :push_code, self) && match_branch_rule?(user, branch_name)
+    can?(user, :push_code, self)
   end
 
   def really_protected_branches_with_cache
@@ -169,25 +169,4 @@ module RepoBranches
     repository.set_config(entries)
   end
 
-  def match_branch_rule?(current_user, branch_name)
-    push_config = self.fetch_push_config
-    restrict_branch_enabled = push_config&.restrict_branch
-    except_manager = push_config&.except_manager
-
-    return true unless restrict_branch_enabled
-    return true if except_manager && can?(current_user, :setting, self)
-
-    branch_rules = self.fetch_branch_rules
-    return true unless branch_rules.size > 0
-
-    can_push = false
-    branch_rules.each do |rule|
-      if rule =~ branch_name
-        can_push = true
-        break
-      end
-    end
-
-    can_push
-  end
 end

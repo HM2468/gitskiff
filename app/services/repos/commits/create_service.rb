@@ -85,7 +85,7 @@ module Repos
         end
         return false if pb&.branch_type_readonly?
 
-        repo.match_branch_rule?(current_user, @branch_name) && can?(current_user, :push_code, repo)
+        can?(current_user, :push_code, repo)
       end
 
       def validate_on_branch!

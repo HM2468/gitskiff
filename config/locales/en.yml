@@ -430,6 +430,7 @@ en:
         merge_test_pending: This Pull Request has not passed the required tests.
         merge_check_failed: The check failed. Only administrators can skip the merge check.
         merge_blocked_prs: There are unresolved Pull Request dependencies.
+        unresolved_conversations: All conversations must be resolved before merging.
         merge_type_disabled: "Merge type '%{type}' is disabled. Available types: %{available}."
         code_owner_checking: Cannot merge while a code owner review is in progress.
         squash_conflict: Squash merge conflict. Please try the default merge method.

@@ -62,10 +62,7 @@ module GitApi
     end
 
     def validate_push_rule!(branch_name)
-      return unless subject.is_a?(Repo)
-      unless subject.match_branch_rule?(@user, branch_name)
-        raise_error!('You are not allowed to push code to this branch of the repo due to branch rule limit(Branch name does not follow the rules)')
-      end
+      # Branch naming rules (BranchPushRule) have been removed; no restriction here.
     end
 
     def query_quota

@@ -42,6 +42,7 @@ module Repos
         validate_pull_request_state!
         validate_repo_access!
         validate_target_branch!
+        validate_conversations_resolved!
         validate_readonly_items!
         validate_code_owner_state!
       end
@@ -78,6 +79,13 @@ module Repos
         elsif pb&.branch_type_protected?
           raise_error I18n.t('repos.pull_requests.errors.merge_no_permission') unless pb.really_protected_allow_merge?(current_user)
         end
+      end
+
+      def validate_conversations_resolved!
+        policy = pull_request.current_protection_policy
+        return unless policy&.require_all_conversations_resolved?
+        return unless pull_request.notes.where(resolved: false).exists?
+        raise_error I18n.t('repos.pull_requests.errors.unresolved_conversations')
       end
 
       def validate_readonly_items!

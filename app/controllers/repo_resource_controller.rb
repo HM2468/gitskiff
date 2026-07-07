@@ -48,7 +48,7 @@ class RepoResourceController < ApplicationController
       return false if branch.protection_readonly?
       return false if branch.protection_protected? && !branch.really_protected_allow_push?(current_user)
     end
-    @repo.match_branch_rule?(current_user, branch_name) && can?(current_user, :push_code, @repo)
+    can?(current_user, :push_code, @repo)
   end
 
   def authorize_admin_repo!

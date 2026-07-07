@@ -81,6 +81,9 @@ class BranchProtectionPolicy < ActiveRecord::Base
 
   scope :active_policies, -> { state_active }
 
+  after_commit :sync_branch_protection_states
+  after_commit :sync_git_review_config
+
   # Find the effective policy for a given branch name using priority resolution:
   # exact > prefix (longest first) > glob (by specificity) > default
   def self.resolve_for(repo, branch_name)
@@ -164,6 +167,36 @@ class BranchProtectionPolicy < ActiveRecord::Base
   end
 
   private
+
+  # After any create/update/destroy, re-evaluate protection_state for all repo branches.
+  # Branches that now match an active policy → protected (policy source).
+  # Branches that no longer match any policy and were policy-sourced → none.
+  def sync_branch_protection_states
+    repo.branches.without_deleted.each do |branch|
+      policy = BranchProtectionPolicy.resolve_for(repo, branch.name)
+      if policy.present?
+        branch.set_protected_by_policy unless branch.protection_protected? && branch.protection_source_policy?
+      else
+        branch.set_to_normal if branch.protection_source_policy?
+      end
+    end
+    Rails.cache.delete(CacheKey.repo_protected_branches(repo_id))
+  rescue => e
+    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_branch_protection_states error: #{e.message}")
+  end
+
+  # Keep git receive.procReceiveRefs in sync with review-mode policies.
+  def sync_git_review_config
+    return unless repo.repository.exists?
+    has_review_policy = repo.branch_protection_policies.active_policies.mode_review.exists?
+    if has_review_policy
+      repo.repository.set_config('receive.procReceiveRefs' => 'refs/heads/')
+    else
+      repo.repository.delete_config('receive.procReceiveRefs')
+    end
+  rescue => e
+    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_git_review_config error: #{e.message}")
+  end
 
   def user_is_owner?(user)
     repo.in_team? ? user.can_admin_repo?(repo) : repo.creator_id == user.id

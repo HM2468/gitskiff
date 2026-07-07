@@ -132,9 +132,6 @@ module Repos
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
 
-        unless repo.match_branch_rule?(current_user, new_name)
-          raise Service::ValidationError, I18n.t('repos.branches.errors.rule_violation')
-        end
       end
 
       def protected_branch

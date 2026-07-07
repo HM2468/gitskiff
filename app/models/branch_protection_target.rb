@@ -42,6 +42,7 @@ class BranchProtectionTarget < ActiveRecord::Base
   validate  :pattern_format
 
   before_validation :set_normalized_pattern
+  after_commit      :trigger_policy_sync
 
   def matches?(branch_name)
     return false if branch_name.blank?
@@ -55,6 +56,13 @@ class BranchProtectionTarget < ActiveRecord::Base
   end
 
   private
+
+  def trigger_policy_sync
+    policy.sync_branch_protection_states
+    policy.sync_git_review_config
+  rescue => e
+    Gitskiff::AppLogger.error("BranchProtectionTarget#trigger_policy_sync error: #{e.message}")
+  end
 
   def set_normalized_pattern
     self.normalized_pattern = case target_type

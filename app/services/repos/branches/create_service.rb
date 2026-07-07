@@ -25,7 +25,6 @@ module Repos
       authorize :push_code, on: -> { repo }
       validate  :branch_name_format_valid?
       validate  :branch_name_not_taken?
-      validate  :branch_rule_compliant?
       validate  :ref_repo_exists?
       validate  :ref_exists?
 
@@ -107,11 +106,6 @@ module Repos
         end
       end
 
-      def branch_rule_compliant?
-        unless repo.match_branch_rule?(current_user, @branch_name)
-          raise Service::ValidationError, I18n.t('repos.branches.errors.rule_violation')
-        end
-      end
 
       def ref_repo_exists?
         raise Service::NotFoundError, I18n.t('repos.branches.errors.ref_repo_not_found') if @ref_repo.blank?

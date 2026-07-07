@@ -431,6 +431,7 @@ zh-CN:
         merge_test_pending: 该 Pull Request 未通过所需测试。
         merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
         merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
+        unresolved_conversations: 合并前必须解决所有对话评论。
         merge_type_disabled: "合并方式 '%{type}' 已禁用，可用方式：%{available}。"
         code_owner_checking: Code Owner 审核进行中，无法合并。
         squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。

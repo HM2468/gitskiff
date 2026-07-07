@@ -65,7 +65,6 @@ module Repos
             end
           end
 
-          allowed &&= source_repo.match_branch_rule?(current_user, source_branch)
           raise_error t('repo.repository.branch_not_push') unless allowed
         end
 
