@@ -92,7 +92,7 @@ module RepoGitRepository
 
     releases.destroy_all
     pull_requests.destroy_all
-    branches.without_deleted.update_all(protection: 'none')
+    branches.without_deleted.update_all(protection_state: 'none', protection_source: 'none')
     branches.destroy_all
     async_update_size
 

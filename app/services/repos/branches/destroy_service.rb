@@ -50,18 +50,18 @@ module Repos
       private
 
       def remove_protection
-        b = repo.fetch_protected_branch_by_name(@branch_name)
-        return unless b && !b.protection_none?
+        protection_state = repo.effective_branch_protection_state(@branch_name)
+        return if protection_state == 'none'
 
-        if b.protection_readonly?
+        if protection_state == 'readonly'
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_delete_readonly')
         end
 
-        if b.protection_protected? && !b.really_protected_allow_push?(current_user)
+        if protection_state == 'protected' && !repo.allow_push?(current_user, @branch_name)
           raise Service::AuthorizationError, I18n.t('repos.branches.errors.cannot_delete_protected_no_permission')
         end
 
-        b.set_to_normal
+        repo.fetch_protected_branch_by_name(@branch_name)&.set_to_normal
       end
 
       def record_deletion

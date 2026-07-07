@@ -47,7 +47,7 @@ module Repos
       end
 
       def not_protected?
-        if repo.protected_branch?(@branch_name)
+        if repo.effective_branch_protection_state(@branch_name) != 'none'
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_delete_protected')
         end
       end

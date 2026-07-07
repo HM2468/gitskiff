@@ -373,7 +373,7 @@ class User < ActiveRecord::Base
   end
 
   def can_change_pr_assigner_for_new?(repo, branch)
-    @can_change_pr_assigner_for_new ||= repo.default_rule_reviewers(branch).none?
+    @can_change_pr_assigner_for_new ||= repo.default_policy_members(branch).none?
   end
 
 

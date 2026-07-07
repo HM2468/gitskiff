@@ -73,11 +73,18 @@ module Repos
       end
 
       def validate_target_branch!
-        pb = repo.fetch_protected_branch_by_name(pull_request.target_branch)
-        if pb&.branch_type_readonly?
+        branch = repo.fetch_protected_branch_by_name(pull_request.target_branch)
+        protection_state = if branch&.protection_source_manual?
+                             branch.protection_state
+                           else
+                             BranchProtectionPolicy.protection_state_for(repo, pull_request.target_branch)
+                           end
+
+        if protection_state == "readonly"
           raise_error I18n.t('repos.pull_requests.errors.target_branch_readonly', branch: pull_request.target_branch)
-        elsif pb&.branch_type_protected?
-          raise_error I18n.t('repos.pull_requests.errors.merge_no_permission') unless pb.really_protected_allow_merge?(current_user)
+        elsif protection_state == "protected"
+          policy = BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
+          raise_error I18n.t('repos.pull_requests.errors.merge_no_permission') unless policy&.user_can_merge?(current_user)
         end
       end
 

@@ -45,24 +45,23 @@ module GitApi
     def validate_branches!
       return unless subject.is_a?(Repo)
       return if wiki?
-      @branches.each { |branch_name| validate_branch!(branch_name) || validate_push_rule!(branch_name) }
+      @branches.each { |branch_name| validate_branch!(branch_name) }
     end
 
     def validate_branch!(branch_name)
       branch = subject.fetch_protected_branch_by_name(branch_name)
-      return if branch.nil? || branch.protection_none?
+      policy = BranchProtectionPolicy.resolve_for(subject, branch_name)
+      protection_state = if branch&.protection_source_manual?
+                           branch.protection_state
+                         else
+                           BranchProtectionPolicy.protection_state_for(subject, branch_name)
+                         end
 
-      policy = BranchProtectionPolicy.resolve_for(branch.repo, branch.name)
-
-      if branch.protection_protected?
-        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless branch.really_protected_allow_push?(@user, false) || policy&.mode_review?
-      elsif branch.protection_readonly?
+      if protection_state == "readonly"
         raise_error!(MSG_REJECT_READONLY_BRANCH)
+      elsif protection_state == "protected"
+        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user) || policy&.mode_review?
       end
-    end
-
-    def validate_push_rule!(branch_name)
-      # Branch naming rules (BranchPushRule) have been removed; no restriction here.
     end
 
     def query_quota

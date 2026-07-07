@@ -5,7 +5,7 @@ module Repos
     # Creates a new pull request and wires up assigns, code owners, and ticket links.
     #
     # Returns the PullRequest AR object; callers should check pr.errors.empty? or
-    # pr.persisted? to determine success (legacy pattern kept for controller compat).
+    # pr.persisted? to determine success.
     #
     # Usage:
     #   pr = Repos::PullRequests::CreateService.new(repo, current_user, params).call
@@ -23,7 +23,7 @@ module Repos
         pull_request.updated_by            = current_user
         pull_request.source                = resolve_source_repo
         pull_request.can_be_created        = repos_and_branches_valid? && valid_for_create?
-        pull_request.default_none_reviewer = !default_rule_reviewers.exists?
+        pull_request.default_none_reviewer = !policy_review_members.exists?
         pull_request.squash_merge_choose   = params[:squash_merge_choose] if params.key?(:squash_merge_choose)
 
         return error_response(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))           if attach_blocking_prs == :limit_exceeded
@@ -87,20 +87,21 @@ module Repos
       end
 
       def setup_assigns
-        assigners_map = default_rule_reviewers.index_by(&:user_id)
+        assigners_map = policy_review_members.index_by(&:user_id)
         assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
-        score_for     = ->(uid) { review_rule.approval_score? ? assigners_map[uid]&.approval_weight.to_i : PrReviewer::DEFAULT_SCORE }
+        score_for     = ->(uid) { protection_policy&.approval_score? ? assigners_map[uid]&.approval_weight.to_i : PrReviewer::DEFAULT_SCORE }
 
         assigner_ids.uniq.each { |uid| pull_request.add_reviewer(uid, score: score_for.(uid)) }
         pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       def apply_assign_numbers
-        strategy = review_rule&.approval_strategy || "count"
+        policy = protection_policy
+        strategy = policy&.approval_strategy || "count"
         snapshot = {
           review_strategy: strategy,
-          review_score:    strategy == "score" ? review_rule.required_approval_score : 0,
-          pr_assign_num:   strategy == "count" ? review_rule.required_approval_count : 0
+          review_score:    strategy == "score" ? policy&.required_approval_score.to_i : 0,
+          pr_assign_num:   strategy == "count" ? policy&.required_approval_count.to_i : 0
         }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
@@ -151,19 +152,19 @@ module Repos
         error(msg)
       end
 
-      def default_rule_reviewers
-        @default_rule_reviewers ||= begin
-          policy = review_rule
+      def policy_review_members
+        @policy_review_members ||= begin
+          policy = protection_policy
           return BranchProtectionPolicyMember.none if policy.blank?
           policy.members.where(permission_type: %w[reviewer maintainer])
         end
       end
 
-      def review_rule
-        @review_rule ||= BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
+      def protection_policy
+        @protection_policy ||= BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
       end
 
-      def can_choose_assigners? = default_rule_reviewers.none?
+      def can_choose_assigners? = policy_review_members.none?
 
       def normalise_label_ids(val)
         val.is_a?(Array) ? val : val.split(',')

@@ -85,42 +85,39 @@ class BranchProtectionPolicy < ActiveRecord::Base
   after_commit :sync_git_review_config
 
   # Find the effective policy for a given branch name using priority resolution:
-  # exact > prefix (longest first) > glob (by specificity) > default
+  # exact > prefix (longest first) > glob (by specificity) > default.
+  # Excluded/unprotected exceptions skip the policy and continue to the next match.
   def self.resolve_for(repo, branch_name)
-    candidates = repo.branch_protection_policies.active_policies
-                     .includes(:targets, :exceptions)
-
-    # Check exact targets first
-    candidates.each do |policy|
-      next unless (t = policy.targets.find { |t| t.target_exact? && t.normalized_pattern == branch_name })
-      return policy unless policy.excepted_branch?(branch_name)
-    end
-
-    # Prefix targets (longest prefix wins)
-    prefix_matches = candidates.flat_map do |policy|
-      policy.targets.select(&:target_prefix?).map { |t| [policy, t] }
-    end
-    prefix_matches.sort_by { |_, t| -t.pattern.length }.each do |policy, _t|
-      next unless policy.targets.any? { |t| t.target_prefix? && branch_name.start_with?(t.normalized_pattern) }
-      return policy unless policy.excepted_branch?(branch_name)
-    end
-
-    # Glob targets
-    candidates.each do |policy|
-      next unless policy.targets.any? { |t| t.target_glob? && File.fnmatch(t.pattern, branch_name) }
-      return policy unless policy.excepted_branch?(branch_name)
-    end
-
-    # Default target
-    candidates.each do |policy|
-      return policy if policy.targets.any?(&:target_default?)
+    sorted_matching_targets(repo, branch_name).each do |policy, _target|
+      exception = policy.exception_for(branch_name)
+      next if exception&.exception_exclude? || exception&.exception_unprotected?
+      return policy
     end
 
     nil
   end
 
-  def excepted_branch?(branch_name)
-    exceptions.any? { |e| e.branch_name == branch_name && e.exception_exclude? }
+  def self.protection_state_for(repo, branch_name)
+    sorted_matching_targets(repo, branch_name).each do |policy, _target|
+      exception = policy.exception_for(branch_name)
+      return "readonly" if exception&.exception_readonly?
+      next if exception&.exception_exclude? || exception&.exception_unprotected?
+      return "protected"
+    end
+
+    "none"
+  end
+
+  def self.sorted_matching_targets(repo, branch_name)
+    branch_name = branch_name.to_s
+    repo.branch_protection_policies.active_policies
+        .includes(:targets, :exceptions)
+        .flat_map { |policy| policy.targets.select { |target| target.matches?(branch_name) }.map { |target| [policy, target] } }
+        .sort_by { |_policy, target| target.sort_key }
+  end
+
+  def exception_for(branch_name)
+    exceptions.find { |exception| exception.branch_name == branch_name }
   end
 
   def reviewer_members
@@ -166,16 +163,18 @@ class BranchProtectionPolicy < ActiveRecord::Base
     end
   end
 
-  private
-
   # After any create/update/destroy, re-evaluate protection_state for all repo branches.
   # Branches that now match an active policy → protected (policy source).
   # Branches that no longer match any policy and were policy-sourced → none.
   def sync_branch_protection_states
     repo.branches.without_deleted.each do |branch|
-      policy = BranchProtectionPolicy.resolve_for(repo, branch.name)
-      if policy.present?
+      next if branch.protection_source_manual?
+
+      case BranchProtectionPolicy.protection_state_for(repo, branch.name)
+      when "protected"
         branch.set_protected_by_policy unless branch.protection_protected? && branch.protection_source_policy?
+      when "readonly"
+        branch.set_readonly_by_policy unless branch.protection_readonly? && branch.protection_source_policy?
       else
         branch.set_to_normal if branch.protection_source_policy?
       end
@@ -198,18 +197,23 @@ class BranchProtectionPolicy < ActiveRecord::Base
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_git_review_config error: #{e.message}")
   end
 
+  private
+
   def user_is_owner?(user)
     repo.in_team? ? user.can_admin_repo?(repo) : repo.creator_id == user.id
   end
 
   def user_is_team_maintainer?(user)
     return false unless repo.in_team?
-    role = user.team_role(repo.team)
-    role&.can?(:manage, repo) || user.can_admin_repo?(repo)
+    active_team_member_for(user).present? && user.can_admin_repo?(repo)
   end
 
   def user_is_team_developer?(user)
     return false unless repo.in_team?
-    user.can_write_repo?(repo)
+    active_team_member_for(user).present? && user.can_write_repo?(repo)
+  end
+
+  def active_team_member_for(user)
+    repo.team&.member(user).presence&.then { |member| member.active? ? member : nil }
   end
 end

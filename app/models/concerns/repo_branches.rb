@@ -78,19 +78,11 @@ module RepoBranches
   end
 
   def protected_branch?(branch_name)
-    branches.without_deleted.exists?(name: branch_name, protection_state: 'protected')
+    effective_branch_protection_state(branch_name) == 'protected'
   end
 
   def protected_branch_isreadonly?(branch_name)
-    branches.without_deleted.exists?(name: branch_name, protection_state: 'readonly')
-  end
-
-  def branch_type(branch_name)
-    branches.without_deleted.find_by(name: branch_name)&.protection_state
-  end
-
-  def protected_branch_names
-    @protected_branch_names ||= branches.without_deleted.where.not(protection_state: 'none').pluck(:name)
+    effective_branch_protection_state(branch_name) == 'readonly'
   end
 
   def create_or_update_gitskiff_flow_branch(branch, type = 0, ref = 'master')
@@ -103,6 +95,7 @@ module RepoBranches
       end
       b = branches.without_deleted.find_or_initialize_by(name: branch)
       b.protection_state = type.to_s
+      b.protection_source = b.protection_state == 'none' ? 'none' : 'manual'
       b.save
     rescue => ex
       Gitskiff::AppLogger.error("add branch: #{branch}, error: #{ex.message}")
@@ -147,19 +140,20 @@ module RepoBranches
   end
 
   def allow_push?(user, branch_name = nil)
-    branch = fetch_protected_branch_by_name(branch_name) if branch_name
+    protection_state = branch_name.present? ? effective_branch_protection_state(branch_name) : "none"
 
-    return false if branch&.protection_readonly?
-    if branch&.protection_protected?
-      return false unless branch.really_protected_allow_push?(user)
+    return false if protection_state == "readonly"
+    if protection_state == "protected"
+      policy = BranchProtectionPolicy.resolve_for(self, branch_name)
+      return false unless policy&.user_can_push?(user)
     end
     can?(user, :push_code, self)
   end
 
-  def really_protected_branches_with_cache
-    Gitskiff::CacheHelper.cache_model_by_ids(CacheKey.repo_protected_branches(id), Branch) do
-      branches.really_protected.ids
-    end
+  def effective_branch_protection_state(branch_name)
+    branch = fetch_protected_branch_by_name(branch_name)
+    return branch.protection_state if branch&.protection_source_manual?
+    BranchProtectionPolicy.protection_state_for(self, branch_name)
   end
 
   def set_forbid_force_push

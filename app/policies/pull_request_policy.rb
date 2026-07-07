@@ -41,15 +41,13 @@ class PullRequestPolicy < ApplicationPolicy
   alias :modify_pull_request! :update!
 
   def merge!
-    # FEAT feat-add-protection-rules
-    target_protected_branch = @pull_request.target_repo.fetch_protected_branch_by_name(@pull_request.target_branch)
-    if target_protected_branch&.branch_type_readonly?
+    case @pull_request.target_branch_protection_state
+    when 'readonly'
       false
-    elsif target_protected_branch&.branch_type_protected?
-      target_protected_branch.really_protected_allow_merge?(@user)
+    when 'protected'
+      @pull_request.current_protection_policy&.user_can_merge?(@user) || false
     else
-      return RepoPolicy.new(@user, @repo).merge_pull_request! if @repo.present?
-      false
+      @repo.present? && RepoPolicy.new(@user, @repo).merge_pull_request!
     end
   end
   alias :accept_pr! :merge!

@@ -78,14 +78,7 @@ module Repos
       end
 
       def pushable?
-        pb = repo.fetch_protected_branch_by_name(@branch_name)
-
-        if pb&.branch_type_protected?
-          return false unless pb.really_protected_allow_push?(current_user)
-        end
-        return false if pb&.branch_type_readonly?
-
-        can?(current_user, :push_code, repo)
+        repo.allow_push?(current_user, @branch_name)
       end
 
       def validate_on_branch!

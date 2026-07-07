@@ -88,7 +88,7 @@ class Repo < ActiveRecord::Base
   include RepoToken
   include RepoPathNamespace
   include RepoTemplates
-  include RepoReviewRules
+  include RepoBranchProtectionPolicies
   include RepoReadonlyItems
   include RepoAccessLog
   include RepoDeployKeys
@@ -129,7 +129,6 @@ class Repo < ActiveRecord::Base
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
-  has_many :really_protected_branches,      -> { really_protected }, class_name: :Branch
   has_many :branch_protection_policies,     dependent: :destroy
   has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
   has_many :branch_protection_policy_members, through: :branch_protection_policies, source: :members
@@ -356,12 +355,8 @@ class Repo < ActiveRecord::Base
     root.present? ? root.fetch_push_config_without_create : push_config
   end
 
-  def fetch_branch_rules
-    []
-  end
-
   def on_repo_after_create
-    init_default_review_rule
+    create_default_branch_protection_policy
   end
 
   def on_repo_after_update

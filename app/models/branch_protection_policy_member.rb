@@ -43,7 +43,10 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
 
   validates :approval_weight, numericality: { greater_than_or_equal_to: 1 }
   validates :user_id, uniqueness: { scope: [:policy_id, :permission_type] }
+  validate  :policy_repo_must_match
   validate  :user_must_be_repo_member
+
+  before_validation :set_repo_from_policy
 
   scope :permission_reviewer,  -> { where(permission_type: "reviewer") }
   scope :permission_maintainer, -> { where(permission_type: "maintainer") }
@@ -53,10 +56,20 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
 
   private
 
+  def set_repo_from_policy
+    self.repo_id ||= policy&.repo_id
+  end
+
   def user_must_be_repo_member
     return if user.blank? || repo.blank?
-    unless user.can_read_repo?(repo)
-      errors.add(:user, "must be a member of the repository")
-    end
+    return if repo.in_team? && repo.team&.member(user)&.active?
+    return if !repo.in_team? && repo.owner == user
+
+    errors.add(:user, "must be an active member of the repository owner")
+  end
+
+  def policy_repo_must_match
+    return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
+    errors.add(:repo_id, "must match policy repo")
   end
 end

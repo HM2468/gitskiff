@@ -40,7 +40,9 @@ class BranchProtectionTarget < ActiveRecord::Base
   validates :pattern, presence: true, length: { maximum: 255 }
   validates :target_type, presence: true
   validate  :pattern_format
+  validate  :policy_repo_must_match
 
+  before_validation :set_repo_from_policy
   before_validation :set_normalized_pattern
   after_commit      :trigger_policy_sync
 
@@ -55,6 +57,16 @@ class BranchProtectionTarget < ActiveRecord::Base
     end
   end
 
+  def sort_key
+    case target_type
+    when "exact"   then [0, 0, id.to_i]
+    when "prefix"  then [1, -normalized_pattern.length, id.to_i]
+    when "glob"    then [2, -glob_specificity, id.to_i]
+    when "default" then [3, 0, id.to_i]
+    else [4, 0, id.to_i]
+    end
+  end
+
   private
 
   def trigger_policy_sync
@@ -64,10 +76,14 @@ class BranchProtectionTarget < ActiveRecord::Base
     Gitskiff::AppLogger.error("BranchProtectionTarget#trigger_policy_sync error: #{e.message}")
   end
 
+  def set_repo_from_policy
+    self.repo_id ||= policy&.repo_id
+  end
+
   def set_normalized_pattern
     self.normalized_pattern = case target_type
                               when "exact"   then pattern.to_s.strip
-                              when "prefix"  then pattern.to_s.strip.delete_suffix("/")
+                              when "prefix"  then pattern.to_s.strip
                               when "glob"    then pattern.to_s.strip
                               when "default" then "*"
                               else pattern.to_s.strip
@@ -81,5 +97,14 @@ class BranchProtectionTarget < ActiveRecord::Base
     when "prefix"
       errors.add(:pattern, "cannot be empty") if pattern.blank?
     end
+  end
+
+  def glob_specificity
+    normalized_pattern.delete("*?[]{}").length
+  end
+
+  def policy_repo_must_match
+    return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
+    errors.add(:repo_id, "must match policy repo")
   end
 end

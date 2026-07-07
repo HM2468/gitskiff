@@ -469,27 +469,27 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def target_normal_branch?
-    target_protected_branch.nil? || target_protected_branch.branch_type_normal?
+    target_branch_protection_state == "none"
   end
 
   def target_protected_can_merge?(current_user)
-    target_protected_branch&.really_protected_allow_merge?(current_user)
+    current_protection_policy&.user_can_merge?(current_user)
   end
 
   def source_protected_branch?
-    source_protected_branch&.branch_type_protected?
+    source_branch_protection_state == "protected"
   end
 
   def target_protected_branch?
-    target_protected_branch&.branch_type_protected?
+    target_branch_protection_state == "protected"
   end
 
   def target_readonly_branch?
-    target_protected_branch&.branch_type_readonly?
+    target_branch_protection_state == "readonly"
   end
 
   def current_protection_policy
-    @current_protection_policy ||= target_protected_branch&.effective_policy
+    @current_protection_policy ||= BranchProtectionPolicy.resolve_for(repo, target_branch)
   end
 
   def source_protected_branch
@@ -498,6 +498,22 @@ class PullRequest < ActiveRecord::Base
 
   def target_protected_branch
     @target_protected_branch ||= repo.fetch_protected_branch_by_name(target_branch)
+  end
+
+  def target_branch_protection_state
+    @target_branch_protection_state ||= if target_protected_branch&.protection_source_manual?
+                                          target_protected_branch.protection_state
+                                        else
+                                          BranchProtectionPolicy.protection_state_for(repo, target_branch)
+                                        end
+  end
+
+  def source_branch_protection_state
+    @source_branch_protection_state ||= if source_protected_branch&.protection_source_manual?
+                                          source_protected_branch.protection_state
+                                        else
+                                          BranchProtectionPolicy.protection_state_for(source_repo, source_branch)
+                                        end
   end
 
   def target_branch_exists?

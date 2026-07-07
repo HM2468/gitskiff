@@ -4,7 +4,7 @@ module Interceptors
   class RepoArchiveService
     REPO_WRITE_ACTIONS = %w[
       release_update! write_release!
-      push_code_to_protected_branches! initial_readme!
+      initial_readme!
       operate_tag! operate_branch! create_branch!
       update_pull_request! modify_pull_request!
       create_pull_request! write_pull_request!

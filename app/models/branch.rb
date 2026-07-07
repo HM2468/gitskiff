@@ -70,23 +70,8 @@ class Branch < ActiveRecord::Base
 
   # ── Protection helpers ───────────────────────────────────────────────────────
 
-  def branch_type            = protection_state
-  def branch_type_protected? = protection_protected?
-  def branch_type_readonly?  = protection_readonly?
-  def branch_type_normal?    = protection_none?
-
   def effective_policy
     @effective_policy ||= BranchProtectionPolicy.resolve_for(repo, name)
-  end
-
-  def really_protected_allow_push?(user, _allow_global_rule = true)
-    raise 'Must be really protected branch' unless protection_protected?
-    effective_policy&.user_can_push?(user) || false
-  end
-
-  def really_protected_allow_merge?(user)
-    raise 'Must be really protected branch' unless protection_protected?
-    effective_policy&.user_can_merge?(user) || false
   end
 
   def set_to_normal
@@ -95,6 +80,16 @@ class Branch < ActiveRecord::Base
 
   def set_protected_by_policy
     update_columns(protection_state: 'protected', protection_source: 'policy')
+  end
+
+  def set_readonly_by_policy
+    update_columns(protection_state: 'readonly', protection_source: 'policy')
+  end
+
+  def set_manual_protection!(state)
+    state = state.to_s
+    source = state == 'none' ? 'none' : 'manual'
+    update!(protection_state: state, protection_source: source)
   end
 
   # ── Branch helpers ───────────────────────────────────────────────────────────

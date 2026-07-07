@@ -76,8 +76,12 @@ module Repos
 
       def init_protection(branch_name)
         b = repo.branches.without_deleted.find_by(name: branch_name)
-        return unless b.present? && BranchProtectionPolicy.resolve_for(repo, branch_name).present?
-        b.set_protected_by_policy
+        return unless b.present?
+
+        case BranchProtectionPolicy.protection_state_for(repo, branch_name)
+        when "protected" then b.set_protected_by_policy
+        when "readonly"  then b.set_readonly_by_policy
+        end
       end
 
       def cross_repo?

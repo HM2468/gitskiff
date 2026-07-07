@@ -43,12 +43,7 @@ class RepoResourceController < ApplicationController
   end
 
   def can_push_to_branch?(branch_name)
-    branch = @repo.fetch_protected_branch_by_name(branch_name)
-    if branch.present?
-      return false if branch.protection_readonly?
-      return false if branch.protection_protected? && !branch.really_protected_allow_push?(current_user)
-    end
-    can?(current_user, :push_code, @repo)
+    @repo.allow_push?(current_user, branch_name)
   end
 
   def authorize_admin_repo!

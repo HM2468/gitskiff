@@ -127,9 +127,13 @@ module Git
     def protect_new_branches
       refs[:add_branches].each do |ref_name|
         name = GitObject.ref_name(ref_name)
-        b = repo.branches.without_deleted.find_or_initialize_by(name:)
-        next if BranchProtectionPolicy.resolve_for(repo, name).blank?
-        b.set_protected_by_policy
+        protection_state = BranchProtectionPolicy.protection_state_for(repo, name)
+        next if protection_state == "none"
+
+        branch = repo.branches.without_deleted.find_by(name:)
+        branch ||= Branch.add_or_recovery_by!(repo, user.id, name, newrev)
+
+        protection_state == "readonly" ? branch.set_readonly_by_policy : branch.set_protected_by_policy
       end
     end
 

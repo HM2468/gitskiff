@@ -57,16 +57,7 @@ module TreeHelper
   end
 
   def allowed_tree_edit?
-    branch = @repo.fetch_protected_branch_by_name(@ref)
-
-    if branch.try(:protected?)
-      #  can?(current_user, :push_code_to_protected_branches, repo)
-      branch.really_protected_allow_push?(current_user)
-    elsif branch.try(:is_readonly?)
-      false
-    else
-      can?(current_user, :push_code, @repo)
-    end
+    @repo.allow_push?(current_user, @ref)
   end
 
   def tree_breadcrumbs(path, max_links = 2, ref)

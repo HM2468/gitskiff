@@ -72,7 +72,7 @@ module Repos
 
         if options[:type].present?
           b = repo.branches.without_deleted.find_by(name: new_name)
-          b&.update!(protection: options[:type])
+          b&.set_manual_protection!(options[:type])
         end
 
         create_result.payload[:branch]
@@ -80,7 +80,7 @@ module Repos
 
       def update_type!(branch_type)
         b = repo.branches.without_deleted.find_or_initialize_by(name: @branch_name)
-        b.update!(protection: branch_type)
+        b.set_manual_protection!(branch_type)
       end
 
       def update_remark!(remark)
@@ -98,14 +98,12 @@ module Repos
       end
 
       def validate_type!(branch_type)
-        unless Branch.protections.keys.include?(branch_type.to_s)
+        unless Branch.protection_states.keys.include?(branch_type.to_s)
           raise Service::ValidationError, I18n.t('repos.branches.errors.invalid_type')
         end
 
-        return unless protected_branch&.protection_protected? &&
-                      protected_branch.protection_state.to_s != branch_type.to_s
+        return if branch_type.to_s != "none"
 
-        # Changing away from protected is blocked when a policy covers the branch.
         if (policy = BranchProtectionPolicy.resolve_for(repo, @branch_name))
           raise Service::ForbiddenStateError,
                 I18n.t('repos.branches.errors.type_blocked_by_rule', rule: policy.name)
@@ -132,10 +130,6 @@ module Repos
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
 
-      end
-
-      def protected_branch
-        @protected_branch ||= repo.branches.without_deleted.find_by(name: @branch_name)
       end
 
     end

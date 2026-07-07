@@ -15,9 +15,9 @@ class BranchPolicy < ApplicationPolicy
 
     return false if in_fetch || is_default
 
-    return false if protected_branch&.branch_type_readonly?
+    return false if branch_readonly?
 
-    return false if protected_branch&.branch_type_protected? && !protected_branch&.really_protected_allow_push?(@user)
+    return false if branch_protected? && !branch_protection_policy&.user_can_push?(@user)
 
     true
   end
@@ -37,13 +37,13 @@ class BranchPolicy < ApplicationPolicy
   def update!
     return true if can_admin_repo
 
-    return false if protected_branch&.branch_type_protected? || protected_branch&.branch_type_readonly?
+    return false if branch_protected? || branch_readonly?
 
     can_push_code_repo
   end
 
   def multiple_destroy!
-    !in_fetch && !is_default && can_admin_repo && !protected_branch&.branch_type_readonly?
+    !in_fetch && !is_default && can_admin_repo && !branch_readonly?
   end
 
   def download_code!
@@ -74,7 +74,19 @@ class BranchPolicy < ApplicationPolicy
     @can_push_code_repo ||= Pundit.policy(@user, @repo).push_code!
   end
 
-  def protected_branch
-    @protected_branch ||= @repo.fetch_protected_branch_by_name(@branch.name)
+  def branch_protection_state
+    @branch_protection_state ||= @repo.effective_branch_protection_state(@branch.name)
+  end
+
+  def branch_protected?
+    branch_protection_state == 'protected'
+  end
+
+  def branch_readonly?
+    branch_protection_state == 'readonly'
+  end
+
+  def branch_protection_policy
+    @branch_protection_policy ||= BranchProtectionPolicy.resolve_for(@repo, @branch.name)
   end
 end

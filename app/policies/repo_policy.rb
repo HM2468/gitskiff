@@ -140,14 +140,6 @@ class RepoPolicy < ApplicationPolicy
 
   alias :scan_code! :push_code!
 
-  def push_code_to_protected_branches!
-    return false if @repo.archived?
-    return true if @repo.visibility_public? && (repo_master? || repo_admin?)
-
-
-    team_gate!(:push_repo!, @repo.visibility) { repo_master? || repo_admin? }
-  end
-
   def open_source!
     if @repo.visibility_private? && @repo.root && !repo.root.visibility_public?
       raise Pundit::ModifyPrivateForkPublicProperty.new('The source repository is private, the forked repository cannot be set as public!')

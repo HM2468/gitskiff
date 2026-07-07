@@ -63,14 +63,18 @@ module Repos
       end
 
       def init_protection
-        effective_type = @branch_type ||
-                         repo.branches.find_by(name: @branch_name)&.protection_state ||
-                         'none'
-
-        return unless %w[protected readonly].include?(effective_type.to_s)
-
         b = repo.branches.without_deleted.find_by(name: @new_name)
-        b&.update_column(:protection_state, effective_type)
+        return if b.blank?
+
+        if @branch_type.present?
+          b.set_manual_protection!(@branch_type)
+          return
+        end
+
+        case BranchProtectionPolicy.protection_state_for(repo, @new_name)
+        when "protected" then b.set_protected_by_policy
+        when "readonly"  then b.set_readonly_by_policy
+        end
       end
 
       # ---------- validation methods ----------

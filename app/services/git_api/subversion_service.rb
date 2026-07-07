@@ -59,11 +59,7 @@ module GitApi
     end
 
     def writeable?
-      protected_branch = subject.fetch_protected_branch_by_name(@branch)
-      return can?(@user, :push_code, subject) if protected_branch.blank? || protected_branch.try(:normal?)
-      return protected_branch.really_protected_allow_push?(@user) if protected_branch.try(:protected?)
-      return false if protected_branch.try(:is_readonly?)
-      false
+      subject.allow_push?(@user, @branch)
     end
 
     def email

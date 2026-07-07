@@ -55,17 +55,7 @@ module Repos
         end
 
         def validate_push_permission!
-          allowed = can?(current_user, :push_code, source_repo)
-
-          if allowed && (pb = source_repo.fetch_protected_branch_by_name(source_branch))
-            if pb.branch_type_readonly?
-              allowed = false
-            elsif pb.branch_type_protected?
-              allowed = pb.really_protected_allow_push?(current_user)
-            end
-          end
-
-          raise_error t('repo.repository.branch_not_push') unless allowed
+          raise_error t('repo.repository.branch_not_push') unless source_repo.allow_push?(current_user, source_branch)
         end
 
         def validate_no_readonly_conflicts!

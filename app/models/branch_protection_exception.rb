@@ -38,12 +38,31 @@ class BranchProtectionException < ActiveRecord::Base
   validates :branch_name, presence: true, length: { maximum: 255 }
   validates :branch_name, uniqueness: { scope: [:repo_id, :policy_id] }
   validate  :branch_name_must_be_exact
+  validate  :policy_repo_must_match
+
+  before_validation :set_repo_from_policy
+  after_commit :trigger_policy_sync
 
   private
+
+  def set_repo_from_policy
+    self.repo_id ||= policy&.repo_id
+  end
+
+  def trigger_policy_sync
+    policy.sync_branch_protection_states
+  rescue => e
+    Gitskiff::AppLogger.error("BranchProtectionException#trigger_policy_sync error: #{e.message}")
+  end
 
   def branch_name_must_be_exact
     if branch_name.include?("*") || branch_name.include?("?")
       errors.add(:branch_name, "must be an exact branch name, not a pattern")
     end
+  end
+
+  def policy_repo_must_match
+    return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
+    errors.add(:repo_id, "must match policy repo")
   end
 end
