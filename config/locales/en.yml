@@ -871,7 +871,7 @@ en:
         features: Feature Toggles
         danger_zone: Danger Zone
         rules: Rules
-        branches: Branches
+        branches: Protected Branches
         readonly_files: Readonly Files
         deploy_keys: Deploy Keys
         web_hooks: Web Hooks

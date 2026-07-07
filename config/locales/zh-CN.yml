@@ -872,7 +872,7 @@ zh-CN:
         features: 功能开关
         danger_zone: 危险操作
         rules: 规则
-        branches: 分支
+        branches: 保护分支
         readonly_files: 只读文件
         deploy_keys: 部署公钥
         web_hooks: Web Hooks
