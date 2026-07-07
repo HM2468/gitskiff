@@ -90,8 +90,7 @@ module Repos
       end
 
       def cache_key
-        # Typo 'bratch' preserved from legacy key to avoid invalidating in-flight jobs.
-        "bratch_update_branch:#{repo.id}:#{current_user.id}"
+        "batch_update_branch:#{repo.id}:#{current_user.id}"
       end
 
       def write_cache(info)

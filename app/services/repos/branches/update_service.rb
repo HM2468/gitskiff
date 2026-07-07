@@ -106,7 +106,7 @@ module Repos
 
         if (policy = BranchProtectionPolicy.resolve_for(repo, @branch_name))
           raise Service::ForbiddenStateError,
-                I18n.t('repos.branches.errors.type_blocked_by_rule', rule: policy.name)
+                I18n.t('repos.branches.errors.type_blocked_by_policy', policy: policy.name)
         end
       end
 
