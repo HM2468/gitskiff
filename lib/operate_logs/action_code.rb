@@ -100,6 +100,28 @@ module OperateLogs
     PR_ADD_BLOCK_PR                = 2023
     PR_REMOVE_BLOCK_PR             = 2024
 
+    # ── Repo action codes (3000-3999) ─────────────────────────────────────────
+
+    # 3000-3009: basic settings
+    REPO_CHANGE_NAME               = 3000
+    REPO_CHANGE_DESCRIPTION        = 3001
+    REPO_CHANGE_DEFAULT_BRANCH     = 3002
+    REPO_CHANGE_VISIBILITY         = 3003
+    REPO_ARCHIVE                   = 3004
+    REPO_UNARCHIVE                 = 3005
+
+    # 3010-3019: feature toggles
+    REPO_TOGGLE_SQUASH             = 3010
+    REPO_TOGGLE_REBASE             = 3011
+    REPO_TOGGLE_FORK               = 3012
+    REPO_TOGGLE_PR                 = 3013
+    REPO_TOGGLE_WIKI               = 3014
+    REPO_TOGGLE_ISSUE              = 3015
+    REPO_TOGGLE_FORBID_PUSH        = 3016
+    REPO_TOGGLE_READONLY_FILES     = 3017
+    REPO_TOGGLE_WEB_EDIT           = 3018
+    REPO_TOGGLE_PR_CLOSE_ISSUE     = 3019
+
     # ── Reverse lookup: integer code → lowercased constant name ──────────────
     NAME_MAP = constants(false)
       .reject { |c| c == :NAME_MAP }

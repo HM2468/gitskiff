@@ -14,11 +14,12 @@ class RepoSettingsController < RepoResourceController
 
   # PATCH /:owner/:repo_path/settings/basic
   def update_basic
-    if @repo.update(basic_params)
+    result = Repos::Settings::UpdateBasicService.new(@repo, current_user, basic_params.to_h.symbolize_keys).call
+    if result.success?
       flash[:notice] = t('repos.settings.basic.save_success')
       redirect_to repo_settings_basic_path(params[:owner], params[:repo_path])
     else
-      flash.now[:alert] = @repo.errors.full_messages.first
+      flash.now[:alert] = result.message
       render :basic, status: :unprocessable_entity
     end
   end
@@ -28,10 +29,11 @@ class RepoSettingsController < RepoResourceController
 
   # PATCH /:owner/:repo_path/settings/features
   def update_features
-    if @repo.update(features_params)
+    result = Repos::Settings::UpdateFeatureTogglesService.new(@repo, current_user, features_params.to_h.symbolize_keys).call
+    if result.success?
       render json: { ok: true }
     else
-      render json: { ok: false, error: @repo.errors.full_messages.first }, status: :unprocessable_entity
+      render json: { ok: false, error: result.message }, status: :unprocessable_entity
     end
   end
 
@@ -40,25 +42,26 @@ class RepoSettingsController < RepoResourceController
 
   # PATCH /:owner/:repo_path/settings/visibility
   def update_visibility
-    if @repo.update(visibility: params.require(:repo)[:visibility])
+    result = Repos::Settings::UpdateVisibilityService.new(@repo, current_user, visibility_params.to_h.symbolize_keys).call
+    if result.success?
       flash[:notice] = t('repos.settings.danger.visibility_success')
     else
-      flash[:alert] = @repo.errors.full_messages.first
+      flash[:alert] = result.message
     end
     redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
   end
 
   # PATCH /:owner/:repo_path/settings/archive
   def update_archive
+    result = Repos::Settings::UpdateArchiveService.new(@repo, current_user, archive_params.to_h.symbolize_keys).call
     archived = ActiveModel::Type::Boolean.new.cast(params.require(:repo)[:archived])
-    if @repo.update(archived:)
+    if result.success?
       flash[:notice] = t("repos.settings.danger.#{archived ? 'archive' : 'unarchive'}_success")
     else
-      flash[:alert] = @repo.errors.full_messages.first
+      flash[:alert] = result.message
     end
     redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
   end
-
 
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo
@@ -90,5 +93,13 @@ class RepoSettingsController < RepoResourceController
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
       :forbid_force_push
     )
+  end
+
+  def visibility_params
+    params.require(:repo).permit(:visibility)
+  end
+
+  def archive_params
+    params.require(:repo).permit(:archived)
   end
 end

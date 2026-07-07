@@ -5,6 +5,7 @@ module OperateLogs
     WRITER_MAP = {
       'Ticket'      => -> { OperateLogs::Writers::TicketWriter },
       'PullRequest' => -> { OperateLogs::Writers::PrWriter },
+      'Repo'        => -> { OperateLogs::Writers::RepoWriter },
     }.freeze
 
     # Single entry point for all operate log writes.
