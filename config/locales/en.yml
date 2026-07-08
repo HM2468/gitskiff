@@ -896,6 +896,23 @@ en:
         visibility_internal_hint: Only your team members can see this repository.
         save: Save
         save_success: Repository settings saved successfully.
+      readonly_files:
+        title: Readonly Files
+        description: Mark specific files or directories as read-only. Push operations that modify these paths will be rejected.
+        add: Add Readonly Path
+        branch_label: Branch
+        path_label: Path
+        path_placeholder: "e.g. src/config.rb or config/"
+        branch_placeholder: Select a branch
+        empty: No readonly paths configured.
+        delete_confirm: Remove this readonly path?
+        save_success: Readonly path added.
+        delete_success: Readonly path removed.
+        note: Paths ending with / are treated as directories (all files inside are protected).
+        errors:
+          branch_and_path_required: Branch and path are required.
+          already_exists: This path is already marked as readonly on this branch.
+          not_found: Readonly path not found.
       features:
         title: Feature Toggles
         fork: Fork

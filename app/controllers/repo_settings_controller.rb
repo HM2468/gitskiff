@@ -81,6 +81,45 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
   end
 
+  # GET /:owner/:repo_path/settings/readonly_files
+  def readonly_files
+    @readonly_items = @repo.readonly_items.order(:branch, :path)
+    @branches = @repo.repository.branch_names rescue []
+  end
+
+  # POST /:owner/:repo_path/settings/readonly_files
+  def create_readonly_file
+    branch = readonly_file_params[:branch].to_s.strip
+    path   = readonly_file_params[:path].to_s.strip
+
+    if branch.blank? || path.blank?
+      return render json: { ok: false, error: t('repos.settings.readonly_files.errors.branch_and_path_required') },
+                    status: :unprocessable_entity
+    end
+
+    item = @repo.readonly_items.find_or_initialize_by(branch:, path:)
+    if item.new_record?
+      item.creator_id = current_user.id
+      item.save!
+      render json: { ok: true, item: { id: item.id, branch: item.branch, path: item.path } }
+    else
+      render json: { ok: false, error: t('repos.settings.readonly_files.errors.already_exists') },
+             status: :unprocessable_entity
+    end
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { ok: false, error: e.message }, status: :unprocessable_entity
+  end
+
+  # DELETE /:owner/:repo_path/settings/readonly_files/:id
+  def destroy_readonly_file
+    item = @repo.readonly_items.find(params[:id])
+    item.destroy!
+    render json: { ok: true }
+  rescue ActiveRecord::RecordNotFound
+    render json: { ok: false, error: t('repos.settings.readonly_files.errors.not_found') },
+           status: :not_found
+  end
+
   # GET /:owner/:repo_path/settings/danger
   def danger_zone; end
 
@@ -137,6 +176,10 @@ class RepoSettingsController < RepoResourceController
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
       :forbid_force_push
     )
+  end
+
+  def readonly_file_params
+    params.permit(:branch, :path)
   end
 
   def visibility_params

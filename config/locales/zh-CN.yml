@@ -897,6 +897,23 @@ zh-CN:
         visibility_internal_hint: 仅您的团队成员可查看该仓库。
         save: 保存
         save_success: 仓库设置已保存。
+      readonly_files:
+        title: 只读文件
+        description: 将特定文件或目录标记为只读，推送时若修改这些路径将被拒绝。
+        add: 添加只读路径
+        branch_label: 分支
+        path_label: 路径
+        path_placeholder: "例如 src/config.rb 或 config/"
+        branch_placeholder: 选择分支
+        empty: 暂未配置任何只读路径。
+        delete_confirm: 移除该只读路径？
+        save_success: 只读路径已添加。
+        delete_success: 只读路径已移除。
+        note: 以 / 结尾的路径视为目录，该目录下所有文件均受保护。
+        errors:
+          branch_and_path_required: 分支和路径不能为空。
+          already_exists: 该路径已在此分支上被标记为只读。
+          not_found: 只读路径不存在。
       features:
         title: 功能开关
         fork: Fork

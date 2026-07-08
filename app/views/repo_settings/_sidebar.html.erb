@@ -54,10 +54,11 @@
 
     <%# Readonly Files %>
     <li>
-      <a href="#" class="<%= settings_nav_item_class(:readonly_files) %>">
+      <%= link_to repo_settings_readonly_files_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:readonly_files) do %>
         <%= remix_icon(:lock, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.readonly_files') %>
-      </a>
+      <% end %>
     </li>
 
     <li class="pt-3 pb-1">

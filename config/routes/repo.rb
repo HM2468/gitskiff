@@ -33,6 +33,9 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection, constraints: { id: /\d+/ }
       patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection, constraints: { id: /\d+/ }
       delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
+      get    'readonly_files',      to: 'repo_settings#readonly_files',       as: :repo_settings_readonly_files
+      post   'readonly_files',      to: 'repo_settings#create_readonly_file', as: :repo_settings_create_readonly_file
+      delete 'readonly_files/:id',  to: 'repo_settings#destroy_readonly_file', as: :repo_settings_destroy_readonly_file, constraints: { id: /\d+/ }
       get    'danger',        to: 'repo_settings#danger_zone',             as: :repo_settings_danger
       patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
       patch  'archive',       to: 'repo_settings#update_archive',          as: :repo_settings_update_archive

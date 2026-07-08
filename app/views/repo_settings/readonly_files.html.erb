@@ -1,0 +1,103 @@
+<%# app/views/repo_settings/readonly_files.html.erb %>
+<% content_for :title, t('repos.settings.readonly_files.title') %>
+<% content_for :full_width_main, "1" %>
+
+<div class="max-w-screen-xl mx-auto px-10 py-8">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0"
+          data-controller="readonly-files"
+          data-readonly-files-create-url-value="<%= repo_settings_create_readonly_file_path(params[:owner], params[:repo_path]) %>"
+          data-readonly-files-delete-url-prefix-value="<%= repo_settings_destroy_readonly_file_path(params[:owner], params[:repo_path], 0).sub('/0', '') %>">
+
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.readonly_files.title') %></h2>
+          <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.readonly_files.description') %></p>
+        </div>
+      </div>
+
+      <%# Add form %>
+      <div class="bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.readonly_files.add') %></h3>
+        <div class="flex gap-3 items-end">
+          <div class="w-48 flex-shrink-0">
+            <label class="block text-xs font-medium text-gray-600 mb-1">
+              <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
+            </label>
+            <select data-readonly-files-target="branchSelect"
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white">
+              <option value=""><%= t('repos.settings.readonly_files.branch_placeholder') %></option>
+              <% @branches.each do |branch| %>
+                <option value="<%= branch %>" <%= 'selected' if branch == @repo.default_branch %>><%= branch %></option>
+              <% end %>
+            </select>
+          </div>
+          <div class="flex-1">
+            <label class="block text-xs font-medium text-gray-600 mb-1">
+              <%= t('repos.settings.readonly_files.path_label') %> <span class="text-red-500">*</span>
+            </label>
+            <input type="text"
+                   data-readonly-files-target="pathInput"
+                   placeholder="<%= t('repos.settings.readonly_files.path_placeholder') %>"
+                   class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <button type="button"
+                  data-action="click->readonly-files#add"
+                  class="btn btn-primary btn-sm px-4 flex-shrink-0">
+            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
+            <%= t('repos.settings.readonly_files.add') %>
+          </button>
+        </div>
+        <p class="text-xs text-gray-400 mt-2"><%= t('repos.settings.readonly_files.note') %></p>
+        <p data-readonly-files-target="errorMsg" class="text-xs text-red-500 mt-1 hidden"></p>
+      </div>
+
+      <%# List %>
+      <div data-readonly-files-target="list">
+        <% if @readonly_items.any? %>
+          <% @readonly_items.group_by(&:branch).each do |branch, items| %>
+            <div class="mb-4">
+              <div class="flex items-center gap-2 mb-2">
+                <%= remix_icon(:branch, extra_class: 'text-sm text-gray-400') %>
+                <span class="text-sm font-semibold text-gray-700"><%= branch %></span>
+                <span class="text-xs text-gray-400">(<%= items.size %>)</span>
+              </div>
+              <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <% items.each_with_index do |item, idx| %>
+                  <div class="flex items-center justify-between px-4 py-3 <%= idx > 0 ? 'border-t border-gray-100' : '' %>"
+                       data-readonly-item-id="<%= item.id %>">
+                    <div class="flex items-center gap-2">
+                      <% if item.path.end_with?('/') %>
+                        <%= remix_icon(:folder, extra_class: 'text-sm text-amber-500') %>
+                      <% else %>
+                        <%= remix_icon(:file, extra_class: 'text-sm text-gray-400') %>
+                      <% end %>
+                      <code class="text-sm text-gray-800"><%= item.path %></code>
+                    </div>
+                    <button type="button"
+                            data-action="click->readonly-files#remove"
+                            data-item-id="<%= item.id %>"
+                            class="text-gray-400 hover:text-red-500 transition-colors"
+                            title="<%= t('repos.settings.readonly_files.delete_confirm') %>">
+                      <%= remix_icon(:delete, extra_class: 'text-base') %>
+                    </button>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% else %>
+          <div data-readonly-files-target="emptyState"
+               class="text-center py-16 text-gray-400">
+            <%= remix_icon(:lock, extra_class: 'text-4xl mb-3') %>
+            <p class="text-sm"><%= t('repos.settings.readonly_files.empty') %></p>
+          </div>
+        <% end %>
+      </div>
+
+    </main>
+  </div>
+</div>
