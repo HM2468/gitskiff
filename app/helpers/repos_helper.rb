@@ -26,7 +26,10 @@ module ReposHelper
              when :features      then action_name == 'features'
              when :branch_protection then %w[branch_protection edit_branch_protection create_branch_protection update_branch_protection].include?(action_name)
              when :danger        then action_name == 'danger_zone'
-             when :rules, :readonly_files, :deploy_keys, :web_hooks then false
+             when :rules         then action_name == 'push_rules'
+             when :readonly_files then action_name == 'readonly_files'
+             when :deploy_keys   then action_name == 'deploy_keys'
+             when :web_hooks     then %w[web_hooks edit_web_hook].include?(action_name)
              end
     active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
   end
