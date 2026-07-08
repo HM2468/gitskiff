@@ -85,6 +85,7 @@ class RepoPushConfig < ActiveRecord::Base
   private
 
   def validate_file_size
+    return if max_file_size.nil?
     if max_file_size < 0 || max_file_size > repo_file_size_limit
       errors.add(:max_file_size, :range_error, min: 1, max: repo_file_size_limit)
     end

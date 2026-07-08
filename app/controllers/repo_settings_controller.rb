@@ -327,7 +327,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   def push_rules_params
-    params.require(:push_config).permit(
+    p = params.require(:push_config).permit(
       :restrict_commit_message, :commit_message_regex,
       :restrict_author_email_suffix, :author_email_suffix,
       :require_author_email_registered,
@@ -335,6 +335,9 @@ class RepoSettingsController < RepoResourceController
       :restrict_push_own_commit,
       :except_manager
     )
+    # Ensure max_file_size is always an integer, defaulting to 0 when blank
+    p[:max_file_size] = p[:max_file_size].to_i if p.key?(:max_file_size)
+    p
   end
 
   def readonly_file_params
