@@ -33,6 +33,12 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection, constraints: { id: /\d+/ }
       patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection, constraints: { id: /\d+/ }
       delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
+      get    'web_hooks',              to: 'repo_settings#web_hooks',             as: :repo_settings_web_hooks
+      post   'web_hooks',              to: 'repo_settings#create_web_hook',       as: :repo_settings_create_web_hook
+      get    'web_hooks/:id/edit',     to: 'repo_settings#edit_web_hook',         as: :repo_settings_edit_web_hook,     constraints: { id: /\d+/ }
+      patch  'web_hooks/:id',          to: 'repo_settings#update_web_hook',       as: :repo_settings_update_web_hook,   constraints: { id: /\d+/ }
+      delete 'web_hooks/:id',          to: 'repo_settings#destroy_web_hook',      as: :repo_settings_destroy_web_hook,  constraints: { id: /\d+/ }
+      post   'web_hooks/:id/test',     to: 'repo_settings#test_web_hook',         as: :repo_settings_test_web_hook,     constraints: { id: /\d+/ }
       get    'deploy_keys',           to: 'repo_settings#deploy_keys',           as: :repo_settings_deploy_keys
       post   'deploy_keys',           to: 'repo_settings#create_deploy_key',     as: :repo_settings_create_deploy_key
       delete 'deploy_keys/:id',       to: 'repo_settings#destroy_deploy_key',    as: :repo_settings_destroy_deploy_key, constraints: { id: /\d+/ }

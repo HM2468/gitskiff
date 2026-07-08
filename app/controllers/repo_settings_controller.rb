@@ -81,6 +81,64 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
   end
 
+  # GET /:owner/:repo_path/settings/web_hooks
+  def web_hooks
+    @web_hooks = @repo.hooks.order(created_at: :desc)
+    @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
+  end
+
+  # GET /:owner/:repo_path/settings/web_hooks/:id/edit
+  def edit_web_hook
+    @web_hook = @repo.hooks.find(params[:id])
+    @web_hooks = @repo.hooks.order(created_at: :desc)
+    @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
+    render :web_hooks
+  end
+
+  # POST /:owner/:repo_path/settings/web_hooks
+  def create_web_hook
+    @web_hook = @repo.hooks.build(web_hook_params)
+    @web_hook.team_id  = @repo.team_id.to_i
+    @web_hook.creator  = current_user
+    @web_hook.hook_type = 'custom'
+    if @web_hook.save
+      flash[:notice] = t('repos.settings.web_hooks.save_success')
+    else
+      flash[:alert] = @web_hook.errors.full_messages.first
+    end
+    redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+  end
+
+  # PATCH /:owner/:repo_path/settings/web_hooks/:id
+  def update_web_hook
+    @web_hook = @repo.hooks.find(params[:id])
+    if @web_hook.update(web_hook_params)
+      flash[:notice] = t('repos.settings.web_hooks.save_success')
+      redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+    else
+      flash.now[:alert] = @web_hook.errors.full_messages.first
+      @web_hooks = @repo.hooks.order(created_at: :desc)
+      @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
+      render :web_hooks, status: :unprocessable_entity
+    end
+  end
+
+  # DELETE /:owner/:repo_path/settings/web_hooks/:id
+  def destroy_web_hook
+    @repo.hooks.find(params[:id]).destroy!
+    flash[:notice] = t('repos.settings.web_hooks.delete_success')
+    redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+  end
+
+  # POST /:owner/:repo_path/settings/web_hooks/:id/test
+  def test_web_hook
+    hook = @repo.hooks.find(params[:id])
+    EventBus::WebhookTestService.new(hook).call
+    render json: { ok: true, message: t('repos.settings.web_hooks.test_success') }
+  rescue => e
+    render json: { ok: false, error: e.message }, status: :unprocessable_entity
+  end
+
   # GET /:owner/:repo_path/settings/deploy_keys
   def deploy_keys
     @deploy_keys = @repo.repo_key_refs.includes(:deploy_key).order(created_at: :desc)
@@ -245,6 +303,16 @@ class RepoSettingsController < RepoResourceController
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
       :forbid_force_push
     )
+  end
+
+  def web_hook_params
+    p = params.require(:web_hook).permit(
+      :url, :auth_type, :auth_secret, :description, :active,
+      event_keys: [], event_filter: {}
+    )
+    # Treat unchecked active as false
+    p[:active] = ActiveModel::Type::Boolean.new.cast(p[:active]) if p.key?(:active)
+    p
   end
 
   def deploy_key_json(ref)

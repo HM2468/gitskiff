@@ -897,6 +897,40 @@ zh-CN:
         visibility_internal_hint: 仅您的团队成员可查看该仓库。
         save: 保存
         save_success: 仓库设置已保存。
+      web_hooks:
+        title: Web Hooks
+        description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
+        add: 添加 Web Hook
+        edit: 编辑 Web Hook
+        empty: 暂未配置 Web Hook。
+        url_label: 回调地址
+        url_placeholder: "https://example.com/hooks"
+        secret_label: 密钥
+        secret_placeholder: 留空则不签名
+        auth_type_label: 认证方式
+        auth_none: 无
+        auth_token: Token（X-Gitskiff-Token 头）
+        auth_hmac: HMAC-SHA256（X-Gitskiff-Signature 头）
+        events_label: 触发事件
+        events_hint: 选择触发该 Hook 的事件。
+        active_label: 启用
+        save: 保存
+        save_success: Web Hook 已保存。
+        delete_success: Web Hook 已删除。
+        test: 测试
+        test_success: 测试请求已入队。
+        last_delivery: 最近投递
+        no_deliveries: 暂无投递记录。
+        status_delivered: 成功
+        status_failed: 失败
+        status_pending: 等待中
+        categories:
+          ticket: 工单
+          pull_request: Pull Request
+          repo: 仓库
+          note: 评论
+          sprint: 迭代
+          ci: CI
       deploy_keys:
         title: 部署密钥
         description: 部署密钥是 SSH 密钥，无需用户账号即可授予对该仓库的只读（或读写）访问权限。

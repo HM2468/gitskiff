@@ -79,10 +79,11 @@
 
     <%# Web Hooks %>
     <li>
-      <a href="#" class="<%= settings_nav_item_class(:web_hooks) %>">
+      <%= link_to repo_settings_web_hooks_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:web_hooks) do %>
         <%= remix_icon(:webhook, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.web_hooks') %>
-      </a>
+      <% end %>
     </li>
 
   </ul>

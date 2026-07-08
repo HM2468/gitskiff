@@ -896,6 +896,40 @@ en:
         visibility_internal_hint: Only your team members can see this repository.
         save: Save
         save_success: Repository settings saved successfully.
+      web_hooks:
+        title: Web Hooks
+        description: Web hooks send HTTP POST requests to your configured URL when events occur in this repository.
+        add: Add Web Hook
+        edit: Edit Web Hook
+        empty: No web hooks configured.
+        url_label: Payload URL
+        url_placeholder: "https://example.com/hooks"
+        secret_label: Secret
+        secret_placeholder: Leave blank to disable signing
+        auth_type_label: Authentication
+        auth_none: None
+        auth_token: Token (X-Gitskiff-Token header)
+        auth_hmac: HMAC-SHA256 (X-Gitskiff-Signature header)
+        events_label: Events
+        events_hint: Select the events that will trigger this hook.
+        active_label: Active
+        save: Save
+        save_success: Web hook saved.
+        delete_success: Web hook deleted.
+        test: Test
+        test_success: Test delivery queued.
+        last_delivery: Last delivery
+        no_deliveries: No deliveries yet.
+        status_delivered: Delivered
+        status_failed: Failed
+        status_pending: Pending
+        categories:
+          ticket: Ticket
+          pull_request: Pull Request
+          repo: Repository
+          note: Note
+          sprint: Sprint
+          ci: CI
       deploy_keys:
         title: Deploy Keys
         description: Deploy keys are SSH keys that grant read-only (or read-write) access to this repository without requiring a user account.
