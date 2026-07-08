@@ -81,6 +81,60 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
   end
 
+  # GET /:owner/:repo_path/settings/deploy_keys
+  def deploy_keys
+    @deploy_keys = @repo.repo_key_refs.includes(:deploy_key).order(created_at: :desc)
+  end
+
+  # POST /:owner/:repo_path/settings/deploy_keys
+  def create_deploy_key
+    title   = params[:deploy_key][:title].to_s.strip
+    key_val = params[:deploy_key][:key].to_s.strip
+    enabled = ActiveModel::Type::Boolean.new.cast(params[:deploy_key][:enabled])
+
+    dk = DeployKey.find_by(key: key_val) ||
+         DeployKey.new(title: title, key: key_val, user_id: current_user.id)
+
+    unless dk.persisted?
+      unless dk.valid?
+        return render json: { ok: false, error: dk.errors.full_messages.first },
+                      status: :unprocessable_entity
+      end
+      dk.save!
+    end
+
+    if @repo.exist_deploy_key_id?(dk.id)
+      return render json: { ok: false, error: t('repos.settings.deploy_keys.errors.duplicate') },
+                    status: :unprocessable_entity
+    end
+
+    ref = @repo.repo_key_refs.create!(deploy_key_id: dk.id, enabled: enabled)
+    render json: {
+      ok: true,
+      item: deploy_key_json(ref)
+    }
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { ok: false, error: e.message }, status: :unprocessable_entity
+  end
+
+  # DELETE /:owner/:repo_path/settings/deploy_keys/:id
+  def destroy_deploy_key
+    ref = @repo.repo_key_refs.find(params[:id])
+    ref.destroy!
+    render json: { ok: true }
+  rescue ActiveRecord::RecordNotFound
+    render json: { ok: false }, status: :not_found
+  end
+
+  # PATCH /:owner/:repo_path/settings/deploy_keys/:id/toggle_enabled
+  def toggle_deploy_key
+    ref = @repo.repo_key_refs.find(params[:id])
+    ref.update!(enabled: !ref.enabled)
+    render json: { ok: true, enabled: ref.enabled }
+  rescue ActiveRecord::RecordNotFound
+    render json: { ok: false }, status: :not_found
+  end
+
   # GET /:owner/:repo_path/settings/push_rules
   def push_rules
     @push_config = @repo.push_config || @repo.build_push_config
@@ -191,6 +245,17 @@ class RepoSettingsController < RepoResourceController
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
       :forbid_force_push
     )
+  end
+
+  def deploy_key_json(ref)
+    dk = ref.deploy_key
+    {
+      id:          ref.id,
+      title:       dk.title,
+      fingerprint: dk.sha256_fingerprint_with_prefix,
+      enabled:     ref.enabled,
+      created_at:  ref.created_at.strftime('%Y-%m-%d')
+    }
   end
 
   def push_rules_params

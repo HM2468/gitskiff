@@ -896,6 +896,27 @@ en:
         visibility_internal_hint: Only your team members can see this repository.
         save: Save
         save_success: Repository settings saved successfully.
+      deploy_keys:
+        title: Deploy Keys
+        description: Deploy keys are SSH keys that grant read-only (or read-write) access to this repository without requiring a user account.
+        add: Add Deploy Key
+        title_label: Title
+        title_placeholder: e.g. CI Server
+        key_label: Public Key
+        key_placeholder: "Begins with ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256…"
+        enabled_label: Allow write access
+        empty: No deploy keys configured.
+        fingerprint: Fingerprint
+        added_at: Added
+        enabled: Write enabled
+        read_only: Read only
+        delete_confirm: Remove this deploy key?
+        save_success: Deploy key added.
+        delete_success: Deploy key removed.
+        toggle_success: Deploy key updated.
+        errors:
+          invalid_key: The SSH key is invalid.
+          duplicate: This key has already been added.
       push_rules:
         title: Push Rules
         description: Configure quality gates applied to every push. When enabled, pushes that violate the rules are rejected.

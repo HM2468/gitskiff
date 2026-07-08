@@ -1,0 +1,117 @@
+<%# app/views/repo_settings/deploy_keys.html.erb %>
+<% content_for :title, t('repos.settings.deploy_keys.title') %>
+<% content_for :full_width_main, "1" %>
+
+<div class="max-w-screen-xl mx-auto px-10 py-8">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0"
+          data-controller="deploy-keys"
+          data-deploy-keys-create-url-value="<%= repo_settings_create_deploy_key_path(params[:owner], params[:repo_path]) %>"
+          data-deploy-keys-delete-prefix-value="<%= repo_settings_destroy_deploy_key_path(params[:owner], params[:repo_path], 0).sub('/0', '') %>"
+          data-deploy-keys-toggle-prefix-value="<%= repo_settings_toggle_deploy_key_path(params[:owner], params[:repo_path], 0).sub('/0', '') %>">
+
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.deploy_keys.title') %></h2>
+          <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.deploy_keys.description') %></p>
+        </div>
+      </div>
+
+      <%# Add form %>
+      <div class="bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.deploy_keys.add') %></h3>
+
+        <div class="mb-3">
+          <label class="block text-xs font-medium text-gray-600 mb-1">
+            <%= t('repos.settings.deploy_keys.title_label') %> <span class="text-red-500">*</span>
+          </label>
+          <input type="text"
+                 data-deploy-keys-target="titleInput"
+                 placeholder="<%= t('repos.settings.deploy_keys.title_placeholder') %>"
+                 class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <div class="mb-3">
+          <label class="block text-xs font-medium text-gray-600 mb-1">
+            <%= t('repos.settings.deploy_keys.key_label') %> <span class="text-red-500">*</span>
+          </label>
+          <textarea data-deploy-keys-target="keyInput"
+                    rows="4"
+                    placeholder="<%= t('repos.settings.deploy_keys.key_placeholder') %>"
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center gap-2 mb-4">
+          <input type="checkbox" id="dk_enabled" data-deploy-keys-target="enabledInput"
+                 class="rounded border-gray-300 text-sky-600 focus:ring-sky-500">
+          <label for="dk_enabled" class="text-sm text-gray-700">
+            <%= t('repos.settings.deploy_keys.enabled_label') %>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button"
+                  data-action="click->deploy-keys#add"
+                  class="btn btn-primary btn-sm px-4">
+            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
+            <%= t('repos.settings.deploy_keys.add') %>
+          </button>
+          <span data-deploy-keys-target="errorMsg" class="text-xs text-red-500 hidden"></span>
+        </div>
+      </div>
+
+      <%# List %>
+      <div data-deploy-keys-target="list">
+        <% if @deploy_keys.any? %>
+          <div class="border border-gray-200 rounded-lg overflow-hidden">
+            <% @deploy_keys.each_with_index do |ref, idx| %>
+              <% dk = ref.deploy_key %>
+              <div class="flex items-start justify-between px-5 py-4 <%= idx > 0 ? 'border-t border-gray-100' : '' %> bg-white"
+                   data-deploy-key-id="<%= ref.id %>">
+                <div class="flex-1 min-w-0 mr-4">
+                  <div class="flex items-center gap-2 mb-1">
+                    <%= remix_icon(:key, extra_class: 'text-sm text-gray-400 flex-shrink-0') %>
+                    <span class="text-sm font-semibold text-gray-900"><%= dk.title %></span>
+                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium <%= ref.enabled? ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+                      <%= ref.enabled? ? t('repos.settings.deploy_keys.enabled') : t('repos.settings.deploy_keys.read_only') %>
+                    </span>
+                  </div>
+                  <code class="text-xs text-gray-500 break-all"><%= dk.sha256_fingerprint_with_prefix %></code>
+                  <p class="text-xs text-gray-400 mt-0.5">
+                    <%= t('repos.settings.deploy_keys.added_at') %>: <%= ref.created_at.strftime('%Y-%m-%d') %>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button type="button"
+                          data-action="click->deploy-keys#toggleEnabled"
+                          data-ref-id="<%= ref.id %>"
+                          data-enabled="<%= ref.enabled %>"
+                          class="text-xs text-gray-500 hover:text-sky-600 border border-gray-200 rounded px-2 py-1 transition-colors"
+                          title="<%= ref.enabled? ? 'Switch to read-only' : 'Enable write access' %>">
+                    <%= ref.enabled? ? remix_icon(:lock, extra_class: 'text-sm') : remix_icon(:lock_unlock, extra_class: 'text-sm') %>
+                  </button>
+                  <button type="button"
+                          data-action="click->deploy-keys#remove"
+                          data-ref-id="<%= ref.id %>"
+                          class="text-gray-400 hover:text-red-500 transition-colors"
+                          title="<%= t('repos.settings.deploy_keys.delete_confirm') %>">
+                    <%= remix_icon(:delete, extra_class: 'text-base') %>
+                  </button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div data-deploy-keys-target="emptyState" class="text-center py-16 text-gray-400">
+            <%= remix_icon(:key, extra_class: 'text-4xl mb-3') %>
+            <p class="text-sm"><%= t('repos.settings.deploy_keys.empty') %></p>
+          </div>
+        <% end %>
+      </div>
+
+    </main>
+  </div>
+</div>

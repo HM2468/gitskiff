@@ -33,6 +33,10 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection, constraints: { id: /\d+/ }
       patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection, constraints: { id: /\d+/ }
       delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
+      get    'deploy_keys',           to: 'repo_settings#deploy_keys',           as: :repo_settings_deploy_keys
+      post   'deploy_keys',           to: 'repo_settings#create_deploy_key',     as: :repo_settings_create_deploy_key
+      delete 'deploy_keys/:id',       to: 'repo_settings#destroy_deploy_key',    as: :repo_settings_destroy_deploy_key, constraints: { id: /\d+/ }
+      patch  'deploy_keys/:id/toggle_enabled', to: 'repo_settings#toggle_deploy_key', as: :repo_settings_toggle_deploy_key, constraints: { id: /\d+/ }
       get    'push_rules',           to: 'repo_settings#push_rules',            as: :repo_settings_push_rules
       patch  'push_rules',           to: 'repo_settings#update_push_rules',     as: :repo_settings_update_push_rules
       get    'readonly_files',      to: 'repo_settings#readonly_files',       as: :repo_settings_readonly_files

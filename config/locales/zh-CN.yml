@@ -897,6 +897,27 @@ zh-CN:
         visibility_internal_hint: 仅您的团队成员可查看该仓库。
         save: 保存
         save_success: 仓库设置已保存。
+      deploy_keys:
+        title: 部署密钥
+        description: 部署密钥是 SSH 密钥，无需用户账号即可授予对该仓库的只读（或读写）访问权限。
+        add: 添加部署密钥
+        title_label: 标题
+        title_placeholder: 例如：CI 服务器
+        key_label: 公钥
+        key_placeholder: "以 ssh-rsa、ssh-ed25519、ecdsa-sha2-nistp256 等开头"
+        enabled_label: 允许写入
+        empty: 暂未配置部署密钥。
+        fingerprint: 指纹
+        added_at: 添加时间
+        enabled: 可写
+        read_only: 只读
+        delete_confirm: 移除该部署密钥？
+        save_success: 部署密钥已添加。
+        delete_success: 部署密钥已移除。
+        toggle_success: 部署密钥已更新。
+        errors:
+          invalid_key: SSH 密钥格式无效。
+          duplicate: 该密钥已被添加。
       push_rules:
         title: 推送规则
         description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。
