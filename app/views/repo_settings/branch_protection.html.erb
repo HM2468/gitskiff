@@ -1,0 +1,113 @@
+<%# app/views/repo_settings/branch_protection.html.erb %>
+<% content_for :title, t('repos.settings.branch_protection.title') %>
+<% content_for :full_width_main, "1" %>
+
+<div class="max-w-screen-xl mx-auto px-10 py-8">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
+        <h2 class="text-xl font-semibold text-gray-900">
+          <%= t('repos.settings.branch_protection.title') %>
+        </h2>
+        <% if @branch_protection_policy.persisted? %>
+          <%= ui_button t('repos.settings.branch_protection.new_policy'),
+                variant: :secondary,
+                href: repo_settings_branch_protection_path(params[:owner], params[:repo_path]) %>
+        <% end %>
+      </div>
+
+      <div class="space-y-5 mb-8">
+        <% if @branch_protection_policies.any? %>
+          <% @branch_protection_policies.each do |policy| %>
+            <% target = policy.targets.first %>
+            <div class="border border-gray-200 rounded-lg bg-white">
+              <div class="px-5 py-4 flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm font-semibold text-gray-900 truncate"><%= policy.name %></p>
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600' %>">
+                      <%= t("repos.settings.branch_protection.states.#{policy.state}") %>
+                    </span>
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-sky-50 text-sky-700">
+                      <%= t("repos.settings.branch_protection.modes.#{policy.mode}") %>
+                    </span>
+                  </div>
+                  <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                    <span>
+                      <%= t('repos.settings.branch_protection.target') %>:
+                      <span class="font-medium text-gray-900">
+                        <%= target ? "#{t("repos.settings.branch_protection.target_types.#{target.target_type}")} #{target.pattern}" : '-' %>
+                      </span>
+                    </span>
+                    <span>
+                      <%= t('repos.settings.branch_protection.push') %>:
+                      <span class="font-medium text-gray-900"><%= t("repos.settings.branch_protection.push_permissions.#{policy.push_permission}") %></span>
+                    </span>
+                    <span>
+                      <%= t('repos.settings.branch_protection.merge') %>:
+                      <span class="font-medium text-gray-900"><%= t("repos.settings.branch_protection.merge_permissions.#{policy.merge_permission}") %></span>
+                    </span>
+                    <span>
+                      <%= t('repos.settings.branch_protection.approvals') %>:
+                      <span class="font-medium text-gray-900">
+                        <% if policy.approval_count? %>
+                          <%= policy.required_approval_count %>
+                        <% else %>
+                          <%= policy.required_approval_score %>
+                        <% end %>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <%= ui_button t('repos.settings.branch_protection.edit'),
+                        variant: :secondary,
+                        size: :sm,
+                        href: repo_settings_edit_branch_protection_path(params[:owner], params[:repo_path], policy.id) %>
+                  <%= button_to t('repos.settings.branch_protection.delete'),
+                        repo_settings_destroy_branch_protection_path(params[:owner], params[:repo_path], policy.id),
+                        method: :delete,
+                        class: ui_button_class(:secondary, size: :sm, extra_class: 'text-red-600 border-red-200 hover:bg-red-50'),
+                        form: { data: { turbo_confirm: t('repos.settings.branch_protection.delete_confirm', name: policy.name) } } %>
+                </div>
+              </div>
+
+              <% if policy.exceptions.any? || policy.members.any? %>
+                <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 text-xs text-gray-600 flex flex-wrap gap-x-5 gap-y-1">
+                  <% if policy.exceptions.any? %>
+                    <span>
+                      <%= t('repos.settings.branch_protection.exceptions') %>:
+                      <span class="font-medium text-gray-900"><%= policy.exceptions.map { |exception| "#{exception.branch_name} #{exception.exception_type}" }.join(', ') %></span>
+                    </span>
+                  <% end %>
+                  <% if policy.members.any? %>
+                    <span>
+                      <%= t('repos.settings.branch_protection.members') %>:
+                      <span class="font-medium text-gray-900"><%= policy.members.map { |member| "#{member.user&.username || member.user_id} #{member.permission_type}" }.join(', ') %></span>
+                    </span>
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        <% else %>
+          <div class="border border-dashed border-gray-300 rounded-lg px-5 py-8 text-center">
+            <p class="text-sm font-medium text-gray-900"><%= t('repos.settings.branch_protection.empty_title') %></p>
+            <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.branch_protection.empty_desc') %></p>
+          </div>
+        <% end %>
+      </div>
+
+      <%= render 'repo_settings/branch_protection_form',
+            policy: @branch_protection_policy,
+            target: @branch_protection_target,
+            form_values: @branch_protection_form,
+            users: @branch_protection_users %>
+    </main>
+
+  </div>
+</div>

@@ -871,7 +871,7 @@ en:
         features: Feature Toggles
         danger_zone: Danger Zone
         rules: Rules
-        branches: Protected Branches
+        branches: Branch Protection
         readonly_files: Readonly Files
         deploy_keys: Deploy Keys
         web_hooks: Web Hooks
@@ -920,6 +920,81 @@ en:
         forbid_force_push_hint: Reject force pushes to all branches in this repository.
         save: Save
         save_success: Feature settings saved successfully.
+      branch_protection:
+        title: Branch Protection
+        create_title: New policy
+        edit_title: Edit policy
+        new_policy: New policy
+        name: Policy name
+        name_placeholder: Protect main
+        state: State
+        mode: Mode
+        target: Target
+        target_type: Target type
+        pattern: Pattern
+        pattern_placeholder: main, release/, or release/*
+        push: Push
+        merge: Merge
+        approvals: Approvals
+        push_permission: Push permission
+        merge_permission: Merge permission
+        approval_strategy: Approval strategy
+        required_approval_count: Required approvals
+        required_approval_score: Required approval score
+        require_pull_request: Require a pull request before merging
+        require_status_checks: Require status checks
+        strict_status_checks: Require branches to be up to date
+        require_code_owner_review: Require code owner review
+        require_all_conversations_resolved: Require all conversations to be resolved
+        required_status_check_contexts: Required status check contexts
+        status_checks_placeholder: ci/build, ci/lint
+        exceptions: Exceptions
+        exclude_branches: Excluded branches
+        readonly_branches: Read-only branches
+        unprotected_branches: Unprotected branches
+        branch_list_placeholder: One branch per line, or comma separated
+        members: Members
+        reviewer_members: Reviewers
+        maintainer_members: Maintainers
+        pusher_members: Pushers
+        merger_members: Mergers
+        bypasser_members: Bypassers
+        members_placeholder: username, another-user
+        save: Save policy
+        cancel: Cancel
+        edit: Edit
+        delete: Delete
+        delete_confirm: Delete branch protection policy "%{name}"?
+        save_success: Branch protection policy saved successfully.
+        delete_success: Branch protection policy deleted successfully.
+        user_not_found: User "%{user}" was not found.
+        empty_title: No branch protection policies yet
+        empty_desc: Create a policy to protect important branches.
+        states:
+          active: Active
+          disabled: Disabled
+        modes:
+          standard: Standard
+          review: Review
+        target_types:
+          exact: Exact
+          prefix: Prefix
+          glob: Glob
+          default: Default
+        push_permissions:
+          no_one: No one
+          owner: Owner
+          team_maintainers: Team maintainers
+          team_developers: Team developers
+          selected_users: Selected users
+        merge_permissions:
+          owner: Owner
+          team_maintainers: Team maintainers
+          team_developers: Team developers
+          selected_users: Selected users
+        approval_strategies:
+          count: Count
+          score: Score
       danger:
         title: Danger Zone
         visibility_title: Change repository visibility

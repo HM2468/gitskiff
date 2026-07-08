@@ -43,12 +43,13 @@
       </a>
     </li>
 
-    <%# Branches %>
+    <%# Branch Protection %>
     <li>
-      <a href="#" class="<%= settings_nav_item_class(:branches) %>">
+      <%= link_to repo_settings_branch_protection_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:branch_protection) do %>
         <%= remix_icon(:branch, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.branches') %>
-      </a>
+      <% end %>
     </li>
 
     <%# Readonly Files %>

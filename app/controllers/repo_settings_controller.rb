@@ -37,6 +37,50 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
+  # GET /:owner/:repo_path/settings/branch_protection
+  def branch_protection
+    load_branch_protection_page
+  end
+
+  # GET /:owner/:repo_path/settings/branch_protection/:id/edit
+  def edit_branch_protection
+    load_branch_protection_page(find_branch_protection_policy)
+    render :branch_protection
+  end
+
+  # POST /:owner/:repo_path/settings/branch_protection
+  def create_branch_protection
+    policy = @repo.branch_protection_policies.build(created_by: current_user)
+    save_branch_protection_policy(policy)
+
+    flash[:notice] = t('repos.settings.branch_protection.save_success')
+    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, ArgumentError => e
+    flash.now[:alert] = e.message
+    load_branch_protection_page(policy || @repo.branch_protection_policies.build)
+    render :branch_protection, status: :unprocessable_entity
+  end
+
+  # PATCH /:owner/:repo_path/settings/branch_protection/:id
+  def update_branch_protection
+    policy = find_branch_protection_policy
+    save_branch_protection_policy(policy)
+
+    flash[:notice] = t('repos.settings.branch_protection.save_success')
+    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, ArgumentError => e
+    flash.now[:alert] = e.message
+    load_branch_protection_page(policy || find_branch_protection_policy)
+    render :branch_protection, status: :unprocessable_entity
+  end
+
+  # DELETE /:owner/:repo_path/settings/branch_protection/:id
+  def destroy_branch_protection
+    find_branch_protection_policy.destroy!
+    flash[:notice] = t('repos.settings.branch_protection.delete_success')
+    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+  end
+
   # GET /:owner/:repo_path/settings/danger
   def danger_zone; end
 
@@ -101,5 +145,184 @@ class RepoSettingsController < RepoResourceController
 
   def archive_params
     params.require(:repo).permit(:archived)
+  end
+
+  def load_branch_protection_page(policy = nil)
+    @branch_protection_policies = @repo.branch_protection_policies
+                                       .includes(:targets, :exceptions, members: :user)
+                                       .order(created_at: :desc)
+    @branch_protection_policy = policy || @repo.branch_protection_policies.build(
+      state: 'active',
+      mode: 'standard',
+      push_permission: 'no_one',
+      merge_permission: 'team_maintainers',
+      approval_strategy: 'count',
+      required_approval_count: 1,
+      required_approval_score: 0,
+      required_status_check_contexts: []
+    )
+    @branch_protection_target = @branch_protection_policy.targets.first ||
+                                @branch_protection_policy.targets.build(target_type: 'exact')
+    @branch_protection_form = if params[:branch_protection_policy].present?
+                                branch_protection_form_values_from_params(params[:branch_protection_policy])
+                              else
+                                branch_protection_form_values(@branch_protection_policy)
+                              end
+    if params[:branch_protection_policy].present?
+      @branch_protection_target.target_type = params[:branch_protection_policy][:target_type]
+      @branch_protection_target.pattern = params[:branch_protection_policy][:pattern]
+    end
+    @branch_protection_users = @repo.can_assignee_users
+  end
+
+  def find_branch_protection_policy
+    @repo.branch_protection_policies.find(params[:id])
+  end
+
+  def save_branch_protection_policy(policy)
+    attrs = branch_protection_policy_params
+
+    ActiveRecord::Base.transaction do
+      policy.assign_attributes(
+        name: attrs[:name],
+        state: attrs[:state],
+        mode: attrs[:mode],
+        push_permission: attrs[:push_permission],
+        merge_permission: attrs[:merge_permission],
+        approval_strategy: attrs[:approval_strategy],
+        required_approval_count: attrs[:required_approval_count].to_i,
+        required_approval_score: attrs[:required_approval_score].to_i,
+        required_status_check_contexts: parse_list(attrs[:required_status_check_contexts]),
+        require_pull_request: boolean_param(attrs[:require_pull_request]),
+        require_status_checks: boolean_param(attrs[:require_status_checks]),
+        strict_status_checks: boolean_param(attrs[:strict_status_checks]),
+        require_code_owner_review: boolean_param(attrs[:require_code_owner_review]),
+        require_all_conversations_resolved: boolean_param(attrs[:require_all_conversations_resolved])
+      )
+      policy.save!
+
+      replace_branch_protection_target(policy, attrs)
+      replace_branch_protection_exceptions(policy, attrs)
+      replace_branch_protection_members(policy, attrs)
+    end
+  end
+
+  def replace_branch_protection_target(policy, attrs)
+    target_type = attrs[:target_type].presence || 'exact'
+    pattern = target_type == 'default' ? '*' : attrs[:pattern].to_s.strip
+
+    policy.targets.destroy_all
+    policy.targets.create!(
+      repo_id: @repo.id,
+      target_type:,
+      pattern:
+    )
+  end
+
+  def replace_branch_protection_exceptions(policy, attrs)
+    policy.exceptions.destroy_all
+
+    {
+      exclude: attrs[:exclude_branches],
+      readonly: attrs[:readonly_branches],
+      unprotected: attrs[:unprotected_branches]
+    }.each do |exception_type, value|
+      parse_list(value).each do |branch_name|
+        policy.exceptions.create!(
+          repo_id: @repo.id,
+          branch_name:,
+          exception_type: exception_type.to_s
+        )
+      end
+    end
+  end
+
+  def replace_branch_protection_members(policy, attrs)
+    policy.members.destroy_all
+
+    %w[reviewer maintainer pusher merger bypasser].each do |permission_type|
+      users = resolve_branch_protection_users(attrs["#{permission_type}_members"])
+      users.each do |user|
+        policy.members.create!(
+          repo_id: @repo.id,
+          user:,
+          permission_type:,
+          approval_weight: permission_type == 'maintainer' ? 3 : 1
+        )
+      end
+    end
+  end
+
+  def resolve_branch_protection_users(value)
+    parse_list(value).map do |identity|
+      user = if identity.match?(/\A\d+\z/)
+               User.find_by(id: identity)
+             else
+               User.find_by_username(identity)
+             end
+      raise ArgumentError, t('repos.settings.branch_protection.user_not_found', user: identity) unless user
+
+      user
+    end.uniq
+  end
+
+  def branch_protection_policy_params
+    params.require(:branch_protection_policy).permit(
+      :name, :state, :mode, :push_permission, :merge_permission,
+      :approval_strategy, :required_approval_count, :required_approval_score,
+      :required_status_check_contexts, :require_pull_request,
+      :require_status_checks, :strict_status_checks,
+      :require_code_owner_review, :require_all_conversations_resolved,
+      :target_type, :pattern, :exclude_branches, :readonly_branches,
+      :unprotected_branches, :reviewer_members, :maintainer_members,
+      :pusher_members, :merger_members, :bypasser_members
+    )
+  end
+
+  def branch_protection_form_values(policy)
+    {
+      required_status_check_contexts: Array(policy.required_status_check_contexts).join(', '),
+      exclude_branches: exception_names(policy, 'exclude'),
+      readonly_branches: exception_names(policy, 'readonly'),
+      unprotected_branches: exception_names(policy, 'unprotected'),
+      reviewer_members: member_names(policy, 'reviewer'),
+      maintainer_members: member_names(policy, 'maintainer'),
+      pusher_members: member_names(policy, 'pusher'),
+      merger_members: member_names(policy, 'merger'),
+      bypasser_members: member_names(policy, 'bypasser')
+    }
+  end
+
+  def branch_protection_form_values_from_params(attrs)
+    {
+      required_status_check_contexts: attrs[:required_status_check_contexts],
+      exclude_branches: attrs[:exclude_branches],
+      readonly_branches: attrs[:readonly_branches],
+      unprotected_branches: attrs[:unprotected_branches],
+      reviewer_members: attrs[:reviewer_members],
+      maintainer_members: attrs[:maintainer_members],
+      pusher_members: attrs[:pusher_members],
+      merger_members: attrs[:merger_members],
+      bypasser_members: attrs[:bypasser_members]
+    }
+  end
+
+  def exception_names(policy, exception_type)
+    policy.exceptions.select { |exception| exception.exception_type == exception_type }
+          .map(&:branch_name).join(', ')
+  end
+
+  def member_names(policy, permission_type)
+    policy.members.select { |member| member.permission_type == permission_type }
+          .map { |member| member.user&.username || member.user_id }
+          .join(', ')
+  end
+
+  def parse_list(value)
+    value.to_s.split(/[\n,]/).map(&:strip).reject(&:blank?)
+  end
+
+  def boolean_param(value)
+    ActiveModel::Type::Boolean.new.cast(value)
   end
 end

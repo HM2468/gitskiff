@@ -28,6 +28,11 @@ scope ':owner', constraints: { owner: OWNER_CONSTRAINT } do
       patch  'basic',         to: 'repo_settings#update_basic',            as: :repo_settings_update_basic
       get    'features',      to: 'repo_settings#features',                as: :repo_settings_features
       patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
+      get    'branch_protection',          to: 'repo_settings#branch_protection',         as: :repo_settings_branch_protection
+      post   'branch_protection',          to: 'repo_settings#create_branch_protection',  as: :repo_settings_create_branch_protection
+      get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection, constraints: { id: /\d+/ }
+      patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection, constraints: { id: /\d+/ }
+      delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
       get    'danger',        to: 'repo_settings#danger_zone',             as: :repo_settings_danger
       patch  'visibility',    to: 'repo_settings#update_visibility',       as: :repo_settings_update_visibility
       patch  'archive',       to: 'repo_settings#update_archive',          as: :repo_settings_update_archive

@@ -872,7 +872,7 @@ zh-CN:
         features: 功能开关
         danger_zone: 危险操作
         rules: 规则
-        branches: 保护分支
+        branches: Branch Protection
         readonly_files: 只读文件
         deploy_keys: 部署公钥
         web_hooks: Web Hooks
@@ -921,6 +921,81 @@ zh-CN:
         forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
         save: 保存
         save_success: 功能设置已保存。
+      branch_protection:
+        title: Branch Protection
+        create_title: 新建策略
+        edit_title: 编辑策略
+        new_policy: 新建策略
+        name: 策略名称
+        name_placeholder: 保护 main
+        state: 状态
+        mode: 模式
+        target: 匹配范围
+        target_type: 匹配类型
+        pattern: 匹配规则
+        pattern_placeholder: main、release/ 或 release/*
+        push: 推送
+        merge: 合并
+        approvals: 审核
+        push_permission: 推送权限
+        merge_permission: 合并权限
+        approval_strategy: 审核策略
+        required_approval_count: 所需审核人数
+        required_approval_score: 所需审核分数
+        require_pull_request: 合并前必须创建 Pull Request
+        require_status_checks: 要求状态检查通过
+        strict_status_checks: 要求分支保持最新
+        require_code_owner_review: 要求 Code Owner 审核
+        require_all_conversations_resolved: 要求所有讨论已解决
+        required_status_check_contexts: 必需状态检查
+        status_checks_placeholder: ci/build, ci/lint
+        exceptions: 例外
+        exclude_branches: 排除分支
+        readonly_branches: 只读分支
+        unprotected_branches: 不保护分支
+        branch_list_placeholder: 每行一个分支，或用逗号分隔
+        members: 成员
+        reviewer_members: 审核人
+        maintainer_members: 维护者
+        pusher_members: 可推送成员
+        merger_members: 可合并成员
+        bypasser_members: 可绕过成员
+        members_placeholder: username, another-user
+        save: 保存策略
+        cancel: 取消
+        edit: 编辑
+        delete: 删除
+        delete_confirm: 确定删除 Branch Protection 策略 "%{name}"？
+        save_success: Branch Protection 策略已保存。
+        delete_success: Branch Protection 策略已删除。
+        user_not_found: 未找到用户 "%{user}"。
+        empty_title: 暂无 Branch Protection 策略
+        empty_desc: 新建策略来保护重要分支。
+        states:
+          active: 启用
+          disabled: 停用
+        modes:
+          standard: 标准
+          review: Review
+        target_types:
+          exact: 精确匹配
+          prefix: 前缀匹配
+          glob: Glob 匹配
+          default: 默认
+        push_permissions:
+          no_one: 无人
+          owner: Owner
+          team_maintainers: Team maintainers
+          team_developers: Team developers
+          selected_users: 指定用户
+        merge_permissions:
+          owner: Owner
+          team_maintainers: Team maintainers
+          team_developers: Team developers
+          selected_users: 指定用户
+        approval_strategies:
+          count: 人数
+          score: 分数
       danger:
         title: 危险操作
         visibility_title: 修改仓库可见性
