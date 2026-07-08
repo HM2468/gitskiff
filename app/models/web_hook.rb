@@ -39,8 +39,8 @@ class WebHook < ActiveRecord::Base
   enum :auth_type, { none: 'none', token: 'token', hmac: 'hmac' }, prefix: :auth
   enum :hook_type, { system: 'system', custom: 'custom' }
 
-  # encrypts :url
-  # encrypts :auth_secret
+  encrypts :url
+  encrypts :auth_secret
 
   validates :url, presence: true, length: { maximum: 512 },
                   format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
