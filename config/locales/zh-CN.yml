@@ -872,7 +872,7 @@ zh-CN:
         features: 功能开关
         danger_zone: 危险操作
         rules: 推送规则
-        branches: Branch Protection
+        branches: 保护分支
         readonly_files: 只读文件
         deploy_keys: 部署公钥
         web_hooks: Web Hooks
@@ -1015,7 +1015,7 @@ zh-CN:
         save: 保存
         save_success: 功能设置已保存。
       branch_protection:
-        title: Branch Protection
+        title: 保护分支
         create_title: 新建策略
         edit_title: 编辑策略
         new_policy: 新建策略
@@ -1058,18 +1058,18 @@ zh-CN:
         cancel: 取消
         edit: 编辑
         delete: 删除
-        delete_confirm: 确定删除 Branch Protection 策略 "%{name}"？
-        save_success: Branch Protection 策略已保存。
-        delete_success: Branch Protection 策略已删除。
+        delete_confirm: 确定删除保护分支策略 "%{name}"？
+        save_success: 保护分支策略已保存。
+        delete_success: 保护分支策略已删除。
         user_not_found: 未找到用户 "%{user}"。
-        empty_title: 暂无 Branch Protection 策略
+        empty_title: 暂无保护分支策略
         empty_desc: 新建策略来保护重要分支。
         states:
           active: 启用
           disabled: 停用
         modes:
           standard: 标准
-          review: Review
+          review: 评审模式
         target_types:
           exact: 精确匹配
           prefix: 前缀匹配
@@ -1077,14 +1077,14 @@ zh-CN:
           default: 默认
         push_permissions:
           no_one: 无人
-          owner: Owner
-          team_maintainers: Team maintainers
-          team_developers: Team developers
+          owner: 仓库所有者
+          team_maintainers: 团队维护者
+          team_developers: 团队开发者
           selected_users: 指定用户
         merge_permissions:
-          owner: Owner
-          team_maintainers: Team maintainers
-          team_developers: Team developers
+          owner: 仓库所有者
+          team_maintainers: 团队维护者
+          team_developers: 团队开发者
           selected_users: 指定用户
         approval_strategies:
           count: 人数
