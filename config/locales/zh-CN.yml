@@ -871,7 +871,7 @@ zh-CN:
         basic: 基本设置
         features: 功能开关
         danger_zone: 危险操作
-        rules: 规则
+        rules: 推送规则
         branches: Branch Protection
         readonly_files: 只读文件
         deploy_keys: 部署公钥
@@ -897,6 +897,27 @@ zh-CN:
         visibility_internal_hint: 仅您的团队成员可查看该仓库。
         save: 保存
         save_success: 仓库设置已保存。
+      push_rules:
+        title: 推送规则
+        description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。
+        save: 保存
+        save_success: 推送规则已保存。
+        commit_message_section: Commit Message
+        commit_message_toggle: 要求 Commit Message 符合正则表达式
+        commit_message_regex_label: 正则表达式
+        commit_message_regex_placeholder: "例如 ^(feat|fix|chore): .+"
+        email_section: 作者邮箱
+        email_suffix_toggle: 限制允许的作者邮箱后缀
+        email_suffix_label: 允许的后缀（分号分隔）
+        email_suffix_placeholder: "@company.com;@partner.com"
+        email_registered_toggle: 要求作者邮箱已在系统中注册
+        file_size_section: 文件大小
+        file_size_toggle: 拒绝包含超大文件的推送
+        file_size_label: 最大文件大小（MB）
+        own_commit_section: 提交归属
+        own_commit_toggle: 只允许用户推送自己的提交
+        manager_section: 管理员豁免
+        manager_toggle: 管理员豁免以上所有规则
       readonly_files:
         title: 只读文件
         description: 将特定文件或目录标记为只读，推送时若修改这些路径将被拒绝。

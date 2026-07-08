@@ -81,6 +81,21 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
   end
 
+  # GET /:owner/:repo_path/settings/push_rules
+  def push_rules
+    @push_config = @repo.push_config || @repo.build_push_config
+  end
+
+  # PATCH /:owner/:repo_path/settings/push_rules
+  def update_push_rules
+    config = @repo.push_config || @repo.build_push_config
+    if config.update(push_rules_params)
+      render json: { ok: true }
+    else
+      render json: { ok: false, error: config.errors.full_messages.first }, status: :unprocessable_entity
+    end
+  end
+
   # GET /:owner/:repo_path/settings/readonly_files
   def readonly_files
     @readonly_items = @repo.readonly_items.order(:branch, :path)
@@ -175,6 +190,17 @@ class RepoSettingsController < RepoResourceController
       :squash_enabled, :rebase_enabled,
       :readonly_enabled, :web_edit_enabled, :pr_close_issue_enabled,
       :forbid_force_push
+    )
+  end
+
+  def push_rules_params
+    params.require(:push_config).permit(
+      :restrict_commit_message, :commit_message_regex,
+      :restrict_author_email_suffix, :author_email_suffix,
+      :require_author_email_registered,
+      :restrict_file_size, :max_file_size,
+      :restrict_push_own_commit,
+      :except_manager
     )
   end
 

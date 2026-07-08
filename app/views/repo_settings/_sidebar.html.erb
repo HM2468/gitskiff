@@ -35,12 +35,13 @@
       </p>
     </li>
 
-    <%# Rules %>
+    <%# Push Rules %>
     <li>
-      <a href="#" class="<%= settings_nav_item_class(:rules) %>">
+      <%= link_to repo_settings_push_rules_path(params[:owner], params[:repo_path]),
+            class: settings_nav_item_class(:rules) do %>
         <%= svg_icon(:repo_push) %>
         <%= t('repos.settings.nav.rules') %>
-      </a>
+      <% end %>
     </li>
 
     <%# Branch Protection %>

@@ -870,7 +870,7 @@ en:
         basic: Basic
         features: Feature Toggles
         danger_zone: Danger Zone
-        rules: Rules
+        rules: Push Rules
         branches: Branch Protection
         readonly_files: Readonly Files
         deploy_keys: Deploy Keys
@@ -896,6 +896,27 @@ en:
         visibility_internal_hint: Only your team members can see this repository.
         save: Save
         save_success: Repository settings saved successfully.
+      push_rules:
+        title: Push Rules
+        description: Configure quality gates applied to every push. When enabled, pushes that violate the rules are rejected.
+        save: Save
+        save_success: Push rules saved.
+        commit_message_section: Commit Message
+        commit_message_toggle: Require commit message to match a regex pattern
+        commit_message_regex_label: Regex pattern
+        commit_message_regex_placeholder: "e.g. ^(feat|fix|chore): .+"
+        email_section: Author Email
+        email_suffix_toggle: Restrict allowed author email suffixes
+        email_suffix_label: Allowed suffixes (semicolon-separated)
+        email_suffix_placeholder: "@company.com;@partner.com"
+        email_registered_toggle: Require author email to be registered in the system
+        file_size_section: File Size
+        file_size_toggle: Reject pushes containing files larger than the limit
+        file_size_label: Maximum file size (MB)
+        own_commit_section: Commit Ownership
+        own_commit_toggle: Only allow users to push their own commits
+        manager_section: Admin Bypass
+        manager_toggle: Administrators bypass all of the above rules
       readonly_files:
         title: Readonly Files
         description: Mark specific files or directories as read-only. Push operations that modify these paths will be rejected.
