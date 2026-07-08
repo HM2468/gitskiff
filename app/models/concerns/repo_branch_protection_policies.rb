@@ -10,7 +10,7 @@ module RepoBranchProtectionPolicies
   def default_branch_protection_policy
     @default_branch_protection_policy ||= branch_protection_policies.active_policies
                                                                    .includes(:targets)
-                                                                   .find { |p| p.targets.any?(&:target_default?) }
+                                                                   .find { |p| p.targets.any?(&:default?) }
   end
 
   def create_default_branch_protection_policy

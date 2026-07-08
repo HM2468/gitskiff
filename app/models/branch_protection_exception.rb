@@ -56,6 +56,8 @@ class BranchProtectionException < ActiveRecord::Base
   end
 
   def branch_name_must_be_exact
+    return if branch_name.blank?
+
     if branch_name.include?("*") || branch_name.include?("?")
       errors.add(:branch_name, "must be an exact branch name, not a pattern")
     end

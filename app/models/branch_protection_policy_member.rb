@@ -39,7 +39,7 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
     reviewer:   "reviewer",
     maintainer: "maintainer",
     bypasser:   "bypasser"
-  }, prefix: :permission
+  }
 
   validates :approval_weight, numericality: { greater_than_or_equal_to: 1 }
   validates :user_id, uniqueness: { scope: [:policy_id, :permission_type] }
@@ -47,12 +47,6 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
   validate  :user_must_be_repo_member
 
   before_validation :set_repo_from_policy
-
-  scope :permission_reviewer,  -> { where(permission_type: "reviewer") }
-  scope :permission_maintainer, -> { where(permission_type: "maintainer") }
-  scope :permission_pusher,    -> { where(permission_type: "pusher") }
-  scope :permission_merger,    -> { where(permission_type: "merger") }
-  scope :permission_bypasser,  -> { where(permission_type: "bypasser") }
 
   private
 

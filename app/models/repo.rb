@@ -131,6 +131,7 @@ class Repo < ActiveRecord::Base
   has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
   has_many :branch_protection_policies,     dependent: :destroy
   has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
+  has_many :branch_protection_exceptions,   through: :branch_protection_policies, source: :exceptions
   has_many :branch_protection_policy_members, through: :branch_protection_policies, source: :members
   has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
   has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'

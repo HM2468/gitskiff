@@ -123,23 +123,23 @@ class BranchProtectionPolicy < ActiveRecord::Base
   end
 
   def reviewer_members
-    members.permission_reviewer
+    members.reviewer
   end
 
   def maintainer_members
-    members.permission_maintainer
+    members.maintainer
   end
 
   def pusher_members
-    members.permission_pusher
+    members.pusher
   end
 
   def merger_members
-    members.permission_merger
+    members.merger
   end
 
   def bypasser_members
-    members.permission_bypasser
+    members.bypasser
   end
 
   def user_can_push?(user)

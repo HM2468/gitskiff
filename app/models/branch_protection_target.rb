@@ -35,7 +35,7 @@ class BranchProtectionTarget < ActiveRecord::Base
     prefix:  "prefix",
     glob:    "glob",
     default: "default"
-  }, prefix: :target
+  }
 
   validates :pattern, presence: true, length: { maximum: 255 }
   validates :target_type, presence: true
@@ -91,6 +91,8 @@ class BranchProtectionTarget < ActiveRecord::Base
   end
 
   def pattern_format
+    return if pattern.blank?
+
     case target_type
     when "exact"
       errors.add(:pattern, "cannot contain wildcards for exact type") if pattern.include?("*") || pattern.include?("?")
@@ -100,7 +102,7 @@ class BranchProtectionTarget < ActiveRecord::Base
   end
 
   def glob_specificity
-    normalized_pattern.delete("*?[]{}").length
+    normalized_pattern.to_s.delete("*?[]{}").length
   end
 
   def policy_repo_must_match
