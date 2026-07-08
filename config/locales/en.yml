@@ -337,6 +337,49 @@ en:
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
       title: SSH keys
   teams:
+    dashboard:
+      title: Dashboard
+      new_repo: New repository
+      open_kb: Knowledge base
+      total: "%{count} total"
+      modules:
+        knowledge_base: Knowledge Base
+        repos: Repositories
+        sprints: Sprints
+        tickets: Tickets
+        members: Members
+      tabs:
+        overview: Overview
+        repos: Repositories
+        tickets: Tickets
+        knowledge_base: Knowledge Base
+        sprints: Sprints
+        members: Members
+      repos:
+        title: Repositories
+        empty: No repositories yet.
+        name: Repository
+        visibility: Visibility
+        updated: Updated
+      tickets:
+        title: Tickets
+        open: "%{count} open"
+        progressing: "%{count} in progress"
+        empty: No tickets yet.
+        ident: ID
+        subject: Title
+        state: State
+        assignee: Assignee
+      members:
+        title: Members
+        inactive: Inactive
+        empty: No members yet.
+      knowledge_base:
+        title: Knowledge Base
+        desc: Keep team documents, decisions, and operating notes in one shared space.
+      sprints:
+        title: Sprints
+        desc: Sprint planning is reserved here and will become available when the sprint module is enabled.
     dropdown:
       errors:
         invalid_type: Invalid search type. Supported types are user, repo, and group.

@@ -338,6 +338,49 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       title: SSH 密钥
   teams:
+    dashboard:
+      title: Dashboard
+      new_repo: 新建仓库
+      open_kb: 知识库
+      total: "共 %{count} 个"
+      modules:
+        knowledge_base: Knowledge Base
+        repos: 仓库
+        sprints: Sprints
+        tickets: Tickets
+        members: 成员
+      tabs:
+        overview: 概览
+        repos: 仓库
+        tickets: Tickets
+        knowledge_base: Knowledge Base
+        sprints: Sprints
+        members: 成员
+      repos:
+        title: 仓库
+        empty: 暂无仓库。
+        name: 仓库
+        visibility: 可见性
+        updated: 更新时间
+      tickets:
+        title: Tickets
+        open: "%{count} 个打开"
+        progressing: "%{count} 个进行中"
+        empty: 暂无 Tickets。
+        ident: ID
+        subject: 标题
+        state: 状态
+        assignee: 负责人
+      members:
+        title: 成员
+        inactive: 已停用
+        empty: 暂无成员。
+      knowledge_base:
+        title: Knowledge Base
+        desc: 集中沉淀团队文档、决策记录和协作规范。
+      sprints:
+        title: Sprints
+        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
     dropdown:
       errors:
         invalid_type: 无效的搜索类型，支持 user、repo、group。

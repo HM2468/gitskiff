@@ -3,11 +3,51 @@
 class TeamsController < ApplicationController
   before_action :authenticate_user!
 
+  # GET /:id
+  def show
+    @team = Team.find_by(complete_path: params[:id]) || Team.find_by(path: params[:id])
+    return render_404 unless @team
+    return render_403 unless @team.member(current_user)&.active? || current_user&.super_admin?
+
+    @tab = team_dashboard_tab
+    policy_scope = TeamPolicy::Scope.new(current_user, @team)
+    @repos = policy_scope.resolve_repos.includes(:namespace).order(updated_at: :desc)
+    @tickets = policy_scope.resolve_tickets.includes(:ticket_state, :repo, :assignee).order(updated_at: :desc)
+
+    @stats = {
+      knowledge_base: @team.knowledge_base.present? ? 1 : 0,
+      repos: @repos.unscope(:order).count,
+      sprints: team_sprints_count,
+      tickets: @tickets.unscope(:order).count,
+      members: @team.all_team_members.where(active: true).count
+    }
+
+    @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.category').count
+    @recent_repos = @repos.limit(6)
+    @recent_tickets = @tickets.limit(6)
+    @recent_members = @team.all_team_members.includes(:user, :team_role).order(updated_at: :desc).limit(6)
+    @knowledge_base_repo = @team.knowledge_base
+  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
+    render_403
+  end
+
   # GET /teams
   def index
     teams = current_user.teams.reorder(updated_at: :desc).page(page_param).per(per_page_param)
     render json: {
       items: TeamSerializer.new(teams).as_json.map(&:deep_stringify_keys)
     }
+  end
+
+  private
+
+  def team_dashboard_tab
+    tab = params[:tab].to_s
+    %w[overview repos tickets knowledge_base sprints members].include?(tab) ? tab : 'overview'
+  end
+
+  def team_sprints_count
+    return @team.sprints.count if @team.respond_to?(:sprints)
+    0
   end
 end
