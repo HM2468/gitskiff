@@ -267,10 +267,6 @@ class Ticket < ActiveRecord::Base
   def rejected_state_ids         = category&.rejected_state_ids || []
   def progressing_state_ids      = category&.progressing_state_ids || []
 
-  def team_scoped?
-    team_id.present? && team_id > 0 && team.present?
-  end
-
   def in_repo?
     repo_id.present? && repo_id != 0
   end

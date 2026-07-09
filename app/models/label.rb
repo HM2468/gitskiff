@@ -23,6 +23,8 @@
 #
 
 class Label < ActiveRecord::Base
+  include NullableTeam
+
   attr_accessor :updated_by_id
 
   DEFAULT_LABELS = [
@@ -52,10 +54,6 @@ class Label < ActiveRecord::Base
 
   before_validation :normalize_attributes
   after_destroy     :create_operate_logs_for_tickets
-
-  def team_scoped?
-    team_id.to_i > 0
-  end
 
   def self.fuzzy_search(key)
     key = key.to_s.strip

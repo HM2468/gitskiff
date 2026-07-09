@@ -7,5 +7,12 @@ module NullableTeam
     def team
       team_id.to_i == 0 ? NullTeam::INSTANCE : super
     end
+
+    def team_scoped?(team_context = nil)
+      scoped_team_id = team_id.to_i
+      return scoped_team_id.positive? if team_context.blank?
+
+      team_context.is_a?(Team) && scoped_team_id == team_context.id
+    end
   end
 end

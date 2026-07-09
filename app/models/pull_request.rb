@@ -393,10 +393,6 @@ class PullRequest < ActiveRecord::Base
     state == 'opened' || state == 'reopened'
   end
 
-  def team_scoped?
-    repo.team_scoped?
-  end
-
   def team_id
     repo.team_id
   end

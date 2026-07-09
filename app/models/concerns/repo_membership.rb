@@ -1,14 +1,6 @@
 module RepoMembership
   extend ActiveSupport::Concern
 
-  def team_scoped?(current_team = nil)
-    if current_team
-      self.team_id.to_i > 0 && current_team.is_a?(Team) && self.team_id == current_team.id
-    else
-      self.team_id.to_i > 0
-    end
-  end
-
   def owner
     namespace ? namespace_owner : creator
   end

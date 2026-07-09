@@ -26,6 +26,7 @@
 #
 
 class Event < ActiveRecord::Base
+  include NullableTeam
   include EventPresentable
 
   attr_accessor :data, :options
@@ -309,10 +310,6 @@ class Event < ActiveRecord::Base
   end
 
   # Other
-
-  def team_scoped?
-    team_id.to_i > 0 && team
-  end
 
   def in_repo?
     repo_id.to_i > 0 && repo
