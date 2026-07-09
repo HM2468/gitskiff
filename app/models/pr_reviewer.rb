@@ -36,6 +36,18 @@ class PrReviewer < ActiveRecord::Base
   belongs_to :repo, required: false
   belongs_to :user
 
+  enum :role, {
+    reviewer: REVIEWER,
+    creator:  CREATOR
+  }, validate: true
+
+  enum :result, {
+    pending:   'pending',
+    approved:  'approved',
+    rejected:  'rejected',
+    abstained: 'abstained'
+  }, prefix: :result, validate: true
+
   scope :reviewers,    -> { where(role: REVIEWER) }
   scope :creators,     -> { where(role: CREATOR) }
   scope :pendings,     -> { where(result: 'pending') }
