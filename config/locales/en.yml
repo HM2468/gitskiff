@@ -246,8 +246,11 @@ en:
       tickets:
         open: "Open (%{count})"
         closed: "Closed (%{count})"
+      notifications:
+        pending: Notifications are being built.
       sidebar:
         load_error: Failed to load, please refresh
+        notifications: Notifications
         no_pull_requests: No pull requests
         no_tickets: No tickets
         pull_requests: Pull Requests

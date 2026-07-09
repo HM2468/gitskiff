@@ -1,19 +1,19 @@
-root to: 'home#index'
-
   # k8s health check
   get '/healthz', to: proc { [ 200, {}, [ 'OK' ] ] }
 
-  unauthenticated do
-    get '/index', to: 'home#index', as: :index
-  end
-
   authenticated :user do
-    get '/dashboard',               to: 'home#dashboard',          as: :dashboard
+    root to: 'personal_home#show', as: :authenticated_root
+    get '/dashboard',               to: 'personal_home#show', as: :dashboard
     get '/dashboard/events',        to: 'events#index'
     get '/dashboard/repos',         to: 'repos#index'
     get '/dashboard/pull_requests', to: 'pull_requests#index', as: :dashboard_pull_requests
     get '/dashboard/tickets',       to: 'tickets#index'
     get '/dashboard/teams',         to: 'teams#index'
+  end
+
+  unauthenticated do
+    root to: 'home#index'
+    get '/index', to: 'home#index', as: :index
   end
 
   get '/500', to: 'home#error_500'

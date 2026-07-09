@@ -22,6 +22,7 @@ module UiIconsHelper
     category_issue: 'ri-record-circle-line',
     teams:         'ri-group-fill',
     feed:          'ri-pulse-line',
+    notification:  'ri-notification-3-line',
     inbox:         'ri-inbox-line',
     # user / account
     user:          'ri-user-line',

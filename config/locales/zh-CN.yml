@@ -247,8 +247,11 @@ zh-CN:
       tickets:
         open: "开放中 (%{count})"
         closed: "已关闭 (%{count})"
+      notifications:
+        pending: 站内信通知页面正在建设中
       sidebar:
         load_error: 加载失败，请刷新重试
+        notifications: 通知
         no_pull_requests: 暂无合并请求
         no_tickets: 暂无工单
         pull_requests: 合并请求
