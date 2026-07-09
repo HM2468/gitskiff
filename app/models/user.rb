@@ -620,23 +620,6 @@ class User < ActiveRecord::Base
     emails.present?
   end
 
-  def login_ip_first
-    login_ip.split(',').first if login_ip.present?
-  end
-
-  def login_from_frequent_ip?(ip = login_ip_first)
-    return true if current_sign_in_ip.include?(ip) || last_sign_in_ip.include?(ip)
-    return true if [ ip, current_sign_in_ip, last_sign_in_ip ].any?(&:blank?)
-
-    login_province   = SM.find_by_ip(ip)[:province]
-    current_province = SM.find_by_ip(current_sign_in_ip.to_s.split(',').first)[:province]
-    last_province    = SM.find_by_ip(last_sign_in_ip.to_s.split(',').first)[:province]
-    login_province == current_province || login_province == last_province
-  rescue => e
-    Gitskiff::AppLogger.error("#{self.class.name}.#{__method__} #{e.message}")
-    true
-  end
-
   def set_login_ip(ip)
     self.login_ip = ip
     update_current_sign_in_at
@@ -645,7 +628,6 @@ class User < ActiveRecord::Base
   def update_current_sign_in_at
     update_column(:current_sign_in_at, Time.now) if current_sign_in_at.to_i < Time.now.beginning_of_day.to_i
   end
-
 
   def remote_fetch_queue
     @remote_fetch_queue ||= Rails.cache.get(fetch_queue_key(:remote)).to_i
