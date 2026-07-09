@@ -84,7 +84,7 @@ class Namespace < ActiveRecord::Base
   after_commit :on_namespace_commit
 
   scope :root, -> { where(kind: 'user') }
-  scope :belong_to_team, -> { where('team_id != 0') }
+  scope :belong_to_team, -> { where(kind: 'team') }
   scope :recent, -> { order('"namespaces".created_at DESC') }
 
   PATH_ERROR_CODE = {
@@ -218,7 +218,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def in_team?
-    self.team_id.to_i > 0 && team? && self.team.present?
+    team? && self.team.present?
   end
 
   def in_charged_team?

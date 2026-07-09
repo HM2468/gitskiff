@@ -78,7 +78,6 @@ class Team < ActiveRecord::Base
            foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :users,      class_name: 'User', through: :team_members
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
-  has_many :namespaces, foreign_key: 'team_id', class_name: 'Namespace'
   has_many :repos,      -> { where(type: 'Repo') }, foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
   has_many :wiki_spaces,    foreign_key: 'team_id', dependent: :destroy
@@ -128,7 +127,6 @@ class Team < ActiveRecord::Base
   before_save       :sync_namespace_path, if: :path_changed?
 
   after_create  { ::StatsBoard.init_stats_boards(self, owner_id) }
-  after_destroy { namespaces.update_all(team_id: 0) }
 
   def effective_priorities
     if priority_preset == TicketAttributes::PRIORITY_CUSTOM
