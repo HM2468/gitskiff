@@ -52,7 +52,6 @@ class Namespace < ActiveRecord::Base
 
   has_many :repos
   has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
-  has_many :team_members, class_name: 'TeamMember', foreign_key: :team_id
   has_many :oauth_applications, foreign_key: 'team_id', dependent: :destroy
   has_many :path_histories, class_name: 'ResourcePathHistories::NamespacePathHistory'
   belongs_to :owner, class_name: 'User'
@@ -74,7 +73,6 @@ class Namespace < ActiveRecord::Base
   end
 
   before_create :on_namespace_before_create
-
   after_update :move_dir, if: :path_changed?
   after_create :on_namespace_after_create
   after_destroy :on_namespace_after_destroy
@@ -129,11 +127,6 @@ class Namespace < ActiveRecord::Base
 
   def self.search(query)
     where('namespaces.name LIKE :query', query: "%#{query.strip}%")
-  end
-
-  def self.belong_to_charged_team?(path)
-    namespace = Namespace.find_by(complete_path: path)
-    namespace.present? && namespace.in_charged_team?
   end
 
   def avatar_url
@@ -216,10 +209,6 @@ class Namespace < ActiveRecord::Base
 
   def in_team?
     team? && self.team.present?
-  end
-
-  def in_charged_team?
-    in_team?
   end
 
   def in_verified_team?

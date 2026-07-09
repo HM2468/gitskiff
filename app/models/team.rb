@@ -70,13 +70,12 @@ class Team < ActiveRecord::Base
   has_many :team_roles,             dependent: :destroy
   has_many :all_team_members,       dependent: :destroy,
            foreign_key: 'team_id',  class_name: 'TeamMember'
-  has_many :team_members,           through: :team_roles,
-           foreign_key: 'team_id',  class_name: 'TeamMember'
+  has_many :team_members,    foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :contractor_members,
            -> { where('team_roles.ident = ?', TeamRole::CONTRACTOR) },
            source: :team_members, through: :team_roles,
            foreign_key: 'team_id', class_name: 'TeamMember'
-  has_many :users,      class_name: 'User', through: :team_members
+  has_many :users,      class_name: 'User', through: :team_members, source: :user
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
   has_many :repos,      -> { where(type: 'Repo') }, foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
