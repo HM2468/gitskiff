@@ -406,7 +406,7 @@ class User < ActiveRecord::Base
   end
 
   def namespace_without_cache
-    @namespace_without_cache ||= Namespace.find_by_owner_id_and_type(id, nil)
+    @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')
   end
 
   def reload_namespace
@@ -832,7 +832,7 @@ class User < ActiveRecord::Base
   end
 
   def namespace_uniq
-    errors.add(:username, 'has already been taken') if Namespace.exist_path?(username)
+    errors.add(:username, 'has already been taken') if Namespace.path_taken?(username)
   end
 
   def email_valid
@@ -863,7 +863,7 @@ class User < ActiveRecord::Base
 
   def sync_namespace
     unless namespace_without_cache
-      ns = Namespace.new(owner_id: id, path: username, name:)
+      ns = Namespace.new(owner_id: id, entity_id: id, kind: 'user', path: username, name:)
       ns.save!(validate: !removed?)
     end
 

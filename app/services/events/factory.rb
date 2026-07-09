@@ -16,16 +16,16 @@ module Events
     end
 
     def leave_repo(repo, actor_id)
-      build_event(repo, actor_id, Event::LEFT, attributes: { title: repo.namespace.human_name })
+      build_event(repo, actor_id, Event::LEFT, attributes: { title: repo.namespace.display_name })
     end
 
     def kick_out_repo(repo, actor_id, user_id)
-      build_event(repo, actor_id, Event::KICK_OUT,  attributes: { target_id: user_id, target_type: 'User', title: repo.namespace.human_name })
-      build_event(repo, user_id,  Event::BE_LEFT,   attributes: { target_id: actor_id, target_type: 'User', title: repo.namespace.human_name })
+      build_event(repo, actor_id, Event::KICK_OUT,  attributes: { target_id: user_id, target_type: 'User', title: repo.namespace.display_name })
+      build_event(repo, user_id,  Event::BE_LEFT,   attributes: { target_id: actor_id, target_type: 'User', title: repo.namespace.display_name })
     end
 
     def join_repo(repo, actor_id)
-      build_event(repo, actor_id, Event::JOINED, attributes: { title: repo.namespace.human_name })
+      build_event(repo, actor_id, Event::JOINED, attributes: { title: repo.namespace.display_name })
     end
 
     def fork_repo(repo, actor_id)

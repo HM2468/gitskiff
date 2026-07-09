@@ -65,7 +65,7 @@ module Teams
       end
 
       def check_user!(current_user, params)
-        result, message = Namespace.check_valid_path(params[:new_user_username])
+        result, message = Namespace.validate_route_path(params[:new_user_username])
         raise message unless result
         current_user
       end
@@ -83,7 +83,7 @@ module Teams
 
         raise 'Only supports at least two characters, Chinese/English/numbers/underscore/hyphen/parentheses, cannot start or end with an underscore/hyphen, cannot contain' if !(params[:team][:name].to_s.strip =~ Gitskiff::Regex.group_name_regex)
         if check_path.present?
-          result, message = Namespace.check_valid_path(params[:team][:path])
+          result, message = Namespace.validate_route_path(params[:team][:path])
           raise message unless result
         end
       end

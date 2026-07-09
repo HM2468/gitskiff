@@ -21,7 +21,7 @@ module Repos
     def call
       repos = current_user.repos
                           .joins(:namespace).readonly(false)
-                          .includes(namespace: [ :team ])
+                          .includes(namespace: [ :team, :user ])
 
       repos = filter_by_query(repos)
       repos = filter_by_type(repos)

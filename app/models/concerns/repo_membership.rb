@@ -23,12 +23,12 @@ module RepoMembership
 
   def member?(user)
     return user == owner unless in_team?
-    namespace.try(:has_member?, user)
+    team&.has_member?(user)
   end
 
   def can_assignee_users
     @can_assignee_users ||= begin
-      users = in_team? ? namespace.users : [ owner ]
+      users = in_team? ? team&.users.to_a : [ owner ]
       users.uniq
     end
   end
@@ -42,7 +42,7 @@ module RepoMembership
   def human_brief_role(user)
     if creator_id == user.id
       'Owner'
-    elsif in_team? && namespace.has_member?(user)
+    elsif in_team? && team&.has_member?(user)
       'Member'
     else
       'Visitor'
@@ -59,7 +59,7 @@ module RepoMembership
   def team_forbids?(action)
     return false if visibility_public?
     return false unless in_team?
-    !namespace.send("#{action}_push_pull?")
+    !team&.public_send("#{action}_push_pull?")
   end
 
   def root_team?(team)
@@ -67,7 +67,7 @@ module RepoMembership
   end
 
   def can_link_issues(current_user)
-    in_team? && namespace.has_member?(current_user) ? namespace.tickets.where(repo_id: [ 0, id ]) : issues
+    in_team? && team&.has_member?(current_user) ? team.tickets.where(repo_id: [ 0, id ]) : issues
   end
 
   def resource
@@ -77,7 +77,7 @@ module RepoMembership
 
 
   def is_team_open_repo?(user)
-    return true if in_team? && namespace.has_member?(user)
+    return true if in_team? && team&.has_member?(user)
     visibility_public?
   end
 

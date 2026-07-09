@@ -26,7 +26,7 @@ class Api::V2::UsersController < Api::BaseController
 
     repos = repos.search(params[:q]) if params[:q].present?
     repos = sort_repos(repos)
-    repos = paginate(repos.includes(namespace: [ :team ]))
+    repos = paginate(repos.includes(namespace: [ :team, :user ]))
 
     render json: RepoSerializer.new(repos).as_json
   end

@@ -41,11 +41,11 @@ class PullRequestSerializer
   end
 
   attribute :source_branch do |o|
-    source_name = "#{o.source&.namespace&.human_name rescue nil}:#{o.source_branch}"
+    source_name = "#{o.source&.namespace&.display_name rescue nil}:#{o.source_branch}"
     { name: source_name }
   end
 
   attribute :target_branch do |o|
-    { name: "#{o.repo.namespace.human_name}:#{o.target_branch}" }
+    { name: "#{o.repo.namespace.display_name}:#{o.target_branch}" }
   end
 end

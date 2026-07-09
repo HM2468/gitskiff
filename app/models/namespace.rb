@@ -30,18 +30,16 @@
 #
 
 class Namespace < ActiveRecord::Base
-  extend Gitskiff::PathAdapter
   include Routable
 
   enum :kind, { user: 'user', team: 'team' }, prefix: false
 
-  NUMBER_OF_ANCESTORS_ALLOWED = 5
+  MAX_ANCESTORS = 5
 
   def self.number_of_ancestors_allowed
-    NUMBER_OF_ANCESTORS_ALLOWED
+    MAX_ANCESTORS
   end
 
-  CACHE_VERSION = 9
   attr_accessor :skip_mailer
 
   belongs_to :parent, class_name: 'Namespace'
@@ -49,7 +47,6 @@ class Namespace < ActiveRecord::Base
 
   has_many :repos
   has_many :namespace_repos, foreign_key: 'namespace_id', class_name: 'Repo'
-  has_many :oauth_applications, foreign_key: 'team_id', dependent: :destroy
   has_many :path_histories, class_name: 'ResourcePathHistories::NamespacePathHistory'
   belongs_to :owner, class_name: 'User'
   belongs_to :user, foreign_key: :entity_id, primary_key: :id,
@@ -60,24 +57,19 @@ class Namespace < ActiveRecord::Base
   validates :name, presence: true, length: { maximum: 191 }
   validates :name, format: { with: Gitskiff::Regex.group_name_regex, message: :forbidden }, if: :name_changed?
   validates :path, presence: true, exclusion: { in: Gitskiff::PathRegex::TOP_LEVEL_ROUTES, message: :exclusion }
-  validate :namespace_path_validate, if: -> { path_changed? }
+  validate :validate_path_format, if: -> { path_changed? }
   validate :check_branch_name
-
-  delegate :name, to: :owner, allow_nil: true, prefix: true
 
   before_validation do
     self.name &&= self.name.strip
+    self.entity_id ||= owner_id if user?
   end
 
   before_create :on_namespace_before_create
-  after_update :move_dir, if: :path_changed?
+  after_update :handle_path_change, if: :path_changed?
   after_create :on_namespace_after_create
   after_destroy :on_namespace_after_destroy
   after_commit :on_namespace_commit
-
-  scope :root, -> { where(kind: 'user') }
-  scope :belong_to_team, -> { where(kind: 'team') }
-  scope :recent, -> { order('"namespaces".created_at DESC') }
 
   PATH_ERROR_CODE = {
     valid_path:   0,
@@ -87,29 +79,20 @@ class Namespace < ActiveRecord::Base
     path_existed: 4
   }
 
-  #
   def self.find_by_path(path)
     namespace = find_by(complete_path: path)
-    return namespace if namespace != nil
+    return namespace if namespace.present?
 
     reloaded_path = ResourcePathHistories::NamespacePathHistory.get_current_path_by_history(path)
     path = reloaded_path if reloaded_path.present?
     find_by(complete_path: path)
   end
 
-  def self.exist_path?(path)
+  def self.path_taken?(path)
     find_by(complete_path: path).present?
   end
 
-  def self.find_by_id(id)
-    find_by(id: id.to_i)
-  end
-
-  def self.find_by(*args)
-    super(*args)
-  end
-
-  def namespace_path_validate
+  def validate_path_format
     return errors.add(:path, :first_forbidden) unless Gitskiff::Regex.path_regex =~ path
 
     if new_record?
@@ -117,38 +100,25 @@ class Namespace < ActiveRecord::Base
     end
   end
 
-  def full_path(dir_name)
-    raise ArgumentError.new("Directory name can't be blank") if dir_name.blank?
-    File.join(Settings.gitskiff['repos_path'], dir_name)
-  end
-
-  def self.search(query)
-    where('namespaces.name LIKE :query', query: "%#{query.strip}%")
-  end
-
   def to_param
     complete_path
   end
 
-  def human_name
-    owner.name
+  def display_name
+    (team? ? team&.name : user&.name) || name
   end
 
-  def private_user_ids
-    @private_user_ids ||= repos.where(team_id: 0, visibility: 'private').pluck(:creator_id).uniq
+  def display_complete_name
+    (team? ? team&.complete_name : nil) || complete_name || display_name
   end
 
-  def team_private_user_ids(_type = :all)
-    users.pluck(:id).uniq
-  end
-
-  def self.check_valid_path(path, path_was = nil)
+  def self.validate_route_path(path, path_was = nil)
     return [ false, 'Address cannot be empty', PATH_ERROR_CODE[:path_blank] ] if path.blank?
     return [ false, 'Address only supports 2 to 35 characters', PATH_ERROR_CODE[:path_length] ] if (2..35).exclude?(path.length)
     return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex.front_path_regex !~ path
     if Gitskiff::PathRegex::TOP_LEVEL_ROUTES.include?(path) ||
        User.exist_username?(path) ||
-       Namespace.exist_path?(path) ||
+       Namespace.path_taken?(path) ||
       Rails.cache.get("namespace_retains_#{path.downcase}") == '1'
       return [ false, 'Address already exists', PATH_ERROR_CODE[:path_existed] ]
     end
@@ -161,19 +131,13 @@ class Namespace < ActiveRecord::Base
   end
 
 
-  def move_dir
+  def handle_path_change
     Gitskiff::AppLogger.info "ChangeUsername:was - #{path_was} - now - #{path}"
-    # If repositories moved successfully we need to remove old satellites
-    # and send update instructions to users.
-    # However we cannot allow rollback since we moved namespace dir
-    # So we basically we mute exceptions in next actions
     begin
-      send_update_instructions unless skip_mailer
-      update_pages_after_changing_path
+      notify_repo_owners_of_path_change unless skip_mailer
+      update_repo_pages_after_path_change
     rescue => e
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{path_was} - now - #{path}"
-      # Returning false does not rolback after_* transaction but gives
-      # us information about failing some of tasks
       false
     ensure
       Rails.cache.setex("namespace_retains_#{path_was.downcase}", 10.minutes, '1')
@@ -181,13 +145,13 @@ class Namespace < ActiveRecord::Base
     end
   end
 
-  def update_pages_after_changing_path
+  def update_repo_pages_after_path_change
     namespace_repos.joins(:page).includes(:page).each do |repo|
       repo.page.try(:update_page, path_was.downcase, path.downcase)
     end
   end
 
-  def send_update_instructions
+  def notify_repo_owners_of_path_change
     receive_ids = namespace_repos.pluck(:creator_id).uniq
     receive_ids.each do |receive_id|
       EventBus.publish(
@@ -199,55 +163,17 @@ class Namespace < ActiveRecord::Base
     end
   end
 
-  def in_team?
-    team? && self.team.present?
-  end
-
-  def in_verified_team?
-    in_team?
-  end
-
   def web_url
     [ Gitskiff.config.gitskiff.url, to_param ].join('/')
   end
 
-  def visible_repos(user)
-    joined_ids = user.is_a?(User) ? repos.where(visibility: [ 'internal', 'private' ], creator_id: user.id).pluck(:id) : []
-
-    if joined_ids.blank?
-      repos.where(visibility: 'public')
-    else
-      repos.where(id: (joined_ids + repos.where(visibility: 'public').pluck(:id)).uniq)
-    end
-  end
-
-  def repo_in_fetch_num
-    namespace_repos.select { |p| p.in_fetch != nil }.length
-  end
-
-  def repo_conflict_with(target_repo)
-    Repo.where(namespace_id: id).find_by('"repos".name=? OR "repos".path=?', target_repo.name, target_repo.path)
-  end
-
-  # locate path history
   def save_path_history(previous_path)
     begin
       ActiveRecord::Base.transaction do
-        # record the renamed path, path
         ResourcePathHistories::NamespacePathHistory.save_space_path(self, previous_path)
-
-        # record repos' path of space
         ResourcePathHistories::RepoPathHistory.save_space_repos_paths(self, previous_path) unless self.repos.empty?
       end
     rescue => e
-      # use sentry here
-    end
-  end
-
-  class << self
-    def teams_and_groups_related_to_me(user)
-      team_ids = TeamMember.teams_ids_with_cache(user)
-      find(team_ids)
     end
   end
 
@@ -261,7 +187,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def on_namespace_after_create
-    if kind == 'team'
+    if team?
       if Rails.cache.exist?('admin_teams_list_key')
         value = Rails.cache.read('admin_teams_list_key')
         Rails.cache.write('admin_teams_list_key', value.to_i + 1)
@@ -270,7 +196,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def on_namespace_after_destroy
-    if kind == 'team'
+    if team?
       if Rails.cache.exist?('admin_teams_list_key')
         value = Rails.cache.read('admin_teams_list_key')
         Rails.cache.write('admin_teams_list_key', value.to_i - 1)
@@ -288,20 +214,19 @@ class Namespace < ActiveRecord::Base
         actor:    nil,
         subject:  nil,
         metadata: { 'owner_id' => owner_id, 'team_id' => id, 'team_name' => name }
-      ) if kind == 'team' && !skip_destroy_notification
+      ) if team? && !skip_destroy_notification
     end
 
     record_path_history_async(prev_changes)
   end
 
   def record_path_history_async(prev_changes)
-    record_option = namespace_get_action
+    record_option = commit_action
     Namespace::PathHistoryJob.perform_later(:record_path_history, id, prev_changes, path, record_option) unless record_option.blank?
   rescue => e
-    # use sentry here
   end
 
-  def namespace_get_action
+  def commit_action
     if transaction_include_any_action?([ :destroy ])
       :destroy
     elsif transaction_include_any_action?([ :update ])
@@ -311,10 +236,6 @@ class Namespace < ActiveRecord::Base
     else
       ''
     end
-  end
-
-  def gitaly_namespace_client
-    @gitaly_namespace_client ||= GitalyClient::NamespaceService.new(address)
   end
 
   def check_branch_name

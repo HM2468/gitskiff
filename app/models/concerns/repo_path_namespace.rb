@@ -35,7 +35,7 @@ module RepoPathNamespace
 
   def name_with_namespace
     @name_with_namespace ||= begin
-                               "#{namespace.human_name rescue ' '}/#{name}"
+                               "#{namespace.display_name rescue ' '}/#{name}"
                              end.html_safe
   end
 
