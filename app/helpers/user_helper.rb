@@ -19,7 +19,6 @@ module UserHelper
       avatar_url: '',
       path: user_path(user),
       is_admin: user.admin_role?,
-      limited: user.limited?,
       color_scheme_class: user_color_scheme_class,
       block: user.block?
     }

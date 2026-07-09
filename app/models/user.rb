@@ -497,20 +497,6 @@ class User < ActiveRecord::Base
     information.oauth_scopes.present?
   end
 
-  def charged?
-    false
-  end
-
-  def reliable?
-    false
-  end
-
-  def limited?
-    created_at > 3.months.ago
-  end
-
-  alias_method :blocked_user?, :blocked?
-
   def timeout_in
     @timeout_in ||= 1.year
   end
