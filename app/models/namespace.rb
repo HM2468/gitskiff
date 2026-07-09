@@ -4,26 +4,21 @@
 #
 # Table name: namespaces(Namespaces)
 #
-#  id              :integer          not null, primary key
-#  address         :string
-#  avatar          :string
-#  complete_name   :string
-#  complete_path   :string
-#  description     :string           default("")
-#  email           :string
-#  initial_branch  :string           default("master")
-#  kind            :string           default("user"), not null
-#  name            :string
-#  path            :string
-#  priority_preset :integer          default(3), not null
-#  state_preset    :integer          default(1), not null
-#  url             :string
-#  created_at      :datetime
-#  updated_at      :datetime
-#  entity_id       :bigint(8)
-#  owner_id        :integer          not null
-#  parent_id       :integer          default(0), not null
-#  team_id         :integer          default(0), not null
+#  id             :integer          not null, primary key
+#  address        :string
+#  avatar         :string
+#  complete_name  :string
+#  complete_path  :string
+#  initial_branch :string           default("master")
+#  kind           :string           default("user"), not null
+#  name           :string
+#  path           :string
+#  created_at     :datetime
+#  updated_at     :datetime
+#  entity_id      :bigint(8)
+#  owner_id       :integer          not null
+#  parent_id      :integer          default(0), not null
+#  team_id        :integer          default(0), not null
 #
 # Indexes
 #
@@ -71,8 +66,6 @@ class Namespace < ActiveRecord::Base
   validates :owner, presence: true
   validates :name, presence: true, length: { maximum: 191 }
   validates :name, format: { with: Gitskiff::Regex.group_name_regex, message: :forbidden }, if: :name_changed?
-  validates :description, length: { maximum: 255 }
-  validates :email, length: { maximum: 191 }
   validates :path, presence: true, exclusion: { in: Gitskiff::PathRegex::TOP_LEVEL_ROUTES, message: :exclusion }
   validate :namespace_path_validate, if: -> { path_changed? }
   validate :check_branch_name
@@ -138,7 +131,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def self.search(query)
-    where('namespaces.email LIKE :query OR namespaces.name LIKE :query', query: "%#{query.strip}%")
+    where('namespaces.name LIKE :query', query: "%#{query.strip}%")
   end
 
   def self.belong_to_charged_team?(path)
