@@ -1,11 +1,11 @@
-<%# Usage: render 'shared/avatar', subject: @user, size: :md, extra_class: nil
-    subject can be a User or Team (anything with .name, .username/:path, avatar_url/avatar_url) %>
+<%# Usage: render 'shared/avatar', subject: @user_or_team, size: :md, extra_class: nil
+    subject can be a User or Team (anything with .name, .username/:path, .avatar_url) %>
 <% subject     = local_assigns[:subject] || local_assigns[:user]
    size_key    = local_assigns[:size]&.to_sym
    extra_class = local_assigns[:extra_class]
    size_class    = case size_key
      when :xs  then "w-5 h-5"
-     when :sm  then "w-10 h-10"
+     when :sm  then "w-6 h-6"
      when :lg  then "w-12 h-12"
      when :xl  then "w-24 h-24"
      else           "w-8 h-8"
@@ -14,11 +14,14 @@
    extra_overrides_size = extra_class.to_s.match?(/\bw-\d|\bh-\d/)
    label         = subject.try(:name).presence || subject.try(:username).presence || subject.try(:path).to_s
    raw_url       = subject.try(:avatar_url)
-   has_avatar    = raw_url.present? %>
+   has_avatar    = raw_url.present?
+   img_class = [extra_overrides_size ? nil : size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ') %>
 <% if has_avatar %>
   <img src="<%= raw_url %>" alt="<%= label %>"
-       class="<%= [extra_overrides_size ? nil : size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ') %>"
-       style="<%= size_style %>">
+       class="<%= img_class %>"
+       style="<%= size_style %>"
+       onerror="var f=this.nextElementSibling;f.classList.remove('hidden');this.replaceWith(f)">
+  <div class="hidden"><%= ui_avatar(label, size: size_key || :md, extra_class: extra_class) %></div>
 <% else %>
   <%= ui_avatar(label, size: size_key || :md, extra_class: extra_class) %>
 <% end %>
