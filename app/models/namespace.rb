@@ -6,7 +6,6 @@
 #
 #  id             :integer          not null, primary key
 #  address        :string
-#  avatar         :string
 #  complete_name  :string
 #  complete_path  :string
 #  initial_branch :string           default("master")
@@ -33,7 +32,6 @@
 class Namespace < ActiveRecord::Base
   extend Gitskiff::PathAdapter
   include Routable
-  include Avatarizable
 
   enum :kind, { user: 'user', team: 'team' }, prefix: false
 
@@ -126,11 +124,6 @@ class Namespace < ActiveRecord::Base
 
   def self.search(query)
     where('namespaces.name LIKE :query', query: "%#{query.strip}%")
-  end
-
-  def avatar_url
-    v = read_attribute(:avatar).presence
-    v&.start_with?('/') ? v : nil
   end
 
   def to_param
