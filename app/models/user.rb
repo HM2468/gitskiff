@@ -529,7 +529,7 @@ class User < ActiveRecord::Base
 
   # Returns the TeamRole for this user in the repo's team, or nil for personal repos / non-members.
   def repo_role(repo)
-    return nil unless repo.in_team?
+    return nil unless repo.team_scoped?
     team_role(repo.namespace)
   end
 
@@ -537,7 +537,7 @@ class User < ActiveRecord::Base
   def can_read_repo?(repo)
     return true if repo.visibility_public?
     return true if repo.owner == self
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     role = repo_role(repo)
     role&.read_repo? || role&.global_read_repo?
   end
@@ -545,7 +545,7 @@ class User < ActiveRecord::Base
   # True if the user can write (push) to the repo.
   def can_write_repo?(repo)
     return true if repo.owner == self
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     role = repo_role(repo)
     role&.push_repo? || role&.global_push_repo?
   end
@@ -553,7 +553,7 @@ class User < ActiveRecord::Base
   # True if the user has admin/master level access to the repo.
   def can_admin_repo?(repo)
     return true if repo.owner == self
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     role = repo_role(repo)
     role&.global_setting_repo?
   end
@@ -561,7 +561,7 @@ class User < ActiveRecord::Base
   # True if the user can merge pull requests on the repo.
   def can_merge_repo?(repo)
     return true if repo.owner == self
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     role = repo_role(repo)
     role&.merge_pr_repo? || role&.global_merge_pr_repo?
   end

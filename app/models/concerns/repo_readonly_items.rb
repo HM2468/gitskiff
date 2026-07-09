@@ -2,7 +2,7 @@ module RepoReadonlyItems
   extend ActiveSupport::Concern
 
   def paid_team_and_readonly_enabled?
-    in_team? && readonly_enabled?
+    team_scoped? && readonly_enabled?
   end
 
   def readonly_items_under_branch(branch)

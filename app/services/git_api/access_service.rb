@@ -101,7 +101,7 @@ module GitApi
     end
 
     def validate_team!(user = nil)
-      return unless subject.in_team?
+      return unless subject.team_scoped?
       team = subject.team
 
       if ssh? && !team.ssh_push_pull?

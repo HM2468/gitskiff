@@ -81,7 +81,7 @@ module Repos
           if poll_passed
             @pull_request.send(:"#{action}_pass")
           end
-          UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.in_team?
+          UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.team_scoped?
           return success_response_with_states(I18n.t('repos.pull_requests.review.accepted', action: label))
         end
 
@@ -99,7 +99,7 @@ module Repos
           @pull_request.create_operation_log(log_type)
           assigns.update_all(result: 'approved')
           @pull_request.expire_assigns_cache
-          UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.in_team?
+          UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.team_scoped?
           success_response_with_states(I18n.t('repos.pull_requests.review.accepted', action: label))
         else
           failure_response(I18n.t('repos.pull_requests.review.accept_failed',

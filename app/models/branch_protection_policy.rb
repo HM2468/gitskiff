@@ -202,16 +202,16 @@ class BranchProtectionPolicy < ActiveRecord::Base
   private
 
   def user_is_owner?(user)
-    repo.in_team? ? user.can_admin_repo?(repo) : repo.creator_id == user.id
+    repo.team_scoped? ? user.can_admin_repo?(repo) : repo.creator_id == user.id
   end
 
   def user_is_team_maintainer?(user)
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     active_team_member_for(user).present? && user.can_admin_repo?(repo)
   end
 
   def user_is_team_developer?(user)
-    return false unless repo.in_team?
+    return false unless repo.team_scoped?
     active_team_member_for(user).present? && user.can_write_repo?(repo)
   end
 

@@ -150,7 +150,7 @@ module RepoBranches
 
   def set_forbid_force_push
     return unless forbid_force_push
-    return (self.forbid_force_push = false; update_column(:bits, bits)) unless in_team?
+    return (self.forbid_force_push = false; update_column(:bits, bits)) unless team_scoped?
     entries = { 'receive.denyNonFastForwards' => forbid_force_push }
     repository.set_config(entries)
   end

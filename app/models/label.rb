@@ -45,15 +45,15 @@ class Label < ActiveRecord::Base
 
   validates :name, presence: true,
             format: { with: Gitskiff::Regex.label_name_regex, message: :label_name_format }
-  validates :name, uniqueness: { scope: :team_id }, if: :in_team?
-  validates :name, uniqueness: { scope: :repo_id }, unless: :in_team?
+  validates :name, uniqueness: { scope: :team_id }, if: :team_scoped?
+  validates :name, uniqueness: { scope: :repo_id }, unless: :team_scoped?
   validates :color, presence: true,
             format: { with: Gitskiff::Regex.label_color_regex, message: :label_color_format }
 
   before_validation :normalize_attributes
   after_destroy     :create_operate_logs_for_tickets
 
-  def in_team?
+  def team_scoped?
     team_id.to_i > 0
   end
 

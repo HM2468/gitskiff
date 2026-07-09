@@ -54,7 +54,7 @@ module RepoPathNamespace
   end
 
   def owner_path
-    in_team? ? namespace.path : owner.namespace.path
+    team_scoped? ? namespace.path : owner.namespace.path
   end
 
   def web_url
@@ -70,7 +70,7 @@ module RepoPathNamespace
   end
 
   def collaborator_url
-    if in_team?
+    if team_scoped?
       "#{Gitskiff.config.gitskiff.url}/#{namespace.path}/dashboard/members"
     else
       "#{Gitskiff.config.gitskiff.url}/profile/collaborators"

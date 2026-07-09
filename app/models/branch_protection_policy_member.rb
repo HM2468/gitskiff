@@ -56,8 +56,8 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
 
   def user_must_be_repo_member
     return if user.blank? || repo.blank?
-    return if repo.in_team? && repo.team&.member(user)&.active?
-    return if !repo.in_team? && repo.owner == user
+    return if repo.team_scoped? && repo.team&.member(user)&.active?
+    return if !repo.team_scoped? && repo.owner == user
 
     errors.add(:user, "must be an active member of the repository owner")
   end

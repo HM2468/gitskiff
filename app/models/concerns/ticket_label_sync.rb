@@ -23,7 +23,7 @@ module TicketLabelSync
       end
 
       if add_ids.present?
-        owner = in_team? ? team : repo
+        owner = team_scoped? ? team : repo
         add_ids = add_ids & owner.labels.pluck(:id)
         add_ids.each do |lid|
           label_ticket_refs.create(
@@ -54,7 +54,7 @@ module TicketLabelSync
       end
 
       if add_names.present?
-        owner = in_team? ? team : repo
+        owner = team_scoped? ? team : repo
         add_names.each do |name|
           lbl = owner.labels.find_or_create_by(name:)
           label_ticket_refs.create(updated_by:, label_id: lbl.id, updated_through_object:)

@@ -209,7 +209,7 @@ class AttachFile < ActiveRecord::Base
   def authorize_download_file?(user, team = nil)
     return true if attachable.is_a?(Ticket) && can?(user, :read_ticket, attachable)
 
-    if repo.present? && repo.in_team?(team)
+    if repo.present? && repo.team_scoped?(team)
       return true if repo.visibility_public?
       return true if repo.visibility_internal? && can?(user, :access, team)
       return true if repo.visibility_private? && can?(user, :is_team_member, repo)

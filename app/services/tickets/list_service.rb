@@ -181,7 +181,7 @@ module Tickets
       single_label_name = params[:single_label_text].presence
       if single_label_name
         if belongs_to.respond_to?(:labels)
-          labels = !belongs_to.is_a?(Team) && belongs_to.in_team? ? belongs_to.team.labels : belongs_to.labels
+          labels = !belongs_to.is_a?(Team) && belongs_to.team_scoped? ? belongs_to.team.labels : belongs_to.labels
           label_ids = labels.where(name: single_label_name).pluck(:id)
           tickets = tickets.tagged_with_label_ids(label_ids)
         end
@@ -191,7 +191,7 @@ module Tickets
       if params_label_name
         params_label_name = params_label_name.is_a?(Array) ? params_label_name : params_label_name.split(',')
         if belongs_to.respond_to?(:labels)
-          labels = !belongs_to.is_a?(Team) && belongs_to.in_team? ? belongs_to.team.labels : belongs_to.labels
+          labels = !belongs_to.is_a?(Team) && belongs_to.team_scoped? ? belongs_to.team.labels : belongs_to.labels
           label_ids = labels.where(name: params_label_name).pluck(:id)
           tickets = tickets.tagged_with_label_ids(label_ids)
         else

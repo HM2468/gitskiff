@@ -37,7 +37,7 @@ module PullRequestTickets
     old_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(pr_info&.body || '')
     new_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(body)
 
-    tickets = if in_team?
+    tickets = if team_scoped?
       ent = team
       if current_user.in_the_team?(ent)
         ent.tickets.where(ident: new_idents.uniq)

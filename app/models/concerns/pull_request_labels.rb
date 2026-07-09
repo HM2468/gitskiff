@@ -25,7 +25,7 @@ module PullRequestLabels
       end
 
       if insert_ids.present?
-        label_scope = in_team? ? team : repo
+        label_scope = team_scoped? ? team : repo
         insert_ids = insert_ids & label_scope.labels.pluck(:id)
         insert_ids.each { |lid| label_pull_request_refs.create(updated_by:, label_id: lid) }
       end
@@ -53,7 +53,7 @@ module PullRequestLabels
       end
 
       if add_names.present?
-        label_scope = in_team? ? team : repo
+        label_scope = team_scoped? ? team : repo
         add_names.each do |name|
           lbl = label_scope.labels.find_or_create_by(name:)
           label_pull_request_refs.create(updated_by:, label_id: lbl.id)

@@ -80,7 +80,7 @@ class AccessLog < ActiveRecord::Base
         end
       end
 
-      if repo.present? && repo.in_team?
+      if repo.present? && repo.team_scoped?
         RepoStatistic.access_log_statistics_add(stat_type, repo.team_id, repo.id)
       end
     end

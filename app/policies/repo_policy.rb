@@ -10,7 +10,7 @@ class RepoPolicy < ApplicationPolicy
     super
     @user = user
     @repo = repo
-    @team = repo.namespace if repo.try(:in_team?)
+    @team = repo.team if repo.try(:team_scoped?)
   end
 
   def quit!

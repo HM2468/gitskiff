@@ -225,7 +225,7 @@ module TicketsHelper
   end
 
   def ticket_path(ticket)
-    if ticket.in_team?
+    if ticket.team_scoped?
       # Required for Banzai::Filter::ReferenceFilter
 
     else

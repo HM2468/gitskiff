@@ -310,7 +310,7 @@ class Event < ActiveRecord::Base
 
   # Other
 
-  def in_team?
+  def team_scoped?
     team_id.to_i > 0 && team
   end
 

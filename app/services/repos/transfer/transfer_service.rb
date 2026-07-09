@@ -18,7 +18,7 @@ module Repos
 
         validate_namespace!(repo, new_namespace)
 
-        is_in_team          = repo.in_team?
+        is_in_team          = repo.team_scoped?
         old_path_with_ns    = repo.path_with_namespace
         old_namespace       = repo.namespace
         kind                = nil
@@ -44,7 +44,7 @@ module Repos
 
       def handle_repo_relations(repo, old_team_id = nil)
         handle_issue_relations(repo, old_team_id)
-        handle_member_relations(repo) if old_team_id.present? && repo.in_team?
+        handle_member_relations(repo) if old_team_id.present? && repo.team_scoped?
         cleanup_readonly_if_needed(repo, old_team_id)
       end
 
@@ -52,7 +52,7 @@ module Repos
         wiki_info = repo.wiki_info
         return unless wiki_info
 
-        if repo.in_team?
+        if repo.team_scoped?
           wiki_info.upgrade_to(repo.team)
         else
           wiki_info.downgrade_from_team
@@ -102,7 +102,7 @@ module Repos
       end
 
       def cleanup_readonly_if_needed(repo, old_team_id)
-        return unless old_team_id.present? && old_team_id > 0 && !repo.in_team?
+        return unless old_team_id.present? && old_team_id > 0 && !repo.team_scoped?
 
         repo.update!(readonly_enabled: false) if repo.readonly_enabled?
         repo.clean_readonly_items

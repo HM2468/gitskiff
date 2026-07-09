@@ -119,7 +119,7 @@ class Statistics::ContributionJob < ApplicationJob
   end
 
   def team_commit_statistic(user, date, commit_count)
-    return unless repo.in_team?
+    return unless repo.team_scoped?
     RepoStatistic.commit_statistics_add(repo.team_id, repo.id, date, commit_count)
     UserStatistic.commit_statistics_add(repo.team_id, user.id, repo.id, date, commit_count)
   end
@@ -132,11 +132,11 @@ class Statistics::ContributionJob < ApplicationJob
   def process_commit_messages_tickets(user, commit)
     modified_msg = commit.safe_message
 
-    ticket_states ||= repo.in_team? ? repo.team.ticket_states : TicketState.default_states
+    ticket_states ||= repo.team_scoped? ? repo.team.ticket_states : TicketState.default_states
     tickets_obj = Gitskiff::TicketExtractor.new.tickets_by_message(modified_msg, ticket_states)
     close_tickets = []
     tickets_obj.each do |key, value|
-      if repo.in_team?
+      if repo.team_scoped?
         team = repo.team
         tickets = team.tickets.where(ident: value)
       else
@@ -189,7 +189,7 @@ class Statistics::ContributionJob < ApplicationJob
 
   def code_line_statistic?
     return @code_line_statistic unless @code_line_statistic.nil?
-    @code_line_statistic = repo.in_team?
+    @code_line_statistic = repo.team_scoped?
   end
 
   def code_line_statistic

@@ -17,7 +17,7 @@ class TicketPolicy < ApplicationPolicy
     @user = user
     @ticket = ticket
     @repo = ticket.repo if ticket.in_repo?
-    @team = ticket.team if ticket.in_team?
+    @team = ticket.team if ticket.team_scoped?
   end
 
   # ------------------------------------------------------------

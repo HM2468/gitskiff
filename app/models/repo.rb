@@ -271,7 +271,7 @@ class Repo < ActiveRecord::Base
   end
 
   def can_add_attach?
-    in_team? || repo_category_tags.present?
+    team_scoped? || repo_category_tags.present?
   end
 
   def releases_count
@@ -308,7 +308,7 @@ class Repo < ActiveRecord::Base
 
   def public_validate
     return unless visibility_changed?
-    valid_values = in_team? ? visibilities.keys : %w[private public]
+    valid_values = team_scoped? ? visibilities.keys : %w[private public]
     self.visibility = 'private' unless valid_values.include?(visibility)
   end
 
@@ -405,7 +405,7 @@ class Repo < ActiveRecord::Base
     Events::Factory.destroy_repo(self, operator.id) if operator.present?
     Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")
     NotifyDelivery.where(channel: 'database', repo_id: id).delete_all
-    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if in_team?
+    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if team_scoped?
     ResourcePathHistories::RepoPathHistory.disable_repo(id, namespace&.path, path, true) rescue Gitskiff::AppLogger.warn 'Recording repo path history unsuccessful when deleting repo.'
   end
 
@@ -444,7 +444,7 @@ class Repo < ActiveRecord::Base
 
     Events::Factory.clear_repo(self, operator.id)
 
-    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if in_team?
+    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if team_scoped?
   end
 
   def repo_delete_cache
@@ -468,7 +468,7 @@ class Repo < ActiveRecord::Base
 
   def dependent_destroy_issues_observer
     Repos::Transfer::TransferService.new.grafting_issues_tree(self)
-    if destroyed_without == :issue && in_team?
+    if destroyed_without == :issue && team_scoped?
       issues.update_all(repo_id: 0)
     else
       issues.destroy_all
@@ -490,7 +490,7 @@ class Repo < ActiveRecord::Base
       repo_delete_cache
 
       Rails.logger.info("#{owner.name} created a new repo \"#{name_with_namespace}\"")
-      if in_team?
+      if team_scoped?
         ResourceStatistic.resource_statistics_add(team_id, 'repo')
       end
     end

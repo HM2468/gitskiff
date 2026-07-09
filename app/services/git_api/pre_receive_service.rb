@@ -72,7 +72,7 @@ module GitApi
         rlimit: subject.space_limit_m,
         file_limitsize: subject.single_file_limit,
         flimit: subject.single_file_limit,
-        isent: subject.in_team?,
+        isent: subject.team_scoped?,
         level: quota_level,
         uflimit: fetch_max_file_size(subject)
       }

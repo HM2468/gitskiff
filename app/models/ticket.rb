@@ -267,7 +267,7 @@ class Ticket < ActiveRecord::Base
   def rejected_state_ids         = category&.rejected_state_ids || []
   def progressing_state_ids      = category&.progressing_state_ids || []
 
-  def in_team?
+  def team_scoped?
     team_id.present? && team_id > 0 && team.present?
   end
 
@@ -501,7 +501,7 @@ class Ticket < ActiveRecord::Base
     return unless parent_id_changed?
 
     errors.add(:parent_id, :self_is_parent) if parent_id == id
-    return self.parent_id = 0 unless in_team?
+    return self.parent_id = 0 unless team_scoped?
 
     self.parent_id = 0 unless parent.present? && updated_by.can?(:read_ticket, parent)
     errors.add(:parent_id, :is_descendant_relation) if descendant_ids.include?(parent_id)
