@@ -1,21 +1,19 @@
-team_dashboard_constraint = lambda do |request|
+TEAM_NAMESPACE_CONSTRAINT = lambda do |request|
   path = request.path.to_s.split('/')[1]
   path.present? && Team.where(complete_path: path).or(Team.where(path: path)).exists?
 end
 
-resource :teams, only: [ :new, :create ] do
-    collection do
-      get 'possible_names' => 'teams#possible_names'
-    end
+# Team management — /teams/*
+scope 'teams' do
+  get  'new',            to: 'teams#new',            as: :new_teams
+  post '/',              to: 'teams#create',          as: :teams
+  get  'possible_names', to: 'teams#possible_names',  as: :possible_names_teams
+end
 
-    member do
-      get :repos
-      post 'exit_team/:id' => 'teams#exit_team',
-           constraints: { id: /[a-zA-Z0-9_\-\.]+/ },
-           as: :exit_team
-    end
-  end
+# Team namespace scope — /:team_namespace/*
+scope ':team_namespace', constraints: TEAM_NAMESPACE_CONSTRAINT do
+  get '/', to: 'teams#show', as: :team_dashboard
 
-  post ':id/teams', to: 'teams#create', as: :team
-
-  get ':id', to: 'teams#show', as: :team_dashboard, constraints: team_dashboard_constraint
+  # Members
+  post   'members/exit', to: 'teams#exit_team', as: :team_exit_member
+end
