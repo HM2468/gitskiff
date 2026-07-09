@@ -185,8 +185,6 @@ class Namespace < ActiveRecord::Base
     [ true, 'Address valid', PATH_ERROR_CODE[:valid_path] ]
   end
 
-  def team?     = kind == 'team'
-  def personal? = kind == 'user'
 
   def move_dir
     Gitskiff::AppLogger.info "ChangeUsername:was - #{path_was} - now - #{path}"

@@ -370,9 +370,9 @@ class Team < ActiveRecord::Base
     oauth_applications.where('user_id > 0')
   end
 
-  def to_param   = complete_path
-  def team?      = true
-  def personal?  = false
+  def to_param = complete_path
+  def team?    = true
+  def user?    = false
 
   private
 
