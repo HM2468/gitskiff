@@ -155,7 +155,6 @@ class User < ActiveRecord::Base
   delegate :path, to: :namespace, allow_nil: true, prefix: true
   delegate :team, :formatted_oauth_scopes, :role_type, :sign_up_ip, :sign_up_area,
            to: :user_info, allow_nil: true
-  alias_method :personal_oauth_scopes, :formatted_oauth_scopes
 
   aasm column: :state, whiny_transitions: false do
     state :active, initial: true
@@ -371,11 +370,6 @@ class User < ActiveRecord::Base
     (pull_request.default_none_reviewer? || can?(:modify_pull_request, pull_request.repo)) && !pull_request.merged?
   end
 
-  def can_change_pr_assigner_for_new?(repo, branch)
-    @can_change_pr_assigner_for_new ||= repo.default_policy_members(branch).none?
-  end
-
-
   def authorized_repos
     repos.order('public ASC, parent_id ASC')
   end
@@ -397,14 +391,6 @@ class User < ActiveRecord::Base
     username
   end
 
-  def gl_id
-    "user-#{id}"
-  end
-
-  def namespace_repos
-    namespace.repos
-  end
-
   def namespace_without_cache
     @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')
   end
@@ -416,14 +402,6 @@ class User < ActiveRecord::Base
 
   def bio
     user_info&.bio
-  end
-
-  def first_name
-    name.split.first unless name.blank?
-  end
-
-  def name_with_username
-    "#{name} (#{username})"
   end
 
   def web_url
@@ -471,18 +449,6 @@ class User < ActiveRecord::Base
     downcased = check_email.downcase
     return confirmed? if email.downcase == downcased
     emails.find_by(email: downcased)&.confirmed? || false
-  end
-
-  def require_ssh_key?
-    keys.none?
-  end
-
-  def can_change_username?
-    super_admin?
-  end
-
-  def can_select_namespace?
-    namespaces.many? || super_admin?
   end
 
   def can?(action, subject)
@@ -656,10 +622,6 @@ class User < ActiveRecord::Base
 
   def login_ip_first
     login_ip.split(',').first if login_ip.present?
-  end
-
-  def last_sign_in_ip_first
-    last_sign_in_ip.present? ? last_sign_in_ip.split(',').first : ''
   end
 
   def login_from_frequent_ip?(ip = login_ip_first)

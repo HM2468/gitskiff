@@ -151,7 +151,7 @@ module Doorkeeper
 
         unless authorized_applications?
           user            = respond_to?(:current_user) ? current_user : server.resource_owner
-          personal_scopes = user.try(:personal_oauth_scopes)
+          personal_scopes = user.try(:formatted_oauth_scopes)
           scopes          = scopes.map(&:to_s) & personal_scopes.map(&:to_s) if personal_scopes
         end
 
