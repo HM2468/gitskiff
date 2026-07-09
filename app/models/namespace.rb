@@ -18,16 +18,13 @@
 #  entity_id      :bigint(8)
 #  owner_id       :integer          not null
 #  parent_id      :integer          default(0), not null
-#  team_id        :integer          default(0), not null
 #
 # Indexes
 #
 #  idx_namespaces_name                     (name)
-#  idx_namespaces_owner_id_team            (owner_id,team_id)
 #  idx_namespaces_parent                   (parent_id)
 #  idx_namespaces_parent_updated           (parent_id,updated_at)
 #  idx_namespaces_path                     (path)
-#  idx_namespaces_team                     (team_id)
 #  index_namespaces_on_kind                (kind)
 #  index_namespaces_on_kind_and_entity_id  (kind,entity_id) UNIQUE
 #  uq_namespaces_complete_path             (complete_path) UNIQUE
