@@ -13,12 +13,18 @@ class ApplicationController < ActionController::Base
 
   before_action :set_locale
 
-  helper_method :current_user, :logged_in?
+  helper_method :current_user, :logged_in?, :current_team
 
   private
 
   def current_user
     @current_user ||= warden.authenticate(scope: :user)
+  end
+
+  def current_team
+    return nil if params[:team_namespace].blank?
+    @current_team ||= Team.find_by(complete_path: params[:team_namespace]) ||
+                      Team.find_by(path: params[:team_namespace])
   end
 
   def logged_in?
