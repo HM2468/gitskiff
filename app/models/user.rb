@@ -112,8 +112,6 @@ class User < ActiveRecord::Base
   has_many :oauth_access_tokens, foreign_key: 'resource_owner_id', dependent: :destroy
   has_many :businesses,        foreign_key: 'user_id', dependent: :destroy
   has_many :contributions,     foreign_key: 'user_id', dependent: :destroy
-  has_many :emergencies,       dependent: :delete_all
-  has_many :coin_logs,         dependent: :destroy
   has_many :ticket_collaborators,  dependent: :delete_all
   has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
