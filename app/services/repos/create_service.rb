@@ -133,12 +133,7 @@ module Repos
     end
 
     def get_team_id(namespace)
-      case namespace.type
-      when 'Team'
-        namespace.id
-      else
-        0
-      end
+      namespace.team? ? namespace.entity_id : 0
     end
 
     def check_import

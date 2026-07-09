@@ -69,7 +69,7 @@ class Event < ActiveRecord::Base
   has_one :event_data_obj, class_name: 'EventData', dependent: :destroy
 
   before_save :set_team_id_and_action
-  after_create :fresh_team_info_last_event_date
+  after_create :fresh_team_last_event_date
   after_create :on_event_create
   after_commit :on_event_commit
 
@@ -335,12 +335,12 @@ class Event < ActiveRecord::Base
     Rails.cache.delete_multi(Array(keys)) if keys.any?
   end
 
-  def fresh_team_info_last_event_date
+  def fresh_team_last_event_date
     return if team_id == 0
-    team_info = TeamInfo.find_by_team_id(team_id)
-    if team_info.present? && created_at.to_s(:date) != team_info.last_event_date&.to_s(:date)
-      team_info.update(last_event_date: created_at)
-    end
+    team = Team.find_by(id: team_id)
+    return unless team
+    return if created_at.to_s(:date) == team.last_event_date&.to_s(:date)
+    team.update_column(:last_event_date, created_at)
   end
 
 

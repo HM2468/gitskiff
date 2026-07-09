@@ -36,17 +36,11 @@
 #
 
 class Namespace < ActiveRecord::Base
-  # STI: gracefully fall back to Namespace for removed subclasses (e.g. Group)
-  def self.find_sti_class(type_name)
-    super
-  rescue NameError, ActiveRecord::SubclassNotFound
-    self
-  end
-
   extend Gitskiff::PathAdapter
   include Routable
-
   include Avatarizable
+
+  enum :kind, { user: 'user', team: 'team' }, prefix: false
 
   DEFAULT_PRIVATE_REPO_LIMIT = 1000
   NUMBER_OF_ANCESTORS_ALLOWED = 5
@@ -67,7 +61,10 @@ class Namespace < ActiveRecord::Base
   has_many :oauth_applications, foreign_key: 'team_id', dependent: :destroy
   has_many :path_histories, class_name: 'ResourcePathHistories::NamespacePathHistory'
   belongs_to :owner, class_name: 'User'
-  belongs_to :team
+  belongs_to :user, foreign_key: :entity_id, primary_key: :id,
+             class_name: 'User', optional: true
+  belongs_to :team, foreign_key: :entity_id, primary_key: :id,
+             class_name: 'Team', optional: true
   validates :owner, presence: true
   validates :name, presence: true, length: { maximum: 191 }
   validates :name, format: { with: Gitskiff::Regex.group_name_regex, message: :forbidden }, if: :name_changed?
@@ -90,7 +87,7 @@ class Namespace < ActiveRecord::Base
   after_destroy :on_namespace_after_destroy
   after_commit :on_namespace_commit
 
-  scope :root, -> { where('type IS NULL') }
+  scope :root, -> { where(kind: 'user') }
   scope :belong_to_team, -> { where('team_id != 0') }
   scope :recent, -> { order('"namespaces".created_at DESC') }
 
@@ -118,10 +115,6 @@ class Namespace < ActiveRecord::Base
 
   def self.find_by_id(id)
     find_by(id: id.to_i)
-  end
-
-  def self.find_by_owner_id_and_type_nil(owner_id)
-    find_by(owner_id: owner_id.to_i, type: nil)
   end
 
   def self.find_by(*args)
@@ -189,13 +182,8 @@ class Namespace < ActiveRecord::Base
     [ true, 'Address valid', PATH_ERROR_CODE[:valid_path] ]
   end
 
-  def team?
-    self.type == 'Team'
-  end
-
-  def personal?
-    self.type.blank?
-  end
+  def team?     = kind == 'team'
+  def personal? = kind == 'user'
 
   def move_dir
     Gitskiff::AppLogger.info "ChangeUsername:was - #{path_was} - now - #{path}"
@@ -213,7 +201,7 @@ class Namespace < ActiveRecord::Base
       false
     ensure
       Rails.cache.setex("namespace_retains_#{path_was.downcase}", 10.minutes, '1')
-      Rails.cache.setex("limit_namespace_frq_#{path.downcase}", 2.hours, '1') if self.team?
+      Rails.cache.setex("limit_namespace_frq_#{path.downcase}", 2.hours, '1') if team?
     end
   end
 
@@ -236,7 +224,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def in_team?
-    self.team_id.to_i > 0 && self.type.present? && self.team.present?
+    self.team_id.to_i > 0 && team? && self.team.present?
   end
 
   def in_charged_team?
@@ -322,7 +310,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def on_namespace_after_create
-    if type == 'Team'
+    if kind == 'team'
       if Rails.cache.exist?('admin_teams_list_key')
         value = Rails.cache.read('admin_teams_list_key')
         Rails.cache.write('admin_teams_list_key', value.to_i + 1)
@@ -331,7 +319,7 @@ class Namespace < ActiveRecord::Base
   end
 
   def on_namespace_after_destroy
-    if type == 'Team'
+    if kind == 'team'
       if Rails.cache.exist?('admin_teams_list_key')
         value = Rails.cache.read('admin_teams_list_key')
         Rails.cache.write('admin_teams_list_key', value.to_i - 1)
@@ -349,7 +337,7 @@ class Namespace < ActiveRecord::Base
         actor:    nil,
         subject:  nil,
         metadata: { 'owner_id' => owner_id, 'team_id' => id, 'team_name' => name }
-      ) if is_a?(Team) && !skip_destroy_notification
+      ) if kind == 'team' && !skip_destroy_notification
     end
 
     record_path_history_async(prev_changes)

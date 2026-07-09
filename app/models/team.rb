@@ -1,117 +1,105 @@
 # == Schema Information
 #
-# Table name: namespaces(Namespaces)
+# Table name: teams
 #
 #  id              :integer          not null, primary key
-#  address         :string
-#  avatar          :string
+#  owner_id        :integer          not null
+#  name            :string           not null
+#  path            :string           not null
+#  complete_path   :string           not null
 #  complete_name   :string
-#  complete_path   :string
-#  description     :string           default("")
 #  email           :string
-#  initial_branch  :string           default("master")
-#  name            :string
-#  path            :string
+#  avatar          :string
+#  description     :string           default("")
+#  url             :string
+#  address         :string
 #  priority_preset :integer          default(3), not null
 #  state_preset    :integer          default(1), not null
-#  type            :string(20)
-#  url             :string
+#  default_role_id :integer          default(0)
+#  last_event_date :datetime
+#  message_content :string
+#  oauth_scopes    :string
+#  version         :boolean          default(false)
+#  webhooks_count  :integer          default(50)
+#  default_locale  :string(10)
 #  created_at      :datetime
 #  updated_at      :datetime
-#  owner_id        :integer          not null
-#  parent_id       :integer          default(0), not null
-#  team_id         :integer          default(0), not null
-#
-# Indexes
-#
-#  idx_namespaces_name            (name)
-#  idx_namespaces_owner_id_team   (owner_id,team_id)
-#  idx_namespaces_parent          (parent_id)
-#  idx_namespaces_parent_updated  (parent_id,updated_at)
-#  idx_namespaces_path            (path)
-#  idx_namespaces_team            (team_id)
-#  uq_namespaces_complete_path    (complete_path) UNIQUE
-#
 
-class Team < Namespace
+class Team < ActiveRecord::Base
   class CreateUserError < StandardError; end
 
+  self.table_name = 'teams'
+
   attr_accessor :skip_destroy_notification
-  has_many :team_roles, dependent: :destroy
-  # SELECT "team_roles".* FROM "team_roles" WHERE "team_roles"."team_id" = 9 ORDER BY "team_roles"."id" ASC LIMIT 1
-  has_many :team_members, dependent: :destroy, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
 
+  belongs_to :owner, class_name: 'User'
 
-  has_many :users, class_name: 'User', through: :team_members
-  has_many :all_team_members, dependent: :destroy, foreign_key: 'team_id', class_name: 'TeamMember'
-  has_many :all_users, class_name: 'User', through: :all_team_members, source: 'user'
-  has_many :contractor_members, -> { where [ 'team_roles.ident = ?', TeamRole::CONTRACTOR ] }, dependent: :destroy, source: :team_members, through: :team_roles, foreign_key: 'team_id', class_name: 'TeamMember'
-  has_many :namespaces, foreign_key: 'team_id'
-  has_many :repos,     -> { where(type: 'Repo') }, foreign_key: 'team_id'
+  has_one :namespace,
+          foreign_key: :entity_id, primary_key: :id,
+          class_name: 'Namespace', dependent: :nullify
+
+  has_many :team_roles,             dependent: :destroy
+  has_many :all_team_members,       dependent: :destroy,
+           foreign_key: 'team_id',  class_name: 'TeamMember'
+  has_many :team_members,           through: :team_roles,
+           foreign_key: 'team_id',  class_name: 'TeamMember'
+  has_many :contractor_members,
+           -> { where('team_roles.ident = ?', TeamRole::CONTRACTOR) },
+           source: :team_members, through: :team_roles,
+           foreign_key: 'team_id', class_name: 'TeamMember'
+  has_many :users,      class_name: 'User', through: :team_members
+  has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
+  has_many :namespaces, foreign_key: 'team_id', class_name: 'Namespace'
+  has_many :repos,      -> { where(type: 'Repo') }, foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
-  has_many :wiki_spaces,  foreign_key: 'team_id', dependent: :destroy
-  has_many :wiki_entries, foreign_key: 'team_id', dependent: :destroy
+  has_many :wiki_spaces,    foreign_key: 'team_id', dependent: :destroy
+  has_many :wiki_entries,   foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_entry_permissions, foreign_key: 'team_id', dependent: :destroy
-  has_one  :team_info, dependent: :destroy, foreign_key: :team_id
-
-  has_many :tickets, dependent: :destroy
-  has_many :repo_statistics, dependent: :destroy, foreign_key: :team_id
-
+  has_many :tickets,              dependent: :destroy
+  has_many :repo_statistics,      dependent: :destroy, foreign_key: :team_id
   has_many :labels
-  has_many :attach_files, dependent: :destroy
-  has_many :events, dependent: :delete_all
+  has_many :attach_files,         dependent: :destroy
+  has_many :events,               dependent: :delete_all
   has_many :user_statistics
-  has_many :ticket_states,     dependent: :destroy
-  has_many :ticket_priorities, foreign_key: :team_id, dependent: :destroy
-  has_many :ticket_types, dependent: :delete_all
-
-  has_many :hooks,               class_name: 'WebHook',           dependent: :destroy
-  has_many :notify_events,       class_name: 'NotifyEvent',        dependent: :destroy
-  has_many :notify_integrations, class_name: 'NotifyIntegration',  dependent: :destroy
-  has_many :notify_routes,       through: :notify_integrations
+  has_many :ticket_states,        dependent: :destroy
+  has_many :ticket_priorities,    foreign_key: :team_id, dependent: :destroy
+  has_many :ticket_types,         dependent: :delete_all
+  has_many :hooks,                class_name: 'WebHook',           dependent: :destroy
+  has_many :notify_events,        class_name: 'NotifyEvent',       dependent: :destroy
+  has_many :notify_integrations,  class_name: 'NotifyIntegration', dependent: :destroy
+  has_many :notify_routes,        through: :notify_integrations
   has_many :pull_requests
   has_many :kanbans
   has_many :kanban_columns
-
-
-
-  has_many :credentials, -> { where(target_type: 'Team') }, foreign_key: 'target_id'
-
+  has_many :credentials,  -> { where(target_type: 'Team') }, foreign_key: 'target_id'
   has_many :trigger
-
   has_many :ticket_views
-
   has_many :case_modules
-
-  has_many :rule_groups, class_name: 'RuleGroup', dependent: :destroy
-  has_many :rules, class_name: 'Rule', dependent: :destroy
-  has_many :rule_runs, class_name: 'RuleRun', dependent: :destroy
+  has_many :rule_groups,   class_name: 'RuleGroup',   dependent: :destroy
+  has_many :rules,         class_name: 'Rule',        dependent: :destroy
+  has_many :rule_runs,     class_name: 'RuleRun',     dependent: :destroy
   has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
-
-  has_many :fields, -> { where(is_system: false) }, foreign_key: 'team_id', class_name: 'Field'
+  has_many :fields,        -> { where(is_system: false) },
+           foreign_key: 'team_id', class_name: 'Field'
+  has_many :oauth_applications, foreign_key: 'team_id'
 
   extend TeamBuiltinRoles
+  include Avatarizable
 
-  validates :email, presence: true
-  validates :name, presence: true, length: { within: 1..35 }, if: -> { new_record? || name_changed? }
-  delegate :oauth_scopes, :webhooks_count, to: :team_info, allow_nil: true
+  validates :email,         presence: true
+  validates :name,          presence: true, length: { within: 1..35 },
+            if: -> { new_record? || name_changed? }
+  validates :path,          presence: true, uniqueness: true
+  validates :complete_path, presence: true, uniqueness: true
+  validates :default_locale,
+            inclusion: { in: Users::LocaleService::AVAILABLE_LOCALES }, allow_nil: true
 
-  before_save do
-    self.name &&= self.name.strip_emoji if self.name_changed?
-  end
+  before_save       { self.name &&= name.strip_emoji if name_changed? }
+  before_validation :normalize_complete_path
+  before_save       :sync_namespace_path, if: :path_changed?
 
-  before_destroy do
-    groups.each { |group| group.destroy(nil) }
-  end
-
-  after_create do
-    ::StatsBoard.init_stats_boards(self, owner_id)
-  end
-
-  after_destroy do
-    # users.update_all(team_id: 0)
-    namespaces.update_all(team_id: 0)
-  end
+  after_create  { ::StatsBoard.init_stats_boards(self, owner_id) }
+  after_destroy { namespaces.update_all(team_id: 0) }
 
   def effective_priorities
     if priority_preset == TicketAttributes::PRIORITY_CUSTOM
@@ -144,7 +132,7 @@ class Team < Namespace
   end
 
   def self.search(query)
-    where('namespaces.email LIKE :query OR namespaces.name LIKE :query', query: "%#{query.strip}%")
+    where('teams.email LIKE :query OR teams.name LIKE :query', query: "%#{query.strip}%")
   end
 
   def create_user(user_params, team_role_id, from_register = false)
@@ -156,10 +144,9 @@ class Team < Namespace
       user.skip_confirmation_notification!
       if user.save
         self.update(email: user.email)
-
         user.confirm
 
-        if !from_register
+        unless from_register
           user.instance_variable_set(:@rest_pwd_obj, { from_team_create: true })
           user.send_reset_password_instructions
         end
@@ -167,12 +154,11 @@ class Team < Namespace
         ::TeamMember.create!(
           team_id: self.id,
           user_id: user.id,
-          active: 1,
-          remark: user.name,
+          active:  1,
+          remark:  user.name,
           role_id: team_role_id
         )
         ResourceStatistic.resource_statistics_add(self.id, 'user')
-
         return user
       else
         raise CreateUserError.new(user.errors.messages.to_s)
@@ -197,7 +183,7 @@ class Team < Namespace
     origin, team_id, time = Crypt.des_decrypt(TRANSFER_CODE_KEY, code).split('-')
     return [] if origin != source
     return [] if DateTime.parse(time) < Time.now - 1.hour
-    [ Team.find_by_id(team_id) ]
+    [Team.find_by_id(team_id)]
   rescue
     []
   end
@@ -304,7 +290,7 @@ class Team < Namespace
   end
 
   def web_url
-    [ Gitskiff.config.gitskiff.url, path ].join('/')
+    [Gitskiff.config.gitskiff.url, path].join('/')
   end
 
   def default_type
@@ -312,7 +298,7 @@ class Team < Namespace
   end
 
   def default_team_role
-    @default_team_role ||= team_roles.find_by_id(team_info.default_role_id)
+    @default_team_role ||= team_roles.find_by(id: default_role_id)
   end
 
   def ssh_push_pull?   = true
@@ -331,7 +317,6 @@ class Team < Namespace
     end
   end
 
-
   def repos_by_user(current_user)
     ::Teams::BaseService.new(self, current_user).user_filter_repos
   end
@@ -341,7 +326,7 @@ class Team < Namespace
   end
 
   def all_ticket_views
-    TicketView.where(team_id: [ 0, id ])
+    TicketView.where(team_id: [0, id])
   end
 
   def has_ticket_migrating?
@@ -354,5 +339,19 @@ class Team < Namespace
 
   def team_applications
     oauth_applications.where('user_id > 0')
+  end
+
+  def to_param   = complete_path
+  def team?      = true
+  def personal?  = false
+
+  private
+
+  def normalize_complete_path
+    self.complete_path = path if complete_path.blank?
+  end
+
+  def sync_namespace_path
+    namespace&.update_columns(path: path, complete_path: complete_path)
   end
 end

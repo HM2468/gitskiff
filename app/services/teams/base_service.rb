@@ -56,13 +56,12 @@ module Teams
 
       def around_create_team(team, params, current_user)
         team.reload
-
-        team.create_team_info!({})
-
         team.team_roles.create(Team.builtin_roles)
         default_role = team.team_roles.find_by_ident(TeamRole::MEMBER)
-        team.team_info.update(default_role_id: default_role.id) if default_role.present?
-        team.team_info.update_attribute(:version, true)
+        team.update!(
+          default_role_id: default_role&.id || 0,
+          version:         true
+        )
       end
 
       def check_user!(current_user, params)

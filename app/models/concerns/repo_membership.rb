@@ -63,7 +63,7 @@ module RepoMembership
   end
 
   def root_team?(team)
-    self.namespace_id == team.id
+    namespace&.entity_id == team.id
   end
 
   def can_link_issues(current_user)

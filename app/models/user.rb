@@ -67,13 +67,12 @@ class User < ActiveRecord::Base
   attr_accessor :login, :access, :login_ip, :account, :login_type, :account_captcha, :verification_code
 
 
-  has_one :namespace, -> { where('type IS NULL') }, foreign_key: :owner_id, class_name: 'Namespace'
+  has_one :namespace, foreign_key: :entity_id, primary_key: :id, class_name: 'Namespace'
 
   def namespace
     association_namespace = association(:namespace)
     unless association_namespace.loaded?
-      # @see Namespace.find_by_owner_id_and_type_nil
-      association_namespace.target = Namespace.find_by_owner_id_and_type_nil(id)
+      association_namespace.target = Namespace.find_by(entity_id: id, kind: 'user')
       association_namespace.set_inverse_instance(association_namespace.target) if association_namespace.target
     end
     super

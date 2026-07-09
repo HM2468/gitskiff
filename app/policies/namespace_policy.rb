@@ -8,10 +8,8 @@ class NamespacePolicy < ApplicationPolicy
 
 
   def create_repo?
-    case @namespace.type
-    when 'Team'
-      team = Team.find_by_id(@namespace.id)
-      TeamPolicy.new(@user, team).create_repo?
+    if @namespace.team?
+      TeamPolicy.new(@user, @namespace.team).create_repo?
     else
       @namespace.owner_id == @user.id
     end
@@ -22,10 +20,8 @@ class NamespacePolicy < ApplicationPolicy
   end
 
   def method_missing(method_name, *args)
-    case @namespace.type
-    when 'Team'
-      team = Team.find_by_id(@namespace.id)
-      TeamPolicy.new(@user, team).send(method_name)
+    if @namespace.team?
+      TeamPolicy.new(@user, @namespace.team).send(method_name)
     else
       Gitskiff::PoliciesLogger.info "Pundit Error: wrong NamespacePolicy #{method_name} was called.. caller: #{caller[0..5]}"
       false
