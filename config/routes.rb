@@ -33,8 +33,6 @@ Gitskiff::Application.routes.draw do
   draw :misc
   draw :admin
   draw :team
-  draw :profile
-  draw :notification
   draw :repo
   draw :user
 end
