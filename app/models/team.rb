@@ -2,6 +2,35 @@
 #
 # Table name: teams
 #
+#  id              :bigint(8)        not null, primary key
+#  address         :string
+#  avatar          :string
+#  complete_name   :string
+#  complete_path   :string           not null
+#  default_locale  :string(10)
+#  description     :string           default("")
+#  email           :string
+#  last_event_date :datetime
+#  message_content :string
+#  name            :string           not null
+#  oauth_scopes    :string
+#  path            :string           not null
+#  priority_preset :integer          default(3), not null
+#  state_preset    :integer          default(1), not null
+#  url             :string
+#  version         :boolean          default(FALSE)
+#  webhooks_count  :integer          default(50)
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  default_role_id :integer          default(0)
+#  owner_id        :integer          not null
+#
+# Indexes
+#
+#  index_teams_on_complete_path  (complete_path) UNIQUE
+#  index_teams_on_owner_id       (owner_id)
+#  index_teams_on_path           (path) UNIQUE
+#
 #  id              :integer          not null, primary key
 #  owner_id        :integer          not null
 #  name            :string           not null

@@ -12,27 +12,30 @@
 #  description     :string           default("")
 #  email           :string
 #  initial_branch  :string           default("master")
+#  kind            :string           default("user"), not null
 #  name            :string
 #  path            :string
 #  priority_preset :integer          default(3), not null
 #  state_preset    :integer          default(1), not null
-#  type            :string(20)
 #  url             :string
 #  created_at      :datetime
 #  updated_at      :datetime
+#  entity_id       :bigint(8)
 #  owner_id        :integer          not null
 #  parent_id       :integer          default(0), not null
 #  team_id         :integer          default(0), not null
 #
 # Indexes
 #
-#  idx_namespaces_name            (name)
-#  idx_namespaces_owner_id_team   (owner_id,team_id)
-#  idx_namespaces_parent          (parent_id)
-#  idx_namespaces_parent_updated  (parent_id,updated_at)
-#  idx_namespaces_path            (path)
-#  idx_namespaces_team            (team_id)
-#  uq_namespaces_complete_path    (complete_path) UNIQUE
+#  idx_namespaces_name                     (name)
+#  idx_namespaces_owner_id_team            (owner_id,team_id)
+#  idx_namespaces_parent                   (parent_id)
+#  idx_namespaces_parent_updated           (parent_id,updated_at)
+#  idx_namespaces_path                     (path)
+#  idx_namespaces_team                     (team_id)
+#  index_namespaces_on_kind                (kind)
+#  index_namespaces_on_kind_and_entity_id  (kind,entity_id) UNIQUE
+#  uq_namespaces_complete_path             (complete_path) UNIQUE
 #
 
 class Namespace < ActiveRecord::Base
