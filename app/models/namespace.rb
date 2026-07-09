@@ -37,7 +37,6 @@ class Namespace < ActiveRecord::Base
 
   enum :kind, { user: 'user', team: 'team' }, prefix: false
 
-  DEFAULT_PRIVATE_REPO_LIMIT = 1000
   NUMBER_OF_ANCESTORS_ALLOWED = 5
 
   def self.number_of_ancestors_allowed
@@ -229,29 +228,8 @@ class Namespace < ActiveRecord::Base
     end
   end
 
-  def repo_transfer_key
-    "repo_transfer_#{id}"
-  end
-
-  def incr_transfer_count
-    Rails.cache.incr(repo_transfer_key)
-    Rails.cache.expire(repo_transfer_key, GitalyClient.max_timeout)
-  end
-
-  def decr_transfer_count
-    Rails.cache.decr(repo_transfer_key)
-  end
-
   def repo_in_fetch_num
     namespace_repos.select { |p| p.in_fetch != nil }.length
-  end
-
-  def repo_in_transfer_out_num
-    Rails.cache.get(repo_transfer_key).to_i
-  end
-
-  def can_close_source_repo?
-    private_repo_count < private_repo_limit
   end
 
   def repo_conflict_with(target_repo)
@@ -340,14 +318,6 @@ class Namespace < ActiveRecord::Base
     else
       ''
     end
-  end
-
-  def private_repo_limit
-    owner.present? ? owner.private_count : DEFAULT_PRIVATE_REPO_LIMIT
-  end
-
-  def private_repo_count
-    repos.select(:id).where(visibility: 'private').count
   end
 
   def gitaly_namespace_client

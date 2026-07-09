@@ -33,7 +33,7 @@ module Repos
 
         Events::Factory.transfer_repo(old_path_with_ns, repo, options.fetch(:user_id, actor_id))
         Lfs::TransferJob.perform_later(repo.id, old_path_with_ns, new_namespace.path) if is_in_team
-        old_namespace.incr_transfer_count
+
         Repository::TransferJob.perform_later(
           repo.id,
           action:       kind,

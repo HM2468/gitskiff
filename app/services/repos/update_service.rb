@@ -13,7 +13,7 @@ module Repos
       params[:repo].delete(:public) if repo.in_team? && params[:repo][:public] == '1' && !repo.visibility_public?
       params[:repo].delete(:forbid_force_push) unless repo.in_team?
 
-      params[:repo].delete(:public) if !repo.namespace.can_close_source_repo? && params[:repo][:public] != '1'
+      params[:repo].delete(:public) if params[:repo][:public] != '1'
 
       Repo.transaction do
         if params[:repo][:path].present? && repo.path != params[:repo][:path]

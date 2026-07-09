@@ -31,8 +31,6 @@ class Repository::TransferJob < ApplicationJob
 
     user = notification
     repo.page.try(:execute_hook, user)
-  ensure
-    Namespace.find_by(id: args[:namespace_id])&.decr_transfer_count
   end
 
   private
