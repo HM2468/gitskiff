@@ -18,7 +18,7 @@ class WikiSpacePolicy < ApplicationPolicy
     if repo.present? && wiki_space.repo_wiki?
       Pundit.policy(user, repo).read_wiki! { check.call }
     elsif team.present?
-      Pundit.policy(user, team).read_doc! { check.call }
+      Pundit.policy(user, team).read_wiki! { check.call }
     else
       check.call
     end
@@ -30,7 +30,7 @@ class WikiSpacePolicy < ApplicationPolicy
     if repo.present? && wiki_space.repo_wiki?
       Pundit.policy(user, repo).write_wiki! { check.call }
     elsif team.present?
-      Pundit.policy(user, team).update_doc! { check.call }
+      Pundit.policy(user, team).update_wiki! { check.call }
     else
       check.call
     end
@@ -41,7 +41,7 @@ class WikiSpacePolicy < ApplicationPolicy
     if repo.present? && wiki_space.repo_wiki?
       Pundit.policy(user, repo).destroy_wiki! { is_owner? }
     elsif team.present?
-      Pundit.policy(user, team).destroy_doc! { is_owner? }
+      Pundit.policy(user, team).destroy_wiki! { is_owner? }
     else
       is_owner?
     end

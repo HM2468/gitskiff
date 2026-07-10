@@ -84,7 +84,7 @@ module TeamBuiltinRoles
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:repo,   p1, p2, user_actions: [ :read, :pull ])
-    p1, p2 = apply_rule(:doc,    p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:wiki,    p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2 }
 
@@ -98,7 +98,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :pull ],
       global_actions: [ :read, :read_internal_source ])
-    p1, p2 = apply_rule(:doc, p1, p2,
+    p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
@@ -116,7 +116,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :merge_pr ],
       global_actions: [ :read, :read_internal_source ])
-    p1, p2 = apply_rule(:doc, p1, p2,
+    p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
@@ -134,7 +134,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
       global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr ])
-    p1, p2 = apply_rule(:doc, p1, p2,
+    p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1 = apply_member_rule(p1,
@@ -170,7 +170,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
       global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr ])
-    p1, p2 = apply_rule(:doc, p1, p2,
+    p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1 = apply_member_rule(p1,

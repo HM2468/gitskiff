@@ -9,7 +9,7 @@ module TeamRoleRule
   # permissions_1  (bits 0–62, 63 bits used)
   #   [0–9]   ticket         general user(5) + global(5)
   #   [10–27] repo           general user(9) + global(9)
-  #   [28–37] doc            general user(5) + global(5)
+  #   [28–37] wiki           general user(5) + global(5)
   #   [38–42] (reserved)
   #   [43]    member.read    resident
   #   [44]    statistic.read resident
@@ -38,7 +38,7 @@ module TeamRoleRule
   RESOURCE_OFFSETS = {
     ticket:            { col: :permissions_1, offset: 0  },
     repo:              { col: :permissions_1, offset: 10 },
-    doc:               { col: :permissions_1, offset: 28 },
+    wiki:              { col: :permissions_1, offset: 28 },
 
     # resident / admin member rules share the member_rule column space:
     # resident member.read  -> col1 offset 43 (value=1, but stored shifted)
@@ -129,7 +129,7 @@ module TeamRoleRule
             }
           }
         },
-        doc: {
+        wiki: {
           switch: 'general.read',
           general: {
             rules: {

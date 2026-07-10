@@ -6,8 +6,8 @@ module ScopeConcerns
     included do
       def resolve_wiki_entries(entries = nil)
         entries ||= @team.wiki_entries
-        return entries if member_role.global_read_doc?
-        return ::WikiEntry.none unless member_role&.read_doc?
+        return entries if member_role.global_read_wiki?
+        return ::WikiEntry.none unless member_role&.read_wiki?
         wiki_entries_auth_filter(entries)
       end
 

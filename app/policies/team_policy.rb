@@ -198,8 +198,8 @@ class TeamPolicy < ApplicationPolicy
   # Local (non-global) methods generated — all delegate to read_rules /
   # write_rules / destroy_rules:
   #
-  #   read_doc!           create_doc!         update_doc!
-  #   destroy_doc!        setting_doc!
+  #   read_wiki!          create_wiki!        update_wiki!
+  #   destroy_wiki!       setting_wiki!
   #   read_member!
   #   read_statistic!     read_access!
   #   read_event!
@@ -222,8 +222,8 @@ class TeamPolicy < ApplicationPolicy
   # Global methods generated — all check team_active? +
   # member_active? then delegate to the bitmask predicate:
   #
-  #   global_read_doc!    global_create_doc!  global_update_doc!
-  #   global_destroy_doc! global_setting_doc!
+  #   global_read_wiki!   global_create_wiki! global_update_wiki!
+  #   global_destroy_wiki! global_setting_wiki!
   #   global_read_member! global_read_statistic! global_read_access!
   #   global_read_event! ...
   #   global_read_log!    global_read_emergency_log!  global_read_git_lfs!

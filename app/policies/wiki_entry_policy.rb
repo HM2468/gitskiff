@@ -10,17 +10,17 @@ class WikiEntryPolicy < ApplicationPolicy
   end
 
   def update!
-    return Pundit.policy(user, team).update_doc! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).update_wiki! { is_owner? || is_sprint_assigner? } if team.present?
     false
   end
 
   def destroy!
-    return Pundit.policy(user, team).destroy_doc! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).destroy_wiki! { is_owner? || is_sprint_assigner? } if team.present?
     false
   end
 
   def setting_auth!
-    return Pundit.policy(user, team).setting_doc! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).setting_wiki! { is_owner? || is_sprint_assigner? } if team.present?
     false
   end
 

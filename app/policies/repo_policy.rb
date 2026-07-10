@@ -123,7 +123,7 @@ class RepoPolicy < ApplicationPolicy
     base_setting!
   end
 
-  alias :admin_doc!         :setting!
+  alias :admin_wiki!        :setting!
   alias :admin_team_member! :setting!
 
   def push_code!
