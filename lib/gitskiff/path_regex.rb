@@ -29,7 +29,6 @@ module Gitskiff
       m
       contact_us
       graphiql_v1
-      businesses
       languages
       gitskiff_login
       clone_way
