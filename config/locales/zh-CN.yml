@@ -1180,6 +1180,20 @@ zh-CN:
     cancel: 取消
     confirm: 确定
   shared:
+    namespace_sidebar:
+      team:
+        overview: 概览
+        repos: 仓库
+        tickets: 工单
+        knowledge_base: 知识库
+        sprints: 迭代
+        members: 成员
+      user:
+        notifications: 通知
+        teams: 团队
+        repos: 仓库
+        pull_requests: 合并请求
+        tickets: 工单
     back: 返回
     confirm: 确认
     cancel: 取消

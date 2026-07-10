@@ -1,0 +1,80 @@
+<%#
+  locals:
+    namespace_kind  - 'team' | 'user'
+    namespace_path  - String, the :namespace param value
+    active_tab      - String, current active tab key (optional)
+%>
+
+<% if namespace_kind == 'team' %>
+  <% ns_items = [
+    { tab: 'overview',        icon: :home,         label: t('shared.namespace_sidebar.team.overview') },
+    { tab: 'repos',           icon: :repos,         label: t('shared.namespace_sidebar.team.repos') },
+    { tab: 'tickets',         icon: :ticket,        label: t('shared.namespace_sidebar.team.tickets') },
+    { tab: 'knowledge_base',  icon: :wiki,          label: t('shared.namespace_sidebar.team.knowledge_base') },
+    { tab: 'sprints',         icon: :calendar,      label: t('shared.namespace_sidebar.team.sprints') },
+    { tab: 'members',         icon: :teams,         label: t('shared.namespace_sidebar.team.members') },
+  ] %>
+  <% tab_url = ->(tab) { team_dashboard_path(namespace_path, tab:) } %>
+  <% settings_url = nil %>
+<% else %>
+  <% ns_items = [
+    { tab: 'notifications',  icon: :notification,  label: t('shared.namespace_sidebar.user.notifications') },
+    { tab: 'teams',          icon: :teams,          label: t('shared.namespace_sidebar.user.teams') },
+    { tab: 'repos',          icon: :repos,          label: t('shared.namespace_sidebar.user.repos') },
+    { tab: 'pull_requests',  icon: :pr,             label: t('shared.namespace_sidebar.user.pull_requests') },
+    { tab: 'tickets',        icon: :ticket,         label: t('shared.namespace_sidebar.user.tickets') },
+  ] %>
+  <% tab_url = ->(tab) { personal_home_path(namespace_path, scope: tab) } %>
+  <% settings_url = profile_path %>
+<% end %>
+
+<aside class="w-24 flex-shrink-0 bg-white border-r border-gray-200 py-4 flex flex-col">
+  <nav class="space-y-1 px-2 flex-1">
+    <% ns_items.each do |item| %>
+      <% is_active = active_tab == item[:tab] %>
+      <%= link_to tab_url.call(item[:tab]),
+            aria: { label: item[:label] },
+            title: item[:label],
+            class: "group relative flex h-14 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors #{is_active ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-700'}" do %>
+        <span class="flex h-8 w-8 items-center justify-center text-2xl <%= is_active ? 'text-white' : 'text-gray-500 group-hover:text-blue-600' %>">
+          <% if item[:icon] == :ticket %>
+            <%= svg_icon(:ticketfill, size: 24, extra_class: is_active ? 'text-white' : 'text-gray-500 group-hover:text-blue-600') %>
+          <% else %>
+            <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
+          <% end %>
+        </span>
+        <span class="pointer-events-none absolute left-full top-1/2 z-20 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+          <%= item[:label] %>
+        </span>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="px-2 pt-4 border-t border-gray-100">
+    <% if settings_url %>
+      <%= link_to settings_url,
+            aria: { label: t('users.profile.settings') },
+            title: t('users.profile.settings'),
+            class: 'group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-blue-50 hover:text-blue-700' do %>
+        <span class="flex h-8 w-8 items-center justify-center text-2xl text-gray-500 group-hover:text-blue-600">
+          <%= remix_icon(:settings, extra_class: 'text-2xl') %>
+        </span>
+        <span class="pointer-events-none absolute left-full top-1/2 z-20 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+          <%= t('users.profile.settings') %>
+        </span>
+      <% end %>
+    <% else %>
+      <button type="button"
+              aria-label="<%= t('users.profile.settings') %>"
+              title="<%= t('users.profile.settings') %>"
+              class="group relative flex h-14 w-full items-center justify-center rounded-lg px-2 text-xs font-medium text-gray-600 transition-colors hover:bg-blue-50 hover:text-blue-700">
+        <span class="flex h-8 w-8 items-center justify-center text-2xl text-gray-500 group-hover:text-blue-600">
+          <%= remix_icon(:settings, extra_class: 'text-2xl') %>
+        </span>
+        <span class="pointer-events-none absolute left-full top-1/2 z-20 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+          <%= t('users.profile.settings') %>
+        </span>
+      </button>
+    <% end %>
+  </div>
+</aside>

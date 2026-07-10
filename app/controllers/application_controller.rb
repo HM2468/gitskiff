@@ -13,7 +13,15 @@ class ApplicationController < ActionController::Base
 
   before_action :set_locale
 
-  helper_method :current_user, :logged_in?, :current_team
+  helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind, :current_namespace_path
+
+  def current_namespace_kind
+    request.env['gitskiff.namespace_kind']
+  end
+
+  def current_namespace_path
+    params[:namespace]
+  end
 
   private
 

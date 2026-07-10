@@ -1191,6 +1191,20 @@ en:
     cancel: Cancel
     confirm: OK
   shared:
+    namespace_sidebar:
+      team:
+        overview: Overview
+        repos: Repositories
+        tickets: Tickets
+        knowledge_base: Knowledge Base
+        sprints: Sprints
+        members: Members
+      user:
+        notifications: Notifications
+        teams: Teams
+        repos: Repositories
+        pull_requests: Pull Requests
+        tickets: Tickets
     back: Back
     confirm: OK
     cancel: Cancel
