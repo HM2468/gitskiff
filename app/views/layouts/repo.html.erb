@@ -18,32 +18,37 @@
       <%= render 'layouts/flash' %>
     </div>
 
-    <div class="sticky top-14 z-20 bg-white">
-      <% if @repo&.persisted? %>
-        <%= render 'repos/repo_header' %>
-      <% end %>
-      <div class="max-w-[1280px] mx-auto">
-        <%= yield :code_page_tabs_bar %>
-      </div>
-    </div>
-
-    <% if @repo&.archived? %>
-      <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800">
-        <%= remix_icon(:archive, extra_class: 'mr-1 align-[-2px]') %>
-        <%= t('repos.archived_notice') %>
-      </div>
-    <% end %>
-
-    <div class="min-h-screen w-full bg-gray-50 border-t border-gray-100 flex">
+    <div class="flex min-h-[calc(100vh-56px)] border-t border-gray-100">
+      <%# Sidebar — sticks directly below navbar, unaffected by repo_header %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
               active_tab: nil %>
       <% end %>
-      <main class="flex-1 min-w-0 <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
-        <%= yield %>
-      </main>
+
+      <%# Right column: repo_header sticks within this column only %>
+      <div class="flex-1 min-w-0 flex flex-col bg-gray-50">
+        <div class="sticky top-14 z-20 bg-white">
+          <% if @repo&.persisted? %>
+            <%= render 'repos/repo_header' %>
+          <% end %>
+          <div class="max-w-[1280px] mx-auto">
+            <%= yield :code_page_tabs_bar %>
+          </div>
+        </div>
+
+        <% if @repo&.archived? %>
+          <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800">
+            <%= remix_icon(:archive, extra_class: 'mr-1 align-[-2px]') %>
+            <%= t('repos.archived_notice') %>
+          </div>
+        <% end %>
+
+        <main class="flex-1 <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
+          <%= yield %>
+        </main>
+      </div>
     </div>
   </body>
 </html>
