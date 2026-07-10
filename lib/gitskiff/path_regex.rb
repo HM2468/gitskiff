@@ -427,6 +427,10 @@ module Gitskiff
     ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
     ILLEGAL_GROUP_PATH_WORDS = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
 
+    # Single source of truth for all paths that cannot be used as a namespace path.
+    # Used by Namespace model validation and NamespaceRouteConstraint format check.
+    RESERVED_NAMESPACE_PATHS = (TOP_LEVEL_ROUTES | REGISTERED_TOP_LEVEL_ROUTES).freeze
+
     # The namespace regex is used in JavaScript to validate usernames in the "Register" form. However, Javascript
     # does not support the negative lookbehind assertion (?<!) that disallows usernames ending in `.git` and `.atom`.
     # Since this is a non-trivial problem to solve in Javascript (heavily complicate the regex, modify view code to
