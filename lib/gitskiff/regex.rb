@@ -18,7 +18,7 @@ module Gitskiff
     alias user_name_regex group_name_regex
 
     def user_id_regex
-      @user_id_regex ||= Regexp.new(Gitskiff::PathRegex::PATH_REGEX_STR).freeze
+      @user_id_regex ||= Regexp.new(Gitskiff::NamespaceRegex::PATH_REGEX_STR).freeze
     end
     alias api_username_regex user_id_regex
     alias api_reponame_regex user_id_regex

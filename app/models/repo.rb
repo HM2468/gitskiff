@@ -184,7 +184,9 @@ class Repo < ActiveRecord::Base
   before_validation :sync_name_new, if: :name_changed?
   before_validation :sync_path_new, if: :path_changed?
   after_update :on_repo_after_update
+  after_update :invalidate_route_constraint_cache, if: -> { path_changed? || namespace_id_changed? }
   after_destroy :on_repo_after_destroy
+  after_destroy :invalidate_route_constraint_cache
   after_commit :on_repo_commit
 
   # Scopes
@@ -330,11 +332,11 @@ class Repo < ActiveRecord::Base
     errors.add(attribute, :path_format_error) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
 
     normalized = value.downcase
-    if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
+    if Gitskiff::NamespaceRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
       errors.add(attribute, ("'%{path}' is a reserved name and cannot be used" % { path: value }))
     end
 
-    Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
+    Gitskiff::NamespaceRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
       errors.add(attribute, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if normalized.end_with?(suffix)
     end
   end
@@ -353,6 +355,18 @@ class Repo < ActiveRecord::Base
 
   def fetch_push_config_without_create
     root.present? ? root.fetch_push_config_without_create : push_config
+  end
+
+  def invalidate_route_constraint_cache
+    ns_id = namespace_id_before_last_save || namespace_id
+    old_path = (path_before_last_save || path).downcase
+    new_path = path.downcase
+
+    [old_path, new_path].uniq.each do |p|
+      key = "#{ns_id}:#{p}"
+      Gitskiff::RepoRouteConstraint::PROCESS_CACHE.delete(key)
+      Gitskiff::RepoRouteConstraint::NEGATIVE_CACHE.delete(key)
+    end
   end
 
   def on_repo_after_update
