@@ -22,18 +22,18 @@ module TeamRoleRule
   #   [59–60] key
   #   [61–62] ticket_category
   #
-  # permissions_2  (bits 0–27, 36 bits reserved)
+  # permissions_2  (bits 0–37, 26 bits reserved)
   #   [0–1]   automation
   #   [2–3]   label_manage
   #   [4–5]   info
   #   [6–8]   role   (3 bits: read/setting/export)
   #   [9–10]  emergency
   #   [11–12] (reserved)
-  #   [13–14] notice
-  #   [15–16] message
-  #   [17]    enterprise (hide: admin flag)
+  #   [13–16] (reserved)
+  #   [17]    team (hide: admin flag)
   #   [18–27] pull_request  general user(5) + global(5)
-  #   [28–62] reserved
+  #   [28–37] sprint        general user(5) + global(5)
+  #   [38–62] reserved
   # ---------------------------------------------------------------------------
 
   RESOURCE_OFFSETS = {
@@ -57,10 +57,9 @@ module TeamRoleRule
     label_manage:      { col: :permissions_2, offset: 2  },
     info:              { col: :permissions_2, offset: 4  },
     role:              { col: :permissions_2, offset: 6  },
-    notice:            { col: :permissions_2, offset: 13 },
-    message:           { col: :permissions_2, offset: 15 },
     team:              { col: :permissions_2, offset: 17 },
-    pull_request:      { col: :permissions_2, offset: 18 }
+    pull_request:      { col: :permissions_2, offset: 18 },
+    sprint:            { col: :permissions_2, offset: 28 }
   }.freeze
 
   # resident member.read lives at col1[43], admin member ops live at col1[46].
@@ -172,6 +171,27 @@ module TeamRoleRule
               close:  { value: 0b1000000000, rely: :read }
             }
           }
+        },
+        sprint: {
+          switch: 'general.read',
+          general: {
+            rules: {
+              read:    { value: 0b00001 },
+              create:  { value: 0b00010 },
+              update:  { value: 0b00100, rely: :read },
+              destroy: { value: 0b01000, rely: :read },
+              setting: { value: 0b10000, rely: :read }
+            }
+          },
+          global: {
+            rules: {
+              read:    { value: 0b0000100000 },
+              create:  { value: 0b0001000000 },
+              update:  { value: 0b0010000000, rely: :read },
+              destroy: { value: 0b0100000000, rely: :read },
+              setting: { value: 0b1000000000, rely: :read }
+            }
+          }
         }
 
       }
@@ -203,8 +223,6 @@ module TeamRoleRule
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } },
-        notice:            { rules: { read: { value: 0b01 }, create: { value: 0b10 } } },
-        message:           { rules: { read: { value: 0b01 }, create: { value: 0b10 } } }
       }
     },
     hide_function: {
@@ -231,7 +249,7 @@ module TeamRoleRule
     RESOURCE_OFFSETS.each do |resource, entry|
       # Map resource to its legacy column name
       legacy_col = case resource
-                   when :team      then :enterprise_rule
+                   when :team      then :team_rule
                    when :statistic then :statistic_rule
                    when :access    then :access_rule
                    else :"#{resource}_rule"

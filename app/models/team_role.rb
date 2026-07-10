@@ -75,23 +75,23 @@ class TeamRole < ActiveRecord::Base
   }.freeze
 
   RESOURCE_NAMES = {
-    'ticket'            => 'Ticket CRUD',
-    'ticket_category'   => 'Ticket Category Settings',
+    'automation'        => 'Automation CRUD',
+    'git_lfs'           => 'Git LFS',
+    'hook'              => 'WebHooks CRUD',
+    'info'              => 'Team Info CRUD',
+    'key'               => 'Deploy Public Key CRUD',
+    'label_manage'      => 'Label CRUD',
+    'log'               => 'Operation log',
+    'member'            => 'Member Management',
     'pull_request'      => 'Pull Request',
     'repo'              => 'Repositories',
     'repo_settings'     => 'Repo Settings',
-    'wiki'              => 'Wiki CRUD',
-    'member'            => 'Member Management',
-    'statistic'         => 'Stats and Reports',
-    'log'               => 'Operation log',
-    'git_lfs'           => 'Git LFS',
-    'hook'              => 'WebHooks CRUD',
-    'key'               => 'Deploy Public Key CRUD',
-    'automation'        => 'Automation CRUD',
-    'label_manage'      => 'Label CRUD',
+    'role'              => 'Role Settings',
     'sprint'            => 'Sprint CRUD',
-    'info'              => 'team info CRUD',
-    'role'              => 'Role Settings'
+    'statistic'         => 'Stats and Reports',
+    'ticket'            => 'Ticket CRUD',
+    'ticket_category'   => 'Ticket Category Settings',
+    'wiki'              => 'Wiki CRUD'
   }.freeze
 
   RESOURCE_RULE_NAMES = {
@@ -124,7 +124,11 @@ class TeamRole < ActiveRecord::Base
     'automation'        => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } }
+    'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } },
+    'sprint'            => {
+      rules:        { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Settings' },
+      global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Settings' }
+    }
   }.freeze
 
   scope :owner_role, -> { where(ident: OWNER) }

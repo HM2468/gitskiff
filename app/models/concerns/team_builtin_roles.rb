@@ -86,6 +86,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read, :pull ])
     p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2 }
 
@@ -103,6 +104,9 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
     p1, p2 = apply_rule(:pull_request, p1, p2,
+      user_actions: [ :read, :create ],
+      global_actions: [ :read, :create ])
+    p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions: [ :read, :create ],
       global_actions: [ :read, :create ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
@@ -126,6 +130,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:pull_request, p1, p2,
       user_actions: [ :read, :create, :modify, :merge ],
       global_actions: [ :read, :create, :modify, :merge ])
+    p1, p2 = apply_rule(:sprint, p1, p2,
+      user_actions:   [ :read, :create, :update, :destroy, :setting ],
+      global_actions: [ :read, :create, :update, :destroy, :setting ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     roles << { name: 'Developer', description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
@@ -161,9 +168,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:pull_request,  p1, p2,
       user_actions:   [ :read, :create, :modify, :merge, :close ],
       global_actions: [ :read, :create, :modify, :merge, :close ])
-
-    p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [ :read, :create ])
-    p1, p2 = apply_rule(:message,       p1, p2, user_actions: [ :read, :create ])
+    p1, p2 = apply_rule(:sprint, p1, p2,
+      user_actions:   [ :read, :create, :update, :destroy, :setting ],
+      global_actions: [ :read, :create, :update, :destroy, :setting ])
 
     p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [ :admin ])
     roles << { name: 'Manager', description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.',
@@ -199,9 +206,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:pull_request,  p1, p2,
       user_actions:   [ :read, :create, :modify, :merge, :close ],
       global_actions: [ :read, :create, :modify, :merge, :close ])
-
-    p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [ :read, :create ])
-    p1, p2 = apply_rule(:message,       p1, p2, user_actions: [ :read, :create ])
+    p1, p2 = apply_rule(:sprint, p1, p2,
+      user_actions:   [ :read, :create, :update, :destroy, :setting ],
+      global_actions: [ :read, :create, :update, :destroy, :setting ])
 
     p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [ :admin ])
     roles << { name: 'Owner', description: 'Has all permissions within the team. There is only one Owner per team.',
