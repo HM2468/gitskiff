@@ -4,15 +4,15 @@ class RepoSettingsController < RepoResourceController
   before_action :authenticate_user!
   before_action :authorize_admin_repo!
 
-  # GET /:owner/:repo_path/settings
+  # GET /:namespace/:repo_path/settings
   def show
     redirect_to repo_settings_basic_path(params[:namespace], params[:repo_path])
   end
 
-  # GET /:owner/:repo_path/settings/basic
+  # GET /:namespace/:repo_path/settings/basic
   def basic; end
 
-  # PATCH /:owner/:repo_path/settings/basic
+  # PATCH /:namespace/:repo_path/settings/basic
   def update_basic
     result = Repos::Settings::UpdateBasicService.new(@repo, current_user, basic_params.to_h.symbolize_keys).call
     if result.success?
@@ -24,10 +24,10 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/settings/features
+  # GET /:namespace/:repo_path/settings/features
   def features; end
 
-  # PATCH /:owner/:repo_path/settings/features
+  # PATCH /:namespace/:repo_path/settings/features
   def update_features
     result = Repos::Settings::UpdateFeatureTogglesService.new(@repo, current_user, features_params.to_h.symbolize_keys).call
     if result.success?
@@ -37,18 +37,18 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/settings/branch_protection
+  # GET /:namespace/:repo_path/settings/branch_protection
   def branch_protection
     load_branch_protection_page
   end
 
-  # GET /:owner/:repo_path/settings/branch_protection/:id/edit
+  # GET /:namespace/:repo_path/settings/branch_protection/:id/edit
   def edit_branch_protection
     load_branch_protection_page(find_branch_protection_policy)
     render :branch_protection
   end
 
-  # POST /:owner/:repo_path/settings/branch_protection
+  # POST /:namespace/:repo_path/settings/branch_protection
   def create_branch_protection
     policy = @repo.branch_protection_policies.build(created_by: current_user)
     save_branch_protection_policy(policy)
@@ -61,7 +61,7 @@ class RepoSettingsController < RepoResourceController
     render :branch_protection, status: :unprocessable_entity
   end
 
-  # PATCH /:owner/:repo_path/settings/branch_protection/:id
+  # PATCH /:namespace/:repo_path/settings/branch_protection/:id
   def update_branch_protection
     policy = find_branch_protection_policy
     save_branch_protection_policy(policy)
@@ -74,20 +74,20 @@ class RepoSettingsController < RepoResourceController
     render :branch_protection, status: :unprocessable_entity
   end
 
-  # DELETE /:owner/:repo_path/settings/branch_protection/:id
+  # DELETE /:namespace/:repo_path/settings/branch_protection/:id
   def destroy_branch_protection
     find_branch_protection_policy.destroy!
     flash[:notice] = t('repos.settings.branch_protection.delete_success')
     redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
   end
 
-  # GET /:owner/:repo_path/settings/web_hooks
+  # GET /:namespace/:repo_path/settings/web_hooks
   def web_hooks
     @web_hooks = @repo.hooks.order(created_at: :desc)
     @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
   end
 
-  # GET /:owner/:repo_path/settings/web_hooks/:id/edit
+  # GET /:namespace/:repo_path/settings/web_hooks/:id/edit
   def edit_web_hook
     @web_hook = @repo.hooks.find(params[:id])
     @web_hooks = @repo.hooks.order(created_at: :desc)
@@ -95,7 +95,7 @@ class RepoSettingsController < RepoResourceController
     render :web_hooks
   end
 
-  # POST /:owner/:repo_path/settings/web_hooks
+  # POST /:namespace/:repo_path/settings/web_hooks
   def create_web_hook
     @web_hook = @repo.hooks.build(web_hook_params)
     @web_hook.team_id  = @repo.team_id.to_i
@@ -109,7 +109,7 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
   end
 
-  # PATCH /:owner/:repo_path/settings/web_hooks/:id
+  # PATCH /:namespace/:repo_path/settings/web_hooks/:id
   def update_web_hook
     @web_hook = @repo.hooks.find(params[:id])
     if @web_hook.update(web_hook_params)
@@ -123,14 +123,14 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
-  # DELETE /:owner/:repo_path/settings/web_hooks/:id
+  # DELETE /:namespace/:repo_path/settings/web_hooks/:id
   def destroy_web_hook
     @repo.hooks.find(params[:id]).destroy!
     flash[:notice] = t('repos.settings.web_hooks.delete_success')
     redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
   end
 
-  # POST /:owner/:repo_path/settings/web_hooks/:id/test
+  # POST /:namespace/:repo_path/settings/web_hooks/:id/test
   def test_web_hook
     hook = @repo.hooks.find(params[:id])
     EventBus::WebhookTestService.new(hook).call
@@ -139,12 +139,12 @@ class RepoSettingsController < RepoResourceController
     render json: { ok: false, error: e.message }, status: :unprocessable_entity
   end
 
-  # GET /:owner/:repo_path/settings/deploy_keys
+  # GET /:namespace/:repo_path/settings/deploy_keys
   def deploy_keys
     @deploy_keys = @repo.repo_key_refs.includes(:deploy_key).order(created_at: :desc)
   end
 
-  # POST /:owner/:repo_path/settings/deploy_keys
+  # POST /:namespace/:repo_path/settings/deploy_keys
   def create_deploy_key
     title   = params[:deploy_key][:title].to_s.strip
     key_val = params[:deploy_key][:key].to_s.strip
@@ -175,7 +175,7 @@ class RepoSettingsController < RepoResourceController
     render json: { ok: false, error: e.message }, status: :unprocessable_entity
   end
 
-  # DELETE /:owner/:repo_path/settings/deploy_keys/:id
+  # DELETE /:namespace/:repo_path/settings/deploy_keys/:id
   def destroy_deploy_key
     ref = @repo.repo_key_refs.find(params[:id])
     ref.destroy!
@@ -184,7 +184,7 @@ class RepoSettingsController < RepoResourceController
     render json: { ok: false }, status: :not_found
   end
 
-  # PATCH /:owner/:repo_path/settings/deploy_keys/:id/toggle_enabled
+  # PATCH /:namespace/:repo_path/settings/deploy_keys/:id/toggle_enabled
   def toggle_deploy_key
     ref = @repo.repo_key_refs.find(params[:id])
     ref.update!(enabled: !ref.enabled)
@@ -193,12 +193,12 @@ class RepoSettingsController < RepoResourceController
     render json: { ok: false }, status: :not_found
   end
 
-  # GET /:owner/:repo_path/settings/push_rules
+  # GET /:namespace/:repo_path/settings/push_rules
   def push_rules
     @push_config = @repo.push_config || @repo.build_push_config
   end
 
-  # PATCH /:owner/:repo_path/settings/push_rules
+  # PATCH /:namespace/:repo_path/settings/push_rules
   def update_push_rules
     config = @repo.push_config || @repo.build_push_config
     if config.update(push_rules_params)
@@ -208,13 +208,13 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/settings/readonly_files
+  # GET /:namespace/:repo_path/settings/readonly_files
   def readonly_files
     @readonly_items = @repo.readonly_items.order(:branch, :path)
     @branches = @repo.repository.branch_names rescue []
   end
 
-  # POST /:owner/:repo_path/settings/readonly_files
+  # POST /:namespace/:repo_path/settings/readonly_files
   def create_readonly_file
     branch = readonly_file_params[:branch].to_s.strip
     path   = readonly_file_params[:path].to_s.strip
@@ -237,7 +237,7 @@ class RepoSettingsController < RepoResourceController
     render json: { ok: false, error: e.message }, status: :unprocessable_entity
   end
 
-  # DELETE /:owner/:repo_path/settings/readonly_files/:id
+  # DELETE /:namespace/:repo_path/settings/readonly_files/:id
   def destroy_readonly_file
     item = @repo.readonly_items.find(params[:id])
     item.destroy!
@@ -247,10 +247,10 @@ class RepoSettingsController < RepoResourceController
            status: :not_found
   end
 
-  # GET /:owner/:repo_path/settings/danger
+  # GET /:namespace/:repo_path/settings/danger
   def danger_zone; end
 
-  # PATCH /:owner/:repo_path/settings/visibility
+  # PATCH /:namespace/:repo_path/settings/visibility
   def update_visibility
     result = Repos::Settings::UpdateVisibilityService.new(@repo, current_user, visibility_params.to_h.symbolize_keys).call
     if result.success?
@@ -261,7 +261,7 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
-  # PATCH /:owner/:repo_path/settings/archive
+  # PATCH /:namespace/:repo_path/settings/archive
   def update_archive
     result = Repos::Settings::UpdateArchiveService.new(@repo, current_user, archive_params.to_h.symbolize_keys).call
     archived = ActiveModel::Type::Boolean.new.cast(params.require(:repo)[:archived])
@@ -273,7 +273,7 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
-  # DELETE /:owner/:repo_path/settings/danger (destroy repo)
+  # DELETE /:namespace/:repo_path/settings/danger (destroy repo)
   def destroy_repo
     unless params[:confirm_name] == @repo.path_with_namespace
       flash[:alert] = t('repos.settings.danger.name_mismatch')

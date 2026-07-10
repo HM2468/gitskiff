@@ -4,7 +4,7 @@ class RepoPullRequestsController < RepoResourceController
   before_action :authenticate_user!
   before_action :require_pr_enabled!, only: %i[new create]
 
-  # GET /:owner/:repo_path/pull/new
+  # GET /:namespace/:repo_path/pull/new
   def new
     @base_branch    = params[:base]    || @repo.default_branch
     @compare_branch = params[:compare] || @repo.default_branch
@@ -25,7 +25,7 @@ class RepoPullRequestsController < RepoResourceController
     load_compare_stats
   end
 
-  # POST /:owner/:repo_path/pull/draft
+  # POST /:namespace/:repo_path/pull/draft
   def save_draft
     base_branch    = params[:base_branch].to_s
     compare_branch = params[:compare_branch].to_s
@@ -33,12 +33,12 @@ class RepoPullRequestsController < RepoResourceController
     head :no_content
   end
 
-  # GET /:owner/:repo_path/pull/:iid
+  # GET /:namespace/:repo_path/pull/:iid
   def show
     @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
   end
 
-  # POST /:owner/:repo_path/pull
+  # POST /:namespace/:repo_path/pull
   def create
     result = Repos::PullRequests::CreateService.new(
       @repo, current_user, pull_request_params

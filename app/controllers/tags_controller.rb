@@ -3,7 +3,7 @@
 class TagsController < RepoResourceController
   before_action :require_write_access, only: [ :create, :destroy, :update_message ]
 
-  # GET /:owner/:repo_path/tags
+  # GET /:namespace/:repo_path/tags
   def index
     @search  = params[:q].presence
     @page    = (params[:page] || 1).to_i
@@ -19,7 +19,7 @@ class TagsController < RepoResourceController
     @refs      = @repo.repository.branch_names + @repo.repository.tag_names
   end
 
-  # POST /:owner/:repo_path/tags
+  # POST /:namespace/:repo_path/tags
   def create
     tag_name = params[:tag_name].to_s.strip
     target   = params[:target].to_s.strip
@@ -36,7 +36,7 @@ class TagsController < RepoResourceController
     end
   end
 
-  # DELETE /:owner/:repo_path/tags/:tag_name
+  # DELETE /:namespace/:repo_path/tags/:tag_name
   def destroy
     tag_name = params[:tag_name].to_s.strip
     result   = Repos::Tags::DestroyService.new(@repo, current_user).call(tag_name:)
@@ -50,7 +50,7 @@ class TagsController < RepoResourceController
     end
   end
 
-  # PATCH /:owner/:repo_path/tags/:tag_name/message
+  # PATCH /:namespace/:repo_path/tags/:tag_name/message
   def update_message
     tag_name = params[:tag_name].to_s.strip
     message  = params[:message].to_s.strip
@@ -75,7 +75,7 @@ class TagsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/tags/:tag_name/archive?fmt=zip|tar.gz
+  # GET /:namespace/:repo_path/tags/:tag_name/archive?fmt=zip|tar.gz
   def archive
     tag_name = params[:tag_name].to_s.strip
     format   = params[:fmt].to_s == 'tar.gz' ? 'tar.gz' : 'zip'

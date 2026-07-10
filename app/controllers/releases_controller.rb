@@ -4,7 +4,7 @@ class ReleasesController < RepoResourceController
   before_action :require_write_access, only: [ :new, :create, :edit, :update, :destroy ]
   before_action :load_release, only: [ :show, :edit, :update, :destroy ]
 
-  # GET /:owner/:repo_path/releases
+  # GET /:namespace/:repo_path/releases
   def index
     @page     = (params[:page] || 1).to_i
     all       = @repo.releases.order(id: :desc)
@@ -14,12 +14,12 @@ class ReleasesController < RepoResourceController
     @can_admin    = can?(current_user, :push_code, @repo)
   end
 
-  # GET /:owner/:repo_path/releases/new
+  # GET /:namespace/:repo_path/releases/new
   def new
     @release = Release.new
   end
 
-  # POST /:owner/:repo_path/releases
+  # POST /:namespace/:repo_path/releases
   def create
     result = Releases::CreateService.new(@repo, current_user, {
       release: release_params,
@@ -36,16 +36,16 @@ class ReleasesController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/releases/:id
+  # GET /:namespace/:repo_path/releases/:id
   def show
     @can_admin = can?(current_user, :push_code, @repo)
   end
 
-  # GET /:owner/:repo_path/releases/:id/edit
+  # GET /:namespace/:repo_path/releases/:id/edit
   def edit
   end
 
-  # PATCH /:owner/:repo_path/releases/:id
+  # PATCH /:namespace/:repo_path/releases/:id
   def update
     result = Releases::UpdateService.new(@repo, current_user, {
       id: @release.id,
@@ -62,7 +62,7 @@ class ReleasesController < RepoResourceController
     end
   end
 
-  # DELETE /:owner/:repo_path/releases/:id
+  # DELETE /:namespace/:repo_path/releases/:id
   def destroy
     @release.destroy!
     redirect_to repo_releases_path(params[:namespace], params[:repo_path]),

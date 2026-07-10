@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class BranchesController < RepoResourceController
-  # GET /:owner/:repo_path/branches
+  # GET /:namespace/:repo_path/branches
   def index
     @tab    = params[:tab].presence_in(%w[overview yours active stale all]) || 'overview'
     @search = params[:q].presence
@@ -86,7 +86,7 @@ class BranchesController < RepoResourceController
     render 'repos/branches'
   end
 
-  # POST /:owner/:repo_path/branches
+  # POST /:namespace/:repo_path/branches
   def create
     branch_name = params[:branch_name].to_s.strip
     source_ref  = params[:source_ref].to_s.strip.presence || @repo.default_branch
@@ -102,7 +102,7 @@ class BranchesController < RepoResourceController
     end
   end
 
-  # DELETE /:owner/:repo_path/branches/:branch_name
+  # DELETE /:namespace/:repo_path/branches/:branch_name
   def destroy
     branch_name = params[:branch_name].to_s.strip
 

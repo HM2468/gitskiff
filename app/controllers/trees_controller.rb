@@ -3,7 +3,7 @@
 class TreesController < RepoResourceController
   before_action :set_ref_and_path, only: [ :show, :tree ]
 
-  # GET /:owner/:repo_path
+  # GET /:namespace/:repo_path
   def show
     result = Repos::SummaryService.new(@repo, current_user, ref: @ref).call
     @summary = result
@@ -26,7 +26,7 @@ class TreesController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/tree/*ref_and_path
+  # GET /:namespace/:repo_path/tree/*ref_and_path
   def tree
     result = Repos::TreeService.new(@repo, current_user, ref_and_path: params[:ref_and_path]).call
     if result[:status] == :error
@@ -45,7 +45,7 @@ class TreesController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/files/search?ref=...&q=...
+  # GET /:namespace/:repo_path/files/search?ref=...&q=...
   def files_search
     ref   = params[:ref].presence || @repo.default_branch
     query = params[:q].to_s.strip
@@ -71,7 +71,7 @@ class TreesController < RepoResourceController
     render json: { files: }
   end
 
-  # GET /:owner/:repo_path/refs?type=branches|tags&q=filter
+  # GET /:namespace/:repo_path/refs?type=branches|tags&q=filter
   def refs
     default_branch = @repo.default_branch
 
@@ -115,7 +115,7 @@ class TreesController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/logs_tree/*ref_and_path
+  # GET /:namespace/:repo_path/logs_tree/*ref_and_path
   def logs_tree
     result = Repos::LogsTreeService.new(
       @repo, current_user,

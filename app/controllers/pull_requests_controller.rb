@@ -11,7 +11,7 @@ class PullRequestsController < ApplicationController
   JSON_PER_PAGE = 5
 
   # GET /dashboard/pull_requests
-  # GET /:owner/:repo_path/pulls
+  # GET /:namespace/:repo_path/pulls
   def index
     respond_to do |format|
       format.html { render_html }

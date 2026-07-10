@@ -3,7 +3,7 @@
 class CommitsController < RepoResourceController
   before_action :set_ref_and_branches, only: [ :index ]
 
-  # GET /:owner/:repo_path/commit/:sha
+  # GET /:namespace/:repo_path/commit/:sha
   def show
     @commit = @repo.repository.commit(params[:sha])
     return render_404 unless @commit
@@ -15,7 +15,7 @@ class CommitsController < RepoResourceController
     @commit_branches = @repo.repository.branch_names_contains_sha(@commit.sha)
   end
 
-  # GET /:owner/:repo_path/commit_file?sha=&path=
+  # GET /:namespace/:repo_path/commit_file?sha=&path=
   # Returns full file content as diff rows, preserving add/del highlighting.
   def file_content
     sha  = params[:sha].presence
@@ -36,7 +36,7 @@ class CommitsController < RepoResourceController
     render json: Git::DiffExpansionService.new(diff_file, new_blob).call
   end
 
-  # GET /:owner/:repo_path/commits?ref=
+  # GET /:namespace/:repo_path/commits?ref=
   def index
     @ref        = params[:ref].presence || @repo.default_branch
     @page       = (params[:page] || 1).to_i

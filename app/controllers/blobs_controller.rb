@@ -6,17 +6,17 @@ class BlobsController < RepoResourceController
 
   MAX_UPLOAD_SIZE = 100.megabytes
 
-  # GET /:owner/:repo_path/new_file
+  # GET /:namespace/:repo_path/new_file
   def new
     @ref = @repo.default_branch
   end
 
-  # GET /:owner/:repo_path/upload_files
+  # GET /:namespace/:repo_path/upload_files
   def upload
     @ref = @repo.default_branch
   end
 
-  # POST /:owner/:repo_path/upload_files
+  # POST /:namespace/:repo_path/upload_files
   def commit_upload
     attach_file_ids = Array(params[:attach_file_ids]).map(&:to_i).reject(&:zero?)
 
@@ -77,7 +77,7 @@ class BlobsController < RepoResourceController
     render :upload, status: :unprocessable_entity
   end
 
-  # POST /:owner/:repo_path/files
+  # POST /:namespace/:repo_path/files
   def create
     result = Repos::Filex::CreateService.new(@repo, current_user, create_params).call
     if result[:status] == :success
@@ -93,7 +93,7 @@ class BlobsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/blob/:blob_id
+  # GET /:namespace/:repo_path/blob/:blob_id
   def show
     result = Repos::BlobService.new(@repo, current_user,
                                     ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call
@@ -112,7 +112,7 @@ class BlobsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/blob/:blob_id/edit
+  # GET /:namespace/:repo_path/blob/:blob_id/edit
   def edit
     result = Repos::BlobService.new(@repo, current_user,
                                     ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call
@@ -132,7 +132,7 @@ class BlobsController < RepoResourceController
     @blob = result.payload
   end
 
-  # POST /:owner/:repo_path/blob/:blob_id/preview
+  # POST /:namespace/:repo_path/blob/:blob_id/preview
   def preview
     content  = params[:content].to_s
     filename = params[:filename].to_s.presence || 'file'
@@ -140,7 +140,7 @@ class BlobsController < RepoResourceController
     render html: "<div class='blob-code-view overflow-x-auto text-sm font-mono'><div class='highlight'>#{html}</div></div>".html_safe
   end
 
-  # PATCH /:owner/:repo_path/blob/:blob_id
+  # PATCH /:namespace/:repo_path/blob/:blob_id
   def update
     result = Repos::Filex::UpdateService.new(@repo, current_user, update_params).call
     if result[:status] == :success
@@ -156,7 +156,7 @@ class BlobsController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/raw/:blob_id
+  # GET /:namespace/:repo_path/raw/:blob_id
   def raw
     result = Repos::BlobService.new(@repo, current_user,
                                     ref: @blob_ref, blob_id: @blob_id, path: @blob_path).call

@@ -4,7 +4,7 @@ class DiffsController < RepoResourceController
   COMMITS_PER_PAGE = 15
   DIFFS_PER_PAGE   = 5
 
-  # GET /:owner/:repo_path/compare/*refs
+  # GET /:namespace/:repo_path/compare/*refs
   def compare
     @from, @to, @straight = parse_compare_refs(params[:refs])
     @compare    = Git::CompareService.new(@repo, @from).call(@repo, @to, straight: @straight)
@@ -26,7 +26,7 @@ class DiffsController < RepoResourceController
     @all_diff_files = all_diff_files
   end
 
-  # GET /:owner/:repo_path/diffs/compare_commits?from=&to=&page=
+  # GET /:namespace/:repo_path/diffs/compare_commits?from=&to=&page=
   def compare_commits
     from, to, straight = parse_compare_refs_from_params
     compare  = Git::CompareService.new(@repo, from).call(@repo, to, straight:)
@@ -47,7 +47,7 @@ class DiffsController < RepoResourceController
     }
   end
 
-  # GET /:owner/:repo_path/diffs/compare_diffs?from=&to=&page=
+  # GET /:namespace/:repo_path/diffs/compare_diffs?from=&to=&page=
   # Optional: path= to fetch a single file diff
   def compare_diffs
     from, to, straight = parse_compare_refs_from_params
@@ -81,7 +81,7 @@ class DiffsController < RepoResourceController
     }
   end
 
-  # GET /:owner/:repo_path/diffs/file_content
+  # GET /:namespace/:repo_path/diffs/file_content
   # Unified expand-full-file endpoint for both commit diffs and compare diffs.
   # Params: path, view, and one of:
   #   - sha (commit diff)

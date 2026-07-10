@@ -6,7 +6,7 @@ class WikisController < RepoResourceController
   before_action :require_wiki_enabled!,    only:   %i[init new_page create edit update delete_page]
   before_action :require_write_permission, only:   %i[new_page create edit update delete_page]
 
-  # GET /:owner/:repo_path/wiki
+  # GET /:namespace/:repo_path/wiki
   def show
     @wiki_space = @repo.wiki_space
     if @wiki_space.present?
@@ -14,7 +14,7 @@ class WikisController < RepoResourceController
     end
   end
 
-  # POST /:owner/:repo_path/wiki/init
+  # POST /:namespace/:repo_path/wiki/init
   def init
     wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_wiki
     if error
@@ -24,13 +24,13 @@ class WikisController < RepoResourceController
     end
   end
 
-  # GET /:owner/:repo_path/wiki/new
+  # GET /:namespace/:repo_path/wiki/new
   def new_page
     @initial_title   = @repo.wiki_space.nil? ? 'Home' : ''
     @initial_content = @repo.wiki_space.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
   end
 
-  # POST /:owner/:repo_path/wiki/pages
+  # POST /:namespace/:repo_path/wiki/pages
   def create
     if @repo.wiki_space.nil?
       @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
@@ -55,7 +55,7 @@ class WikisController < RepoResourceController
     render :new_page, status: :unprocessable_entity
   end
 
-  # GET /:owner/:repo_path/wiki/search
+  # GET /:namespace/:repo_path/wiki/search
   def search
     wiki_space = @repo.wiki_space
     q = params[:q].to_s.strip
@@ -77,14 +77,14 @@ class WikisController < RepoResourceController
     }
   end
 
-  # GET /:owner/:repo_path/wiki/pages/:sort_id
+  # GET /:namespace/:repo_path/wiki/pages/:sort_id
   def page
     result          = wiki_service.page_result(@wiki_node, version_id: params[:version_id])
     @rendered       = result[:rendered]
     @revision_count = result[:revision_count]
   end
 
-  # GET /:owner/:repo_path/wiki/pages/:sort_id/history
+  # GET /:namespace/:repo_path/wiki/pages/:sort_id/history
   def history
     @page_num = (params[:page] || 1).to_i
     @per_page = PAGE_SIZE_LG
@@ -94,7 +94,7 @@ class WikisController < RepoResourceController
     @total_pages  = result[:total_pages]
   end
 
-  # GET /:owner/:repo_path/wiki/pages/:sort_id/history/:sha
+  # GET /:namespace/:repo_path/wiki/pages/:sort_id/history/:sha
   def version
     @sha    = params[:sha]
     result  = wiki_service.version_result(@wiki_node, @sha)
@@ -105,11 +105,11 @@ class WikisController < RepoResourceController
                 alert: e.message
   end
 
-  # GET /:owner/:repo_path/wiki/pages/:sort_id/edit
+  # GET /:namespace/:repo_path/wiki/pages/:sort_id/edit
   def edit
   end
 
-  # PUT /:owner/:repo_path/wiki/pages/:sort_id
+  # PUT /:namespace/:repo_path/wiki/pages/:sort_id
   def update
     wiki_node = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
                   params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))).update
@@ -121,7 +121,7 @@ class WikisController < RepoResourceController
     render :edit, status: :unprocessable_entity
   end
 
-  # DELETE /:owner/:repo_path/wiki/pages/:sort_id
+  # DELETE /:namespace/:repo_path/wiki/pages/:sort_id
   def delete_page
     wiki_service.delete
     redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
