@@ -75,22 +75,23 @@ class TeamRole < ActiveRecord::Base
   }.freeze
 
   RESOURCE_NAMES = {
-    'ticket'             => 'Backlog',
+    'ticket'            => 'Ticket CRUD',
+    'ticket_settings'   => 'Ticket settings',
     'pull_request'      => 'Pull Request',
     'repo'              => 'Repositories',
-    'doc'               => 'Wiki',
-    'member'            => 'Member',
-    'statistic'         => 'Stats',
+    'repo_settings'     => 'Repo Settings',
+    'wiki'              => 'Wiki CRUD',
+    'member'            => 'Member Management',
+    'statistic'         => 'Stats and Reports',
     'log'               => 'Operation log',
     'git_lfs'           => 'Git LFS',
-    'hook'              => 'WebHooks',
-    'key'               => 'Deploy Public Key',
-    'ticket_type_status' => 'Backlog settings',
-    'automation'        => 'Automated configuration',
-    'label_manage'      => 'Label',
-    'repo_config'       => 'Repo configuration',
-    'info'              => 'team information settings',
-    'role'              => 'Role configuration'
+    'hook'              => 'WebHooks CRUD',
+    'key'               => 'Deploy Public Key CRUD',
+    'automation'        => 'Automation CRUD',
+    'label_manage'      => 'Label CRUD',
+    'sprint'            => 'Sprint CRUD',
+    'info'              => 'team info CRUD',
+    'role'              => 'Role Settings'
   }.freeze
 
   RESOURCE_RULE_NAMES = {
@@ -107,7 +108,7 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow deleting any repository within team', 'setting' => 'Manage (members, basic settings of repositories)', 'open_source' => 'Repository open source management', 'pull' => 'Pull Code', 'push' => 'Push Code', 'read_internal_source' => 'Access to internal open-source repositories', 'merge_pr' => 'Merge Pull Request' }
     },
 
-    'doc' => {
+    'wiki' => {
       rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Permission settings', 'download' => 'Export' },
       global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Update', 'destroy' => 'Delete', 'setting' => 'Permission settings', 'download' => 'Export' }
     },
