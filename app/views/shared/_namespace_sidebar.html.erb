@@ -18,7 +18,7 @@
 <% else %>
   <% ns_items = [
     { tab: 'notifications',  icon: :notification,  label: t('shared.namespace_sidebar.user.notifications'),  url: personal_home_path(namespace_path, scope: 'notifications') },
-    { tab: 'teams',          icon: :teams,          label: t('shared.namespace_sidebar.user.teams'),          url: personal_home_path(namespace_path, scope: 'teams') },
+    { tab: 'teams',          icon: :team,           label: t('shared.namespace_sidebar.user.teams'),          url: personal_home_path(namespace_path, scope: 'teams') },
     { tab: 'repos',          icon: :repos,          label: t('shared.namespace_sidebar.user.repos'),          url: personal_home_path(namespace_path, scope: 'repos') },
     { tab: 'pull_requests',  icon: :pr,             label: t('shared.namespace_sidebar.user.pull_requests'),  url: personal_home_path(namespace_path, scope: 'pull_requests') },
     { tab: 'tickets',        icon: :ticket,         label: t('shared.namespace_sidebar.user.tickets'),        url: personal_home_path(namespace_path, scope: 'tickets') },
@@ -26,7 +26,7 @@
   ] %>
 <% end %>
 
-<aside class="w-24 flex-shrink-0 sticky top-0 h-screen bg-white border-r border-gray-200 py-4 overflow-y-auto">
+<aside class="w-24 flex-shrink-0 sticky top-0 h-screen bg-white border-r border-gray-200 py-4">
   <nav class="space-y-1 px-2">
     <% ns_items.each do |item| %>
       <% is_active = active_tab == item[:tab] %>
@@ -43,7 +43,7 @@
               <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
             <% end %>
           </span>
-          <span class="pointer-events-none absolute left-full top-1/2 z-20 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+          <span class="tooltip-tip tooltip-tip--side">
             <%= item[:label] %>
           </span>
         <% end %>
@@ -55,7 +55,7 @@
           <span class="flex h-8 w-8 items-center justify-center text-2xl text-gray-500 group-hover:text-blue-600">
             <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
           </span>
-          <span class="pointer-events-none absolute left-full top-1/2 z-20 ml-3 hidden -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg group-hover:block">
+          <span class="tooltip-tip tooltip-tip--side">
             <%= item[:label] %>
           </span>
         </button>
