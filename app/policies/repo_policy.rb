@@ -260,6 +260,6 @@ class RepoPolicy < ApplicationPolicy
   # Personal namespaces have type=nil; delegating to TeamPolicy on them causes
   # NamespacePolicy#method_missing to return false for every permission check.
   def team_namespace?
-    @team.present? && @team.try(:type) == 'Team'
+    @team.is_a?(Team)
   end
 end

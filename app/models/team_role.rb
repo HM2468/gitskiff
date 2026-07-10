@@ -39,6 +39,25 @@ class TeamRole < ActiveRecord::Base
 
   ADMIN_IDENTS = [ OWNER, MANAGER ].freeze
 
+  # Builtin role id formula: (team_id - 1) * 5 + ROLE_INDEX[ident]
+  ROLE_INDEX = {
+    OWNER      => 1,
+    MANAGER    => 2,
+    DEVELOPER  => 3,
+    MEMBER     => 4,
+    CONTRACTOR => 5,
+  }.freeze
+
+  def self.builtin_id(team_id, ident)
+    (team_id.to_i - 1) * 5 + ROLE_INDEX.fetch(ident)
+  end
+
+  def self.owner_id(team_id)      = builtin_id(team_id, OWNER)
+  def self.manager_id(team_id)    = builtin_id(team_id, MANAGER)
+  def self.developer_id(team_id)  = builtin_id(team_id, DEVELOPER)
+  def self.member_id(team_id)     = builtin_id(team_id, MEMBER)
+  def self.contractor_id(team_id) = builtin_id(team_id, CONTRACTOR)
+
   DISPLAY_NAMES = {
     'owner'      => 'Owner',
     'manager'    => 'Manager',

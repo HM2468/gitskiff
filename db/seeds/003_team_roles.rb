@@ -1,41 +1,63 @@
 # Seeds / backfills built-in TeamRole definitions for every existing team.
 #
-# Behaviour (idempotent):
-#   1. For each team, ensure all 5 builtin roles exist (by ident).
-#      - If a role with the correct ident already exists, update its name /
-#        description / rule columns to the canonical values.
-#      - If a role is missing, create it.
-#   2. The rule integer values are computed from TeamBuiltinRoles#builtin_roles
-#      (the single source of truth), so this file never contains magic numbers.
+# id formula: (team_id - 1) * 5 + role_index
+#   owner=1, manager=2, developer=3, member=4, contractor=5
+#
+# permissions_1 / permissions_2 are sourced from TeamBuiltinRoles#builtin_roles
+# and written here as literals so this seed has no runtime dependency on the
+# rule-computation logic.
 #
 # Usage:
-#   rails runner db/seeds/team_roles.rb
-#   # or as part of db:seed
+#   rails runner db/seeds/003_team_roles.rb
 
 puts "==> Seeding built-in TeamRoles for all teams..."
 
-created_count = 0
-updated_count = 0
+# Canonical role definitions with fixed per-team id offsets.
+# id = (team_id - 1) * 5 + INDEX
+BUILTIN_ROLES = [
+  { index: 1, ident: 'owner',      name: 'Owner',
+    permissions_1: 9219887134750343167,  permissions_2: 262143,
+    description: 'Has all permissions within the team. There is only one Owner per team.' },
+  { index: 2, ident: 'manager',    name: 'Manager',
+    permissions_1: 9215383535122972671,  permissions_2: 261759,
+    description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
+  { index: 3, ident: 'developer',  name: 'Developer',
+    permissions_1: 26662989524479,       permissions_2: 0,
+    description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
+  { index: 4, ident: 'member',     name: 'Member',
+    permissions_1: 26456763942015,       permissions_2: 0,
+    description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
+  { index: 5, ident: 'contractor', name: 'Contractor',
+    permissions_1: 8858387489,           permissions_2: 0,
+    description: 'Read-only access to repositories, documents and tickets.' },
+].freeze
 
-# A temporary object that extends the module so we can call builtin_roles /
-# compute_rule without an AR instance.
-seeder = Object.new.tap { |o| o.extend(TeamBuiltinRoles) }
-canonical_roles = seeder.builtin_roles  # array of attribute hashes
+conn = ActiveRecord::Base.connection
+upserted_count = 0
 
 Team.find_each do |team|
-  canonical_roles.each do |attrs|
-    role = TeamRole.find_or_initialize_by(team_id: team.id, ident: attrs[:ident])
-    # Always write canonical attributes so drift is corrected on re-run.
-    role.assign_attributes(attrs.merge(system_default: true))
-    if role.new_record?
-      role.save!
-      created_count += 1
-    elsif role.changed?
-      role.save!
-      updated_count += 1
-    end
+  BUILTIN_ROLES.each do |role|
+    id = (team.id - 1) * 5 + role[:index]
+    conn.execute(<<~SQL)
+      INSERT INTO team_roles (id, team_id, ident, name, description, permissions_1, permissions_2, system_default, created_at, updated_at)
+      VALUES (
+        #{id}, #{team.id}, '#{role[:ident]}', '#{role[:name]}',
+        '#{conn.quote_string(role[:description])}',
+        #{role[:permissions_1]}, #{role[:permissions_2]},
+        TRUE, NOW(), NOW()
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        name          = EXCLUDED.name,
+        description   = EXCLUDED.description,
+        permissions_1 = EXCLUDED.permissions_1,
+        permissions_2 = EXCLUDED.permissions_2,
+        system_default = TRUE,
+        updated_at    = NOW()
+    SQL
+
+    upserted_count += 1
   end
 end
 
-puts "    created: #{created_count}, updated: #{updated_count}"
+puts "    upserted: #{upserted_count}"
 puts "==> TeamRole seed complete."
