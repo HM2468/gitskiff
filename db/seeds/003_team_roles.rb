@@ -16,19 +16,19 @@ puts "==> Seeding built-in TeamRoles for all teams..."
 # id = (team_id - 1) * 5 + INDEX
 BUILTIN_ROLES = [
   { index: 1, ident: 'owner',      name: 'Owner',
-    permissions_1: 9183851465783705599,  permissions_2: 274877776383,
+    permissions_1: 288019269919178751,   permissions_2: 1004142583,
     description: 'Has all permissions within the team. There is only one Owner per team.' },
   { index: 2, ident: 'manager',    name: 'Manager',
-    permissions_1: 9179347866156335103,  permissions_2: 274877775999,
+    permissions_1: 288019269919178751,   permissions_2: 978452471,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
   { index: 3, ident: 'developer',  name: 'Developer',
-    permissions_1: 26662989524479,       permissions_2: 274739232768,
+    permissions_1: 108433836194397679,   permissions_2: 33562624,
     description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
   { index: 4, ident: 'member',     name: 'Member',
-    permissions_1: 26456763942015,       permissions_2: 26601062400,
+    permissions_1: 36329237630782563,    permissions_2: 33562624,
     description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
   { index: 5, ident: 'contractor', name: 'Contractor',
-    permissions_1: 8858387489,           permissions_2: 8867020800,
+    permissions_1: 18727165789217,       permissions_2: 0,
     description: 'Read-only access to repositories, documents and tickets.' },
 ].freeze
 

@@ -5,79 +5,65 @@ module TeamRoleRule
 
   # ---------------------------------------------------------------------------
   # Bit layout (fixed offsets across two bigint columns)
+  # Resources ordered alphabetically within each column.
   #
-  # permissions_1  (bits 0–62, 63 bits used)
-  #   [0–9]   ticket         general user(5) + global(5)
-  #   [10–27] repo           general user(9) + global(9)
-  #   [28–37] wiki           general user(5) + global(5)
-  #   [38–42] (reserved)
-  #   [43]    member.read    resident
-  #   [44]    statistic.read resident
-  #   [45]    access.read    resident
-  #   [46–53] member admin   add/add_other/destroy/setting/change_role (8 bits)
-  #   [54]    log.read
-  #   [55]    (reserved)
-  #   [56]    git_lfs.read
-  #   [57–58] hook
-  #   [59–60] key
-  #   [61–62] ticket_category
+  # permissions_1  (bits 0–57 used, [58–62] reserved)
+  #   general_function resources — 5 local + 5 global = 10 bits each
+  #   (repo is last because it requires 18 bits: 9 local + 9 global)
+  #   [0–9]   pull_request  general user(5) + global(5)
+  #   [10–19] sprint        general user(5) + global(5)
+  #   [20–29] ticket        general user(5) + global(5)
+  #   [30–39] wiki          general user(5) + global(5)
+  #   [40–57] repo          general user(9) + global(9)
+  #   [58–62] (reserved)
   #
-  # permissions_2  (bits 0–37, 26 bits reserved)
-  #   [0–1]   automation
-  #   [2–3]   label_manage
-  #   [4–5]   info
-  #   [6–8]   role   (3 bits: read/setting/export)
-  #   [9–10]  emergency
-  #   [11–12] (reserved)
-  #   [13–16] (reserved)
-  #   [17]    team (hide: admin flag)
-  #   [18–27] pull_request  general user(5) + global(5)
-  #   [28–37] sprint        general user(5) + global(5)
-  #   [38–62] reserved
+  # permissions_2  (bits 0–28 used, [29–62] reserved)
+  #   admin/resident resources — alphabetical order
+  #   [0–1]   automation      2 bits (read + setting)
+  #   [2–3]   git_lfs         2 bits (read + reserved)
+  #   [4–5]   hook            2 bits (read + setting)
+  #   [6–7]   info            2 bits (read + setting)
+  #   [8–9]   key             2 bits (read + setting)
+  #   [10–11] label_manage    2 bits (read + setting)
+  #   [12]    log             1 bit  (read)
+  #   [13–21] member          9 bits: bit13=read(resident), bits14–21=admin ops
+  #   [22–24] role            3 bits (read/setting/export)
+  #   [25]    statistic       1 bit  (resident read)
+  #   [26]    access          1 bit  (resident read, reserved)
+  #   [27–28] ticket_category 2 bits (read + setting)
+  #   [29]    team            1 bit  (hide: admin flag)
+  #   [30–62] reserved
   # ---------------------------------------------------------------------------
 
   RESOURCE_OFFSETS = {
-    ticket:            { col: :permissions_1, offset: 0  },
-    repo:              { col: :permissions_1, offset: 10 },
-    wiki:              { col: :permissions_1, offset: 28 },
+    # permissions_1 — general_function (alphabetical, repo last due to 18 bits)
+    pull_request:      { col: :permissions_1, offset: 0  },
+    sprint:            { col: :permissions_1, offset: 10 },
+    ticket:            { col: :permissions_1, offset: 20 },
+    wiki:              { col: :permissions_1, offset: 30 },
+    repo:              { col: :permissions_1, offset: 40 },
 
-    # resident / admin member rules share the member_rule column space:
-    # resident member.read  -> col1 offset 43 (value=1, but stored shifted)
-    # admin member ops      -> col1 offset 46
-    # We use a single :member key covering both; validate() reads from col1.
-    member:            { col: :permissions_1, offset: 43 },
-    statistic:         { col: :permissions_1, offset: 44 },
-    access:            { col: :permissions_1, offset: 45 },
-    log:               { col: :permissions_1, offset: 54 },
-    git_lfs:           { col: :permissions_1, offset: 56 },
-    hook:              { col: :permissions_1, offset: 57 },
-    key:               { col: :permissions_1, offset: 59 },
-    ticket_category: { col: :permissions_1, offset: 61 },
+    # permissions_2 — admin/resident (alphabetical)
     automation:        { col: :permissions_2, offset: 0  },
-    label_manage:      { col: :permissions_2, offset: 2  },
-    info:              { col: :permissions_2, offset: 4  },
-    role:              { col: :permissions_2, offset: 6  },
-    team:              { col: :permissions_2, offset: 17 },
-    pull_request:      { col: :permissions_2, offset: 18 },
-    sprint:            { col: :permissions_2, offset: 28 }
+    git_lfs:           { col: :permissions_2, offset: 2  },
+    hook:              { col: :permissions_2, offset: 4  },
+    info:              { col: :permissions_2, offset: 6  },
+    key:               { col: :permissions_2, offset: 8  },
+    label_manage:      { col: :permissions_2, offset: 10 },
+    log:               { col: :permissions_2, offset: 12 },
+    member:            { col: :permissions_2, offset: 13 },
+    role:              { col: :permissions_2, offset: 22 },
+    statistic:         { col: :permissions_2, offset: 25 },
+    access:            { col: :permissions_2, offset: 26 },
+    ticket_category:   { col: :permissions_2, offset: 27 },
+    team:              { col: :permissions_2, offset: 29 }
   }.freeze
 
-  # resident member.read lives at col1[43], admin member ops live at col1[46].
-  # Both are part of the :member resource but at different sub-offsets within
-  # the same column.  We store them contiguously starting at offset 43:
-  #   bit 43 (value 0b1)         = resident read
-  #   bit 44 = statistic.read    (separate resource)
-  #   bit 45 = access.read       (separate resource)
-  #   bits 46-53 (values 0b10..0b10000000) = admin member ops
-  # The :member RESOURCE_OFFSETS entry uses offset=43 so value=0b1 maps to bit43,
-  # and the admin member values (0b10, 0b100, ...) map to bits 44+.
-  # BUT statistic(44) and access(45) sit in between — so we give admin member
-  # its own explicit offset: 46, and resident member: 43.
-  # validate() uses RESOURCE_OFFSETS to pick col+offset per resource.
-  # admin member resource key in admin_function is also :member, so we need
-  # a separate offset.  Solution: admin_function member uses offset 46 and
-  # resident member uses offset 43.  We encode this via the :admin_offset key.
-  ADMIN_MEMBER_OFFSET = 46
+  # member.read (resident) lives at p2[13]: value=0b1 << 13 = bit 13.
+  # Admin ops share the same base offset=13: value=0b10 << 13 = bit 14, etc.
+  # RESOURCE_OFFSETS[:member]=13 covers both — validate reads from offset 13,
+  # and admin ops with values 0b10..0b10000000 land on bits 14–20.
+  ADMIN_MEMBER_OFFSET = 13
 
   RULES = {
     general_function: {

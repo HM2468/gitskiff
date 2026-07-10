@@ -52,9 +52,11 @@ module TeamBuiltinRoles
     [ p1, p2 ]
   end
 
-  # Special helper for the :member resource because resident read (offset 43)
-  # and admin ops (offset 46) occupy different sub-positions within permissions_1.
-  def apply_member_rule(p1, resident_actions: [], admin_actions: [])
+  # Special helper for the :member resource because resident read and admin ops
+  # occupy different sub-positions within permissions_2.
+  # member.read (resident) is at RESOURCE_OFFSETS[:member] = p2[13].
+  # Admin ops start at ADMIN_MEMBER_OFFSET = p2[14].
+  def apply_member_rule(p2, resident_actions: [], admin_actions: [])
     _, resident_offset = TeamRoleRule.column_and_offset_for(:member)
     admin_offset = TeamRoleRule::ADMIN_MEMBER_OFFSET
 
@@ -70,9 +72,9 @@ module TeamBuiltinRoles
       admin_val |= admin_ruleset[action][:value] if admin_ruleset[action]
     end
 
-    p1 |= (resident_val << resident_offset)
-    p1 |= (admin_val << admin_offset)
-    p1
+    p2 |= (resident_val << resident_offset)
+    p2 |= (admin_val << admin_offset)
+    p2
   end
 
   def builtin_roles
@@ -109,7 +111,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions: [ :read, :create ],
       global_actions: [ :read, :create ])
-    p1 = apply_member_rule(p1, resident_actions: [ :read ])
+    p2 = apply_member_rule(p2, resident_actions: [ :read ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     roles << { name: 'Member', description: 'Read/write access to documents and tickets. Read-only access to all repositories.',
                ident: TeamRole::MEMBER, system_default: true, permissions_1: p1, permissions_2: p2 }
@@ -133,7 +135,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions:   [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p1 = apply_member_rule(p1, resident_actions: [ :read ])
+    p2 = apply_member_rule(p2, resident_actions: [ :read ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     roles << { name: 'Developer', description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
                ident: TeamRole::DEVELOPER, system_default: true, permissions_1: p1, permissions_2: p2 }
@@ -151,7 +153,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p1 = apply_member_rule(p1,
+    p2 = apply_member_rule(p2,
       resident_actions: [ :read ],
       admin_actions: [ :add_member, :add_other_team_member, :destroy, :setting ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
@@ -189,7 +191,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p1 = apply_member_rule(p1,
+    p2 = apply_member_rule(p2,
       resident_actions: [ :read ],
       admin_actions: [ :add_member, :add_other_team_member, :destroy, :setting, :change_role ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
