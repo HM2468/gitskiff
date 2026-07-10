@@ -22,7 +22,7 @@ module TeamRoleRule
   #   [59–60] key
   #   [61–62] ticket_category
   #
-  # permissions_2  (bits 0–18, 46 bits reserved)
+  # permissions_2  (bits 0–27, 36 bits reserved)
   #   [0–1]   automation
   #   [2–3]   label_manage
   #   [4–5]   info
@@ -32,7 +32,8 @@ module TeamRoleRule
   #   [13–14] notice
   #   [15–16] message
   #   [17]    enterprise (hide: admin flag)
-  #   [18–62] reserved
+  #   [18–27] pull_request  general user(5) + global(5)
+  #   [28–62] reserved
   # ---------------------------------------------------------------------------
 
   RESOURCE_OFFSETS = {
@@ -58,7 +59,8 @@ module TeamRoleRule
     role:              { col: :permissions_2, offset: 6  },
     notice:            { col: :permissions_2, offset: 13 },
     message:           { col: :permissions_2, offset: 15 },
-    team:              { col: :permissions_2, offset: 17 }
+    team:              { col: :permissions_2, offset: 17 },
+    pull_request:      { col: :permissions_2, offset: 18 }
   }.freeze
 
   # resident member.read lives at col1[43], admin member ops live at col1[46].
@@ -147,6 +149,27 @@ module TeamRoleRule
               update:  { value: 0b0010000000, rely: :read },
               destroy: { value: 0b0100000000, rely: :read },
               setting: { value: 0b1000000000, rely: :read }
+            }
+          }
+        },
+        pull_request: {
+          switch: 'general.read',
+          general: {
+            rules: {
+              read:   { value: 0b00001 },
+              create: { value: 0b00010 },
+              modify: { value: 0b00100, rely: :read },
+              merge:  { value: 0b01000, rely: :read },
+              close:  { value: 0b10000, rely: :read }
+            }
+          },
+          global: {
+            rules: {
+              read:   { value: 0b0000100000 },
+              create: { value: 0b0001000000 },
+              modify: { value: 0b0010000000, rely: :read },
+              merge:  { value: 0b0100000000, rely: :read },
+              close:  { value: 0b1000000000, rely: :read }
             }
           }
         }

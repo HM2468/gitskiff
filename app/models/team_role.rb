@@ -205,7 +205,7 @@ class TeamRole < ActiveRecord::Base
     end
     @team_unactive_rules += %w[setting_repo global_setting_repo]
 
-    @team_unactive_rules += %w[read_pull_request global_read_pull_request close_pull_request global_close_pull_request]
+    @team_unactive_rules += %w[read_pull_request global_read_pull_request close_pull_request global_close_pull_request merge_pull_request global_merge_pull_request]
 
     RULES[:resident_function][:resources].each do |resource, actions|
       actions[:rules].each do |action, value|
@@ -249,15 +249,10 @@ class TeamRole < ActiveRecord::Base
     end
   end
 
-  alias_method :read_pull_request?, :read_repo?
-  alias_method :create_pull_request?, :pull_repo?
-  alias_method :modify_pull_request?, :setting_repo?
-  alias_method :close_pull_request?, :setting_repo?
-
-  alias_method :global_read_pull_request?, :global_read_repo?
-  alias_method :global_create_pull_request?, :global_pull_repo?
-  alias_method :global_modify_pull_request?, :global_setting_repo?
-  alias_method :global_close_pull_request?, :global_setting_repo?
+  # merge_pull_request? has no direct bit — it maps to repo's merge_pr permission
+  # (git-level merge control), which is intentionally separate from PR workflow merge.
+  alias_method :merge_pull_request?, :merge_pr_repo?
+  alias_method :global_merge_pull_request?, :global_merge_pr_repo?
 
   def validate(resource, rule_value)
     return false if rule_value == 0

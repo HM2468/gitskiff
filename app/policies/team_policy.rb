@@ -84,22 +84,16 @@ class TeamPolicy < ApplicationPolicy
     read_rules(:read, :pull_request, visible, block)
   end
 
-  def create_pull_request!(visible = 'private')
-    team_active!
-    member_active!
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
-    return true if member_role.try(:global_create_pull_request?)
-    return false unless member_role.try(:create_pull_request?)
-    block_given? ? yield : false
+  def create_pull_request!(visible = 'private', &block)
+    write_rules(:create, :pull_request, visible, block)
   end
 
   def modify_pull_request!(visible = 'private', &block)
     write_rules(:modify, :pull_request, visible, block)
   end
 
-  # merge uses the repo's merge_pr bitmask, not pull_request's merge bitmask
   def merge_pull_request!(visible = 'private', &block)
-    write_rules(:merge_pr, :repo, visible, block)
+    write_rules(:merge, :pull_request, visible, block)
   end
 
   def close_pull_request!(visible = 'private', &block)

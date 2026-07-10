@@ -82,9 +82,10 @@ module TeamBuiltinRoles
     # contractor — read-only guest
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
-    p1, p2 = apply_rule(:ticket, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    p1, p2 = apply_rule(:repo,   p1, p2, user_actions: [ :read, :pull ])
-    p1, p2 = apply_rule(:wiki,    p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:ticket,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read, :pull ])
+    p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
+    p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     roles << { name: 'Contractor', description: 'Read-only access to repositories, documents and tickets.',
                ident: TeamRole::CONTRACTOR, system_default: true, permissions_1: p1, permissions_2: p2 }
 
@@ -101,6 +102,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
+    p1, p2 = apply_rule(:pull_request, p1, p2,
+      user_actions: [ :read, :create ],
+      global_actions: [ :read, :create ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     roles << { name: 'Member', description: 'Read/write access to documents and tickets. Read-only access to all repositories.',
@@ -119,6 +123,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
+    p1, p2 = apply_rule(:pull_request, p1, p2,
+      user_actions: [ :read, :create, :modify, :merge ],
+      global_actions: [ :read, :create, :modify, :merge ])
     p1 = apply_member_rule(p1, resident_actions: [ :read ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     roles << { name: 'Developer', description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
@@ -151,7 +158,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [ :read, :setting ])
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [ :read, :setting ])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [ :read ])
-
+    p1, p2 = apply_rule(:pull_request,  p1, p2,
+      user_actions:   [ :read, :create, :modify, :merge, :close ],
+      global_actions: [ :read, :create, :modify, :merge, :close ])
 
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [ :read, :create ])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [ :read, :create ])
@@ -187,7 +196,9 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [ :read, :setting ])
     p1, p2 = apply_rule(:info,          p1, p2, user_actions: [ :read, :setting ])
     p1, p2 = apply_rule(:role,          p1, p2, user_actions: [ :read, :setting, :export ])
-
+    p1, p2 = apply_rule(:pull_request,  p1, p2,
+      user_actions:   [ :read, :create, :modify, :merge, :close ],
+      global_actions: [ :read, :create, :modify, :merge, :close ])
 
     p1, p2 = apply_rule(:notice,        p1, p2, user_actions: [ :read, :create ])
     p1, p2 = apply_rule(:message,       p1, p2, user_actions: [ :read, :create ])
