@@ -14,7 +14,7 @@
       </div>
 
       <div data-controller="push-rules"
-           data-push-rules-url-value="<%= repo_settings_update_push_rules_path(params[:owner], params[:repo_path]) %>">
+           data-push-rules-url-value="<%= repo_settings_update_push_rules_path(params[:namespace], params[:repo_path]) %>">
 
         <%# ── Commit Message ─────────────────────────── %>
         <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden">

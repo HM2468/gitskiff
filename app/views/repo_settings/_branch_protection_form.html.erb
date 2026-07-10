@@ -1,4 +1,4 @@
-<% form_url = policy.persisted? ? repo_settings_update_branch_protection_path(params[:owner], params[:repo_path], policy.id) : repo_settings_create_branch_protection_path(params[:owner], params[:repo_path]) %>
+<% form_url = policy.persisted? ? repo_settings_update_branch_protection_path(params[:namespace], params[:repo_path], policy.id) : repo_settings_create_branch_protection_path(params[:namespace], params[:repo_path]) %>
 <% form_method = policy.persisted? ? :patch : :post %>
 
 <section class="border border-gray-200 rounded-lg bg-white">
@@ -225,7 +225,7 @@
     <div class="px-5 py-4 border-t border-gray-200 flex items-center gap-3">
       <%= ui_button t('repos.settings.branch_protection.save'), variant: :primary, type: :submit %>
       <% if policy.persisted? %>
-        <%= ui_button t('repos.settings.branch_protection.cancel'), variant: :ghost, href: repo_settings_branch_protection_path(params[:owner], params[:repo_path]) %>
+        <%= ui_button t('repos.settings.branch_protection.cancel'), variant: :ghost, href: repo_settings_branch_protection_path(params[:namespace], params[:repo_path]) %>
       <% end %>
     </div>
   <% end %>

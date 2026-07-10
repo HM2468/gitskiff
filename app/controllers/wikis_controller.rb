@@ -18,9 +18,9 @@ class WikisController < RepoResourceController
   def init
     wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_wiki
     if error
-      redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: error
+      redirect_to repo_wiki_path(params[:namespace], params[:repo_path]), alert: error
     else
-      redirect_to repo_wiki_path(params[:owner], params[:repo_path]), notice: t('wikis.init_success')
+      redirect_to repo_wiki_path(params[:namespace], params[:repo_path]), notice: t('wikis.init_success')
     end
   end
 
@@ -46,7 +46,7 @@ class WikisController < RepoResourceController
 
     wiki_node, = wiki_service.create
 
-    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_node.id),
+    redirect_to repo_wiki_page_path(params[:namespace], params[:repo_path], wiki_node.id),
                 notice: t('wikis.create_success')
   rescue Repos::Wikis::ValidationError => e
     flash.now[:alert] = e.message
@@ -72,7 +72,7 @@ class WikisController < RepoResourceController
     end
     @q = q
     render partial: 'wikis/search_results', locals: {
-      owner: params[:owner], repo_path: params[:repo_path],
+      owner: params[:namespace], repo_path: params[:repo_path],
       title_results: @title_results, content_results: @content_results, q: @q
     }
   end
@@ -101,7 +101,7 @@ class WikisController < RepoResourceController
     @rendered = result[:rendered]
     @commit   = result[:commit]
   rescue Repos::Wikis::ValidationError => e
-    redirect_to repo_wiki_history_path(params[:owner], params[:repo_path], @wiki_node.id),
+    redirect_to repo_wiki_history_path(params[:namespace], params[:repo_path], @wiki_node.id),
                 alert: e.message
   end
 
@@ -113,7 +113,7 @@ class WikisController < RepoResourceController
   def update
     wiki_node = Repos::Wikis::WikiService.new(nil, current_user, @wiki_space,
                   params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))).update
-    redirect_to repo_wiki_page_path(params[:owner], params[:repo_path], wiki_node.id),
+    redirect_to repo_wiki_page_path(params[:namespace], params[:repo_path], wiki_node.id),
                 notice: t('wikis.update_success')
   rescue Repos::Wikis::ValidationError, Repos::Wikis::ConflictError => e
     flash.now[:alert] = e.message
@@ -124,10 +124,10 @@ class WikisController < RepoResourceController
   # DELETE /:owner/:repo_path/wiki/pages/:sort_id
   def delete_page
     wiki_service.delete
-    redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+    redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                 notice: t('wikis.delete_success')
   rescue Repos::Wikis::ValidationError => e
-    redirect_to repo_wiki_path(params[:owner], params[:repo_path]), alert: e.message
+    redirect_to repo_wiki_path(params[:namespace], params[:repo_path]), alert: e.message
   end
 
   private
@@ -143,7 +143,7 @@ class WikisController < RepoResourceController
   def load_wiki_space
     @wiki_space = @repo.wiki_space
     unless @wiki_space
-      redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+      redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                   alert: t('wikis.errors.not_initialized')
     end
   end
@@ -155,14 +155,14 @@ class WikisController < RepoResourceController
                 RepoPolicy.new(current_user, @repo).write_wiki?
               end
     unless allowed
-      redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+      redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                   alert: t('wikis.errors.no_permission')
     end
   end
 
   def require_wiki_enabled!
     return if @repo.wiki_enabled?
-    redirect_to repo_wiki_path(params[:owner], params[:repo_path]),
+    redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                 alert: t('repos.feature_disabled.wiki')
   end
 end

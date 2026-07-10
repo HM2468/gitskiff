@@ -1,15 +1,15 @@
 <%# New file page %>
 
-<%= form_tag repo_create_file_path(params[:owner], params[:repo_path]),
+<%= form_tag repo_create_file_path(params[:namespace], params[:repo_path]),
              method: :post, id: "blob-new-form", data: { turbo: false } %>
 
 <%# Breadcrumb + filename input + ref selector %>
 <div class="flex items-center gap-1 text-sm mb-4 flex-wrap">
-  <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+  <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
      class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
   <span class="text-gray-400">/</span>
   <%= render 'shared/ref_selector',
-             branches_url:  repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
+             branches_url:  repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
              current_ref:   @ref,
              input_name:    'branch_name',
              tags_enabled:  false %>
@@ -70,7 +70,7 @@
     <button type="submit" form="blob-new-form" class="btn btn-md btn-primary">
       <%= t('repos.blob.commit_changes') %>
     </button>
-    <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">
+    <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>" class="btn btn-md btn-secondary">
       <%= t('repos.blob.cancel_changes') %>
     </a>
   </div>

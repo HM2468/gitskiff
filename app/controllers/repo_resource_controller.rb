@@ -14,10 +14,10 @@ class RepoResourceController < ApplicationController
   protected
 
   def load_repo
-    id = if params[:owner].present? && !params[:repo_path].to_s.include?('/')
-           "#{params[:owner]}/#{params[:repo_path]}"
+    id = if params[:namespace].present? && !params[:repo_path].to_s.include?('/')
+           "#{params[:namespace]}/#{params[:repo_path]}"
          else
-           params[:repo_path] || "#{params[:owner]}/#{params[:repo_path_segment]}"
+           params[:repo_path] || "#{params[:namespace]}/#{params[:repo_path_segment]}"
          end
     @repo = Repo.find_with_namespace(id.to_s.delete_suffix('.git'))
 

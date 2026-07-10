@@ -41,7 +41,7 @@ class DiffsController < RepoResourceController
     render json: {
       html:     render_to_string(partial: 'diffs/compare_commits_page', formats: [ :html ],
                                  locals: { commits:, commit_users_by_email: commit_users,
-                                           owner: params[:owner], repo_path: params[:repo_path] }),
+                                           namespace: params[:namespace], repo_path: params[:repo_path] }),
       has_more:,
       next_page: page + 1
     }
@@ -62,7 +62,7 @@ class DiffsController < RepoResourceController
         html: render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
                                locals: { diff_files: [ file ], from:, to:,
                                          diff_view:,
-                                         owner: params[:owner], repo_path: params[:repo_path] })
+                                         namespace: params[:namespace], repo_path: params[:repo_path] })
       }
     end
 
@@ -75,7 +75,7 @@ class DiffsController < RepoResourceController
       html:     render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
                                  locals: { diff_files: files, from:, to:,
                                            diff_view:,
-                                           owner: params[:owner], repo_path: params[:repo_path] }),
+                                           namespace: params[:namespace], repo_path: params[:repo_path] }),
       has_more:,
       next_page: page + 1
     }

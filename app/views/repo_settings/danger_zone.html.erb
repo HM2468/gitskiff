@@ -62,7 +62,7 @@
             </p>
           </div>
           <%= button_to t("repos.settings.danger.#{@repo.archived? ? 'unarchive' : 'archive'}_btn"),
-                repo_settings_update_archive_path(params[:owner], params[:repo_path]),
+                repo_settings_update_archive_path(params[:namespace], params[:repo_path]),
                 method: :patch,
                 params: { repo: { archived: !@repo.archived? } },
                 class: 'flex-shrink-0 btn btn-md btn-danger-outline' %>
@@ -93,7 +93,7 @@
         <h3 class="text-lg font-semibold text-gray-900 mb-4">
           <%= t('repos.settings.danger.visibility_modal_title') %>
         </h3>
-        <%= form_with url: repo_settings_update_visibility_path(params[:owner], params[:repo_path]),
+        <%= form_with url: repo_settings_update_visibility_path(params[:namespace], params[:repo_path]),
                       method: :patch do |f| %>
           <div class="space-y-2 mb-6">
             <% %w[public private internal].each do |v| %>
@@ -140,7 +140,7 @@
                 path: content_tag(:code, @repo.path_with_namespace,
                                   class: 'bg-gray-100 px-1 rounded font-mono text-sm')) %>
         </p>
-        <%= form_with url: repo_settings_destroy_path(params[:owner], params[:repo_path]),
+        <%= form_with url: repo_settings_destroy_path(params[:namespace], params[:repo_path]),
                       method: :delete do |f| %>
           <input type="text"
                  name="confirm_name"

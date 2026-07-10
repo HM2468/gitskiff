@@ -9,8 +9,8 @@
 
     <main class="flex-1 min-w-0"
           data-controller="readonly-files"
-          data-readonly-files-create-url-value="<%= repo_settings_create_readonly_file_path(params[:owner], params[:repo_path]) %>"
-          data-readonly-files-delete-url-prefix-value="<%= repo_settings_destroy_readonly_file_path(params[:owner], params[:repo_path], 0).sub('/0', '') %>">
+          data-readonly-files-create-url-value="<%= repo_settings_create_readonly_file_path(params[:namespace], params[:repo_path]) %>"
+          data-readonly-files-delete-url-prefix-value="<%= repo_settings_destroy_readonly_file_path(params[:namespace], params[:repo_path], 0).sub('/0', '') %>">
 
       <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
         <div>

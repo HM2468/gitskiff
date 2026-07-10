@@ -3,7 +3,7 @@
 <div class="gs-page-container pb-6" style="padding-top:0">
 
   <% content_for :code_page_actions do %>
-    <%= form_with url: repo_tags_path(params[:owner], params[:repo_path]),
+    <%= form_with url: repo_tags_path(params[:namespace], params[:repo_path]),
                   method: :get, local: true, class: 'flex items-center' do |f| %>
       <div class="search-box input-focus-within">
         <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
@@ -58,7 +58,7 @@
           <div class="flex flex-col gap-0.5">
             <% if commit %>
               <%= link_to commit.short_id,
-                    repo_commit_path(params[:owner], params[:repo_path], commit.id),
+                    repo_commit_path(params[:namespace], params[:repo_path], commit.id),
                     class: 'font-mono text-xs text-[#0969da] hover:underline w-fit' %>
               <span class="text-xs text-gray-400 whitespace-nowrap">
                 <%= time_ago_label(commit.committed_date) if commit.committed_date %>
@@ -71,7 +71,7 @@
 
             <%# Download zip %>
             <% if commit %>
-              <a href="<%= repo_tag_archive_path(params[:owner], params[:repo_path], tag.name) %>"
+              <a href="<%= repo_tag_archive_path(params[:namespace], params[:repo_path], tag.name) %>"
                  class="tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-colors">
                 <%= remix_icon(:download) %>
                 <span class="tooltip-tip"><%= t('repos.tags.action_download') %></span>
@@ -91,7 +91,7 @@
                 <dialog data-modal-target="dialog"
                         data-action="click->modal#backdropClose"
                         class="m-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-md backdrop:bg-black/40">
-                  <%= form_with url: repo_update_tag_message_path(params[:owner], params[:repo_path], tag.name),
+                  <%= form_with url: repo_update_tag_message_path(params[:namespace], params[:repo_path], tag.name),
                                 method: :patch, local: true do |f| %>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
                       <h2 class="text-base font-semibold text-gray-900">
@@ -122,7 +122,7 @@
               <% confirm_payload = { title: t('repos.tags.confirm_delete_title'),
                                      body:  t('repos.tags.confirm_delete_body',
                                               name: "<em><strong>#{ERB::Util.html_escape(tag.name)}</strong></em>") }.to_json %>
-              <%= button_to repo_delete_tag_path(params[:owner], params[:repo_path], tag.name),
+              <%= button_to repo_delete_tag_path(params[:namespace], params[:repo_path], tag.name),
                     method: :delete,
                     form: { data: { turbo_confirm: confirm_payload } },
                     class: 'tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors bg-transparent border-0 cursor-pointer' do %>

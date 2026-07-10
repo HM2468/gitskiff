@@ -15,7 +15,7 @@
       </h2>
 
       <%= form_with model: @repo,
-                    url: repo_settings_update_basic_path(params[:owner], params[:repo_path]),
+                    url: repo_settings_update_basic_path(params[:namespace], params[:repo_path]),
                     method: :patch do |f| %>
 
         <%# Repository name %>

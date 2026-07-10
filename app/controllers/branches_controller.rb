@@ -94,10 +94,10 @@ class BranchesController < RepoResourceController
     result = Repos::Branches::CreateService.new(@repo, current_user, branch_name:, ref: source_ref).call
 
     if result.success?
-      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+      redirect_to repo_branches_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.branches.create_success', name: branch_name)
     else
-      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+      redirect_to repo_branches_path(params[:namespace], params[:repo_path]),
                   alert: result.message
     end
   end
@@ -109,10 +109,10 @@ class BranchesController < RepoResourceController
     result = Repos::Branches::DeleteService.new(@repo, current_user, branch_name:).call
 
     if result.success?
-      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+      redirect_to repo_branches_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.branches.delete_success', name: branch_name)
     else
-      redirect_to repo_branches_path(params[:owner], params[:repo_path]),
+      redirect_to repo_branches_path(params[:namespace], params[:repo_path]),
                   alert: result.message
     end
   end

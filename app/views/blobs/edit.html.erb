@@ -1,7 +1,7 @@
 <%# Blob (file) edit page %>
 <% content_for :full_width_main, "1" %>
 
-<%= form_tag repo_blob_update_path(params[:owner], params[:repo_path], @blob[:blob_id],
+<%= form_tag repo_blob_update_path(params[:namespace], params[:repo_path], @blob[:blob_id],
                                    ref: @blob[:ref], path: @blob[:path]),
              method: :patch, id: "blob-edit-form", data: { turbo: false } %>
 
@@ -12,14 +12,14 @@
 
     <%# Breadcrumb %>
     <div class="flex items-center gap-1 text-sm flex-1 min-w-0 flex-wrap">
-      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+      <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
          class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
         <span class="text-gray-400">/</span>
         <% if idx < path_parts.length - 1 %>
           <% partial_path = path_parts[0..idx].join('/') %>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
              class="text-[#0969da] hover:underline"><%= part %></a>
         <% else %>
           <span class="font-semibold text-gray-900 inline-flex items-center gap-1.5">
@@ -36,7 +36,7 @@
 
     <%# Action buttons %>
     <div class="flex items-center gap-2 flex-shrink-0">
-      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+      <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
          class="btn btn-md btn-secondary">
         <%= t('repos.blob.cancel_changes') %>
       </a>
@@ -55,7 +55,7 @@
          data-controller="code-editor"
          data-code-editor-language-value="<%= @blob[:language].to_s %>"
          data-code-editor-filename-value="<%= @blob[:name] %>"
-         data-code-editor-preview-url-value="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/preview">
+         data-code-editor-preview-url-value="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/preview">
 
       <%# Hidden fields + textarea inside the controller element so targets are found %>
       <input type="hidden" name="file_path"       value="<%= @blob[:path] %>" form="blob-edit-form">

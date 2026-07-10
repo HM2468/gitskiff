@@ -4,11 +4,11 @@
 
 <div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
      data-controller="repo-sidebar"
-     data-repo-sidebar-owner-value="<%= params[:owner] %>"
+     data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @blob[:ref] %>"
-     data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:owner], params[:repo_path], @blob[:ref]) %>"
-     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:owner], params[:repo_path]) %>"
+     data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @blob[:ref]) %>"
+     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
      data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
 
   <%# Left file tree panel (async expanded via JS, same structure as show page) %>
@@ -60,14 +60,14 @@
 
     <%# Breadcrumb navigation %>
     <div class="flex items-center gap-1 px-6 py-3 bg-white text-sm flex-wrap">
-      <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>"
+      <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
          class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
         <span class="text-gray-400">/</span>
         <% if idx < path_parts.length - 1 %>
           <% partial_path = path_parts[0..idx].join('/') %>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
              class="text-[#0969da] hover:underline"><%= part %></a>
         <% else %>
           <span class="font-semibold text-gray-900"><%= part %></span>
@@ -87,7 +87,7 @@
           <% end %>
           <span class="font-semibold text-gray-900"><%= commit[:author][:name] %></span>
           <span class="truncate flex-1 text-gray-600"><%= commit[:title] %></span>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= commit[:id] %>"
              class="font-mono text-[#0969da] hover:underline flex-shrink-0"><%= commit[:short_id] %></a>
           <span class="text-gray-400 flex-shrink-0 whitespace-nowrap"><%= time_ago_label(commit[:authored_date]) if commit[:authored_date] %></span>
         <% end %>
@@ -95,7 +95,7 @@
         <div class="ml-auto flex items-center gap-1.5 flex-shrink-0">
           <span class="text-gray-500 mr-1"><%= number_to_human_size(@blob[:size]) %></span>
 
-          <% raw_url = "/#{params[:owner]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
+          <% raw_url = "/#{params[:namespace]}/#{params[:repo_path]}/raw/#{@blob[:blob_id]}" %>
 
           <%= render 'shared/clipboard_btn',
                 url:         raw_url,
@@ -108,7 +108,7 @@
             <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
           </a>
 
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
              class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
             <%= remix_icon(:edit, extra_class: 'text-base') %>
             <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
@@ -130,7 +130,7 @@
             <%= remix_icon(:file_warning, extra_class: 'text-2xl mb-2 block text-gray-400') %>
             <%= t('repos.blob.file_too_large', size: number_to_human_size(@blob[:size])) %>
             <div class="mt-3">
-              <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
+              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
                  class="text-[#0969da] hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
             </div>
           </div>
@@ -153,7 +153,7 @@
             <%= remix_icon(:file_binary, extra_class: 'text-2xl mb-2 block text-gray-400') %>
             <%= t('repos.blob.binary_file') %>
             <div class="mt-3">
-              <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
+              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
                  class="text-[#0969da] hover:underline"><%= t('repos.blob.binary_download') %></a>
             </div>
           </div>

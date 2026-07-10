@@ -117,7 +117,7 @@ class RepoPullRequestsController < RepoResourceController
   def require_pr_enabled!
     return if @repo.pr_enabled?
     respond_to do |format|
-      format.html { redirect_to repo_pull_requests_path(params[:owner], params[:repo_path]), alert: t('repos.feature_disabled.pull_requests') }
+      format.html { redirect_to repo_pull_requests_path(params[:namespace], params[:repo_path]), alert: t('repos.feature_disabled.pull_requests') }
       format.json { render json: { error: t('repos.feature_disabled.pull_requests') }, status: :forbidden }
     end
   end

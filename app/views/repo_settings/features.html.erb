@@ -15,7 +15,7 @@
 
       <div class="space-y-4"
            data-controller="feature-toggle"
-           data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:owner], params[:repo_path]) %>">
+           data-feature-toggle-url-value="<%= repo_settings_update_features_path(params[:namespace], params[:repo_path]) %>">
 
         <% [
           { field: :fork_enabled,         label: t('repos.settings.features.fork'),             hint: t('repos.settings.features.fork_hint') },

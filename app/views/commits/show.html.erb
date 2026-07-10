@@ -57,7 +57,7 @@
     <div class="flex items-center gap-1 flex-wrap">
       <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
       <% @commit_branches.each do |branch| %>
-        <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
+        <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
            class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
           <%= branch %>
         </a>
@@ -112,13 +112,13 @@
         <% if parent_ids.size > 1 %>
           <span class="text-gray-500"><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
           <% parent_ids.each_with_index do |pid, i| %>
-            <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= pid %>"
+            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= pid %>"
                class="commit-sha-chip"><%= pid[0..6] %></a>
             <%= ' + '.html_safe if i < parent_ids.size - 1 %>
           <% end %>
         <% elsif parent_ids.size == 1 %>
           <span class="text-gray-500"><%= t('repos.commits.show.parent') %></span>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
              class="commit-sha-chip"><%= parent_ids.first[0..6] %></a>
         <% end %>
         <span class="text-gray-500"><%= t('repos.commits.show.commit') %></span>
@@ -183,7 +183,7 @@
         <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
         <div class="diff-file-block" id="<%= file_anchor %>"
              data-controller="diff-file"
-             data-diff-file-content-url-value="<%= repo_diff_file_content_path(params[:owner], params[:repo_path], sha: @commit.sha, path: diff_file.file_path) %>"
+             data-diff-file-content-url-value="<%= repo_diff_file_content_path(params[:namespace], params[:repo_path], sha: @commit.sha, path: diff_file.file_path) %>"
              data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
              data-diff-file-i18n-collapse-value="<%= t('repos.commits.show.collapse_all') %>"
              data-diff-file-i18n-expand-file-value="<%= t('repos.commits.show.expand_file') %>"

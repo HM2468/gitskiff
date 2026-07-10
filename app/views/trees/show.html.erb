@@ -4,11 +4,11 @@
 
 <div class="flex h-full" style="min-height: calc(100vh - 56px - 45px);"
      data-controller="repo-sidebar"
-     data-repo-sidebar-owner-value="<%= params[:owner] %>"
+     data-repo-sidebar-owner-value="<%= params[:namespace] %>"
      data-repo-sidebar-repo-value="<%= params[:repo_path] %>"
      data-repo-sidebar-ref-value="<%= @tree[:ref] %>"
-     data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:owner], params[:repo_path], @tree[:ref]) %>"
-     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:owner], params[:repo_path]) %>"
+     data-repo-sidebar-logs-base-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], @tree[:ref]) %>"
+     data-repo-sidebar-files-search-url-value="<%= repo_files_search_path(params[:namespace], params[:repo_path]) %>"
      data-repo-sidebar-i18n-no-files-value="<%= t('repos.show.go_to_file_no_results') %>">
 
   <%# ══════════════════════════════════════════════════════════
@@ -67,7 +67,7 @@
         <% end %>
         <%# Root directory file list %>
         <% @tree.dig(:tree, :files)&.each do |file| %>
-          <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
              data-blob-id="<%= file[:blob_id] %>"
              class="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 rounded-sm mx-1 cursor-pointer">
             <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
@@ -89,43 +89,43 @@
 
       <%# Branch / tag switcher %>
       <%= render 'shared/ref_selector',
-            branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-            tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+            branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+            tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
             current_ref:    @tree[:ref],
             default_branch: @summary[:default_branch],
             title:          t('repos.show.branch_switcher.switch_title') %>
 
       <div class="flex items-center gap-4 text-sm">
-        <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@tree[:ref]}...#{@tree[:ref]}"),
+        <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@tree[:ref]}...#{@tree[:ref]}"),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:compare, extra_class: 'text-gray-500') %>
           <span class="text-gray-500"><%= t('repos.show.compare') %></span>
         <% end %>
-        <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @tree[:ref]),
+        <%= link_to repo_commits_path(params[:namespace], params[:repo_path], ref: @tree[:ref]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:commit, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:commits_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.commits') %></span>
         <% end %>
-        <%= link_to repo_branches_path(params[:owner], params[:repo_path]),
+        <%= link_to repo_branches_path(params[:namespace], params[:repo_path]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:branch, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:branches_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.branches') %></span>
         <% end %>
-        <%= link_to repo_tags_path(params[:owner], params[:repo_path]),
+        <%= link_to repo_tags_path(params[:namespace], params[:repo_path]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:tag, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:tags_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.tags') %></span>
         <% end %>
-        <%= link_to repo_releases_path(params[:owner], params[:repo_path]),
+        <%= link_to repo_releases_path(params[:namespace], params[:repo_path]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:release, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:releases_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.releases') %></span>
         <% end %>
-        <%= link_to repo_contributors_path(params[:owner], params[:repo_path], ref: @tree[:ref]),
+        <%= link_to repo_contributors_path(params[:namespace], params[:repo_path], ref: @tree[:ref]),
               class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
           <%= remix_icon(:people, extra_class: 'text-gray-500') %>
           <strong><%= @summary[:contributors_count] %></strong>
@@ -144,11 +144,11 @@
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-500') %>
             </button>
             <div data-dropdown-target="menu" class="hidden absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg z-50 py-1">
-              <%= link_to repo_new_file_path(params[:owner], params[:repo_path]),
+              <%= link_to repo_new_file_path(params[:namespace], params[:repo_path]),
                           class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
                 <%= remix_icon(:add) %><%= t('repos.show.new_file') %>
               <% end %>
-              <%= link_to repo_upload_files_path(params[:owner], params[:repo_path]),
+              <%= link_to repo_upload_files_path(params[:namespace], params[:repo_path]),
                           class: "flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" do %>
                 <%= remix_icon(:upload) %><%= t('repos.show.upload_file') %>
               <% end %>
@@ -209,7 +209,7 @@
         <%# File list table %>
         <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
              data-controller="file-tree"
-             data-file-tree-url-value="<%= repo_logs_tree_path(params[:owner], params[:repo_path], params[:ref_and_path] || @tree[:ref]) %>">
+             data-file-tree-url-value="<%= repo_logs_tree_path(params[:namespace], params[:repo_path], params[:ref_and_path] || @tree[:ref]) %>">
 
           <%# Latest commit summary row %>
           <% if (rc = @tree[:recent_commit]) %>
@@ -225,7 +225,7 @@
               </a>
               <span class="text-gray-600 truncate"><%= rc[:title] %></span>
               <div class="flex items-center gap-3 justify-end text-gray-500">
-                <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
+                <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
                    class="font-mono text-[#0969da] hover:underline"><%= rc[:short_id] %></a>
                 <span class="whitespace-nowrap"><%= time_ago_label(rc[:authored_date]) if rc[:authored_date] %></span>
               </div>
@@ -237,7 +237,7 @@
             <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
               <span class="text-gray-400"><%= remix_icon(:folder) %></span>
-              <%= link_to '..', repo_tree_path(params[:owner], params[:repo_path],
+              <%= link_to '..', repo_tree_path(params[:namespace], params[:repo_path],
                     "#{@tree[:ref]}#{@tree[:up_dir_path].present? ? '/' + @tree[:up_dir_path] : ''}"),
                     class: "text-[#0969da] hover:underline" %>
               <span></span><span></span>
@@ -264,7 +264,7 @@
                  style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
                  data-path="<%= file[:raw_path] %>">
               <span class="text-gray-400"><%= remix_icon(:file) %></span>
-              <a href="/<%= params[:owner] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
+              <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= file[:blob_id] %>?ref=<%= ERB::Util.url_encode(@tree[:ref]) %>&path=<%= ERB::Util.url_encode(file[:raw_path]) %>"
                  class="text-[#0969da] hover:underline text-xs truncate"><%= file[:name] %></a>
               <span class="text-gray-500 text-xs logs-tree-commit truncate"></span>
               <span class="text-gray-400 text-xs logs-tree-time text-right whitespace-nowrap"></span>

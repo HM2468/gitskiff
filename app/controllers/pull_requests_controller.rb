@@ -24,9 +24,9 @@ class PullRequestsController < ApplicationController
   # ── Repo context setup ──────────────────────────────────────────────────────
 
   def maybe_use_repo_context
-    return unless params[:owner].present? && params[:repo_path].present?
+    return unless params[:namespace].present? && params[:repo_path].present?
 
-    id = "#{params[:owner]}/#{params[:repo_path]}"
+    id = "#{params[:namespace]}/#{params[:repo_path]}"
     @repo = Repo.find_with_namespace(id.to_s.delete_suffix('.git'))
 
     unless @repo

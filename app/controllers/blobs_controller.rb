@@ -64,7 +64,7 @@ class BlobsController < RepoResourceController
         attach_files.pluck(:id),
         attach_files.pluck(:remote_file_name).compact
       )
-      redirect_to repo_path(params[:owner], params[:repo_path]),
+      redirect_to repo_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.blob.upload_success', count: actions.size)
     else
       @ref = params[:branch_name].presence || @repo.default_branch
@@ -83,7 +83,7 @@ class BlobsController < RepoResourceController
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, create_params[:file_path])&.id || commit_sha
-      redirect_to repo_blob_path(params[:owner], params[:repo_path], blob_sha,
+      redirect_to repo_blob_path(params[:namespace], params[:repo_path], blob_sha,
                                  ref: create_params[:branch_name], path: create_params[:file_path]),
                   notice: t('repos.blob.create_success')
     else
@@ -123,7 +123,7 @@ class BlobsController < RepoResourceController
     end
 
     unless result.payload[:file_type] == 'text'
-      redirect_to repo_blob_path(params[:owner], params[:repo_path], @blob_id,
+      redirect_to repo_blob_path(params[:namespace], params[:repo_path], @blob_id,
                                  ref: @blob_ref, path: @blob_path),
                   alert: t('repos.blob.edit_not_supported')
       return
@@ -146,11 +146,11 @@ class BlobsController < RepoResourceController
     if result[:status] == :success
       commit_sha = result[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
-      redirect_to repo_blob_path(params[:owner], params[:repo_path], blob_sha,
+      redirect_to repo_blob_path(params[:namespace], params[:repo_path], blob_sha,
                                  ref: update_params[:branch_name], path: update_params[:file_path]),
                   notice: t('repos.blob.update_success')
     else
-      redirect_to repo_blob_edit_path(params[:owner], params[:repo_path], @blob_id,
+      redirect_to repo_blob_edit_path(params[:namespace], params[:repo_path], @blob_id,
                                       ref: @blob_ref, path: @blob_path),
                   alert: result[:message]
     end

@@ -28,10 +28,10 @@ class TagsController < RepoResourceController
     result = Repos::Tags::CreateService.new(@repo, current_user).call(tag_name:, target:, message:)
 
     if result[:status] == :success
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.tags.create_success', name: tag_name)
     else
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   alert: result[:message]
     end
   end
@@ -42,10 +42,10 @@ class TagsController < RepoResourceController
     result   = Repos::Tags::DestroyService.new(@repo, current_user).call(tag_name:)
 
     if result[:status] == :success
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.tags.delete_success', name: tag_name)
     else
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   alert: result[:message]
     end
   end
@@ -56,21 +56,21 @@ class TagsController < RepoResourceController
     message  = params[:message].to_s.strip
 
     tag = @repo.repository.find_tag(tag_name)
-    return redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+    return redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                         alert: t('repos.tags.not_found') unless tag
 
     commit = tag.dereferenced_target
-    return redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+    return redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                         alert: t('repos.tags.not_found') unless commit
 
     @repo.repository.rm_tag(tag_name, current_user)
     new_tag = @repo.repository.add_tag(tag_name, current_user, commit.id, message.presence)
 
     if new_tag
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.tags.update_success', name: tag_name)
     else
-      redirect_to repo_tags_path(params[:owner], params[:repo_path]),
+      redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   alert: t('repos.tags.update_failed')
     end
   end

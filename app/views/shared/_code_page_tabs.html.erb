@@ -7,37 +7,37 @@
     <% contributors_active = controller_name == 'contributors' %>
     <% compare_active      = controller_name == 'diffs' %>
 
-    <%= link_to repo_compare_path(params[:owner], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
+    <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{compare_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:compare, extra_class: compare_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.compare') %></span>
     <% end %>
 
-    <%= link_to repo_commits_path(params[:owner], params[:repo_path], ref: @repo.default_branch),
+    <%= link_to repo_commits_path(params[:namespace], params[:repo_path], ref: @repo.default_branch),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{commits_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:commit, extra_class: commits_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.commits') %></span>
     <% end %>
 
-    <%= link_to repo_branches_path(params[:owner], params[:repo_path]),
+    <%= link_to repo_branches_path(params[:namespace], params[:repo_path]),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{branches_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:branch, extra_class: branches_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.branches') %></span>
     <% end %>
 
-    <%= link_to repo_tags_path(params[:owner], params[:repo_path]),
+    <%= link_to repo_tags_path(params[:namespace], params[:repo_path]),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{tags_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:tag, extra_class: tags_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.tags') %></span>
     <% end %>
 
-    <%= link_to repo_releases_path(params[:owner], params[:repo_path]),
+    <%= link_to repo_releases_path(params[:namespace], params[:repo_path]),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{releases_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:release, extra_class: releases_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.releases') %></span>
     <% end %>
 
-    <%= link_to repo_contributors_path(params[:owner], params[:repo_path], ref: @repo.default_branch),
+    <%= link_to repo_contributors_path(params[:namespace], params[:repo_path], ref: @repo.default_branch),
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{contributors_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:people, extra_class: contributors_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.contributors') %></span>

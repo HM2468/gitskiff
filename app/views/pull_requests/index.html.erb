@@ -1,7 +1,7 @@
 <% content_for :title, t('repos.pull_requests.index.title') %>
 
 <%# base_path is used for all filter/state links on this page %>
-<% base_path = @repo ? repo_pull_requests_path(params[:owner], params[:repo_path]) : dashboard_pull_requests_path %>
+<% base_path = @repo ? repo_pull_requests_path(params[:namespace], params[:repo_path]) : dashboard_pull_requests_path %>
 
 <div class="<%= @repo ? 'gs-page-container py-6' : 'gs-page-container py-6' %>">
 
@@ -38,7 +38,7 @@
     <% if @repo %>
       <% if @repo.pr_enabled? %>
         <%= link_to t('repos.pull_requests.index.new_pull_request'),
-              repo_new_pull_request_path(params[:owner], params[:repo_path]),
+              repo_new_pull_request_path(params[:namespace], params[:repo_path]),
               class: 'btn btn-primary btn-md rounded-md' %>
       <% else %>
         <span class="btn btn-primary btn-md rounded-md opacity-50 cursor-not-allowed"

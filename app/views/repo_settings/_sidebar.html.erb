@@ -4,7 +4,7 @@
 
     <%# Basic %>
     <li>
-      <%= link_to repo_settings_basic_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_basic_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:basic) do %>
         <%= remix_icon(:settings, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.basic') %>
@@ -13,7 +13,7 @@
 
     <%# Features %>
     <li>
-      <%= link_to repo_settings_features_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_features_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:features) do %>
         <%= remix_icon(:feature, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.features') %>
@@ -22,7 +22,7 @@
 
     <%# Danger Zone %>
     <li>
-      <%= link_to repo_settings_danger_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_danger_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:danger) do %>
         <%= remix_icon(:error_warning, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.danger_zone') %>
@@ -37,7 +37,7 @@
 
     <%# Push Rules %>
     <li>
-      <%= link_to repo_settings_push_rules_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_push_rules_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:rules) do %>
         <%= svg_icon(:repo_push) %>
         <%= t('repos.settings.nav.rules') %>
@@ -46,7 +46,7 @@
 
     <%# Branch Protection %>
     <li>
-      <%= link_to repo_settings_branch_protection_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:branch_protection) do %>
         <%= remix_icon(:branch, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.branches') %>
@@ -55,7 +55,7 @@
 
     <%# Readonly Files %>
     <li>
-      <%= link_to repo_settings_readonly_files_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_readonly_files_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:readonly_files) do %>
         <%= remix_icon(:lock, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.readonly_files') %>
@@ -70,7 +70,7 @@
 
     <%# Deploy Keys %>
     <li>
-      <%= link_to repo_settings_deploy_keys_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_deploy_keys_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:deploy_keys) do %>
         <%= remix_icon(:key, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.deploy_keys') %>
@@ -79,7 +79,7 @@
 
     <%# Web Hooks %>
     <li>
-      <%= link_to repo_settings_web_hooks_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:web_hooks) do %>
         <%= remix_icon(:webhook, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.web_hooks') %>

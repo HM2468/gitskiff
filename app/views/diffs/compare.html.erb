@@ -2,12 +2,12 @@
 <% content_for :title, "#{@from}...#{@to} · #{@repo.name_with_namespace}" %>
 <% content_for :full_width_main, "1" %>
 
-<% compare_base = "/#{params[:owner]}/#{params[:repo_path]}/compare/" %>
+<% compare_base = "/#{params[:namespace]}/#{params[:repo_path]}/compare/" %>
 
 <% content_for :code_page_actions do %>
   <%= render 'shared/ref_selector',
-        branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-        tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+        branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+        tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
         current_ref:    @from,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_base'),
@@ -21,8 +21,8 @@
   <% end %>
 
   <%= render 'shared/ref_selector',
-        branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-        tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+        branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+        tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
         current_ref:    @to,
         default_branch: @repo.default_branch,
         title:          t('repos.compare.pick_compare'),
@@ -114,7 +114,7 @@
 
   <% else %>
     <%# ── Two-column layout ── %>
-    <% diffs_url = repo_compare_diffs_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
+    <% diffs_url = repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
     <div class="flex gap-4 items-start"
          data-controller="compare-nav"
          data-compare-nav-diffs-url-value="<%= diffs_url %>">
@@ -129,7 +129,7 @@
            data-diff-view-target="fileTree">
 
         <%# Commits panel — infinite scroll %>
-        <% commits_url = repo_compare_commits_path(params[:owner], params[:repo_path], from: @from, to: @to, straight: @straight) %>
+        <% commits_url = repo_compare_commits_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight) %>
         <div id="compare-panel-commits"
              class="overflow-y-auto flex-1"
              data-controller="compare-loader"
@@ -142,7 +142,7 @@
               <%= render 'diffs/compare_commits_page',
                          commits: @commits,
                          commit_users_by_email: @commit_users_by_email,
-                         owner: params[:owner],
+                         owner: params[:namespace],
                          repo_path: params[:repo_path] %>
             </div>
             <% if @more_commits %>
@@ -211,7 +211,7 @@
                        diff_files: @diff_files,
                        from: @from, to: @to,
                        diff_view: @diff_view,
-                       owner: params[:owner],
+                       owner: params[:namespace],
                        repo_path: params[:repo_path] %>
           </div>
 

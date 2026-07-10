@@ -6,14 +6,14 @@
      open_prs_by_branch:   @open_prs_by_branch,
      branch_users_by_email: @branch_users_by_email,
      diverge_by_branch:    @diverge_by_branch,
-     owner:                params[:owner],
+     owner:                params[:namespace],
      repo_path:            params[:repo_path]
    } %>
 
 <div class="gs-page-container pb-6" style="padding-top:0">
 
   <% content_for :code_page_actions do %>
-    <%= form_with url: repo_branches_path(params[:owner], params[:repo_path]),
+    <%= form_with url: repo_branches_path(params[:namespace], params[:repo_path]),
                   method: :get, local: true,
                   data: { controller: 'branches-search' } do |f| %>
       <%= f.hidden_field :tab, value: (@search.present? ? 'all' : @tab),
@@ -40,7 +40,7 @@
   <%# Tab bar %>
   <div class="flex items-center mb-4 gap-1 flex-wrap">
     <% [['overview', nil], ['yours', @counts[:yours]], ['active', @counts[:active]], ['stale', @counts[:stale]], ['all', @counts[:all]]].each do |tab_key, count| %>
-      <%= link_to repo_branches_path(params[:owner], params[:repo_path], tab: tab_key, q: @search),
+      <%= link_to repo_branches_path(params[:namespace], params[:repo_path], tab: tab_key, q: @search),
             class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'border border-gray-400 text-gray-600 bg-white hover:bg-gray-50'}" do %>
         <%= t("repos.branches.tabs.#{tab_key}") %>
         <% if count %>

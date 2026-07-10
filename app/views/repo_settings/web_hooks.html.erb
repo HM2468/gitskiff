@@ -29,7 +29,7 @@
           <%= editing ? t('repos.settings.web_hooks.edit') : t('repos.settings.web_hooks.add') %>
         </h3>
 
-        <%= form_with url: editing ? repo_settings_update_web_hook_path(params[:owner], params[:repo_path], @web_hook) : repo_settings_create_web_hook_path(params[:owner], params[:repo_path]),
+        <%= form_with url: editing ? repo_settings_update_web_hook_path(params[:namespace], params[:repo_path], @web_hook) : repo_settings_create_web_hook_path(params[:namespace], params[:repo_path]),
                       method: editing ? :patch : :post,
                       data: { turbo: false } do |f| %>
 
@@ -103,7 +103,7 @@
           <div class="flex items-center gap-3">
             <button type="submit" class="btn btn-primary btn-sm px-5"><%= t('repos.settings.web_hooks.save') %></button>
             <% if editing %>
-              <%= link_to t('common.cancel'), repo_settings_web_hooks_path(params[:owner], params[:repo_path]),
+              <%= link_to t('common.cancel'), repo_settings_web_hooks_path(params[:namespace], params[:repo_path]),
                     class: 'btn btn-secondary btn-sm px-4' %>
             <% else %>
               <button type="button" onclick="document.getElementById('wh-form').classList.add('hidden')"
@@ -153,16 +153,16 @@
                   <button type="button"
                           class="text-xs text-gray-500 hover:text-sky-600 border border-gray-200 rounded px-2 py-1 transition-colors"
                           data-hook-id="<%= hook.id %>"
-                          data-test-url="<%= repo_settings_test_web_hook_path(params[:owner], params[:repo_path], hook) %>"
+                          data-test-url="<%= repo_settings_test_web_hook_path(params[:namespace], params[:repo_path], hook) %>"
                           onclick="testHook(this)">
                     <%= t('repos.settings.web_hooks.test') %>
                   </button>
                   <%= link_to remix_icon(:edit),
-                        repo_settings_edit_web_hook_path(params[:owner], params[:repo_path], hook),
+                        repo_settings_edit_web_hook_path(params[:namespace], params[:repo_path], hook),
                         class: 'text-gray-400 hover:text-sky-600 p-1 transition-colors',
                         title: t('repos.settings.web_hooks.edit') %>
                   <%= button_to remix_icon(:delete),
-                        repo_settings_destroy_web_hook_path(params[:owner], params[:repo_path], hook),
+                        repo_settings_destroy_web_hook_path(params[:namespace], params[:repo_path], hook),
                         method: :delete,
                         class: 'text-gray-400 hover:text-red-500 p-1 transition-colors bg-transparent border-0 cursor-pointer',
                         title: t('repos.settings.web_hooks.delete_success'),

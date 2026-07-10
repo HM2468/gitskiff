@@ -27,7 +27,7 @@ class ReleasesController < RepoResourceController
     }).call
 
     if result[:status] == :success
-      redirect_to repo_releases_path(params[:owner], params[:repo_path]),
+      redirect_to repo_releases_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.releases.create_success', name: result[:release].title)
     else
       @release = Release.new(release_params)
@@ -54,7 +54,7 @@ class ReleasesController < RepoResourceController
     }).call
 
     if result[:status] == :success
-      redirect_to repo_releases_path(params[:owner], params[:repo_path]),
+      redirect_to repo_releases_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.releases.update_success', name: result[:release].title)
     else
       flash.now[:alert] = result[:message]
@@ -65,7 +65,7 @@ class ReleasesController < RepoResourceController
   # DELETE /:owner/:repo_path/releases/:id
   def destroy
     @release.destroy!
-    redirect_to repo_releases_path(params[:owner], params[:repo_path]),
+    redirect_to repo_releases_path(params[:namespace], params[:repo_path]),
                 notice: t('repos.releases.delete_success', name: @release.title)
   end
 

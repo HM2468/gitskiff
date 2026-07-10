@@ -5,7 +5,7 @@
   <% if @wiki_space&.can?(:write, current_user) %>
     <div class="mb-4">
       <% if @repo.wiki_enabled? %>
-        <%= link_to repo_wiki_new_path(params[:owner], params[:repo_path]),
+        <%= link_to repo_wiki_new_path(params[:namespace], params[:repo_path]),
               class: 'btn btn-primary btn-sm w-full justify-center' do %>
           <%= t('wikis.sidebar.new_page') %>
         <% end %>
@@ -23,7 +23,7 @@
     <% wiki_nodes = @wiki_space.wiki_nodes.node_file.where(parent_id: 0).order(:sort_order).limit(20) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden"
          data-controller="wiki-search"
-         data-wiki-search-url-value="<%= repo_wiki_search_path(params[:owner], params[:repo_path]) %>">
+         data-wiki-search-url-value="<%= repo_wiki_search_path(params[:namespace], params[:repo_path]) %>">
 
       <%# Header %>
       <div class="px-3 py-2 bg-[#f6f8fa] border-b border-gray-200 flex items-center justify-between">
@@ -55,7 +55,7 @@
             <% wiki_nodes.each do |node| %>
               <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
                 <%= link_to node.name,
-                      repo_wiki_page_path(params[:owner], params[:repo_path], node.id),
+                      repo_wiki_page_path(params[:namespace], params[:repo_path], node.id),
                       class: "block px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50 truncate
                               #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'font-semibold bg-gray-50' : ''}" %>
               </li>
@@ -75,7 +75,7 @@
             <% wiki_nodes.each do |node| %>
               <li data-wiki-search-target="item" data-name="<%= node.name.downcase %>">
                 <%= link_to node.name,
-                      repo_wiki_page_path(params[:owner], params[:repo_path], node.id),
+                      repo_wiki_page_path(params[:namespace], params[:repo_path], node.id),
                       class: "block px-3 py-2 text-sm text-[#0969da] hover:bg-gray-50 truncate
                               #{defined?(@wiki_node) && @wiki_node&.id == node.id ? 'font-semibold bg-gray-50' : ''}" %>
               </li>

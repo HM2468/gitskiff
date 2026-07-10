@@ -10,7 +10,7 @@
           data-action="click->modal#backdropClose"
           class="mx-auto mt-24 mb-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
 
-    <%= form_with url: repo_create_tag_path(params[:owner], params[:repo_path]),
+    <%= form_with url: repo_create_tag_path(params[:namespace], params[:repo_path]),
                   method: :post, local: true do |f| %>
 
       <%# Header %>
@@ -59,8 +59,8 @@
                     title: t('repos.tags.form.target_hint')) %>
             </label>
             <%= render 'shared/ref_selector',
-                  branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-                  tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                  branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+                  tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
                   current_ref:    @repo.default_branch,
                   default_branch: @repo.default_branch,
                   title:          t('repos.tags.form.target_hint'),

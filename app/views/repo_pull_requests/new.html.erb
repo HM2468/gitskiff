@@ -2,7 +2,7 @@
 
 <div class="px-6 pt-4 pb-10 max-w-5xl"
      data-controller="pr-draft"
-     data-pr-draft-url-value="<%= repo_pull_request_draft_path(params[:owner], params[:repo_path]) %>"
+     data-pr-draft-url-value="<%= repo_pull_request_draft_path(params[:namespace], params[:repo_path]) %>"
      data-pr-draft-base-branch-value="<%= @base_branch %>"
      data-pr-draft-compare-branch-value="<%= @compare_branch %>">
 
@@ -18,13 +18,13 @@
   </div>
 
   <%= form_with model: @pull_request,
-                url: repo_create_pull_request_path(params[:owner], params[:repo_path]),
+                url: repo_create_pull_request_path(params[:namespace], params[:repo_path]),
                 method: :post, local: true, class: "space-y-5",
                 data: { pr_draft_target: "form" } do |f| %>
 
     <%# Branch selectors row %>
-    <% branches_url = repo_refs_path(params[:owner], params[:repo_path], type: 'branches') %>
-    <% new_pr_url   = repo_new_pull_request_path(params[:owner], params[:repo_path]) %>
+    <% branches_url = repo_refs_path(params[:namespace], params[:repo_path], type: 'branches') %>
+    <% new_pr_url   = repo_new_pull_request_path(params[:namespace], params[:repo_path]) %>
     <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-2"
          data-controller="pr-branch-selector"
          data-pr-branch-selector-url-value="<%= new_pr_url %>">
@@ -102,7 +102,7 @@
       <%# Compare stats %>
       <div class="flex items-center gap-3 text-sm">
         <% if @commit_count %>
-          <% compare_base = repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
+          <% compare_base = repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}") %>
           <%= link_to "#{compare_base}#tab=commits",
                       class: "tooltip-wrap inline-flex items-center gap-1.5 px-2 py-1 rounded text-[#0969da] bg-blue-50 hover:bg-blue-100 font-medium transition-colors" do %>
             <%= remix_icon(:commit, extra_class: 'text-sm flex-shrink-0') %>
@@ -122,7 +122,7 @@
       <%# Buttons %>
       <div class="flex items-center gap-3">
         <%= link_to t('repos.pull_requests.new.cancel'),
-                    repo_compare_path(params[:owner], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
+                    repo_compare_path(params[:namespace], params[:repo_path], "#{@compare_branch}...#{@base_branch}"),
                     class: "btn btn-md btn-secondary" %>
         <%= f.submit t('repos.pull_requests.new.submit'),
               disabled: !@pull_request.can_be_created,

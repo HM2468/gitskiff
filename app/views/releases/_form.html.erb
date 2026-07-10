@@ -31,8 +31,8 @@
           <div class="flex items-center gap-1.5">
             <span class="text-sm text-gray-500 flex-shrink-0"><%= t('repos.releases.form.ref_label') %>:</span>
             <%= render 'shared/ref_selector',
-                       branches_url:   repo_refs_path(params[:owner], params[:repo_path], type: 'branches'),
-                       tags_url:       repo_refs_path(params[:owner], params[:repo_path], type: 'tags'),
+                       branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+                       tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
                        current_ref:    release.ref.presence || @repo.default_branch.to_s,
                        input_name:     'release[ref]',
                        title:          t('repos.releases.form.ref_placeholder') %>
@@ -100,7 +100,7 @@
       <%# Submit / Cancel %>
       <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-200">
         <%= link_to t('shared.cancel'),
-              repo_releases_path(params[:owner], params[:repo_path]),
+              repo_releases_path(params[:namespace], params[:repo_path]),
               class: 'btn btn-secondary' %>
         <%= f.submit form_method == :patch ? t('shared.save') : t('shared.create'),
               class: 'btn btn-primary cursor-pointer' %>

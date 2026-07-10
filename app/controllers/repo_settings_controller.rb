@@ -6,7 +6,7 @@ class RepoSettingsController < RepoResourceController
 
   # GET /:owner/:repo_path/settings
   def show
-    redirect_to repo_settings_basic_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_basic_path(params[:namespace], params[:repo_path])
   end
 
   # GET /:owner/:repo_path/settings/basic
@@ -17,7 +17,7 @@ class RepoSettingsController < RepoResourceController
     result = Repos::Settings::UpdateBasicService.new(@repo, current_user, basic_params.to_h.symbolize_keys).call
     if result.success?
       flash[:notice] = t('repos.settings.basic.save_success')
-      redirect_to repo_settings_basic_path(params[:owner], params[:repo_path])
+      redirect_to repo_settings_basic_path(params[:namespace], params[:repo_path])
     else
       flash.now[:alert] = result.message
       render :basic, status: :unprocessable_entity
@@ -54,7 +54,7 @@ class RepoSettingsController < RepoResourceController
     save_branch_protection_policy(policy)
 
     flash[:notice] = t('repos.settings.branch_protection.save_success')
-    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, ArgumentError => e
     flash.now[:alert] = e.message
     load_branch_protection_page(policy || @repo.branch_protection_policies.build)
@@ -67,7 +67,7 @@ class RepoSettingsController < RepoResourceController
     save_branch_protection_policy(policy)
 
     flash[:notice] = t('repos.settings.branch_protection.save_success')
-    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
   rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotSaved, ArgumentError => e
     flash.now[:alert] = e.message
     load_branch_protection_page(policy || find_branch_protection_policy)
@@ -78,7 +78,7 @@ class RepoSettingsController < RepoResourceController
   def destroy_branch_protection
     find_branch_protection_policy.destroy!
     flash[:notice] = t('repos.settings.branch_protection.delete_success')
-    redirect_to repo_settings_branch_protection_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
   end
 
   # GET /:owner/:repo_path/settings/web_hooks
@@ -106,7 +106,7 @@ class RepoSettingsController < RepoResourceController
     else
       flash[:alert] = @web_hook.errors.full_messages.first
     end
-    redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
   end
 
   # PATCH /:owner/:repo_path/settings/web_hooks/:id
@@ -114,7 +114,7 @@ class RepoSettingsController < RepoResourceController
     @web_hook = @repo.hooks.find(params[:id])
     if @web_hook.update(web_hook_params)
       flash[:notice] = t('repos.settings.web_hooks.save_success')
-      redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+      redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
     else
       flash.now[:alert] = @web_hook.errors.full_messages.first
       @web_hooks = @repo.hooks.order(created_at: :desc)
@@ -127,7 +127,7 @@ class RepoSettingsController < RepoResourceController
   def destroy_web_hook
     @repo.hooks.find(params[:id]).destroy!
     flash[:notice] = t('repos.settings.web_hooks.delete_success')
-    redirect_to repo_settings_web_hooks_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
   end
 
   # POST /:owner/:repo_path/settings/web_hooks/:id/test
@@ -258,7 +258,7 @@ class RepoSettingsController < RepoResourceController
     else
       flash[:alert] = result.message
     end
-    redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
   # PATCH /:owner/:repo_path/settings/archive
@@ -270,14 +270,14 @@ class RepoSettingsController < RepoResourceController
     else
       flash[:alert] = result.message
     end
-    redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+    redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
   # DELETE /:owner/:repo_path/settings/danger (destroy repo)
   def destroy_repo
     unless params[:confirm_name] == @repo.path_with_namespace
       flash[:alert] = t('repos.settings.danger.name_mismatch')
-      return redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
     end
 
     result = Repos::DestroyService.new(@repo, current_user, request:).call
@@ -286,7 +286,7 @@ class RepoSettingsController < RepoResourceController
       redirect_to dashboard_path(scope: :repos)
     else
       flash[:alert] = result.message
-      redirect_to repo_settings_danger_path(params[:owner], params[:repo_path])
+      redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
     end
   end
 

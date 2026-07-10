@@ -4,7 +4,7 @@
 
     <%# Code %>
     <li>
-      <%= link_to repo_path(params[:owner], params[:repo_path]), class: repo_nav_tab_class(:code) do %>
+      <%= link_to repo_path(params[:namespace], params[:repo_path]), class: repo_nav_tab_class(:code) do %>
         <%= remix_icon(:code) %>
         <%= t('repos.nav.code') %>
       <% end %>
@@ -25,7 +25,7 @@
 
     <%# Pull requests — always visible, readonly when disabled %>
     <li>
-      <%= link_to repo_pull_requests_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_pull_requests_path(params[:namespace], params[:repo_path]),
             class: "#{repo_nav_tab_class(:pull_requests)} #{@repo.pr_enabled? ? '' : 'opacity-60'}" do %>
         <%= remix_icon(:pr) %>
         <%= t('repos.nav.pull_requests') %>
@@ -39,7 +39,7 @@
 
     <%# Wiki — always visible, readonly when disabled %>
     <li>
-      <%= link_to repo_wiki_path(params[:owner], params[:repo_path]),
+      <%= link_to repo_wiki_path(params[:namespace], params[:repo_path]),
             class: "#{repo_nav_tab_class(:wiki)} #{@repo.wiki_enabled? ? '' : 'opacity-60'}" do %>
         <%= remix_icon(:wiki) %>
         <%= t('repos.nav.wiki') %>
@@ -57,7 +57,7 @@
     <%# Settings (admin only) %>
     <% if can?(current_user, :setting, @repo) %>
       <li>
-        <%= link_to repo_settings_basic_path(params[:owner], params[:repo_path]),
+        <%= link_to repo_settings_basic_path(params[:namespace], params[:repo_path]),
               class: repo_nav_tab_class(:settings) do %>
           <%= remix_icon(:settings) %>
           <%= t('repos.nav.settings') %>

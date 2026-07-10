@@ -14,9 +14,9 @@
   <div class="border-t border-gray-200 pt-6">
     <%= render 'form',
                release: @release,
-               form_url: repo_create_release_path(params[:owner], params[:repo_path]),
+               form_url: repo_create_release_path(params[:namespace], params[:repo_path]),
                form_method: :post,
-               upload_url: api_v2_repo_attach_files_path("#{params[:owner]}/#{params[:repo_path]}") %>
+               upload_url: api_v2_repo_attach_files_path("#{params[:namespace]}/#{params[:repo_path]}") %>
   </div>
 
 </div>

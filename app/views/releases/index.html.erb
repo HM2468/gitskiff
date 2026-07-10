@@ -3,7 +3,7 @@
 <% content_for :code_page_actions do %>
   <% if @can_admin %>
     <%= link_to t('repos.releases.new_release'),
-          repo_new_release_path(params[:owner], params[:repo_path]),
+          repo_new_release_path(params[:namespace], params[:repo_path]),
           class: 'btn btn-primary btn-md rounded-md' %>
   <% end %>
 <% end %>
@@ -22,7 +22,7 @@
       <p class="text-sm text-gray-500 mb-6 max-w-md"><%= t('repos.releases.empty_state.description') %></p>
       <% if @can_admin %>
         <%= link_to t('repos.releases.empty_state.cta'),
-              repo_new_release_path(params[:owner], params[:repo_path]),
+              repo_new_release_path(params[:namespace], params[:repo_path]),
               class: 'text-[#0969da] hover:underline text-sm' %>
       <% end %>
     </div>
@@ -53,7 +53,7 @@
             <div class="flex items-center gap-1 justify-end mt-0.5">
               <%= remix_icon(:commit, extra_class: 'text-gray-400 text-sm') %>
               <%= link_to release.ref&.slice(0, 7),
-                    repo_commit_path(params[:owner], params[:repo_path], release.ref),
+                    repo_commit_path(params[:namespace], params[:repo_path], release.ref),
                     class: 'font-mono text-sm text-[#0969da] hover:underline' %>
             </div>
             <% if release.author %>
@@ -70,11 +70,11 @@
             <%# Header %>
             <div class="flex items-center justify-between px-5 py-3 bg-[#f6f8fa] border-b border-gray-200">
               <%= link_to release.title,
-                    repo_release_path(params[:owner], params[:repo_path], release.id),
+                    repo_release_path(params[:namespace], params[:repo_path], release.id),
                     class: 'font-semibold text-gray-900 hover:text-blue-600 hover:underline text-base truncate' %>
               <% if @can_admin %>
                 <div class="flex items-center gap-1 ml-3 flex-shrink-0">
-                  <%= link_to repo_edit_release_path(params[:owner], params[:repo_path], release.id),
+                  <%= link_to repo_edit_release_path(params[:namespace], params[:repo_path], release.id),
                         class: 'tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200 transition-colors' do %>
                     <%= remix_icon(:edit) %>
                     <span class="tooltip-tip"><%= t('repos.releases.index.edit') %></span>
@@ -84,7 +84,7 @@
                     title: t('repos.releases.index.confirm_delete.title'),
                     body:  t('repos.releases.index.confirm_delete.message_html', name: ERB::Util.html_escape(release.title))
                   }.to_json %>
-                  <%= button_to repo_delete_release_path(params[:owner], params[:repo_path], release.id),
+                  <%= button_to repo_delete_release_path(params[:namespace], params[:repo_path], release.id),
                         method: :delete,
                         form: { data: { turbo_confirm: confirm_payload } },
                         class: 'tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors bg-transparent border-0 cursor-pointer' do %>
