@@ -32,7 +32,6 @@ Gitskiff::Application.routes.draw do
   draw :auth
   draw :misc
   draw :admin
-  draw :team
-  draw :repo
+  draw :namespace
   draw :user
 end

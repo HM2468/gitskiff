@@ -64,7 +64,7 @@ class UsersController < ApplicationController
   private
 
   def find_user
-    @user = User.find_by!(username: params[:id])
+    @user = User.find_by!(username: params[:namespace])
   rescue ActiveRecord::RecordNotFound
     render template: 'home/error_404', status: :not_found, layout: 'error'
   end

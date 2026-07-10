@@ -22,9 +22,9 @@ class ApplicationController < ActionController::Base
   end
 
   def current_team
-    return nil if params[:team_namespace].blank?
-    @current_team ||= Team.find_by(complete_path: params[:team_namespace]) ||
-                      Team.find_by(path: params[:team_namespace])
+    return nil if params[:namespace].blank?
+    @current_team ||= Team.find_by(complete_path: params[:namespace]) ||
+                      Team.find_by(path: params[:namespace])
   end
 
   def logged_in?

@@ -5,7 +5,7 @@ class TeamsController < ApplicationController
 
   # GET /:id
   def show
-    @team = Team.find_by(complete_path: params[:team_namespace]) || Team.find_by(path: params[:team_namespace])
+    @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
     return render_404 unless @team
     return render_403 unless @team.member(current_user)&.active? || current_user&.super_admin?
 
