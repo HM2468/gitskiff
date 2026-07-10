@@ -4,7 +4,6 @@ module RepoConcerns
     included do
       def read_pull_request!
         return true if @repo.visibility_public?
-        return true if pro_contest?
 
         team_gate!(:read_pull_request!, @repo.visibility) { repo_reporter? || is_owner! }
       end
@@ -22,7 +21,6 @@ module RepoConcerns
         return false if @repo.archived?
         return false if @user.blank?
         return true if @repo.visibility_public?
-        return true if pro_contest?
 
         team_gate!(:create_pull_request!, @repo.visibility) { is_owner? || can_create }
       end

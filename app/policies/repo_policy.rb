@@ -20,7 +20,6 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def read!
-    return true if pro_contest?
     return true if @repo.visibility_public?
 
     team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
@@ -58,7 +57,6 @@ class RepoPolicy < ApplicationPolicy
 
   def download_code!
     user_block?
-    return true if pro_contest?
     return true if @repo.visibility_public?
 
 
@@ -80,9 +78,7 @@ class RepoPolicy < ApplicationPolicy
   def fork_repo!
     user_block?
     return false unless @user.is_a?(User)
-    return true if pro_contest?
     return true if @repo.visibility_public?
-
 
     team_gate!(:fork_repo!, @repo.visibility) { repo_admin? || repo_developer? }
   end
@@ -151,8 +147,6 @@ class RepoPolicy < ApplicationPolicy
 
   def read_team_member!
     return true if @repo.visibility_public?
-    return true if pro_contest?
-
 
     team_gate!(:read_repo!, @repo.visibility) { repo_reporter? || repo_admin? }
   end
@@ -239,13 +233,6 @@ class RepoPolicy < ApplicationPolicy
     team_gate!(:setting_repo!) { repo_master? || repo_admin? }
   end
 
-  def pro_contest?
-    if @repo.pro_contest? && !@repo.visibility_public?
-      contest = Contest.find_by_identity(@repo.come_from) if @repo.come_from.present?
-      return true if contest && contest.judges.include?("#{@user.id}")
-    end
-    false
-  end
 
   def is_owner!
     @repo.owner == @user
