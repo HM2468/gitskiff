@@ -76,7 +76,7 @@ class TeamRole < ActiveRecord::Base
 
   RESOURCE_NAMES = {
     'ticket'            => 'Ticket CRUD',
-    'ticket_settings'   => 'Ticket settings',
+    'ticket_category'   => 'Ticket Category Settings',
     'pull_request'      => 'Pull Request',
     'repo'              => 'Repositories',
     'repo_settings'     => 'Repo Settings',
@@ -120,7 +120,7 @@ class TeamRole < ActiveRecord::Base
     'git_lfs'           => { rules: { 'read' => 'View' } },
     'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'ticket_type_status' => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
+    'ticket_category'    => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'automation'        => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },

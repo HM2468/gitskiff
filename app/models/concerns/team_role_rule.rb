@@ -20,7 +20,7 @@ module TeamRoleRule
   #   [56]    git_lfs.read
   #   [57–58] hook
   #   [59–60] key
-  #   [61–62] ticket_type_status
+  #   [61–62] ticket_category
   #
   # permissions_2  (bits 0–18, 46 bits reserved)
   #   [0–1]   automation
@@ -51,7 +51,7 @@ module TeamRoleRule
     git_lfs:           { col: :permissions_1, offset: 56 },
     hook:              { col: :permissions_1, offset: 57 },
     key:               { col: :permissions_1, offset: 59 },
-    ticket_type_status: { col: :permissions_1, offset: 61 },
+    ticket_category: { col: :permissions_1, offset: 61 },
     automation:        { col: :permissions_2, offset: 0  },
     label_manage:      { col: :permissions_2, offset: 2  },
     info:              { col: :permissions_2, offset: 4  },
@@ -175,7 +175,7 @@ module TeamRoleRule
         git_lfs:           { rules: { read: { value: 0b01 } } },
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        ticket_type_status: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
+        ticket_category: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         automation:        { rules: { read: { value: 0b01 }, setting: { value: 0b10 } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },

@@ -206,7 +206,7 @@ class TeamPolicy < ApplicationPolicy
   #   read_log!           read_emergency_log! read_git_lfs!
   #   read_hook!          setting_hook!
   #   read_key!           setting_key!
-  #   read_ticket_type_status!  setting_ticket_type_status!
+  #   read_ticket_category!  setting_ticket_category!
   #   read_automation!    setting_automation!
   #   read_label_manage!  setting_label_manage!
   #   read_info!          setting_info!
