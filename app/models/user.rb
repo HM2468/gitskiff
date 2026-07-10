@@ -85,7 +85,6 @@ class User < ActiveRecord::Base
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
-  has_many :views,              foreign_key: :creator_id, dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
   has_many :notes,              dependent: :destroy,      foreign_key: :author_id
@@ -96,26 +95,18 @@ class User < ActiveRecord::Base
   has_many :forked_repos,      -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: :creator_id
   has_many :team_repos,        -> { where('repos.team_id > 0') },   class_name: 'Repo', foreign_key: :creator_id
   has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo'
-  has_many :own_public_repos,  -> { visibility_public },  foreign_key: :creator_id, class_name: 'Repo'
-  has_many :own_private_repos, -> { visibility_private }, foreign_key: :creator_id, class_name: 'Repo'
   has_many :user_pinned_repos, dependent: :destroy
-  has_many :pinned_repos,      through: :user_pinned_repos, source: :repo
   has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
-  has_many :upload_assets
-  has_many :app_shakes,        foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_applications, foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy
   has_many :notify_deliveries,  -> { where(recipient_type: 'User') },
            foreign_key: :recipient_id, class_name: 'NotifyDelivery', dependent: :destroy
   has_many :notify_preferences, foreign_key: :user_id, class_name: 'NotifyPreference', dependent: :destroy
   has_many :oauth_access_tokens, foreign_key: 'resource_owner_id', dependent: :destroy
-  has_many :businesses,        foreign_key: 'user_id', dependent: :destroy
   has_many :contributions,     foreign_key: 'user_id', dependent: :destroy
   has_many :ticket_collaborators,  dependent: :delete_all
-  has_many :collaborative_tickets, through: :ticket_collaborators, source: :ticket
   has_many :user_statistics,   dependent: :delete_all
-  has_many :credentials,       as: :target, dependent: :destroy
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
 
   # Validations
@@ -173,53 +164,16 @@ class User < ActiveRecord::Base
   end
 
   # Scopes
-  scope :admins,         -> { where('role >= ?', 1) }
-  scope :blocked,        -> { where(state: 'blocked') }
   scope :active,         -> { where(state: 'active') }
-  scope :alphabetically, -> { order('name ASC') }
-  scope :in_team,        ->(team) { where(id: team.member_ids) }
-  scope :not_in_team,    ->(team) { where('users.id NOT IN (:ids)', ids: team.member_ids) }
-  scope :without_repos,  -> { where('id NOT IN (SELECT DISTINCT(creator_id) FROM repos)') }
-  scope :unconfirm,      -> { where(confirmed_at: nil) }
-  scope :alive,          -> { where(state: %w[active blocked]) }
 
   def as_json(options = nil)
     super(options).except('authentication_token', 'admin')
   end
 
   class << self
-    def dropdown_filter
-      order('"users".id ASC')
-    end
-
     def find_for_database_authentication(warden_conditions)
       login = (warden_conditions[:email] || warden_conditions[:login]).to_s.strip.downcase
       find_by(email: login) || find_by(username: login)
-    end
-
-    def filter(filter_name)
-      case filter_name
-      when 'admins'    then admins
-      when 'blocked'   then blocked
-      when 'wop'       then without_repos
-      when 'unconfirm' then unconfirm
-      when 'multi-email'
-        where(id: Email.group(:user_id).having('count(user_id) > 1').pluck(:user_id))
-      when 'active'    then active
-      else             where(nil)
-      end
-    end
-
-    def team_search(team, query)
-      joins(:team_members)
-        .where(members: { team_id: team.id })
-        .where('"users".name LIKE :q or "users".username LIKE :q or "users".email LIKE :q or "members".remark LIKE :q',
-               q: "%#{query}%")
-    end
-
-    def team_search_by_query(query)
-      where('"users".name LIKE :q or "users".username LIKE :q or "users".email LIKE :q or "members".remark LIKE :q',
-            q: "%#{query}%")
     end
 
     def format_username(username, path = nil)
@@ -334,26 +288,6 @@ class User < ActiveRecord::Base
       user || find_by(name: identifier)
     end
 
-    def user_devise_authenticate(user, params, request, opts = {}, &block)
-      return [ false, 'not_found_in_database' ] unless user
-
-      from_to      = opts.delete(:from_to) || 'login'
-      scope        = opts.delete(:scope) || 'user'
-      verify_opts  = opts.delete(:verify_opts) || {}
-      remote_data  = get_remote_data(request)
-      login_ip     = remote_data[:gitskiff_remote_addr]
-      user.login_ip  = login_ip
-      user.login_type ||= params[scope]['login_type']
-
-      if user.failed_attempts.to_i > 2 && request.env['devise.captcha_validate_result'] != 'succeed'
-        [ false, request.env['devise.captcha_validate_result'] ]
-      elsif block_given? ? block.call : user.valid_password?(params[scope]['password'])
-        [ true, '1' ]
-      else
-        login = params[scope][:login] || params[scope][:email] || params[:username] || params[:email] rescue nil
-        user.failed_attempts.to_i > 2 ? [ false, 'not_found_and_show_captcha' ] : [ false, 'not_found_in_database' ]
-      end
-    end
   end
 
   def cared_pull_requests
@@ -457,24 +391,12 @@ class User < ActiveRecord::Base
     @information ||= UserInfo.find_or_create_by(user_id: id)
   end
 
-  def oauth_scopes_limited?
-    information.oauth_scopes.present?
-  end
-
   def timeout_in
     @timeout_in ||= 1.year
   end
 
   def timeout_in=(time)
     @timeout_in = time
-  end
-
-  def update_avatar_from_url(url)
-    return nil unless url.match?(/\Ahttps?:\/\//i)
-    update_column(:avatar, url)
-  rescue => ex
-    Gitskiff::AppLogger.error "#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}"
-    nil
   end
 
   # Returns the TeamRole for this user in the repo's team, or nil for personal repos / non-members.
@@ -549,65 +471,12 @@ class User < ActiveRecord::Base
     Rails.cache.write(last_push_event_cache_key, event_id.to_s, expires_in: 1.hour) if event_id.present?
   end
 
-  def clear_recent_push_cache
-    Rails.cache.delete(last_push_event_cache_key)
-  end
-
   def gpg_cache_key
     CacheKey.user_gpg_keys(id)
   end
 
-  def fetch_valid_gpg_keys
-    Rails.cache.fetch(gpg_cache_key, expires_in: 1.minute) do
-      gpg_keys.limit(20).select(&:verified?).map(&:key).join("\n")
-    end
-  end
-
   def update_invalid_gpg_signatures
     gpg_keys.each(&:update_invalid_gpg_signatures)
-  end
-
-  def contributions_hash(now_time = Time.now)
-    @contributions_hash ||= begin
-      result     = {}
-      begin_time = now_time - 1.year
-      date       = begin_time
-
-      while date <= now_time
-        result[date.to_s(:date_consec)] = 0
-        date += 1.day
-      end
-
-      contributions.between_times_with_date_time(begin_time.beginning_of_day, now_time.end_of_day)
-                   .select('date_time, count')
-                   .each do |c|
-        key = c.date_time&.to_time&.to_s(:date_consec)
-        result[key] = c.count if result.key?(key)
-      end
-
-      result
-    end
-  end
-
-  def pull_counts
-    stat_types = [ AccessLog::SSH_PULL, AccessLog::HTTP_PULL ]
-    Adapters::AccessLog.user_access_log_count(
-      { user_ids: [ id ], stat_types:, earliest_created_at: created_at.to_i }
-    ) { access_logs.where(stat_type: stat_types).count }
-  end
-
-  def push_counts
-    stat_types = [ AccessLog::SSH_PUSH, AccessLog::HTTP_PUSH ]
-    Adapters::AccessLog.user_access_log_count(
-      { user_ids: [ id ], stat_types:, earliest_created_at: created_at.to_i }
-    ) { access_logs.where(stat_type: stat_types).count }
-  end
-
-  def contribution_counts
-    now_time   = Time.now
-    begin_time = now_time - 1.month
-    contributions.between_times_with_date(begin_time, now_time.end_of_day)
-                 .sum { |c| c.contribution.scan(/,/).size }
   end
 
   def namespace_id
@@ -648,56 +517,12 @@ class User < ActiveRecord::Base
     Rails.cache.decr(key) > 0 || Rails.cache.delete_multi(Array(key))
   end
 
-  def update_password(params)
-    current_password = params.delete(:current_password)
-
-    if params[:password].blank?
-      params.delete(:password)
-      params.delete(:password_confirmation) if params[:password_confirmation].blank?
-    end
-
-    passwd_hash = { password: params[:password], password_confirmation: params[:password_confirmation] }
-
-    result = if valid_password?(current_password) && passwd_hash[:password].present? && current_password != passwd_hash[:password]
-               update(passwd_hash)
-             else
-               assign_attributes(passwd_hash)
-               valid?
-               if current_password == passwd_hash[:password]
-                 errors.add(:current_password, :repeated)
-               else
-                 errors.add(:current_password, current_password.blank? ? :blank : :invalid)
-               end
-               false
-             end
-
-    clean_up_passwords
-    result
-  end
-
-  def force_change_password(params)
-    update({
-      password:              params[:password],
-      password_confirmation: params[:password_confirmation],
-      need_change_password:  false
-    })
-    clean_up_passwords
-  end
-
   def reset_password_to_default
     update!({
       password:              Settings.gitskiff.default_password,
       password_confirmation: Settings.gitskiff.default_password,
       need_change_password: true
     })
-  end
-
-  def generate_reset_password_token!
-    raw, enc = Devise.token_generator.generate(self.class, :reset_password_token)
-    self.reset_password_token   = enc
-    self.reset_password_sent_at = Time.now.utc
-    save(validate: false)
-    raw
   end
 
   def send_confirmation_instructions
@@ -708,14 +533,6 @@ class User < ActiveRecord::Base
     else
       super
     end
-  end
-
-  def send_signup_email_captcha(opts = {})
-    send_devise_notification(:signup_email_captcha_instructions, opts)
-  end
-
-  def send_cancellation_email_captcha(opts = {})
-    send_devise_notification(:cancellation_email_captcha_instructions, opts)
   end
 
   def cancellation_notify(opts = {})
