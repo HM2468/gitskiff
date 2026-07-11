@@ -7,24 +7,13 @@ end
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # User-only routes
   scope constraints: Gitskiff::NamespaceRouteConstraint::USER do
-    get  'dashboard',             to: 'personal_home#show',       as: :personal_home
-    put  'update_username',       to: 'profiles#update_username', as: :user_update_username
-  end
-end
-
-resource :profile, only: [ :show, :update ] do
-  member do
-    get  :sshkeys
-    get  :notifications
-    get  :applications
-    post :upload_avatar
-    put  :update_password
-    get  :account_information
-  end
-
-  resources :gpg_keys, only: [ :index, :create, :destroy ] do
-    member do
-      put :revoke
-    end
+    get     'dashboard',             to: 'personal_home#show',       as: :personal_home
+    post    'upload_avatar',         to: 'profiles#upload_avatar',   as: :profile_upload_avatar
+    put     'update',                to: 'profiles#update',          as: :profile_update
+    get     'notifications',         to: 'profiles#notifications',   as: :profile_notifications
+    get     'keys',                  to: 'keys#index',               as: :profile_keys
+    post    'keys',                  to: 'keys#create',              as: :profile_create_key
+    put     'keys/:id',              to: 'keys#update',              as: :profile_update_key
+    delete  'keys/:id',              to: 'keys#destroy',             as: :profile_destroy_key
   end
 end
