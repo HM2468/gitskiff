@@ -2,13 +2,11 @@
 
 class TeamsController < ApplicationController
   before_action :authenticate_user!
+  before_action :find_team, only: %i[show]
+  before_action :authorize_team_member!, only: %i[show]
 
   # GET /:id
   def show
-    @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
-    return render_404 unless @team
-    return render_403 unless @team.member(current_user)&.active? || current_user&.super_admin?
-
     @tab = team_dashboard_tab
     policy_scope = TeamPolicy::Scope.new(current_user, @team)
     @repos = policy_scope.resolve_repos.includes(:namespace).order(updated_at: :desc)
@@ -40,6 +38,17 @@ class TeamsController < ApplicationController
   end
 
   private
+
+  def find_team
+    @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
+    return render_404 unless @team
+  end
+
+  def authorize_team_member!
+    return if @team.member(current_user)&.active? || current_user&.super_admin?
+
+    return render_403
+  end
 
   def team_dashboard_tab
     tab = params[:tab].to_s

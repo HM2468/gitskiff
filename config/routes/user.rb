@@ -9,10 +9,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   scope constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get  'dashboard',             to: 'personal_home#show',       as: :personal_home
     get  'info',                  to: 'users#show',               as: :user
-    get  'events',                to: 'users#event_list',            as: :user_events
-    get  'contribution_calendar', to: 'users#contribution_calendar', as: :user_contribution_calendar
-    get  'contribution_years',    to: 'users#contribution_years',    as: :user_contribution_years
-    put  'update_username',       to: 'profiles#update_username',    as: :user_update_username
+    put  'update_username',       to: 'profiles#update_username', as: :user_update_username
   end
 end
 

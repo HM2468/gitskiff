@@ -11,6 +11,11 @@ class ApplicationController < ActionController::Base
 
   protect_from_forgery with: :exception
 
+  rescue_from ActionController::RoutingError do |e|
+    logger.warn "Routing error: #{e.message} (#{request.method} #{request.path})"
+    render_404
+  end
+
   before_action :set_locale
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
