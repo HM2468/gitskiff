@@ -1,8 +1,9 @@
-<%# Usage: render 'shared/avatar', subject: @user_or_team, size: :md, extra_class: nil
+<%# Usage: render 'shared/avatar', subject: @user_or_team, size: :md, extra_class: nil, link: true
     subject can be a User or Team (anything with .name, .username/:path, .avatar_url) %>
 <% subject     = local_assigns[:subject] || local_assigns[:user]
    size_key    = local_assigns[:size]&.to_sym
    extra_class = local_assigns[:extra_class]
+   link        = local_assigns[:link]
    size_class    = case size_key
      when :xs  then "w-5 h-5"
      when :sm  then "w-6 h-6"
@@ -15,7 +16,11 @@
    label         = subject.try(:name).presence || subject.try(:username).presence || subject.try(:path).to_s
    raw_url       = subject.try(:avatar_url)
    has_avatar    = raw_url.present?
-   img_class = [extra_overrides_size ? nil : size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ') %>
+   img_class = [extra_overrides_size ? nil : size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ')
+   profile_url = link && subject.is_a?(User) ? user_profile_path(subject) : nil %>
+<% if profile_url %>
+<a href="<%= profile_url %>" class="inline-block">
+<% end %>
 <% if has_avatar %>
   <img src="<%= raw_url %>" alt="<%= label %>"
        class="<%= img_class %>"
@@ -24,4 +29,7 @@
   <div class="hidden"><%= ui_avatar(label, size: size_key || :md, extra_class: extra_class) %></div>
 <% else %>
   <%= ui_avatar(label, size: size_key || :md, extra_class: extra_class) %>
+<% end %>
+<% if profile_url %>
+</a>
 <% end %>
