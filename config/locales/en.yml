@@ -289,10 +289,6 @@ en:
       avatar_too_large: Image must be under 5MB.
       avatar_updated: Profile picture updated.
       avatar_upload_failed: Upload failed, please try again.
-      bio: Bio
-      bio_hint_prefix: You can
-      bio_hint_suffix: other users and organizations to link to them.
-      bio_placeholder: Tell us a little bit about yourself
       edit: Edit
       email_private_hint_prefix: You have set your email address to private. To toggle email privacy, go to
       email_private_hint_suffix: and uncheck "Keep my email address private."
@@ -303,8 +299,6 @@ en:
       public_email: Public email
       save: Save
       select_email: Select a verified email to display
-      social_accounts: Social accounts
-      social_placeholder: Link to social profile %{n}
       title: Public profile
     sshkeys:
       add_key: Add key
@@ -1244,7 +1238,6 @@ en:
       loading: Loading…
       longest_streak: 'Longest streak: %{n} days'
       no_activity: No activity yet
-      no_bio: No bio
       no_contributions: No contributions yet
       settings: Settings
       teams: Teams

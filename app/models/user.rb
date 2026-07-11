@@ -137,13 +137,11 @@ class User < ActiveRecord::Base
   after_update      :confirm_on_password_change
   after_destroy     :cleanup_namespace
   after_commit      :process_commit_hooks
-  after_commit      :save_sign_up_ip,             on: :create
 
   alias_attribute :private_token, :authentication_token
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
-  delegate :team, :formatted_oauth_scopes, :role_type, :sign_up_ip, :sign_up_area,
-           to: :user_info, allow_nil: true
+  delegate :team, :formatted_oauth_scopes, :role_type, to: :user_info, allow_nil: true
 
   aasm column: :state, whiny_transitions: false do
     state :active, initial: true
@@ -330,10 +328,6 @@ class User < ActiveRecord::Base
   def reload_namespace
     @namespace                = nil
     @namespace_without_cache  = nil
-  end
-
-  def bio
-    user_info&.bio
   end
 
   def web_url
@@ -539,13 +533,6 @@ class User < ActiveRecord::Base
     send_devise_notification(:cancellation_notify, opts)
   end
 
-  def create_or_update_user_info(args)
-    return unless args.present?
-
-    (user_info || build_user_info).update(args)
-  end
-
-
   private
 
   def after_remove
@@ -582,17 +569,6 @@ class User < ActiveRecord::Base
 
   def email_valid
     errors.add(:email, 'has already been registered') if Email.find_active_by_email(email).present?
-  end
-
-  def save_sign_up_ip
-    current_ip = Gitskiff::SafeRequestStore.store[:request]&.headers&.[]('X-Forwarded-For')
-    unless current_ip.present?
-      return Gitskiff::AppLogger.info "user_#{id} save_sign_up_ip failed"
-    end
-
-    current_ip = current_ip.split(',').first
-    info       = { sign_up_ip: current_ip, sign_up_area: SM.find_by_ip(current_ip).values.join('-') }
-    create_or_update_user_info(info)
   end
 
   # Callbacks migrated from UserObserver

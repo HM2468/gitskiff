@@ -290,10 +290,6 @@ zh-CN:
       avatar_too_large: 图片不能超过 5MB。
       avatar_updated: 头像已更新。
       avatar_upload_failed: 头像上传失败，请稍后再试。
-      bio: 个人简介
-      bio_hint_prefix: 您可以使用
-      bio_hint_suffix: 来关联其他用户或组织。
-      bio_placeholder: 介绍一下您自己
       edit: 编辑
       email_private_hint_prefix: 您已将邮箱设为私密。如需公开，请前往
       email_private_hint_suffix: 并取消勾选"保持邮箱地址私密"。
@@ -304,8 +300,6 @@ zh-CN:
       public_email: 公开邮箱
       save: 保存
       select_email: 选择一个已验证的邮箱展示
-      social_accounts: 社交账号
-      social_placeholder: 社交主页链接 %{n}
       title: 公开资料
     sshkeys:
       add_key: 添加密钥
@@ -1233,7 +1227,6 @@ zh-CN:
       loading: 加载中…
       longest_streak: 最长连续贡献：%{n} 天
       no_activity: 暂无动态
-      no_bio: 暂无简介
       no_contributions: 暂无贡献记录
       settings: 个人设置
       teams: 组织

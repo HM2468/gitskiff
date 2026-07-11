@@ -8,18 +8,10 @@ class ProfilesController < ApplicationController
   end
 
   def update
-    current_user.assign_attributes(profile_params)
-
-    info = current_user.user_info || current_user.build_user_info
-    info.assign_attributes(user_info_params)
-
-    if current_user.valid? && info.valid?
-      current_user.save
-      info.save
+    if current_user.update(profile_params)
       flash[:notice] = 'Profile updated successfully.'
     else
-      errors = (current_user.errors.full_messages + info.errors.full_messages).uniq
-      flash[:alert] = errors.to_sentence
+      flash[:alert] = current_user.errors.full_messages.to_sentence
     end
 
     redirect_to profile_path
@@ -74,10 +66,5 @@ class ProfilesController < ApplicationController
 
   def profile_params
     params.permit(:name)
-  end
-
-  def user_info_params
-    p = params.permit(user_info: [ :bio, { social_links: UserInfo::SOCIAL_KEYS } ])
-    p[:user_info] || {}
   end
 end
