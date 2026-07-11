@@ -5,6 +5,7 @@ class ProfilesController < ApplicationController
   layout :profile_layout
 
   def show
+    redirect_to account_information_profile_path
   end
 
   def update
@@ -14,21 +15,21 @@ class ProfilesController < ApplicationController
       flash[:alert] = current_user.errors.full_messages.to_sentence
     end
 
-    redirect_to profile_path
+    redirect_to account_information_profile_path
   end
 
   def upload_avatar
     if params[:file].present?
       if current_user.upload_avatar(params[:file])
-        redirect_to profile_path, notice: t('profiles.show.avatar_updated')
+        redirect_to account_information_profile_path, notice: t('profiles.show.avatar_updated')
       elsif current_user.errors[:avatar].any?
-        redirect_back fallback_location: profile_path,
+        redirect_back fallback_location: account_information_profile_path,
                       alert: current_user.errors[:avatar].first
       else
-        redirect_to profile_path, alert: t('profiles.show.avatar_upload_failed')
+        redirect_to account_information_profile_path, alert: t('profiles.show.avatar_upload_failed')
       end
     else
-      redirect_to profile_path, alert: t('profiles.show.avatar_no_file')
+      redirect_to account_information_profile_path, alert: t('profiles.show.avatar_no_file')
     end
   end
 
@@ -38,7 +39,7 @@ class ProfilesController < ApplicationController
       redirect_to "/#{current_user.username}/dashboard"
     else
       flash[:alert] = current_user.errors.full_messages.to_sentence
-      redirect_to profile_path
+      redirect_to account_information_profile_path
     end
   end
 
