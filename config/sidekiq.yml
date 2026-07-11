@@ -38,7 +38,6 @@
 # - [ticket_state_migrate, 2]
 # - [migrate_tickets, 2]
 # - [migrate_repo, 2]
-# - [drc_import, 2]
 # - [destroy_user, 2]
 # - [contribution_statistic, 2]
 # - [statistics, 2]

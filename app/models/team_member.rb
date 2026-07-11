@@ -56,16 +56,11 @@ class TeamMember < ActiveRecord::Base
 
   before_save :set_admin
 
-  after_create do
-    user.information.update(oauth_scopes: team.oauth_scopes) if team.oauth_scopes
-  end
-
   after_commit :add_access_log, on: :update
   after_commit :expire_teams_cache, :expire_member_ids_set_cache
 
   after_destroy do
     team.wiki_entry_permissions.where(target_type: 'User', target_id: user_id).destroy_all
-    user.information.update(oauth_scopes: nil) if team.oauth_scopes
 
     EventBus.publish('team.member_removed',
       actor:    update_by,

@@ -149,20 +149,9 @@ module Doorkeeper
       def get_safe_scopes(scopes)
         scopes = scopes.to_s.split unless scopes.is_a?(Array)
 
-        unless authorized_applications?
-          user            = respond_to?(:current_user) ? current_user : server.resource_owner
-          personal_scopes = user.try(:formatted_oauth_scopes)
-          scopes          = scopes.map(&:to_s) & personal_scopes.map(&:to_s) if personal_scopes
-        end
-
         scopes
       end
 
-      def authorized_applications?
-        [
-          Settings.swagger[:client_id]
-        ].compact.include?(params[:client_id])
-      end
     end
   end
 end

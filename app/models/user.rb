@@ -78,7 +78,6 @@ class User < ActiveRecord::Base
     super
   end
 
-  has_one  :user_info, dependent: :destroy
   has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id
@@ -141,7 +140,6 @@ class User < ActiveRecord::Base
   alias_attribute :private_token, :authentication_token
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
-  delegate :team, :formatted_oauth_scopes, :role_type, to: :user_info, allow_nil: true
 
   aasm column: :state, whiny_transitions: false do
     state :active, initial: true
@@ -381,10 +379,6 @@ class User < ActiveRecord::Base
     super(self, action, subject)
   end
 
-  def information
-    @information ||= UserInfo.find_or_create_by(user_id: id)
-  end
-
   def timeout_in
     @timeout_in ||= 1.year
   end
@@ -609,9 +603,7 @@ class User < ActiveRecord::Base
   def process_commit_hooks
     prev_changes = previous_changes
 
-    if transaction_include_any_action?([ :create ])
-      User::DrcImportJob.perform_later(id)
-    elsif transaction_include_any_action?([ :update ])
+    if transaction_include_any_action?([ :update ])
       if prev_changes.key?('encrypted_password')
         extra_email = emails.pluck(:email).include?(param_email) ? [ email, param_email ] : [ email ]
         EventBus.publish(
