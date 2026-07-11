@@ -37,7 +37,7 @@ module OperateLogs::PullRequestHelper
 
     build_user_link = -> do
       fallback_name = log.metadata&.dig('reviewer_name') || ''
-      user.present? ? link_to_url(name, ::Gitskiff::Routes.url_helpers.user_path(user)) : "#{fallback_name} (deleted)"
+      user.present? ? link_to_url(name, ::Gitskiff::Routes.url_helpers.user_profile_path(user)) : "#{fallback_name} (deleted)"
     end
 
     case log.state_type

@@ -17,7 +17,7 @@ module UserHelper
       nickname: user.display_name,
       username: user.username,
       avatar_url: '',
-      path: user_path(user),
+      path: user_profile_path(user),
       is_admin: user.admin_role?,
       color_scheme_class: user_color_scheme_class,
       block: user.block?

@@ -280,7 +280,7 @@ module Wikis
       if @team.present? && user.in_the_team?(@team)
 
       else
-        user_path(user)
+        user_profile_path(user)
       end
     end
 

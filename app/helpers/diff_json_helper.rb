@@ -134,7 +134,7 @@ module DiffJsonHelper
           code_owners = blob_owners[:users].map do |owner|
             {
               name: "@#{owner.nickname(current_user, @team)}",
-              url: user_path(owner)
+              url: user_profile_path(owner)
             }
           end
           res[:code_owners] = {

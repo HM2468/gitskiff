@@ -78,7 +78,7 @@ module CommitsHelper
       name: source_name,
       email: source_email,
       username: user&.username,
-      user_path: (options[:preview_url] ? user_url(user) : user_path(user) if user),
+      user_path: (options[:preview_url] ? user_profile_url(user) : user_profile_path(user) if user),
       image_path:,
       is_gitskiff_user: !!user,
       is_team_user:
