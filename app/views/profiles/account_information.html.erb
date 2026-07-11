@@ -5,7 +5,7 @@
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-4">Profile details</h3>
   <div class="flex gap-16">
-    <%= form_with url: profile_path, method: :patch, data: { turbo: false }, class: "flex-1 max-w-lg space-y-4" do |f| %>
+    <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false }, class: "flex-1 max-w-lg space-y-4" do |f| %>
       <%= ui_input(:name, f: f, label: t('profiles.show.name'),
             value: current_user.name,
             hint: t('profiles.show.name_hint'), extra_class: "maxlength-60") %>
@@ -27,7 +27,7 @@
   </div>
 </div>
 
-<%= form_with url: upload_avatar_profile_path, method: :post,
+<%= form_with url: profile_upload_avatar_path(namespace: current_user.username), method: :post,
       multipart: true, data: { turbo: false }, id: "avatar-form" do %>
   <input id="avatar-upload" type="file" name="file"
          accept="image/*" class="hidden"
@@ -38,7 +38,7 @@
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-1">Change username</h3>
   <p class="text-sm text-gray-500 mb-4">Changing your username may have unintended side effects.</p>
-  <%= form_with url: user_update_username_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
+  <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-sm">
       <%= ui_input(:username, label: "New username", value: current_user.username) %>
       <%= ui_button "Change username", variant: :primary, type: :submit %>
@@ -49,7 +49,7 @@
 <%# Change password %>
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-4">Change password</h3>
-  <%= form_with url: update_password_profile_path, method: :put, data: { turbo: false } do |f| %>
+  <%= form_with url: "#", method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-sm">
       <%= ui_input(:current_password, type: :password, label: "Current password") %>
       <%= ui_input(:password, type: :password, label: "New password") %>

@@ -28,6 +28,9 @@ class ProfilesController < ApplicationController
     end
   end
 
+  def account_information
+  end
+
   def notifications
   end
 

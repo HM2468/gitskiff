@@ -1,8 +1,8 @@
 <nav style="width:220px;min-width:220px;flex-shrink:0;" class="space-y-0.5">
 
   <% [
-    ["Account",                     account_information_profile_path,  "ri-settings-3-line"],
-    ["Notifications",               notifications_profile_path,        "ri-notification-3-line"],
+    ["Account",                     profile_account_path(namespace: current_user.username),       "ri-settings-3-line"],
+    ["Notifications",               profile_notifications_path(namespace: current_user.username), "ri-notification-3-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,
@@ -19,7 +19,7 @@
   <% [
     ["Emails",                      "#",                               "ri-mail-line"],
     ["Password and authentication", "#",                               "ri-lock-password-line"],
-    ["SSH and GPG keys",            sshkeys_profile_path,              "ri-key-2-line"],
+    ["SSH and GPG keys",            profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,
@@ -35,7 +35,7 @@
 
   <% [
     ["Repositories",                "#",                               "ri-git-repository-line"],
-    ["Applications",                applications_profile_path,         "ri-apps-2-line"],
+    ["Applications",                "#",                               "ri-apps-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,
