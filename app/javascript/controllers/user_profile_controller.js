@@ -216,12 +216,17 @@ export default class extends Controller {
 
   loadEvents() {
     this.prevId = null
-    this.fetchEvents(`/${this.usernameValue}/event_list`, true)
+    this.fetchEvents(this.eventsUrl(), true)
   }
 
   loadMoreEvents() {
     if (!this.prevId) return
-    this.fetchEvents(`/${this.usernameValue}/event_list?prev_id=${this.prevId}`, false)
+    this.fetchEvents(this.eventsUrl(`prev_id=${this.prevId}`), false)
+  }
+
+  eventsUrl(query = null) {
+    const path = `/${this.usernameValue}/events`
+    return query ? `${path}?${query}` : path
   }
 
   fetchEvents(url, replace) {

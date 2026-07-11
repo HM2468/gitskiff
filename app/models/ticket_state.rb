@@ -40,6 +40,10 @@ class TicketState < ActiveRecord::Base
     I18n.t(title_i18n_key, locale:) if title_i18n_key.present?
   end
 
+  def to_text
+    display_title.presence || title
+  end
+
   private
 
   def title_xor_i18n_key
