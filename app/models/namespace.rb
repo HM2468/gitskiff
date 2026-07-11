@@ -20,6 +20,7 @@
 #
 # Indexes
 #
+#  idx_namespaces_complete_path_ci         (lower((complete_path)::text)) UNIQUE
 #  idx_namespaces_name                     (name)
 #  idx_namespaces_parent                   (parent_id)
 #  idx_namespaces_parent_updated           (parent_id,updated_at)

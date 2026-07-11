@@ -50,6 +50,7 @@
 #  idx_repos_parent_created                          (parent_id,created_at)
 #  idx_repos_parent_visibility_lang_id_last_push_at  (parent_id,visibility,lang_id,last_push_at)
 #  idx_repos_parent_visibility_last_push_at          (parent_id,visibility,last_push_at)
+#  idx_repos_path_ns_ci                              (namespace_id, lower((path)::text))
 #  idx_repos_pool_repository_id                      (pool_repository_id)
 #  idx_repos_root_id_created                         (root_id,created_at)
 #  idx_repos_team                                    (team_id)
