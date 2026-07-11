@@ -8,7 +8,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # User-only routes
   scope constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get  'dashboard',             to: 'personal_home#show',       as: :personal_home
-    get  'info',                  to: 'users#show',               as: :user
     put  'update_username',       to: 'profiles#update_username', as: :user_update_username
   end
 end
