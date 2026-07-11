@@ -13,7 +13,8 @@ class ApplicationController < ActionController::Base
 
   before_action :set_locale
 
-  helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind, :current_namespace_path
+  helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
+                :current_namespace_path, :dashboard_path_for
 
   def current_namespace_kind
     request.env['gitskiff.namespace_kind']
@@ -21,6 +22,14 @@ class ApplicationController < ActionController::Base
 
   def current_namespace_path
     params[:namespace]
+  end
+
+  def dashboard_path_for(namespace = nil, **options)
+    namespace_path = dashboard_namespace_path(namespace || current_user)
+
+    return root_path if namespace_path.blank?
+
+    personal_home_path(namespace_path, options)
   end
 
   private
@@ -33,6 +42,17 @@ class ApplicationController < ActionController::Base
     return nil if params[:namespace].blank?
     @current_team ||= Team.find_by(complete_path: params[:namespace]) ||
                       Team.find_by(path: params[:namespace])
+  end
+
+  def dashboard_namespace_path(namespace)
+    case namespace
+    when Team, Namespace
+      namespace.complete_path.presence || namespace.path
+    when User
+      namespace.username
+    else
+      namespace.to_s.presence
+    end
   end
 
   def logged_in?

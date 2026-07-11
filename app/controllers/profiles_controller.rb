@@ -43,7 +43,7 @@ class ProfilesController < ApplicationController
   def update_username
     if current_user.update(username: params[:username])
       flash[:notice] = 'Username updated.'
-      redirect_to "/#{current_user.username}"
+      redirect_to "/#{current_user.username}/dashboard"
     else
       flash[:alert] = current_user.errors.full_messages.to_sentence
       redirect_to profile_path

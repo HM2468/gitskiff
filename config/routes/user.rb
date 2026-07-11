@@ -1,6 +1,20 @@
-get ':user_id.gpg' => 'users#gpg_keys', as: 'user_gpg_keys', constraints: { user_id: Gitskiff::Regex.user_id_regex }
-get ':id.png'      => 'users#avatar',   as: 'user_avatar',   constraints: { id: Gitskiff::Regex.user_id_regex }
-get 'users/:id/detail' => 'users#detail', constraints: { id: Gitskiff::Regex.user_id_regex }
+authenticated :user do
+  root to: redirect { |_, request|
+    "/#{request.env['warden'].user(:user).username}/dashboard"
+  }, as: :authenticated_root
+end
+
+scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
+  # User-only routes
+  scope constraints: Gitskiff::NamespaceRouteConstraint::USER do
+    get  'dashboard',             to: 'personal_home#show',       as: :personal_home
+    get  'info',                  to: 'users#show',               as: :user
+    get  'events',                to: 'users#event_list',            as: :user_events
+    get  'contribution_calendar', to: 'users#contribution_calendar', as: :user_contribution_calendar
+    get  'contribution_years',    to: 'users#contribution_years',    as: :user_contribution_years
+    put  'update_username',       to: 'profiles#update_username',    as: :user_update_username
+  end
+end
 
 resource :profile, only: [ :show, :update ] do
   member do
@@ -17,18 +31,4 @@ resource :profile, only: [ :show, :update ] do
       put :revoke
     end
   end
-end
-
-authenticated :user do
-  root to: redirect { |_, request| "/#{request.env['warden'].user(:user).username}" }, as: :authenticated_root
-  get '/dashboard', to: redirect { |_, request|
-    target = "/#{request.env['warden'].user(:user).username}"
-    request.query_string.present? ? "#{target}?#{request.query_string}" : target
-  }, as: :dashboard
-
-  get '/dashboard/events',        to: 'events#index'
-  get '/dashboard/repos',         to: 'repos#index'
-  get '/dashboard/pull_requests', to: 'pull_requests#index', as: :dashboard_pull_requests
-  get '/dashboard/tickets',       to: 'tickets#index'
-  get '/dashboard/teams',         to: 'teams#index'
 end

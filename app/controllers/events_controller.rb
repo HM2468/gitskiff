@@ -3,7 +3,7 @@
 class EventsController < ApplicationController
   before_action :authenticate_user!
 
-  # GET /dashboard/events
+  # GET /events
   def index
     limit   = per_page_param(default: PAGE_SIZE_MD, max: 50)
     prev_id = params[:prev_id].to_i
