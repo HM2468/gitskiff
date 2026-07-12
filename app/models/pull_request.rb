@@ -59,7 +59,7 @@
 class PullRequest < ActiveRecord::Base
   include TicketAttributes
   include InternalId
-  include Reaction::Reactionable
+  include Reactionable
   include CodeOwnerReviewable
   include PrReviewAssignable
   include CommitLinkTicket
