@@ -12,7 +12,7 @@
     <div class="flex flex-col items-center text-center gap-1">
       <%= render 'shared/avatar', subject: @user, size: :xl %>
       <h1 class="mt-2 text-xl font-bold text-gray-900 break-all"><%= @user.name.presence || @user.username %></h1>
-      <p class="text-sm text-gray-500">@<%= @user.username %></p>
+      <p class="text-sm text-gray-500 break-all"><%= @user.email %></p>
     </div>
 
     <%# Teams %>
@@ -79,5 +79,4 @@
 
   </main>
 </div>
-
 
