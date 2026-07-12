@@ -1,0 +1,102 @@
+<% title "Emails" %>
+<% email_limit = @email_limit || Email::MAX_PER_USER %>
+<% email_count = @emails.size %>
+
+<h2 class="text-xl font-semibold text-gray-900 mb-6">Emails</h2>
+
+<div class="border border-gray-200 rounded-lg p-6 mb-6">
+  <div class="flex items-start justify-between gap-6">
+    <div>
+      <h3 class="text-base font-semibold text-gray-800 mb-1">Email addresses</h3>
+      <p class="text-sm text-gray-500">
+        Add up to <%= email_limit %> email addresses. Each address can be used for one or more roles.
+      </p>
+    </div>
+    <span class="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-2.5 py-1">
+      <%= email_count %>/<%= email_limit %>
+    </span>
+  </div>
+
+  <% if email_count < email_limit %>
+    <%= form_with url: profile_create_email_path(namespace: current_user.username), method: :post, data: { turbo: false }, class: "mt-5" do |f| %>
+      <div class="flex items-end gap-3 max-w-xl">
+        <div class="flex-1">
+          <%= ui_input(:email, f: f, type: :email, label: "Add email", placeholder: "name@example.com") %>
+        </div>
+        <%= ui_button "Add", variant: :primary, type: :submit %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="mt-5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      You have reached the email limit.
+    </div>
+  <% end %>
+</div>
+
+<div class="space-y-3">
+  <% @emails.each do |email| %>
+    <% active = email.active? || email.imported? %>
+    <div class="border border-gray-200 rounded-lg p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-gray-900 break-all"><%= email.email %></span>
+            <% if active %>
+              <span class="text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">Verified</span>
+            <% else %>
+              <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">Pending</span>
+            <% end %>
+          </div>
+          <% unless active %>
+            <p class="text-sm text-gray-500 mt-1">Verify this email before assigning it to account roles.</p>
+          <% end %>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <% unless active %>
+            <%= button_to "Resend",
+                  profile_resend_email_path(namespace: current_user.username, id: email.id),
+                  method: :post,
+                  form: { data: { turbo: false } },
+                  class: "text-sm text-gray-600 hover:text-gray-900" %>
+          <% end %>
+          <%= button_to "Remove",
+                profile_destroy_email_path(namespace: current_user.username, id: email.id),
+                method: :delete,
+                form: { data: { turbo: false, confirm: "Remove this email?" } },
+                class: "text-sm text-red-600 hover:text-red-700" %>
+        </div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <% [
+          ["primary", "Primary", "Default account email"],
+          ["commit", "Commit", "Used for web Git commits"],
+          ["security", "Security", "Password and security messages"],
+          ["notification", "Notification", "Product notifications"]
+        ].each do |role, label, hint| %>
+          <% enabled = email.public_send("#{role}?") %>
+          <div class="rounded-md border <%= enabled ? 'border-blue-200 bg-blue-50' : 'border-gray-200 bg-white' %> p-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-sm font-medium <%= enabled ? 'text-blue-900' : 'text-gray-800' %>"><%= label %></p>
+                <p class="text-xs text-gray-500 mt-0.5"><%= hint %></p>
+              </div>
+              <% if enabled %>
+                <span class="text-xs font-medium text-blue-700">Current</span>
+              <% elsif active %>
+                <%= button_to "Use",
+                      profile_update_email_role_path(namespace: current_user.username, id: email.id, role: role),
+                      method: :put,
+                      form: { data: { turbo: false } },
+                      class: "text-xs font-medium text-blue-600 hover:text-blue-700" %>
+              <% else %>
+                <span class="text-xs text-gray-400">Locked</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

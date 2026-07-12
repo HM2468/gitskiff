@@ -74,9 +74,6 @@ development: &development
     token: <%= ENV['GITSKIFF_LFS_TOKEN'] %>
     host: <%= ENV.fetch('GITSKIFF_LFS_HOST', 'https://lfs.localhost') %>
 
-  multi_email:
-    max_sum: 20
-
   verification_code:
     expires_in: <%= 5.minutes %>
 

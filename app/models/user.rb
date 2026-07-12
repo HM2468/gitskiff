@@ -182,7 +182,7 @@ class User < ActiveRecord::Base
 
     def find_for_database_authentication(warden_conditions)
       login = (warden_conditions[:email] || warden_conditions[:login]).to_s.strip.downcase
-      Email.find_active_by_email(login)&.user || find_by(username: login)
+      Email.find_active_by_email(login)&.user || find_by(email: login) || find_by(username: login)
     end
 
     def format_username(username, path = nil)

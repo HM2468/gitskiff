@@ -45,7 +45,7 @@ module Auth
     end
 
     def check_existence
-      exists = Email.exists?(email: @email)
+      exists = Email.whole.exists?(email: Email.normalize(@email))
 
       if @opt[:check_exist].present?
         exists ? success : error(I18n.t('auth.email_verify.not_found'))

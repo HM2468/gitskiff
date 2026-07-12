@@ -33,6 +33,7 @@ class Email < ActiveRecord::Base
   # Default bits for a newly imported email: all roles enabled (1|2|4|8).
   INIT_BITS   = 0xF
   EMAIL_ROLES = %i[ primary commit security notification ].freeze
+  MAX_PER_USER = 4
 
   VIRTUAL       = '@noreply.gitskiff.com'.freeze
   ACTIVE_STATES = [ states[:active], states[:imported] ].freeze
@@ -132,6 +133,7 @@ class Email < ActiveRecord::Base
   def resend_email
     if self.class.unscoped.active_email(email).exists?
       errors.add(:email, 'This email is already linked')
+      false
     else
       @skip_send_confirmation_email = false
       update_attribute(:confirmation_sent_at, Time.now)
@@ -186,7 +188,7 @@ class Email < ActiveRecord::Base
   end
 
   def limit_email_count
-    if user.emails.whole.size >= Settings.multi_email.max_sum
+    if user.emails.whole.size >= MAX_PER_USER
       errors.add(:email, 'Email limit has been reached')
     end
 

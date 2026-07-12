@@ -2,6 +2,7 @@
 
 class ProfilesController < ApplicationController
   before_action :authenticate_user!
+  before_action :set_email, only: [ :update_email_role, :resend_email, :destroy_email ]
   layout :profile_layout
 
   def update
@@ -63,6 +64,53 @@ class ProfilesController < ApplicationController
   def account_information
   end
 
+  def emails
+    @emails = current_user.emails.whole.order(Arel.sql('(bits & 1) DESC'), :created_at)
+    @email_limit = Email::MAX_PER_USER
+  end
+
+  def create_email
+    email = current_user.emails.build(email: params[:email], state: :pending)
+
+    if email.save
+      flash[:notice] = 'Verification email sent. Please verify it before using this address.'
+    else
+      flash[:alert] = email.errors.full_messages.to_sentence
+    end
+
+    redirect_to profile_emails_path(namespace: current_user.username)
+  end
+
+  def update_email_role
+    if @email.public_send("open_#{email_role}")
+      flash[:notice] = 'Email settings updated.'
+    else
+      flash[:alert] = @email.errors.full_messages.to_sentence.presence || 'Unable to update email settings.'
+    end
+
+    redirect_to profile_emails_path(namespace: current_user.username)
+  end
+
+  def resend_email
+    if @email.resend_email
+      flash[:notice] = 'Verification email resent.'
+    else
+      flash[:alert] = @email.errors.full_messages.to_sentence
+    end
+
+    redirect_to profile_emails_path(namespace: current_user.username)
+  end
+
+  def destroy_email
+    if @email.destroy
+      flash[:notice] = 'Email removed.'
+    else
+      flash[:alert] = @email.errors.full_messages.to_sentence
+    end
+
+    redirect_to profile_emails_path(namespace: current_user.username)
+  end
+
   def notifications
   end
 
@@ -70,6 +118,17 @@ class ProfilesController < ApplicationController
   end
 
   def account_confirm
+    email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
+
+    if email.blank?
+      flash[:alert] = 'Invalid email confirmation link.'
+    elsif email.confirm!
+      flash[:notice] = 'Email verified.'
+    else
+      flash[:alert] = email.errors.full_messages.to_sentence.presence || 'Unable to verify email.'
+    end
+
+    redirect_to profile_emails_path(namespace: current_user.username)
   end
 
   private
@@ -80,5 +139,13 @@ class ProfilesController < ApplicationController
 
   def profile_params
     params.permit(:name, :motto)
+  end
+
+  def set_email
+    @email = current_user.emails.whole.find(params[:id])
+  end
+
+  def email_role
+    params[:role].to_s.presence_in(%w[primary commit security notification]) || raise(ActiveRecord::RecordNotFound)
   end
 end

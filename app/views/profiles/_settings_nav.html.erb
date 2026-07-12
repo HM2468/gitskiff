@@ -17,7 +17,7 @@
   </div>
 
   <% [
-    ["Emails",                      "#",                               "ri-mail-line"],
+    ["Emails",                      profile_emails_path(namespace: current_user.username), "ri-mail-line"],
     ["Password and authentication", profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
     ["SSH and GPG keys",            profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
   ].each do |label, path, icon| %>
