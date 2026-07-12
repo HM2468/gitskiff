@@ -305,17 +305,9 @@ class User < ActiveRecord::Base
     username
   end
 
-  def namespace_without_cache
-    @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')
-  end
-
   def reload_namespace
     @namespace                = nil
     @namespace_without_cache  = nil
-  end
-
-  def web_url
-    "#{Gitskiff.config.gitskiff.url}/#{username}"
   end
 
   def to_hash
@@ -495,6 +487,14 @@ class User < ActiveRecord::Base
   end
 
   private
+
+  def namespace_without_cache
+    @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')
+  end
+
+  def web_url
+    Gitskiff.config.gitskiff.url + Rails.application.routes.url_helpers.user_profile_path(username)
+  end
 
   def after_remove
     if team
