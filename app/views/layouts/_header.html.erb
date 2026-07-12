@@ -1,0 +1,146 @@
+<%# app/views/layouts/_header.html.erb %>
+<nav id="gs-navbar" class="bg-white sticky top-0 z-30">
+  <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
+    <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
+      <span class="navbar-logo-circle">
+        <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "navbar-logo" %>
+      </span>
+      <span class="flex items-baseline leading-none">
+        <span class="brand-git navbar-brand">Git</span><span class="brand-skiff navbar-brand">Skiff</span>
+      </span>
+    <% end %>
+    <% if local_assigns[:personal_context] && current_user %>
+      <span class="flex items-center gap-2 min-w-0 leading-none">
+        <span class="text-lg font-semibold leading-none text-gray-300">/</span>
+        <%= link_to user_profile_path(current_user), class: "flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200" do %>
+          <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-6 h-6' %>
+        <% end %>
+        <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= current_user.name.presence || current_user.username %></span>
+      </span>
+    <% elsif current_team %>
+      <span class="flex items-center gap-2 min-w-0 leading-none">
+        <span class="text-lg font-semibold leading-none text-gray-300">/</span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200">
+          <%= render 'shared/avatar', subject: current_team, size: :sm, extra_class: 'w-6 h-6' %>
+        </span>
+        <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= current_team.name %></span>
+      </span>
+    <% end %>
+
+    <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
+      <div class="flex items-center gap-1 text-base min-w-0 mr-4">
+        <% _ns = local_assigns[:repo].namespace
+           _ns_path = _ns.kind == 'team' ? team_dashboard_path(_ns.complete_path.presence || _ns.path)
+                                         : user_profile_path(_ns) %>
+        <%= link_to _ns_path, class: "font-semibold text-gray-500 hover:text-blue-600 hover:underline flex-shrink-0" do %>
+          <%= _ns.name.presence || _ns.path %>
+        <% end %>
+        <span class="text-gray-400 flex-shrink-0">/</span>
+        <%= link_to repo_path(local_assigns[:repo].namespace.path, local_assigns[:repo].path), class: "font-semibold text-gray-900 hover:text-blue-600 hover:underline truncate max-w-48" do %>
+          <%= local_assigns[:repo].name %>
+        <% end %>
+        <span class="text-xs text-gray-400 border border-gray-300 rounded px-1.5 py-0.5 ml-1 flex-shrink-0">
+          <%= t("layouts.navbar.visibility.#{local_assigns[:repo].visibility}") %>
+        </span>
+      </div>
+    <% end %>
+
+    <% if user_signed_in? %>
+      <div class="flex items-center gap-1 ml-auto">
+        <%# Repos %>
+        <%= link_to dashboard_path_for(scope: 'repos'),
+              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+          <%= remix_icon(:repos, extra_class: 'text-base leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.navbar.all_repos') %></span>
+        <% end %>
+        <%# Pull Requests %>
+        <%= link_to dashboard_path_for(scope: 'pull_requests'),
+              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+          <%= remix_icon(:pr, extra_class: 'text-base leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.navbar.all_pull_requests') %></span>
+        <% end %>
+        <%# Tickets %>
+        <%= link_to dashboard_path_for(scope: 'tickets'),
+              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+          <%= svg_icon(:ticketfill, size: 16, extra_class: 'leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.navbar.all_tickets') %></span>
+        <% end %>
+        <%# Teams %>
+        <%= link_to dashboard_path_for(scope: 'teams'),
+              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+          <%= remix_icon(:team, extra_class: 'text-base leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.navbar.all_teams') %></span>
+        <% end %>
+        <%# Create new dropdown %>
+        <% plus_trigger = capture do %>
+          <%= remix_icon(:add_large, extra_class: 'text-base leading-none') %>
+          <%= remix_icon(:chevron_down, extra_class: 'text-xs leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.navbar.create_new') %></span>
+        <% end %>
+        <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
+                        trigger_class: 'btn btn-secondary h-8 px-2 tooltip-wrap rounded-md') do %>
+          <%= link_to new_repo_path, class: dropdown_item_class do %>
+            <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.create_menu.new_repository') %>
+          <% end %>
+          <%= link_to '#', class: dropdown_item_class do %>
+            <%= remix_icon(:team, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.create_menu.new_team') %>
+          <% end %>
+          <%= link_to '#', class: dropdown_item_class do %>
+            <%= remix_icon(:issue, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.create_menu.new_issue') %>
+          <% end %>
+          <%= link_to '#', class: dropdown_item_class do %>
+            <%= svg_icon(:ticketfill, size: 18, extra_class: 'text-gray-400') %>
+            <%= t('layouts.navbar.create_menu.new_ticket') %>
+          <% end %>
+        <% end %>
+        <span class="w-2"></span>
+        <% avatar_trigger = capture do %>
+          <%= render 'layouts/header_avatar', user: current_user %>
+        <% end %>
+        <%= ui_dropdown(trigger_content: avatar_trigger, align: :right, hover: true) do %>
+          <%= link_to user_profile_path(current_user), class: dropdown_item_class do %>
+            <%= remix_icon(:user, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.profile') %>
+          <% end %>
+          <a href="<%= profile_account_path(namespace: current_user.username) %>" class="<%= dropdown_item_class %>">
+            <%= remix_icon(:settings, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.settings') %>
+          </a>
+          <div class="border-t border-gray-100 my-1"></div>
+          <div class="relative group/lang" data-controller="locale" data-locale-url-value="<%= update_locale_path %>">
+            <div class="dropdown-item cursor-default select-none">
+              <%= remix_icon(:language, extra_class: 'text-gray-400 text-lg') %>
+              <%= t('layouts.navbar.language') %>
+              <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
+            </div>
+            <div class="hidden group-hover/lang:block absolute right-full top-0 mr-1 bg-white border border-gray-200 rounded-lg shadow-lg z-40 overflow-hidden w-36">
+              <button class="dropdown-item w-full text-left"
+                      data-action="click->locale#switch"
+                      data-locale-param="zh-CN">
+                中文<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :"zh-CN" %>
+              </button>
+              <button class="dropdown-item w-full text-left"
+                      data-action="click->locale#switch"
+                      data-locale-param="en">
+                English<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :en %>
+              </button>
+            </div>
+          </div>
+          <div class="border-t border-gray-100 my-1"></div>
+          <%= link_to destroy_user_session_path, data: { turbo_method: :delete }, class: dropdown_item_class do %>
+            <%= remix_icon(:sign_out, extra_class: 'text-gray-400 text-lg') %>
+            <%= t('layouts.navbar.sign_out') %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="flex items-center gap-3 ml-auto">
+        <%= ui_button t('layouts.navbar.sign_in'), variant: :secondary, href: new_user_session_path %>
+        <%= ui_button t('layouts.navbar.sign_up'), variant: :primary, href: new_user_registration_path %>
+      </div>
+    <% end %>
+  </div>
+</nav>
