@@ -1,0 +1,8 @@
+<div id="profile-settings-avatar" class="relative inline-block">
+  <%= render 'shared/avatar', subject: user, size: :xl %>
+  <label for="avatar-upload"
+         class="absolute bottom-0 right-0 flex items-center gap-1 bg-white border border-gray-300 rounded-full px-2 py-0.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 cursor-pointer">
+    <%= remix_icon('ri-pencil-line', extra_class: 'text-gray-500 text-xs') %>
+    <%= t('profiles.show.edit') %>
+  </label>
+</div>

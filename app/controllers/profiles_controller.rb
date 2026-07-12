@@ -16,15 +16,36 @@ class ProfilesController < ApplicationController
   def upload_avatar
     if params[:file].present?
       if current_user.upload_avatar(params[:file])
-        redirect_to personal_home_path(namespace: current_user.username), notice: t('profiles.show.avatar_updated')
+        respond_to do |format|
+          format.turbo_stream do
+            render turbo_stream: [
+              turbo_stream.replace(
+                'profile-settings-avatar',
+                partial: 'profiles/settings_avatar',
+                locals: { user: current_user }
+              ),
+              turbo_stream.replace(
+                'navbar-current-user-avatar',
+                partial: 'layouts/navbar_avatar',
+                locals: { user: current_user }
+              )
+            ]
+          end
+          format.html do
+            redirect_back fallback_location: profile_account_path(namespace: current_user.username),
+                          notice: t('profiles.show.avatar_updated')
+          end
+        end
       elsif current_user.errors[:avatar].any?
-        redirect_back fallback_location: personal_home_path(namespace: current_user.username),
+        redirect_back fallback_location: profile_account_path(namespace: current_user.username),
                       alert: current_user.errors[:avatar].first
       else
-        redirect_to personal_home_path(namespace: current_user.username), alert: t('profiles.show.avatar_upload_failed')
+        redirect_back fallback_location: profile_account_path(namespace: current_user.username),
+                      alert: t('profiles.show.avatar_upload_failed')
       end
     else
-      redirect_to personal_home_path(namespace: current_user.username), alert: t('profiles.show.avatar_no_file')
+      redirect_back fallback_location: profile_account_path(namespace: current_user.username),
+                    alert: t('profiles.show.avatar_no_file')
     end
   end
 
