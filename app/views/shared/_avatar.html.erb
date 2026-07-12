@@ -19,7 +19,7 @@
    img_class = [extra_overrides_size ? nil : size_class, 'rounded-full object-cover flex-shrink-0', extra_class].compact.join(' ')
    profile_url = link && subject.is_a?(User) ? user_profile_path(subject) : nil %>
 <% if profile_url %>
-<a href="<%= profile_url %>" class="inline-block">
+<a href="<%= profile_url %>" target="_blank" class="inline-block">
 <% end %>
 <% if has_avatar %>
   <img src="<%= raw_url %>" alt="<%= label %>"

@@ -21,7 +21,7 @@
           <%= ui_avatar(@commit.author_name, size: :xs) %>
         <% end %>
         <% if author_user %>
-          <%= link_to author_user.username, user_profile_path(author_user), class: 'font-medium text-gray-700 hover:underline' %>
+          <%= link_to author_user.username, user_profile_path(author_user), target: "_blank", class: 'font-medium text-gray-700 hover:underline' %>
         <% else %>
           <span class="font-medium text-gray-700"><%= @commit.author_name %></span>
         <% end %>
@@ -35,7 +35,7 @@
           <span class="text-gray-300">·</span>
           <% committer_user = @commit.committer %>
           <% if committer_user %>
-            <%= link_to committer_user.username, user_profile_path(committer_user), class: 'font-medium text-gray-700 hover:underline' %>
+            <%= link_to committer_user.username, user_profile_path(committer_user), target: "_blank", class: 'font-medium text-gray-700 hover:underline' %>
           <% else %>
             <span class="font-medium text-gray-700"><%= @commit.committer_name %></span>
           <% end %>

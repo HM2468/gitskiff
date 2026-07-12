@@ -70,7 +70,7 @@ export default class extends Controller {
       ? `<img src="${this.esc(author.avatar_url)}" class="w-8 h-8 rounded-full flex-shrink-0 object-cover">`
       : `<span class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500 flex-shrink-0">${this.esc((author.name || "?")[0].toUpperCase())}</span>`
 
-    const authorLink = `<a href="/${this.esc(author.username || '')}" class="font-semibold text-gray-800 hover:text-blue-600 text-sm">${this.esc(author.name || author.username || '')}</a>`
+    const authorLink = `<a href="/profile/${this.esc(author.username || '')}" target="_blank" class="font-semibold text-gray-800 hover:text-blue-600 text-sm">${this.esc(author.name || author.username || '')}</a>`
 
     const items = events.map(ev => `
       <div class="flex items-start gap-1.5 text-sm text-gray-600 py-0.5">

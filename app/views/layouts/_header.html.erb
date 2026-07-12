@@ -12,7 +12,7 @@
     <% if local_assigns[:personal_context] && current_user %>
       <span class="flex items-center gap-2 min-w-0 leading-none">
         <span class="text-lg font-semibold leading-none text-gray-300">/</span>
-        <%= link_to user_profile_path(current_user), class: "flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200" do %>
+        <%= link_to user_profile_path(current_user), target: "_blank", class: "flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200" do %>
           <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-6 h-6' %>
         <% end %>
         <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= current_user.name.presence || current_user.username %></span>
@@ -32,7 +32,8 @@
         <% _ns = local_assigns[:repo].namespace
            _ns_path = _ns.kind == 'team' ? team_dashboard_path(_ns.complete_path.presence || _ns.path)
                                          : user_profile_path(_ns) %>
-        <%= link_to _ns_path, class: "font-semibold text-gray-500 hover:text-blue-600 hover:underline flex-shrink-0" do %>
+        <% _ns_target = _ns.kind == 'team' ? nil : '_blank' %>
+        <%= link_to _ns_path, target: _ns_target, class: "font-semibold text-gray-500 hover:text-blue-600 hover:underline flex-shrink-0" do %>
           <%= _ns.name.presence || _ns.path %>
         <% end %>
         <span class="text-gray-400 flex-shrink-0">/</span>
@@ -101,7 +102,7 @@
           <%= render 'layouts/header_avatar', user: current_user %>
         <% end %>
         <%= ui_dropdown(trigger_content: avatar_trigger, align: :right, hover: true) do %>
-          <%= link_to user_profile_path(current_user), class: dropdown_item_class do %>
+          <%= link_to user_profile_path(current_user), target: "_blank", class: dropdown_item_class do %>
             <%= remix_icon(:user, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.navbar.profile') %>
           <% end %>
