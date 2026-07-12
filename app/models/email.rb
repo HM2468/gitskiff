@@ -21,16 +21,11 @@
 #
 
 class Email < ActiveRecord::Base
+  include Bitfields
+  bitfield :bits, 1 => :primary, 2 => :commit, 4 => :security, 8 => :notification
   enum :state, { pending: "pending", active: "active", imported: "imported", replacing_primary: "replacing_primary" }
 
-  # Bitmask role flags stored in the `bits` column.
-  # Each flag is mutually exclusive (single) or stackable (multi).
-  BIT_PRIMARY      = 0x1   # primary address — synced to users.email (single)
-  BIT_COMMIT       = 0x2   # git commit address (single)
-  BIT_SECURITY     = 0x4   # security / 2FA address (multi)
-  BIT_NOTIFICATION = 0x8   # notification delivery address (multi)
-
-  # Default bits for a newly imported email: all roles except none suppressed.
+  # Default bits for a newly imported email: all roles enabled.
   INIT_BITS = BIT_PRIMARY | BIT_COMMIT | BIT_SECURITY | BIT_NOTIFICATION
 
   VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
@@ -57,87 +52,63 @@ class Email < ActiveRecord::Base
   scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:active]) }
   default_scope { where(state: ACTIVE_STATES) }
 
-  # ── Bit-flag scopes ────────────────────────────────────────────────────────
+  # bitfields gem generates: primary?, commit?, security?, notification? predicates,
+  # primary=/commit=/security=/notification= setters,
+  # Email.primary / .commit / .security / .notification scopes,
+  # and BIT_PRIMARY / BIT_COMMIT / BIT_SECURITY / BIT_NOTIFICATION constants.
 
-  scope :primary,      -> { where("bits & #{BIT_PRIMARY}      = #{BIT_PRIMARY}")      }
-  scope :commit,       -> { where("bits & #{BIT_COMMIT}       = #{BIT_COMMIT}")       }
-  scope :security,     -> { where("bits & #{BIT_SECURITY}     = #{BIT_SECURITY}")     }
-  scope :notification, -> { where("bits & #{BIT_NOTIFICATION} = #{BIT_NOTIFICATION}") }
-
-  # ── Bit-flag predicates ────────────────────────────────────────────────────
-
-  def primary?      = bits & BIT_PRIMARY      == BIT_PRIMARY
-  def commit?       = bits & BIT_COMMIT       == BIT_COMMIT
-  def security?     = bits & BIT_SECURITY     == BIT_SECURITY
-  def notification? = bits & BIT_NOTIFICATION == BIT_NOTIFICATION
-
-  # ── Bit-flag mutators ──────────────────────────────────────────────────────
-
-  def toggle_primary(bool)
-    if bool
-      self.bits = bits | BIT_PRIMARY | BIT_SECURITY | BIT_NOTIFICATION
-    else
-      self.bits = bits & ~BIT_PRIMARY & ~BIT_SECURITY & ~BIT_NOTIFICATION
-    end
-  end
-
-  def toggle_commit(bool)
-    self.bits = bool ? (bits | BIT_COMMIT) : (bits & ~BIT_COMMIT)
-  end
-
-  def toggle_security(bool)
-    self.bits = bool ? (bits | BIT_SECURITY) : (bits & ~BIT_SECURITY)
-  end
-
-  def toggle_notification(bool)
-    self.bits = bool ? (bits | BIT_NOTIFICATION) : (bits & ~BIT_NOTIFICATION)
+  # Setting primary also enables security + notification (and vice versa when clearing).
+  def set_primary(bool)
+    self.primary      = bool
+    self.security     = bool
+    self.notification = bool
   end
 
   def open_primary
     return true if primary?
-    toggle_primary(true)
+    set_primary(true)
     update_attribute(:bits, bits)
   end
 
   def open_commit
     return true if commit?
-    toggle_commit(true)
+    self.commit = true
     update_attribute(:bits, bits)
   end
 
   def open_security
     return true if security?
-    toggle_security(true)
+    self.security = true
     update_attribute(:bits, bits)
   end
 
   def open_notification
     return true if notification?
-    toggle_notification(true)
+    self.notification = true
     update_attribute(:bits, bits)
   end
 
   def close_primary!
     return true unless primary?
-    toggle_primary(false)
+    set_primary(false)
     update_column(:bits, bits)
   end
 
   def close_commit!
     return true unless commit?
-    toggle_commit(false)
+    self.commit = false
     update_column(:bits, bits)
   end
 
   def close_security!
     return true unless security?
-    toggle_security(false)
+    self.security = false
     update_column(:bits, bits)
   end
 
   def close_notification!
     return true unless notification?
-    toggle_notification(false)
+    self.notification = false
     update_column(:bits, bits)
   end
 
@@ -176,8 +147,8 @@ class Email < ActiveRecord::Base
 
       if is_replacing_primary
         old_primary = user.primary_email
-        toggle_primary(true)
-        toggle_commit(true) if old_primary&.commit?
+        set_primary(true)
+        self.commit = true if old_primary&.commit?
         save!
         old_primary&.reload&.destroy!
       end
