@@ -313,20 +313,26 @@ zh-CN:
       added: SSH 密钥添加成功
       added_on: 添加于
       auth_keys: 认证密钥
+      confirm_delete_gpg: 确定删除 GPG 密钥 %{keyid}？
+      confirm_delete_ssh: 确定删除 SSH 密钥“%{title}”？
       deleted: SSH 密钥已删除
       gpg_add_key: 添加密钥
       gpg_added: GPG 密钥添加成功
       gpg_deleted: GPG 密钥已删除
       gpg_key_content: GPG 密钥内容
+      gpg_key_content_hint: 请粘贴一个公开 GPG key block，不要粘贴私钥。
       gpg_key_content_placeholder: 以 -----BEGIN PGP PUBLIC KEY BLOCK----- 开头
       gpg_keyid: 密钥 ID
       gpg_new_key: 添加 GPG 密钥
       gpg_no_keys: 您的账户尚未关联任何 GPG 密钥。
+      gpg_subkeys: "%{count} 个子密钥"
       gpg_subtitle: 以下是与您账户关联的 GPG 密钥列表。
+      gpg_tab: GPG 密钥
       gpg_title: GPG 密钥
       gpg_unverified: 未验证
       gpg_verified: 已验证
       key_content: 密钥内容
+      key_content_hint: 请粘贴一个 SSH 公钥，例如 ~/.ssh/id_ed25519.pub。
       key_content_placeholder: 以 ssh-rsa、ecdsa-sha2-nistp256 等开头
       key_title: 标题
       key_title_placeholder: 例：macbook air m3
@@ -338,8 +344,12 @@ zh-CN:
       new_key: 添加 SSH 密钥
       no_keys: 暂未添加任何 SSH 密钥
       not_found: 密钥不存在
+      page_subtitle: 管理用于访问仓库和验证签名提交的公钥。
+      page_title: SSH 和 GPG 密钥
       read_write: 读/写
+      ssh_tab: SSH 密钥
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
+      tabs_label: 密钥类型
       title: SSH 密钥
   teams:
     dashboard:

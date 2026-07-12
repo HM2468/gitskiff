@@ -4,11 +4,13 @@
 <%# Profile details %>
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
   <h3 class="text-base font-semibold text-gray-800 mb-4">Profile details</h3>
-  <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false }, class: "max-w-lg space-y-4" do |f| %>
-    <%= ui_input(:name, f: f, label: t('profiles.show.name'),
-          value: current_user.name,
-          hint: t('profiles.show.name_hint'), extra_class: "maxlength-60") %>
-    <%= ui_button t('profiles.show.save'), variant: :primary, type: :submit %>
+  <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
+    <div class="space-y-4 max-w-sm">
+      <%= ui_input(:name, f: f, label: t('profiles.show.name'),
+            value: current_user.name,
+            hint: t('profiles.show.name_hint'), extra_class: "maxlength-60") %>
+      <%= ui_button t('profiles.show.save'), variant: :primary, type: :submit %>
+    </div>
   <% end %>
 </div>
 
@@ -20,19 +22,6 @@
     <div class="space-y-4 max-w-sm">
       <%= ui_input(:username, label: "New username", value: current_user.username) %>
       <%= ui_button "Change username", variant: :primary, type: :submit %>
-    </div>
-  <% end %>
-</div>
-
-<%# Change password %>
-<div class="border border-gray-200 rounded-lg p-6 mb-6">
-  <h3 class="text-base font-semibold text-gray-800 mb-4">Change password</h3>
-  <%= form_with url: "#", method: :put, data: { turbo: false } do |f| %>
-    <div class="space-y-4 max-w-sm">
-      <%= ui_input(:current_password, type: :password, label: "Current password") %>
-      <%= ui_input(:password, type: :password, label: "New password") %>
-      <%= ui_input(:password_confirmation, type: :password, label: "Confirm new password") %>
-      <%= ui_button "Update password", variant: :primary, type: :submit %>
     </div>
   <% end %>
 </div>

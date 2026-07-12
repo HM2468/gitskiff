@@ -55,6 +55,9 @@ class ProfilesController < ApplicationController
   def notifications
   end
 
+  def password
+  end
+
   def account_confirm
   end
 

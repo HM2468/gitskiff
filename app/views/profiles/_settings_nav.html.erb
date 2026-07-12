@@ -18,7 +18,7 @@
 
   <% [
     ["Emails",                      "#",                               "ri-mail-line"],
-    ["Password and authentication", "#",                               "ri-lock-password-line"],
+    ["Password and authentication", profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
     ["SSH and GPG keys",            profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>

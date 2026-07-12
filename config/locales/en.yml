@@ -312,20 +312,28 @@ en:
       added: SSH key was successfully added.
       added_on: Added on
       auth_keys: Authentication keys
+      confirm_delete_gpg: Delete GPG key %{keyid}?
+      confirm_delete_ssh: Delete SSH key "%{title}"?
       deleted: SSH key was successfully deleted.
       gpg_add_key: Add key
       gpg_added: GPG key was successfully added.
       gpg_deleted: GPG key was successfully deleted.
       gpg_key_content: Key
+      gpg_key_content_hint: Paste one public GPG key block. Private keys are not accepted.
       gpg_key_content_placeholder: Begins with -----BEGIN PGP PUBLIC KEY BLOCK-----
       gpg_keyid: Key ID
       gpg_new_key: New GPG key
       gpg_no_keys: There are no GPG keys associated with your account.
+      gpg_subkeys:
+        one: "%{count} subkey"
+        other: "%{count} subkeys"
       gpg_subtitle: Keys you add here will be used to verify your commit signatures.
+      gpg_tab: GPG keys
       gpg_title: GPG keys
       gpg_unverified: Unverified
       gpg_verified: Verified
       key_content: Key
+      key_content_hint: Paste one public SSH key, such as ~/.ssh/id_ed25519.pub.
       key_content_placeholder: Begins with ssh-rsa, ecdsa-sha2-nistp256, etc.
       key_title: Title
       key_title_placeholder: e.g. macbook air m3
@@ -337,8 +345,12 @@ en:
       new_key: New SSH key
       no_keys: No SSH keys have been added yet.
       not_found: Key not found.
+      page_subtitle: Manage public keys used to access repositories and verify signed commits.
+      page_title: SSH and GPG keys
       read_write: Read/write
+      ssh_tab: SSH keys
       subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
+      tabs_label: Key types
       title: SSH keys
   teams:
     dashboard:

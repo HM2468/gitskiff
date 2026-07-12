@@ -6,6 +6,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post    'upload_avatar',         to: 'profiles#upload_avatar',        as: :profile_upload_avatar
     put     'update',                to: 'profiles#update',          as: :profile_update
     get     'notifications',         to: 'profiles#notifications',   as: :profile_notifications
+    get     'password',              to: 'profiles#password',        as: :profile_password
     get     'keys',                  to: 'keys#index',               as: :profile_keys
     post    'keys',                  to: 'keys#create',              as: :profile_create_key
     put     'keys/:id',              to: 'keys#update',              as: :profile_update_key
