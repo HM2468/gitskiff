@@ -65,7 +65,7 @@ module GitApi
       return find_by_virtual_email if @username.end_with?(Email::VIRTUAL)
       emails = Email.unscoped.where(email: @username)
       emails.each do |email|
-        if email&.confirmed? || email&.used?
+        if email&.active? || email&.imported?
           user = email.try(:user)
           next if user.blank?
           users << user if passwd_auth?(user, @passwd)

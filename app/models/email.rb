@@ -21,7 +21,7 @@
 #
 
 class Email < ActiveRecord::Base
-  enum :state, { unconfirmed: 0, confirmed: 1, used: 2, replace_primary_email: 3 }
+  enum :state, { pending: "pending", active: "active", imported: "imported", replacing_primary: "replacing_primary" }
 
   SCOPE = {
     primary:   { value: 0x1,  multi: false },
@@ -33,10 +33,10 @@ class Email < ActiveRecord::Base
 
   VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
   VIRTUAL_LEGACY   = [].freeze.freeze
-  ACTIVE_STATES    = [ states[:confirmed], states[:used] ].freeze
+  ACTIVE_STATES    = [ states[:active], states[:imported] ].freeze
   INIT_EMAIL_SCOPE_VALUE = SCOPE.values.sum { |s| s[:value] } - SCOPE[:is_public][:value]
 
-  default_value_for :state, :unconfirmed
+  default_value_for :state, :pending
 
   validates :user_id, presence: true, uniqueness: { scope: :email }, on: :create
   validate  :limit_email, :email_valid, on: :create
@@ -53,7 +53,7 @@ class Email < ActiveRecord::Base
 
   scope :whole,          -> { unscope(where: :state).where(state: states.values) }
   scope :today_created,  -> { where(created_at: Time.now.all_day) }
-  scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:confirmed]) }
+  scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:active]) }
   default_scope { where(state: ACTIVE_STATES) }
 
   SCOPE.each do |key, cfg|
@@ -113,8 +113,8 @@ class Email < ActiveRecord::Base
 
   def confirm!
     self.class.transaction do
-      is_replacing_primary = replace_primary_email?
-      update!(state: :confirmed, confirmed_at: Time.now.utc, confirmation_token: nil)
+      is_replacing_primary = replacing_primary?
+      update!(state: :active, confirmed_at: Time.now.utc, confirmation_token: nil)
 
       if is_replacing_primary
         old_primary = user.primary_email
@@ -154,7 +154,7 @@ class Email < ActiveRecord::Base
       errors.add(:email, 'Email limit has been reached')
     end
 
-    if replace_primary_email? && user.emails.where(state: :replace_primary_email).exists?
+    if replacing_primary? && user.emails.where(state: :replacing_primary).exists?
       errors.add(:email, 'Replacement email already exists')
     end
   end
@@ -168,12 +168,12 @@ class Email < ActiveRecord::Base
 
   def attributes_valid
     errors.add(:base,  'Cannot modify sensitive properties') if user_id_changed? || email_changed?
-    # Prevent manually rolling an email back to unconfirmed via update
-    errors.add(:state, 'Cannot revert a confirmed email to unconfirmed') if state_changed? && unconfirmed?
+    # Prevent manually rolling an active email back to pending via update
+    errors.add(:state, 'Cannot revert an active email to pending') if state_changed? && pending?
   end
 
   def init_necessary_attributes_value
-    return if confirmed?
+    return if active? || imported?
 
     email.downcase!
     self.confirmation_token    = SecureRandom.urlsafe_base64
