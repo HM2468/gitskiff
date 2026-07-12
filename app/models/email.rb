@@ -29,9 +29,8 @@ class Email < ActiveRecord::Base
   # Default bits for a newly imported email: all roles enabled (1|2|4|8).
   INIT_BITS = 0xF
 
-  VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
-  VIRTUAL_LEGACY   = [].freeze.freeze
-  ACTIVE_STATES    = [ states[:active], states[:imported] ].freeze
+  VIRTUAL       = 'noreply@gitskiff.com'.freeze
+  ACTIVE_STATES = [ states[:active], states[:imported] ].freeze
 
   default_value_for :state, :pending
 

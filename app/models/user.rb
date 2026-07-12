@@ -176,14 +176,13 @@ class User < ActiveRecord::Base
     def where_group_email(emails)
       return {}.freeze if emails.blank?
 
-      all_virtual_domains = [ Email::VIRTUAL ] + Email::VIRTUAL_LEGACY
       user_ids, user_usernames, real_emails = [], [], []
 
       emails.each do |email|
         email = email.to_s
         next if email.end_with?('@users.noreply.github.com')
 
-        virtual_domain = all_virtual_domains.find { |d| email.end_with?(d) }
+        virtual_domain = email.end_with?(Email::VIRTUAL) ? Email::VIRTUAL : nil
         unless virtual_domain
           real_emails << email
           next
@@ -219,7 +218,7 @@ class User < ActiveRecord::Base
       end
 
       users_hash.define_singleton_method :find_user do |email|
-        vd = ([ Email::VIRTUAL ] + Email::VIRTUAL_LEGACY).find { |d| email.end_with?(d) }
+        vd = email.end_with?(Email::VIRTUAL) ? Email::VIRTUAL : nil
         unless vd
           users_hash[email]
         else
