@@ -49,8 +49,7 @@ class Email < ActiveRecord::Base
   after_create   :add_today_count
 
   scope :whole,          -> { unscope(where: :state).where(state: states.values) }
-  scope :today_created,  -> { where(created_at: Time.now.all_day) }
-  scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:active]) }
+  scope :active_email, ->(email) { unscope(where: :state).where(email:, state: states[:active]) }
   default_scope { where(state: ACTIVE_STATES) }
 
   # bitfields gem generates: primary?, commit?, security?, notification? predicates,
@@ -113,7 +112,7 @@ class Email < ActiveRecord::Base
     update_column(:bits, bits)
   end
 
-  # ── Public instance methods ────────────────────────────────────────────────
+  # Public instance methods
 
   def initialize(*args, &block)
     @skip_send_confirmation_email = false
@@ -133,7 +132,7 @@ class Email < ActiveRecord::Base
   end
 
   def resend_email
-    if self.class.unscoped.confirmed_email(email).exists?
+    if self.class.unscoped.active_email(email).exists?
       errors.add(:email, 'This email is already linked')
     else
       @skip_send_confirmation_email = false
