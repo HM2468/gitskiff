@@ -182,7 +182,7 @@ class User < ActiveRecord::Base
 
     def find_for_database_authentication(warden_conditions)
       login = (warden_conditions[:email] || warden_conditions[:login]).to_s.strip.downcase
-      find_by(email: login) || find_by(username: login)
+      Email.find_active_by_email(login)&.user || find_by(username: login)
     end
 
     def format_username(username, path = nil)
@@ -206,7 +206,7 @@ class User < ActiveRecord::Base
       user_ids, user_usernames, real_emails = [], [], []
 
       emails.each do |email|
-        email = email.to_s
+        email = Email.normalize(email)
         next if email.end_with?('@users.noreply.github.com')
 
         virtual_domain = email.end_with?(Email::VIRTUAL) ? Email::VIRTUAL : nil
@@ -267,7 +267,7 @@ class User < ActiveRecord::Base
 
     def find_by_email(email)
       return nil if email.blank?
-      email = email.to_s
+      email = Email.normalize(email)
 
       unless email.end_with?(Email::VIRTUAL)
         return Email.find_active_by_email(email)&.user
@@ -363,7 +363,7 @@ class User < ActiveRecord::Base
   end
 
   def verified_email?(check_email)
-    normalized_email = check_email.to_s.downcase
+    normalized_email = Email.normalize(check_email)
     return false if normalized_email.blank?
     return confirmed? if email.to_s.downcase == normalized_email
 

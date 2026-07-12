@@ -73,7 +73,6 @@ class Email < ActiveRecord::Base
   end
 
   def open_primary
-    return true if primary?
     open_roles!(:primary, :security, :notification)
   end
 
