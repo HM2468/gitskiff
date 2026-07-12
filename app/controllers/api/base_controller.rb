@@ -30,7 +30,6 @@ class Api::BaseController < ActionController::API
                  @except_cookie_user = false
                  request.env['warden'].user
                end
-      user&.set_login_ip(request.headers['X-Forwarded-For'] || request.env['REMOTE_ADDR'])
       user
     end
   end

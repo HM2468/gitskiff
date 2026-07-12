@@ -191,7 +191,7 @@ module Repos
         message: 'Initial commit',
         ref_name:,
         actions: @actions,
-        remote_ip: params[:ip] || current_user.current_sign_in_ip)
+        remote_ip: params[:ip])
 
       @repo.discover_default_branch
       gitskiff_flow_init

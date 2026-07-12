@@ -177,7 +177,6 @@ module GitApi
       raise_error!(OAUTH_TOKEN_MISSING_REPOS) unless oauth_access.include_repos?
 
       oauth_access.application.add_access_count
-      oauth_access.user.set_login_ip(client_ip)
       user = oauth_access.user
       if user.username != @username && user.email != @username &&
         @username != 'oauth2' && @username != 'gitskiff.com'

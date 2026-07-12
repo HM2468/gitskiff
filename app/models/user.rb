@@ -11,20 +11,14 @@
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string(64)
 #  confirmed_at           :datetime
-#  current_sign_in_at     :datetime
-#  current_sign_in_ip     :string
 #  email                  :string
 #  encrypted_password     :string(80)
 #  failed_attempts        :integer          default(0)
-#  last_sign_in_at        :datetime
-#  last_sign_in_ip        :string
 #  locked_at              :datetime
 #  name                   :string
 #  need_change_password   :boolean          default(FALSE), not null
-#  private_count          :integer          default(1000)
 #  public_info            :integer          default(6), not null
 #  remember_created_at    :datetime
-#  repos_limit            :integer          default(1000)
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string(64)
 #  role                   :integer          default(0)
@@ -39,9 +33,6 @@
 #
 #  idx_users_admin                 (admin)
 #  idx_users_authentication_token  (authentication_token)
-#  idx_users_current_sign_in_at    (current_sign_in_at)
-#  idx_users_current_sign_in_ip    (current_sign_in_ip)
-#  idx_users_last_sign_in_ip       (last_sign_in_ip)
 #  idx_users_name                  (name)
 #  idx_users_unconfirmed_email     (unconfirmed_email)
 #  idx_users_username              (username)
@@ -59,7 +50,7 @@ class User < ActiveRecord::Base
   include AASM
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
-         :recoverable, :rememberable, :trackable, :validatable, :registerable, :confirmable, :timeoutable
+         :recoverable, :rememberable, :validatable, :registerable, :confirmable, :timeoutable
 
   attr_accessor :force_random_password, :operated_action, :param_email, :skip_save_number, :skip_mailer
 
@@ -117,7 +108,6 @@ class User < ActiveRecord::Base
             length: { maximum: 60 },
             format: { with: Gitskiff::Regex.user_name_regex },
             if: -> { new_record? || name_changed? }
-  validates :repos_limit, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :username, presence: true, uniqueness: { case_sensitive: false }, allow_nil: false,
             exclusion: { in: Gitskiff::NamespaceRegex::RESERVED_NAMESPACE_PATHS },
             length: { within: 2..35 },
@@ -283,7 +273,6 @@ class User < ActiveRecord::Base
       end
       user || find_by(name: identifier)
     end
-
   end
 
   def cared_pull_requests
@@ -473,15 +462,6 @@ class User < ActiveRecord::Base
 
   def has_active_email?
     emails.present?
-  end
-
-  def set_login_ip(ip)
-    self.login_ip = ip
-    update_current_sign_in_at
-  end
-
-  def update_current_sign_in_at
-    update_column(:current_sign_in_at, Time.now) if current_sign_in_at.to_i < Time.now.beginning_of_day.to_i
   end
 
   def remote_fetch_queue
