@@ -24,7 +24,6 @@
 #  role                   :integer          default(0)
 #  sign_in_count          :integer          default(0)
 #  state                  :string(20)
-#  unconfirmed_email      :string
 #  username               :string
 #  created_at             :datetime
 #  updated_at             :datetime
@@ -34,7 +33,6 @@
 #  idx_users_admin                 (admin)
 #  idx_users_authentication_token  (authentication_token)
 #  idx_users_name                  (name)
-#  idx_users_unconfirmed_email     (unconfirmed_email)
 #  idx_users_username              (username)
 #  uq_users_confirmation_token     (confirmation_token) UNIQUE
 #  uq_users_email                  (email) UNIQUE
@@ -473,16 +471,6 @@ class User < ActiveRecord::Base
     })
   end
 
-  def send_confirmation_instructions
-    if unconfirmed_email.present?
-      @reconfirmation_required = false
-      generate_confirmation_token! unless @raw_confirmation_token
-      send_devise_notification(:confirmation_instructions, @raw_confirmation_token, confirmation_instructions_opts)
-    else
-      super
-    end
-  end
-
   def cancellation_notify(opts = {})
     send_devise_notification(:cancellation_notify, opts)
   end
@@ -515,14 +503,6 @@ class User < ActiveRecord::Base
     if force_random_password
       self.password = self.password_confirmation = Devise.friendly_token.first(8)
     end
-  end
-
-  def confirmation_instructions_opts
-    {
-      to:            unconfirmed_email,
-      subject:       'Gitskiff - Email address change confirmation',
-      template_name: 'reconfirmation_instructions'
-    }
   end
 
   def namespace_uniq

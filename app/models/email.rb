@@ -21,12 +21,13 @@
 #
 
 class Email < ActiveRecord::Base
-  include Bitfields
-  bitfield :bits, 1 => :primary, 2 => :commit, 4 => :security, 8 => :notification
   enum :state, { pending: "pending", active: "active", imported: "imported", replacing_primary: "replacing_primary" }
 
-  # Default bits for a newly imported email: all roles enabled.
-  INIT_BITS = BIT_PRIMARY | BIT_COMMIT | BIT_SECURITY | BIT_NOTIFICATION
+  include Bitfields
+  bitfield :bits, 1 => :primary, 2 => :commit, 4 => :security, 8 => :notification
+
+  # Default bits for a newly imported email: all roles enabled (1|2|4|8).
+  INIT_BITS = 0xF
 
   VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
   VIRTUAL_LEGACY   = [].freeze.freeze
