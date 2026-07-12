@@ -11,6 +11,13 @@ Gitskiff::Application.routes.draw do
 
   draw :api
   draw :auth
+
+  authenticated :user do
+    root to: redirect(status: 302) { |_, request|
+      "/#{request.env['warden'].user(:user).username}/dashboard"
+    }, as: :authenticated_root
+  end
+
   draw :misc
   draw :admin
   draw :team

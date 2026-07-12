@@ -1,9 +1,3 @@
-authenticated :user do
-  root to: redirect { |_, request|
-    "/#{request.env['warden'].user(:user).username}/dashboard"
-  }, as: :authenticated_root
-end
-
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # User-only routes
   scope constraints: Gitskiff::NamespaceRouteConstraint::USER do
