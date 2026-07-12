@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PullRequestsController < ApplicationController
+  layout :pull_requests_layout
+
   # When accessed under a repo scope (:owner/:repo_path/pulls),
   # RepoResourceController's before_actions handle load_repo, auth, etc.
   # We swap the layout and run those hooks only when a repo is present.
@@ -41,8 +43,10 @@ class PullRequestsController < ApplicationController
     @repository = @repo.repository
     @repo_open_tickets_count       = @repo.issues.not_finished.count
     @repo_open_pull_requests_count = @repo.pull_requests.opened.count
+  end
 
-    self.class.layout 'repo'
+  def pull_requests_layout
+    @repo.present? ? 'repo' : 'application'
   end
 
   # ── HTML ────────────────────────────────────────────────────────────────────

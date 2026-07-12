@@ -352,6 +352,44 @@ en:
         sprints: Sprints
         tickets: Tickets
         members: Members
+      mid_bar:
+        overview_hint: Review team activity and module summaries.
+        repos_hint: Browse repositories owned by this team.
+        tickets_hint: Track tickets owned by this team.
+        knowledge_base_hint: Open shared team documents and notes.
+        sprints_hint: Review team sprint planning.
+        members_hint: Manage team members and roles.
+    mid_bar:
+      repos:
+        all: All
+        active: Active
+        archived: Archived
+      tickets:
+        all: All
+        my_tickets: My Tickets
+        assigned: Assigned to Me
+        created: Created by Me
+      knowledge_base:
+        all: All Documents
+        recently_updated: Recently Updated
+        my_drafts: My Drafts
+      sprints:
+        active: Active Sprint
+        backlog: Backlog
+        completed: Completed
+      members:
+        all: All Members
+        roles: Roles
+        pending: Pending Invitations
+      settings:
+        general: General
+        roles: Roles
+        ticket_priorities: Ticket Priorities
+        ticket_states: Ticket States
+        ticket_categories: Ticket Categories
+        integrations: Integrations
+        danger_zone: Danger Zone
+        select_section: Select a section from the left to get started.
       tabs:
         overview: Overview
         repos: Repositories

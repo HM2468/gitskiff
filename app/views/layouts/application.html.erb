@@ -23,7 +23,10 @@
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
               active_tab: content_for(:sidebar_tab).presence %>
-        <div class="flex-1 min-w-0">
+        <%= render 'shared/namespace_mid_bar',
+              namespace_kind: current_namespace_kind,
+              scope: content_for(:sidebar_tab).presence %>
+        <div class="flex-1 min-w-0 overflow-y-auto bg-gray-50">
           <%= yield %>
         </div>
       </div>

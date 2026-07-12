@@ -24,7 +24,9 @@
               active_tab: 'settings' %>
       <% end %>
 
-      <%= render 'shared/user_mid_bar', user: current_user, scope: 'settings' %>
+      <%= render 'shared/namespace_mid_bar',
+            namespace_kind: current_namespace_kind,
+            scope: 'settings' %>
 
       <%= form_with url: profile_upload_avatar_path(namespace: current_user.username),
             method: :post, multipart: true, id: "avatar-form", class: "hidden" do %>

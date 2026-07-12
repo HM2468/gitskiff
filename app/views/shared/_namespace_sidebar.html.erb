@@ -13,7 +13,7 @@
     { tab: 'knowledge_base',  icon: :wiki,          label: t('shared.namespace_sidebar.team.knowledge_base'),  url: team_dashboard_path(namespace_path, tab: 'knowledge_base') },
     { tab: 'sprints',         icon: :calendar,      label: t('shared.namespace_sidebar.team.sprints'),         url: team_dashboard_path(namespace_path, tab: 'sprints') },
     { tab: 'members',         icon: :teams,         label: t('shared.namespace_sidebar.team.members'),         url: team_dashboard_path(namespace_path, tab: 'members') },
-    { tab: 'settings',        icon: :settings,      label: t('users.profile.settings'),                        url: nil },
+    { tab: 'settings',        icon: :settings,      label: t('users.profile.settings'),                        url: team_dashboard_path(namespace_path, tab: 'settings') },
   ] %>
 <% else %>
   <% ns_items = [

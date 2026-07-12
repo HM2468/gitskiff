@@ -52,7 +52,7 @@ class TeamsController < ApplicationController
 
   def team_dashboard_tab
     tab = params[:tab].to_s
-    %w[overview repos tickets knowledge_base sprints members].include?(tab) ? tab : 'overview'
+    %w[overview repos tickets knowledge_base sprints members settings].include?(tab) ? tab : 'overview'
   end
 
   def team_sprints_count

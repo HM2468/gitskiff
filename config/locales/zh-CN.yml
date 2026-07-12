@@ -353,6 +353,44 @@ zh-CN:
         sprints: Sprints
         tickets: Tickets
         members: 成员
+      mid_bar:
+        overview_hint: 查看团队动态和模块概览。
+        repos_hint: 浏览该团队拥有的仓库。
+        tickets_hint: 跟进该团队下的工单。
+        knowledge_base_hint: 打开团队共享文档和知识沉淀。
+        sprints_hint: 查看团队迭代计划。
+        members_hint: 管理团队成员和角色。
+    mid_bar:
+      repos:
+        all: 全部
+        active: 活跃
+        archived: 已归档
+      tickets:
+        all: 全部
+        my_tickets: 我的工单
+        assigned: 指派给我
+        created: 我创建的
+      knowledge_base:
+        all: 全部文档
+        recently_updated: 最近更新
+        my_drafts: 我的草稿
+      sprints:
+        active: 当前迭代
+        backlog: 待办事项
+        completed: 已完成
+      members:
+        all: 全部成员
+        roles: 角色管理
+        pending: 待审邀请
+      settings:
+        general: 基本设置
+        roles: 角色权限
+        ticket_priorities: 优先级配置
+        ticket_states: 状态配置
+        ticket_categories: 分类配置
+        integrations: 集成
+        danger_zone: 危险操作
+        select_section: 从左侧选择一个设置项开始。
       tabs:
         overview: 概览
         repos: 仓库
