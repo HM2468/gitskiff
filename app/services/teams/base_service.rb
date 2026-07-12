@@ -19,7 +19,7 @@ module Teams
         check_params!(current_user, params)
         username = current_user&.username || generate_username_by_path(params[:team][:path])
         user     = current_user || User.new(username:, force_random_password: true)
-        email    = current_user&.email || user.virtual_email_without_id
+        email    = current_user&.email || User.virtual_email_for(username)
 
         team, admin_user = ActiveRecord::Base.transaction do
           team = Team.create!(

@@ -513,7 +513,7 @@ class User < ActiveRecord::Base
     if username_changed?
       namespace_without_cache.skip_mailer = true if skip_mailer
       namespace_without_cache.update!(path: username)
-      update_column(:email, virtual_email) if is_virtual_email?
+      update_column(:email, virtual_email) if virtual_email?
     end
 
     namespace_without_cache.update!(name:) if name_changed?

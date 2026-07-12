@@ -34,7 +34,7 @@ class Email < ActiveRecord::Base
   INIT_BITS   = 0xF
   EMAIL_ROLES = %i[ primary commit security notification ].freeze
 
-  VIRTUAL       = 'noreply@gitskiff.com'.freeze
+  VIRTUAL       = '@noreply.gitskiff.com'.freeze
   ACTIVE_STATES = [ states[:active], states[:imported] ].freeze
 
   default_value_for :state, :pending
@@ -290,7 +290,7 @@ class Email < ActiveRecord::Base
 
   def replace_user_virtual_email
     return unless confirmed_at_changed?
-    return unless user.is_virtual_email?
+    return unless user.virtual_email?
     return if user.primary_email
 
     self.bits = INIT_BITS
