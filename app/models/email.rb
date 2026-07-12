@@ -57,13 +57,13 @@ class Email < ActiveRecord::Base
   after_create   :add_today_count
 
   scope :whole,          -> { unscope(where: :state).where(state: states.values) }
+  scope :without_state,  ->(*s) { unscope(where: :state).where.not(state: s.flatten.map { |st| states[st.to_s] }) }
   scope :active_email, ->(email) { unscope(where: :state).where(email: normalize(email), state: states[:active]) }
   default_scope { where(state: ACTIVE_STATES) }
 
   # bitfields gem generates: primary?, commit?, security?, notification? predicates,
-  # primary=/commit=/security=/notification= setters,
-  # Email.primary / .commit / .security / .notification scopes,
-  # and BIT_PRIMARY / BIT_COMMIT / BIT_SECURITY / BIT_NOTIFICATION constants.
+  # primary=/commit=/security=/notification= setters, and
+  # Email.primary / .commit / .security / .notification scopes.
 
   # Setting primary also enables security + notification (and vice versa when clearing).
   def set_primary(bool)

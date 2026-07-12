@@ -40,7 +40,6 @@
 #
 
 class User < ActiveRecord::Base
-  include MultiEmail
   include PunditCan
   include User::Roles
   include User::TeamMembership
@@ -96,6 +95,7 @@ class User < ActiveRecord::Base
   has_many :ticket_collaborators,  dependent: :delete_all
   has_many :user_statistics,   dependent: :delete_all
   has_many :pr_reviewers, class_name: 'PrReviewer', foreign_key: :user_id, dependent: :destroy
+  has_many :emails, dependent: :delete_all, inverse_of: :user
 
   # Validations
   before_validation do
@@ -117,8 +117,10 @@ class User < ActiveRecord::Base
   before_validation :generate_password,        on: :create
   before_save       :set_name_from_username
   before_save       :ensure_authentication_token
+  after_create      :create_primary_email_record,  unless: :virtual_email?
   after_save        :sync_namespace
   after_update      :confirm_on_password_change
+  after_update      :confirm_primary_email_record, if: :saved_change_to_confirmed_at?, unless: :virtual_email?
   after_destroy     :cleanup_namespace
   after_commit      :process_commit_hooks
 
@@ -152,6 +154,11 @@ class User < ActiveRecord::Base
   end
 
   class << self
+    def virtual_email_for(username, id: nil)
+      local_part = id.present? ? "#{id}+#{username}" : username
+      "#{local_part}#{Email::VIRTUAL}"
+    end
+
     def find_for_database_authentication(warden_conditions)
       login = (warden_conditions[:email] || warden_conditions[:login]).to_s.strip.downcase
       find_by(email: login) || find_by(username: login)
@@ -296,6 +303,55 @@ class User < ActiveRecord::Base
 
   def to_param
     username
+  end
+
+  def virtual_email
+    self.class.virtual_email_for(username, id:)
+  end
+
+  def virtual_email?
+    email.to_s.end_with?(Email::VIRTUAL)
+  end
+
+  def primary_email
+    emails.primary.first
+  end
+
+  def commit_email
+    emails.commit.first
+  end
+
+  def security_emails
+    emails.security
+  end
+
+  def notification_emails
+    emails.notification
+  end
+
+  def primary_email_address
+    primary_email&.email || email
+  end
+
+  def commit_email_address
+    commit_email&.email || primary_email_address
+  end
+
+  def all_emails
+    emails.pluck(:email).append(email).compact.uniq
+  end
+
+  def verified_email?(check_email)
+    normalized_email = check_email.to_s.downcase
+    return false if normalized_email.blank?
+    return confirmed? if email.to_s.downcase == normalized_email
+
+    emails.find_by(email: normalized_email)&.confirmed? || false
+  end
+
+  # @return Array<String>
+  def commit_emails
+    emails.commit.pluck(:email).append(virtual_email).uniq
   end
 
   def reload_namespace
@@ -463,6 +519,24 @@ class User < ActiveRecord::Base
 
   def namespace_without_cache
     @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')
+  end
+
+  def create_primary_email_record
+    primary_record = emails.build(
+      email: self.email,
+      state: confirmed_at ? :active : :imported,
+      bits: Email::INIT_BITS,
+      confirmation_token:,
+      confirmation_sent_at:,
+      confirmed_at:
+    )
+    primary_record.skip_send_confirmation_email(true)
+    primary_record.save!
+  end
+
+  def confirm_primary_email_record
+    return if confirmed_at.blank?
+    emails.without_state(:active).find_by(email:)&.confirm!
   end
 
   def web_url
