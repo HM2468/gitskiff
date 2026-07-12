@@ -249,6 +249,13 @@ zh-CN:
         closed: "已关闭 (%{count})"
       notifications:
         pending: 站内信通知页面正在建设中
+      mid_bar:
+        personal: 个人
+        notifications_hint: 查看需要你关注的更新。
+        teams_hint: 浏览你所属的团队。
+        repos_hint: 浏览你可以访问的仓库。
+        pull_requests_hint: 查看与你相关的合并请求。
+        tickets_hint: 跟进与你相关的工单。
       sidebar:
         load_error: 加载失败，请刷新重试
         notifications: 通知

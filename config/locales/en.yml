@@ -248,6 +248,13 @@ en:
         closed: "Closed (%{count})"
       notifications:
         pending: Notifications are being built.
+      mid_bar:
+        personal: Personal
+        notifications_hint: Review updates that need your attention.
+        teams_hint: Browse teams you belong to.
+        repos_hint: Browse repositories you can access.
+        pull_requests_hint: Review pull requests related to you.
+        tickets_hint: Track tickets related to you.
       sidebar:
         load_error: Failed to load, please refresh
         notifications: Notifications
