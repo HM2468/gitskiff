@@ -15,6 +15,7 @@
 #  encrypted_password     :string(80)
 #  failed_attempts        :integer          default(0)
 #  locked_at              :datetime
+#  motto                  :string           default("Hi, every one!"), not null
 #  name                   :string
 #  need_change_password   :boolean          default(FALSE), not null
 #  remember_created_at    :datetime

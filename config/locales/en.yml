@@ -300,6 +300,12 @@ en:
       email_settings: email settings
       name: Name
       name_hint: Your name may appear around Gitskiff where you contribute or are mentioned.
+      motto: Motto
+      motto_hint: One sentence to introduce yourself.
+      change_username: Change username
+      new_username: New username
+      profile_updated: Profile updated successfully.
+      username_updated: Username updated successfully.
       profile_picture: Profile picture
       public_email: Public email
       save: Save

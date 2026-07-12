@@ -301,6 +301,12 @@ zh-CN:
       email_settings: 邮箱设置
       name: 姓名
       name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。
+      motto: 座右铭
+      motto_hint: 一句话介绍你自己。
+      change_username: 修改用户名
+      new_username: 新用户名
+      profile_updated: 资料更新成功。
+      username_updated: 用户名修改成功。
       profile_picture: 个人头像
       public_email: 公开邮箱
       save: 保存

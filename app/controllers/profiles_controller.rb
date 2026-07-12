@@ -6,11 +6,22 @@ class ProfilesController < ApplicationController
 
   def update
     if current_user.update(profile_params)
-      flash[:notice] = 'Profile updated successfully.'
+      flash[:notice] = t('profiles.show.profile_updated')
     else
       flash[:alert] = current_user.errors.full_messages.to_sentence
     end
-    redirect_to personal_home_path(namespace: current_user.username)
+    redirect_to profile_account_path(namespace: current_user.username)
+  end
+
+  def update_username
+    new_username = params[:username].to_s.strip
+    if current_user.update(username: new_username)
+      flash[:notice] = t('profiles.show.username_updated')
+      redirect_to profile_account_path(namespace: current_user.username)
+    else
+      flash[:alert] = current_user.errors.full_messages.to_sentence
+      redirect_to profile_account_path(namespace: current_user.username)
+    end
   end
 
   def upload_avatar
@@ -68,6 +79,6 @@ class ProfilesController < ApplicationController
   end
 
   def profile_params
-    params.permit(:name)
+    params.permit(:name, :motto)
   end
 end
