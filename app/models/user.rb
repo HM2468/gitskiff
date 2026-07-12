@@ -17,7 +17,6 @@
 #  locked_at              :datetime
 #  name                   :string
 #  need_change_password   :boolean          default(FALSE), not null
-#  public_info            :integer          default(6), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string(64)
@@ -113,8 +112,6 @@ class User < ActiveRecord::Base
             length: { within: 2..35 },
             format: { with: Gitskiff::Regex.username_regex, message: :format },
             if: -> { username_changed? && !skip_save_number }
-  validates :public_info, presence: true
-
   validate :namespace_uniq, if: :username_changed?
   validate :email_valid, on: :create
 
@@ -327,7 +324,7 @@ class User < ActiveRecord::Base
 
     {
       id:,
-      email: is_keep_email_private? || is_virtual_email? ? virtual_email : (committed_email.email rescue virtual_email),
+      email: default_commit_email_address,
       name:  display,
       user:  username,
       url:   web_url,
@@ -341,17 +338,7 @@ class User < ActiveRecord::Base
   end
 
   def default_commit_email_address
-    return virtual_email if is_keep_email_private? || emails.whole.blank?
-    committed_email&.email
-  end
-
-  def pseudo_email
-    "#{id}+#{username}#{Email::VIRTUAL}"
-  end
-
-  def broken_commit_email
-    commit_email = emails.where("emails.confirmed_at IS NOT NULL AND emails.scope & #{Email::SCOPE[:committed][:value]} != 0")
-    commit_email.blank? ? pseudo_email : commit_email.first.email
+    committed_email&.email || email
   end
 
   def all_emails

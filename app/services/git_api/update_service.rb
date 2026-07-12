@@ -47,10 +47,6 @@ module GitApi
         end
       end
 
-      if @user.try(:broken_expose_email_enabled?)
-        res.merge!(emails: @user.emails.pluck(:email).join(';'))
-      end
-
       res
     end
 

@@ -63,11 +63,7 @@ module GitApi
     end
 
     def email
-      if @user.try(:keep_email_private_enabled?)
-        return @user.pseudo_email
-      end
-
-      @user.broken_commit_email
+      @user.default_commit_email_address
     end
 
     def success

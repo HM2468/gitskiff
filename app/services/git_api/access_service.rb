@@ -331,14 +331,11 @@ module GitApi
       }
 
       readonly_enable = false
-      broken_expose_email_enabled_and_exit = false
-
       res[:rrcl] = subject.try(:concurrence_quota) if subject.try(:concurrence_quota)
 
       if user.present?
         res[:uid] = user.id
         res[:su] = true if user.super_admin?
-        broken_expose_email_enabled_and_exit = user.try(:broken_expose_email_enabled?) && user.emails.present?
       end
 
       if subject.is_a?(Repo)
@@ -349,7 +346,7 @@ module GitApi
 
       if push?
         res[:roa] = readonly_enable
-        res[:push_checks] = readonly_enable || broken_expose_email_enabled_and_exit || has_push_config?(subject, user)
+        res[:push_checks] = readonly_enable || has_push_config?(subject, user)
       end
 
       res

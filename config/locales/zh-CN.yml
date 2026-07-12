@@ -298,8 +298,6 @@ zh-CN:
       avatar_updated: 头像已更新。
       avatar_upload_failed: 头像上传失败，请稍后再试。
       edit: 编辑
-      email_private_hint_prefix: 您已将邮箱设为私密。如需公开，请前往
-      email_private_hint_suffix: 并取消勾选"保持邮箱地址私密"。
       email_settings: 邮箱设置
       name: 姓名
       name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。

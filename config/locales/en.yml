@@ -297,8 +297,6 @@ en:
       avatar_updated: Profile picture updated.
       avatar_upload_failed: Upload failed, please try again.
       edit: Edit
-      email_private_hint_prefix: You have set your email address to private. To toggle email privacy, go to
-      email_private_hint_suffix: and uncheck "Keep my email address private."
       email_settings: email settings
       name: Name
       name_hint: Your name may appear around Gitskiff where you contribute or are mentioned.
