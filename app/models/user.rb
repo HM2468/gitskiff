@@ -331,7 +331,7 @@ class User < ActiveRecord::Base
   end
 
   def default_commit_email_address
-    committed_email&.email || email
+    commit_email&.email || email
   end
 
   def all_emails

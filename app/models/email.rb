@@ -3,12 +3,12 @@
 # Table name: emails(User email addresses)
 #
 #  id                   :integer          not null, primary key
+#  bits                 :integer          default(0), not null
 #  confirmation_sent_at :datetime
 #  confirmation_token   :string
 #  confirmed_at         :datetime
 #  email                :string           not null
-#  scope                :integer          default(0), not null
-#  state                :integer          default("unconfirmed"), not null
+#  state                :string           default("pending"), not null
 #  created_at           :datetime
 #  updated_at           :datetime
 #  user_id              :integer          not null
@@ -23,18 +23,19 @@
 class Email < ActiveRecord::Base
   enum :state, { pending: "pending", active: "active", imported: "imported", replacing_primary: "replacing_primary" }
 
-  SCOPE = {
-    primary:   { value: 0x1,  multi: false },
-    committed: { value: 0x2,  multi: false },
-    secure:    { value: 0x4,  multi: true  },
-    notified:  { value: 0x8,  multi: true  },
-    is_public: { value: 0x10, multi: false }
-  }.freeze
+  # Bitmask role flags stored in the `bits` column.
+  # Each flag is mutually exclusive (single) or stackable (multi).
+  BIT_PRIMARY      = 0x1   # primary address — synced to users.email (single)
+  BIT_COMMIT       = 0x2   # git commit address (single)
+  BIT_SECURITY     = 0x4   # security / 2FA address (multi)
+  BIT_NOTIFICATION = 0x8   # notification delivery address (multi)
+
+  # Default bits for a newly imported email: all roles except none suppressed.
+  INIT_BITS = BIT_PRIMARY | BIT_COMMIT | BIT_SECURITY | BIT_NOTIFICATION
 
   VIRTUAL          = '@user.noreply.gitskiff.com'.freeze
   VIRTUAL_LEGACY   = [].freeze.freeze
   ACTIVE_STATES    = [ states[:active], states[:imported] ].freeze
-  INIT_EMAIL_SCOPE_VALUE = SCOPE.values.sum { |s| s[:value] } - SCOPE[:is_public][:value]
 
   default_value_for :state, :pending
 
@@ -46,7 +47,7 @@ class Email < ActiveRecord::Base
 
   after_commit   :send_email_notify, :update_invalid_gpg_signatures
   before_destroy :safe_destroy
-  before_update  :ensure_persistent_scope, :replace_user_virtual_email
+  before_update  :ensure_persistent_bits, :replace_user_virtual_email
   after_update   :sync_confirmed_user
   before_create  :init_necessary_attributes_value
   after_create   :add_today_count
@@ -56,34 +57,91 @@ class Email < ActiveRecord::Base
   scope :confirmed_email, ->(email) { unscope(where: :state).where(email:, state: states[:active]) }
   default_scope { where(state: ACTIVE_STATES) }
 
-  SCOPE.each do |key, cfg|
-    scope key, -> { where("scope & #{cfg[:value]} = #{cfg[:value]}") }
+  # ── Bit-flag scopes ────────────────────────────────────────────────────────
 
-    define_method :"#{key}?" do
-      scope & cfg[:value] == cfg[:value]
-    end
+  scope :primary,      -> { where("bits & #{BIT_PRIMARY}      = #{BIT_PRIMARY}")      }
+  scope :commit,       -> { where("bits & #{BIT_COMMIT}       = #{BIT_COMMIT}")       }
+  scope :security,     -> { where("bits & #{BIT_SECURITY}     = #{BIT_SECURITY}")     }
+  scope :notification, -> { where("bits & #{BIT_NOTIFICATION} = #{BIT_NOTIFICATION}") }
 
-    define_method :"toggle_#{key}" do |bool|
-      bit = cfg[:value]
-      self.scope = if bool
-        key == :primary ? (scope | bit | SCOPE[:secure][:value] | SCOPE[:notified][:value]) : (scope | bit)
-                   else
-        key == :primary ? (scope & ~bit & ~SCOPE[:secure][:value] & ~SCOPE[:notified][:value]) : (scope & ~bit)
-                   end
-    end
+  # ── Bit-flag predicates ────────────────────────────────────────────────────
 
-    define_method :"open_#{key}" do
-      return true if send(:"#{key}?")
-      send(:"toggle_#{key}", true)
-      update_attribute(:scope, scope)
-    end
+  def primary?      = bits & BIT_PRIMARY      == BIT_PRIMARY
+  def commit?       = bits & BIT_COMMIT       == BIT_COMMIT
+  def security?     = bits & BIT_SECURITY     == BIT_SECURITY
+  def notification? = bits & BIT_NOTIFICATION == BIT_NOTIFICATION
 
-    define_method :"close_#{key}!" do
-      return true unless send(:"#{key}?")
-      send(:"toggle_#{key}", false)
-      update_column(:scope, scope)
+  # ── Bit-flag mutators ──────────────────────────────────────────────────────
+
+  def toggle_primary(bool)
+    if bool
+      self.bits = bits | BIT_PRIMARY | BIT_SECURITY | BIT_NOTIFICATION
+    else
+      self.bits = bits & ~BIT_PRIMARY & ~BIT_SECURITY & ~BIT_NOTIFICATION
     end
   end
+
+  def toggle_commit(bool)
+    self.bits = bool ? (bits | BIT_COMMIT) : (bits & ~BIT_COMMIT)
+  end
+
+  def toggle_security(bool)
+    self.bits = bool ? (bits | BIT_SECURITY) : (bits & ~BIT_SECURITY)
+  end
+
+  def toggle_notification(bool)
+    self.bits = bool ? (bits | BIT_NOTIFICATION) : (bits & ~BIT_NOTIFICATION)
+  end
+
+  def open_primary
+    return true if primary?
+    toggle_primary(true)
+    update_attribute(:bits, bits)
+  end
+
+  def open_commit
+    return true if commit?
+    toggle_commit(true)
+    update_attribute(:bits, bits)
+  end
+
+  def open_security
+    return true if security?
+    toggle_security(true)
+    update_attribute(:bits, bits)
+  end
+
+  def open_notification
+    return true if notification?
+    toggle_notification(true)
+    update_attribute(:bits, bits)
+  end
+
+  def close_primary!
+    return true unless primary?
+    toggle_primary(false)
+    update_column(:bits, bits)
+  end
+
+  def close_commit!
+    return true unless commit?
+    toggle_commit(false)
+    update_column(:bits, bits)
+  end
+
+  def close_security!
+    return true unless security?
+    toggle_security(false)
+    update_column(:bits, bits)
+  end
+
+  def close_notification!
+    return true unless notification?
+    toggle_notification(false)
+    update_column(:bits, bits)
+  end
+
+  # ── Public instance methods ────────────────────────────────────────────────
 
   def initialize(*args, &block)
     @skip_send_confirmation_email = false
@@ -119,8 +177,7 @@ class Email < ActiveRecord::Base
       if is_replacing_primary
         old_primary = user.primary_email
         toggle_primary(true)
-        toggle_committed(true) if old_primary&.committed?
-        toggle_is_public(true) if old_primary&.is_public?
+        toggle_commit(true) if old_primary&.commit?
         save!
         old_primary&.reload&.destroy!
       end
@@ -176,8 +233,8 @@ class Email < ActiveRecord::Base
     return if active? || imported?
 
     email.downcase!
-    self.confirmation_token    = SecureRandom.urlsafe_base64
-    self.confirmation_sent_at  = Time.now
+    self.confirmation_token   = SecureRandom.urlsafe_base64
+    self.confirmation_sent_at = Time.now
   end
 
   def send_email_notify
@@ -189,7 +246,7 @@ class Email < ActiveRecord::Base
     return unless owner
 
     addresses = case action
-                when 'binding_email'              then [ email ]
+                when 'binding_email'                then [ email ]
                 when 'bound_email', 'unbound_email' then [ email, owner.email ].uniq
                 end
 
@@ -207,30 +264,26 @@ class Email < ActiveRecord::Base
   end
 
   def derive_notify_action
-    if previous_changes.key?('confirmation_sent_at') && !confirmed? && !@skip_send_confirmation_email
+    if previous_changes.key?('confirmation_sent_at') && !active? && !@skip_send_confirmation_email
       'binding_email'
     elsif previous_changes.key?('confirmed_at')
       'bound_email'
-    elsif destroyed? && confirmed?
+    elsif destroyed? && active?
       'unbound_email'
     end
   end
 
-  def ensure_persistent_scope
-    return unless scope_changed?
-    raise ActiveRecord::Rollback unless confirmed? || used? || user.is_virtual_email?
+  def ensure_persistent_bits
+    return unless bits_changed?
+    raise ActiveRecord::Rollback unless active? || imported? || user.is_virtual_email?
 
     if primary? && (current_primary = user.primary_email) && current_primary.id != id
       user.update_column(:email, email)
       current_primary.close_primary!
     end
 
-    if committed? && (current_committed = user.committed_email) && current_committed.id != id
-      current_committed.close_committed!
-    end
-
-    if is_public? && (current_public = user.is_public_email) && current_public.id != id
-      current_public.close_is_public!
+    if commit? && (current_commit = user.commit_email) && current_commit.id != id
+      current_commit.close_commit!
     end
   end
 
@@ -239,14 +292,14 @@ class Email < ActiveRecord::Base
   end
 
   def safe_destroy
-    return unless primary? || committed? || secure? || notified?
+    return unless primary? || commit? || security? || notification?
 
     errors.add(:email, 'Before unbinding, please transfer the functionality of this email')
     raise ActiveRecord::Rollback
   end
 
   def update_invalid_gpg_signatures
-    user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && confirmed?
+    user.update_invalid_gpg_signatures if previous_changes.key?('confirmed_at') && active?
   end
 
   def replace_user_virtual_email
@@ -254,7 +307,8 @@ class Email < ActiveRecord::Base
     return unless user.is_virtual_email?
     return if user.primary_email
 
-    self.scope = INIT_EMAIL_SCOPE_VALUE
+    self.bits = INIT_BITS
     user.update_column(:email, email)
   end
 end
+
