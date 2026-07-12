@@ -41,10 +41,15 @@
 
 class User < ActiveRecord::Base
   include PunditCan
-  include User::Roles
-  include User::TeamMembership
   include Avatarizable
   include AASM
+
+  ADMINS = {
+    TEAM_ADMIN:  0x1,
+    DATA_ADMIN:  0x2,
+    SYS_ADMIN:   0x4,
+    SUPER_ADMIN: 0xFFFF
+  }.freeze
 
   devise :database_authenticatable, :token_authenticatable, :lockable,
          :recoverable, :rememberable, :validatable, :registerable, :confirmable, :timeoutable
@@ -151,6 +156,22 @@ class User < ActiveRecord::Base
 
   def as_json(options = nil)
     super(options).except('authentication_token', 'admin')
+  end
+
+  def team_admin? = role & ADMINS[:TEAM_ADMIN] == ADMINS[:TEAM_ADMIN]
+
+  def data_admin? = role & ADMINS[:DATA_ADMIN] == ADMINS[:DATA_ADMIN]
+
+  def sys_admin? = role & ADMINS[:SYS_ADMIN] == ADMINS[:SYS_ADMIN]
+
+  def super_admin? = role & ADMINS[:SUPER_ADMIN] == ADMINS[:SUPER_ADMIN]
+
+  def admin_role?
+    role.positive?
+  end
+
+  def manager_gpg_whitelist?
+    id == Settings.gitskiff['gpg_whitelist_administrator_id']
   end
 
   class << self
@@ -392,6 +413,67 @@ class User < ActiveRecord::Base
 
   def timeout_in=(time)
     @timeout_in = time
+  end
+
+  def has_team_membership?
+    return @_has_team_membership if defined?(@_has_team_membership)
+
+    @_has_team_membership = TeamMember.teams_count_with_cache(self).positive?
+  end
+
+  def in_the_team?(team)
+    team = Team.find_by(path: team) if team.is_a?(String)
+    return false unless team.is_a?(Team)
+
+    team_member(team).present?
+  end
+
+  def team_member(team)
+    @team_member ||= {}
+    @team_member[team.id] ||= team.member(id)
+  end
+
+  def team_role(team)
+    team_member(team)&.team_role
+  end
+
+  def team_member_remark(team = nil)
+    return name unless team.is_a?(Team)
+
+    team_member(team)&.remark.presence || name
+  end
+
+  def pundit?(action, team)
+    return true if admin?
+
+    member = team_member(team)
+    return false if member.blank?
+
+    role = member.team_role
+    return true if role.respond_to?(:"global_#{action}?") && role.send(:"global_#{action}?")
+
+    role.send(:"#{action}?")
+  end
+
+  def teams_with_cache
+    TeamMember.teams_with_cache(self)
+  end
+
+  def admin_teams
+    ids = team_members
+            .joins(:team_role)
+            .where(team_roles: { team_rule: 1 })
+            .pluck(:team_id)
+    Team.where(id: ids)
+  end
+
+  def admin_team_repo_ids(team)
+    @admin_team_repo_ids ||= {}
+    @admin_team_repo_ids[team.id] ||= if can?(:global_setting_repo, team)
+      team.repo_ids_with_cache
+                                      else
+      team.repos_by_user(self).pluck(:id)
+                                      end
   end
 
   # Returns the TeamRole for this user in the repo's team, or nil for personal repos / non-members.
