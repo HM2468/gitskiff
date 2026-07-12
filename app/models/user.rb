@@ -116,7 +116,6 @@ class User < ActiveRecord::Base
 
   before_validation :generate_password,        on: :create
   before_save       :set_name_from_username
-  before_create     :initialize_defaults
   before_save       :ensure_authentication_token
   after_save        :sync_namespace
   after_update      :confirm_on_password_change
@@ -324,17 +323,7 @@ class User < ActiveRecord::Base
   end
 
   def default_commit_email_address
-    commit_email&.email || email
-  end
-
-  def all_emails
-    emails.map(&:email).append(email)
-  end
-
-  def verified_email?(check_email)
-    downcased = check_email.downcase
-    return confirmed? if email.downcase == downcased
-    emails.find_by(email: downcased)&.confirmed? || false
+    commit_email_address
   end
 
   def can?(action, subject)
@@ -513,10 +502,6 @@ class User < ActiveRecord::Base
   def set_name_from_username
     self.name = name.strip_emoji if name_changed?
     self.name = username if name.blank?
-  end
-
-  def initialize_defaults
-    change_git_modal(true)
   end
 
   def sync_namespace
