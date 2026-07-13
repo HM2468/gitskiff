@@ -31,10 +31,8 @@ class ApplicationController < ActionController::Base
 
   def dashboard_path_for(namespace = nil, **options)
     namespace_path = dashboard_namespace_path(namespace || current_user)
-
     return root_path if namespace_path.blank?
-
-    personal_home_path(namespace_path, options)
+    user_dashboard_path(namespace_path, **options)
   end
 
   private

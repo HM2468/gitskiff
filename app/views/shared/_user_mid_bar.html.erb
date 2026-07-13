@@ -1,7 +1,7 @@
 <%#
   locals:
     user  - User shown in the user namespace shell
-    scope - Current user namespace tab
+    scope - Current user namespace tab (scope param)
 %>
 
 <% mid_bar_scope = scope.to_s.presence || 'notifications' %>
@@ -19,7 +19,58 @@
       <p class="text-sm text-gray-500 break-all"><%= user.email %></p>
     </div>
     <%= render 'profiles/settings_nav' %>
+
   <% else %>
-    <%= render 'personal_home/mid_bar', user: user, scope: mid_bar_scope %>
+    <div class="flex flex-col items-center text-center">
+      <%= render 'shared/avatar', subject: user, size: :lg %>
+      <h1 class="mt-3 text-lg font-bold break-all">
+        <%= link_to user.name.presence || user.username,
+              user_profile_path(user),
+              target: "_blank",
+              class: "text-gray-900 hover:text-blue-600" %>
+      </h1>
+      <p class="text-sm text-gray-500 break-all"><%= user.email %></p>
+    </div>
+
+    <% if mid_bar_scope == 'teams' %>
+      <% items = [
+        { sub: 'all',    label: t('users.mid_bar.teams.all'),    path: user_dashboard_teams_path(user.username, sub: 'all') },
+        { sub: 'owner',  label: t('users.mid_bar.teams.owner'),  path: user_dashboard_teams_path(user.username, sub: 'owner') },
+        { sub: 'member', label: t('users.mid_bar.teams.member'), path: user_dashboard_teams_path(user.username, sub: 'member') },
+      ] %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
+            section_label: t('shared.namespace_sidebar.user.teams') %>
+
+    <% elsif mid_bar_scope == 'repos' %>
+      <% items = [
+        { sub: 'all',     label: t('users.mid_bar.repos.all'),     path: user_dashboard_repos_path(user.username, sub: 'all') },
+        { sub: 'owner',   label: t('users.mid_bar.repos.owner'),   path: user_dashboard_repos_path(user.username, sub: 'owner') },
+        { sub: 'member',  label: t('users.mid_bar.repos.member'),  path: user_dashboard_repos_path(user.username, sub: 'member') },
+        { sub: 'starred', label: t('users.mid_bar.repos.starred'), path: user_dashboard_repos_path(user.username, sub: 'starred') },
+      ] %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
+            section_label: t('shared.namespace_sidebar.user.repos') %>
+
+    <% elsif mid_bar_scope == 'pull_requests' %>
+      <% items = [
+        { sub: 'open',     label: t('users.mid_bar.pull_requests.open'),     path: user_dashboard_pull_requests_path(user.username, sub: 'open') },
+        { sub: 'created',  label: t('users.mid_bar.pull_requests.created'),  path: user_dashboard_pull_requests_path(user.username, sub: 'created') },
+        { sub: 'assigned', label: t('users.mid_bar.pull_requests.assigned'), path: user_dashboard_pull_requests_path(user.username, sub: 'assigned') },
+        { sub: 'reviewed', label: t('users.mid_bar.pull_requests.reviewed'), path: user_dashboard_pull_requests_path(user.username, sub: 'reviewed') },
+      ] %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open',
+            section_label: t('shared.namespace_sidebar.user.pull_requests') %>
+
+    <% elsif mid_bar_scope == 'tickets' %>
+      <% items = [
+        { sub: 'open',     label: t('users.mid_bar.tickets.open'),     path: user_dashboard_tickets_path(user.username, sub: 'open') },
+        { sub: 'assigned', label: t('users.mid_bar.tickets.assigned'), path: user_dashboard_tickets_path(user.username, sub: 'assigned') },
+        { sub: 'created',  label: t('users.mid_bar.tickets.created'),  path: user_dashboard_tickets_path(user.username, sub: 'created') },
+        { sub: 'closed',   label: t('users.mid_bar.tickets.closed'),   path: user_dashboard_tickets_path(user.username, sub: 'closed') },
+      ] %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open',
+            section_label: t('shared.namespace_sidebar.user.tickets') %>
+
+    <% end %>
   <% end %>
 </aside>

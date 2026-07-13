@@ -5,7 +5,7 @@ class UsersController < ApplicationController
   before_action :find_user
 
   def show
-    redirect_to personal_home_path(namespace: @user.username)
+    redirect_to user_dashboard_path(@user.username)
   end
 
   private

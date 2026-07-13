@@ -9,7 +9,9 @@ end
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # Team-only routes
   scope constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
-    get  'dashboard', to: 'teams#show', as: :team_dashboard
+    get  'dashboard',    to: 'teams#show',      as: :team_dashboard
     post 'members/exit', to: 'teams#exit_team', as: :team_exit_member
   end
+
+
 end

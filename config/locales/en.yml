@@ -1287,6 +1287,26 @@ en:
       apply: Apply
       clear: Clear
   users:
+    mid_bar:
+      teams:
+        all: All Teams
+        owner: Owner
+        member: Member
+      repos:
+        all: All
+        owner: Created by Me
+        member: Contributed
+        starred: Starred
+      pull_requests:
+        open: Open
+        created: Created by Me
+        assigned: Assigned to Me
+        reviewed: Reviewed by Me
+      tickets:
+        open: Open
+        assigned: Assigned to Me
+        created: Created by Me
+        closed: Closed
     profile:
       activity: Activity
       contribution_less: Less
