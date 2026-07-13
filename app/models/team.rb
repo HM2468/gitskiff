@@ -158,7 +158,7 @@ class Team < ActiveRecord::Base
   end
 
   def self.search(query)
-    where('teams.email LIKE :query OR teams.name LIKE :query', query: "%#{query.strip}%")
+    where('teams.name LIKE :query', query: "%#{query.strip}%")
   end
 
   def create_user(user_params, team_role_id, from_register = false)

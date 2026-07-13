@@ -117,7 +117,7 @@ module Teams
         else
           begin
             ActiveRecord::Base.transaction do
-              team.update(owner_id: new_owner.id, email: new_owner.email)
+              team.update(owner_id: new_owner.id)
               being_new_owner = TeamMember.find_by_user_id_and_team_id(new_owner.id, team.id)
               being_new_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id) if being_new_owner.present?
               previous_owner = TeamMember.find_by_user_id_and_team_id(current_owner.id, team.id)
