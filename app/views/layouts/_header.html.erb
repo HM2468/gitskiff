@@ -17,15 +17,13 @@
         <button type="button"
                 data-action="click->namespace-switcher#toggle"
                 class="flex items-center gap-2 min-w-0 hover:bg-gray-100 rounded-md px-2 py-1.5 transition-colors">
-          <span id="header-namespace-avatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
-            <%= render 'shared/avatar', subject: _ns_subject, size: :sm, extra_class: 'w-7 h-7' %>
-          </span>
+          <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
         </button>
         <div data-namespace-switcher-target="menu"
              class="hidden absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg w-56 py-1 max-h-72 overflow-y-auto">
-          <div data-namespace-switcher-target="list" class="px-1">
+          <div id="header-namespace-list" data-namespace-switcher-target="list" class="px-1">
             <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
           </div>
         </div>

@@ -41,6 +41,16 @@ class ProfilesController < ApplicationController
                 'header-current-user-avatar',
                 partial: 'layouts/header_avatar',
                 locals: { user: current_user }
+              ),
+              turbo_stream.replace(
+                'header-namespace-avatar',
+                partial: 'layouts/header_namespace_avatar',
+                locals: { subject: current_user }
+              ),
+              turbo_stream.update(
+                'header-namespace-list',
+                partial: 'layouts/header_namespace_list',
+                locals: { user: current_user }
               )
             ]
           end
