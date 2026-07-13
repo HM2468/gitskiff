@@ -9,7 +9,6 @@
 #  complete_path   :string           not null
 #  default_locale  :string(10)
 #  description     :string           default("")
-#  email           :string
 #  last_event_date :datetime
 #  message_content :string
 #  name            :string           not null
