@@ -333,11 +333,11 @@ class Repo < ActiveRecord::Base
     errors.add(attribute, :path_format_error) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
 
     normalized = value.downcase
-    if Gitskiff::NamespaceRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
+    if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
       errors.add(attribute, ("'%{path}' is a reserved name and cannot be used" % { path: value }))
     end
 
-    Gitskiff::NamespaceRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
+    Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
       errors.add(attribute, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if normalized.end_with?(suffix)
     end
   end

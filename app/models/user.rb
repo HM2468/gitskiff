@@ -112,7 +112,7 @@ class User < ActiveRecord::Base
             format: { with: Gitskiff::Regex.user_name_regex },
             if: -> { new_record? || name_changed? }
   validates :username, presence: true, uniqueness: { case_sensitive: false }, allow_nil: false,
-            exclusion: { in: Gitskiff::NamespaceRegex::RESERVED_NAMESPACE_PATHS },
+            exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS },
             length: { within: 2..35 },
             format: { with: Gitskiff::Regex.username_regex, message: :format },
             if: -> { username_changed? && !skip_save_number }
