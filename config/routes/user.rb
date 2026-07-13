@@ -10,8 +10,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get 'settings',       to: 'user_dashboard#settings',      as: :user_dashboard_settings
   end
 
-  # Profile management under /:namespace/account/*
-  scope 'account' do
+  # Profile management under /:namespace/settings/*
+  scope 'settings' do
     get     '/',                   to: 'profiles#account_information', as: :profile_account
     get     'emails',              to: 'profiles#emails',              as: :profile_emails
     post    'emails',              to: 'profiles#create_email',        as: :profile_create_email
