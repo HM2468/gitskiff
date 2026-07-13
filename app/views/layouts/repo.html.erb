@@ -19,7 +19,7 @@
     </div>
 
     <div class="flex min-h-[calc(100vh-56px)] border-t border-gray-100">
-      <%# Sidebar — sticks directly below navbar, unaffected by repo_header %>
+      <%# Sidebar — sticks directly below header, unaffected by repo_header %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,

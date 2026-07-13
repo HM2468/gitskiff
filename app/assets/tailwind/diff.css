@@ -409,7 +409,7 @@
 }
 
 /* ── Compare fullscreen mode ───────────────────────────────────────── */
-body.compare-fullscreen #gs-navbar,
+body.compare-fullscreen #gs-header,
 body.compare-fullscreen #gs-repo-header {
   display: none !important;
 }

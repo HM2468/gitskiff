@@ -37,8 +37,8 @@ class ProfilesController < ApplicationController
                 locals: { user: current_user }
               ),
               turbo_stream.replace(
-                'navbar-current-user-avatar',
-                partial: 'layouts/navbar_avatar',
+                'header-current-user-avatar',
+                partial: 'layouts/header_avatar',
                 locals: { user: current_user }
               )
             ]

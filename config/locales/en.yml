@@ -267,7 +267,7 @@ en:
         view_all: View all
       title: Dashboard
   layouts:
-    navbar:
+    header:
       language: Language
       profile: Profile
       settings: Settings

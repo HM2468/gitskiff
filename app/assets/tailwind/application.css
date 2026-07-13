@@ -231,7 +231,7 @@
   }
 
   /* ── Navbar logo + brand ─────────────────────────────────────── */
-  .navbar-logo-circle {
+  .header-logo-circle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -243,11 +243,11 @@
     margin-right: 0.5rem;
     flex-shrink: 0;
   }
-  .navbar-logo {
+  .header-logo {
     height: 2.8rem;
     width: auto;
   }
-  .navbar-brand {
+  .header-brand {
     @apply text-lg font-bold leading-none;
   }
 

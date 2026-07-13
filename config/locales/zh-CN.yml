@@ -268,7 +268,7 @@ zh-CN:
         view_all: 查看全部
       title: 我的工作台
   layouts:
-    navbar:
+    header:
       language: 语言
       profile: 个人主页
       settings: 设置
