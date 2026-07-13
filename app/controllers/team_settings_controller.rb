@@ -33,11 +33,18 @@ class TeamSettingsController < ApplicationController
     if params[:file].present? && @team.upload_avatar(params[:file])
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace(
-            'team-settings-avatar',
-            partial: 'team_settings/settings_avatar',
-            locals: { team: @team }
-          )
+          render turbo_stream: [
+            turbo_stream.replace(
+              'team-mid-bar-avatar',
+              partial: 'shared/team_mid_bar_avatar',
+              locals: { team: @team, show_avatar_upload: true }
+            ),
+            turbo_stream.replace(
+              'header-namespace-avatar',
+              partial: 'layouts/header_namespace_avatar',
+              locals: { subject: @team }
+            )
+          ]
         end
         format.html { redirect_to team_settings_path(params[:namespace]), notice: t('teams.settings.avatar_updated') }
       end

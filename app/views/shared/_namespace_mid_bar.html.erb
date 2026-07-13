@@ -13,5 +13,6 @@
   <% team = local_assigns[:team] || current_team %>
   <%= render 'shared/team_mid_bar',
         team: team,
-        scope: scope.presence if team.present? %>
+        scope: scope.presence,
+        show_avatar_upload: (@sidebar_tab == 'settings') if team.present? %>
 <% end %>

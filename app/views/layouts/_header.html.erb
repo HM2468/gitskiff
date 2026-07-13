@@ -17,7 +17,7 @@
         <button type="button"
                 data-action="click->namespace-switcher#toggle"
                 class="flex items-center gap-2 min-w-0 hover:bg-gray-100 rounded-md px-2 py-1.5 transition-colors">
-          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
+          <span id="header-namespace-avatar" class="flex h-8 w-8 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
             <%= render 'shared/avatar', subject: _ns_subject, size: :sm, extra_class: 'w-7 h-7' %>
           </span>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>

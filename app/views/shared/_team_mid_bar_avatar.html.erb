@@ -1,0 +1,17 @@
+<div id="team-mid-bar-avatar" class="relative inline-block">
+  <%= render 'shared/avatar', subject: team, size: :lg %>
+  <% if local_assigns[:show_avatar_upload] %>
+    <% _team_path = team.complete_path.presence || team.path %>
+    <%= form_with url: team_settings_upload_avatar_path(_team_path),
+          method: :post, multipart: true, id: "team-avatar-form", class: "hidden" do %>
+      <input id="team-avatar-upload" type="file" name="file"
+             accept="image/*"
+             onchange="document.getElementById('team-avatar-form').requestSubmit()">
+    <% end %>
+    <label for="team-avatar-upload"
+           class="absolute bottom-0 right-0 flex items-center gap-1 bg-white border border-gray-300 rounded-full px-2 py-0.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50 cursor-pointer">
+      <%= remix_icon(:edit, extra_class: 'text-xs') %>
+      <%= t('profiles.show.edit') %>
+    </label>
+  <% end %>
+</div>

@@ -9,9 +9,6 @@
   <%# Profile details %>
   <div class="border border-gray-200 rounded-lg p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('teams.settings.profile_details') %></h3>
-    <div class="flex flex-col items-center mb-6 w-fit">
-      <%= render 'team_settings/settings_avatar', team: @team %>
-    </div>
     <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
       <div class="space-y-4 max-w-sm">
         <%= ui_input(:name, f: f, label: t('teams.settings.name'),
