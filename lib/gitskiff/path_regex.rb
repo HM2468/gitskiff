@@ -4,11 +4,11 @@ module Gitskiff
   module PathRegex
     extend self
 
-    # 保留路径常量
+    # Reserved path constants
 
     TOP_LEVEL_ROUTES = %w[-].freeze
 
-    # 当前实际在用的顶级路由，不能作为 namespace/username 使用
+    # Top-level routes in active use — cannot be used as a namespace/username
     REGISTERED_TOP_LEVEL_ROUTES = %w[
       admin
       api
@@ -33,7 +33,7 @@ module Gitskiff
       verification
     ].freeze
 
-    # /:namespace/:repo_path/ 下的保留子路径
+    # Reserved sub-paths under /:namespace/:repo_path/
     REPO_WILDCARD_ROUTES = %w[
       -
       blob
@@ -62,23 +62,23 @@ module Gitskiff
       wiki
     ].freeze
 
-    # /:namespace/ 下的保留子路径
+    # Reserved sub-paths under /:namespace/
     GROUP_ROUTES = %w[- dashboard settings].freeze
 
     ILLEGAL_REPO_PATH_WORDS    = REPO_WILDCARD_ROUTES
     ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
     ILLEGAL_GROUP_PATH_WORDS   = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
 
-    # namespace/username 不能使用的保留字
+    # Words that cannot be used as a namespace or username
     RESERVED_NAMESPACE_PATHS = (TOP_LEVEL_ROUTES | REGISTERED_TOP_LEVEL_ROUTES).freeze
 
-    # 格式常量
+    # Format constants
 
     PATH_REGEX_STR         = '[a-zA-Z0-9_\-\.]+'
     NAMESPACE_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})/.freeze
     REPO_PATH_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})/.freeze
 
-    # Namespace / repo 路由 regex
+    # Namespace / repo route regexes
 
     def root_namespace_route_regex
       @root_namespace_route_regex ||= begin
@@ -191,7 +191,7 @@ module Gitskiff
       @archive_formats_regex ||= /(zip|tar|tar\.gz|tgz|gz|tar\.bz2|tbz|tbz2|tb2|bz2)/.freeze
     end
 
-    # 路径格式 regex
+    # Path format regexes
 
     def path_regex
       /\A[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}\z/.freeze

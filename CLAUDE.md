@@ -202,7 +202,7 @@ Ticket.joins("LEFT JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.fiel
 ## Coding Conventions
 
 ### 1. Comments — English only
-All code comments (`#`, `//`, `<%#`) must be in English. No Chinese in source files.
+All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to all files under `app/`, `lib/`, `config/`, and `db/`. When writing or editing any comment, always use English regardless of the surrounding context.
 
 ### 2. Frontend text — i18n required
 No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/en.yml` and `config/locales/zh-CN.yml`.

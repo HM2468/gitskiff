@@ -5,7 +5,7 @@ module Gitskiff
   # Non-CJK input is returned unchanged (after truncation).
   #
   # Usage:
-  #   Gitskiff::TranslationService.translate('中文文档')  # => 'zhongwenwendan'
+  #   Gitskiff::TranslationService.translate('chinese text')  # => 'chinesetext'
   class TranslationService
     MAX_LENGTH = 30
 

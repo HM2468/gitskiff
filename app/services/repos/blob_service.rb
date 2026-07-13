@@ -18,7 +18,7 @@ module Repos
       raw_blob = repository.raw_repository.blob_raw(@blob_id)
       return error('File does not exist', 404) unless raw_blob
 
-      # blob_raw 只按 oid 获取内容，不含 name/path，从 path 参数补充
+      # blob_raw fetches content by oid only (no name/path); supplement from the path param
       raw_blob.name = File.basename(@path) if @path.present? && raw_blob.name.blank?
       raw_blob.path = @path               if @path.present? && raw_blob.path.blank?
 

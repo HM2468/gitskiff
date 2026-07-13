@@ -131,7 +131,7 @@ class ProfilesController < ApplicationController
     redirect_to profile_emails_path(namespace: current_user.username)
   end
 
-  # GET /:namespace/namespaces — 返回当前用户可切换的所有 namespace
+  # GET /:namespace/namespaces — returns all namespaces the current user can switch to
   def namespaces
     user_ns = {
       name:      current_user.name.presence || current_user.username,

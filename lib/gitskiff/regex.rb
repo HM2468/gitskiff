@@ -22,7 +22,7 @@ module Gitskiff
       /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)(?!\+)[-a-zA-Z0-9_.#{UNICODE_NAME_CHARS}＀-￿+ ]+\z/.freeze
     end
 
-    # 网络 / URL
+    # Network / URL
 
     def pages_domain_regex
       /(.+\.)?gitskiff\.io\z/.freeze
@@ -56,7 +56,7 @@ module Gitskiff
       /\A[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\z/.freeze
     end
 
-    # Contribution / 统计
+    # Contribution / statistics
 
     def contribution_raw_regx
       /pid:(?<p_id>\d+).+:action:(?<action>\d+):(?<target_type>Ticket|PullRequest|Commit):(?<target_id>[^:\s]+)(:ref:(?<ref>[^:\s]+))?/i
@@ -66,7 +66,7 @@ module Gitskiff
       /pid:\d+:[\w]+:action:\d+:commit:#{commit_id}(:ref:[^,:\s]+)?(:eid:(?<eid>[\d&]+))?/
     end
 
-    # 其他
+    # Miscellaneous
 
     def releases_tags_version_reg
       /\A(?=.{1,191}$)/.freeze
