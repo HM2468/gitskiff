@@ -1242,12 +1242,14 @@ zh-CN:
         knowledge_base: 知识库
         sprints: 迭代
         members: 成员
+        settings: 团队设置
       user:
         notifications: 通知
         teams: 团队
         repos: 仓库
         pull_requests: 合并请求
         tickets: 工单
+        settings: 账户设置
     back: 返回
     confirm: 确认
     cancel: 取消

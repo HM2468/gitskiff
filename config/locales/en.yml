@@ -1255,12 +1255,14 @@ en:
         knowledge_base: Knowledge Base
         sprints: Sprints
         members: Members
+        settings: Team Settings
       user:
         notifications: Notifications
         teams: Teams
         repos: Repositories
         pull_requests: Pull Requests
         tickets: Tickets
+        settings: Account Settings
     back: Back
     confirm: OK
     cancel: Cancel

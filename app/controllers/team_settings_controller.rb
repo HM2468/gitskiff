@@ -4,6 +4,7 @@ class TeamSettingsController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_admin!
+  before_action { @sidebar_tab = 'settings' }
 
   def general
   end

@@ -6,6 +6,11 @@
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
       <% _ns_name    = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
       <% _ns_api_url = user_namespaces_path(current_user.username) %>
+      <%# Resolve current tab label from @sidebar_tab set by each controller %>
+      <% _tab_label = if @sidebar_tab.present?
+           scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
+           t("#{scope}.#{@sidebar_tab}", default: nil)
+         end %>
       <div class="flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
            data-controller="namespace-switcher"
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
@@ -25,6 +30,10 @@
           </div>
         </div>
       </div>
+      <% if _tab_label.present? %>
+        <span class="text-gray-300 font-light mr-2 flex-shrink-0">/</span>
+        <span class="text-base font-medium text-gray-600 flex-shrink-0"><%= _tab_label %></span>
+      <% end %>
     <% else %>
       <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
         <span class="header-logo-circle">
