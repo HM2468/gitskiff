@@ -1,30 +1,21 @@
 <%# app/views/layouts/_header.html.erb %>
 <nav id="gs-header" class="bg-white sticky top-0 z-30">
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
-    <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
-      <span class="header-logo-circle">
-        <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "header-logo" %>
-      </span>
-      <span class="flex items-baseline leading-none">
-        <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
-      </span>
-    <% end %>
     <% if current_namespace_kind.present? && current_user %>
-      <%# Namespace switcher dropdown — visible on all /:namespace/* pages %>
-      <% _ns_subject  = current_namespace_kind == 'team' ? current_team : current_user %>
-      <% _ns_name     = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
-      <% _ns_api_url  = user_namespaces_path(current_user.username) %>
-      <div class="flex items-center gap-2 min-w-0 leading-none relative"
+      <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
+      <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
+      <% _ns_name    = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
+      <% _ns_api_url = user_namespaces_path(current_user.username) %>
+      <div class="flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
            data-controller="namespace-switcher"
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
-        <span class="text-lg font-semibold leading-none text-gray-300">/</span>
         <button type="button"
                 data-action="click->namespace-switcher#toggle"
-                class="flex items-center gap-1.5 min-w-0 hover:bg-gray-100 rounded-md px-1.5 py-1 transition-colors">
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
-            <%= render 'shared/avatar', subject: _ns_subject, size: :sm, extra_class: 'w-5 h-5' %>
+                class="flex items-center gap-2 min-w-0 hover:bg-gray-100 rounded-md px-2 py-1.5 transition-colors">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
+            <%= render 'shared/avatar', subject: _ns_subject, size: :sm, extra_class: 'w-7 h-7' %>
           </span>
-          <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= _ns_name %></span>
+          <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
         </button>
         <div data-namespace-switcher-target="menu"
@@ -34,6 +25,15 @@
           </div>
         </div>
       </div>
+    <% else %>
+      <%= link_to (user_signed_in? ? dashboard_path_for : root_path), class: "flex items-center gap-2 mr-4 no-underline flex-shrink-0" do %>
+        <span class="header-logo-circle">
+          <%= image_tag "logo-transparent.png", alt: "GitSkiff", class: "header-logo" %>
+        </span>
+        <span class="flex items-baseline leading-none">
+          <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
+        </span>
+      <% end %>
     <% end %>
 
     <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
