@@ -14,7 +14,7 @@ export default class extends Controller {
     this.loadEvents()
   }
 
-  // ── Year selector ──────────────────────────────────────────────────────────
+  //  Year selector
 
   loadYears() {
     const url = this.contributionYearsUrl()
@@ -57,7 +57,7 @@ export default class extends Controller {
     this.loadHeatmap()
   }
 
-  // ── Contribution heatmap ───────────────────────────────────────────────────
+  //  Contribution heatmap
 
   loadHeatmap() {
     const url = this.contributionCalendarUrl(`year=${this.year}`)
@@ -212,7 +212,7 @@ export default class extends Controller {
     return { longest, current }
   }
 
-  // ── Activity events ────────────────────────────────────────────────────────
+  //  Activity events
 
   loadEvents() {
     this.prevId = null

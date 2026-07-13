@@ -111,7 +111,7 @@ export default class extends Controller {
     this._updateNavBar(path)
   }
 
-  // ── File search ─────────────────────────────────────────
+  //  File search
 
   fileSearchFocus() {
     if (this.hasFileSearchKbdTarget) {
@@ -290,7 +290,7 @@ export default class extends Controller {
     }
   }
 
-  // ── Private methods ───────────────────────────────────
+  //  Private methods
 
   // blob page init: load root tree then expand level by level to the file's directory
   async _initBlobSidebar(blobPath, blobId) {

@@ -22,7 +22,7 @@
         <% end %>
       </div>
 
-      <%# ── Form (new or edit) ── %>
+      <%# Form (new or edit)  %>
       <div id="wh-form" class="<%= @web_hook&.persisted? ? '' : 'hidden' %> bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
         <% editing = @web_hook&.persisted? %>
         <h3 class="text-sm font-semibold text-gray-700 mb-4">
@@ -113,7 +113,7 @@
         <% end %>
       </div>
 
-      <%# ── List ── %>
+      <%# List  %>
       <% if @web_hooks.empty? %>
         <div class="text-center py-16 text-gray-400">
           <%= remix_icon(:webhook, extra_class: 'text-4xl mb-3') %>

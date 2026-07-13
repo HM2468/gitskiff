@@ -59,7 +59,7 @@ class OauthApplication < Doorkeeper::Application
       .group('oauth_applications.id')
   }
 
-  # ── Logo ─────────────────────────────────────────────────────────────────────
+  # Logo
 
   def logo_url
     v = read_attribute(:logo).presence
@@ -87,13 +87,13 @@ class OauthApplication < Doorkeeper::Application
     update_column(:logo, nil)
   end
 
-  # ── Type helpers ─────────────────────────────────────────────────────────────
+  # Type helpers
 
   def oauth_team?   = oauth_type == 'Team'
   def oauth_user?   = oauth_type == 'User'
   def oauth_system? = id == Settings.gitskiff.system_oauth_application_id
 
-  # ── Built-in application secret resolution ───────────────────────────────────
+  # Built-in application secret resolution
 
   # Returns the client_secret for built-in applications whose credentials
   # are stored in environment variables rather than the database.
@@ -103,7 +103,7 @@ class OauthApplication < Doorkeeper::Application
     ENV["OAUTH_APP_#{slug}_SECRET"]
   end
 
-  # ── Rate-limiting ─────────────────────────────────────────────────────────────
+  # Rate-limiting
 
   UNLIMITED = -1
 
@@ -129,7 +129,7 @@ class OauthApplication < Doorkeeper::Application
     redis.call('DEL', redis_key)
   end
 
-  # ── OpenID / third-party provider ────────────────────────────────────────────
+  # OpenID / third-party provider
 
   def is_openid_application?
     provider_type == 'third_party'

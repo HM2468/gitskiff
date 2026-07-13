@@ -1,4 +1,4 @@
-/* ── Commit show page ─────────────────────────────────────────────── */
+/*  Commit show page */
 .commit-meta-box {
   border: 1px solid #d0d7de;
   border-radius: 6px;
@@ -47,7 +47,7 @@
 .sq-del  { background: #cf222e; }
 .sq-neu  { background: #d0d7de; }
 
-/* ── Diff file list (left sidebar) ───────────────────────────────── */
+/*  Diff file list (left sidebar) */
 .diff-file-tree {
   width: 260px;
   flex-shrink: 0;
@@ -119,7 +119,7 @@
 .diff-tree-badge-add { color: #2da44e; }
 .diff-tree-badge-del { color: #cf222e; }
 
-/* ── Diff toolbar ─────────────────────────────────────────────────── */
+/*  Diff toolbar */
 .diff-toolbar {
   display: flex;
   align-items: center;
@@ -142,7 +142,7 @@
   flex: 1; border: none; outline: none; font-size: 0.875rem; background: transparent;
 }
 
-/* ── Diff file block ──────────────────────────────────────────────── */
+/*  Diff file block */
 .diff-file-block {
   border: 1px solid #d0d7de;
   border-radius: 6px;
@@ -214,7 +214,7 @@
 .diff-add-count { color: #2da44e; }
 .diff-del-count { color: #cf222e; }
 
-/* ── Diff hunk header ─────────────────────────────────────────────── */
+/*  Diff hunk header */
 .diff-hunk-header td,
 .diff-hunk-header th {
   background: #ddf4ff !important;
@@ -225,7 +225,7 @@
   user-select: none;
 }
 
-/* ── Diff table (unified) ─────────────────────────────────────────── */
+/*  Diff table (unified) */
 .diff-table {
   width: 100%;
   border-collapse: collapse;
@@ -290,7 +290,7 @@
 .diff-row-ctx  > .diff-code { background: #fff; }
 
 
-/* ── Split diff (dual-pane independent scroll) ────────────────────── */
+/*  Split diff (dual-pane independent scroll) */
 .diff-split-wrapper {
   display: flex;
   border-radius: 0 0 6px 6px;
@@ -363,7 +363,7 @@
   user-select: none;
 }
 
-/* ── Binary / empty file messages ─────────────────────────────────── */
+/*  Binary / empty file messages */
 .diff-notice {
   padding: 0.75rem 1rem;
   font-size: 0.8125rem;
@@ -371,7 +371,7 @@
   text-align: center;
 }
 
-/* ── Diff view toggle (layout settings panel) ─────────────────────── */
+/*  Diff view toggle (layout settings panel) */
 .diff-settings-panel {
   position: absolute;
   left: 0;
@@ -408,7 +408,7 @@
   margin: 0.25rem 0;
 }
 
-/* ── Compare fullscreen mode ───────────────────────────────────────── */
+/*  Compare fullscreen mode */
 body.compare-fullscreen #gs-header,
 body.compare-fullscreen #gs-repo-header {
   display: none !important;

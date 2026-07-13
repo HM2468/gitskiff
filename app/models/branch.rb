@@ -67,7 +67,7 @@ class Branch < ActiveRecord::Base
   after_commit :expire_limit_exceeded_cache
   after_commit :expire_protection_cache
 
-  # ── Protection helpers ───────────────────────────────────────────────────────
+  # Protection helpers
 
   def effective_policy
     @effective_policy ||= BranchProtectionPolicy.resolve_for(repo, name)
@@ -91,7 +91,7 @@ class Branch < ActiveRecord::Base
     update!(protection_state: state, protection_source: source)
   end
 
-  # ── Branch helpers ───────────────────────────────────────────────────────────
+  # Branch helpers
 
   def attribute = protection_state
 

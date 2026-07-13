@@ -109,7 +109,7 @@ class User < ActiveRecord::Base
 
   validates :name, presence: true,
             length: { maximum: 60 },
-            format: { with: Gitskiff::Regex.user_name_regex },
+            format: { with: Gitskiff::Regex.namespace_name_regex },
             if: -> { new_record? || name_changed? }
   validates :username, presence: true, uniqueness: { case_sensitive: false }, allow_nil: false,
             exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS },

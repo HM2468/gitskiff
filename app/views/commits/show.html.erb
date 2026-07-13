@@ -5,7 +5,7 @@
 <% content_for :full_width_main, "1" %>
 <div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-  <%# ── Commit meta ── %>
+  <%# Commit meta  %>
   <div class="flex items-center justify-between gap-4 mb-3">
     <div class="flex-1 min-w-0">
       <p class="text-sm text-gray-900 truncate"><%= @commit.safe_message.to_s.lines.first&.strip %></p>
@@ -49,7 +49,7 @@
     <%= render 'shared/back_button' %>
   </div>
 
-  <%# ── Commit stats bar ── %>
+  <%# Commit stats bar  %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
   <div id="commit-stats-bar" class="flex flex-col gap-1.5 mb-3 text-xs text-gray-500">
@@ -140,7 +140,7 @@
     </div>
   </div>
 
-  <%# ── Main layout: file tree + diffs ── %>
+  <%# Main layout: file tree + diffs  %>
   <div class="flex gap-4 items-start">
 
     <%# Sidebar placeholder — keeps right column offset correct %>

@@ -40,7 +40,7 @@
 
 <div class="px-6 pt-3 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-  <%# ── Stats bar (only when diffs exist) ── %>
+  <%# Stats bar (only when diffs exist)  %>
   <% unless @compare.same? || @diff_files.empty? %>
     <% total_add_inline = @all_diff_files.sum(&:added_lines) %>
     <% total_del_inline = @all_diff_files.sum(&:removed_lines) %>
@@ -113,7 +113,7 @@
     <% end %>
 
   <% else %>
-    <%# ── Two-column layout ── %>
+    <%# Two-column layout  %>
     <% diffs_url = repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
     <div class="flex gap-4 items-start"
          data-controller="compare-nav"
@@ -122,7 +122,7 @@
       <%# Left sidebar placeholder — keeps the right column offset correct %>
       <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
 
-      <%# ── Left sidebar: commits / files tab (fixed) ── %>
+      <%# Left sidebar: commits / files tab (fixed)  %>
       <div id="compare-sidebar"
            class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
            style="width: 384px; top: 200px; bottom: 0;"
@@ -183,7 +183,7 @@
 
       </div>
 
-      <%# ── Right: diff area ── %>
+      <%# Right: diff area  %>
       <div class="flex-1 min-w-0">
 
         <%# Single-file view (shown when a file is selected from tree) %>

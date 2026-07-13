@@ -1,6 +1,6 @@
 module OperateLogs
   module ActionCode
-    # ── Ticket action codes (1000-1099)
+    # Ticket action codes (1000-1099)
 
     TICKET_CREATE                  = 1000
 
@@ -63,7 +63,7 @@ module OperateLogs
     TICKET_REMOVE_CUSTOM_OPTION    = 1048
     TICKET_CHANGE_CUSTOM_MULTILINE = 1049
 
-    # ── PullRequest action codes (2000-2999)
+    # PullRequest action codes (2000-2999)
 
     # PR lifecycle
     PR_CLOSE                       = 2000
@@ -100,7 +100,7 @@ module OperateLogs
     PR_ADD_BLOCK_PR                = 2023
     PR_REMOVE_BLOCK_PR             = 2024
 
-    # ── Repo action codes (3000-3999) ─────────────────────────────────────────
+    # Repo action codes (3000-3999)
 
     # 3000-3009: basic settings
     REPO_CHANGE_NAME               = 3000
@@ -122,7 +122,7 @@ module OperateLogs
     REPO_TOGGLE_WEB_EDIT           = 3018
     REPO_TOGGLE_PR_CLOSE_ISSUE     = 3019
 
-    # ── Reverse lookup: integer code → lowercased constant name ──────────────
+    # Reverse lookup: integer code → lowercased constant name
     NAME_MAP = constants(false)
       .reject { |c| c == :NAME_MAP }
       .each_with_object({}) { |c, h|

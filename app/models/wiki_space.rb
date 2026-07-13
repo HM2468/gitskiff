@@ -51,12 +51,12 @@ class WikiSpace < ActiveRecord::Base
   after_destroy  :remove_kb_repo_wiki_if_last
   after_destroy  :cleanup_wiki_entry
 
-  # ── type helpers ─────────────────────────────────────────────────────────────
+  # type helpers
 
   def team_kb?   = repo.type == 'KnowledgeBase'
   def repo_wiki? = !team_kb?
 
-  # ── Gitaly wiki object ────────────────────────────────────────────────────────
+  # Gitaly wiki object
 
   def wiki
     @wiki ||= Gitskiff::Wiki.new(self)
@@ -97,7 +97,7 @@ class WikiSpace < ActiveRecord::Base
     repo_wiki? ? repo.path_with_namespace : "#{team.path}/#{path}"
   end
 
-  # ── access control ────────────────────────────────────────────────────────────
+  # access control
 
   def all_public?
     if repo_wiki?
@@ -126,7 +126,7 @@ class WikiSpace < ActiveRecord::Base
     end
   end
 
-  # ── class methods ─────────────────────────────────────────────────────────────
+  # class methods
 
   # Find a team KB wiki space by its path_with_namespace (ends with .team.wiki).
   # Used by git_api authentication to resolve the wiki repo subject.

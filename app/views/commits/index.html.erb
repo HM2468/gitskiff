@@ -64,7 +64,7 @@
   <%= render 'shared/code_page_tabs' %>
 <% end %>
 
-  <%# ── Commit list ─────────────────────────────────────────────── %>
+  <%# Commit list %>
   <% if @commits.blank? %>
     <%= render 'shared/empty_state',
                title: t('repos.commits.no_commits'),

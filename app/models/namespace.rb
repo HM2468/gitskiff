@@ -56,7 +56,7 @@ class Namespace < ActiveRecord::Base
              class_name: 'Team', optional: true
   validates :owner, presence: true
   validates :name, presence: true, length: { maximum: 191 }
-  validates :name, format: { with: Gitskiff::Regex.group_name_regex, message: :forbidden }, if: :name_changed?
+  validates :name, format: { with: Gitskiff::Regex.namespace_name_regex, message: :forbidden }, if: :name_changed?
   validates :path, presence: true,
             exclusion: { in: Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS, message: :exclusion },
             format: { with: Gitskiff::Regex.path_regex, message: :first_forbidden },

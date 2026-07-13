@@ -1,4 +1,4 @@
-/* ── Repo top nav tabs ────────────────────────────────────────────── */
+/*  Repo top nav tabs */
 .repo-nav-tab {
   display: inline-flex;
   align-items: center;
@@ -26,7 +26,7 @@
   border-bottom-color: #fd8c73;
 }
 
-/* ── Repo settings sidebar ────────────────────────────────────────── */
+/*  Repo settings sidebar */
 .repo-settings-nav-item {
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
   color: #111827;
 }
 
-/* ── Rouge Syntax Highlight (GitHub theme) ────────────────────────── */
+/*  Rouge Syntax Highlight (GitHub theme) */
 .highlight table td { padding: 5px; }
 .highlight table pre { margin: 0; }
 .highlight, .highlight .w { color: #24292f; background-color: #f6f8fa; }
@@ -75,7 +75,7 @@
 .highlight .ge { color: #24292f; font-style: italic; }
 .highlight .gs { color: #24292f; font-weight: bold; }
 
-/* ── Markdown code block wrapper (GitskiffHTML formatter) ─────────── */
+/*  Markdown code block wrapper (GitskiffHTML formatter) */
 .markdown-code-block {
   border-radius: 6px;
   overflow: hidden;
@@ -89,7 +89,7 @@
   line-height: 1.45;
 }
 
-/* ── Blob code view: line numbers ─────────────────────────────────── */
+/*  Blob code view: line numbers */
 .blob-code-view .highlight {
   font-size: 12px;
   line-height: 20px;

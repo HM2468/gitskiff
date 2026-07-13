@@ -1,7 +1,7 @@
 module TicketAttributes
   extend ActiveSupport::Concern
 
-  # ── Priority level semantics (maps to tickets.priority integer) ──────────
+  # Priority level semantics (maps to tickets.priority integer)
   PRIORITY_NONE     = 0
   PRIORITY_LOW      = 1
   PRIORITY_MEDIUM   = 2
@@ -9,31 +9,31 @@ module TicketAttributes
   PRIORITY_CRITICAL = 4
   PRIORITY_LEVELS   = (0..4).to_a.freeze
 
-  # ── Priority presets ─────────────────────────────────────────────────────
+  # Priority presets
   PRIORITY_CUSTOM   = 0
   PRIORITY_SEVERITY = 1
   PRIORITY_P_LEVEL  = 2
   PRIORITY_URGENCY  = 3
   PRIORITY_PRESETS  = [ PRIORITY_SEVERITY, PRIORITY_P_LEVEL, PRIORITY_URGENCY ].freeze
 
-  # ── State presets ────────────────────────────────────────────────────────
+  # State presets
   STATE_CUSTOM  = 0
   STATE_KANBAN  = 1
   STATE_SCRUM   = 2
   STATE_LINEAR  = 3
   STATE_PRESETS = [ STATE_KANBAN, STATE_SCRUM, STATE_LINEAR ].freeze
 
-  # ── Valid values for ticket_states.category ──────────────────────────────
+  # Valid values for ticket_states.category
   STATE_CATEGORIES = %w[open progressing closed rejected].freeze
 
-  # ── Top-level pin values ─────────────────────────────────────────────────
+  # Top-level pin values
   TOP_LEVEL_HIGH   = 3
   TOP_LEVEL_MEDIUM = 2
   TOP_LEVEL_LOW    = 1
   TOP_LEVEL_NONE   = 0
   ALL_TOP_LEVELS   = [ TOP_LEVEL_HIGH, TOP_LEVEL_MEDIUM, TOP_LEVEL_LOW, TOP_LEVEL_NONE ].freeze
 
-  # ── Ticket type discriminator ────────────────────────────────────────────
+  # Ticket type discriminator
   TYPE_IS_TICKET = 0
   TYPE_IS_TASK   = 1
 

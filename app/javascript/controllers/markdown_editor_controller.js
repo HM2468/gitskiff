@@ -79,7 +79,7 @@ export default class extends Controller {
     if (this.hasInputTarget) this.inputTarget.style.display = ""
   }
 
-  // ── Tab switching ──────────────────────────────────────────
+  //  Tab switching
 
   showWrite() {
     this.editorMountTarget.classList.remove("hidden")
@@ -122,7 +122,7 @@ export default class extends Controller {
     }
   }
 
-  // ── Toolbar actions ────────────────────────────────────────
+  //  Toolbar actions
 
   bold()          { this._wrap("**", "**", "bold text") }
   italic()        { this._wrap("*", "*", "italic text") }
@@ -147,7 +147,7 @@ export default class extends Controller {
     this._insertAtCursor("![alt text](image-url)")
   }
 
-  // ── Private helpers ────────────────────────────────────────
+  //  Private helpers
 
   _selected() {
     const { from, to } = this._view.state.selection.main

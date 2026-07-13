@@ -3,7 +3,7 @@
 module TicketOperateLog
   extend ActiveSupport::Concern
 
-  # ── Compatibility shims (used by helpers / legacy call-sites) ──────────────
+  # Compatibility shims (used by helpers / legacy call-sites)
 
   # Build a STATE_TYPE hash from ActionCode constants so existing helper
   # references (TicketOperateLog::STATE_TYPE[:add_label] etc.) keep working.
@@ -94,7 +94,7 @@ module TicketOperateLog
     end
   end
 
-  # ── Callbacks ───────────────────────────────────────────────────────────────
+  # Callbacks
 
   included do
     after_save :write_operate_logs

@@ -72,7 +72,7 @@ class AttachFile < ActiveRecord::Base
     attach_file.create_ticket_operate_log(:delete)
   end
 
-  # ── Class methods ──────────────────────────────────────────────────────────
+  # Class methods
 
   class << self
     def upload_attach_file(params = {})
@@ -153,7 +153,7 @@ class AttachFile < ActiveRecord::Base
     end
   end
 
-  # ── Instance methods ───────────────────────────────────────────────────────
+  # Instance methods
 
   def can_preview?
     PREVIEW_EXT.include?(ext.downcase)

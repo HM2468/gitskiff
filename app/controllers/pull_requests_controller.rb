@@ -23,7 +23,7 @@ class PullRequestsController < ApplicationController
 
   private
 
-  # ── Repo context setup ──────────────────────────────────────────────────────
+  # Repo context setup
 
   def maybe_use_repo_context
     return unless params[:namespace].present? && params[:repo_path].present?
@@ -49,7 +49,7 @@ class PullRequestsController < ApplicationController
     @repo.present? ? 'repo' : 'application'
   end
 
-  # ── HTML ────────────────────────────────────────────────────────────────────
+  # HTML
 
   def render_html
     scope  = Repos::PullRequests::ListService.new(current_user, index_params).call(repo: @repo)
@@ -67,7 +67,7 @@ class PullRequestsController < ApplicationController
     render :index
   end
 
-  # ── JSON (dashboard sidebar widget) ────────────────────────────────────────
+  # JSON (dashboard sidebar widget)
 
   def render_json
     scope = Repos::PullRequests::ListService.new(current_user, { scope: 'all' }).call(repo: @repo)

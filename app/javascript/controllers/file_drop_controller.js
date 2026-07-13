@@ -49,7 +49,7 @@ export default class extends Controller {
     this._uploadOne(idx)
   }
 
-  // ── private ──────────────────────────────────────────────────────────────
+  //  private
 
   _enqueue(files) {
     const existingNames = new Set(this._staged.map(e => e.file.name))

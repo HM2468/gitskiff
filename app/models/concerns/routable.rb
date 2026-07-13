@@ -15,7 +15,7 @@ module Routable
               presence:   true,
               uniqueness: { case_sensitive: false }
     validates :complete_name, presence: true, length: { maximum: 512 }
-    validates :complete_name, format: { with: Gitskiff::Regex.group_complete_name_regex, message: :forbidden }, if: :name_changed?
+    validates :complete_name, format: { with: Gitskiff::Regex.namespace_complete_name_regex, message: :forbidden }, if: :name_changed?
 
     scope :inside_path, ->(path) { where('"namespaces".complete_path LIKE ?', "#{sanitize_sql_like(path)}/%") }
     scope :list_search, ->(query) { where('namespaces.name LIKE :query', query: "%#{query.strip}%") }

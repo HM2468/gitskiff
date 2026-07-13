@@ -52,7 +52,7 @@ const slKey = (key, loader) => loader.then(m => StreamLanguage.define(m[key]))
 // Rouge lexer tag → CodeMirror StreamLanguage (lazy-loaded from esm.sh)
 // Covers all 103 modes in @codemirror/legacy-modes plus common aliases
 const LANGUAGE_MAP = {
-  // ── Web ──────────────────────────────────────────────────────────────
+  //  Web
   javascript:     () => slKey('javascript',   import(`${ESM}/javascript`)),
   'js':           () => slKey('javascript',   import(`${ESM}/javascript`)),
   typescript:     () => slKey('typescript',   import(`${ESM}/javascript`)),
@@ -71,7 +71,7 @@ const LANGUAGE_MAP = {
   velocity:       () => sl(import(`${ESM}/velocity`)),
   jinja:          () => slKey('jinja',        import(`${ESM}/jinja2`)),
   jinja2:         () => slKey('jinja',        import(`${ESM}/jinja2`)),
-  // ── Systems / Native ────────────────────────────────────────────────
+  //  Systems / Native
   c:              () => slKey('c',            import(`${ESM}/clike`)),
   cpp:            () => slKey('cpp',          import(`${ESM}/clike`)),
   'c++':          () => slKey('cpp',          import(`${ESM}/clike`)),
@@ -93,7 +93,7 @@ const LANGUAGE_MAP = {
   vhdl:           () => sl(import(`${ESM}/vhdl`)),
   gas:            () => slKey('gas',          import(`${ESM}/gas`)),
   wast:           () => sl(import(`${ESM}/wast`)),
-  // ── Scripting ────────────────────────────────────────────────────────
+  //  Scripting
   ruby:           () => sl(import(`${ESM}/ruby`)),
   rb:             () => sl(import(`${ESM}/ruby`)),
   python:         () => sl(import(`${ESM}/python`)),
@@ -108,7 +108,7 @@ const LANGUAGE_MAP = {
   livescript:     () => slKey('liveScript',   import(`${ESM}/livescript`)),
   crystal:        () => sl(import(`${ESM}/crystal`)),
   puppet:         () => sl(import(`${ESM}/puppet`)),
-  // ── Shell / Ops ──────────────────────────────────────────────────────
+  //  Shell / Ops
   shell:          () => sl(import(`${ESM}/shell`)),
   bash:           () => sl(import(`${ESM}/shell`)),
   sh:             () => sl(import(`${ESM}/shell`)),
@@ -116,7 +116,7 @@ const LANGUAGE_MAP = {
   dockerfile:     () => slKey('dockerFile',   import(`${ESM}/dockerfile`)),
   nginx:          () => sl(import(`${ESM}/nginx`)),
   nsis:           () => sl(import(`${ESM}/nsis`)),
-  // ── Data / Config ────────────────────────────────────────────────────
+  //  Data / Config
   yaml:           () => sl(import(`${ESM}/yaml`)),
   toml:           () => sl(import(`${ESM}/toml`)),
   properties:     () => sl(import(`${ESM}/properties`)),
@@ -124,7 +124,7 @@ const LANGUAGE_MAP = {
   cmake:          () => sl(import(`${ESM}/cmake`)),
   protobuf:       () => sl(import(`${ESM}/protobuf`)),
   webidl:         () => slKey('webIDL',       import(`${ESM}/webidl`)),
-  // ── Database / Query ────────────────────────────────────────────────
+  //  Database / Query
   sql:            () => slKey('standardSQL',  import(`${ESM}/sql`)),
   mssql:          () => slKey('msSQL',        import(`${ESM}/sql`)),
   mysql:          () => slKey('mySQL',        import(`${ESM}/sql`)),
@@ -140,7 +140,7 @@ const LANGUAGE_MAP = {
   xquery:         () => slKey('xQuery',       import(`${ESM}/xquery`)),
   solr:           () => sl(import(`${ESM}/solr`)),
   pig:            () => sl(import(`${ESM}/pig`)),
-  // ── Functional ──────────────────────────────────────────────────────
+  //  Functional
   haskell:        () => sl(import(`${ESM}/haskell`)),
   erlang:         () => sl(import(`${ESM}/erlang`)),
   elixir:         () => sl(import(`${ESM}/erlang`)),
@@ -163,15 +163,15 @@ const LANGUAGE_MAP = {
   fortran:        () => sl(import(`${ESM}/fortran`)),
   cobol:          () => sl(import(`${ESM}/cobol`)),
   pascal:         () => sl(import(`${ESM}/pascal`)),
-  // ── Markup / Docs ────────────────────────────────────────────────────
+  //  Markup / Docs
   diff:           () => sl(import(`${ESM}/diff`)),
   textile:        () => sl(import(`${ESM}/textile`)),
   asciidoc:       () => slKey('asciiArmor',   import(`${ESM}/asciiarmor`)),
   gherkin:        () => sl(import(`${ESM}/gherkin`)),
-  // ── Visual Basic ─────────────────────────────────────────────────────
+  //  Visual Basic
   vb:             () => sl(import(`${ESM}/vb`)),
   vbscript:       () => slKey('vbScript',     import(`${ESM}/vbscript`)),
-  // ── Misc ─────────────────────────────────────────────────────────────
+  //  Misc
   haxe:           () => slKey('haxe',         import(`${ESM}/haxe`)),
   sas:            () => sl(import(`${ESM}/sas`)),
   idl:            () => sl(import(`${ESM}/idl`)),
@@ -269,7 +269,7 @@ export default class extends Controller {
     if (this.hasInputTarget) this.inputTarget.style.display = ""
   }
 
-  // ── Tab switching ──────────────────────────────────────────
+  //  Tab switching
 
   showWrite() {
     this.editorMountTarget.classList.remove("hidden")

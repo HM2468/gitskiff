@@ -36,7 +36,7 @@
 #  idx_wiki_entry_team_sprint_id       (team_id,sprint_id)
 #
 class WikiEntry < ActiveRecord::Base
-  # ── constants ────────────────────────────────────────────────────────────────
+  # constants
 
   NO_AUTH_AND_NO_AUTH   = 11
   READ_AND_NO_AUTH      = 21
@@ -65,7 +65,7 @@ class WikiEntry < ActiveRecord::Base
 
   DES_KEY = '$$key_for_doc_preview$$'
 
-  # ── associations ──────────────────────────────────────────────────────────────
+  # associations
 
   attr_accessor :operate_source
 
@@ -78,7 +78,7 @@ class WikiEntry < ActiveRecord::Base
   has_many :wiki_entry_permissions, foreign_key: :entry_id, dependent: :destroy
   has_many :wiki_entry_ticket_refs, foreign_key: :entry_id, dependent: :destroy
 
-  # ── scopes ────────────────────────────────────────────────────────────────────
+  # scopes
 
   scope :folders,        -> { where(entry_type: 'Folder') }
   scope :spaces,         -> { where(entry_type: 'WikiSpace') }
@@ -86,19 +86,19 @@ class WikiEntry < ActiveRecord::Base
   scope :without_deleted, -> { where(deleted_at: nil) }
   scope :only_deleted,    -> { where.not(deleted_at: nil) }
 
-  # ── validations ───────────────────────────────────────────────────────────────
+  # validations
 
   validates_uniqueness_of :name,
     scope: [ :parent_id, :team_id, :entry_type ],
     message: 'A file named "%{value}" already exists in this directory',
     if: :name_changed?
 
-  # ── callbacks ─────────────────────────────────────────────────────────────────
+  # callbacks
 
   after_create :inherit_parent_permissions
 
 
-  # ── type helpers ──────────────────────────────────────────────────────────────
+  # type helpers
 
   def folder?      = entry_type == 'Folder'
   def wiki_space?  = entry_type == 'WikiSpace'
@@ -106,7 +106,7 @@ class WikiEntry < ActiveRecord::Base
   def deleted?     = deleted_at.present?
   def title        = name
 
-  # ── password helpers ──────────────────────────────────────────────────────────
+  # password helpers
 
   def need_password?         = password.present?
   def password_key(user)     = "wiki_entry_password_#{id}_#{user.id}"
@@ -115,13 +115,13 @@ class WikiEntry < ActiveRecord::Base
     password == Digest::SHA1.hexdigest(raw)
   end
 
-  # ── recycle helpers ───────────────────────────────────────────────────────────
+  # recycle helpers
 
   def move_to_recycle
     update(updated_at: Time.now, deleted_at: Time.now)
   end
 
-  # ── access control ────────────────────────────────────────────────────────────
+  # access control
 
   def public_name = PUBLIC_NAMES[self.public] || 'Private'
   def public_auth? = PUBLIC_AUTHS.include?(self.public)
@@ -202,7 +202,7 @@ class WikiEntry < ActiveRecord::Base
     path.reverse.join('/')
   end
 
-  # ── class methods ─────────────────────────────────────────────────────────────
+  # class methods
 
   def self.generate_path(doc_name, team)
     doc_path = Gitskiff::TranslationService.translate(doc_name)

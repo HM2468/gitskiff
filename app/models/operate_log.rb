@@ -62,7 +62,7 @@ class OperateLog < ActiveRecord::Base
 
   NOT_SET = [ 0, nil ].freeze
 
-  # ── Compatibility aliases (legacy code paths / helpers) ───────────────────
+  # Compatibility aliases (legacy code paths / helpers)
   # Map old integer constants to new ActionCode values so existing helpers and
   # WHERE clauses keep working without code changes on their end.
   RECOVER_TICKET    = AC::TICKET_RECOVER

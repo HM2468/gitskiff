@@ -4,7 +4,7 @@ module EventBus
   class Registry
     UnknownEventError = Class.new(StandardError)
 
-    # ── DSL ──────────────────────────────────────────────────────────────────
+    # DSL
 
     @events = {}
 
@@ -58,7 +58,7 @@ module EventBus
       end
     end
 
-    # ── Event definitions ─────────────────────────────────────────────────────
+    # Event definitions
 
     define 'ticket', subject_class: 'Ticket', serializer: 'TicketSerializer' do
       event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated',            user_subscribable: true
@@ -154,7 +154,7 @@ module EventBus
 
     EVENTS = @events.freeze
 
-    # ── Public API ────────────────────────────────────────────────────────────
+    # Public API
 
     def self.fetch!(event_key)
       EVENTS.fetch(event_key) { raise UnknownEventError, "Unknown event: #{event_key}" }

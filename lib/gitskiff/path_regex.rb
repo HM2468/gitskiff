@@ -4,20 +4,11 @@ module Gitskiff
   module PathRegex
     extend self
 
-    # All routes that appear on the top level must be listed here.
-    # This will make sure that groups cannot be created with these names
-    # as these routes would be masked by the paths already in place.
-    #
-    # Example:
-    #   /api/api-repo
-    #
-    #  the path "api" shouldn't be allowed because it would be masked by `api/*`
-    #
-    TOP_LEVEL_ROUTES = %w[
-      -
-    ].freeze
+    # 保留路径常量
 
-    # Paths actually in use as top-level routes — cannot be used as namespace/username.
+    TOP_LEVEL_ROUTES = %w[-].freeze
+
+    # 当前实际在用的顶级路由，不能作为 namespace/username 使用
     REGISTERED_TOP_LEVEL_ROUTES = %w[
       admin
       api
@@ -42,6 +33,7 @@ module Gitskiff
       verification
     ].freeze
 
+    # /:namespace/:repo_path/ 下的保留子路径
     REPO_WILDCARD_ROUTES = %w[
       -
       blob
@@ -70,53 +62,27 @@ module Gitskiff
       wiki
     ].freeze
 
-    # NOTE: Do not add new items to this list unless necessary as this will
-    # cause conflicts with existing namespaced routes for groups or repos.
-    #
-    # These are all the paths that follow `/groups/*id/ or `/groups/*group_id`
-    # We need to reject these because we have a `/groups/*id` page that is the same
-    # as the `/*id`.
-    #
-    # If we would allow a subgroup to be created with the name "activity" then
-    # this group would not be accessible through `/groups/parent/activity` since
-    # this would map to the activity-page of its parent.
-    GROUP_ROUTES = %w[
-      -
-      dashboard
-      settings
-    ].freeze
+    # /:namespace/ 下的保留子路径
+    GROUP_ROUTES = %w[- dashboard settings].freeze
 
-    ILLEGAL_REPO_PATH_WORDS = REPO_WILDCARD_ROUTES
+    ILLEGAL_REPO_PATH_WORDS    = REPO_WILDCARD_ROUTES
     ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze
-    ILLEGAL_GROUP_PATH_WORDS = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
+    ILLEGAL_GROUP_PATH_WORDS   = (REPO_WILDCARD_ROUTES | GROUP_ROUTES).freeze
 
-    # Single source of truth for all paths that cannot be used as a namespace path.
-    # Used by Namespace model validation and NamespaceRouteConstraint format check.
+    # namespace/username 不能使用的保留字
     RESERVED_NAMESPACE_PATHS = (TOP_LEVEL_ROUTES | REGISTERED_TOP_LEVEL_ROUTES).freeze
 
-    # The namespace regex is used in JavaScript to validate usernames in the "Register" form. However, Javascript
-    # does not support the negative lookbehind assertion (?<!) that disallows usernames ending in `.git` and `.atom`.
-    # Since this is a non-trivial problem to solve in Javascript (heavily complicate the regex, modify view code to
-    # allow non-regex validations, etc), "NAMESPACE_FORMAT_REGEX_JS" serves as a Javascript-compatible version of
-    # "NAMESPACE_FORMAT_REGEX", with the negative lookbehind assertion removed. This means that the client-side validation
-    # will pass for usernames ending in `.atom` and `.git`, but will be caught by the server-side validation.
-    #
-    # PATH_START_CHAR = '[a-zA-Z0-9_\.]'
-    # PATH_REGEX_STR = PATH_START_CHAR + '[a-zA-Z0-9_\-\.]*'
-    # NAMESPACE_FORMAT_REGEX_JS = PATH_REGEX_STR + '[a-zA-Z0-9_\-]|[a-zA-Z0-9_]'
-    PATH_REGEX_STR = '[a-zA-Z0-9_\-\.]+'
+    # 格式常量
 
-    # NO_SUFFIX_REGEX = /(?<!\.git|\.atom)/.freeze
-    # NAMESPACE_FORMAT_REGEX = /(?:#{NAMESPACE_FORMAT_REGEX_JS})#{NO_SUFFIX_REGEX}/.freeze
-    # REPO_PATH_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})#{NO_SUFFIX_REGEX}/.freeze
+    PATH_REGEX_STR         = '[a-zA-Z0-9_\-\.]+'
     NAMESPACE_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})/.freeze
     REPO_PATH_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})/.freeze
-    # FULL_NAMESPACE_FORMAT_REGEX = %r{(#{NAMESPACE_FORMAT_REGEX}/){,#{::Namespace::NUMBER_OF_ANCESTORS_ALLOWED}}#{NAMESPACE_FORMAT_REGEX}}.freeze
+
+    # Namespace / repo 路由 regex
 
     def root_namespace_route_regex
       @root_namespace_route_regex ||= begin
         illegal_words = Regexp.new(Regexp.union(TOP_LEVEL_ROUTES).source, Regexp::IGNORECASE)
-
         single_line_regexp %r{
           (?!(#{illegal_words})/)
           #{NAMESPACE_FORMAT_REGEX}
@@ -127,7 +93,6 @@ module Gitskiff
     def full_namespace_route_regex
       @full_namespace_route_regex ||= begin
         illegal_words = Regexp.new(Regexp.union(ILLEGAL_GROUP_PATH_WORDS).source, Regexp::IGNORECASE)
-
         single_line_regexp %r{
           #{root_namespace_route_regex}
           (?:
@@ -142,7 +107,6 @@ module Gitskiff
     def repo_route_regex
       @repo_route_regex ||= begin
         illegal_words = Regexp.new(Regexp.union(ILLEGAL_REPO_PATH_WORDS).source, Regexp::IGNORECASE)
-
         single_line_regexp %r{
           (?!(#{illegal_words})/)
           #{REPO_PATH_FORMAT_REGEX}
@@ -152,7 +116,6 @@ module Gitskiff
 
     def base_full_repo_regex(separator)
       illegal_words = Regexp.new(Regexp.union(ILLEGAL_GROUP_PATH_WORDS).source, Regexp::IGNORECASE)
-
       single_line_regexp %r{
         #{root_namespace_route_regex}
         (
@@ -175,7 +138,6 @@ module Gitskiff
     end
 
     def full_repo_route_regex
-      # @full_repo_route_regex ||= single_line_regexp %r{#{full_namespace_route_regex}/#{repo_route_regex}}
       @full_repo_route_regex ||= base_full_repo_regex('/')
     end
 
@@ -200,7 +162,6 @@ module Gitskiff
     end
 
     def full_repo_path_regex
-      # @full_repo_path_regex ||= %r{\A#{full_namespace_route_regex}/#{repo_route_regex}/\z}
       @full_repo_path_regex ||= %r{\A#{full_repo_route_regex}/\z}
     end
 
@@ -214,7 +175,7 @@ module Gitskiff
 
     def namespace_format_message
       "can contain only letters, digits, '_', '-' and '.'. " \
-      "Cannot start with '-' or end in '.', '.git' or '.atom'." \
+      "Cannot start with '-' or end in '.', '.git' or '.atom'."
     end
 
     def repo_path_format_regex
@@ -223,18 +184,52 @@ module Gitskiff
 
     def repo_path_format_message
       "can contain only letters, digits, '_', '-' and '.'. " \
-      "Cannot start with '-', end in '.git' or end in '.atom'" \
+      "Cannot start with '-', end in '.git' or end in '.atom'"
     end
 
     def archive_formats_regex
-      #                           |zip|tar|    tar.gz    |         tar.bz2         |
       @archive_formats_regex ||= /(zip|tar|tar\.gz|tgz|gz|tar\.bz2|tbz|tbz2|tb2|bz2)/.freeze
     end
 
-    def git_reference_regex
-      # Valid git ref regex, see:
-      # https://www.kernel.org/pub/software/scm/git/docs/git-check-ref-format.html
+    # 路径格式 regex
 
+    def path_regex
+      /\A[a-zA-Z.][a-zA-Z0-9_\-.]{1,190}\z/.freeze
+    end
+
+    def repo_path_regex
+      /\A[a-zA-Z0-9.][a-zA-Z0-9_\-.]{1,190}\z/.freeze
+    end
+
+    def front_path_regex
+      /\A(?!_)(?!.*?_$)(?!-)(?!.*-$)[a-zA-Z.][a-zA-Z0-9_\-]*\z/.freeze
+    end
+
+    def blob_path_regex
+      /[^\0]+/
+    end
+
+    def user_id_regex
+      @user_id_regex ||= Regexp.new(PATH_REGEX_STR).freeze
+    end
+    alias api_username_regex user_id_regex
+    alias api_reponame_regex user_id_regex
+
+    def username_regex
+      @username_regex ||= /\A#{user_id_regex.source}\z/.freeze
+    end
+
+    def codeowner_username_regex
+      @codeowner_username_regex ||= /^@#{user_id_regex.source}\z/.freeze
+    end
+
+    def team_namespace_repo_path
+      /[a-zA-Z.0-9_\-]+((%2F)[a-zA-Z.+0-9_\-]+)+|\d+/
+    end
+
+    # Git ref
+
+    def git_reference_regex
       @git_reference_regex ||= single_line_regexp %r{
         (?!
            (?# doesn't begins with)
@@ -265,8 +260,6 @@ module Gitskiff
     end
 
     def single_line_regexp(regex)
-      # Turns a multiline extended regexp into a single line one,
-      # because `rake routes` breaks on multiline regexes.
       Regexp.new(regex.source.gsub(/\(\?#.+?\)/, '').gsub(/\s*/, ''), regex.options ^ Regexp::EXTENDED).freeze
     end
   end
