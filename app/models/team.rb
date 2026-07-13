@@ -112,7 +112,6 @@ class Team < ActiveRecord::Base
   extend TeamBuiltinRoles
   include Avatarizable
 
-  validates :email,         presence: true
   validates :name,          presence: true, length: { within: 1..35 },
             if: -> { new_record? || name_changed? }
   validates :path,          presence: true, uniqueness: true
@@ -168,7 +167,6 @@ class Team < ActiveRecord::Base
     Team.transaction do
       user.skip_confirmation_notification!
       if user.save
-        self.update(email: user.email)
         user.confirm
 
         unless from_register

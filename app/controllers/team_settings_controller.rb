@@ -9,6 +9,43 @@ class TeamSettingsController < ApplicationController
   def general
   end
 
+  def update
+    if @team.update(team_params)
+      flash[:notice] = t('teams.settings.updated')
+    else
+      flash[:alert] = @team.errors.full_messages.to_sentence
+    end
+    redirect_to team_settings_path(params[:namespace])
+  end
+
+  def update_path
+    new_path = params[:path].to_s.strip
+    if @team.update(path: new_path, complete_path: new_path)
+      flash[:notice] = t('teams.settings.path_updated')
+      redirect_to team_settings_path(new_path)
+    else
+      flash[:alert] = @team.errors.full_messages.to_sentence
+      redirect_to team_settings_path(params[:namespace])
+    end
+  end
+
+  def upload_avatar
+    if params[:file].present? && @team.upload_avatar(params[:file])
+      respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            'team-settings-avatar',
+            partial: 'team_settings/settings_avatar',
+            locals: { team: @team }
+          )
+        end
+        format.html { redirect_to team_settings_path(params[:namespace]), notice: t('teams.settings.avatar_updated') }
+      end
+    else
+      redirect_to team_settings_path(params[:namespace]), alert: t('teams.settings.avatar_failed')
+    end
+  end
+
   private
 
   def find_team
@@ -21,5 +58,9 @@ class TeamSettingsController < ApplicationController
     return if member&.active? && TeamRole::ADMIN_IDENTS.include?(member.team_role&.ident)
     return if current_user&.super_admin?
     render_403
+  end
+
+  def team_params
+    params.permit(:name, :description)
   end
 end
