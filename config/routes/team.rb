@@ -6,12 +6,22 @@ scope 'teams' do
   get  'possible_names', to: 'teams#possible_names',  as: :possible_names_teams
 end
 
-scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
-  # Team-only routes
-  scope constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
-    get  'dashboard',    to: 'teams#show',      as: :team_dashboard
-    post 'members/exit', to: 'teams#exit_team', as: :team_exit_member
+scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
+  # Team dashboard routes — /:team/dashboard/*
+  scope 'dashboard' do
+    get '/',              to: 'team_dashboard#overview',        as: :team_dashboard
+    get 'overview',       to: 'team_dashboard#overview',        as: :team_dashboard_overview
+    get 'repos',          to: 'team_dashboard#repos',           as: :team_dashboard_repos
+    get 'tickets',        to: 'team_dashboard#tickets',         as: :team_dashboard_tickets
+    get 'knowledge_base', to: 'team_dashboard#knowledge_base',  as: :team_dashboard_knowledge_base
+    get 'sprints',        to: 'team_dashboard#sprints',         as: :team_dashboard_sprints
+    get 'members',        to: 'team_dashboard#members',         as: :team_dashboard_members
+    get 'settings',       to: 'team_dashboard#settings',        as: :team_dashboard_settings
   end
 
-
+  # Team settings — /:team/settings/*
+  scope 'settings' do
+    get  '/',        to: 'team_settings#general',  as: :team_settings
+    post 'members/exit', to: 'teams#exit_team',    as: :team_exit_member
+  end
 end

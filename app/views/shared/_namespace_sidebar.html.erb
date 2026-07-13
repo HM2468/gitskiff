@@ -7,13 +7,13 @@
 
 <% if namespace_kind == 'team' %>
   <% ns_items = [
-    { tab: 'overview',        icon: :home,         label: t('shared.namespace_sidebar.team.overview'),        url: team_dashboard_path(namespace_path, tab: 'overview') },
-    { tab: 'repos',           icon: :repos,         label: t('shared.namespace_sidebar.team.repos'),           url: team_dashboard_path(namespace_path, tab: 'repos') },
-    { tab: 'tickets',         icon: :ticket,        label: t('shared.namespace_sidebar.team.tickets'),         url: team_dashboard_path(namespace_path, tab: 'tickets') },
-    { tab: 'knowledge_base',  icon: :wiki,          label: t('shared.namespace_sidebar.team.knowledge_base'),  url: team_dashboard_path(namespace_path, tab: 'knowledge_base') },
-    { tab: 'sprints',         icon: :calendar,      label: t('shared.namespace_sidebar.team.sprints'),         url: team_dashboard_path(namespace_path, tab: 'sprints') },
-    { tab: 'members',         icon: :teams,         label: t('shared.namespace_sidebar.team.members'),         url: team_dashboard_path(namespace_path, tab: 'members') },
-    { tab: 'settings',        icon: :settings,      label: t('users.profile.settings'),                        url: team_dashboard_path(namespace_path, tab: 'settings') },
+    { tab: 'overview',        icon: :home,      label: t('shared.namespace_sidebar.team.overview'),       url: team_dashboard_overview_path(namespace_path) },
+    { tab: 'repos',           icon: :repos,     label: t('shared.namespace_sidebar.team.repos'),          url: team_dashboard_repos_path(namespace_path) },
+    { tab: 'tickets',         icon: :ticket,    label: t('shared.namespace_sidebar.team.tickets'),        url: team_dashboard_tickets_path(namespace_path) },
+    { tab: 'knowledge_base',  icon: :wiki,      label: t('shared.namespace_sidebar.team.knowledge_base'), url: team_dashboard_knowledge_base_path(namespace_path) },
+    { tab: 'sprints',         icon: :calendar,  label: t('shared.namespace_sidebar.team.sprints'),        url: team_dashboard_sprints_path(namespace_path) },
+    { tab: 'members',         icon: :teams,     label: t('shared.namespace_sidebar.team.members'),        url: team_dashboard_members_path(namespace_path) },
+    { tab: 'settings',        icon: :settings,  label: t('users.profile.settings'),                       url: team_dashboard_settings_path(namespace_path) },
   ] %>
 <% else %>
   <% ns_items = [
