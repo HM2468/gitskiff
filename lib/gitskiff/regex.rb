@@ -5,10 +5,7 @@ require_relative 'path_regex'
 module Gitskiff
   module Regex
     extend self
-    # 引入 PathRegex 所有方法，使 Gitskiff::Regex.path_regex 等调用继续有效
-    include PathRegex
-
-    # 名称展示格式
+    extend PathRegex
 
     # Cyrillic (U+0400–U+04FF) + CJK Unified Ideographs (U+4E00–U+9FA5)
     UNICODE_NAME_CHARS = 'Ѐ-ӿ一-龥'
