@@ -9,22 +9,31 @@
         <span class="brand-git header-brand">Git</span><span class="brand-skiff header-brand">Skiff</span>
       </span>
     <% end %>
-    <% if local_assigns[:personal_context] && current_user %>
-      <span class="flex items-center gap-2 min-w-0 leading-none">
+    <% if current_namespace_kind.present? && current_user %>
+      <%# Namespace switcher dropdown — visible on all /:namespace/* pages %>
+      <% _ns_subject  = current_namespace_kind == 'team' ? current_team : current_user %>
+      <% _ns_name     = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
+      <% _ns_api_url  = user_namespaces_path(current_user.username) %>
+      <div class="flex items-center gap-2 min-w-0 leading-none relative"
+           data-controller="namespace-switcher"
+           data-namespace-switcher-url-value="<%= _ns_api_url %>">
         <span class="text-lg font-semibold leading-none text-gray-300">/</span>
-        <%= link_to user_profile_path(current_user), target: "_blank", class: "flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200" do %>
-          <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-6 h-6' %>
-        <% end %>
-        <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= current_user.name.presence || current_user.username %></span>
-      </span>
-    <% elsif current_team %>
-      <span class="flex items-center gap-2 min-w-0 leading-none">
-        <span class="text-lg font-semibold leading-none text-gray-300">/</span>
-        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-gray-200">
-          <%= render 'shared/avatar', subject: current_team, size: :sm, extra_class: 'w-6 h-6' %>
-        </span>
-        <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= current_team.name %></span>
-      </span>
+        <button type="button"
+                data-action="click->namespace-switcher#toggle"
+                class="flex items-center gap-1.5 min-w-0 hover:bg-gray-100 rounded-md px-1.5 py-1 transition-colors">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white ring-1 ring-gray-200 flex-shrink-0">
+            <%= render 'shared/avatar', subject: _ns_subject, size: :sm, extra_class: 'w-5 h-5' %>
+          </span>
+          <span class="text-base font-semibold leading-none text-gray-800 truncate max-w-36"><%= _ns_name %></span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+        </button>
+        <div data-namespace-switcher-target="menu"
+             class="hidden absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg w-56 py-1 max-h-72 overflow-y-auto">
+          <div data-namespace-switcher-target="list" class="px-1">
+            <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
+          </div>
+        </div>
+      </div>
     <% end %>
 
     <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>

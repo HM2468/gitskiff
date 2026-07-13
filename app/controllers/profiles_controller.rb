@@ -131,6 +131,28 @@ class ProfilesController < ApplicationController
     redirect_to profile_emails_path(namespace: current_user.username)
   end
 
+  # GET /:namespace/namespaces — 返回当前用户可切换的所有 namespace
+  def namespaces
+    user_ns = {
+      name:      current_user.name.presence || current_user.username,
+      kind:      'user',
+      avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: current_user, size: :xs }, formats: [:html]),
+      dashboard: user_dashboard_path(current_user.username)
+    }
+
+    team_ns = current_user.teams.order(updated_at: :desc).map do |team|
+      ns_path = team.complete_path.presence || team.path
+      {
+        name:      team.name,
+        kind:      'team',
+        avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: team, size: :xs }, formats: [:html]),
+        dashboard: team_dashboard_path(ns_path)
+      }
+    end
+
+    render json: { namespaces: [ user_ns ] + team_ns }
+  end
+
   private
 
   def profile_layout

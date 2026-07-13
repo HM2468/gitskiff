@@ -269,6 +269,7 @@ zh-CN:
       title: 我的工作台
   layouts:
     header:
+      loading: 加载中…
       language: 语言
       profile: 个人主页
       settings: 设置

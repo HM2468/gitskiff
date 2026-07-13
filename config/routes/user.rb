@@ -1,4 +1,6 @@
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
+  get 'namespaces', to: 'profiles#namespaces', as: :user_namespaces
+
   # User dashboard routes — /:username/dashboard/*
   scope 'dashboard' do
     get '/',              to: 'user_dashboard#notifications', as: :user_dashboard
