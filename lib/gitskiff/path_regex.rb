@@ -16,9 +16,11 @@ module Gitskiff
       cancel
       dashboard
       edit
+      error
       healthz
       images
       keys
+      namespaces
       locale
       login
       logout

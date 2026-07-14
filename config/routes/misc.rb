@@ -30,3 +30,9 @@
     get ':username/contribution_calendar', to: 'user_profiles#contribution_calendar',  as: :user_profile_contribution_calendar
     get ':username/contribution_years',    to: 'user_profiles#contribution_years',     as: :user_profile_contribution_years
   end
+
+  scope 'namespaces' do
+    get '/',                       to: 'namespaces#index',                   as: :namespaces_list
+    get ':available',              to: 'namespaces#available',               as: :namespace_available
+    put ':id/update',              to: 'namespaces#update',                  as: :namespace_update
+  end
