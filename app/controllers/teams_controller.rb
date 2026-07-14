@@ -5,6 +5,35 @@ class TeamsController < ApplicationController
   before_action :find_team, only: %i[show]
   before_action :authorize_team_member!, only: %i[show]
 
+  def new
+    @team = Team.new
+  end
+
+  def create
+    @team = Team.new(team_params)
+
+    begin
+      team, = Teams::BaseService.create_team(current_user, { team: team_params.to_h.symbolize_keys })
+      redirect_to team_dashboard_path(team.complete_path), notice: t('teams.new.created')
+    rescue ActiveRecord::RecordInvalid => e
+      @team = e.record.is_a?(Team) ? e.record : @team
+      @team.errors.add(:base, e.record.errors.full_messages.to_sentence) unless e.record.is_a?(Team)
+      flash.now[:alert] = @team.errors.full_messages.to_sentence
+      render :new, status: :unprocessable_entity
+    rescue => e
+      @team.errors.add(:base, e.message)
+      flash.now[:alert] = e.message
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def possible_names
+    ns = params[:ns].presence || params[:path]
+    available, message, code = Namespace.validate_route_path(ns.to_s.strip)
+
+    render json: { available:, message:, code: }
+  end
+
   # GET /:id
   def show
     @tab = team_dashboard_tab
@@ -41,13 +70,13 @@ class TeamsController < ApplicationController
 
   def find_team
     @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
-    return render_404 unless @team
+    render_404 unless @team
   end
 
   def authorize_team_member!
     return if @team.member(current_user)&.active? || current_user&.super_admin?
 
-    return render_403
+    render_403
   end
 
   def team_dashboard_tab
@@ -58,5 +87,9 @@ class TeamsController < ApplicationController
   def team_sprints_count
     return @team.sprints.count if @team.respond_to?(:sprints)
     0
+  end
+
+  def team_params
+    params.require(:team).permit(:name, :path, :description)
   end
 end

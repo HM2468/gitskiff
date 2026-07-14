@@ -82,7 +82,7 @@
             <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>
           <% end %>
-          <%= link_to '#', class: dropdown_item_class do %>
+          <%= link_to new_teams_path, class: dropdown_item_class do %>
             <%= remix_icon(:team, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_team') %>
           <% end %>

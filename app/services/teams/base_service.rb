@@ -17,35 +17,18 @@ module Teams
       # params[:team_info]
       def create_team(current_user, params)
         check_params!(current_user, params)
-        username = current_user&.username || generate_username_by_path(params[:team][:path])
-        user     = current_user || User.new(username:, force_random_password: true)
-        email    = current_user&.email || User.virtual_email_for(username)
 
         team, admin_user = ActiveRecord::Base.transaction do
           team = Team.create!(
-            name:     params[:team][:name],
-            path:     params[:team][:path],
-            owner_id: current_user.try(:id) || User.first.id,
-            email:,
+            name:        params[:team][:name].to_s.strip,
+            path:        params[:team][:path].to_s.strip,
+            description: params[:team][:description].to_s.strip,
+            owner_id:    current_user.id,
           )
+          create_team_namespace!(team, current_user)
           around_create_team(team, params, current_user)
 
-          if current_user.present?
-            create_team_owner!(current_user, team)
-          else
-            password    = params[:team][:password]
-            user_params = {
-              name:                  'Admin',
-              email:,
-              username:,
-              password:,
-              password_confirmation: password
-            }
-
-            team_role = team.team_roles.find_by_ident(TeamRole::OWNER)
-            admin_user      = team.create_user(user_params, team_role&.id, true)
-            team.update!(owner_id: admin_user.id)
-          end
+          create_team_owner!(current_user, team)
 
           ::Teams::Ticket::StateService.new(team).create_type_states_template
           [ team, admin_user ]
@@ -140,6 +123,17 @@ module Teams
           role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id
         }
         TeamMember.create!(owner_params)
+      end
+
+      def create_team_namespace!(team, owner)
+        Namespace.create!(
+          owner_id:      owner.id,
+          entity_id:     team.id,
+          kind:          'team',
+          name:          team.name,
+          path:          team.path,
+          complete_path: team.complete_path
+        )
       end
 
       def generate_username_by_path(team_path, i = 0)

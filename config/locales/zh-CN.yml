@@ -354,6 +354,28 @@ zh-CN:
       tabs_label: 密钥类型
       title: SSH 密钥
   teams:
+    new:
+      title: 新建团队
+      subtitle: 团队用于组织仓库、成员、权限和协作。
+      required_hint_html: '标有星号（<span class="text-red-500">*</span>）的字段为必填项。'
+      section_general: 基本信息
+      section_configuration: 配置
+      name_label: 团队名称
+      name_placeholder: 例如 OpenAI
+      name_hint: 这是团队在 Gitskiff 上显示的名称。
+      path_label: 团队 URL 路径
+      path_placeholder: 例如 openai
+      path_hint: 用于 URL，只能包含字母、数字、下划线和连字符。
+      description: 简介
+      description_placeholder: 简短描述（可选）
+      description_count: "%{count} / 350 字符"
+      owner: 所有者
+      owner_hint: 您将成为这个团队的所有者。
+      default_role: 默认角色
+      default_role_hint: 新成员默认使用该团队角色，后续可以调整。
+      default_role_value: 成员
+      submit: 创建团队
+      created: 团队已创建。
     settings:
       title: 团队设置
       profile_details: 团队信息

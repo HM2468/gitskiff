@@ -1,0 +1,99 @@
+<% content_for :full_width_main, "1" %>
+
+<div class="w-full max-w-4xl mx-auto px-6 pt-4 pb-8">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900 mb-1"><%= t('teams.new.title') %></h1>
+    <p class="text-sm text-gray-500"><%= t('teams.new.subtitle') %></p>
+    <p class="text-sm text-gray-400 italic mt-0.5"><%= t('teams.new.required_hint_html') %></p>
+  </div>
+
+  <%= form_with model: @team, url: teams_path, method: :post,
+                data: { controller: 'new-team',
+                        turbo: false,
+                        'new-team-check-path-url-value': possible_names_teams_path } do |f| %>
+    <div class="flex gap-6 mb-7">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>
+      <div class="flex-1">
+        <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('teams.new.section_general') %></h2>
+
+        <div class="mb-5">
+          <label class="form-label"><%= t('teams.new.name_label') %> <span class="text-red-500">*</span></label>
+          <%= f.text_field :name,
+                value: @team.name,
+                placeholder: t('teams.new.name_placeholder'),
+                required: true,
+                autocomplete: 'off',
+                data: { action: 'input->new-team#syncPath', 'new-team-target': 'nameInput' },
+                class: "form-input #{@team.errors[:name].any? ? 'form-input-error' : ''}" %>
+          <% if @team.errors[:name].any? %>
+            <p class="form-error-msg mt-1"><%= @team.errors[:name].first %></p>
+          <% end %>
+          <p class="text-xs text-gray-400 mt-1"><%= t('teams.new.name_hint') %></p>
+        </div>
+
+        <div class="mb-5">
+          <label class="form-label"><%= t('teams.new.path_label') %> <span class="text-red-500">*</span></label>
+          <div class="flex items-center gap-2">
+            <span class="text-gray-400 text-lg">/</span>
+            <%= f.text_field :path,
+                  value: @team.path,
+                  placeholder: t('teams.new.path_placeholder'),
+                  required: true,
+                  autocomplete: 'off',
+                  data: { action: 'input->new-team#markPathTouched input->new-team#debouncedCheckPath', 'new-team-target': 'pathInput' },
+                  class: "form-input #{@team.errors[:path].any? ? 'form-input-error' : ''}" %>
+          </div>
+          <% if @team.errors[:path].any? %>
+            <p class="form-error-msg mt-1"><%= @team.errors[:path].first %></p>
+          <% end %>
+          <p class="text-xs mt-1" data-new-team-target="pathFeedback"></p>
+          <p class="text-xs text-gray-400 mt-1"><%= t('teams.new.path_hint') %></p>
+        </div>
+
+        <div>
+          <label class="form-label"><%= t('teams.new.description') %></label>
+          <%= f.text_area :description,
+                value: @team.description,
+                rows: 2,
+                maxlength: 350,
+                placeholder: t('teams.new.description_placeholder'),
+                data: { action: 'input->new-team#countDesc', 'new-team-target': 'descInput' },
+                class: 'form-textarea' %>
+          <p class="text-xs text-gray-400 mt-1" data-new-team-target="descCount">
+            <%= t('teams.new.description_count', count: @team.description.to_s.length) %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-6 mb-7">
+      <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">2</div>
+      <div class="flex-1 space-y-3">
+        <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('teams.new.section_configuration') %></h2>
+
+        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= t('teams.new.owner') %></p>
+            <p class="text-xs text-gray-400 mt-0.5"><%= t('teams.new.owner_hint') %></p>
+          </div>
+          <div class="flex items-center gap-2 text-sm text-gray-800">
+            <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-5 h-5' %>
+            <span class="font-medium"><%= current_user.name.presence || current_user.username %></span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
+          <div>
+            <p class="text-sm font-semibold text-gray-900"><%= t('teams.new.default_role') %></p>
+            <p class="text-xs text-gray-400 mt-0.5"><%= t('teams.new.default_role_hint') %></p>
+          </div>
+          <span class="text-sm font-medium text-gray-700"><%= t('teams.new.default_role_value') %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <%= ui_button t('teams.new.submit'), variant: :primary, type: :submit %>
+    </div>
+  <% end %>
+</div>
