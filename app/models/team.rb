@@ -77,7 +77,7 @@ class Team < ActiveRecord::Base
            foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :users,      class_name: 'User', through: :team_members, source: :user
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
-  has_many :repos,      -> { where(type: 'Repo') }, foreign_key: 'team_id'
+  has_many :repos,      foreign_key: 'team_id'
   has_one  :knowledge_base, foreign_key: 'team_id'
   has_many :wiki_spaces,    foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_entries,   foreign_key: 'team_id', dependent: :destroy
