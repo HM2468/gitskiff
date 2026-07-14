@@ -64,29 +64,11 @@
 
     <% if user_signed_in? %>
       <div class="flex items-center gap-1 ml-auto">
-        <%# Repos %>
-        <%= link_to dashboard_path_for(scope: 'repos'),
+        <%# Dashboard home %>
+        <%= link_to user_dashboard_path(current_user.username),
               class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
-          <%= remix_icon(:repos, extra_class: 'text-base leading-none') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.all_repos') %></span>
-        <% end %>
-        <%# Pull Requests %>
-        <%= link_to dashboard_path_for(scope: 'pull_requests'),
-              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
-          <%= remix_icon(:pr, extra_class: 'text-base leading-none') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.all_pull_requests') %></span>
-        <% end %>
-        <%# Tickets %>
-        <%= link_to dashboard_path_for(scope: 'tickets'),
-              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
-          <%= svg_icon(:ticketfill, size: 16, extra_class: 'leading-none') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.all_tickets') %></span>
-        <% end %>
-        <%# Teams %>
-        <%= link_to dashboard_path_for(scope: 'teams'),
-              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
-          <%= remix_icon(:team, extra_class: 'text-base leading-none') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.all_teams') %></span>
+          <%= remix_icon(:user_received, extra_class: 'text-base leading-none') %>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.user_home') %></span>
         <% end %>
         <%# Create new dropdown %>
         <% plus_trigger = capture do %>

@@ -27,6 +27,7 @@ module UiIconsHelper
     inbox:         'ri-inbox-line',
     # user / account
     user:          'ri-user-line',
+    user_received: 'ri-user-received-2-fill',
     settings:      'ri-settings-3-line',
     sign_out:      'ri-logout-box-r-line',
     lock:          'ri-lock-line',
