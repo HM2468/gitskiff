@@ -5,7 +5,7 @@
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
       <% _ns_name    = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
-      <% _ns_api_url = user_namespaces_path(current_user.username) %>
+      <% _ns_api_url = namespaces_list_path %>
       <%# Resolve current tab label from @sidebar_tab set by each controller %>
       <% _tab_label = if @sidebar_tab.present?
            scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
