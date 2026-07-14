@@ -128,6 +128,10 @@ class ProfilesController < ApplicationController
   def password
   end
 
+  def initial_branch
+    @namespace = current_user.namespace
+  end
+
   def account_confirm
     email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
 

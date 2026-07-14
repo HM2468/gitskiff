@@ -413,6 +413,7 @@ en:
         pending: Pending Invitations
       settings:
         general: General
+        initial_branch: Initial branch
         roles: Roles
         ticket_priorities: Ticket Priorities
         ticket_states: Ticket States

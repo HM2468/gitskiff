@@ -7,6 +7,12 @@ class TeamSettingsController < ApplicationController
   before_action { @sidebar_tab = 'settings' }
 
   def general
+    @sub = 'general'
+  end
+
+  def initial_branch
+    @sub = 'initial_branch'
+    @namespace = @team.namespace
   end
 
   def update

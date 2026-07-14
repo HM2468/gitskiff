@@ -64,6 +64,7 @@
   <% elsif active_scope == 'settings' %>
     <% items = [
       { sub: 'general',           label: t('teams.mid_bar.settings.general'),           path: team_settings_path(team_path) },
+      { sub: 'initial_branch',    label: t('teams.mid_bar.settings.initial_branch'),    path: team_settings_initial_branch_path(team_path) },
       { sub: 'roles',             label: t('teams.mid_bar.settings.roles'),             path: team_settings_path(team_path) },
       { sub: 'ticket_priorities', label: t('teams.mid_bar.settings.ticket_priorities'), path: team_settings_path(team_path) },
       { sub: 'ticket_states',     label: t('teams.mid_bar.settings.ticket_states'),     path: team_settings_path(team_path) },
@@ -71,7 +72,7 @@
       { sub: 'integrations',      label: t('teams.mid_bar.settings.integrations'),      path: team_settings_path(team_path) },
       { sub: 'danger_zone',       label: t('teams.mid_bar.settings.danger_zone'),       path: team_settings_path(team_path) },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'general',
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general',
           section_label: t('users.profile.settings') %>
 
   <% end %>

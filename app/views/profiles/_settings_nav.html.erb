@@ -26,7 +26,7 @@
   <% end %>
 
   <% [
-    ["Repositories",                "#",                               "ri-git-repository-line"],
+    ["Initial branch",              profile_initial_branch_path(namespace: current_user.username), "ri-git-branch-line"],
     ["Applications",                "#",                               "ri-apps-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>

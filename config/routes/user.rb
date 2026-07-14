@@ -24,6 +24,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get     'notifications',       to: 'profiles#notifications',       as: :profile_notifications
     get     'password',            to: 'profiles#password',            as: :profile_password
     get     'keys',                to: 'keys#index',                   as: :profile_keys
+    get     'initial_branch',      to: 'profiles#initial_branch',      as: :profile_initial_branch
     post    'keys',                to: 'keys#create',                  as: :profile_create_key
     put     'keys/:id',            to: 'keys#update',                  as: :profile_update_key
     delete  'keys/:id',            to: 'keys#destroy',                 as: :profile_destroy_key

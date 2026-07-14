@@ -412,6 +412,7 @@ zh-CN:
         pending: 待审邀请
       settings:
         general: 基本设置
+        initial_branch: Initial branch
         roles: 角色权限
         ticket_priorities: 优先级配置
         ticket_states: 状态配置

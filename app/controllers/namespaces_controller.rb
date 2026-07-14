@@ -57,7 +57,7 @@ class NamespacesController < ApplicationController
   # PUT /namespaces/:id/update
   def update
     if @namespace.update(namespace_params)
-      flash[:notice] = 'Namespace settings updated.'
+      flash[:notice] = 'Initial branch updated.'
 
       respond_to do |format|
         format.html { redirect_back fallback_location: dashboard_path_for }
@@ -87,8 +87,14 @@ class NamespacesController < ApplicationController
   def authorize_namespace_owner!
     return if current_user&.super_admin?
     return if @namespace.owner_id == current_user.id
+    return if @namespace.team? && team_admin?(@namespace.team)
 
     render_403
+  end
+
+  def team_admin?(team)
+    member = team&.member(current_user)
+    member&.active? && TeamRole::ADMIN_IDENTS.include?(member.team_role&.ident)
   end
 
   def namespace_params
