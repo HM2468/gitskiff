@@ -5,6 +5,7 @@ class KeysController < ApplicationController
 
   before_action :authenticate_user!
   before_action :find_key, only: [ :update, :destroy ]
+  before_action { @sidebar_tab = 'settings' }
 
   def index
     prepare_key_page
