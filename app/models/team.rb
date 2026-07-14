@@ -17,7 +17,6 @@
 #  priority_preset :integer          default(3), not null
 #  state_preset    :integer          default(1), not null
 #  url             :string
-#  version         :boolean          default(FALSE)
 #  webhooks_count  :integer          default(50)
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
@@ -30,29 +29,6 @@
 #  index_teams_on_owner_id       (owner_id)
 #  index_teams_on_path           (path) UNIQUE
 #
-#  id              :integer          not null, primary key
-#  owner_id        :integer          not null
-#  name            :string           not null
-#  path            :string           not null
-#  complete_path   :string           not null
-#  complete_name   :string
-#  email           :string
-#  avatar          :string
-#  description     :string           default("")
-#  url             :string
-#  address         :string
-#  priority_preset :integer          default(3), not null
-#  state_preset    :integer          default(1), not null
-#  default_role_id :integer          default(0)
-#  last_event_date :datetime
-#  message_content :string
-#  oauth_scopes    :string
-#  version         :boolean          default(false)
-#  webhooks_count  :integer          default(50)
-#  default_locale  :string(10)
-#  created_at      :datetime
-#  updated_at      :datetime
-
 class Team < ActiveRecord::Base
   class CreateUserError < StandardError; end
 

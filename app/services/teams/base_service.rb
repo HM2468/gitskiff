@@ -42,8 +42,7 @@ module Teams
         team.team_roles.create(Team.builtin_roles)
         default_role = team.team_roles.find_by_ident(TeamRole::MEMBER)
         team.update!(
-          default_role_id: default_role&.id || 0,
-          version:         true
+          default_role_id: default_role&.id || 0
         )
       end
 
