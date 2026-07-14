@@ -363,9 +363,9 @@ zh-CN:
       name_label: 团队名称
       name_placeholder: 例如 OpenAI
       name_hint: 这是团队在 Gitskiff 上显示的名称。
-      path_label: 团队 URL 路径
+      path_label: 团队路径
       path_placeholder: 例如 openai
-      path_hint: 用于 URL，只能包含字母、数字、下划线和连字符。
+      path_hint: 只能包含字母、数字、下划线和连字符。
       description: 简介
       description_placeholder: 简短描述（可选）
       description_count: "%{count} / 350 字符"

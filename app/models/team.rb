@@ -16,7 +16,6 @@
 #  path            :string           not null
 #  priority_preset :integer          default(3), not null
 #  state_preset    :integer          default(1), not null
-#  url             :string
 #  webhooks_count  :integer          default(50)
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null

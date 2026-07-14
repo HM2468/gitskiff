@@ -364,9 +364,9 @@ en:
       name_label: Team name
       name_placeholder: e.g. OpenAI
       name_hint: This is the display name shown across Gitskiff.
-      path_label: Team URL path
+      path_label: Team path
       path_placeholder: e.g. openai
-      path_hint: Used in URLs. Only letters, numbers, underscores, and hyphens.
+      path_hint: Only letters, numbers, underscores, and hyphens.
       description: Description
       description_placeholder: Short description (optional)
       description_count: "%{count} / 350 characters"
