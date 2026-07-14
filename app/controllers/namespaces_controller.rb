@@ -7,24 +7,26 @@ class NamespacesController < ApplicationController
 
   # GET /namespaces
   def index
-    user_ns = {
-      name:      current_user.name.presence || current_user.username,
-      kind:      'user',
-      avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: current_user, size: :xs }, formats: [ :html ]),
-      dashboard: user_dashboard_path(current_user.username)
-    }
+    namespaces = [ current_user ] + current_user.teams.order(updated_at: :desc).to_a
+    html = render_to_string(
+      partial: 'shared/namespace_dropdown_list',
+      locals: { namespaces:, mode: :link, avatar_size: :xs },
+      formats: [ :html ]
+    )
 
-    team_ns = current_user.teams.order(updated_at: :desc).map do |team|
-      ns_path = team.complete_path.presence || team.path
+    legacy_namespaces = namespaces.map do |namespace|
+      path = namespace.is_a?(Team) ? namespace.complete_path.presence || namespace.path : namespace.username
+      kind = namespace.is_a?(Team) ? 'team' : 'user'
+
       {
-        name:      team.name,
-        kind:      'team',
-        avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: team, size: :xs }, formats: [ :html ]),
-        dashboard: team_dashboard_path(ns_path)
+        name:      namespace.name.presence || path,
+        kind:,
+        avatar:    render_to_string(partial: 'shared/avatar', locals: { subject: namespace, size: :xs }, formats: [ :html ]),
+        dashboard: kind == 'team' ? team_dashboard_path(path) : user_dashboard_path(path)
       }
     end
 
-    render json: { namespaces: [ user_ns ] + team_ns }
+    render json: { html:, namespaces: legacy_namespaces }
   end
 
   # GET /namespaces/:available

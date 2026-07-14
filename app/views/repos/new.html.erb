@@ -27,21 +27,18 @@
               <button type="button"
                       data-action="click->dropdown#toggle"
                       class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white hover:bg-gray-50 transition-colors text-sm h-[38px]">
-                <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-5 h-5' %>
-                <span class="font-medium text-gray-800"><%= current_user.username %></span>
+                <span data-new-repo-target="namespaceAvatar">
+                  <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-5 h-5' %>
+                </span>
+                <span class="font-medium text-gray-800" data-new-repo-target="namespaceLabel"><%= current_user.username %></span>
                 <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
               </button>
               <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-56">
-                <% @namespaces.each do |ns| %>
-                  <button type="button"
-                          class="<%= dropdown_item_class %> w-full text-left"
-                          data-action="click->new-repo#selectNamespace"
-                          data-namespace-path="<%= ns.complete_path %>"
-                          data-namespace-name="<%= ns.name.presence || ns.path %>">
-                    <%= remix_icon(:repo, extra_class: 'text-gray-400') %>
-                    <%= ns.name.presence || ns.path %>
-                  </button>
-                <% end %>
+                <%= render 'shared/namespace_dropdown_list',
+                           namespaces: @namespaces,
+                           mode: :button,
+                           item_action: 'click->new-repo#selectNamespace',
+                           avatar_size: :sm %>
               </div>
             </div>
             <%= f.hidden_field :namespace_path, value: current_user.namespace&.complete_path,

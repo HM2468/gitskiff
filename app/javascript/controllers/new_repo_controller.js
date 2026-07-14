@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "pathInput", "namespacePath", "pathFeedback",
+    "namespaceAvatar", "namespaceLabel",
     "visibilityInput", "visibilityLabel",
     "gitignoreInput", "gitignoreLabel",
     "descInput", "descCount"
@@ -53,6 +54,13 @@ export default class extends Controller {
   selectNamespace(e) {
     const btn = e.currentTarget
     this.namespacePathTarget.value = btn.dataset.namespacePath
+    if (this.hasNamespaceLabelTarget) {
+      this.namespaceLabelTarget.textContent = btn.dataset.namespaceName
+    }
+    if (this.hasNamespaceAvatarTarget) {
+      const avatar = btn.querySelector("[data-namespace-avatar]")
+      if (avatar) this.namespaceAvatarTarget.innerHTML = avatar.innerHTML
+    }
     clearTimeout(this.#debounceTimer)
     this.#checkPath()
   }

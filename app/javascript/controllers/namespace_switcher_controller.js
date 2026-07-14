@@ -28,7 +28,7 @@ export default class extends Controller {
   async _load() {
     const res  = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
     const data = await res.json()
-    this.listTarget.innerHTML = data.namespaces.map(ns => this._item(ns)).join("")
+    this.listTarget.innerHTML = data.html || data.namespaces.map(ns => this._item(ns)).join("")
     this._loaded = true
   }
 

@@ -1,0 +1,83 @@
+<%# Reusable namespace dropdown items.
+    Locals:
+      namespaces:   User/Team/Namespace collection
+      mode:         :link or :button
+      item_action:  Stimulus action for button mode
+      avatar_size:  :xs/:sm
+%>
+<% mode = local_assigns.fetch(:mode, :link).to_sym %>
+<% item_action = local_assigns[:item_action] %>
+<% avatar_size = local_assigns.fetch(:avatar_size, :xs) %>
+
+<% namespaces.each do |namespace| %>
+  <% subject =
+       case namespace
+       when Namespace
+         namespace.team? ? namespace.team : namespace.user
+       else
+         namespace
+       end %>
+  <% kind =
+       case namespace
+       when Namespace
+         namespace.kind
+       when Team
+         'team'
+       else
+         'user'
+       end %>
+  <% path =
+       case namespace
+       when Namespace
+         namespace.complete_path.presence || namespace.path
+       when Team
+         namespace.complete_path.presence || namespace.path
+       when User
+         namespace.username
+       else
+         namespace.to_s
+       end %>
+  <% name =
+       case namespace
+       when Namespace
+         if mode == :button
+           namespace.complete_path.presence || namespace.path
+         else
+           namespace.display_name.presence || namespace.name.presence || namespace.path
+         end
+       when Team
+         mode == :button ? path : namespace.name.presence || namespace.path
+       when User
+         mode == :button ? namespace.username : namespace.name.presence || namespace.username
+       else
+         path
+       end %>
+  <% dashboard = kind == 'team' ? team_dashboard_path(path) : user_dashboard_path(path) %>
+  <% item_classes = "#{dropdown_item_class} w-full text-left" %>
+
+  <% if mode == :button %>
+    <button type="button"
+            class="<%= item_classes %>"
+            data-action="<%= item_action %>"
+            data-namespace-path="<%= path %>"
+            data-namespace-name="<%= name %>">
+      <span class="flex-shrink-0" data-namespace-avatar>
+        <%= render 'shared/avatar', subject:, size: avatar_size %>
+      </span>
+      <span class="truncate" data-namespace-name><%= name %></span>
+      <% if kind == 'team' %>
+        <span class="ml-auto text-xs text-gray-400 flex-shrink-0">team</span>
+      <% end %>
+    </button>
+  <% else %>
+    <a href="<%= dashboard %>" class="<%= item_classes %>">
+      <span class="flex-shrink-0">
+        <%= render 'shared/avatar', subject:, size: avatar_size %>
+      </span>
+      <span class="truncate"><%= name %></span>
+      <% if kind == 'team' %>
+        <span class="ml-auto text-xs text-gray-400 flex-shrink-0">team</span>
+      <% end %>
+    </a>
+  <% end %>
+<% end %>
