@@ -79,6 +79,10 @@ class ReposController < RepoResourceController
       return render json: { available: false, message: t('repos.new.namespace_not_found') }
     end
 
+    unless current_user.can?(:create_repo, namespace)
+      return render json: { available: false, message: t('repos.errors.no_create_permission') }
+    end
+
     if Repo.exists_same_path_with_namespace?(namespace.id, path)
       render json: { available: false, message: t('repos.new.path_taken') }
     else
@@ -89,8 +93,7 @@ class ReposController < RepoResourceController
   # GET /repos/new
   def new
     @repo = Repo.new(visibility: 'private')
-    @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
-    @gitignore_options = Repos::GitignoreOptionsService.call
+    load_new_repo_options
   end
 
   # POST /repos
@@ -108,13 +111,22 @@ class ReposController < RepoResourceController
       redirect_to repo_path(@repo.namespace.path, @repo.path)
     else
       flash.now[:alert] = @repo.errors[:base].first if @repo.errors[:base].any?
-      @namespaces = Namespace.where(owner_id: current_user.id).order(:path)
-      @gitignore_options = Repos::GitignoreOptionsService.call
+      load_new_repo_options
       render :new, status: :unprocessable_entity
     end
   end
 
   private
+
+  def load_new_repo_options
+    @namespaces = creatable_namespaces
+    @gitignore_options = Repos::GitignoreOptionsService.call
+  end
+
+  def creatable_namespaces
+    namespaces = [ current_user.namespace ] + current_user.teams.includes(:namespace).filter_map(&:namespace)
+    namespaces.compact.uniq(&:id).select { |namespace| current_user.can?(:create_repo, namespace) }
+  end
 
   def repo_params
     params.require(:repo).permit(:name, :path, :description, :visibility, :namespace_id,

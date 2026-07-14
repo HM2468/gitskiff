@@ -311,7 +311,8 @@ class Repo < ActiveRecord::Base
 
   def public_validate
     return unless visibility_changed?
-    valid_values = team_scoped? ? visibilities.keys : %w[private public]
+
+    valid_values = team_scoped? ? self.class.visibilities.keys : %w[private public]
     self.visibility = 'private' unless valid_values.include?(visibility)
   end
 
@@ -363,7 +364,7 @@ class Repo < ActiveRecord::Base
     old_path = (path_before_last_save || path).downcase
     new_path = path.downcase
 
-    [old_path, new_path].uniq.each do |p|
+    [ old_path, new_path ].uniq.each do |p|
       key = "#{ns_id}:#{p}"
       Gitskiff::RepoRouteConstraint::PROCESS_CACHE.delete(key)
       Gitskiff::RepoRouteConstraint::NEGATIVE_CACHE.delete(key)
@@ -505,9 +506,6 @@ class Repo < ActiveRecord::Base
       repo_delete_cache
 
       Rails.logger.info("#{owner.name} created a new repo \"#{name_with_namespace}\"")
-      if team_scoped?
-        ResourceStatistic.resource_statistics_add(team_id, 'repo')
-      end
     end
   end
 end

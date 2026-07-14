@@ -39,11 +39,15 @@ module Repos
 
       if @repo.save
         @repo.reload
-        ActiveRecord::Base.transaction do
-          init_label
-          add_member
+        begin
+          ActiveRecord::Base.transaction do
+            init_label
+            add_member
+          end
+          init_repo
+        rescue StandardError => ex
+          cleanup_failed_repo(ex)
         end
-        init_repo
       end
 
       @repo
@@ -54,8 +58,6 @@ module Repos
       create_git_repo_with_retry!
       @repo.reload_repository
       create_repo
-    rescue StandardError => ex
-      Gitskiff::AppLogger.error("#{self.class.name}##{__method__}; #{ex.class}: #{ex.message}")
     end
 
     protected
@@ -126,7 +128,9 @@ module Repos
 
     def check_team_params
       return if @repo.team_id == 0
-      if @repo.visibility_public? && @team.present? && !can?(current_user, :global_open_source_repo, @team)
+
+      team = @team || @repo.team
+      if @repo.visibility_public? && !can?(current_user, :open_source_repo, team)
         @repo.errors.add(:base, 'Only team administrators can create public repositories')
         nil
       end
@@ -195,8 +199,6 @@ module Repos
 
       @repo.discover_default_branch
       gitskiff_flow_init
-    rescue StandardError => ex
-      Gitskiff::AppLogger.error("#{self.class.name}##{__method__} [#{@repo.path_with_namespace}]: #{ex.class}: #{ex.message}")
     end
 
     def allowed_namespace?(user, namespace)
@@ -227,6 +229,12 @@ module Repos
     end
 
     private
+
+    def cleanup_failed_repo(ex)
+      Gitskiff::AppLogger.error("#{self.class.name}##{__method__} [#{@repo.path_with_namespace}]: #{ex.class}: #{ex.message}")
+      @repo.destroy if @repo.persisted?
+      @repo.errors.add(:base, 'Repository was not created because git repository initialization failed.')
+    end
 
     def add_ignore
       return if params[:ignore].blank? || params[:ignore] == 'no'

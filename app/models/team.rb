@@ -63,6 +63,7 @@ class Team < ActiveRecord::Base
   belongs_to :owner, class_name: 'User'
 
   has_one :namespace,
+          -> { where(kind: 'team') },
           foreign_key: :entity_id, primary_key: :id,
           class_name: 'Namespace', dependent: :nullify
 
@@ -181,7 +182,6 @@ class Team < ActiveRecord::Base
           remark:  user.name,
           role_id: team_role_id
         )
-        ResourceStatistic.resource_statistics_add(self.id, 'user')
         return user
       else
         raise CreateUserError.new(user.errors.messages.to_s)
@@ -206,7 +206,7 @@ class Team < ActiveRecord::Base
     origin, team_id, time = Crypt.des_decrypt(TRANSFER_CODE_KEY, code).split('-')
     return [] if origin != source
     return [] if DateTime.parse(time) < Time.now - 1.hour
-    [Team.find_by_id(team_id)]
+    [ Team.find_by_id(team_id) ]
   rescue
     []
   end
@@ -313,7 +313,7 @@ class Team < ActiveRecord::Base
   end
 
   def web_url
-    [Gitskiff.config.gitskiff.url, path].join('/')
+    [ Gitskiff.config.gitskiff.url, path ].join('/')
   end
 
   def default_type
@@ -349,7 +349,7 @@ class Team < ActiveRecord::Base
   end
 
   def all_ticket_views
-    TicketView.where(team_id: [0, id])
+    TicketView.where(team_id: [ 0, id ])
   end
 
   def has_ticket_migrating?
@@ -375,6 +375,6 @@ class Team < ActiveRecord::Base
   end
 
   def sync_namespace_path
-    namespace&.update_columns(path: path, complete_path: complete_path)
+    namespace&.update_columns(path:, complete_path:)
   end
 end

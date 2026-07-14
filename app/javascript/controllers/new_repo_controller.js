@@ -64,6 +64,7 @@ export default class extends Controller {
     }
     clearTimeout(this.#debounceTimer)
     this.#checkPath()
+    this.#hideDropdown(btn)
   }
 
   // Select visibility
@@ -78,6 +79,7 @@ export default class extends Controller {
       el.classList.toggle("selected", selected)
       el.querySelector(".check-icon")?.classList.toggle("invisible", !selected)
     })
+    this.#hideDropdown(item)
   }
 
   // Select .gitignore template
@@ -89,6 +91,7 @@ export default class extends Controller {
       this.gitignoreSearchTarget.value = ""
       this.filterGitignore({ currentTarget: this.gitignoreSearchTarget })
     }
+    this.#hideDropdown(e.currentTarget)
   }
 
   filterGitignore(e) {
@@ -107,5 +110,9 @@ export default class extends Controller {
   countDesc() {
     const len = this.descInputTarget.value.length
     this.descCountTarget.textContent = this.descCountTarget.textContent.replace(/^\d+/, len)
+  }
+
+  #hideDropdown(item) {
+    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
   }
 }

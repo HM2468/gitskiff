@@ -12,6 +12,7 @@
 
   <%= form_with model: @repo, url: repos_path, method: :post,
                 data: { controller: 'new-repo',
+                        turbo: false,
                         'new-repo-check-path-url-value': repos_check_path } do |f| %>
 
     <%# Section 1: General  %>
