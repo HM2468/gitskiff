@@ -60,13 +60,8 @@ module Repos
       end
 
       def grafting_issues_tree(repo, new_team = nil)
-        issues = repo.issues.includes(:ticket_type, :ticket_states)
-
-        if new_team.present?
-          Repos::Ticket::StateService.new(new_team).transfer_to_team(issues)
-        else
-          Repos::Ticket::StateService.new(nil).transfer_out_team(issues)
-        end
+        issues = repo.issues
+        return if issues.empty?
 
         tree = Teams::Ticket::TreeService.new(issues.where(root_id: 0).first) if issues.where(root_id: 0).any?
         tree&.transfer_out_team(issues.pluck(:id), new_team)

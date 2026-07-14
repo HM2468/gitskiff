@@ -483,8 +483,8 @@ class Repo < ActiveRecord::Base
   end
 
   def dependent_destroy_issues_observer
-    Repos::Transfer::TransferService.new.grafting_issues_tree(self)
     if destroyed_without == :issue && team_scoped?
+      Repos::Transfer::TransferService.new.grafting_issues_tree(self)
       issues.update_all(repo_id: 0)
     else
       issues.destroy_all
