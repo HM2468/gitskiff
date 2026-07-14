@@ -1,8 +1,10 @@
 <%# app/views/repos/new.html.erb %>
-<div class="max-w-3xl mx-auto px-4 py-10">
+<% content_for :full_width_main, "1" %>
+
+<div class="w-full max-w-4xl mx-auto px-6 pt-4 pb-8">
 
   <%# Page header %>
-  <div class="mb-8">
+  <div class="mb-6">
     <h1 class="text-2xl font-bold text-gray-900 mb-1"><%= t('repos.new.title') %></h1>
     <p class="text-sm text-gray-500"><%= t('repos.new.subtitle') %></p>
     <p class="text-sm text-gray-400 italic mt-0.5"><%= t('repos.new.required_hint_html') %></p>
@@ -13,7 +15,7 @@
                         'new-repo-check-path-url-value': repos_check_path } do |f| %>
 
     <%# Section 1: General  %>
-    <div class="flex gap-6 mb-8">
+    <div class="flex gap-6 mb-7">
       <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>
       <div class="flex-1">
         <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('repos.new.section_general') %></h2>
@@ -83,7 +85,7 @@
     </div>
 
     <%# Section 2: Configuration  %>
-    <div class="flex gap-6 mb-8">
+    <div class="flex gap-6 mb-7">
       <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">2</div>
       <div class="flex-1 space-y-3">
         <h2 class="text-base font-semibold text-gray-900 mb-5"><%= t('repos.new.section_configuration') %></h2>
@@ -105,14 +107,19 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
             </button>
-            <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
+            <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-80 p-1">
               <% %w[public private internal].each do |v| %>
+                <% selected = (@repo.visibility.presence || 'private') == v %>
                 <button type="button"
-                        class="<%= dropdown_item_class %> w-full text-left"
+                        class="<%= "#{dropdown_item_class} #{'selected' if selected}" %> w-full text-left whitespace-normal"
                         data-action="click->new-repo#selectVisibility"
                         data-value="<%= v %>">
-                  <%= t("repos.new.#{v}") %>
-                  <span class="text-xs text-gray-400 block"><%= t("repos.new.#{v}_hint") %></span>
+                  <%= remix_icon(:repo, extra_class: 'text-gray-400 flex-shrink-0') %>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-medium" data-visibility-label><%= t("repos.new.#{v}") %></span>
+                    <span class="block text-xs text-gray-400 truncate"><%= t("repos.new.#{v}_hint") %></span>
+                  </span>
+                  <%= remix_icon(:check, extra_class: "check-icon text-sm ml-auto flex-shrink-0 #{selected ? '' : 'invisible'}") %>
                 </button>
               <% end %>
             </div>
@@ -147,22 +154,38 @@
               <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
             </button>
-            <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-56 max-h-64 overflow-y-auto">
-              <button type="button"
-                      class="<%= dropdown_item_class %> w-full text-left"
-                      data-action="click->new-repo#selectGitignore"
-                      data-value="">
-                <%= t('repos.new.gitignore_none') %>
-              </button>
-              <div class="border-t border-gray-100 my-1"></div>
-              <% @gitignore_options.each do |name| %>
+            <div data-dropdown-target="menu" class="dropdown-menu right-0 bottom-full mb-1 mt-0 hidden w-64 overflow-hidden">
+              <div class="dropdown-filter">
+                <div class="relative">
+                  <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+                  <input type="search"
+                         placeholder="Search .gitignore"
+                         autocomplete="off"
+                         data-action="input->new-repo#filterGitignore"
+                         data-new-repo-target="gitignoreSearch">
+                </div>
+              </div>
+              <div class="max-h-64 overflow-y-auto py-1" data-new-repo-target="gitignoreList">
                 <button type="button"
                         class="<%= dropdown_item_class %> w-full text-left"
                         data-action="click->new-repo#selectGitignore"
-                        data-value="<%= name %>">
-                  <%= name %>
+                        data-new-repo-target="gitignoreItem"
+                        data-gitignore-name=""
+                        data-value="">
+                  <%= t('repos.new.gitignore_none') %>
                 </button>
-              <% end %>
+                <div class="border-t border-gray-100 my-1"></div>
+                <% @gitignore_options.each do |name| %>
+                  <button type="button"
+                          class="<%= dropdown_item_class %> w-full text-left"
+                          data-action="click->new-repo#selectGitignore"
+                          data-new-repo-target="gitignoreItem"
+                          data-gitignore-name="<%= name.downcase %>"
+                          data-value="<%= name %>">
+                    <%= name %>
+                  </button>
+                <% end %>
+              </div>
             </div>
             <input type="hidden" name="ignore" data-new-repo-target="gitignoreInput">
           </div>

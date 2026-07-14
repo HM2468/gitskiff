@@ -6,6 +6,7 @@ export default class extends Controller {
     "namespaceAvatar", "namespaceLabel",
     "visibilityInput", "visibilityLabel",
     "gitignoreInput", "gitignoreLabel",
+    "gitignoreSearch", "gitignoreList", "gitignoreItem",
     "descInput", "descCount"
   ]
   static values = { checkPathUrl: String }
@@ -67,9 +68,16 @@ export default class extends Controller {
 
   // Select visibility
   selectVisibility(e) {
-    const value = e.currentTarget.dataset.value
+    const item = e.currentTarget
+    const value = item.dataset.value
     this.visibilityInputTarget.value = value
-    this.visibilityLabelTarget.textContent = e.currentTarget.firstChild.textContent.trim()
+    this.visibilityLabelTarget.textContent = item.querySelector("[data-visibility-label]")?.textContent.trim() || item.dataset.label || value
+
+    item.parentElement.querySelectorAll(".dropdown-item").forEach((el) => {
+      const selected = el === item
+      el.classList.toggle("selected", selected)
+      el.querySelector(".check-icon")?.classList.toggle("invisible", !selected)
+    })
   }
 
   // Select .gitignore template
@@ -77,6 +85,22 @@ export default class extends Controller {
     const value = e.currentTarget.dataset.value
     this.gitignoreInputTarget.value = value
     this.gitignoreLabelTarget.textContent = value || e.currentTarget.textContent.trim()
+    if (this.hasGitignoreSearchTarget) {
+      this.gitignoreSearchTarget.value = ""
+      this.filterGitignore({ currentTarget: this.gitignoreSearchTarget })
+    }
+  }
+
+  filterGitignore(e) {
+    const query = e.currentTarget.value.trim().toLowerCase()
+    this.gitignoreItemTargets.forEach((item) => {
+      const name = item.dataset.gitignoreName || item.textContent.trim().toLowerCase()
+      item.classList.toggle("hidden", query && !name.includes(query))
+    })
+
+    if (this.hasGitignoreListTarget) {
+      this.gitignoreListTarget.scrollTop = 0
+    }
   }
 
   // Description character counter
