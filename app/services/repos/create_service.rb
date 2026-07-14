@@ -5,50 +5,29 @@ module Repos
     attr_accessor :repo, :current_user, :params
 
     def initialize(user, params, repo = nil, team = nil, set_config = {})
-      @current_user, @params = user, params.dup
-      @syn_imported = @params[:imported].nil? ? false : true
-      @distributed = params[:distributed].present?
+      @current_user = user
+      @params = normalize_params(params)
       @repo = repo
       @set_config = set_config
       @team = team
     end
 
     def create
-      @members = params[:repo].delete(:members)
-      repo_creator = params[:repo].delete(:repo_creator)
+      build_repo
+      validate_namespace
+      return @repo unless @repo.errors.empty?
 
-      if @team.present?
-        if repo_creator.present?
-          params[:repo][:creator_id] = @team.users.find_by_username(repo_creator).try(:id)
-        end
-      end
-      params[:repo][:creator_id] ||= current_user.id
+      validate_import
+      return @repo unless @repo.errors.empty?
 
-      @repo = Repo.new(params[:repo])
-      @repo.come_from = params[:come_from] if params[:come_from].present?
-      @repo.branch_model = params[:model] if params[:model].present?
-      invalid_namespace
+      apply_contest
+      validate_team_visibility
       return @repo unless @repo.errors.empty?
-      check_import
-      return @repo unless @repo.errors.empty?
-      check_team_params
-      return @repo unless @repo.errors.empty?
-      set_contest
+
       @repo.valid?
       return @repo unless @repo.errors.empty?
 
-      if @repo.save
-        @repo.reload
-        begin
-          ActiveRecord::Base.transaction do
-            init_label
-            add_member
-          end
-          init_repo
-        rescue StandardError => ex
-          cleanup_failed_repo(ex)
-        end
-      end
+      persist_repo
 
       @repo
     end
@@ -62,9 +41,6 @@ module Repos
 
     protected
 
-    def add_member
-    end
-
     def init_label
       return if @repo.labels.exists?
 
@@ -76,18 +52,8 @@ module Repos
       Label.insert_all(rows)
     end
 
-    def set_contest
-      return if params[:repo][:from].blank?
-      contest = Contest.find_by_identity(params[:repo].delete(:from))
-
-      if contest
-        @repo.come_from = contest.identity
-        @repo.visibility = contest.repo_public ? 'public' : 'private'
-      end
-    end
-
-    def invalid_namespace
-      namespace_path = params[:repo][:namespace_path].presence || current_user.namespace&.complete_path
+    def validate_namespace
+      namespace_path = repo_attributes[:namespace_path].presence || current_user.namespace&.complete_path
       namespace = Namespace.find_by(complete_path: namespace_path)
 
       unless namespace
@@ -95,38 +61,16 @@ module Repos
         return
       end
 
-      if @team.present? && namespace.entity_id != @team.id
-        if Settings.feature_toggles.repo.personal_namespace
-          unless @team.member(namespace.owner).present?
-            @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
-            return
-          end
-        else
-          @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
-          return
-        end
-      end
-
-      unless allowed_namespace?(current_user, namespace)
-        @repo.errors.add(:base, I18n.t('repos.errors.no_create_permission'))
-        return
-      end
-
-      if Repo.exists_same_path_with_namespace?(namespace.id, params[:repo][:path])
-        @repo.errors.add(:path, I18n.t('repos.errors.path_taken'))
-        return
-      end
-
-      if Repo.exists_same_path_with_name?(namespace.id, params[:repo][:name])
-        @repo.errors.add(:name, I18n.t('repos.errors.name_taken'))
-        return
-      end
+      validate_team_context_namespace(namespace)
+      validate_namespace_permission(namespace)
+      validate_repo_path(namespace)
+      return unless @repo.errors.empty?
 
       @repo.namespace_id = namespace.id
-      @repo.team_id = get_team_id(namespace) unless params[:repo][:team_id].present?
+      @repo.team_id = get_team_id(namespace) unless repo_attributes[:team_id].present?
     end
 
-    def check_team_params
+    def validate_team_visibility
       return if @repo.team_id == 0
 
       team = @team || @repo.team
@@ -140,8 +84,8 @@ module Repos
       namespace.team? ? namespace.entity_id : 0
     end
 
-    def check_import
-      return if params[:repo][:import_url].blank?
+    def validate_import
+      return if repo_attributes[:import_url].blank?
 
       @repo.validate_import_repo_size
       @repo.errors.add(:base, ('The number of forked or imported repositories exceeds %{count} on the current day, please try again later' % { count: Settings.gitskiff['git_remote_fetch_queue'] }))
@@ -181,20 +125,16 @@ module Repos
     end
 
     def create_repo
-      @actions = []
-      add_readme
-      add_ignore
-      add_issue_template
-      add_pull_request_template
-      add_education_example
-      return if @actions.blank?
+      actions = initial_commit_actions
+      return if actions.blank?
+
       ref_name = "#{GitObject::BRANCH_REF_PREFIX}#{@repo.initial_branch}"
 
       @repo.repository.multi_action(
         current_user,
         message: 'Initial commit',
         ref_name:,
-        actions: @actions,
+        actions:,
         remote_ip: params[:ip])
 
       @repo.discover_default_branch
@@ -230,60 +170,146 @@ module Repos
 
     private
 
+    def normalize_params(input)
+      hash = input.respond_to?(:to_unsafe_h) ? input.to_unsafe_h : input.to_h
+      hash.deep_symbolize_keys
+    end
+
+    def raw_repo_attributes
+      @raw_repo_attributes ||= params.fetch(:repo, {}).dup
+    end
+
+    def repo_attributes
+      @repo_attributes ||= raw_repo_attributes.except(:members, :repo_creator)
+    end
+
+    def build_repo
+      attrs = repo_attributes.dup
+      attrs[:creator_id] ||= resolved_creator_id
+
+      @repo = Repo.new(attrs)
+      @repo.come_from = params[:come_from] if params[:come_from].present?
+      @repo.branch_model = params[:model] if params[:model].present?
+    end
+
+    def resolved_creator_id
+      return current_user.id if @team.blank? || raw_repo_attributes[:repo_creator].blank?
+
+      @team.users.find_by(username: raw_repo_attributes[:repo_creator])&.id || current_user.id
+    end
+
+    def validate_team_context_namespace(namespace)
+      return if @team.blank?
+      return if namespace.team? && namespace.entity_id == @team.id
+      return if namespace.user? && Settings.feature_toggles.repo.personal_namespace && @team.member(namespace.owner).present?
+
+      @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
+    end
+
+    def validate_namespace_permission(namespace)
+      return if allowed_namespace?(current_user, namespace)
+
+      @repo.errors.add(:base, I18n.t('repos.errors.no_create_permission'))
+    end
+
+    def validate_repo_path(namespace)
+      path = repo_attributes[:path].to_s
+
+      validate_reserved_repo_path(path)
+      return unless @repo.errors[:path].empty?
+
+      validate_repo_path_format(path)
+      return unless @repo.errors[:path].empty?
+
+      validate_unique_repo_path(namespace, path)
+    end
+
+    def validate_reserved_repo_path(path)
+      if reserved_repo_path_words.any? { |reserved| reserved.casecmp?(path) }
+        @repo.errors.add(:path, ("'%{path}' is a reserved name and cannot be used" % { path: }))
+      end
+
+      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
+        @repo.errors.add(:path, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if path.downcase.end_with?(suffix)
+      end
+    end
+
+    def reserved_repo_path_words
+      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS | Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS
+    end
+
+    def validate_repo_path_format(path)
+      @repo.errors.add(:path, Gitskiff::PathRegex.repo_path_format_message) unless Gitskiff::Regex.repo_path_regex.match?(path)
+    end
+
+    def validate_unique_repo_path(namespace, path)
+      @repo.errors.add(:path, I18n.t('repos.errors.path_taken')) if Repo.exists_same_path_with_namespace?(namespace.id, path)
+    end
+
+    def apply_contest
+      return if raw_repo_attributes[:from].blank?
+
+      contest = Contest.find_by_identity(raw_repo_attributes[:from])
+      return unless contest
+
+      @repo.come_from = contest.identity
+      @repo.visibility = contest.repo_public ? 'public' : 'private'
+    end
+
+    def persist_repo
+      begin
+        return unless @repo.save
+
+        @repo.reload
+        init_label
+        init_repo
+      rescue StandardError => ex
+        cleanup_failed_repo(ex)
+      end
+    end
+
     def cleanup_failed_repo(ex)
       Gitskiff::AppLogger.error("#{self.class.name}##{__method__} [#{@repo.path_with_namespace}]: #{ex.class}: #{ex.message}")
       @repo.destroy if @repo.persisted?
       @repo.errors.add(:base, 'Repository was not created because git repository initialization failed.')
     end
 
-    def add_ignore
+    def initial_commit_actions
+      [].tap do |actions|
+        add_readme(actions)
+        add_ignore(actions)
+        add_pull_request_template(actions)
+      end
+    end
+
+    def add_ignore(actions)
       return if params[:ignore].blank? || params[:ignore] == 'no'
 
       path = GitObject::PathHelper.normalize_path!("#{params[:ignore]}.gitignore")
       File.open(File.join(Gitskiff.config.gitskiff.gitignore_path, path)) do |f|
-        @actions << { action: :create, file_path: '.gitignore', content: f.read }
+        actions << { action: :create, file_path: '.gitignore', content: f.read }
       end
     end
 
-    def add_readme
+    def add_readme(actions)
       case params[:readme].to_i
       when 1
-        @actions << { action: :create, file_path: 'README.md',
-                      content: @repo.init_readme_content(params[:getlocal].presence || I18n.locale.to_s) }
+        actions << { action: :create, file_path: 'README.md',
+                     content: @repo.init_readme_content(params[:getlocal].presence || I18n.locale.to_s) }
       when 2
-        @actions << { action: :create, file_path: 'README.md', content: @repo.init_team_readme_content }
+        actions << { action: :create, file_path: 'README.md', content: @repo.init_team_readme_content }
       end
     end
 
-    def add_issue_template
-      return unless params[:issue_template].to_i == 1
-
-      path = "ISSUE_TEMPLATE.#{params[:getlocal]}.md"
-      File.open(Rails.root.join('.gitskiff', path)) do |f|
-        @actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
-      end
-    end
-
-    def add_pull_request_template
+    def add_pull_request_template(actions)
       return unless params[:pull_request_template].to_i == 1
 
       temp_path = "PULL_REQUEST_TEMPLATE_FOR_OTHERS.#{params[:getlocal]}.md"
       path = "PULL_REQUEST_TEMPLATE.#{params[:getlocal]}.md"
 
       File.open(Rails.root.join('.gitskiff', temp_path)) do |f|
-        @actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
+        actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
       end
-    end
-
-    def add_education_example
-      return unless params[:education_example_repo].present?
-
-      File.open(Rails.root.join('public', 'education_repo_1.md')) do |f|
-        @actions << { action: :create, file_path: 'example_repo.c', content: f.read }
-      end
-    end
-
-    def notifying_users(target_user, destination)
     end
   end
 end

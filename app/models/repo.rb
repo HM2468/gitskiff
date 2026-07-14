@@ -331,7 +331,7 @@ class Repo < ActiveRecord::Base
   def validate_repo_path(attribute, value)
     return if value.blank?
 
-    errors.add(attribute, :path_format_error) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
+    errors.add(attribute, Gitskiff::PathRegex.repo_path_format_message) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
 
     normalized = value.downcase
     if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
