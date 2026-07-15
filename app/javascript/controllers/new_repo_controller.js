@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = [
-    "pathInput", "namespacePath", "pathFeedback",
+    "nameInput", "pathInput", "namespacePath", "pathFeedback",
     "namespaceAvatar", "namespaceLabel",
     "visibilityInput", "visibilityLabel",
     "gitignoreInput", "gitignoreLabel",
@@ -13,13 +13,16 @@ export default class extends Controller {
 
   #debounceTimer = null
 
-  // Sync repo name → path field (auto-slugify while user types)
-  syncName(e) {
-    const slug = e.target.value
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9._-]/g, "")
-    this.pathInputTarget.value = slug
+  // Sync repo name → path field until the path is manually edited.
+  syncPath(e) {
+    if (this.pathInputTarget.dataset.touched === "true") return
+
+    this.pathInputTarget.value = this.#slug(e.target.value)
+    this.debouncedCheckPath()
+  }
+
+  markPathTouched() {
+    this.pathInputTarget.dataset.touched = "true"
   }
 
   debouncedCheckPath() {
@@ -114,5 +117,12 @@ export default class extends Controller {
 
   #hideDropdown(item) {
     item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+  }
+
+  #slug(value) {
+    return value
+      .toLowerCase()
+      .replace(/\s+/g, "-")
+      .replace(/[^a-z0-9._-]/g, "")
   }
 }

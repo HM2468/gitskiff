@@ -625,7 +625,7 @@ en:
       name_placeholder: e.g. my-project
       path: Repository path
       path_placeholder: e.g. my-project
-      path_hint: Used in the URL. Only letters, numbers, underscores, hyphens and dots.
+      path_hint: Only letters, numbers, underscores, hyphens and dots.
       description: Description
       description_placeholder: Short description (optional)
       description_count: "%{count} / 350 characters"

@@ -624,7 +624,7 @@ zh-CN:
       name_placeholder: 例如 my-project
       path: 仓库路径
       path_placeholder: 例如 my-project
-      path_hint: 用于 URL，只能包含字母、数字、下划线、连字符和点。
+      path_hint: 只能包含字母、数字、下划线、连字符和点。
       description: 描述
       description_placeholder: 简短描述（可选）
       description_count: "%{count} / 350 字符"
