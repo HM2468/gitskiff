@@ -120,10 +120,10 @@ class Namespace < ActiveRecord::Base
     return [ false, 'The address only allows letters, numbers, underscores (_), hyphens (-), at least 2 characters long, must start with a letter, and cannot end with a special character.', PATH_ERROR_CODE[:path_format] ] if Gitskiff::Regex.front_path_regex !~ path
     if Gitskiff::PathRegex::RESERVED_NAMESPACE_PATHS.include?(path.downcase) ||
        Namespace.path_taken?(path) ||
-      Rails.cache.get("namespace_retains_#{path.downcase}") == '1'
+      Rails.cache.read("namespace_retains_#{path.downcase}") == '1'
       return [ false, 'Address already exists', PATH_ERROR_CODE[:path_existed] ]
     end
-    if path_was.present? && Rails.cache.get("limit_namespace_frq_#{path_was.downcase}") == '1'
+    if path_was.present? && Rails.cache.read("limit_namespace_frq_#{path_was.downcase}") == '1'
       return [ false, 'The team namespace can be modified again after two hours' ]
 
     end
@@ -141,8 +141,8 @@ class Namespace < ActiveRecord::Base
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{path_was} - now - #{path}"
       false
     ensure
-      Rails.cache.setex("namespace_retains_#{path_was.downcase}", 10.minutes, '1')
-      Rails.cache.setex("limit_namespace_frq_#{path.downcase}", 2.hours, '1') if team?
+      Rails.cache.write("namespace_retains_#{path_was.downcase}", '1', expires_in: 10.minutes)
+      Rails.cache.write("limit_namespace_frq_#{path.downcase}", '1', expires_in: 2.hours) if team?
     end
   end
 
@@ -183,7 +183,7 @@ class Namespace < ActiveRecord::Base
   def invalidate_route_constraint_cache
     old_key = (path_before_last_save || path).downcase
     new_key = path.downcase
-    [old_key, new_key].uniq.each do |key|
+    [ old_key, new_key ].uniq.each do |key|
       Gitskiff::NamespaceRouteConstraint::PROCESS_CACHE.delete(key)
       Gitskiff::NamespaceRouteConstraint::NEGATIVE_CACHE.delete(key)
     end

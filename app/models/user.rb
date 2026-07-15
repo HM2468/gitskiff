@@ -565,11 +565,11 @@ class User < ActiveRecord::Base
   end
 
   def remote_fetch_queue
-    @remote_fetch_queue ||= Rails.cache.get(fetch_queue_key(:remote)).to_i
+    @remote_fetch_queue ||= Rails.cache.read(fetch_queue_key(:remote)).to_i
   end
 
   def local_fetch_queue
-    @local_fetch_queue ||= Rails.cache.get(fetch_queue_key(:local)).to_i
+    @local_fetch_queue ||= Rails.cache.read(fetch_queue_key(:local)).to_i
   end
 
   def inc_remote_fetch_queue = Rails.cache.incr(fetch_queue_key(:remote))

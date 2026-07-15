@@ -26,11 +26,11 @@ module RepoImport
   end
 
   def fetch_times
-    Rails.cache.get(repo_fetch_times_key).to_i
+    Rails.cache.read(repo_fetch_times_key).to_i
   end
 
   def fetch_jid
-    Rails.cache.get(repo_fetch_jid_key)
+    Rails.cache.read(repo_fetch_jid_key)
   end
 
   def del_fetch
@@ -88,11 +88,11 @@ module RepoImport
   end
 
   def in_fetch
-    @in_fetch ||= Rails.cache.get(repo_fetch_key)
+    @in_fetch ||= Rails.cache.read(repo_fetch_key)
   end
 
   def fetch_error_message
-    Rails.cache.get(repo_fetch_error_message_key)
+    Rails.cache.read(repo_fetch_error_message_key)
   end
 
   def set_fetch_error_message(message)
