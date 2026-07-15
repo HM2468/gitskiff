@@ -382,11 +382,11 @@ zh-CN:
       description_hint: 一句话介绍这个团队。
       save: 保存
       updated: 团队信息已更新。
-      change_path: 修改团队路径
-      change_path_hint: 修改团队路径可能会带来意外的副作用。
-      new_path: 新路径
-      change_path_btn: 修改路径
-      path_updated: 团队路径已更新。
+      change_path: 修改团队命名空间
+      change_path_hint: 修改团队命名空间可能会带来意外的副作用。
+      new_path: 新命名空间
+      change_path_btn: 修改命名空间
+      path_updated: 团队命名空间已更新。
       avatar_updated: 头像已更新。
       avatar_failed: 头像上传失败。
     dashboard:

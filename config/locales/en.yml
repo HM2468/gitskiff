@@ -383,11 +383,11 @@ en:
       description_hint: A short description of this team.
       save: Save
       updated: Team info updated.
-      change_path: Change team path
-      change_path_hint: Changing the team path may have unintended side effects.
-      new_path: New path
-      change_path_btn: Change path
-      path_updated: Team path updated.
+      change_path: Change team namespace
+      change_path_hint: Changing the team namespace may have unintended side effects.
+      new_path: New namespace
+      change_path_btn: Change namespace
+      path_updated: Team namespace updated.
       avatar_updated: Avatar updated.
       avatar_failed: Failed to upload avatar.
     dashboard:
