@@ -1323,9 +1323,9 @@ zh-CN:
         remove_priority: 删除优先级
         save_custom_priorities: 保存自定义优先级
         save_failed: 工单优先级保存失败。
+        selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
         title: 工单优先级
-        updated: 工单优先级已更新。
       title: 团队设置
       updated: 团队信息已更新。
   ticket_categories:

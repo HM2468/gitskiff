@@ -1385,10 +1385,10 @@ en:
         remove_priority: Remove priority
         save_custom_priorities: Save custom priorities
         save_failed: Failed to save ticket priorities.
+        selection_applied: Priority selection applied.
         subtitle: Choose a system priority preset or define custom priorities for
           this team.
         title: Ticket priorities
-        updated: Ticket priorities updated.
       title: Team Settings
       updated: Team info updated.
   ticket_categories:

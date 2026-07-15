@@ -19,7 +19,7 @@ class TicketPrioritiesController < ApplicationController
   def create
     settings_service.create!
 
-    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.updated')
+    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.selection_applied')
   rescue ActiveRecord::RecordInvalid => e
     redirect_to team_ticket_priority_list_path(team_path),
                 alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
