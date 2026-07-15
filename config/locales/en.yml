@@ -1369,15 +1369,19 @@ en:
         add_priority: Add priority
         apply_selection: Apply selection
         at_least_one: Add at least one custom priority.
+        cannot_delete_system: System priority presets cannot be deleted.
         color: Color
-        color_invalid: Priority color must be a hex color, such as
+        color_invalid: 'Priority color must be a hex color, such as #8C92A4.'
         custom_card_hint: Define this team's own priority names and colors.
         custom_hint: Add as many priority levels as this team needs. The order here
           is used from low to high.
         custom_title: Custom priorities
+        delete_confirm: Delete this custom priority preset?
+        deleted: Custom priority preset deleted.
         invalid_preset: Invalid priority preset.
         name_required: Priority name cannot be blank.
         new_custom_priorities: New custom priorities
+        not_found: Custom priority preset not found.
         presets_hint: Presets are shared system values and cannot be edited.
         presets_title: Priority preset
         priority_name: Name

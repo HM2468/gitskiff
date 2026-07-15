@@ -27,6 +27,14 @@ class TicketPrioritiesController < ApplicationController
     redirect_to team_ticket_priority_list_path(team_path), alert: e.message
   end
 
+  def destroy
+    settings_service.destroy!(params[:preset_id])
+
+    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.deleted')
+  rescue ArgumentError => e
+    redirect_to team_ticket_priority_list_path(team_path), alert: e.message
+  end
+
   private
 
   def find_team

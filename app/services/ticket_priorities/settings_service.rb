@@ -37,6 +37,20 @@ module TicketPriorities
       end
     end
 
+    def destroy!(preset_id)
+      preset = preset_id.to_i
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if TicketAttributes::PRIORITY_PRESETS.include?(preset)
+
+      ActiveRecord::Base.transaction do
+        priorities = team.ticket_priorities.where(preset:)
+        raise ArgumentError, I18n.t('teams.settings.ticket_priority.not_found') unless priorities.exists?
+        raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if priorities.where(is_system: true).exists?
+
+        priorities.delete_all
+        team.update!(priority_preset: TicketAttributes::PRIORITY_URGENCY) if team.priority_preset == preset
+      end
+    end
+
     private
 
     def preset_options
@@ -118,7 +132,14 @@ module TicketPriorities
     def custom_preset_for_save(submitted_preset)
       return submitted_preset if submitted_preset.present? && submitted_preset != TicketAttributes::PRIORITY_CUSTOM
 
+      lock_preset_sequence!
       TicketPriority.maximum(:preset).to_i + 1
+    end
+
+    def lock_preset_sequence!
+      ActiveRecord::Base.connection.execute(
+        "SELECT pg_advisory_xact_lock(hashtext('ticket_priorities:preset'))"
+      )
     end
 
     def custom_priority_params

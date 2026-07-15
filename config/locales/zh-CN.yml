@@ -1308,14 +1308,18 @@ zh-CN:
         add_priority: 添加优先级
         apply_selection: 应用选择
         at_least_one: 至少添加一个自定义优先级。
+        cannot_delete_system: 系统优先级预设不能删除。
         color: 颜色
-        color_invalid: 优先级颜色必须是十六进制颜色，例如
+        color_invalid: '优先级颜色必须是十六进制颜色，例如 #8C92A4。'
         custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
         custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
         custom_title: 自定义优先级
+        delete_confirm: 确定删除这组自定义优先级吗？
+        deleted: 自定义优先级已删除。
         invalid_preset: 无效的优先级预设。
         name_required: 优先级名称不能为空。
         new_custom_priorities: 自定义
+        not_found: 自定义优先级不存在。
         presets_hint: 系统预设为共享配置，不可直接编辑。
         presets_title: 优先级预设
         priority_name: 名称

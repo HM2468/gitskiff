@@ -21,13 +21,14 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
 
   # Team settings — /:team/settings/*
   scope 'settings' do
-    get   '/',               to: 'team_settings#general',        as: :team_settings
-    get   'initial_branch',  to: 'team_settings#initial_branch', as: :team_initial_branch_settings
-    get   'ticket_priority', to: 'ticket_priorities#index',      as: :team_ticket_priority_list
-    post  'ticket_priority', to: 'ticket_priorities#create',     as: :team_ticket_priority_create
-    put   'update',          to: 'team_settings#update',         as: :team_settings_update
-    put   'update_path',     to: 'team_settings#update_path',    as: :team_settings_update_path
-    post  'upload_avatar',   to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
-    post  'members/exit',    to: 'teams#exit_team',              as: :team_exit_member
+    get     '/',               to: 'team_settings#general',        as: :team_settings
+    get     'initial_branch',  to: 'team_settings#initial_branch', as: :team_initial_branch_settings
+    get     'ticket_priority',            to: 'ticket_priorities#index',      as: :team_ticket_priority_list
+    post    'ticket_priority',            to: 'ticket_priorities#create',     as: :team_ticket_priority_create
+    delete  'ticket_priority/:preset_id',  to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
+    put     'update',          to: 'team_settings#update',         as: :team_settings_update
+    put     'update_path',     to: 'team_settings#update_path',    as: :team_settings_update_path
+    post    'upload_avatar',   to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
+    post    'members/exit',    to: 'teams#exit_team',              as: :team_exit_member
   end
 end
