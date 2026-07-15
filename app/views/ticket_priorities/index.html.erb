@@ -3,97 +3,140 @@
 
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_priority.title') %></h2>
-  <p class="text-sm text-gray-500 mb-6"><%= t('teams.settings.ticket_priority.subtitle') %></p>
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6" data-controller="team-ticket-priority">
+  <div class="mb-6 flex items-start justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_priority.title') %></h2>
+      <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_priority.subtitle') %></p>
+    </div>
+    <%= ui_button t('teams.settings.ticket_priority.new_custom_priorities'),
+          variant: :secondary,
+          type: :button,
+          icon: 'ri-add-line',
+          data: { action: 'team-ticket-priority#openModal' } %>
+  </div>
 
-  <%= form_with url: team_ticket_priority_create_path(team_path),
-                method: :post,
-                data: { turbo: false, controller: 'team-ticket-priority' } do %>
+  <%= form_with url: team_ticket_priority_create_path(team_path), method: :post, data: { turbo: false } do %>
     <div class="border border-gray-200 rounded-lg p-6 mb-6">
       <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_priority.presets_title') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_priority.presets_hint') %></p>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 gap-4">
         <% @preset_options.each do |preset| %>
           <% checked = @team.priority_preset == preset[:value] %>
-          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-4">
-            <div class="flex items-center gap-3">
+          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5">
+            <div class="flex items-start gap-4">
               <%= radio_button_tag :priority_preset, preset[:value], checked,
-                    data: { action: 'team-ticket-priority#toggleCustom' },
-                    class: 'h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500' %>
-              <div>
-                <div class="font-semibold text-gray-900">
+                    class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
+              <div class="min-w-0">
+                <div class="text-lg font-semibold text-gray-900">
                   <%= t("ticket_priority_presets.#{preset[:key]}") %>
                 </div>
-                <div class="mt-2 flex flex-wrap gap-2">
-                  <% preset[:priorities].each do |priority| %>
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-700">
-                      <span class="h-2 w-2 rounded-full" style="background-color: <%= priority.color %>"></span>
-                      <%= priority.display_name %>
-                    </span>
-                  <% end %>
-                </div>
+                <%= render 'priority_chips', priorities: preset[:priorities] %>
               </div>
             </div>
           </label>
         <% end %>
 
-        <label class="block cursor-pointer rounded-lg border <%= @custom_selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-4">
-          <div class="flex items-center gap-3">
-            <%= radio_button_tag :priority_preset, @custom_preset_value, @custom_selected,
-                  data: { action: 'team-ticket-priority#toggleCustom', 'team-ticket-priority-target': 'customRadio' },
-                  class: 'h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500' %>
-            <div>
-              <div class="font-semibold text-gray-900"><%= t('ticket_priority_presets.custom') %></div>
-              <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_card_hint') %></p>
-              <div class="mt-2 flex flex-wrap gap-2">
-                <% @custom_priorities.each do |priority| %>
-                  <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-700">
-                    <span class="h-2 w-2 rounded-full" style="background-color: <%= priority.color %>"></span>
-                    <%= priority.display_name %>
-                  </span>
-                <% end %>
+        <% if @custom_preset_exists %>
+          <label class="block cursor-pointer rounded-lg border <%= @custom_selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5">
+            <div class="flex items-start gap-4">
+              <%= radio_button_tag :priority_preset, @custom_preset_value, @custom_selected,
+                    class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
+              <div class="min-w-0">
+                <div class="text-lg font-semibold text-gray-900"><%= t('ticket_priority_presets.custom') %></div>
+                <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_card_hint') %></p>
+                <%= render 'priority_chips', priorities: @custom_priorities %>
               </div>
             </div>
-          </div>
-        </label>
+          </label>
+        <% end %>
       </div>
     </div>
 
-    <div class="border border-gray-200 rounded-lg p-6 mb-6 <%= 'hidden' unless @custom_selected %>"
-         data-team-ticket-priority-target="customSection">
-      <div class="flex items-start justify-between gap-4 mb-4">
+    <div class="flex justify-end">
+      <%= ui_button t('teams.settings.ticket_priority.save'), variant: :primary, type: :submit %>
+    </div>
+  <% end %>
+
+  <dialog class="w-full max-w-4xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
+          data-team-ticket-priority-target="dialog"
+          data-action="click->team-ticket-priority#backdropClose">
+    <%= form_with url: team_ticket_priority_create_path(team_path),
+                  method: :post,
+                  data: { turbo: false },
+                  class: 'bg-white' do %>
+      <%= hidden_field_tag :priority_preset, TicketAttributes::PRIORITY_CUSTOM %>
+
+      <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
         <div>
-          <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_priority.custom_title') %></h3>
-          <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_hint') %></p>
+          <h3 class="text-lg font-semibold text-gray-900"><%= t('teams.settings.ticket_priority.custom_title') %></h3>
+          <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_hint') %></p>
         </div>
-        <%= ui_button t('teams.settings.ticket_priority.add_priority'),
-              variant: :secondary,
-              type: :button,
-              icon: 'ri-add-line',
-              data: { action: 'team-ticket-priority#addRow' } %>
+        <button type="button"
+                class="text-gray-400 hover:text-gray-700"
+                data-action="team-ticket-priority#closeModal"
+                aria-label="<%= t('common.cancel') %>">
+          <i class="ri-close-line text-2xl"></i>
+        </button>
       </div>
 
-      <div class="space-y-3" data-team-ticket-priority-target="rows">
-        <% @custom_priorities.each_with_index do |priority, index| %>
-          <div class="grid grid-cols-[auto_minmax(0,1fr)_8rem_auto] items-end gap-3 rounded-lg border border-gray-200 bg-white p-3"
+      <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
+        <div class="mb-4 flex justify-end">
+          <%= ui_button t('teams.settings.ticket_priority.add_priority'),
+                variant: :secondary,
+                type: :button,
+                icon: 'ri-add-line',
+                data: { action: 'team-ticket-priority#addRow' } %>
+        </div>
+
+        <div class="space-y-3" data-team-ticket-priority-target="rows">
+          <% @custom_priorities.each_with_index do |priority, index| %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_4rem_auto] items-end gap-4 rounded-lg border border-gray-200 bg-white p-3"
+                 data-team-ticket-priority-target="row">
+              <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"><%= index + 1 %></div>
+              <div>
+                <label class="form-label"><%= t('teams.settings.ticket_priority.priority_name') %></label>
+                <%= text_field_tag "priorities[#{index}][name]",
+                      priority.display_name,
+                      class: 'form-input',
+                      placeholder: t('teams.settings.ticket_priority.priority_name_placeholder'),
+                      data: { field: 'name' } %>
+              </div>
+              <div>
+                <label class="form-label"><%= t('teams.settings.ticket_priority.color') %></label>
+                <%= color_field_tag "priorities[#{index}][color]",
+                      priority.color.presence || '#8C92A4',
+                      class: 'color-circle-input border border-gray-300',
+                      data: { field: 'color' } %>
+              </div>
+              <button type="button"
+                      class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                      data-action="team-ticket-priority#removeRow"
+                      aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
+          <% end %>
+        </div>
+
+        <template data-team-ticket-priority-target="template">
+          <div class="grid grid-cols-[auto_minmax(0,1fr)_4rem_auto] items-end gap-4 rounded-lg border border-gray-200 bg-white p-3"
                data-team-ticket-priority-target="row">
-            <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"><%= index + 1 %></div>
+            <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"></div>
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_priority.priority_name') %></label>
-              <%= text_field_tag "priorities[#{index}][name]",
-                    priority.display_name,
-                    class: 'form-input',
-                    placeholder: t('teams.settings.ticket_priority.priority_name_placeholder'),
-                    data: { field: 'name' } %>
+              <input type="text"
+                     class="form-input"
+                     placeholder="<%= t('teams.settings.ticket_priority.priority_name_placeholder') %>"
+                     data-field="name">
             </div>
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_priority.color') %></label>
-              <%= color_field_tag "priorities[#{index}][color]",
-                    priority.color.presence || '#8C92A4',
-                    class: 'h-10 w-full cursor-pointer rounded-md border border-gray-300 bg-white px-2',
-                    data: { field: 'color' } %>
+              <input type="color"
+                     value="#8C92A4"
+                     class="color-circle-input border border-gray-300"
+                     data-field="color">
             </div>
             <button type="button"
                     class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
@@ -102,39 +145,13 @@
               <i class="ri-delete-bin-line"></i>
             </button>
           </div>
-        <% end %>
+        </template>
       </div>
 
-      <template data-team-ticket-priority-target="template">
-        <div class="grid grid-cols-[auto_minmax(0,1fr)_8rem_auto] items-end gap-3 rounded-lg border border-gray-200 bg-white p-3"
-             data-team-ticket-priority-target="row">
-          <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-priority-target="rowNumber"></div>
-          <div>
-            <label class="form-label"><%= t('teams.settings.ticket_priority.priority_name') %></label>
-            <input type="text"
-                   class="form-input"
-                   placeholder="<%= t('teams.settings.ticket_priority.priority_name_placeholder') %>"
-                   data-field="name">
-          </div>
-          <div>
-            <label class="form-label"><%= t('teams.settings.ticket_priority.color') %></label>
-            <input type="color"
-                   value="#8C92A4"
-                   class="h-10 w-full cursor-pointer rounded-md border border-gray-300 bg-white px-2"
-                   data-field="color">
-          </div>
-          <button type="button"
-                  class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
-                  data-action="team-ticket-priority#removeRow"
-                  aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
-            <i class="ri-delete-bin-line"></i>
-          </button>
-        </div>
-      </template>
-    </div>
-
-    <div class="flex justify-end">
-      <%= ui_button t('teams.settings.ticket_priority.save'), variant: :primary, type: :submit %>
-    </div>
-  <% end %>
+      <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
+        <%= ui_button t('common.cancel'), variant: :ghost, type: :button, data: { action: 'team-ticket-priority#closeModal' } %>
+        <%= ui_button t('teams.settings.ticket_priority.save_custom_priorities'), variant: :primary, type: :submit %>
+      </div>
+    <% end %>
+  </dialog>
 </main>

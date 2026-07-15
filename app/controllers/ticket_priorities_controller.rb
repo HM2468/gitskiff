@@ -12,6 +12,7 @@ class TicketPrioritiesController < ApplicationController
     @preset_options = payload[:preset_options]
     @custom_priorities = payload[:custom_priorities]
     @custom_preset_value = payload[:custom_preset_value]
+    @custom_preset_exists = payload[:custom_preset_exists]
     @custom_selected = payload[:custom_selected]
   end
 

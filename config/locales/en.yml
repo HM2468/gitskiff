@@ -398,12 +398,14 @@ en:
         custom_card_hint: Define this team's own priority names and colors.
         custom_title: Custom priorities
         custom_hint: Add as many priority levels as this team needs. The order here is used from low to high.
+        new_custom_priorities: New custom priorities
         add_priority: Add priority
         remove_priority: Remove priority
         priority_name: Name
         priority_name_placeholder: e.g. Critical
         color: Color
         save: Save priorities
+        save_custom_priorities: Save custom priorities
         updated: Ticket priorities updated.
         save_failed: Failed to save ticket priorities.
         invalid_preset: Invalid priority preset.

@@ -397,12 +397,14 @@ zh-CN:
         custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
         custom_title: 自定义优先级
         custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
+        new_custom_priorities: 自定义
         add_priority: 添加优先级
         remove_priority: 删除优先级
         priority_name: 名称
         priority_name_placeholder: 例如 严重
         color: 颜色
         save: 保存优先级
+        save_custom_priorities: 保存自定义优先级
         updated: 工单优先级已更新。
         save_failed: 工单优先级保存失败。
         invalid_preset: 无效的优先级预设。

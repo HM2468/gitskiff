@@ -16,6 +16,7 @@ module TicketPriorities
         preset_options:,
         custom_priorities: custom_priority_rows(custom_preset),
         custom_preset_value: custom_preset || TicketAttributes::PRIORITY_CUSTOM,
+        custom_preset_exists: custom_preset.present?,
         custom_selected: custom_preset.present? && team.priority_preset == custom_preset
       }
     end
@@ -26,8 +27,10 @@ module TicketPriorities
 
         if TicketAttributes::PRIORITY_PRESETS.include?(preset)
           team.update!(priority_preset: preset)
-        elsif custom_preset?(preset)
+        elsif new_custom_preset?(preset) || custom_priority_params.present?
           save_custom_priorities!(preset)
+        elsif custom_preset?(preset)
+          team.update!(priority_preset: preset)
         else
           raise ArgumentError, I18n.t('teams.settings.ticket_priority.invalid_preset')
         end
@@ -43,13 +46,23 @@ module TicketPriorities
     end
 
     def team_custom_preset
-      @team_custom_preset ||= team.ticket_priorities
-                                  .where.not(preset: TicketAttributes::PRIORITY_PRESETS)
-                                  .minimum(:preset)
+      @team_custom_preset ||= begin
+        current_preset = team.priority_preset
+        if !TicketAttributes::PRIORITY_PRESETS.include?(current_preset) &&
+           team.ticket_priorities.where(preset: current_preset).exists?
+          current_preset
+        else
+          team.ticket_priorities.where.not(preset: TicketAttributes::PRIORITY_PRESETS).maximum(:preset)
+        end
+      end
     end
 
     def custom_preset?(preset)
-      preset == TicketAttributes::PRIORITY_CUSTOM || preset == team_custom_preset
+      team.ticket_priorities.where(preset:).exists?
+    end
+
+    def new_custom_preset?(preset)
+      preset == TicketAttributes::PRIORITY_CUSTOM
     end
 
     def custom_priority_rows(custom_preset)
@@ -104,7 +117,6 @@ module TicketPriorities
 
     def custom_preset_for_save(submitted_preset)
       return submitted_preset if submitted_preset.present? && submitted_preset != TicketAttributes::PRIORITY_CUSTOM
-      return team_custom_preset if team_custom_preset.present?
 
       TicketPriority.maximum(:preset).to_i + 1
     end

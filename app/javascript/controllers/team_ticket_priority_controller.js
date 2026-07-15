@@ -1,24 +1,29 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["customRadio", "customSection", "rows", "row", "rowNumber", "template"]
+  static targets = ["dialog", "rows", "row", "rowNumber", "template"]
 
   connect() {
-    this.toggleCustom()
     this.reindexRows()
   }
 
-  toggleCustom() {
-    if (!this.hasCustomSectionTarget || !this.hasCustomRadioTarget) return
+  openModal() {
+    this.dialogTarget.showModal()
+  }
 
-    this.customSectionTarget.classList.toggle("hidden", !this.customRadioTarget.checked)
+  closeModal() {
+    this.dialogTarget.close()
+  }
+
+  backdropClose(event) {
+    if (event.target === this.dialogTarget) {
+      this.closeModal()
+    }
   }
 
   addRow() {
     const fragment = this.templateTarget.content.cloneNode(true)
     this.rowsTarget.appendChild(fragment)
-    this.customRadioTarget.checked = true
-    this.toggleCustom()
     this.reindexRows()
   }
 

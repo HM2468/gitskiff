@@ -394,3 +394,29 @@
 .dropdown-item:hover svg {
   color: #2563eb;
 }
+
+.color-circle-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  cursor: pointer;
+  background: transparent;
+}
+
+.color-circle-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-circle-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 9999px;
+}
+
+.color-circle-input::-moz-color-swatch {
+  border: 0;
+  border-radius: 9999px;
+}
