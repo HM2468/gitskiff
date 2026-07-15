@@ -101,7 +101,7 @@ class Team < ActiveRecord::Base
 
   def effective_priorities
     if priority_preset == TicketAttributes::PRIORITY_CUSTOM
-      ticket_priorities.order(:level)
+      ticket_priorities.where(preset: TicketAttributes::PRIORITY_CUSTOM).order(:level)
     else
       TicketPriority.for_preset(priority_preset)
     end

@@ -389,6 +389,26 @@ zh-CN:
       path_updated: 团队命名空间已更新。
       avatar_updated: 头像已更新。
       avatar_failed: 头像上传失败。
+      ticket_priority:
+        title: 工单优先级
+        subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
+        presets_title: 优先级预设
+        presets_hint: 系统预设为共享配置，不可直接编辑。
+        custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
+        custom_title: 自定义优先级
+        custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
+        add_priority: 添加优先级
+        remove_priority: 删除优先级
+        priority_name: 名称
+        priority_name_placeholder: 例如 严重
+        color: 颜色
+        save: 保存优先级
+        updated: 工单优先级已更新。
+        save_failed: 工单优先级保存失败。
+        invalid_preset: 无效的优先级预设。
+        at_least_one: 至少添加一个自定义优先级。
+        name_required: 优先级名称不能为空。
+        color_invalid: 优先级颜色必须是十六进制颜色，例如 #8C92A4。
     dashboard:
       title: Dashboard
       new_repo: 新建仓库

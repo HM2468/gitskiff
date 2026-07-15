@@ -24,7 +24,7 @@
 class TicketPriority < ActiveRecord::Base
   belongs_to :team, optional: true
 
-  validates :level, presence: true, inclusion: { in: TicketAttributes::PRIORITY_LEVELS }
+  validates :level, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :color, presence: true
   validate  :name_xor_i18n_key
 

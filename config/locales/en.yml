@@ -390,6 +390,26 @@ en:
       path_updated: Team namespace updated.
       avatar_updated: Avatar updated.
       avatar_failed: Failed to upload avatar.
+      ticket_priority:
+        title: Ticket priorities
+        subtitle: Choose a system priority preset or define custom priorities for this team.
+        presets_title: Priority preset
+        presets_hint: Presets are shared system values and cannot be edited.
+        custom_card_hint: Define this team's own priority names and colors.
+        custom_title: Custom priorities
+        custom_hint: Add as many priority levels as this team needs. The order here is used from low to high.
+        add_priority: Add priority
+        remove_priority: Remove priority
+        priority_name: Name
+        priority_name_placeholder: e.g. Critical
+        color: Color
+        save: Save priorities
+        updated: Ticket priorities updated.
+        save_failed: Failed to save ticket priorities.
+        invalid_preset: Invalid priority preset.
+        at_least_one: Add at least one custom priority.
+        name_required: Priority name cannot be blank.
+        color_invalid: Priority color must be a hex color, such as #8C92A4.
     dashboard:
       title: Dashboard
       new_repo: New repository
