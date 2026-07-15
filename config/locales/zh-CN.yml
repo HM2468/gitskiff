@@ -281,7 +281,7 @@ zh-CN:
       create_menu:
         new_repository: 新建仓库
         new_team: 新建团队
-        new_issue: 新建议题
+        new_issue: 新建议题 
         new_ticket: 新建工单
       visibility:
         public: 公开
@@ -434,23 +434,43 @@ zh-CN:
         all: 全部
         active: 活跃
         archived: 已归档
+        title: 仓库
+        empty: 暂无仓库。
+        name: 仓库
+        visibility: 可见性
+        updated: 更新时间
       tickets:
         all: 全部
         my_tickets: 我的工单
         assigned: 指派给我
         created: 我创建的
+        title: Tickets
+        open: "%{count} 个打开"
+        progressing: "%{count} 个进行中"
+        empty: 暂无 Tickets。
+        ident: ID
+        subject: 标题
+        state: 状态
+        assignee: 负责人
       knowledge_base:
         all: 全部文档
         recently_updated: 最近更新
         my_drafts: 我的草稿
+        title: Knowledge Base
+        desc: 集中沉淀团队文档、决策记录和协作规范。
       sprints:
         active: 当前迭代
         backlog: 待办事项
         completed: 已完成
+        title: Sprints
+        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
       members:
         all: 全部成员
         roles: 角色管理
         pending: 待审邀请
+        title: 成员
+        inactive: 已停用
+        empty: 暂无成员。
       settings:
         general: 基本设置
         initial_branch: Initial branch
@@ -468,31 +488,6 @@ zh-CN:
         knowledge_base: Knowledge Base
         sprints: Sprints
         members: 成员
-      repos:
-        title: 仓库
-        empty: 暂无仓库。
-        name: 仓库
-        visibility: 可见性
-        updated: 更新时间
-      tickets:
-        title: Tickets
-        open: "%{count} 个打开"
-        progressing: "%{count} 个进行中"
-        empty: 暂无 Tickets。
-        ident: ID
-        subject: 标题
-        state: 状态
-        assignee: 负责人
-      members:
-        title: 成员
-        inactive: 已停用
-        empty: 暂无成员。
-      knowledge_base:
-        title: Knowledge Base
-        desc: 集中沉淀团队文档、决策记录和协作规范。
-      sprints:
-        title: Sprints
-        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
     dropdown:
       errors:
         invalid_type: 无效的搜索类型，支持 user、repo、group。
@@ -541,90 +536,11 @@ zh-CN:
         readonly_path: "只读路径不可修改：%{path}"
         stale_content: 文件已被他人修改，请刷新后重试。
         unsupported_action: "不支持的操作：%{action}"
-    tags:
-      errors:
-        invalid_name: 标签名称无效。
-        already_exists: 同名标签已存在。
-        target_not_found: 起始点不存在。
-        create_failed: 创建标签失败。
-        not_found: 标签不存在。
     submodules:
       default_commit_message: "更新子模块 %{submodule} 至 %{sha}"
       errors:
         empty_repo: 仓库为空。
         invalid_params: 子模块参数无效。
-    pull_requests:
-      errors:
-        target_repo_missing: 目标仓库不存在。
-        source_repo_missing: 来源仓库不存在。
-        target_repo_not_ready: 目标仓库处于待处理或关闭状态，无法创建 Pull Request。
-        target_repo_gc: 目标仓库正在执行 GC，请稍后重试。
-        pr_disabled: 该仓库未开启 Pull Request 功能。
-        no_write_permission: 您没有权限创建 Pull Request。
-        no_source_read_permission: 您没有权限读取来源仓库。
-        target_repo_empty: 目标仓库为空仓库。
-        source_repo_empty: 来源仓库为空仓库。
-        branches_required: 请选择来源分支和目标分支。
-        same_branch: 来源分支与目标分支不能相同。
-        target_branch_missing: "目标分支 '%{branch}' 不存在。"
-        source_branch_missing: "来源分支 '%{branch}' 不存在。"
-        target_branch_readonly: "目标分支 '%{branch}' 为只读分支。"
-        duplicate: "已存在相同分支的 Pull Request：%{url}"
-        not_closed: 该 Pull Request 未关闭，无法重新打开。
-        no_read_permission: 您没有该 Pull Request 的读取权限。
-        no_push_permission: 您没有该仓库的推送权限。
-        reviewers_required: 必须选择审核人。
-        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
-        no_diff: "%{target} 与 %{source} 之间没有差异。"
-        too_many_blocks: "Pull Request 依赖数不能超过 %{max} 个。"
-        cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
-        merge_draft: 草稿 Pull Request 无法合并。
-        merge_no_permission: 您没有权限合并该 Pull Request。
-        merge_already_done: 该 Pull Request 已被合并或关闭。
-        merge_not_mergeable: 该 Pull Request 无法自动合并。
-        merge_review_pending: 该 Pull Request 未通过所需审核。
-        merge_test_pending: 该 Pull Request 未通过所需测试。
-        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
-        merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
-        unresolved_conversations: 合并前必须解决所有对话评论。
-        merge_type_disabled: "合并方式 '%{type}' 已禁用，可用方式：%{available}。"
-        code_owner_checking: Code Owner 审核进行中，无法合并。
-        squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
-        cherry_pick_timeout: Cherry Pick 操作超时，请本地处理。
-        cherry_pick_no_target_branch: Cherry Pick 目标分支不存在。
-        cherry_pick_conflict: Cherry Pick 发生冲突，请本地处理。
-        cherry_pick_no_target_repo: Cherry Pick 目标仓库不存在。
-        cherry_pick_empty_oids: Cherry Pick 至少需要选择一个提交。
-        cherry_pick_invalid_oids: 所选提交 ID 无效或超出该 PR 的范围。
-        cherry_pick_merge_commit: "提交 %{id} 是合并提交，无法 Cherry Pick。"
-        cherry_pick_all_empty: 所有选中的提交在目标分支上已存在。
-        cherry_pick_failed: "Cherry Pick 失败：%{message}"
-      diffs:
-        overflow: "变更文件数超过 %{count} 个，请本地拉取查看完整差异。"
-        nothing_to_merge: 没有可合并的内容。
-        check_locally: 请本地查看此差异。
-        download_hint: 您可以下载差异文件。
-      cherry_pick_comment: "Cherry Pick 提交到分支 [%{branch}](%{url})\n"
-      cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
-      review:
-        no_permission: "%{action} 失败 — 您没有操作权限。"
-        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
-        accepted: "%{action} 已通过。"
-        completed: "%{action} 已完成。"
-        reject_failed: "%{action} 失败：%{detail}"
-        neutral_failed: "%{action} 失败：%{detail}"
-        accept_failed: "%{action} 失败：%{detail}"
-        reset_permission: "无法撤销 %{action} — 只有操作者本人可以撤销。"
-        reset_success: "%{action} 已成功撤销。"
-        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
-    commits:
-      errors:
-        no_push_permission: 您没有权限向该分支推送代码。
-        not_on_branch: 只能在分支上创建或更新文件。
-        branch_already_exists: 分支 "%{branch}" 已存在，请切换到该分支后继续操作。
-        update_failed: 更新失败，请重试。
-        empty_commit: 生成的提交为空。
-        conflict: 存在冲突，请解决冲突后再合并。
     errors:
       namespace_not_found: 命名空间不存在或无权访问。
       no_create_permission: 您没有在该命名空间下创建仓库的权限。
@@ -668,6 +584,13 @@ zh-CN:
       submit: 创建仓库
       cancel: 取消
     commits:
+      errors:
+        no_push_permission: 您没有权限向该分支推送代码。
+        not_on_branch: 只能在分支上创建或更新文件。
+        branch_already_exists: 分支 "%{branch}" 已存在，请切换到该分支后继续操作。
+        update_failed: 更新失败，请重试。
+        empty_commit: 生成的提交为空。
+        conflict: 存在冲突，请解决冲突后再合并。
       title: 提交记录
       show:
         browse_files: 浏览文件
@@ -742,6 +665,69 @@ zh-CN:
       fullscreen: 全屏
       exit_fullscreen: 退出全屏
     pull_requests:
+      errors:
+        target_repo_missing: 目标仓库不存在。
+        source_repo_missing: 来源仓库不存在。
+        target_repo_not_ready: 目标仓库处于待处理或关闭状态，无法创建 Pull Request。
+        target_repo_gc: 目标仓库正在执行 GC，请稍后重试。
+        pr_disabled: 该仓库未开启 Pull Request 功能。
+        no_write_permission: 您没有权限创建 Pull Request。
+        no_source_read_permission: 您没有权限读取来源仓库。
+        target_repo_empty: 目标仓库为空仓库。
+        source_repo_empty: 来源仓库为空仓库。
+        branches_required: 请选择来源分支和目标分支。
+        same_branch: 来源分支与目标分支不能相同。
+        target_branch_missing: "目标分支 '%{branch}' 不存在。"
+        source_branch_missing: "来源分支 '%{branch}' 不存在。"
+        target_branch_readonly: "目标分支 '%{branch}' 为只读分支。"
+        duplicate: "已存在相同分支的 Pull Request：%{url}"
+        not_closed: 该 Pull Request 未关闭，无法重新打开。
+        no_read_permission: 您没有该 Pull Request 的读取权限。
+        no_push_permission: 您没有该仓库的推送权限。
+        reviewers_required: 必须选择审核人。
+        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
+        no_diff: "%{target} 与 %{source} 之间没有差异。"
+        too_many_blocks: "Pull Request 依赖数不能超过 %{max} 个。"
+        cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
+        merge_draft: 草稿 Pull Request 无法合并。
+        merge_no_permission: 您没有权限合并该 Pull Request。
+        merge_already_done: 该 Pull Request 已被合并或关闭。
+        merge_not_mergeable: 该 Pull Request 无法自动合并。
+        merge_review_pending: 该 Pull Request 未通过所需审核。
+        merge_test_pending: 该 Pull Request 未通过所需测试。
+        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
+        merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
+        unresolved_conversations: 合并前必须解决所有对话评论。
+        merge_type_disabled: "合并方式 '%{type}' 已禁用，可用方式：%{available}。"
+        code_owner_checking: Code Owner 审核进行中，无法合并。
+        squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
+        cherry_pick_timeout: Cherry Pick 操作超时，请本地处理。
+        cherry_pick_no_target_branch: Cherry Pick 目标分支不存在。
+        cherry_pick_conflict: Cherry Pick 发生冲突，请本地处理。
+        cherry_pick_no_target_repo: Cherry Pick 目标仓库不存在。
+        cherry_pick_empty_oids: Cherry Pick 至少需要选择一个提交。
+        cherry_pick_invalid_oids: 所选提交 ID 无效或超出该 PR 的范围。
+        cherry_pick_merge_commit: "提交 %{id} 是合并提交，无法 Cherry Pick。"
+        cherry_pick_all_empty: 所有选中的提交在目标分支上已存在。
+        cherry_pick_failed: "Cherry Pick 失败：%{message}"
+      diffs:
+        overflow: "变更文件数超过 %{count} 个，请本地拉取查看完整差异。"
+        nothing_to_merge: 没有可合并的内容。
+        check_locally: 请本地查看此差异。
+        download_hint: 您可以下载差异文件。
+      cherry_pick_comment: "Cherry Pick 提交到分支 [%{branch}](%{url})\n"
+      cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
+      review:
+        no_permission: "%{action} 失败 — 您没有操作权限。"
+        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
+        accepted: "%{action} 已通过。"
+        completed: "%{action} 已完成。"
+        reject_failed: "%{action} 失败：%{detail}"
+        neutral_failed: "%{action} 失败：%{detail}"
+        accept_failed: "%{action} 失败：%{detail}"
+        reset_permission: "无法撤销 %{action} — 只有操作者本人可以撤销。"
+        reset_success: "%{action} 已成功撤销。"
+        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
       index:
         title: 合并请求
         new_pull_request: 新建合并请求
@@ -799,6 +785,12 @@ zh-CN:
       no_contributors: 暂无贡献者
       no_contributors_desc: 该分支尚无提交记录。
     tags:
+      errors:
+        invalid_name: 标签名称无效。
+        already_exists: 同名标签已存在。
+        target_not_found: 起始点不存在。
+        create_failed: 创建标签失败。
+        not_found: 标签不存在。
       title: 标签
       new_tag: 新建标签
       modal:

@@ -435,23 +435,43 @@ en:
         all: All
         active: Active
         archived: Archived
+        title: Repositories
+        empty: No repositories yet.
+        name: Repository
+        visibility: Visibility
+        updated: Updated
       tickets:
         all: All
         my_tickets: My Tickets
         assigned: Assigned to Me
         created: Created by Me
+        title: Tickets
+        open: "%{count} open"
+        progressing: "%{count} in progress"
+        empty: No tickets yet.
+        ident: ID
+        subject: Title
+        state: State
+        assignee: Assignee
       knowledge_base:
         all: All Documents
         recently_updated: Recently Updated
         my_drafts: My Drafts
+        title: Knowledge Base
+        desc: Keep team documents, decisions, and operating notes in one shared space.
       sprints:
         active: Active Sprint
         backlog: Backlog
         completed: Completed
+        title: Sprints
+        desc: Sprint planning is reserved here and will become available when the sprint module is enabled.
       members:
         all: All Members
         roles: Roles
         pending: Pending Invitations
+        title: Members
+        inactive: Inactive
+        empty: No members yet.
       settings:
         general: General
         initial_branch: Initial branch
@@ -469,31 +489,6 @@ en:
         knowledge_base: Knowledge Base
         sprints: Sprints
         members: Members
-      repos:
-        title: Repositories
-        empty: No repositories yet.
-        name: Repository
-        visibility: Visibility
-        updated: Updated
-      tickets:
-        title: Tickets
-        open: "%{count} open"
-        progressing: "%{count} in progress"
-        empty: No tickets yet.
-        ident: ID
-        subject: Title
-        state: State
-        assignee: Assignee
-      members:
-        title: Members
-        inactive: Inactive
-        empty: No members yet.
-      knowledge_base:
-        title: Knowledge Base
-        desc: Keep team documents, decisions, and operating notes in one shared space.
-      sprints:
-        title: Sprints
-        desc: Sprint planning is reserved here and will become available when the sprint module is enabled.
     dropdown:
       errors:
         invalid_type: Invalid search type. Supported types are user, repo, and group.
@@ -542,90 +537,11 @@ en:
         readonly_path: "Read-only path cannot be modified: %{path}"
         stale_content: The file has been modified since you started editing. Please refresh and try again.
         unsupported_action: "Unsupported action: %{action}"
-    tags:
-      errors:
-        invalid_name: Invalid tag name.
-        already_exists: A tag with this name already exists.
-        target_not_found: Starting point does not exist.
-        create_failed: Failed to create tag.
-        not_found: Tag does not exist.
     submodules:
       default_commit_message: "Update submodule %{submodule} with oid %{sha}"
       errors:
         empty_repo: Repository is empty.
         invalid_params: Invalid submodule parameters.
-    pull_requests:
-      errors:
-        target_repo_missing: Target repository does not exist.
-        source_repo_missing: Source repository does not exist.
-        target_repo_not_ready: Cannot create a Pull Request — the target repository is pending or closed.
-        target_repo_gc: The target repository is running GC, please try again later.
-        pr_disabled: Pull Request is not enabled for this repository.
-        no_write_permission: You do not have permission to create a Pull Request.
-        no_source_read_permission: You do not have permission to read the source repository.
-        target_repo_empty: Target repository is empty.
-        source_repo_empty: Source repository is empty.
-        branches_required: Please select both a source branch and a target branch.
-        same_branch: Source branch and target branch must be different.
-        target_branch_missing: "Target branch '%{branch}' does not exist."
-        source_branch_missing: "Source branch '%{branch}' does not exist."
-        target_branch_readonly: "Target branch '%{branch}' is read-only."
-        duplicate: "A Pull Request with the same branches already exists: %{url}"
-        not_closed: This pull request is not closed and cannot be reopened.
-        no_read_permission: You do not have read permission on this pull request.
-        no_push_permission: You do not have push permission on this repository.
-        reviewers_required: Reviewers must be selected for this pull request.
-        no_fork_relation: The source and target repositories have no fork relationship.
-        no_diff: "No differences between %{target} and %{source}."
-        too_many_blocks: "Pull Request dependencies cannot exceed %{max}."
-        cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
-        merge_draft: Cannot merge a draft Pull Request.
-        merge_no_permission: You do not have permission to merge this Pull Request.
-        merge_already_done: This Pull Request has already been merged or closed.
-        merge_not_mergeable: This Pull Request cannot be merged automatically.
-        merge_review_pending: This Pull Request has not passed the required reviews.
-        merge_test_pending: This Pull Request has not passed the required tests.
-        merge_check_failed: The check failed. Only administrators can skip the merge check.
-        merge_blocked_prs: There are unresolved Pull Request dependencies.
-        unresolved_conversations: All conversations must be resolved before merging.
-        merge_type_disabled: "Merge type '%{type}' is disabled. Available types: %{available}."
-        code_owner_checking: Cannot merge while a code owner review is in progress.
-        squash_conflict: Squash merge conflict. Please try the default merge method.
-        cherry_pick_timeout: CherryPick timed out. Please resolve it locally.
-        cherry_pick_no_target_branch: CherryPick target branch does not exist.
-        cherry_pick_conflict: CherryPick conflict. Please resolve it locally.
-        cherry_pick_no_target_repo: CherryPick target repository does not exist.
-        cherry_pick_empty_oids: CherryPick requires at least one commit to be selected.
-        cherry_pick_invalid_oids: The selected commit IDs are invalid or outside this Pull Request's range.
-        cherry_pick_merge_commit: "Commit %{id} is a merge commit and cannot be cherry-picked."
-        cherry_pick_all_empty: All selected commits already exist on the target branch.
-        cherry_pick_failed: "CherryPick failed: %{message}"
-      diffs:
-        overflow: "The number of changed files exceeds %{count}. Pull locally to view all changes."
-        nothing_to_merge: Nothing to merge.
-        check_locally: Please check this diff locally.
-        download_hint: You can download the diff file.
-      cherry_pick_comment: "CherryPick commits to branch [%{branch}](%{url})\n"
-      cherry_pick_strikethrough_note: Commits with strikethrough already exist on the target branch.
-      review:
-        no_permission: "%{action} failed — you do not have permission."
-        cannot_force_rejected: "%{action} failed — you have already rejected this PR."
-        accepted: "%{action} approved."
-        completed: "%{action} completed."
-        reject_failed: "%{action} failed: %{detail}"
-        neutral_failed: "%{action} failed: %{detail}"
-        accept_failed: "%{action} failed: %{detail}"
-        reset_permission: "Cannot reset %{action} — only the reviewer can reset their own result."
-        reset_success: "%{action} cancelled successfully."
-        reset_not_approved: "%{action} reset failed — the target is not in an approved state."
-    commits:
-      errors:
-        no_push_permission: You do not have permission to push to this branch.
-        not_on_branch: Files can only be created or updated on branches.
-        branch_already_exists: Branch "%{branch}" already exists. Switch to that branch to continue.
-        update_failed: Update failed. Please try again.
-        empty_commit: Generated commit is empty.
-        conflict: Conflicts exist and must be resolved before merging.
     errors:
       namespace_not_found: Namespace not found or you do not have access.
       no_create_permission: You do not have permission to create a repository in this namespace.
@@ -669,6 +585,13 @@ en:
       submit: Create repository
       cancel: Cancel
     commits:
+      errors:
+        no_push_permission: You do not have permission to push to this branch.
+        not_on_branch: Files can only be created or updated on branches.
+        branch_already_exists: Branch "%{branch}" already exists. Switch to that branch to continue.
+        update_failed: Update failed. Please try again.
+        empty_commit: Generated commit is empty.
+        conflict: Conflicts exist and must be resolved before merging.
       title: Commits
       show:
         browse_files: Browse files
@@ -743,6 +666,69 @@ en:
       fullscreen: Fullscreen
       exit_fullscreen: Exit fullscreen
     pull_requests:
+      errors:
+        target_repo_missing: Target repository does not exist.
+        source_repo_missing: Source repository does not exist.
+        target_repo_not_ready: Cannot create a Pull Request — the target repository is pending or closed.
+        target_repo_gc: The target repository is running GC, please try again later.
+        pr_disabled: Pull Request is not enabled for this repository.
+        no_write_permission: You do not have permission to create a Pull Request.
+        no_source_read_permission: You do not have permission to read the source repository.
+        target_repo_empty: Target repository is empty.
+        source_repo_empty: Source repository is empty.
+        branches_required: Please select both a source branch and a target branch.
+        same_branch: Source branch and target branch must be different.
+        target_branch_missing: "Target branch '%{branch}' does not exist."
+        source_branch_missing: "Source branch '%{branch}' does not exist."
+        target_branch_readonly: "Target branch '%{branch}' is read-only."
+        duplicate: "A Pull Request with the same branches already exists: %{url}"
+        not_closed: This pull request is not closed and cannot be reopened.
+        no_read_permission: You do not have read permission on this pull request.
+        no_push_permission: You do not have push permission on this repository.
+        reviewers_required: Reviewers must be selected for this pull request.
+        no_fork_relation: The source and target repositories have no fork relationship.
+        no_diff: "No differences between %{target} and %{source}."
+        too_many_blocks: "Pull Request dependencies cannot exceed %{max}."
+        cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
+        merge_draft: Cannot merge a draft Pull Request.
+        merge_no_permission: You do not have permission to merge this Pull Request.
+        merge_already_done: This Pull Request has already been merged or closed.
+        merge_not_mergeable: This Pull Request cannot be merged automatically.
+        merge_review_pending: This Pull Request has not passed the required reviews.
+        merge_test_pending: This Pull Request has not passed the required tests.
+        merge_check_failed: The check failed. Only administrators can skip the merge check.
+        merge_blocked_prs: There are unresolved Pull Request dependencies.
+        unresolved_conversations: All conversations must be resolved before merging.
+        merge_type_disabled: "Merge type '%{type}' is disabled. Available types: %{available}."
+        code_owner_checking: Cannot merge while a code owner review is in progress.
+        squash_conflict: Squash merge conflict. Please try the default merge method.
+        cherry_pick_timeout: CherryPick timed out. Please resolve it locally.
+        cherry_pick_no_target_branch: CherryPick target branch does not exist.
+        cherry_pick_conflict: CherryPick conflict. Please resolve it locally.
+        cherry_pick_no_target_repo: CherryPick target repository does not exist.
+        cherry_pick_empty_oids: CherryPick requires at least one commit to be selected.
+        cherry_pick_invalid_oids: The selected commit IDs are invalid or outside this Pull Request's range.
+        cherry_pick_merge_commit: "Commit %{id} is a merge commit and cannot be cherry-picked."
+        cherry_pick_all_empty: All selected commits already exist on the target branch.
+        cherry_pick_failed: "CherryPick failed: %{message}"
+      diffs:
+        overflow: "The number of changed files exceeds %{count}. Pull locally to view all changes."
+        nothing_to_merge: Nothing to merge.
+        check_locally: Please check this diff locally.
+        download_hint: You can download the diff file.
+      cherry_pick_comment: "CherryPick commits to branch [%{branch}](%{url})\n"
+      cherry_pick_strikethrough_note: Commits with strikethrough already exist on the target branch.
+      review:
+        no_permission: "%{action} failed — you do not have permission."
+        cannot_force_rejected: "%{action} failed — you have already rejected this PR."
+        accepted: "%{action} approved."
+        completed: "%{action} completed."
+        reject_failed: "%{action} failed: %{detail}"
+        neutral_failed: "%{action} failed: %{detail}"
+        accept_failed: "%{action} failed: %{detail}"
+        reset_permission: "Cannot reset %{action} — only the reviewer can reset their own result."
+        reset_success: "%{action} cancelled successfully."
+        reset_not_approved: "%{action} reset failed — the target is not in an approved state."
       index:
         title: Pull Requests
         new_pull_request: New pull request
@@ -800,6 +786,12 @@ en:
       no_contributors: No contributors found
       no_contributors_desc: There are no commits on this branch yet.
     tags:
+      errors:
+        invalid_name: Invalid tag name.
+        already_exists: A tag with this name already exists.
+        target_not_found: Starting point does not exist.
+        create_failed: Failed to create tag.
+        not_found: Tag does not exist.
       title: Tags
       new_tag: New tag
       modal:
