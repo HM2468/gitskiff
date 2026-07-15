@@ -1306,6 +1306,7 @@ zh-CN:
       save: 保存
       ticket_priority:
         add_priority: 添加优先级
+        apply_selection: 应用选择
         at_least_one: 至少添加一个自定义优先级。
         color: 颜色
         color_invalid: 优先级颜色必须是十六进制颜色，例如
@@ -1320,7 +1321,6 @@ zh-CN:
         priority_name: 名称
         priority_name_placeholder: 例如 严重
         remove_priority: 删除优先级
-        save: 保存优先级
         save_custom_priorities: 保存自定义优先级
         save_failed: 工单优先级保存失败。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
