@@ -100,10 +100,10 @@ class Team < ActiveRecord::Base
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
-    if priority_preset == TicketAttributes::PRIORITY_CUSTOM
-      ticket_priorities.where(preset: TicketAttributes::PRIORITY_CUSTOM).order(:level)
-    else
+    if TicketAttributes::PRIORITY_PRESETS.include?(priority_preset)
       TicketPriority.for_preset(priority_preset)
+    else
+      ticket_priorities.where(preset: priority_preset).order(:level)
     end
   end
 

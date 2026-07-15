@@ -2,7 +2,6 @@
 <% content_for :sidebar_tab, 'settings' %>
 
 <% team_path = @team.complete_path.presence || @team.path %>
-<% custom_selected = @team.priority_preset == TicketAttributes::PRIORITY_CUSTOM %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_priority.title') %></h2>
@@ -40,21 +39,29 @@
           </label>
         <% end %>
 
-        <label class="block cursor-pointer rounded-lg border <%= custom_selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-4">
+        <label class="block cursor-pointer rounded-lg border <%= @custom_selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-4">
           <div class="flex items-center gap-3">
-            <%= radio_button_tag :priority_preset, TicketAttributes::PRIORITY_CUSTOM, custom_selected,
+            <%= radio_button_tag :priority_preset, @custom_preset_value, @custom_selected,
                   data: { action: 'team-ticket-priority#toggleCustom', 'team-ticket-priority-target': 'customRadio' },
                   class: 'h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500' %>
             <div>
               <div class="font-semibold text-gray-900"><%= t('ticket_priority_presets.custom') %></div>
               <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_card_hint') %></p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <% @custom_priorities.each do |priority| %>
+                  <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2 py-0.5 text-xs text-gray-700">
+                    <span class="h-2 w-2 rounded-full" style="background-color: <%= priority.color %>"></span>
+                    <%= priority.display_name %>
+                  </span>
+                <% end %>
+              </div>
             </div>
           </div>
         </label>
       </div>
     </div>
 
-    <div class="border border-gray-200 rounded-lg p-6 mb-6 <%= 'hidden' unless custom_selected %>"
+    <div class="border border-gray-200 rounded-lg p-6 mb-6 <%= 'hidden' unless @custom_selected %>"
          data-team-ticket-priority-target="customSection">
       <div class="flex items-start justify-between gap-4 mb-4">
         <div>

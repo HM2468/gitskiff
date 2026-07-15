@@ -7,22 +7,16 @@ class TicketPrioritiesController < ApplicationController
   before_action { @sidebar_tab = 'settings' }
 
   def index
-    load_priority_settings
+    payload = settings_service.index_payload
+    @sub = payload[:sub]
+    @preset_options = payload[:preset_options]
+    @custom_priorities = payload[:custom_priorities]
+    @custom_preset_value = payload[:custom_preset_value]
+    @custom_selected = payload[:custom_selected]
   end
 
   def create
-    ActiveRecord::Base.transaction do
-      preset = params[:priority_preset].to_i
-
-      if TicketAttributes::PRIORITY_PRESETS.include?(preset)
-        @team.update!(priority_preset: preset)
-      elsif preset == TicketAttributes::PRIORITY_CUSTOM
-        save_custom_priorities!
-        @team.update!(priority_preset: TicketAttributes::PRIORITY_CUSTOM)
-      else
-        raise ArgumentError, t('teams.settings.ticket_priority.invalid_preset')
-      end
-    end
+    settings_service.create!
 
     redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.updated')
   rescue ActiveRecord::RecordInvalid => e
@@ -47,79 +41,8 @@ class TicketPrioritiesController < ApplicationController
     render_403
   end
 
-  def load_priority_settings
-    @sub = 'ticket_priorities'
-    @preset_options = priority_preset_options
-    @custom_priorities = custom_priority_rows
-  end
-
-  def priority_preset_options
-    [
-      {
-        value: TicketAttributes::PRIORITY_SEVERITY,
-        key: :severity,
-        priorities: TicketPriority.for_preset(TicketAttributes::PRIORITY_SEVERITY)
-      },
-      {
-        value: TicketAttributes::PRIORITY_P_LEVEL,
-        key: :p_level,
-        priorities: TicketPriority.for_preset(TicketAttributes::PRIORITY_P_LEVEL)
-      },
-      {
-        value: TicketAttributes::PRIORITY_URGENCY,
-        key: :urgency,
-        priorities: TicketPriority.for_preset(TicketAttributes::PRIORITY_URGENCY)
-      }
-    ]
-  end
-
-  def custom_priority_rows
-    rows = @team.ticket_priorities.where(preset: TicketAttributes::PRIORITY_CUSTOM).order(:level).to_a
-    return rows if rows.present?
-
-    @team.effective_priorities.map.with_index do |priority, index|
-      TicketPriority.new(
-        level: index,
-        serial: index,
-        name: priority.display_name,
-        color: priority.color,
-        icon: priority.icon
-      )
-    end
-  end
-
-  def save_custom_priorities!
-    rows = custom_priority_params.values
-                                 .map(&:with_indifferent_access)
-                                 .select { |attrs| attrs[:name].to_s.strip.present? }
-    raise ArgumentError, t('teams.settings.ticket_priority.at_least_one') if rows.blank?
-
-    @team.ticket_priorities.where(preset: TicketAttributes::PRIORITY_CUSTOM).delete_all
-
-    rows.each_with_index do |attrs, index|
-      name = attrs[:name].to_s.strip
-      color = attrs[:color].to_s.strip.presence || '#8C92A4'
-
-      raise ArgumentError, t('teams.settings.ticket_priority.name_required') if name.blank?
-      raise ArgumentError, t('teams.settings.ticket_priority.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
-
-      @team.ticket_priorities.create!(
-        level: index,
-        preset: TicketAttributes::PRIORITY_CUSTOM,
-        name:,
-        name_i18n_key: nil,
-        color:,
-        icon: attrs[:icon].presence || "priority-custom-#{index}",
-        serial: index,
-        is_system: false
-      )
-    end
-  end
-
-  def custom_priority_params
-    return {} unless params[:priorities].respond_to?(:permit!)
-
-    params[:priorities].permit!.to_h
+  def settings_service
+    TicketPriorities::SettingsService.new(@team, current_user, params)
   end
 
   def team_path

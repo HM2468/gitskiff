@@ -32,7 +32,10 @@ class TicketPriority < ActiveRecord::Base
   before_update  :guard_system_core
 
   scope :for_preset, ->(p) { where(preset: p, team_id: nil).order(:level) }
-  scope :for_team,   ->(t) { where(team_id: t, preset: TicketAttributes::PRIORITY_CUSTOM).order(:level) }
+  scope :for_team,   ->(t) {
+    team = t.is_a?(Team) ? t : Team.find(t)
+    where(team_id: team.id, preset: team.priority_preset).order(:level)
+  }
 
   def display_name(locale = I18n.locale)
     return name if name.present?
