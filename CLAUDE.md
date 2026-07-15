@@ -207,6 +207,12 @@ All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is neve
 ### 2. Frontend text — i18n required
 No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/en.yml` and `config/locales/zh-CN.yml`.
 
+After any change to locale files under `config/locales/`, always run:
+
+```bash
+RBENV_VERSION=4.0.2 rbenv exec bundle exec i18n-tasks normalize
+```
+
 ### 3. Icons — `remix_icon` helper only
 Never hardcode `<i class="ri-*">` in views. Always:
 1. Register a semantic key in `app/helpers/ui_icons_helper.rb` → `REMIX_ICONS` hash (e.g. `:ticket`, `:branch`)
