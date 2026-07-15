@@ -1,23 +1,51 @@
 ---
 zh-CN:
+  activerecord:
+    attributes:
+      rule:
+        event_kind:
+          created_ticket: Ticket 被创建
+          created_ticket_comment: Ticket 评论被添加
+          moved_to_kanban_column: Ticket 被移入看板列
+          updated_ticket_field: Ticket 字段被更新
   admin:
-    title: 管理后台
     home:
-      title: 管理控制台
-      subtitle: 管理基础设施和后台服务。
-      sidekiq_desc: 监控后台任务队列和 Worker 状态。
       minio_desc: 浏览和管理对象存储 Bucket。
-    sidebar:
-      infrastructure: 基础设施
+      sidekiq_desc: 监控后台任务队列和 Worker 状态。
+      subtitle: 管理基础设施和后台服务。
+      title: 管理控制台
     minio:
       login_failed: 无法连接到 MinIO 控制台
+    sidebar:
+      infrastructure: 基础设施
+    title: 管理后台
+  auth:
+    email_verify:
+      already_registered: 该邮箱已被注册
+      already_taken_html: 邮箱已存在，请换一个邮箱或 <a href='%{url}'>尝试登录</a>。
+      blank: 不能为空
+      invalid_format: 邮箱格式无效
+      new_email_blank: 新邮箱不能为空
+      not_found: 邮箱不存在
+      same_as_old: 新旧邮箱不能相同
+    rsa:
+      decrypt_failed: RSA 私钥解密失败
+      encrypt_failed: RSA 公钥加密失败
+      key_generation_failed: RSA 密钥生成失败
+      missing_app_key: 缺少 app_key
+      no_permission: 应用无访问权限
+      signature_mismatch: 请求签名验证失败
+  common:
+    all: 全部
+    assigned_to_me: 分配给我的
+    cancel: 取消
+    confirm: 确定
+    created_by_me: 我创建的
+    delete: 删除
   date:
     formats:
       long: "%Y年%-m月%-d日"
       short: "%-m月%-d日"
-  time:
-    formats:
-      short: "%-m月%-d日 %H:%M"
   devise:
     passwords:
       edit:
@@ -81,112 +109,68 @@ zh-CN:
       title: 服务器内部错误
     back_to_home: 返回首页
     forbidden: 您没有权限访问该资源。
-    not_found: 请求的资源不存在。
-    invalid_permission: "无效的权限检查：%{user} 对 %{subject} 执行 '%{action}'"
     go_to_login: 去登录
-  auth:
-    email_verify:
-      blank: 不能为空
-      new_email_blank: 新邮箱不能为空
-      invalid_format: 邮箱格式无效
-      same_as_old: 新旧邮箱不能相同
-      not_found: 邮箱不存在
-      already_registered: 该邮箱已被注册
-      already_taken_html: 邮箱已存在，请换一个邮箱或 <a href='%{url}'>尝试登录</a>。
-    rsa:
-      missing_app_key: 缺少 app_key
-      no_permission: 应用无访问权限
-      signature_mismatch: 请求签名验证失败
-      key_generation_failed: RSA 密钥生成失败
-      encrypt_failed: RSA 公钥加密失败
-      decrypt_failed: RSA 私钥解密失败
-  wikis:
-    init_success: Wiki 初始化成功。
-    create_success: 页面创建成功。
-    update_success: 页面更新成功。
-    delete_success: 页面删除成功。
-    errors:
-      no_permission: 您没有权限编辑此 Wiki。
-      init_failed: Wiki 初始化失败，请重试。
-      not_initialized: Wiki 尚未初始化。
-    show:
-      welcome_title: 欢迎来到 %{repo} 的 Wiki！
-      welcome_desc: Wiki 是仓库中记录项目路线图、当前状态和技术文档的地方，大家可以协作共建。
-      create_first_page: 创建第一个页面
-      create_new_wiki: 新建 Wiki 页面
-      pages_title: 页面列表
-      new_page: 新建页面
-      no_pages: 暂无页面。
-    page:
-      edit: 编辑
-      last_edited: 最后编辑于
-      by: 由
-      edited_this_page: 编辑了此页面
-      on_date: "于 %{date}"
-      revisions:
-        one: "%{count} 个版本"
-        other: "%{count} 个版本"
-      delete_title: 删除页面
-      confirm_delete: 确认删除此页面？
-    history:
-      title: 历史记录
-      heading: "%{page} 的历史记录"
-      back_to_page: 返回页面
-      no_revisions: 暂无历史记录。
-      no_message: （无提交说明）
-      committed_at: "%{time}"
-      latest: 最新
-      page_info: "第 %{current} / %{total} 页"
-      back_to_history: 返回历史记录
-      version_not_found: 未找到该版本。
-    new_page:
-      title: 新建页面
-    edit:
-      title: 编辑 "%{page}"
-    form:
-      page_title: 页面标题
-      page_title_placeholder: 请输入页面标题
-      content: 内容
-      commit_message: 提交说明
-      commit_message_placeholder: 描述本次修改内容（可选）
-      save_page: 保存页面
-    editor:
-      tab_write: 编辑
-      tab_preview: 预览
-      bold: 加粗
-      italic: 斜体
-      strikethrough: 删除线
-      heading: 一级标题
-      quote: 引用
-      code: 代码
-      hr: 分割线
-      unordered_list: 无序列表
-      ordered_list: 有序列表
-      task_list: 任务列表
-      link: 链接
-      image: 图片
-    sidebar:
-      new_page: 新建页面
-      pages: 页面
-      no_pages: 暂无页面。
-      find_page: 搜索页面…
-      no_results: 未找到匹配页面。
-      content_matches: 内容匹配
+    invalid_permission: 无效的权限检查：%{user} 对 %{subject} 执行 '%{action}'
+    not_found: 请求的资源不存在。
+  event_bus:
+    email:
+      footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
+      view_detail: 查看详情
+    presentation:
+      field:
+        actor: 操作者
+        assignee: 负责人
+        state: 状态
+        time: 时间
+      note:
+        comment_by: "%{actor} 写道："
+        created: "%{actor} 在 %{ref} 发表了评论"
+      pr:
+        branch: 分支
+      pull_request:
+        closed: "%{actor} 关闭了 PR !%{iid}"
+        created: "%{actor} 新建了 PR !%{iid}：%{title}"
+        merged: "%{actor} 合并了 PR !%{iid}"
+        reopened: "%{actor} 重新开启了 PR !%{iid}"
+        review_requested: "%{actor} 请求你审查 PR !%{iid}"
+      system:
+        access_token_created: 新建了访问令牌
+        access_token_regenerated: 访问令牌已重新生成
+        access_token_scopes_changed: 访问令牌权限已变更
+        email_binding: 邮箱绑定成功
+        namespace_path_changed: 命名空间路径已变更
+        notice: 系统通知
+        repo_moved: 仓库已迁移
+        ssh_key_added: 新增 SSH Key：%{title}
+        team_created: 团队 %{team} 已创建
+        team_destroyed: 团队 %{team} 已删除
+        user_password_reset: 你的密码已重置
+      team:
+        label: 团队
+        member: 成员
+        member_added: "%{actor} 将 %{member} 加入了 %{team}"
+        member_changed: "%{member} 在 %{team} 的成员信息已更新"
+        member_removed: "%{member} 已从 %{team} 移除"
+        member_role_changed: "%{member} 在 %{team} 的角色已变更"
+      ticket:
+        assigned: "%{actor} 将 %{type} #%{ident} 分配给你"
+        collaborator_added: "%{actor} 邀请你协作 %{type} #%{ident}"
+        created: "%{actor} 新建了 %{type} #%{ident}：%{title}"
+        state_changed: "%{type} #%{ident} 状态变更为 %{state}"
+  fields:
+    branch: 关联分支
+    deadline: 截止日期
+    effort_point: 故事点数
+    environment: 复现环境
+    finished_at: 完成时间
+    plan_started_at: 计划开始
+    sprint: 迭代
+    started_at: 开始时间
+    steps_to_repro: 复现步骤
+    top_level: 置顶
+    version: 版本
+    weights: 权重
   home:
-    repos_list:
-      find_placeholder: 搜索仓库…
-      new: 新建
-      empty: 未找到仓库。
-      updated: "更新于"
-      type:
-        all: 全部
-        public: 公开
-        private: 私有
-        internal: 内部
-      sort:
-        updated: 最近更新
-        name: 名称
-        stars: Stars
     dashboard:
       feed:
         action_verb:
@@ -238,55 +222,75 @@ zh-CN:
           just_now: 刚刚
           minutes_ago: "%{n} 分钟前"
         title: 动态
-      opened_by: "%{author} 创建"
+      mid_bar:
+        notifications_hint: 查看需要你关注的更新。
+        personal: 个人
+        pull_requests_hint: 查看与你相关的合并请求。
+        repos_hint: 浏览你可以访问的仓库。
+        teams_hint: 浏览你所属的团队。
+        tickets_hint: 跟进与你相关的工单。
       no_teams: 您还未加入任何团队
-      pr:
-        open: "开放中 (%{count})"
-        merged: "已合并 (%{count})"
-        closed: "已关闭 (%{count})"
-      tickets:
-        open: "开放中 (%{count})"
-        closed: "已关闭 (%{count})"
       notifications:
         pending: 站内信通知页面正在建设中
-      mid_bar:
-        personal: 个人
-        notifications_hint: 查看需要你关注的更新。
-        teams_hint: 浏览你所属的团队。
-        repos_hint: 浏览你可以访问的仓库。
-        pull_requests_hint: 查看与你相关的合并请求。
-        tickets_hint: 跟进与你相关的工单。
+      opened_by: "%{author} 创建"
+      pr:
+        closed: 已关闭 (%{count})
+        merged: 已合并 (%{count})
+        open: 开放中 (%{count})
       sidebar:
         load_error: 加载失败，请刷新重试
-        notifications: 通知
         no_pull_requests: 暂无合并请求
         no_tickets: 暂无工单
+        notifications: 通知
         pull_requests: 合并请求
         repos: 仓库
         teams: 团队
         tickets: 工单
         view_all: 查看全部
+      tickets:
+        closed: 已关闭 (%{count})
+        open: 开放中 (%{count})
       title: 我的工作台
+    repos_list:
+      empty: 未找到仓库。
+      find_placeholder: 搜索仓库…
+      new: 新建
+      sort:
+        name: 名称
+        stars: Stars
+        updated: 最近更新
+      type:
+        all: 全部
+        internal: 内部
+        private: 私有
+        public: 公开
+      updated: 更新于
+  kanban:
+    default_columns:
+      doing: 进行中
+      done: 已完成
+      footer_text: 来自 %{site}
+      todo: 待处理
   layouts:
     header:
-      loading: 加载中…
+      create_menu:
+        new_issue: 新建议题
+        new_repository: 新建仓库
+        new_team: 新建团队
+        new_ticket: 新建工单
+      create_new: 新建...
       language: 语言
+      loading: 加载中…
       profile: 个人主页
       settings: 设置
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
       user_home: 个人空间
-      create_new: 新建...
-      create_menu:
-        new_repository: 新建仓库
-        new_team: 新建团队
-        new_issue: 新建议题 
-        new_ticket: 新建工单
       visibility:
-        public: 公开
-        private: 私有
         internal: 内部
+        private: 私有
+        public: 公开
   profiles:
     show:
       avatar_hint: 上传头像，建议尺寸 200×200px。
@@ -295,21 +299,21 @@ zh-CN:
       avatar_too_large: 图片不能超过 5MB。
       avatar_updated: 头像已更新。
       avatar_upload_failed: 头像上传失败，请稍后再试。
+      change_username: 修改用户名
       edit: 编辑
       email_settings: 邮箱设置
-      name: 姓名
-      name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。
       motto: 座右铭
       motto_hint: 一句话介绍你自己。
-      change_username: 修改用户名
+      name: 姓名
+      name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。
       new_username: 新用户名
-      profile_updated: 资料更新成功。
-      username_updated: 用户名修改成功。
       profile_picture: 个人头像
+      profile_updated: 资料更新成功。
       public_email: 公开邮箱
       save: 保存
       select_email: 选择一个已验证的邮箱展示
       title: 公开资料
+      username_updated: 用户名修改成功。
     sshkeys:
       add_key: 添加密钥
       added: SSH 密钥添加成功
@@ -353,144 +357,6 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       tabs_label: 密钥类型
       title: SSH 密钥
-  teams:
-    new:
-      title: 新建团队
-      subtitle: 团队用于组织仓库、成员、权限和协作。
-      required_hint_html: '标有星号（<span class="text-red-500">*</span>）的字段为必填项。'
-      section_general: 基本信息
-      section_configuration: 配置
-      name_label: 团队名称
-      name_placeholder: 例如 OpenAI
-      name_hint: 这是团队在 Gitskiff 上显示的名称。
-      path_label: 团队命名空间
-      path_placeholder: 例如 openai
-      path_hint: 只能包含字母、数字、下划线和连字符。
-      description: 简介
-      description_placeholder: 简短描述（可选）
-      description_count: "%{count} / 350 字符"
-      owner: 所有者
-      owner_hint: 选择这个团队的所有者和管理员。
-      submit: 创建团队
-      created: 团队已创建。
-    settings:
-      title: 团队设置
-      profile_details: 团队信息
-      name: 名称
-      name_hint: 团队在 Gitskiff 上的显示名称。
-      description: 简介
-      description_hint: 一句话介绍这个团队。
-      save: 保存
-      updated: 团队信息已更新。
-      change_path: 修改团队命名空间
-      change_path_hint: 修改团队命名空间可能会带来意外的副作用。
-      new_path: 新命名空间
-      change_path_btn: 修改命名空间
-      path_updated: 团队命名空间已更新。
-      avatar_updated: 头像已更新。
-      avatar_failed: 头像上传失败。
-      ticket_priority:
-        title: 工单优先级
-        subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
-        presets_title: 优先级预设
-        presets_hint: 系统预设为共享配置，不可直接编辑。
-        custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
-        custom_title: 自定义优先级
-        custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
-        new_custom_priorities: 自定义
-        add_priority: 添加优先级
-        remove_priority: 删除优先级
-        priority_name: 名称
-        priority_name_placeholder: 例如 严重
-        color: 颜色
-        save: 保存优先级
-        save_custom_priorities: 保存自定义优先级
-        updated: 工单优先级已更新。
-        save_failed: 工单优先级保存失败。
-        invalid_preset: 无效的优先级预设。
-        at_least_one: 至少添加一个自定义优先级。
-        name_required: 优先级名称不能为空。
-        color_invalid: 优先级颜色必须是十六进制颜色，例如 #8C92A4。
-    dashboard:
-      title: Dashboard
-      new_repo: 新建仓库
-      open_kb: 知识库
-      total: "共 %{count} 个"
-      modules:
-        knowledge_base: Knowledge Base
-        repos: 仓库
-        sprints: Sprints
-        tickets: Tickets
-        members: 成员
-      mid_bar:
-        overview_hint: 查看团队动态和模块概览。
-        repos_hint: 浏览该团队拥有的仓库。
-        tickets_hint: 跟进该团队下的工单。
-        knowledge_base_hint: 打开团队共享文档和知识沉淀。
-        sprints_hint: 查看团队迭代计划。
-        members_hint: 管理团队成员和角色。
-    mid_bar:
-      repos:
-        all: 全部
-        active: 活跃
-        archived: 已归档
-        title: 仓库
-        empty: 暂无仓库。
-        name: 仓库
-        visibility: 可见性
-        updated: 更新时间
-      tickets:
-        all: 全部
-        my_tickets: 我的工单
-        assigned: 指派给我
-        created: 我创建的
-        title: Tickets
-        open: "%{count} 个打开"
-        progressing: "%{count} 个进行中"
-        empty: 暂无 Tickets。
-        ident: ID
-        subject: 标题
-        state: 状态
-        assignee: 负责人
-      knowledge_base:
-        all: 全部文档
-        recently_updated: 最近更新
-        my_drafts: 我的草稿
-        title: Knowledge Base
-        desc: 集中沉淀团队文档、决策记录和协作规范。
-      sprints:
-        active: 当前迭代
-        backlog: 待办事项
-        completed: 已完成
-        title: Sprints
-        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
-      members:
-        all: 全部成员
-        roles: 角色管理
-        pending: 待审邀请
-        title: 成员
-        inactive: 已停用
-        empty: 暂无成员。
-      settings:
-        general: 基本设置
-        initial_branch: Initial branch
-        roles: 角色权限
-        ticket_priorities: 优先级配置
-        ticket_states: 状态配置
-        ticket_categories: 分类配置
-        integrations: 集成
-        danger_zone: 危险操作
-        select_section: 从左侧选择一个设置项开始。
-      tabs:
-        overview: 概览
-        repos: 仓库
-        tickets: Tickets
-        knowledge_base: Knowledge Base
-        sprints: Sprints
-        members: 成员
-    dropdown:
-      errors:
-        invalid_type: 无效的搜索类型，支持 user、repo、group。
   reactions:
     errors:
       operation_failed: 操作失败。
@@ -499,489 +365,234 @@ zh-CN:
       destroyed: 已取消表情。
   repos:
     archived_notice: 该仓库已归档，当前为只读状态。
-    feature_disabled:
-      pull_requests: 该仓库已关闭 Pull Request 功能。
-      wiki: 该仓库已关闭 Wiki 功能。
-      issues: 该仓库已关闭 Issue 功能。
-    transfer:
-      errors:
-        namespace_missing: 转让目标命名空间不存在。
-        path_taken: 目标命名空间下已存在相同路径的仓库（不区分大小写）。
-        name_taken: 目标命名空间下已存在相同名称的仓库（不区分大小写）。
-        quota_exceeded: "转让失败 — 目标命名空间的仓库数量已达上限 %{count} 个。"
-        personal_quota_exceeded: 目标用户的私有仓库成员配额已达上限。
-        team_quota_exceeded: 目标团队的私有仓库总成员配额已达上限。
-    files:
-      errors:
-        no_access: 您没有权限访问该仓库。
-        empty_repo: 仓库不能为空。
-        gc_in_progress: 仓库正在执行 GC 操作，请稍后重试。
-        online_edit_disabled: 该仓库已禁用在线编辑。
-        no_push_permission: 您没有权限推送到该分支。
-        same_branch: 目标分支和起始分支不能相同。
-        branch_not_found: 该分支不存在。
-        file_not_found: 该文件不存在。
-        empty_file_list: 文件列表不能为空。
-        empty_commit_message: 提交信息不能为空。
-        commit_failed: 文件提交失败。
-        update_failed: 更新失败，请重试。
-        member_limit: 私有仓库成员数量已达上限。
-        file_modified: "文件已被他人修改：%{path}"
-        readonly_path: "不允许修改只读路径：%{path}"
-        invalid_action: "不支持的文件操作：%{action}"
-        branch_name_conflicts_with_tag: "分支名 '%{branch}' 与已有标签冲突。"
-    filex:
-      errors:
-        empty_file_path: 文件路径不能为空。
-        readonly_path: "只读路径不可修改：%{path}"
-        stale_content: 文件已被他人修改，请刷新后重试。
-        unsupported_action: "不支持的操作：%{action}"
-    submodules:
-      default_commit_message: "更新子模块 %{submodule} 至 %{sha}"
-      errors:
-        empty_repo: 仓库为空。
-        invalid_params: 子模块参数无效。
-    errors:
-      namespace_not_found: 命名空间不存在或无权访问。
-      no_create_permission: 您没有在该命名空间下创建仓库的权限。
-      path_taken: 仓库路径已存在（不区分大小写）。
-      name_taken: 仓库名称已存在（不区分大小写）。
-    new:
-      title: 新建仓库
-      subtitle: 仓库包含项目的文件和版本历史。
-      required_hint_html: '标有星号（<span class="text-red-500">*</span>）的字段为必填项。'
-      section_general: 基本信息
-      section_configuration: 配置
-      owner: 归属
-      name: 仓库名称 *
-      name_label: 仓库名称
-      name_hint: 好的仓库名称简短易记。
-      name_placeholder: 例如 my-project
-      path: 仓库路径
-      path_placeholder: 例如 my-project
-      path_hint: 只能包含字母、数字、下划线、连字符和点。
-      description: 描述
-      description_placeholder: 简短描述（可选）
-      description_count: "%{count} / 350 字符"
-      visibility: 可见性 *
-      visibility_label: 可见性
-      visibility_hint: 选择谁可以查看和提交到此仓库
-      public: 公开
-      public_hint: 所有人均可查看该仓库。
-      private: 私有
-      private_hint: 仅您和协作者可访问。
-      internal: 内部
-      internal_hint: 仅您的组织成员可查看该仓库。
-      add_readme: 添加 README
-      add_readme_hint: README 可用于对仓库进行详细描述。
-      add_gitignore: 添加 .gitignore
-      add_gitignore_hint: .gitignore 告诉 git 哪些文件不需要跟踪。
-      gitignore_none: 不使用 .gitignore
-      path_available: 该名称可以使用。
-      path_taken: 该名称已被占用。
-      path_blank: 仓库名称不能为空。
-      namespace_not_found: 命名空间不存在。
-      submit: 创建仓库
-      cancel: 取消
-    commits:
-      errors:
-        no_push_permission: 您没有权限向该分支推送代码。
-        not_on_branch: 只能在分支上创建或更新文件。
-        branch_already_exists: 分支 "%{branch}" 已存在，请切换到该分支后继续操作。
-        update_failed: 更新失败，请重试。
-        empty_commit: 生成的提交为空。
-        conflict: 存在冲突，请解决冲突后再合并。
-      title: 提交记录
-      show:
-        browse_files: 浏览文件
-        verified: 已验证
-        authored: 作者
-        committed: 提交者
-        committed_on: 提交于
-        parents: "%{count} 个父提交"
-        parent: 父提交
-        commit: 提交
-        files_changed:
-          one: "%{count} 个文件变更"
-          other: "%{count} 个文件变更"
-        additions: "+%{count}"
-        deletions: "-%{count}"
-        loading: 加载中…
-        binary_file: 二进制文件，不予显示。
-        file_renamed: 文件已重命名，内容无变更。
-        layout: 布局
-        unified: 行内视图
-        split: 并排视图
-        copied_sha: 已复制
-        copy_sha: 复制 SHA
-        collapse: 折叠
-        expand_file: 展开文件
-        expand_all: 展开全部行
-        collapse_all: 收起非 diff 行
-        collapse_sidebar: 收起文件树
-        expand_sidebar: 展开文件树
-        copy_path: 复制文件路径
-        copied: 已复制
-        added: 新增
-        deleted: 删除
-      switch_branch: 切换分支
-      find_branch: 搜索分支…
-      all_users: 所有用户
-      find_user: 搜索用户…
-      view_all_users: 查看所有用户的提交
-      commits_on: "%{date} 的提交"
-      unknown_date: 未知日期
-      committed_at: "提交于 %{time}"
-      merge: 合并
-      copy_sha: 复制完整 SHA
-      no_commits: 没有找到提交记录
-      no_commits_desc: 请尝试调整过滤条件。
-      page_info: "第 %{current} / %{total} 页"
-    compare:
-      title: 比较分支 / 标签
-      header: 比较变更
-      from_label: 基础
-      to_label: 对比
-      swap: 互换来源和目标
-      pick_base: 切换基准点
-      pick_compare: 切换对比点
-      show_all_files: 显示全部文件
-      no_changes: 没有变更
-      no_changes_desc: 这两个引用之间没有文件差异。
-      identical: 引用相同
-      identical_desc: "%{from} 和 %{to} 指向同一个提交，无差异可对比。"
-      commits_heading:
-        one: "%{count} 个提交"
-        other: "%{count} 个提交"
-      files_changed:
-        one: "%{count} 个文件变更"
-        other: "%{count} 个文件变更"
-      additions: "+%{count}"
-      deletions: "-%{count}"
-      commits_label: 提交
-      files_label: 文件
-      compare_hint: 这些提交仅存在于 Compare 分支，不在 Base 分支上。
-      new_pull_request: 新建 PR
-      fullscreen: 全屏
-      exit_fullscreen: 退出全屏
-    pull_requests:
-      errors:
-        target_repo_missing: 目标仓库不存在。
-        source_repo_missing: 来源仓库不存在。
-        target_repo_not_ready: 目标仓库处于待处理或关闭状态，无法创建 Pull Request。
-        target_repo_gc: 目标仓库正在执行 GC，请稍后重试。
-        pr_disabled: 该仓库未开启 Pull Request 功能。
-        no_write_permission: 您没有权限创建 Pull Request。
-        no_source_read_permission: 您没有权限读取来源仓库。
-        target_repo_empty: 目标仓库为空仓库。
-        source_repo_empty: 来源仓库为空仓库。
-        branches_required: 请选择来源分支和目标分支。
-        same_branch: 来源分支与目标分支不能相同。
-        target_branch_missing: "目标分支 '%{branch}' 不存在。"
-        source_branch_missing: "来源分支 '%{branch}' 不存在。"
-        target_branch_readonly: "目标分支 '%{branch}' 为只读分支。"
-        duplicate: "已存在相同分支的 Pull Request：%{url}"
-        not_closed: 该 Pull Request 未关闭，无法重新打开。
-        no_read_permission: 您没有该 Pull Request 的读取权限。
-        no_push_permission: 您没有该仓库的推送权限。
-        reviewers_required: 必须选择审核人。
-        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
-        no_diff: "%{target} 与 %{source} 之间没有差异。"
-        too_many_blocks: "Pull Request 依赖数不能超过 %{max} 个。"
-        cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
-        merge_draft: 草稿 Pull Request 无法合并。
-        merge_no_permission: 您没有权限合并该 Pull Request。
-        merge_already_done: 该 Pull Request 已被合并或关闭。
-        merge_not_mergeable: 该 Pull Request 无法自动合并。
-        merge_review_pending: 该 Pull Request 未通过所需审核。
-        merge_test_pending: 该 Pull Request 未通过所需测试。
-        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
-        merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
-        unresolved_conversations: 合并前必须解决所有对话评论。
-        merge_type_disabled: "合并方式 '%{type}' 已禁用，可用方式：%{available}。"
-        code_owner_checking: Code Owner 审核进行中，无法合并。
-        squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
-        cherry_pick_timeout: Cherry Pick 操作超时，请本地处理。
-        cherry_pick_no_target_branch: Cherry Pick 目标分支不存在。
-        cherry_pick_conflict: Cherry Pick 发生冲突，请本地处理。
-        cherry_pick_no_target_repo: Cherry Pick 目标仓库不存在。
-        cherry_pick_empty_oids: Cherry Pick 至少需要选择一个提交。
-        cherry_pick_invalid_oids: 所选提交 ID 无效或超出该 PR 的范围。
-        cherry_pick_merge_commit: "提交 %{id} 是合并提交，无法 Cherry Pick。"
-        cherry_pick_all_empty: 所有选中的提交在目标分支上已存在。
-        cherry_pick_failed: "Cherry Pick 失败：%{message}"
-      diffs:
-        overflow: "变更文件数超过 %{count} 个，请本地拉取查看完整差异。"
-        nothing_to_merge: 没有可合并的内容。
-        check_locally: 请本地查看此差异。
-        download_hint: 您可以下载差异文件。
-      cherry_pick_comment: "Cherry Pick 提交到分支 [%{branch}](%{url})\n"
-      cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
-      review:
-        no_permission: "%{action} 失败 — 您没有操作权限。"
-        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
-        accepted: "%{action} 已通过。"
-        completed: "%{action} 已完成。"
-        reject_failed: "%{action} 失败：%{detail}"
-        neutral_failed: "%{action} 失败：%{detail}"
-        accept_failed: "%{action} 失败：%{detail}"
-        reset_permission: "无法撤销 %{action} — 只有操作者本人可以撤销。"
-        reset_success: "%{action} 已成功撤销。"
-        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
-      index:
-        title: 合并请求
-        new_pull_request: 新建合并请求
-        search_placeholder: 搜索合并请求
-        labels: 标签
-        open: 开启
-        closed: 已关闭
-        merged: 已合并
-        open_count: "%{count} 个开启"
-        closed_count: "%{count} 个已关闭"
-        merged_count: "%{count} 个已合并"
-        empty: 暂无合并请求
-        filter:
-          author: 作者
-          label: 标签
-          assignee: 负责人
-          sort: 排序
-        sort:
-          newest: 最新创建
-          oldest: 最早创建
-          recently_updated: 最近更新
-          least_recently_updated: 最久未更新
-        meta:
-          opened_by: "%{user} 创建于 %{time}"
-          by: 由
-          draft: 草稿
-          review_required: 待审核
-          approved: 已批准
-      new:
-        title: 新建合并请求
-        subtitle: 选择要合并的分支，比较变更后提交合并请求。
-        no_conflict: 未存在冲突
-        source_branch: 源分支
-        target_branch: 目标分支
-        title_label: 标题
-        title_placeholder: 合并请求标题
-        description_label: 描述
-        set_as_draft: 设为草稿
-        prune_branch: 合并后删除提交分支
-        close_related_ticket: 合并后关闭提到的工单
-        submit: 新建
-        cancel: 取消
-        commits_count:
-          one: "%{count} 个提交"
-          other: "%{count} 个提交"
-        files_changed_count:
-          one: "%{count} 个文件变更"
-          other: "%{count} 个文件变更"
-        view_changes: 查看变更详情
-      create:
-        success: 合并请求创建成功。
-    contributors:
-      title: "贡献者列表 (%{count})"
-      commits_count: "提交数：%{count}"
-      no_contributors: 暂无贡献者
-      no_contributors_desc: 该分支尚无提交记录。
-    tags:
-      errors:
-        invalid_name: 标签名称无效。
-        already_exists: 同名标签已存在。
-        target_not_found: 起始点不存在。
-        create_failed: 创建标签失败。
-        not_found: 标签不存在。
-      title: 标签
-      new_tag: 新建标签
-      modal:
-        title: 新建标签
-      search_placeholder: 请输入关键字
-      no_tags: 暂无标签
-      no_tags_desc: 标签用于标记仓库历史中的特定节点。
-      action_download: 下载 ZIP
-      action_edit: 编辑描述
-      action_delete: 删除
-      not_found: 标签不存在
-      update_success: "标签 '%{name}' 描述已更新。"
-      update_failed: 标签描述更新失败。
-      edit_modal:
-        title: "编辑标签：%{name}"
-      confirm_delete: "确定要删除标签 '%{name}' 吗？"
-      confirm_delete_title: 删除标签
-      confirm_delete_body: "确定要删除标签 %{name} 吗？此操作无法撤销。"
-      create_success: "标签 '%{name}' 创建成功。"
-      delete_success: "标签 '%{name}' 删除成功。"
-      form:
-        name: 名称
-        name_placeholder: "例如：v1.2.3"
-        message: 描述
-        message_placeholder: 简单描述这个标签
-        target: 起点
-        target_hint: 分支名、标签名或提交 SHA
-        submit: 新建
-    releases:
-      title: 发行版
-      new_release: 新建发行版
-      create_success: "发行版 '%{name}' 创建成功。"
-      update_success: "发行版 '%{name}' 更新成功。"
-      delete_success: "发行版 '%{name}' 删除成功。"
-      empty_state:
-        title: 暂无发行版
-        description: 发行版是可部署的软件版本，可以打包供更多用户下载使用。
-        cta: 创建第一个发行版
-      index:
-        latest_badge: 最新
-        pre_release_badge: 预发布
-        assets: 资源
-        source_code: 源代码
-        edit: 编辑
-        delete: 删除
-        confirm_delete:
-          title: 删除发行版
-          message_html: "确定要删除发行版 <strong>%{name}</strong> 吗？此操作无法撤销。"
-          cancel: 取消
-          confirm: 删除
-      form:
-        tag_label: 标签版本
-        tag_placeholder: "例如 v1.0.0"
-        tag_hint: 选择已有标签或发布时创建新标签。
-        ref_label: "@ 目标"
-        ref_placeholder: 选择分支或标签
-        title_label: 发行版标题
-        title_placeholder: 例如：首次发布
-        description_label: 描述
-        description_placeholder: 描述此发行版…
-        pre_release_label: 这是一个预发布版本
-        pre_release_hint: 预发布版本不被视为生产就绪版本。
-        attachments_label: 上传附件
-        attachments_hint: 将文件拖放到此处或点击上传
-        attachments_uploading: 上传中…
-        attachments_uploaded: "%{name} (%{size})"
-        attachments_remove: 移除
-        submit_create: 发布
-        submit_update: 更新发行版
-        cancel: 取消
-        tips:
-          tagging_title: 标签建议
-          tagging_body: "通常建议在版本号前加字母 v，例如 v1.0.0 或 v2.3.4。如果标签不面向生产环境，可以在版本号后加预发布后缀，例如 v0.2.0-alpha 或 v5.9-beta.3。"
-          semver_title: 语义化版本
-          semver_body: "新发布的版本将自动被标记为该仓库的最新发行版。最新发行版由最高语义化版本号决定。"
-      show:
-        assets: 资源
-        source_code: 源代码
-        zip: zip 压缩包
-        tar_gz: tar.gz 压缩包
-        downloads: 次下载
-        edit: 编辑发行版
-        delete: 删除发行版
-    branches:
-      title: 分支
-      new_branch: 新建分支
-      search_placeholder: 搜索分支…
-      copy_sha: 复制 SHA
-      copied: 已复制
-      default_badge: 默认
-      create_success: "分支 '%{name}' 创建成功。"
-      errors:
-        name_too_long: 分支名称不能超过 250 字节。
-        name_invalid: 分支名称格式无效。
-        already_exists: 分支名称已存在。
-        rule_violation: 分支名称不符合仓库的分支命名规则。
-        ref_repo_not_found: 起始仓库不存在。
-        ref_not_found: 起始点不存在。
-        deleted_not_found: 在已删除分支中未找到 "%{name}"，或对应提交已变更。
-        not_found: 分支不存在。
-        cannot_delete_default: 无法删除默认分支。
-        cannot_delete_protected: 无法删除受保护分支。
-        cannot_delete_readonly: 无法删除只读分支。
-        cannot_delete_protected_no_permission: 您没有权限删除该受保护分支。
-        cannot_rename_readonly: 无法重命名只读分支。
-        cannot_rename_protected: 无法重命名受保护分支。
-        invalid_type: 分支保护类型无效。
-        update_protection_failed: 更新分支保护状态失败。
-        type_blocked_by_policy: 该分支已被保护策略 "%{policy}" 覆盖，请先修改或删除该策略。
-        create_failed: 分支创建失败。
-        create_blocked_by_file: 无法使用 "%{branch}"，因为 "%{blocker}" 已以文件形式存在。
-        create_blocked_by_dir: 无法使用 "%{branch}"，因为 "%{blocker}" 已以目录形式存在。
-        repo_empty: 该仓库为空仓库。
-        sync_failed: 分支同步失败。
-        batch_already_running: 已有批量保护操作正在进行中。
-      modal:
-        title: 新建分支
-        name_label: 新分支名称
-        name_placeholder: 分支名称…
-        source_label: 来源
-        source_search: 搜索分支…
-        switch_branches: 选择源分支/标签
-        cancel: 取消
-        submit: 创建
-      no_branches: 未找到分支
-      no_branches_desc: 请调整搜索条件后重试。
-      delete_branch: 删除分支
-      delete_success: "分支 '%{name}' 已成功删除。"
-      confirm_delete:
-        title: 删除分支
-        message_html: "确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。"
-        cancel: 取消
-        confirm: 删除
-      tabs:
-        overview: 概览
-        yours: 我的
-        active: 活跃
-        stale: 不活跃
-        all: 全部
-      table:
-        branch: 分支
-        updated: 更新时间
-        behind: 落后
-        ahead: 领先
-        pull_request: 合并请求
-      sections:
-        default: 默认分支
-        active: 活跃分支
-        stale: 不活跃分支
     blob:
       binary_download: 下载文件
       binary_file: 二进制文件，无法在线预览
-      file_too_large: 文件过大（%{size}），无法在线预览
-      file_too_large_download: 下载原始文件
-      lfs_stored: 此文件通过 Git LFS 存储，无法在线预览
-      copied: 已复制
-      copy_raw: 复制原始文件
-      download_raw: 下载原始文件
-      edit_file: 编辑此文件
-      edit_not_supported: 此文件类型不支持在线编辑
-      editing_in: "位于"
       cancel_changes: 取消更改
       commit_changes: 提交更改...
       commit_message: 提交说明
-      commit_message_placeholder: "更新 %{file}"
       commit_message_hint: 可选，描述此次修改的内容。
-      update_success: 文件更新成功。
-      create_success: 文件创建成功。
-      filename_placeholder: 输入文件名称
-      filename_hint: 提示：输入 / 可以将文件创建到新文件夹下
+      commit_message_placeholder: 更新 %{file}
       commit_message_placeholder_new: 新建文件
+      copied: 已复制
+      copy_raw: 复制原始文件
+      create_success: 文件创建成功。
+      download_raw: 下载原始文件
+      edit_file: 编辑此文件
+      edit_not_supported: 此文件类型不支持在线编辑
+      editing_in: 位于
+      file_too_large: 文件过大（%{size}），无法在线预览
+      file_too_large_download: 下载原始文件
+      filename_hint: 提示：输入 / 可以将文件创建到新文件夹下
+      filename_placeholder: 输入文件名称
+      lfs_stored: 此文件通过 Git LFS 存储，无法在线预览
+      raw: 原始文件
       target_branch: 目标分支
+      unsupported: 无法预览此文件类型
+      update_success: 文件更新成功。
+      upload_commit_message_default:
+        one: 上传 1 个文件
+        other: 上传 %{count} 个文件
+      upload_commit_message_placeholder: 上传文件
+      upload_file_too_large: 文件 %{name} 超出大小限制（最大 %{max}）
       upload_hint: 将文件拖拽至此处，或点击选择文件
       upload_hint_sub: 支持多文件同时上传
       upload_no_files: 请选择至少一个文件
       upload_success:
         one: 成功上传 1 个文件。
         other: 成功上传 %{count} 个文件。
-      upload_commit_message_default:
-        one: 上传 1 个文件
-        other: 上传 %{count} 个文件
-      upload_commit_message_placeholder: 上传文件
-      upload_file_too_large: "文件 %{name} 超出大小限制（最大 %{max}）"
-      raw: 原始文件
       view_raw: 查看原始文件
-      unsupported: 无法预览此文件类型
+    branches:
+      confirm_delete:
+        cancel: 取消
+        confirm: 删除
+        message_html: 确定要删除分支 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
+        title: 删除分支
+      copied: 已复制
+      copy_sha: 复制 SHA
+      create_success: 分支 '%{name}' 创建成功。
+      default_badge: 默认
+      delete_branch: 删除分支
+      delete_success: 分支 '%{name}' 已成功删除。
+      errors:
+        already_exists: 分支名称已存在。
+        batch_already_running: 已有批量保护操作正在进行中。
+        cannot_delete_default: 无法删除默认分支。
+        cannot_delete_protected: 无法删除受保护分支。
+        cannot_delete_protected_no_permission: 您没有权限删除该受保护分支。
+        cannot_delete_readonly: 无法删除只读分支。
+        cannot_rename_protected: 无法重命名受保护分支。
+        cannot_rename_readonly: 无法重命名只读分支。
+        create_blocked_by_dir: 无法使用 "%{branch}"，因为 "%{blocker}" 已以目录形式存在。
+        create_blocked_by_file: 无法使用 "%{branch}"，因为 "%{blocker}" 已以文件形式存在。
+        create_failed: 分支创建失败。
+        deleted_not_found: 在已删除分支中未找到 "%{name}"，或对应提交已变更。
+        invalid_type: 分支保护类型无效。
+        name_invalid: 分支名称格式无效。
+        name_too_long: 分支名称不能超过 250 字节。
+        not_found: 分支不存在。
+        ref_not_found: 起始点不存在。
+        ref_repo_not_found: 起始仓库不存在。
+        repo_empty: 该仓库为空仓库。
+        rule_violation: 分支名称不符合仓库的分支命名规则。
+        sync_failed: 分支同步失败。
+        type_blocked_by_policy: 该分支已被保护策略 "%{policy}" 覆盖，请先修改或删除该策略。
+        update_protection_failed: 更新分支保护状态失败。
+      modal:
+        cancel: 取消
+        name_label: 新分支名称
+        name_placeholder: 分支名称…
+        source_label: 来源
+        source_search: 搜索分支…
+        submit: 创建
+        switch_branches: 选择源分支/标签
+        title: 新建分支
+      new_branch: 新建分支
+      no_branches: 未找到分支
+      no_branches_desc: 请调整搜索条件后重试。
+      search_placeholder: 搜索分支…
+      sections:
+        active: 活跃分支
+        default: 默认分支
+        stale: 不活跃分支
+      table:
+        ahead: 领先
+        behind: 落后
+        branch: 分支
+        pull_request: 合并请求
+        updated: 更新时间
+      tabs:
+        active: 活跃
+        all: 全部
+        overview: 概览
+        stale: 不活跃
+        yours: 我的
+      title: 分支
+    commits:
+      all_users: 所有用户
+      commits_on: "%{date} 的提交"
+      committed_at: 提交于 %{time}
+      copy_sha: 复制完整 SHA
+      errors:
+        branch_already_exists: 分支 "%{branch}" 已存在，请切换到该分支后继续操作。
+        conflict: 存在冲突，请解决冲突后再合并。
+        empty_commit: 生成的提交为空。
+        no_push_permission: 您没有权限向该分支推送代码。
+        not_on_branch: 只能在分支上创建或更新文件。
+        update_failed: 更新失败，请重试。
+      find_branch: 搜索分支…
+      find_user: 搜索用户…
+      merge: 合并
+      no_commits: 没有找到提交记录
+      no_commits_desc: 请尝试调整过滤条件。
+      page_info: 第 %{current} / %{total} 页
+      show:
+        added: 新增
+        additions: "+%{count}"
+        authored: 作者
+        binary_file: 二进制文件，不予显示。
+        browse_files: 浏览文件
+        collapse: 折叠
+        collapse_all: 收起非 diff 行
+        collapse_sidebar: 收起文件树
+        commit: 提交
+        committed: 提交者
+        committed_on: 提交于
+        copied: 已复制
+        copied_sha: 已复制
+        copy_path: 复制文件路径
+        copy_sha: 复制 SHA
+        deleted: 删除
+        deletions: "-%{count}"
+        expand_all: 展开全部行
+        expand_file: 展开文件
+        expand_sidebar: 展开文件树
+        file_renamed: 文件已重命名，内容无变更。
+        files_changed:
+          one: "%{count} 个文件变更"
+          other: "%{count} 个文件变更"
+        layout: 布局
+        loading: 加载中…
+        parent: 父提交
+        parents: "%{count} 个父提交"
+        split: 并排视图
+        unified: 行内视图
+        verified: 已验证
+      switch_branch: 切换分支
+      title: 提交记录
+      unknown_date: 未知日期
+      view_all_users: 查看所有用户的提交
+    compare:
+      additions: "+%{count}"
+      commits_heading:
+        one: "%{count} 个提交"
+        other: "%{count} 个提交"
+      commits_label: 提交
+      compare_hint: 这些提交仅存在于 Compare 分支，不在 Base 分支上。
+      deletions: "-%{count}"
+      exit_fullscreen: 退出全屏
+      files_changed:
+        one: "%{count} 个文件变更"
+        other: "%{count} 个文件变更"
+      files_label: 文件
+      from_label: 基础
+      fullscreen: 全屏
+      header: 比较变更
+      identical: 引用相同
+      identical_desc: "%{from} 和 %{to} 指向同一个提交，无差异可对比。"
+      new_pull_request: 新建 PR
+      no_changes: 没有变更
+      no_changes_desc: 这两个引用之间没有文件差异。
+      pick_base: 切换基准点
+      pick_compare: 切换对比点
+      show_all_files: 显示全部文件
+      swap: 互换来源和目标
+      title: 比较分支 / 标签
+      to_label: 对比
+    contributors:
+      commits_count: 提交数：%{count}
+      no_contributors: 暂无贡献者
+      no_contributors_desc: 该分支尚无提交记录。
+      title: 贡献者列表 (%{count})
     empty:
       subtitle: 通过命令行初始化这个仓库
       title: 仓库是空的
     error:
       back: 返回仓库主页
+    errors:
+      name_taken: 仓库名称已存在（不区分大小写）。
+      namespace_not_found: 命名空间不存在或无权访问。
+      no_create_permission: 您没有在该命名空间下创建仓库的权限。
+      path_taken: 仓库路径已存在（不区分大小写）。
+    feature_disabled:
+      issues: 该仓库已关闭 Issue 功能。
+      pull_requests: 该仓库已关闭 Pull Request 功能。
+      wiki: 该仓库已关闭 Wiki 功能。
+    files:
+      errors:
+        branch_name_conflicts_with_tag: 分支名 '%{branch}' 与已有标签冲突。
+        branch_not_found: 该分支不存在。
+        commit_failed: 文件提交失败。
+        empty_commit_message: 提交信息不能为空。
+        empty_file_list: 文件列表不能为空。
+        empty_repo: 仓库不能为空。
+        file_modified: 文件已被他人修改：%{path}
+        file_not_found: 该文件不存在。
+        gc_in_progress: 仓库正在执行 GC 操作，请稍后重试。
+        invalid_action: 不支持的文件操作：%{action}
+        member_limit: 私有仓库成员数量已达上限。
+        no_access: 您没有权限访问该仓库。
+        no_push_permission: 您没有权限推送到该分支。
+        online_edit_disabled: 该仓库已禁用在线编辑。
+        readonly_path: 不允许修改只读路径：%{path}
+        same_branch: 目标分支和起始分支不能相同。
+        update_failed: 更新失败，请重试。
+    filex:
+      errors:
+        empty_file_path: 文件路径不能为空。
+        readonly_path: 只读路径不可修改：%{path}
+        stale_content: 文件已被他人修改，请刷新后重试。
+        unsupported_action: 不支持的操作：%{action}
     nav:
       aria_label: 仓库导航
       branches: 分支
@@ -992,13 +603,480 @@ zh-CN:
       settings: 设置
       tags: 标签
       wiki: 维基
+    new:
+      add_gitignore: 添加 .gitignore
+      add_gitignore_hint: ".gitignore 告诉 git 哪些文件不需要跟踪。"
+      add_readme: 添加 README
+      add_readme_hint: README 可用于对仓库进行详细描述。
+      cancel: 取消
+      description: 描述
+      description_count: "%{count} / 350 字符"
+      description_placeholder: 简短描述（可选）
+      gitignore_none: 不使用 .gitignore
+      internal: 内部
+      internal_hint: 仅您的组织成员可查看该仓库。
+      name: 仓库名称 *
+      name_hint: 好的仓库名称简短易记。
+      name_label: 仓库名称
+      name_placeholder: 例如 my-project
+      namespace_not_found: 命名空间不存在。
+      owner: 归属
+      path: 仓库路径
+      path_available: 该名称可以使用。
+      path_blank: 仓库名称不能为空。
+      path_hint: 只能包含字母、数字、下划线、连字符和点。
+      path_placeholder: 例如 my-project
+      path_taken: 该名称已被占用。
+      private: 私有
+      private_hint: 仅您和协作者可访问。
+      public: 公开
+      public_hint: 所有人均可查看该仓库。
+      required_hint_html: 标有星号（<span class="text-red-500">*</span>）的字段为必填项。
+      section_configuration: 配置
+      section_general: 基本信息
+      submit: 创建仓库
+      subtitle: 仓库包含项目的文件和版本历史。
+      title: 新建仓库
+      visibility: 可见性 *
+      visibility_hint: 选择谁可以查看和提交到此仓库
+      visibility_label: 可见性
+    pull_requests:
+      cherry_pick_comment: 'Cherry Pick 提交到分支 [%{branch}](%{url})
+
+        '
+      cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
+      create:
+        success: 合并请求创建成功。
+      diffs:
+        check_locally: 请本地查看此差异。
+        download_hint: 您可以下载差异文件。
+        nothing_to_merge: 没有可合并的内容。
+        overflow: 变更文件数超过 %{count} 个，请本地拉取查看完整差异。
+      errors:
+        branches_required: 请选择来源分支和目标分支。
+        cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
+        cherry_pick_all_empty: 所有选中的提交在目标分支上已存在。
+        cherry_pick_conflict: Cherry Pick 发生冲突，请本地处理。
+        cherry_pick_empty_oids: Cherry Pick 至少需要选择一个提交。
+        cherry_pick_failed: Cherry Pick 失败：%{message}
+        cherry_pick_invalid_oids: 所选提交 ID 无效或超出该 PR 的范围。
+        cherry_pick_merge_commit: 提交 %{id} 是合并提交，无法 Cherry Pick。
+        cherry_pick_no_target_branch: Cherry Pick 目标分支不存在。
+        cherry_pick_no_target_repo: Cherry Pick 目标仓库不存在。
+        cherry_pick_timeout: Cherry Pick 操作超时，请本地处理。
+        code_owner_checking: Code Owner 审核进行中，无法合并。
+        duplicate: 已存在相同分支的 Pull Request：%{url}
+        merge_already_done: 该 Pull Request 已被合并或关闭。
+        merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
+        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
+        merge_draft: 草稿 Pull Request 无法合并。
+        merge_no_permission: 您没有权限合并该 Pull Request。
+        merge_not_mergeable: 该 Pull Request 无法自动合并。
+        merge_review_pending: 该 Pull Request 未通过所需审核。
+        merge_test_pending: 该 Pull Request 未通过所需测试。
+        merge_type_disabled: 合并方式 '%{type}' 已禁用，可用方式：%{available}。
+        no_diff: "%{target} 与 %{source} 之间没有差异。"
+        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
+        no_push_permission: 您没有该仓库的推送权限。
+        no_read_permission: 您没有该 Pull Request 的读取权限。
+        no_source_read_permission: 您没有权限读取来源仓库。
+        no_write_permission: 您没有权限创建 Pull Request。
+        not_closed: 该 Pull Request 未关闭，无法重新打开。
+        pr_disabled: 该仓库未开启 Pull Request 功能。
+        reviewers_required: 必须选择审核人。
+        same_branch: 来源分支与目标分支不能相同。
+        source_branch_missing: 来源分支 '%{branch}' 不存在。
+        source_repo_empty: 来源仓库为空仓库。
+        source_repo_missing: 来源仓库不存在。
+        squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
+        target_branch_missing: 目标分支 '%{branch}' 不存在。
+        target_branch_readonly: 目标分支 '%{branch}' 为只读分支。
+        target_repo_empty: 目标仓库为空仓库。
+        target_repo_gc: 目标仓库正在执行 GC，请稍后重试。
+        target_repo_missing: 目标仓库不存在。
+        target_repo_not_ready: 目标仓库处于待处理或关闭状态，无法创建 Pull Request。
+        too_many_blocks: Pull Request 依赖数不能超过 %{max} 个。
+        unresolved_conversations: 合并前必须解决所有对话评论。
+      index:
+        closed: 已关闭
+        closed_count: "%{count} 个已关闭"
+        empty: 暂无合并请求
+        filter:
+          assignee: 负责人
+          author: 作者
+          label: 标签
+          sort: 排序
+        labels: 标签
+        merged: 已合并
+        merged_count: "%{count} 个已合并"
+        meta:
+          approved: 已批准
+          by: 由
+          draft: 草稿
+          opened_by: "%{user} 创建于 %{time}"
+          review_required: 待审核
+        new_pull_request: 新建合并请求
+        open: 开启
+        open_count: "%{count} 个开启"
+        search_placeholder: 搜索合并请求
+        sort:
+          least_recently_updated: 最久未更新
+          newest: 最新创建
+          oldest: 最早创建
+          recently_updated: 最近更新
+        title: 合并请求
+      new:
+        cancel: 取消
+        close_related_ticket: 合并后关闭提到的工单
+        commits_count:
+          one: "%{count} 个提交"
+          other: "%{count} 个提交"
+        description_label: 描述
+        files_changed_count:
+          one: "%{count} 个文件变更"
+          other: "%{count} 个文件变更"
+        no_conflict: 未存在冲突
+        prune_branch: 合并后删除提交分支
+        set_as_draft: 设为草稿
+        source_branch: 源分支
+        submit: 新建
+        subtitle: 选择要合并的分支，比较变更后提交合并请求。
+        target_branch: 目标分支
+        title: 新建合并请求
+        title_label: 标题
+        title_placeholder: 合并请求标题
+        view_changes: 查看变更详情
+      review:
+        accept_failed: "%{action} 失败：%{detail}"
+        accepted: "%{action} 已通过。"
+        cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
+        completed: "%{action} 已完成。"
+        neutral_failed: "%{action} 失败：%{detail}"
+        no_permission: "%{action} 失败 — 您没有操作权限。"
+        reject_failed: "%{action} 失败：%{detail}"
+        reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
+        reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
+        reset_success: "%{action} 已成功撤销。"
+    releases:
+      create_success: 发行版 '%{name}' 创建成功。
+      delete_success: 发行版 '%{name}' 删除成功。
+      empty_state:
+        cta: 创建第一个发行版
+        description: 发行版是可部署的软件版本，可以打包供更多用户下载使用。
+        title: 暂无发行版
+      form:
+        attachments_hint: 将文件拖放到此处或点击上传
+        attachments_label: 上传附件
+        attachments_remove: 移除
+        attachments_uploaded: "%{name} (%{size})"
+        attachments_uploading: 上传中…
+        cancel: 取消
+        description_label: 描述
+        description_placeholder: 描述此发行版…
+        pre_release_hint: 预发布版本不被视为生产就绪版本。
+        pre_release_label: 这是一个预发布版本
+        ref_label: "@ 目标"
+        ref_placeholder: 选择分支或标签
+        submit_create: 发布
+        submit_update: 更新发行版
+        tag_hint: 选择已有标签或发布时创建新标签。
+        tag_label: 标签版本
+        tag_placeholder: 例如 v1.0.0
+        tips:
+          semver_body: 新发布的版本将自动被标记为该仓库的最新发行版。最新发行版由最高语义化版本号决定。
+          semver_title: 语义化版本
+          tagging_body: 通常建议在版本号前加字母 v，例如 v1.0.0 或 v2.3.4。如果标签不面向生产环境，可以在版本号后加预发布后缀，例如
+            v0.2.0-alpha 或 v5.9-beta.3。
+          tagging_title: 标签建议
+        title_label: 发行版标题
+        title_placeholder: 例如：首次发布
+      index:
+        assets: 资源
+        confirm_delete:
+          cancel: 取消
+          confirm: 删除
+          message_html: 确定要删除发行版 <strong>%{name}</strong> 吗？此操作无法撤销。
+          title: 删除发行版
+        delete: 删除
+        edit: 编辑
+        latest_badge: 最新
+        pre_release_badge: 预发布
+        source_code: 源代码
+      new_release: 新建发行版
+      show:
+        assets: 资源
+        delete: 删除发行版
+        downloads: 次下载
+        edit: 编辑发行版
+        source_code: 源代码
+        tar_gz: tar.gz 压缩包
+        zip: zip 压缩包
+      title: 发行版
+      update_success: 发行版 '%{name}' 更新成功。
+    settings:
+      basic:
+        default_branch: 默认分支
+        description: 介绍
+        description_placeholder: 用简短的语言来描述一下吧
+        language: 语言
+        language_placeholder: 请选择语言
+        name: 仓库名称
+        path: 路径
+        path_hint: 仓库路径即仓库访问 URL 地址，更改仓库路径将导致原克隆地址不可用。
+        save: 保存
+        save_success: 仓库设置已保存。
+        title: 基本设置
+        visibility_internal: 内部（仅团队成员可见）
+        visibility_internal_hint: 仅您的团队成员可查看该仓库。
+        visibility_private: 私有（仅自己可见）
+        visibility_private_hint: 仅作者自己可访问。
+        visibility_public: 公开（所有人可见）
+        visibility_public_hint: 任何人均可查看该仓库。
+      branch_protection:
+        approval_strategies:
+          count: 人数
+          score: 分数
+        approval_strategy: 审核策略
+        approvals: 审核
+        branch_list_placeholder: 每行一个分支，或用逗号分隔
+        bypasser_members: 可绕过成员
+        cancel: 取消
+        create_title: 新建策略
+        delete: 删除
+        delete_confirm: 确定删除保护分支策略 "%{name}"？
+        delete_success: 保护分支策略已删除。
+        edit: 编辑
+        edit_title: 编辑策略
+        empty_desc: 新建策略来保护重要分支。
+        empty_title: 暂无保护分支策略
+        exceptions: 例外
+        exclude_branches: 排除分支
+        maintainer_members: 维护者
+        members: 成员
+        members_placeholder: username, another-user
+        merge: 合并
+        merge_permission: 合并权限
+        merge_permissions:
+          owner: 仓库所有者
+          selected_users: 指定用户
+          team_developers: 团队开发者
+          team_maintainers: 团队维护者
+        merger_members: 可合并成员
+        mode: 模式
+        modes:
+          review: 评审模式
+          standard: 标准
+        name: 策略名称
+        name_placeholder: 保护 main
+        new_policy: 新建策略
+        pattern: 匹配规则
+        pattern_placeholder: main、release/ 或 release/*
+        push: 推送
+        push_permission: 推送权限
+        push_permissions:
+          no_one: 无人
+          owner: 仓库所有者
+          selected_users: 指定用户
+          team_developers: 团队开发者
+          team_maintainers: 团队维护者
+        pusher_members: 可推送成员
+        readonly_branches: 只读分支
+        require_all_conversations_resolved: 要求所有讨论已解决
+        require_code_owner_review: 要求 Code Owner 审核
+        require_pull_request: 合并前必须创建 Pull Request
+        require_status_checks: 要求状态检查通过
+        required_approval_count: 所需审核人数
+        required_approval_score: 所需审核分数
+        required_status_check_contexts: 必需状态检查
+        reviewer_members: 审核人
+        save: 保存策略
+        save_success: 保护分支策略已保存。
+        state: 状态
+        states:
+          active: 启用
+          disabled: 停用
+        status_checks_placeholder: ci/build, ci/lint
+        strict_status_checks: 要求分支保持最新
+        target: 匹配范围
+        target_type: 匹配类型
+        target_types:
+          default: 默认
+          exact: 精确匹配
+          glob: Glob 匹配
+          prefix: 前缀匹配
+        title: 保护分支
+        unprotected_branches: 不保护分支
+        user_not_found: 未找到用户 "%{user}"。
+      danger:
+        archive_btn: 归档该仓库
+        archive_desc: 将该仓库标记为归档，设为只读状态。
+        archive_success: 仓库已成功归档。
+        archive_title: 归档该仓库
+        delete_btn: 删除该仓库
+        delete_repo: 删除该仓库
+        delete_success: 仓库已成功删除。
+        delete_warning: 删除仓库后将无法恢复，请谨慎操作。
+        modal_confirm_label_html: 请输入 %{path} 以确认：
+        modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <strong>%{path}</strong>
+          仓库及其 Wiki、工单、评论、包和所有相关数据。
+        modal_title: 删除仓库
+        name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
+        title: 危险操作
+        transfer_btn: 转让
+        transfer_desc: 将该仓库转让给其他用户或团队。
+        transfer_title: 转让仓库
+        unarchive_btn: 取消归档
+        unarchive_desc: 恢复该仓库的写入操作。
+        unarchive_success: 仓库已成功取消归档。
+        unarchive_title: 取消归档该仓库
+        visibility_btn: 修改可见性
+        visibility_current_internal: 该仓库当前为内部状态。
+        visibility_current_private: 该仓库当前为私有状态。
+        visibility_current_public: 该仓库当前为公开状态。
+        visibility_modal_title: 修改仓库可见性
+        visibility_save: 保存
+        visibility_success: 仓库可见性已更新。
+        visibility_title: 修改仓库可见性
+      deploy_keys:
+        add: 添加部署密钥
+        added_at: 添加时间
+        delete_confirm: 移除该部署密钥？
+        delete_success: 部署密钥已移除。
+        description: 部署密钥是 SSH 密钥，无需用户账号即可授予对该仓库的只读（或读写）访问权限。
+        empty: 暂未配置部署密钥。
+        enabled: 可写
+        enabled_label: 允许写入
+        errors:
+          duplicate: 该密钥已被添加。
+          invalid_key: SSH 密钥格式无效。
+        fingerprint: 指纹
+        key_label: 公钥
+        key_placeholder: 以 ssh-rsa、ssh-ed25519、ecdsa-sha2-nistp256 等开头
+        read_only: 只读
+        save_success: 部署密钥已添加。
+        title: 部署密钥
+        title_label: 标题
+        title_placeholder: 例如：CI 服务器
+        toggle_success: 部署密钥已更新。
+      features:
+        forbid_force_push: 禁止强制推送
+        forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
+        fork: Fork
+        fork_hint: 允许用户 Fork 该仓库。
+        issue: Issue（议题）
+        issue_hint: 启用该仓库的议题跟踪功能。
+        pr_close_issue: PR 自动关闭 Issue
+        pr_close_issue_hint: Pull Request 合并后自动关闭关联的 Issue。
+        pull_requests: Pull Request
+        pull_requests_hint: 启用该仓库的 Pull Request 功能。
+        readonly: 只读文件
+        readonly_hint: 允许将仓库中的特定文件标记为只读，禁止修改。
+        rebase: Rebase 合并
+        rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
+        save: 保存
+        save_success: 功能设置已保存。
+        squash: Squash 合并
+        squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
+        title: 功能开关
+        web_edit: 在线编辑
+        web_edit_hint: 允许直接在浏览器中编辑文件。
+        wiki: Wiki
+        wiki_hint: 启用该仓库的 Wiki 功能。
+      nav:
+        basic: 基本设置
+        branches: 保护分支
+        danger_zone: 危险操作
+        deploy_keys: 部署公钥
+        features: 功能开关
+        group_code: 代码管理
+        group_integrations: 集成
+        group_security: 安全
+        readonly_files: 只读文件
+        rules: 推送规则
+        web_hooks: Web Hooks
+      push_rules:
+        commit_message_regex_label: 正则表达式
+        commit_message_regex_placeholder: '例如 ^(feat|fix|chore): .+'
+        commit_message_section: Commit Message
+        commit_message_toggle: 要求 Commit Message 符合正则表达式
+        description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。
+        email_registered_toggle: 要求作者邮箱已在系统中注册
+        email_section: 作者邮箱
+        email_suffix_label: 允许的后缀（分号分隔）
+        email_suffix_placeholder: "@company.com;@partner.com"
+        email_suffix_toggle: 限制允许的作者邮箱后缀
+        file_size_label: 最大文件大小（MB）
+        file_size_section: 文件大小
+        file_size_toggle: 拒绝包含超大文件的推送
+        manager_section: 管理员豁免
+        manager_toggle: 管理员豁免以上所有规则
+        own_commit_section: 提交归属
+        own_commit_toggle: 只允许用户推送自己的提交
+        save: 保存
+        save_success: 推送规则已保存。
+        title: 推送规则
+      readonly_files:
+        add: 添加只读路径
+        branch_label: 分支
+        branch_placeholder: 选择分支
+        delete_confirm: 移除该只读路径？
+        delete_success: 只读路径已移除。
+        description: 将特定文件或目录标记为只读，推送时若修改这些路径将被拒绝。
+        empty: 暂未配置任何只读路径。
+        errors:
+          already_exists: 该路径已在此分支上被标记为只读。
+          branch_and_path_required: 分支和路径不能为空。
+          not_found: 只读路径不存在。
+        note: 以 / 结尾的路径视为目录，该目录下所有文件均受保护。
+        path_label: 路径
+        path_placeholder: 例如 src/config.rb 或 config/
+        save_success: 只读路径已添加。
+        title: 只读文件
+      web_hooks:
+        active_label: 启用
+        add: 添加 Web Hook
+        auth_hmac: HMAC-SHA256（X-Gitskiff-Signature 头）
+        auth_none: 无
+        auth_token: Token（X-Gitskiff-Token 头）
+        auth_type_label: 认证方式
+        categories:
+          ci: CI
+          note: 评论
+          pull_request: Pull Request
+          repo: 仓库
+          sprint: 迭代
+          ticket: 工单
+        delete_success: Web Hook 已删除。
+        description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
+        edit: 编辑 Web Hook
+        empty: 暂未配置 Web Hook。
+        events_hint: 选择触发该 Hook 的事件。
+        events_label: 触发事件
+        last_delivery: 最近投递
+        no_deliveries: 暂无投递记录。
+        save: 保存
+        save_success: Web Hook 已保存。
+        secret_label: 密钥
+        secret_placeholder: 留空则不签名
+        status_delivered: 成功
+        status_failed: 失败
+        status_pending: 等待中
+        test: 测试
+        test_success: 测试请求已入队。
+        title: Web Hooks
+        url_label: 回调地址
+        url_placeholder: https://example.com/hooks
     show:
       add_file: 添加文件
       back_to_root: 回到根目录
+      branch_switcher:
+        search_placeholder: 搜索分支/标签…
+        switch_branches_title: 切换分支
+        switch_title: 切换分支/标签
       branches: 分支
       clone: 克隆
-      compare: 对比
       commits: 提交
+      compare: 对比
       contributors: 贡献者
       create_readme: 新建一个
       go_to_file: 跳转到文件
@@ -1009,262 +1087,46 @@ zh-CN:
       releases: 发行版
       tags: 标签
       upload_file: 上传文件
-      branch_switcher:
-        switch_title: 切换分支/标签
-        switch_branches_title: 切换分支
-        search_placeholder: 搜索分支/标签…
-    settings:
-      nav:
-        basic: 基本设置
-        features: 功能开关
-        danger_zone: 危险操作
-        rules: 推送规则
-        branches: 保护分支
-        readonly_files: 只读文件
-        deploy_keys: 部署公钥
-        web_hooks: Web Hooks
-        group_security: 安全
-        group_code: 代码管理
-        group_integrations: 集成
-      basic:
-        title: 基本设置
-        name: 仓库名称
-        path: 路径
-        path_hint: 仓库路径即仓库访问 URL 地址，更改仓库路径将导致原克隆地址不可用。
-        description: 介绍
-        description_placeholder: 用简短的语言来描述一下吧
-        language: 语言
-        language_placeholder: 请选择语言
-        default_branch: 默认分支
-        visibility_public: 公开（所有人可见）
-        visibility_public_hint: 任何人均可查看该仓库。
-        visibility_private: 私有（仅自己可见）
-        visibility_private_hint: 仅作者自己可访问。
-        visibility_internal: 内部（仅团队成员可见）
-        visibility_internal_hint: 仅您的团队成员可查看该仓库。
-        save: 保存
-        save_success: 仓库设置已保存。
-      web_hooks:
-        title: Web Hooks
-        description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
-        add: 添加 Web Hook
-        edit: 编辑 Web Hook
-        empty: 暂未配置 Web Hook。
-        url_label: 回调地址
-        url_placeholder: "https://example.com/hooks"
-        secret_label: 密钥
-        secret_placeholder: 留空则不签名
-        auth_type_label: 认证方式
-        auth_none: 无
-        auth_token: Token（X-Gitskiff-Token 头）
-        auth_hmac: HMAC-SHA256（X-Gitskiff-Signature 头）
-        events_label: 触发事件
-        events_hint: 选择触发该 Hook 的事件。
-        active_label: 启用
-        save: 保存
-        save_success: Web Hook 已保存。
-        delete_success: Web Hook 已删除。
-        test: 测试
-        test_success: 测试请求已入队。
-        last_delivery: 最近投递
-        no_deliveries: 暂无投递记录。
-        status_delivered: 成功
-        status_failed: 失败
-        status_pending: 等待中
-        categories:
-          ticket: 工单
-          pull_request: Pull Request
-          repo: 仓库
-          note: 评论
-          sprint: 迭代
-          ci: CI
-      deploy_keys:
-        title: 部署密钥
-        description: 部署密钥是 SSH 密钥，无需用户账号即可授予对该仓库的只读（或读写）访问权限。
-        add: 添加部署密钥
-        title_label: 标题
-        title_placeholder: 例如：CI 服务器
-        key_label: 公钥
-        key_placeholder: "以 ssh-rsa、ssh-ed25519、ecdsa-sha2-nistp256 等开头"
-        enabled_label: 允许写入
-        empty: 暂未配置部署密钥。
-        fingerprint: 指纹
-        added_at: 添加时间
-        enabled: 可写
-        read_only: 只读
-        delete_confirm: 移除该部署密钥？
-        save_success: 部署密钥已添加。
-        delete_success: 部署密钥已移除。
-        toggle_success: 部署密钥已更新。
-        errors:
-          invalid_key: SSH 密钥格式无效。
-          duplicate: 该密钥已被添加。
-      push_rules:
-        title: 推送规则
-        description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。
-        save: 保存
-        save_success: 推送规则已保存。
-        commit_message_section: Commit Message
-        commit_message_toggle: 要求 Commit Message 符合正则表达式
-        commit_message_regex_label: 正则表达式
-        commit_message_regex_placeholder: "例如 ^(feat|fix|chore): .+"
-        email_section: 作者邮箱
-        email_suffix_toggle: 限制允许的作者邮箱后缀
-        email_suffix_label: 允许的后缀（分号分隔）
-        email_suffix_placeholder: "@company.com;@partner.com"
-        email_registered_toggle: 要求作者邮箱已在系统中注册
-        file_size_section: 文件大小
-        file_size_toggle: 拒绝包含超大文件的推送
-        file_size_label: 最大文件大小（MB）
-        own_commit_section: 提交归属
-        own_commit_toggle: 只允许用户推送自己的提交
-        manager_section: 管理员豁免
-        manager_toggle: 管理员豁免以上所有规则
-      readonly_files:
-        title: 只读文件
-        description: 将特定文件或目录标记为只读，推送时若修改这些路径将被拒绝。
-        add: 添加只读路径
-        branch_label: 分支
-        path_label: 路径
-        path_placeholder: "例如 src/config.rb 或 config/"
-        branch_placeholder: 选择分支
-        empty: 暂未配置任何只读路径。
-        delete_confirm: 移除该只读路径？
-        save_success: 只读路径已添加。
-        delete_success: 只读路径已移除。
-        note: 以 / 结尾的路径视为目录，该目录下所有文件均受保护。
-        errors:
-          branch_and_path_required: 分支和路径不能为空。
-          already_exists: 该路径已在此分支上被标记为只读。
-          not_found: 只读路径不存在。
-      features:
-        title: 功能开关
-        fork: Fork
-        fork_hint: 允许用户 Fork 该仓库。
-        issue: Issue（议题）
-        issue_hint: 启用该仓库的议题跟踪功能。
-        pull_requests: Pull Request
-        pull_requests_hint: 启用该仓库的 Pull Request 功能。
-        wiki: Wiki
-        wiki_hint: 启用该仓库的 Wiki 功能。
-        squash: Squash 合并
-        squash_hint: 允许合并 Pull Request 时将提交压缩为单个提交。
-        rebase: Rebase 合并
-        rebase_hint: 允许合并 Pull Request 时使用 Rebase 方式。
-        readonly: 只读文件
-        readonly_hint: 允许将仓库中的特定文件标记为只读，禁止修改。
-        web_edit: 在线编辑
-        web_edit_hint: 允许直接在浏览器中编辑文件。
-        pr_close_issue: PR 自动关闭 Issue
-        pr_close_issue_hint: Pull Request 合并后自动关闭关联的 Issue。
-        forbid_force_push: 禁止强制推送
-        forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
-        save: 保存
-        save_success: 功能设置已保存。
-      branch_protection:
-        title: 保护分支
-        create_title: 新建策略
-        edit_title: 编辑策略
-        new_policy: 新建策略
-        name: 策略名称
-        name_placeholder: 保护 main
-        state: 状态
-        mode: 模式
-        target: 匹配范围
-        target_type: 匹配类型
-        pattern: 匹配规则
-        pattern_placeholder: main、release/ 或 release/*
-        push: 推送
-        merge: 合并
-        approvals: 审核
-        push_permission: 推送权限
-        merge_permission: 合并权限
-        approval_strategy: 审核策略
-        required_approval_count: 所需审核人数
-        required_approval_score: 所需审核分数
-        require_pull_request: 合并前必须创建 Pull Request
-        require_status_checks: 要求状态检查通过
-        strict_status_checks: 要求分支保持最新
-        require_code_owner_review: 要求 Code Owner 审核
-        require_all_conversations_resolved: 要求所有讨论已解决
-        required_status_check_contexts: 必需状态检查
-        status_checks_placeholder: ci/build, ci/lint
-        exceptions: 例外
-        exclude_branches: 排除分支
-        readonly_branches: 只读分支
-        unprotected_branches: 不保护分支
-        branch_list_placeholder: 每行一个分支，或用逗号分隔
-        members: 成员
-        reviewer_members: 审核人
-        maintainer_members: 维护者
-        pusher_members: 可推送成员
-        merger_members: 可合并成员
-        bypasser_members: 可绕过成员
-        members_placeholder: username, another-user
-        save: 保存策略
-        cancel: 取消
-        edit: 编辑
-        delete: 删除
-        delete_confirm: 确定删除保护分支策略 "%{name}"？
-        save_success: 保护分支策略已保存。
-        delete_success: 保护分支策略已删除。
-        user_not_found: 未找到用户 "%{user}"。
-        empty_title: 暂无保护分支策略
-        empty_desc: 新建策略来保护重要分支。
-        states:
-          active: 启用
-          disabled: 停用
-        modes:
-          standard: 标准
-          review: 评审模式
-        target_types:
-          exact: 精确匹配
-          prefix: 前缀匹配
-          glob: Glob 匹配
-          default: 默认
-        push_permissions:
-          no_one: 无人
-          owner: 仓库所有者
-          team_maintainers: 团队维护者
-          team_developers: 团队开发者
-          selected_users: 指定用户
-        merge_permissions:
-          owner: 仓库所有者
-          team_maintainers: 团队维护者
-          team_developers: 团队开发者
-          selected_users: 指定用户
-        approval_strategies:
-          count: 人数
-          score: 分数
-      danger:
-        title: 危险操作
-        visibility_title: 修改仓库可见性
-        visibility_current_public: 该仓库当前为公开状态。
-        visibility_current_private: 该仓库当前为私有状态。
-        visibility_current_internal: 该仓库当前为内部状态。
-        visibility_btn: 修改可见性
-        visibility_modal_title: 修改仓库可见性
-        visibility_save: 保存
-        visibility_success: 仓库可见性已更新。
-        transfer_title: 转让仓库
-        transfer_desc: 将该仓库转让给其他用户或团队。
-        transfer_btn: 转让
-        archive_title: 归档该仓库
-        archive_desc: 将该仓库标记为归档，设为只读状态。
-        archive_btn: 归档该仓库
-        archive_success: 仓库已成功归档。
-        unarchive_title: 取消归档该仓库
-        unarchive_desc: 恢复该仓库的写入操作。
-        unarchive_btn: 取消归档
-        unarchive_success: 仓库已成功取消归档。
-        delete_repo: 删除该仓库
-        delete_warning: 删除仓库后将无法恢复，请谨慎操作。
-        delete_btn: 删除该仓库
-        delete_success: 仓库已成功删除。
-        name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
-        modal_title: 删除仓库
-        modal_desc_html: "此操作<strong>不可撤销</strong>。这将永久删除 <strong>%{path}</strong> 仓库及其 Wiki、工单、评论、包和所有相关数据。"
-        modal_confirm_label_html: "请输入 %{path} 以确认："
+    submodules:
+      default_commit_message: 更新子模块 %{submodule} 至 %{sha}
+      errors:
+        empty_repo: 仓库为空。
+        invalid_params: 子模块参数无效。
+    tags:
+      action_delete: 删除
+      action_download: 下载 ZIP
+      action_edit: 编辑描述
+      confirm_delete: 确定要删除标签 '%{name}' 吗？
+      confirm_delete_body: 确定要删除标签 %{name} 吗？此操作无法撤销。
+      confirm_delete_title: 删除标签
+      create_success: 标签 '%{name}' 创建成功。
+      delete_success: 标签 '%{name}' 删除成功。
+      edit_modal:
+        title: 编辑标签：%{name}
+      errors:
+        already_exists: 同名标签已存在。
+        create_failed: 创建标签失败。
+        invalid_name: 标签名称无效。
+        not_found: 标签不存在。
+        target_not_found: 起始点不存在。
+      form:
+        message: 描述
+        message_placeholder: 简单描述这个标签
+        name: 名称
+        name_placeholder: 例如：v1.2.3
+        submit: 新建
+        target: 起点
+        target_hint: 分支名、标签名或提交 SHA
+      modal:
+        title: 新建标签
+      new_tag: 新建标签
+      no_tags: 暂无标签
+      no_tags_desc: 标签用于标记仓库历史中的特定节点。
+      not_found: 标签不存在
+      search_placeholder: 请输入关键字
+      title: 标签
+      update_failed: 标签描述更新失败。
+      update_success: 标签 '%{name}' 描述已更新。
     time_ago:
       days_ago: "%{count} 天前"
       hours_ago: "%{count} 小时前"
@@ -1273,81 +1135,262 @@ zh-CN:
       months_ago: "%{count} 个月前"
       seconds_ago: "%{count} 秒前"
       years_ago: "%{count} 年前"
-  common:
-    all: 全部
-    created_by_me: 我创建的
-    assigned_to_me: 分配给我的
-    delete: 删除
-    cancel: 取消
-    confirm: 确定
+    transfer:
+      errors:
+        name_taken: 目标命名空间下已存在相同名称的仓库（不区分大小写）。
+        namespace_missing: 转让目标命名空间不存在。
+        path_taken: 目标命名空间下已存在相同路径的仓库（不区分大小写）。
+        personal_quota_exceeded: 目标用户的私有仓库成员配额已达上限。
+        quota_exceeded: 转让失败 — 目标命名空间的仓库数量已达上限 %{count} 个。
+        team_quota_exceeded: 目标团队的私有仓库总成员配额已达上限。
   shared:
-    user_dropdown:
-      search_placeholder: 搜索用户
-      loading: 正在加载用户...
-      no_results: 未找到用户。
-    namespace_sidebar:
-      team:
-        overview: 概览
-        repos: 仓库
-        tickets: 工单
-        knowledge_base: 知识库
-        sprints: 迭代
-        members: 成员
-        settings: 团队设置
-      user:
-        notifications: 通知
-        teams: 团队
-        repos: 仓库
-        pull_requests: 合并请求
-        tickets: 工单
-        settings: 账户设置
     back: 返回
-    confirm: 确认
     cancel: 取消
-    create: 创建
-    retry: 重试
-    uploader:
-      hint: 将文件拖放到此处或点击上传
-    save: 保存
-    copy: 复制
+    confirm: 确认
     copied: 已复制
+    copy: 复制
+    create: 创建
+    date_range:
+      all_time: 全部时间
+      apply: 应用
+      clear: 清除
+      from: 开始日期
+      label: 日期范围
+      to: 结束日期
     empty_state:
       default_title: 暂无数据
     load_failed: 加载失败，请刷新重试
     loading: 加载中…
+    namespace_sidebar:
+      team:
+        knowledge_base: 知识库
+        members: 成员
+        overview: 概览
+        repos: 仓库
+        settings: 团队设置
+        sprints: 迭代
+        tickets: 工单
+      user:
+        notifications: 通知
+        pull_requests: 合并请求
+        repos: 仓库
+        settings: 账户设置
+        teams: 团队
+        tickets: 工单
     no_results: 没有结果
     pagination:
       aria_label: 分页
       next: 下一页
       previous: 上一页
-    date_range:
-      all_time: 全部时间
-      label: 日期范围
-      from: 开始日期
-      to: 结束日期
-      apply: 应用
-      clear: 清除
+    retry: 重试
+    save: 保存
+    uploader:
+      hint: 将文件拖放到此处或点击上传
+    user_dropdown:
+      loading: 正在加载用户...
+      no_results: 未找到用户。
+      search_placeholder: 搜索用户
+  teams:
+    dashboard:
+      mid_bar:
+        knowledge_base_hint: 打开团队共享文档和知识沉淀。
+        members_hint: 管理团队成员和角色。
+        overview_hint: 查看团队动态和模块概览。
+        repos_hint: 浏览该团队拥有的仓库。
+        sprints_hint: 查看团队迭代计划。
+        tickets_hint: 跟进该团队下的工单。
+      modules:
+        knowledge_base: Knowledge Base
+        members: 成员
+        repos: 仓库
+        sprints: Sprints
+        tickets: Tickets
+      new_repo: 新建仓库
+      open_kb: 知识库
+      title: Dashboard
+      total: 共 %{count} 个
+    dropdown:
+      errors:
+        invalid_type: 无效的搜索类型，支持 user、repo、group。
+    mid_bar:
+      knowledge_base:
+        all: 全部文档
+        desc: 集中沉淀团队文档、决策记录和协作规范。
+        my_drafts: 我的草稿
+        recently_updated: 最近更新
+        title: Knowledge Base
+      members:
+        all: 全部成员
+        empty: 暂无成员。
+        inactive: 已停用
+        pending: 待审邀请
+        roles: 角色管理
+        title: 成员
+      repos:
+        active: 活跃
+        all: 全部
+        archived: 已归档
+        empty: 暂无仓库。
+        name: 仓库
+        title: 仓库
+        updated: 更新时间
+        visibility: 可见性
+      settings:
+        danger_zone: 危险操作
+        general: 基本设置
+        initial_branch: Initial branch
+        integrations: 集成
+        roles: 角色权限
+        select_section: 从左侧选择一个设置项开始。
+        ticket_categories: 分类配置
+        ticket_priorities: 优先级配置
+        ticket_states: 状态配置
+      sprints:
+        active: 当前迭代
+        backlog: 待办事项
+        completed: 已完成
+        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
+        title: Sprints
+      tabs:
+        knowledge_base: Knowledge Base
+        members: 成员
+        overview: 概览
+        repos: 仓库
+        sprints: Sprints
+        tickets: Tickets
+      tickets:
+        all: 全部
+        assigned: 指派给我
+        assignee: 负责人
+        created: 我创建的
+        empty: 暂无 Tickets。
+        ident: ID
+        my_tickets: 我的工单
+        open: "%{count} 个打开"
+        progressing: "%{count} 个进行中"
+        state: 状态
+        subject: 标题
+        title: Tickets
+    new:
+      created: 团队已创建。
+      description: 简介
+      description_count: "%{count} / 350 字符"
+      description_placeholder: 简短描述（可选）
+      name_hint: 这是团队在 Gitskiff 上显示的名称。
+      name_label: 团队名称
+      name_placeholder: 例如 OpenAI
+      owner: 所有者
+      owner_hint: 选择这个团队的所有者和管理员。
+      path_hint: 只能包含字母、数字、下划线和连字符。
+      path_label: 团队命名空间
+      path_placeholder: 例如 openai
+      required_hint_html: 标有星号（<span class="text-red-500">*</span>）的字段为必填项。
+      section_configuration: 配置
+      section_general: 基本信息
+      submit: 创建团队
+      subtitle: 团队用于组织仓库、成员、权限和协作。
+      title: 新建团队
+    settings:
+      avatar_failed: 头像上传失败。
+      avatar_updated: 头像已更新。
+      change_path: 修改团队命名空间
+      change_path_btn: 修改命名空间
+      change_path_hint: 修改团队命名空间可能会带来意外的副作用。
+      description: 简介
+      description_hint: 一句话介绍这个团队。
+      name: 名称
+      name_hint: 团队在 Gitskiff 上的显示名称。
+      new_path: 新命名空间
+      path_updated: 团队命名空间已更新。
+      profile_details: 团队信息
+      save: 保存
+      ticket_priority:
+        add_priority: 添加优先级
+        at_least_one: 至少添加一个自定义优先级。
+        color: 颜色
+        color_invalid: 优先级颜色必须是十六进制颜色，例如
+        custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
+        custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
+        custom_title: 自定义优先级
+        invalid_preset: 无效的优先级预设。
+        name_required: 优先级名称不能为空。
+        new_custom_priorities: 自定义
+        presets_hint: 系统预设为共享配置，不可直接编辑。
+        presets_title: 优先级预设
+        priority_name: 名称
+        priority_name_placeholder: 例如 严重
+        remove_priority: 删除优先级
+        save: 保存优先级
+        save_custom_priorities: 保存自定义优先级
+        save_failed: 工单优先级保存失败。
+        subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
+        title: 工单优先级
+        updated: 工单优先级已更新。
+      title: 团队设置
+      updated: 团队信息已更新。
+  ticket_categories:
+    bug: 缺陷
+    chore: 杂项
+    feature: 需求
+    question: 问题
+    repo_issue: 议题
+    task: 任务
+  ticket_priorities:
+    critical: 严重
+    high: 高
+    low: 低
+    major: 高
+    medium: 中
+    minor: 低
+    none: 无
+    p0: P0
+    p1: P1
+    p2: P2
+    p3: P3
+    trivial: 极低
+    urgent: 紧急
+  ticket_priority_presets:
+    custom: 自定义
+    p_level: P 级别
+    severity: 严重程度
+    urgency: 紧急程度
+  ticket_state_presets:
+    custom: 自定义
+    kanban: 看板
+    linear: 线性
+    scrum: Scrum
+  ticket_states:
+    backlog: 待排期
+    canceled: 已取消
+    done: 已完成
+    in_progress: 进行中
+    in_review: 审核中
+    in_sprint: 冲刺中
+    todo: 待处理
+  time:
+    formats:
+      short: "%-m月%-d日 %H:%M"
   users:
     mid_bar:
-      teams:
-        all: 全部团队
-        owner: 我创建的
-        member: 我加入的
+      pull_requests:
+        assigned: 指派给我的
+        created: 我创建的
+        open: 开放中
+        reviewed: 我审查的
       repos:
         all: 全部
-        owner: 我创建的
         member: 我参与的
+        owner: 我创建的
         starred: 已收藏
-      pull_requests:
-        open: 开放中
-        created: 我创建的
-        assigned: 指派给我的
-        reviewed: 我审查的
+      teams:
+        all: 全部团队
+        member: 我加入的
+        owner: 我创建的
       tickets:
-        open: 开放中
         assigned: 指派给我的
-        created: 我创建的
         closed: 已关闭
+        created: 我创建的
+        open: 开放中
     profile:
       activity: 动态
       contribution_less: 少
@@ -1363,114 +1406,75 @@ zh-CN:
       no_contributions: 暂无贡献记录
       settings: 个人设置
       teams: 组织
-  ticket_priority_presets:
-    severity: "严重程度"
-    p_level: "P 级别"
-    urgency: "紧急程度"
-    custom: "自定义"
-  ticket_priorities:
-    none: "无"
-    trivial: "极低"
-    minor: "低"
-    major: "高"
-    critical: "严重"
-    p0: "P0"
-    p1: "P1"
-    p2: "P2"
-    p3: "P3"
-    low: "低"
-    medium: "中"
-    high: "高"
-    urgent: "紧急"
-  ticket_state_presets:
-    kanban: "看板"
-    scrum: "Scrum"
-    linear: "线性"
-    custom: "自定义"
-  ticket_categories:
-    task:     "任务"
-    bug:      "缺陷"
-    feature:  "需求"
-    question: "问题"
-    chore:      "杂项"
-    repo_issue: "议题"
-  ticket_states:
-    todo: "待处理"
-    in_progress: "进行中"
-    done: "已完成"
-    canceled: "已取消"
-    backlog: "待排期"
-    in_sprint: "冲刺中"
-    in_review: "审核中"
-  fields:
-    deadline: "截止日期"
-    started_at: "开始时间"
-    finished_at: "完成时间"
-    plan_started_at: "计划开始"
-    effort_point: "故事点数"
-    weights: "权重"
-    branch: "关联分支"
-    sprint: "迭代"
-    version: "版本"
-    top_level: "置顶"
-    environment: "复现环境"
-    steps_to_repro: "复现步骤"
-  activerecord:
-    attributes:
-      rule:
-        event_kind:
-          created_ticket: "Ticket 被创建"
-          created_ticket_comment: "Ticket 评论被添加"
-          updated_ticket_field: "Ticket 字段被更新"
-          moved_to_kanban_column: "Ticket 被移入看板列"
-  event_bus:
-    presentation:
-      field:
-        state:    "状态"
-        actor:    "操作者"
-        time:     "时间"
-        assignee: "负责人"
-      ticket:
-        created:            "%{actor} 新建了 %{type} #%{ident}：%{title}"
-        assigned:           "%{actor} 将 %{type} #%{ident} 分配给你"
-        state_changed:      "%{type} #%{ident} 状态变更为 %{state}"
-        collaborator_added: "%{actor} 邀请你协作 %{type} #%{ident}"
-      note:
-        created:    "%{actor} 在 %{ref} 发表了评论"
-        comment_by: "%{actor} 写道："
-      pull_request:
-        created:          "%{actor} 新建了 PR !%{iid}：%{title}"
-        merged:           "%{actor} 合并了 PR !%{iid}"
-        closed:           "%{actor} 关闭了 PR !%{iid}"
-        reopened:         "%{actor} 重新开启了 PR !%{iid}"
-        review_requested: "%{actor} 请求你审查 PR !%{iid}"
-      pr:
-        branch: "分支"
-      team:
-        label:               "团队"
-        member:              "成员"
-        member_added:        "%{actor} 将 %{member} 加入了 %{team}"
-        member_removed:      "%{member} 已从 %{team} 移除"
-        member_changed:      "%{member} 在 %{team} 的成员信息已更新"
-        member_role_changed: "%{member} 在 %{team} 的角色已变更"
-      system:
-        ssh_key_added:               "新增 SSH Key：%{title}"
-        notice:                      "系统通知"
-        namespace_path_changed:      "命名空间路径已变更"
-        team_destroyed:              "团队 %{team} 已删除"
-        team_created:                "团队 %{team} 已创建"
-        email_binding:               "邮箱绑定成功"
-        access_token_created:        "新建了访问令牌"
-        access_token_regenerated:    "访问令牌已重新生成"
-        access_token_scopes_changed: "访问令牌权限已变更"
-        user_password_reset:         "你的密码已重置"
-        repo_moved:                  "仓库已迁移"
-    email:
-      view_detail: "查看详情"
-      footer_html: "来自 %{site} · <a href='%{settings_url}'>通知设置</a>"
-  kanban:
-    default_columns:
-      todo: "待处理"
-      doing: "进行中"
-      done: "已完成"
-      footer_text: "来自 %{site}"
+  wikis:
+    create_success: 页面创建成功。
+    delete_success: 页面删除成功。
+    edit:
+      title: 编辑 "%{page}"
+    editor:
+      bold: 加粗
+      code: 代码
+      heading: 一级标题
+      hr: 分割线
+      image: 图片
+      italic: 斜体
+      link: 链接
+      ordered_list: 有序列表
+      quote: 引用
+      strikethrough: 删除线
+      tab_preview: 预览
+      tab_write: 编辑
+      task_list: 任务列表
+      unordered_list: 无序列表
+    errors:
+      init_failed: Wiki 初始化失败，请重试。
+      no_permission: 您没有权限编辑此 Wiki。
+      not_initialized: Wiki 尚未初始化。
+    form:
+      commit_message: 提交说明
+      commit_message_placeholder: 描述本次修改内容（可选）
+      content: 内容
+      page_title: 页面标题
+      page_title_placeholder: 请输入页面标题
+      save_page: 保存页面
+    history:
+      back_to_history: 返回历史记录
+      back_to_page: 返回页面
+      committed_at: "%{time}"
+      heading: "%{page} 的历史记录"
+      latest: 最新
+      no_message: "（无提交说明）"
+      no_revisions: 暂无历史记录。
+      page_info: 第 %{current} / %{total} 页
+      title: 历史记录
+      version_not_found: 未找到该版本。
+    init_success: Wiki 初始化成功。
+    new_page:
+      title: 新建页面
+    page:
+      by: 由
+      confirm_delete: 确认删除此页面？
+      delete_title: 删除页面
+      edit: 编辑
+      edited_this_page: 编辑了此页面
+      last_edited: 最后编辑于
+      on_date: 于 %{date}
+      revisions:
+        one: "%{count} 个版本"
+        other: "%{count} 个版本"
+    show:
+      create_first_page: 创建第一个页面
+      create_new_wiki: 新建 Wiki 页面
+      new_page: 新建页面
+      no_pages: 暂无页面。
+      pages_title: 页面列表
+      welcome_desc: Wiki 是仓库中记录项目路线图、当前状态和技术文档的地方，大家可以协作共建。
+      welcome_title: 欢迎来到 %{repo} 的 Wiki！
+    sidebar:
+      content_matches: 内容匹配
+      find_page: 搜索页面…
+      new_page: 新建页面
+      no_pages: 暂无页面。
+      no_results: 未找到匹配页面。
+      pages: 页面
+    update_success: 页面更新成功。

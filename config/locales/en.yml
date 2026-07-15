@@ -1,23 +1,52 @@
 ---
 en:
+  activerecord:
+    attributes:
+      rule:
+        event_kind:
+          created_ticket: Ticket Created
+          created_ticket_comment: Ticket Comment Added
+          moved_to_kanban_column: Ticket Moved to Kanban Column
+          updated_ticket_field: Ticket Field Updated
   admin:
-    title: Admin
     home:
-      title: Admin Dashboard
-      subtitle: Manage infrastructure and background services.
-      sidekiq_desc: Monitor background job queues and workers.
       minio_desc: Browse and manage object storage buckets.
-    sidebar:
-      infrastructure: Infrastructure
+      sidekiq_desc: Monitor background job queues and workers.
+      subtitle: Manage infrastructure and background services.
+      title: Admin Dashboard
     minio:
       login_failed: Failed to connect to MinIO Console
+    sidebar:
+      infrastructure: Infrastructure
+    title: Admin
+  auth:
+    email_verify:
+      already_registered: Email has already been registered
+      already_taken_html: The email already exists. Please try a different email or
+        <a href='%{url}'>attempt to login</a>.
+      blank: Cannot be empty
+      invalid_format: Invalid email format
+      new_email_blank: New email cannot be empty
+      not_found: Email does not exist
+      same_as_old: Emails cannot be the same
+    rsa:
+      decrypt_failed: RSA private key decryption failed
+      encrypt_failed: RSA public key encryption failed
+      key_generation_failed: RSA key generation failed
+      missing_app_key: App key is required
+      no_permission: App has no permission
+      signature_mismatch: Request signature verification failed
+  common:
+    all: All
+    assigned_to_me: Assigned to me
+    cancel: Cancel
+    confirm: OK
+    created_by_me: Created by me
+    delete: Delete
   date:
     formats:
       long: "%B %-d, %Y"
       short: "%b %-d"
-  time:
-    formats:
-      short: "%b %-d, %H:%M"
   devise:
     passwords:
       edit:
@@ -81,111 +110,69 @@ en:
       title: Internal Server Error
     back_to_home: Back to home
     forbidden: You do not have permission to access this resource.
-    not_found: The requested resource was not found.
-    invalid_permission: "Invalid permission check: %{user} action '%{action}' on %{subject}"
     go_to_login: Go to login
-  auth:
-    email_verify:
-      blank: Cannot be empty
-      new_email_blank: New email cannot be empty
-      invalid_format: Invalid email format
-      same_as_old: Emails cannot be the same
-      not_found: Email does not exist
-      already_registered: Email has already been registered
-      already_taken_html: The email already exists. Please try a different email or <a href='%{url}'>attempt to login</a>.
-    rsa:
-      missing_app_key: App key is required
-      no_permission: App has no permission
-      signature_mismatch: Request signature verification failed
-      key_generation_failed: RSA key generation failed
-      encrypt_failed: RSA public key encryption failed
-      decrypt_failed: RSA private key decryption failed
-  wikis:
-    init_success: Wiki initialized successfully.
-    create_success: Page created successfully.
-    update_success: Page updated successfully.
-    delete_success: Page deleted successfully.
-    errors:
-      no_permission: You do not have permission to edit this wiki.
-      init_failed: Wiki initialization failed, please try again.
-      not_initialized: Wiki has not been initialized yet.
-    show:
-      welcome_title: Welcome to the %{repo} wiki!
-      welcome_desc: Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.
-      create_first_page: Create the first page
-      create_new_wiki: Create a new wiki
-      pages_title: Pages
-      new_page: New page
-      no_pages: No pages yet.
-    page:
-      edit: Edit
-      last_edited: Last edited
-      by: by
-      edited_this_page: edited this page
-      on_date: "on %{date}"
-      revisions:
-        one: "%{count} version"
-        other: "%{count} versions"
-      delete_title: Delete page
-      confirm_delete: Are you sure you want to delete this page?
-    history:
-      title: History
-      heading: "History for %{page}"
-      back_to_page: Back to page
-      no_revisions: No revision history found.
-      no_message: "(no commit message)"
-      committed_at: "at %{time}"
-      latest: latest
-      page_info: "Page %{current} of %{total}"
-      back_to_history: Back to history
-      version_not_found: Version not found.
-    new_page:
-      title: New page
-    edit:
-      title: Editing "%{page}"
-    form:
-      page_title: Page title
-      page_title_placeholder: Enter page title
-      content: Content
-      commit_message: Commit message
-      commit_message_placeholder: Describe your changes (optional)
-      save_page: Save page
-    editor:
-      tab_write: Write
-      tab_preview: Preview
-      bold: Bold
-      italic: Italic
-      strikethrough: Strikethrough
-      heading: Heading 1
-      quote: Quote
-      code: Code
-      hr: Horizontal rule
-      unordered_list: Unordered list
-      ordered_list: Ordered list
-      task_list: Task list
-      link: Link
-      image: Image
-    sidebar:
-      new_page: New page
-      pages: Pages
-      no_pages: No pages yet.
-      find_page: Find a page…
-      no_results: No pages found.
-      content_matches: Content matches
+    invalid_permission: 'Invalid permission check: %{user} action ''%{action}'' on
+      %{subject}'
+    not_found: The requested resource was not found.
+  event_bus:
+    email:
+      footer_html: Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>
+      view_detail: View Details
+    presentation:
+      field:
+        actor: By
+        assignee: Assignee
+        state: Status
+        time: At
+      note:
+        comment_by: "%{actor} wrote:"
+        created: "%{actor} commented on %{ref}"
+      pr:
+        branch: Branch
+      pull_request:
+        closed: "%{actor} closed PR !%{iid}"
+        created: "%{actor} opened PR !%{iid}: %{title}"
+        merged: "%{actor} merged PR !%{iid}"
+        reopened: "%{actor} reopened PR !%{iid}"
+        review_requested: "%{actor} requested your review on PR !%{iid}"
+      system:
+        access_token_created: New access token created
+        access_token_regenerated: Access token regenerated
+        access_token_scopes_changed: Access token permissions changed
+        email_binding: Email address verified
+        namespace_path_changed: Namespace path changed
+        notice: System Notice
+        repo_moved: Repository was moved
+        ssh_key_added: 'New SSH key added: %{title}'
+        team_created: Team %{team} was created
+        team_destroyed: Team %{team} was deleted
+        user_password_reset: Your password has been reset
+      team:
+        label: Team
+        member: Member
+        member_added: "%{actor} added %{member} to %{team}"
+        member_changed: "%{member}'s membership in %{team} was updated"
+        member_removed: "%{member} was removed from %{team}"
+        member_role_changed: "%{member}'s role in %{team} was changed"
+      ticket:
+        assigned: "%{actor} assigned %{type} #%{ident} to you"
+        collaborator_added: "%{actor} invited you to collaborate on %{type} #%{ident}"
+        created: "%{actor} created %{type} #%{ident}: %{title}"
+        state_changed: "%{type} #%{ident} status changed to %{state}"
+  fields:
+    branch: Branch
+    deadline: Due Date
+    effort_point: Story Points
+    environment: Environment
+    finished_at: Finish Date
+    plan_started_at: Planned Start
+    sprint: Sprint
+    started_at: Start Date
+    steps_to_repro: Steps to Reproduce
+    top_level: Pinned
+    version: Version
+    weights: Weight
   home:
-    repos_list:
-      find_placeholder: Find a repository...
-      new: New
-      empty: No repositories found.
-      updated: "Updated"
-      type:
-        all: All
-        public: Public
-        private: Private
-        internal: Internal
-      sort:
-        updated: Last updated
-        name: Name
     dashboard:
       feed:
         action_verb:
@@ -237,55 +224,74 @@ en:
           just_now: just now
           minutes_ago: "%{n} minutes ago"
         title: Activity
-      opened_by: "opened by %{author}"
+      mid_bar:
+        notifications_hint: Review updates that need your attention.
+        personal: Personal
+        pull_requests_hint: Review pull requests related to you.
+        repos_hint: Browse repositories you can access.
+        teams_hint: Browse teams you belong to.
+        tickets_hint: Track tickets related to you.
       no_teams: You haven't joined any teams yet
-      pr:
-        open: "Open (%{count})"
-        merged: "Merged (%{count})"
-        closed: "Closed (%{count})"
-      tickets:
-        open: "Open (%{count})"
-        closed: "Closed (%{count})"
       notifications:
         pending: Notifications are being built.
-      mid_bar:
-        personal: Personal
-        notifications_hint: Review updates that need your attention.
-        teams_hint: Browse teams you belong to.
-        repos_hint: Browse repositories you can access.
-        pull_requests_hint: Review pull requests related to you.
-        tickets_hint: Track tickets related to you.
+      opened_by: opened by %{author}
+      pr:
+        closed: Closed (%{count})
+        merged: Merged (%{count})
+        open: Open (%{count})
       sidebar:
         load_error: Failed to load, please refresh
-        notifications: Notifications
         no_pull_requests: No pull requests
         no_tickets: No tickets
+        notifications: Notifications
         pull_requests: Pull Requests
         repos: Repositories
         teams: Teams
         tickets: Tickets
         view_all: View all
+      tickets:
+        closed: Closed (%{count})
+        open: Open (%{count})
       title: Dashboard
+    repos_list:
+      empty: No repositories found.
+      find_placeholder: Find a repository...
+      new: New
+      sort:
+        name: Name
+        updated: Last updated
+      type:
+        all: All
+        internal: Internal
+        private: Private
+        public: Public
+      updated: Updated
+  kanban:
+    default_columns:
+      doing: Ongoing
+      done: Done
+      footer_text: Sent by %{site}
+      todo: Todo
   layouts:
     header:
-      loading: Loading…
+      create_menu:
+        new_issue: New issue
+        new_repository: New repository
+        new_team: New team
+        new_ticket: New ticket
+      create_new: Create new...
       language: Language
+      loading: Loading…
       profile: Profile
       settings: Settings
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
       user_home: Personal space
-      create_new: Create new...
-      create_menu:
-        new_repository: New repository
-        new_team: New team
-        new_issue: New issue
-        new_ticket: New ticket
       visibility:
-        public: Public
-        private: Private
         internal: Internal
+        private: Private
+        public: Public
   profiles:
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.
@@ -294,21 +300,22 @@ en:
       avatar_too_large: Image must be under 5MB.
       avatar_updated: Profile picture updated.
       avatar_upload_failed: Upload failed, please try again.
+      change_username: Change username
       edit: Edit
       email_settings: email settings
-      name: Name
-      name_hint: Your name may appear around Gitskiff where you contribute or are mentioned.
       motto: Motto
       motto_hint: One sentence to introduce yourself.
-      change_username: Change username
+      name: Name
+      name_hint: Your name may appear around Gitskiff where you contribute or are
+        mentioned.
       new_username: New username
-      profile_updated: Profile updated successfully.
-      username_updated: Username updated successfully.
       profile_picture: Profile picture
+      profile_updated: Profile updated successfully.
       public_email: Public email
       save: Save
       select_email: Select a verified email to display
       title: Public profile
+      username_updated: Username updated successfully.
     sshkeys:
       add_key: Add key
       added: SSH key was successfully added.
@@ -347,151 +354,15 @@ en:
       new_key: New SSH key
       no_keys: No SSH keys have been added yet.
       not_found: Key not found.
-      page_subtitle: Manage public keys used to access repositories and verify signed commits.
+      page_subtitle: Manage public keys used to access repositories and verify signed
+        commits.
       page_title: SSH and GPG keys
       read_write: Read/write
       ssh_tab: SSH keys
-      subtitle: This is a list of SSH keys associated with your account. Remove any keys that you do not recognize.
+      subtitle: This is a list of SSH keys associated with your account. Remove any
+        keys that you do not recognize.
       tabs_label: Key types
       title: SSH keys
-  teams:
-    new:
-      title: Create a new team
-      subtitle: Teams help you organize repositories, members, permissions, and collaboration.
-      required_hint_html: 'Required fields are marked with an asterisk (<span class="text-red-500">*</span>).'
-      section_general: General
-      section_configuration: Configuration
-      name_label: Team name
-      name_placeholder: e.g. OpenAI
-      name_hint: This is the display name shown across Gitskiff.
-      path_label: Team namespace
-      path_placeholder: e.g. openai
-      path_hint: Only letters, numbers, underscores, and hyphens.
-      description: Description
-      description_placeholder: Short description (optional)
-      description_count: "%{count} / 350 characters"
-      owner: Owner
-      owner_hint: Choose who owns and manages this team.
-      submit: Create team
-      created: Team created.
-    settings:
-      title: Team Settings
-      profile_details: Profile details
-      name: Name
-      name_hint: The team's display name across Gitskiff.
-      description: Description
-      description_hint: A short description of this team.
-      save: Save
-      updated: Team info updated.
-      change_path: Change team namespace
-      change_path_hint: Changing the team namespace may have unintended side effects.
-      new_path: New namespace
-      change_path_btn: Change namespace
-      path_updated: Team namespace updated.
-      avatar_updated: Avatar updated.
-      avatar_failed: Failed to upload avatar.
-      ticket_priority:
-        title: Ticket priorities
-        subtitle: Choose a system priority preset or define custom priorities for this team.
-        presets_title: Priority preset
-        presets_hint: Presets are shared system values and cannot be edited.
-        custom_card_hint: Define this team's own priority names and colors.
-        custom_title: Custom priorities
-        custom_hint: Add as many priority levels as this team needs. The order here is used from low to high.
-        new_custom_priorities: New custom priorities
-        add_priority: Add priority
-        remove_priority: Remove priority
-        priority_name: Name
-        priority_name_placeholder: e.g. Critical
-        color: Color
-        save: Save priorities
-        save_custom_priorities: Save custom priorities
-        updated: Ticket priorities updated.
-        save_failed: Failed to save ticket priorities.
-        invalid_preset: Invalid priority preset.
-        at_least_one: Add at least one custom priority.
-        name_required: Priority name cannot be blank.
-        color_invalid: Priority color must be a hex color, such as #8C92A4.
-    dashboard:
-      title: Dashboard
-      new_repo: New repository
-      open_kb: Knowledge base
-      total: "%{count} total"
-      modules:
-        knowledge_base: Knowledge Base
-        repos: Repositories
-        sprints: Sprints
-        tickets: Tickets
-        members: Members
-      mid_bar:
-        overview_hint: Review team activity and module summaries.
-        repos_hint: Browse repositories owned by this team.
-        tickets_hint: Track tickets owned by this team.
-        knowledge_base_hint: Open shared team documents and notes.
-        sprints_hint: Review team sprint planning.
-        members_hint: Manage team members and roles.
-    mid_bar:
-      repos:
-        all: All
-        active: Active
-        archived: Archived
-        title: Repositories
-        empty: No repositories yet.
-        name: Repository
-        visibility: Visibility
-        updated: Updated
-      tickets:
-        all: All
-        my_tickets: My Tickets
-        assigned: Assigned to Me
-        created: Created by Me
-        title: Tickets
-        open: "%{count} open"
-        progressing: "%{count} in progress"
-        empty: No tickets yet.
-        ident: ID
-        subject: Title
-        state: State
-        assignee: Assignee
-      knowledge_base:
-        all: All Documents
-        recently_updated: Recently Updated
-        my_drafts: My Drafts
-        title: Knowledge Base
-        desc: Keep team documents, decisions, and operating notes in one shared space.
-      sprints:
-        active: Active Sprint
-        backlog: Backlog
-        completed: Completed
-        title: Sprints
-        desc: Sprint planning is reserved here and will become available when the sprint module is enabled.
-      members:
-        all: All Members
-        roles: Roles
-        pending: Pending Invitations
-        title: Members
-        inactive: Inactive
-        empty: No members yet.
-      settings:
-        general: General
-        initial_branch: Initial branch
-        roles: Roles
-        ticket_priorities: Ticket Priorities
-        ticket_states: Ticket States
-        ticket_categories: Ticket Categories
-        integrations: Integrations
-        danger_zone: Danger Zone
-        select_section: Select a section from the left to get started.
-      tabs:
-        overview: Overview
-        repos: Repositories
-        tickets: Tickets
-        knowledge_base: Knowledge Base
-        sprints: Sprints
-        members: Members
-    dropdown:
-      errors:
-        invalid_type: Invalid search type. Supported types are user, repo, and group.
   reactions:
     errors:
       operation_failed: Operation failed.
@@ -500,489 +371,247 @@ en:
       destroyed: Reaction removed.
   repos:
     archived_notice: This repository is archived and read-only.
-    feature_disabled:
-      pull_requests: Pull Requests are disabled for this repository.
-      wiki: Wiki is disabled for this repository.
-      issues: Issues are disabled for this repository.
-    transfer:
-      errors:
-        namespace_missing: Transfer target namespace does not exist.
-        path_taken: The target namespace already has a repository at this path (case-insensitive).
-        name_taken: The target namespace already has a repository with this name (case-insensitive).
-        quota_exceeded: "Transfer failed — the target namespace has reached its repository limit of %{count}."
-        personal_quota_exceeded: The target user's private repository member quota has been exceeded.
-        team_quota_exceeded: The target team's total private repository member quota has been exceeded.
-    files:
-      errors:
-        no_access: You do not have permission to access this repository.
-        empty_repo: Repository cannot be empty.
-        gc_in_progress: The repository is currently running GC, please try again later.
-        online_edit_disabled: Online editing has been disabled for this repository.
-        no_push_permission: You do not have permission to push to this branch.
-        same_branch: The target branch and starting branch cannot be the same.
-        branch_not_found: This branch does not exist.
-        file_not_found: This file does not exist.
-        empty_file_list: File list cannot be empty.
-        empty_commit_message: Commit message cannot be empty.
-        commit_failed: Failed to commit file changes.
-        update_failed: Update failed, please try again.
-        member_limit: Private repository member limit has been reached.
-        file_modified: "File has been modified by someone else: %{path}"
-        readonly_path: "Editing is not allowed for read-only path: %{path}"
-        invalid_action: "Unsupported file action: %{action}"
-        branch_name_conflicts_with_tag: "Branch name '%{branch}' conflicts with an existing tag."
-    filex:
-      errors:
-        empty_file_path: File path cannot be empty.
-        readonly_path: "Read-only path cannot be modified: %{path}"
-        stale_content: The file has been modified since you started editing. Please refresh and try again.
-        unsupported_action: "Unsupported action: %{action}"
-    submodules:
-      default_commit_message: "Update submodule %{submodule} with oid %{sha}"
-      errors:
-        empty_repo: Repository is empty.
-        invalid_params: Invalid submodule parameters.
-    errors:
-      namespace_not_found: Namespace not found or you do not have access.
-      no_create_permission: You do not have permission to create a repository in this namespace.
-      path_taken: Repository path already exists (case-insensitive).
-      name_taken: Repository name already exists (case-insensitive).
-    new:
-      title: Create a new repository
-      subtitle: "Repositories contain a project's files and version history."
-      required_hint_html: 'Required fields are marked with an asterisk (<span class="text-red-500">*</span>).'
-      section_general: General
-      section_configuration: Configuration
-      owner: Owner
-      name: Repository name *
-      name_label: Repository name
-      name_hint: Great repository names are short and memorable.
-      name_placeholder: e.g. my-project
-      path: Repository path
-      path_placeholder: e.g. my-project
-      path_hint: Only letters, numbers, underscores, hyphens and dots.
-      description: Description
-      description_placeholder: Short description (optional)
-      description_count: "%{count} / 350 characters"
-      visibility: Choose visibility *
-      visibility_label: Choose visibility
-      visibility_hint: Choose who can see and commit to this repository
-      public: Public
-      public_hint: Anyone can see this repository.
-      private: Private
-      private_hint: Only you and collaborators can access.
-      internal: Internal
-      internal_hint: Only members of your organization can see this repository.
-      add_readme: Add README
-      add_readme_hint: READMEs can be used as longer descriptions.
-      add_gitignore: Add .gitignore
-      add_gitignore_hint: ".gitignore tells git which files not to track."
-      gitignore_none: No .gitignore
-      path_available: This name is available.
-      path_taken: This name is already taken.
-      path_blank: Repository name is required.
-      namespace_not_found: Namespace not found.
-      submit: Create repository
-      cancel: Cancel
-    commits:
-      errors:
-        no_push_permission: You do not have permission to push to this branch.
-        not_on_branch: Files can only be created or updated on branches.
-        branch_already_exists: Branch "%{branch}" already exists. Switch to that branch to continue.
-        update_failed: Update failed. Please try again.
-        empty_commit: Generated commit is empty.
-        conflict: Conflicts exist and must be resolved before merging.
-      title: Commits
-      show:
-        browse_files: Browse files
-        verified: Verified
-        authored: authored
-        committed: committed
-        committed_on: committed on
-        parents: "%{count} parents"
-        parent: parent
-        commit: commit
-        files_changed:
-          one: "%{count} file changed"
-          other: "%{count} files changed"
-        additions: "+%{count}"
-        deletions: "-%{count}"
-        loading: Loading diff…
-        binary_file: Binary file not shown.
-        file_renamed: File renamed without changes.
-        layout: Layout
-        unified: Unified
-        split: Split
-        copied_sha: Copied
-        copy_sha: Copy SHA
-        collapse: Collapse
-        expand_file: Expand file
-        expand_all: Expand all lines
-        collapse_all: Collapse non-diff lines
-        collapse_sidebar: Collapse file tree
-        expand_sidebar: Expand file tree
-        copy_path: Copy file path
-        copied: Copied
-        added: added
-        deleted: deleted
-      switch_branch: Switch branches
-      find_branch: Find a branch…
-      all_users: All users
-      find_user: Find a user…
-      view_all_users: View commits for all users
-      commits_on: "Commits on %{date}"
-      unknown_date: Unknown date
-      committed_at: "committed at %{time}"
-      merge: Merge
-      copy_sha: Copy full SHA
-      no_commits: No commits found
-      no_commits_desc: Try adjusting your filters.
-      page_info: "Page %{current} of %{total}"
-    compare:
-      title: Compare branches / tags
-      header: Comparing changes
-      from_label: Base
-      to_label: Compare
-      swap: Swap base and compare
-      pick_base: Switch base ref
-      pick_compare: Switch compare ref
-      show_all_files: Show all files
-      no_changes: No changes found
-      no_changes_desc: There are no file differences between these two references.
-      identical: Refs are identical
-      identical_desc: "%{from} and %{to} point to the same commit — there is nothing to compare."
-      commits_heading:
-        one: "%{count} commit"
-        other: "%{count} commits"
-      files_changed:
-        one: "%{count} file changed"
-        other: "%{count} files changed"
-      additions: "+%{count}"
-      deletions: "-%{count}"
-      commits_label: commits
-      files_label: files
-      compare_hint: "These commits are only on the compare branch, not on the base branch."
-      new_pull_request: New pull request
-      fullscreen: Fullscreen
-      exit_fullscreen: Exit fullscreen
-    pull_requests:
-      errors:
-        target_repo_missing: Target repository does not exist.
-        source_repo_missing: Source repository does not exist.
-        target_repo_not_ready: Cannot create a Pull Request — the target repository is pending or closed.
-        target_repo_gc: The target repository is running GC, please try again later.
-        pr_disabled: Pull Request is not enabled for this repository.
-        no_write_permission: You do not have permission to create a Pull Request.
-        no_source_read_permission: You do not have permission to read the source repository.
-        target_repo_empty: Target repository is empty.
-        source_repo_empty: Source repository is empty.
-        branches_required: Please select both a source branch and a target branch.
-        same_branch: Source branch and target branch must be different.
-        target_branch_missing: "Target branch '%{branch}' does not exist."
-        source_branch_missing: "Source branch '%{branch}' does not exist."
-        target_branch_readonly: "Target branch '%{branch}' is read-only."
-        duplicate: "A Pull Request with the same branches already exists: %{url}"
-        not_closed: This pull request is not closed and cannot be reopened.
-        no_read_permission: You do not have read permission on this pull request.
-        no_push_permission: You do not have push permission on this repository.
-        reviewers_required: Reviewers must be selected for this pull request.
-        no_fork_relation: The source and target repositories have no fork relationship.
-        no_diff: "No differences between %{target} and %{source}."
-        too_many_blocks: "Pull Request dependencies cannot exceed %{max}."
-        cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
-        merge_draft: Cannot merge a draft Pull Request.
-        merge_no_permission: You do not have permission to merge this Pull Request.
-        merge_already_done: This Pull Request has already been merged or closed.
-        merge_not_mergeable: This Pull Request cannot be merged automatically.
-        merge_review_pending: This Pull Request has not passed the required reviews.
-        merge_test_pending: This Pull Request has not passed the required tests.
-        merge_check_failed: The check failed. Only administrators can skip the merge check.
-        merge_blocked_prs: There are unresolved Pull Request dependencies.
-        unresolved_conversations: All conversations must be resolved before merging.
-        merge_type_disabled: "Merge type '%{type}' is disabled. Available types: %{available}."
-        code_owner_checking: Cannot merge while a code owner review is in progress.
-        squash_conflict: Squash merge conflict. Please try the default merge method.
-        cherry_pick_timeout: CherryPick timed out. Please resolve it locally.
-        cherry_pick_no_target_branch: CherryPick target branch does not exist.
-        cherry_pick_conflict: CherryPick conflict. Please resolve it locally.
-        cherry_pick_no_target_repo: CherryPick target repository does not exist.
-        cherry_pick_empty_oids: CherryPick requires at least one commit to be selected.
-        cherry_pick_invalid_oids: The selected commit IDs are invalid or outside this Pull Request's range.
-        cherry_pick_merge_commit: "Commit %{id} is a merge commit and cannot be cherry-picked."
-        cherry_pick_all_empty: All selected commits already exist on the target branch.
-        cherry_pick_failed: "CherryPick failed: %{message}"
-      diffs:
-        overflow: "The number of changed files exceeds %{count}. Pull locally to view all changes."
-        nothing_to_merge: Nothing to merge.
-        check_locally: Please check this diff locally.
-        download_hint: You can download the diff file.
-      cherry_pick_comment: "CherryPick commits to branch [%{branch}](%{url})\n"
-      cherry_pick_strikethrough_note: Commits with strikethrough already exist on the target branch.
-      review:
-        no_permission: "%{action} failed — you do not have permission."
-        cannot_force_rejected: "%{action} failed — you have already rejected this PR."
-        accepted: "%{action} approved."
-        completed: "%{action} completed."
-        reject_failed: "%{action} failed: %{detail}"
-        neutral_failed: "%{action} failed: %{detail}"
-        accept_failed: "%{action} failed: %{detail}"
-        reset_permission: "Cannot reset %{action} — only the reviewer can reset their own result."
-        reset_success: "%{action} cancelled successfully."
-        reset_not_approved: "%{action} reset failed — the target is not in an approved state."
-      index:
-        title: Pull Requests
-        new_pull_request: New pull request
-        search_placeholder: Search pull requests
-        labels: Labels
-        open: Open
-        closed: Closed
-        merged: Merged
-        open_count: "%{count} Open"
-        closed_count: "%{count} Closed"
-        merged_count: "%{count} Merged"
-        empty: No pull requests found
-        filter:
-          author: Author
-          label: Label
-          assignee: Assignee
-          sort: Sort
-        sort:
-          newest: Newest
-          oldest: Oldest
-          recently_updated: Recently updated
-          least_recently_updated: Least recently updated
-        meta:
-          opened_by: "opened %{time} by %{user}"
-          by: by
-          draft: Draft
-          review_required: Review required
-          approved: Approved
-      new:
-        title: New pull request
-        subtitle: Choose branches to compare and open a pull request.
-        no_conflict: No conflict
-        source_branch: Source branch
-        target_branch: Target branch
-        title_label: Title
-        title_placeholder: Pull request title
-        description_label: Description
-        set_as_draft: Set as draft
-        prune_branch: Delete source branch after merge
-        close_related_ticket: Close related tickets after merge
-        submit: Create
-        cancel: Cancel
-        commits_count:
-          one: "%{count} commit"
-          other: "%{count} commits"
-        files_changed_count:
-          one: "%{count} file changed"
-          other: "%{count} files changed"
-        view_changes: View changes
-      create:
-        success: Pull request created successfully.
-    contributors:
-      title: "Contributors (%{count})"
-      commits_count: "Commits: %{count}"
-      no_contributors: No contributors found
-      no_contributors_desc: There are no commits on this branch yet.
-    tags:
-      errors:
-        invalid_name: Invalid tag name.
-        already_exists: A tag with this name already exists.
-        target_not_found: Starting point does not exist.
-        create_failed: Failed to create tag.
-        not_found: Tag does not exist.
-      title: Tags
-      new_tag: New tag
-      modal:
-        title: Create a tag
-      search_placeholder: Search tags…
-      no_tags: No tags found
-      no_tags_desc: Tags mark specific points in repository history.
-      action_download: Download zip
-      action_edit: Edit description
-      action_delete: Delete
-      not_found: Tag not found
-      update_success: "Tag '%{name}' description updated."
-      update_failed: Failed to update tag description.
-      edit_modal:
-        title: "Edit tag: %{name}"
-      confirm_delete: "Are you sure you want to delete tag '%{name}'?"
-      confirm_delete_title: Delete tag
-      confirm_delete_body: "Are you sure you want to delete tag %{name}? This action cannot be undone."
-      create_success: "Tag '%{name}' created successfully."
-      delete_success: "Tag '%{name}' deleted successfully."
-      form:
-        name: Name
-        name_placeholder: "e.g. v1.2.3"
-        message: Description
-        message_placeholder: Brief description of this tag
-        target: "Starting point"
-        target_hint: Branch name, tag name, or commit SHA
-        submit: Create
-    releases:
-      title: Releases
-      new_release: New release
-      create_success: "Release '%{name}' created successfully."
-      update_success: "Release '%{name}' updated successfully."
-      delete_success: "Release '%{name}' deleted successfully."
-      empty_state:
-        title: No releases yet
-        description: Releases are deployable software iterations you can package and make available for a wider audience to download and use.
-        cta: Create a new release
-      index:
-        latest_badge: Latest
-        pre_release_badge: Pre-release
-        assets: Assets
-        source_code: Source code
-        edit: Edit
-        delete: Delete
-        confirm_delete:
-          title: Delete release
-          message_html: "Are you sure you want to delete release <strong>%{name}</strong>? This action cannot be undone."
-          cancel: Cancel
-          confirm: Delete
-      form:
-        tag_label: Tag version
-        tag_placeholder: "e.g. v1.0.0"
-        tag_hint: Choose an existing tag or create a new one when publishing.
-        ref_label: "@ Target"
-        ref_placeholder: Select a branch or tag
-        title_label: Release title
-        title_placeholder: e.g. Initial release
-        description_label: Description
-        description_placeholder: Describe this release…
-        pre_release_label: This is a pre-release
-        pre_release_hint: Pre-releases are not considered production-ready.
-        attachments_label: Attach binaries
-        attachments_hint: Drop files here or click to upload
-        attachments_uploading: Uploading…
-        attachments_uploaded: "%{name} (%{size})"
-        attachments_remove: Remove
-        submit_create: Publish release
-        submit_update: Update release
-        cancel: Cancel
-        tips:
-          tagging_title: Tagging suggestions
-          tagging_body: "It's common practice to prefix version names with the letter v. Good tag names might be v1.0.0 or v2.3.4. If the tag isn't meant for production use, add a pre-release version after the version name, such as v0.2.0-alpha or v5.9-beta.3."
-          semver_title: Semantic versioning
-          semver_body: "A newly published release will automatically be labeled as the latest release for this repository. The latest release will be determined by the highest semantic version number."
-      show:
-        assets: Assets
-        source_code: Source code
-        zip: zip
-        tar_gz: tar.gz
-        downloads: downloads
-        edit: Edit release
-        delete: Delete release
-    branches:
-      title: Branches
-      new_branch: New branch
-      search_placeholder: Search branches…
-      copy_sha: Copy SHA
-      copied: Copied
-      default_badge: Default
-      create_success: "Branch '%{name}' created successfully."
-      errors:
-        name_too_long: Branch name cannot exceed 250 bytes in length.
-        name_invalid: Invalid branch name.
-        already_exists: Branch name already exists.
-        rule_violation: The branch name does not comply with the repository's branch naming rules.
-        ref_repo_not_found: Starting repository does not exist.
-        ref_not_found: Starting point does not exist.
-        deleted_not_found: Branch "%{name}" was not found in deleted branches or the commit has changed.
-        not_found: Branch does not exist.
-        cannot_delete_default: Cannot delete the default branch.
-        cannot_delete_protected: Cannot delete a protected branch.
-        cannot_delete_readonly: Cannot delete a read-only branch.
-        cannot_delete_protected_no_permission: You do not have permission to delete this protected branch.
-        cannot_rename_readonly: Cannot rename a read-only branch.
-        cannot_rename_protected: Cannot rename a protected branch.
-        invalid_type: Invalid branch protection type.
-        update_protection_failed: Failed to update branch protection status.
-        type_blocked_by_policy: This branch is covered by the protection policy "%{policy}". Remove or edit the policy first.
-        create_failed: Failed to create branch.
-        create_blocked_by_file: Cannot use "%{branch}" because "%{blocker}" already exists as a file.
-        create_blocked_by_dir: Cannot use "%{branch}" because "%{blocker}" already exists as a directory.
-        repo_empty: This repository is empty.
-        sync_failed: Failed to sync branches.
-        batch_already_running: A batch protection update is already in progress.
-      modal:
-        title: Create a branch
-        name_label: New branch name
-        name_placeholder: Branch name…
-        source_label: Source
-        source_search: Find a branch…
-        switch_branches: Select a source branch/tag
-        cancel: Cancel
-        submit: Create
-      no_branches: No branches found
-      no_branches_desc: Try adjusting your search.
-      delete_branch: Delete branch
-      delete_success: "Branch '%{name}' deleted successfully."
-      confirm_delete:
-        title: Delete branch
-        message_html: "Are you sure you want to delete branch <em><strong>%{name}</strong></em> ? This action cannot be undone."
-        cancel: Cancel
-        confirm: Delete
-      tabs:
-        overview: Overview
-        yours: Yours
-        active: Active
-        stale: Stale
-        all: All
-      table:
-        branch: Branch
-        updated: Updated
-        behind: Behind
-        ahead: Ahead
-        pull_request: Pull request
-      sections:
-        default: Default branch
-        active: Active branches
-        stale: Stale branches
     blob:
       binary_download: Download file
       binary_file: Binary file, cannot be previewed online
-      file_too_large: File too large (%{size}), cannot preview online
-      file_too_large_download: Download raw file
-      lfs_stored: This file is stored via Git LFS and cannot be previewed online
-      copied: Copied
-      copy_raw: Copy raw file
-      download_raw: Download raw file
-      edit_file: Edit this file
-      edit_not_supported: This file type cannot be edited online
-      editing_in: "in"
       cancel_changes: Cancel changes
       commit_changes: Commit changes...
       commit_message: Commit message
-      commit_message_placeholder: "Update %{file}"
       commit_message_hint: An optional description of the changes you made.
-      update_success: File updated successfully.
-      create_success: File created successfully.
-      filename_placeholder: Enter file name
-      filename_hint: "Tip: type / to create in a new folder"
+      commit_message_placeholder: Update %{file}
       commit_message_placeholder_new: Create new file
+      copied: Copied
+      copy_raw: Copy raw file
+      create_success: File created successfully.
+      download_raw: Download raw file
+      edit_file: Edit this file
+      edit_not_supported: This file type cannot be edited online
+      editing_in: in
+      file_too_large: File too large (%{size}), cannot preview online
+      file_too_large_download: Download raw file
+      filename_hint: 'Tip: type / to create in a new folder'
+      filename_placeholder: Enter file name
+      lfs_stored: This file is stored via Git LFS and cannot be previewed online
+      raw: Raw
       target_branch: Target branch
+      unsupported: Cannot preview this file type
+      update_success: File updated successfully.
+      upload_commit_message_default:
+        one: Upload 1 file
+        other: Upload %{count} files
+      upload_commit_message_placeholder: Upload files
+      upload_file_too_large: File %{name} exceeds size limit (max %{max})
       upload_hint: Drag files here or click to select
       upload_hint_sub: Multiple files supported
       upload_no_files: Please select at least one file
       upload_success:
         one: Successfully uploaded 1 file.
         other: Successfully uploaded %{count} files.
-      upload_commit_message_default:
-        one: Upload 1 file
-        other: Upload %{count} files
-      upload_commit_message_placeholder: Upload files
-      upload_file_too_large: "File %{name} exceeds size limit (max %{max})"
-      raw: Raw
       view_raw: View raw file
-      unsupported: Cannot preview this file type
+    branches:
+      confirm_delete:
+        cancel: Cancel
+        confirm: Delete
+        message_html: Are you sure you want to delete branch <em><strong>%{name}</strong></em>
+          ? This action cannot be undone.
+        title: Delete branch
+      copied: Copied
+      copy_sha: Copy SHA
+      create_success: Branch '%{name}' created successfully.
+      default_badge: Default
+      delete_branch: Delete branch
+      delete_success: Branch '%{name}' deleted successfully.
+      errors:
+        already_exists: Branch name already exists.
+        batch_already_running: A batch protection update is already in progress.
+        cannot_delete_default: Cannot delete the default branch.
+        cannot_delete_protected: Cannot delete a protected branch.
+        cannot_delete_protected_no_permission: You do not have permission to delete
+          this protected branch.
+        cannot_delete_readonly: Cannot delete a read-only branch.
+        cannot_rename_protected: Cannot rename a protected branch.
+        cannot_rename_readonly: Cannot rename a read-only branch.
+        create_blocked_by_dir: Cannot use "%{branch}" because "%{blocker}" already
+          exists as a directory.
+        create_blocked_by_file: Cannot use "%{branch}" because "%{blocker}" already
+          exists as a file.
+        create_failed: Failed to create branch.
+        deleted_not_found: Branch "%{name}" was not found in deleted branches or the
+          commit has changed.
+        invalid_type: Invalid branch protection type.
+        name_invalid: Invalid branch name.
+        name_too_long: Branch name cannot exceed 250 bytes in length.
+        not_found: Branch does not exist.
+        ref_not_found: Starting point does not exist.
+        ref_repo_not_found: Starting repository does not exist.
+        repo_empty: This repository is empty.
+        rule_violation: The branch name does not comply with the repository's branch
+          naming rules.
+        sync_failed: Failed to sync branches.
+        type_blocked_by_policy: This branch is covered by the protection policy "%{policy}".
+          Remove or edit the policy first.
+        update_protection_failed: Failed to update branch protection status.
+      modal:
+        cancel: Cancel
+        name_label: New branch name
+        name_placeholder: Branch name…
+        source_label: Source
+        source_search: Find a branch…
+        submit: Create
+        switch_branches: Select a source branch/tag
+        title: Create a branch
+      new_branch: New branch
+      no_branches: No branches found
+      no_branches_desc: Try adjusting your search.
+      search_placeholder: Search branches…
+      sections:
+        active: Active branches
+        default: Default branch
+        stale: Stale branches
+      table:
+        ahead: Ahead
+        behind: Behind
+        branch: Branch
+        pull_request: Pull request
+        updated: Updated
+      tabs:
+        active: Active
+        all: All
+        overview: Overview
+        stale: Stale
+        yours: Yours
+      title: Branches
+    commits:
+      all_users: All users
+      commits_on: Commits on %{date}
+      committed_at: committed at %{time}
+      copy_sha: Copy full SHA
+      errors:
+        branch_already_exists: Branch "%{branch}" already exists. Switch to that branch
+          to continue.
+        conflict: Conflicts exist and must be resolved before merging.
+        empty_commit: Generated commit is empty.
+        no_push_permission: You do not have permission to push to this branch.
+        not_on_branch: Files can only be created or updated on branches.
+        update_failed: Update failed. Please try again.
+      find_branch: Find a branch…
+      find_user: Find a user…
+      merge: Merge
+      no_commits: No commits found
+      no_commits_desc: Try adjusting your filters.
+      page_info: Page %{current} of %{total}
+      show:
+        added: added
+        additions: "+%{count}"
+        authored: authored
+        binary_file: Binary file not shown.
+        browse_files: Browse files
+        collapse: Collapse
+        collapse_all: Collapse non-diff lines
+        collapse_sidebar: Collapse file tree
+        commit: commit
+        committed: committed
+        committed_on: committed on
+        copied: Copied
+        copied_sha: Copied
+        copy_path: Copy file path
+        copy_sha: Copy SHA
+        deleted: deleted
+        deletions: "-%{count}"
+        expand_all: Expand all lines
+        expand_file: Expand file
+        expand_sidebar: Expand file tree
+        file_renamed: File renamed without changes.
+        files_changed:
+          one: "%{count} file changed"
+          other: "%{count} files changed"
+        layout: Layout
+        loading: Loading diff…
+        parent: parent
+        parents: "%{count} parents"
+        split: Split
+        unified: Unified
+        verified: Verified
+      switch_branch: Switch branches
+      title: Commits
+      unknown_date: Unknown date
+      view_all_users: View commits for all users
+    compare:
+      additions: "+%{count}"
+      commits_heading:
+        one: "%{count} commit"
+        other: "%{count} commits"
+      commits_label: commits
+      compare_hint: These commits are only on the compare branch, not on the base
+        branch.
+      deletions: "-%{count}"
+      exit_fullscreen: Exit fullscreen
+      files_changed:
+        one: "%{count} file changed"
+        other: "%{count} files changed"
+      files_label: files
+      from_label: Base
+      fullscreen: Fullscreen
+      header: Comparing changes
+      identical: Refs are identical
+      identical_desc: "%{from} and %{to} point to the same commit — there is nothing
+        to compare."
+      new_pull_request: New pull request
+      no_changes: No changes found
+      no_changes_desc: There are no file differences between these two references.
+      pick_base: Switch base ref
+      pick_compare: Switch compare ref
+      show_all_files: Show all files
+      swap: Swap base and compare
+      title: Compare branches / tags
+      to_label: Compare
+    contributors:
+      commits_count: 'Commits: %{count}'
+      no_contributors: No contributors found
+      no_contributors_desc: There are no commits on this branch yet.
+      title: Contributors (%{count})
     empty:
       subtitle: Initialize this repository via the command line
       title: This repository is empty
     error:
       back: Back to repository
+    errors:
+      name_taken: Repository name already exists (case-insensitive).
+      namespace_not_found: Namespace not found or you do not have access.
+      no_create_permission: You do not have permission to create a repository in this
+        namespace.
+      path_taken: Repository path already exists (case-insensitive).
+    feature_disabled:
+      issues: Issues are disabled for this repository.
+      pull_requests: Pull Requests are disabled for this repository.
+      wiki: Wiki is disabled for this repository.
+    files:
+      errors:
+        branch_name_conflicts_with_tag: Branch name '%{branch}' conflicts with an
+          existing tag.
+        branch_not_found: This branch does not exist.
+        commit_failed: Failed to commit file changes.
+        empty_commit_message: Commit message cannot be empty.
+        empty_file_list: File list cannot be empty.
+        empty_repo: Repository cannot be empty.
+        file_modified: 'File has been modified by someone else: %{path}'
+        file_not_found: This file does not exist.
+        gc_in_progress: The repository is currently running GC, please try again later.
+        invalid_action: 'Unsupported file action: %{action}'
+        member_limit: Private repository member limit has been reached.
+        no_access: You do not have permission to access this repository.
+        no_push_permission: You do not have permission to push to this branch.
+        online_edit_disabled: Online editing has been disabled for this repository.
+        readonly_path: 'Editing is not allowed for read-only path: %{path}'
+        same_branch: The target branch and starting branch cannot be the same.
+        update_failed: Update failed, please try again.
+    filex:
+      errors:
+        empty_file_path: File path cannot be empty.
+        readonly_path: 'Read-only path cannot be modified: %{path}'
+        stale_content: The file has been modified since you started editing. Please
+          refresh and try again.
+        unsupported_action: 'Unsupported action: %{action}'
     nav:
       aria_label: Repository navigation
       branches: Branches
@@ -993,13 +622,505 @@ en:
       settings: Settings
       tags: Tags
       wiki: Wiki
+    new:
+      add_gitignore: Add .gitignore
+      add_gitignore_hint: ".gitignore tells git which files not to track."
+      add_readme: Add README
+      add_readme_hint: READMEs can be used as longer descriptions.
+      cancel: Cancel
+      description: Description
+      description_count: "%{count} / 350 characters"
+      description_placeholder: Short description (optional)
+      gitignore_none: No .gitignore
+      internal: Internal
+      internal_hint: Only members of your organization can see this repository.
+      name: Repository name *
+      name_hint: Great repository names are short and memorable.
+      name_label: Repository name
+      name_placeholder: e.g. my-project
+      namespace_not_found: Namespace not found.
+      owner: Owner
+      path: Repository path
+      path_available: This name is available.
+      path_blank: Repository name is required.
+      path_hint: Only letters, numbers, underscores, hyphens and dots.
+      path_placeholder: e.g. my-project
+      path_taken: This name is already taken.
+      private: Private
+      private_hint: Only you and collaborators can access.
+      public: Public
+      public_hint: Anyone can see this repository.
+      required_hint_html: Required fields are marked with an asterisk (<span class="text-red-500">*</span>).
+      section_configuration: Configuration
+      section_general: General
+      submit: Create repository
+      subtitle: Repositories contain a project's files and version history.
+      title: Create a new repository
+      visibility: Choose visibility *
+      visibility_hint: Choose who can see and commit to this repository
+      visibility_label: Choose visibility
+    pull_requests:
+      cherry_pick_comment: 'CherryPick commits to branch [%{branch}](%{url})
+
+        '
+      cherry_pick_strikethrough_note: Commits with strikethrough already exist on
+        the target branch.
+      create:
+        success: Pull request created successfully.
+      diffs:
+        check_locally: Please check this diff locally.
+        download_hint: You can download the diff file.
+        nothing_to_merge: Nothing to merge.
+        overflow: The number of changed files exceeds %{count}. Pull locally to view
+          all changes.
+      errors:
+        branches_required: Please select both a source branch and a target branch.
+        cannot_cancel_code_owner: You cannot cancel a Code Owner review assignment.
+        cherry_pick_all_empty: All selected commits already exist on the target branch.
+        cherry_pick_conflict: CherryPick conflict. Please resolve it locally.
+        cherry_pick_empty_oids: CherryPick requires at least one commit to be selected.
+        cherry_pick_failed: 'CherryPick failed: %{message}'
+        cherry_pick_invalid_oids: The selected commit IDs are invalid or outside this
+          Pull Request's range.
+        cherry_pick_merge_commit: Commit %{id} is a merge commit and cannot be cherry-picked.
+        cherry_pick_no_target_branch: CherryPick target branch does not exist.
+        cherry_pick_no_target_repo: CherryPick target repository does not exist.
+        cherry_pick_timeout: CherryPick timed out. Please resolve it locally.
+        code_owner_checking: Cannot merge while a code owner review is in progress.
+        duplicate: 'A Pull Request with the same branches already exists: %{url}'
+        merge_already_done: This Pull Request has already been merged or closed.
+        merge_blocked_prs: There are unresolved Pull Request dependencies.
+        merge_check_failed: The check failed. Only administrators can skip the merge
+          check.
+        merge_draft: Cannot merge a draft Pull Request.
+        merge_no_permission: You do not have permission to merge this Pull Request.
+        merge_not_mergeable: This Pull Request cannot be merged automatically.
+        merge_review_pending: This Pull Request has not passed the required reviews.
+        merge_test_pending: This Pull Request has not passed the required tests.
+        merge_type_disabled: 'Merge type ''%{type}'' is disabled. Available types:
+          %{available}.'
+        no_diff: No differences between %{target} and %{source}.
+        no_fork_relation: The source and target repositories have no fork relationship.
+        no_push_permission: You do not have push permission on this repository.
+        no_read_permission: You do not have read permission on this pull request.
+        no_source_read_permission: You do not have permission to read the source repository.
+        no_write_permission: You do not have permission to create a Pull Request.
+        not_closed: This pull request is not closed and cannot be reopened.
+        pr_disabled: Pull Request is not enabled for this repository.
+        reviewers_required: Reviewers must be selected for this pull request.
+        same_branch: Source branch and target branch must be different.
+        source_branch_missing: Source branch '%{branch}' does not exist.
+        source_repo_empty: Source repository is empty.
+        source_repo_missing: Source repository does not exist.
+        squash_conflict: Squash merge conflict. Please try the default merge method.
+        target_branch_missing: Target branch '%{branch}' does not exist.
+        target_branch_readonly: Target branch '%{branch}' is read-only.
+        target_repo_empty: Target repository is empty.
+        target_repo_gc: The target repository is running GC, please try again later.
+        target_repo_missing: Target repository does not exist.
+        target_repo_not_ready: Cannot create a Pull Request — the target repository
+          is pending or closed.
+        too_many_blocks: Pull Request dependencies cannot exceed %{max}.
+        unresolved_conversations: All conversations must be resolved before merging.
+      index:
+        closed: Closed
+        closed_count: "%{count} Closed"
+        empty: No pull requests found
+        filter:
+          assignee: Assignee
+          author: Author
+          label: Label
+          sort: Sort
+        labels: Labels
+        merged: Merged
+        merged_count: "%{count} Merged"
+        meta:
+          approved: Approved
+          by: by
+          draft: Draft
+          opened_by: opened %{time} by %{user}
+          review_required: Review required
+        new_pull_request: New pull request
+        open: Open
+        open_count: "%{count} Open"
+        search_placeholder: Search pull requests
+        sort:
+          least_recently_updated: Least recently updated
+          newest: Newest
+          oldest: Oldest
+          recently_updated: Recently updated
+        title: Pull Requests
+      new:
+        cancel: Cancel
+        close_related_ticket: Close related tickets after merge
+        commits_count:
+          one: "%{count} commit"
+          other: "%{count} commits"
+        description_label: Description
+        files_changed_count:
+          one: "%{count} file changed"
+          other: "%{count} files changed"
+        no_conflict: No conflict
+        prune_branch: Delete source branch after merge
+        set_as_draft: Set as draft
+        source_branch: Source branch
+        submit: Create
+        subtitle: Choose branches to compare and open a pull request.
+        target_branch: Target branch
+        title: New pull request
+        title_label: Title
+        title_placeholder: Pull request title
+        view_changes: View changes
+      review:
+        accept_failed: "%{action} failed: %{detail}"
+        accepted: "%{action} approved."
+        cannot_force_rejected: "%{action} failed — you have already rejected this
+          PR."
+        completed: "%{action} completed."
+        neutral_failed: "%{action} failed: %{detail}"
+        no_permission: "%{action} failed — you do not have permission."
+        reject_failed: "%{action} failed: %{detail}"
+        reset_not_approved: "%{action} reset failed — the target is not in an approved
+          state."
+        reset_permission: Cannot reset %{action} — only the reviewer can reset their
+          own result.
+        reset_success: "%{action} cancelled successfully."
+    releases:
+      create_success: Release '%{name}' created successfully.
+      delete_success: Release '%{name}' deleted successfully.
+      empty_state:
+        cta: Create a new release
+        description: Releases are deployable software iterations you can package and
+          make available for a wider audience to download and use.
+        title: No releases yet
+      form:
+        attachments_hint: Drop files here or click to upload
+        attachments_label: Attach binaries
+        attachments_remove: Remove
+        attachments_uploaded: "%{name} (%{size})"
+        attachments_uploading: Uploading…
+        cancel: Cancel
+        description_label: Description
+        description_placeholder: Describe this release…
+        pre_release_hint: Pre-releases are not considered production-ready.
+        pre_release_label: This is a pre-release
+        ref_label: "@ Target"
+        ref_placeholder: Select a branch or tag
+        submit_create: Publish release
+        submit_update: Update release
+        tag_hint: Choose an existing tag or create a new one when publishing.
+        tag_label: Tag version
+        tag_placeholder: e.g. v1.0.0
+        tips:
+          semver_body: A newly published release will automatically be labeled as
+            the latest release for this repository. The latest release will be determined
+            by the highest semantic version number.
+          semver_title: Semantic versioning
+          tagging_body: It's common practice to prefix version names with the letter
+            v. Good tag names might be v1.0.0 or v2.3.4. If the tag isn't meant for
+            production use, add a pre-release version after the version name, such
+            as v0.2.0-alpha or v5.9-beta.3.
+          tagging_title: Tagging suggestions
+        title_label: Release title
+        title_placeholder: e.g. Initial release
+      index:
+        assets: Assets
+        confirm_delete:
+          cancel: Cancel
+          confirm: Delete
+          message_html: Are you sure you want to delete release <strong>%{name}</strong>?
+            This action cannot be undone.
+          title: Delete release
+        delete: Delete
+        edit: Edit
+        latest_badge: Latest
+        pre_release_badge: Pre-release
+        source_code: Source code
+      new_release: New release
+      show:
+        assets: Assets
+        delete: Delete release
+        downloads: downloads
+        edit: Edit release
+        source_code: Source code
+        tar_gz: tar.gz
+        zip: zip
+      title: Releases
+      update_success: Release '%{name}' updated successfully.
+    settings:
+      basic:
+        default_branch: Default branch
+        description: Description
+        description_placeholder: A short description of the repository
+        language: Language
+        language_placeholder: Select a language
+        name: Repository name
+        path: Path
+        path_hint: The repository path is also the repository URL. Changing it will
+          invalidate existing clone URLs.
+        save: Save
+        save_success: Repository settings saved successfully.
+        title: Basic Settings
+        visibility_internal: Internal (visible to team members only)
+        visibility_internal_hint: Only your team members can see this repository.
+        visibility_private: Private (visible to you only)
+        visibility_private_hint: Only you can access this repository.
+        visibility_public: Public (visible to everyone)
+        visibility_public_hint: Anyone can see this repository.
+      branch_protection:
+        approval_strategies:
+          count: Count
+          score: Score
+        approval_strategy: Approval strategy
+        approvals: Approvals
+        branch_list_placeholder: One branch per line, or comma separated
+        bypasser_members: Bypassers
+        cancel: Cancel
+        create_title: New policy
+        delete: Delete
+        delete_confirm: Delete branch protection policy "%{name}"?
+        delete_success: Branch protection policy deleted successfully.
+        edit: Edit
+        edit_title: Edit policy
+        empty_desc: Create a policy to protect important branches.
+        empty_title: No branch protection policies yet
+        exceptions: Exceptions
+        exclude_branches: Excluded branches
+        maintainer_members: Maintainers
+        members: Members
+        members_placeholder: username, another-user
+        merge: Merge
+        merge_permission: Merge permission
+        merge_permissions:
+          owner: Owner
+          selected_users: Selected users
+          team_developers: Team developers
+          team_maintainers: Team maintainers
+        merger_members: Mergers
+        mode: Mode
+        modes:
+          review: Review
+          standard: Standard
+        name: Policy name
+        name_placeholder: Protect main
+        new_policy: New policy
+        pattern: Pattern
+        pattern_placeholder: main, release/, or release/*
+        push: Push
+        push_permission: Push permission
+        push_permissions:
+          no_one: No one
+          owner: Owner
+          selected_users: Selected users
+          team_developers: Team developers
+          team_maintainers: Team maintainers
+        pusher_members: Pushers
+        readonly_branches: Read-only branches
+        require_all_conversations_resolved: Require all conversations to be resolved
+        require_code_owner_review: Require code owner review
+        require_pull_request: Require a pull request before merging
+        require_status_checks: Require status checks
+        required_approval_count: Required approvals
+        required_approval_score: Required approval score
+        required_status_check_contexts: Required status check contexts
+        reviewer_members: Reviewers
+        save: Save policy
+        save_success: Branch protection policy saved successfully.
+        state: State
+        states:
+          active: Active
+          disabled: Disabled
+        status_checks_placeholder: ci/build, ci/lint
+        strict_status_checks: Require branches to be up to date
+        target: Target
+        target_type: Target type
+        target_types:
+          default: Default
+          exact: Exact
+          glob: Glob
+          prefix: Prefix
+        title: Branch Protection
+        unprotected_branches: Unprotected branches
+        user_not_found: User "%{user}" was not found.
+      danger:
+        archive_btn: Archive this repository
+        archive_desc: Mark this repository as archived and read-only.
+        archive_success: Repository archived successfully.
+        archive_title: Archive this repository
+        delete_btn: Delete this repository
+        delete_repo: Delete this repository
+        delete_success: Repository deleted successfully.
+        delete_warning: Once you delete a repository, there is no going back. Please
+          be certain.
+        modal_confirm_label_html: 'Please type %{path} to confirm:'
+        modal_desc_html: This action <strong>cannot</strong> be undone. This will
+          permanently delete the <strong>%{path}</strong> repository, wiki, issues,
+          comments, packages, and all related data.
+        modal_title: Delete repository
+        name_mismatch: Repository path does not match. Please type the full path (owner/repo)
+          to confirm.
+        title: Danger Zone
+        transfer_btn: Transfer
+        transfer_desc: Transfer this repository to another user or team.
+        transfer_title: Transfer ownership
+        unarchive_btn: Unarchive this repository
+        unarchive_desc: Restore write operations for this repository.
+        unarchive_success: Repository unarchived successfully.
+        unarchive_title: Unarchive this repository
+        visibility_btn: Change visibility
+        visibility_current_internal: This repository is currently internal.
+        visibility_current_private: This repository is currently private.
+        visibility_current_public: This repository is currently public.
+        visibility_modal_title: Change repository visibility
+        visibility_save: Save
+        visibility_success: Repository visibility updated.
+        visibility_title: Change repository visibility
+      deploy_keys:
+        add: Add Deploy Key
+        added_at: Added
+        delete_confirm: Remove this deploy key?
+        delete_success: Deploy key removed.
+        description: Deploy keys are SSH keys that grant read-only (or read-write)
+          access to this repository without requiring a user account.
+        empty: No deploy keys configured.
+        enabled: Write enabled
+        enabled_label: Allow write access
+        errors:
+          duplicate: This key has already been added.
+          invalid_key: The SSH key is invalid.
+        fingerprint: Fingerprint
+        key_label: Public Key
+        key_placeholder: Begins with ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256…
+        read_only: Read only
+        save_success: Deploy key added.
+        title: Deploy Keys
+        title_label: Title
+        title_placeholder: e.g. CI Server
+        toggle_success: Deploy key updated.
+      features:
+        forbid_force_push: Forbid Force Push
+        forbid_force_push_hint: Reject force pushes to all branches in this repository.
+        fork: Fork
+        fork_hint: Allow users to fork this repository.
+        issue: Issues
+        issue_hint: Enable issue tracking for this repository.
+        pr_close_issue: Auto-close Issues via PR
+        pr_close_issue_hint: Automatically close linked issues when a pull request
+          is merged.
+        pull_requests: Pull Requests
+        pull_requests_hint: Enable pull requests for this repository.
+        readonly: Readonly Files
+        readonly_hint: Allow specific files in this repository to be marked as read-only.
+        rebase: Rebase Merging
+        rebase_hint: Allow rebase merging when merging pull requests.
+        save: Save
+        save_success: Feature settings saved successfully.
+        squash: Squash Merging
+        squash_hint: Allow squashing commits when merging pull requests.
+        title: Feature Toggles
+        web_edit: Web Editor
+        web_edit_hint: Allow editing files directly in the browser.
+        wiki: Wiki
+        wiki_hint: Enable the wiki for this repository.
+      nav:
+        basic: Basic
+        branches: Branch Protection
+        danger_zone: Danger Zone
+        deploy_keys: Deploy Keys
+        features: Feature Toggles
+        group_code: Code
+        group_integrations: Integrations
+        group_security: Security
+        readonly_files: Readonly Files
+        rules: Push Rules
+        web_hooks: Web Hooks
+      push_rules:
+        commit_message_regex_label: Regex pattern
+        commit_message_regex_placeholder: 'e.g. ^(feat|fix|chore): .+'
+        commit_message_section: Commit Message
+        commit_message_toggle: Require commit message to match a regex pattern
+        description: Configure quality gates applied to every push. When enabled,
+          pushes that violate the rules are rejected.
+        email_registered_toggle: Require author email to be registered in the system
+        email_section: Author Email
+        email_suffix_label: Allowed suffixes (semicolon-separated)
+        email_suffix_placeholder: "@company.com;@partner.com"
+        email_suffix_toggle: Restrict allowed author email suffixes
+        file_size_label: Maximum file size (MB)
+        file_size_section: File Size
+        file_size_toggle: Reject pushes containing files larger than the limit
+        manager_section: Admin Bypass
+        manager_toggle: Administrators bypass all of the above rules
+        own_commit_section: Commit Ownership
+        own_commit_toggle: Only allow users to push their own commits
+        save: Save
+        save_success: Push rules saved.
+        title: Push Rules
+      readonly_files:
+        add: Add Readonly Path
+        branch_label: Branch
+        branch_placeholder: Select a branch
+        delete_confirm: Remove this readonly path?
+        delete_success: Readonly path removed.
+        description: Mark specific files or directories as read-only. Push operations
+          that modify these paths will be rejected.
+        empty: No readonly paths configured.
+        errors:
+          already_exists: This path is already marked as readonly on this branch.
+          branch_and_path_required: Branch and path are required.
+          not_found: Readonly path not found.
+        note: Paths ending with / are treated as directories (all files inside are
+          protected).
+        path_label: Path
+        path_placeholder: e.g. src/config.rb or config/
+        save_success: Readonly path added.
+        title: Readonly Files
+      web_hooks:
+        active_label: Active
+        add: Add Web Hook
+        auth_hmac: HMAC-SHA256 (X-Gitskiff-Signature header)
+        auth_none: None
+        auth_token: Token (X-Gitskiff-Token header)
+        auth_type_label: Authentication
+        categories:
+          ci: CI
+          note: Note
+          pull_request: Pull Request
+          repo: Repository
+          sprint: Sprint
+          ticket: Ticket
+        delete_success: Web hook deleted.
+        description: Web hooks send HTTP POST requests to your configured URL when
+          events occur in this repository.
+        edit: Edit Web Hook
+        empty: No web hooks configured.
+        events_hint: Select the events that will trigger this hook.
+        events_label: Events
+        last_delivery: Last delivery
+        no_deliveries: No deliveries yet.
+        save: Save
+        save_success: Web hook saved.
+        secret_label: Secret
+        secret_placeholder: Leave blank to disable signing
+        status_delivered: Delivered
+        status_failed: Failed
+        status_pending: Pending
+        test: Test
+        test_success: Test delivery queued.
+        title: Web Hooks
+        url_label: Payload URL
+        url_placeholder: https://example.com/hooks
     show:
       add_file: Add file
       back_to_root: Go to root
+      branch_switcher:
+        search_placeholder: Find a branch/tag...
+        switch_branches_title: Switch branches
+        switch_title: Switch branches/tags
       branches: Branches
       clone: Clone
-      compare: Compare
       commits: Commits
+      compare: Compare
       contributors: Contributors
       create_readme: Create one
       go_to_file: Go to file
@@ -1010,262 +1131,47 @@ en:
       releases: Releases
       tags: Tags
       upload_file: Upload file
-      branch_switcher:
-        switch_title: Switch branches/tags
-        switch_branches_title: Switch branches
-        search_placeholder: Find a branch/tag...
-    settings:
-      nav:
-        basic: Basic
-        features: Feature Toggles
-        danger_zone: Danger Zone
-        rules: Push Rules
-        branches: Branch Protection
-        readonly_files: Readonly Files
-        deploy_keys: Deploy Keys
-        web_hooks: Web Hooks
-        group_security: Security
-        group_code: Code
-        group_integrations: Integrations
-      basic:
-        title: Basic Settings
-        name: Repository name
-        path: Path
-        path_hint: "The repository path is also the repository URL. Changing it will invalidate existing clone URLs."
-        description: Description
-        description_placeholder: A short description of the repository
-        language: Language
-        language_placeholder: Select a language
-        default_branch: Default branch
-        visibility_public: Public (visible to everyone)
-        visibility_public_hint: Anyone can see this repository.
-        visibility_private: Private (visible to you only)
-        visibility_private_hint: Only you can access this repository.
-        visibility_internal: Internal (visible to team members only)
-        visibility_internal_hint: Only your team members can see this repository.
-        save: Save
-        save_success: Repository settings saved successfully.
-      web_hooks:
-        title: Web Hooks
-        description: Web hooks send HTTP POST requests to your configured URL when events occur in this repository.
-        add: Add Web Hook
-        edit: Edit Web Hook
-        empty: No web hooks configured.
-        url_label: Payload URL
-        url_placeholder: "https://example.com/hooks"
-        secret_label: Secret
-        secret_placeholder: Leave blank to disable signing
-        auth_type_label: Authentication
-        auth_none: None
-        auth_token: Token (X-Gitskiff-Token header)
-        auth_hmac: HMAC-SHA256 (X-Gitskiff-Signature header)
-        events_label: Events
-        events_hint: Select the events that will trigger this hook.
-        active_label: Active
-        save: Save
-        save_success: Web hook saved.
-        delete_success: Web hook deleted.
-        test: Test
-        test_success: Test delivery queued.
-        last_delivery: Last delivery
-        no_deliveries: No deliveries yet.
-        status_delivered: Delivered
-        status_failed: Failed
-        status_pending: Pending
-        categories:
-          ticket: Ticket
-          pull_request: Pull Request
-          repo: Repository
-          note: Note
-          sprint: Sprint
-          ci: CI
-      deploy_keys:
-        title: Deploy Keys
-        description: Deploy keys are SSH keys that grant read-only (or read-write) access to this repository without requiring a user account.
-        add: Add Deploy Key
-        title_label: Title
-        title_placeholder: e.g. CI Server
-        key_label: Public Key
-        key_placeholder: "Begins with ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256…"
-        enabled_label: Allow write access
-        empty: No deploy keys configured.
-        fingerprint: Fingerprint
-        added_at: Added
-        enabled: Write enabled
-        read_only: Read only
-        delete_confirm: Remove this deploy key?
-        save_success: Deploy key added.
-        delete_success: Deploy key removed.
-        toggle_success: Deploy key updated.
-        errors:
-          invalid_key: The SSH key is invalid.
-          duplicate: This key has already been added.
-      push_rules:
-        title: Push Rules
-        description: Configure quality gates applied to every push. When enabled, pushes that violate the rules are rejected.
-        save: Save
-        save_success: Push rules saved.
-        commit_message_section: Commit Message
-        commit_message_toggle: Require commit message to match a regex pattern
-        commit_message_regex_label: Regex pattern
-        commit_message_regex_placeholder: "e.g. ^(feat|fix|chore): .+"
-        email_section: Author Email
-        email_suffix_toggle: Restrict allowed author email suffixes
-        email_suffix_label: Allowed suffixes (semicolon-separated)
-        email_suffix_placeholder: "@company.com;@partner.com"
-        email_registered_toggle: Require author email to be registered in the system
-        file_size_section: File Size
-        file_size_toggle: Reject pushes containing files larger than the limit
-        file_size_label: Maximum file size (MB)
-        own_commit_section: Commit Ownership
-        own_commit_toggle: Only allow users to push their own commits
-        manager_section: Admin Bypass
-        manager_toggle: Administrators bypass all of the above rules
-      readonly_files:
-        title: Readonly Files
-        description: Mark specific files or directories as read-only. Push operations that modify these paths will be rejected.
-        add: Add Readonly Path
-        branch_label: Branch
-        path_label: Path
-        path_placeholder: "e.g. src/config.rb or config/"
-        branch_placeholder: Select a branch
-        empty: No readonly paths configured.
-        delete_confirm: Remove this readonly path?
-        save_success: Readonly path added.
-        delete_success: Readonly path removed.
-        note: Paths ending with / are treated as directories (all files inside are protected).
-        errors:
-          branch_and_path_required: Branch and path are required.
-          already_exists: This path is already marked as readonly on this branch.
-          not_found: Readonly path not found.
-      features:
-        title: Feature Toggles
-        fork: Fork
-        fork_hint: Allow users to fork this repository.
-        issue: Issues
-        issue_hint: Enable issue tracking for this repository.
-        pull_requests: Pull Requests
-        pull_requests_hint: Enable pull requests for this repository.
-        wiki: Wiki
-        wiki_hint: Enable the wiki for this repository.
-        squash: Squash Merging
-        squash_hint: Allow squashing commits when merging pull requests.
-        rebase: Rebase Merging
-        rebase_hint: Allow rebase merging when merging pull requests.
-        readonly: Readonly Files
-        readonly_hint: Allow specific files in this repository to be marked as read-only.
-        web_edit: Web Editor
-        web_edit_hint: Allow editing files directly in the browser.
-        pr_close_issue: Auto-close Issues via PR
-        pr_close_issue_hint: Automatically close linked issues when a pull request is merged.
-        forbid_force_push: Forbid Force Push
-        forbid_force_push_hint: Reject force pushes to all branches in this repository.
-        save: Save
-        save_success: Feature settings saved successfully.
-      branch_protection:
-        title: Branch Protection
-        create_title: New policy
-        edit_title: Edit policy
-        new_policy: New policy
-        name: Policy name
-        name_placeholder: Protect main
-        state: State
-        mode: Mode
-        target: Target
-        target_type: Target type
-        pattern: Pattern
-        pattern_placeholder: main, release/, or release/*
-        push: Push
-        merge: Merge
-        approvals: Approvals
-        push_permission: Push permission
-        merge_permission: Merge permission
-        approval_strategy: Approval strategy
-        required_approval_count: Required approvals
-        required_approval_score: Required approval score
-        require_pull_request: Require a pull request before merging
-        require_status_checks: Require status checks
-        strict_status_checks: Require branches to be up to date
-        require_code_owner_review: Require code owner review
-        require_all_conversations_resolved: Require all conversations to be resolved
-        required_status_check_contexts: Required status check contexts
-        status_checks_placeholder: ci/build, ci/lint
-        exceptions: Exceptions
-        exclude_branches: Excluded branches
-        readonly_branches: Read-only branches
-        unprotected_branches: Unprotected branches
-        branch_list_placeholder: One branch per line, or comma separated
-        members: Members
-        reviewer_members: Reviewers
-        maintainer_members: Maintainers
-        pusher_members: Pushers
-        merger_members: Mergers
-        bypasser_members: Bypassers
-        members_placeholder: username, another-user
-        save: Save policy
-        cancel: Cancel
-        edit: Edit
-        delete: Delete
-        delete_confirm: Delete branch protection policy "%{name}"?
-        save_success: Branch protection policy saved successfully.
-        delete_success: Branch protection policy deleted successfully.
-        user_not_found: User "%{user}" was not found.
-        empty_title: No branch protection policies yet
-        empty_desc: Create a policy to protect important branches.
-        states:
-          active: Active
-          disabled: Disabled
-        modes:
-          standard: Standard
-          review: Review
-        target_types:
-          exact: Exact
-          prefix: Prefix
-          glob: Glob
-          default: Default
-        push_permissions:
-          no_one: No one
-          owner: Owner
-          team_maintainers: Team maintainers
-          team_developers: Team developers
-          selected_users: Selected users
-        merge_permissions:
-          owner: Owner
-          team_maintainers: Team maintainers
-          team_developers: Team developers
-          selected_users: Selected users
-        approval_strategies:
-          count: Count
-          score: Score
-      danger:
-        title: Danger Zone
-        visibility_title: Change repository visibility
-        visibility_current_public: This repository is currently public.
-        visibility_current_private: This repository is currently private.
-        visibility_current_internal: This repository is currently internal.
-        visibility_btn: Change visibility
-        visibility_modal_title: Change repository visibility
-        visibility_save: Save
-        visibility_success: Repository visibility updated.
-        transfer_title: Transfer ownership
-        transfer_desc: Transfer this repository to another user or team.
-        transfer_btn: Transfer
-        archive_title: Archive this repository
-        archive_desc: Mark this repository as archived and read-only.
-        archive_btn: Archive this repository
-        archive_success: Repository archived successfully.
-        unarchive_title: Unarchive this repository
-        unarchive_desc: Restore write operations for this repository.
-        unarchive_btn: Unarchive this repository
-        unarchive_success: Repository unarchived successfully.
-        delete_repo: Delete this repository
-        delete_warning: "Once you delete a repository, there is no going back. Please be certain."
-        delete_btn: Delete this repository
-        delete_success: Repository deleted successfully.
-        name_mismatch: Repository path does not match. Please type the full path (owner/repo) to confirm.
-        modal_title: Delete repository
-        modal_desc_html: "This action <strong>cannot</strong> be undone. This will permanently delete the <strong>%{path}</strong> repository, wiki, issues, comments, packages, and all related data."
-        modal_confirm_label_html: "Please type %{path} to confirm:"
+    submodules:
+      default_commit_message: Update submodule %{submodule} with oid %{sha}
+      errors:
+        empty_repo: Repository is empty.
+        invalid_params: Invalid submodule parameters.
+    tags:
+      action_delete: Delete
+      action_download: Download zip
+      action_edit: Edit description
+      confirm_delete: Are you sure you want to delete tag '%{name}'?
+      confirm_delete_body: Are you sure you want to delete tag %{name}? This action
+        cannot be undone.
+      confirm_delete_title: Delete tag
+      create_success: Tag '%{name}' created successfully.
+      delete_success: Tag '%{name}' deleted successfully.
+      edit_modal:
+        title: 'Edit tag: %{name}'
+      errors:
+        already_exists: A tag with this name already exists.
+        create_failed: Failed to create tag.
+        invalid_name: Invalid tag name.
+        not_found: Tag does not exist.
+        target_not_found: Starting point does not exist.
+      form:
+        message: Description
+        message_placeholder: Brief description of this tag
+        name: Name
+        name_placeholder: e.g. v1.2.3
+        submit: Create
+        target: Starting point
+        target_hint: Branch name, tag name, or commit SHA
+      modal:
+        title: Create a tag
+      new_tag: New tag
+      no_tags: No tags found
+      no_tags_desc: Tags mark specific points in repository history.
+      not_found: Tag not found
+      search_placeholder: Search tags…
+      title: Tags
+      update_failed: Failed to update tag description.
+      update_success: Tag '%{name}' description updated.
     time_ago:
       days_ago:
         one: "%{count} day ago"
@@ -1286,81 +1192,268 @@ en:
       years_ago:
         one: "%{count} year ago"
         other: "%{count} years ago"
-  common:
-    all: All
-    created_by_me: Created by me
-    assigned_to_me: Assigned to me
-    delete: Delete
-    cancel: Cancel
-    confirm: OK
+    transfer:
+      errors:
+        name_taken: The target namespace already has a repository with this name (case-insensitive).
+        namespace_missing: Transfer target namespace does not exist.
+        path_taken: The target namespace already has a repository at this path (case-insensitive).
+        personal_quota_exceeded: The target user's private repository member quota
+          has been exceeded.
+        quota_exceeded: Transfer failed — the target namespace has reached its repository
+          limit of %{count}.
+        team_quota_exceeded: The target team's total private repository member quota
+          has been exceeded.
   shared:
-    user_dropdown:
-      search_placeholder: Search users
-      loading: Loading users...
-      no_results: No users found.
-    namespace_sidebar:
-      team:
-        overview: Overview
-        repos: Repositories
-        tickets: Tickets
-        knowledge_base: Knowledge Base
-        sprints: Sprints
-        members: Members
-        settings: Team Settings
-      user:
-        notifications: Notifications
-        teams: Teams
-        repos: Repositories
-        pull_requests: Pull Requests
-        tickets: Tickets
-        settings: Account Settings
     back: Back
-    confirm: OK
     cancel: Cancel
-    create: Create
-    retry: Retry
-    uploader:
-      hint: Drop files here or click to upload
-    save: Save
-    copy: Copy
+    confirm: OK
     copied: Copied
+    copy: Copy
+    create: Create
+    date_range:
+      all_time: All time
+      apply: Apply
+      clear: Clear
+      from: From
+      label: Date range
+      to: To
     empty_state:
       default_title: No data
     load_failed: Failed to load, please refresh
     loading: Loading…
+    namespace_sidebar:
+      team:
+        knowledge_base: Knowledge Base
+        members: Members
+        overview: Overview
+        repos: Repositories
+        settings: Team Settings
+        sprints: Sprints
+        tickets: Tickets
+      user:
+        notifications: Notifications
+        pull_requests: Pull Requests
+        repos: Repositories
+        settings: Account Settings
+        teams: Teams
+        tickets: Tickets
     no_results: No results
     pagination:
       aria_label: Pagination
       next: Next
       previous: Previous
-    date_range:
-      all_time: All time
-      label: Date range
-      from: From
-      to: To
-      apply: Apply
-      clear: Clear
+    retry: Retry
+    save: Save
+    uploader:
+      hint: Drop files here or click to upload
+    user_dropdown:
+      loading: Loading users...
+      no_results: No users found.
+      search_placeholder: Search users
+  teams:
+    dashboard:
+      mid_bar:
+        knowledge_base_hint: Open shared team documents and notes.
+        members_hint: Manage team members and roles.
+        overview_hint: Review team activity and module summaries.
+        repos_hint: Browse repositories owned by this team.
+        sprints_hint: Review team sprint planning.
+        tickets_hint: Track tickets owned by this team.
+      modules:
+        knowledge_base: Knowledge Base
+        members: Members
+        repos: Repositories
+        sprints: Sprints
+        tickets: Tickets
+      new_repo: New repository
+      open_kb: Knowledge base
+      title: Dashboard
+      total: "%{count} total"
+    dropdown:
+      errors:
+        invalid_type: Invalid search type. Supported types are user, repo, and group.
+    mid_bar:
+      knowledge_base:
+        all: All Documents
+        desc: Keep team documents, decisions, and operating notes in one shared space.
+        my_drafts: My Drafts
+        recently_updated: Recently Updated
+        title: Knowledge Base
+      members:
+        all: All Members
+        empty: No members yet.
+        inactive: Inactive
+        pending: Pending Invitations
+        roles: Roles
+        title: Members
+      repos:
+        active: Active
+        all: All
+        archived: Archived
+        empty: No repositories yet.
+        name: Repository
+        title: Repositories
+        updated: Updated
+        visibility: Visibility
+      settings:
+        danger_zone: Danger Zone
+        general: General
+        initial_branch: Initial branch
+        integrations: Integrations
+        roles: Roles
+        select_section: Select a section from the left to get started.
+        ticket_categories: Ticket Categories
+        ticket_priorities: Ticket Priorities
+        ticket_states: Ticket States
+      sprints:
+        active: Active Sprint
+        backlog: Backlog
+        completed: Completed
+        desc: Sprint planning is reserved here and will become available when the
+          sprint module is enabled.
+        title: Sprints
+      tabs:
+        knowledge_base: Knowledge Base
+        members: Members
+        overview: Overview
+        repos: Repositories
+        sprints: Sprints
+        tickets: Tickets
+      tickets:
+        all: All
+        assigned: Assigned to Me
+        assignee: Assignee
+        created: Created by Me
+        empty: No tickets yet.
+        ident: ID
+        my_tickets: My Tickets
+        open: "%{count} open"
+        progressing: "%{count} in progress"
+        state: State
+        subject: Title
+        title: Tickets
+    new:
+      created: Team created.
+      description: Description
+      description_count: "%{count} / 350 characters"
+      description_placeholder: Short description (optional)
+      name_hint: This is the display name shown across Gitskiff.
+      name_label: Team name
+      name_placeholder: e.g. OpenAI
+      owner: Owner
+      owner_hint: Choose who owns and manages this team.
+      path_hint: Only letters, numbers, underscores, and hyphens.
+      path_label: Team namespace
+      path_placeholder: e.g. openai
+      required_hint_html: Required fields are marked with an asterisk (<span class="text-red-500">*</span>).
+      section_configuration: Configuration
+      section_general: General
+      submit: Create team
+      subtitle: Teams help you organize repositories, members, permissions, and collaboration.
+      title: Create a new team
+    settings:
+      avatar_failed: Failed to upload avatar.
+      avatar_updated: Avatar updated.
+      change_path: Change team namespace
+      change_path_btn: Change namespace
+      change_path_hint: Changing the team namespace may have unintended side effects.
+      description: Description
+      description_hint: A short description of this team.
+      name: Name
+      name_hint: The team's display name across Gitskiff.
+      new_path: New namespace
+      path_updated: Team namespace updated.
+      profile_details: Profile details
+      save: Save
+      ticket_priority:
+        add_priority: Add priority
+        at_least_one: Add at least one custom priority.
+        color: Color
+        color_invalid: Priority color must be a hex color, such as
+        custom_card_hint: Define this team's own priority names and colors.
+        custom_hint: Add as many priority levels as this team needs. The order here
+          is used from low to high.
+        custom_title: Custom priorities
+        invalid_preset: Invalid priority preset.
+        name_required: Priority name cannot be blank.
+        new_custom_priorities: New custom priorities
+        presets_hint: Presets are shared system values and cannot be edited.
+        presets_title: Priority preset
+        priority_name: Name
+        priority_name_placeholder: e.g. Critical
+        remove_priority: Remove priority
+        save: Save priorities
+        save_custom_priorities: Save custom priorities
+        save_failed: Failed to save ticket priorities.
+        subtitle: Choose a system priority preset or define custom priorities for
+          this team.
+        title: Ticket priorities
+        updated: Ticket priorities updated.
+      title: Team Settings
+      updated: Team info updated.
+  ticket_categories:
+    bug: Bug
+    chore: Chore
+    feature: Feature
+    question: Question
+    repo_issue: Issue
+    task: Task
+  ticket_priorities:
+    critical: Critical
+    high: High
+    low: Low
+    major: Major
+    medium: Medium
+    minor: Minor
+    none: None
+    p0: P0
+    p1: P1
+    p2: P2
+    p3: P3
+    trivial: Trivial
+    urgent: Urgent
+  ticket_priority_presets:
+    custom: Custom
+    p_level: P Level
+    severity: Severity
+    urgency: Urgency
+  ticket_state_presets:
+    custom: Custom
+    kanban: Kanban
+    linear: Linear
+    scrum: Scrum
+  ticket_states:
+    backlog: Backlog
+    canceled: Canceled
+    done: Done
+    in_progress: In Progress
+    in_review: In Review
+    in_sprint: In Sprint
+    todo: Todo
+  time:
+    formats:
+      short: "%b %-d, %H:%M"
   users:
     mid_bar:
-      teams:
-        all: All Teams
-        owner: Owner
-        member: Member
+      pull_requests:
+        assigned: Assigned to Me
+        created: Created by Me
+        open: Open
+        reviewed: Reviewed by Me
       repos:
         all: All
-        owner: Created by Me
         member: Contributed
+        owner: Created by Me
         starred: Starred
-      pull_requests:
-        open: Open
-        created: Created by Me
-        assigned: Assigned to Me
-        reviewed: Reviewed by Me
+      teams:
+        all: All Teams
+        member: Member
+        owner: Owner
       tickets:
-        open: Open
         assigned: Assigned to Me
-        created: Created by Me
         closed: Closed
+        created: Created by Me
+        open: Open
     profile:
       activity: Activity
       contribution_less: Less
@@ -1376,114 +1469,76 @@ en:
       no_contributions: No contributions yet
       settings: Settings
       teams: Teams
-  ticket_priority_presets:
-    severity: "Severity"
-    p_level: "P Level"
-    urgency: "Urgency"
-    custom: "Custom"
-  ticket_priorities:
-    none: "None"
-    trivial: "Trivial"
-    minor: "Minor"
-    major: "Major"
-    critical: "Critical"
-    p0: "P0"
-    p1: "P1"
-    p2: "P2"
-    p3: "P3"
-    low: "Low"
-    medium: "Medium"
-    high: "High"
-    urgent: "Urgent"
-  ticket_state_presets:
-    kanban: "Kanban"
-    scrum: "Scrum"
-    linear: "Linear"
-    custom: "Custom"
-  ticket_categories:
-    task:     "Task"
-    bug:      "Bug"
-    feature:  "Feature"
-    question: "Question"
-    chore:      "Chore"
-    repo_issue: "Issue"
-  ticket_states:
-    todo: "Todo"
-    in_progress: "In Progress"
-    done: "Done"
-    canceled: "Canceled"
-    backlog: "Backlog"
-    in_sprint: "In Sprint"
-    in_review: "In Review"
-  fields:
-    deadline: "Due Date"
-    started_at: "Start Date"
-    finished_at: "Finish Date"
-    plan_started_at: "Planned Start"
-    effort_point: "Story Points"
-    weights: "Weight"
-    branch: "Branch"
-    sprint: "Sprint"
-    version: "Version"
-    top_level: "Pinned"
-    environment: "Environment"
-    steps_to_repro: "Steps to Reproduce"
-  activerecord:
-    attributes:
-      rule:
-        event_kind:
-          created_ticket: "Ticket Created"
-          created_ticket_comment: "Ticket Comment Added"
-          updated_ticket_field: "Ticket Field Updated"
-          moved_to_kanban_column: "Ticket Moved to Kanban Column"
-  event_bus:
-    presentation:
-      field:
-        state:    "Status"
-        actor:    "By"
-        time:     "At"
-        assignee: "Assignee"
-      ticket:
-        created:            "%{actor} created %{type} #%{ident}: %{title}"
-        assigned:           "%{actor} assigned %{type} #%{ident} to you"
-        state_changed:      "%{type} #%{ident} status changed to %{state}"
-        collaborator_added: "%{actor} invited you to collaborate on %{type} #%{ident}"
-      note:
-        created:    "%{actor} commented on %{ref}"
-        comment_by: "%{actor} wrote:"
-      pull_request:
-        created:          "%{actor} opened PR !%{iid}: %{title}"
-        merged:           "%{actor} merged PR !%{iid}"
-        closed:           "%{actor} closed PR !%{iid}"
-        reopened:         "%{actor} reopened PR !%{iid}"
-        review_requested: "%{actor} requested your review on PR !%{iid}"
-      pr:
-        branch: "Branch"
-      team:
-        label:               "Team"
-        member:              "Member"
-        member_added:        "%{actor} added %{member} to %{team}"
-        member_removed:      "%{member} was removed from %{team}"
-        member_changed:      "%{member}'s membership in %{team} was updated"
-        member_role_changed: "%{member}'s role in %{team} was changed"
-      system:
-        ssh_key_added:               "New SSH key added: %{title}"
-        notice:                      "System Notice"
-        namespace_path_changed:      "Namespace path changed"
-        team_destroyed:              "Team %{team} was deleted"
-        team_created:                "Team %{team} was created"
-        email_binding:               "Email address verified"
-        access_token_created:        "New access token created"
-        access_token_regenerated:    "Access token regenerated"
-        access_token_scopes_changed: "Access token permissions changed"
-        user_password_reset:         "Your password has been reset"
-        repo_moved:                  "Repository was moved"
-    email:
-      view_detail: "View Details"
-      footer_html: "Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>"
-  kanban:
-    default_columns:
-      todo: "Todo"
-      doing: "Ongoing"
-      done: "Done"
-      footer_text: "Sent by %{site}"
+  wikis:
+    create_success: Page created successfully.
+    delete_success: Page deleted successfully.
+    edit:
+      title: Editing "%{page}"
+    editor:
+      bold: Bold
+      code: Code
+      heading: Heading 1
+      hr: Horizontal rule
+      image: Image
+      italic: Italic
+      link: Link
+      ordered_list: Ordered list
+      quote: Quote
+      strikethrough: Strikethrough
+      tab_preview: Preview
+      tab_write: Write
+      task_list: Task list
+      unordered_list: Unordered list
+    errors:
+      init_failed: Wiki initialization failed, please try again.
+      no_permission: You do not have permission to edit this wiki.
+      not_initialized: Wiki has not been initialized yet.
+    form:
+      commit_message: Commit message
+      commit_message_placeholder: Describe your changes (optional)
+      content: Content
+      page_title: Page title
+      page_title_placeholder: Enter page title
+      save_page: Save page
+    history:
+      back_to_history: Back to history
+      back_to_page: Back to page
+      committed_at: at %{time}
+      heading: History for %{page}
+      latest: latest
+      no_message: "(no commit message)"
+      no_revisions: No revision history found.
+      page_info: Page %{current} of %{total}
+      title: History
+      version_not_found: Version not found.
+    init_success: Wiki initialized successfully.
+    new_page:
+      title: New page
+    page:
+      by: by
+      confirm_delete: Are you sure you want to delete this page?
+      delete_title: Delete page
+      edit: Edit
+      edited_this_page: edited this page
+      last_edited: Last edited
+      on_date: on %{date}
+      revisions:
+        one: "%{count} version"
+        other: "%{count} versions"
+    show:
+      create_first_page: Create the first page
+      create_new_wiki: Create a new wiki
+      new_page: New page
+      no_pages: No pages yet.
+      pages_title: Pages
+      welcome_desc: Wikis provide a place in your repository to lay out the roadmap
+        of your project, show the current status, and document software better, together.
+      welcome_title: Welcome to the %{repo} wiki!
+    sidebar:
+      content_matches: Content matches
+      find_page: Find a page…
+      new_page: New page
+      no_pages: No pages yet.
+      no_results: No pages found.
+      pages: Pages
+    update_success: Page updated successfully.
