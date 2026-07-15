@@ -99,8 +99,6 @@ class Team < ActiveRecord::Base
   before_validation :normalize_complete_path
   before_save       :sync_namespace_path, if: :path_changed?
 
-  after_create  { ::StatsBoard.init_stats_boards(self, owner_id) }
-
   def effective_priorities
     if priority_preset == TicketAttributes::PRIORITY_CUSTOM
       ticket_priorities.order(:level)
