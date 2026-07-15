@@ -7,6 +7,7 @@ class TeamsController < ApplicationController
 
   def new
     @team = Team.new
+    load_selected_owner
   end
 
   def create
@@ -19,10 +20,12 @@ class TeamsController < ApplicationController
       @team = e.record.is_a?(Team) ? e.record : @team
       @team.errors.add(:base, e.record.errors.full_messages.to_sentence) unless e.record.is_a?(Team)
       flash.now[:alert] = @team.errors.full_messages.to_sentence
+      load_selected_owner
       render :new, status: :unprocessable_entity
     rescue => e
       @team.errors.add(:base, e.message)
       flash.now[:alert] = e.message
+      load_selected_owner
       render :new, status: :unprocessable_entity
     end
   end
@@ -89,7 +92,11 @@ class TeamsController < ApplicationController
     0
   end
 
+  def load_selected_owner
+    @selected_owner = User.active.find_by(id: @team.owner_id) || current_user
+  end
+
   def team_params
-    params.require(:team).permit(:name, :path, :description)
+    params.require(:team).permit(:name, :path, :description, :owner_id)
   end
 end

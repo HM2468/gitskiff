@@ -364,17 +364,14 @@ en:
       name_label: Team name
       name_placeholder: e.g. OpenAI
       name_hint: This is the display name shown across Gitskiff.
-      path_label: Team path
+      path_label: Team namespace
       path_placeholder: e.g. openai
       path_hint: Only letters, numbers, underscores, and hyphens.
       description: Description
       description_placeholder: Short description (optional)
       description_count: "%{count} / 350 characters"
       owner: Owner
-      owner_hint: You will be the owner of this team.
-      default_role: Default role
-      default_role_hint: New members will use the default team role unless changed later.
-      default_role_value: Member
+      owner_hint: Choose who owns and manages this team.
       submit: Create team
       created: Team created.
     settings:
@@ -1283,6 +1280,10 @@ en:
     cancel: Cancel
     confirm: OK
   shared:
+    user_dropdown:
+      search_placeholder: Search users
+      loading: Loading users...
+      no_results: No users found.
     namespace_sidebar:
       team:
         overview: Overview

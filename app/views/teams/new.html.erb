@@ -10,7 +10,8 @@
   <%= form_with model: @team, url: teams_path, method: :post,
                 data: { controller: 'new-team',
                         turbo: false,
-                        'new-team-check-path-url-value': possible_names_teams_path } do |f| %>
+                        'new-team-check-path-url-value': possible_names_teams_path,
+                        'new-team-users-url-value': system_users_path } do |f| %>
     <div class="flex gap-6 mb-7">
       <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>
       <div class="flex-1">
@@ -33,16 +34,13 @@
 
         <div class="mb-5">
           <label class="form-label"><%= t('teams.new.path_label') %> <span class="text-red-500">*</span></label>
-          <div class="flex items-center gap-2">
-            <span class="text-gray-400 text-lg">/</span>
-            <%= f.text_field :path,
-                  value: @team.path,
-                  placeholder: t('teams.new.path_placeholder'),
-                  required: true,
-                  autocomplete: 'off',
-                  data: { action: 'input->new-team#markPathTouched input->new-team#debouncedCheckPath', 'new-team-target': 'pathInput' },
-                  class: "form-input #{@team.errors[:path].any? ? 'form-input-error' : ''}" %>
-          </div>
+          <%= f.text_field :path,
+                value: @team.path,
+                placeholder: t('teams.new.path_placeholder'),
+                required: true,
+                autocomplete: 'off',
+                data: { action: 'input->new-team#markPathTouched input->new-team#debouncedCheckPath', 'new-team-target': 'pathInput' },
+                class: "form-input #{@team.errors[:path].any? ? 'form-input-error' : ''}" %>
           <% if @team.errors[:path].any? %>
             <p class="form-error-msg mt-1"><%= @team.errors[:path].first %></p>
           <% end %>
@@ -76,18 +74,11 @@
             <p class="text-sm font-semibold text-gray-900"><%= t('teams.new.owner') %></p>
             <p class="text-xs text-gray-400 mt-0.5"><%= t('teams.new.owner_hint') %></p>
           </div>
-          <div class="flex items-center gap-2 text-sm text-gray-800">
-            <%= render 'shared/avatar', subject: current_user, size: :sm, extra_class: 'w-5 h-5' %>
-            <span class="font-medium"><%= current_user.name.presence || current_user.username %></span>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between border border-gray-200 rounded-lg px-4 py-3">
-          <div>
-            <p class="text-sm font-semibold text-gray-900"><%= t('teams.new.default_role') %></p>
-            <p class="text-xs text-gray-400 mt-0.5"><%= t('teams.new.default_role_hint') %></p>
-          </div>
-          <span class="text-sm font-medium text-gray-700"><%= t('teams.new.default_role_value') %></span>
+          <%= render 'shared/user_dropdown_list',
+                selected_user: @selected_owner,
+                input_name: 'team[owner_id]',
+                action_prefix: 'new-team',
+                avatar_size: :sm %>
         </div>
       </div>
     </div>

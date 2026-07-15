@@ -36,3 +36,7 @@
     get ':available',              to: 'namespaces#available',               as: :namespace_available
     put ':id/update',              to: 'namespaces#update',                  as: :namespace_update
   end
+
+  scope 'system' do
+    get 'users', to: 'system#users', as: :system_users
+  end

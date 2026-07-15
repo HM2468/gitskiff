@@ -363,17 +363,14 @@ zh-CN:
       name_label: 团队名称
       name_placeholder: 例如 OpenAI
       name_hint: 这是团队在 Gitskiff 上显示的名称。
-      path_label: 团队路径
+      path_label: 团队命名空间
       path_placeholder: 例如 openai
       path_hint: 只能包含字母、数字、下划线和连字符。
       description: 简介
       description_placeholder: 简短描述（可选）
       description_count: "%{count} / 350 字符"
       owner: 所有者
-      owner_hint: 您将成为这个团队的所有者。
-      default_role: 默认角色
-      default_role_hint: 新成员默认使用该团队角色，后续可以调整。
-      default_role_value: 成员
+      owner_hint: 选择这个团队的所有者和管理员。
       submit: 创建团队
       created: 团队已创建。
     settings:
@@ -1270,6 +1267,10 @@ zh-CN:
     cancel: 取消
     confirm: 确定
   shared:
+    user_dropdown:
+      search_placeholder: 搜索用户
+      loading: 正在加载用户...
+      no_results: 未找到用户。
     namespace_sidebar:
       team:
         overview: 概览

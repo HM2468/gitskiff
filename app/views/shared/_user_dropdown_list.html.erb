@@ -1,0 +1,51 @@
+<%# Reusable remote user dropdown with search and scroll.
+    Locals:
+      selected_user: selected User
+      input_name:    hidden input name, e.g. "team[owner_id]"
+      action_prefix: Stimulus controller prefix, e.g. "new-team"
+      avatar_size:   :xs/:sm
+%>
+<% selected_user = local_assigns[:selected_user] %>
+<% input_name = local_assigns[:input_name] %>
+<% action_prefix = local_assigns.fetch(:action_prefix, 'user-dropdown') %>
+<% avatar_size = local_assigns.fetch(:avatar_size, :sm) %>
+
+<div class="relative" data-controller="dropdown">
+  <button type="button"
+          data-action="click->dropdown#toggle click-><%= action_prefix %>#loadUsers"
+          class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-48"
+          data-<%= action_prefix %>-target="ownerButton">
+    <span data-<%= action_prefix %>-target="ownerAvatar">
+      <%= render 'shared/avatar', subject: selected_user, size: avatar_size, extra_class: 'w-5 h-5' %>
+    </span>
+    <span class="font-medium text-gray-800 truncate" data-<%= action_prefix %>-target="ownerLabel">
+      <%= selected_user&.name.presence || selected_user&.username %>
+    </span>
+    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
+  </button>
+
+  <input type="hidden"
+         name="<%= input_name %>"
+         value="<%= selected_user&.id %>"
+         data-<%= action_prefix %>-target="ownerId">
+
+  <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-72 overflow-hidden">
+    <div class="dropdown-filter">
+      <div class="relative">
+        <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+        <input type="search"
+               placeholder="<%= t('shared.user_dropdown.search_placeholder') %>"
+               autocomplete="off"
+               data-action="input-><%= action_prefix %>#searchUsers"
+               data-<%= action_prefix %>-target="userSearch">
+      </div>
+    </div>
+
+    <div class="max-h-64 overflow-y-auto py-1"
+         data-<%= action_prefix %>-target="userList"
+         data-loading-text="<%= t('shared.user_dropdown.loading') %>"
+         data-empty-text="<%= t('shared.user_dropdown.no_results') %>">
+      <div class="px-3 py-2 text-xs text-gray-400"><%= t('shared.user_dropdown.loading') %></div>
+    </div>
+  </div>
+</div>

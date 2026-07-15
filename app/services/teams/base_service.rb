@@ -17,21 +17,22 @@ module Teams
       # params[:team_info]
       def create_team(current_user, params)
         check_params!(current_user, params)
+        owner = resolve_owner!(current_user, params)
 
         team, admin_user = ActiveRecord::Base.transaction do
           team = Team.create!(
             name:        params[:team][:name].to_s.strip,
             path:        params[:team][:path].to_s.strip,
             description: params[:team][:description].to_s.strip,
-            owner_id:    current_user.id,
+            owner_id:    owner.id,
           )
-          create_team_namespace!(team, current_user)
+          create_team_namespace!(team, owner)
           around_create_team(team, params, current_user)
 
-          create_team_owner!(current_user, team)
+          create_team_owner!(owner, team)
 
           ::Teams::Ticket::StateService.new(team).create_type_states_template
-          [ team, admin_user ]
+          [ team, owner ]
         end
         Team::ManageJob.perform_later('after_create_team', team.id)
         [ team, admin_user ]
@@ -133,6 +134,13 @@ module Teams
           path:          team.path,
           complete_path: team.complete_path
         )
+      end
+
+      def resolve_owner!(current_user, params)
+        owner_id = params.dig(:team, :owner_id).presence
+        return current_user if owner_id.blank? || owner_id.to_i == current_user.id
+
+        User.active.find(owner_id)
       end
 
       def generate_username_by_path(team_path, i = 0)
