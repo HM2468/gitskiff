@@ -4,7 +4,6 @@
 #
 #  id                     :bigint(8)        not null, primary key
 #  color                  :string(16)       default("#8C92A4"), not null
-#  icon                   :string(64)       default("priority-none"), not null
 #  is_system              :boolean          default(FALSE), not null
 #  level                  :integer          not null
 #  name                   :string(64)

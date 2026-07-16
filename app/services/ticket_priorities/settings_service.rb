@@ -101,8 +101,7 @@ module TicketPriorities
           level: index,
           serial: index,
           name: priority.display_name,
-          color: priority.color,
-          icon: priority.icon
+          color: priority.color
         )
       end
     end
@@ -147,7 +146,6 @@ module TicketPriorities
           name:,
           name_i18n_key: nil,
           color:,
-          icon: attrs[:icon].presence || "priority-custom-#{index}",
           serial: index,
           is_system: false
         )

@@ -29,29 +29,29 @@ puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows
 # ---------------------------------------------------------------------------
 PRIORITY_SEED_ROWS = [
   # Severity
-  { id: 1,  ticket_priority_set_id: 1, level: 0, name_i18n_key: 'ticket_priorities.none',     color: '#8C92A4', icon: 'priority-none',     serial: 0 },
-  { id: 2,  ticket_priority_set_id: 1, level: 1, name_i18n_key: 'ticket_priorities.trivial',  color: '#4BAF50', icon: 'priority-trivial',  serial: 1 },
-  { id: 3,  ticket_priority_set_id: 1, level: 2, name_i18n_key: 'ticket_priorities.minor',    color: '#FEBC08', icon: 'priority-minor',    serial: 2 },
-  { id: 4,  ticket_priority_set_id: 1, level: 3, name_i18n_key: 'ticket_priorities.major',    color: '#FE7300', icon: 'priority-major',    serial: 3 },
-  { id: 5,  ticket_priority_set_id: 1, level: 4, name_i18n_key: 'ticket_priorities.critical', color: '#EC0019', icon: 'priority-critical', serial: 4 },
+  { id: 1,  ticket_priority_set_id: 1, level: 0, name_i18n_key: 'ticket_priorities.none',     color: '#8C92A4', serial: 0 },
+  { id: 2,  ticket_priority_set_id: 1, level: 1, name_i18n_key: 'ticket_priorities.trivial',  color: '#4BAF50', serial: 1 },
+  { id: 3,  ticket_priority_set_id: 1, level: 2, name_i18n_key: 'ticket_priorities.minor',    color: '#FEBC08', serial: 2 },
+  { id: 4,  ticket_priority_set_id: 1, level: 3, name_i18n_key: 'ticket_priorities.major',    color: '#FE7300', serial: 3 },
+  { id: 5,  ticket_priority_set_id: 1, level: 4, name_i18n_key: 'ticket_priorities.critical', color: '#EC0019', serial: 4 },
   # P-Level
-  { id: 6,  ticket_priority_set_id: 2, level: 0, name_i18n_key: 'ticket_priorities.none', color: '#8C92A4', icon: 'priority-none', serial: 0 },
-  { id: 7,  ticket_priority_set_id: 2, level: 1, name_i18n_key: 'ticket_priorities.p3',   color: '#4BAF50', icon: 'priority-p3',   serial: 1 },
-  { id: 8,  ticket_priority_set_id: 2, level: 2, name_i18n_key: 'ticket_priorities.p2',   color: '#FEBC08', icon: 'priority-p2',   serial: 2 },
-  { id: 9,  ticket_priority_set_id: 2, level: 3, name_i18n_key: 'ticket_priorities.p1',   color: '#FE7300', icon: 'priority-p1',   serial: 3 },
-  { id: 10, ticket_priority_set_id: 2, level: 4, name_i18n_key: 'ticket_priorities.p0',   color: '#EC0019', icon: 'priority-p0',   serial: 4 },
+  { id: 6,  ticket_priority_set_id: 2, level: 0, name_i18n_key: 'ticket_priorities.none', color: '#8C92A4', serial: 0 },
+  { id: 7,  ticket_priority_set_id: 2, level: 1, name_i18n_key: 'ticket_priorities.p3',   color: '#4BAF50', serial: 1 },
+  { id: 8,  ticket_priority_set_id: 2, level: 2, name_i18n_key: 'ticket_priorities.p2',   color: '#FEBC08', serial: 2 },
+  { id: 9,  ticket_priority_set_id: 2, level: 3, name_i18n_key: 'ticket_priorities.p1',   color: '#FE7300', serial: 3 },
+  { id: 10, ticket_priority_set_id: 2, level: 4, name_i18n_key: 'ticket_priorities.p0',   color: '#EC0019', serial: 4 },
   # Urgency
-  { id: 11, ticket_priority_set_id: 3, level: 0, name_i18n_key: 'ticket_priorities.none',   color: '#8C92A4', icon: 'priority-none',   serial: 0 },
-  { id: 12, ticket_priority_set_id: 3, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', icon: 'priority-low',    serial: 1 },
-  { id: 13, ticket_priority_set_id: 3, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', icon: 'priority-medium', serial: 2 },
-  { id: 14, ticket_priority_set_id: 3, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', icon: 'priority-high',   serial: 3 },
-  { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', icon: 'priority-urgent', serial: 4 }
+  { id: 11, ticket_priority_set_id: 3, level: 0, name_i18n_key: 'ticket_priorities.none',   color: '#8C92A4', serial: 0 },
+  { id: 12, ticket_priority_set_id: 3, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', serial: 1 },
+  { id: 13, ticket_priority_set_id: 3, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', serial: 2 },
+  { id: 14, ticket_priority_set_id: 3, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', serial: 3 },
+  { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', serial: 4 }
 ].freeze
 
 TicketPriority.upsert_all(
   PRIORITY_SEED_ROWS.map { |r| r.merge(is_system: true, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[ticket_priority_set_id color icon serial name_i18n_key updated_at]
+  update_only: %i[ticket_priority_set_id color serial name_i18n_key updated_at]
 )
 puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
 
