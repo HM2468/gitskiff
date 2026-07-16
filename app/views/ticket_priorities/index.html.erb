@@ -8,6 +8,7 @@
       data-team-ticket-priority-create-url-value="<%= team_ticket_priority_create_path(team_path) %>"
       data-team-ticket-priority-new-title-value="<%= t('teams.settings.ticket_priority.custom_title') %>"
       data-team-ticket-priority-edit-title-value="<%= t('teams.settings.ticket_priority.edit_custom_priorities') %>"
+      data-team-ticket-priority-default-preset-name-value="<%= t('ticket_priority_presets.custom') %>"
       data-team-ticket-priority-save-label-value="<%= t('teams.settings.ticket_priority.save_custom_priorities') %>"
       data-team-ticket-priority-update-label-value="<%= t('teams.settings.ticket_priority.update_custom_priorities') %>">
   <div class="mb-6 flex items-start justify-between gap-4">
@@ -38,7 +39,7 @@
                     class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
               <div class="min-w-0">
                 <div class="text-lg font-semibold text-gray-900">
-                  <%= t("ticket_priority_presets.#{preset[:key]}") %>
+                  <%= preset[:name] %>
                 </div>
                 <%= render 'priority_chips', priorities: preset[:priorities] %>
               </div>
@@ -59,7 +60,7 @@
                       class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
                 <div class="min-w-0 flex-1">
                   <div>
-                    <div class="text-lg font-semibold text-gray-900"><%= t('ticket_priority_presets.custom') %></div>
+                    <div class="text-lg font-semibold text-gray-900"><%= custom_preset[:preset_name] %></div>
                   </div>
                   <%= render 'priority_chips', priorities: custom_preset[:priorities] %>
                 </div>
@@ -70,6 +71,7 @@
                         data-action="team-ticket-priority#openEditModal"
                         data-update-url="<%= team_ticket_priority_update_path(team_path, preset) %>"
                         data-encoded-priorities="<%= encoded_priority_payload %>"
+                        data-preset-name="<%= custom_preset[:preset_name] %>"
                         aria-label="Edit"
                         title="Edit">
                   <i class="ri-edit-line"></i>
@@ -126,6 +128,15 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
+        <div class="mb-4">
+          <label class="form-label"><%= t('teams.settings.ticket_priority.preset_name') %></label>
+          <%= text_field_tag :preset_name,
+                t('ticket_priority_presets.custom'),
+                class: 'form-input',
+                placeholder: t('teams.settings.ticket_priority.preset_name_placeholder'),
+                data: { team_ticket_priority_target: 'presetNameInput' } %>
+        </div>
+
         <div class="mb-4 flex justify-end">
           <%= ui_button t('teams.settings.ticket_priority.add_priority'),
                 variant: :secondary,

@@ -10,6 +10,7 @@
 #  name          :string(64)
 #  name_i18n_key :string(128)
 #  preset        :integer          default(0), not null
+#  preset_name   :string           default("Custom"), not null
 #  serial        :integer
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
@@ -26,6 +27,7 @@ class TicketPriority < ActiveRecord::Base
 
   validates :level, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :color, presence: true
+  validates :preset_name, presence: true
   validate  :name_xor_i18n_key
 
   before_destroy :guard_system
@@ -53,7 +55,7 @@ class TicketPriority < ActiveRecord::Base
   end
 
   def guard_system_core
-    if is_system? && (level_changed? || preset_changed? || name_i18n_key_changed?)
+    if is_system? && (level_changed? || preset_changed? || preset_name_changed? || name_i18n_key_changed?)
       errors.add(:base, 'System priority core attributes are immutable')
       throw(:abort)
     end

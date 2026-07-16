@@ -1321,6 +1321,9 @@ zh-CN:
         name_required: 优先级名称不能为空。
         new_custom_priorities: 自定义
         not_found: 自定义优先级不存在。
+        preset_name: 预设名称
+        preset_name_placeholder: 例如 客户影响
+        preset_name_required: 预设名称不能为空。
         presets_hint: 系统预设为共享配置，不可直接编辑。
         presets_title: 优先级预设
         priority_name: 名称

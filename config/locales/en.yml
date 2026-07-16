@@ -1384,6 +1384,9 @@ en:
         name_required: Priority name cannot be blank.
         new_custom_priorities: New custom priorities
         not_found: Custom priority preset not found.
+        preset_name: Preset name
+        preset_name_placeholder: e.g. Customer impact
+        preset_name_required: Preset name cannot be blank.
         presets_hint: Presets are shared system values and cannot be edited.
         presets_title: Priority preset
         priority_name: Name

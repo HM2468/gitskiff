@@ -31,10 +31,16 @@ PRIORITY_SEED_ROWS = [
   { id: 15, preset: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', icon: 'priority-urgent', serial: 4 }
 ].freeze
 
+PRIORITY_PRESET_NAMES = {
+  1 => 'Severity',
+  2 => 'P Level',
+  3 => 'Urgency'
+}.freeze
+
 TicketPriority.upsert_all(
-  PRIORITY_SEED_ROWS.map { |r| r.merge(is_system: true, team_id: nil, created_at: now, updated_at: now) },
+  PRIORITY_SEED_ROWS.map { |r| r.merge(preset_name: PRIORITY_PRESET_NAMES.fetch(r[:preset]), is_system: true, team_id: nil, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[color icon serial name_i18n_key updated_at]
+  update_only: %i[color icon serial preset_name name_i18n_key updated_at]
 )
 puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
 

@@ -3,9 +3,9 @@
 module TicketPriorities
   class SettingsService < Service::TeamBase
     SYSTEM_PRESETS = [
-      { value: TicketAttributes::PRIORITY_SEVERITY, key: :severity },
-      { value: TicketAttributes::PRIORITY_P_LEVEL,  key: :p_level },
-      { value: TicketAttributes::PRIORITY_URGENCY,  key: :urgency }
+      { value: TicketAttributes::PRIORITY_SEVERITY, name: 'Severity' },
+      { value: TicketAttributes::PRIORITY_P_LEVEL,  name: 'P Level' },
+      { value: TicketAttributes::PRIORITY_URGENCY,  name: 'Urgency' }
     ].freeze
 
     def index_payload
@@ -62,7 +62,11 @@ module TicketPriorities
 
     def preset_options
       SYSTEM_PRESETS.map do |preset|
-        preset.merge(priorities: TicketPriority.for_preset(preset[:value]))
+        priorities = TicketPriority.for_preset(preset[:value])
+        preset.merge(
+          name: priorities.first&.preset_name.presence || preset[:name],
+          priorities:
+        )
       end
     end
 
@@ -70,6 +74,7 @@ module TicketPriorities
       custom_priorities_by_preset.map do |preset, priorities|
         {
           preset:,
+          preset_name: priorities.first&.preset_name.presence || I18n.t('ticket_priority_presets.custom'),
           priorities:,
           selected: team.priority_preset == preset,
           deletable: !preset_in_use?(preset)
@@ -104,15 +109,18 @@ module TicketPriorities
           serial: index,
           name: priority.display_name,
           color: priority.color,
-          icon: priority.icon
+          icon: priority.icon,
+          preset_name: I18n.t('ticket_priority_presets.custom')
         )
       end
     end
 
     def save_custom_priorities!(submitted_preset, select_after_save:)
+      preset_name = custom_preset_name
       rows = custom_priority_params.values
                                    .map(&:with_indifferent_access)
                                    .select { |attrs| attrs[:name].to_s.strip.present? }
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.preset_name_required') if preset_name.blank?
       raise ArgumentError, I18n.t('teams.settings.ticket_priority.at_least_one') if rows.blank?
 
       preset = custom_preset_for_save(submitted_preset)
@@ -128,6 +136,7 @@ module TicketPriorities
         team.ticket_priorities.create!(
           level: index,
           preset:,
+          preset_name:,
           name:,
           name_i18n_key: nil,
           color:,
@@ -145,6 +154,10 @@ module TicketPriorities
 
       lock_preset_sequence!
       TicketPriority.maximum(:preset).to_i + 1
+    end
+
+    def custom_preset_name
+      params[:preset_name].to_s.strip
     end
 
     def lock_preset_sequence!

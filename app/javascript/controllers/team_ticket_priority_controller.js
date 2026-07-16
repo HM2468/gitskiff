@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "methodField", "modalTitle", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
   static values = {
     createUrl: String,
+    defaultPresetName: String,
     editTitle: String,
     newTitle: String,
     saveLabel: String,
@@ -27,6 +28,7 @@ export default class extends Controller {
     this.prepareForm({
       action: this.createUrlValue,
       method: "post",
+      presetName: this.defaultPresetNameValue,
       rows: this.defaultRows,
       title: this.newTitleValue,
       submitLabel: this.saveLabelValue,
@@ -40,6 +42,7 @@ export default class extends Controller {
     this.prepareForm({
       action: event.currentTarget.dataset.updateUrl,
       method: "put",
+      presetName: event.currentTarget.dataset.presetName || this.defaultPresetNameValue,
       rows: JSON.parse(decodeURIComponent(encodedPriorities)),
       title: this.editTitleValue,
       submitLabel: this.updateLabelValue,
@@ -98,10 +101,11 @@ export default class extends Controller {
     event.target.form?.requestSubmit()
   }
 
-  prepareForm({ action, method, rows, title, submitLabel }) {
+  prepareForm({ action, method, presetName, rows, title, submitLabel }) {
     this.formTarget.action = action
     this.methodFieldTarget.disabled = method === "post"
     this.methodFieldTarget.value = method === "post" ? "" : method
+    this.presetNameInputTarget.value = presetName
     this.modalTitleTarget.textContent = title
     this.submitLabelTarget.textContent = submitLabel
     this.replaceRows(rows)
