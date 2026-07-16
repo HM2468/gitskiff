@@ -25,7 +25,7 @@
 
   <%= form_with url: team_ticket_priority_create_path(team_path),
                 method: :post,
-                data: { turbo: false, action: 'change->team-ticket-priority#applyPreset' } do %>
+                data: { turbo: false, action: 'change->team-ticket-priority#applyPreset', team_ticket_priority_target: 'presetForm' } do %>
     <div class="border border-gray-200 rounded-lg p-6 mb-6">
       <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_priority.presets_title') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_priority.presets_hint') %></p>
@@ -33,11 +33,13 @@
       <div class="grid grid-cols-1 gap-4">
         <% @preset_options.each do |preset| %>
           <% checked = preset[:selected] %>
-          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5">
+          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
+                 data-team-ticket-priority-target="presetCard">
             <div class="flex items-start justify-between gap-4">
               <div class="flex min-w-0 items-start gap-4">
                 <%= radio_button_tag :ticket_priority_set_id, preset[:id], checked,
-                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
+                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
+                      data: { selected: checked ? 'true' : 'false' } %>
                 <div class="min-w-0">
                   <div class="text-lg font-semibold text-gray-900">
                     <%= preset[:name] %>
@@ -45,7 +47,7 @@
                   <%= render 'priority_chips', priorities: preset[:priorities] %>
                 </div>
               </div>
-              <span class="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-500">
+              <span class="shrink-0 rounded-lg border border-blue-500 bg-white px-3 py-1.5 text-xs font-medium text-blue-600">
                 <%= t('teams.settings.ticket_priority.system_readonly') %>
               </span>
             </div>
@@ -58,11 +60,13 @@
           <% deletable = custom_preset[:deletable] %>
           <% priority_payload = custom_preset[:priorities].map { |priority| { name: priority.display_name, color: priority.color.presence || '#8C92A4' } } %>
           <% encoded_priority_payload = ERB::Util.url_encode(priority_payload.to_json) %>
-          <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5">
+          <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
+               data-team-ticket-priority-target="presetCard">
             <div class="flex items-start justify-between gap-4">
               <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-4">
                 <%= radio_button_tag :ticket_priority_set_id, set_id, selected,
-                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500' %>
+                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
+                      data: { selected: selected ? 'true' : 'false' } %>
                 <div class="min-w-0 flex-1">
                   <div>
                     <div class="text-lg font-semibold text-gray-900"><%= custom_preset[:name] %></div>

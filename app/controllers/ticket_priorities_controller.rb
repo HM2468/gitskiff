@@ -17,12 +17,21 @@ class TicketPrioritiesController < ApplicationController
   def create
     settings_service.create!
 
-    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.selection_applied')
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.selection_applied') }
+      format.json { render json: { message: t('teams.settings.ticket_priority.selection_applied') } }
+    end
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to team_ticket_priority_list_path(team_path),
-                alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+    message = e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), alert: message }
+      format.json { render json: { error: message }, status: :unprocessable_entity }
+    end
   rescue ArgumentError => e
-    redirect_to team_ticket_priority_list_path(team_path), alert: e.message
+    respond_to do |format|
+      format.html { redirect_to team_ticket_priority_list_path(team_path), alert: e.message }
+      format.json { render json: { error: e.message }, status: :unprocessable_entity }
+    end
   end
 
   def update

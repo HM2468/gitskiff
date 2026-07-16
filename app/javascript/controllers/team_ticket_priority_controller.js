@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "methodField", "modalTitle", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static targets = ["dialog", "form", "methodField", "modalTitle", "presetCard", "presetForm", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
   static values = {
     createUrl: String,
     defaultPresetName: String,
@@ -97,8 +97,117 @@ export default class extends Controller {
 
   applyPreset(event) {
     if (!event.target.matches("input[name='ticket_priority_set_id']")) return
+    if (this.savingPreset) {
+      const selectedInput = this.presetFormTarget.querySelector("input[name='ticket_priority_set_id'][data-selected='true']")
+      if (selectedInput) selectedInput.checked = true
+      return
+    }
 
-    event.target.form?.requestSubmit()
+    const input = event.target
+    const previousInput = this.presetFormTarget.querySelector("input[name='ticket_priority_set_id'][data-selected='true']")
+
+    this.markPresetSelected(input)
+    this.persistPresetSelection(input, previousInput)
+  }
+
+  markPresetSelected(input) {
+    this.presetFormTarget.querySelectorAll("input[name='ticket_priority_set_id']").forEach((radio) => {
+      const selected = radio === input
+      radio.dataset.selected = selected ? "true" : "false"
+      this.setPresetCardSelected(radio.closest("[data-team-ticket-priority-target~='presetCard']"), selected)
+    })
+  }
+
+  setPresetCardSelected(card, selected) {
+    if (!card) return
+
+    card.classList.toggle("border-blue-500", selected)
+    card.classList.toggle("bg-blue-50", selected)
+    card.classList.toggle("border-gray-200", !selected)
+    card.classList.toggle("bg-white", !selected)
+    card.classList.toggle("hover:bg-gray-50", !selected)
+  }
+
+  async persistPresetSelection(input, previousInput) {
+    this.savingPreset = true
+
+    try {
+      const response = await fetch(this.presetFormTarget.action, {
+        method: this.presetFormTarget.method.toUpperCase(),
+        body: new FormData(this.presetFormTarget),
+        headers: {
+          Accept: "application/json",
+          "X-CSRF-Token": this.csrfToken(),
+        },
+        credentials: "same-origin",
+      })
+      const payload = await response.json().catch(() => ({}))
+
+      if (!response.ok) throw new Error(payload.error || response.statusText)
+
+      this.showFlash("notice", payload.message)
+    } catch (error) {
+      if (previousInput) {
+        previousInput.checked = true
+        this.markPresetSelected(previousInput)
+      }
+      this.showFlash("alert", error.message)
+      console.error(error)
+    } finally {
+      this.savingPreset = false
+    }
+  }
+
+  csrfToken() {
+    return document.querySelector("meta[name='csrf-token']")?.content || ""
+  }
+
+  showFlash(type, message) {
+    if (!message) return
+
+    const container = this.flashContainer()
+    const flash = document.createElement("div")
+    flash.id = `flash-${type}-${Date.now()}`
+    flash.className = this.flashClass(type)
+    flash.dataset.controller = "flash"
+    flash.dataset.flashDurationValue = "3000"
+
+    const text = document.createElement("span")
+    text.className = "flex-1"
+    text.textContent = message
+
+    const button = document.createElement("button")
+    button.type = "button"
+    button.className = "ml-3 text-current opacity-50 hover:opacity-100 leading-none"
+    button.dataset.action = "flash#dismiss"
+    button.textContent = "×"
+
+    flash.append(text, button)
+    container.appendChild(flash)
+  }
+
+  flashContainer() {
+    let container = document.querySelector("[data-flash-container]")
+
+    if (!container) {
+      container = document.createElement("div")
+      container.dataset.flashContainer = ""
+      container.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none"
+      document.body.appendChild(container)
+    }
+
+    return container
+  }
+
+  flashClass(type) {
+    const base = "pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm"
+    const variants = {
+      notice: "bg-green-50 text-green-800 border border-green-200",
+      alert: "bg-red-50 text-red-800 border border-red-200",
+      info: "bg-blue-50 text-blue-800 border border-blue-200",
+    }
+
+    return `${base} ${variants[type] || variants.info}`
   }
 
   prepareForm({ action, method, presetName, rows, title, submitLabel }) {
