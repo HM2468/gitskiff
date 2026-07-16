@@ -11,15 +11,15 @@ now = Time.current
 # 1 = Severity, 2 = P-Level, 3 = Urgency
 # ---------------------------------------------------------------------------
 PRIORITY_SET_SEED_ROWS = [
-  { id: 1, name: nil, name_i18n_key: 'ticket_priority_presets.severity', is_system: true, team_id: nil, serial: 1 },
-  { id: 2, name: nil, name_i18n_key: 'ticket_priority_presets.p_level',  is_system: true, team_id: nil, serial: 2 },
-  { id: 3, name: nil, name_i18n_key: 'ticket_priority_presets.urgency',  is_system: true, team_id: nil, serial: 3 }
+  { id: 1, name: nil, name_i18n_key: 'ticket_priority_presets.severity', is_system: true, team_id: nil },
+  { id: 2, name: nil, name_i18n_key: 'ticket_priority_presets.p_level',  is_system: true, team_id: nil },
+  { id: 3, name: nil, name_i18n_key: 'ticket_priority_presets.urgency',  is_system: true, team_id: nil }
 ].freeze
 
 TicketPrioritySet.upsert_all(
   PRIORITY_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[name name_i18n_key is_system team_id serial updated_at]
+  update_only: %i[name name_i18n_key is_system team_id updated_at]
 )
 puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows"
 

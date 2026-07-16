@@ -8,7 +8,6 @@
 #  is_system     :boolean          default(FALSE), not null
 #  name          :string
 #  name_i18n_key :string(128)
-#  serial        :integer          default(0), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  team_id       :integer
@@ -36,8 +35,8 @@ class TicketPrioritySet < ActiveRecord::Base
   validates :name, uniqueness: { scope: :team_id }, if: -> { team_id.present? }
   validates :name_i18n_key, uniqueness: true, if: -> { team_id.blank? && is_system? }
 
-  scope :system, -> { where(team_id: nil, is_system: true).order(:serial, :id) }
-  scope :custom, -> { where(is_system: false).where.not(team_id: nil).order(:serial, :id) }
+  scope :system, -> { where(team_id: nil, is_system: true).order(:id) }
+  scope :custom, -> { where(is_system: false).where.not(team_id: nil).order(:id) }
 
   before_destroy :guard_system
 

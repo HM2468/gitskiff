@@ -114,8 +114,7 @@ module TicketPriorities
 
       set = team.ticket_priority_sets.create!(
         name: preset_name,
-        is_system: false,
-        serial: next_custom_serial
+        is_system: false
       )
       replace_priorities!(set)
       set
@@ -153,10 +152,6 @@ module TicketPriorities
           is_system: false
         )
       end
-    end
-
-    def next_custom_serial
-      team.ticket_priority_sets.maximum(:serial).to_i + 1
     end
 
     def custom_preset_name
