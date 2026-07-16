@@ -26,7 +26,7 @@ class TicketPrioritiesController < ApplicationController
   end
 
   def update
-    settings_service.update!(params[:preset_id])
+    settings_service.update!(params[:set_id])
 
     redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.updated')
   rescue ActiveRecord::RecordInvalid => e
@@ -37,7 +37,7 @@ class TicketPrioritiesController < ApplicationController
   end
 
   def destroy
-    settings_service.destroy!(params[:preset_id])
+    settings_service.destroy!(params[:set_id])
 
     redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.deleted')
   rescue ArgumentError => e

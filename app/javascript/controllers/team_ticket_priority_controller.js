@@ -96,7 +96,7 @@ export default class extends Controller {
   }
 
   applyPreset(event) {
-    if (!event.target.matches("input[name='priority_preset']")) return
+    if (!event.target.matches("input[name='ticket_priority_set_id']")) return
 
     event.target.form?.requestSubmit()
   }

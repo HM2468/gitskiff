@@ -1324,6 +1324,7 @@ zh-CN:
         preset_name: 预设名称
         preset_name_placeholder: 例如 客户影响
         preset_name_required: 预设名称不能为空。
+        preset_name_taken: 该团队已存在同名优先级预设。
         presets_hint: 系统预设为共享配置，不可直接编辑。
         presets_title: 优先级预设
         priority_name: 名称

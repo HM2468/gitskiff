@@ -2,104 +2,83 @@
 
 module TicketPriorities
   class SettingsService < Service::TeamBase
-    SYSTEM_PRESETS = [
-      { value: TicketAttributes::PRIORITY_SEVERITY, name: 'Severity' },
-      { value: TicketAttributes::PRIORITY_P_LEVEL,  name: 'P Level' },
-      { value: TicketAttributes::PRIORITY_URGENCY,  name: 'Urgency' }
-    ].freeze
-
     def index_payload
       {
         sub: 'ticket_priorities',
-        preset_options:,
-        custom_preset_options:,
+        preset_options: system_set_options,
+        custom_preset_options: custom_set_options,
         custom_priorities: new_custom_priority_rows
       }
     end
 
     def create!
       ActiveRecord::Base.transaction do
-        preset = params[:priority_preset].to_i
-
-        if TicketAttributes::PRIORITY_PRESETS.include?(preset)
-          team.update!(priority_preset: preset)
-        elsif new_custom_preset?(preset) || custom_priority_params.present?
-          save_custom_priorities!(preset, select_after_save: true)
-        elsif custom_preset?(preset)
-          team.update!(priority_preset: preset)
+        if params[:ticket_priority_set_id].present?
+          select_set!(params[:ticket_priority_set_id])
         else
-          raise ArgumentError, I18n.t('teams.settings.ticket_priority.invalid_preset')
+          set = create_custom_set!
+          team.update!(ticket_priority_set: set)
         end
       end
     end
 
-    def update!(preset_id)
-      preset = preset_id.to_i
-      raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if TicketAttributes::PRIORITY_PRESETS.include?(preset)
-      raise ArgumentError, I18n.t('teams.settings.ticket_priority.not_found') unless custom_preset?(preset)
-      raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if team.ticket_priorities.where(preset:, is_system: true).exists?
+    def update!(set_id)
+      set = find_team_custom_set!(set_id)
 
       ActiveRecord::Base.transaction do
-        save_custom_priorities!(preset, select_after_save: false)
+        update_custom_set!(set)
       end
     end
 
-    def destroy!(preset_id)
-      preset = preset_id.to_i
-      raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if TicketAttributes::PRIORITY_PRESETS.include?(preset)
+    def destroy!(set_id)
+      set = find_team_custom_set!(set_id)
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_in_use') if set_in_use?(set)
 
-      ActiveRecord::Base.transaction do
-        priorities = team.ticket_priorities.where(preset:)
-        raise ArgumentError, I18n.t('teams.settings.ticket_priority.not_found') unless priorities.exists?
-        raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_system') if priorities.where(is_system: true).exists?
-        raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_in_use') if preset_in_use?(preset)
-
-        priorities.delete_all
-      end
+      set.destroy!
     end
 
     private
 
-    def preset_options
-      SYSTEM_PRESETS.map do |preset|
-        priorities = TicketPriority.for_preset(preset[:value])
-        preset.merge(
-          name: priorities.first&.preset_name.presence || preset[:name],
-          priorities:
-        )
+    def system_set_options
+      TicketPrioritySet.system.includes(:ticket_priorities).map do |set|
+        set_option(set)
       end
     end
 
-    def custom_preset_options
-      custom_priorities_by_preset.map do |preset, priorities|
-        {
-          preset:,
-          preset_name: priorities.first&.preset_name.presence || I18n.t('ticket_priority_presets.custom'),
-          priorities:,
-          selected: team.priority_preset == preset,
-          deletable: !preset_in_use?(preset)
-        }
+    def custom_set_options
+      team.ticket_priority_sets.custom.includes(:ticket_priorities).map do |set|
+        set_option(set).merge(deletable: !set_in_use?(set))
       end
     end
 
-    def custom_preset?(preset)
-      team.ticket_priorities.where(preset:).exists?
+    def set_option(set)
+      {
+        id: set.id,
+        name: set.name,
+        priorities: set.ticket_priorities,
+        selected: team.ticket_priority_set_id == set.id
+      }
     end
 
-    def preset_in_use?(preset)
-      Team.where(priority_preset: preset).exists?
+    def select_set!(set_id)
+      set = find_selectable_set!(set_id)
+      team.update!(ticket_priority_set: set)
     end
 
-    def new_custom_preset?(preset)
-      preset == TicketAttributes::PRIORITY_CUSTOM
+    def find_selectable_set!(set_id)
+      TicketPrioritySet.where(team_id: nil).or(TicketPrioritySet.where(team_id: team.id)).find(set_id)
+    rescue ActiveRecord::RecordNotFound
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.invalid_preset')
     end
 
-    def custom_priorities_by_preset
-      @custom_priorities_by_preset ||= team.ticket_priorities
-                                          .where.not(preset: TicketAttributes::PRIORITY_PRESETS)
-                                          .order(:preset, :level)
-                                          .to_a
-                                          .group_by(&:preset)
+    def find_team_custom_set!(set_id)
+      team.ticket_priority_sets.custom.find(set_id)
+    rescue ActiveRecord::RecordNotFound
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.not_found')
+    end
+
+    def set_in_use?(set)
+      Team.where(ticket_priority_set_id: set.id).exists?
     end
 
     def new_custom_priority_rows
@@ -109,23 +88,41 @@ module TicketPriorities
           serial: index,
           name: priority.display_name,
           color: priority.color,
-          icon: priority.icon,
-          preset_name: I18n.t('ticket_priority_presets.custom')
+          icon: priority.icon
         )
       end
     end
 
-    def save_custom_priorities!(submitted_preset, select_after_save:)
+    def create_custom_set!
       preset_name = custom_preset_name
-      rows = custom_priority_params.values
-                                   .map(&:with_indifferent_access)
-                                   .select { |attrs| attrs[:name].to_s.strip.present? }
       raise ArgumentError, I18n.t('teams.settings.ticket_priority.preset_name_required') if preset_name.blank?
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.preset_name_taken') if preset_name_taken?(preset_name)
+
+      set = team.ticket_priority_sets.create!(
+        name: preset_name,
+        preset_key: TicketPrioritySet::CUSTOM_KEY,
+        is_system: false,
+        serial: next_custom_serial
+      )
+      replace_priorities!(set)
+      set
+    end
+
+    def update_custom_set!(set)
+      preset_name = custom_preset_name
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.preset_name_required') if preset_name.blank?
+      raise ArgumentError, I18n.t('teams.settings.ticket_priority.preset_name_taken') if preset_name_taken?(preset_name, excluding: set)
+
+      set.update!(name: preset_name)
+      replace_priorities!(set)
+      set
+    end
+
+    def replace_priorities!(set)
+      rows = custom_priority_rows
       raise ArgumentError, I18n.t('teams.settings.ticket_priority.at_least_one') if rows.blank?
 
-      preset = custom_preset_for_save(submitted_preset)
-      team.ticket_priorities.where(preset:).delete_all
-
+      set.ticket_priorities.delete_all
       rows.each_with_index do |attrs, index|
         name = attrs[:name].to_s.strip
         color = attrs[:color].to_s.strip.presence || '#8C92A4'
@@ -133,10 +130,8 @@ module TicketPriorities
         raise ArgumentError, I18n.t('teams.settings.ticket_priority.name_required') if name.blank?
         raise ArgumentError, I18n.t('teams.settings.ticket_priority.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
 
-        team.ticket_priorities.create!(
+        set.ticket_priorities.create!(
           level: index,
-          preset:,
-          preset_name:,
           name:,
           name_i18n_key: nil,
           color:,
@@ -145,32 +140,29 @@ module TicketPriorities
           is_system: false
         )
       end
-
-      team.update!(priority_preset: preset) if select_after_save
     end
 
-    def custom_preset_for_save(submitted_preset)
-      return submitted_preset if submitted_preset.present? && submitted_preset != TicketAttributes::PRIORITY_CUSTOM
-
-      lock_preset_sequence!
-      TicketPriority.maximum(:preset).to_i + 1
+    def next_custom_serial
+      team.ticket_priority_sets.maximum(:serial).to_i + 1
     end
 
     def custom_preset_name
       params[:preset_name].to_s.strip
     end
 
-    def lock_preset_sequence!
-      ActiveRecord::Base.connection.execute(
-        "SELECT pg_advisory_xact_lock(hashtext('ticket_priorities:preset'))"
-      )
+    def preset_name_taken?(preset_name, excluding: nil)
+      scope = team.ticket_priority_sets.where(name: preset_name)
+      scope = scope.where.not(id: excluding.id) if excluding
+      scope.exists?
     end
 
-    def custom_priority_params
+    def custom_priority_rows
       priorities = params[:priorities]
-      return {} unless priorities.respond_to?(:permit!)
+      return [] unless priorities.respond_to?(:permit!)
 
-      priorities.permit!.to_h
+      priorities.permit!.to_h.values
+                .map(&:with_indifferent_access)
+                .select { |attrs| attrs[:name].to_s.strip.present? }
     end
   end
 end

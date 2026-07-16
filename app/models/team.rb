@@ -2,31 +2,36 @@
 #
 # Table name: teams
 #
-#  id              :bigint(8)        not null, primary key
-#  address         :string
-#  avatar          :string
-#  complete_name   :string
-#  complete_path   :string           not null
-#  default_locale  :string(10)
-#  description     :string           default("")
-#  last_event_date :datetime
-#  message_content :string
-#  name            :string           not null
-#  oauth_scopes    :string
-#  path            :string           not null
-#  priority_preset :integer          default(3), not null
-#  state_preset    :integer          default(1), not null
-#  webhooks_count  :integer          default(50)
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  default_role_id :integer          default(0)
-#  owner_id        :integer          not null
+#  id                     :bigint(8)        not null, primary key
+#  address                :string
+#  avatar                 :string
+#  complete_name          :string
+#  complete_path          :string           not null
+#  default_locale         :string(10)
+#  description            :string           default("")
+#  last_event_date        :datetime
+#  message_content        :string
+#  name                   :string           not null
+#  oauth_scopes           :string
+#  path                   :string           not null
+#  state_preset           :integer          default(1), not null
+#  webhooks_count         :integer          default(50)
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  default_role_id        :integer          default(0)
+#  owner_id               :integer          not null
+#  ticket_priority_set_id :bigint(8)        not null
 #
 # Indexes
 #
-#  index_teams_on_complete_path  (complete_path) UNIQUE
-#  index_teams_on_owner_id       (owner_id)
-#  index_teams_on_path           (path) UNIQUE
+#  index_teams_on_complete_path           (complete_path) UNIQUE
+#  index_teams_on_owner_id                (owner_id)
+#  index_teams_on_path                    (path) UNIQUE
+#  index_teams_on_ticket_priority_set_id  (ticket_priority_set_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (ticket_priority_set_id => ticket_priority_sets.id)
 #
 class Team < ActiveRecord::Base
   class CreateUserError < StandardError; end
@@ -36,6 +41,7 @@ class Team < ActiveRecord::Base
   attr_accessor :skip_destroy_notification
 
   belongs_to :owner, class_name: 'User'
+  belongs_to :ticket_priority_set, optional: true
 
   has_one :namespace,
           -> { where(kind: 'team') },
@@ -64,7 +70,8 @@ class Team < ActiveRecord::Base
   has_many :events,               dependent: :delete_all
   has_many :user_statistics
   has_many :ticket_states,        dependent: :destroy
-  has_many :ticket_priorities,    foreign_key: :team_id, dependent: :destroy
+  has_many :ticket_priority_sets, dependent: :destroy
+  has_many :ticket_priorities,    through: :ticket_priority_sets
   has_many :ticket_types,         dependent: :delete_all
   has_many :hooks,                class_name: 'WebHook',           dependent: :destroy
   has_many :notify_events,        class_name: 'NotifyEvent',       dependent: :destroy
@@ -97,14 +104,14 @@ class Team < ActiveRecord::Base
 
   before_save       { self.name &&= name.strip_emoji if name_changed? }
   before_validation :normalize_complete_path
+  before_validation :assign_default_ticket_priority_set, on: :create
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
-    if TicketAttributes::PRIORITY_PRESETS.include?(priority_preset)
-      TicketPriority.for_preset(priority_preset)
-    else
-      ticket_priorities.where(preset: priority_preset).order(:level)
-    end
+    set = ticket_priority_set || TicketPrioritySet.find_by(preset_key: 'urgency', team_id: nil)
+    return TicketPriority.none unless set
+
+    set.ticket_priorities.order(:level)
   end
 
   def effective_states
@@ -131,6 +138,10 @@ class Team < ActiveRecord::Base
 
   def self.search(query)
     where('teams.name LIKE :query', query: "%#{query.strip}%")
+  end
+
+  def assign_default_ticket_priority_set
+    self.ticket_priority_set ||= TicketPrioritySet.find_by(preset_key: 'urgency', team_id: nil)
   end
 
   def create_user(user_params, team_role_id, from_register = false)

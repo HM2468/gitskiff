@@ -7,40 +7,51 @@
 now = Time.current
 
 # ---------------------------------------------------------------------------
-# TicketPriority — 3 presets × 5 levels = 15 rows (id 1-15)
-# preset 1 = Severity, preset 2 = P-Level, preset 3 = Urgency
+# TicketPrioritySet — 3 system sets
+# 1 = Severity, 2 = P-Level, 3 = Urgency
 # ---------------------------------------------------------------------------
-PRIORITY_SEED_ROWS = [
-  # preset 1 — Severity
-  { id: 1,  preset: 1, level: 0, name_i18n_key: 'ticket_priorities.none',     color: '#8C92A4', icon: 'priority-none',     serial: 0 },
-  { id: 2,  preset: 1, level: 1, name_i18n_key: 'ticket_priorities.trivial',  color: '#4BAF50', icon: 'priority-trivial',  serial: 1 },
-  { id: 3,  preset: 1, level: 2, name_i18n_key: 'ticket_priorities.minor',    color: '#FEBC08', icon: 'priority-minor',    serial: 2 },
-  { id: 4,  preset: 1, level: 3, name_i18n_key: 'ticket_priorities.major',    color: '#FE7300', icon: 'priority-major',    serial: 3 },
-  { id: 5,  preset: 1, level: 4, name_i18n_key: 'ticket_priorities.critical', color: '#EC0019', icon: 'priority-critical', serial: 4 },
-  # preset 2 — P-Level
-  { id: 6,  preset: 2, level: 0, name_i18n_key: 'ticket_priorities.none', color: '#8C92A4', icon: 'priority-none', serial: 0 },
-  { id: 7,  preset: 2, level: 1, name_i18n_key: 'ticket_priorities.p3',   color: '#4BAF50', icon: 'priority-p3',   serial: 1 },
-  { id: 8,  preset: 2, level: 2, name_i18n_key: 'ticket_priorities.p2',   color: '#FEBC08', icon: 'priority-p2',   serial: 2 },
-  { id: 9,  preset: 2, level: 3, name_i18n_key: 'ticket_priorities.p1',   color: '#FE7300', icon: 'priority-p1',   serial: 3 },
-  { id: 10, preset: 2, level: 4, name_i18n_key: 'ticket_priorities.p0',   color: '#EC0019', icon: 'priority-p0',   serial: 4 },
-  # preset 3 — Urgency
-  { id: 11, preset: 3, level: 0, name_i18n_key: 'ticket_priorities.none',   color: '#8C92A4', icon: 'priority-none',   serial: 0 },
-  { id: 12, preset: 3, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', icon: 'priority-low',    serial: 1 },
-  { id: 13, preset: 3, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', icon: 'priority-medium', serial: 2 },
-  { id: 14, preset: 3, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', icon: 'priority-high',   serial: 3 },
-  { id: 15, preset: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', icon: 'priority-urgent', serial: 4 }
+PRIORITY_SET_SEED_ROWS = [
+  { id: 1, name: 'Severity', preset_key: 'severity', is_system: true, team_id: nil, serial: 1 },
+  { id: 2, name: 'P Level',  preset_key: 'p_level',  is_system: true, team_id: nil, serial: 2 },
+  { id: 3, name: 'Urgency',  preset_key: 'urgency',  is_system: true, team_id: nil, serial: 3 }
 ].freeze
 
-PRIORITY_PRESET_NAMES = {
-  1 => 'Severity',
-  2 => 'P Level',
-  3 => 'Urgency'
-}.freeze
+TicketPrioritySet.upsert_all(
+  PRIORITY_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
+  unique_by: :id,
+  update_only: %i[name preset_key is_system team_id serial updated_at]
+)
+puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows"
+
+# ---------------------------------------------------------------------------
+# TicketPriority — 3 sets × 5 levels = 15 rows (id 1-15)
+# ticket_priority_set_id 1 = Severity, 2 = P-Level, 3 = Urgency
+# ---------------------------------------------------------------------------
+PRIORITY_SEED_ROWS = [
+  # Severity
+  { id: 1,  ticket_priority_set_id: 1, level: 0, name_i18n_key: 'ticket_priorities.none',     color: '#8C92A4', icon: 'priority-none',     serial: 0 },
+  { id: 2,  ticket_priority_set_id: 1, level: 1, name_i18n_key: 'ticket_priorities.trivial',  color: '#4BAF50', icon: 'priority-trivial',  serial: 1 },
+  { id: 3,  ticket_priority_set_id: 1, level: 2, name_i18n_key: 'ticket_priorities.minor',    color: '#FEBC08', icon: 'priority-minor',    serial: 2 },
+  { id: 4,  ticket_priority_set_id: 1, level: 3, name_i18n_key: 'ticket_priorities.major',    color: '#FE7300', icon: 'priority-major',    serial: 3 },
+  { id: 5,  ticket_priority_set_id: 1, level: 4, name_i18n_key: 'ticket_priorities.critical', color: '#EC0019', icon: 'priority-critical', serial: 4 },
+  # P-Level
+  { id: 6,  ticket_priority_set_id: 2, level: 0, name_i18n_key: 'ticket_priorities.none', color: '#8C92A4', icon: 'priority-none', serial: 0 },
+  { id: 7,  ticket_priority_set_id: 2, level: 1, name_i18n_key: 'ticket_priorities.p3',   color: '#4BAF50', icon: 'priority-p3',   serial: 1 },
+  { id: 8,  ticket_priority_set_id: 2, level: 2, name_i18n_key: 'ticket_priorities.p2',   color: '#FEBC08', icon: 'priority-p2',   serial: 2 },
+  { id: 9,  ticket_priority_set_id: 2, level: 3, name_i18n_key: 'ticket_priorities.p1',   color: '#FE7300', icon: 'priority-p1',   serial: 3 },
+  { id: 10, ticket_priority_set_id: 2, level: 4, name_i18n_key: 'ticket_priorities.p0',   color: '#EC0019', icon: 'priority-p0',   serial: 4 },
+  # Urgency
+  { id: 11, ticket_priority_set_id: 3, level: 0, name_i18n_key: 'ticket_priorities.none',   color: '#8C92A4', icon: 'priority-none',   serial: 0 },
+  { id: 12, ticket_priority_set_id: 3, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', icon: 'priority-low',    serial: 1 },
+  { id: 13, ticket_priority_set_id: 3, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', icon: 'priority-medium', serial: 2 },
+  { id: 14, ticket_priority_set_id: 3, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', icon: 'priority-high',   serial: 3 },
+  { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', icon: 'priority-urgent', serial: 4 }
+].freeze
 
 TicketPriority.upsert_all(
-  PRIORITY_SEED_ROWS.map { |r| r.merge(preset_name: PRIORITY_PRESET_NAMES.fetch(r[:preset]), is_system: true, team_id: nil, created_at: now, updated_at: now) },
+  PRIORITY_SEED_ROWS.map { |r| r.merge(is_system: true, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[color icon serial preset_name name_i18n_key updated_at]
+  update_only: %i[ticket_priority_set_id color icon serial name_i18n_key updated_at]
 )
 puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
 
