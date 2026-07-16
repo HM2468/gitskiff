@@ -2,7 +2,7 @@
 # Safe to run multiple times: insert on first run, update on subsequent runs.
 #
 # Usage:
-#   rails runner db/seeds/ticket_data.rb
+#   rails runner db/seeds/002_ticket_data.rb
 
 now = Time.current
 
@@ -56,183 +56,140 @@ TicketPriority.upsert_all(
 puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# TicketState — 3 presets (Kanban/Scrum/Linear) = 14 rows (id 1-14)
-# preset 1 = Kanban, preset 2 = Scrum, preset 3 = Linear
+# TicketStateSet — 3 system presets
+# 1 = Kanban, 2 = Scrum, 3 = Linear
+# ---------------------------------------------------------------------------
+STATE_SET_SEED_ROWS = [
+  { id: 1, name_i18n_key: 'ticket_state_presets.kanban', is_system: true, team_id: nil },
+  { id: 2, name_i18n_key: 'ticket_state_presets.scrum',  is_system: true, team_id: nil },
+  { id: 3, name_i18n_key: 'ticket_state_presets.linear', is_system: true, team_id: nil }
+].freeze
+
+TicketStateSet.upsert_all(
+  STATE_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
+  unique_by: :id,
+  update_only: %i[name_i18n_key is_system team_id updated_at]
+)
+puts "==> TicketStateSet: upserted #{STATE_SET_SEED_ROWS.size} system rows"
+
+# ---------------------------------------------------------------------------
+# TicketState — 3 sets × varying states = 14 rows (id 1-14)
+# ticket_state_set_id 1 = Kanban, 2 = Scrum, 3 = Linear
 # ---------------------------------------------------------------------------
 STATE_SEED_ROWS = [
-  # preset 1 — Kanban
-  { id: 1,  preset: 1, title_i18n_key: 'ticket_states.todo',        category: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1 },
-  { id: 2,  preset: 1, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2 },
-  { id: 3,  preset: 1, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3 },
-  { id: 4,  preset: 1, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4 },
-  # preset 2 — Scrum
-  { id: 5,  preset: 2, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1 },
-  { id: 6,  preset: 2, title_i18n_key: 'ticket_states.in_sprint',   category: 'progressing', color: '#4B9CF5', icon: 'state-sprint',   serial: 2 },
-  { id: 7,  preset: 2, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3 },
-  { id: 8,  preset: 2, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4 },
-  { id: 9,  preset: 2, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5 },
-  # preset 3 — Linear
-  { id: 10, preset: 3, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1 },
-  { id: 11, preset: 3, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2 },
-  { id: 12, preset: 3, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3 },
-  { id: 13, preset: 3, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4 },
-  { id: 14, preset: 3, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5 }
+  # Kanban (set_id=1)
+  { id: 1,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.todo',        category: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
+  { id: 2,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
+  { id: 3,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
+  { id: 4,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false },
+  # Scrum (set_id=2)
+  { id: 5,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { id: 6,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_sprint',   category: 'progressing', color: '#4B9CF5', icon: 'state-sprint',   serial: 2, state_to_any: true  },
+  { id: 7,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
+  { id: 8,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { id: 9,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
+  # Linear (set_id=3)
+  { id: 10, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { id: 11, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
+  { id: 12, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
+  { id: 13, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false }
 ].freeze
 
 TicketState.upsert_all(
-  STATE_SEED_ROWS.map { |r| r.merge(is_system: true, team_id: nil, title: nil, created_at: now, updated_at: now) },
+  STATE_SEED_ROWS.map { |r| r.merge(is_system: true, title: nil, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[color icon serial title_i18n_key category updated_at]
+  update_only: %i[ticket_state_set_id color icon serial title_i18n_key category state_to_any updated_at]
 )
 puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# TicketCategory — 6 system rows (id 1-6)
-# id 6 = RepoIssue: visible=false, not shown in team ticket creation UI
+# TicketFieldSet — 6 system rows (id 1-6)
+# All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
+# id 6 = repo_issue: visible=false, not shown in team ticket creation UI
 # ---------------------------------------------------------------------------
-CATEGORY_SEED_ROWS = [
-  { id: 1, name_i18n_key: 'ticket_categories.task',       color: '#4B9CF5', icon: 'category-task',     serial: 1, visible: true  },
-  { id: 2, name_i18n_key: 'ticket_categories.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true  },
-  { id: 3, name_i18n_key: 'ticket_categories.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true  },
-  { id: 4, name_i18n_key: 'ticket_categories.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true  },
-  { id: 5, name_i18n_key: 'ticket_categories.chore',      color: '#8C92A4', icon: 'category-chore',    serial: 5, visible: true  },
-  { id: 6, name_i18n_key: 'ticket_categories.repo_issue', color: '#6554C0', icon: 'category-issue',    serial: 6, visible: false }
+FIELD_SET_SEED_ROWS = [
+  { id: 1, name_i18n_key: 'ticket_categories.task',       color: '#4B9CF5', icon: 'category-task',     serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, name_i18n_key: 'ticket_categories.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, name_i18n_key: 'ticket_categories.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, name_i18n_key: 'ticket_categories.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, name_i18n_key: 'ticket_categories.chore',      color: '#8C92A4', icon: 'category-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 6, name_i18n_key: 'ticket_categories.repo_issue', color: '#6554C0', icon: 'category-issue',    serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
-TicketCategory.upsert_all(
-  CATEGORY_SEED_ROWS.map { |r|
-    r.merge(preset: TicketCategory::SYSTEM_PRESET, is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
+TicketFieldSet.upsert_all(
+  FIELD_SET_SEED_ROWS.map { |r|
+    r.merge(is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
   },
   unique_by: :id,
-  update_only: %i[color icon serial name_i18n_key visible updated_at]
+  update_only: %i[color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id updated_at]
 )
-puts "==> TicketCategory: upserted #{CATEGORY_SEED_ROWS.size} system rows"
+puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# Field — 14 system fields (id 1-14)
+# Field — system fields, one row per (field_set_id, field_key) combination
+# Replaces the old Field + FieldCategoryRef two-table design.
+# field_set_id: 1=task, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
 # ---------------------------------------------------------------------------
 FIELD_SEED_ROWS = [
-  { id:  1, field_key: "cf_deadline",        value_type: "datetime", name_i18n_key: "fields.deadline",        is_required: false },
-  { id:  2, field_key: "cf_started_at",      value_type: "datetime", name_i18n_key: "fields.started_at",      is_required: false },
-  { id:  3, field_key: "cf_finished_at",     value_type: "datetime", name_i18n_key: "fields.finished_at",     is_required: false },
-  { id:  4, field_key: "cf_plan_started_at", value_type: "datetime", name_i18n_key: "fields.plan_started_at", is_required: false },
-  { id:  5, field_key: "cf_effort_point",    value_type: "number",   name_i18n_key: "fields.effort_point",    is_required: false },
-  { id:  6, field_key: "cf_weights",         value_type: "number",   name_i18n_key: "fields.weights",         is_required: false },
-  { id:  7, field_key: "cf_branch",          value_type: "text",     name_i18n_key: "fields.branch",          is_required: false },
-  { id:  8, field_key: "cf_security_hole",   value_type: "boolean",  name_i18n_key: "fields.security_hole",   is_required: false },
-  { id: 10, field_key: "cf_sprint",          value_type: "relation", name_i18n_key: "fields.sprint",          is_required: false },
-  { id: 11, field_key: "cf_version",         value_type: "relation", name_i18n_key: "fields.version",         is_required: false },
-  { id: 12, field_key: "cf_top_level",       value_type: "boolean",  name_i18n_key: "fields.top_level",       is_required: false },
-  { id: 13, field_key: "cf_environment",     value_type: "text",     name_i18n_key: "fields.environment",     is_required: false },
-  { id: 14, field_key: "cf_steps_to_repro",  value_type: "textarea", name_i18n_key: "fields.steps_to_repro",  is_required: false }
+  # Task (field_set_id=1): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_weights, cf_sprint, cf_version, cf_top_level
+  { ticket_field_set_id: 1, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
+  { ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
+  { ticket_field_set_id: 1, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  4 },
+  { ticket_field_set_id: 1, field_key: 'cf_effort_point',    value_type: 'number',   name_i18n_key: 'fields.effort_point',    sort:  5 },
+  { ticket_field_set_id: 1, field_key: 'cf_weights',         value_type: 'number',   name_i18n_key: 'fields.weights',         sort:  6 },
+  { ticket_field_set_id: 1, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  7 },
+  { ticket_field_set_id: 1, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  8 },
+  { ticket_field_set_id: 1, field_key: 'cf_top_level',       value_type: 'boolean',  name_i18n_key: 'fields.top_level',       sort:  9 },
+  # Bug (field_set_id=2): cf_deadline, cf_started_at, cf_finished_at, cf_branch, cf_security_hole, cf_sprint, cf_version, cf_environment, cf_steps_to_repro
+  { ticket_field_set_id: 2, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 2, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
+  { ticket_field_set_id: 2, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
+  { ticket_field_set_id: 2, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  4 },
+  { ticket_field_set_id: 2, field_key: 'cf_security_hole',   value_type: 'boolean',  name_i18n_key: 'fields.security_hole',   sort:  5 },
+  { ticket_field_set_id: 2, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  6 },
+  { ticket_field_set_id: 2, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  7 },
+  { ticket_field_set_id: 2, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  9 },
+  { ticket_field_set_id: 2, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort: 10 },
+  # Feature (field_set_id=3): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_branch, cf_sprint, cf_version
+  { ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
+  { ticket_field_set_id: 3, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
+  { ticket_field_set_id: 3, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  4 },
+  { ticket_field_set_id: 3, field_key: 'cf_effort_point',    value_type: 'number',   name_i18n_key: 'fields.effort_point',    sort:  5 },
+  { ticket_field_set_id: 3, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  6 },
+  { ticket_field_set_id: 3, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  7 },
+  { ticket_field_set_id: 3, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  8 },
+  # Question (field_set_id=4): cf_deadline, cf_environment, cf_steps_to_repro
+  { ticket_field_set_id: 4, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 4, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  2 },
+  { ticket_field_set_id: 4, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  3 },
+  # Chore (field_set_id=5): cf_deadline, cf_started_at, cf_finished_at
+  { ticket_field_set_id: 5, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 5, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
+  { ticket_field_set_id: 5, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
+  # RepoIssue (field_set_id=6): cf_deadline, cf_branch, cf_security_hole, cf_version, cf_environment, cf_steps_to_repro
+  { ticket_field_set_id: 6, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
+  { ticket_field_set_id: 6, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  2 },
+  { ticket_field_set_id: 6, field_key: 'cf_security_hole',   value_type: 'boolean',  name_i18n_key: 'fields.security_hole',   sort:  3 },
+  { ticket_field_set_id: 6, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  4 },
+  { ticket_field_set_id: 6, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  5 },
+  { ticket_field_set_id: 6, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  6 }
 ].freeze
 
 Field.upsert_all(
   FIELD_SEED_ROWS.map { |r|
-    r.merge(is_system: true, team_id: nil, is_hidden: false, sort: r[:id], display_width: 120, created_at: now, updated_at: now)
+    r.merge(
+      is_system:     true,
+      is_hidden:     false,
+      is_required:   false,
+      display_width: 120,
+      created_at:    now,
+      updated_at:    now
+    )
   },
-  unique_by: :id,
-  update_only: %i[name_i18n_key value_type is_required updated_at]
+  unique_by: [:ticket_field_set_id, :field_key],
+  update_only: %i[name_i18n_key value_type is_required sort updated_at]
 )
 puts "==> Field: upserted #{FIELD_SEED_ROWS.size} system rows"
-
-# ---------------------------------------------------------------------------
-# FieldCategoryRef — 38 system bindings
-# ticket_category_id: 1=task, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
-# ---------------------------------------------------------------------------
-FIELD_CATEGORY_REF_SEEDS = [
-  # Task (1): 10 fields
-  { field_id:  1, ticket_category_id: 1, serial:  1, is_system: true },
-  { field_id:  2, ticket_category_id: 1, serial:  2, is_system: true },
-  { field_id:  3, ticket_category_id: 1, serial:  3, is_system: true },
-  { field_id:  4, ticket_category_id: 1, serial:  4, is_system: true },
-  { field_id:  5, ticket_category_id: 1, serial:  5, is_system: true },
-  { field_id:  6, ticket_category_id: 1, serial:  6, is_system: true },
-  { field_id: 10, ticket_category_id: 1, serial:  7, is_system: true },
-  { field_id: 11, ticket_category_id: 1, serial:  8, is_system: true },
-  { field_id: 12, ticket_category_id: 1, serial:  9, is_system: true },
-  # Bug (2): 10 fields
-  { field_id:  1, ticket_category_id: 2, serial:  1, is_system: true },
-  { field_id:  2, ticket_category_id: 2, serial:  2, is_system: true },
-  { field_id:  3, ticket_category_id: 2, serial:  3, is_system: true },
-  { field_id:  7, ticket_category_id: 2, serial:  4, is_system: true },
-  { field_id:  8, ticket_category_id: 2, serial:  5, is_system: true },
-  { field_id: 10, ticket_category_id: 2, serial:  6, is_system: true },
-  { field_id: 11, ticket_category_id: 2, serial:  7, is_system: true },
-  { field_id: 13, ticket_category_id: 2, serial:  9, is_system: true },
-  { field_id: 14, ticket_category_id: 2, serial: 10, is_system: true },
-  # Feature (3): 9 fields
-  { field_id:  1, ticket_category_id: 3, serial:  1, is_system: true },
-  { field_id:  2, ticket_category_id: 3, serial:  2, is_system: true },
-  { field_id:  3, ticket_category_id: 3, serial:  3, is_system: true },
-  { field_id:  4, ticket_category_id: 3, serial:  4, is_system: true },
-  { field_id:  5, ticket_category_id: 3, serial:  5, is_system: true },
-  { field_id:  7, ticket_category_id: 3, serial:  6, is_system: true },
-  { field_id: 10, ticket_category_id: 3, serial:  7, is_system: true },
-  { field_id: 11, ticket_category_id: 3, serial:  8, is_system: true },
-  # Question (4): 3 fields
-  { field_id:  1, ticket_category_id: 4, serial:  1, is_system: true },
-  { field_id: 13, ticket_category_id: 4, serial:  2, is_system: true },
-  { field_id: 14, ticket_category_id: 4, serial:  3, is_system: true },
-  # Chore (5): 3 fields
-  { field_id:  1, ticket_category_id: 5, serial:  1, is_system: true },
-  { field_id:  2, ticket_category_id: 5, serial:  2, is_system: true },
-  { field_id:  3, ticket_category_id: 5, serial:  3, is_system: true },
-  # RepoIssue (6): 6 fields
-  { field_id:  1, ticket_category_id: 6, serial:  1, is_system: true },
-  { field_id:  7, ticket_category_id: 6, serial:  2, is_system: true },
-  { field_id:  8, ticket_category_id: 6, serial:  3, is_system: true },
-  { field_id: 11, ticket_category_id: 6, serial:  4, is_system: true },
-  { field_id: 13, ticket_category_id: 6, serial:  5, is_system: true },
-  { field_id: 14, ticket_category_id: 6, serial:  6, is_system: true }
-].freeze
-
-FieldCategoryRef.upsert_all(
-  FIELD_CATEGORY_REF_SEEDS.map { |r| r.merge(team_id: nil, created_at: now, updated_at: now) },
-  unique_by: [ :ticket_category_id, :field_id ],
-  update_only: %i[serial is_system updated_at]
-)
-puts "==> FieldCategoryRef: upserted #{FIELD_CATEGORY_REF_SEEDS.size} system rows"
-
-# ---------------------------------------------------------------------------
-# CategoryStateRef — 25 system bindings (Kanban preset=1, states 1-4)
-# ---------------------------------------------------------------------------
-CATEGORY_STATE_REF_SEEDS = [
-  # Task (1): all 4 Kanban states
-  { ticket_category_id: 1, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 1, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 1, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 1, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 },
-  # Bug (2): all 4
-  { ticket_category_id: 2, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 2, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 2, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 2, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 },
-  # Feature (3): all 4
-  { ticket_category_id: 3, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 3, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 3, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 3, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 },
-  # Question (4)
-  { ticket_category_id: 4, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 4, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 4, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 4, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 },
-  # Chore (5)
-  { ticket_category_id: 5, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 5, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 5, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 5, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 },
-  # RepoIssue (6): all 4 Kanban states
-  { ticket_category_id: 6, ticket_state_id: 1, state_category: "open",        state_to_any: true,  serial: 1 },
-  { ticket_category_id: 6, ticket_state_id: 2, state_category: "progressing", state_to_any: true,  serial: 2 },
-  { ticket_category_id: 6, ticket_state_id: 3, state_category: "closed",      state_to_any: false, serial: 3 },
-  { ticket_category_id: 6, ticket_state_id: 4, state_category: "rejected",    state_to_any: false, serial: 4 }
-].freeze
-
-CategoryStateRef.upsert_all(
-  CATEGORY_STATE_REF_SEEDS.map { |r| r.merge(is_system: true, created_at: now, updated_at: now) },
-  unique_by: [ :ticket_category_id, :ticket_state_id ],
-  update_only: %i[state_category state_to_any serial is_system updated_at]
-)
-puts "==> CategoryStateRef: upserted #{CATEGORY_STATE_REF_SEEDS.size} system rows"

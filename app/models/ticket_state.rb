@@ -23,7 +23,7 @@
 #  idx_ts_team_serial        (team_id,serial) WHERE (team_id IS NOT NULL)
 #
 class TicketState < ActiveRecord::Base
-  belongs_to :team, optional: true
+  belongs_to :ticket_state_set
 
   validates :category, inclusion: { in: TicketAttributes::STATE_CATEGORIES }
   validates :color, presence: true
@@ -32,8 +32,8 @@ class TicketState < ActiveRecord::Base
   before_destroy :guard_system
   before_update  :guard_system_core
 
-  scope :for_preset, ->(p) { where(preset: p, team_id: nil).order(:serial) }
-  scope :for_team,   ->(t) { where(team_id: t, preset: TicketAttributes::STATE_CUSTOM).order(:serial) }
+  scope :for_set,  ->(set) { where(ticket_state_set: set).order(:serial) }
+  scope :for_team, ->(t) { joins(:ticket_state_set).where(ticket_state_sets: { team_id: t }).order(:serial) }
 
   def display_title(locale = I18n.locale)
     return title if title.present? && !is_system?
@@ -55,7 +55,7 @@ class TicketState < ActiveRecord::Base
   end
 
   def guard_system_core
-    if is_system? && (title_i18n_key_changed? || preset_changed? || category_changed?)
+    if is_system? && (title_i18n_key_changed? || ticket_state_set_id_changed? || category_changed?)
       errors.add(:base, 'System state core attributes are immutable')
       throw(:abort)
     end

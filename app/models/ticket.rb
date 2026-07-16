@@ -105,7 +105,7 @@ class Ticket < ActiveRecord::Base
   has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
-  belongs_to :category, class_name: 'TicketCategory', foreign_key: :category_id, optional: true
+  belongs_to :field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
   has_many :field_values, dependent: :destroy
@@ -752,13 +752,13 @@ class Ticket < ActiveRecord::Base
                              .where(ticket_states: { category: %w[open progressing] })
     return if open_descendants.empty?
 
-    cat_ids      = open_descendants.map(&:category_id).uniq
-    category_map = TicketCategory.where(id: cat_ids)
-                                 .includes(:category_state_refs)
-                                 .index_by(&:id)
+    field_set_ids = open_descendants.map(&:field_set_id).uniq
+    field_set_map = TicketFieldSet.where(id: field_set_ids)
+                                  .includes(:ticket_state_set)
+                                  .index_by(&:id)
 
-    open_descendants.group_by(&:category_id).each do |cat_id, desc_tickets|
-      closed_state_id = category_map[cat_id]&.closed_state_ids&.first
+    open_descendants.group_by(&:field_set_id).each do |fset_id, desc_tickets|
+      closed_state_id = field_set_map[fset_id]&.closed_state_ids&.first
       next if closed_state_id.nil?
 
       Ticket.where(id: desc_tickets.map(&:id)).update_all(
