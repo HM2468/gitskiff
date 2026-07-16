@@ -194,7 +194,7 @@ module UiComponentsHelper
     if f
       # model-backed form: drop :value so the builder reads from f.object
       # unbound form (f.object nil): keep :value so the explicit value is rendered
-      strip = f.object ? opts.except(:name, :id, :type, :value) : opts.except(:name, :id, :type)
+      strip = f.object ? opts.except(:name, :type, :value) : opts.except(:name, :type)
       case type.to_sym
       when :password then f.password_field(attr, strip)
       when :email    then f.email_field(attr,    strip)
@@ -208,8 +208,9 @@ module UiComponentsHelper
   private :_build_input_field
 
   def _resolve_input_ids(attr, f:, id:, name:, value:)
-    input_id    = id    || (f ? "#{f.object_name}_#{attr}" : attr.to_s)
-    input_name  = name  || (f ? "#{f.object_name}[#{attr}]" : attr.to_s)
+    object_name = f&.object_name.to_s
+    input_id    = id || (object_name.present? ? "#{object_name}_#{attr}" : attr.to_s)
+    input_name  = name || (object_name.present? ? "#{object_name}[#{attr}]" : attr.to_s)
     input_value = value || (f ? f.object.public_send(attr) : nil) rescue nil
     [ input_id, input_name, input_value ]
   end
@@ -256,7 +257,7 @@ module UiComponentsHelper
     opts    = { id: input_id, name: input_name, class: classes, rows:,
                 placeholder:, disabled: disabled || nil,
                 required: required || nil, data: }.compact
-    field = f ? f.text_area(attr, opts.except(:name, :id)) : tag.textarea(input_value.to_s, **opts)
+    field = f ? f.text_area(attr, opts.except(:name)) : tag.textarea(input_value.to_s, **opts)
     _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)
   end
 
@@ -302,7 +303,7 @@ module UiComponentsHelper
              placeholder:, value: input_value,
              disabled: disabled || nil, required: required || nil,
              autofocus: autofocus || nil, autocomplete:, data: }.compact
-    raw_field = f ? f.text_field(attr, opts.except(:name, :id, :type, :value)) : tag.input(**opts)
+    raw_field = f ? f.text_field(attr, opts.except(:name, :type, :value)) : tag.input(**opts)
     tip_el    = tag.span(tip, class: 'absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none select-none whitespace-nowrap')
     field     = tag.div(class: 'relative') { concat(raw_field); concat(tip_el) }
     _ui_field_wrap(field, label:, label_for: input_id, hint:, error:, required:)

@@ -13,10 +13,10 @@
       <div class="space-y-4 max-w-sm">
         <%= ui_input(:name, f: f, label: t('teams.settings.name'),
               value: @team.name,
-              hint: t('teams.settings.name_hint'), extra_class: "maxlength-35") %>
+              hint: t('teams.settings.name_hint'), autocomplete: 'organization', extra_class: "maxlength-35") %>
         <%= ui_input(:description, f: f, label: t('teams.settings.description'),
               value: @team.description,
-              hint: t('teams.settings.description_hint'), extra_class: "maxlength-100") %>
+              hint: t('teams.settings.description_hint'), autocomplete: 'off', extra_class: "maxlength-100") %>
         <%= ui_button t('teams.settings.save'), variant: :primary, type: :submit %>
       </div>
     <% end %>
@@ -28,7 +28,7 @@
     <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.change_path_hint') %></p>
     <%= form_with url: team_settings_update_path_path(team_path), method: :put, data: { turbo: false } do |f| %>
       <div class="space-y-4 max-w-sm">
-        <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path) %>
+        <%= ui_input(:path, label: t('teams.settings.new_path'), value: team_path, autocomplete: 'off') %>
         <%= ui_button t('teams.settings.change_path_btn'), variant: :primary, type: :submit %>
       </div>
     <% end %>

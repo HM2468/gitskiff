@@ -46,7 +46,8 @@ export default class extends Controller {
     }
   }
 
-  toggle() {
+  toggle(event) {
+    event?.stopPropagation()
     this.menuTarget.classList.toggle("hidden")
   }
 

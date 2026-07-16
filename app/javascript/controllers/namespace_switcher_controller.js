@@ -6,6 +6,7 @@ export default class extends Controller {
 
   connect() {
     this._loaded = false
+    this._loading = false
     this._outsideClick = this._handleOutsideClick.bind(this)
     document.addEventListener("click", this._outsideClick)
   }
@@ -18,18 +19,32 @@ export default class extends Controller {
     event.stopPropagation()
     const menu = this.menuTarget
     if (menu.classList.contains("hidden")) {
-      if (!this._loaded) await this._load()
       menu.classList.remove("hidden")
+      if (!this._loaded && !this._loading) this._load()
     } else {
       menu.classList.add("hidden")
     }
   }
 
   async _load() {
-    const res  = await fetch(this.urlValue, { headers: { Accept: "application/json" } })
-    const data = await res.json()
-    this.listTarget.innerHTML = data.html || data.namespaces.map(ns => this._item(ns)).join("")
-    this._loaded = true
+    this._loading = true
+
+    try {
+      const res = await fetch(this.urlValue, {
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      })
+      if (!res.ok) throw new Error(res.statusText)
+
+      const data = await res.json()
+      this.listTarget.innerHTML = data.html || data.namespaces.map(ns => this._item(ns)).join("")
+      this._loaded = true
+    } catch (error) {
+      this.listTarget.innerHTML = '<div class="px-3 py-2 text-xs text-red-500">Failed to load namespaces.</div>'
+      console.error(error)
+    } finally {
+      this._loading = false
+    }
   }
 
   _item(ns) {
