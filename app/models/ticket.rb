@@ -19,7 +19,7 @@
 #  updated_at       :datetime
 #  assignee_id      :integer          default(0)
 #  author_id        :integer
-#  category_id      :integer
+#  field_set_id     :bigint(8)        not null
 #  parent_id        :integer          default(0)
 #  priority_id      :integer          default(0)
 #  repo_id          :integer          default(0)
@@ -32,9 +32,9 @@
 #
 #  idx_tickets_assignee                           (assignee_id)
 #  idx_tickets_author_updated                     (author_id,updated_at)
-#  idx_tickets_category                           (category_id)
 #  idx_tickets_created                            (created_at)
 #  idx_tickets_deleted                            (deleted_at)
+#  idx_tickets_field_set                          (field_set_id)
 #  idx_tickets_ident                              (ident)
 #  idx_tickets_parent                             (parent_id)
 #  idx_tickets_repo_created                       (repo_id,created_at)
@@ -42,8 +42,6 @@
 #  idx_tickets_repo_state_id_priority_id_created  (repo_id,state_id,priority_id,created_at)
 #  idx_tickets_root_id_sort                       (root_id,sort)
 #  idx_tickets_source                             (source)
-#  idx_tickets_team_category                      (team_id,category_id)
-#  idx_tickets_team_category_state                (team_id,category_id,state_id)
 #  idx_tickets_team_created                       (team_id,created_at)
 #  idx_tickets_team_deleted                       (team_id,deleted_at)
 #  idx_tickets_team_id_created                    (team_id,id,created_at)
@@ -51,6 +49,10 @@
 #  idx_tickets_team_state_id_priority_id_created  (team_id,state_id,priority_id,created_at)
 #  idx_tickets_team_state_id_repo_created         (team_id,state_id,repo_id,created_at)
 #  idx_tickets_title                              (title)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (field_set_id => ticket_field_sets.id)
 #
 
 class Ticket < ActiveRecord::Base

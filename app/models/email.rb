@@ -18,10 +18,10 @@
 #  idx_emails_email_state        (email,state)
 #  idx_emails_user               (user_id)
 #  uq_emails_confirmation_token  (confirmation_token) UNIQUE
-#  uq_emails_user_commit         (user_id) UNIQUE WHERE (((bits & 2) <> 0) AND ((state)::text = ANY ((ARRAY['active'::character varying, 'imported'::character varying])::text[])))
-#  uq_emails_user_notification   (user_id) UNIQUE WHERE (((bits & 8) <> 0) AND ((state)::text = ANY ((ARRAY['active'::character varying, 'imported'::character varying])::text[])))
-#  uq_emails_user_primary        (user_id) UNIQUE WHERE (((bits & 1) <> 0) AND ((state)::text = ANY ((ARRAY['active'::character varying, 'imported'::character varying])::text[])))
-#  uq_emails_user_security       (user_id) UNIQUE WHERE (((bits & 4) <> 0) AND ((state)::text = ANY ((ARRAY['active'::character varying, 'imported'::character varying])::text[])))
+#  uq_emails_user_commit         (user_id) UNIQUE WHERE (((bits & 2) <> 0) AND ((state)::text = ANY (ARRAY[('active'::character varying)::text, ('imported'::character varying)::text])))
+#  uq_emails_user_notification   (user_id) UNIQUE WHERE (((bits & 8) <> 0) AND ((state)::text = ANY (ARRAY[('active'::character varying)::text, ('imported'::character varying)::text])))
+#  uq_emails_user_primary        (user_id) UNIQUE WHERE (((bits & 1) <> 0) AND ((state)::text = ANY (ARRAY[('active'::character varying)::text, ('imported'::character varying)::text])))
+#  uq_emails_user_security       (user_id) UNIQUE WHERE (((bits & 4) <> 0) AND ((state)::text = ANY (ARRAY[('active'::character varying)::text, ('imported'::character varying)::text])))
 #
 
 class Email < ActiveRecord::Base

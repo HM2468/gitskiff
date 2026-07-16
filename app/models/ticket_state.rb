@@ -2,25 +2,26 @@
 #
 # Table name: ticket_states
 #
-#  id             :bigint(8)        not null, primary key
-#  category       :string(32)       default("open"), not null
-#  color          :string(16)       default("#8C92A4"), not null
-#  icon           :string(64)       default("state-open"), not null
-#  is_system      :boolean          default(FALSE), not null
-#  preset         :integer          default(0), not null
-#  serial         :integer
-#  title          :string(64)
-#  title_i18n_key :string(128)
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  team_id        :integer
+#  id                  :bigint(8)        not null, primary key
+#  category            :string(32)       default("open"), not null
+#  color               :string(16)       default("#8C92A4"), not null
+#  icon                :string(64)       default("state-open"), not null
+#  is_system           :boolean          default(FALSE), not null
+#  serial              :integer
+#  state_to_any        :boolean          default(TRUE), not null
+#  title               :string(64)
+#  title_i18n_key      :string(128)
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  ticket_state_set_id :bigint(8)        not null
 #
 # Indexes
 #
-#  idx_ticket_states_preset  (preset)
-#  idx_ticket_states_team    (team_id)
-#  idx_ts_preset_i18n        (preset,title_i18n_key) UNIQUE WHERE (team_id IS NULL)
-#  idx_ts_team_serial        (team_id,serial) WHERE (team_id IS NOT NULL)
+#  idx_ticket_states_state_set  (ticket_state_set_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (ticket_state_set_id => ticket_state_sets.id)
 #
 class TicketState < ActiveRecord::Base
   belongs_to :ticket_state_set
