@@ -3,6 +3,8 @@
 module TicketPriorities
   class SettingsService < Service::TeamBase
     def index_payload
+      reset_schema_cache!
+
       {
         sub: 'ticket_priorities',
         preset_options: system_set_options,
@@ -12,6 +14,8 @@ module TicketPriorities
     end
 
     def create!
+      reset_schema_cache!
+
       ActiveRecord::Base.transaction do
         if params[:ticket_priority_set_id].present?
           select_set!(params[:ticket_priority_set_id])
@@ -23,6 +27,8 @@ module TicketPriorities
     end
 
     def update!(set_id)
+      reset_schema_cache!
+
       set = find_team_custom_set!(set_id)
 
       ActiveRecord::Base.transaction do
@@ -31,6 +37,8 @@ module TicketPriorities
     end
 
     def destroy!(set_id)
+      reset_schema_cache!
+
       set = find_team_custom_set!(set_id)
       raise ArgumentError, I18n.t('teams.settings.ticket_priority.cannot_delete_in_use') if set_in_use?(set)
 
@@ -38,6 +46,12 @@ module TicketPriorities
     end
 
     private
+
+    def reset_schema_cache!
+      TicketPrioritySet.reset_column_information
+      TicketPriority.reset_column_information
+      Team.reset_column_information
+    end
 
     def system_set_options
       TicketPrioritySet.system.includes(:ticket_priorities).map do |set|
