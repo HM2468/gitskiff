@@ -108,7 +108,7 @@ class Team < ActiveRecord::Base
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
-    set = ticket_priority_set || TicketPrioritySet.find_by(preset_key: 'urgency', team_id: nil)
+    set = ticket_priority_set || TicketPrioritySet.find_by(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil)
     return TicketPriority.none unless set
 
     set.ticket_priorities.order(:level)
@@ -141,7 +141,7 @@ class Team < ActiveRecord::Base
   end
 
   def assign_default_ticket_priority_set
-    self.ticket_priority_set ||= TicketPrioritySet.find_by(preset_key: 'urgency', team_id: nil)
+    self.ticket_priority_set ||= TicketPrioritySet.find_by(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil)
   end
 
   def create_user(user_params, team_role_id, from_register = false)

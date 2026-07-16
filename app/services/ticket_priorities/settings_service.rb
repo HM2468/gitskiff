@@ -68,7 +68,7 @@ module TicketPriorities
     def set_option(set)
       {
         id: set.id,
-        name: set.name,
+        name: set.display_name,
         priorities: set.ticket_priorities,
         selected: team.ticket_priority_set_id == set.id
       }
@@ -114,7 +114,6 @@ module TicketPriorities
 
       set = team.ticket_priority_sets.create!(
         name: preset_name,
-        preset_key: TicketPrioritySet::CUSTOM_KEY,
         is_system: false,
         serial: next_custom_serial
       )
