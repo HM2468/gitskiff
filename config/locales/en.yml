@@ -1398,6 +1398,7 @@ en:
         selection_applied: Priority selection applied.
         subtitle: Choose a system priority preset or define custom priorities for
           this team.
+        system_readonly: System default · read-only
         title: Ticket priorities
         update_custom_priorities: Update custom priorities
         updated: Custom priority preset updated.

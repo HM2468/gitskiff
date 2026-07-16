@@ -1334,6 +1334,7 @@ zh-CN:
         save_failed: 工单优先级保存失败。
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
+        system_readonly: 系统默认，不可更改
         title: 工单优先级
         update_custom_priorities: 更新自定义优先级
         updated: 自定义优先级已更新。
