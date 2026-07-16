@@ -43,6 +43,7 @@ en:
     confirm: OK
     created_by_me: Created by me
     delete: Delete
+    edit: Edit
   date:
     formats:
       long: "%B %-d, %Y"
@@ -1373,7 +1374,6 @@ en:
         cannot_delete_system: System priority presets cannot be deleted.
         color: Color
         color_invalid: 'Priority color must be a hex color, such as #8C92A4.'
-        custom_card_hint: Define this team's own priority names and colors.
         custom_hint: Add as many priority levels as this team needs. The order here
           is used from low to high.
         custom_title: Custom priorities

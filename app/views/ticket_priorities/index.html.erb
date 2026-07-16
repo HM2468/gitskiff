@@ -51,6 +51,7 @@
           <% selected = custom_preset[:selected] %>
           <% deletable = custom_preset[:deletable] %>
           <% priority_payload = custom_preset[:priorities].map { |priority| { name: priority.display_name, color: priority.color.presence || '#8C92A4' } } %>
+          <% encoded_priority_payload = ERB::Util.url_encode(priority_payload.to_json) %>
           <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5">
             <div class="flex items-start justify-between gap-4">
               <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-4">
@@ -59,27 +60,28 @@
                 <div class="min-w-0 flex-1">
                   <div>
                     <div class="text-lg font-semibold text-gray-900"><%= t('ticket_priority_presets.custom') %></div>
-                    <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_card_hint') %></p>
                   </div>
                   <%= render 'priority_chips', priorities: custom_preset[:priorities] %>
                 </div>
               </label>
               <div class="flex shrink-0 flex-col items-end gap-2">
                 <button type="button"
-                        class="<%= ui_button_class(:secondary, size: :sm) %>"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-blue-500 text-blue-600 hover:bg-blue-50"
                         data-action="team-ticket-priority#openEditModal"
                         data-update-url="<%= team_ticket_priority_update_path(team_path, preset) %>"
-                        data-priorities="<%= json_escape(priority_payload.to_json) %>">
+                        data-encoded-priorities="<%= encoded_priority_payload %>"
+                        aria-label="Edit"
+                        title="Edit">
                   <i class="ri-edit-line"></i>
-                  <span><%= t('common.edit') %></span>
                 </button>
                 <% if deletable %>
                   <button type="submit"
                           form="custom-priority-delete-form-<%= preset %>"
-                          class="<%= ui_button_class(:secondary, size: :sm, extra_class: 'text-red-600 border-red-200 hover:bg-red-50') %>"
-                          onclick="return confirm('<%= j t('teams.settings.ticket_priority.delete_confirm') %>')">
+                          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                          onclick="return confirm('<%= j t('teams.settings.ticket_priority.delete_confirm') %>')"
+                          aria-label="Delete"
+                          title="Delete">
                     <i class="ri-delete-bin-line"></i>
-                    <span><%= t('common.delete') %></span>
                   </button>
                 <% end %>
               </div>

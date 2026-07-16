@@ -35,10 +35,12 @@ export default class extends Controller {
   }
 
   openEditModal(event) {
+    const encodedPriorities = event.currentTarget.dataset.encodedPriorities || "%5B%5D"
+
     this.prepareForm({
       action: event.currentTarget.dataset.updateUrl,
       method: "put",
-      rows: JSON.parse(event.currentTarget.dataset.priorities || "[]"),
+      rows: JSON.parse(decodeURIComponent(encodedPriorities)),
       title: this.editTitleValue,
       submitLabel: this.updateLabelValue,
     })

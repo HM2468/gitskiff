@@ -42,6 +42,7 @@ zh-CN:
     confirm: 确定
     created_by_me: 我创建的
     delete: 删除
+    edit: 编辑
   date:
     formats:
       long: "%Y年%-m月%-d日"
@@ -1311,7 +1312,6 @@ zh-CN:
         cannot_delete_system: 系统优先级预设不能删除。
         color: 颜色
         color_invalid: '优先级颜色必须是十六进制颜色，例如 #8C92A4。'
-        custom_card_hint: 自定义这个团队自己的优先级名称和颜色。
         custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
         custom_title: 自定义优先级
         delete_confirm: 确定删除这组自定义优先级吗？
