@@ -1,14 +1,54 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "rows", "row", "rowNumber", "template"]
+  static targets = ["dialog", "form", "methodField", "modalTitle", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static values = {
+    createUrl: String,
+    editTitle: String,
+    newTitle: String,
+    saveLabel: String,
+    updateLabel: String,
+  }
 
   connect() {
+    this.positionDialog = this.positionDialog.bind(this)
+    this.handleDialogClose = this.handleDialogClose.bind(this)
+    this.dialogTarget.addEventListener("close", this.handleDialogClose)
     this.reindexRows()
+    this.defaultRows = this.rowsData()
+  }
+
+  disconnect() {
+    this.dialogTarget.removeEventListener("close", this.handleDialogClose)
+    this.removePositionListeners()
+  }
+
+  openNewModal() {
+    this.prepareForm({
+      action: this.createUrlValue,
+      method: "post",
+      rows: this.defaultRows,
+      title: this.newTitleValue,
+      submitLabel: this.saveLabelValue,
+    })
+    this.openModal()
+  }
+
+  openEditModal(event) {
+    this.prepareForm({
+      action: event.currentTarget.dataset.updateUrl,
+      method: "put",
+      rows: JSON.parse(event.currentTarget.dataset.priorities || "[]"),
+      title: this.editTitleValue,
+      submitLabel: this.updateLabelValue,
+    })
+    this.openModal()
   }
 
   openModal() {
     this.dialogTarget.showModal()
+    this.positionDialog()
+    this.addPositionListeners()
   }
 
   closeModal() {
@@ -19,6 +59,71 @@ export default class extends Controller {
     if (event.target === this.dialogTarget) {
       this.closeModal()
     }
+  }
+
+  handleDialogClose() {
+    this.removePositionListeners()
+  }
+
+  addPositionListeners() {
+    window.addEventListener("resize", this.positionDialog)
+    window.addEventListener("scroll", this.positionDialog, { passive: true })
+  }
+
+  removePositionListeners() {
+    window.removeEventListener("resize", this.positionDialog)
+    window.removeEventListener("scroll", this.positionDialog)
+  }
+
+  positionDialog() {
+    if (!this.dialogTarget.open) return
+
+    const sectionRect = this.element.getBoundingClientRect()
+    const left = Math.max(sectionRect.left, 0)
+    const right = Math.min(sectionRect.right, window.innerWidth)
+    const top = Math.max(sectionRect.top, 0)
+    const bottom = Math.min(sectionRect.bottom, window.innerHeight)
+
+    this.dialogTarget.style.position = "fixed"
+    this.dialogTarget.style.left = `${left + (right - left) / 2}px`
+    this.dialogTarget.style.top = `${top + (bottom - top) / 2}px`
+    this.dialogTarget.style.transform = "translate(-50%, -50%)"
+  }
+
+  applyPreset(event) {
+    if (!event.target.matches("input[name='priority_preset']")) return
+
+    event.target.form?.requestSubmit()
+  }
+
+  prepareForm({ action, method, rows, title, submitLabel }) {
+    this.formTarget.action = action
+    this.methodFieldTarget.disabled = method === "post"
+    this.methodFieldTarget.value = method === "post" ? "" : method
+    this.modalTitleTarget.textContent = title
+    this.submitLabelTarget.textContent = submitLabel
+    this.replaceRows(rows)
+  }
+
+  replaceRows(rows) {
+    this.rowsTarget.replaceChildren()
+
+    rows.forEach((row) => {
+      const fragment = this.templateTarget.content.cloneNode(true)
+      const element = fragment.querySelector("[data-team-ticket-priority-target~='row']")
+      element.querySelector("[data-field='name']").value = row.name || ""
+      element.querySelector("[data-field='color']").value = row.color || "#8C92A4"
+      this.rowsTarget.appendChild(fragment)
+    })
+
+    this.reindexRows()
+  }
+
+  rowsData() {
+    return this.rowTargets.map((row) => ({
+      name: row.querySelector("[data-field='name']")?.value || "",
+      color: row.querySelector("[data-field='color']")?.value || "#8C92A4",
+    }))
   }
 
   addRow() {

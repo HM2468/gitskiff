@@ -10,16 +10,25 @@ class TicketPrioritiesController < ApplicationController
     payload = settings_service.index_payload
     @sub = payload[:sub]
     @preset_options = payload[:preset_options]
+    @custom_preset_options = payload[:custom_preset_options]
     @custom_priorities = payload[:custom_priorities]
-    @custom_preset_value = payload[:custom_preset_value]
-    @custom_preset_exists = payload[:custom_preset_exists]
-    @custom_selected = payload[:custom_selected]
   end
 
   def create
     settings_service.create!
 
     redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.selection_applied')
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to team_ticket_priority_list_path(team_path),
+                alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')
+  rescue ArgumentError => e
+    redirect_to team_ticket_priority_list_path(team_path), alert: e.message
+  end
+
+  def update
+    settings_service.update!(params[:preset_id])
+
+    redirect_to team_ticket_priority_list_path(team_path), notice: t('teams.settings.ticket_priority.updated')
   rescue ActiveRecord::RecordInvalid => e
     redirect_to team_ticket_priority_list_path(team_path),
                 alert: e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_priority.save_failed')

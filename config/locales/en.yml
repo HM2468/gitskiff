@@ -1367,8 +1367,9 @@ en:
       save: Save
       ticket_priority:
         add_priority: Add priority
-        apply_selection: Apply selection
         at_least_one: Add at least one custom priority.
+        cannot_delete_in_use: Cannot delete a priority preset that is currently in
+          use.
         cannot_delete_system: System priority presets cannot be deleted.
         color: Color
         color_invalid: 'Priority color must be a hex color, such as #8C92A4.'
@@ -1378,6 +1379,7 @@ en:
         custom_title: Custom priorities
         delete_confirm: Delete this custom priority preset?
         deleted: Custom priority preset deleted.
+        edit_custom_priorities: Edit custom priorities
         invalid_preset: Invalid priority preset.
         name_required: Priority name cannot be blank.
         new_custom_priorities: New custom priorities
@@ -1393,6 +1395,8 @@ en:
         subtitle: Choose a system priority preset or define custom priorities for
           this team.
         title: Ticket priorities
+        update_custom_priorities: Update custom priorities
+        updated: Custom priority preset updated.
       title: Team Settings
       updated: Team info updated.
   ticket_categories:

@@ -25,6 +25,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     get     'initial_branch',  to: 'team_settings#initial_branch', as: :team_initial_branch_settings
     get     'ticket_priority',            to: 'ticket_priorities#index',      as: :team_ticket_priority_list
     post    'ticket_priority',            to: 'ticket_priorities#create',     as: :team_ticket_priority_create
+    put     'ticket_priority/:preset_id',  to: 'ticket_priorities#update',     as: :team_ticket_priority_update
     delete  'ticket_priority/:preset_id',  to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
     put     'update',          to: 'team_settings#update',         as: :team_settings_update
     put     'update_path',     to: 'team_settings#update_path',    as: :team_settings_update_path

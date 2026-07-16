@@ -1306,8 +1306,8 @@ zh-CN:
       save: 保存
       ticket_priority:
         add_priority: 添加优先级
-        apply_selection: 应用选择
         at_least_one: 至少添加一个自定义优先级。
+        cannot_delete_in_use: 不能删除正在使用中的优先级预设。
         cannot_delete_system: 系统优先级预设不能删除。
         color: 颜色
         color_invalid: '优先级颜色必须是十六进制颜色，例如 #8C92A4。'
@@ -1316,6 +1316,7 @@ zh-CN:
         custom_title: 自定义优先级
         delete_confirm: 确定删除这组自定义优先级吗？
         deleted: 自定义优先级已删除。
+        edit_custom_priorities: 编辑自定义优先级
         invalid_preset: 无效的优先级预设。
         name_required: 优先级名称不能为空。
         new_custom_priorities: 自定义
@@ -1330,6 +1331,8 @@ zh-CN:
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
         title: 工单优先级
+        update_custom_priorities: 更新自定义优先级
+        updated: 自定义优先级已更新。
       title: 团队设置
       updated: 团队信息已更新。
   ticket_categories:
