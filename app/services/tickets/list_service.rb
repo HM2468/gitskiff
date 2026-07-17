@@ -36,11 +36,11 @@ module Tickets
         tickets = tickets.not_finished
       when 'today'
         tickets = tickets.overdue_tickets.or(
-          Ticket.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+          Ticket.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
                 .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_day, Time.now.end_of_day)
         )
       when 'week'
-        tickets = tickets.joins("INNER JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+        tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl', join_type: 'INNER JOIN'))
                          .where('fv_dl.value_dt >= ? AND fv_dl.value_dt <= ?', Time.now.beginning_of_week, Time.now.end_of_week)
       when 'overdue'
         tickets = tickets.overdue_tickets
@@ -119,14 +119,14 @@ module Tickets
         elsif sort_key.in?(%w[deadline plan_started_at finished_at started_at])
           fkey = { 'deadline' => 'cf_deadline', 'plan_started_at' => 'cf_plan_started_at',
                    'finished_at' => 'cf_finished_at', 'started_at' => 'cf_started_at' }[sort_key]
-          tickets = tickets.joins("LEFT JOIN field_values fv_sort ON fv_sort.ticket_id = tickets.id AND fv_sort.field_id = (SELECT id FROM fields WHERE field_key = '#{fkey}' LIMIT 1)")
+          tickets = tickets.joins(field_value_join_sql(fkey, 'fv_sort'))
           condition = "fv_sort.value_dt #{sort_way} NULLS LAST"
         elsif sort_key == 'assignee_id'
           condition = "\"tickets\".assignee_id #{sort_way}"
         elsif sort_key == 'gantt_tree'
           condition = '"tickets".parent_id ASC, "tickets".sort DESC'
         elsif sort_key == 'mp_deadline'
-          tickets = tickets.joins("LEFT JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)")
+          tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl'))
           condition = "fv_dl.value_dt #{sort_way} NULLS LAST, \"tickets\".created_at desc"
         elsif sort_key == 'mp_created_at'
           condition = "\"tickets\".created_at #{sort_way}"
@@ -165,7 +165,7 @@ module Tickets
       tickets = filter_by_state_id(tickets)
 
       if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
-        tickets = tickets.where(type_id: params[:ticket_type_id])
+        tickets = tickets.where(field_set_id: params[:ticket_type_id])
       end
 
       if params[:repo_id].present? && (params[:repo_id].is_a?(Array) || Gitskiff::Regex.only_number_regex =~ params[:repo_id].to_s)
@@ -304,14 +304,14 @@ module Tickets
       start_t = (Time.parse(start_time) rescue nil)
       end_t   = (Date.parse(end_time).end_of_day rescue nil)
       return tickets unless start_t && end_t
-      tickets.joins("INNER JOIN field_values fv_#{param_prefix} ON fv_#{param_prefix}.ticket_id = tickets.id AND fv_#{param_prefix}.field_id = (SELECT id FROM fields WHERE field_key = '#{field_key}' LIMIT 1)")
+      tickets.joins(field_value_join_sql(field_key, "fv_#{param_prefix}", join_type: 'INNER JOIN'))
              .where("fv_#{param_prefix}.value_dt >= ? AND fv_#{param_prefix}.value_dt <= ?", start_t, end_t)
     end
 
     def filter_by_deadline_type(tickets, deadline_type)
-      dl_join = "LEFT JOIN field_values fv_dl ON fv_dl.ticket_id = tickets.id AND fv_dl.field_id = (SELECT id FROM fields WHERE field_key = 'cf_deadline' LIMIT 1)"
-      ps_join = "LEFT JOIN field_values fv_ps ON fv_ps.ticket_id = tickets.id AND fv_ps.field_id = (SELECT id FROM fields WHERE field_key = 'cf_plan_started_at' LIMIT 1)"
-      ft_join = "LEFT JOIN field_values fv_ft ON fv_ft.ticket_id = tickets.id AND fv_ft.field_id = (SELECT id FROM fields WHERE field_key = 'cf_finished_at' LIMIT 1)"
+      dl_join = field_value_join_sql('cf_deadline', 'fv_dl')
+      ps_join = field_value_join_sql('cf_plan_started_at', 'fv_ps')
+      ft_join = field_value_join_sql('cf_finished_at', 'fv_ft')
       case deadline_type
       when 'today'
         today = Date.today
@@ -334,7 +334,7 @@ module Tickets
       when 'not_expired'
         tickets.joins(dl_join).where('fv_dl.value_dt > ?', Time.now)
       when 'none'
-        tickets.where('NOT EXISTS (SELECT 1 FROM field_values WHERE ticket_id = tickets.id AND field_id = (SELECT id FROM fields WHERE field_key = \'cf_deadline\' LIMIT 1))')
+        tickets.where(no_field_value_exists_sql('cf_deadline'))
       else
         tickets
       end
@@ -396,17 +396,19 @@ module Tickets
 
       ticket_type_categories = params[:ticket_type_category].is_a?(Array) ? params[:ticket_type_category] : [ params[:ticket_type_category] ]
 
-      if (TicketType::TICKET_TYPE_CATEGORY_MAPS.keys & ticket_type_categories).present?
-        ticket_type_categories = ticket_type_categories.map { |c| TicketType::TICKET_TYPE_CATEGORY_MAPS[c] }.uniq.compact
+      if (TicketFieldSet::TICKET_TYPE_CATEGORY_MAPS.keys & ticket_type_categories).present?
+        ticket_type_categories = ticket_type_categories.map { |c| TicketFieldSet::TICKET_TYPE_CATEGORY_MAPS[c] }.uniq.compact
 
-        return tickets.where(ticket_type_category: ticket_type_categories)
+        return tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_type_categories })
       end
 
-      ticket_type_categories = TicketType::CATEGORY_INT_TO_STRING_MAPS.keys & params[:ticket_type_category].map(&:to_i)
+      ticket_type_categories = ticket_type_categories.filter_map do |category|
+        TicketType::CATEGORY_INT_TO_STRING_MAPS[category.to_i] || category.to_s.presence
+      end.uniq
 
       return tickets unless ticket_type_categories.present?
 
-      tickets.where(ticket_type_category: ticket_type_categories)
+      tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_type_categories })
     end
 
     def ticket_state_ids
@@ -509,6 +511,36 @@ module Tickets
       valid_ticket_ids = filtered_ticket_ids.first
       (1...filtered_ticket_ids.size).each { |i| valid_ticket_ids &= filtered_ticket_ids[i] }
       tickets.where(id: valid_ticket_ids.uniq)
+    end
+
+    def field_value_join_sql(field_key, value_alias, join_type: 'LEFT JOIN')
+      field_alias = "field_#{value_alias}"
+      quoted_key = ActiveRecord::Base.connection.quote(field_key)
+
+      <<~SQL.squish
+        #{join_type} fields #{field_alias}
+          ON #{field_alias}.ticket_field_set_id = tickets.field_set_id
+         AND #{field_alias}.field_key = #{quoted_key}
+        #{join_type} field_values #{value_alias}
+          ON #{value_alias}.ticket_id = tickets.id
+         AND #{value_alias}.field_id = #{field_alias}.id
+      SQL
+    end
+
+    def no_field_value_exists_sql(field_key)
+      quoted_key = ActiveRecord::Base.connection.quote(field_key)
+
+      <<~SQL.squish
+        NOT EXISTS (
+          SELECT 1
+          FROM fields f_missing
+          INNER JOIN field_values fv_missing
+            ON fv_missing.field_id = f_missing.id
+           AND fv_missing.ticket_id = tickets.id
+          WHERE f_missing.ticket_field_set_id = tickets.field_set_id
+            AND f_missing.field_key = #{quoted_key}
+        )
+      SQL
     end
   end
 end

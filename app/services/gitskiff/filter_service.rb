@@ -77,7 +77,7 @@ module Gitskiff
       tickets = date_filter(tickets, 'plan_started_at')
       tickets = date_filter(tickets, 'deadline')
 
-      tickets = tickets.where(type_id: params[:ticket_type_id]) if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
+      tickets = tickets.where(field_set_id: params[:ticket_type_id]) if params[:ticket_type_id].present? && params[:ticket_type_id] != 'all'
       ticket_state_ids = params[:ticket_state_ids] || params[:ticket_state_id]
       tickets = tickets.where(state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
       if params[:state].present? && params[:state] != 'all'

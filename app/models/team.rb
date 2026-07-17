@@ -72,7 +72,9 @@ class Team < ActiveRecord::Base
   has_many :ticket_states,        dependent: :destroy
   has_many :ticket_priority_sets, dependent: :destroy
   has_many :ticket_priorities,    through: :ticket_priority_sets
-  has_many :ticket_types,         dependent: :delete_all
+  has_many :ticket_field_sets,    dependent: :destroy
+  has_many :ticket_types,         -> { order(:serial) },
+           class_name: 'TicketFieldSet', dependent: :destroy
   has_many :hooks,                class_name: 'WebHook',           dependent: :destroy
   has_many :notify_events,        class_name: 'NotifyEvent',       dependent: :destroy
   has_many :notify_integrations,  class_name: 'NotifyIntegration', dependent: :destroy
@@ -88,8 +90,7 @@ class Team < ActiveRecord::Base
   has_many :rules,         class_name: 'Rule',        dependent: :destroy
   has_many :rule_runs,     class_name: 'RuleRun',     dependent: :destroy
   has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
-  has_many :fields,        -> { where(is_system: false) },
-           foreign_key: 'team_id', class_name: 'Field'
+  has_many :fields, through: :ticket_field_sets
   has_many :oauth_applications, foreign_key: 'team_id'
 
   extend TeamBuiltinRoles
@@ -301,7 +302,7 @@ class Team < ActiveRecord::Base
   end
 
   def default_type
-    @default_type ||= self.ticket_types.order(:serial).first
+    @default_type ||= ticket_types.first
   end
 
   def default_team_role

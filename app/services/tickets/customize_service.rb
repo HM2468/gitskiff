@@ -51,6 +51,7 @@ module Tickets
       field_id = (fvp[:field_id] || fvp[:custom_field_id]).to_i
       field = Field.find_by(id: field_id)
       return unless field
+      return unless field.ticket_field_set_id == @ticket.field_set_id
 
       raw_value = fvp[:value]
       fv = @ticket.field_values.find_or_initialize_by(field_id: field.id)

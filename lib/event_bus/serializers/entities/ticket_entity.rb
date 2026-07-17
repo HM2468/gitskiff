@@ -16,7 +16,7 @@ module EventBus
             title:         ticket.title,
             state:         ticket.state,
             state_name:    ticket.ticket_state&.i18n_title,
-            type_name:     ticket.ticket_type&.i18n_title,
+            type_name:     ticket.ticket_type&.display_name,
             author:        UserEntity.build(ticket.author),
             assignee:      ticket.assignee ? UserEntity.build(ticket.assignee, team: ticket.team) : nil,
             collaborators: ticket.collaborators.map { |u| UserEntity.build(u) },

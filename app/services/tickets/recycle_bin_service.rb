@@ -304,7 +304,7 @@ module Tickets
 
       params[:filter_conditions].each do |condition|
         tickets = case condition[:property]
-                  when 'ticket_type'      then tickets.where(type_id: condition[:value])
+                  when 'ticket_type'      then tickets.where(field_set_id: condition[:value])
                   when 'ticket_repo'      then tickets.where(repo_id: condition[:value])
                   when 'ticket_author'    then tickets.where(author_id: condition[:value])
                   when 'ticket_delete_by' then tickets.where(delete_by: condition[:value])

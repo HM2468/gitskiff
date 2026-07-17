@@ -109,12 +109,12 @@ puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 # id 6 = repo_issue: visible=false, not shown in team ticket creation UI
 # ---------------------------------------------------------------------------
 FIELD_SET_SEED_ROWS = [
-  { id: 1, name_i18n_key: 'ticket_categories.task',       color: '#4B9CF5', icon: 'category-task',     serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, name_i18n_key: 'ticket_categories.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, name_i18n_key: 'ticket_categories.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, name_i18n_key: 'ticket_categories.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, name_i18n_key: 'ticket_categories.chore',      color: '#8C92A4', icon: 'category-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 6, name_i18n_key: 'ticket_categories.repo_issue', color: '#6554C0', icon: 'category-issue',    serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 1, ticket_type: 'task',       name_i18n_key: 'ticket_categories.task',       color: '#4B9CF5', icon: 'category-task',     serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_categories.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_categories.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_categories.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_categories.chore',      color: '#8C92A4', icon: 'category-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 6, ticket_type: 'repo_issue', name_i18n_key: 'ticket_categories.repo_issue', color: '#6554C0', icon: 'category-issue',    serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 TicketFieldSet.upsert_all(
@@ -122,7 +122,7 @@ TicketFieldSet.upsert_all(
     r.merge(is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
   },
   unique_by: :id,
-  update_only: %i[color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id updated_at]
+  update_only: %i[ticket_type color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id updated_at]
 )
 puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 

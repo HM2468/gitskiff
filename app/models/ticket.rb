@@ -108,6 +108,9 @@ class Ticket < ActiveRecord::Base
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
   belongs_to :field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
+  belongs_to :ticket_field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
+  belongs_to :ticket_type, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
+  alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
   has_many :field_values, dependent: :destroy
@@ -144,7 +147,14 @@ class Ticket < ActiveRecord::Base
   DEADLINE_FIELD_ID = 1
 
   scope :overdue_tickets, -> {
-    joins("INNER JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = #{DEADLINE_FIELD_ID}")
+    joins(<<~SQL.squish)
+      INNER JOIN fields f_deadline
+        ON f_deadline.ticket_field_set_id = tickets.field_set_id
+       AND f_deadline.field_key = 'cf_deadline'
+      INNER JOIN field_values fv
+        ON fv.ticket_id = tickets.id
+       AND fv.field_id = f_deadline.id
+    SQL
       .where('fv.value_dt < ?', Time.current)
   }
   scope :not_internal_repo, -> {
@@ -260,6 +270,23 @@ class Ticket < ActiveRecord::Base
 
   def source_form_schema_web?
     source == SOURCE_FORM_SCHEMA_WEB
+  end
+
+  def category
+    field_set
+  end
+
+  def ticket_type_id
+    field_set_id
+  end
+
+  def ticket_type_category
+    field_set&.ticket_type
+  end
+
+  def has_ticket_type?(ticket_type_id)
+    return false if ticket_type_id.blank?
+    team_ticket_type_scope.exists?(id: ticket_type_id)
   end
 
   def first_open_state_id        = category&.first_open_state_id
@@ -461,6 +488,18 @@ class Ticket < ActiveRecord::Base
     category&.fields&.exists?(field_key:, is_system: true)
   end
 
+  def biz_attribute_keys
+    keys = self.class.column_names + %w[type_id ticket_type_id ticket_type_category]
+    keys + (category&.fields&.pluck(:field_key) || [])
+  end
+
+  def field_value_for(field_key)
+    field = category&.fields&.find_by(field_key:)
+    return unless field
+
+    field_values.find_by(field_id: field.id)
+  end
+
   def cancel_assigned(user)
     collaborator = ticket_collaborators.find_by_user_id(user.id)
     collaborator.destroy if collaborator.present?
@@ -519,8 +558,12 @@ class Ticket < ActiveRecord::Base
 
   private
 
-  def field_value_for(field_key)
-    field_values.joins(:field).find_by(fields: { field_key: })
+  def team_ticket_type_scope
+    if team.present?
+      TicketFieldSet.for_team(team)
+    else
+      TicketFieldSet.where(team_id: nil)
+    end
   end
 
   def check_action_other_than_the_creator
