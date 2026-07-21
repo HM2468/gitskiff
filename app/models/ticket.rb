@@ -146,10 +146,10 @@ class Ticket < ActiveRecord::Base
 
   scope :overdue_tickets, -> {
     joins(<<~SQL.squish)
-      INNER JOIN fields f_deadline
+      INNER JOIN ticket_fields f_deadline
         ON f_deadline.ticket_field_set_id = tickets.field_set_id
        AND f_deadline.field_key = 'cf_deadline'
-      INNER JOIN field_values fv
+      INNER JOIN ticket_field_values fv
         ON fv.ticket_id = tickets.id
        AND fv.field_id = f_deadline.id
     SQL

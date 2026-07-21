@@ -518,10 +518,10 @@ module Tickets
       quoted_key = ActiveRecord::Base.connection.quote(field_key)
 
       <<~SQL.squish
-        #{join_type} fields #{field_alias}
+        #{join_type} ticket_fields #{field_alias}
           ON #{field_alias}.ticket_field_set_id = tickets.field_set_id
          AND #{field_alias}.field_key = #{quoted_key}
-        #{join_type} field_values #{value_alias}
+        #{join_type} ticket_field_values #{value_alias}
           ON #{value_alias}.ticket_id = tickets.id
          AND #{value_alias}.field_id = #{field_alias}.id
       SQL
@@ -533,8 +533,8 @@ module Tickets
       <<~SQL.squish
         NOT EXISTS (
           SELECT 1
-          FROM fields f_missing
-          INNER JOIN field_values fv_missing
+          FROM ticket_fields f_missing
+          INNER JOIN ticket_field_values fv_missing
             ON fv_missing.field_id = f_missing.id
            AND fv_missing.ticket_id = tickets.id
           WHERE f_missing.ticket_field_set_id = tickets.field_set_id

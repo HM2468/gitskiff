@@ -142,8 +142,8 @@ Ticket (field_set_id)
 |-------|-------|------|
 | `tickets` | `Ticket` | Universal fields: title, state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at |
 | `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"task"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
-| `fields` | `Field` | Field definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
-| `field_values` | `FieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
+| `ticket_fields` | `Field` | Field definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
+| `ticket_field_values` | `FieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
 | `ticket_state_sets` | `TicketStateSet` | State set definitions, 3 presets (Kanban / Scrum / Linear) |
 | `ticket_states` | `TicketState` | State rows belonging to a state set |
 | `ticket_priority_sets` | `TicketPrioritySet` | Priority set definitions, 3 presets (Severity / P-Level / Urgency) |
@@ -160,11 +160,11 @@ has_many   :field_values
 has_many :tickets, foreign_key: :field_set_id
 has_many :fields
 
-# Field
+# Field  (table: ticket_fields)
 belongs_to :ticket_field_set
 has_many   :field_values
 
-# FieldValue — UNIQUE(ticket_id, field_id)
+# FieldValue  (table: ticket_field_values) — UNIQUE(ticket_id, field_id)
 belongs_to :ticket
 belongs_to :field
 ```
@@ -213,20 +213,20 @@ tickets.includes(:field_values, ticket_field_set: :fields)
 
 # Sort by a dynamic field (hits idx_fv_dt composite index)
 Ticket.joins(<<~SQL).order("fv.value_dt ASC NULLS LAST")
-  LEFT JOIN fields f
+  LEFT JOIN ticket_fields f
     ON f.ticket_field_set_id = tickets.field_set_id
    AND f.field_key = 'cf_deadline'
-  LEFT JOIN field_values fv
+  LEFT JOIN ticket_field_values fv
     ON fv.ticket_id = tickets.id
    AND fv.field_id = f.id
 SQL
 
 # Filter by a boolean dynamic field
 Ticket.joins(<<~SQL)
-  INNER JOIN fields f
+  INNER JOIN ticket_fields f
     ON f.ticket_field_set_id = tickets.field_set_id
    AND f.field_key = 'cf_security_hole'
-  INNER JOIN field_values fv
+  INNER JOIN ticket_field_values fv
     ON fv.ticket_id = tickets.id
    AND fv.field_id = f.id
    AND fv.value_bool = true
