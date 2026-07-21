@@ -1,34 +1,26 @@
-Gitlab::Application.configure do
+Gitskiff::Application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # In the development environment your application's code is reloaded on
   # every request. This slows down response time but is perfect for development
   # since you don't have to restart the web server when you make code changes.
-  config.cache_classes = false
-
-  # Do not eager load code on boot.
   config.eager_load = false
+
+  # Allow requests from custom hostname
+  config.hosts << "gitskiff.local"
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
   config.action_controller.perform_caching = false
 
-  # Use a redis_store in development
-  config.cache_store = ActiveSupport::Cache::MultiStore.new(
-                           server_list: {
-                             default: ActiveSupport::Cache::RedisStore.new(expires_in: 15.day)
-                           },
-                           rule: {
-                           }
-                         )
-  config.redis = Redis.new(:driver => :hiredis)
-  config.redis_cratos = Redis.new(:driver => :hiredis)
+  # Use Redis cache store in development
+  config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_URL", "redis://localhost:6379"), expires_in: 15.days }
   config.memory_store = ActiveSupport::Cache::MemoryStore.new
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
   # Print deprecation notices to the Rails logger.
-  config.active_support.deprecation = :log
+  config.active_support.deprecation = :notify
 
   # Raise an error on page load if there are pending migrations.
   config.active_record.migration_error = :page_load
