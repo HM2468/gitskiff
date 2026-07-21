@@ -107,9 +107,7 @@ class Ticket < ActiveRecord::Base
   has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
-  belongs_to :field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
   belongs_to :ticket_field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
-  belongs_to :ticket_type, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
@@ -273,7 +271,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def category
-    field_set
+    ticket_field_set
   end
 
   def ticket_type_id
@@ -281,7 +279,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def ticket_type_category
-    field_set&.ticket_type
+    ticket_field_set&.ticket_type
   end
 
   def has_ticket_type?(ticket_type_id)

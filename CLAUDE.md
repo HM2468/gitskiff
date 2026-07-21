@@ -60,7 +60,7 @@ db/
   seeds/
     001_repo_tag.rb
     team_roles.rb
-    ticket_data.rb  # Idempotent seed: priorities / states / categories / fields / refs
+    002_ticket_data.rb  # Idempotent seed: priorities / states / field sets / fields
 docker/
   compose.yml       # Full production stack
   Dockerfile.rails  # Rails image (includes assets:precompile)
@@ -122,33 +122,52 @@ Base class: `Api::BaseController < ActionController::API` — JWT/token/OAuth2 a
 
 ## Ticket System — Dynamic Table Design
 
-Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields; per-category fields are stored in `field_values`.
+Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields; per-type dynamic fields are defined in `ticket_field_sets` → `fields` and stored in `field_values`.
 
-### Table Map
+### Association Chain
 
 ```
-tickets
-  ├── category_id ──→ ticket_categories
-  │                     ├── field_category_refs ──→ fields
-  │                     └── category_state_refs ──→ ticket_states
-  ├── state_id    ──→ ticket_states
-  ├── priority_id ──→ ticket_priorities
-  └── (dynamic values) ──→ field_values
-                              └── field_id ──→ fields
+Ticket (field_set_id)
+  └── belongs_to :ticket_field_set   ← one ticket type definition
+        ├── ticket_type (string)     ← "task" / "bug" / "feature" / "question" / "chore" / "repo_issue"
+        ├── ticket_state_set_id ──→ TicketStateSet → TicketState
+        ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
+        └── has_many :fields         ← dynamic field definitions for this type
+              └── has_many :field_values  ← (ticket_id, field_id) UNIQUE per ticket
 ```
 
 ### Table Reference
 
 | Table | Model | Role |
 |-------|-------|------|
-| `tickets` | `Ticket` | Core table (~22 universal cols: title, state, category, priority, assignee, author, team, repo, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at) |
-| `fields` | `Field` | Field definitions (renamed from `custom_fields`). `is_system=true` rows are immutable; `name_i18n_key` drives i18n display |
-| `field_values` | `FieldValue` | One row per (ticket, field). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index |
-| `ticket_categories` | `TicketCategory` | 5 system categories: task / bug / feature / question / chore |
-| `field_category_refs` | `FieldCategoryRef` | Binds fields to categories. `is_system=true` bindings cannot be deleted |
-| `category_state_refs` | `CategoryStateRef` | Defines which states are valid for each category |
-| `ticket_states` | `TicketState` | State definitions, 3 presets (Kanban / Scrum / Linear) |
-| `ticket_priorities` | `TicketPriority` | Priority definitions, 3 presets (Severity / P-Level / Urgency) |
+| `tickets` | `Ticket` | Universal fields: title, state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at |
+| `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"task"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
+| `fields` | `Field` | Field definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
+| `field_values` | `FieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
+| `ticket_state_sets` | `TicketStateSet` | State set definitions, 3 presets (Kanban / Scrum / Linear) |
+| `ticket_states` | `TicketState` | State rows belonging to a state set |
+| `ticket_priority_sets` | `TicketPrioritySet` | Priority set definitions, 3 presets (Severity / P-Level / Urgency) |
+| `ticket_priorities` | `TicketPriority` | Priority rows belonging to a priority set |
+
+### Rails Association (canonical form)
+
+```ruby
+# Ticket
+belongs_to :ticket_field_set, foreign_key: :field_set_id   # use this name everywhere
+has_many   :field_values
+
+# TicketFieldSet
+has_many :tickets, foreign_key: :field_set_id
+has_many :fields
+
+# Field
+belongs_to :ticket_field_set
+has_many   :field_values
+
+# FieldValue — UNIQUE(ticket_id, field_id)
+belongs_to :ticket
+belongs_to :field
+```
 
 ### field_values Write Rule
 
@@ -162,40 +181,63 @@ Dispatch by `fields.value_type`:
 | `user`, `enum`, `relation` | `value_int` |
 | `text`, `textarea`, `multi_enum`, `url` | `value_text` |
 
-### 14 System Fields (`fields` table, `is_system=true`)
+### System Fields per Ticket Type (`fields` table, `is_system=true`)
 
-| id | field_key | value_type | Default categories |
-|----|-----------|-----------|-------------------|
-| 1 | `cf_deadline` | datetime | task, bug, feature, chore |
-| 2 | `cf_started_at` | datetime | task, bug, feature, chore |
-| 3 | `cf_finished_at` | datetime | task, bug, feature, chore |
-| 4 | `cf_plan_started_at` | datetime | task, feature |
-| 5 | `cf_effort_point` | number | task, feature |
-| 6 | `cf_weights` | number | task |
-| 7 | `cf_branch` | text | bug, feature |
-| 8 | `cf_security_hole` | boolean | bug |
-| 9 | `cf_milestone` | relation | task, feature |
-| 10 | `cf_sprint` | relation | task, feature |
-| 11 | `cf_version` | relation | task, bug, feature |
-| 12 | `cf_top_level` | boolean | task |
-| 13 | `cf_environment` | text | bug |
-| 14 | `cf_steps_to_repro` | textarea | bug |
+Fields are stored per ticket_field_set (not globally numbered). Each type has its own rows:
+
+| field_key | value_type | task | bug | feature | question | chore | repo_issue |
+|-----------|-----------|------|-----|---------|----------|-------|-----------|
+| `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
+| `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
+| `cf_plan_started_at` | datetime | ✓ | | ✓ | | | |
+| `cf_effort_point` | number | ✓ | | ✓ | | | |
+| `cf_weights` | number | ✓ | | | | | |
+| `cf_branch` | text | | ✓ | ✓ | | | ✓ |
+| `cf_security_hole` | boolean | | ✓ | | | | ✓ |
+| `cf_sprint` | relation | ✓ | ✓ | ✓ | | | |
+| `cf_version` | relation | ✓ | ✓ | ✓ | | | ✓ |
+| `cf_top_level` | boolean | ✓ | | | | | |
+| `cf_environment` | text | | ✓ | | ✓ | | ✓ |
+| `cf_steps_to_repro` | textarea | | ✓ | | ✓ | | ✓ |
 
 ### Query Patterns
 
 ```ruby
-# Bulk-load field values for a ticket list (no N+1)
-fv_map = FieldValue.where(ticket_id: ids).includes(:field).group_by(&:ticket_id)
+# Read a single field value (single ticket)
+ticket.field_value_for('cf_deadline')&.value_dt
 
-# Sort by a dynamic field (uses idx_fv_dt index)
-Ticket.joins("LEFT JOIN field_values fv ON fv.ticket_id = tickets.id AND fv.field_id = 1")
-      .order("fv.value_dt ASC NULLS LAST")
+# Bulk-load field values for a ticket list (no N+1)
+tickets.includes(:field_values, ticket_field_set: :fields)
+# then in memory: ticket.field_values.find { |fv| fv.field_id == field.id }
+
+# Sort by a dynamic field (hits idx_fv_dt composite index)
+Ticket.joins(<<~SQL).order("fv.value_dt ASC NULLS LAST")
+  LEFT JOIN fields f
+    ON f.ticket_field_set_id = tickets.field_set_id
+   AND f.field_key = 'cf_deadline'
+  LEFT JOIN field_values fv
+    ON fv.ticket_id = tickets.id
+   AND fv.field_id = f.id
+SQL
+
+# Filter by a boolean dynamic field
+Ticket.joins(<<~SQL)
+  INNER JOIN fields f
+    ON f.ticket_field_set_id = tickets.field_set_id
+   AND f.field_key = 'cf_security_hole'
+  INNER JOIN field_values fv
+    ON fv.ticket_id = tickets.id
+   AND fv.field_id = f.id
+   AND fv.value_bool = true
+SQL
 ```
 
 ### System Field Protection
 
-`Field#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`.  
-`Field#before_destroy` blocks deletion of any `is_system=true` record.
+`Field#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`.  
+`Field#before_destroy` blocks deletion of any `is_system=true` record.  
+`TicketFieldSet#before_destroy` blocks deletion of any `is_system=true` record.
 
 ---
 
@@ -261,7 +303,7 @@ Only generate migration files. The user runs `rails db:migrate` manually. Never 
 ```bash
 bundle install
 rails db:create && rails db:schema:load
-rails runner db/seeds/ticket_data.rb   # load ticket system presets
+rails runner db/seeds/002_ticket_data.rb   # load ticket system presets
 rails s
 # separate terminal:
 bundle exec sidekiq
