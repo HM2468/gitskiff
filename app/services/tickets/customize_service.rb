@@ -49,7 +49,7 @@ module Tickets
 
     def upsert_field_value(fvp)
       field_id = (fvp[:field_id] || fvp[:custom_field_id]).to_i
-      field = Field.find_by(id: field_id)
+      field = TicketField.find_by(id: field_id)
       return unless field
       return unless field.ticket_field_set_id == @ticket.field_set_id
 

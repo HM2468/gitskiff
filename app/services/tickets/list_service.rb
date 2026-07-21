@@ -420,7 +420,7 @@ module Tickets
       ticket_ids = tickets&.pluck(:id)
       return tickets if custom_conditions.blank? || ticket_ids.blank?
 
-      fv_base = FieldValue.where(ticket_id: ticket_ids)
+      fv_base = TicketFieldValue.where(ticket_id: ticket_ids)
       filtered_ticket_ids = []
 
       custom_conditions.each_with_index do |condition, index|

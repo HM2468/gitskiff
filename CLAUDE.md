@@ -132,8 +132,8 @@ Ticket (field_set_id)
         ├── ticket_type (string)     ← "task" / "bug" / "feature" / "question" / "chore" / "repo_issue"
         ├── ticket_state_set_id ──→ TicketStateSet → TicketState
         ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
-        └── has_many :fields         ← dynamic field definitions for this type
-              └── has_many :field_values  ← (ticket_id, field_id) UNIQUE per ticket
+        └── has_many :ticket_fields         ← dynamic field definitions for this type
+              └── has_many :ticket_field_values  ← (ticket_id, field_id) UNIQUE per ticket
 ```
 
 ### Table Reference
@@ -142,8 +142,8 @@ Ticket (field_set_id)
 |-------|-------|------|
 | `tickets` | `Ticket` | Universal fields: title, state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at |
 | `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"task"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
-| `ticket_fields` | `Field` | Field definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
-| `ticket_field_values` | `FieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
+| `ticket_fields` | `TicketField` | TicketField definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
+| `ticket_field_values` | `TicketFieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
 | `ticket_state_sets` | `TicketStateSet` | State set definitions, 3 presets (Kanban / Scrum / Linear) |
 | `ticket_states` | `TicketState` | State rows belonging to a state set |
 | `ticket_priority_sets` | `TicketPrioritySet` | Priority set definitions, 3 presets (Severity / P-Level / Urgency) |
@@ -154,19 +154,19 @@ Ticket (field_set_id)
 ```ruby
 # Ticket
 belongs_to :ticket_field_set, foreign_key: :field_set_id   # use this name everywhere
-has_many   :field_values
+has_many   :ticket_field_values
 
 # TicketFieldSet
 has_many :tickets, foreign_key: :field_set_id
-has_many :fields
+has_many :ticket_fields
 
-# Field  (table: ticket_fields)
+# TicketField  (table: ticket_fields)
 belongs_to :ticket_field_set
-has_many   :field_values
+has_many   :ticket_field_values
 
-# FieldValue  (table: ticket_field_values) — UNIQUE(ticket_id, field_id)
+# TicketFieldValue  (table: ticket_field_values) — UNIQUE(ticket_id, field_id)
 belongs_to :ticket
-belongs_to :field
+belongs_to :ticket_field
 ```
 
 ### field_values Write Rule
@@ -208,7 +208,7 @@ Fields are stored per ticket_field_set (not globally numbered). Each type has it
 ticket.field_value_for('cf_deadline')&.value_dt
 
 # Bulk-load field values for a ticket list (no N+1)
-tickets.includes(:field_values, ticket_field_set: :fields)
+tickets.includes(:ticket_field_values, ticket_field_set: :ticket_fields)
 # then in memory: ticket.field_values.find { |fv| fv.field_id == field.id }
 
 # Sort by a dynamic field (hits idx_fv_dt composite index)
@@ -233,10 +233,10 @@ Ticket.joins(<<~SQL)
 SQL
 ```
 
-### System Field Protection
+### System TicketField Protection
 
-`Field#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`.  
-`Field#before_destroy` blocks deletion of any `is_system=true` record.  
+`TicketField#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`.  
+`TicketField#before_destroy` blocks deletion of any `is_system=true` record.  
 `TicketFieldSet#before_destroy` blocks deletion of any `is_system=true` record.
 
 ---
@@ -279,7 +279,7 @@ Only generate migration files. The user runs `rails db:migrate` manually. Never 
 | `enterprise` / `Enterprise` | `team` / `Team` | Tables, models, routes, vars |
 | `project` / `Project` | `repo` / `Repo` | Tables, models, routes, vars |
 | `issue` / `Issue` | `ticket` / `Ticket` | Tables, models, routes, vars |
-| `custom_fields` / `CustomField` | `fields` / `Field` | Table, model, services |
+| `custom_fields` / `CustomField` | `fields` / `TicketField` | Table, model, services |
 | `workers/` | `jobs/` | Directory (Sidekiq jobs) |
 
 > `repository` / `Repository` is **not** renamed — it refers to the Gitaly-layer git object.

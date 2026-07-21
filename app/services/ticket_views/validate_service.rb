@@ -97,7 +97,7 @@ module TicketViews
 
       ticket_custom_conditions = conditions.index_by { |f| f[:field_id].to_i }
       ticket_custom_field_ids  = ticket_custom_conditions.keys
-      ticket_custom_fields     = ticket_custom_field_ids.present? ? Field.where(team_id: team.id, id: ticket_custom_field_ids) : Field.none
+      ticket_custom_fields     = ticket_custom_field_ids.present? ? TicketField.where(team_id: team.id, id: ticket_custom_field_ids) : TicketField.none
 
       unless ticket_custom_fields.size == ticket_custom_field_ids.size
         raise ValidateServiceError, 'Invalid custom field'
@@ -122,7 +122,7 @@ module TicketViews
     end
 
     def support_ticket_custom_field_type
-      Field::VALUE_TYPES
+      TicketField::VALUE_TYPES
     end
   end
 end

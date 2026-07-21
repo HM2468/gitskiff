@@ -90,7 +90,7 @@ class Team < ActiveRecord::Base
   has_many :rules,         class_name: 'Rule',        dependent: :destroy
   has_many :rule_runs,     class_name: 'RuleRun',     dependent: :destroy
   has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
-  has_many :fields, through: :ticket_field_sets
+  has_many :ticket_fields, through: :ticket_field_sets
   has_many :oauth_applications, foreign_key: 'team_id'
 
   extend TeamBuiltinRoles

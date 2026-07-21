@@ -1,0 +1,84 @@
+# == Schema Information
+#
+# Table name: ticket_fields
+#
+#  id                  :integer          not null, primary key
+#  default_value       :string
+#  display_width       :integer          default(120)
+#  field_key           :string(64)
+#  is_hidden           :boolean          default(FALSE)
+#  is_required         :boolean          default(FALSE)
+#  is_system           :boolean          default(FALSE)
+#  name                :string
+#  name_i18n_key       :string(128)
+#  options             :text
+#  placeholder         :string
+#  searchable          :boolean          default(FALSE), not null
+#  sort                :integer          default(0)
+#  sortable            :boolean          default(FALSE), not null
+#  value_type          :string(32)       default("text"), not null
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  ticket_field_set_id :bigint(8)        not null
+#
+# Indexes
+#
+#  idx_fields_field_set      (ticket_field_set_id)
+#  idx_fields_key_field_set  (field_key,ticket_field_set_id)
+#  idx_fields_set_key        (ticket_field_set_id,field_key) UNIQUE WHERE (field_key IS NOT NULL)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (ticket_field_set_id => ticket_field_sets.id)
+#
+class TicketField < ActiveRecord::Base
+  self.table_name = 'ticket_fields'
+
+  VALUE_TYPES = %w[text textarea number date datetime boolean user enum multi_enum url relation].freeze
+
+  belongs_to :ticket_field_set
+  has_many :ticket_field_values, dependent: :destroy
+
+  validates :value_type, inclusion: { in: VALUE_TYPES }
+  validates :field_key, uniqueness: { scope: :ticket_field_set_id }, allow_nil: true
+  validates :name, presence: true, if: -> { !is_system? }
+
+  before_update :protect_system_fields
+  before_destroy :prevent_system_destroy
+
+  scope :for_field_set, ->(field_set_id) {
+    where(ticket_field_set_id: field_set_id).order(:sort, :id)
+  }
+
+  scope :by_key, ->(key, field_set_ids:) {
+    where(field_key: key, ticket_field_set_id: field_set_ids)
+  }
+
+  def display_name(locale = I18n.locale)
+    is_system? ? I18n.t(name_i18n_key, locale:) : name
+  end
+
+  def option_field?
+    %w[enum multi_enum].include?(value_type)
+  end
+
+  def member_field?
+    value_type == 'user'
+  end
+
+  private
+
+  def protect_system_fields
+    return unless is_system?
+    if (changed & %w[field_key value_type name_i18n_key is_system ticket_field_set_id]).any?
+      errors.add(:base, 'system fields cannot be modified')
+      throw :abort
+    end
+  end
+
+  def prevent_system_destroy
+    return unless is_system?
+    errors.add(:base, 'system fields cannot be deleted')
+    throw :abort
+  end
+end

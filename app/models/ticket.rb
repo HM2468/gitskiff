@@ -111,7 +111,7 @@ class Ticket < ActiveRecord::Base
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
-  has_many :field_values, dependent: :destroy
+  has_many :ticket_field_values, dependent: :destroy
 
   before_destroy :check_action_other_than_the_creator, prepend: true
 

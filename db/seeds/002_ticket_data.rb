@@ -127,8 +127,8 @@ TicketFieldSet.upsert_all(
 puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# Field — system fields, one row per (field_set_id, field_key) combination
-# Replaces the old Field + FieldCategoryRef two-table design.
+# TicketField — system fields, one row per (field_set_id, field_key) combination
+# Replaces the old TicketField + FieldCategoryRef two-table design.
 # field_set_id: 1=task, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
 # ---------------------------------------------------------------------------
 FIELD_SEED_ROWS = [
@@ -178,7 +178,7 @@ FIELD_SEED_ROWS = [
   { ticket_field_set_id: 6, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  6 }
 ].freeze
 
-Field.upsert_all(
+TicketField.upsert_all(
   FIELD_SEED_ROWS.map { |r|
     r.merge(
       is_system:     true,
@@ -192,4 +192,4 @@ Field.upsert_all(
   unique_by: [:ticket_field_set_id, :field_key],
   update_only: %i[name_i18n_key value_type is_required sort updated_at]
 )
-puts "==> Field: upserted #{FIELD_SEED_ROWS.size} system rows"
+puts "==> TicketField: upserted #{FIELD_SEED_ROWS.size} system rows"
