@@ -3,10 +3,10 @@
 # Table name: ticket_states
 #
 #  id                  :bigint(8)        not null, primary key
-#  category            :string(32)       default("open"), not null
 #  color               :string(16)       default("#8C92A4"), not null
 #  icon                :string(64)       default("state-open"), not null
 #  is_system           :boolean          default(FALSE), not null
+#  phase               :string(32)       default("open"), not null
 #  serial              :integer
 #  state_to_any        :boolean          default(TRUE), not null
 #  title               :string(64)
@@ -27,7 +27,7 @@ class TicketState < ActiveRecord::Base
   belongs_to :ticket_state_set
   has_many :tickets, foreign_key: :state_id
 
-  validates :category, inclusion: { in: TicketAttributes::STATE_CATEGORIES }
+  validates :phase, inclusion: { in: TicketAttributes::STATE_PHASES }
   validates :color, presence: true
   validate  :title_xor_i18n_key
 
@@ -62,7 +62,7 @@ class TicketState < ActiveRecord::Base
   end
 
   def guard_system_core
-    if is_system? && (title_i18n_key_changed? || ticket_state_set_id_changed? || category_changed?)
+    if is_system? && (title_i18n_key_changed? || ticket_state_set_id_changed? || phase_changed?)
       errors.add(:base, 'System state core attributes are immutable')
       throw(:abort)
     end

@@ -10,7 +10,7 @@ class TicketsController < ApplicationController
     state_counts = base_tickets.unscope(where: :state_id)
                                .unscope(:offset, :order)
                                .joins(:ticket_state)
-                               .group('ticket_states.category')
+                               .group('ticket_states.phase')
                                .count
     tickets      = base_tickets.includes(:author, :ticket_state, :assignee).reorder('tickets.updated_at desc').page(page_param).per(per_page_param)
     render json: {

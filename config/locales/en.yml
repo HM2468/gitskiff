@@ -1407,14 +1407,6 @@ en:
         at_least_one: Add at least one custom state.
         cannot_delete_in_use: Cannot delete a state preset that is currently in use.
         cannot_delete_system: System state presets cannot be deleted.
-        categories:
-          closed: Completed
-          open: Not started
-          progressing: In progress
-          rejected: Cancelled
-        category: Category
-        category_invalid: Choose a valid state category.
-        category_missing: 'Every category needs at least one state. Missing: %{categories}.'
         color: Color
         color_invalid: 'State color must be a hex color, such as #8C92A4.'
         custom_hint: Add the states this team works through. Their order here is the
@@ -1426,6 +1418,14 @@ en:
         invalid_preset: Invalid state preset.
         new_custom_states: New custom states
         not_found: Custom state preset not found.
+        phase: Phase
+        phase_invalid: Choose a valid state phase.
+        phase_missing: 'Every phase needs at least one state. Missing: %{phases}.'
+        phases:
+          closed: Completed
+          open: Not started
+          progressing: In progress
+          rejected: Cancelled
         preset_name: Preset name
         preset_name_placeholder: e.g. Delivery pipeline
         preset_name_required: Preset name cannot be blank.

@@ -13,7 +13,7 @@ module TicketStates
         preset_options: system_set_options,
         custom_preset_options: custom_set_options,
         custom_states: new_custom_state_rows,
-        categories: TicketAttributes::STATE_CATEGORIES
+        phases: TicketAttributes::STATE_PHASES
       }
     end
 
@@ -107,7 +107,7 @@ module TicketStates
         TicketState.new(
           serial: index,
           title: state.display_title,
-          category: state.category,
+          phase: state.phase,
           color: state.color,
           icon: state.icon,
           state_to_any: state.state_to_any
@@ -143,7 +143,7 @@ module TicketStates
       raise ArgumentError, I18n.t('teams.settings.ticket_state.at_least_one') if rows.blank?
 
       attrs_list = rows.map { |attrs| normalize_state_row(attrs) }
-      assert_every_category_present!(attrs_list)
+      assert_every_phase_present!(attrs_list)
 
       set.ticket_states.delete_all
       attrs_list.each_with_index do |attrs, index|
@@ -153,38 +153,38 @@ module TicketStates
 
     def normalize_state_row(attrs)
       title    = attrs[:title].to_s.strip
-      category = attrs[:category].to_s.strip
+      phase    = attrs[:phase].to_s.strip
       color    = attrs[:color].to_s.strip.presence || DEFAULT_COLOR
       icon     = attrs[:icon].to_s.strip.presence || DEFAULT_ICON
 
       raise ArgumentError, I18n.t('teams.settings.ticket_state.title_required') if title.blank?
       raise ArgumentError, I18n.t('teams.settings.ticket_state.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
-      unless TicketAttributes::STATE_CATEGORIES.include?(category)
-        raise ArgumentError, I18n.t('teams.settings.ticket_state.category_invalid')
+      unless TicketAttributes::STATE_PHASES.include?(phase)
+        raise ArgumentError, I18n.t('teams.settings.ticket_state.phase_invalid')
       end
 
       {
         title:,
         title_i18n_key: nil,
-        category:,
+        phase:,
         color:,
         icon:,
         # Closed and rejected states are terminal, so they are not freely reachable.
-        state_to_any: %w[open progressing].include?(category)
+        state_to_any: %w[open progressing].include?(phase)
       }
     end
 
     # Ticket#is_closed?, PR auto-close and the dashboard counters all resolve a
-    # ticket through its state category, so a set missing any category would
+    # ticket through its state phase, so a set missing any phase would
     # silently break them.
-    def assert_every_category_present!(attrs_list)
-      present = attrs_list.map { |attrs| attrs[:category] }.uniq
-      missing = TicketAttributes::STATE_CATEGORIES - present
+    def assert_every_phase_present!(attrs_list)
+      present = attrs_list.map { |attrs| attrs[:phase] }.uniq
+      missing = TicketAttributes::STATE_PHASES - present
       return if missing.empty?
 
       raise ArgumentError, I18n.t(
-        'teams.settings.ticket_state.category_missing',
-        categories: missing.map { |c| I18n.t("teams.settings.ticket_state.categories.#{c}") }.join(', ')
+        'teams.settings.ticket_state.phase_missing',
+        phases: missing.map { |c| I18n.t("teams.settings.ticket_state.phases.#{c}") }.join(', ')
       )
     end
 

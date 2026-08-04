@@ -52,7 +52,7 @@ class TeamsController < ApplicationController
       members: @team.all_team_members.where(active: true).count
     }
 
-    @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.category').count
+    @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.phase').count
     @recent_repos = @repos.limit(6)
     @recent_tickets = @tickets.limit(6)
     @recent_members = @team.all_team_members.includes(:user, :team_role).order(updated_at: :desc).limit(6)

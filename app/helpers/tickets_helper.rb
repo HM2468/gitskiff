@@ -338,7 +338,7 @@ module TicketsHelper
         name: ticket_type.title,
         template: ticket_type.template.present? ? ticket_type.template : repo_template,
         states: ticket_type.ticket_type_state_refs.sort_by(&:serial).map do |ref|
-          ticket_state_data(ref.ticket_state).merge!(category: ref.category)
+          ticket_state_data(ref.ticket_state).merge!(phase: ref.phase)
         end
       }
     end

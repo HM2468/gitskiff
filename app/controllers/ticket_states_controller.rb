@@ -12,7 +12,7 @@ class TicketStatesController < ApplicationController
     @preset_options = payload[:preset_options]
     @custom_preset_options = payload[:custom_preset_options]
     @custom_states = payload[:custom_states]
-    @categories = payload[:categories]
+    @phases = payload[:phases]
   end
 
   def create

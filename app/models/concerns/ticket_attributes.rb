@@ -16,15 +16,14 @@ module TicketAttributes
   PRIORITY_URGENCY  = 3
   PRIORITY_PRESETS  = [ PRIORITY_SEVERITY, PRIORITY_P_LEVEL, PRIORITY_URGENCY ].freeze
 
-  # State presets
-  STATE_CUSTOM  = 0
+  # State presets — values match the seeded ticket_state_sets ids
   STATE_KANBAN  = 1
   STATE_SCRUM   = 2
   STATE_LINEAR  = 3
   STATE_PRESETS = [ STATE_KANBAN, STATE_SCRUM, STATE_LINEAR ].freeze
 
-  # Valid values for ticket_states.category
-  STATE_CATEGORIES = %w[open progressing closed rejected].freeze
+  # Valid values for ticket_states.phase
+  STATE_PHASES = %w[open progressing closed rejected].freeze
 
   # Top-level pin values
   TOP_LEVEL_HIGH   = 3
@@ -92,10 +91,6 @@ module TicketAttributes
 
   def priority_config
     team&.effective_priorities&.find { |p| p.level == priority_id.to_i }
-  end
-
-  def state_category
-    ticket_state&.category
   end
 
   def participates

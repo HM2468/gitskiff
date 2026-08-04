@@ -137,11 +137,11 @@ class Ticket < ActiveRecord::Base
   scope :authored,            ->(user) { where(author_id: user) }
   scope :recent,              -> { order('tickets.created_at DESC') }
   scope :no_assigned,         -> { where(assignee_id: 0) }
-  scope :opened,              -> { joins(:ticket_state).where(ticket_states: { category: 'open' }) }
-  scope :closed,              -> { joins(:ticket_state).where(ticket_states: { category: 'closed' }) }
-  scope :is_rejected,         -> { joins(:ticket_state).where(ticket_states: { category: 'rejected' }) }
-  scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { category: 'progressing' }) }
-  scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { category: %w[open progressing] }) }
+  scope :opened,              -> { joins(:ticket_state).where(ticket_states: { phase: 'open' }) }
+  scope :closed,              -> { joins(:ticket_state).where(ticket_states: { phase: 'closed' }) }
+  scope :is_rejected,         -> { joins(:ticket_state).where(ticket_states: { phase: 'rejected' }) }
+  scope :progressing,         -> { joins(:ticket_state).where(ticket_states: { phase: 'progressing' }) }
+  scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] }) }
   scope :not_in_team,         -> { where(team_id: 0) }
   DEADLINE_FIELD_ID = 1
 
@@ -233,23 +233,23 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def is_closed?
-    ticket_state&.category == 'closed'
+    ticket_state&.phase == 'closed'
   end
 
   def is_rejected?
-    ticket_state&.category == 'rejected'
+    ticket_state&.phase == 'rejected'
   end
 
   def is_open?
-    ticket_state&.category == 'open'
+    ticket_state&.phase == 'open'
   end
 
   def is_progressing?
-    ticket_state&.category == 'progressing'
+    ticket_state&.phase == 'progressing'
   end
 
   def not_finished?
-    %w[open progressing].include?(ticket_state&.category)
+    %w[open progressing].include?(ticket_state&.phase)
   end
 
   def expired?
@@ -662,7 +662,7 @@ class Ticket < ActiveRecord::Base
     invalidate_count_caches
 
     UserStatistic.ticket_statistics_add(self, :create)
-    TicketStatistics.add_statistics(self, "-#{ticket_state&.category}")
+    TicketStatistics.add_statistics(self, "-#{ticket_state&.phase}")
 
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
@@ -778,9 +778,9 @@ class Ticket < ActiveRecord::Base
       close_open_children
       UserStatistic.ticket_statistics_add(self, :closed)
     end
-    prev_category = state_id_was.present? ? TicketState.find_by(id: state_id_was)&.category : nil
-    UserStatistic.ticket_statistics_add(self, :reduce_closed) if prev_category == 'closed'
-    TicketStatistics.add_statistics(self, "#{prev_category}-#{ticket_state&.category}")
+    prev_phase = state_id_was.present? ? TicketState.find_by(id: state_id_was)&.phase : nil
+    UserStatistic.ticket_statistics_add(self, :reduce_closed) if prev_phase == 'closed'
+    TicketStatistics.add_statistics(self, "#{prev_phase}-#{ticket_state&.phase}")
   end
 
   def close_open_children
@@ -789,7 +789,7 @@ class Ticket < ActiveRecord::Base
 
     open_descendants = Ticket.joins(:ticket_state)
                              .where(id: descendant_ids)
-                             .where(ticket_states: { category: %w[open progressing] })
+                             .where(ticket_states: { phase: %w[open progressing] })
     return if open_descendants.empty?
 
     field_set_ids = open_descendants.map(&:field_set_id).uniq

@@ -229,8 +229,8 @@ export default class extends Controller {
       element.querySelector("[data-field='title']").value = row.title || ""
       element.querySelector("[data-field='color']").value = row.color || "#8C92A4"
 
-      const category = element.querySelector("[data-field='category']")
-      if (category && row.category) category.value = row.category
+      const phase = element.querySelector("[data-field='phase']")
+      if (phase && row.phase) phase.value = row.phase
 
       this.rowsTarget.appendChild(fragment)
     })
@@ -241,7 +241,7 @@ export default class extends Controller {
   rowsData() {
     return this.rowTargets.map((row) => ({
       title: row.querySelector("[data-field='title']")?.value || "",
-      category: row.querySelector("[data-field='category']")?.value || "open",
+      phase: row.querySelector("[data-field='phase']")?.value || "open",
       color: row.querySelector("[data-field='color']")?.value || "#8C92A4",
     }))
   }

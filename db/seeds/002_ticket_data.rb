@@ -78,28 +78,28 @@ puts "==> TicketStateSet: upserted #{STATE_SET_SEED_ROWS.size} system rows"
 # ---------------------------------------------------------------------------
 STATE_SEED_ROWS = [
   # Kanban (set_id=1)
-  { id: 1,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.todo',        category: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
-  { id: 2,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
-  { id: 3,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
-  { id: 4,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false },
+  { id: 1,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.todo',        phase: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
+  { id: 2,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
+  { id: 3,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
+  { id: 4,  ticket_state_set_id: 1, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false },
   # Scrum (set_id=2)
-  { id: 5,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
-  { id: 6,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_sprint',   category: 'progressing', color: '#4B9CF5', icon: 'state-sprint',   serial: 2, state_to_any: true  },
-  { id: 7,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
-  { id: 8,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
-  { id: 9,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
+  { id: 5,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.backlog',     phase: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { id: 6,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_sprint',   phase: 'progressing', color: '#4B9CF5', icon: 'state-sprint',   serial: 2, state_to_any: true  },
+  { id: 7,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.in_review',   phase: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
+  { id: 8,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { id: 9,  ticket_state_set_id: 2, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
   # Linear (set_id=3)
-  { id: 10, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.backlog',     category: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
-  { id: 11, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_progress', category: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
-  { id: 12, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_review',   category: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
-  { id: 13, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.done',        category: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
-  { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    category: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false }
+  { id: 10, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.backlog',     phase: 'open',        color: '#8C92A4', icon: 'state-backlog',  serial: 1, state_to_any: true  },
+  { id: 11, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
+  { id: 12, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_review',   phase: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
+  { id: 13, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
+  { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false }
 ].freeze
 
 TicketState.upsert_all(
   STATE_SEED_ROWS.map { |r| r.merge(is_system: true, title: nil, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[ticket_state_set_id color icon serial title_i18n_key category state_to_any updated_at]
+  update_only: %i[ticket_state_set_id color icon serial title_i18n_key phase state_to_any updated_at]
 )
 puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 

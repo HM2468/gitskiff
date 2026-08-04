@@ -172,7 +172,7 @@ module Tickets
         tickets = tickets.where(repo_id: params[:repo_id])
       end
 
-      tickets = filter_by_state_category(tickets)
+      tickets = filter_by_state_phase(tickets)
 
       tickets = tickets.where(branch: params[:branch]) if params[:branch].present?
 
@@ -380,12 +380,12 @@ module Tickets
       tickets.where(state_id: ticket_state_ids)
     end
 
-    def filter_by_state_category(tickets)
+    def filter_by_state_phase(tickets)
       return tickets if params[:state].blank? || params[:state] == 'all'
       states = params[:state].is_a?(Array) ? params[:state] : (params[:state].to_s.split(',') rescue [])
 
-      # Map state category strings (e.g., 'open', 'closed') to state IDs
-      state_ids = TicketState.where(category: states).pluck(:id)
+      # Map state phase strings (e.g., 'open', 'closed') to state IDs
+      state_ids = TicketState.where(phase: states).pluck(:id)
 
       return tickets if state_ids.blank?
       tickets.where(state_id: state_ids)

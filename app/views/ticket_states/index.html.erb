@@ -58,7 +58,7 @@
           <% set_id = custom_preset[:id] %>
           <% selected = custom_preset[:selected] %>
           <% deletable = custom_preset[:deletable] %>
-          <% state_payload = custom_preset[:states].map { |state| { title: state.display_title, category: state.category, color: state.color.presence || '#8C92A4' } } %>
+          <% state_payload = custom_preset[:states].map { |state| { title: state.display_title, phase: state.phase, color: state.color.presence || '#8C92A4' } } %>
           <% encoded_state_payload = ERB::Util.url_encode(state_payload.to_json) %>
           <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
                data-team-ticket-state-target="presetCard">
@@ -168,11 +168,11 @@
                       data: { field: 'title' } %>
               </div>
               <div>
-                <label class="form-label"><%= t('teams.settings.ticket_state.category') %></label>
-                <%= select_tag "states[#{index}][category]",
-                      options_for_select(@categories.map { |c| [ t("teams.settings.ticket_state.categories.#{c}"), c ] }, state.category),
+                <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
+                <%= select_tag "states[#{index}][phase]",
+                      options_for_select(@phases.map { |c| [ t("teams.settings.ticket_state.phases.#{c}"), c ] }, state.phase),
                       class: 'form-input',
-                      data: { field: 'category' } %>
+                      data: { field: 'phase' } %>
               </div>
               <div>
                 <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
@@ -203,10 +203,10 @@
                      data-field="title">
             </div>
             <div>
-              <label class="form-label"><%= t('teams.settings.ticket_state.category') %></label>
-              <select class="form-input" data-field="category">
-                <% @categories.each do |category| %>
-                  <option value="<%= category %>"><%= t("teams.settings.ticket_state.categories.#{category}") %></option>
+              <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
+              <select class="form-input" data-field="phase">
+                <% @phases.each do |phase| %>
+                  <option value="<%= phase %>"><%= t("teams.settings.ticket_state.phases.#{phase}") %></option>
                 <% end %>
               </select>
             </div>

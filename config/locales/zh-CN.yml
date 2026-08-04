@@ -1343,14 +1343,6 @@ zh-CN:
         at_least_one: 请至少添加一个自定义状态。
         cannot_delete_in_use: 该状态预设正在使用中，无法删除。
         cannot_delete_system: 系统状态预设不可删除。
-        categories:
-          closed: 已完成
-          open: 未开始
-          progressing: 进行中
-          rejected: 已取消
-        category: 分类
-        category_invalid: 请选择有效的状态分类。
-        category_missing: 每个分类至少需要一个状态，缺少：%{categories}。
         color: 颜色
         color_invalid: 状态颜色必须是十六进制颜色值，例如
         custom_hint: 添加这个团队实际流转的状态，此处的顺序即看板上的展示顺序。
@@ -1361,6 +1353,14 @@ zh-CN:
         invalid_preset: 无效的状态预设。
         new_custom_states: 新建自定义状态
         not_found: 未找到该自定义状态预设。
+        phase: 阶段
+        phase_invalid: 请选择有效的状态阶段。
+        phase_missing: 每个阶段至少需要一个状态，缺少：%{phases}。
+        phases:
+          closed: 已完成
+          open: 未开始
+          progressing: 进行中
+          rejected: 已取消
         preset_name: 预设名称
         preset_name_placeholder: 例如：交付流程
         preset_name_required: 预设名称不能为空。
