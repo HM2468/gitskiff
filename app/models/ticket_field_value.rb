@@ -28,7 +28,8 @@
 class TicketFieldValue < ActiveRecord::Base
   self.table_name = 'ticket_field_values'
   belongs_to :ticket
-  belongs_to :ticket_field
+  belongs_to :ticket_field, foreign_key: :field_id
+  alias_method :field, :ticket_field
 
   validates :ticket_id, uniqueness: { scope: :field_id }
 

@@ -37,7 +37,7 @@ class TicketField < ActiveRecord::Base
   VALUE_TYPES = %w[text textarea number date datetime boolean user enum multi_enum url relation].freeze
 
   belongs_to :ticket_field_set
-  has_many :ticket_field_values, dependent: :destroy
+  has_many :ticket_field_values, foreign_key: :field_id, dependent: :destroy
 
   validates :value_type, inclusion: { in: VALUE_TYPES }
   validates :field_key, uniqueness: { scope: :ticket_field_set_id }, allow_nil: true
