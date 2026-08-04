@@ -1381,13 +1381,6 @@ zh-CN:
         updated: 自定义状态预设已更新。
       title: 团队设置
       updated: 团队信息已更新。
-  ticket_categories:
-    bug: 缺陷
-    chore: 杂项
-    feature: 需求
-    question: 问题
-    repo_issue: 议题
-    task: 任务
   ticket_priorities:
     critical: 严重
     high: 高
@@ -1420,6 +1413,13 @@ zh-CN:
     in_review: 审核中
     in_sprint: 冲刺中
     todo: 待处理
+  ticket_type:
+    bug: 缺陷
+    chore: 杂项
+    feature: 需求
+    question: 问题
+    repo_issue: 议题
+    task: 任务
   time:
     formats:
       short: "%-m月%-d日 %H:%M"

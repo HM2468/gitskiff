@@ -1446,13 +1446,6 @@ en:
         updated: Custom state preset updated.
       title: Team Settings
       updated: Team info updated.
-  ticket_categories:
-    bug: Bug
-    chore: Chore
-    feature: Feature
-    question: Question
-    repo_issue: Issue
-    task: Task
   ticket_priorities:
     critical: Critical
     high: High
@@ -1485,6 +1478,13 @@ en:
     in_review: In Review
     in_sprint: In Sprint
     todo: Todo
+  ticket_type:
+    bug: Bug
+    chore: Chore
+    feature: Feature
+    question: Question
+    repo_issue: Issue
+    task: Task
   time:
     formats:
       short: "%b %-d, %H:%M"
