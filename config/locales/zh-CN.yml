@@ -1384,6 +1384,7 @@ zh-CN:
         invalid_type: 无效的工单类型。
         save_failed: 保存工单类型选择失败。
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
+        system_readonly: 系统默认，不可更改
         title: 工单类型
         updated: 工单类型选择已更新。
       title: 团队设置

@@ -1450,6 +1450,7 @@ en:
         save_failed: Failed to save ticket type selection.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
+        system_readonly: System default · read-only
         title: Ticket Types
         updated: Ticket type selection updated.
       title: Team Settings
