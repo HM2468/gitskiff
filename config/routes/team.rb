@@ -27,6 +27,10 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post    'ticket_priority',            to: 'ticket_priorities#create',     as: :team_ticket_priority_create
     put     'ticket_priority/:set_id',     to: 'ticket_priorities#update',     as: :team_ticket_priority_update
     delete  'ticket_priority/:set_id',     to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
+    get     'ticket_state',               to: 'ticket_states#index',          as: :team_ticket_state_list
+    post    'ticket_state',               to: 'ticket_states#create',         as: :team_ticket_state_create
+    put     'ticket_state/:set_id',       to: 'ticket_states#update',         as: :team_ticket_state_update
+    delete  'ticket_state/:set_id',       to: 'ticket_states#destroy',        as: :team_ticket_state_destroy
     put     'update',          to: 'team_settings#update',         as: :team_settings_update
     put     'update_path',     to: 'team_settings#update_path',    as: :team_settings_update_path
     post    'upload_avatar',   to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar

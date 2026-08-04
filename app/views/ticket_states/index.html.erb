@@ -1,0 +1,238 @@
+<% content_for :title, "#{@team.name} · #{t('teams.settings.ticket_state.title')}" %>
+<% content_for :sidebar_tab, 'settings' %>
+
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
+      data-controller="team-ticket-state"
+      data-team-ticket-state-create-url-value="<%= team_ticket_state_create_path(team_path) %>"
+      data-team-ticket-state-new-title-value="<%= t('teams.settings.ticket_state.custom_title') %>"
+      data-team-ticket-state-edit-title-value="<%= t('teams.settings.ticket_state.edit_custom_states') %>"
+      data-team-ticket-state-default-preset-name-value="<%= t('ticket_state_presets.custom') %>"
+      data-team-ticket-state-save-label-value="<%= t('teams.settings.ticket_state.save_custom_states') %>"
+      data-team-ticket-state-update-label-value="<%= t('teams.settings.ticket_state.update_custom_states') %>">
+  <div class="mb-6 flex items-start justify-between gap-4">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_state.title') %></h2>
+      <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_state.subtitle') %></p>
+    </div>
+    <%= ui_button t('teams.settings.ticket_state.new_custom_states'),
+          variant: :secondary,
+          type: :button,
+          icon: 'ri-add-line',
+          data: { action: 'team-ticket-state#openNewModal' } %>
+  </div>
+
+  <%= form_with url: team_ticket_state_create_path(team_path),
+                method: :post,
+                data: { turbo: false, action: 'change->team-ticket-state#applyPreset', team_ticket_state_target: 'presetForm' } do %>
+    <div class="border border-gray-200 rounded-lg p-6 mb-6">
+      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_state.presets_title') %></h3>
+      <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_state.presets_hint') %></p>
+
+      <div class="grid grid-cols-1 gap-4">
+        <% @preset_options.each do |preset| %>
+          <% checked = preset[:selected] %>
+          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
+                 data-team-ticket-state-target="presetCard">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex min-w-0 items-start gap-4">
+                <%= radio_button_tag :ticket_state_set_id, preset[:id], checked,
+                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
+                      data: { selected: checked ? 'true' : 'false' } %>
+                <div class="min-w-0">
+                  <div class="text-lg font-semibold text-gray-900">
+                    <%= preset[:name] %>
+                  </div>
+                  <%= render 'state_chips', states: preset[:states] %>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-lg border border-blue-500 bg-white px-3 py-1.5 text-xs font-medium text-blue-600">
+                <%= t('teams.settings.ticket_state.system_readonly') %>
+              </span>
+            </div>
+          </label>
+        <% end %>
+
+        <% @custom_preset_options.each do |custom_preset| %>
+          <% set_id = custom_preset[:id] %>
+          <% selected = custom_preset[:selected] %>
+          <% deletable = custom_preset[:deletable] %>
+          <% state_payload = custom_preset[:states].map { |state| { title: state.display_title, category: state.category, color: state.color.presence || '#8C92A4' } } %>
+          <% encoded_state_payload = ERB::Util.url_encode(state_payload.to_json) %>
+          <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
+               data-team-ticket-state-target="presetCard">
+            <div class="flex items-start justify-between gap-4">
+              <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-4">
+                <%= radio_button_tag :ticket_state_set_id, set_id, selected,
+                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
+                      data: { selected: selected ? 'true' : 'false' } %>
+                <div class="min-w-0 flex-1">
+                  <div>
+                    <div class="text-lg font-semibold text-gray-900"><%= custom_preset[:name] %></div>
+                  </div>
+                  <%= render 'state_chips', states: custom_preset[:states] %>
+                </div>
+              </label>
+              <div class="flex shrink-0 flex-col items-end gap-2">
+                <button type="button"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-blue-500 text-blue-600 hover:bg-blue-50"
+                        data-action="team-ticket-state#openEditModal"
+                        data-update-url="<%= team_ticket_state_update_path(team_path, set_id) %>"
+                        data-encoded-states="<%= encoded_state_payload %>"
+                        data-preset-name="<%= custom_preset[:name] %>"
+                        aria-label="Edit"
+                        title="Edit">
+                  <i class="ri-edit-line"></i>
+                </button>
+                <% if deletable %>
+                  <button type="submit"
+                          form="custom-state-delete-form-<%= set_id %>"
+                          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+                          onclick="return confirm('<%= j t('teams.settings.ticket_state.delete_confirm') %>')"
+                          aria-label="Delete"
+                          title="Delete">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+  <% end %>
+
+  <% @custom_preset_options.select { |custom_preset| custom_preset[:deletable] }.each do |custom_preset| %>
+    <%= form_with url: team_ticket_state_destroy_path(team_path, custom_preset[:id]),
+                  method: :delete,
+                  data: { turbo: false },
+                  id: "custom-state-delete-form-#{custom_preset[:id]}",
+                  class: 'hidden' do %>
+    <% end %>
+  <% end %>
+
+  <dialog class="m-0 w-full max-w-4xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
+          data-team-ticket-state-target="dialog"
+          data-action="click->team-ticket-state#backdropClose">
+    <%= form_with url: team_ticket_state_create_path(team_path),
+                  method: :post,
+                  class: 'bg-white',
+                  data: { turbo: false, team_ticket_state_target: 'form' } do %>
+      <%= hidden_field_tag :_method, nil, disabled: true, data: { team_ticket_state_target: 'methodField' } %>
+
+      <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900" data-team-ticket-state-target="modalTitle"><%= t('teams.settings.ticket_state.custom_title') %></h3>
+          <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_state.custom_hint') %></p>
+        </div>
+        <button type="button"
+                class="text-gray-400 hover:text-gray-700"
+                data-action="team-ticket-state#closeModal"
+                aria-label="<%= t('common.cancel') %>">
+          <i class="ri-close-line text-2xl"></i>
+        </button>
+      </div>
+
+      <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
+        <div class="mb-4">
+          <label class="form-label"><%= t('teams.settings.ticket_state.preset_name') %> <span class="text-red-500">*</span></label>
+          <%= text_field_tag :preset_name,
+                t('ticket_state_presets.custom'),
+                class: 'form-input',
+                placeholder: t('teams.settings.ticket_state.preset_name_placeholder'),
+                required: true,
+                data: { team_ticket_state_target: 'presetNameInput' } %>
+        </div>
+
+        <div class="mb-4 flex justify-end">
+          <%= ui_button t('teams.settings.ticket_state.add_state'),
+                variant: :secondary,
+                type: :button,
+                icon: 'ri-add-line',
+                data: { action: 'team-ticket-state#addRow' } %>
+        </div>
+
+        <div class="space-y-3" data-team-ticket-state-target="rows">
+          <% @custom_states.each_with_index do |state, index| %>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)_10rem_4rem_auto] items-end gap-4 rounded-lg border border-gray-200 bg-white p-3"
+                 data-team-ticket-state-target="row">
+              <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-state-target="rowNumber"><%= index + 1 %></div>
+              <div>
+                <label class="form-label"><%= t('teams.settings.ticket_state.state_title') %></label>
+                <%= text_field_tag "states[#{index}][title]",
+                      state.title,
+                      class: 'form-input',
+                      placeholder: t('teams.settings.ticket_state.state_title_placeholder'),
+                      data: { field: 'title' } %>
+              </div>
+              <div>
+                <label class="form-label"><%= t('teams.settings.ticket_state.category') %></label>
+                <%= select_tag "states[#{index}][category]",
+                      options_for_select(@categories.map { |c| [ t("teams.settings.ticket_state.categories.#{c}"), c ] }, state.category),
+                      class: 'form-input',
+                      data: { field: 'category' } %>
+              </div>
+              <div>
+                <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
+                <%= color_field_tag "states[#{index}][color]",
+                      state.color.presence || '#8C92A4',
+                      class: 'color-circle-input border border-gray-300',
+                      data: { field: 'color' } %>
+              </div>
+              <button type="button"
+                      class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                      data-action="team-ticket-state#removeRow"
+                      aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
+          <% end %>
+        </div>
+
+        <template data-team-ticket-state-target="template">
+          <div class="grid grid-cols-[auto_minmax(0,1fr)_10rem_4rem_auto] items-end gap-4 rounded-lg border border-gray-200 bg-white p-3"
+               data-team-ticket-state-target="row">
+            <div class="pb-2 text-sm font-semibold text-gray-400" data-team-ticket-state-target="rowNumber"></div>
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_state.state_title') %></label>
+              <input type="text"
+                     class="form-input"
+                     placeholder="<%= t('teams.settings.ticket_state.state_title_placeholder') %>"
+                     data-field="title">
+            </div>
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_state.category') %></label>
+              <select class="form-input" data-field="category">
+                <% @categories.each do |category| %>
+                  <option value="<%= category %>"><%= t("teams.settings.ticket_state.categories.#{category}") %></option>
+                <% end %>
+              </select>
+            </div>
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
+              <input type="color"
+                     value="#8C92A4"
+                     class="color-circle-input border border-gray-300"
+                     data-field="color">
+            </div>
+            <button type="button"
+                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    data-action="team-ticket-state#removeRow"
+                    aria-label="<%= t('teams.settings.ticket_state.remove_state') %>">
+              <i class="ri-delete-bin-line"></i>
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
+        <%= ui_button t('common.cancel'), variant: :ghost, type: :button, data: { action: 'team-ticket-state#closeModal' } %>
+        <button type="submit" class="<%= ui_button_class(:primary) %>">
+          <span data-team-ticket-state-target="submitLabel"><%= t('teams.settings.ticket_state.save_custom_states') %></span>
+        </button>
+      </div>
+    <% end %>
+  </dialog>
+</main>

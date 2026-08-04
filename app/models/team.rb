@@ -14,13 +14,13 @@
 #  name                   :string           not null
 #  oauth_scopes           :string
 #  path                   :string           not null
-#  state_preset           :integer          default(1), not null
 #  webhooks_count         :integer          default(50)
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
 #  default_role_id        :integer          default(0)
 #  owner_id               :integer          not null
 #  ticket_priority_set_id :bigint(8)        not null
+#  ticket_state_set_id    :bigint(8)        not null
 #
 # Indexes
 #
@@ -28,10 +28,12 @@
 #  index_teams_on_owner_id                (owner_id)
 #  index_teams_on_path                    (path) UNIQUE
 #  index_teams_on_ticket_priority_set_id  (ticket_priority_set_id)
+#  index_teams_on_ticket_state_set_id     (ticket_state_set_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (ticket_priority_set_id => ticket_priority_sets.id)
+#  fk_rails_...  (ticket_state_set_id => ticket_state_sets.id)
 #
 class Team < ActiveRecord::Base
   class CreateUserError < StandardError; end
@@ -42,6 +44,7 @@ class Team < ActiveRecord::Base
 
   belongs_to :owner, class_name: 'User'
   belongs_to :ticket_priority_set, optional: true
+  belongs_to :ticket_state_set, optional: true
 
   has_one :namespace,
           -> { where(kind: 'team') },
@@ -107,6 +110,7 @@ class Team < ActiveRecord::Base
   before_save       { self.name &&= name.strip_emoji if name_changed? }
   before_validation :normalize_complete_path
   before_validation :assign_default_ticket_priority_set, on: :create
+  before_validation :assign_default_ticket_state_set, on: :create
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
@@ -121,13 +125,6 @@ class Team < ActiveRecord::Base
     return TicketState.none unless set
 
     set.ticket_states.order(:serial)
-  end
-
-  # A team opts into a preset set by id (STATE_KANBAN/SCRUM/LINEAR match
-  # ticket_state_sets 1..3) or into its own custom set.
-  def ticket_state_set
-    TicketStateSet.find_by(id: state_preset) ||
-      ticket_state_sets.custom.first
   end
 
   def priority_label(level, locale = I18n.locale)
@@ -150,6 +147,10 @@ class Team < ActiveRecord::Base
 
   def assign_default_ticket_priority_set
     self.ticket_priority_set ||= TicketPrioritySet.find_by(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil)
+  end
+
+  def assign_default_ticket_state_set
+    self.ticket_state_set ||= TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)
   end
 
   def create_user(user_params, team_role_id, from_register = false)

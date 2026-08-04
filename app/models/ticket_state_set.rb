@@ -38,9 +38,21 @@ class TicketStateSet < ActiveRecord::Base
 
   before_destroy :guard_system
 
+  def system?
+    is_system?
+  end
+
+  def custom?
+    !is_system?
+  end
+
   def display_name(locale = I18n.locale)
     return I18n.t(name_i18n_key, locale:) if is_system? && name_i18n_key.present?
     name
+  end
+
+  def key
+    name_i18n_key.to_s.split('.').last
   end
 
   private

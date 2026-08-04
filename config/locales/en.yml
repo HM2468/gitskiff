@@ -1402,6 +1402,48 @@ en:
         title: Ticket priorities
         update_custom_priorities: Update custom priorities
         updated: Custom priority preset updated.
+      ticket_state:
+        add_state: Add state
+        at_least_one: Add at least one custom state.
+        cannot_delete_in_use: Cannot delete a state preset that is currently in use.
+        cannot_delete_system: System state presets cannot be deleted.
+        categories:
+          closed: Completed
+          open: Not started
+          progressing: In progress
+          rejected: Cancelled
+        category: Category
+        category_invalid: Choose a valid state category.
+        category_missing: 'Every category needs at least one state. Missing: %{categories}.'
+        color: Color
+        color_invalid: 'State color must be a hex color, such as #8C92A4.'
+        custom_hint: Add the states this team works through. Their order here is the
+          order shown on the board.
+        custom_title: Custom states
+        delete_confirm: Delete this custom state preset?
+        deleted: Custom state preset deleted.
+        edit_custom_states: Edit custom states
+        invalid_preset: Invalid state preset.
+        new_custom_states: New custom states
+        not_found: Custom state preset not found.
+        preset_name: Preset name
+        preset_name_placeholder: e.g. Delivery pipeline
+        preset_name_required: Preset name cannot be blank.
+        preset_name_taken: Preset name has already been used by this team.
+        presets_hint: Presets are shared system values and cannot be edited.
+        presets_title: State preset
+        remove_state: Remove state
+        save_custom_states: Save custom states
+        save_failed: Failed to save ticket states.
+        selection_applied: State selection applied.
+        state_title: Name
+        state_title_placeholder: e.g. In review
+        subtitle: Choose a system state preset or define custom states for this team.
+        system_readonly: System default · read-only
+        title: Ticket states
+        title_required: State name cannot be blank.
+        update_custom_states: Update custom states
+        updated: Custom state preset updated.
       title: Team Settings
       updated: Team info updated.
   ticket_categories:
