@@ -25,6 +25,7 @@
 #
 class TicketState < ActiveRecord::Base
   belongs_to :ticket_state_set
+  has_many :tickets, foreign_key: :state_id
 
   validates :category, inclusion: { in: TicketAttributes::STATE_CATEGORIES }
   validates :color, presence: true

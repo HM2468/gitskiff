@@ -1243,9 +1243,9 @@ zh-CN:
         integrations: 集成
         roles: 角色权限
         select_section: 从左侧选择一个设置项开始。
-        ticket_categories: 分类配置
         ticket_priorities: 优先级配置
         ticket_states: 状态配置
+        ticket_types: 类型配置
       sprints:
         active: 当前迭代
         backlog: 待办事项

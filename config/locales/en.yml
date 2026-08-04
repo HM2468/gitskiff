@@ -1303,9 +1303,9 @@ en:
         integrations: Integrations
         roles: Roles
         select_section: Select a section from the left to get started.
-        ticket_categories: Ticket Categories
         ticket_priorities: Ticket Priorities
         ticket_states: Ticket States
+        ticket_types: Ticket Types
       sprints:
         active: Active Sprint
         backlog: Backlog
