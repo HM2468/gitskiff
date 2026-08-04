@@ -32,7 +32,7 @@ class TicketViewCondition < ActiveRecord::Base
 
   TICKET_TYPE           = 'ticket_type'
   TICKET_STATE          = 'ticket_state'
-  TICKET_STATE_CATEGORY = 'ticket_state_category'
+  TICKET_STATE_SET      = 'ticket_state_set'
   TICKET_ASSIFNEE       = 'ticket_assignee'
   TICKET_AUTHOR         = 'ticket_author'
   TICKET_COLLABORATOR   = 'ticket_collaborator'
@@ -63,7 +63,7 @@ class TicketViewCondition < ActiveRecord::Base
   TICKET_STATE_PROPERTY = 'ticket_state'
 
   MULTI_VALUE_TICKET_PROPERTIES = [
-    TICKET_STATE, TICKET_STATE_CATEGORY, TICKET_TYPE, TICKET_LABEL,
+    TICKET_STATE, TICKET_STATE_SET, TICKET_TYPE, TICKET_LABEL,
     TICKET_ASSIFNEE, TICKET_COLLABORATOR, TICKET_AUTHOR, TICKET_PRIORITY
   ].freeze
 
@@ -105,7 +105,7 @@ class TicketViewCondition < ActiveRecord::Base
   ].freeze
 
   TICKET_CONTAINS_SUPPORT_PROPERTIES = ([ TICKET_STATE, TICKET_ASSIFNEE, TICKET_COLLABORATOR, TICKET_TYPE,
-    TICKET_PRIORITY, TICKET_LABEL, TICKET_STATE_CATEGORY, TICKET_AUTHOR,
+    TICKET_PRIORITY, TICKET_LABEL, TICKET_STATE_SET, TICKET_AUTHOR,
     'ticket_custom_field_text', 'ticket_custom_field_textarea', 'ticket_custom_field_multi_enum'
   ] + TICKET_SYSTEM_FILTER_CONDITIONS).freeze
 
