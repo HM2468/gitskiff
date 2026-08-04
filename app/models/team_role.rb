@@ -90,7 +90,7 @@ class TeamRole < ActiveRecord::Base
     'sprint'            => 'Sprint CRUD',
     'statistic'         => 'Stats and Reports',
     'ticket'            => 'Ticket CRUD',
-    'ticket_category'   => 'Ticket Category Settings',
+    'ticket_type'       => 'Ticket Type Settings',
     'wiki'              => 'Wiki CRUD'
   }.freeze
 
@@ -120,7 +120,7 @@ class TeamRole < ActiveRecord::Base
     'git_lfs'           => { rules: { 'read' => 'View' } },
     'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'ticket_category'    => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
+    'ticket_type'       => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'automation'        => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
