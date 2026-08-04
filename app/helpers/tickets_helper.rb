@@ -316,41 +316,13 @@ module TicketsHelper
     }
   end
 
-  def state_to_text(state)
-    case state
-    when Ticket::OPEN_STATE
-        'Open'
-    when Ticket::CLOSED_STATE
-        'Done'
-    when Ticket::REJECTED_STATE
-        'Closed'
-    when Ticket::PROGRESSING_STATE
-        'Ongoing'
-    else
-        'All'
-    end
-  end
-
-  def ticket_types_data(ticket_types, repo_template = nil)
-    ticket_types.order(:serial).includes(:ticket_states).map do |ticket_type|
-      {
-        id: ticket_type.id,
-        name: ticket_type.title,
-        template: ticket_type.template.present? ? ticket_type.template : repo_template,
-        states: ticket_type.ticket_type_state_refs.sort_by(&:serial).map do |ref|
-          ticket_state_data(ref.ticket_state).merge!(phase: ref.phase)
-        end
-      }
-    end
-  end
-
   def ticket_state_data(ticket_state)
     {
       id: ticket_state.id,
       name: ticket_state.to_text,
       icon: ticket_state.icon,
       color: ticket_state.color,
-      command: ticket_state.command
+      phase: ticket_state.phase
     }
   end
 end

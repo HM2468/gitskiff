@@ -2,6 +2,19 @@
 
 module Gitskiff
   class FilterService
+    # Unfinished tickets sort first, then completed, then cancelled. Ordering by
+    # phase rather than state_id because the same phase maps to different state
+    # ids across state sets.
+    PHASE_SORT_SQL = <<~SQL.squish
+      CASE "ticket_states"."phase"
+        WHEN 'open' THEN 1
+        WHEN 'progressing' THEN 1
+        WHEN 'closed' THEN 2
+        WHEN 'rejected' THEN 3
+        ELSE 4
+      END
+    SQL
+
     attr_accessor :items, :params, :total_count, :open_count,
                   :merged_count, :close_count, :need_count
 
@@ -81,8 +94,8 @@ module Gitskiff
       ticket_state_ids = params[:ticket_state_ids] || params[:ticket_state_id]
       tickets = tickets.where(state_id: ticket_state_ids) if ticket_state_ids.present? && ticket_state_ids != 'all'
       if params[:state].present? && params[:state] != 'all'
-        state_int_val = Ticket::STATE_INT[params[:state].to_s]
-        tickets = tickets.where(state_id: state_int_val) if state_int_val
+        phase = params[:state].to_s
+        tickets = tickets.joins(:ticket_state).where(ticket_states: { phase: }) if TicketAttributes::STATE_PHASES.include?(phase)
       end
 
       tickets = case params[:deadline_type]
@@ -169,16 +182,20 @@ module Gitskiff
       sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
 
       if sort_key.in?(%w[created_at updated_at])
-        condition = "\"tickets\".#{sort_key} #{sort_way}, \"tickets\".id #{sort_way}"
+        return tickets.except(:order).order("\"tickets\".#{sort_key} #{sort_way}, \"tickets\".id #{sort_way}")
       elsif sort_key == 'gantt_tree'
-        condition = '"tickets".parent_id ASC, "tickets".sort DESC'
-      elsif sort_key.present? && sort_key.in?(Ticket.column_names)
-        condition = "case \"tickets\".state_id WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".id DESC"
-      else
-        condition = "case \"tickets\".state_id WHEN #{Ticket::STATE_INT[Ticket::OPEN_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::PROGRESSING_STATE]} THEN 1 WHEN #{Ticket::STATE_INT[Ticket::CLOSED_STATE]} THEN 2 WHEN #{Ticket::STATE_INT[Ticket::REJECTED_STATE]} THEN 3 ELSE 4 END, \"tickets\".priority DESC, \"tickets\".id DESC"
+        return tickets.except(:order).order('"tickets".parent_id ASC, "tickets".sort DESC')
       end
 
-      tickets.except(:order).order(condition)
+      tiebreak = if sort_key.present? && sort_key.in?(Ticket.column_names)
+                   "\"tickets\".#{sort_key} #{sort_way}"
+                 else
+                   '"tickets".priority_id DESC'
+                 end
+
+      tickets.except(:order)
+             .joins(:ticket_state)
+             .order(Arel.sql("#{PHASE_SORT_SQL}, #{tiebreak}, \"tickets\".id DESC"))
     end
 
     def date_filter(tickets, field)
