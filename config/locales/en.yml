@@ -167,6 +167,7 @@ en:
     environment: Environment
     finished_at: Finish Date
     plan_started_at: Planned Start
+    security_hole: Security Vulnerability
     sprint: Sprint
     started_at: Start Date
     steps_to_repro: Steps to Reproduce
@@ -1444,6 +1445,13 @@ en:
         title_required: State name cannot be blank.
         update_custom_states: Update custom states
         updated: Custom state preset updated.
+      ticket_type:
+        invalid_type: Invalid ticket type.
+        save_failed: Failed to save ticket type selection.
+        subtitle: Choose which ticket types are available for this team when creating
+          a ticket.
+        title: Ticket Types
+        updated: Ticket type selection updated.
       title: Team Settings
       updated: Team info updated.
   ticket_priorities:

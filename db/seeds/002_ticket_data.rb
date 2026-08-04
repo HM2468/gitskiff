@@ -19,7 +19,7 @@ PRIORITY_SET_SEED_ROWS = [
 TicketPrioritySet.upsert_all(
   PRIORITY_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[name name_i18n_key is_system team_id updated_at]
+  update_only: %i[name name_i18n_key is_system team_id]
 )
 puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows"
 
@@ -51,7 +51,7 @@ PRIORITY_SEED_ROWS = [
 TicketPriority.upsert_all(
   PRIORITY_SEED_ROWS.map { |r| r.merge(is_system: true, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[ticket_priority_set_id color serial name_i18n_key updated_at]
+  update_only: %i[ticket_priority_set_id color serial name_i18n_key]
 )
 puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
 
@@ -68,7 +68,7 @@ STATE_SET_SEED_ROWS = [
 TicketStateSet.upsert_all(
   STATE_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[name_i18n_key is_system team_id updated_at]
+  update_only: %i[name_i18n_key is_system team_id]
 )
 puts "==> TicketStateSet: upserted #{STATE_SET_SEED_ROWS.size} system rows"
 
@@ -99,7 +99,7 @@ STATE_SEED_ROWS = [
 TicketState.upsert_all(
   STATE_SEED_ROWS.map { |r| r.merge(is_system: true, title: nil, created_at: now, updated_at: now) },
   unique_by: :id,
-  update_only: %i[ticket_state_set_id color icon serial title_i18n_key phase state_to_any updated_at]
+  update_only: %i[ticket_state_set_id color icon serial title_i18n_key phase state_to_any]
 )
 puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 
@@ -122,7 +122,7 @@ TicketFieldSet.upsert_all(
     r.merge(is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
   },
   unique_by: :id,
-  update_only: %i[ticket_type color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id updated_at]
+  update_only: %i[ticket_type color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id]
 )
 puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 
@@ -150,8 +150,8 @@ FIELD_SEED_ROWS = [
   { ticket_field_set_id: 2, field_key: 'cf_security_hole',   value_type: 'boolean',  name_i18n_key: 'fields.security_hole',   sort:  5 },
   { ticket_field_set_id: 2, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  6 },
   { ticket_field_set_id: 2, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  7 },
-  { ticket_field_set_id: 2, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  9 },
-  { ticket_field_set_id: 2, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort: 10 },
+  { ticket_field_set_id: 2, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  8 },
+  { ticket_field_set_id: 2, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  9 },
   # Feature (field_set_id=3): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_branch, cf_sprint, cf_version
   { ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
@@ -190,6 +190,6 @@ TicketField.upsert_all(
     )
   },
   unique_by: [:ticket_field_set_id, :field_key],
-  update_only: %i[name_i18n_key value_type is_required sort updated_at]
+  update_only: %i[name_i18n_key value_type is_required sort]
 )
 puts "==> TicketField: upserted #{FIELD_SEED_ROWS.size} system rows"

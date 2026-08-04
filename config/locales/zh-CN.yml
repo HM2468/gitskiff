@@ -165,6 +165,7 @@ zh-CN:
     environment: 复现环境
     finished_at: 完成时间
     plan_started_at: 计划开始
+    security_hole: 安全漏洞
     sprint: 迭代
     started_at: 开始时间
     steps_to_repro: 复现步骤
@@ -1379,6 +1380,12 @@ zh-CN:
         title_required: 状态名称不能为空。
         update_custom_states: 更新自定义状态
         updated: 自定义状态预设已更新。
+      ticket_type:
+        invalid_type: 无效的工单类型。
+        save_failed: 保存工单类型选择失败。
+        subtitle: 选择这个团队在创建工单时可以使用的工单类型。
+        title: 工单类型
+        updated: 工单类型选择已更新。
       title: 团队设置
       updated: 团队信息已更新。
   ticket_priorities:
