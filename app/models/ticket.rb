@@ -271,15 +271,11 @@ class Ticket < ActiveRecord::Base
     source == SOURCE_FORM_SCHEMA_WEB
   end
 
-  def category
-    ticket_field_set
-  end
-
   def ticket_type_id
     field_set_id
   end
 
-  def ticket_type_category
+  def ticket_field_set_type
     ticket_field_set&.ticket_type
   end
 
@@ -288,12 +284,12 @@ class Ticket < ActiveRecord::Base
     team_ticket_type_scope.exists?(id: ticket_type_id)
   end
 
-  def first_open_state_id        = category&.first_open_state_id
-  def first_closed_state_id      = category&.closed_state_ids&.first
-  def first_progressing_state_id = category&.progressing_state_ids&.first
-  def closed_state_ids           = category&.closed_state_ids || []
-  def rejected_state_ids         = category&.rejected_state_ids || []
-  def progressing_state_ids      = category&.progressing_state_ids || []
+  def first_open_state_id        = ticket_field_set&.first_open_state_id
+  def first_closed_state_id      = ticket_field_set&.closed_state_ids&.first
+  def first_progressing_state_id = ticket_field_set&.progressing_state_ids&.first
+  def closed_state_ids           = ticket_field_set&.closed_state_ids || []
+  def rejected_state_ids         = ticket_field_set&.rejected_state_ids || []
+  def progressing_state_ids      = ticket_field_set&.progressing_state_ids || []
 
   def in_repo?
     repo_id.present? && repo_id != 0
@@ -480,20 +476,20 @@ class Ticket < ActiveRecord::Base
 
   def has_ticket_state?(state_id)
     return false if state_id.blank?
-    category&.ticket_states&.exists?(id: state_id)
+    ticket_field_set&.ticket_states&.exists?(id: state_id)
   end
 
   def has_system_field?(field_key)
-    category&.fields&.exists?(field_key:, is_system: true)
+    ticket_field_set&.fields&.exists?(field_key:, is_system: true)
   end
 
   def biz_attribute_keys
-    keys = self.class.column_names + %w[type_id ticket_type_id ticket_type_category]
-    keys + (category&.fields&.pluck(:field_key) || [])
+    keys = self.class.column_names + %w[type_id ticket_type_id ticket_field_set_type]
+    keys + (ticket_field_set&.fields&.pluck(:field_key) || [])
   end
 
   def field_value_for(field_key)
-    field = category&.fields&.find_by(field_key:)
+    field = ticket_field_set&.fields&.find_by(field_key:)
     return unless field
 
     field_values.find_by(field_id: field.id)

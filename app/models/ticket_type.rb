@@ -44,14 +44,14 @@ class TicketType < TicketFieldSet
   BUG_INT         = 2
   TASK_INT        = 3
 
-  TICKET_TYPE_CATEGORY_MAPS = {
+  TICKET_TYPE_MAPS = {
     TASK => TASK,
     BUG => BUG,
     FEATURE => FEATURE,
     REQUIREMENT => FEATURE
   }.freeze
 
-  CATEGORY_INT_TO_STRING_MAPS = {
+  TICKET_TYPE_INT_TO_STRING_MAPS = {
     REQUIREMENT_INT => FEATURE,
     BUG_INT => BUG,
     TASK_INT => TASK

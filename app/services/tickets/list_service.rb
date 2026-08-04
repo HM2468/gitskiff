@@ -226,7 +226,7 @@ module Tickets
 
       tickets = tickets.where(root_id: params[:root_id]) if params[:root_id].present?
 
-      tickets = filter_by_ticket_type_category(tickets) if params[:ticket_type_category].present?
+      tickets = filter_by_ticket_field_set_type(tickets) if params[:ticket_field_set_type].present?
 
       tickets = filter_by_custom_condition(belongs_to, tickets, params[:custom_conditions]) if params[:custom_conditions].present? && belongs_to.is_a?(Team)
 
@@ -391,24 +391,24 @@ module Tickets
       tickets.where(state_id: state_ids)
     end
 
-    def filter_by_ticket_type_category(tickets)
-      return tickets unless params[:ticket_type_category].present?
+    def filter_by_ticket_field_set_type(tickets)
+      return tickets unless params[:ticket_field_set_type].present?
 
-      ticket_type_categories = params[:ticket_type_category].is_a?(Array) ? params[:ticket_type_category] : [ params[:ticket_type_category] ]
+      ticket_field_set_types = params[:ticket_field_set_type].is_a?(Array) ? params[:ticket_field_set_type] : [ params[:ticket_field_set_type] ]
 
-      if (TicketFieldSet::TICKET_TYPE_CATEGORY_MAPS.keys & ticket_type_categories).present?
-        ticket_type_categories = ticket_type_categories.map { |c| TicketFieldSet::TICKET_TYPE_CATEGORY_MAPS[c] }.uniq.compact
+      if (TicketFieldSet::TICKET_TYPE_MAPS.keys & ticket_field_set_types).present?
+        ticket_field_set_types = ticket_field_set_types.map { |c| TicketFieldSet::TICKET_TYPE_MAPS[c] }.uniq.compact
 
-        return tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_type_categories })
+        return tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_field_set_types })
       end
 
-      ticket_type_categories = ticket_type_categories.filter_map do |category|
-        TicketType::CATEGORY_INT_TO_STRING_MAPS[category.to_i] || category.to_s.presence
+      ticket_field_set_types = ticket_field_set_types.filter_map do |category|
+        TicketType::TICKET_TYPE_INT_TO_STRING_MAPS[category.to_i] || category.to_s.presence
       end.uniq
 
-      return tickets unless ticket_type_categories.present?
+      return tickets unless ticket_field_set_types.present?
 
-      tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_type_categories })
+      tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_field_set_types })
     end
 
     def ticket_state_ids

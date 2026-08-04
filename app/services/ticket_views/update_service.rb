@@ -91,7 +91,7 @@ module TicketViews
       sync_views = TicketView.where(
         team_id:    view.team_id,
         creator_id: view.creator_id,
-        type_category: TicketType::TICKET_TYPE_CATEGORY_MAPS.values.uniq
+        type_category: TicketType::TICKET_TYPE_MAPS.values.uniq
       )
 
       all_delete_ids    = []

@@ -49,7 +49,7 @@ class TicketViewCondition < ActiveRecord::Base
   TICKET_PLAN_END_AT    = 'ticket_plan_end_at'
   TICKET_SPRINT         = 'ticket_sprint'
   TICKET_DURATION       = 'ticket_duration'
-  TICKET_TYPE_CATEGORY  = 'ticket_type_category'
+  TICKET_FIELD_SET_TYPE = 'ticket_field_set_type'
   TICKET_CUSTOM_FIELD   = 'ticket_custom_field'
 
   TICKET_DEADLINE_TYPE_VALUES = %w[today week month expired not_expired none].freeze

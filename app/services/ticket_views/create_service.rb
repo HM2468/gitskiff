@@ -57,7 +57,7 @@ module TicketViews
       return if view.blank? || view.type_category.to_i > 0
 
       base_params = view.slice(:team_id, :title, :visibility, :creator_id, :display_type, :mode, :sort_field, :sort_direction, :custom_field_id)
-      TicketType::TICKET_TYPE_CATEGORY_MAPS.values.uniq.each do |category_int|
+      TicketType::TICKET_TYPE_MAPS.values.uniq.each do |category_int|
         ActiveRecord::Base.transaction do
           _view = create_view!(base_params.merge(type_category: category_int))
           create_conditions!(_view, conditions)
