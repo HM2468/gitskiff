@@ -36,6 +36,11 @@ class TicketState < ActiveRecord::Base
   scope :for_set,  ->(set) { where(ticket_state_set: set).order(:serial) }
   scope :for_team, ->(t) { joins(:ticket_state_set).where(ticket_state_sets: { team_id: t }).order(:serial) }
 
+  # Fallback for tickets outside any team, which have no state set of their own.
+  def self.default_states
+    for_set(TicketAttributes::STATE_KANBAN)
+  end
+
   def display_title(locale = I18n.locale)
     return title if title.present? && !is_system?
     I18n.t(title_i18n_key, locale:) if title_i18n_key.present?

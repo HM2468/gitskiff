@@ -69,7 +69,8 @@ class Team < ActiveRecord::Base
   has_many :attach_files,         dependent: :destroy
   has_many :events,               dependent: :delete_all
   has_many :user_statistics
-  has_many :ticket_states,        dependent: :destroy
+  has_many :ticket_state_sets,    dependent: :destroy
+  has_many :ticket_states,        through: :ticket_state_sets
   has_many :ticket_priority_sets, dependent: :destroy
   has_many :ticket_priorities,    through: :ticket_priority_sets
   has_many :ticket_field_sets,    dependent: :destroy
@@ -116,11 +117,17 @@ class Team < ActiveRecord::Base
   end
 
   def effective_states
-    if state_preset == TicketAttributes::STATE_CUSTOM
-      ticket_states.where(preset: TicketAttributes::STATE_CUSTOM).order(:serial)
-    else
-      TicketState.for_preset(state_preset)
-    end
+    set = ticket_state_set || TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)
+    return TicketState.none unless set
+
+    set.ticket_states.order(:serial)
+  end
+
+  # A team opts into a preset set by id (STATE_KANBAN/SCRUM/LINEAR match
+  # ticket_state_sets 1..3) or into its own custom set.
+  def ticket_state_set
+    TicketStateSet.find_by(id: state_preset) ||
+      ticket_state_sets.custom.first
   end
 
   def priority_label(level, locale = I18n.locale)
