@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "form", "methodField", "modalTitle", "presetCard", "presetForm", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
+  static targets = ["deleteButton", "dialog", "form", "methodField", "modalTitle", "presetCard", "presetForm", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
   static values = {
     createUrl: String,
     defaultPresetName: String,
@@ -114,7 +114,9 @@ export default class extends Controller {
     this.presetFormTarget.querySelectorAll("input[name='ticket_state_set_id']").forEach((radio) => {
       const selected = radio === input
       radio.dataset.selected = selected ? "true" : "false"
-      this.setPresetCardSelected(radio.closest("[data-team-ticket-state-target~='presetCard']"), selected)
+      const card = radio.closest("[data-team-ticket-state-target~='presetCard']")
+      this.setPresetCardSelected(card, selected)
+      card?.querySelector("[data-team-ticket-state-target~='deleteButton']")?.classList.toggle("!hidden", selected)
     })
   }
 

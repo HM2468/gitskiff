@@ -85,16 +85,15 @@
                         title="Edit">
                   <i class="ri-edit-line"></i>
                 </button>
-                <% if deletable %>
-                  <button type="submit"
-                          form="custom-priority-delete-form-<%= set_id %>"
-                          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
-                          onclick="return confirm('<%= j t('teams.settings.ticket_priority.delete_confirm') %>')"
-                          aria-label="Delete"
-                          title="Delete">
-                    <i class="ri-delete-bin-line"></i>
-                  </button>
-                <% end %>
+                <button type="submit"
+                        form="custom-priority-delete-form-<%= set_id %>"
+                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50 <%= '!hidden' unless deletable %>"
+                        data-team-ticket-priority-target="deleteButton"
+                        onclick="return confirm('<%= j t('teams.settings.ticket_priority.delete_confirm') %>')"
+                        aria-label="Delete"
+                        title="Delete">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -104,7 +103,7 @@
 
   <% end %>
 
-  <% @custom_preset_options.select { |custom_preset| custom_preset[:deletable] }.each do |custom_preset| %>
+  <% @custom_preset_options.each do |custom_preset| %>
     <%= form_with url: team_ticket_priority_destroy_path(team_path, custom_preset[:id]),
                   method: :delete,
                   data: { turbo: false },
