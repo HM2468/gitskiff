@@ -2,12 +2,16 @@
 
 module TicketTypes
   class SettingsService < Service::TeamBase
+    DEFAULT_COLOR = '#8C92A4'
+
     def index_payload
       reset_schema_cache!
 
       {
         sub: 'ticket_types',
-        type_options: type_options
+        type_options: type_options,
+        custom_type_options: custom_type_options,
+        value_types: TicketField::VALUE_TYPES
       }
     end
 
@@ -18,10 +22,28 @@ module TicketTypes
       set.update!(visible: params[:visible].to_s == '1')
     end
 
+    def create!
+      reset_schema_cache!
+
+      ActiveRecord::Base.transaction do
+        create_custom_type!
+      end
+    end
+
+    def destroy!(type_id)
+      reset_schema_cache!
+
+      set = find_team_custom_type!(type_id)
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.cannot_delete_in_use') if type_in_use?(set)
+
+      set.destroy!
+    end
+
     private
 
     def reset_schema_cache!
       TicketFieldSet.reset_column_information
+      TicketField.reset_column_information
     end
 
     def type_options
@@ -32,6 +54,17 @@ module TicketTypes
           color: set.color,
           fields: set.ticket_fields.order(:sort, :id),
           selected: set.visible?
+        }
+      end
+    end
+
+    def custom_type_options
+      team.ticket_field_sets.where(is_system: false).order(:serial, :id).includes(:ticket_fields).map do |set|
+        {
+          id: set.id,
+          name: set.display_name,
+          fields: set.ticket_fields.order(:sort, :id),
+          deletable: !type_in_use?(set)
         }
       end
     end
@@ -49,6 +82,92 @@ module TicketTypes
       selectable_types.find(type_id)
     rescue ActiveRecord::RecordNotFound
       raise ArgumentError, I18n.t('teams.settings.ticket_type.invalid_type')
+    end
+
+    def find_team_custom_type!(type_id)
+      team.ticket_field_sets.where(is_system: false).find(type_id)
+    rescue ActiveRecord::RecordNotFound
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.not_found')
+    end
+
+    def type_in_use?(set)
+      Ticket.where(field_set_id: set.id).exists?
+    end
+
+    def create_custom_type!
+      name = custom_type_name
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.name_required') if name.blank?
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.name_taken') if name_taken?(name)
+
+      set = team.ticket_field_sets.create!(
+        name:,
+        is_system: false,
+        ticket_type: generate_ticket_type_key(name),
+        color: DEFAULT_COLOR,
+        visible: true,
+        ticket_state_set_id: default_state_set_id,
+        ticket_priority_set_id: default_priority_set_id
+      )
+      create_fields!(set)
+      set
+    end
+
+    def generate_ticket_type_key(name)
+      base = name.to_s.parameterize.underscore.presence || 'custom'
+      candidate = base
+      suffix = 1
+
+      while TicketFieldSet.where(team_id: team.id, ticket_type: candidate).exists?
+        suffix += 1
+        candidate = "#{base}_#{suffix}"
+      end
+
+      candidate
+    end
+
+    def default_state_set_id
+      team.ticket_state_set_id || TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)&.id
+    end
+
+    def default_priority_set_id
+      team.ticket_priority_set_id ||
+        TicketPrioritySet.find_by(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil)&.id
+    end
+
+    def create_fields!(set)
+      custom_field_rows.each_with_index do |attrs, index|
+        field_name = attrs[:name].to_s.strip
+        value_type = attrs[:value_type].to_s.strip
+
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.field_name_required') if field_name.blank?
+        unless TicketField::VALUE_TYPES.include?(value_type)
+          raise ArgumentError, I18n.t('teams.settings.ticket_type.field_value_type_invalid')
+        end
+
+        set.ticket_fields.create!(
+          name: field_name,
+          value_type:,
+          is_system: false,
+          sort: index
+        )
+      end
+    end
+
+    def custom_type_name
+      params[:type_name].to_s.strip
+    end
+
+    def name_taken?(name)
+      team.ticket_field_sets.where(name:).exists?
+    end
+
+    def custom_field_rows
+      fields = params[:fields]
+      return [] unless fields.respond_to?(:permit!)
+
+      fields.permit!.to_h.values
+            .map(&:with_indifferent_access)
+            .select { |attrs| attrs[:name].to_s.strip.present? }
     end
   end
 end

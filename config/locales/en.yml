@@ -1446,15 +1446,50 @@ en:
         update_custom_states: Update custom states
         updated: Custom state preset updated.
       ticket_type:
+        add_field: Add field
+        cannot_delete_in_use: Cannot delete a ticket type that is currently in use.
+        created: Custom ticket type created.
+        custom_hint: Define a name and the custom fields this ticket type needs.
+        custom_title: New ticket type
+        custom_types_hint: Custom ticket types created by this team.
+        custom_types_title: Custom ticket types
+        delete_confirm: Delete this custom ticket type?
+        deleted: Custom ticket type deleted.
+        field_name: Field name
+        field_name_placeholder: e.g. Story points
+        field_name_required: Field name cannot be blank.
+        field_value_type: Field type
+        field_value_type_invalid: Choose a valid field type.
+        fields_title: Custom fields
         invalid_type: Invalid ticket type.
+        name_required: Ticket type name cannot be blank.
+        name_taken: Ticket type name has already been used by this team.
+        new_ticket_type: New ticket type
+        not_found: Custom ticket type not found.
+        remove_field: Remove field
+        save_custom_type: Save ticket type
         save_failed: Failed to save ticket type selection.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
         system_readonly: System default · read-only
         title: Ticket Types
+        type_name: Name
+        type_name_placeholder: e.g. Design review
         updated: Ticket type selection updated.
       title: Team Settings
       updated: Team info updated.
+  ticket_field_value_types:
+    boolean: Boolean
+    date: Date
+    datetime: Date & time
+    enum: Single select
+    multi_enum: Multi select
+    number: Number
+    relation: Relation
+    text: Text
+    textarea: Long text
+    url: URL
+    user: User
   ticket_priorities:
     critical: Critical
     high: High

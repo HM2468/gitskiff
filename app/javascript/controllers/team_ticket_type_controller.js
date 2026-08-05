@@ -1,7 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
+  static targets = ["dialog", "row", "rows", "template"]
   static values = { urlTemplate: String }
+
+  connect() {
+    this.positionDialog = this.positionDialog.bind(this)
+    this.handleDialogClose = this.handleDialogClose.bind(this)
+    this.dialogTarget.addEventListener("close", this.handleDialogClose)
+  }
+
+  disconnect() {
+    this.dialogTarget.removeEventListener("close", this.handleDialogClose)
+    this.removePositionListeners()
+  }
 
   async toggle(event) {
     const checkbox = event.target
@@ -39,5 +51,70 @@ export default class extends Controller {
     ind.style.opacity = "1"
     clearTimeout(ind._timer)
     ind._timer = setTimeout(() => { ind.style.opacity = "0" }, 1800)
+  }
+
+  openNewModal() {
+    this.rowsTarget.replaceChildren()
+    this.dialogTarget.showModal()
+    this.positionDialog()
+    this.addPositionListeners()
+  }
+
+  closeModal() {
+    this.dialogTarget.close()
+  }
+
+  backdropClose(event) {
+    if (event.target === this.dialogTarget) {
+      this.closeModal()
+    }
+  }
+
+  handleDialogClose() {
+    this.removePositionListeners()
+  }
+
+  addPositionListeners() {
+    window.addEventListener("resize", this.positionDialog)
+    window.addEventListener("scroll", this.positionDialog, { passive: true })
+  }
+
+  removePositionListeners() {
+    window.removeEventListener("resize", this.positionDialog)
+    window.removeEventListener("scroll", this.positionDialog)
+  }
+
+  positionDialog() {
+    if (!this.dialogTarget.open) return
+
+    const sectionRect = this.element.getBoundingClientRect()
+    const left = Math.max(sectionRect.left, 0)
+    const right = Math.min(sectionRect.right, window.innerWidth)
+    const top = Math.max(sectionRect.top, 0)
+    const bottom = Math.min(sectionRect.bottom, window.innerHeight)
+
+    this.dialogTarget.style.position = "fixed"
+    this.dialogTarget.style.left = `${left + (right - left) / 2}px`
+    this.dialogTarget.style.top = `${top + (bottom - top) / 2}px`
+    this.dialogTarget.style.transform = "translate(-50%, -50%)"
+  }
+
+  addField() {
+    const fragment = this.templateTarget.content.cloneNode(true)
+    this.rowsTarget.appendChild(fragment)
+    this.reindexRows()
+  }
+
+  removeField(event) {
+    event.currentTarget.closest("[data-team-ticket-type-target~='row']")?.remove()
+    this.reindexRows()
+  }
+
+  reindexRows() {
+    this.rowTargets.forEach((row, index) => {
+      row.querySelectorAll("[data-field]").forEach((input) => {
+        input.name = `fields[${index}][${input.dataset.field}]`
+      })
+    })
   }
 }

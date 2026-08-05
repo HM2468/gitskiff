@@ -1381,14 +1381,49 @@ zh-CN:
         update_custom_states: 更新自定义状态
         updated: 自定义状态预设已更新。
       ticket_type:
+        add_field: 添加字段
+        cannot_delete_in_use: 该工单类型正在使用中，无法删除。
+        created: 自定义工单类型已创建。
+        custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
+        custom_title: 新建工单类型
+        custom_types_hint: 这个团队创建的自定义工单类型。
+        custom_types_title: 自定义工单类型
+        delete_confirm: 确认删除这个自定义工单类型？
+        deleted: 自定义工单类型已删除。
+        field_name: 字段名称
+        field_name_placeholder: 例如 故事点
+        field_name_required: 字段名称不能为空。
+        field_value_type: 字段类型
+        field_value_type_invalid: 请选择有效的字段类型。
+        fields_title: 自定义字段
         invalid_type: 无效的工单类型。
+        name_required: 工单类型名称不能为空。
+        name_taken: 该团队已存在同名工单类型。
+        new_ticket_type: 新建工单类型
+        not_found: 未找到该自定义工单类型。
+        remove_field: 删除字段
+        save_custom_type: 保存工单类型
         save_failed: 保存工单类型选择失败。
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_readonly: 系统默认，不可更改
         title: 工单类型
+        type_name: 名称
+        type_name_placeholder: 例如 设计评审
         updated: 工单类型选择已更新。
       title: 团队设置
       updated: 团队信息已更新。
+  ticket_field_value_types:
+    boolean: 布尔值
+    date: 日期
+    datetime: 日期时间
+    enum: 单选
+    multi_enum: 多选
+    number: 数字
+    relation: 关联
+    text: 文本
+    textarea: 多行文本
+    url: 链接
+    user: 用户
   ticket_priorities:
     critical: 严重
     high: 高
