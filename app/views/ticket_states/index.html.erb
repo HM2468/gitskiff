@@ -47,7 +47,7 @@
                   <%= render 'state_chips', states: preset[:states] %>
                 </div>
               </div>
-              <span class="shrink-0 rounded-lg border border-blue-500 bg-white px-3 py-1.5 text-xs font-medium text-blue-600">
+              <span class="shrink-0 rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
                 <%= t('teams.settings.ticket_state.system_readonly') %>
               </span>
             </div>
@@ -76,7 +76,7 @@
               </label>
               <div class="flex shrink-0 flex-col items-end gap-2">
                 <button type="button"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-blue-500 text-blue-600 hover:bg-blue-50"
+                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
                         data-action="team-ticket-state#openEditModal"
                         data-update-url="<%= team_ticket_state_update_path(team_path, set_id) %>"
                         data-encoded-states="<%= encoded_state_payload %>"
