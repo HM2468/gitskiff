@@ -63,6 +63,7 @@ module TicketTypes
         {
           id: set.id,
           name: set.display_name,
+          color: set.color,
           fields: set.ticket_fields.order(:sort, :id),
           deletable: !type_in_use?(set)
         }
@@ -99,11 +100,14 @@ module TicketTypes
       raise ArgumentError, I18n.t('teams.settings.ticket_type.name_required') if name.blank?
       raise ArgumentError, I18n.t('teams.settings.ticket_type.name_taken') if name_taken?(name)
 
+      color = params[:color].to_s.strip.presence || DEFAULT_COLOR
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+
       set = team.ticket_field_sets.create!(
         name:,
         is_system: false,
         ticket_type: generate_ticket_type_key(name),
-        color: DEFAULT_COLOR,
+        color:,
         visible: true,
         ticket_state_set_id: default_state_set_id,
         ticket_priority_set_id: default_priority_set_id

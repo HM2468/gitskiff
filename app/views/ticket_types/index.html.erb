@@ -63,7 +63,10 @@
         <% @custom_type_options.each do |custom_type| %>
           <div class="rounded-lg border border-gray-200 bg-white p-5" data-feature-row>
             <div class="flex items-center justify-between gap-4">
-              <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= custom_type[:name] %></div>
+              <div class="flex min-w-0 items-center gap-4">
+                <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
+                <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= custom_type[:name] %></div>
+              </div>
               <button type="submit"
                       form="custom-type-delete-form-<%= custom_type[:id] %>"
                       class="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50 <%= '!hidden' unless custom_type[:deletable] %>"
@@ -118,13 +121,21 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
-        <div class="mb-4">
-          <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
-          <%= text_field_tag :type_name,
-                nil,
-                class: 'form-input',
-                placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
-                required: true %>
+        <div class="mb-4 grid grid-cols-[minmax(0,1fr)_4rem] items-end gap-4">
+          <div>
+            <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
+            <%= text_field_tag :type_name,
+                  nil,
+                  class: 'form-input',
+                  placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
+                  required: true %>
+          </div>
+          <div>
+            <label class="form-label"><%= t('teams.settings.ticket_type.color') %></label>
+            <%= color_field_tag :color,
+                  '#8C92A4',
+                  class: 'color-circle-input border border-gray-300' %>
+          </div>
         </div>
 
         <div class="mb-4 flex items-center justify-between">

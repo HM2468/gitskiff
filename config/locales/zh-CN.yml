@@ -1383,6 +1383,8 @@ zh-CN:
       ticket_type:
         add_field: 添加字段
         cannot_delete_in_use: 该工单类型正在使用中，无法删除。
+        color: 颜色
+        color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
         created: 自定义工单类型已创建。
         custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
         custom_title: 新建工单类型

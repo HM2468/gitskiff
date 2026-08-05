@@ -55,6 +55,7 @@ export default class extends Controller {
 
   openNewModal() {
     this.rowsTarget.replaceChildren()
+    for (let i = 0; i < 3; i += 1) this.addField()
     this.dialogTarget.showModal()
     this.positionDialog()
     this.addPositionListeners()

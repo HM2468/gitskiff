@@ -1448,6 +1448,8 @@ en:
       ticket_type:
         add_field: Add field
         cannot_delete_in_use: Cannot delete a ticket type that is currently in use.
+        color: Color
+        color_invalid: 'Ticket type color must be a hex color, such as #8C92A4.'
         created: Custom ticket type created.
         custom_hint: Define a name and the custom fields this ticket type needs.
         custom_title: New ticket type
