@@ -112,7 +112,7 @@
     <% end %>
   <% end %>
 
-  <dialog class="m-0 w-full max-w-4xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
+  <dialog class="m-0 w-full max-w-3xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
           data-team-ticket-state-target="dialog"
           data-action="click->team-ticket-state#backdropClose">
     <%= form_with url: team_ticket_state_create_path(team_path),
@@ -135,28 +135,30 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
-        <div class="mb-4 grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
-          <div></div>
-          <div>
-            <label class="form-label"><%= t('teams.settings.ticket_state.preset_name') %> <span class="text-red-500">*</span></label>
-            <%= text_field_tag :preset_name,
-                  t('ticket_state_presets.custom'),
-                  class: 'form-input',
-                  placeholder: t('teams.settings.ticket_state.preset_name_placeholder'),
-                  required: true,
-                  data: { team_ticket_state_target: 'presetNameInput' } %>
+        <div class="relative mb-4">
+          <div class="absolute right-3 bottom-3">
+            <%= ui_button t('teams.settings.ticket_state.add_state'),
+                  variant: :secondary,
+                  type: :button,
+                  icon: 'ri-add-line',
+                  extra_class: 'whitespace-nowrap',
+                  data: { action: 'team-ticket-state#addRow' } %>
           </div>
-          <div></div>
-          <div></div>
-          <div></div>
-        </div>
-
-        <div class="mb-4 flex justify-end">
-          <%= ui_button t('teams.settings.ticket_state.add_state'),
-                variant: :secondary,
-                type: :button,
-                icon: 'ri-add-line',
-                data: { action: 'team-ticket-state#addRow' } %>
+          <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_10rem_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
+            <div></div>
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_state.preset_name') %> <span class="text-red-500">*</span></label>
+              <%= text_field_tag :preset_name,
+                    t('ticket_state_presets.custom'),
+                    class: 'form-input',
+                    placeholder: t('teams.settings.ticket_state.preset_name_placeholder'),
+                    required: true,
+                    data: { team_ticket_state_target: 'presetNameInput' } %>
+            </div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
         </div>
 
         <div class="space-y-3" data-team-ticket-state-target="rows">
