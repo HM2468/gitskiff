@@ -1469,7 +1469,7 @@ en:
         new_ticket_type: New ticket type
         not_found: Custom ticket type not found.
         remove_field: Remove field
-        save_custom_type: Save ticket type
+        save_custom_type: Save
         save_failed: Failed to save ticket type selection.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.

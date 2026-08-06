@@ -1404,7 +1404,7 @@ zh-CN:
         new_ticket_type: 新建工单类型
         not_found: 未找到该自定义工单类型。
         remove_field: 删除字段
-        save_custom_type: 保存工单类型
+        save_custom_type: 保存
         save_failed: 保存工单类型选择失败。
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_readonly: 系统默认，不可更改
