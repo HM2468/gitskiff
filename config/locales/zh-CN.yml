@@ -1331,7 +1331,7 @@ zh-CN:
         priority_name: 名称
         priority_name_placeholder: 例如 严重
         remove_priority: 删除优先级
-        save_custom_priorities: 保存自定义优先级
+        save_custom_priorities: 保存
         save_failed: 工单优先级保存失败。
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
@@ -1369,7 +1369,7 @@ zh-CN:
         presets_hint: 系统预设为共享配置，不可编辑。
         presets_title: 状态预设
         remove_state: 移除状态
-        save_custom_states: 保存自定义状态
+        save_custom_states: 保存
         save_failed: 保存工单状态失败。
         selection_applied: 状态选择已应用。
         state_title: 名称

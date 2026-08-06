@@ -1394,7 +1394,7 @@ en:
         priority_name: Name
         priority_name_placeholder: e.g. Critical
         remove_priority: Remove priority
-        save_custom_priorities: Save custom priorities
+        save_custom_priorities: Save
         save_failed: Failed to save ticket priorities.
         selection_applied: Priority selection applied.
         subtitle: Choose a system priority preset or define custom priorities for
@@ -1434,7 +1434,7 @@ en:
         presets_hint: Presets are shared system values and cannot be edited.
         presets_title: State preset
         remove_state: Remove state
-        save_custom_states: Save custom states
+        save_custom_states: Save
         save_failed: Failed to save ticket states.
         selection_applied: State selection applied.
         state_title: Name
