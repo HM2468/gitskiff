@@ -1475,7 +1475,7 @@ en:
           a ticket.
         system_readonly: System default · read-only
         title: Ticket Types
-        type_name: Name
+        type_name: Ticket type name
         type_name_placeholder: e.g. Design review
         updated: Ticket type selection updated.
       title: Team Settings

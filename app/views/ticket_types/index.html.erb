@@ -121,22 +121,8 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
-        <div class="mb-4 grid grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
-          <div>
-            <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
-            <%= text_field_tag :type_name,
-                  nil,
-                  class: 'form-input',
-                  placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
-                  required: true %>
-          </div>
-          <div class="col-span-2 flex items-end gap-3">
-            <div>
-              <label class="form-label"><%= t('teams.settings.ticket_type.color') %></label>
-              <%= color_field_tag :color,
-                    '#8C92A4',
-                    class: 'color-circle-input border border-gray-300' %>
-            </div>
+        <div class="relative mb-4">
+          <div class="absolute right-3 bottom-3">
             <%= ui_button t('teams.settings.ticket_type.add_field'),
                   variant: :secondary,
                   type: :button,
@@ -144,10 +130,23 @@
                   extra_class: 'whitespace-nowrap',
                   data: { action: 'team-ticket-type#addField' } %>
           </div>
-        </div>
-
-        <div class="mb-4">
-          <label class="form-label"><%= t('teams.settings.ticket_type.fields_title') %></label>
+          <div class="grid grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
+              <%= text_field_tag :type_name,
+                    nil,
+                    class: 'form-input',
+                    placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
+                    required: true %>
+            </div>
+            <div class="text-center">
+              <label class="form-label"><%= t('teams.settings.ticket_type.color') %></label>
+              <%= color_field_tag :color,
+                    '#8C92A4',
+                    class: 'color-circle-input border border-gray-300 mx-auto' %>
+            </div>
+            <div></div>
+          </div>
         </div>
 
         <div class="space-y-3" data-team-ticket-type-target="rows"></div>
@@ -171,7 +170,7 @@
               </select>
             </div>
             <button type="button"
-                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
                     data-action="team-ticket-type#removeField"
                     aria-label="<%= t('teams.settings.ticket_type.remove_field') %>">
               <i class="ri-delete-bin-line"></i>
@@ -181,7 +180,7 @@
       </div>
 
       <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
-        <%= ui_button t('common.cancel'), variant: :ghost, type: :button, data: { action: 'team-ticket-type#closeModal' } %>
+        <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeModal' } %>
         <button type="submit" class="<%= ui_button_class(:primary) %>">
           <%= t('teams.settings.ticket_type.save_custom_type') %>
         </button>

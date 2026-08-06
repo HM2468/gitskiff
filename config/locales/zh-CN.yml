@@ -1409,7 +1409,7 @@ zh-CN:
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_readonly: 系统默认，不可更改
         title: 工单类型
-        type_name: 名称
+        type_name: 工单类型名称
         type_name_placeholder: 例如 设计评审
         updated: 工单类型选择已更新。
       title: 团队设置
