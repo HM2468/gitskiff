@@ -122,7 +122,7 @@
       <%= hidden_field_tag :_method, nil, disabled: true, data: { team_ticket_priority_target: 'methodField' } %>
 
       <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
-        <div>
+        <div class="pl-3">
           <h3 class="text-lg font-semibold text-gray-900" data-team-ticket-priority-target="modalTitle"><%= t('teams.settings.ticket_priority.custom_title') %></h3>
           <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_hint') %></p>
         </div>
@@ -181,7 +181,7 @@
                       data: { field: 'color' } %>
               </div>
               <button type="button"
-                      class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                      class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
                       data-action="team-ticket-priority#removeRow"
                       aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
                 <i class="ri-delete-bin-line"></i>
@@ -209,7 +209,7 @@
                      data-field="color">
             </div>
             <button type="button"
-                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
                     data-action="team-ticket-priority#removeRow"
                     aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
               <i class="ri-delete-bin-line"></i>
@@ -219,7 +219,7 @@
       </div>
 
       <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
-        <%= ui_button t('common.cancel'), variant: :ghost, type: :button, data: { action: 'team-ticket-priority#closeModal' } %>
+        <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-priority#closeModal' } %>
         <button type="submit" class="<%= ui_button_class(:primary) %>">
           <span data-team-ticket-priority-target="submitLabel"><%= t('teams.settings.ticket_priority.save_custom_priorities') %></span>
         </button>
