@@ -181,11 +181,11 @@
                       class: 'form-input',
                       data: { field: 'phase' } %>
               </div>
-              <div>
+              <div class="text-center">
                 <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
                 <%= color_field_tag "states[#{index}][color]",
                       state.color.presence || '#8C92A4',
-                      class: 'color-circle-input border border-gray-300',
+                      class: 'color-circle-input border border-gray-300 mx-auto',
                       data: { field: 'color' } %>
               </div>
               <button type="button"
@@ -217,11 +217,11 @@
                 <% end %>
               </select>
             </div>
-            <div>
+            <div class="text-center">
               <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
               <input type="color"
                      value="#8C92A4"
-                     class="color-circle-input border border-gray-300"
+                     class="color-circle-input border border-gray-300 mx-auto"
                      data-field="color">
             </div>
             <button type="button"
