@@ -17,16 +17,21 @@ module TicketStates
       }
     end
 
+    def toggle!(set_id)
+      reset_schema_cache!
+
+      set = find_system_set!(set_id)
+      enabled = params[:enabled].to_s == '1'
+
+      row = team.team_ticket_state_sets.find_or_initialize_by(ticket_state_set: set)
+      row.update!(enabled:)
+    end
+
     def create!
       reset_schema_cache!
 
       ActiveRecord::Base.transaction do
-        if params[:ticket_state_set_id].present?
-          select_set!(params[:ticket_state_set_id])
-        else
-          set = create_custom_set!
-          team.update!(ticket_state_set: set)
-        end
+        create_custom_set!
       end
     end
 
@@ -59,7 +64,7 @@ module TicketStates
 
     def system_set_options
       TicketStateSet.system.includes(:ticket_states).map do |set|
-        set_option(set)
+        set_option(set).merge(default: default_set?(set))
       end
     end
 
@@ -74,17 +79,16 @@ module TicketStates
         id: set.id,
         name: set.display_name,
         states: set.ticket_states,
-        selected: team.ticket_state_set_id == set.id
+        selected: team.state_set_active?(set)
       }
     end
 
-    def select_set!(set_id)
-      set = find_selectable_set!(set_id)
-      team.update!(ticket_state_set: set)
+    def default_set?(set)
+      team.ticket_state_set_id == set.id
     end
 
-    def find_selectable_set!(set_id)
-      TicketStateSet.where(team_id: nil).or(TicketStateSet.where(team_id: team.id)).find(set_id)
+    def find_system_set!(set_id)
+      TicketStateSet.system.find(set_id)
     rescue ActiveRecord::RecordNotFound
       raise ArgumentError, I18n.t('teams.settings.ticket_state.invalid_preset')
     end
@@ -95,10 +99,10 @@ module TicketStates
       raise ArgumentError, I18n.t('teams.settings.ticket_state.not_found')
     end
 
-    # A set stays in use as long as a team selects it or a ticket type points at
-    # it, since removing it would strand every ticket in those types.
+    # A set stays in use as long as it's the team's default set or a ticket
+    # type points at it, since removing it would strand every ticket in those types.
     def set_in_use?(set)
-      Team.where(ticket_state_set_id: set.id).exists? ||
+      team.ticket_state_set_id == set.id ||
         TicketFieldSet.where(ticket_state_set_id: set.id).exists?
     end
 

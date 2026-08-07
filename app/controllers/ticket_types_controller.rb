@@ -12,6 +12,7 @@ class TicketTypesController < ApplicationController
     @type_options = payload[:type_options]
     @custom_type_options = payload[:custom_type_options]
     @value_types = payload[:value_types]
+    @state_set_options = payload[:state_set_options]
   end
 
   def update

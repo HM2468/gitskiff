@@ -1407,11 +1407,13 @@ en:
         add_state: Add state
         at_least_one: Add at least one custom state.
         cannot_delete_in_use: Cannot delete a state preset that is currently in use.
-        cannot_delete_system: System state presets cannot be deleted.
         color: Color
         color_invalid: 'State color must be a hex color, such as #8C92A4.'
+        created: Custom state preset created.
         custom_hint: Add the states this team works through. Their order here is the
           order shown on the board.
+        custom_presets_hint: Custom state presets created by this team.
+        custom_presets_title: Custom state presets
         custom_title: Custom states
         delete_confirm: Delete this custom state preset?
         deleted: Custom state preset deleted.
@@ -1431,15 +1433,14 @@ en:
         preset_name_placeholder: e.g. Delivery pipeline
         preset_name_required: Preset name cannot be blank.
         preset_name_taken: Preset name has already been used by this team.
-        presets_hint: Presets are shared system values and cannot be edited.
-        presets_title: State preset
+        presets_hint: Activate as many state presets as this team needs.
+        presets_title: State presets
         remove_state: Remove state
         save_custom_states: Save
         save_failed: Failed to save ticket states.
-        selection_applied: State selection applied.
         state_title: Name
         state_title_placeholder: e.g. In review
-        subtitle: Choose a system state preset or define custom states for this team.
+        subtitle: Activate the state presets this team uses, or define custom states.
         system_readonly: System default · read-only
         title: Ticket states
         title_required: State name cannot be blank.
@@ -1462,7 +1463,6 @@ en:
         field_name_required: Field name cannot be blank.
         field_value_type: Field type
         field_value_type_invalid: Choose a valid field type.
-        fields_title: Custom fields
         invalid_type: Invalid ticket type.
         name_required: Ticket type name cannot be blank.
         name_taken: Ticket type name has already been used by this team.
@@ -1471,6 +1471,7 @@ en:
         remove_field: Remove field
         save_custom_type: Save
         save_failed: Failed to save ticket type selection.
+        state_set: State preset
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
         system_readonly: System default · read-only

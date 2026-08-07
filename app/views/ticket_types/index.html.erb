@@ -130,7 +130,7 @@
                   extra_class: 'whitespace-nowrap',
                   data: { action: 'team-ticket-type#addField' } %>
           </div>
-          <div class="grid grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
+          <div class="grid grid-cols-[minmax(0,1fr)_10rem_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
             <div>
               <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
               <%= text_field_tag :type_name,
@@ -138,6 +138,12 @@
                     class: 'form-input',
                     placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
                     required: true %>
+            </div>
+            <div>
+              <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
+              <%= select_tag :ticket_state_set_id,
+                    options_for_select(@state_set_options.map { |set| [ set[:name], set[:id] ] }),
+                    class: 'form-input' %>
             </div>
             <div class="text-center">
               <label class="form-label"><%= t('teams.settings.ticket_type.color') %></label>

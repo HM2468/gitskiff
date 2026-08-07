@@ -15,12 +15,23 @@ class TicketStatesController < ApplicationController
     @phases = payload[:phases]
   end
 
+  def toggle
+    settings_service.toggle!(params[:set_id])
+
+    render json: { message: t('teams.settings.ticket_state.updated') }
+  rescue ActiveRecord::RecordInvalid => e
+    message = e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed')
+    render json: { error: message }, status: :unprocessable_entity
+  rescue ArgumentError => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   def create
     settings_service.create!
 
     respond_to do |format|
-      format.html { redirect_to team_ticket_state_list_path(team_path), notice: t('teams.settings.ticket_state.selection_applied') }
-      format.json { render json: { message: t('teams.settings.ticket_state.selection_applied') } }
+      format.html { redirect_to team_ticket_state_list_path(team_path), notice: t('teams.settings.ticket_state.created') }
+      format.json { render json: { message: t('teams.settings.ticket_state.created') } }
     end
   rescue ActiveRecord::RecordInvalid => e
     message = e.record.errors.full_messages.to_sentence.presence || t('teams.settings.ticket_state.save_failed')

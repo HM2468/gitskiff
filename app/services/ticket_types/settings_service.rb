@@ -11,7 +11,8 @@ module TicketTypes
         sub: 'ticket_types',
         type_options: type_options,
         custom_type_options: custom_type_options,
-        value_types: TicketField::VALUE_TYPES
+        value_types: TicketField::VALUE_TYPES,
+        state_set_options: state_set_options
       }
     end
 
@@ -129,8 +130,19 @@ module TicketTypes
       candidate
     end
 
+    def state_set_options
+      team.active_state_sets.map { |set| { id: set.id, name: set.display_name } }
+    end
+
     def default_state_set_id
-      team.ticket_state_set_id || TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)&.id
+      requested_state_set_id || team.ticket_state_set_id || TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)&.id
+    end
+
+    def requested_state_set_id
+      set_id = params[:ticket_state_set_id].presence
+      return unless set_id
+
+      team.active_state_sets.exists?(id: set_id) ? set_id : nil
     end
 
     def default_priority_set_id

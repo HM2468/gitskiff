@@ -74,6 +74,7 @@ class Team < ActiveRecord::Base
   has_many :user_statistics
   has_many :ticket_state_sets,    dependent: :destroy
   has_many :ticket_states,        through: :ticket_state_sets
+  has_many :team_ticket_state_sets,    dependent: :destroy
   has_many :ticket_priority_sets, dependent: :destroy
   has_many :ticket_priorities,    through: :ticket_priority_sets
   has_many :ticket_field_sets,    dependent: :destroy
@@ -111,6 +112,7 @@ class Team < ActiveRecord::Base
   before_validation :normalize_complete_path
   before_validation :assign_default_ticket_priority_set, on: :create
   before_validation :assign_default_ticket_state_set, on: :create
+  after_create      :seed_team_ticket_state_sets
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
@@ -125,6 +127,21 @@ class Team < ActiveRecord::Base
     return TicketState.none unless set
 
     set.ticket_states.order(:serial)
+  end
+
+  # Custom sets always count as active (they exist only for this team); system
+  # presets are active only when this team's join row has enabled = true.
+  def state_set_active?(set)
+    return true if set.custom?
+
+    team_ticket_state_sets.exists?(ticket_state_set_id: set.id, enabled: true)
+  end
+
+  # Sets available for a ticket type to bind to: enabled system presets plus
+  # this team's own custom presets.
+  def active_state_sets
+    enabled_system_set_ids = team_ticket_state_sets.where(enabled: true).pluck(:ticket_state_set_id)
+    TicketStateSet.where(id: enabled_system_set_ids).or(ticket_state_sets.custom).order(:id)
   end
 
   def priority_label(level, locale = I18n.locale)
@@ -369,5 +386,11 @@ class Team < ActiveRecord::Base
 
   def sync_namespace_path
     namespace&.update_columns(path:, complete_path:)
+  end
+
+  def seed_team_ticket_state_sets
+    TicketStateSet.system.find_each do |set|
+      team_ticket_state_sets.create!(ticket_state_set: set, enabled: set.id == ticket_state_set_id)
+    end
   end
 end

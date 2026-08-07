@@ -5,6 +5,7 @@
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
       data-controller="team-ticket-state"
+      data-team-ticket-state-toggle-url-template-value="<%= team_ticket_state_toggle_path(team_path, ':id') %>"
       data-team-ticket-state-create-url-value="<%= team_ticket_state_create_path(team_path) %>"
       data-team-ticket-state-new-title-value="<%= t('teams.settings.ticket_state.custom_title') %>"
       data-team-ticket-state-edit-title-value="<%= t('teams.settings.ticket_state.edit_custom_states') %>"
@@ -23,58 +24,56 @@
           data: { action: 'team-ticket-state#openNewModal' } %>
   </div>
 
-  <%= form_with url: team_ticket_state_create_path(team_path),
-                method: :post,
-                data: { turbo: false, action: 'change->team-ticket-state#applyPreset', team_ticket_state_target: 'presetForm' } do %>
-    <div class="border border-gray-200 rounded-lg p-6 mb-6">
-      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_state.presets_title') %></h3>
-      <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_state.presets_hint') %></p>
+  <div class="border border-gray-200 rounded-lg p-6 mb-6">
+    <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_state.presets_title') %></h3>
+    <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_state.presets_hint') %></p>
 
-      <div class="grid grid-cols-1 gap-4">
-        <% @preset_options.each do |preset| %>
-          <% checked = preset[:selected] %>
-          <label class="block cursor-pointer rounded-lg border <%= checked ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
-                 data-team-ticket-state-target="presetCard">
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex min-w-0 items-start gap-4">
-                <%= radio_button_tag :ticket_state_set_id, preset[:id], checked,
-                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
-                      data: { selected: checked ? 'true' : 'false' } %>
-                <div class="min-w-0">
-                  <div class="text-lg font-semibold text-gray-900">
-                    <%= preset[:name] %>
-                  </div>
-                  <%= render 'state_chips', states: preset[:states] %>
-                </div>
-              </div>
-              <span class="shrink-0 rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
+    <div class="grid grid-cols-1 gap-4">
+      <% @preset_options.each do |preset| %>
+        <div class="rounded-lg border border-gray-200 bg-white p-5" data-feature-row>
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="text-lg font-semibold text-gray-900"><%= preset[:name] %></div>
+              <%= render 'state_chips', states: preset[:states] %>
+            </div>
+            <div class="flex shrink-0 items-center gap-3">
+              <span class="rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
                 <%= t('teams.settings.ticket_state.system_readonly') %>
               </span>
+              <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox"
+                       class="sr-only peer"
+                       <%= 'checked' if preset[:selected] %>
+                       data-action="change->team-ticket-state#toggle"
+                       data-set-id="<%= preset[:id] %>">
+                <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+              </label>
             </div>
-          </label>
-        <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
 
+  <% if @custom_preset_options.present? %>
+    <div class="mt-8">
+      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_state.custom_presets_title') %></h3>
+      <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_state.custom_presets_hint') %></p>
+
+      <div class="grid grid-cols-1 gap-4">
         <% @custom_preset_options.each do |custom_preset| %>
           <% set_id = custom_preset[:id] %>
-          <% selected = custom_preset[:selected] %>
           <% deletable = custom_preset[:deletable] %>
           <% state_payload = custom_preset[:states].map { |state| { title: state.display_title, phase: state.phase, color: state.color.presence || '#8C92A4' } } %>
           <% encoded_state_payload = ERB::Util.url_encode(state_payload.to_json) %>
-          <div class="rounded-lg border <%= selected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50' %> p-5"
-               data-team-ticket-state-target="presetCard">
+          <div class="rounded-lg border border-gray-200 bg-white p-5" data-feature-row>
             <div class="flex items-start justify-between gap-4">
-              <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-4">
-                <%= radio_button_tag :ticket_state_set_id, set_id, selected,
-                      class: 'mt-1 h-5 w-5 text-blue-600 border-gray-300 focus:ring-blue-500',
-                      data: { selected: selected ? 'true' : 'false' } %>
-                <div class="min-w-0 flex-1">
-                  <div>
-                    <div class="text-lg font-semibold text-gray-900"><%= custom_preset[:name] %></div>
-                  </div>
-                  <%= render 'state_chips', states: custom_preset[:states] %>
-                </div>
-              </label>
-              <div class="flex shrink-0 flex-col items-end gap-2">
+              <div class="min-w-0">
+                <div class="text-lg font-semibold text-gray-900"><%= custom_preset[:name] %></div>
+                <%= render 'state_chips', states: custom_preset[:states] %>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
                 <button type="button"
                         class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
                         data-action="team-ticket-state#openEditModal"
@@ -86,9 +85,8 @@
                   <i class="ri-edit-line"></i>
                 </button>
                 <button type="submit"
-                        form="custom-state-delete-form-<%= set_id %>"
+                        form="custom-preset-delete-form-<%= set_id %>"
                         class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50 <%= '!hidden' unless deletable %>"
-                        data-team-ticket-state-target="deleteButton"
                         onclick="return confirm('<%= j t('teams.settings.ticket_state.delete_confirm') %>')"
                         aria-label="Delete"
                         title="Delete">
@@ -100,14 +98,13 @@
         <% end %>
       </div>
     </div>
-
   <% end %>
 
   <% @custom_preset_options.each do |custom_preset| %>
     <%= form_with url: team_ticket_state_destroy_path(team_path, custom_preset[:id]),
                   method: :delete,
                   data: { turbo: false },
-                  id: "custom-state-delete-form-#{custom_preset[:id]}",
+                  id: "custom-preset-delete-form-#{custom_preset[:id]}",
                   class: 'hidden' do %>
     <% end %>
   <% end %>

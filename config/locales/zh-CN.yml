@@ -1343,10 +1343,12 @@ zh-CN:
         add_state: 添加状态
         at_least_one: 请至少添加一个自定义状态。
         cannot_delete_in_use: 该状态预设正在使用中，无法删除。
-        cannot_delete_system: 系统状态预设不可删除。
         color: 颜色
         color_invalid: 状态颜色必须是十六进制颜色值，例如
+        created: 自定义状态预设已创建。
         custom_hint: 添加这个团队实际流转的状态，此处的顺序即看板上的展示顺序。
+        custom_presets_hint: 这个团队创建的自定义状态预设。
+        custom_presets_title: 自定义状态预设
         custom_title: 自定义状态
         delete_confirm: 确认删除这组自定义状态预设？
         deleted: 自定义状态预设已删除。
@@ -1366,15 +1368,14 @@ zh-CN:
         preset_name_placeholder: 例如：交付流程
         preset_name_required: 预设名称不能为空。
         preset_name_taken: 该预设名称已被这个团队使用。
-        presets_hint: 系统预设为共享配置，不可编辑。
+        presets_hint: 激活这个团队需要的状态预设，可同时启用多个。
         presets_title: 状态预设
         remove_state: 移除状态
         save_custom_states: 保存
         save_failed: 保存工单状态失败。
-        selection_applied: 状态选择已应用。
         state_title: 名称
         state_title_placeholder: 例如：评审中
-        subtitle: 选择一组系统预设，或为这个团队自定义一组状态。
+        subtitle: 激活这个团队使用的状态预设，或自定义一组状态。
         system_readonly: 系统默认，不可更改
         title: 工单状态
         title_required: 状态名称不能为空。
@@ -1397,7 +1398,6 @@ zh-CN:
         field_name_required: 字段名称不能为空。
         field_value_type: 字段类型
         field_value_type_invalid: 请选择有效的字段类型。
-        fields_title: 自定义字段
         invalid_type: 无效的工单类型。
         name_required: 工单类型名称不能为空。
         name_taken: 该团队已存在同名工单类型。
@@ -1406,6 +1406,7 @@ zh-CN:
         remove_field: 删除字段
         save_custom_type: 保存
         save_failed: 保存工单类型选择失败。
+        state_set: 状态预设
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_readonly: 系统默认，不可更改
         title: 工单类型
