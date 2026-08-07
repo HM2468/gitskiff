@@ -17,11 +17,11 @@
 #  idx_state_sets_team_name   (team_id,name) UNIQUE WHERE (team_id IS NOT NULL)
 #
 class TicketStateSet < ActiveRecord::Base
-  SYSTEM_I18N_KEYS = %w[
-    ticket_state_presets.kanban
-    ticket_state_presets.scrum
-    ticket_state_presets.linear
-  ].freeze
+  KANBAN_I18N_KEY = 'ticket_state_presets.kanban'
+  SCRUM_I18N_KEY  = 'ticket_state_presets.scrum'
+  LINEAR_I18N_KEY = 'ticket_state_presets.linear'
+
+  SYSTEM_I18N_KEYS = [ KANBAN_I18N_KEY, SCRUM_I18N_KEY, LINEAR_I18N_KEY ].freeze
 
   belongs_to :team, optional: true
   has_many :ticket_states, -> { order(:serial) }, dependent: :destroy
@@ -30,10 +30,19 @@ class TicketStateSet < ActiveRecord::Base
   validates :name, presence: true, unless: :is_system?
   validates :name_i18n_key, presence: true, if: :is_system?
   validates :name_i18n_key, inclusion: { in: SYSTEM_I18N_KEYS }, if: :is_system?
-  validates :name, uniqueness: { scope: :team_id }, if: -> { team_id.present? }
+  validates :name, uniqueness: { scope: :team_id, allow_nil: true }, if: -> { team_id.present? }
   validates :name_i18n_key, uniqueness: true, if: -> { team_id.blank? && is_system? }
+  validates :name_i18n_key, uniqueness: { scope: :team_id }, if: -> { team_id.present? && is_system? }
 
+  # Global template rows (team_id IS NULL) — the copy source for new teams and
+  # the data source for presentational APIs that describe presets in the
+  # abstract, not tied to any one team.
   scope :system, -> { where(team_id: nil, is_system: true).order(:id) }
+  # Chain off a team's own `ticket_state_sets` association to get just its
+  # system-preset copies, each independently enabled/disabled.
+  scope :system_copies, -> { where(is_system: true).order(:id) }
+  # Standalone lookup of a specific team's system-preset copies.
+  scope :team_system, ->(team) { where(team_id: team.id).system_copies }
   scope :custom, -> { where(is_system: false).where.not(team_id: nil).order(:id) }
 
   before_destroy :guard_system

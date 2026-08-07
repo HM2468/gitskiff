@@ -74,7 +74,6 @@ class Team < ActiveRecord::Base
   has_many :user_statistics
   has_many :ticket_state_sets,    dependent: :destroy
   has_many :ticket_states,        through: :ticket_state_sets
-  has_many :team_ticket_state_sets,    dependent: :destroy
   has_many :ticket_priority_sets, dependent: :destroy
   has_many :ticket_priorities,    through: :ticket_priority_sets
   has_many :ticket_field_sets,    dependent: :destroy
@@ -112,7 +111,7 @@ class Team < ActiveRecord::Base
   before_validation :normalize_complete_path
   before_validation :assign_default_ticket_priority_set, on: :create
   before_validation :assign_default_ticket_state_set, on: :create
-  after_create      :seed_team_ticket_state_sets
+  after_create      :seed_ticket_state_sets
   before_save       :sync_namespace_path, if: :path_changed?
 
   def effective_priorities
@@ -123,25 +122,23 @@ class Team < ActiveRecord::Base
   end
 
   def effective_states
-    set = ticket_state_set || TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)
+    set = ticket_state_set || ticket_state_sets.system_copies.find_by(name_i18n_key: TicketStateSet::KANBAN_I18N_KEY)
     return TicketState.none unless set
 
     set.ticket_states.order(:serial)
   end
 
-  # Custom sets always count as active (they exist only for this team); system
-  # presets are active only when this team's join row has enabled = true.
+  # Custom sets always count as active (they exist only for this team, so
+  # merely existing means active); this team's own copy of a system preset is
+  # active only when its own `enabled` column is true.
   def state_set_active?(set)
-    return true if set.custom?
-
-    team_ticket_state_sets.exists?(ticket_state_set_id: set.id, enabled: true)
+    set.custom? || set.enabled?
   end
 
-  # Sets available for a ticket type to bind to: enabled system presets plus
-  # this team's own custom presets.
+  # Sets available for a ticket type to bind to: this team's own enabled
+  # system preset copies plus all of this team's custom presets.
   def active_state_sets
-    enabled_system_set_ids = team_ticket_state_sets.where(enabled: true).pluck(:ticket_state_set_id)
-    TicketStateSet.where(id: enabled_system_set_ids).or(ticket_state_sets.custom).order(:id)
+    ticket_state_sets.custom.or(ticket_state_sets.system_copies.where(enabled: true))
   end
 
   def priority_label(level, locale = I18n.locale)
@@ -166,8 +163,10 @@ class Team < ActiveRecord::Base
     self.ticket_priority_set ||= TicketPrioritySet.find_by(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil)
   end
 
+  # Points at the global Kanban template for now; seed_ticket_state_sets
+  # re-points this to the team's own copy once the team has an id.
   def assign_default_ticket_state_set
-    self.ticket_state_set ||= TicketStateSet.find_by(id: TicketAttributes::STATE_KANBAN)
+    self.ticket_state_set ||= TicketStateSet.system.find_by(name_i18n_key: TicketStateSet::KANBAN_I18N_KEY)
   end
 
   def create_user(user_params, team_role_id, from_register = false)
@@ -388,9 +387,37 @@ class Team < ActiveRecord::Base
     namespace&.update_columns(path:, complete_path:)
   end
 
-  def seed_team_ticket_state_sets
-    TicketStateSet.system.find_each do |set|
-      team_ticket_state_sets.create!(ticket_state_set: set, enabled: set.id == ticket_state_set_id)
+  # Copies the 3 system state presets (Kanban/Scrum/Linear) into rows owned by
+  # this team, each with its own `enabled` flag, so one team can disable a
+  # preset without affecting any other team that shares the same template.
+  # Also copies each preset's states and re-points ticket_state_set_id at the
+  # team's own Kanban copy (assign_default_ticket_state_set only had the
+  # template id available before the team existed).
+  def seed_ticket_state_sets
+    template_id = ticket_state_set_id
+    kanban_copy = nil
+
+    TicketStateSet.system.includes(:ticket_states).find_each do |template|
+      copy = ticket_state_sets.create!(
+        name_i18n_key: template.name_i18n_key,
+        is_system: true,
+        enabled: template.id == template_id
+      )
+      template.ticket_states.each do |state|
+        copy.ticket_states.create!(
+          title: state.title,
+          title_i18n_key: state.title_i18n_key,
+          phase: state.phase,
+          color: state.color,
+          icon: state.icon,
+          serial: state.serial,
+          state_to_any: state.state_to_any,
+          is_system: true
+        )
+      end
+      kanban_copy = copy if template.id == template_id
     end
+
+    update_column(:ticket_state_set_id, kanban_copy.id) if kanban_copy
   end
 end
