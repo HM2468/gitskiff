@@ -67,14 +67,21 @@
                 <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
                 <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= custom_type[:name] %></div>
               </div>
-              <button type="submit"
-                      form="custom-type-delete-form-<%= custom_type[:id] %>"
-                      class="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50 <%= '!hidden' unless custom_type[:deletable] %>"
-                      onclick="return confirm('<%= j t('teams.settings.ticket_type.delete_confirm') %>')"
-                      aria-label="Delete"
-                      title="Delete">
-                <i class="ri-delete-bin-line"></i>
-              </button>
+              <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
+                <button type="button"
+                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
+                        data-action="click->modal#open"
+                        aria-label="Delete"
+                        title="Delete">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+                <%= render 'shared/second_confirm',
+                      title:          t('teams.settings.ticket_type.delete_title'),
+                      message:        t('teams.settings.ticket_type.delete_confirm'),
+                      confirm_url:    team_ticket_type_destroy_path(team_path, custom_type[:id]),
+                      confirm_method: :delete,
+                      confirm_label:  t('common.delete') %>
+              </div>
             </div>
             <% if custom_type[:fields].present? %>
               <div class="mt-3 flex flex-wrap gap-2">
@@ -89,15 +96,6 @@
         <% end %>
       </div>
     </div>
-  <% end %>
-
-  <% @custom_type_options.each do |custom_type| %>
-    <%= form_with url: team_ticket_type_destroy_path(team_path, custom_type[:id]),
-                  method: :delete,
-                  data: { turbo: false },
-                  id: "custom-type-delete-form-#{custom_type[:id]}",
-                  class: 'hidden' do %>
-    <% end %>
   <% end %>
 
   <dialog class="m-0 w-full max-w-3xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"

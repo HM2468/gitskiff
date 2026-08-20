@@ -84,29 +84,27 @@
                         title="Edit">
                   <i class="ri-edit-line"></i>
                 </button>
-                <button type="submit"
-                        form="custom-preset-delete-form-<%= set_id %>"
-                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50 <%= '!hidden' unless deletable %>"
-                        onclick="return confirm('<%= j t('teams.settings.ticket_state.delete_confirm') %>')"
-                        aria-label="Delete"
-                        title="Delete">
-                  <i class="ri-delete-bin-line"></i>
-                </button>
+                <div data-controller="modal" class="<%= '!hidden' unless deletable %>">
+                  <button type="button"
+                          class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
+                          data-action="click->modal#open"
+                          aria-label="Delete"
+                          title="Delete">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                  <%= render 'shared/second_confirm',
+                        title:          t('teams.settings.ticket_state.delete_title'),
+                        message:        t('teams.settings.ticket_state.delete_confirm'),
+                        confirm_url:    team_ticket_state_destroy_path(team_path, set_id),
+                        confirm_method: :delete,
+                        confirm_label:  t('common.delete') %>
+                </div>
               </div>
             </div>
           </div>
         <% end %>
       </div>
     </div>
-  <% end %>
-
-  <% @custom_preset_options.each do |custom_preset| %>
-    <%= form_with url: team_ticket_state_destroy_path(team_path, custom_preset[:id]),
-                  method: :delete,
-                  data: { turbo: false },
-                  id: "custom-preset-delete-form-#{custom_preset[:id]}",
-                  class: 'hidden' do %>
-    <% end %>
   <% end %>
 
   <dialog class="m-0 w-full max-w-3xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"

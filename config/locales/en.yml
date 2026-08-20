@@ -1379,6 +1379,7 @@ en:
           is used from low to high.
         custom_title: Custom priorities
         delete_confirm: Delete this custom priority preset?
+        delete_title: Delete priority preset
         deleted: Custom priority preset deleted.
         edit_custom_priorities: Edit custom priorities
         invalid_preset: Invalid priority preset.
@@ -1416,6 +1417,7 @@ en:
         custom_presets_title: Custom state presets
         custom_title: Custom states
         delete_confirm: Delete this custom state preset?
+        delete_title: Delete state preset
         deleted: Custom state preset deleted.
         edit_custom_states: Edit custom states
         invalid_preset: Invalid state preset.
@@ -1457,6 +1459,7 @@ en:
         custom_types_hint: Custom ticket types created by this team.
         custom_types_title: Custom ticket types
         delete_confirm: Delete this custom ticket type?
+        delete_title: Delete ticket type
         deleted: Custom ticket type deleted.
         field_name: Field name
         field_name_placeholder: e.g. Story points

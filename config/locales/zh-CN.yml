@@ -1316,6 +1316,7 @@ zh-CN:
         custom_hint: 可以按团队需要添加任意数量的优先级，顺序表示从低到高。
         custom_title: 自定义优先级
         delete_confirm: 确定删除这组自定义优先级吗？
+        delete_title: 删除优先级预设
         deleted: 自定义优先级已删除。
         edit_custom_priorities: 编辑自定义优先级
         invalid_preset: 无效的优先级预设。
@@ -1351,6 +1352,7 @@ zh-CN:
         custom_presets_title: 自定义状态预设
         custom_title: 自定义状态
         delete_confirm: 确认删除这组自定义状态预设？
+        delete_title: 删除状态预设
         deleted: 自定义状态预设已删除。
         edit_custom_states: 编辑自定义状态
         invalid_preset: 无效的状态预设。
@@ -1392,6 +1394,7 @@ zh-CN:
         custom_types_hint: 这个团队创建的自定义工单类型。
         custom_types_title: 自定义工单类型
         delete_confirm: 确认删除这个自定义工单类型？
+        delete_title: 删除工单类型
         deleted: 自定义工单类型已删除。
         field_name: 字段名称
         field_name_placeholder: 例如 故事点
