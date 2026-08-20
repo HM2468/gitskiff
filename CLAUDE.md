@@ -175,11 +175,12 @@ Dispatch by `fields.value_type`:
 
 | value_type | Column written |
 |-----------|----------------|
-| `number` | `value_num` |
+| `number` | `value_num` (numeric) |
 | `date`, `datetime` | `value_dt` |
 | `boolean` | `value_bool` |
-| `user`, `enum`, `relation` | `value_int` |
-| `text`, `textarea`, `multi_enum`, `url` | `value_text` |
+| `user`, `enum`, `relation` | `value_int` (single option/user id) |
+| `multi_enum` | `value_ints` (bigint[], option ids; GIN index, filter with `value_ints && ARRAY[...]`) |
+| `text`, `textarea`, `url` | `value_text` |
 
 ### System Fields per Ticket Type (`fields` table, `is_system=true`)
 

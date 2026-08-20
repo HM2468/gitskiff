@@ -36,10 +36,14 @@ class TicketField < ActiveRecord::Base
 
   VALUE_TYPES = %w[text textarea number date datetime boolean user enum multi_enum url relation].freeze
 
+  # prefix: true avoids the class method "enum" clashing with the ActiveRecord
+  # enum macro itself (predicate methods become e.g. #value_type_enum?).
+  enum :value_type, VALUE_TYPES.index_by(&:itself),
+       prefix: true, default: :text, validate: true
+
   belongs_to :ticket_field_set
   has_many :ticket_field_values, foreign_key: :field_id, dependent: :destroy
 
-  validates :value_type, inclusion: { in: VALUE_TYPES }
   validates :field_key, uniqueness: { scope: :ticket_field_set_id }, allow_nil: true
   validates :name, presence: true, if: -> { !is_system? }
 

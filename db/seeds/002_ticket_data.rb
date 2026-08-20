@@ -21,7 +21,7 @@ TicketPrioritySet.upsert_all(
   unique_by: :id,
   update_only: %i[name name_i18n_key is_system team_id]
 )
-puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows"
+puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows" 
 
 # ---------------------------------------------------------------------------
 # TicketPriority — 3 sets × 5 levels = 15 rows (id 1-15)

@@ -61,11 +61,12 @@ module Tickets
 
     def coerce_value(field, raw)
       case field.value_type
-      when 'number'   then raw.blank? ? nil : raw.to_f
+      when 'number'   then raw.blank? ? nil : raw.to_s.to_d
       when 'date'     then raw.blank? ? nil : (Date.parse(raw.to_s) rescue nil)
       when 'datetime' then raw.blank? ? nil : (DateTime.parse(raw.to_s) rescue nil)
       when 'boolean'  then raw.blank? ? nil : ActiveModel::Type::Boolean.new.cast(raw)
       when 'user', 'enum', 'relation' then raw.blank? ? nil : raw.to_i
+      when 'multi_enum' then raw # normalized to an int array by TicketFieldValue#typed_value=
       else raw.to_s.strip.presence
       end
     end

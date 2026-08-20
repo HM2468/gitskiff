@@ -438,18 +438,16 @@ module Tickets
               ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
               fv.where(value_int: ids).pluck(:ticket_id)
             when 'multi_enum'
-              ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(',')
-              ids.flat_map { |id| fv.where('value_text LIKE ?', "%#{id}%").pluck(:ticket_id) }.uniq
+              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
+              fv.where('value_ints && ?', ids).pluck(:ticket_id).uniq
             when 'text', 'textarea'
               fv.where('value_text LIKE ?', "%#{value}%").pluck(:ticket_id)
             end
           when TicketViewCondition::NOT_CONTAIN
             case field_type
             when 'multi_enum'
-              ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(',')
-              all_ids = fv.pluck(:ticket_id)
-              matched = ids.flat_map { |id| fv.where('value_text LIKE ?', "%#{id}%").pluck(:ticket_id) }.uniq
-              (all_ids - matched).uniq
+              ids = value.is_a?(Array) ? value.map(&:to_i) : value.to_s.split(',').map(&:to_i)
+              fv.where('NOT (value_ints && ?)', ids).pluck(:ticket_id).uniq
             when 'text', 'textarea'
               fv.where('value_text NOT LIKE ?', "%#{value}%").pluck(:ticket_id)
             end

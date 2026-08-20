@@ -6,7 +6,8 @@
 #  value_bool :boolean
 #  value_dt   :datetime
 #  value_int  :integer
-#  value_num  :float
+#  value_ints :bigint           default([]), is an Array
+#  value_num  :decimal
 #  value_text :text
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -39,6 +40,7 @@ class TicketFieldValue < ActiveRecord::Base
     when 'date', 'datetime'          then value_dt
     when 'boolean'                   then value_bool
     when 'user', 'enum', 'relation'  then value_int
+    when 'multi_enum'                then value_ints || []
     else                                  value_text
     end
   end
@@ -49,7 +51,17 @@ class TicketFieldValue < ActiveRecord::Base
     when 'date', 'datetime'          then self.value_dt   = val
     when 'boolean'                   then self.value_bool = val
     when 'user', 'enum', 'relation'  then self.value_int  = val
+    when 'multi_enum'                then self.value_ints = normalize_int_array(val)
     else                                  self.value_text = val
     end
+  end
+
+  private
+
+  # Accepts comma-joined id strings ("1,3"), id arrays ([1, 3]) or
+  # string id arrays (["1", "3"]); always stores an integer array.
+  def normalize_int_array(val)
+    items = val.is_a?(String) ? val.split(',') : Array(val)
+    items.filter_map { |v| v.to_s.strip.presence&.to_i }
   end
 end
