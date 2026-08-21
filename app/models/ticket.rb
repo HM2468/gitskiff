@@ -8,7 +8,6 @@
 #  deleted_at       :datetime
 #  depth            :integer          default(0), not null
 #  description      :text
-#  description_type :string           default("md")
 #  ident            :string(60)
 #  iid              :integer
 #  noteable_count   :integer          default(0)
@@ -81,7 +80,7 @@ class Ticket < ActiveRecord::Base
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
                 :skip_notify, :bulk_operate,
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
-                :description_type_tmp, :reopened, :reopened_at
+                :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
   attr_accessor :skip_automation_rule
 
@@ -625,13 +624,6 @@ class Ticket < ActiveRecord::Base
     self.priority_id ||= 0
 
     handle_parent_id_change if parent_id_changed?
-
-    if description_type_tmp
-      self.description_type = description_type_tmp
-    elsif description_changed?
-      self.description_type = 'md'
-    end
-    self.description_type ||= 'md'
   end
 
   def calculate_sort
