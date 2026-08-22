@@ -9,7 +9,10 @@ module TicketTree
   end
 
   # Returns descendant ids via a single recursive CTE.
+  # Unsaved records have no descendants (and no id to query by).
   def descendant_ids
+    return [] unless persisted?
+
     Ticket.connection.select_values(<<~SQL.squish)
       WITH RECURSIVE cte AS (
         SELECT id FROM tickets WHERE parent_id = #{id} AND id != #{id}
@@ -22,6 +25,8 @@ module TicketTree
 
   # Counts descendants without loading them into Ruby.
   def descendant_size
+    return 0 unless persisted?
+
     Ticket.connection.select_value(<<~SQL.squish).to_i
       WITH RECURSIVE cte AS (
         SELECT id FROM tickets WHERE parent_id = #{id} AND id != #{id}

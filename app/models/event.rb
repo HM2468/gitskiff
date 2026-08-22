@@ -336,7 +336,7 @@ class Event < ActiveRecord::Base
     return if team_id == 0
     team = Team.find_by(id: team_id)
     return unless team
-    return if created_at.to_s(:date) == team.last_event_date&.to_s(:date)
+    return if created_at.to_fs(:date) == team.last_event_date&.to_fs(:date)
     team.update_column(:last_event_date, created_at)
   end
 

@@ -1,24 +1,133 @@
 # frozen_string_literal: true
 
 module Tickets
-  class CreateService
-    def initialize(repo, current_user, ticket_params)
-      @repo, @ticket_params, @current_user = repo, ticket_params, current_user
+  class CreateService < Service::TeamBase
+    TICKET_ATTRS = %i[
+      title description field_set_id state_id priority_id assignee_id
+      parent_id repo_id label_ids collaborator_ids
+    ].freeze
+
+    # The ticket type (field_set_id) is the primary parameter: it determines
+    # which dynamic fields exist, which are required, their defaults/options.
+    # Everything else in the create flow hangs off the resolved type.
+    def call
+      return error('You do not have permission to create tickets', http_status: 403) unless can_create?
+      return error('Title cannot be blank', http_status: 422) if ticket_params[:title].blank?
+      return error('Ticket type is required', http_status: 422) if ticket_params[:field_set_id].blank?
+
+      field_set = find_field_set
+      return error('Invalid ticket type', http_status: 422) unless field_set
+
+      state_error = validate_state!(field_set)
+      return state_error if state_error
+
+      # Explicit params first, then field defaults, then parent schedule
+      # inheritance (each layer only fills fields the previous one missed).
+      field_values = field_value_params
+      field_values += default_field_values(field_set, field_values)
+      field_values += inherited_schedule_values(field_set, field_values)
+
+      validate_field_values!(field_values)
+
+      ticket = nil
+      ActiveRecord::Base.transaction do
+        ticket = team.tickets.new(ticket_params)
+        ticket.author = current_user
+        ticket.updated_by = current_user
+        # tickets.state_id has a DB default of 1 (a global template row);
+        # always resolve the initial state from the field set's own state set.
+        ticket.state_id = ticket_params[:state_id].presence&.to_i || field_set.first_open_state_id
+        ticket.save!
+
+        ::Tickets::CustomizeService.new(ticket, field_values, team).create_extra
+      end
+
+      success(payload: { ticket: ticket })
+    rescue ActiveRecord::RecordInvalid => e
+      error(e.record.errors.full_messages.to_sentence.presence || e.message)
+    rescue TicketFields::FieldCommonError => e
+      error(e.message)
     end
 
-    def call
-      ticket = @repo.issues.new(@ticket_params)
-      ticket.author = @current_user
-      ticket.updated_by = @current_user
+    private
 
-      des_valid_res, err_msg = validate_ticket_description_by_template(ticket)
-      return ticket, :description_valid_fail, err_msg unless des_valid_res
+    # Returns a ServiceResponse when the requested state is invalid, nil otherwise.
+    def validate_state!(field_set)
+      state_id = ticket_params[:state_id].presence&.to_i
+      return unless state_id
 
-      if ticket.save
-        [ ticket, :success, '' ]
-      else
-        [ ticket, :fail, ticket.errors.full_messages.join(', ') ]
+      unless field_set.ticket_state_set.ticket_states.exists?(id: state_id)
+        return error('Invalid ticket state', http_status: 422)
       end
+    end
+
+    def can_create?
+      can?(current_user, :create_ticket, team)
+    end
+
+    def find_field_set
+      id = ticket_params[:field_set_id].presence&.to_i
+      return if id.blank?
+
+      TicketFieldSet.for_team(team).find_by(id: id)
+    end
+
+    # Fields with a configured default_value that the caller did not provide.
+    def default_field_values(field_set, provided)
+      provided_ids = provided.map { |fv| fv[:field_id].to_i }
+
+      field_set.ticket_fields.where.not(default_value: [ nil, '' ]).map do |field|
+        next if provided_ids.include?(field.id)
+
+        { field_id: field.id, value: field.default_value }
+      end.compact
+    end
+
+    # Reimplements the old Ticket#auto_schedule_from_parent on top of dynamic
+    # field values: a child ticket without its own schedule inherits the
+    # parent's deadline (clamped to end-of-day when the parent is overdue).
+    def inherited_schedule_values(field_set, provided)
+      parent_id = ticket_params[:parent_id].to_i
+      return [] if parent_id <= 0
+
+      parent = team.tickets.active.find_by(id: parent_id)
+      return [] if parent.blank?
+
+      fields = field_set.ticket_fields.index_by(&:field_key)
+      deadline_field  = fields['cf_deadline']
+      plan_start_field = fields['cf_plan_started_at']
+      return [] if deadline_field.blank? || plan_start_field.blank?
+
+      provided_ids = provided.map { |fv| fv[:field_id].to_i }
+      return [] if provided_ids.include?(deadline_field.id) || provided_ids.include?(plan_start_field.id)
+
+      parent_deadline = parent.field_value_for('cf_deadline')&.value_dt
+      return [] if parent_deadline.blank?
+
+      effective = parent_deadline < Time.current ? Time.current.end_of_day : parent_deadline
+      [
+        { field_id: plan_start_field.id, value: Time.current.beginning_of_day, generated: true },
+        { field_id: deadline_field.id,  value: effective, generated: true }
+      ]
+    end
+
+    def validate_field_values!(field_values)
+      ::TicketFields::ValidateService.new(
+        field_set_id: ticket_params[:field_set_id],
+        ticket_field_values: field_values,
+        # Create mode: every field of the type is checked (required fields
+        # must be satisfied, not just the ones the caller happened to send).
+        require_all_fields: true,
+        validate_values: params[:validate_values] != false
+      ).validate!
+    end
+
+    def field_value_params
+      params[:ticket_field_values].presence || []
+    end
+
+    def ticket_params
+      (params[:ticket] || {}).slice(*TICKET_ATTRS)
     end
   end
 end

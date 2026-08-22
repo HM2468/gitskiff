@@ -11,22 +11,38 @@ module TicketFields
     end
 
     def validate!
-      return unless params[:ticket_field_values].present?
+      return unless params[:ticket_field_values].present? || create_mode?
 
-      field_ids = params[:ticket_field_values].map { |fv| fv[:field_id] }
-      fields = TicketField.where(id: field_ids)
-      fields = fields.where(ticket_field_set_id: params[:field_set_id]) if params[:field_set_id].present?
-      fields = fields.index_by(&:id)
-      field_values = params[:ticket_field_values].index_by { |fv| fv[:field_id] }
+      fields = fields_to_validate.index_by(&:id)
+      field_values = (params[:ticket_field_values] || []).index_by { |fv| fv[:field_id] }
 
       fields.each_value do |field|
         fv = field_values[field.id]
         value = fv&.dig(:value)
         raise FieldCommonError, "\"#{field.display_name}\" is a required field" if field.is_required? && value.blank?
-        next if value.blank? || !params[:validate_values]
+        # Service-generated values (defaults, inherited schedules) are already
+        # typed; only raw caller input needs format validation.
+        next if value.blank? || !params[:validate_values] || fv[:generated]
 
         validate_value_type!(field, value)
       end
+    end
+
+    private
+
+    # Create mode: validate against every field of the ticket type, so that
+    # required fields the caller did not send are still rejected.
+    def create_mode?
+      params[:require_all_fields] == true && params[:field_set_id].present?
+    end
+
+    def fields_to_validate
+      return TicketField.where(ticket_field_set_id: params[:field_set_id]) if create_mode?
+
+      field_ids = (params[:ticket_field_values] || []).map { |fv| fv[:field_id] }
+      scope = TicketField.where(id: field_ids)
+      scope = scope.where(ticket_field_set_id: params[:field_set_id]) if params[:field_set_id].present?
+      scope
     end
 
     def self.valid_date(date_str)
@@ -51,6 +67,8 @@ module TicketFields
 
     private
 
+    # The wire contract for enum / multi_enum is the option ID (as stored by
+    # Tickets::CustomizeService); validate IDs against the field's options.
     def validate_value_type!(field, value)
       case field.value_type
       when 'date', 'datetime'
@@ -58,20 +76,30 @@ module TicketFields
       when 'number'
         raise FieldCommonError, "#{field.display_name} must be a numeric type" unless self.class.valid_number(value)
       when 'enum'
-        options = Array(field.options)
-        values = value.to_s.split(/;/)
-        raise FieldCommonError, "#{field.display_name} only allows entering a single option value" if values.count > 1
-        raise FieldCommonError, "#{field.display_name} contains values outside the options" unless valid_options(options, value.to_s)
+        ids = Array(value.to_s.split(/[,;]/).filter_map(&:presence))
+        raise FieldCommonError, "#{field.display_name} only allows entering a single option value" if ids.count > 1
+        unless valid_option_ids?(field, ids)
+          raise FieldCommonError, "#{field.display_name} contains values outside the options"
+        end
       when 'multi_enum'
-        options = Array(field.options)
-        raise FieldCommonError, "#{field.display_name} contains values outside the options" unless valid_options(options, value.to_s)
+        ids = value.is_a?(Array) ? value.map(&:to_s) : value.to_s.split(/[,;]/)
+        ids = ids.filter_map(&:presence)
+        unless valid_option_ids?(field, ids)
+          raise FieldCommonError, "#{field.display_name} contains values outside the options"
+        end
       end
     end
 
-    def valid_options(options, value)
-      parsed = options.is_a?(String) ? (JSON.parse(options) rescue []) : options
-      values = value.split(/;/)
-      values.all? { |v| parsed.any? { |opt| v == opt['value'] } }
+    def valid_option_ids?(field, ids)
+      return true if parse_options(field).blank? # no options defined: nothing to validate against
+
+      allowed = parse_options(field).map { |opt| opt['id'].to_s }
+      ids.all? { |id| allowed.include?(id.to_s.strip) }
+    end
+
+    def parse_options(field)
+      parsed = field.options.is_a?(String) ? (JSON.parse(field.options) rescue []) : Array(field.options)
+      parsed.is_a?(Array) ? parsed : []
     end
   end
 end

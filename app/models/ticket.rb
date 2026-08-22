@@ -703,7 +703,7 @@ class Ticket < ActiveRecord::Base
       )
     end
 
-    add_attachments(attachment_ids) if previous_new_record? && attachment_ids.present?
+    add_attachments(attachment_ids) if previously_new_record? && attachment_ids.present?
 
     if label_ids.is_a?(Array)
       sync_label_ids

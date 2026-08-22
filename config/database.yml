@@ -13,7 +13,9 @@ development:
 
 test:
   <<: *default
-  database: <%= ENV.fetch("DB_NAME_TEST", "gitskiff_test") %>
+  # E2E specs share the development database by default (fixed fixtures:
+  # team id=1 / user id=2). Set DB_NAME_TEST to isolate if needed.
+  database: <%= ENV.fetch("DB_NAME_TEST", ENV.fetch("DB_NAME", "gitskiff_dev")) %>
 
 production:
   <<: *default

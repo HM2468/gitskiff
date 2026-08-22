@@ -25,7 +25,10 @@ module EventPresentable
   def be_left?       = action == Event::BE_LEFT
   def forked?        = action == Event::FORKED
   def be_forked?     = action == Event::BE_FORKED
-  def destroyed?     = action == Event::DESTROYED
+  # Named destroyed_action? (not destroyed?) to avoid shadowing
+  # ActiveRecord::Persistence#destroyed?, which silently blocks saves
+  # when it returns true.
+  def destroyed_action? = action == Event::DESTROYED
   def cleared?       = action == Event::CLEARED
   def changed_state? = action == Event::CHANGED_STATE
   def followed?      = action == Event::FOLLOWED
@@ -55,7 +58,7 @@ module EventPresentable
   end
 
   def valid_action?
-    push? || destroyed? || membership_changed? || followed?
+    push? || destroyed_action? || membership_changed? || followed?
   end
 
   def proper?(current_user = nil)
