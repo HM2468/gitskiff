@@ -1,20 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "row", "rows", "template", "editDialog", "editStateSetSelect", "fieldsDialog", "fieldsTitle", "fieldsBody"]
+  static targets = ["dialog", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody"]
   static values = { urlTemplate: String }
 
   connect() {
     this.positionDialog = this.positionDialog.bind(this)
     this.handleDialogClose = this.handleDialogClose.bind(this)
     this.dialogTarget.addEventListener("close", this.handleDialogClose)
-    this.positionEditDialog = this.positionEditDialog.bind(this)
-    this.handleEditDialogClose = this.handleEditDialogClose.bind(this)
-    this.editDialogTarget.addEventListener("close", this.handleEditDialogClose)
     this.positionFieldsDialog = this.positionFieldsDialog.bind(this)
     this.handleFieldsDialogClose = this.handleFieldsDialogClose.bind(this)
     this.fieldsDialogTarget.addEventListener("close", this.handleFieldsDialogClose)
-    this.editTypeId = null
   }
 
   disconnect() {
@@ -48,8 +44,41 @@ export default class extends Controller {
     }
   }
 
-  _showIndicator(checkbox, success) {
-    const row = checkbox.closest("[data-feature-row]")
+  async updateStateSet(event) {
+    const select = event.target
+    const url = this.urlTemplateValue.replace(":id", select.dataset.typeId)
+
+    const body = new FormData()
+    body.append("ticket_state_set_id", select.value)
+    body.append("_method", "put")
+    select.disabled = true
+
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+          "Accept": "application/json"
+        },
+        body
+      })
+
+      this._showIndicator(select, resp.ok)
+      if (resp.ok) {
+        select.dataset.previousValue = select.value
+      } else {
+        select.value = select.dataset.previousValue
+      }
+    } catch {
+      select.value = select.dataset.previousValue
+      this._showIndicator(select, false)
+    } finally {
+      select.disabled = false
+    }
+  }
+
+  _showIndicator(control, success) {
+    const row = control.closest("[data-feature-row]")
     if (!row) return
     const ind = row.querySelector("[data-indicator]")
     if (!ind) return
@@ -95,70 +124,6 @@ export default class extends Controller {
   positionDialog() {
     if (!this.dialogTarget.open) return
     this._centerDialog(this.dialogTarget)
-  }
-
-  openEdit(event) {
-    const btn = event.currentTarget
-    this.editTypeId = btn.dataset.typeId
-    this.editStateSetSelectTarget.value = btn.dataset.stateSetId
-    this.editDialogTarget.showModal()
-    this.positionEditDialog()
-    window.addEventListener("resize", this.positionEditDialog)
-    window.addEventListener("scroll", this.positionEditDialog, { passive: true })
-  }
-
-  closeEditModal() {
-    this.editDialogTarget.close()
-  }
-
-  backdropCloseEdit(event) {
-    if (event.target === this.editDialogTarget) this.closeEditModal()
-  }
-
-  handleEditDialogClose() {
-    window.removeEventListener("resize", this.positionEditDialog)
-    window.removeEventListener("scroll", this.positionEditDialog)
-  }
-
-  positionEditDialog() {
-    if (!this.editDialogTarget.open) return
-    this._centerDialog(this.editDialogTarget)
-  }
-
-  async submitEdit() {
-    if (!this.editTypeId) return
-
-    const url = this.urlTemplateValue.replace(":id", this.editTypeId)
-    const body = new FormData()
-    body.append("ticket_state_set_id", this.editStateSetSelectTarget.value)
-    body.append("_method", "put")
-
-    try {
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: {
-          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-          "Accept": "application/json"
-        },
-        body
-      })
-
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}))
-        alert(data.error || "Update failed")
-        return
-      }
-
-      const select = this.editStateSetSelectTarget
-      const badge = document.querySelector(`[data-state-set-name="${this.editTypeId}"]`)
-      if (badge) {
-        const label = select.options[select.selectedIndex]?.text
-        badge.textContent = select.dataset.labelTemplate.replace(":name", label)
-      }
-      this.closeEditModal()
-    } catch {
-      alert("Update failed")
-    }
   }
 
   openFields(event) {

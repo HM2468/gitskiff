@@ -1389,6 +1389,7 @@ zh-CN:
         color: 颜色
         color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
         created: 自定义工单类型已创建。
+        custom_badge: 自定义
         custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
         custom_title: 新建工单类型
         custom_types_hint: 这个团队创建的自定义工单类型。
@@ -1405,6 +1406,7 @@ zh-CN:
         field_name_required: 字段名称不能为空。
         field_value_type: 字段类型
         field_value_type_invalid: 请选择有效的字段类型。
+        fields_count: "%{count} 个字段"
         fields_hint: 该工单类型包含的字段及其属性。
         invalid_type: 无效的工单类型。
         name_required: 工单类型名称不能为空。
@@ -1418,9 +1420,12 @@ zh-CN:
         save_failed: 保存工单类型选择失败。
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
+        state_set_locked: 系统默认工单类型的状态预设不可编辑
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
+        system_default: 系统
         system_field: 系统
         system_readonly: 系统默认，不可更改
+        system_readonly_tooltip: 系统默认工单类型不可编辑
         title: 工单类型
         type_name: 工单类型名称
         type_name_placeholder: 例如 设计评审

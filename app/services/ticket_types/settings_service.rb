@@ -79,6 +79,7 @@ module TicketTypes
           name: set.display_name,
           color: set.color,
           fields: set.ticket_fields.order(:sort, :id),
+          selected: set.visible?,
           deletable: !type_in_use?(set),
           ticket_state_set_id: set.ticket_state_set_id,
           ticket_state_set_name: set.ticket_state_set&.display_name

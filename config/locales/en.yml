@@ -1454,6 +1454,7 @@ en:
         color: Color
         color_invalid: 'Ticket type color must be a hex color, such as #8C92A4.'
         created: Custom ticket type created.
+        custom_badge: Custom
         custom_hint: Define a name and the custom fields this ticket type needs.
         custom_title: New ticket type
         custom_types_hint: Custom ticket types created by this team.
@@ -1470,6 +1471,7 @@ en:
         field_name_required: Field name cannot be blank.
         field_value_type: Field type
         field_value_type_invalid: Choose a valid field type.
+        fields_count: "%{count} fields"
         fields_hint: Fields defined for this ticket type and their attributes.
         invalid_type: Invalid ticket type.
         name_required: Ticket type name cannot be blank.
@@ -1483,10 +1485,13 @@ en:
         save_failed: Failed to save ticket type selection.
         state_set: State preset
         state_set_invalid: Choose a valid state preset.
+        state_set_locked: State preset is locked for system default ticket types.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
+        system_default: System
         system_field: System
         system_readonly: System default · read-only
+        system_readonly_tooltip: System default ticket types are read-only.
         title: Ticket Types
         type_name: Ticket type name
         type_name_placeholder: e.g. Design review

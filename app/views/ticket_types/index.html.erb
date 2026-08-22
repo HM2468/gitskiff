@@ -20,37 +20,40 @@
 
   <div class="grid grid-cols-1 gap-4">
     <% @type_options.each do |type| %>
-      <div class="rounded-lg border border-gray-200 bg-white p-5" data-feature-row>
-        <div class="flex items-center justify-between gap-4">
+      <div class="rounded-lg border border-gray-200 bg-white px-5 py-4" data-feature-row>
+        <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
           <div class="flex min-w-0 items-center gap-4">
             <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= type[:color] %>"></span>
-            <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= type[:name] %></div>
+            <div class="min-w-0">
+              <div class="truncate text-lg font-semibold text-gray-900"><%= type[:name] %></div>
+              <div class="mt-1 inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"
+                   title="<%= t('teams.settings.ticket_type.system_readonly_tooltip') %>">
+                <%= remix_icon(:lock, extra_class: 'text-xs') %>
+                <span><%= t('teams.settings.ticket_type.system_default') %></span>
+              </div>
+            </div>
           </div>
-          <div class="flex shrink-0 items-center gap-3">
-            <span class="rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
-              <%= t('teams.settings.ticket_type.system_readonly') %>
-            </span>
-            <span class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600"
-                  data-state-set-name="<%= type[:id] %>">
-              <%= t('teams.settings.ticket_type.state_set') %>: <%= type[:ticket_state_set_name] %>
-            </span>
+          <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+            <label class="flex items-center gap-2 text-xs font-medium text-gray-500"
+                   title="<%= t('teams.settings.ticket_type.state_set_locked') %>">
+              <span><%= t('teams.settings.ticket_type.state_set') %></span>
+              <select class="h-9 min-w-[9rem] rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-500 disabled:cursor-not-allowed"
+                      disabled
+                      data-state-set-name="<%= type[:id] %>">
+                <% @state_set_options.each do |set| %>
+                  <option value="<%= set[:id] %>" <%= 'selected' if set[:id].to_s == type[:ticket_state_set_id].to_s %>><%= set[:name] %></option>
+                <% end %>
+              </select>
+            </label>
             <button type="button"
-                    class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                    class="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50"
                     data-action="team-ticket-type#openFields"
                     data-type-id="<%= type[:id] %>"
                     data-type-name="<%= type[:name] %>"
                     aria-label="<%= t('teams.settings.ticket_type.view_fields') %>"
                     title="<%= t('teams.settings.ticket_type.view_fields') %>">
-              <%= remix_icon(:list_ul) %>
-            </button>
-            <button type="button"
-                    class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
-                    data-action="team-ticket-type#openEdit"
-                    data-type-id="<%= type[:id] %>"
-                    data-state-set-id="<%= type[:ticket_state_set_id] %>"
-                    aria-label="<%= t('teams.settings.ticket_type.edit_state_set') %>"
-                    title="<%= t('teams.settings.ticket_type.edit_state_set') %>">
-              <%= remix_icon(:edit) %>
+              <%= remix_icon(:list_ul, extra_class: 'text-base text-gray-500') %>
+              <span><%= t('teams.settings.ticket_type.fields_count', count: type[:fields].size) %></span>
             </button>
             <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
             <label class="relative inline-flex items-center cursor-pointer">
@@ -77,50 +80,62 @@
 
       <div class="grid grid-cols-1 gap-4">
         <% @custom_type_options.each do |custom_type| %>
-          <div class="rounded-lg border border-gray-200 bg-white p-5" data-feature-row>
-            <div class="flex items-center justify-between gap-4">
+          <div class="rounded-lg border border-gray-200 bg-white px-5 py-4" data-feature-row>
+            <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
               <div class="flex min-w-0 items-center gap-4">
                 <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
-                <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= custom_type[:name] %></div>
+                <div class="min-w-0">
+                  <div class="truncate text-lg font-semibold text-gray-900"><%= custom_type[:name] %></div>
+                  <div class="mt-1 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.custom_badge') %></div>
+                </div>
               </div>
-              <div class="flex shrink-0 items-center gap-3">
-                <span class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600"
-                      data-state-set-name="<%= custom_type[:id] %>">
-                  <%= t('teams.settings.ticket_type.state_set') %>: <%= custom_type[:ticket_state_set_name] %>
-                </span>
+              <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+                <label class="flex items-center gap-2 text-xs font-medium text-gray-500">
+                  <span><%= t('teams.settings.ticket_type.state_set') %></span>
+                  <select class="h-9 min-w-[9rem] rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                          data-action="change->team-ticket-type#updateStateSet"
+                          data-type-id="<%= custom_type[:id] %>"
+                          data-previous-value="<%= custom_type[:ticket_state_set_id] %>"
+                          data-state-set-name="<%= custom_type[:id] %>">
+                    <% @state_set_options.each do |set| %>
+                      <option value="<%= set[:id] %>" <%= 'selected' if set[:id].to_s == custom_type[:ticket_state_set_id].to_s %>><%= set[:name] %></option>
+                    <% end %>
+                  </select>
+                </label>
                 <button type="button"
-                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                        class="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50"
                         data-action="team-ticket-type#openFields"
                         data-type-id="<%= custom_type[:id] %>"
                         data-type-name="<%= custom_type[:name] %>"
                         aria-label="<%= t('teams.settings.ticket_type.view_fields') %>"
                         title="<%= t('teams.settings.ticket_type.view_fields') %>">
-                  <%= remix_icon(:list_ul) %>
+                  <%= remix_icon(:list_ul, extra_class: 'text-base text-gray-500') %>
+                  <span><%= t('teams.settings.ticket_type.fields_count', count: custom_type[:fields].size) %></span>
                 </button>
-                <button type="button"
-                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
-                        data-action="team-ticket-type#openEdit"
-                        data-type-id="<%= custom_type[:id] %>"
-                        data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
-                        aria-label="<%= t('teams.settings.ticket_type.edit_state_set') %>"
-                        title="<%= t('teams.settings.ticket_type.edit_state_set') %>">
-                  <%= remix_icon(:edit) %>
-                </button>
-              </div>
-              <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
-                <button type="button"
-                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
-                        data-action="click->modal#open"
-                        aria-label="Delete"
-                        title="Delete">
-                  <i class="ri-delete-bin-line"></i>
-                </button>
-                <%= render 'shared/second_confirm',
-                      title:          t('teams.settings.ticket_type.delete_title'),
-                      message:        t('teams.settings.ticket_type.delete_confirm'),
-                      confirm_url:    team_ticket_type_destroy_path(team_path, custom_type[:id]),
-                      confirm_method: :delete,
-                      confirm_label:  t('common.delete') %>
+                <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox"
+                         class="sr-only peer"
+                         <%= 'checked' if custom_type[:selected] %>
+                         data-action="change->team-ticket-type#toggle"
+                         data-type-id="<%= custom_type[:id] %>">
+                  <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+                </label>
+                <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
+                  <button type="button"
+                          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                          data-action="click->modal#open"
+                          aria-label="Delete"
+                          title="Delete">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                  <%= render 'shared/second_confirm',
+                        title:          t('teams.settings.ticket_type.delete_title'),
+                        message:        t('teams.settings.ticket_type.delete_confirm'),
+                        confirm_url:    team_ticket_type_destroy_path(team_path, custom_type[:id]),
+                        confirm_method: :delete,
+                        confirm_label:  t('common.delete') %>
+                </div>
               </div>
             </div>
             <template data-fields-template="<%= custom_type[:id] %>">
@@ -224,41 +239,6 @@
         </button>
       </div>
     <% end %>
-  </dialog>
-
-  <dialog class="m-0 w-full max-w-md rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
-          data-team-ticket-type-target="editDialog"
-          data-action="click->team-ticket-type#backdropCloseEdit">
-    <div class="bg-white px-6 py-5">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h3 class="text-lg font-semibold text-gray-900"><%= t('teams.settings.ticket_type.edit_title') %></h3>
-          <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_type.edit_hint') %></p>
-        </div>
-        <button type="button"
-                class="text-gray-400 hover:text-gray-700"
-                data-action="team-ticket-type#closeEditModal"
-                aria-label="<%= t('common.cancel') %>">
-          <i class="ri-close-line text-2xl"></i>
-        </button>
-      </div>
-
-      <div class="mt-5">
-        <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
-        <select class="form-input"
-                data-team-ticket-type-target="editStateSetSelect"
-                data-label-template="<%= t('teams.settings.ticket_type.state_set') %>: :name">
-          <% @state_set_options.each do |set| %>
-            <option value="<%= set[:id] %>"><%= set[:name] %></option>
-          <% end %>
-        </select>
-      </div>
-
-      <div class="mt-6 flex justify-end gap-3">
-        <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeEditModal' } %>
-        <%= ui_button t('common.save'), variant: :primary, type: :button, data: { action: 'team-ticket-type#submitEdit' } %>
-      </div>
-    </div>
   </dialog>
 
   <dialog class="m-0 w-full max-w-lg rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
