@@ -1464,28 +1464,34 @@ en:
         edit_hint: Choose which state preset this ticket type uses.
         edit_state_set: Edit state preset
         edit_title: Edit state preset
+        field_attribute: Attribute
         field_name: Field name
         field_name_placeholder: e.g. Story points
         field_name_required: Field name cannot be blank.
         field_value_type: Field type
         field_value_type_invalid: Choose a valid field type.
+        fields_hint: Fields defined for this ticket type and their attributes.
         invalid_type: Invalid ticket type.
         name_required: Ticket type name cannot be blank.
         name_taken: Ticket type name has already been used by this team.
         new_ticket_type: New ticket type
+        no_fields: This ticket type has no fields yet.
         not_found: Custom ticket type not found.
         remove_field: Remove field
+        required: Required
         save_custom_type: Save
         save_failed: Failed to save ticket type selection.
         state_set: State preset
         state_set_invalid: Choose a valid state preset.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
+        system_field: System
         system_readonly: System default · read-only
         title: Ticket Types
         type_name: Ticket type name
         type_name_placeholder: e.g. Design review
         updated: Ticket type selection updated.
+        view_fields: View fields
       title: Team Settings
       updated: Team info updated.
   ticket_field_value_types:

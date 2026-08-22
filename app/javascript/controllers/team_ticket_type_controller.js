@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "row", "rows", "template", "editDialog", "editStateSetSelect"]
+  static targets = ["dialog", "row", "rows", "template", "editDialog", "editStateSetSelect", "fieldsDialog", "fieldsTitle", "fieldsBody"]
   static values = { urlTemplate: String }
 
   connect() {
@@ -11,6 +11,9 @@ export default class extends Controller {
     this.positionEditDialog = this.positionEditDialog.bind(this)
     this.handleEditDialogClose = this.handleEditDialogClose.bind(this)
     this.editDialogTarget.addEventListener("close", this.handleEditDialogClose)
+    this.positionFieldsDialog = this.positionFieldsDialog.bind(this)
+    this.handleFieldsDialogClose = this.handleFieldsDialogClose.bind(this)
+    this.fieldsDialogTarget.addEventListener("close", this.handleFieldsDialogClose)
     this.editTypeId = null
   }
 
@@ -156,6 +159,38 @@ export default class extends Controller {
     } catch {
       alert("Update failed")
     }
+  }
+
+  openFields(event) {
+    const btn = event.currentTarget
+    const template = document.querySelector(`template[data-fields-template="${btn.dataset.typeId}"]`)
+
+    this.fieldsTitleTarget.textContent = btn.dataset.typeName
+    this.fieldsBodyTarget.replaceChildren()
+    if (template) this.fieldsBodyTarget.appendChild(template.content.cloneNode(true))
+
+    this.fieldsDialogTarget.showModal()
+    this.positionFieldsDialog()
+    window.addEventListener("resize", this.positionFieldsDialog)
+    window.addEventListener("scroll", this.positionFieldsDialog, { passive: true })
+  }
+
+  closeFieldsModal() {
+    this.fieldsDialogTarget.close()
+  }
+
+  backdropCloseFields(event) {
+    if (event.target === this.fieldsDialogTarget) this.closeFieldsModal()
+  }
+
+  handleFieldsDialogClose() {
+    window.removeEventListener("resize", this.positionFieldsDialog)
+    window.removeEventListener("scroll", this.positionFieldsDialog)
+  }
+
+  positionFieldsDialog() {
+    if (!this.fieldsDialogTarget.open) return
+    this._centerDialog(this.fieldsDialogTarget)
   }
 
   _centerDialog(dialog) {
