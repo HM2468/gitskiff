@@ -168,38 +168,41 @@
       </div>
 
       <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
-        <div class="relative mb-4">
-          <div class="absolute right-3 bottom-3">
+        <div class="mb-6 grid grid-cols-1 items-end gap-x-4 gap-y-5 rounded-lg bg-white p-3 md:grid-cols-[minmax(0,1fr)_10rem_2.5rem]">
+          <div>
+            <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
+            <%= text_field_tag :type_name,
+                  nil,
+                  class: 'form-input',
+                  placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
+                  required: true %>
+          </div>
+          <div>
+            <label class="form-label text-center"><%= t('teams.settings.ticket_type.color') %></label>
+            <div class="flex h-10 items-center justify-center bg-white">
+              <%= color_field_tag :color,
+                    '#8C92A4',
+                    class: 'color-circle-input' %>
+            </div>
+          </div>
+          <div class="hidden md:block"></div>
+
+          <div>
+            <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
+            <%= select_tag :ticket_state_set_id,
+                  options_for_select(@state_set_options.map { |set| [ set[:name], set[:id] ] }),
+                  class: 'form-input' %>
+          </div>
+          <div>
             <%= ui_button t('teams.settings.ticket_type.add_field'),
                   variant: :secondary,
                   type: :button,
                   icon: 'ri-add-line',
-                  extra_class: 'whitespace-nowrap',
+                  full_width: true,
+                  extra_class: 'h-8 justify-center text-sm',
                   data: { action: 'team-ticket-type#addField' } %>
           </div>
-          <div class="grid grid-cols-[minmax(0,1fr)_10rem_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
-            <div>
-              <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
-              <%= text_field_tag :type_name,
-                    nil,
-                    class: 'form-input',
-                    placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
-                    required: true %>
-            </div>
-            <div>
-              <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
-              <%= select_tag :ticket_state_set_id,
-                    options_for_select(@state_set_options.map { |set| [ set[:name], set[:id] ] }),
-                    class: 'form-input' %>
-            </div>
-            <div class="text-center">
-              <label class="form-label"><%= t('teams.settings.ticket_type.color') %></label>
-              <%= color_field_tag :color,
-                    '#8C92A4',
-                    class: 'color-circle-input border border-gray-300 mx-auto' %>
-            </div>
-            <div></div>
-          </div>
+          <div class="hidden md:block"></div>
         </div>
 
         <div class="space-y-3" data-team-ticket-type-target="rows"></div>
