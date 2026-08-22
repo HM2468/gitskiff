@@ -170,12 +170,27 @@
                       placeholder: t('teams.settings.ticket_state.state_title_placeholder'),
                       data: { field: 'title' } %>
               </div>
-              <div>
+              <div data-controller="select-option" data-select-option-field-value="phase">
                 <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
-                <%= select_tag "states[#{index}][phase]",
-                      options_for_select(@phases.map { |c| [ t("teams.settings.ticket_state.phases.#{c}"), c ] }, state.phase),
-                      class: 'form-input',
-                      data: { field: 'phase' } %>
+                <div class="relative" data-controller="dropdown">
+                  <button type="button"
+                          class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                          data-action="click->dropdown#toggle">
+                    <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{state.phase}") %></span>
+                    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                  </button>
+                  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
+                    <% @phases.each do |phase| %>
+                      <button type="button"
+                              class="dropdown-item <%= 'selected' if state.phase == phase %>"
+                              data-value="<%= phase %>"
+                              data-action="select-option#select">
+                        <%= t("teams.settings.ticket_state.phases.#{phase}") %>
+                      </button>
+                    <% end %>
+                  </div>
+                </div>
+                <%= hidden_field_tag "states[#{index}][phase]", state.phase, data: { field: 'phase' } %>
               </div>
               <div class="text-center">
                 <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>
@@ -205,13 +220,27 @@
                      placeholder="<%= t('teams.settings.ticket_state.state_title_placeholder') %>"
                      data-field="title">
             </div>
-            <div>
+            <div data-controller="select-option" data-select-option-field-value="phase">
               <label class="form-label"><%= t('teams.settings.ticket_state.phase') %></label>
-              <select class="form-input" data-field="phase">
-                <% @phases.each do |phase| %>
-                  <option value="<%= phase %>"><%= t("teams.settings.ticket_state.phases.#{phase}") %></option>
-                <% end %>
-              </select>
+              <div class="relative" data-controller="dropdown">
+                <button type="button"
+                        class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                        data-action="click->dropdown#toggle">
+                  <span data-select-option-label><%= t("teams.settings.ticket_state.phases.#{@phases.first}") %></span>
+                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                </button>
+                <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44">
+                  <% @phases.each do |phase| %>
+                    <button type="button"
+                            class="dropdown-item <%= 'selected' if phase == @phases.first %>"
+                            data-value="<%= phase %>"
+                            data-action="select-option#select">
+                      <%= t("teams.settings.ticket_state.phases.#{phase}") %>
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+              <input type="hidden" value="<%= @phases.first %>" data-field="phase">
             </div>
             <div class="text-center">
               <label class="form-label"><%= t('teams.settings.ticket_state.color') %></label>

@@ -217,13 +217,27 @@
                      placeholder="<%= t('teams.settings.ticket_type.field_name_placeholder') %>"
                      data-field="name">
             </div>
-            <div>
+            <div data-controller="select-option" data-select-option-field-value="value_type">
               <label class="form-label"><%= t('teams.settings.ticket_type.field_value_type') %></label>
-              <select class="form-input" data-field="value_type">
-                <% @value_types.each do |value_type| %>
-                  <option value="<%= value_type %>"><%= t("ticket_field_value_types.#{value_type}") %></option>
-                <% end %>
-              </select>
+              <div class="relative" data-controller="dropdown">
+                <button type="button"
+                        class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                        data-action="click->dropdown#toggle">
+                  <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
+                  <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                </button>
+                <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden max-h-60 w-44 overflow-y-auto">
+                  <% @value_types.each do |value_type| %>
+                    <button type="button"
+                            class="dropdown-item <%= 'selected' if value_type == @value_types.first %>"
+                            data-value="<%= value_type %>"
+                            data-action="select-option#select">
+                      <%= t("ticket_field_value_types.#{value_type}") %>
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+              <input type="hidden" value="<%= @value_types.first %>" data-field="value_type">
             </div>
             <button type="button"
                     class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
