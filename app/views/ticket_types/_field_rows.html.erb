@@ -1,20 +1,22 @@
 <%# Two-column field rows for the fields popup: field name | attributes %>
 <% if fields.blank? %>
   <tr>
-    <td colspan="2" class="py-6 text-center text-sm text-gray-400"><%= t('teams.settings.ticket_type.no_fields') %></td>
+    <td colspan="2" class="py-10 text-center text-sm text-gray-400"><%= t('teams.settings.ticket_type.no_fields') %></td>
   </tr>
 <% else %>
   <% fields.each do |field| %>
     <tr class="border-b border-gray-100 last:border-0">
-      <td class="py-2.5 pr-4 text-gray-900"><%= field.display_name %></td>
-      <td class="py-2.5">
-        <span class="text-gray-600"><%= t("ticket_field_value_types.#{field.value_type}") %></span>
-        <% if field.is_required? %>
-          <span class="ml-2 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600"><%= t('teams.settings.ticket_type.required') %></span>
-        <% end %>
-        <% if field.is_system? %>
-          <span class="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.system_field') %></span>
-        <% end %>
+      <td class="w-2/5 py-3.5 pr-6 align-middle text-sm font-medium text-gray-900"><%= field.display_name %></td>
+      <td class="py-3.5 align-middle">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm text-gray-600"><%= t("ticket_field_value_types.#{field.value_type}") %></span>
+          <% if field.is_required? %>
+            <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600"><%= t('teams.settings.ticket_type.required') %></span>
+          <% end %>
+          <% if field.is_system? %>
+            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.system_field') %></span>
+          <% end %>
+        </div>
       </td>
     </tr>
   <% end %>

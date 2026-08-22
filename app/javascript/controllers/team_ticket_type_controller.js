@@ -45,13 +45,16 @@ export default class extends Controller {
   }
 
   async updateStateSet(event) {
-    const select = event.target
-    const url = this.urlTemplateValue.replace(":id", select.dataset.typeId)
+    const item = event.currentTarget
+    const wrapper = item.closest("[data-state-set-select]")
+    if (!wrapper) return
+
+    const url = this.urlTemplateValue.replace(":id", wrapper.dataset.typeId)
+    const previousValue = wrapper.dataset.previousValue
 
     const body = new FormData()
-    body.append("ticket_state_set_id", select.value)
+    body.append("ticket_state_set_id", item.dataset.value)
     body.append("_method", "put")
-    select.disabled = true
 
     try {
       const resp = await fetch(url, {
@@ -63,18 +66,26 @@ export default class extends Controller {
         body
       })
 
-      this._showIndicator(select, resp.ok)
+      this._showIndicator(item, resp.ok)
       if (resp.ok) {
-        select.dataset.previousValue = select.value
+        wrapper.dataset.previousValue = item.dataset.value
       } else {
-        select.value = select.dataset.previousValue
+        this._revertStateSetSelection(wrapper, previousValue)
       }
     } catch {
-      select.value = select.dataset.previousValue
-      this._showIndicator(select, false)
-    } finally {
-      select.disabled = false
+      this._revertStateSetSelection(wrapper, previousValue)
+      this._showIndicator(item, false)
     }
+  }
+
+  _revertStateSetSelection(wrapper, previousValue) {
+    const label = wrapper.querySelector("[data-select-option-label]")
+    const menu = wrapper.querySelector("[data-dropdown-target='menu']")
+    const previous = menu?.querySelector(`.dropdown-item[data-value='${previousValue}']`)
+    if (label && previous) label.textContent = previous.textContent.trim()
+    menu?.querySelectorAll(".dropdown-item").forEach((el) => {
+      el.classList.toggle("selected", el.dataset.value === previousValue?.toString())
+    })
   }
 
   _showIndicator(control, success) {

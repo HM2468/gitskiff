@@ -37,13 +37,12 @@
             <label class="flex items-center gap-2 text-xs font-medium text-gray-500"
                    title="<%= t('teams.settings.ticket_type.state_set_locked') %>">
               <span><%= t('teams.settings.ticket_type.state_set') %></span>
-              <select class="h-9 min-w-[9rem] rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-500 disabled:cursor-not-allowed"
-                      disabled
-                      data-state-set-name="<%= type[:id] %>">
-                <% @state_set_options.each do |set| %>
-                  <option value="<%= set[:id] %>" <%= 'selected' if set[:id].to_s == type[:ticket_state_set_id].to_s %>><%= set[:name] %></option>
-                <% end %>
-              </select>
+              <button type="button"
+                      class="flex h-9 min-w-[9rem] items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-500 disabled:cursor-not-allowed"
+                      disabled>
+                <span data-state-set-name="<%= type[:id] %>"><%= type[:ticket_state_set_name] %></span>
+                <%= remix_icon(:lock, extra_class: 'text-xs') %>
+              </button>
             </label>
             <button type="button"
                     class="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50"
@@ -90,18 +89,32 @@
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-3 lg:justify-end">
-                <label class="flex items-center gap-2 text-xs font-medium text-gray-500">
+                <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
                   <span><%= t('teams.settings.ticket_type.state_set') %></span>
-                  <select class="h-9 min-w-[9rem] rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100"
-                          data-action="change->team-ticket-type#updateStateSet"
-                          data-type-id="<%= custom_type[:id] %>"
-                          data-previous-value="<%= custom_type[:ticket_state_set_id] %>"
-                          data-state-set-name="<%= custom_type[:id] %>">
-                    <% @state_set_options.each do |set| %>
-                      <option value="<%= set[:id] %>" <%= 'selected' if set[:id].to_s == custom_type[:ticket_state_set_id].to_s %>><%= set[:name] %></option>
-                    <% end %>
-                  </select>
-                </label>
+                  <div data-controller="select-option"
+                       data-state-set-select
+                       data-type-id="<%= custom_type[:id] %>"
+                       data-previous-value="<%= custom_type[:ticket_state_set_id] %>">
+                    <div class="relative" data-controller="dropdown">
+                      <button type="button"
+                              class="flex h-9 w-44 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50"
+                              data-action="click->dropdown#toggle">
+                        <span data-select-option-label><%= custom_type[:ticket_state_set_name] %></span>
+                        <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+                      </button>
+                      <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
+                        <% @state_set_options.each do |set| %>
+                          <button type="button"
+                                  class="dropdown-item <%= 'selected' if set[:id].to_s == custom_type[:ticket_state_set_id].to_s %>"
+                                  data-value="<%= set[:id] %>"
+                                  data-action="select-option#select team-ticket-type#updateStateSet">
+                            <%= set[:name] %>
+                          </button>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <button type="button"
                         class="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 hover:border-gray-300 hover:bg-gray-50"
                         data-action="team-ticket-type#openFields"
@@ -187,11 +200,27 @@
           </div>
           <div class="hidden md:block"></div>
 
-          <div>
+          <div data-controller="select-option">
             <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
-            <%= select_tag :ticket_state_set_id,
-                  options_for_select(@state_set_options.map { |set| [ set[:name], set[:id] ] }),
-                  class: 'form-input' %>
+            <div class="relative" data-controller="dropdown">
+              <button type="button"
+                      class="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                      data-action="click->dropdown#toggle">
+                <span data-select-option-label><%= @state_set_options.first[:name] %></span>
+                <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+              </button>
+              <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
+                <% @state_set_options.each do |set| %>
+                  <button type="button"
+                          class="dropdown-item <%= 'selected' if set[:id] == @state_set_options.first[:id] %>"
+                          data-value="<%= set[:id] %>"
+                          data-action="select-option#select">
+                    <%= set[:name] %>
+                  </button>
+                <% end %>
+              </div>
+            </div>
+            <input type="hidden" name="ticket_state_set_id" value="<%= @state_set_options.first[:id] %>">
           </div>
           <div>
             <%= ui_button t('teams.settings.ticket_type.add_field'),
@@ -221,7 +250,7 @@
               <label class="form-label"><%= t('teams.settings.ticket_type.field_value_type') %></label>
               <div class="relative" data-controller="dropdown">
                 <button type="button"
-                        class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                        class="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -258,7 +287,7 @@
     <% end %>
   </dialog>
 
-  <dialog class="m-0 w-full max-w-lg rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
+  <dialog class="m-0 w-full max-w-2xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
           data-team-ticket-type-target="fieldsDialog"
           data-action="click->team-ticket-type#backdropCloseFields">
     <div class="bg-white">
@@ -275,12 +304,12 @@
         </button>
       </div>
 
-      <div class="max-h-[65vh] overflow-y-auto px-6 py-4">
-        <table class="w-full text-sm">
+      <div class="max-h-[65vh] overflow-y-auto px-6 py-5">
+        <table class="w-full table-fixed text-sm">
           <thead>
             <tr class="border-b border-gray-200 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-              <th class="py-2 pr-4"><%= t('teams.settings.ticket_type.field_name') %></th>
-              <th class="py-2"><%= t('teams.settings.ticket_type.field_attribute') %></th>
+              <th class="w-2/5 pb-3 pr-6 pt-1"><%= t('teams.settings.ticket_type.field_name') %></th>
+              <th class="pb-3 pt-1"><%= t('teams.settings.ticket_type.field_attribute') %></th>
             </tr>
           </thead>
           <tbody data-team-ticket-type-target="fieldsBody" class="[&_tr:last-child]:border-0"></tbody>
