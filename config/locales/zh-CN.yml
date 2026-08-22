@@ -1396,6 +1396,9 @@ zh-CN:
         delete_confirm: 确认删除这个自定义工单类型？
         delete_title: 删除工单类型
         deleted: 自定义工单类型已删除。
+        edit_hint: 选择该工单类型使用的状态预设。
+        edit_state_set: 编辑状态预设
+        edit_title: 编辑状态预设
         field_name: 字段名称
         field_name_placeholder: 例如 故事点
         field_name_required: 字段名称不能为空。
@@ -1410,6 +1413,7 @@ zh-CN:
         save_custom_type: 保存
         save_failed: 保存工单类型选择失败。
         state_set: 状态预设
+        state_set_invalid: 请选择有效的状态预设。
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_readonly: 系统默认，不可更改
         title: 工单类型

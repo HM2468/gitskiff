@@ -19,8 +19,19 @@ module TicketTypes
     def update!(type_id)
       reset_schema_cache!
 
-      set = find_selectable_type!(type_id)
-      set.update!(visible: params[:visible].to_s == '1')
+      set = find_team_type!(type_id)
+      attrs = {}
+      attrs[:visible] = params[:visible].to_s == '1' if params.key?(:visible)
+
+      state_set_id = params[:ticket_state_set_id].presence
+      if state_set_id
+        unless team.active_state_sets.exists?(id: state_set_id)
+          raise ArgumentError, I18n.t('teams.settings.ticket_type.state_set_invalid')
+        end
+        attrs[:ticket_state_set_id] = state_set_id
+      end
+
+      set.update!(attrs)
     end
 
     def create!
@@ -54,7 +65,9 @@ module TicketTypes
           name: set.display_name,
           color: set.color,
           fields: set.ticket_fields.order(:sort, :id),
-          selected: set.visible?
+          selected: set.visible?,
+          ticket_state_set_id: set.ticket_state_set_id,
+          ticket_state_set_name: set.ticket_state_set&.display_name
         }
       end
     end
@@ -66,24 +79,30 @@ module TicketTypes
           name: set.display_name,
           color: set.color,
           fields: set.ticket_fields.order(:sort, :id),
-          deletable: !type_in_use?(set)
+          deletable: !type_in_use?(set),
+          ticket_state_set_id: set.ticket_state_set_id,
+          ticket_state_set_name: set.ticket_state_set&.display_name
         }
       end
     end
 
-    # repo_issue is an internal type driven by the repo Issue feature, not a
-    # type teams pick from when creating a ticket, so it never surfaces here.
+    # Team-owned system type copies (post-migration); falls back to the global
+    # templates for teams that do not own copies yet. repo_issue is an internal
+    # type driven by the repo Issue feature, not a type teams pick from when
+    # creating a ticket, so it never surfaces here.
     def selectable_types
-      TicketFieldSet.where(team_id: nil, is_system: true)
-                    .where.not(ticket_type: TicketFieldSet::TICKET_TYPE_REPO_ISSUE)
-                    .includes(:ticket_fields)
-                    .order(:serial)
+      scope = team.ticket_field_sets.where(is_system: true)
+      scope = TicketFieldSet.where(team_id: nil, is_system: true) if scope.none?
+      scope.where.not(ticket_type: TicketFieldSet::TICKET_TYPE_REPO_ISSUE)
+           .includes(:ticket_fields, :ticket_state_set)
+           .order(:serial)
     end
 
-    def find_selectable_type!(type_id)
-      selectable_types.find(type_id)
+    # System type copies and custom types are both team.ticket_field_sets rows.
+    def find_team_type!(type_id)
+      team.ticket_field_sets.find(type_id)
     rescue ActiveRecord::RecordNotFound
-      raise ArgumentError, I18n.t('teams.settings.ticket_type.invalid_type')
+      raise ArgumentError, I18n.t('teams.settings.ticket_type.not_found')
     end
 
     def find_team_custom_type!(type_id)

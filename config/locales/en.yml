@@ -1461,6 +1461,9 @@ en:
         delete_confirm: Delete this custom ticket type?
         delete_title: Delete ticket type
         deleted: Custom ticket type deleted.
+        edit_hint: Choose which state preset this ticket type uses.
+        edit_state_set: Edit state preset
+        edit_title: Edit state preset
         field_name: Field name
         field_name_placeholder: e.g. Story points
         field_name_required: Field name cannot be blank.
@@ -1475,6 +1478,7 @@ en:
         save_custom_type: Save
         save_failed: Failed to save ticket type selection.
         state_set: State preset
+        state_set_invalid: Choose a valid state preset.
         subtitle: Choose which ticket types are available for this team when creating
           a ticket.
         system_readonly: System default · read-only

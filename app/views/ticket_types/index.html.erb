@@ -30,6 +30,19 @@
             <span class="rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
               <%= t('teams.settings.ticket_type.system_readonly') %>
             </span>
+            <span class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600"
+                  data-state-set-name="<%= type[:id] %>">
+              <%= t('teams.settings.ticket_type.state_set') %>: <%= type[:ticket_state_set_name] %>
+            </span>
+            <button type="button"
+                    class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                    data-action="team-ticket-type#openEdit"
+                    data-type-id="<%= type[:id] %>"
+                    data-state-set-id="<%= type[:ticket_state_set_id] %>"
+                    aria-label="<%= t('teams.settings.ticket_type.edit_state_set') %>"
+                    title="<%= t('teams.settings.ticket_type.edit_state_set') %>">
+              <%= remix_icon(:edit) %>
+            </button>
             <span data-indicator class="text-xs font-medium opacity-0 transition-opacity duration-300"></span>
             <label class="relative inline-flex items-center cursor-pointer">
               <input type="checkbox"
@@ -66,6 +79,21 @@
               <div class="flex min-w-0 items-center gap-4">
                 <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
                 <div class="min-w-0 text-lg font-semibold text-gray-900 truncate"><%= custom_type[:name] %></div>
+              </div>
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-600"
+                      data-state-set-name="<%= custom_type[:id] %>">
+                  <%= t('teams.settings.ticket_type.state_set') %>: <%= custom_type[:ticket_state_set_name] %>
+                </span>
+                <button type="button"
+                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
+                        data-action="team-ticket-type#openEdit"
+                        data-type-id="<%= custom_type[:id] %>"
+                        data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
+                        aria-label="<%= t('teams.settings.ticket_type.edit_state_set') %>"
+                        title="<%= t('teams.settings.ticket_type.edit_state_set') %>">
+                  <%= remix_icon(:edit) %>
+                </button>
               </div>
               <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
                 <button type="button"
@@ -190,5 +218,40 @@
         </button>
       </div>
     <% end %>
+  </dialog>
+
+  <dialog class="m-0 w-full max-w-md rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
+          data-team-ticket-type-target="editDialog"
+          data-action="click->team-ticket-type#backdropCloseEdit">
+    <div class="bg-white px-6 py-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="text-lg font-semibold text-gray-900"><%= t('teams.settings.ticket_type.edit_title') %></h3>
+          <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_type.edit_hint') %></p>
+        </div>
+        <button type="button"
+                class="text-gray-400 hover:text-gray-700"
+                data-action="team-ticket-type#closeEditModal"
+                aria-label="<%= t('common.cancel') %>">
+          <i class="ri-close-line text-2xl"></i>
+        </button>
+      </div>
+
+      <div class="mt-5">
+        <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
+        <select class="form-input"
+                data-team-ticket-type-target="editStateSetSelect"
+                data-label-template="<%= t('teams.settings.ticket_type.state_set') %>: :name">
+          <% @state_set_options.each do |set| %>
+            <option value="<%= set[:id] %>"><%= set[:name] %></option>
+          <% end %>
+        </select>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeEditModal' } %>
+        <%= ui_button t('common.save'), variant: :primary, type: :button, data: { action: 'team-ticket-type#submitEdit' } %>
+      </div>
+    </div>
   </dialog>
 </main>

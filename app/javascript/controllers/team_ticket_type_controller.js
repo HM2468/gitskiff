@@ -1,13 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "row", "rows", "template"]
+  static targets = ["dialog", "row", "rows", "template", "editDialog", "editStateSetSelect"]
   static values = { urlTemplate: String }
 
   connect() {
     this.positionDialog = this.positionDialog.bind(this)
     this.handleDialogClose = this.handleDialogClose.bind(this)
     this.dialogTarget.addEventListener("close", this.handleDialogClose)
+    this.positionEditDialog = this.positionEditDialog.bind(this)
+    this.handleEditDialogClose = this.handleEditDialogClose.bind(this)
+    this.editDialogTarget.addEventListener("close", this.handleEditDialogClose)
+    this.editTypeId = null
   }
 
   disconnect() {
@@ -87,17 +91,84 @@ export default class extends Controller {
 
   positionDialog() {
     if (!this.dialogTarget.open) return
+    this._centerDialog(this.dialogTarget)
+  }
 
+  openEdit(event) {
+    const btn = event.currentTarget
+    this.editTypeId = btn.dataset.typeId
+    this.editStateSetSelectTarget.value = btn.dataset.stateSetId
+    this.editDialogTarget.showModal()
+    this.positionEditDialog()
+    window.addEventListener("resize", this.positionEditDialog)
+    window.addEventListener("scroll", this.positionEditDialog, { passive: true })
+  }
+
+  closeEditModal() {
+    this.editDialogTarget.close()
+  }
+
+  backdropCloseEdit(event) {
+    if (event.target === this.editDialogTarget) this.closeEditModal()
+  }
+
+  handleEditDialogClose() {
+    window.removeEventListener("resize", this.positionEditDialog)
+    window.removeEventListener("scroll", this.positionEditDialog)
+  }
+
+  positionEditDialog() {
+    if (!this.editDialogTarget.open) return
+    this._centerDialog(this.editDialogTarget)
+  }
+
+  async submitEdit() {
+    if (!this.editTypeId) return
+
+    const url = this.urlTemplateValue.replace(":id", this.editTypeId)
+    const body = new FormData()
+    body.append("ticket_state_set_id", this.editStateSetSelectTarget.value)
+    body.append("_method", "put")
+
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+          "Accept": "application/json"
+        },
+        body
+      })
+
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}))
+        alert(data.error || "Update failed")
+        return
+      }
+
+      const select = this.editStateSetSelectTarget
+      const badge = document.querySelector(`[data-state-set-name="${this.editTypeId}"]`)
+      if (badge) {
+        const label = select.options[select.selectedIndex]?.text
+        badge.textContent = select.dataset.labelTemplate.replace(":name", label)
+      }
+      this.closeEditModal()
+    } catch {
+      alert("Update failed")
+    }
+  }
+
+  _centerDialog(dialog) {
     const sectionRect = this.element.getBoundingClientRect()
     const left = Math.max(sectionRect.left, 0)
     const right = Math.min(sectionRect.right, window.innerWidth)
     const top = Math.max(sectionRect.top, 0)
     const bottom = Math.min(sectionRect.bottom, window.innerHeight)
 
-    this.dialogTarget.style.position = "fixed"
-    this.dialogTarget.style.left = `${left + (right - left) / 2}px`
-    this.dialogTarget.style.top = `${top + (bottom - top) / 2}px`
-    this.dialogTarget.style.transform = "translate(-50%, -50%)"
+    dialog.style.position = "fixed"
+    dialog.style.left = `${left + (right - left) / 2}px`
+    dialog.style.top = `${top + (bottom - top) / 2}px`
+    dialog.style.transform = "translate(-50%, -50%)"
   }
 
   addField() {
