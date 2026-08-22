@@ -1336,7 +1336,7 @@ zh-CN:
         save_failed: 工单优先级保存失败。
         selection_applied: 优先级选择已应用。
         subtitle: 选择一组系统预设，或为这个团队自定义一组优先级。
-        system_readonly: 系统默认，不可更改
+        system_default: 系统
         title: 工单优先级
         update_custom_priorities: 更新自定义优先级
         updated: 自定义优先级已更新。
@@ -1378,7 +1378,7 @@ zh-CN:
         state_title: 名称
         state_title_placeholder: 例如：评审中
         subtitle: 激活这个团队使用的状态预设，或自定义一组状态。
-        system_readonly: 系统默认，不可更改
+        system_default: 系统
         title: 工单状态
         title_required: 状态名称不能为空。
         update_custom_states: 更新自定义状态
@@ -1424,7 +1424,6 @@ zh-CN:
         subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_default: 系统
         system_field: 系统
-        system_readonly: 系统默认，不可更改
         system_readonly_tooltip: 系统默认工单类型不可编辑
         title: 工单类型
         type_name: 工单类型名称

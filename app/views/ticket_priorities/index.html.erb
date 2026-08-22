@@ -47,8 +47,9 @@
                   <%= render 'priority_chips', priorities: preset[:priorities] %>
                 </div>
               </div>
-              <span class="shrink-0 rounded-lg border border-gray-900 bg-white px-3 py-1.5 text-xs font-medium text-gray-900">
-                <%= t('teams.settings.ticket_priority.system_readonly') %>
+              <span class="inline-flex shrink-0 items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+                <%= remix_icon(:lock, extra_class: 'text-xs') %>
+                <span><%= t('teams.settings.ticket_priority.system_default') %></span>
               </span>
             </div>
           </label>

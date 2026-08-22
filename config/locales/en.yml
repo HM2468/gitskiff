@@ -1400,7 +1400,7 @@ en:
         selection_applied: Priority selection applied.
         subtitle: Choose a system priority preset or define custom priorities for
           this team.
-        system_readonly: System default · read-only
+        system_default: System
         title: Ticket priorities
         update_custom_priorities: Update custom priorities
         updated: Custom priority preset updated.
@@ -1443,7 +1443,7 @@ en:
         state_title: Name
         state_title_placeholder: e.g. In review
         subtitle: Activate the state presets this team uses, or define custom states.
-        system_readonly: System default · read-only
+        system_default: System
         title: Ticket states
         title_required: State name cannot be blank.
         update_custom_states: Update custom states
@@ -1490,7 +1490,6 @@ en:
           a ticket.
         system_default: System
         system_field: System
-        system_readonly: System default · read-only
         system_readonly_tooltip: System default ticket types are read-only.
         title: Ticket Types
         type_name: Ticket type name
