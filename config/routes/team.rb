@@ -21,24 +21,24 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
 
   # Team settings — /:team/settings/*
   scope 'settings' do
-    get     '/',               to: 'team_settings#general',        as: :team_settings
-    get     'initial_branch',  to: 'team_settings#initial_branch', as: :team_initial_branch_settings
-    get     'ticket_priority',            to: 'ticket_priorities#index',      as: :team_ticket_priority_list
-    post    'ticket_priority',            to: 'ticket_priorities#create',     as: :team_ticket_priority_create
-    put     'ticket_priority/:set_id',     to: 'ticket_priorities#update',     as: :team_ticket_priority_update
-    delete  'ticket_priority/:set_id',     to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
-    get     'ticket_state',               to: 'ticket_states#index',          as: :team_ticket_state_list
-    post    'ticket_state',               to: 'ticket_states#create',         as: :team_ticket_state_create
-    put     'ticket_state/:set_id/toggle', to: 'ticket_states#toggle',        as: :team_ticket_state_toggle
-    put     'ticket_state/:set_id',       to: 'ticket_states#update',         as: :team_ticket_state_update
-    delete  'ticket_state/:set_id',       to: 'ticket_states#destroy',        as: :team_ticket_state_destroy
-    get     'ticket_type',                to: 'ticket_types#index',           as: :team_ticket_type_list
-    post    'ticket_type',                to: 'ticket_types#create',          as: :team_ticket_type_create
-    put     'ticket_type/:type_id',       to: 'ticket_types#update',          as: :team_ticket_type_update
-    delete  'ticket_type/:type_id',       to: 'ticket_types#destroy',         as: :team_ticket_type_destroy
-    put     'update',          to: 'team_settings#update',         as: :team_settings_update
-    put     'update_path',     to: 'team_settings#update_path',    as: :team_settings_update_path
-    post    'upload_avatar',   to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
-    post    'members/exit',    to: 'teams#exit_team',              as: :team_exit_member
+    get     '/',                            to: 'team_settings#general',        as: :team_settings
+    get     'initial_branch',               to: 'team_settings#initial_branch', as: :team_initial_branch_settings
+    get     'ticket_priority',              to: 'ticket_priorities#index',      as: :team_ticket_priority_list
+    post    'ticket_priority',              to: 'ticket_priorities#create',     as: :team_ticket_priority_create
+    put     'ticket_priority/:set_id',      to: 'ticket_priorities#update',     as: :team_ticket_priority_update
+    delete  'ticket_priority/:set_id',      to: 'ticket_priorities#destroy',    as: :team_ticket_priority_destroy
+    get     'ticket_state',                 to: 'ticket_states#index',          as: :team_ticket_state_list
+    post    'ticket_state',                 to: 'ticket_states#create',         as: :team_ticket_state_create
+    put     'ticket_state/:set_id/toggle',  to: 'ticket_states#toggle',         as: :team_ticket_state_toggle
+    put     'ticket_state/:set_id',         to: 'ticket_states#update',         as: :team_ticket_state_update
+    delete  'ticket_state/:set_id',         to: 'ticket_states#destroy',        as: :team_ticket_state_destroy
+    get     'ticket_type',                  to: 'ticket_types#index',           as: :team_ticket_type_list
+    post    'ticket_type',                  to: 'ticket_types#create',          as: :team_ticket_type_create
+    put     'ticket_type/:type_id',         to: 'ticket_types#update',          as: :team_ticket_type_update
+    delete  'ticket_type/:type_id',         to: 'ticket_types#destroy',         as: :team_ticket_type_destroy
+    put     'update',                       to: 'team_settings#update',         as: :team_settings_update
+    put     'update_path',                  to: 'team_settings#update_path',    as: :team_settings_update_path
+    post    'upload_avatar',                to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
+    post    'members/exit',                 to: 'teams#exit_team',              as: :team_exit_member
   end
 end
