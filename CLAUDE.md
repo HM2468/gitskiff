@@ -189,7 +189,7 @@ Dispatch by `fields.value_type`:
 | `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
 | `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
 | `cf_story_point` | number | ✓ | | ✓ | | |
-| `cf_branch` | text | ✓ | ✓ | ✓ | | |
+| `cf_branch` | text | | ✓ | | | |
 
 Behavior-driven system fields only (deadline drives the overdue scope and
 schedule inheritance; started/finished/plan_started drive stats and export;
