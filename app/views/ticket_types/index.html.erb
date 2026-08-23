@@ -274,7 +274,7 @@
                   <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
                 </button>
-                <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden max-h-60 w-44 overflow-y-auto">
+                <div data-dropdown-target="menu" class="dropdown-menu bottom-full mb-1 right-0 hidden max-h-60 w-44 overflow-y-auto">
                   <% @value_types.each do |value_type| %>
                     <button type="button"
                             class="dropdown-item <%= 'selected' if value_type == @value_types.first %>"

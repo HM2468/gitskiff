@@ -80,6 +80,7 @@ class TicketType < ActiveRecord::Base
                         if: -> { team_id.blank? }
   validate  :name_xor_i18n_key
 
+  before_destroy :remove_core_system_fields, prepend: true
   before_destroy :guard_system
   before_update  :guard_system_core
 
@@ -128,6 +129,19 @@ class TicketType < ActiveRecord::Base
   end
 
   private
+
+  # cf_title / cf_description are system fields stamped onto EVERY type
+  # (custom ones included) by the field-backed title migration. They must not
+  # be deletable individually, but deleting the whole type takes them along —
+  # remove them directly (values first) so TicketField's system-field guard
+  # does not abort the cascade.
+  def remove_core_system_fields
+    ids = TicketField.where(ticket_field_set_id: id, field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ]).pluck(:id)
+    return if ids.empty?
+
+    TicketFieldValue.where(field_id: ids).delete_all
+    TicketField.where(id: ids).delete_all
+  end
 
   def name_xor_i18n_key
     errors.add(:base, 'name or name_i18n_key must be present') if name.blank? && name_i18n_key.blank?
