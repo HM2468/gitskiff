@@ -38,7 +38,7 @@ export default class extends Controller {
     // the dialog's own flow and layering.
     if (this.appendToClosestDialogValue) {
       options.static = true
-      options.position = "auto"
+      options.position = "above"
     }
 
     if (this.modeValue === "range") {

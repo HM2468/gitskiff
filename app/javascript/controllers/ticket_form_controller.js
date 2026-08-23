@@ -196,7 +196,7 @@ export default class extends Controller {
           <span data-field-label="${fieldId}">${multi ? "" : this.t("unselected")}</span>
           <i class="ri-arrow-down-s-line text-gray-400 text-xs"></i>
         </button>
-        <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-44 max-h-60 overflow-y-auto">${items}</div>
+        <div data-dropdown-target="menu" class="dropdown-menu bottom-full mb-1 left-0 hidden w-44 max-h-60 overflow-y-auto">${items}</div>
         <input type="hidden" name="${name}">
       </div>`
   }

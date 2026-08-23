@@ -421,3 +421,10 @@
   border: 0;
   border-radius: 9999px;
 }
+
+/* Static flatpickr calendars (used inside the ticket dialog) render ABOVE
+   the input so they are not clipped by the dialog's bottom edge. */
+.flatpickr-calendar.static {
+  top: auto !important;
+  bottom: calc(100% + 2px) !important;
+}
