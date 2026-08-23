@@ -202,13 +202,13 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
   test 'creates a ticket of the system bug type with its type-specific fields' do
     bug_set = TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_BUG)
     branch_field = bug_set.ticket_fields.find_by!(field_key: 'cf_branch')
-    security_field = bug_set.ticket_fields.find_by!(field_key: 'cf_security_hole')
+    started_field = bug_set.ticket_fields.find_by!(field_key: 'cf_started_at')
 
     resp = call(
       ticket: { title: 'test bug ticket', field_set_id: bug_set.id },
       ticket_field_values: [
         { field_id: branch_field.id, value: 'feature/x' },
-        { field_id: security_field.id, value: 'true' }
+        { field_id: started_field.id, value: '2026-09-01' }
       ]
     )
 
@@ -216,7 +216,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
     ticket = resp.payload[:ticket]
     assert_equal bug_set.id, ticket.field_set_id
     assert_equal 'feature/x', ticket.ticket_field_values.find_by(field_id: branch_field.id)&.value_text
-    assert_equal true, ticket.ticket_field_values.find_by(field_id: security_field.id)&.value_bool
+    assert ticket.ticket_field_values.find_by(field_id: started_field.id)&.value_dt.present?
   end
 
   # -- feature: creating tickets of custom types ------------------------------

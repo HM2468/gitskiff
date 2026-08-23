@@ -163,17 +163,10 @@ en:
   fields:
     branch: Branch
     deadline: Due Date
-    effort_point: Story Points
-    environment: Environment
     finished_at: Finish Date
     plan_started_at: Planned Start
-    security_hole: Security Vulnerability
-    sprint: Sprint
     started_at: Start Date
-    steps_to_repro: Steps to Reproduce
     top_level: Pinned
-    version: Version
-    weights: Weight
   home:
     dashboard:
       feed:
@@ -1089,7 +1082,6 @@ en:
           note: Note
           pull_request: Pull Request
           repo: Repository
-          sprint: Sprint
           ticket: Ticket
         delete_success: Web hook deleted.
         description: Web hooks send HTTP POST requests to your configured URL when

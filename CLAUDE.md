@@ -182,25 +182,19 @@ Dispatch by `fields.value_type`:
 | `multi_enum` | `value_ints` (bigint[], option ids; GIN index, filter with `value_ints && ARRAY[...]`) |
 | `text`, `textarea`, `url` | `value_text` |
 
-### System Fields per Ticket Type (`fields` table, `is_system=true`)
-
-Fields are stored per ticket_field_set (not globally numbered). Each type has its own rows:
-
 | field_key | value_type | issue | bug | feature | question | chore |
-|-----------|-----------|------|-----|---------|----------|-------|
+|-----------|-----------|-------|-----|---------|----------|-------|
 | `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
 | `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
 | `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
-| `cf_effort_point` | number | ✓ | | ✓ | | |
-| `cf_weights` | number | ✓ | | | | |
-| `cf_branch` | text | | ✓ | ✓ | | |
-| `cf_security_hole` | boolean | | ✓ | | | |
-| `cf_sprint` | relation | ✓ | ✓ | ✓ | | |
-| `cf_version` | relation | ✓ | ✓ | ✓ | | |
+| `cf_branch` | text | ✓ | ✓ | ✓ | | |
 | `cf_top_level` | boolean | ✓ | | | | |
-| `cf_environment` | text | | ✓ | | ✓ | |
-| `cf_steps_to_repro` | textarea | | ✓ | | ✓ | |
+
+Behavior-driven system fields only (deadline drives the overdue scope and
+schedule inheritance; started/finished/plan_started drive stats and export;
+branch drives PR close linkage on repo tickets; top_level drives the
+serializer). Presentation-only fields belong to custom fields.
 
 ### Query Patterns
 

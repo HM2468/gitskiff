@@ -130,40 +130,28 @@ puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 # field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore
 # ---------------------------------------------------------------------------
 FIELD_SEED_ROWS = [
-  # Issue (field_set_id=1): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_weights, cf_sprint, cf_version, cf_top_level
+  # Issue (field_set_id=1). cf_branch stays for repo tickets (PR close linkage
+  # reads field_value_for('cf_branch')); everything else is behavior-driven only.
   { ticket_field_set_id: 1, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
   { ticket_field_set_id: 1, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  4 },
-  { ticket_field_set_id: 1, field_key: 'cf_effort_point',    value_type: 'number',   name_i18n_key: 'fields.effort_point',    sort:  5 },
-  { ticket_field_set_id: 1, field_key: 'cf_weights',         value_type: 'number',   name_i18n_key: 'fields.weights',         sort:  6 },
-  { ticket_field_set_id: 1, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  7 },
-  { ticket_field_set_id: 1, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  8 },
-  { ticket_field_set_id: 1, field_key: 'cf_top_level',       value_type: 'boolean',  name_i18n_key: 'fields.top_level',       sort:  9 },
-  # Bug (field_set_id=2): cf_deadline, cf_started_at, cf_finished_at, cf_branch, cf_security_hole, cf_sprint, cf_version, cf_environment, cf_steps_to_repro
+  { ticket_field_set_id: 1, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  5 },
+  { ticket_field_set_id: 1, field_key: 'cf_top_level',       value_type: 'boolean',  name_i18n_key: 'fields.top_level',       sort:  6 },
+  # Bug (field_set_id=2)
   { ticket_field_set_id: 2, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 2, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 2, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
   { ticket_field_set_id: 2, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  4 },
-  { ticket_field_set_id: 2, field_key: 'cf_security_hole',   value_type: 'boolean',  name_i18n_key: 'fields.security_hole',   sort:  5 },
-  { ticket_field_set_id: 2, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  6 },
-  { ticket_field_set_id: 2, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  7 },
-  { ticket_field_set_id: 2, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  8 },
-  { ticket_field_set_id: 2, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  9 },
-  # Feature (field_set_id=3): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_branch, cf_sprint, cf_version
+  # Feature (field_set_id=3)
   { ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 3, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
   { ticket_field_set_id: 3, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  4 },
-  { ticket_field_set_id: 3, field_key: 'cf_effort_point',    value_type: 'number',   name_i18n_key: 'fields.effort_point',    sort:  5 },
-  { ticket_field_set_id: 3, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  6 },
-  { ticket_field_set_id: 3, field_key: 'cf_sprint',          value_type: 'relation', name_i18n_key: 'fields.sprint',          sort:  7 },
-  { ticket_field_set_id: 3, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  8 },
-  # Question (field_set_id=4): cf_deadline, cf_environment, cf_steps_to_repro
+  { ticket_field_set_id: 3, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  5 },
+  # Question (field_set_id=4)
   { ticket_field_set_id: 4, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
-  { ticket_field_set_id: 4, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  2 },
-  { ticket_field_set_id: 4, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  3 },
-  # Chore (field_set_id=5): cf_deadline, cf_started_at, cf_finished_at
+  # Chore (field_set_id=5)
   { ticket_field_set_id: 5, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 5, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 5, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },

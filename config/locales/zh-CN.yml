@@ -161,17 +161,10 @@ zh-CN:
   fields:
     branch: 关联分支
     deadline: 截止日期
-    effort_point: 故事点数
-    environment: 复现环境
     finished_at: 完成时间
     plan_started_at: 计划开始
-    security_hole: 安全漏洞
-    sprint: 迭代
     started_at: 开始时间
-    steps_to_repro: 复现步骤
     top_level: 置顶
-    version: 版本
-    weights: 权重
   home:
     dashboard:
       feed:
@@ -1046,7 +1039,6 @@ zh-CN:
           note: 评论
           pull_request: Pull Request
           repo: 仓库
-          sprint: 迭代
           ticket: 工单
         delete_success: Web Hook 已删除。
         description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
