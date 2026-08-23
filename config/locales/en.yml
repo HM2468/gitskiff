@@ -1264,6 +1264,16 @@ en:
         tickets: Tickets
       new_repo: New repository
       open_kb: Knowledge base
+      tickets:
+        assignee: Assignee
+        empty: No tickets yet.
+        ident: Ident
+        open: "%{count} open"
+        progressing: "%{count} in progress"
+        state: State
+        subject: Title
+        title: Tickets
+        type: Type
       title: Dashboard
       total: "%{count} total"
     dropdown:
@@ -1329,6 +1339,7 @@ en:
         state: State
         subject: Title
         title: Tickets
+        type: Type
     new:
       created: Team created.
       description: Description

@@ -1204,6 +1204,16 @@ zh-CN:
         tickets: Tickets
       new_repo: 新建仓库
       open_kb: 知识库
+      tickets:
+        assignee: 负责人
+        empty: 暂无工单。
+        ident: Ident
+        open: "%{count} 个打开"
+        progressing: "%{count} 个进行中"
+        state: 状态
+        subject: 标题
+        title: 工单
+        type: 类型
       title: Dashboard
       total: 共 %{count} 个
     dropdown:
@@ -1268,6 +1278,7 @@ zh-CN:
         state: 状态
         subject: 标题
         title: Tickets
+        type: 类型
     new:
       created: 团队已创建。
       description: 简介
