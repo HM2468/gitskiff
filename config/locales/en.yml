@@ -1457,6 +1457,7 @@ en:
       ticket_type:
         add_field: Add field
         cannot_delete_in_use: Cannot delete a ticket type that is currently in use.
+        cannot_edit_in_use: Cannot edit a ticket type that is currently in use.
         color: Color
         color_invalid: 'Ticket type color must be a hex color, such as #8C92A4.'
         created: Custom ticket type created.
@@ -1468,6 +1469,7 @@ en:
         delete_confirm: Delete this custom ticket type?
         delete_title: Delete ticket type
         deleted: Custom ticket type deleted.
+        edit_custom: Edit ticket type
         edit_hint: Choose which state preset this ticket type uses.
         edit_state_set: Edit state preset
         edit_title: Edit state preset

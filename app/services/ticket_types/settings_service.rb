@@ -20,6 +20,12 @@ module TicketTypes
       reset_schema_cache!
 
       set = find_team_type!(type_id)
+      # A custom type that already has tickets is immutable: its definition
+      # backs stored field values, so edits are rejected at the API level.
+      if !set.is_system? && type_in_use?(set)
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.cannot_edit_in_use')
+      end
+
       attrs = {}
       attrs[:visible] = params[:visible].to_s == '1' if params.key?(:visible)
 
@@ -29,6 +35,13 @@ module TicketTypes
           raise ArgumentError, I18n.t('teams.settings.ticket_type.state_set_invalid')
         end
         attrs[:ticket_state_set_id] = state_set_id
+      end
+
+      apply_custom_type_attrs!(set, attrs) unless set.is_system?
+
+      if !set.is_system? && params[:fields].present?
+        set.ticket_fields.destroy_all
+        create_fields!(set)
       end
 
       set.update!(attrs)
@@ -189,6 +202,25 @@ module TicketTypes
 
     def custom_type_name
       params[:type_name].to_s.strip
+    end
+
+    # Editable attributes for custom types (name / color); system copies keep
+    # their core attributes locked.
+    def apply_custom_type_attrs!(set, attrs)
+      if params.key?(:type_name)
+        name = custom_type_name
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.name_required') if name.blank?
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.name_taken') if name != set.name && name_taken?(name)
+
+        attrs[:name] = name
+      end
+
+      if params.key?(:color)
+        color = params[:color].to_s.strip
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
+
+        attrs[:color] = color
+      end
     end
 
     def name_taken?(name)

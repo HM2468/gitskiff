@@ -159,6 +159,18 @@
                         confirm_method: :delete,
                         confirm_label:  t('common.delete') %>
                 </div>
+                <button type="button"
+                        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
+                        data-action="team-ticket-type#openCustomEdit"
+                        data-type-id="<%= custom_type[:id] %>"
+                        data-type-name="<%= custom_type[:name] %>"
+                        data-color="<%= custom_type[:color] %>"
+                        data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
+                        data-fields="<%= custom_type[:fields].map { |f| { name: f.name, value_type: f.value_type } }.to_json %>"
+                        aria-label="<%= t('teams.settings.ticket_type.edit_custom') %>"
+                        title="<%= t('teams.settings.ticket_type.edit_custom') %>">
+                  <%= remix_icon(:edit) %>
+                </button>
               </div>
             <template data-fields-template="<%= custom_type[:id] %>">
               <%= render 'field_rows', fields: custom_type[:fields] %>
@@ -171,15 +183,24 @@
 
   <dialog class="m-0 w-full max-w-3xl rounded-2xl border border-gray-200 p-0 shadow-2xl backdrop:bg-gray-900/40"
           data-team-ticket-type-target="dialog"
+          data-new-title="<%= t('teams.settings.ticket_type.custom_title') %>"
+          data-new-hint="<%= t('teams.settings.ticket_type.custom_hint') %>"
+          data-new-submit="<%= t('teams.settings.ticket_type.save_custom_type') %>"
+          data-edit-title="<%= t('teams.settings.ticket_type.edit_custom') %>"
+          data-edit-hint="<%= t('teams.settings.ticket_type.custom_hint') %>"
+          data-edit-submit="<%= t('teams.settings.ticket_type.save_custom_type') %>"
           data-action="click->team-ticket-type#backdropClose">
     <%= form_with url: team_ticket_type_create_path(team_path),
                   method: :post,
                   class: 'bg-white',
-                  data: { turbo: false, team_ticket_type_target: 'form' } do %>
+                  data: { turbo: false, team_ticket_type_target: 'form',
+                          action: 'submit->team-ticket-type#handleSubmit' } do %>
       <div class="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-5">
         <div>
-          <h3 class="text-lg font-semibold text-gray-900"><%= t('teams.settings.ticket_type.custom_title') %></h3>
-          <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_type.custom_hint') %></p>
+          <h3 class="text-lg font-semibold text-gray-900"
+              data-team-ticket-type-target="typeDialogTitle"><%= t('teams.settings.ticket_type.custom_title') %></h3>
+          <p class="mt-1 text-sm text-gray-500"
+             data-team-ticket-type-target="typeDialogHint"><%= t('teams.settings.ticket_type.custom_hint') %></p>
         </div>
         <button type="button"
                 class="text-gray-400 hover:text-gray-700"
@@ -289,7 +310,7 @@
 
       <div class="flex justify-end gap-3 border-t border-gray-100 px-6 py-4">
         <%= ui_button t('common.cancel'), variant: :secondary, type: :button, data: { action: 'team-ticket-type#closeModal' } %>
-        <button type="submit" class="<%= ui_button_class(:primary) %>">
+        <button type="submit" class="<%= ui_button_class(:primary) %>" data-team-ticket-type-target="typeDialogSubmit">
           <%= t('teams.settings.ticket_type.save_custom_type') %>
         </button>
       </div>
@@ -326,4 +347,5 @@
       </div>
     </div>
   </dialog>
+
 </main>

@@ -1392,6 +1392,7 @@ zh-CN:
       ticket_type:
         add_field: 添加字段
         cannot_delete_in_use: 该工单类型正在使用中，无法删除。
+        cannot_edit_in_use: 该工单类型正在使用中，无法编辑。
         color: 颜色
         color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
         created: 自定义工单类型已创建。
@@ -1403,6 +1404,7 @@ zh-CN:
         delete_confirm: 确认删除这个自定义工单类型？
         delete_title: 删除工单类型
         deleted: 自定义工单类型已删除。
+        edit_custom: 编辑工单类型
         edit_hint: 选择该工单类型使用的状态预设。
         edit_state_set: 编辑状态预设
         edit_title: 编辑状态预设

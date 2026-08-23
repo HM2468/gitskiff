@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["dialog", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody"]
+  static targets = ["dialog", "form", "row", "rows", "template", "fieldsDialog", "fieldsTitle", "fieldsBody", "typeDialogTitle", "typeDialogHint", "typeDialogSubmit"]
   static values = { urlTemplate: String }
 
   connect() {
@@ -88,6 +88,73 @@ export default class extends Controller {
     })
   }
 
+  // The new/edit custom-type dialog is one and the same; edit mode just
+  // prefills it and submits to the update endpoint instead.
+  openNewModal() {
+    this.editingTypeId = null
+    this.setDialogMode(false)
+    this.rowsTarget.replaceChildren()
+    for (let i = 0; i < 3; i += 1) this.addField()
+    this.formTarget.reset()
+    this.dialogTarget.showModal()
+    this.positionDialog()
+    this.addPositionListeners()
+  }
+
+  openCustomEdit(event) {
+    const btn = event.currentTarget
+    this.editingTypeId = btn.dataset.typeId
+    this.setDialogMode(true)
+
+    this.formTarget.reset()
+    this.rowsTarget.replaceChildren()
+
+    this.formTarget.elements["type_name"].value = btn.dataset.typeName || ""
+    this.formTarget.elements["color"].value = btn.dataset.color || "#8C92A4"
+
+    const stateHidden = this.formTarget.elements["ticket_state_set_id"]
+    const stateWrapper = stateHidden?.closest("[data-controller='select-option']")
+    stateHidden.value = btn.dataset.stateSetId || ""
+    const stateItem = stateWrapper?.querySelector(`.dropdown-item[data-value="${btn.dataset.stateSetId}"]`)
+    if (stateItem) stateWrapper.querySelector("[data-select-option-label]").textContent = stateItem.textContent.trim()
+
+    let fields = []
+    try { fields = JSON.parse(btn.dataset.fields || "[]") } catch {}
+    fields.forEach((f) => this.addField(f.name, f.value_type))
+
+    this.dialogTarget.showModal()
+    this.positionDialog()
+    this.addPositionListeners()
+  }
+
+  setDialogMode(editing) {
+    const d = this.dialogTarget.dataset
+    this.typeDialogTitleTarget.textContent = editing ? d.editTitle : d.newTitle
+    this.typeDialogHintTarget.textContent = editing ? d.editHint : d.newHint
+    this.typeDialogSubmitTarget.textContent = editing ? d.editSubmit : d.newSubmit
+  }
+
+  handleSubmit(event) {
+    if (!this.editingTypeId) return // create mode: default form POST
+
+    event.preventDefault()
+    const url = this.urlTemplateValue.replace(":id", this.editingTypeId)
+    const body = new FormData(this.formTarget)
+    body.append("_method", "put")
+
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+        "Accept": "application/json"
+      },
+      body
+    }).then((resp) => resp.json().catch(() => ({}))).then((data) => {
+      if (data.error) { alert(data.error); return }
+      window.location.reload()
+    }).catch(() => alert("Update failed"))
+  }
+
   _showIndicator(control, success) {
     const row = control.closest("[data-feature-row]")
     if (!row) return
@@ -98,14 +165,6 @@ export default class extends Controller {
     ind.style.opacity = "1"
     clearTimeout(ind._timer)
     ind._timer = setTimeout(() => { ind.style.opacity = "0" }, 1800)
-  }
-
-  openNewModal() {
-    this.rowsTarget.replaceChildren()
-    for (let i = 0; i < 3; i += 1) this.addField()
-    this.dialogTarget.showModal()
-    this.positionDialog()
-    this.addPositionListeners()
   }
 
   closeModal() {
@@ -182,8 +241,18 @@ export default class extends Controller {
     dialog.style.transform = "translate(-50%, -50%)"
   }
 
-  addField() {
+  addField(name = "", valueType = "") {
     const fragment = this.templateTarget.content.cloneNode(true)
+    const row = fragment.querySelector("[data-team-ticket-type-target~='row']")
+    row.querySelector('[data-field="name"]').value = name
+
+    const hidden = row.querySelector('input[data-field="value_type"]')
+    if (hidden && valueType) {
+      hidden.value = valueType
+      const item = row.querySelector(`.dropdown-item[data-value="${valueType}"]`)
+      if (item) row.querySelector("[data-select-option-label]").textContent = item.textContent.trim()
+    }
+
     this.rowsTarget.appendChild(fragment)
     this.reindexRows()
   }
