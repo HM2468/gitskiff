@@ -129,7 +129,7 @@ class Repo < ActiveRecord::Base
   has_many :user_statistics, dependent: :destroy
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
-  has_many :issues, class_name: 'RepoIssue', foreign_key: :repo_id
+  has_many :issues, class_name: 'Ticket', foreign_key: :repo_id
   has_many :branch_protection_policies,     dependent: :destroy
   has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
   has_many :branch_protection_exceptions,   through: :branch_protection_policies, source: :exceptions

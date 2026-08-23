@@ -88,15 +88,11 @@ module TicketTypes
     end
 
     # Team-owned system type copies (post-migration); falls back to the global
-    # templates for teams that do not own copies yet. repo_issue is an internal
-    # type driven by the repo Issue feature, not a type teams pick from when
-    # creating a ticket, so it never surfaces here.
+    # templates for teams that do not own copies yet.
     def selectable_types
       scope = team.ticket_field_sets.where(is_system: true)
       scope = TicketFieldSet.where(team_id: nil, is_system: true) if scope.none?
-      scope.where.not(ticket_type: TicketFieldSet::TICKET_TYPE_REPO_ISSUE)
-           .includes(:ticket_fields, :ticket_state_set)
-           .order(:serial)
+      scope.includes(:ticket_fields, :ticket_state_set).order(:serial)
     end
 
     # System type copies and custom types are both team.ticket_field_sets rows.

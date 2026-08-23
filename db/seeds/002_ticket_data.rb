@@ -104,17 +104,15 @@ TicketState.upsert_all(
 puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# TicketFieldSet — 6 system rows (id 1-6)
+# TicketFieldSet — 5 system rows (id 1-5)
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
-# id 6 = repo_issue: visible=false, not shown in team ticket creation UI
 # ---------------------------------------------------------------------------
 FIELD_SET_SEED_ROWS = [
-  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'category-issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'category-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 6, ticket_type: 'repo_issue', name_i18n_key: 'ticket_type.repo_issue', color: '#6554C0', icon: 'category-issue',    serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type-issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 TicketFieldSet.upsert_all(
@@ -129,7 +127,7 @@ puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 # ---------------------------------------------------------------------------
 # TicketField — system fields, one row per (field_set_id, field_key) combination
 # Replaces the old TicketField + FieldCategoryRef two-table design.
-# field_set_id: 1=task, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
+# field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore
 # ---------------------------------------------------------------------------
 FIELD_SEED_ROWS = [
   # Issue (field_set_id=1): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_weights, cf_sprint, cf_version, cf_top_level
@@ -169,13 +167,6 @@ FIELD_SEED_ROWS = [
   { ticket_field_set_id: 5, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 5, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 5, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },
-  # RepoIssue (field_set_id=6): cf_deadline, cf_branch, cf_security_hole, cf_version, cf_environment, cf_steps_to_repro
-  { ticket_field_set_id: 6, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
-  { ticket_field_set_id: 6, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  2 },
-  { ticket_field_set_id: 6, field_key: 'cf_security_hole',   value_type: 'boolean',  name_i18n_key: 'fields.security_hole',   sort:  3 },
-  { ticket_field_set_id: 6, field_key: 'cf_version',         value_type: 'relation', name_i18n_key: 'fields.version',         sort:  4 },
-  { ticket_field_set_id: 6, field_key: 'cf_environment',     value_type: 'text',     name_i18n_key: 'fields.environment',     sort:  5 },
-  { ticket_field_set_id: 6, field_key: 'cf_steps_to_repro',  value_type: 'textarea', name_i18n_key: 'fields.steps_to_repro',  sort:  6 }
 ].freeze
 
 TicketField.upsert_all(

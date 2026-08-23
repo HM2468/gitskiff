@@ -116,11 +116,13 @@ class Ticket < ActiveRecord::Base
   before_destroy :check_action_other_than_the_creator, prepend: true
 
   after_commit :dispatch_automation_events
+  after_commit :expire_cache_for_repo
 
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
 
   validate :assigned_validate,                          if: -> { skip_notify.nil? }
   validate :parent_validate
+  validate :belong_repo_validate
 
   validate :collaborator_validate
   before_create :on_ticket_before_create
@@ -358,7 +360,9 @@ class Ticket < ActiveRecord::Base
   end
 
   def can_assignee_users
-    assignable_users
+    return assignable_users + repo.can_assignee_users if repo_id.to_i > 0
+
+    assignable_users + (team.present? ? team.users : [])
   end
 
   def participant_ids
@@ -522,8 +526,21 @@ class Ticket < ActiveRecord::Base
     return if assignee_id == 0
 
     in_visitors = assignable_users.any? { |u| u.id == assignee_id }
-    if team.present?
+    if repo.present?
+      assignee = User.find_by(id: assignee_id)
+      errors.add(:assignee_id, :not_in_repo) unless (assignee && assignee.can_read_repo?(repo)) || in_visitors
+    elsif team.present?
       errors.add(:assignee_id, :not_in_team) unless team.team_members.exists?(user_id: assignee_id) || in_visitors
+    end
+  end
+
+  # A repo ticket must reference a repo that belongs to its team (when scoped).
+  def belong_repo_validate
+    self.repo_id ||= 0
+    return unless repo_id_changed?
+
+    if team_scoped? && repo_id != 0 && team.repos.find_by_id(repo_id).blank?
+      errors.add(:repo_id, :not_in_team)
     end
   end
 
@@ -568,9 +585,59 @@ class Ticket < ActiveRecord::Base
   end
 
   def contain_action_other_than_the_creator?
+    current_user = Gitskiff::SafeRequestStore.store[:current_user]
+    if repo.present? && !(current_user && can?(current_user, :manage, repo))
+      return Rails.cache.fetch(CacheKey.ticket_collaborators(id), expires_in: 1.day) do
+        notes.where.not(author_id:).exists? || operate_logs.where.not(user_id: author_id).exists?
+      end
+    end
+
     ticket_collaborators.exists? ||
       notes.where.not(author_id:).exists? ||
       (assignee_id.present? && assignee_id != 0 && assignee_id != author_id)
+  end
+
+  # ---------------------------------------------------------------------------
+  # Repo integration (merged from the removed RepoIssue model)
+  # ---------------------------------------------------------------------------
+
+  class << self
+    # Locates a repo ticket by ident ("I..."), iid or id within one repo.
+    def find_by_ident_or_iid_or_id(repo_id, identifier)
+      identifier = identifier.to_s
+      if identifier[0] == 'I'
+        find_by(repo_id: repo_id.to_i, ident: identifier)
+      elsif identifier.match(/\d+/)
+        find_by(repo_id: repo_id.to_i, iid: identifier.to_i) || find_by(repo_id: repo_id.to_i, id: identifier.to_i)
+      end
+    rescue RangeError => ex
+      Gitskiff::AppLogger.error("#{name}##{__method__}; #{ex.class}: #{ex.message}")
+      nil
+    end
+  end
+
+  def close_by_commit(current_user, commit_id, message, repo_id)
+    return comment_by_commit(current_user, commit_id, message, repo_id) if is_closed?
+
+    self.updated_by = current_user
+    update(state_id: first_closed_state_id, updated_by_id: current_user.id)
+  end
+
+  def comment_by_commit(current_user, commit_id, message, repo_id)
+    Note.create_commit_reference_note(self, current_user, commit_id, message, repo_id)
+  end
+
+  def link_to_commit(current_user, commit_id, repo_id)
+    operate_logs.find_or_create_by(
+      user_id: current_user.id,
+      state_type: TicketOperateLog::STATE_TYPE[:link_commit],
+      change_type: 'Commit',
+      after_change_value: "#{repo_id}-#{commit_id}"
+    )
+  end
+
+  def expire_cache_for_repo
+    repo.expire_count_cache(RepoCounterCache::OPENED_ISSUES_KEY) if repo.present?
   end
 
 

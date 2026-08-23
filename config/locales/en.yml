@@ -1548,7 +1548,6 @@ en:
     feature: Feature
     issue: Issue
     question: Question
-    repo_issue: Repo issue
   time:
     formats:
       short: "%b %-d, %H:%M"

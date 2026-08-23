@@ -129,7 +129,7 @@ Ticket is the core **dynamic-schema model**. The `tickets` table holds only univ
 ```
 Ticket (field_set_id)
   └── belongs_to :ticket_field_set   ← one ticket type definition
-        ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "question" / "chore" / "repo_issue"
+        ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "question" / "chore"
         ├── ticket_state_set_id ──→ TicketStateSet → TicketState
         ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
         └── has_many :ticket_fields         ← dynamic field definitions for this type
@@ -186,21 +186,21 @@ Dispatch by `fields.value_type`:
 
 Fields are stored per ticket_field_set (not globally numbered). Each type has its own rows:
 
-| field_key | value_type | issue | bug | feature | question | chore | repo_issue |
-|-----------|-----------|------|-----|---------|----------|-------|-----------|
-| `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
-| `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
-| `cf_plan_started_at` | datetime | ✓ | | ✓ | | | |
-| `cf_effort_point` | number | ✓ | | ✓ | | | |
-| `cf_weights` | number | ✓ | | | | | |
-| `cf_branch` | text | | ✓ | ✓ | | | ✓ |
-| `cf_security_hole` | boolean | | ✓ | | | | ✓ |
-| `cf_sprint` | relation | ✓ | ✓ | ✓ | | | |
-| `cf_version` | relation | ✓ | ✓ | ✓ | | | ✓ |
-| `cf_top_level` | boolean | ✓ | | | | | |
-| `cf_environment` | text | | ✓ | | ✓ | | ✓ |
-| `cf_steps_to_repro` | textarea | | ✓ | | ✓ | | ✓ |
+| field_key | value_type | issue | bug | feature | question | chore |
+|-----------|-----------|------|-----|---------|----------|-------|
+| `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
+| `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
+| `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
+| `cf_effort_point` | number | ✓ | | ✓ | | |
+| `cf_weights` | number | ✓ | | | | |
+| `cf_branch` | text | | ✓ | ✓ | | |
+| `cf_security_hole` | boolean | | ✓ | | | |
+| `cf_sprint` | relation | ✓ | ✓ | ✓ | | |
+| `cf_version` | relation | ✓ | ✓ | ✓ | | |
+| `cf_top_level` | boolean | ✓ | | | | |
+| `cf_environment` | text | | ✓ | | ✓ | |
+| `cf_steps_to_repro` | textarea | | ✓ | | ✓ | |
 
 ### Query Patterns
 
