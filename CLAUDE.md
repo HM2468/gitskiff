@@ -122,13 +122,13 @@ Base class: `Api::BaseController < ActionController::API` — JWT/token/OAuth2 a
 
 ## Ticket System — Dynamic Table Design
 
-Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields (title/description are field-backed via `cf_title`/`cf_description` + same-named accessors); per-type dynamic fields are defined in `ticket_field_sets` → `fields` and stored in `field_values`.
+Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields (title/description are field-backed via `cf_title`/`cf_description` + same-named accessors); per-type dynamic fields are defined in `ticket_types` → `fields` and stored in `field_values`.
 
 ### Association Chain
 
 ```
 Ticket (field_set_id)
-  └── belongs_to :ticket_field_set   ← one ticket type definition
+  └── belongs_to :ticket_type   ← one ticket type definition
         ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "question" / "chore"
         ├── ticket_state_set_id ──→ TicketStateSet → TicketState
         ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
@@ -141,7 +141,7 @@ Ticket (field_set_id)
 | Table | Model | Role |
 |-------|-------|------|
 | `tickets` | `Ticket` | Universal fields: state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at. title/description live as system fields (cf_title/cf_description) exposed via same-named Ticket accessors |
-| `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"issue"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
+| `ticket_types` | `TicketType` | One row per ticket type. `ticket_type` string key (e.g. `"issue"`), `is_system=true` rows are protected. Also `TicketType < TicketType` alias exists. |
 | `ticket_fields` | `TicketField` | TicketField definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
 | `ticket_field_values` | `TicketFieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
 | `ticket_state_sets` | `TicketStateSet` | State set definitions, 3 presets (Kanban / Scrum / Linear) |
@@ -153,15 +153,15 @@ Ticket (field_set_id)
 
 ```ruby
 # Ticket
-belongs_to :ticket_field_set, foreign_key: :field_set_id   # use this name everywhere
+belongs_to :ticket_type, foreign_key: :field_set_id   # use this name everywhere
 has_many   :ticket_field_values
 
-# TicketFieldSet
+# TicketType
 has_many :tickets, foreign_key: :field_set_id
 has_many :ticket_fields
 
 # TicketField  (table: ticket_fields)
-belongs_to :ticket_field_set
+belongs_to :ticket_type
 has_many   :ticket_field_values
 
 # TicketFieldValue  (table: ticket_field_values) — UNIQUE(ticket_id, field_id)
@@ -204,7 +204,7 @@ many-to-many association.
 ticket.field_value_for('cf_deadline')&.value_dt
 
 # Bulk-load field values for a ticket list (no N+1)
-tickets.includes(:ticket_field_values, ticket_field_set: :ticket_fields)
+tickets.includes(:ticket_field_values, ticket_type: :ticket_fields)
 # then in memory: ticket.field_values.find { |fv| fv.field_id == field.id }
 
 # Sort by a dynamic field (hits idx_fv_dt composite index)
@@ -233,7 +233,7 @@ SQL
 
 `TicketField#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`.  
 `TicketField#before_destroy` blocks deletion of any `is_system=true` record.  
-`TicketFieldSet#before_destroy` blocks deletion of any `is_system=true` record.
+`TicketType#before_destroy` blocks deletion of any `is_system=true` record.
 
 ---
 

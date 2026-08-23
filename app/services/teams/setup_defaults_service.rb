@@ -33,11 +33,11 @@ module Teams
     # fields), bound to the team's effective state/priority sets. Idempotent:
     # teams that already own system copies are left untouched.
     def copy_system_ticket_types!
-      return if @team.ticket_field_sets.where(is_system: true).exists?
+      return if @team.ticket_types.where(is_system: true).exists?
 
-      TicketFieldSet.where(team_id: nil, is_system: true).includes(:ticket_fields).find_each do |template|
-        copy = @team.ticket_field_sets.create!(
-          ticket_type: template.ticket_type,
+      TicketType.where(team_id: nil, is_system: true).includes(:ticket_fields).find_each do |template|
+        copy = @team.ticket_types.create!(
+          type_name: template.ticket_type,
           name: template.name,
           name_i18n_key: template.name_i18n_key,
           color: template.color,

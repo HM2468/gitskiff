@@ -23,7 +23,7 @@ class NullTeam
   def member_ids   = []
   def repo_ids     = []
   def labels       = Label.none
-  def ticket_types = TicketFieldSet.where(team_id: nil)
+  def ticket_types = TicketType.where(team_id: nil)
   def kanbans      = Kanban.none
 
   def is_a?(klass)

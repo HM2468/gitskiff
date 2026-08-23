@@ -24,7 +24,7 @@ module Tickets
         associations: [
           :author, :assignee, :updated_by, :labels, :collaborators, :operate_logs,
           :ticket_state, :ticket_field_values,
-          ticket_field_set: :ticket_fields
+          ticket_type: :ticket_fields
         ]
       ).call
     end

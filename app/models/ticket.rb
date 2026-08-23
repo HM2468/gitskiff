@@ -48,7 +48,7 @@
 #
 # Foreign Keys
 #
-#  fk_rails_...  (field_set_id => ticket_field_sets.id)
+#  fk_rails_...  (field_set_id => ticket_types.id)
 #
 
 class Ticket < ActiveRecord::Base
@@ -103,7 +103,7 @@ class Ticket < ActiveRecord::Base
   has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
-  belongs_to :ticket_field_set, class_name: 'TicketFieldSet', foreign_key: :field_set_id, optional: true
+  belongs_to :ticket_type, class_name: 'TicketType', foreign_key: :field_set_id, optional: true
   alias_attribute :type_id, :field_set_id
   belongs_to :ticket_state, foreign_key: :state_id
   belongs_to :root_ticket, class_name: :Ticket, foreign_key: :root_id
@@ -291,7 +291,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def ticket_field_set_type
-    ticket_field_set&.ticket_type
+    ticket_type&.ticket_type
   end
 
   def has_ticket_type?(ticket_type_id)
@@ -299,12 +299,12 @@ class Ticket < ActiveRecord::Base
     team_ticket_type_scope.exists?(id: ticket_type_id)
   end
 
-  def first_open_state_id        = ticket_field_set&.first_open_state_id
-  def first_closed_state_id      = ticket_field_set&.closed_state_ids&.first
-  def first_progressing_state_id = ticket_field_set&.progressing_state_ids&.first
-  def closed_state_ids           = ticket_field_set&.closed_state_ids || []
-  def rejected_state_ids         = ticket_field_set&.rejected_state_ids || []
-  def progressing_state_ids      = ticket_field_set&.progressing_state_ids || []
+  def first_open_state_id        = ticket_type&.first_open_state_id
+  def first_closed_state_id      = ticket_type&.closed_state_ids&.first
+  def first_progressing_state_id = ticket_type&.progressing_state_ids&.first
+  def closed_state_ids           = ticket_type&.closed_state_ids || []
+  def rejected_state_ids         = ticket_type&.rejected_state_ids || []
+  def progressing_state_ids      = ticket_type&.progressing_state_ids || []
 
   def in_repo?
     repo_id.present? && repo_id != 0
@@ -493,16 +493,16 @@ class Ticket < ActiveRecord::Base
 
   def has_ticket_state?(state_id)
     return false if state_id.blank?
-    ticket_field_set&.ticket_states&.exists?(id: state_id)
+    ticket_type&.ticket_states&.exists?(id: state_id)
   end
 
   def has_system_field?(field_key)
-    ticket_field_set&.fields&.exists?(field_key:, is_system: true)
+    ticket_type&.fields&.exists?(field_key:, is_system: true)
   end
 
   def biz_attribute_keys
     keys = self.class.column_names + %w[type_id ticket_type_id ticket_field_set_type]
-    keys + (ticket_field_set&.fields&.pluck(:field_key) || [])
+    keys + (ticket_type&.fields&.pluck(:field_key) || [])
   end
 
   def field_value_for(field_key)
@@ -558,7 +558,7 @@ class Ticket < ActiveRecord::Base
 
   def field_id_for(field_key)
     @field_ids_by_key ||= {}
-    @field_ids_by_key[field_key] ||= ticket_field_set&.fields&.find_by(field_key:)&.id
+    @field_ids_by_key[field_key] ||= ticket_type&.fields&.find_by(field_key:)&.id
   end
 
   # Persists stashed title/description into their field-value rows. Runs
@@ -657,9 +657,9 @@ class Ticket < ActiveRecord::Base
 
   def team_ticket_type_scope
     if team.present?
-      TicketFieldSet.for_team(team)
+      TicketType.for_team(team)
     else
-      TicketFieldSet.where(team_id: nil)
+      TicketType.where(team_id: nil)
     end
   end
 
@@ -937,7 +937,7 @@ class Ticket < ActiveRecord::Base
     return if open_descendants.empty?
 
     field_set_ids = open_descendants.map(&:field_set_id).uniq
-    field_set_map = TicketFieldSet.where(id: field_set_ids)
+    field_set_map = TicketType.where(id: field_set_ids)
                                   .includes(:ticket_state_set)
                                   .index_by(&:id)
 

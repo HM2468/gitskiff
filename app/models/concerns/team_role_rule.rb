@@ -55,7 +55,7 @@ module TeamRoleRule
     role:              { col: :permissions_2, offset: 22 },
     statistic:         { col: :permissions_2, offset: 25 },
     access:            { col: :permissions_2, offset: 26 },
-    ticket_type:       { col: :permissions_2, offset: 27 },
+    type_name:       { col: :permissions_2, offset: 27 },
     team:              { col: :permissions_2, offset: 29 }
   }.freeze
 
@@ -204,7 +204,7 @@ module TeamRoleRule
         git_lfs:           { rules: { read: { value: 0b01 } } },
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        ticket_type: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
+        type_name: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         automation:        { rules: { read: { value: 0b01 }, setting: { value: 0b10 } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },

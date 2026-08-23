@@ -396,10 +396,10 @@ module Tickets
 
       ticket_field_set_types = params[:ticket_field_set_type].is_a?(Array) ? params[:ticket_field_set_type] : [ params[:ticket_field_set_type] ]
 
-      if (TicketFieldSet::TICKET_TYPE_MAPS.keys & ticket_field_set_types).present?
-        ticket_field_set_types = ticket_field_set_types.map { |c| TicketFieldSet::TICKET_TYPE_MAPS[c] }.uniq.compact
+      if (TicketType::TICKET_TYPE_MAPS.keys & ticket_field_set_types).present?
+        ticket_field_set_types = ticket_field_set_types.map { |c| TicketType::TICKET_TYPE_MAPS[c] }.uniq.compact
 
-        return tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_field_set_types })
+        return tickets.joins(:ticket_type).where(ticket_types: { type_name: ticket_field_set_types })
       end
 
       ticket_field_set_types = ticket_field_set_types.filter_map do |category|
@@ -408,7 +408,7 @@ module Tickets
 
       return tickets unless ticket_field_set_types.present?
 
-      tickets.joins(:ticket_field_set).where(ticket_field_sets: { ticket_type: ticket_field_set_types })
+      tickets.joins(:ticket_type).where(ticket_types: { type_name: ticket_field_set_types })
     end
 
     def ticket_state_ids

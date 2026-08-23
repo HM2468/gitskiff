@@ -26,7 +26,7 @@
             <tr class="hover:bg-gray-50">
               <td class="pl-5 pr-3 py-3 whitespace-nowrap">
                 <span class="inline-flex items-center gap-2">
-                  <% fs = ticket.ticket_field_set %>
+                  <% fs = ticket.ticket_type %>
                   <span class="text-lg leading-none" style="color: <%= fs&.color || '#8C92A4' %>">
                     <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
                   </span>

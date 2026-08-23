@@ -20,19 +20,19 @@ module Tickets
     private
 
     def selectable_types
-      TicketFieldSet.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
+      TicketType.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
     end
 
     def resolve_selected(types, field_set_id)
       types.find { |t| t.id.to_s == field_set_id.to_s } ||
-        types.find { |t| t.ticket_type == TicketFieldSet::TICKET_TYPE_ISSUE } ||
+        types.find { |t| t.type_name == TicketType::TICKET_TYPE_ISSUE } ||
         types.first
     end
 
     def type_payload(type)
       {
         id: type.id,
-        ticket_type: type.ticket_type,
+        type_name: type.type_name,
         name: type.display_name,
         # Resolve the semantic icon key to the raw remix class so clients can
         # render <i class="..."> directly.

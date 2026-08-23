@@ -69,7 +69,7 @@ module Tickets
       id = ticket_params[:field_set_id].presence&.to_i
       return if id.blank?
 
-      TicketFieldSet.for_team(team).find_by(id: id)
+      TicketType.for_team(team).find_by(id: id)
     end
 
     # Fields with a configured default_value that the caller did not provide.

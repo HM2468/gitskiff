@@ -76,9 +76,9 @@ class Team < ActiveRecord::Base
   has_many :ticket_states,        through: :ticket_state_sets
   has_many :ticket_priority_sets, dependent: :destroy
   has_many :ticket_priorities,    through: :ticket_priority_sets
-  has_many :ticket_field_sets,    dependent: :destroy
+  has_many :ticket_types,    dependent: :destroy
   has_many :ticket_types,         -> { order(:serial) },
-           class_name: 'TicketFieldSet', dependent: :destroy
+           class_name: 'TicketType', dependent: :destroy
   has_many :hooks,                class_name: 'WebHook',           dependent: :destroy
   has_many :notify_events,        class_name: 'NotifyEvent',       dependent: :destroy
   has_many :notify_integrations,  class_name: 'NotifyIntegration', dependent: :destroy
@@ -94,7 +94,7 @@ class Team < ActiveRecord::Base
   has_many :rules,         class_name: 'Rule',        dependent: :destroy
   has_many :rule_runs,     class_name: 'RuleRun',     dependent: :destroy
   has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
-  has_many :ticket_fields, through: :ticket_field_sets
+  has_many :ticket_fields, through: :ticket_types
   has_many :oauth_applications, foreign_key: 'team_id'
 
   extend TeamBuiltinRoles

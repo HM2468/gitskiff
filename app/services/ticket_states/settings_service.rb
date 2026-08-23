@@ -103,7 +103,7 @@ module TicketStates
     # type points at it, since removing it would strand every ticket in those types.
     def set_in_use?(set)
       team.ticket_state_set_id == set.id ||
-        TicketFieldSet.where(ticket_state_set_id: set.id).exists?
+        TicketType.where(ticket_state_set_id: set.id).exists?
     end
 
     def new_custom_state_rows

@@ -29,7 +29,7 @@
 #
 # Foreign Keys
 #
-#  fk_rails_...  (ticket_field_set_id => ticket_field_sets.id)
+#  fk_rails_...  (ticket_field_set_id => ticket_types.id)
 #
 class TicketField < ActiveRecord::Base
   self.table_name = 'ticket_fields'
@@ -41,7 +41,7 @@ class TicketField < ActiveRecord::Base
   enum :value_type, VALUE_TYPES.index_by(&:itself),
        prefix: true, default: :text, validate: true
 
-  belongs_to :ticket_field_set
+  belongs_to :ticket_type, foreign_key: :ticket_field_set_id
   has_many :ticket_field_values, foreign_key: :field_id, dependent: :destroy
 
   validates :field_key, uniqueness: { scope: :ticket_field_set_id }, allow_nil: true

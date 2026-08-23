@@ -29,16 +29,16 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     meta = JSON.parse(response.body)
-    issue = team.ticket_field_sets.where(visible: true).find_by(ticket_type: 'issue')
+    issue = team.ticket_types.where(visible: true).find_by(type_name: 'issue')
     assert_equal issue.id, meta['selected_field_set_id']
-    assert meta['types'].any? { |t| t['ticket_type'] == 'issue' }
+    assert meta['types'].any? { |t| t['type_name'] == 'issue' }
     assert meta['fields'].any? { |f| f['field_key'] == 'cf_deadline' }
     assert meta['fields'].none? { |f| ['cf_title', 'cf_description'].include?(f['field_key']) }
     assert meta['members'].any? { |m| m['id'] == user.id }
   end
 
   test 'form meta fields follow the requested ticket type' do
-    bug = team.ticket_field_sets.where(visible: true).find_by(ticket_type: 'bug')
+    bug = team.ticket_types.where(visible: true).find_by(type_name: 'bug')
 
     get "/#{team.path}/tickets/new", params: { field_set_id: bug.id }, as: :json
     assert_response :success

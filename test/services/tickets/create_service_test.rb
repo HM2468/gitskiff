@@ -61,7 +61,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
   end
 
   test 'rejects a field set outside the team' do
-    foreign = TicketFieldSet.where.not(id: TicketFieldSet.for_team(team).select(:id)).first
+    foreign = TicketType.where.not(id: TicketType.for_team(team).select(:id)).first
     skip 'no foreign field set available' if foreign.blank?
 
     resp = call(ticket: { title: 'test foreign type', field_set_id: foreign.id })
@@ -200,7 +200,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
   # -- feature: creating tickets of system default types ---------------------
 
   test 'creates a ticket of the system bug type with its type-specific fields' do
-    bug_set = TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_BUG)
+    bug_set = TicketType.for_team(team).find_by!(type_name: TicketType::TICKET_TYPE_BUG)
     branch_field = bug_set.ticket_fields.find_by!(field_key: 'cf_branch')
     started_field = bug_set.ticket_fields.find_by!(field_key: 'cf_started_at')
 

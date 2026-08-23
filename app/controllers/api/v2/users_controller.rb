@@ -107,7 +107,7 @@ class Api::V2::UsersController < Api::BaseController
     events = Event.preload_data(
       events,
       [ :target, :team, :event_data_obj, :author, repo: :namespace ],
-      ticket: :ticket_type
+      ticket: :type_name
     )
 
     render json: EventSerializer.new(events, params: { current_user: }).as_json

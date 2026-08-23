@@ -39,7 +39,7 @@ module TicketCrudFixtures
 
   # The team's own copy of the "issue" system ticket type.
   def issue_field_set(team)
-    TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_ISSUE)
+    TicketType.for_team(team).find_by!(type_name: TicketType::TICKET_TYPE_ISSUE)
   end
 
   alias_method :task_field_set, :issue_field_set

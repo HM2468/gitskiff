@@ -104,25 +104,25 @@ TicketState.upsert_all(
 puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
-# TicketFieldSet — 5 system rows (id 1-5)
+# TicketType — 5 system rows (id 1-5)
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
 # ---------------------------------------------------------------------------
 FIELD_SET_SEED_ROWS = [
-  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type_issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type_question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 1, type_name: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type_issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, type_name: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, type_name: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, type_name: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type_question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, type_name: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
-TicketFieldSet.upsert_all(
+TicketType.upsert_all(
   FIELD_SET_SEED_ROWS.map { |r|
     r.merge(is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
   },
   unique_by: :id,
   update_only: %i[ticket_type color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id]
 )
-puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
+puts "==> TicketType: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
 # TicketField — system fields, one row per (field_set_id, field_key) combination

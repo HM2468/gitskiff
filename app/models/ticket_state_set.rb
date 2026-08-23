@@ -25,7 +25,7 @@ class TicketStateSet < ActiveRecord::Base
 
   belongs_to :team, optional: true
   has_many :ticket_states, -> { order(:serial) }, dependent: :destroy
-  has_many :ticket_field_sets
+  has_many :ticket_types
 
   validates :name, presence: true, unless: :is_system?
   validates :name_i18n_key, presence: true, if: :is_system?

@@ -67,7 +67,7 @@ module TicketTypes
     private
 
     def reset_schema_cache!
-      TicketFieldSet.reset_column_information
+      TicketType.reset_column_information
       TicketField.reset_column_information
     end
 
@@ -87,7 +87,7 @@ module TicketTypes
     end
 
     def custom_type_options
-      team.ticket_field_sets.where(is_system: false).order(:serial, :id).includes(:ticket_fields).map do |set|
+      team.ticket_types.where(is_system: false).order(:serial, :id).includes(:ticket_fields).map do |set|
         {
           id: set.id,
           name: set.display_name,
@@ -105,20 +105,20 @@ module TicketTypes
     # Team-owned system type copies (post-migration); falls back to the global
     # templates for teams that do not own copies yet.
     def selectable_types
-      scope = team.ticket_field_sets.where(is_system: true)
-      scope = TicketFieldSet.where(team_id: nil, is_system: true) if scope.none?
+      scope = team.ticket_types.where(is_system: true)
+      scope = TicketType.where(team_id: nil, is_system: true) if scope.none?
       scope.includes(:ticket_fields, :ticket_state_set).order(:serial)
     end
 
-    # System type copies and custom types are both team.ticket_field_sets rows.
+    # System type copies and custom types are both team.ticket_types rows.
     def find_team_type!(type_id)
-      team.ticket_field_sets.find(type_id)
+      team.ticket_types.find(type_id)
     rescue ActiveRecord::RecordNotFound
       raise ArgumentError, I18n.t('teams.settings.ticket_type.not_found')
     end
 
     def find_team_custom_type!(type_id)
-      team.ticket_field_sets.where(is_system: false).find(type_id)
+      team.ticket_types.where(is_system: false).find(type_id)
     rescue ActiveRecord::RecordNotFound
       raise ArgumentError, I18n.t('teams.settings.ticket_type.not_found')
     end
@@ -135,10 +135,10 @@ module TicketTypes
       color = params[:color].to_s.strip.presence || DEFAULT_COLOR
       raise ArgumentError, I18n.t('teams.settings.ticket_type.color_invalid') unless color.match?(/\A#[0-9a-fA-F]{6}\z/)
 
-      set = team.ticket_field_sets.create!(
+      set = team.ticket_types.create!(
         name:,
         is_system: false,
-        ticket_type: generate_ticket_type_key(name),
+        type_name: generate_ticket_type_key(name),
         color:,
         visible: true,
         ticket_state_set_id: default_state_set_id,
@@ -153,7 +153,7 @@ module TicketTypes
       candidate = base
       suffix = 1
 
-      while TicketFieldSet.where(team_id: team.id, ticket_type: candidate).exists?
+      while TicketType.where(team_id: team.id, type_name: candidate).exists?
         suffix += 1
         candidate = "#{base}_#{suffix}"
       end
@@ -224,7 +224,7 @@ module TicketTypes
     end
 
     def name_taken?(name)
-      team.ticket_field_sets.where(name:).exists?
+      team.ticket_types.where(name:).exists?
     end
 
     def custom_field_rows

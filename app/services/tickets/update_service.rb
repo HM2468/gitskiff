@@ -56,7 +56,7 @@ module Tickets
     end
 
     def valid_state?(ticket, state_id)
-      ticket.ticket_field_set&.ticket_state_set&.ticket_states&.exists?(id: state_id.to_i)
+      ticket.ticket_type&.ticket_state_set&.ticket_states&.exists?(id: state_id.to_i)
     end
 
     def validate_field_values!(ticket)
