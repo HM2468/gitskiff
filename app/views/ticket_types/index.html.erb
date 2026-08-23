@@ -30,7 +30,7 @@
           <div class="min-w-0 truncate text-lg font-semibold text-gray-900"><%= type[:name] %></div>
           <div class="inline-flex shrink-0 items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"
                title="<%= t('teams.settings.ticket_type.system_readonly_tooltip') %>">
-            <%= remix_icon(:lock, extra_class: 'text-xs') %>
+            <%= remix_icon(:type_system, extra_class: 'text-xs') %>
             <span><%= t('teams.settings.ticket_type.system_default') %></span>
           </div>
           <div class="flex items-center gap-2 text-xs font-medium text-gray-500"
@@ -86,7 +86,10 @@
                 <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
               <% end %>
               <div class="min-w-0 truncate text-lg font-semibold text-gray-900"><%= custom_type[:name] %></div>
-              <div class="shrink-0 truncate rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.custom_badge') %></div>
+              <div class="inline-flex shrink-0 items-center gap-1 truncate rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500">
+                <%= remix_icon(:type_custom, extra_class: 'text-xs') %>
+                <span><%= t('teams.settings.ticket_type.custom_badge') %></span>
+              </div>
               <div class="flex items-center gap-2 text-xs font-medium text-gray-500">
                 <span class="shrink-0"><%= t('teams.settings.ticket_type.state_set') %></span>
                 <div class="w-full" data-controller="select-option"

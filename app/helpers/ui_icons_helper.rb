@@ -20,6 +20,8 @@ module UiIconsHelper
     ticket_done:   'ri-task-line',
     issue:         'ri-record-circle-line',
     category_issue: 'ri-record-circle-line',
+    type_system:  'ri-lock-line',
+    type_custom:  'ri-equalizer-2-line',
     # ticket types (system presets)
     type_issue:    'ri-issues-line',
     type_bug:      'ri-bug-line',
