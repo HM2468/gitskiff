@@ -1555,6 +1555,23 @@ en:
     feature: Feature
     issue: Issue
     question: Question
+  tickets:
+    form:
+      assignee: Assignee
+      boolean_hint: Check to enable
+      collaborators: Collaborators
+      create: Create ticket
+      created: Ticket created.
+      description: Description
+      edit_title: Edit ticket
+      loading: Loading…
+      new_title: New ticket
+      save: Save
+      title: Title
+      title_placeholder: Briefly describe this ticket
+      type: Ticket type
+      unassigned: Unassigned
+      unselected: Not selected
   time:
     formats:
       short: "%b %-d, %H:%M"

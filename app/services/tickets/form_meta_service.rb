@@ -1,0 +1,88 @@
+# frozen_string_literal: true
+
+module Tickets
+  # Provides everything the new/edit ticket dialog needs to render:
+  # selectable types, the selected type's field definitions and the team
+  # members for assignee / collaborator / user-field pickers.
+  class FormMetaService < Service::TeamBase
+    def call(field_set_id = nil)
+      types = selectable_types
+      selected = resolve_selected(types, field_set_id)
+
+      {
+        types: types.map { |t| type_payload(t) },
+        selected_field_set_id: selected&.id,
+        fields: selected ? field_payload(selected) : [],
+        members: member_payload
+      }
+    end
+
+    private
+
+    def selectable_types
+      TicketFieldSet.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
+    end
+
+    def resolve_selected(types, field_set_id)
+      types.find { |t| t.id.to_s == field_set_id.to_s } ||
+        types.find { |t| t.ticket_type == TicketFieldSet::TICKET_TYPE_ISSUE } ||
+        types.first
+    end
+
+    def type_payload(type)
+      {
+        id: type.id,
+        ticket_type: type.ticket_type,
+        name: type.display_name,
+        # Resolve the semantic icon key to the raw remix class so clients can
+        # render <i class="..."> directly.
+        icon: remix_icon_class(type.icon),
+        color: type.color
+      }
+    end
+
+    def remix_icon_class(icon)
+      return nil if icon.blank?
+
+      key = icon.to_s
+      return key if key.start_with?('ri-')
+
+      UiIconsHelper::REMIX_ICONS.fetch(key.to_sym, nil)
+    end
+
+    # cf_title / cf_description are rendered as dedicated inputs by the dialog,
+    # not as dynamic fields.
+    def field_payload(field_set)
+      field_set.ticket_fields
+               .reject { |f| [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ].include?(f.field_key) }
+               .map { |f| field_hash(f) }
+    end
+
+    def field_hash(field)
+      hash = {
+        id: field.id,
+        field_key: field.field_key,
+        name: field.display_name,
+        value_type: field.value_type,
+        required: field.is_required?,
+        placeholder: field.placeholder
+      }
+      hash[:options] = parse_options(field) if %w[enum multi_enum].include?(field.value_type)
+      hash
+    end
+
+    def parse_options(field)
+      parsed = field.options.present? ? (JSON.parse(field.options) rescue []) : []
+      parsed.is_a?(Array) ? parsed.map { |opt| { id: opt['id'], value: opt['value'] } } : []
+    end
+
+    def member_payload
+      team.team_members.includes(:user).select(&:active?).filter_map do |member|
+        user = member.user
+        next unless user
+
+        { id: user.id, name: user.name.presence || user.username, username: user.username, avatar_url: user.avatar_url }
+      end
+    end
+  end
+end

@@ -1489,6 +1489,23 @@ zh-CN:
     feature: 需求
     issue: 议题
     question: 问题
+  tickets:
+    form:
+      assignee: 负责人
+      boolean_hint: 勾选启用
+      collaborators: 协作者
+      create: 创建工单
+      created: 工单已创建。
+      description: 描述
+      edit_title: 编辑工单
+      loading: 加载中…
+      new_title: 新建工单
+      save: 保存
+      title: 标题
+      title_placeholder: 简要描述这个工单
+      type: 工单类型
+      unassigned: 未分配
+      unselected: 未选择
   time:
     formats:
       short: "%-m月%-d日 %H:%M"
