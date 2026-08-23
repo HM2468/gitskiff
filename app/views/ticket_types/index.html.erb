@@ -23,7 +23,11 @@
       <div class="rounded-lg border border-gray-200 bg-white px-5 py-4" data-feature-row>
         <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
           <div class="flex min-w-0 items-center gap-4">
-            <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= type[:color] %>"></span>
+            <% if type[:icon].present? %>
+              <span class="shrink-0 text-2xl leading-none" style="color: <%= type[:color] %>"><%= remix_icon(type[:icon].to_sym) %></span>
+            <% else %>
+              <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= type[:color] %>"></span>
+            <% end %>
             <div class="min-w-0">
               <div class="truncate text-lg font-semibold text-gray-900"><%= type[:name] %></div>
               <div class="mt-1 inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"
@@ -82,7 +86,11 @@
           <div class="rounded-lg border border-gray-200 bg-white px-5 py-4" data-feature-row>
             <div class="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(12rem,1fr)_auto]">
               <div class="flex min-w-0 items-center gap-4">
-                <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
+                <% if custom_type[:icon].present? %>
+                  <span class="shrink-0 text-2xl leading-none" style="color: <%= custom_type[:color] %>"><%= remix_icon(custom_type[:icon].to_sym) %></span>
+                <% else %>
+                  <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: <%= custom_type[:color] %>"></span>
+                <% end %>
                 <div class="min-w-0">
                   <div class="truncate text-lg font-semibold text-gray-900"><%= custom_type[:name] %></div>
                   <div class="mt-1 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.custom_badge') %></div>
