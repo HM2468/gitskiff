@@ -20,6 +20,12 @@ module UiIconsHelper
     ticket_done:   'ri-task-line',
     issue:         'ri-record-circle-line',
     category_issue: 'ri-record-circle-line',
+    # ticket types (system presets)
+    type_issue:    'ri-issues-line',
+    type_bug:      'ri-bug-line',
+    type_feature:  'ri-bard-line',
+    type_question: 'ri-question-answer-line',
+    type_chore:    'ri-hammer-line',
     teams:         'ri-group-fill',
     team:          'ri-team-fill',
     feed:          'ri-pulse-line',

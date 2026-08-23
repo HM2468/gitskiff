@@ -108,11 +108,11 @@ puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
 # ---------------------------------------------------------------------------
 FIELD_SET_SEED_ROWS = [
-  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type-issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type-chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type_issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type_question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, ticket_type: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 TicketFieldSet.upsert_all(
