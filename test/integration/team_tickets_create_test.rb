@@ -47,7 +47,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     assert_equal bug.id, meta['selected_field_set_id']
     keys = meta['fields'].map { |f| f['field_key'] }
     assert_includes keys, 'cf_branch'
-    assert_not_includes keys, 'cf_top_level' # issue-only field
+    assert_not_includes keys, 'cf_top_level' # removed field
   end
 
   test 'creates a ticket through the endpoint with dynamic field values' do

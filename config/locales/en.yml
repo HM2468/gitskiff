@@ -169,7 +169,6 @@ en:
     started_at: Start Date
     story_point: Story points
     title: Title
-    top_level: Pinned
   home:
     dashboard:
       feed:

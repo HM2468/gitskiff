@@ -190,12 +190,12 @@ Dispatch by `fields.value_type`:
 | `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
 | `cf_story_point` | number | ✓ | | ✓ | | |
 | `cf_branch` | text | ✓ | ✓ | ✓ | | |
-| `cf_top_level` | boolean | ✓ | | | | |
 
 Behavior-driven system fields only (deadline drives the overdue scope and
 schedule inheritance; started/finished/plan_started drive stats and export;
-branch drives PR close linkage on repo tickets; top_level drives the
-serializer). Presentation-only fields belong to custom fields.
+branch drives PR close linkage on repo tickets). Presentation-only fields
+belong to custom fields. Pinned is NOT a field: it will be a ticket↔user
+many-to-many association.
 
 ### Query Patterns
 
