@@ -165,6 +165,7 @@ zh-CN:
     finished_at: 完成时间
     plan_started_at: 计划开始
     started_at: 开始时间
+    story_point: 故事点
     title: 标题
     top_level: 置顶
   home:

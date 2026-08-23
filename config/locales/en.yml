@@ -167,6 +167,7 @@ en:
     finished_at: Finish Date
     plan_started_at: Planned Start
     started_at: Start Date
+    story_point: Story points
     title: Title
     top_level: Pinned
   home:

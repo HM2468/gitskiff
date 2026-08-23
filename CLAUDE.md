@@ -188,6 +188,7 @@ Dispatch by `fields.value_type`:
 | `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
 | `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
 | `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
+| `cf_story_point` | number | ✓ | | ✓ | | |
 | `cf_branch` | text | ✓ | ✓ | ✓ | | |
 | `cf_top_level` | boolean | ✓ | | | | |
 

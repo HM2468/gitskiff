@@ -133,7 +133,7 @@ FIELD_SEED_ROWS = [
   # title & description are field-backed system fields present on every type
   # (the tickets table no longer carries those columns).
   # Issue (field_set_id=1): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
-  #   cf_plan_started_at, cf_branch, cf_top_level
+  #   cf_plan_started_at, cf_story_point, cf_branch, cf_top_level
   # (cf_branch stays for repo tickets: PR close linkage reads field_value_for('cf_branch'))
   { ticket_field_set_id: 1, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
   { ticket_field_set_id: 1, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
@@ -141,8 +141,9 @@ FIELD_SEED_ROWS = [
   { ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
   { ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
   { ticket_field_set_id: 1, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  6 },
-  { ticket_field_set_id: 1, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  7 },
-  { ticket_field_set_id: 1, field_key: 'cf_top_level',       value_type: 'boolean',  name_i18n_key: 'fields.top_level',       sort:  8 },
+  { ticket_field_set_id: 1, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort:  7 },
+  { ticket_field_set_id: 1, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  8 },
+  { ticket_field_set_id: 1, field_key: 'cf_top_level',       value_type: 'boolean',  name_i18n_key: 'fields.top_level',       sort:  9 },
   # Bug (field_set_id=2): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at, cf_branch
   { ticket_field_set_id: 2, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
   { ticket_field_set_id: 2, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
@@ -151,14 +152,15 @@ FIELD_SEED_ROWS = [
   { ticket_field_set_id: 2, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
   { ticket_field_set_id: 2, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  6 },
   # Feature (field_set_id=3): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
-  #   cf_plan_started_at, cf_branch
+  #   cf_plan_started_at, cf_story_point, cf_branch
   { ticket_field_set_id: 3, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
   { ticket_field_set_id: 3, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
   { ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
   { ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
   { ticket_field_set_id: 3, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
   { ticket_field_set_id: 3, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  6 },
-  { ticket_field_set_id: 3, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  7 },
+  { ticket_field_set_id: 3, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort:  7 },
+  { ticket_field_set_id: 3, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  8 },
   # Question (field_set_id=4): cf_title, cf_description, cf_deadline
   { ticket_field_set_id: 4, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
   { ticket_field_set_id: 4, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
