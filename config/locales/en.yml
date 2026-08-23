@@ -1268,6 +1268,7 @@ en:
         assignee: Assignee
         empty: No tickets yet.
         ident: Ident
+        new_ticket: New ticket
         open: "%{count} open"
         progressing: "%{count} in progress"
         state: State

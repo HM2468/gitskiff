@@ -1,21 +1,21 @@
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
     <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.tickets.title') %></h2>
-    <div class="flex items-center gap-3 text-xs text-gray-500">
-      <span><%= t('teams.dashboard.tickets.open', count: state_counts['open'].to_i) %></span>
-      <span><%= t('teams.dashboard.tickets.progressing', count: state_counts['progressing'].to_i) %></span>
-    </div>
+    <button type="button" class="btn h-8 btn-secondary inline-flex items-center gap-1.5">
+      <%= remix_icon(:add, extra_class: 'text-base') %>
+      <span><%= t('teams.dashboard.tickets.new_ticket') %></span>
+    </button>
   </div>
 
   <% if tickets.any? %>
     <div class="overflow-x-auto">
-      <table class="min-w-full text-sm">
+      <table class="w-full table-fixed text-sm">
         <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
           <tr>
-            <th class="pl-5 pr-3 py-3 text-left whitespace-nowrap"><%= t('teams.dashboard.tickets.ident') %></th>
-            <th class="px-3 py-3 text-left w-full"><%= t('teams.dashboard.tickets.subject') %></th>
-            <th class="px-3 py-3 text-left whitespace-nowrap"><%= t('teams.dashboard.tickets.state') %></th>
-            <th class="px-3 pr-5 py-3 text-left whitespace-nowrap"><%= t('teams.dashboard.tickets.assignee') %></th>
+            <th class="pl-5 pr-3 py-3 text-left whitespace-nowrap w-[15%]"><%= t('teams.dashboard.tickets.ident') %></th>
+            <th class="px-3 py-3 text-left w-[55%]"><%= t('teams.dashboard.tickets.subject') %></th>
+            <th class="px-3 py-3 text-left whitespace-nowrap w-[15%]"><%= t('teams.dashboard.tickets.state') %></th>
+            <th class="px-3 pr-5 py-3 text-left whitespace-nowrap w-[15%]"><%= t('teams.dashboard.tickets.assignee') %></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
@@ -32,7 +32,7 @@
                 </span>
               </td>
               <td class="px-3 py-3 max-w-0">
-                <%= link_to ticket.title, ticket_href, class: 'font-medium text-gray-900 hover:text-blue-600' %>
+                <%= link_to ticket.title, ticket_href, class: 'block truncate font-medium text-gray-900 hover:text-blue-600' %>
                 <% if ticket.repo %>
                   <p class="text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></p>
                 <% end %>

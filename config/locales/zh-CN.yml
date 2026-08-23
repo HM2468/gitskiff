@@ -1208,6 +1208,7 @@ zh-CN:
         assignee: 负责人
         empty: 暂无工单。
         ident: Ident
+        new_ticket: 新建工单
         open: "%{count} 个打开"
         progressing: "%{count} 个进行中"
         state: 状态
