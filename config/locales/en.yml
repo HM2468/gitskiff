@@ -1546,9 +1546,9 @@ en:
     bug: Bug
     chore: Chore
     feature: Feature
+    issue: Issue
     question: Question
-    repo_issue: Issue
-    task: Task
+    repo_issue: Repo issue
   time:
     formats:
       short: "%b %-d, %H:%M"

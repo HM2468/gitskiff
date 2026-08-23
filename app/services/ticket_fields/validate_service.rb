@@ -13,6 +13,8 @@ module TicketFields
     def validate!
       return unless params[:ticket_field_values].present? || create_mode?
 
+      validate_field_membership!
+
       fields = fields_to_validate.index_by(&:id)
       field_values = (params[:ticket_field_values] || []).index_by { |fv| fv[:field_id] }
 
@@ -26,6 +28,20 @@ module TicketFields
 
         validate_value_type!(field, value)
       end
+    end
+
+    private
+
+    # A field value for a field that belongs to another ticket type is a
+    # caller error — reject instead of silently dropping it.
+    def validate_field_membership!
+      return if params[:field_set_id].blank?
+
+      provided = (params[:ticket_field_values] || []).map { |fv| fv[:field_id].to_i }
+      allowed = TicketField.where(ticket_field_set_id: params[:field_set_id]).pluck(:id)
+      unknown = provided - allowed
+
+      raise FieldCommonError, 'Field values contain fields that do not belong to this ticket type' if unknown.any?
     end
 
     private

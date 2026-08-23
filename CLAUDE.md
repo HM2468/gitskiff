@@ -129,7 +129,7 @@ Ticket is the core **dynamic-schema model**. The `tickets` table holds only univ
 ```
 Ticket (field_set_id)
   └── belongs_to :ticket_field_set   ← one ticket type definition
-        ├── ticket_type (string)     ← "task" / "bug" / "feature" / "question" / "chore" / "repo_issue"
+        ├── ticket_type (string)     ← "issue" / "bug" / "feature" / "question" / "chore" / "repo_issue"
         ├── ticket_state_set_id ──→ TicketStateSet → TicketState
         ├── ticket_priority_set_id ──→ TicketPrioritySet → TicketPriority
         └── has_many :ticket_fields         ← dynamic field definitions for this type
@@ -141,7 +141,7 @@ Ticket (field_set_id)
 | Table | Model | Role |
 |-------|-------|------|
 | `tickets` | `Ticket` | Universal fields: title, state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at |
-| `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"task"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
+| `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"issue"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
 | `ticket_fields` | `TicketField` | TicketField definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
 | `ticket_field_values` | `TicketFieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
 | `ticket_state_sets` | `TicketStateSet` | State set definitions, 3 presets (Kanban / Scrum / Linear) |
@@ -186,7 +186,7 @@ Dispatch by `fields.value_type`:
 
 Fields are stored per ticket_field_set (not globally numbered). Each type has its own rows:
 
-| field_key | value_type | task | bug | feature | question | chore | repo_issue |
+| field_key | value_type | issue | bug | feature | question | chore | repo_issue |
 |-----------|-----------|------|-----|---------|----------|-------|-----------|
 | `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |

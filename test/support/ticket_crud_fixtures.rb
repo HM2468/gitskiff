@@ -37,10 +37,12 @@ module TicketCrudFixtures
     team.team_members.create!(user_id: user.id, role_id: owner_role.id, active: true)
   end
 
-  # The team's own copy of the "task" system ticket type.
-  def task_field_set(team)
-    TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_TASK)
+  # The team's own copy of the "issue" system ticket type.
+  def issue_field_set(team)
+    TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_ISSUE)
   end
+
+  alias_method :task_field_set, :issue_field_set
 
   def deadline_field(field_set)
     field_set.ticket_fields.find_by!(field_key: 'cf_deadline')

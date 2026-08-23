@@ -196,4 +196,84 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
     child_deadline = resp.payload[:ticket].ticket_field_values.find_by(field_id: deadline.id)&.value_dt
     assert_equal Date.new(2030, 1, 1), child_deadline.to_date
   end
+
+  # -- feature: creating tickets of system default types ---------------------
+
+  test 'creates a ticket of the system bug type with its type-specific fields' do
+    bug_set = TicketFieldSet.for_team(team).find_by!(ticket_type: TicketFieldSet::TICKET_TYPE_BUG)
+    branch_field = bug_set.ticket_fields.find_by!(field_key: 'cf_branch')
+    security_field = bug_set.ticket_fields.find_by!(field_key: 'cf_security_hole')
+
+    resp = call(
+      ticket: { title: 'test bug ticket', field_set_id: bug_set.id },
+      ticket_field_values: [
+        { field_id: branch_field.id, value: 'feature/x' },
+        { field_id: security_field.id, value: 'true' }
+      ]
+    )
+
+    assert resp.success?, resp.message
+    ticket = resp.payload[:ticket]
+    assert_equal bug_set.id, ticket.field_set_id
+    assert_equal 'feature/x', ticket.ticket_field_values.find_by(field_id: branch_field.id)&.value_text
+    assert_equal true, ticket.ticket_field_values.find_by(field_id: security_field.id)&.value_bool
+  end
+
+  # -- feature: creating tickets of custom types ------------------------------
+
+  def build_custom_type!(fields:)
+    params = ActionController::Parameters.new(
+      type_name: 'Design review',
+      color: '#6554C0',
+      fields: fields.each_with_index.to_h do |(field, _value), index|
+        [ index.to_s, { name: field[:name], value_type: field[:value_type] } ]
+      end
+    )
+    TicketTypes::SettingsService.new(team, user, params).create!
+  end
+
+  test 'creates a ticket of a custom type created through the settings service' do
+    custom_set = build_custom_type!(fields: [
+      { name: 'Reviewer', value_type: 'user' },
+      { name: 'Review round', value_type: 'number' }
+    ])
+
+    assert custom_set.persisted?
+    refute custom_set.is_system?
+    assert_equal 2, custom_set.ticket_fields.count
+
+    reviewer_field = custom_set.ticket_fields.find_by(name: 'Reviewer')
+    round_field = custom_set.ticket_fields.find_by(name: 'Review round')
+
+    resp = call(
+      ticket: { title: 'test custom type ticket', field_set_id: custom_set.id },
+      ticket_field_values: [
+        { field_id: reviewer_field.id, value: user.id },
+        { field_id: round_field.id, value: '2' }
+      ]
+    )
+
+    assert resp.success?, resp.message
+    ticket = resp.payload[:ticket]
+    assert_equal custom_set.id, ticket.field_set_id
+    assert_equal user.id, ticket.ticket_field_values.find_by(field_id: reviewer_field.id)&.value_int
+    assert_equal 2, ticket.ticket_field_values.find_by(field_id: round_field.id)&.value_num
+    # The custom type is bound to one of the team's active state sets.
+    assert ticket.state_id.present?
+    assert_includes custom_set.ticket_state_set.ticket_states.ids, ticket.state_id
+  end
+
+  test 'custom type rejects field values outside its own field definitions' do
+    custom_set = build_custom_type!(fields: [ { name: 'Reviewer', value_type: 'user' } ])
+    other_field = field_set.ticket_fields.create!(name: 'not in custom type', value_type: 'text', is_system: false)
+
+    resp = call(
+      ticket: { title: 'test wrong field', field_set_id: custom_set.id },
+      ticket_field_values: [ { field_id: other_field.id, value: 'sneaky' } ]
+    )
+
+    assert resp.error?, 'values for fields of another type must not be stored'
+    # CustomizeService also guards: field must belong to the ticket's field set.
+    refute TicketFieldValue.exists?(field_id: other_field.id)
+  end
 end

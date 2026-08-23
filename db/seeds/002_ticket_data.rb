@@ -109,7 +109,7 @@ puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
 # id 6 = repo_issue: visible=false, not shown in team ticket creation UI
 # ---------------------------------------------------------------------------
 FIELD_SET_SEED_ROWS = [
-  { id: 1, ticket_type: 'task',       name_i18n_key: 'ticket_type.task',       color: '#4B9CF5', icon: 'category-task',     serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 1, ticket_type: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'category-issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 2, ticket_type: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'category-bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 3, ticket_type: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'category-feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 4, ticket_type: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'category-question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
@@ -132,7 +132,7 @@ puts "==> TicketFieldSet: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
 # field_set_id: 1=task, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
 # ---------------------------------------------------------------------------
 FIELD_SEED_ROWS = [
-  # Task (field_set_id=1): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_weights, cf_sprint, cf_version, cf_top_level
+  # Issue (field_set_id=1): cf_deadline, cf_started_at, cf_finished_at, cf_plan_started_at, cf_effort_point, cf_weights, cf_sprint, cf_version, cf_top_level
   { ticket_field_set_id: 1, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  1 },
   { ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  2 },
   { ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  3 },

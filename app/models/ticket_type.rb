@@ -35,17 +35,17 @@
 class TicketType < TicketFieldSet
   self.table_name = 'ticket_field_sets'
 
-  TASK        = TICKET_TYPE_TASK
+  ISSUE       = TICKET_TYPE_ISSUE
   BUG         = TICKET_TYPE_BUG
   FEATURE     = TICKET_TYPE_FEATURE
   REQUIREMENT = TICKET_TYPE_REQUIREMENT
 
   REQUIREMENT_INT = 1
   BUG_INT         = 2
-  TASK_INT        = 3
+  ISSUE_INT       = 3
 
   TICKET_TYPE_MAPS = {
-    TASK => TASK,
+    ISSUE => ISSUE,
     BUG => BUG,
     FEATURE => FEATURE,
     REQUIREMENT => FEATURE
@@ -54,10 +54,10 @@ class TicketType < TicketFieldSet
   TICKET_TYPE_INT_TO_STRING_MAPS = {
     REQUIREMENT_INT => FEATURE,
     BUG_INT => BUG,
-    TASK_INT => TASK
+    ISSUE_INT => ISSUE
   }.freeze
 
-  def self.task_id
-    find_by(ticket_type: TASK, team_id: nil)&.id
+  def self.issue_id
+    find_by(ticket_type: ISSUE, team_id: nil)&.id
   end
 end

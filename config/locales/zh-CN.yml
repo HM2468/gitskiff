@@ -1480,9 +1480,9 @@ zh-CN:
     bug: 缺陷
     chore: 杂项
     feature: 需求
+    issue: 议题
     question: 问题
-    repo_issue: 议题
-    task: 任务
+    repo_issue: 仓库议题
   time:
     formats:
       short: "%-m月%-d日 %H:%M"
