@@ -3,6 +3,7 @@
 module TicketTypes
   class SettingsService < Service::TeamBase
     DEFAULT_COLOR = '#8C92A4'
+    CORE_FIELD_COUNT = 2
 
     def index_payload
       reset_schema_cache!
@@ -40,7 +41,7 @@ module TicketTypes
       apply_custom_type_attrs!(set, attrs) unless set.is_system?
 
       if !set.is_system? && params[:fields].present?
-        set.ticket_fields.destroy_all
+        set.ticket_fields.where(is_system: false).destroy_all
         create_fields!(set)
       end
 
@@ -182,6 +183,8 @@ module TicketTypes
     end
 
     def create_fields!(set)
+      ensure_core_fields!(set)
+
       custom_field_rows.each_with_index do |attrs, index|
         field_name = attrs[:name].to_s.strip
         value_type = attrs[:value_type].to_s.strip
@@ -195,6 +198,26 @@ module TicketTypes
           name: field_name,
           value_type:,
           is_system: false,
+          sort: index + CORE_FIELD_COUNT
+        )
+      end
+    end
+
+    # Every ticket type (custom ones included) carries the field-backed
+    # title / description attributes. They are stamped automatically — the
+    # dialog explicitly tells users not to add them by hand.
+    def ensure_core_fields!(set)
+      [
+        [ Ticket::TITLE_FIELD_KEY, 'text', "fields.#{Ticket::TITLE_FIELD_KEY.delete_prefix('cf_')}" ],
+        [ Ticket::DESCRIPTION_FIELD_KEY, 'textarea', "fields.#{Ticket::DESCRIPTION_FIELD_KEY.delete_prefix('cf_')}" ]
+      ].each_with_index do |(key, value_type, i18n_key), index|
+        next if set.ticket_fields.exists?(field_key: key)
+
+        set.ticket_fields.create!(
+          field_key: key,
+          value_type: value_type,
+          name_i18n_key: i18n_key,
+          is_system: true,
           sort: index
         )
       end

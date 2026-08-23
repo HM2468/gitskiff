@@ -254,6 +254,10 @@
         </div>
 
         <div class="space-y-3" data-team-ticket-type-target="rows"></div>
+        <p class="mt-3 flex items-center gap-1.5 rounded-md bg-sky-50 px-3 py-2 text-xs text-sky-700">
+          <%= remix_icon(:information, extra_class: 'text-sm') %>
+          <span><%= t('teams.settings.ticket_type.core_fields_auto_note') %></span>
+        </p>
 
         <template data-team-ticket-type-target="template">
           <div class="grid grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"

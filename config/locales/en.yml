@@ -1460,6 +1460,8 @@ en:
         cannot_edit_in_use: Cannot edit a ticket type that is currently in use.
         color: Color
         color_invalid: 'Ticket type color must be a hex color, such as #8C92A4.'
+        core_fields_auto_note: Title and description fields are created automatically
+          for every ticket type — no need to add them below.
         created: Custom ticket type created.
         custom_badge: Custom
         custom_hint: Define a name and the custom fields this ticket type needs.

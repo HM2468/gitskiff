@@ -240,7 +240,8 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
 
     assert custom_set.persisted?
     refute custom_set.is_system?
-    assert_equal 2, custom_set.ticket_fields.count
+    # 2 user fields + the auto-created cf_title / cf_description
+    assert_equal 4, custom_set.ticket_fields.count
 
     reviewer_field = custom_set.ticket_fields.find_by(name: 'Reviewer')
     round_field = custom_set.ticket_fields.find_by(name: 'Review round')
