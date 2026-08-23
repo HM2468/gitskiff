@@ -147,9 +147,12 @@ export default class extends Controller {
       case "datetime":
         return `<div>${label}
           <div data-controller="datepicker" data-datepicker-mode-value="single"
-               data-datepicker-alt-format-value="Y-m-d" data-datepicker-max-date-value="2099-12-31"
-               class="cursor-pointer">
-            <input type="text" name="${name}" data-datepicker-target="input" class="form-input">
+               data-datepicker-alt-format-value="Y-m-d"
+               data-datepicker-alt-input-class-value="form-input cursor-pointer"
+               data-datepicker-max-date-value="2099-12-31"
+               data-datepicker-append-to-closest-dialog-value="true">
+            <input type="text" name="${name}" data-datepicker-target="input"
+                   class="form-input" placeholder="YYYY-MM-DD">
           </div></div>`
       case "boolean":
         return `<div>${label}

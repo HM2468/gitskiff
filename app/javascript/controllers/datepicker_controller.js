@@ -15,6 +15,7 @@ export default class extends Controller {
     resetStartDate:       String,
     resetEndDate:         String,
     autoSubmit:           { type: Boolean, default: false },
+    appendToClosestDialog: { type: Boolean, default: false },
   }
 
   connect() {
@@ -28,6 +29,16 @@ export default class extends Controller {
       locale:      { rangeSeparator: " – " },
       minDate:     this.minDateValue,
       maxDate:     this.hasMaxDateValue ? this.maxDateValue : new Date(),
+    }
+
+    // A <dialog> opened with showModal() lives in the browser top layer; a
+    // flatpickr calendar appended to <body> renders underneath it, and
+    // absolute positioning inside a transformed dialog is unreliable. Render
+    // the calendar statically right below the input instead — it stays in
+    // the dialog's own flow and layering.
+    if (this.appendToClosestDialogValue) {
+      options.static = true
+      options.position = "auto"
     }
 
     if (this.modeValue === "range") {
