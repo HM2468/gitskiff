@@ -163,9 +163,11 @@ en:
   fields:
     branch: Branch
     deadline: Due Date
+    description: Description
     finished_at: Finish Date
     plan_started_at: Planned Start
     started_at: Start Date
+    title: Title
     top_level: Pinned
   home:
     dashboard:

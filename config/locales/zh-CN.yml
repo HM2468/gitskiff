@@ -161,9 +161,11 @@ zh-CN:
   fields:
     branch: 关联分支
     deadline: 截止日期
+    description: 描述
     finished_at: 完成时间
     plan_started_at: 计划开始
     started_at: 开始时间
+    title: 标题
     top_level: 置顶
   home:
     dashboard:

@@ -7,13 +7,11 @@
 #  id               :integer          not null, primary key
 #  deleted_at       :datetime
 #  depth            :integer          default(0), not null
-#  description      :text
 #  ident            :string(60)
 #  iid              :integer
 #  noteable_count   :integer          default(0)
 #  sort             :integer          default(0), not null
 #  source           :string(32)
-#  title            :string
 #  created_at       :datetime
 #  updated_at       :datetime
 #  assignee_id      :integer          default(0)
@@ -47,7 +45,6 @@
 #  idx_tickets_team_repo_created                  (team_id,repo_id,created_at)
 #  idx_tickets_team_state_id_priority_id_created  (team_id,state_id,priority_id,created_at)
 #  idx_tickets_team_state_id_repo_created         (team_id,state_id,repo_id,created_at)
-#  idx_tickets_title                              (title)
 #
 # Foreign Keys
 #
@@ -115,6 +112,8 @@ class Ticket < ActiveRecord::Base
 
   before_destroy :check_action_other_than_the_creator, prepend: true
 
+  after_create :sync_core_field_values, prepend: true
+  after_update :sync_core_field_values, prepend: true
   after_commit :dispatch_automation_events
   after_commit :expire_cache_for_repo
 
@@ -145,6 +144,8 @@ class Ticket < ActiveRecord::Base
   scope :not_finished,        -> { joins(:ticket_state).where(ticket_states: { phase: %w[open progressing] }) }
   scope :not_in_team,         -> { where(team_id: 0) }
   DEADLINE_FIELD_ID = 1
+  TITLE_FIELD_KEY = 'cf_title'.freeze
+  DESCRIPTION_FIELD_KEY = 'cf_description'.freeze
 
   scope :overdue_tickets, -> {
     joins(<<~SQL.squish)
@@ -198,8 +199,21 @@ class Ticket < ActiveRecord::Base
 
     def fuzzy_search(keyword)
       keyword = keyword.to_s.strip
-      where('"tickets".ident LIKE :ident OR "tickets".title LIKE :title',
-            ident: "#{keyword.sub(/^#/, '')}%", title: "%#{keyword}%")
+      joins_title.where('"tickets".ident LIKE :ident OR fv_title.value_text LIKE :title',
+                        ident: "#{keyword.sub(/^#/, '')}%", title: "%#{keyword}%")
+    end
+
+    # JOIN for the field-backed title (cf_title) so SQL-level title
+    # conditions keep working after the tickets.title column was dropped.
+    def joins_title
+      joins(<<~SQL.squish)
+        LEFT JOIN ticket_fields f_title
+          ON f_title.ticket_field_set_id = tickets.field_set_id
+         AND f_title.field_key = 'cf_title'
+        LEFT JOIN ticket_field_values fv_title
+          ON fv_title.ticket_id = tickets.id
+         AND fv_title.field_id = f_title.id
+      SQL
     end
 
     def team_fuzzy_search(keyword)
@@ -492,10 +506,82 @@ class Ticket < ActiveRecord::Base
   end
 
   def field_value_for(field_key)
-    field = ticket_field_set&.fields&.find_by(field_key:)
-    return unless field
+    field_id = field_id_for(field_key)
+    return if field_id.blank?
 
-    field_values.find_by(field_id: field.id)
+    if ticket_field_values.loaded?
+      ticket_field_values.find { |fv| fv.field_id == field_id }
+    else
+      ticket_field_values.find_by(field_id: field_id)
+    end
+  end
+
+  # title / description are stored as system field values (cf_title /
+  # cf_description). The columns are gone; these accessors keep every
+  # `ticket.title` / `ticket.description` call site working unchanged.
+  #
+  # reload must also drop the field-value cache, otherwise the readers keep
+  # serving the stale association target.
+  def reload(*)
+    super.tap do
+      @field_ids_by_key = nil
+      remove_instance_variable(:@title) if instance_variable_defined?(:@title)
+      remove_instance_variable(:@description) if instance_variable_defined?(:@description)
+      ticket_field_values.reset
+    end
+  end
+
+  def title
+    return @title if instance_variable_defined?(:@title)
+
+    field_value_for(TITLE_FIELD_KEY)&.value_text
+  end
+
+  def description
+    return @description if instance_variable_defined?(:@description)
+
+    field_value_for(DESCRIPTION_FIELD_KEY)&.value_text
+  end
+
+  def title=(value)
+    value = value.is_a?(String) ? value.first(191) : value
+    # Persisted records write through immediately: title is not a column, so
+    # assigning it alone would not make the record dirty and update callbacks
+    # would never run. New records stash the value for after_create sync.
+    persisted? && !new_record? ? write_core_field_value(TITLE_FIELD_KEY, value) : @title = value
+  end
+
+  def description=(value)
+    value = value.is_a?(String) ? value.first(65535) : value
+    persisted? && !new_record? ? write_core_field_value(DESCRIPTION_FIELD_KEY, value) : @description = value
+  end
+
+  def field_id_for(field_key)
+    @field_ids_by_key ||= {}
+    @field_ids_by_key[field_key] ||= ticket_field_set&.fields&.find_by(field_key:)&.id
+  end
+
+  # Persists stashed title/description into their field-value rows. Runs
+  # before the create/update event callbacks so they can read the values.
+  # The stashed ivars are removed afterwards so readers fall back to the
+  # persisted field values.
+  def sync_core_field_values
+    write_core_field_value(TITLE_FIELD_KEY, @title) if instance_variable_defined?(:@title)
+    write_core_field_value(DESCRIPTION_FIELD_KEY, @description) if instance_variable_defined?(:@description)
+    remove_instance_variable(:@title) if instance_variable_defined?(:@title)
+    remove_instance_variable(:@description) if instance_variable_defined?(:@description)
+    @field_ids_by_key = nil
+  end
+
+  def write_core_field_value(field_key, value)
+    field_id = field_id_for(field_key)
+    return if field_id.blank?
+
+    fv = ticket_field_values.find_or_initialize_by(field_id: field_id)
+    return if fv.persisted? && fv.value_text == value
+
+    fv.value_text = value
+    fv.save!
   end
 
   def cancel_assigned(user)
@@ -685,8 +771,7 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def on_ticket_before_save
-    self.title       = title.is_a?(String) ? title.first(191) : title
-    self.description = description.is_a?(String) ? description.first(65535) : description
+    # title/description truncation happens in the = writers (field-backed attrs)
 
     self.priority_id ||= 0
 

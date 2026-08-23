@@ -285,11 +285,7 @@ module Tickets
     def filter(tickets)
       tickets = tickets.where(parent_id: params[:parent_id]) if params[:parent_id].present? && params[:search].blank?
       tickets = filter_ticket_with_conditions(tickets)
-      if params[:search].present?
-        keyword = params[:search].to_s.strip
-        tickets = tickets.where('"tickets".ident LIKE :ident OR "tickets".title LIKE :title',
-                                ident: "#{keyword.sub(/^#/, '')}%", title: "%#{keyword}%")
-      end
+      tickets = tickets.fuzzy_search(params[:search]) if params[:search].present?
       tickets
     end
 

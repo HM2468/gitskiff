@@ -122,7 +122,7 @@ Base class: `Api::BaseController < ActionController::API` — JWT/token/OAuth2 a
 
 ## Ticket System — Dynamic Table Design
 
-Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields; per-type dynamic fields are defined in `ticket_field_sets` → `fields` and stored in `field_values`.
+Ticket is the core **dynamic-schema model**. The `tickets` table holds only universal fields (title/description are field-backed via `cf_title`/`cf_description` + same-named accessors); per-type dynamic fields are defined in `ticket_field_sets` → `fields` and stored in `field_values`.
 
 ### Association Chain
 
@@ -140,7 +140,7 @@ Ticket (field_set_id)
 
 | Table | Model | Role |
 |-------|-------|------|
-| `tickets` | `Ticket` | Universal fields: title, state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at |
+| `tickets` | `Ticket` | Universal fields: state_id, priority_id, assignee_id, author_id, team_id, repo_id, field_set_id, ident, iid, parent/root/depth, sort, noteable_count, source, deleted_at. title/description live as system fields (cf_title/cf_description) exposed via same-named Ticket accessors |
 | `ticket_field_sets` | `TicketFieldSet` | One row per ticket type. `ticket_type` string key (e.g. `"issue"`), `is_system=true` rows are protected. Also `TicketType < TicketFieldSet` alias exists. |
 | `ticket_fields` | `TicketField` | TicketField definitions scoped to a `ticket_field_set_id`. `is_system=true` rows are immutable. `sortable` / `searchable` flags mark fields that support ORDER BY / filtering. |
 | `ticket_field_values` | `TicketFieldValue` | One row per (ticket, field). UNIQUE(ticket_id, field_id). Multi-column typed storage: `value_text`, `value_num`, `value_dt`, `value_int`, `value_bool` — each has its own index. |
