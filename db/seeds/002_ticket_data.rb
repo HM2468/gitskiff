@@ -1,8 +1,52 @@
 # Idempotent seed for all ticket system data.
-# Safe to run multiple times: insert on first run, update on subsequent runs.
+#
+# Every run resets the *global* system rows (team_id: nil, is_system: true)
+# for each table to exactly match this file's SEED_ROWS: existing global rows
+# are deleted and the current SEED_ROWS are re-inserted with their fixed ids.
+# This never touches:
+#   - team-owned custom rows (is_system: false), or
+#   - per-team system copies (team_id present, is_system: true)
+# Both are created by application code via ActiveRecord (auto-increment ids),
+# never by this script.
+#
+# delete_all / insert_all issue raw SQL and bypass AR callbacks, so the
+# `guard_system` before_destroy hooks that protect system rows from being
+# edited/destroyed by application code do not get in the way of this script
+# resetting the system rows themselves.
+#
+# Safety: before deleting a table's global rows, this script checks whether
+# any of them are still referenced by live data (tickets.priority_id /
+# tickets.state_id / ticket_field_values.field_id are NOT enforced by a
+# database foreign key, so Postgres will not stop a delete that orphans
+# them). If a reference is found, the whole run aborts with an error instead
+# of silently corrupting data — that situation means there is leftover data
+# that needs a real migration, not something a seed script should paper over.
 #
 # Usage:
 #   rails runner db/seeds/002_ticket_data.rb
+
+def assert_no_live_references!(model, ids, description, sql)
+  return if ids.empty?
+
+  count = ActiveRecord::Base.connection.select_value(
+    ActiveRecord::Base.sanitize_sql_array([ sql, ids ])
+  ).to_i
+  return if count.zero?
+
+  raise "#{model.name}: #{count} #{description} still reference system rows #{ids.inspect} " \
+        'that this seed run would delete — resolve that data (e.g. via a migration) before re-running this seed.'
+end
+
+def delete_global_system_rows!(model, ids)
+  model.where(id: ids).delete_all
+end
+
+def seed_global_system_rows!(model, seed_rows, now, extra_attrs: {})
+  model.insert_all(
+    seed_rows.map { |row| row.merge(extra_attrs).merge(created_at: now, updated_at: now) }
+  )
+  puts "==> #{model.name}: inserted #{seed_rows.size} system rows"
+end
 
 now = Time.current
 
@@ -15,13 +59,6 @@ PRIORITY_SET_SEED_ROWS = [
   { id: 2, name: nil, name_i18n_key: 'ticket_priority_presets.p_level',  is_system: true, team_id: nil },
   { id: 3, name: nil, name_i18n_key: 'ticket_priority_presets.urgency',  is_system: true, team_id: nil }
 ].freeze
-
-TicketPrioritySet.upsert_all(
-  PRIORITY_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
-  unique_by: :id,
-  update_only: %i[name name_i18n_key is_system team_id]
-)
-puts "==> TicketPrioritySet: upserted #{PRIORITY_SET_SEED_ROWS.size} system rows" 
 
 # ---------------------------------------------------------------------------
 # TicketPriority — 3 sets × 5 levels = 15 rows (id 1-15)
@@ -48,13 +85,6 @@ PRIORITY_SEED_ROWS = [
   { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', serial: 4 }
 ].freeze
 
-TicketPriority.upsert_all(
-  PRIORITY_SEED_ROWS.map { |r| r.merge(is_system: true, created_at: now, updated_at: now) },
-  unique_by: :id,
-  update_only: %i[ticket_priority_set_id color serial name_i18n_key]
-)
-puts "==> TicketPriority: upserted #{PRIORITY_SEED_ROWS.size} system rows"
-
 # ---------------------------------------------------------------------------
 # TicketStateSet — 3 system presets
 # 1 = Kanban, 2 = Scrum, 3 = Linear
@@ -64,13 +94,6 @@ STATE_SET_SEED_ROWS = [
   { id: 2, name_i18n_key: 'ticket_state_presets.scrum',  is_system: true, team_id: nil },
   { id: 3, name_i18n_key: 'ticket_state_presets.linear', is_system: true, team_id: nil }
 ].freeze
-
-TicketStateSet.upsert_all(
-  STATE_SET_SEED_ROWS.map { |r| r.merge(created_at: now, updated_at: now) },
-  unique_by: :id,
-  update_only: %i[name_i18n_key is_system team_id]
-)
-puts "==> TicketStateSet: upserted #{STATE_SET_SEED_ROWS.size} system rows"
 
 # ---------------------------------------------------------------------------
 # TicketState — 3 sets × varying states = 14 rows (id 1-14)
@@ -96,92 +119,117 @@ STATE_SEED_ROWS = [
   { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false }
 ].freeze
 
-TicketState.upsert_all(
-  STATE_SEED_ROWS.map { |r| r.merge(is_system: true, title: nil, created_at: now, updated_at: now) },
-  unique_by: :id,
-  update_only: %i[ticket_state_set_id color icon serial title_i18n_key phase state_to_any]
-)
-puts "==> TicketState: upserted #{STATE_SEED_ROWS.size} system rows"
-
 # ---------------------------------------------------------------------------
 # TicketType — 5 system rows (id 1-5)
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
 # ---------------------------------------------------------------------------
-FIELD_SET_SEED_ROWS = [
-  { id: 1, type_name: 'issue',      name_i18n_key: 'ticket_type.issue',      color: '#4B9CF5', icon: 'type_issue',   serial: 1, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, type_name: 'bug',        name_i18n_key: 'ticket_type.bug',        color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, type_name: 'feature',    name_i18n_key: 'ticket_type.feature',    color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, type_name: 'question',   name_i18n_key: 'ticket_type.question',   color: '#FEBC08', icon: 'type_question', serial: 4, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, type_name: 'chore',      name_i18n_key: 'ticket_type.chore',      color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true,  ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+TICKET_TYPE_SEED_ROWS = [
+  { id: 1, type_name: 'issue',    name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, type_name: 'bug',      name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, type_name: 'feature',  name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, type_name: 'question', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, type_name: 'chore',    name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
-TicketType.upsert_all(
-  FIELD_SET_SEED_ROWS.map { |r|
-    r.merge(is_system: true, team_id: nil, name: nil, created_at: now, updated_at: now)
-  },
-  unique_by: :id,
-  update_only: %i[ticket_type color icon serial name_i18n_key visible ticket_state_set_id ticket_priority_set_id]
-)
-puts "==> TicketType: upserted #{FIELD_SET_SEED_ROWS.size} system rows"
-
 # ---------------------------------------------------------------------------
-# TicketField — system fields, one row per (field_set_id, field_key) combination
-# Replaces the old TicketField + FieldCategoryRef two-table design.
-# field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore
+# TicketField — system fields, one row per (ticket_field_set_id, field_key)
+# ticket_field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore
 # ---------------------------------------------------------------------------
-FIELD_SEED_ROWS = [
+TICKET_FIELD_SEED_ROWS = [
   # title & description are field-backed system fields present on every type
   # (the tickets table no longer carries those columns).
-  # Issue (field_set_id=1): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
+  # Issue (ticket_field_set_id=1): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
   #   cf_plan_started_at, cf_story_point
   # (cf_branch stays for repo tickets: PR close linkage reads field_value_for('cf_branch'))
-  { ticket_field_set_id: 1, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
-  { ticket_field_set_id: 1, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
-  { ticket_field_set_id: 1, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
-  { ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
-  { ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
-  { ticket_field_set_id: 1, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  6 },
-  { ticket_field_set_id: 1, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort:  7 },
-  # Bug (field_set_id=2): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at, cf_branch
-  { ticket_field_set_id: 2, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
-  { ticket_field_set_id: 2, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
-  { ticket_field_set_id: 2, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
-  { ticket_field_set_id: 2, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
-  { ticket_field_set_id: 2, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
-  { ticket_field_set_id: 2, field_key: 'cf_branch',          value_type: 'text',     name_i18n_key: 'fields.branch',          sort:  6 },
-  # Feature (field_set_id=3): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
+  { id: 1, ticket_field_set_id: 1, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort: 1 },
+  { id: 2, ticket_field_set_id: 1, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort: 2 },
+  { id: 3, ticket_field_set_id: 1, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort: 3 },
+  { id: 4, ticket_field_set_id: 1, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort: 4 },
+  { id: 5, ticket_field_set_id: 1, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort: 5 },
+  { id: 6, ticket_field_set_id: 1, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort: 6 },
+  { id: 7, ticket_field_set_id: 1, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort: 7 },
+  # Bug (ticket_field_set_id=2): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at, cf_branch
+  { id: 8,  ticket_field_set_id: 2, field_key: 'cf_title',       value_type: 'text',     name_i18n_key: 'fields.title',       sort: 1 },
+  { id: 9,  ticket_field_set_id: 2, field_key: 'cf_description', value_type: 'textarea', name_i18n_key: 'fields.description', sort: 2 },
+  { id: 10, ticket_field_set_id: 2, field_key: 'cf_deadline',     value_type: 'datetime', name_i18n_key: 'fields.deadline',    sort: 3 },
+  { id: 11, ticket_field_set_id: 2, field_key: 'cf_started_at',   value_type: 'datetime', name_i18n_key: 'fields.started_at',  sort: 4 },
+  { id: 12, ticket_field_set_id: 2, field_key: 'cf_finished_at',  value_type: 'datetime', name_i18n_key: 'fields.finished_at', sort: 5 },
+  { id: 13, ticket_field_set_id: 2, field_key: 'cf_branch',       value_type: 'text',     name_i18n_key: 'fields.branch',      sort: 6 },
+  # Feature (ticket_field_set_id=3): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at,
   #   cf_plan_started_at, cf_story_point
-  { ticket_field_set_id: 3, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
-  { ticket_field_set_id: 3, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
-  { ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
-  { ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
-  { ticket_field_set_id: 3, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
-  { ticket_field_set_id: 3, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort:  6 },
-  { ticket_field_set_id: 3, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort:  7 },
-  # Question (field_set_id=4): cf_title, cf_description, cf_deadline
-  { ticket_field_set_id: 4, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
-  { ticket_field_set_id: 4, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
-  { ticket_field_set_id: 4, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
-  # Chore (field_set_id=5): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at
-  { ticket_field_set_id: 5, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort:  1 },
-  { ticket_field_set_id: 5, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort:  2 },
-  { ticket_field_set_id: 5, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort:  3 },
-  { ticket_field_set_id: 5, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort:  4 },
-  { ticket_field_set_id: 5, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort:  5 },
+  { id: 14, ticket_field_set_id: 3, field_key: 'cf_title',           value_type: 'text',     name_i18n_key: 'fields.title',           sort: 1 },
+  { id: 15, ticket_field_set_id: 3, field_key: 'cf_description',     value_type: 'textarea', name_i18n_key: 'fields.description',     sort: 2 },
+  { id: 16, ticket_field_set_id: 3, field_key: 'cf_deadline',        value_type: 'datetime', name_i18n_key: 'fields.deadline',        sort: 3 },
+  { id: 17, ticket_field_set_id: 3, field_key: 'cf_started_at',      value_type: 'datetime', name_i18n_key: 'fields.started_at',      sort: 4 },
+  { id: 18, ticket_field_set_id: 3, field_key: 'cf_finished_at',     value_type: 'datetime', name_i18n_key: 'fields.finished_at',     sort: 5 },
+  { id: 19, ticket_field_set_id: 3, field_key: 'cf_plan_started_at', value_type: 'datetime', name_i18n_key: 'fields.plan_started_at', sort: 6 },
+  { id: 20, ticket_field_set_id: 3, field_key: 'cf_story_point',     value_type: 'number',   name_i18n_key: 'fields.story_point',     sort: 7 },
+  # Question (ticket_field_set_id=4): cf_title, cf_description, cf_deadline
+  { id: 21, ticket_field_set_id: 4, field_key: 'cf_title',       value_type: 'text',     name_i18n_key: 'fields.title',       sort: 1 },
+  { id: 22, ticket_field_set_id: 4, field_key: 'cf_description', value_type: 'textarea', name_i18n_key: 'fields.description', sort: 2 },
+  { id: 23, ticket_field_set_id: 4, field_key: 'cf_deadline',    value_type: 'datetime', name_i18n_key: 'fields.deadline',    sort: 3 },
+  # Chore (ticket_field_set_id=5): cf_title, cf_description, cf_deadline, cf_started_at, cf_finished_at
+  { id: 24, ticket_field_set_id: 5, field_key: 'cf_title',       value_type: 'text',     name_i18n_key: 'fields.title',       sort: 1 },
+  { id: 25, ticket_field_set_id: 5, field_key: 'cf_description', value_type: 'textarea', name_i18n_key: 'fields.description', sort: 2 },
+  { id: 26, ticket_field_set_id: 5, field_key: 'cf_deadline',    value_type: 'datetime', name_i18n_key: 'fields.deadline',    sort: 3 },
+  { id: 27, ticket_field_set_id: 5, field_key: 'cf_started_at',  value_type: 'datetime', name_i18n_key: 'fields.started_at',  sort: 4 },
+  { id: 28, ticket_field_set_id: 5, field_key: 'cf_finished_at', value_type: 'datetime', name_i18n_key: 'fields.finished_at', sort: 5 }
 ].freeze
 
-TicketField.upsert_all(
-  FIELD_SEED_ROWS.map { |r|
-    r.merge(
-      is_system:     true,
-      is_hidden:     false,
-      is_required:   false,
-      display_width: 120,
-      created_at:    now,
-      updated_at:    now
-    )
-  },
-  unique_by: [:ticket_field_set_id, :field_key],
-  update_only: %i[name_i18n_key value_type is_required sort]
-)
-puts "==> TicketField: upserted #{FIELD_SEED_ROWS.size} system rows"
+# ---------------------------------------------------------------------------
+# Snapshot the global system rows that currently exist for each table. These
+# ids (not necessarily identical to the SEED_ROWS ids above, e.g. right
+# after removing a row from SEED_ROWS) are what gets deleted below.
+# ---------------------------------------------------------------------------
+priority_set_ids = TicketPrioritySet.where(team_id: nil, is_system: true).pluck(:id)
+priority_ids     = TicketPriority.where(ticket_priority_set_id: priority_set_ids, is_system: true).pluck(:id)
+state_set_ids    = TicketStateSet.where(team_id: nil, is_system: true).pluck(:id)
+state_ids        = TicketState.where(ticket_state_set_id: state_set_ids, is_system: true).pluck(:id)
+type_ids         = TicketType.where(team_id: nil, is_system: true).pluck(:id)
+field_ids        = TicketField.where(ticket_field_set_id: type_ids, is_system: true).pluck(:id)
+
+# ---------------------------------------------------------------------------
+# Abort instead of corrupting data if a global row about to be deleted is
+# still referenced by live rows. tickets.field_set_id, teams.ticket_*_set_id
+# are also protected by a real DB foreign key (Postgres would refuse the
+# delete on its own); tickets.priority_id, tickets.state_id and
+# ticket_field_values.field_id are NOT foreign-key-enforced, so these checks
+# are the only thing standing between this script and orphaned data.
+# ---------------------------------------------------------------------------
+assert_no_live_references!(TicketPrioritySet, priority_set_ids, 'teams rows (ticket_priority_set_id)',
+                            'SELECT COUNT(*) FROM teams WHERE ticket_priority_set_id IN (?)')
+assert_no_live_references!(TicketPriority, priority_ids, 'tickets rows (priority_id)',
+                            'SELECT COUNT(*) FROM tickets WHERE priority_id IN (?)')
+assert_no_live_references!(TicketStateSet, state_set_ids, 'teams rows (ticket_state_set_id)',
+                            'SELECT COUNT(*) FROM teams WHERE ticket_state_set_id IN (?)')
+assert_no_live_references!(TicketState, state_ids, 'tickets rows (state_id)',
+                            'SELECT COUNT(*) FROM tickets WHERE state_id IN (?)')
+assert_no_live_references!(TicketType, type_ids, 'tickets rows (field_set_id)',
+                            'SELECT COUNT(*) FROM tickets WHERE field_set_id IN (?)')
+assert_no_live_references!(TicketField, field_ids, 'ticket_field_values rows (field_id)',
+                            'SELECT COUNT(*) FROM ticket_field_values WHERE field_id IN (?)')
+
+ActiveRecord::Base.transaction do
+  # Delete children before parents (ticket_fields -> ticket_types,
+  # ticket_priorities -> ticket_priority_sets, ticket_states -> ticket_state_sets)
+  # so foreign keys never point at a row that no longer exists mid-run.
+  delete_global_system_rows!(TicketField, field_ids)
+  delete_global_system_rows!(TicketType, type_ids)
+  delete_global_system_rows!(TicketPriority, priority_ids)
+  delete_global_system_rows!(TicketPrioritySet, priority_set_ids)
+  delete_global_system_rows!(TicketState, state_ids)
+  delete_global_system_rows!(TicketStateSet, state_set_ids)
+
+  # Re-insert parents before children, in the current SEED_ROWS shape.
+  seed_global_system_rows!(TicketPrioritySet, PRIORITY_SET_SEED_ROWS, now)
+  seed_global_system_rows!(TicketPriority, PRIORITY_SEED_ROWS, now, extra_attrs: { is_system: true })
+  seed_global_system_rows!(TicketStateSet, STATE_SET_SEED_ROWS, now)
+  seed_global_system_rows!(TicketState, STATE_SEED_ROWS, now, extra_attrs: { is_system: true, title: nil })
+  seed_global_system_rows!(TicketType, TICKET_TYPE_SEED_ROWS, now, extra_attrs: { is_system: true, team_id: nil, name: nil })
+  seed_global_system_rows!(TicketField, TICKET_FIELD_SEED_ROWS, now, extra_attrs: {
+    is_system:     true,
+    is_hidden:     false,
+    is_required:   false,
+    display_width: 120
+  })
+end
