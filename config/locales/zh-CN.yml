@@ -1204,9 +1204,15 @@ zh-CN:
       new_repo: 新建仓库
       open_kb: 知识库
       tickets:
+        actions: 操作
         assignee: 负责人
+        copy_link: 复制链接
+        delete: 删除
+        delete_confirm: 确定要删除「%{title}」吗？此操作无法撤销。
+        delete_title: 删除工单
         empty: 暂无工单。
         ident: Ident
+        new_sub_ticket: 新建子工单
         new_ticket: 新建工单
         open: "%{count} 个打开"
         progressing: "%{count} 个进行中"

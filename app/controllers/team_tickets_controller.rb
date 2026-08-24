@@ -29,6 +29,18 @@ class TeamTicketsController < ApplicationController
     end
   end
 
+  # DELETE /:namespace/tickets/:id
+  def destroy
+    resp = Tickets::DestroyService.new(@team, current_user, { id: params[:id] }).call
+    team_path = @team.complete_path.presence || @team.path
+
+    if resp.success?
+      redirect_to team_dashboard_tickets_path(team_path), notice: resp.message
+    else
+      redirect_to team_dashboard_tickets_path(team_path), alert: resp.message
+    end
+  end
+
   private
 
   # Converts the form's `ticket_field_values[<field_id>]` hash into the

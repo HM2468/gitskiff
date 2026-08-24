@@ -8,7 +8,7 @@ export default class extends Controller {
     "dialog", "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn"
+    "error", "submitBtn", "parentId"
   ]
   static values = { url: String, metaUrl: String }
 
@@ -17,6 +17,7 @@ export default class extends Controller {
     this.meta = null
     this.collaboratorIds = new Set()
     this.fieldsCache = {}
+    this._pendingParentId = null
     this.metaLoaded = this.loadMeta()
   }
 
@@ -43,8 +44,17 @@ export default class extends Controller {
     window.addEventListener("scroll", this._position, { passive: true })
   }
 
+  // Opens the same dialog pre-filled with a parent ticket id, used by the
+  // per-row "New sub-ticket" action menu item.
+  openForParent(event) {
+    this._pendingParentId = event.currentTarget.dataset.parentId
+    event.currentTarget.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+    this.open()
+  }
+
   close() {
     this.dialogTarget.close()
+    this._pendingParentId = null
   }
 
   backdropClose(event) {
@@ -56,6 +66,10 @@ export default class extends Controller {
     this.hideError()
     this.collaboratorIds.clear()
     this.renderCollaborators()
+
+    if (this.hasParentIdTarget) {
+      this.parentIdTarget.value = this._pendingParentId || ""
+    }
 
     if (this.meta) this.applyType(this.meta.selected_field_set_id)
   }

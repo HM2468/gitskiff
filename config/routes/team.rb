@@ -8,8 +8,9 @@ end
 
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   # Team tickets
-  get  'tickets/new', to: 'team_tickets#new',    as: :new_team_tickets
-  post 'tickets',     to: 'team_tickets#create', as: :team_tickets
+  get    'tickets/new', to: 'team_tickets#new',    as: :new_team_tickets
+  post   'tickets',     to: 'team_tickets#create', as: :team_tickets
+  delete 'tickets/:id', to: 'team_tickets#destroy', as: :team_ticket, constraints: { id: /\d+/ }
 
   # Team dashboard routes — /:team/dashboard/*
   scope 'dashboard' do

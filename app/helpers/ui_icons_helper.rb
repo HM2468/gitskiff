@@ -103,7 +103,9 @@ module UiIconsHelper
     info:             'ri-information-line',
     check_circle:     'ri-checkbox-circle-line',
     error:            'ri-close-circle-line',
-    attachment:       'ri-attachment-2'
+    attachment:       'ri-attachment-2',
+    more:             'ri-more-2-fill',
+    sub_ticket:       'ri-corner-down-right-line'
   }.freeze
 
   SVG_ICONS = {

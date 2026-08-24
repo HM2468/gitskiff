@@ -1264,9 +1264,16 @@ en:
       new_repo: New repository
       open_kb: Knowledge base
       tickets:
+        actions: Actions
         assignee: Assignee
+        copy_link: Copy link
+        delete: Delete
+        delete_confirm: Are you sure you want to delete "%{title}"? This cannot be
+          undone.
+        delete_title: Delete ticket
         empty: No tickets yet.
         ident: Ident
+        new_sub_ticket: New sub-ticket
         new_ticket: New ticket
         open: "%{count} open"
         progressing: "%{count} in progress"
