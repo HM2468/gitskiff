@@ -134,25 +134,47 @@ export default class extends Controller {
     this.typeDialogSubmitTarget.textContent = editing ? d.editSubmit : d.newSubmit
   }
 
-  handleSubmit(event) {
-    if (!this.editingTypeId) return // create mode: default form POST
-
+  // Unified fetch submit for create AND edit: instant button feedback, the
+  // dialog stays open until the server answers, errors are shown inline
+  // without losing the form contents.
+  async handleSubmit(event) {
     event.preventDefault()
-    const url = this.urlTemplateValue.replace(":id", this.editingTypeId)
-    const body = new FormData(this.formTarget)
-    body.append("_method", "put")
 
-    fetch(url, {
-      method: "POST",
-      headers: {
-        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
-        "Accept": "application/json"
-      },
-      body
-    }).then((resp) => resp.json().catch(() => ({}))).then((data) => {
-      if (data.error) { alert(data.error); return }
+    const editing = Boolean(this.editingTypeId)
+    const url = editing ? this.urlTemplateValue.replace(":id", this.editingTypeId) : this.formTarget.action
+    const body = new FormData(this.formTarget)
+    if (editing) body.append("_method", "put")
+
+    const submitBtn = this.formTarget.querySelector('[type="submit"]')
+    const original = submitBtn.innerHTML
+    submitBtn.disabled = true
+    submitBtn.innerHTML = '<i class="ri-loader-4-line animate-spin"></i>'
+
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+          "Accept": "application/json"
+        },
+        body
+      })
+      const data = await resp.json().catch(() => ({}))
+
+      if (!resp.ok || data.error) {
+        submitBtn.disabled = false
+        submitBtn.innerHTML = original
+        alert(data.error || "Save failed")
+        return
+      }
+
+      this.closeModal()
       window.location.reload()
-    }).catch(() => alert("Update failed"))
+    } catch {
+      submitBtn.disabled = false
+      submitBtn.innerHTML = original
+      alert("Save failed")
+    }
   }
 
   _showIndicator(control, success) {
