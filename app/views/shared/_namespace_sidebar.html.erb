@@ -41,7 +41,7 @@
             <% if item[:icon] == :ticket %>
               <%= svg_icon(:ticketfill, size: 24, extra_class: is_active ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600') %>
             <% elsif item[:icon] == :sprint_agile %>
-              <%= inline_svg_asset('icons/sprint-agile.svg', size: 24, extra_class: is_active ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600') %>
+              <%= inline_svg_asset('icons/sprint-agile.svg', size: 29, extra_class: is_active ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600') %>
             <% else %>
               <%= remix_icon(item[:icon], extra_class: 'text-2xl') %>
             <% end %>
