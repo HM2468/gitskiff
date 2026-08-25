@@ -1,0 +1,95 @@
+<% content_for :title, "#{@ticket.title} · #{@team.name}" %>
+<% content_for :sidebar_tab, 'tickets' %>
+
+<% team_path = @team.complete_path.presence || @team.path %>
+<% breadcrumb_tickets = @ancestors + [ @ticket ] %>
+
+<main class="w-full px-4 lg:px-5 py-6">
+  <%# Breadcrumb %>
+  <nav class="flex items-center gap-1.5 text-sm text-gray-500 mb-4 flex-wrap">
+    <%= link_to t('shared.namespace_sidebar.team.tickets'), team_dashboard_tickets_path(team_path), class: 'hover:text-blue-600' %>
+    <% breadcrumb_tickets.each do |node| %>
+      <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
+      <% if node == @ticket %>
+        <span class="font-mono text-gray-700">#<%= node.ident %></span>
+      <% else %>
+        <%= link_to "##{node.ident}", team_ticket_show_path(team_path, node.id), class: 'font-mono hover:text-blue-600' %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <%# ===== LEFT: title / description / activity ===== %>
+    <section class="xl:col-span-8 min-w-0 space-y-6">
+      <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+          <% fs = @ticket.ticket_type %>
+          <span style="color: <%= fs&.color || '#8C92A4' %>">
+            <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
+          </span>
+          <span><%= fs&.display_name %></span>
+          <span class="font-mono">#<%= @ticket.ident %></span>
+        </div>
+        <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
+      </div>
+
+      <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <h2 class="text-sm font-semibold text-gray-700 mb-3"><%= t('teams.dashboard.tickets.show.description') %></h2>
+        <% if @ticket.description.present? %>
+          <div class="prose max-w-none text-sm">
+            <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
+          </div>
+        <% else %>
+          <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
+        <% end %>
+      </div>
+
+      <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <h2 class="text-sm font-semibold text-gray-700 mb-3"><%= t('teams.dashboard.tickets.show.activity') %></h2>
+        <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.activity_placeholder') %></p>
+      </div>
+    </section>
+
+    <%# ===== RIGHT: state switcher + custom fields ===== %>
+    <aside class="xl:col-span-4 min-w-0 space-y-6">
+      <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
+        <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
+          <button type="button"
+                  class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                  data-action="click->dropdown#toggle">
+            <span class="inline-flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
+              <span data-ticket-state-target="label"><%= @ticket.ticket_state&.display_title %></span>
+            </span>
+            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+          </button>
+          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
+            <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
+              <button type="button"
+                      class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
+                      data-action="ticket-state#select"
+                      data-state-id="<%= state.id %>"
+                      data-color="<%= state.color %>">
+                <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
+                <%= state.display_title %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <h2 class="text-sm font-semibold text-gray-700 mb-3"><%= t('teams.dashboard.tickets.show.details') %></h2>
+        <dl class="space-y-3">
+          <% @custom_fields.each do |field| %>
+            <div class="flex items-start justify-between gap-3 text-sm">
+              <dt class="text-gray-500 flex-shrink-0"><%= field.display_name %></dt>
+              <dd class="text-gray-900 text-right min-w-0 break-words"><%= render 'team_tickets/custom_field_value', ticket: @ticket, field: field %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </aside>
+  </div>
+</main>

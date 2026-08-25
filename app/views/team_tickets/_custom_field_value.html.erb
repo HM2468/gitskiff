@@ -1,0 +1,27 @@
+<%# locals: ticket, field %>
+<% fv = ticket.field_value_for(field.field_key) %>
+<% value = fv&.typed_value %>
+<% if value.blank? && value != false %>
+  <span class="text-gray-400">—</span>
+<% else %>
+  <% case field.value_type %>
+  <% when 'boolean' %>
+    <%= value ? t('common.yes') : t('common.no') %>
+  <% when 'date' %>
+    <%= l(value.to_date, format: :short) %>
+  <% when 'datetime' %>
+    <%= l(value, format: :short) %>
+  <% when 'user' %>
+    <% user = User.find_by(id: value) %>
+    <%= user&.name.presence || user&.username || '—' %>
+  <% when 'enum', 'multi_enum' %>
+    <% options = field.options.present? ? (JSON.parse(field.options) rescue []) : [] %>
+    <% selected_ids = field.value_type == 'multi_enum' ? Array(value) : [ value ] %>
+    <% labels = options.select { |opt| selected_ids.map(&:to_i).include?(opt['id'].to_i) }.map { |opt| opt['value'] } %>
+    <%= labels.any? ? labels.join(', ') : '—' %>
+  <% when 'url' %>
+    <%= link_to value, value, target: '_blank', class: 'text-blue-600 hover:underline break-all' %>
+  <% else %>
+    <%= value %>
+  <% end %>
+<% end %>

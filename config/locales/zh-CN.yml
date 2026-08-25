@@ -43,6 +43,8 @@ zh-CN:
     created_by_me: 我创建的
     delete: 删除
     edit: 编辑
+    'no': 否
+    'yes': 是
   date:
     formats:
       long: "%Y年%-m月%-d日"
@@ -1221,6 +1223,13 @@ zh-CN:
         progressing: "%{count} 个进行中"
         restore: 恢复
         restored: 工单已恢复。
+        show:
+          activity: 动态
+          activity_placeholder: 评论和动态将在这里显示。
+          description: 描述
+          details: 详情
+          no_description: 暂无描述。
+          state_updated: 工单状态已更新。
         state: 状态
         subject: 标题
         title: 工单

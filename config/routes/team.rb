@@ -13,6 +13,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   put    'tickets/:id/recover',    to: 'team_tickets#recover',           as: :recover_team_ticket, constraints: { id: /\d+/ }
   delete 'tickets/:id/recycle_bin', to: 'team_tickets#move_to_recycle_bin', as: :team_ticket_recycle_bin, constraints: { id: /\d+/ }
   delete 'tickets/:id',            to: 'team_tickets#destroy',           as: :team_ticket, constraints: { id: /\d+/ }
+  put    'tickets/:id',            to: 'team_tickets#update',            as: :team_ticket_update, constraints: { id: /\d+/ }
+  get    'tickets/:id',            to: 'team_tickets#show',              as: :team_ticket_show, constraints: { id: /\d+/ }
 
   # Team dashboard routes — /:team/dashboard/*
   scope 'dashboard' do

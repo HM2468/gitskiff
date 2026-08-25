@@ -10,6 +10,7 @@ module TicketCrudFixtures
   def fixture_user
     User.find_by(id: TEST_USER_ID) || User.create!(
       id: TEST_USER_ID,
+      name: 'Test Fixture User',
       username: 'test-fixture-user',
       email: 'test-fixture-user@gitskiff.local',
       password: 'Passw0rd!'

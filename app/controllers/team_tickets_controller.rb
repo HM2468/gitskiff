@@ -23,6 +23,38 @@ class TeamTicketsController < ApplicationController
     render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id])
   end
 
+  # GET /:namespace/tickets/:id
+  def show
+    @ticket = @team.tickets.includes(:author, :assignee, :ticket_state, :ticket_field_values,
+                                      ticket_type: :ticket_fields).find_by(id: params[:id])
+    return render_404 if @ticket.blank?
+    return render_403 unless can?(current_user, :read_ticket, @ticket)
+
+    @ancestors = ticket_ancestors(@ticket)
+    @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
+                                .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
+  end
+
+  # PUT /:namespace/tickets/:id
+  # Currently used by the show page's inline state switcher.
+  def update
+    resp = Tickets::UpdateService.new(@team, current_user, {
+      id: params[:id],
+      ticket: params[:ticket]&.permit(:state_id) || {}
+    }).call
+
+    respond_to do |format|
+      format.json do
+        if resp.success?
+          render json: { message: resp.message }
+        else
+          render json: { error: resp.message }, status: resp.http_status || 422
+        end
+      end
+      format.html { redirect_with_response(resp, sub: 'all') }
+    end
+  end
+
   # POST /:namespace/tickets
   def create
     resp = Tickets::CreateService.new(@team, current_user, {
@@ -84,6 +116,17 @@ class TeamTicketsController < ApplicationController
 
   def team_path
     @team.complete_path.presence || @team.path
+  end
+
+  # Walks parent_id up to the root, closest ancestor last, for the breadcrumb.
+  def ticket_ancestors(ticket)
+    ancestors = []
+    node = ticket.parent
+    while node.present?
+      ancestors.unshift(node)
+      node = node.parent
+    end
+    ancestors
   end
 
   # Converts the form's `ticket_field_values[<field_id>]` hash into the
