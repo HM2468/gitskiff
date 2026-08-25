@@ -6,10 +6,6 @@
     <%= render 'shared/team_mid_bar_avatar',
           team: team,
           show_avatar_upload: local_assigns[:show_avatar_upload] %>
-    <h1 class="mt-3 text-lg font-bold break-all">
-      <%= link_to team.name, team_dashboard_path(team_path), class: "text-gray-900 hover:text-blue-600" %>
-    </h1>
-    <p class="text-sm text-gray-500 break-all">/<%= team_path %></p>
     <% if team.description.present? %>
       <p class="text-sm text-gray-500 break-all"><%= team.description %></p>
     <% end %>
