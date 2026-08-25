@@ -43,4 +43,32 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test 'renders the inline edit controls for a user who can modify the ticket' do
+    ticket = create_ticket!(team: team, user: user, title: 'Editable')
+
+    get "/#{team.path}/tickets/#{ticket.id}"
+
+    assert_response :success
+    assert_select "[data-controller*='ticket-edit']"
+    assert_select "button[data-action='ticket-edit#edit']"
+    assert_select "input[name='ticket[title]'][value='Editable']"
+  end
+
+  test 'updates title, description and a custom field value through the update endpoint' do
+    fs = issue_field_set(team)
+    deadline = deadline_field(fs)
+    ticket = create_ticket!(team: team, user: user, title: 'Before edit', field_set: fs)
+
+    put "/#{team.path}/tickets/#{ticket.id}", params: {
+      ticket: { title: 'After edit', description: 'new body' },
+      ticket_field_values: { deadline.id.to_s => '2027-01-15' }
+    }, as: :json
+
+    assert_response :success
+    ticket.reload
+    assert_equal 'After edit', ticket.title
+    assert_equal 'new body', ticket.description
+    assert_equal Date.new(2027, 1, 15), ticket.field_value_for('cf_deadline').value_dt.to_date
+  end
 end

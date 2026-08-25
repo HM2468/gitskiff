@@ -45,6 +45,7 @@ en:
     delete: Delete
     edit: Edit
     'no': 'No'
+    save: Save
     'yes': 'Yes'
   date:
     formats:
@@ -1291,6 +1292,7 @@ en:
           details: Details
           no_description: No description provided.
           state_updated: Ticket state updated.
+          title_placeholder: Ticket title
         state: State
         subject: Title
         title: Tickets

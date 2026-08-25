@@ -1,0 +1,42 @@
+<%# locals: ticket, field, assignable_users (only needed for value_type "user") %>
+<% fv = ticket.field_value_for(field.field_key) %>
+<% value = fv&.typed_value %>
+<% name = "ticket_field_values[#{field.id}]" %>
+<% case field.value_type %>
+<% when 'textarea' %>
+  <textarea name="<%= name %>" rows="3" class="form-input form-input-sm"><%= value %></textarea>
+<% when 'number' %>
+  <input type="number" step="any" name="<%= name %>" value="<%= value %>" class="form-input form-input-sm">
+<% when 'date' %>
+  <input type="date" name="<%= name %>" value="<%= value&.to_date&.iso8601 %>" class="form-input form-input-sm">
+<% when 'datetime' %>
+  <input type="datetime-local" name="<%= name %>" value="<%= value&.strftime('%Y-%m-%dT%H:%M') %>" class="form-input form-input-sm">
+<% when 'boolean' %>
+  <input type="hidden" name="<%= name %>" value="false">
+  <input type="checkbox" name="<%= name %>" value="true" <%= 'checked' if value %> class="h-4 w-4 rounded border-gray-300">
+<% when 'enum' %>
+  <% options = field.options.present? ? (JSON.parse(field.options) rescue []) : [] %>
+  <select name="<%= name %>" class="form-input form-input-sm">
+    <option value="">—</option>
+    <% options.each do |opt| %>
+      <option value="<%= opt['id'] %>" <%= 'selected' if value.to_i == opt['id'].to_i %>><%= opt['value'] %></option>
+    <% end %>
+  </select>
+<% when 'multi_enum' %>
+  <% options = field.options.present? ? (JSON.parse(field.options) rescue []) : [] %>
+  <% selected_ids = Array(value).map(&:to_i) %>
+  <select name="<%= name %>[]" multiple class="form-input form-input-sm">
+    <% options.each do |opt| %>
+      <option value="<%= opt['id'] %>" <%= 'selected' if selected_ids.include?(opt['id'].to_i) %>><%= opt['value'] %></option>
+    <% end %>
+  </select>
+<% when 'user' %>
+  <select name="<%= name %>" class="form-input form-input-sm">
+    <option value="">—</option>
+    <% (assignable_users || []).each do |user| %>
+      <option value="<%= user.id %>" <%= 'selected' if value.to_i == user.id %>><%= user.name.presence || user.username %></option>
+    <% end %>
+  </select>
+<% else %>
+  <input type="text" name="<%= name %>" value="<%= value %>" class="form-input form-input-sm">
+<% end %>

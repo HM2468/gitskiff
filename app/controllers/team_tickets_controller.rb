@@ -33,20 +33,24 @@ class TeamTicketsController < ApplicationController
     @ancestors = ticket_ancestors(@ticket)
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
+    @can_edit = can?(current_user, :modify_ticket_main, @ticket)
+    @assignable_users = @ticket.can_assignee_users if @can_edit && @custom_fields.any?(&:member_field?)
   end
 
   # PUT /:namespace/tickets/:id
-  # Currently used by the show page's inline state switcher.
+  # Used by the show page's inline state switcher and inline edit form.
   def update
     resp = Tickets::UpdateService.new(@team, current_user, {
       id: params[:id],
-      ticket: params[:ticket]&.permit(:state_id) || {}
+      ticket: params[:ticket]&.permit(:title, :description, :state_id) || {},
+      ticket_field_values: field_value_params
     }).call
 
     respond_to do |format|
       format.json do
         if resp.success?
-          render json: { message: resp.message }
+          ticket = resp.payload[:ticket]
+          render json: { message: resp.message, ticket: { id: ticket.id, title: ticket.title, description: ticket.description } }
         else
           render json: { error: resp.message }, status: resp.http_status || 422
         end

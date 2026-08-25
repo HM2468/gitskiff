@@ -44,6 +44,7 @@ zh-CN:
     delete: 删除
     edit: 编辑
     'no': 否
+    save: 保存
     'yes': 是
   date:
     formats:
@@ -1230,6 +1231,7 @@ zh-CN:
           details: 详情
           no_description: 暂无描述。
           state_updated: 工单状态已更新。
+          title_placeholder: 工单标题
         state: 状态
         subject: 标题
         title: 工单
