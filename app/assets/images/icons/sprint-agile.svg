@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 838 692" role="img" aria-labelledby="title">
   <title id="title">Refresh cycle arrows</title>
-  <g fill="#000000">
+  <!-- Scaled + centered so the artwork fills the viewBox (original content
+       only occupied ~61% of it, leaving heavy padding), and outlined with a
+       matching stroke to bulk up the fill for legibility at small sizes. -->
+  <g transform="translate(-238.5,-170.23) scale(1.503)" fill="currentColor" stroke="currentColor" stroke-width="12" stroke-linejoin="round">
     <path d="M392 179a165 165 0 0 1 150 164 165 165 0 0 1-165 165H181v-60h196a105 105 0 0 0 105-105 105 105 0 0 0-90-104z"/>
     <path d="M268 219l47 40a105 105 0 0 0-43 84 105 105 0 0 0 32 75h-73a165 165 0 0 1-19-75 165 165 0 0 1 56-124z"/>
     <path d="M302 208l90-75v150z"/>
