@@ -3,9 +3,19 @@ import { Controller } from "@hotwired/stimulus"
 // Shared dropdown controller used app-wide. Two independent, opt-in options
 // on top of the default (pure-CSS, unchanged) behavior:
 //
+//   data-dropdown-portal-value="true"
+//     Reparents the menu to <body> while open and switches it to
+//     `position: fixed`, so it escapes any ancestor's `overflow:hidden` /
+//     `overflow-x-auto` clipping (e.g. a scrollable table wrapper) and
+//     renders above every other element.
+//
 //   data-dropdown-dir-value="<key>"
-//     Where the menu opens relative to the trigger button, named after
-//     clock positions around the trigger (trigger = center of the clock):
+//     Only takes effect together with `portal="true"`. Once the menu is
+//     moved to <body>, its original CSS positioning classes (left-0,
+//     right-0, bottom-full, etc., relative to the trigger's old parent) no
+//     longer apply, so JS has to place it instead — `dir` picks where,
+//     named after clock positions around the trigger (trigger = center of
+//     the clock):
 //       "12"    above, horizontally centered
 //       "1:30"  above, right edge aligned with the trigger's right edge
 //       "3"     to the right, vertically centered
@@ -14,15 +24,9 @@ import { Controller } from "@hotwired/stimulus"
 //       "7:30"  below, left edge aligned with the trigger's left edge
 //       "9"     to the left, vertically centered
 //       "11:30" above, left edge aligned with the trigger's left edge
-//     Leave unset to keep the legacy behavior: positioning comes entirely
-//     from the Tailwind classes already on the menu element, no JS involved.
-//
-//   data-dropdown-portal-value="true"
-//     Reparents the menu to <body> while open and switches it to
-//     `position: fixed`, so it escapes any ancestor's `overflow:hidden` /
-//     `overflow-x-auto` clipping (e.g. a scrollable table wrapper) and
-//     renders above every other element. Independent of `dir` — can
-//     be used with or without it.
+//     Without `portal`, the menu never leaves its normal DOM position, so
+//     `dir` has nothing to do — positioning stays entirely CSS-driven, no
+//     JS involved, exactly like before `dir`/`portal` existed.
 const DIRECTIONS = {
   "12":    (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.left + t.width / 2 - m.width / 2 }),
   "1:30":  (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.right - m.width }),
@@ -111,8 +115,10 @@ export default class extends Controller {
       return
     }
 
-    if (this.portalValue) this._openPortal()
-    if (this.portalValue || this.dirValue) this._activateReposition()
+    if (this.portalValue) {
+      this._openPortal()
+      this._activateReposition()
+    }
   }
 
   hide(event) {

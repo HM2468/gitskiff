@@ -1343,6 +1343,7 @@ en:
         my_tickets: My Tickets
         open: "%{count} open"
         progressing: "%{count} in progress"
+        recycle_bin: Recycle Bin
         state: State
         subject: Title
         title: Tickets

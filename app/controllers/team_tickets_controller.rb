@@ -3,6 +3,17 @@
 class TeamTicketsController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team
+  before_action :authorize_team_member!
+  before_action { @sidebar_tab = 'tickets' }
+
+  # GET /:namespace/dashboard/tickets
+  def index
+    @sub = params[:sub].presence || 'all'
+    @tickets = Tickets::DashboardListService.new(@team, current_user, params).call
+    @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.phase').count
+  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
+    render_403
+  end
 
   # GET /:namespace/tickets/new
   # Meta for the new/edit ticket dialog: types, the selected type's fields,
@@ -61,5 +72,10 @@ class TeamTicketsController < ApplicationController
   def find_team
     @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
     render_404 unless @team
+  end
+
+  def authorize_team_member!
+    return if @team.member(current_user)&.active? || current_user&.super_admin?
+    render_403
   end
 end

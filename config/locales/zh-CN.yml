@@ -1281,6 +1281,7 @@ zh-CN:
         my_tickets: 我的工单
         open: "%{count} 个打开"
         progressing: "%{count} 个进行中"
+        recycle_bin: 回收站
         state: 状态
         subject: 标题
         title: Tickets
