@@ -1,0 +1,13 @@
+<% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.knowledge_base')}" %>
+<% content_for :sidebar_tab, 'knowledge_base' %>
+
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <%= render 'teams/empty_module',
+        icon: :wiki,
+        title: t('teams.dashboard.knowledge_base.title'),
+        description: t('teams.dashboard.knowledge_base.desc'),
+        action_label: (@knowledge_base_repo ? t('teams.dashboard.open_kb') : nil),
+        action_href:  (@knowledge_base_repo ? repo_path(team_path, @knowledge_base_repo.path) : nil) %>
+</main>

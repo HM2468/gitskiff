@@ -4,14 +4,11 @@ class TeamMembersController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team
   before_action :authorize_team_member!
+  before_action { @sidebar_tab = 'members' }
 
   def index
-    # Team members list
-    @members = @team.members.active
-                    .includes(:user)
-                    .order(created_at: :desc)
-                    .page(params[:page])
-                    .per(50)
+    @sub = params[:sub].presence || 'all'
+    @members = @team.all_team_members.includes(:user, :team_role).order(updated_at: :desc)
   end
 
   private

@@ -1,0 +1,6 @@
+<% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.repos')}" %>
+<% content_for :sidebar_tab, 'repos' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <%= render 'teams/repo_table', repos: @repos.limit(50) %>
+</main>

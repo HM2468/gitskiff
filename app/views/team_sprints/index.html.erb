@@ -1,0 +1,9 @@
+<% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.sprints')}" %>
+<% content_for :sidebar_tab, 'sprints' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <%= render 'teams/empty_module',
+        icon: :calendar,
+        title: t('teams.dashboard.sprints.title'),
+        description: t('teams.dashboard.sprints.desc') %>
+</main>
