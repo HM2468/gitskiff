@@ -105,7 +105,9 @@ module UiIconsHelper
     error:            'ri-close-circle-line',
     attachment:       'ri-attachment-2',
     more:             'ri-more-2-fill',
-    sub_ticket:       'ri-corner-down-right-line'
+    sub_ticket:       'ri-corner-down-right-line',
+    restore:          'ri-arrow-go-back-line',
+    recycle_bin:      'ri-delete-bin-6-line'
   }.freeze
 
   SVG_ICONS = {

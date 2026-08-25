@@ -41,19 +41,50 @@ class TeamTicketsController < ApplicationController
     end
   end
 
-  # DELETE /:namespace/tickets/:id
-  def destroy
-    resp = Tickets::DestroyService.new(@team, current_user, { id: params[:id] }).call
-    team_path = @team.complete_path.presence || @team.path
+  # DELETE /:namespace/tickets/:id/recycle_bin
+  # Soft delete: moves an active ticket into the team recycle bin.
+  def move_to_recycle_bin
+    resp = Tickets::DestroyService.new(@team, current_user, { id: params[:id], hard: false }).call
+    redirect_with_response(resp, sub: 'all')
+  end
 
-    if resp.success?
-      redirect_to team_dashboard_tickets_path(team_path), notice: resp.message
+  # DELETE /:namespace/tickets/:id
+  # Hard delete: permanently destroys a ticket already in the recycle bin.
+  # Tickets::DestroyService silently falls back to a soft delete if the
+  # ticket isn't already there — this action is only reachable from the
+  # recycle bin UI, so that fallback never triggers in practice.
+  def destroy
+    resp = Tickets::DestroyService.new(@team, current_user, { id: params[:id], hard: true }).call
+    redirect_with_response(resp, sub: 'recycle_bin')
+  end
+
+  # PUT /:namespace/tickets/:id/recover
+  # Restores a ticket out of the recycle bin.
+  def recover
+    result = Tickets::RecycleBinService.new(current_user, @team, { ticket_ids: [ params[:id] ] }).recover_ticket
+
+    if result[:fail_idents].present?
+      redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), alert: result[:message].map { |m| m[:message] }.to_sentence
     else
-      redirect_to team_dashboard_tickets_path(team_path), alert: resp.message
+      redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), notice: t('teams.dashboard.tickets.restored')
     end
+  rescue Tickets::RecycleBinServiceError => e
+    redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), alert: e.message
   end
 
   private
+
+  def redirect_with_response(resp, sub:)
+    if resp.success?
+      redirect_to team_dashboard_tickets_path(team_path, sub: sub), notice: resp.message
+    else
+      redirect_to team_dashboard_tickets_path(team_path, sub: sub), alert: resp.message
+    end
+  end
+
+  def team_path
+    @team.complete_path.presence || @team.path
+  end
 
   # Converts the form's `ticket_field_values[<field_id>]` hash into the
   # [{ field_id:, value: }] array the service layer expects. Field membership

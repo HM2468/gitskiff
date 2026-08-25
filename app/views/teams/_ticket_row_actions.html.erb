@@ -1,8 +1,11 @@
-<%# Per-row action menu for the tickets table: delete / new sub-ticket / copy link.
+<%# Per-row action menu for the tickets table.
+    Active tickets:      New sub-ticket / Copy link / Move to recycle bin
+    Recycle bin tickets: Restore / Delete forever
     locals:
       ticket      - the Ticket record
       ticket_href - path to the ticket's detail page (used for "copy link")
 %>
+<% in_recycle_bin = ticket.in_recycle_bin? %>
 <div class="relative inline-block" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="1:30">
   <button type="button"
           class="inline-flex h-7 w-7 items-center justify-center rounded text-gray-500 hover:bg-gray-100 hover:text-gray-700"
@@ -12,32 +15,54 @@
   </button>
 
   <div data-dropdown-target="menu" class="dropdown-menu hidden w-44 py-1">
-    <button type="button"
-            class="dropdown-item"
-            data-action="ticket-form#openForParent"
-            data-parent-id="<%= ticket.id %>">
-      <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
-      <%= t('teams.dashboard.tickets.new_sub_ticket') %>
-    </button>
+    <% if in_recycle_bin %>
+      <%= button_to recover_team_ticket_path(params[:namespace], ticket.id),
+            method: :put,
+            class: 'dropdown-item w-full text-left bg-transparent border-0 cursor-pointer' do %>
+        <%= remix_icon(:restore, extra_class: 'text-base') %>
+        <%= t('teams.dashboard.tickets.restore') %>
+      <% end %>
 
-    <span data-controller="clipboard" data-clipboard-text-value="<%= "#{request.base_url}#{ticket_href}" %>">
-      <button type="button" class="dropdown-item" data-action="clipboard#copy">
-        <%= remix_icon(:copy, extra_class: 'text-base') %>
-        <%= t('teams.dashboard.tickets.copy_link') %>
+      <div data-controller="modal">
+        <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+          <%= remix_icon(:delete, extra_class: 'text-base') %>
+          <%= t('teams.dashboard.tickets.delete_forever') %>
+        </button>
+        <%= render 'shared/second_confirm',
+              title:          t('teams.dashboard.tickets.delete_forever_title'),
+              message:        t('teams.dashboard.tickets.delete_forever_confirm', title: ticket.title),
+              confirm_url:    team_ticket_path(params[:namespace], ticket.id),
+              confirm_method: :delete,
+              confirm_label:  t('teams.dashboard.tickets.delete_forever') %>
+      </div>
+    <% else %>
+      <button type="button"
+              class="dropdown-item"
+              data-action="ticket-form#openForParent"
+              data-parent-id="<%= ticket.id %>">
+        <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
+        <%= t('teams.dashboard.tickets.new_sub_ticket') %>
       </button>
-    </span>
 
-    <div data-controller="modal">
-      <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
-        <%= remix_icon(:delete, extra_class: 'text-base') %>
-        <%= t('teams.dashboard.tickets.delete') %>
-      </button>
-      <%= render 'shared/second_confirm',
-            title:          t('teams.dashboard.tickets.delete_title'),
-            message:        t('teams.dashboard.tickets.delete_confirm', title: ticket.title),
-            confirm_url:    team_ticket_path(params[:namespace], ticket.id),
-            confirm_method: :delete,
-            confirm_label:  t('common.delete') %>
-    </div>
+      <span data-controller="clipboard" data-clipboard-text-value="<%= "#{request.base_url}#{ticket_href}" %>">
+        <button type="button" class="dropdown-item" data-action="clipboard#copy">
+          <%= remix_icon(:copy, extra_class: 'text-base') %>
+          <%= t('teams.dashboard.tickets.copy_link') %>
+        </button>
+      </span>
+
+      <div data-controller="modal">
+        <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+          <%= remix_icon(:recycle_bin, extra_class: 'text-base') %>
+          <%= t('teams.dashboard.tickets.move_to_trash') %>
+        </button>
+        <%= render 'shared/second_confirm',
+              title:          t('teams.dashboard.tickets.move_to_trash_title'),
+              message:        t('teams.dashboard.tickets.move_to_trash_confirm', title: ticket.title),
+              confirm_url:    team_ticket_recycle_bin_path(params[:namespace], ticket.id),
+              confirm_method: :delete,
+              confirm_label:  t('teams.dashboard.tickets.move_to_trash') %>
+      </div>
+    <% end %>
   </div>
 </div>
