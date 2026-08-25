@@ -140,4 +140,23 @@ module UiIconsHelper
     classes = [ icon_class, extra_class ].reject(&:blank?).join(' ')
     content_tag(:i, '', class: classes, **html_attrs)
   end
+
+  # Inlines an SVG file from app/assets/images so its `fill="currentColor"`
+  # paths pick up the surrounding text color, the way remix_icon/svg_icon do.
+  # An <img> tag can't do this — the browser treats its SVG as an opaque
+  # bitmap, so this reads the file and injects the raw markup instead.
+  def inline_svg_asset(logical_path, size: 16, extra_class: '', **html_attrs)
+    asset = Rails.application.assets.load_path.find(logical_path)
+    raise ArgumentError, "SVG asset not found: #{logical_path}" unless asset
+
+    doc = Nokogiri::XML(asset.content) { |cfg| cfg.noblanks }
+    svg = doc.at_css('svg')
+    classes = [ 'flex-shrink-0', extra_class ].reject(&:blank?).join(' ')
+    svg['class'] = classes
+    svg['height'] = size.to_s
+    svg['width'] = size.to_s
+    svg['aria-hidden'] = 'true'
+    html_attrs.each { |k, v| svg[k.to_s.tr('_', '-')] = v.to_s }
+    svg.to_html.html_safe
+  end
 end
