@@ -2,8 +2,9 @@
 
 class TeamTicketsController < ApplicationController
   before_action :authenticate_user!
-  before_action :find_team
-  before_action :authorize_team_member!
+
+  include TeamScoped
+
   before_action { @sidebar_tab = 'tickets' }
 
   # GET /:namespace/dashboard/tickets
@@ -67,15 +68,5 @@ class TeamTicketsController < ApplicationController
 
       { field_id: field_id.to_i, value: value }
     end
-  end
-
-  def find_team
-    @team = Team.find_by(complete_path: params[:namespace]) || Team.find_by(path: params[:namespace])
-    render_404 unless @team
-  end
-
-  def authorize_team_member!
-    return if @team.member(current_user)&.active? || current_user&.super_admin?
-    render_403
   end
 end
