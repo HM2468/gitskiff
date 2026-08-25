@@ -43,7 +43,7 @@
           <%# Owner dropdown %>
           <div class="w-52 flex-shrink-0">
             <label class="form-label"><%= t('repos.new.owner') %></label>
-            <div class="relative" data-controller="dropdown">
+            <div class="relative" data-controller="dropdown" data-dropdown-direction-value="7:30">
               <button type="button"
                       data-action="click->dropdown#toggle"
                       class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-2 bg-white hover:bg-gray-50 transition-colors text-sm h-[38px] w-full">
@@ -115,7 +115,7 @@
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-red-500">*</span></p>
             <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
           </div>
-          <div class="relative flex-shrink-0" data-controller="dropdown">
+          <div class="relative flex-shrink-0" data-controller="dropdown" data-dropdown-direction-value="4:30">
             <button type="button"
                     data-action="click->dropdown#toggle"
                     class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm"
@@ -165,7 +165,7 @@
             <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.add_gitignore') %></p>
             <p class="text-xs text-gray-400 mt-0.5"><%= t('repos.new.add_gitignore_hint') %></p>
           </div>
-          <div class="relative flex-shrink-0" data-controller="dropdown">
+          <div class="relative flex-shrink-0" data-controller="dropdown" data-dropdown-direction-value="1:30">
             <button type="button"
                     data-action="click->dropdown#toggle"
                     class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-36"
