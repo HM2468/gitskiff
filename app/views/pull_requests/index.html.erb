@@ -80,7 +80,7 @@
       <div class="flex items-center gap-0.5 text-sm text-gray-600">
 
         <%# Author %>
-        <div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
           <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.author') %>
@@ -98,7 +98,7 @@
         </div>
 
         <%# Assignee %>
-        <div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
           <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.assignee') %>
@@ -116,7 +116,7 @@
         </div>
 
         <%# Sort %>
-        <div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
           <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
                   data-action="click->dropdown#toggle">
             <%= t('repos.pull_requests.index.filter.sort') %>

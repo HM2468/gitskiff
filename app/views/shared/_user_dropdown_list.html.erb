@@ -10,7 +10,7 @@
 <% action_prefix = local_assigns.fetch(:action_prefix, 'user-dropdown') %>
 <% avatar_size = local_assigns.fetch(:avatar_size, :sm) %>
 
-<div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+<div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
   <button type="button"
           data-action="click->dropdown#toggle click-><%= action_prefix %>#loadUsers"
           class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-48"

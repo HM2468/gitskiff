@@ -137,7 +137,7 @@
       <div class="ml-auto flex items-center gap-2">
 
         <% if @summary[:can_admin_file] %>
-          <div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
             <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
                     class="flex items-center gap-1 text-sm border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
               <%= t('repos.show.add_file') %>
@@ -157,7 +157,7 @@
         <% end %>
 
         <%# Code clone dropdown %>
-        <div class="relative" data-controller="dropdown" data-dropdown-direction-value="4:30">
+        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
           <button data-action="click->dropdown#toggle" data-dropdown-target="trigger"
                   class="btn btn-md btn-primary rounded-md">
             <%= remix_icon(:code) %>

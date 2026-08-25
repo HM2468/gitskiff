@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Shared dropdown controller used app-wide. Two independent, opt-in options
 // on top of the default (pure-CSS, unchanged) behavior:
 //
-//   data-dropdown-direction-value="<key>"
+//   data-dropdown-dir-value="<key>"
 //     Where the menu opens relative to the trigger button, named after
 //     clock positions around the trigger (trigger = center of the clock):
 //       "12"    above, horizontally centered
@@ -21,7 +21,7 @@ import { Controller } from "@hotwired/stimulus"
 //     Reparents the menu to <body> while open and switches it to
 //     `position: fixed`, so it escapes any ancestor's `overflow:hidden` /
 //     `overflow-x-auto` clipping (e.g. a scrollable table wrapper) and
-//     renders above every other element. Independent of `direction` — can
+//     renders above every other element. Independent of `dir` — can
 //     be used with or without it.
 const DIRECTIONS = {
   "12":    (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.left + t.width / 2 - m.width / 2 }),
@@ -33,14 +33,14 @@ const DIRECTIONS = {
   "9":     (t, m, margin) => ({ top: t.top + t.height / 2 - m.height / 2, left: t.left - m.width - margin }),
   "11:30": (t, m, margin) => ({ top: t.top - m.height - margin,        left: t.left })
 }
-const DEFAULT_DIRECTION = "1:30"
+const DEFAULT_DIR = "1:30"
 
 export default class extends Controller {
   static targets = ["menu"]
   static values  = {
-    hover:     { type: Boolean, default: false },
-    portal:    { type: Boolean, default: false },
-    direction: { type: String,  default: "" }
+    hover:  { type: Boolean, default: false },
+    portal: { type: Boolean, default: false },
+    dir:    { type: String,  default: "" }
   }
 
   connect() {
@@ -112,7 +112,7 @@ export default class extends Controller {
     }
 
     if (this.portalValue) this._openPortal()
-    if (this.portalValue || this.directionValue) this._activateReposition()
+    if (this.portalValue || this.dirValue) this._activateReposition()
   }
 
   hide(event) {
@@ -170,7 +170,7 @@ export default class extends Controller {
     const menu    = this._menuEl.getBoundingClientRect()
     const margin  = 4
 
-    const place = DIRECTIONS[this.directionValue] || DIRECTIONS[DEFAULT_DIRECTION]
+    const place = DIRECTIONS[this.dirValue] || DIRECTIONS[DEFAULT_DIR]
     let { top, left } = place(trigger, menu, margin)
 
     // Safety clamp: keep the menu fully on-screen regardless of direction.
