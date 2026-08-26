@@ -90,7 +90,7 @@
                   class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                   data-action="click->dropdown#toggle">
             <span class="inline-flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
+              <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
               <span data-ticket-priority-target="label"><%= current_priority&.display_name || t('tickets.form.unselected') %></span>
             </span>
             <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
@@ -102,7 +102,7 @@
                       data-action="ticket-priority#select"
                       data-priority-level="<%= priority.level %>"
                       data-color="<%= priority.color %>">
-                <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
+                <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
                 <%= priority.display_name %>
               </button>
             <% end %>
@@ -116,7 +116,7 @@
                     class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                     data-action="click->dropdown#toggle">
               <span class="inline-flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
+                <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
                 <span data-ticket-state-target="label"><%= @ticket.ticket_state&.display_title %></span>
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
@@ -128,7 +128,7 @@
                         data-action="ticket-state#select"
                         data-state-id="<%= state.id %>"
                         data-color="<%= state.color %>">
-                  <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
+                  <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
                   <%= state.display_title %>
                 </button>
               <% end %>
