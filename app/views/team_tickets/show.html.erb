@@ -191,10 +191,15 @@
                 <button type="button"
                         class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                         data-action="click->dropdown#toggle">
-                  <span class="inline-flex items-center gap-2 truncate" data-ticket-members-target="collaboratorLabel"
+                  <span class="inline-flex items-center gap-1.5" data-ticket-members-target="collaboratorLabel"
                         data-placeholder="<%= t('tickets.form.unselected') %>">
                     <% if @ticket.collaborators.any? %>
-                      <%= @ticket.collaborators.map { |u| u.name.presence || u.username }.join(', ') %>
+                      <% @ticket.collaborators.each do |user| %>
+                        <span class="tooltip-wrap inline-flex">
+                          <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
+                          <span class="tooltip-tip tooltip-tip--below"><%= user.name.presence || user.username %></span>
+                        </span>
+                      <% end %>
                     <% else %>
                       <span class="text-gray-400"><%= t('tickets.form.unselected') %></span>
                     <% end %>
@@ -215,7 +220,14 @@
                 </div>
               </div>
             <% elsif @ticket.collaborators.any? %>
-              <p class="text-sm text-gray-900"><%= @ticket.collaborators.map { |u| u.name.presence || u.username }.join(', ') %></p>
+              <div class="flex items-center gap-1.5">
+                <% @ticket.collaborators.each do |user| %>
+                  <span class="tooltip-wrap inline-flex">
+                    <%= render 'shared/avatar', subject: user, size: :xs %>
+                    <span class="tooltip-tip tooltip-tip--below"><%= user.name.presence || user.username %></span>
+                  </span>
+                <% end %>
+              </div>
             <% else %>
               <span class="text-sm text-gray-400">—</span>
             <% end %>

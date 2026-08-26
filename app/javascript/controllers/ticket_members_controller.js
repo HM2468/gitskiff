@@ -55,14 +55,33 @@ export default class extends Controller {
       return
     }
 
-    const labels = selected.map((el) => el.dataset.userLabel)
-    this.collaboratorLabelTarget.textContent = labels.length
-      ? labels.join(", ")
-      : this.collaboratorLabelTarget.dataset.placeholder || ""
-
+    this._renderCollaboratorLabel(selected)
     this._setAssigneeOptionHidden(item.dataset.userId, item.classList.contains("selected"))
 
     showFlash("notice", data.message)
+  }
+
+  // Renders each selected collaborator as an avatar with a hover tooltip
+  // (name), mirroring the server-rendered markup in team_tickets/show —
+  // reuses the avatar already drawn inside the dropdown item instead of
+  // re-fetching it.
+  _renderCollaboratorLabel(selectedItems) {
+    if (!selectedItems.length) {
+      this.collaboratorLabelTarget.textContent = this.collaboratorLabelTarget.dataset.placeholder || ""
+      return
+    }
+
+    this.collaboratorLabelTarget.innerHTML = selectedItems.map((el) => {
+      const avatar = el.querySelector("img.rounded-full, div.rounded-full")?.outerHTML || ""
+      const label  = this._esc(el.dataset.userLabel)
+      return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
+    }).join("")
+  }
+
+  _esc(value) {
+    const div = document.createElement("div")
+    div.textContent = value == null ? "" : String(value)
+    return div.innerHTML
   }
 
   _selectedAssigneeId() {
