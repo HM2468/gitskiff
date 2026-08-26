@@ -18,7 +18,7 @@
       <%= render 'layouts/flash' %>
     </div>
     <% if current_namespace_kind.present? %>
-      <div class="flex min-h-[calc(100vh-56px)] border-t border-gray-100">
+      <div class="flex h-[calc(100vh-56px)] overflow-hidden border-t border-gray-100">
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
