@@ -9,21 +9,21 @@
       data-controller="ticket-edit"
       data-ticket-edit-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>"
       <% end %>>
-  <%# Breadcrumb %>
-  <nav class="flex items-center gap-1.5 text-sm text-gray-500 mb-4 flex-wrap">
-    <%= link_to t('shared.namespace_sidebar.team.tickets'), team_dashboard_tickets_path(team_path), class: 'hover:text-blue-600' %>
-    <% breadcrumb_tickets.each do |node| %>
-      <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
-      <% if node == @ticket %>
-        <span class="font-mono text-gray-700">#<%= node.ident %></span>
-      <% else %>
-        <%= link_to "##{node.ident}", team_ticket_show_path(team_path, node.id), class: 'font-mono hover:text-blue-600' %>
+  <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+    <%# Breadcrumb %>
+    <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap">
+      <%= link_to t('shared.namespace_sidebar.team.tickets'), team_dashboard_tickets_path(team_path), class: 'hover:text-blue-600' %>
+      <% breadcrumb_tickets.each do |node| %>
+        <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
+        <% if node == @ticket %>
+          <span class="font-mono text-gray-700">#<%= node.ident %></span>
+        <% else %>
+          <%= link_to "##{node.ident}", team_ticket_show_path(team_path, node.id), class: 'font-mono hover:text-blue-600' %>
+        <% end %>
       <% end %>
-    <% end %>
-  </nav>
+    </nav>
 
-  <% if @can_edit %>
-    <div class="flex items-center justify-end gap-2 mb-4">
+    <% if @can_edit %>
       <div data-ticket-edit-target="viewControls">
         <button type="button" class="<%= ui_button_class(:secondary, size: :sm) %>" data-action="ticket-edit#edit">
           <%= remix_icon(:edit, extra_class: 'text-sm') %>
@@ -39,8 +39,8 @@
           <%= t('common.save') %>
         </button>
       </div>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
 
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
     <%# ===== LEFT: title / description / activity ===== %>
