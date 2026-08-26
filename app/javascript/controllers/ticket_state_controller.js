@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 // Inline ticket state switcher on the ticket show page. Sits alongside the
 // shared `dropdown` controller (button + .dropdown-menu); picking an item
@@ -29,7 +30,12 @@ export default class extends Controller {
       body
     })
 
-    if (!resp.ok) return
+    const data = await resp.json().catch(() => ({}))
+
+    if (!resp.ok) {
+      showFlash("alert", data.error || "Failed to update ticket state.")
+      return
+    }
 
     this.dotTarget.style.backgroundColor = color
     this.labelTarget.textContent = text
@@ -37,5 +43,7 @@ export default class extends Controller {
     menu?.querySelectorAll(".dropdown-item").forEach((el) => {
       el.classList.toggle("selected", el === item)
     })
+
+    showFlash("notice", data.message)
   }
 }

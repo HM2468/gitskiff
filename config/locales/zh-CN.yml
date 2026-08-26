@@ -1532,6 +1532,15 @@ zh-CN:
       type: 工单类型
       unassigned: 未分配
       unselected: 未选择
+      updated: 工单已更新。
+      updated_assignee: 负责人已更新。
+      updated_collaborators: 协作者已更新。
+      updated_description: 描述已更新。
+      updated_field: "%{field} 已更新。"
+      updated_fields: 详情已更新。
+      updated_priority: 优先级已更新。
+      updated_state: 状态已更新。
+      updated_title: 标题已更新。
   time:
     formats:
       short: "%-m月%-d日 %H:%M"

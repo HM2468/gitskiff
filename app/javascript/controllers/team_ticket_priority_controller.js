@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 export default class extends Controller {
   static targets = ["deleteButton", "dialog", "form", "methodField", "modalTitle", "presetCard", "presetForm", "presetNameInput", "rows", "row", "rowNumber", "submitLabel", "template"]
@@ -147,13 +148,13 @@ export default class extends Controller {
 
       if (!response.ok) throw new Error(payload.error || response.statusText)
 
-      this.showFlash("notice", payload.message)
+      showFlash("notice", payload.message)
     } catch (error) {
       if (previousInput) {
         previousInput.checked = true
         this.markPresetSelected(previousInput)
       }
-      this.showFlash("alert", error.message)
+      showFlash("alert", error.message)
       console.error(error)
     } finally {
       this.savingPreset = false
@@ -162,54 +163,6 @@ export default class extends Controller {
 
   csrfToken() {
     return document.querySelector("meta[name='csrf-token']")?.content || ""
-  }
-
-  showFlash(type, message) {
-    if (!message) return
-
-    const container = this.flashContainer()
-    const flash = document.createElement("div")
-    flash.id = `flash-${type}-${Date.now()}`
-    flash.className = this.flashClass(type)
-    flash.dataset.controller = "flash"
-    flash.dataset.flashDurationValue = "3000"
-
-    const text = document.createElement("span")
-    text.className = "flex-1"
-    text.textContent = message
-
-    const button = document.createElement("button")
-    button.type = "button"
-    button.className = "ml-3 text-current opacity-50 hover:opacity-100 leading-none"
-    button.dataset.action = "flash#dismiss"
-    button.textContent = "×"
-
-    flash.append(text, button)
-    container.appendChild(flash)
-  }
-
-  flashContainer() {
-    let container = document.querySelector("[data-flash-container]")
-
-    if (!container) {
-      container = document.createElement("div")
-      container.dataset.flashContainer = ""
-      container.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none"
-      document.body.appendChild(container)
-    }
-
-    return container
-  }
-
-  flashClass(type) {
-    const base = "pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm"
-    const variants = {
-      notice: "bg-green-50 text-green-800 border border-green-200",
-      alert: "bg-red-50 text-red-800 border border-red-200",
-      info: "bg-blue-50 text-blue-800 border border-blue-200",
-    }
-
-    return `${base} ${variants[type] || variants.info}`
   }
 
   prepareForm({ action, method, presetName, rows, title, submitLabel }) {

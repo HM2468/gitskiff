@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 // Inline assignee / collaborator pickers on the ticket show page. Each
 // picker sits alongside its own `dropdown` controller instance (button +
@@ -20,13 +21,15 @@ export default class extends Controller {
     body.append("ticket[assignee_id]", userId)
     body.append("_method", "put")
 
-    const resp = await this._put(this.assigneeUrlValue, body)
-    if (!resp) return
+    const data = await this._put(this.assigneeUrlValue, body)
+    if (!data) return
 
     menu?.querySelectorAll(".dropdown-item").forEach((el) => {
       el.classList.toggle("selected", el === item)
     })
     this.assigneeLabelTarget.innerHTML = item.innerHTML
+
+    showFlash("notice", data.message)
   }
 
   async toggleCollaborator(event) {
@@ -40,8 +43,8 @@ export default class extends Controller {
     selected.forEach((el) => body.append("ticket[collaborator_ids][]", el.dataset.userId))
     body.append("_method", "put")
 
-    const resp = await this._put(this.collaboratorsUrlValue, body)
-    if (!resp) {
+    const data = await this._put(this.collaboratorsUrlValue, body)
+    if (!data) {
       item.classList.toggle("selected")
       return
     }
@@ -50,6 +53,8 @@ export default class extends Controller {
     this.collaboratorLabelTarget.textContent = labels.length
       ? labels.join(", ")
       : this.collaboratorLabelTarget.dataset.placeholder || ""
+
+    showFlash("notice", data.message)
   }
 
   async _put(url, body) {
@@ -61,6 +66,13 @@ export default class extends Controller {
       },
       body
     })
-    return resp.ok ? resp : null
+    const data = await resp.json().catch(() => ({}))
+
+    if (!resp.ok) {
+      showFlash("alert", data.error || "Failed to update ticket.")
+      return null
+    }
+
+    return data
   }
 }

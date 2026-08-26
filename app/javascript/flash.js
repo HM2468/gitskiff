@@ -1,0 +1,52 @@
+// Shared client-side flash helper — renders into the same
+// [data-flash-container] the server-rendered flashes use (see
+// app/views/layouts/_flash.html.erb), so JS-driven and Turbo-rendered
+// flashes look and behave identically (auto-dismiss via the `flash`
+// Stimulus controller).
+export function showFlash(type, message) {
+  if (!message) return
+
+  const container = flashContainer()
+  const flash = document.createElement("div")
+  flash.id = `flash-${type}-${Date.now()}`
+  flash.className = flashClass(type)
+  flash.dataset.controller = "flash"
+  flash.dataset.flashDurationValue = "3000"
+
+  const text = document.createElement("span")
+  text.className = "flex-1"
+  text.textContent = message
+
+  const button = document.createElement("button")
+  button.type = "button"
+  button.className = "ml-3 text-current opacity-50 hover:opacity-100 leading-none"
+  button.dataset.action = "flash#dismiss"
+  button.textContent = "×"
+
+  flash.append(text, button)
+  container.appendChild(flash)
+}
+
+function flashContainer() {
+  let container = document.querySelector("[data-flash-container]")
+
+  if (!container) {
+    container = document.createElement("div")
+    container.dataset.flashContainer = ""
+    container.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none"
+    document.body.appendChild(container)
+  }
+
+  return container
+}
+
+function flashClass(type) {
+  const base = "pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm"
+  const variants = {
+    notice: "bg-green-50 text-green-800 border border-green-200",
+    alert: "bg-red-50 text-red-800 border border-red-200",
+    info: "bg-blue-50 text-blue-800 border border-blue-200",
+  }
+
+  return `${base} ${variants[type] || variants.info}`
+}

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 // In-place editor for a single custom field on the ticket show page (the
 // "Details" panel). Wraps whatever input the field renders as
@@ -23,7 +24,7 @@ export default class extends Controller {
     }
     body.append("_method", "put")
 
-    await fetch(this.urlValue, {
+    const resp = await fetch(this.urlValue, {
       method: "POST",
       headers: {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
@@ -31,5 +32,13 @@ export default class extends Controller {
       },
       body
     })
+    const data = await resp.json().catch(() => ({}))
+
+    if (!resp.ok) {
+      showFlash("alert", data.error || "Failed to update ticket field.")
+      return
+    }
+
+    showFlash("notice", data.message)
   }
 }

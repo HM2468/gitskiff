@@ -1600,6 +1600,15 @@ en:
       type: Ticket type
       unassigned: Unassigned
       unselected: Not selected
+      updated: Ticket updated.
+      updated_assignee: Assignee updated.
+      updated_collaborators: Collaborators updated.
+      updated_description: Description updated.
+      updated_field: "%{field} updated."
+      updated_fields: Details updated.
+      updated_priority: Priority updated.
+      updated_state: State updated.
+      updated_title: Title updated.
   time:
     formats:
       short: "%b %-d, %H:%M"

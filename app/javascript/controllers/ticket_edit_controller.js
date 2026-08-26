@@ -1,4 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
+
+const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
 // Click-to-edit title/description on the ticket show page. Clicking the
 // view block swaps in its editable counterpart; clicking outside the field
@@ -12,6 +15,12 @@ export default class extends Controller {
 
   connect() {
     this._outsideClick = this._outsideClick.bind(this)
+
+    const pending = sessionStorage.getItem(PENDING_FLASH_KEY)
+    if (pending) {
+      sessionStorage.removeItem(PENDING_FLASH_KEY)
+      showFlash("notice", pending)
+    }
   }
 
   disconnect() {
@@ -93,10 +102,20 @@ export default class extends Controller {
         },
         body
       })
+      const data = await resp.json().catch(() => ({}))
 
-      if (resp.ok) window.location.reload()
+      if (!resp.ok) {
+        showFlash("alert", data.error || "Failed to update ticket.")
+        return
+      }
+
+      // The page reloads to pick up server-side rendering (markdown), which
+      // clears any flash inserted now — stash the message and show it once
+      // the fresh page has loaded instead.
+      if (data.message) sessionStorage.setItem(PENDING_FLASH_KEY, data.message)
+      window.location.reload()
     } catch {
-      // network error — leave the page as-is, nothing else to recover here
+      showFlash("alert", "Failed to update ticket.")
     }
   }
 }
