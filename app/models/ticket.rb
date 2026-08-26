@@ -374,9 +374,9 @@ class Ticket < ActiveRecord::Base
   end
 
   def can_assignee_users
-    return assignable_users + repo.can_assignee_users if repo_id.to_i > 0
+    return (assignable_users + repo.can_assignee_users).uniq if repo_id.to_i > 0
 
-    assignable_users + (team.present? ? team.users : [])
+    (assignable_users + (team.present? ? team.users : [])).uniq
   end
 
   def participant_ids

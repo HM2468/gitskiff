@@ -1,33 +1,39 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Inline assignee / collaborator pickers on the ticket show page. Each
-// picker sits alongside its own `dropdown` controller instance (button +
-// .dropdown-menu) — mirrors ticket_state_controller's inline-PUT pattern.
-// Assignee is single-select (one PUT per pick); collaborators is
-// multi-select (each toggle PUTs the full resulting id set).
+// Inline assignee / collaborator pickers on the ticket show page. Both
+// pickers live under one controller instance so picking either one can
+// keep the other's option list in sync — the same person can't be both,
+// so choosing someone as assignee hides them from the collaborators menu
+// (and vice versa) without a page reload. Assignee is single-select (one
+// PUT per pick); collaborators is multi-select (each toggle PUTs the full
+// resulting id set).
 export default class extends Controller {
-  static targets = ["assigneeLabel", "collaboratorLabel"]
+  static targets = ["assigneeLabel", "assigneeMenu", "collaboratorLabel", "collaboratorMenu"]
   static values  = { assigneeUrl: String, collaboratorsUrl: String }
 
   async selectAssignee(event) {
-    const item   = event.currentTarget
-    const userId = item.dataset.userId
+    const item      = event.currentTarget
+    const newUserId = item.dataset.userId
+    const oldUserId = this._selectedAssigneeId()
 
     const menu = item.closest(".dropdown-menu")
     menu?.classList.add("hidden")
 
     const body = new FormData()
-    body.append("ticket[assignee_id]", userId)
+    body.append("ticket[assignee_id]", newUserId)
     body.append("_method", "put")
 
     const data = await this._put(this.assigneeUrlValue, body)
     if (!data) return
 
-    menu?.querySelectorAll(".dropdown-item").forEach((el) => {
+    this.assigneeMenuTarget.querySelectorAll(".dropdown-item").forEach((el) => {
       el.classList.toggle("selected", el === item)
     })
     this.assigneeLabelTarget.innerHTML = item.innerHTML
+
+    this._setCollaboratorOptionHidden(newUserId, true)
+    if (oldUserId) this._setCollaboratorOptionHidden(oldUserId, false)
 
     showFlash("notice", data.message)
   }
@@ -54,7 +60,27 @@ export default class extends Controller {
       ? labels.join(", ")
       : this.collaboratorLabelTarget.dataset.placeholder || ""
 
+    this._setAssigneeOptionHidden(item.dataset.userId, item.classList.contains("selected"))
+
     showFlash("notice", data.message)
+  }
+
+  _selectedAssigneeId() {
+    return this.assigneeMenuTarget.querySelector(".dropdown-item.selected")?.dataset.userId || ""
+  }
+
+  _setCollaboratorOptionHidden(userId, hidden) {
+    if (!userId) return
+    this.collaboratorMenuTarget
+      .querySelector(`.dropdown-item[data-user-id="${userId}"]`)
+      ?.classList.toggle("hidden", hidden)
+  }
+
+  _setAssigneeOptionHidden(userId, hidden) {
+    if (!userId) return
+    this.assigneeMenuTarget
+      .querySelector(`.dropdown-item[data-user-id="${userId}"]`)
+      ?.classList.toggle("hidden", hidden)
   }
 
   async _put(url, body) {
