@@ -184,6 +184,18 @@
     border-color: #ef4444;
     box-shadow: 0 0 0 3px #fee2e2;
   }
+
+  /*  Borderless variant — light gray fill instead of a border; used for
+      inline click-to-activate fields (ticket show page sidebar). */
+  .form-input-borderless {
+    border: 1px solid transparent;
+    background-color: #f3f4f6;
+  }
+  .form-input-borderless:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+    background-color: #fff;
+  }
   .form-textarea {
     @apply w-full rounded-md bg-white px-3 py-2
            text-sm text-gray-900 placeholder-gray-400 resize-none

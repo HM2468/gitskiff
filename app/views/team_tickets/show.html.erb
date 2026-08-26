@@ -87,7 +87,7 @@
         <% current_priority = ticket_priorities.find { |p| p.level == @ticket.priority_id } %>
         <div class="relative" data-controller="dropdown ticket-priority" data-ticket-priority-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
           <button type="button"
-                  class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                  class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                   data-action="click->dropdown#toggle">
             <span class="inline-flex items-center gap-2">
               <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
@@ -113,7 +113,7 @@
           <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
           <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
             <button type="button"
-                    class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                    class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                     data-action="click->dropdown#toggle">
               <span class="inline-flex items-center gap-2">
                 <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
@@ -143,7 +143,7 @@
                  data-controller="dropdown ticket-members"
                  data-ticket-members-assignee-url-value="<%= team_ticket_update_assignee_path(team_path, @ticket.id) %>">
               <button type="button"
-                      class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                      class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                       data-action="click->dropdown#toggle">
                 <span class="inline-flex items-center gap-2" data-ticket-members-target="assigneeLabel">
                   <% if @ticket.assignee.present? %>
@@ -190,7 +190,7 @@
                  data-controller="dropdown ticket-members"
                  data-ticket-members-collaborators-url-value="<%= team_ticket_update_collaborators_path(team_path, @ticket.id) %>">
               <button type="button"
-                      class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                      class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
                       data-action="click->dropdown#toggle">
                 <span class="inline-flex items-center gap-2 truncate" data-ticket-members-target="collaboratorLabel"
                       data-placeholder="<%= t('tickets.form.unselected') %>">
