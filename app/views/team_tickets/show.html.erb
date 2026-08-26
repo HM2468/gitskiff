@@ -9,27 +9,6 @@
       data-controller="ticket-edit"
       data-ticket-edit-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>"
       <% end %>>
-  <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
-    <%# Breadcrumb %>
-    <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap">
-      <% fs = @ticket.ticket_type %>
-      <%= link_to team_dashboard_tickets_path(team_path), class: 'inline-flex items-center gap-1.5 hover:text-blue-600' do %>
-        <span style="color: <%= fs&.color || '#8C92A4' %>">
-          <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
-        </span>
-        <span><%= fs&.display_name %></span>
-      <% end %>
-      <% breadcrumb_tickets.each do |node| %>
-        <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
-        <% if node == @ticket %>
-          <span class="font-mono text-gray-700">#<%= node.ident %></span>
-        <% else %>
-          <%= link_to "##{node.ident}", team_ticket_show_path(team_path, node.id), class: 'font-mono hover:text-blue-600' %>
-        <% end %>
-      <% end %>
-    </nav>
-  </div>
-
   <div class="flex flex-col lg:flex-row gap-6">
     <%# ===== LEFT: title / description / activity ===== %>
     <section class="flex-1 min-w-0 space-y-6">
@@ -85,6 +64,24 @@
     <%# ===== RIGHT: state switcher + custom fields ===== %>
     <aside class="w-full lg:w-80 lg:flex-shrink-0 space-y-6">
       <div class="border border-gray-200 rounded-lg bg-white p-5">
+        <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap mb-4">
+          <% fs = @ticket.ticket_type %>
+          <%= link_to team_dashboard_tickets_path(team_path), class: 'inline-flex items-center gap-1.5 hover:text-blue-600' do %>
+            <span style="color: <%= fs&.color || '#8C92A4' %>">
+              <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
+            </span>
+            <span><%= fs&.display_name %></span>
+          <% end %>
+          <% breadcrumb_tickets.each do |node| %>
+            <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
+            <% if node == @ticket %>
+              <span class="font-mono text-gray-700">#<%= node.ident %></span>
+            <% else %>
+              <%= link_to "##{node.ident}", team_ticket_show_path(team_path, node.id), class: 'font-mono hover:text-blue-600' %>
+            <% end %>
+          <% end %>
+        </nav>
+
         <label class="form-label"><%= t('tickets.form.priority') %></label>
         <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
         <% current_priority = ticket_priorities.find { |p| p.level == @ticket.priority_id } %>
