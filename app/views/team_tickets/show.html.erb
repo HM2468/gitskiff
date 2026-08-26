@@ -12,7 +12,13 @@
   <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
     <%# Breadcrumb %>
     <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap">
-      <%= link_to t('shared.namespace_sidebar.team.tickets'), team_dashboard_tickets_path(team_path), class: 'hover:text-blue-600' %>
+      <% fs = @ticket.ticket_type %>
+      <%= link_to team_dashboard_tickets_path(team_path), class: 'inline-flex items-center gap-1.5 hover:text-blue-600' do %>
+        <span style="color: <%= fs&.color || '#8C92A4' %>">
+          <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
+        </span>
+        <span><%= fs&.display_name %></span>
+      <% end %>
       <% breadcrumb_tickets.each do |node| %>
         <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>
         <% if node == @ticket %>
@@ -46,15 +52,6 @@
     <%# ===== LEFT: title / description / activity ===== %>
     <section class="xl:col-span-8 min-w-0 space-y-6">
       <div class="border border-gray-200 rounded-lg bg-white p-5">
-        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
-          <% fs = @ticket.ticket_type %>
-          <span style="color: <%= fs&.color || '#8C92A4' %>">
-            <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
-          </span>
-          <span><%= fs&.display_name %></span>
-          <span class="font-mono">#<%= @ticket.ident %></span>
-        </div>
-
         <div data-ticket-edit-target="titleView">
           <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
         </div>

@@ -8,7 +8,7 @@ export default class extends Controller {
     "dialog", "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn", "parentId"
+    "error", "submitBtn", "parentId", "datePickerTemplate"
   ]
   static values = { url: String, metaUrl: String }
 
@@ -159,15 +159,7 @@ export default class extends Controller {
           <input type="number" step="0.1" min="0" name="${name}" class="form-input" placeholder="${this.esc(field.placeholder || "")}"></div>`
       case "date":
       case "datetime":
-        return `<div>${label}
-          <div data-controller="datepicker" data-datepicker-mode-value="single"
-               data-datepicker-alt-format-value="Y-m-d"
-               data-datepicker-alt-input-class-value="form-input cursor-pointer"
-               data-datepicker-max-date-value="2099-12-31"
-               data-datepicker-append-to-closest-dialog-value="true">
-            <input type="text" name="${name}" data-datepicker-target="input"
-                   class="form-input" placeholder="YYYY-MM-DD">
-          </div></div>`
+        return `<div>${label}${this.datePickerMarkup(name)}</div>`
       case "boolean":
         return `<div>${label}
           <label class="flex h-10 items-center gap-2 text-sm text-gray-700">
@@ -184,6 +176,13 @@ export default class extends Controller {
         return `<div>${label}
           <input type="text" name="${name}" class="form-input" placeholder="${this.esc(field.placeholder || "")}"></div>`
     }
+  }
+
+  // Clones the shared date picker partial (rendered once into a <template>
+  // by the server) so dynamic date/datetime fields use the exact same markup
+  // as every other date picker in the app.
+  datePickerMarkup(name) {
+    return this.datePickerTemplateTarget.innerHTML.replaceAll("__FIELD_NAME__", this.esc(name))
   }
 
   userOptions() {
