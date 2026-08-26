@@ -28,7 +28,7 @@
       { sub: 'created',     label: t('teams.mid_bar.tickets.created'),     path: team_dashboard_tickets_path(team_path, sub: 'created') },
       { sub: 'recycle_bin', label: t('teams.mid_bar.tickets.recycle_bin'), path: team_dashboard_tickets_path(team_path, sub: 'recycle_bin') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub,
           section_label: t('shared.namespace_sidebar.team.tickets') %>
 
   <% elsif active_scope == 'knowledge_base' %>
