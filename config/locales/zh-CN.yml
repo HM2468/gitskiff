@@ -1525,6 +1525,7 @@ zh-CN:
       edit_title: 编辑工单
       loading: 加载中…
       new_title: 新建工单
+      priority: 优先级
       save: 保存
       title: 标题
       title_placeholder: 简要描述这个工单

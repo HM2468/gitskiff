@@ -39,11 +39,11 @@ class TeamTicketsController < ApplicationController
   end
 
   # PUT /:namespace/tickets/:id
-  # Used by the show page's inline state switcher and inline edit form.
+  # Used by the show page's inline state/priority switchers and inline edit form.
   def update
     resp = Tickets::UpdateService.new(@team, current_user, {
       id: params[:id],
-      ticket: params[:ticket]&.permit(:title, :description, :state_id) || {},
+      ticket: params[:ticket]&.permit(:title, :description, :state_id, :priority_id) || {},
       ticket_field_values: field_value_params
     }).call
 

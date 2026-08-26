@@ -85,28 +85,57 @@
     <%# ===== RIGHT: state switcher + custom fields ===== %>
     <aside class="w-full lg:w-80 lg:flex-shrink-0 space-y-6">
       <div class="border border-gray-200 rounded-lg bg-white p-5">
-        <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
-        <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
+        <label class="form-label"><%= t('tickets.form.priority') %></label>
+        <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
+        <% current_priority = ticket_priorities.find { |p| p.level == @ticket.priority_id } %>
+        <div class="relative" data-controller="dropdown ticket-priority" data-ticket-priority-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
           <button type="button"
                   class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
                   data-action="click->dropdown#toggle">
             <span class="inline-flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
-              <span data-ticket-state-target="label"><%= @ticket.ticket_state&.display_title %></span>
+              <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
+              <span data-ticket-priority-target="label"><%= current_priority&.display_name || t('tickets.form.unselected') %></span>
             </span>
             <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
           </button>
           <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
-            <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
+            <% ticket_priorities.each do |priority| %>
               <button type="button"
-                      class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
-                      data-action="ticket-state#select"
-                      data-state-id="<%= state.id %>"
-                      data-color="<%= state.color %>">
-                <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
-                <%= state.display_title %>
+                      class="dropdown-item w-full text-left <%= 'selected' if priority.level == @ticket.priority_id %>"
+                      data-action="ticket-priority#select"
+                      data-priority-level="<%= priority.level %>"
+                      data-color="<%= priority.color %>">
+                <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
+                <%= priority.display_name %>
               </button>
             <% end %>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="form-label"><%= t('teams.dashboard.tickets.state') %></label>
+          <div class="relative" data-controller="dropdown ticket-state" data-ticket-state-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
+            <button type="button"
+                    class="w-full flex items-center justify-between gap-2 form-input cursor-pointer"
+                    data-action="click->dropdown#toggle">
+              <span class="inline-flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full flex-shrink-0" data-ticket-state-target="dot" style="background-color: <%= @ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
+                <span data-ticket-state-target="label"><%= @ticket.ticket_state&.display_title %></span>
+              </span>
+              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
+            </button>
+            <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
+              <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
+                <button type="button"
+                        class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
+                        data-action="ticket-state#select"
+                        data-state-id="<%= state.id %>"
+                        data-color="<%= state.color %>">
+                  <span class="h-2 w-2 rounded-full flex-shrink-0" style="background-color: <%= state.color %>"></span>
+                  <%= state.display_title %>
+                </button>
+              <% end %>
+            </div>
           </div>
         </div>
 

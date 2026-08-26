@@ -1593,6 +1593,7 @@ en:
       edit_title: Edit ticket
       loading: Loading…
       new_title: New ticket
+      priority: Priority
       save: Save
       title: Title
       title_placeholder: Briefly describe this ticket
