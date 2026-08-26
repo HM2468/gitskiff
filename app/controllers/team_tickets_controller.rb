@@ -25,7 +25,7 @@ class TeamTicketsController < ApplicationController
 
   # GET /:namespace/tickets/:id
   def show
-    @ticket = @team.tickets.includes(:author, :assignee, :ticket_state, :ticket_field_values,
+    @ticket = @team.tickets.includes(:author, :assignee, :collaborators, :ticket_state, :ticket_field_values,
                                       ticket_type: :ticket_fields).find_by(id: params[:id])
     return render_404 if @ticket.blank?
     return render_403 unless can?(current_user, :read_ticket, @ticket)
@@ -34,7 +34,8 @@ class TeamTicketsController < ApplicationController
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)
-    @assignable_users = @ticket.can_assignee_users if @can_edit && @custom_fields.any?(&:member_field?)
+    @can_edit_members = can?(current_user, :modify_ticket, @ticket)
+    @assignable_users = @ticket.can_assignee_users if @can_edit_members
   end
 
   # PUT /:namespace/tickets/:id
@@ -57,6 +58,28 @@ class TeamTicketsController < ApplicationController
       end
       format.html { redirect_with_response(resp, sub: 'all') }
     end
+  end
+
+  # PUT /:namespace/tickets/:id/assignee
+  # Sets (or clears, with a blank assignee_id) the ticket's single assignee.
+  def update_assignee
+    resp = Tickets::UpdateService.new(@team, current_user, {
+      id: params[:id],
+      ticket: { assignee_id: params.dig(:ticket, :assignee_id).presence || 0 }
+    }).call
+
+    render_membership_response(resp)
+  end
+
+  # PUT /:namespace/tickets/:id/collaborators
+  # Replaces the ticket's full collaborator set.
+  def update_collaborators
+    resp = Tickets::UpdateService.new(@team, current_user, {
+      id: params[:id],
+      ticket: { collaborator_ids: Array(params.dig(:ticket, :collaborator_ids)) }
+    }).call
+
+    render_membership_response(resp)
   end
 
   # POST /:namespace/tickets
@@ -109,6 +132,22 @@ class TeamTicketsController < ApplicationController
   end
 
   private
+
+  def render_membership_response(resp)
+    if resp.success?
+      ticket = resp.payload[:ticket]
+      render json: {
+        message: resp.message,
+        ticket: {
+          id: ticket.id,
+          assignee_id: ticket.assignee_id,
+          collaborator_ids: ticket.ticket_collaborators.pluck(:user_id)
+        }
+      }
+    else
+      render json: { error: resp.message }, status: resp.http_status || 422
+    end
+  end
 
   def redirect_with_response(resp, sub:)
     if resp.success?
