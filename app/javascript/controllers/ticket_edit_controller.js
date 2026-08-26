@@ -2,15 +2,15 @@ import { Controller } from "@hotwired/stimulus"
 
 // Switches the ticket show page directly into an inline edit form (no
 // dialog) — mirrors ticket_state_controller's inline-fetch pattern. "Edit"
-// swaps the read-only title/description/custom-field blocks for their
-// editable counterparts in place; "Save" PUTs the form and reloads to pick
-// up any server-side rendering (markdown, field display values); "Cancel"
-// swaps back without saving.
+// swaps the read-only title/description blocks for their editable
+// counterparts in place; "Save" PUTs the form and reloads to pick up any
+// server-side rendering (markdown); "Cancel" swaps back without saving.
+// Custom fields save independently via ticket_field_controller and are not
+// part of this toggle.
 export default class extends Controller {
   static targets = [
     "viewControls", "editControls", "error", "saveBtn",
-    "titleView", "titleEdit", "descriptionView", "descriptionEdit",
-    "fieldView", "fieldEdit"
+    "titleView", "titleEdit", "descriptionView", "descriptionEdit"
   ]
   static values = { url: String }
 
@@ -31,17 +31,6 @@ export default class extends Controller {
     const body = new FormData()
     body.append("ticket[title]", this.titleEditTarget.querySelector("input").value)
     body.append("ticket[description]", this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value)
-    this.fieldEditTargets.forEach((el) => {
-      el.querySelectorAll("input, select, textarea").forEach((field) => {
-        if (field.type === "checkbox") {
-          if (field.checked) body.append(field.name, field.value)
-        } else if (field.multiple) {
-          Array.from(field.selectedOptions).forEach((opt) => body.append(field.name, opt.value))
-        } else {
-          body.append(field.name, field.value)
-        }
-      })
-    })
     body.append("_method", "put")
 
     try {
@@ -76,9 +65,6 @@ export default class extends Controller {
     this.titleEditTarget.classList.toggle("hidden", !editing)
     this.descriptionViewTarget.classList.toggle("hidden", editing)
     this.descriptionEditTarget.classList.toggle("hidden", !editing)
-
-    this.fieldViewTargets.forEach((el) => el.classList.toggle("hidden", editing))
-    this.fieldEditTargets.forEach((el) => el.classList.toggle("hidden", !editing))
   }
 
   showError(message) {

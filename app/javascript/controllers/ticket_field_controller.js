@@ -1,0 +1,35 @@
+import { Controller } from "@hotwired/stimulus"
+
+// In-place editor for a single custom field on the ticket show page (the
+// "Details" panel). Wraps whatever input the field renders as
+// (team_tickets/_custom_field_edit — text/textarea/number/select/checkbox/
+// date picker); any `change` bubbling out of it (native for text/select/
+// checkbox, dispatched by the shared date picker's flatpickr on date pick)
+// triggers an immediate PUT of just this field's value, mirroring the
+// inline state/assignee/collaborator pickers elsewhere on the page.
+export default class extends Controller {
+  static values = { url: String, fieldId: String }
+
+  async save(event) {
+    const input = event.target
+    const body = new FormData()
+
+    if (input.type === "checkbox") {
+      body.append(`ticket_field_values[${this.fieldIdValue}]`, input.checked ? "true" : "false")
+    } else if (input.multiple) {
+      Array.from(input.selectedOptions).forEach((opt) => body.append(`ticket_field_values[${this.fieldIdValue}][]`, opt.value))
+    } else {
+      body.append(`ticket_field_values[${this.fieldIdValue}]`, input.value)
+    }
+    body.append("_method", "put")
+
+    await fetch(this.urlValue, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+        "Accept": "application/json"
+      },
+      body
+    })
+  }
+}
