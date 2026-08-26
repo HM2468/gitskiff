@@ -1,36 +1,87 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Switches the ticket show page directly into an inline edit form (no
-// dialog) — mirrors ticket_state_controller's inline-fetch pattern. "Edit"
-// swaps the read-only title/description blocks for their editable
-// counterparts in place; "Save" PUTs the form and reloads to pick up any
-// server-side rendering (markdown); "Cancel" swaps back without saving.
-// Custom fields save independently via ticket_field_controller and are not
-// part of this toggle.
+// Click-to-edit title/description on the ticket show page. Clicking the
+// view block swaps in its editable counterpart; clicking outside the field
+// (or pressing Escape) saves it via a PUT and reloads to pick up any
+// server-side rendering (markdown). Each field saves independently.
 export default class extends Controller {
   static targets = [
-    "viewControls", "editControls", "error", "saveBtn",
     "titleView", "titleEdit", "descriptionView", "descriptionEdit"
   ]
   static values = { url: String }
 
-  edit() {
-    this.hideError()
-    this._toggle(true)
+  connect() {
+    this._outsideClick = this._outsideClick.bind(this)
   }
 
-  cancel() {
-    this.hideError()
-    this._toggle(false)
+  disconnect() {
+    document.removeEventListener("click", this._outsideClick, true)
   }
 
-  async save() {
-    this.hideError()
-    this.saveBtnTarget.disabled = true
+  editTitle() {
+    if (this._active) return
+    this._active = "title"
+    this.titleViewTarget.classList.add("hidden")
+    this.titleEditTarget.classList.remove("hidden")
+    const input = this.titleEditTarget.querySelector("input")
+    input.focus()
+    input.select()
+    document.addEventListener("click", this._outsideClick, true)
+  }
 
+  editDescription() {
+    if (this._active) return
+    this._active = "description"
+    this.descriptionViewTarget.classList.add("hidden")
+    this.descriptionEditTarget.classList.remove("hidden")
+    document.addEventListener("click", this._outsideClick, true)
+  }
+
+  cancelTitle() {
+    this._closeTitle()
+    this._deactivate()
+  }
+
+  _outsideClick(event) {
+    if (this._active === "title" && !this.titleEditTarget.contains(event.target)) {
+      this._saveTitle()
+    } else if (this._active === "description" && !this.descriptionEditTarget.contains(event.target)) {
+      this._saveDescription()
+    }
+  }
+
+  async _saveTitle() {
+    const value = this.titleEditTarget.querySelector("input").value
+    this._closeTitle()
+    this._deactivate()
+    await this._put({ "ticket[title]": value })
+  }
+
+  async _saveDescription() {
+    const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
+    this._closeDescription()
+    this._deactivate()
+    await this._put({ "ticket[description]": value })
+  }
+
+  _closeTitle() {
+    this.titleViewTarget.classList.remove("hidden")
+    this.titleEditTarget.classList.add("hidden")
+  }
+
+  _closeDescription() {
+    this.descriptionViewTarget.classList.remove("hidden")
+    this.descriptionEditTarget.classList.add("hidden")
+  }
+
+  _deactivate() {
+    this._active = null
+    document.removeEventListener("click", this._outsideClick, true)
+  }
+
+  async _put(fields) {
     const body = new FormData()
-    body.append("ticket[title]", this.titleEditTarget.querySelector("input").value)
-    body.append("ticket[description]", this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value)
+    Object.entries(fields).forEach(([ key, value ]) => body.append(key, value))
     body.append("_method", "put")
 
     try {
@@ -43,37 +94,9 @@ export default class extends Controller {
         body
       })
 
-      const data = await resp.json().catch(() => ({}))
-      if (!resp.ok) {
-        this.showError(data.error || "Failed to save ticket.")
-        return
-      }
-
-      window.location.reload()
+      if (resp.ok) window.location.reload()
     } catch {
-      this.showError("Failed to save ticket.")
-    } finally {
-      this.saveBtnTarget.disabled = false
+      // network error — leave the page as-is, nothing else to recover here
     }
-  }
-
-  _toggle(editing) {
-    this.viewControlsTarget.classList.toggle("hidden", editing)
-    this.editControlsTarget.classList.toggle("hidden", !editing)
-
-    this.titleViewTarget.classList.toggle("hidden", editing)
-    this.titleEditTarget.classList.toggle("hidden", !editing)
-    this.descriptionViewTarget.classList.toggle("hidden", editing)
-    this.descriptionEditTarget.classList.toggle("hidden", !editing)
-  }
-
-  showError(message) {
-    this.errorTarget.textContent = message
-    this.errorTarget.classList.remove("hidden")
-  }
-
-  hideError() {
-    this.errorTarget.classList.add("hidden")
-    this.errorTarget.textContent = ""
   }
 }

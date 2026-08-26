@@ -28,44 +28,44 @@
         <% end %>
       <% end %>
     </nav>
-
-    <% if @can_edit %>
-      <div data-ticket-edit-target="viewControls">
-        <button type="button" class="<%= ui_button_class(:secondary, size: :sm) %>" data-action="ticket-edit#edit">
-          <%= remix_icon(:edit, extra_class: 'text-sm') %>
-          <span><%= t('common.edit') %></span>
-        </button>
-      </div>
-      <div data-ticket-edit-target="editControls" class="hidden items-center gap-2">
-        <div data-ticket-edit-target="error" class="hidden text-sm text-red-600 self-center"></div>
-        <button type="button" class="<%= ui_button_class(:secondary, size: :sm) %>" data-action="ticket-edit#cancel">
-          <%= t('common.cancel') %>
-        </button>
-        <button type="button" class="<%= ui_button_class(:primary, size: :sm) %>" data-action="ticket-edit#save" data-ticket-edit-target="saveBtn">
-          <%= t('common.save') %>
-        </button>
-      </div>
-    <% end %>
   </div>
 
   <div class="flex flex-col lg:flex-row gap-6">
     <%# ===== LEFT: title / description / activity ===== %>
     <section class="flex-1 min-w-0 space-y-6">
-      <div class="border border-gray-200 rounded-lg bg-white p-5">
-        <div data-ticket-edit-target="titleView">
-          <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
-        </div>
-        <% if @can_edit %>
+      <% if @can_edit %>
+        <div class="border border-gray-200 rounded-lg bg-white p-5">
+          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="cursor-text">
+            <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
+          </div>
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
+                   data-action="keydown.esc->ticket-edit#cancelTitle"
                    class="form-input text-xl font-semibold"
                    placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
           </div>
-        <% end %>
-      </div>
+        </div>
 
-      <div class="border border-gray-200 rounded-lg bg-white p-5">
-        <div data-ticket-edit-target="descriptionView">
+        <div class="border border-gray-200 rounded-lg bg-white p-5">
+          <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription" class="cursor-text min-h-[2rem]">
+            <% if @ticket.description.present? %>
+              <div class="prose max-w-none text-sm">
+                <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
+              </div>
+            <% else %>
+              <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
+            <% end %>
+          </div>
+          <div data-ticket-edit-target="descriptionEdit" class="hidden">
+            <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>
+          </div>
+        </div>
+      <% else %>
+        <div class="border border-gray-200 rounded-lg bg-white p-5">
+          <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
+        </div>
+
+        <div class="border border-gray-200 rounded-lg bg-white p-5">
           <% if @ticket.description.present? %>
             <div class="prose max-w-none text-sm">
               <%= markup_s(@ticket.description, pipeline: :markdown).html_safe %>
@@ -74,12 +74,7 @@
             <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.no_description') %></p>
           <% end %>
         </div>
-        <% if @can_edit %>
-          <div data-ticket-edit-target="descriptionEdit" class="hidden">
-            <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>
-          </div>
-        <% end %>
-      </div>
+      <% end %>
 
       <div class="border border-gray-200 rounded-lg bg-white p-5">
         <h2 class="text-sm font-semibold text-gray-700 mb-3"><%= t('teams.dashboard.tickets.show.activity') %></h2>
