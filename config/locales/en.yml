@@ -1350,7 +1350,7 @@ en:
         sprints: Sprints
         tickets: Tickets
       tickets:
-        all: All
+        all: All Tickets
         assigned: Assigned to Me
         assignee: Assignee
         created: Created by Me

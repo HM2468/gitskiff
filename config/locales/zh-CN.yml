@@ -1288,7 +1288,7 @@ zh-CN:
         sprints: Sprints
         tickets: Tickets
       tickets:
-        all: 全部
+        all: 全部工单
         assigned: 指派给我
         assignee: 负责人
         created: 我创建的
