@@ -36,6 +36,7 @@ module UiIconsHelper
     type_chore:    'ri-hammer-line',
     teams:         'ri-group-fill',
     team:          'ri-team-fill',
+    team_line:     'ri-team-line',
     feed:          'ri-pulse-line',
     notification:  'ri-notification-3-line',
     inbox:         'ri-inbox-line',

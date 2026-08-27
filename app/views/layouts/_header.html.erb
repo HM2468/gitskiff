@@ -82,15 +82,11 @@
             <%= t('layouts.header.create_menu.new_repository') %>
           <% end %>
           <%= link_to new_teams_path, class: dropdown_item_class do %>
-            <%= remix_icon(:team, extra_class: 'text-gray-400 text-lg') %>
+            <%= remix_icon(:team_line, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_team') %>
           <% end %>
           <%= link_to '#', class: dropdown_item_class do %>
-            <%= remix_icon(:issue, extra_class: 'text-gray-400 text-lg') %>
-            <%= t('layouts.header.create_menu.new_issue') %>
-          <% end %>
-          <%= link_to '#', class: dropdown_item_class do %>
-            <%= svg_icon(:ticketfill, size: 18, extra_class: 'text-gray-400') %>
+            <%= remix_icon(:tickets_all, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_ticket') %>
           <% end %>
         <% end %>
