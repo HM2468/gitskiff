@@ -38,8 +38,7 @@
     <% else %>
       <button type="button"
               class="dropdown-item"
-              data-action="ticket-form#openForParent"
-              data-parent-id="<%= ticket.id %>">
+              data-new-sub-ticket-parent-id="<%= ticket.id %>">
         <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
         <%= t('teams.dashboard.tickets.new_sub_ticket') %>
       </button>

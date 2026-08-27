@@ -18,7 +18,19 @@ export default class extends Controller {
     this.collaboratorIds = new Set()
     this.fieldsCache = {}
     this._pendingParentId = null
+
+    // The per-row "New sub-ticket" trigger lives inside a portaled dropdown
+    // menu (reparented to <body> while open by the dropdown controller), so
+    // it falls outside this controller's DOM scope and a `data-action`
+    // binding never fires. Delegate through a document-level listener.
+    this._handleNewSubTicketClick = this._handleNewSubTicketClick.bind(this)
+    document.addEventListener("click", this._handleNewSubTicketClick)
+
     this.metaLoaded = this.loadMeta()
+  }
+
+  disconnect() {
+    document.removeEventListener("click", this._handleNewSubTicketClick)
   }
 
   async loadMeta() {
@@ -44,11 +56,12 @@ export default class extends Controller {
     window.addEventListener("scroll", this._position, { passive: true })
   }
 
-  // Opens the same dialog pre-filled with a parent ticket id, used by the
-  // per-row "New sub-ticket" action menu item.
-  openForParent(event) {
-    this._pendingParentId = event.currentTarget.dataset.parentId
-    event.currentTarget.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+  _handleNewSubTicketClick(event) {
+    const trigger = event.target.closest("[data-new-sub-ticket-parent-id]")
+    if (!trigger) return
+
+    this._pendingParentId = trigger.dataset.newSubTicketParentId
+    trigger.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
     this.open()
   }
 
