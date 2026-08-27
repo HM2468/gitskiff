@@ -10,21 +10,21 @@
 <% ticket_href = team_ticket_show_path(team_path, ticket.id) %>
 <tr class="hover:bg-gray-50" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= ticket.depth %>">
   <td class="p-0 whitespace-nowrap">
-    <div class="flex items-center gap-1 pl-5 pr-3 py-3" style="padding-left: <%= 20 + ticket.depth * 20 %>px">
+    <div class="flex items-center gap-0.5 pl-3 pr-3 py-3" style="padding-left: <%= 8 + ticket.depth * 16 %>px">
       <% if ticket.children? %>
         <span class="tooltip-wrap flex-shrink-0">
           <button type="button"
-                  class="h-5 w-5 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-transform"
+                  class="h-4 w-4 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-transform"
                   data-action="click->ticket-tree#toggle"
                   data-ticket-tree-target="toggle"
                   data-ticket-children-url-value="<%= team_ticket_children_path(team_path, ticket.id) %>"
                   aria-label="<%= t('teams.dashboard.tickets.expand_children') %>">
-            <%= remix_icon(:tree_expand, extra_class: 'text-base') %>
+            <%= remix_icon(:tree_expand, extra_class: 'text-sm') %>
           </button>
           <span class="tooltip-tip"><%= t('teams.dashboard.tickets.expand_children') %></span>
         </span>
       <% else %>
-        <span class="flex-shrink-0 h-5 w-5"></span>
+        <span class="flex-shrink-0 h-4 w-4"></span>
       <% end %>
       <%= link_to ticket_href, class: 'flex items-center gap-2' do %>
         <% fs = ticket.ticket_type %>
