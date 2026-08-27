@@ -8,13 +8,14 @@
   here.
 %>
 <div>
-  <nav class="space-y-0.5">
+  <nav class="mid-bar-tabs" aria-label="<%= t('layouts.header.sections.navigation', default: 'Section navigation') %>">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
-            class: "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm #{active ? 'is-selected' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}" do %>
-        <%= remix_icon(item[:icon], extra_class: 'text-base flex-shrink-0') if item[:icon] %>
-        <%= item[:label] %>
+            class: "mid-bar-tab #{'is-selected' if active}",
+            aria: { current: (active ? 'page' : nil) } do %>
+        <%= remix_icon(item[:icon], extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') if item[:icon] %>
+        <span><%= item[:label] %></span>
       <% end %>
     <% end %>
   </nav>

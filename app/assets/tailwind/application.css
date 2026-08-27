@@ -302,6 +302,22 @@
     @apply font-semibold text-blue-600 bg-sky-100;
   }
 
+  /* Compact vertical tabs used by namespace mid bars. The containing border
+     and row dividers make the links read as one navigation control rather
+     than a loose list, while the active inset keeps selection easy to scan. */
+  .mid-bar-tabs {
+    @apply overflow-hidden rounded-lg border border-gray-200 bg-white divide-y divide-gray-100;
+  }
+  .mid-bar-tab {
+    @apply relative flex min-h-11 items-center gap-3 px-3.5 py-2.5
+           font-sans text-sm font-medium leading-5 tracking-tight text-gray-600
+           transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900;
+  }
+  .mid-bar-tab.is-selected {
+    @apply bg-blue-50 font-semibold text-blue-700;
+    box-shadow: inset 3px 0 0 #2563eb;
+  }
+
   /* Panel header (small label above the list) */
   .dropdown-header {
     @apply px-3 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100;
