@@ -40,7 +40,7 @@ const editorTheme = EditorView.theme({
   ".cm-activeLine":   { background: "#f6f8fa" },
   ".cm-gutters":      { display: "none" },
   ".cm-line":         { padding: "0" },
-  ".cm-scroller":     { overflow: "auto" },
+  ".cm-scroller":     { overflowX: "hidden", overflowY: "auto" },
 })
 
 export default class extends Controller {
@@ -58,6 +58,7 @@ export default class extends Controller {
         doc: initial,
         extensions: [
           basicSetup,
+          EditorView.lineWrapping,
           markdown(),
           syntaxHighlighting(markdownHighlight),
           editorTheme,
