@@ -81,7 +81,16 @@ module Tickets
         user = member.user
         next unless user
 
-        { id: user.id, name: user.name.presence || user.username, username: user.username, avatar_url: user.avatar_url }
+        name = user.name.presence || user.username
+        initial = name.to_s[0]&.upcase
+
+        {
+          id: user.id,
+          name:,
+          username: user.username,
+          avatar_url: user.avatar_url,
+          avatar_color: UiComponentsHelper::AVATAR_LETTER_COLORS[initial] || '#6B7280'
+        }
       end
     end
   end

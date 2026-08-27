@@ -1287,6 +1287,7 @@ en:
         new_sub_ticket: New sub-ticket
         new_ticket: New ticket
         open: "%{count} open"
+        priority: Priority
         progressing: "%{count} in progress"
         restore: Restore
         restored: Ticket has been restored.

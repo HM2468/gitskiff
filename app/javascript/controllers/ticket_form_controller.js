@@ -258,7 +258,7 @@ export default class extends Controller {
       btn.dataset.value = m.id
       btn.dataset.label = m.name
       btn.dataset.action = "ticket-form#pickAssignee"
-      btn.innerHTML = `${this.avatarMarkup(m, "w-4 h-4")} ${this.esc(m.name)}`
+      btn.innerHTML = `${this.avatarMarkup(m)} ${this.esc(m.name)}`
       this.assigneeMenuTarget.appendChild(btn)
     })
   }
@@ -272,15 +272,15 @@ export default class extends Controller {
       btn.dataset.value = m.id
       btn.dataset.label = m.name
       btn.dataset.action = "ticket-form#toggleCollaborator"
-      btn.innerHTML = `${this.avatarMarkup(m, "w-4 h-4")} ${this.esc(m.name)}`
+      btn.innerHTML = `${this.avatarMarkup(m)} ${this.esc(m.name)}`
       this.collaboratorMenuTarget.appendChild(btn)
     })
   }
 
-  avatarMarkup(member, size) {
+  avatarMarkup(member) {
     return member.avatar_url
-      ? `<img src="${this.esc(member.avatar_url)}" class="${size} rounded-full object-cover" alt="">`
-      : `<span class="${size} rounded-full bg-gray-200 text-gray-600 text-[10px] inline-flex items-center justify-center">${this.esc((member.name || "?")[0].toUpperCase())}</span>`
+      ? `<img src="${this.esc(member.avatar_url)}" class="h-5 w-5 flex-shrink-0 rounded-full object-cover" alt="">`
+      : `<span class="h-5 w-5 flex-shrink-0 rounded-full text-xs text-white font-bold select-none inline-flex items-center justify-center" style="background-color:${this.esc(member.avatar_color || "#6B7280")}">${this.esc((member.name || "?")[0].toUpperCase())}</span>`
   }
 
   pickAssignee(event) {
@@ -314,7 +314,7 @@ export default class extends Controller {
   renderCollaborators() {
     this.collaboratorInputsTarget.replaceChildren()
 
-    const labels = []
+    const selectedItems = []
     this.collaboratorIds.forEach((id) => {
       const hidden = document.createElement("input")
       hidden.type = "hidden"
@@ -323,12 +323,16 @@ export default class extends Controller {
       this.collaboratorInputsTarget.appendChild(hidden)
 
       const item = this.collaboratorMenuTarget.querySelector(`[data-value="${id}"]`)
-      if (item) labels.push(item.dataset.label)
+      if (item) selectedItems.push(item)
     })
 
     const placeholder = this.collaboratorLabelTarget.dataset.placeholder || ""
-    this.collaboratorLabelTarget.innerHTML = labels.length
-      ? `<span class="truncate text-gray-800">${labels.map((l) => this.esc(l)).join(", ")}</span>`
+    this.collaboratorLabelTarget.innerHTML = selectedItems.length
+      ? selectedItems.map((item) => {
+          const avatar = item.querySelector("img.rounded-full, span.rounded-full")?.outerHTML || ""
+          const label = this.esc(item.dataset.label)
+          return `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip tooltip-tip--below">${label}</span></span>`
+        }).join("")
       : `<span class="text-gray-400">${this.esc(placeholder)}</span>`
   }
 

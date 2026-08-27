@@ -1226,6 +1226,7 @@ zh-CN:
         new_sub_ticket: 新建子工单
         new_ticket: 新建工单
         open: "%{count} 个打开"
+        priority: 优先级
         progressing: "%{count} 个进行中"
         restore: 恢复
         restored: 工单已恢复。
