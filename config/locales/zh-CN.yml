@@ -291,6 +291,11 @@ zh-CN:
         internal: 内部
         private: 私有
         public: 公开
+  markdown_assets:
+    invalid_type: 仅支持 Markdown 预览可渲染的图片和视频格式。
+    missing_file: 未提供文件。
+    too_large: 文件大小超过 %{max} 上限。
+    upload_failed: 上传失败,请重试。
   profiles:
     show:
       avatar_hint: 上传头像，建议尺寸 200×200px。

@@ -5,6 +5,14 @@ import { markdown }               from "@codemirror/lang-markdown"
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { tags }         from "@lezer/highlight"
 
+// Kept in sync with MarkdownAssetsController::ALLOWED_EXT — only types the
+// Markdown pipeline can actually render (images as <img>, these video
+// extensions get upgraded to a <video> player by MediaLinkFilter).
+const UPLOADABLE_MIME_TYPES = [
+  "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
+  "video/mp4", "video/ogg", "video/webm", "video/mpeg",
+]
+
 const markdownHighlight = HighlightStyle.define([
   { tag: tags.heading1,   fontSize: "1.4em", fontWeight: "700", color: "#1f2328" },
   { tag: tags.heading2,   fontSize: "1.2em", fontWeight: "700", color: "#1f2328" },
@@ -45,7 +53,7 @@ const editorTheme = EditorView.theme({
 
 export default class extends Controller {
   static targets = ["input", "editorMount", "writeTab", "previewTab", "previewPane"]
-  static values  = { content: String, previewUrl: String }
+  static values  = { content: String, previewUrl: String, uploadUrl: String }
 
   connect() {
     this.inputTarget.style.display = "none"
@@ -62,6 +70,10 @@ export default class extends Controller {
           markdown(),
           syntaxHighlighting(markdownHighlight),
           editorTheme,
+          EditorView.domEventHandlers({
+            paste: (event) => this._handleFiles(event.clipboardData?.files, event),
+            drop:  (event) => this._handleFiles(event.dataTransfer?.files, event),
+          }),
           EditorView.updateListener.of(update => {
             if (update.docChanged) {
               this.inputTarget.value = this._view.state.doc.toString()
@@ -208,5 +220,54 @@ export default class extends Controller {
       selection: { anchor: from + selStart, head: from + selStart + selLen },
     })
     this._view.focus()
+  }
+
+  //  Paste / drop upload (images & videos — mirrors GitHub's PR-description UX)
+
+  _handleFiles(fileList, event) {
+    if (!this.hasUploadUrlValue || !this.uploadUrlValue) return
+    const files = [ ...(fileList || []) ].filter(f => UPLOADABLE_MIME_TYPES.includes(f.type))
+    if (!files.length) return
+
+    event.preventDefault()
+    files.forEach(file => this._uploadFile(file))
+    return true
+  }
+
+  async _uploadFile(file) {
+    const placeholder = `![Uploading ${file.name}…]()`
+    const { from } = this._view.state.selection.main
+    this._view.dispatch({
+      changes:   { from, insert: placeholder },
+      selection: { anchor: from + placeholder.length },
+    })
+    const placeholderFrom = from
+    const placeholderTo   = from + placeholder.length
+
+    const body = new FormData()
+    body.append("file", file)
+
+    try {
+      const resp = await fetch(this.uploadUrlValue, {
+        method: "POST",
+        headers: { "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content },
+        body,
+      })
+      const data = await resp.json().catch(() => ({}))
+      if (!resp.ok) throw new Error(data.error || "Upload failed")
+
+      this._replaceRange(placeholderFrom, placeholderTo, `![${file.name}](${data.url})`)
+    } catch {
+      this._replaceRange(placeholderFrom, placeholderTo, "")
+    }
+  }
+
+  // Replaces a specific [from, to) range — used for the upload placeholder,
+  // which may no longer be at the current selection by the time the
+  // upload settles (e.g. multiple files pasted at once).
+  _replaceRange(from, to, text) {
+    const docLength = this._view.state.doc.length
+    if (from > docLength) return // editor content changed unexpectedly; skip rather than throw
+    this._view.dispatch({ changes: { from, to: Math.min(to, docLength), insert: text } })
   }
 }

@@ -292,6 +292,11 @@ en:
         internal: Internal
         private: Private
         public: Public
+  markdown_assets:
+    invalid_type: Only images and videos supported by the Markdown preview can be uploaded.
+    missing_file: No file was provided.
+    too_large: File exceeds the maximum size of %{max}.
+    upload_failed: Upload failed. Please try again.
   profiles:
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.
