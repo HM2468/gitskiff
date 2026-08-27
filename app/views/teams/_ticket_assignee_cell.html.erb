@@ -10,17 +10,20 @@
   <% if can_edit_members %>
     <div class="relative" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
       <button type="button"
-              class="w-full flex items-center justify-center gap-2 px-3 py-3 hover:bg-gray-50"
+              class="w-full flex items-center justify-center px-3 py-3 group"
               data-action="click->dropdown#toggle">
-        <span class="inline-flex items-center gap-2" data-ticket-members-target="assigneeLabel">
-          <% if ticket.assignee.present? %>
-            <span class="tooltip-wrap inline-flex">
-              <%= render 'shared/avatar', subject: ticket.assignee, size: :xs, link: false %>
-              <span class="tooltip-tip"><%= ticket.assignee.name.presence || ticket.assignee.username %></span>
-            </span>
-          <% else %>
-            <span class="text-gray-400">-</span>
-          <% end %>
+        <span class="inline-flex items-center gap-1.5 rounded-md bg-gray-100 group-hover:bg-gray-200 px-2 py-1 transition-colors">
+          <span data-ticket-members-target="assigneeLabel" class="inline-flex items-center">
+            <% if ticket.assignee.present? %>
+              <span class="tooltip-wrap inline-flex">
+                <%= render 'shared/avatar', subject: ticket.assignee, size: :xs, link: false %>
+                <span class="tooltip-tip"><%= ticket.assignee.name.presence || ticket.assignee.username %></span>
+              </span>
+            <% else %>
+              <span class="text-gray-400">-</span>
+            <% end %>
+          </span>
+          <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
         </span>
       </button>
       <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu dropdown-menu-w-sm hidden">
