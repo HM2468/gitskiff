@@ -3,7 +3,9 @@
     locals:
       tickets   - Ticket records to render
       team_path - team namespace path
+      tree      - passed through to teams/ticket_row, default true
 %>
+<% tree = local_assigns.fetch(:tree, true) %>
 <% tickets.each do |ticket| %>
-  <%= render 'teams/ticket_row', ticket: ticket, team_path: team_path %>
+  <%= render 'teams/ticket_row', ticket: ticket, team_path: team_path, tree: tree %>
 <% end %>

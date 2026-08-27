@@ -17,11 +17,16 @@ module Tickets
     ].freeze
 
     # params[:sub] - one of SUB_SCOPES, defaults to 'all'
-    # The list only ever shows top-level tickets (parent_id 0); sub-tickets
-    # are fetched on demand by Tickets::ChildrenListService when a row is
-    # expanded, so they never appear twice.
+    # Only the 'all' sub-filter shows the tree (top-level tickets, with
+    # sub-tickets fetched on demand by Tickets::ChildrenListService when a
+    # row is expanded). Every other sub-filter (My Tickets, Assigned to Me,
+    # Created by Me, Recycle Bin) can match a child ticket without matching
+    # its parent — e.g. a ticket assigned to me whose parent isn't — so the
+    # tree structure would be broken there; those render as a flat list of
+    # whatever matched, parent_id included or not.
     def call
-      tickets = scoped_by_sub.where(parent_id: 0)
+      tickets = scoped_by_sub
+      tickets = tickets.where(parent_id: 0) if sub == 'all'
       tickets = tickets.includes(*INCLUDES)
       # tickets = search(tickets)   # TODO: params[:search] free-text filter
       # tickets = sort(tickets)     # TODO: params[:sort] / params[:direction]

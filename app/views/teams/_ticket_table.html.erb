@@ -31,7 +31,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100" data-controller="ticket-tree">
-          <%= render 'teams/ticket_rows', tickets: tickets, team_path: params[:namespace] %>
+          <%= render 'teams/ticket_rows', tickets: tickets, team_path: params[:namespace], tree: local_assigns.fetch(:tree, true) %>
         </tbody>
       </table>
     </div>

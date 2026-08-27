@@ -134,17 +134,11 @@ class TeamTicketsController < ApplicationController
   end
 
   # PUT /:namespace/tickets/:id/recover
-  # Restores a ticket out of the recycle bin.
+  # Restores a ticket out of the recycle bin, along with any ancestors and
+  # descendants still in the recycle bin — see Tickets::RestoreService.
   def recover
-    result = Tickets::RecycleBinService.new(current_user, @team, { ticket_ids: [ params[:id] ] }).recover_ticket
-
-    if result[:fail_idents].present?
-      redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), alert: result[:message].map { |m| m[:message] }.to_sentence
-    else
-      redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), notice: t('teams.dashboard.tickets.restored')
-    end
-  rescue Tickets::RecycleBinServiceError => e
-    redirect_to team_dashboard_tickets_path(team_path, sub: 'recycle_bin'), alert: e.message
+    resp = Tickets::RestoreService.new(@team, current_user, { id: params[:id] }).call
+    redirect_with_response(resp, sub: 'recycle_bin')
   end
 
   private

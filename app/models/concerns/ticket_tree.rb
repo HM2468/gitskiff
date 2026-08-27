@@ -3,6 +3,10 @@
 module TicketTree
   extend ActiveSupport::Concern
 
+  # Raised by #ancestor_ids when parent_id points at a ticket that no
+  # longer exists (e.g. hard-deleted) — the chain can't be resolved.
+  class MissingAncestorError < StandardError; end
+
   # Returns all descendant tickets as an AR relation.
   def descendants
     Ticket.where(id: descendant_ids)
@@ -21,6 +25,30 @@ module TicketTree
       )
       SELECT id FROM cte
     SQL
+  end
+
+  # Returns ancestor ids from immediate parent up to the root,
+  # closest-parent-first. Walks one level at a time (rather than a single
+  # recursive CTE) so a broken chain — parent_id pointing at a ticket that
+  # no longer exists — raises instead of silently coming back empty, which
+  # would be indistinguishable from "this is a top-level ticket".
+  def ancestor_ids
+    ids = []
+    current_parent_id = parent_id.to_i
+    seen = Set.new
+
+    while current_parent_id.nonzero?
+      raise MissingAncestorError, "ticket #{current_parent_id} not found" if seen.include?(current_parent_id)
+      seen << current_parent_id
+
+      parent_id_value = Ticket.where(id: current_parent_id).pick(:parent_id)
+      raise MissingAncestorError, "ticket #{current_parent_id} not found" if parent_id_value.nil?
+
+      ids << current_parent_id
+      current_parent_id = parent_id_value.to_i
+    end
+
+    ids
   end
 
   # Counts descendants without loading them into Ruby.
