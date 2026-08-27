@@ -17,8 +17,7 @@
       { sub: 'active',   label: t('teams.mid_bar.repos.active'),   path: team_dashboard_repos_path(team_path, sub: 'active') },
       { sub: 'archived', label: t('teams.mid_bar.repos.archived'), path: team_dashboard_repos_path(team_path, sub: 'archived') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
-          section_label: t('shared.namespace_sidebar.team.repos') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
   <% elsif active_scope == 'tickets' %>
     <% items = [
@@ -28,8 +27,7 @@
       { sub: 'created',     label: t('teams.mid_bar.tickets.created'),     path: team_dashboard_tickets_path(team_path, sub: 'created') },
       { sub: 'recycle_bin', label: t('teams.mid_bar.tickets.recycle_bin'), path: team_dashboard_tickets_path(team_path, sub: 'recycle_bin') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub,
-          section_label: t('shared.namespace_sidebar.team.tickets') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub %>
 
   <% elsif active_scope == 'knowledge_base' %>
     <% items = [
@@ -37,8 +35,7 @@
       { sub: 'recently_updated', label: t('teams.mid_bar.knowledge_base.recently_updated'), path: team_dashboard_knowledge_base_path(team_path, sub: 'recently_updated') },
       { sub: 'my_drafts',        label: t('teams.mid_bar.knowledge_base.my_drafts'),        path: team_dashboard_knowledge_base_path(team_path, sub: 'my_drafts') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
-          section_label: t('shared.namespace_sidebar.team.knowledge_base') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
   <% elsif active_scope == 'sprints' %>
     <% items = [
@@ -46,8 +43,7 @@
       { sub: 'backlog',   label: t('teams.mid_bar.sprints.backlog'),   path: team_dashboard_sprints_path(team_path, sub: 'backlog') },
       { sub: 'completed', label: t('teams.mid_bar.sprints.completed'), path: team_dashboard_sprints_path(team_path, sub: 'completed') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'active',
-          section_label: t('shared.namespace_sidebar.team.sprints') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'active' %>
 
   <% elsif active_scope == 'members' %>
     <% items = [
@@ -55,8 +51,7 @@
       { sub: 'roles',   label: t('teams.mid_bar.members.roles'),   path: team_dashboard_members_path(team_path, sub: 'roles') },
       { sub: 'pending', label: t('teams.mid_bar.members.pending'), path: team_dashboard_members_path(team_path, sub: 'pending') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
-          section_label: t('shared.namespace_sidebar.team.members') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
   <% elsif active_scope == 'settings' %>
     <% items = [
@@ -69,8 +64,7 @@
       { sub: 'integrations',      label: t('teams.mid_bar.settings.integrations'),      path: team_settings_path(team_path) },
       { sub: 'danger_zone',       label: t('teams.mid_bar.settings.danger_zone'),       path: team_settings_path(team_path) },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general',
-          section_label: t('users.profile.settings') %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>
 
   <% end %>
 </aside>

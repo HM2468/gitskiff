@@ -38,8 +38,7 @@
         { sub: 'owner',  label: t('users.mid_bar.teams.owner'),  path: user_dashboard_teams_path(user.username, sub: 'owner') },
         { sub: 'member', label: t('users.mid_bar.teams.member'), path: user_dashboard_teams_path(user.username, sub: 'member') },
       ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
-            section_label: t('shared.namespace_sidebar.user.teams') %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
     <% elsif mid_bar_scope == 'repos' %>
       <% items = [
@@ -48,8 +47,7 @@
         { sub: 'member',  label: t('users.mid_bar.repos.member'),  path: user_dashboard_repos_path(user.username, sub: 'member') },
         { sub: 'starred', label: t('users.mid_bar.repos.starred'), path: user_dashboard_repos_path(user.username, sub: 'starred') },
       ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all',
-            section_label: t('shared.namespace_sidebar.user.repos') %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
     <% elsif mid_bar_scope == 'pull_requests' %>
       <% items = [
@@ -58,8 +56,7 @@
         { sub: 'assigned', label: t('users.mid_bar.pull_requests.assigned'), path: user_dashboard_pull_requests_path(user.username, sub: 'assigned') },
         { sub: 'reviewed', label: t('users.mid_bar.pull_requests.reviewed'), path: user_dashboard_pull_requests_path(user.username, sub: 'reviewed') },
       ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open',
-            section_label: t('shared.namespace_sidebar.user.pull_requests') %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
     <% elsif mid_bar_scope == 'tickets' %>
       <% items = [
@@ -68,8 +65,7 @@
         { sub: 'created',  label: t('users.mid_bar.tickets.created'),  path: user_dashboard_tickets_path(user.username, sub: 'created') },
         { sub: 'closed',   label: t('users.mid_bar.tickets.closed'),   path: user_dashboard_tickets_path(user.username, sub: 'closed') },
       ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open',
-            section_label: t('shared.namespace_sidebar.user.tickets') %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
     <% end %>
   <% end %>

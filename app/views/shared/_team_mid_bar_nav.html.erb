@@ -2,10 +2,12 @@
   locals:
     items        - Array of { sub:, label:, path: }
     active_sub   - Currently active sub value
-    section_label - Section header label string
+
+  The section label (e.g. "TICKETS") is rendered once, in the header next to
+  the namespace switcher (app/views/layouts/_header.html.erb) — not repeated
+  here.
 %>
 <div>
-  <p class="px-3 pb-2 text-lg font-bold text-gray-900 uppercase tracking-wide"><%= section_label %></p>
   <nav class="space-y-0.5">
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
