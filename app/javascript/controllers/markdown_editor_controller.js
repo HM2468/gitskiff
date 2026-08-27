@@ -270,4 +270,12 @@ export default class extends Controller {
     if (from > docLength) return // editor content changed unexpectedly; skip rather than throw
     this._view.dispatch({ changes: { from, to: Math.min(to, docLength), insert: text } })
   }
+
+  // Public: replaces the whole document. Used by ticket-form to prefill the
+  // new-ticket description with the locale's TICKET_TEMPLATE. The doc-change
+  // updateListener already syncs inputTarget.value, so no need to set it here.
+  setContent(text) {
+    const docLength = this._view.state.doc.length
+    this._view.dispatch({ changes: { from: 0, to: docLength, insert: text } })
+  }
 }

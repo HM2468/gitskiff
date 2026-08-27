@@ -13,11 +13,28 @@ module Tickets
         types: types.map { |t| type_payload(t) },
         selected_field_set_id: selected&.id,
         fields: selected ? field_payload(selected) : [],
-        members: member_payload
+        members: member_payload,
+        description_template: description_template
       }
     end
 
     private
+
+    # Default description content for the new-ticket dialog, sourced from
+    # .gitskiff/TICKET_TEMPLATE.<locale>.md and matched to the current
+    # request's I18n.locale (falls back to the default locale's file if the
+    # current locale has none).
+    def description_template
+      Rails.cache.fetch(CacheKey.ticket_template(I18n.locale), expires_in: 1.day) do
+        path = ticket_template_path(I18n.locale) || ticket_template_path(I18n.default_locale)
+        path ? File.read(path) : ''
+      end
+    end
+
+    def ticket_template_path(locale)
+      path = Rails.root.join('.gitskiff', "TICKET_TEMPLATE.#{locale}.md")
+      path.exist? ? path.to_s : nil
+    end
 
     def selectable_types
       TicketType.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)

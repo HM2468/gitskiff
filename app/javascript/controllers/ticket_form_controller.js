@@ -8,7 +8,7 @@ export default class extends Controller {
     "dialog", "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn", "parentId", "datePickerTemplate"
+    "error", "submitBtn", "parentId", "datePickerTemplate", "descriptionEditor"
   ]
   static values = { url: String, metaUrl: String }
 
@@ -85,6 +85,22 @@ export default class extends Controller {
     }
 
     if (this.meta) this.applyType(this.meta.selected_field_set_id)
+    this.applyDescriptionTemplate()
+  }
+
+  // Prefills the description editor with the locale's TICKET_TEMPLATE
+  // (Tickets::FormMetaService#description_template) — only when the field
+  // is still empty, so it never clobbers a draft the user is mid-editing.
+  applyDescriptionTemplate() {
+    const template = this.meta?.description_template
+    if (!template || !this.hasDescriptionEditorTarget) return
+
+    const textarea = this.descriptionEditorTarget.querySelector("[data-markdown-editor-target='input']")
+    if (!textarea || textarea.value.trim() !== "") return
+
+    const editorEl = this.descriptionEditorTarget.querySelector("[data-controller~='markdown-editor']")
+    const editor = editorEl && this.application.getControllerForElementAndIdentifier(editorEl, "markdown-editor")
+    editor?.setContent(template)
   }
 
   // -- type selection -------------------------------------------------------

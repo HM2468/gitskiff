@@ -79,4 +79,8 @@ module CacheKey
   def repo_template(type, repo_id, last_push_at, default_branch)
     "repo:template:#{type}:#{repo_id}:#{last_push_at}:#{default_branch}"
   end
+
+  def ticket_template(locale)
+    "ticket:template:#{locale}"
+  end
 end
