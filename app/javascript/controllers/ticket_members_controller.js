@@ -12,11 +12,53 @@ export default class extends Controller {
   static targets = ["assigneeLabel", "assigneeMenu", "collaboratorLabel", "collaboratorMenu"]
   static values  = { assigneeUrl: String, collaboratorsUrl: String }
 
+  static instanceCount = 0
+  static instances = new Map()
+
+  connect() {
+    // Assign unique ID to this instance. Portal mode moves the menu to
+    // <body>, detaching it from `this.element`, so the ID must live on the
+    // menu itself (not the wrapper) for closest() to find it after the move.
+    this.instanceId = ++this.constructor.instanceCount
+    this.constructor.instances.set(this.instanceId, this)
+    if (this.hasAssigneeMenuTarget) {
+      this.assigneeMenuTarget.setAttribute("data-ticket-members-instance-id", this.instanceId)
+    }
+
+    // Listen at document level for buttons that belong to this instance
+    this._globalClickHandler = this._handleGlobalClick.bind(this)
+    document.addEventListener("click", this._globalClickHandler)
+  }
+
+  disconnect() {
+    document.removeEventListener("click", this._globalClickHandler)
+    this.constructor.instances.delete(this.instanceId)
+  }
+
+  _handleGlobalClick(event) {
+    const button = event.target.closest("[data-action*='ticket-members#selectAssignee']")
+    if (!button) return
+
+    // If the button is still inside this.element, portal mode never moved
+    // it — Stimulus's own data-action dispatch already handles the click,
+    // so bail out here to avoid calling selectAssignee twice.
+    if (this.element.contains(button)) return
+
+    // Find the nearest wrapper that has our instance ID
+    const instanceId = button.closest("[data-ticket-members-instance-id]")?.dataset.ticketMembersInstanceId
+    if (instanceId != this.instanceId) return
+
+    this.selectAssignee({ currentTarget: button })
+  }
+
   async selectAssignee(event) {
     const item      = event.currentTarget
-    const newUserId = item.dataset.userId
-    const oldUserId = this._selectedAssigneeId()
+    const newUserId = item.dataset.userId || item.dataset.listAssigneeUserId
+    const oldUserId = this._selectedAssigneeId(item)
 
+    // Portal mode may have moved the menu to <body>, detaching it from
+    // this.element — Stimulus target lookup (assigneeMenuTarget) requires
+    // staying inside the controller's DOM subtree, so use closest() instead.
     const menu = item.closest(".dropdown-menu")
     menu?.classList.add("hidden")
 
@@ -27,15 +69,31 @@ export default class extends Controller {
     const data = await this._put(this.assigneeUrlValue, body)
     if (!data) return
 
-    this.assigneeMenuTarget.querySelectorAll(".dropdown-item").forEach((el) => {
+    menu?.querySelectorAll(".dropdown-item").forEach((el) => {
       el.classList.toggle("selected", el === item)
     })
-    this.assigneeLabelTarget.innerHTML = item.innerHTML
+    this._renderAssigneeLabel(item)
 
     this._setCollaboratorOptionHidden(newUserId, true)
     if (oldUserId) this._setCollaboratorOptionHidden(oldUserId, false)
 
     showFlash("notice", data.message)
+  }
+
+  // Renders the picked assignee as just an avatar with a hover tooltip
+  // (name), matching the collaborators label instead of printing the name
+  // inline next to the avatar.
+  _renderAssigneeLabel(item) {
+    const avatar = item.querySelector("img.rounded-full, div.rounded-full")?.outerHTML || ""
+    const label  = this._esc(item.dataset.userLabel)
+
+    if (!avatar) {
+      this.assigneeLabelTarget.innerHTML = item.innerHTML
+      return
+    }
+
+    this.assigneeLabelTarget.innerHTML =
+      `<span class="tooltip-wrap inline-flex">${avatar}<span class="tooltip-tip">${label}</span></span>`
   }
 
   async toggleCollaborator(event) {
@@ -84,12 +142,15 @@ export default class extends Controller {
     return div.innerHTML
   }
 
-  _selectedAssigneeId() {
-    return this.assigneeMenuTarget.querySelector(".dropdown-item.selected")?.dataset.userId || ""
+  _selectedAssigneeId(item) {
+    const menu = item.closest(".dropdown-menu")
+    return menu?.querySelector(".dropdown-item.selected")?.dataset.userId
+      || menu?.querySelector(".dropdown-item.selected")?.dataset.listAssigneeUserId
+      || ""
   }
 
   _setCollaboratorOptionHidden(userId, hidden) {
-    if (!userId) return
+    if (!userId || !this.hasCollaboratorMenuTarget) return
     this.collaboratorMenuTarget
       .querySelector(`.dropdown-item[data-user-id="${userId}"]`)
       ?.classList.toggle("hidden", hidden)

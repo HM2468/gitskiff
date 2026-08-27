@@ -11,7 +11,10 @@ module Tickets
   # controller depends on, so callers won't need to change.
   class DashboardListService < Service::TeamBase
     SUB_SCOPES = %w[all my_tickets assigned created recycle_bin].freeze
-    INCLUDES = [ :ticket_state, :repo, :assignee, :ticket_type ].freeze
+    INCLUDES = [
+      :ticket_state, :repo, :assignee, :collaborators,
+      ticket_type: [ :ticket_priorities, :ticket_states ]
+    ].freeze
 
     # params[:sub] - one of SUB_SCOPES, defaults to 'all'
     def call

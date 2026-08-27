@@ -1,0 +1,52 @@
+<%# Inline assignee switcher for a ticket list row, mirrors the show page's
+    assignee dropdown (data-controller="ticket-members").
+    locals:
+      ticket    - the Ticket record
+      team_path - team namespace path
+%>
+<% can_edit_members = can?(current_user, :modify_ticket, ticket) %>
+<div data-controller="ticket-members"
+     data-ticket-members-assignee-url-value="<%= team_ticket_update_assignee_path(team_path, ticket.id) %>">
+  <% if can_edit_members %>
+    <div class="relative" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
+      <button type="button"
+              class="w-full flex items-center justify-center gap-2 px-3 py-3 hover:bg-gray-50"
+              data-action="click->dropdown#toggle">
+        <span class="inline-flex items-center gap-2" data-ticket-members-target="assigneeLabel">
+          <% if ticket.assignee.present? %>
+            <span class="tooltip-wrap inline-flex">
+              <%= render 'shared/avatar', subject: ticket.assignee, size: :xs, link: false %>
+              <span class="tooltip-tip"><%= ticket.assignee.name.presence || ticket.assignee.username %></span>
+            </span>
+          <% else %>
+            <span class="text-gray-400">-</span>
+          <% end %>
+        </span>
+      </button>
+      <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu dropdown-menu-w-sm hidden">
+        <button type="button"
+                class="dropdown-item w-full text-left <%= 'selected' if ticket.assignee_id.to_i == 0 %>"
+                data-list-assignee-user-id=""
+                data-action="ticket-members#selectAssignee">
+          <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+        </button>
+        <% ticket.can_assignee_users.each do |user| %>
+          <button type="button"
+                  class="dropdown-item w-full text-left <%= 'selected' if user.id == ticket.assignee_id %>"
+                  data-list-assignee-user-id="<%= user.id %>"
+                  data-user-label="<%= user.name.presence || user.username %>"
+                  data-action="ticket-members#selectAssignee">
+            <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
+            <%= user.name.presence || user.username %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+  <% elsif ticket.assignee.present? %>
+    <div class="flex items-center justify-center px-3 py-3">
+      <%= render 'shared/avatar', subject: ticket.assignee, size: :xs %>
+    </div>
+  <% else %>
+    <div class="text-center px-3 py-3 text-gray-400">-</div>
+  <% end %>
+</div>

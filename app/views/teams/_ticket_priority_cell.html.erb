@@ -1,0 +1,29 @@
+<%# Inline priority switcher for a ticket list row, mirrors the show page's
+    priority dropdown (data-controller="dropdown ticket-priority").
+    locals:
+      ticket    - the Ticket record
+      team_path - team namespace path
+%>
+<% ticket_priorities = ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>
+<% current_priority = ticket_priorities.find { |p| p.level == ticket.priority_id } %>
+<div class="relative" data-controller="dropdown ticket-priority" data-dropdown-portal-value="true" data-dropdown-dir-value="6"
+     data-ticket-priority-url-value="<%= team_ticket_update_path(team_path, ticket.id) %>">
+  <button type="button"
+          class="w-full flex items-center gap-2 px-3 py-3 text-left hover:bg-gray-50"
+          data-action="click->dropdown#toggle">
+    <span class="h-5 w-5 rounded-full flex-shrink-0" data-ticket-priority-target="dot" style="background-color: <%= current_priority&.color.presence || '#8C92A4' %>"></span>
+    <span class="truncate" data-ticket-priority-target="label"><%= current_priority&.display_name || t('tickets.form.unselected') %></span>
+  </button>
+  <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
+    <% ticket_priorities.each do |priority| %>
+      <button type="button"
+              class="dropdown-item w-full text-left <%= 'selected' if priority.level == ticket.priority_id %>"
+              data-ticket-priority-level="<%= priority.level %>"
+              data-priority-color="<%= priority.color %>"
+              data-action="ticket-priority#select">
+        <span class="h-5 w-5 rounded-full flex-shrink-0" style="background-color: <%= priority.color %>"></span>
+        <%= priority.display_name %>
+      </button>
+    <% end %>
+  </div>
+</div>

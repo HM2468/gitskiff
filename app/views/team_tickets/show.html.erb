@@ -148,8 +148,10 @@
                         data-action="click->dropdown#toggle">
                   <span class="inline-flex items-center gap-2" data-ticket-members-target="assigneeLabel">
                     <% if @ticket.assignee.present? %>
-                      <%= render 'shared/avatar', subject: @ticket.assignee, size: :xs, link: false %>
-                      <span><%= @ticket.assignee.name.presence || @ticket.assignee.username %></span>
+                      <span class="tooltip-wrap inline-flex">
+                        <%= render 'shared/avatar', subject: @ticket.assignee, size: :xs, link: false %>
+                        <span class="tooltip-tip"><%= @ticket.assignee.name.presence || @ticket.assignee.username %></span>
+                      </span>
                     <% else %>
                       <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
                     <% end %>
@@ -167,7 +169,8 @@
                     <button type="button"
                             class="dropdown-item w-full text-left <%= 'selected' if user.id == @ticket.assignee_id %>"
                             data-action="ticket-members#selectAssignee"
-                            data-user-id="<%= user.id %>">
+                            data-user-id="<%= user.id %>"
+                            data-user-label="<%= user.name.presence || user.username %>">
                       <%= render 'shared/avatar', subject: user, size: :xs, link: false %>
                       <%= user.name.presence || user.username %>
                     </button>
