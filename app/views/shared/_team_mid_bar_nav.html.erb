@@ -1,6 +1,6 @@
 <%#
   locals:
-    items        - Array of { sub:, label:, path: }
+    items        - Array of { sub:, label:, path:, icon: (optional) }
     active_sub   - Currently active sub value
 
   The section label (e.g. "TICKETS") is rendered once, in the header next to
@@ -13,6 +13,7 @@
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
             class: "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm #{active ? 'is-selected' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}" do %>
+        <%= remix_icon(item[:icon], extra_class: 'text-base flex-shrink-0') if item[:icon] %>
         <%= item[:label] %>
       <% end %>
     <% end %>

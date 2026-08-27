@@ -21,11 +21,11 @@
 
   <% elsif active_scope == 'tickets' %>
     <% items = [
-      { sub: 'all',         label: t('teams.mid_bar.tickets.all'),         path: team_dashboard_tickets_path(team_path, sub: 'all') },
-      { sub: 'my_tickets',  label: t('teams.mid_bar.tickets.my_tickets'),  path: team_dashboard_tickets_path(team_path, sub: 'my_tickets') },
-      { sub: 'assigned',    label: t('teams.mid_bar.tickets.assigned'),    path: team_dashboard_tickets_path(team_path, sub: 'assigned') },
-      { sub: 'created',     label: t('teams.mid_bar.tickets.created'),     path: team_dashboard_tickets_path(team_path, sub: 'created') },
-      { sub: 'recycle_bin', label: t('teams.mid_bar.tickets.recycle_bin'), path: team_dashboard_tickets_path(team_path, sub: 'recycle_bin') },
+      { sub: 'all',         icon: :tickets_all,      label: t('teams.mid_bar.tickets.all'),         path: team_dashboard_tickets_path(team_path, sub: 'all') },
+      { sub: 'my_tickets',  icon: :tickets_mine,     label: t('teams.mid_bar.tickets.my_tickets'),  path: team_dashboard_tickets_path(team_path, sub: 'my_tickets') },
+      { sub: 'assigned',    icon: :tickets_assigned, label: t('teams.mid_bar.tickets.assigned'),    path: team_dashboard_tickets_path(team_path, sub: 'assigned') },
+      { sub: 'created',     icon: :tickets_created,  label: t('teams.mid_bar.tickets.created'),     path: team_dashboard_tickets_path(team_path, sub: 'created') },
+      { sub: 'recycle_bin', icon: :recycle_bin,      label: t('teams.mid_bar.tickets.recycle_bin'), path: team_dashboard_tickets_path(team_path, sub: 'recycle_bin') },
     ] %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub %>
 
