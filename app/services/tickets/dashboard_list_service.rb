@@ -17,8 +17,11 @@ module Tickets
     ].freeze
 
     # params[:sub] - one of SUB_SCOPES, defaults to 'all'
+    # The list only ever shows top-level tickets (parent_id 0); sub-tickets
+    # are fetched on demand by Tickets::ChildrenListService when a row is
+    # expanded, so they never appear twice.
     def call
-      tickets = scoped_by_sub
+      tickets = scoped_by_sub.where(parent_id: 0)
       tickets = tickets.includes(*INCLUDES)
       # tickets = search(tickets)   # TODO: params[:search] free-text filter
       # tickets = sort(tickets)     # TODO: params[:sort] / params[:direction]

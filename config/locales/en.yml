@@ -1280,6 +1280,7 @@ en:
           This cannot be undone.
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
+        expand_children: Expand sub-tickets
         ident: Ident
         move_to_trash: Move to Trash
         move_to_trash_confirm: Move "%{title}" to the recycle bin?

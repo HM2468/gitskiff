@@ -1,0 +1,9 @@
+<%# Renders a batch of ticket rows (<tr> elements only — no <table> wrapper),
+    used for both the initial top-level list and AJAX child-row inserts.
+    locals:
+      tickets   - Ticket records to render
+      team_path - team namespace path
+%>
+<% tickets.each do |ticket| %>
+  <%= render 'teams/ticket_row', ticket: ticket, team_path: team_path %>
+<% end %>

@@ -17,6 +17,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   put    'tickets/:id/assignee',       to: 'team_tickets#update_assignee',      as: :team_ticket_update_assignee, constraints: { id: /\d+/ }
   put    'tickets/:id/collaborators',  to: 'team_tickets#update_collaborators', as: :team_ticket_update_collaborators, constraints: { id: /\d+/ }
   get    'tickets/:id',                to: 'team_tickets#show',                 as: :team_ticket_show, constraints: { id: /\d+/ }
+  get    'tickets/:id/children',       to: 'team_tickets#children',             as: :team_ticket_children, constraints: { id: /\d+/ }
 
   # Team dashboard routes — /:team/dashboard/*
   scope 'dashboard' do

@@ -114,6 +114,7 @@ module UiIconsHelper
     attachment:       'ri-attachment-2',
     more:             'ri-more-2-fill',
     sub_ticket:       'ri-corner-down-right-line',
+    tree_expand:      'ri-arrow-right-s-fill',
     restore:          'ri-arrow-go-back-line',
     recycle_bin:      'ri-delete-bin-6-line'
   }.freeze

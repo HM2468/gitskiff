@@ -23,6 +23,22 @@ class TeamTicketsController < ApplicationController
     render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id])
   end
 
+  # GET /:namespace/tickets/:id/children
+  # Direct children of one ticket, rendered as table rows for the dashboard
+  # list's expand-to-reveal toggle. Only fetched when a row's expand arrow
+  # is clicked — DashboardListService's top-level query never includes them.
+  def children
+    parent = @team.tickets.find_by(id: params[:id])
+    return render_404 if parent.blank?
+    return render_403 unless can?(current_user, :read_ticket, parent)
+
+    children = Tickets::ChildrenListService.new(@team, current_user, { parent_id: parent.id }).call
+
+    render partial: 'teams/ticket_rows', locals: { tickets: children, team_path: team_path }
+  rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
+    render_403
+  end
+
   # GET /:namespace/tickets/:id
   def show
     @ticket = @team.tickets.includes(:author, :assignee, :collaborators, :ticket_state, :ticket_field_values,

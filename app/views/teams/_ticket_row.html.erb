@@ -1,0 +1,58 @@
+<%# One ticket row in the dashboard list, reused both for the top-level
+    table body (teams/ticket_rows) and for children fetched on demand when
+    the expand arrow is clicked (TeamTicketsController#children). Indent
+    level comes straight from the ticket's own persisted `depth` column
+    (0 for top-level tickets, parent depth + 1 for each level below).
+    locals:
+      ticket    - the Ticket record
+      team_path - team namespace path
+%>
+<% ticket_href = team_ticket_show_path(team_path, ticket.id) %>
+<tr class="hover:bg-gray-50" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= ticket.depth %>">
+  <td class="p-0 whitespace-nowrap">
+    <div class="flex items-center gap-1 pl-5 pr-3 py-3" style="padding-left: <%= 20 + ticket.depth * 20 %>px">
+      <% if ticket.children? %>
+        <span class="tooltip-wrap flex-shrink-0">
+          <button type="button"
+                  class="h-5 w-5 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-transform"
+                  data-action="click->ticket-tree#toggle"
+                  data-ticket-tree-target="toggle"
+                  data-ticket-children-url-value="<%= team_ticket_children_path(team_path, ticket.id) %>"
+                  aria-label="<%= t('teams.dashboard.tickets.expand_children') %>">
+            <%= remix_icon(:tree_expand, extra_class: 'text-base') %>
+          </button>
+          <span class="tooltip-tip"><%= t('teams.dashboard.tickets.expand_children') %></span>
+        </span>
+      <% else %>
+        <span class="flex-shrink-0 h-5 w-5"></span>
+      <% end %>
+      <%= link_to ticket_href, class: 'flex items-center gap-2' do %>
+        <% fs = ticket.ticket_type %>
+        <span class="text-lg leading-none" style="color: <%= fs&.color || '#8C92A4' %>">
+          <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
+        </span>
+        <span class="font-mono text-xs text-gray-500">#<%= ticket.ident %></span>
+      <% end %>
+    </div>
+  </td>
+  <td class="p-0 max-w-0">
+    <%= link_to ticket_href, class: 'block px-3 py-3' do %>
+      <span class="block truncate font-medium text-gray-900 hover:text-blue-600"><%= ticket.title %></span>
+      <% if ticket.repo %>
+        <span class="block text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></span>
+      <% end %>
+    <% end %>
+  </td>
+  <td class="p-0">
+    <%= render 'teams/ticket_priority_cell', ticket: ticket, team_path: team_path %>
+  </td>
+  <td class="p-0">
+    <%= render 'teams/ticket_state_cell', ticket: ticket, team_path: team_path %>
+  </td>
+  <td class="p-0">
+    <%= render 'teams/ticket_assignee_cell', ticket: ticket, team_path: team_path %>
+  </td>
+  <td class="px-3 py-3 text-center whitespace-nowrap">
+    <%= render 'teams/ticket_row_actions', ticket: ticket, ticket_href: ticket_href %>
+  </td>
+</tr>
