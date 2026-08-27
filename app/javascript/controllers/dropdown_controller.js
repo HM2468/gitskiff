@@ -53,17 +53,20 @@ export default class extends Controller {
     // (target lookup requires the element stay inside this controller's DOM
     // subtree), so every method below uses this cached reference instead.
     this._menuEl = this.menuTarget
+    this._handleOtherOpen = this._handleOtherOpen.bind(this)
+    document.addEventListener("dropdown:open", this._handleOtherOpen)
 
     if (this.hoverValue) {
       this._hideTimer = null
       this._mouseenter = () => {
         clearTimeout(this._hideTimer)
+        document.dispatchEvent(new CustomEvent("dropdown:open", { detail: { controller: this } }))
         this._menuEl.classList.remove("hidden")
       }
       this._mouseleave = (event) => {
         const to = event.relatedTarget
         if (to && (this.element.contains(to) || this._menuEl.contains(to))) return
-        this._hideTimer = setTimeout(() => this._menuEl.classList.add("hidden"), 500)
+        this._hideTimer = setTimeout(() => this._close(), 500)
       }
       this._menuMouseenter = () => {
         clearTimeout(this._hideTimer)
@@ -71,7 +74,7 @@ export default class extends Controller {
       this._menuMouseleave = (event) => {
         const to = event.relatedTarget
         if (to && this.element.contains(to)) return
-        this._hideTimer = setTimeout(() => this._menuEl.classList.add("hidden"), 500)
+        this._hideTimer = setTimeout(() => this._close(), 500)
       }
       this.element.addEventListener("mouseenter", this._mouseenter)
       this.element.addEventListener("mouseleave", this._mouseleave)
@@ -90,6 +93,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("dropdown:open", this._handleOtherOpen)
+
     if (this.hoverValue) {
       clearTimeout(this._hideTimer)
       this.element.removeEventListener("mouseenter", this._mouseenter)
@@ -107,13 +112,18 @@ export default class extends Controller {
   toggle(event) {
     event?.stopPropagation()
     const willOpen = this._menuEl.classList.contains("hidden")
-    this._menuEl.classList.toggle("hidden")
 
     if (!willOpen) {
-      if (this.portalValue) this._teardownPortal()
-      this._unbindReposition()
+      this._close()
       return
     }
+
+    // Trigger clicks stop propagation, so other dropdown instances cannot
+    // rely on their document click handler to close. Notify them explicitly
+    // before this menu opens; portal dropdowns also get properly restored to
+    // their original DOM position rather than merely being hidden in <body>.
+    document.dispatchEvent(new CustomEvent("dropdown:open", { detail: { controller: this } }))
+    this._menuEl.classList.remove("hidden")
 
     if (this.portalValue) {
       this._openPortal()
@@ -124,6 +134,15 @@ export default class extends Controller {
   hide(event) {
     if (this.element.contains(event.target)) return
     if (this._menuEl.contains(event.target)) return
+    this._close()
+  }
+
+  _handleOtherOpen(event) {
+    if (event.detail?.controller === this || this._menuEl.classList.contains("hidden")) return
+    this._close()
+  }
+
+  _close() {
     this._menuEl.classList.add("hidden")
     if (this.portalValue) this._teardownPortal()
     this._unbindReposition()
