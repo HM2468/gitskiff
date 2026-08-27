@@ -36,12 +36,14 @@
               confirm_label:  t('teams.dashboard.tickets.delete_forever') %>
       </div>
     <% else %>
-      <button type="button"
-              class="dropdown-item"
-              data-new-sub-ticket-parent-id="<%= ticket.id %>">
-        <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
-        <%= t('teams.dashboard.tickets.new_sub_ticket') %>
-      </button>
+      <% if ticket.depth < Ticket::MAX_DEPTH %>
+        <button type="button"
+                class="dropdown-item"
+                data-new-sub-ticket-parent-id="<%= ticket.id %>">
+          <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
+          <%= t('teams.dashboard.tickets.new_sub_ticket') %>
+        </button>
+      <% end %>
 
       <span data-controller="clipboard" data-clipboard-text-value="<%= "#{request.base_url}#{ticket_href}" %>">
         <button type="button" class="dropdown-item" data-action="clipboard#copy">

@@ -21,6 +21,9 @@ module Tickets
       state_error = validate_state!(field_set)
       return state_error if state_error
 
+      depth_error = validate_parent_depth!
+      return depth_error if depth_error
+
       # Explicit params first, then field defaults, then parent schedule
       # inheritance (each layer only fills fields the previous one missed).
       field_values = field_value_params
@@ -63,6 +66,19 @@ module Tickets
 
     def can_create?
       can?(current_user, :create_ticket, team)
+    end
+
+    # Returns a ServiceResponse when parent_id points at a ticket already at
+    # Ticket::MAX_DEPTH (no room for a child, which would land at MAX_DEPTH + 1),
+    # nil otherwise. Frontend already hides "New sub-ticket" past this depth,
+    # but that's just UI — this is the actual guard.
+    def validate_parent_depth!
+      parent_id = ticket_params[:parent_id].to_i
+      return if parent_id <= 0
+
+      parent = team.tickets.find_by(id: parent_id)
+      return error('Parent ticket not found', http_status: 422) if parent.blank?
+      return error('Maximum ticket nesting depth reached', http_status: 422) if parent.depth >= Ticket::MAX_DEPTH
     end
 
     def find_field_set

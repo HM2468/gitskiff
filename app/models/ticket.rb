@@ -72,6 +72,11 @@ class Ticket < ActiveRecord::Base
 
   MAX_CREATE_TICKET_COUNT = 20
 
+  # Deepest a ticket can nest: depth 0 (top-level) -> 1 -> 2. A ticket at
+  # depth 2 has no room for a child (would be depth 3), so it can't gain a
+  # sub-ticket.
+  MAX_DEPTH = 2
+
   SOURCE_FORM_SCHEMA_WEB = 'form-schema-web'
 
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
