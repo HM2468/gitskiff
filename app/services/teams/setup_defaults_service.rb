@@ -37,7 +37,7 @@ module Teams
 
       TicketType.where(team_id: nil, is_system: true).includes(:ticket_fields).find_each do |template|
         copy = @team.ticket_types.create!(
-          type_name: template.ticket_type,
+          type_name: template.type_name,
           name: template.name,
           name_i18n_key: template.name_i18n_key,
           color: template.color,
@@ -45,6 +45,7 @@ module Teams
           serial: template.serial,
           visible: template.visible,
           is_system: true,
+          ident_prefix: template.ident_prefix,
           ticket_state_set_id: @team.ticket_state_set_id,
           ticket_priority_set_id: @team.ticket_priority_set_id
         )

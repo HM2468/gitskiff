@@ -693,13 +693,15 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   class << self
-    # Locates a repo ticket by ident ("I..."), iid or id within one repo.
+    # Locates a repo ticket by ident, iid or id within one repo. idents are
+    # a fixed-length mix of uppercase letters and digits (see Ident), so a
+    # purely numeric identifier is unambiguously an iid/id lookup instead.
     def find_by_ident_or_iid_or_id(repo_id, identifier)
       identifier = identifier.to_s
-      if identifier[0] == 'I'
-        find_by(repo_id: repo_id.to_i, ident: identifier)
-      elsif identifier.match(/\d+/)
+      if identifier.match?(/\A\d+\z/)
         find_by(repo_id: repo_id.to_i, iid: identifier.to_i) || find_by(repo_id: repo_id.to_i, id: identifier.to_i)
+      else
+        find_by(repo_id: repo_id.to_i, ident: identifier)
       end
     rescue RangeError => ex
       Gitskiff::AppLogger.error("#{name}##{__method__}; #{ex.class}: #{ex.message}")

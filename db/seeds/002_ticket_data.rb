@@ -124,11 +124,11 @@ STATE_SEED_ROWS = [
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
 # ---------------------------------------------------------------------------
 TICKET_TYPE_SEED_ROWS = [
-  { id: 1, type_name: 'issue',    name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 2, type_name: 'bug',      name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 3, type_name: 'feature',  name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 4, type_name: 'question', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, type_name: 'chore',    name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 1, type_name: 'issue',    ident_prefix: 'I', name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 2, type_name: 'bug',      ident_prefix: 'B', name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 3, type_name: 'feature',  ident_prefix: 'F', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 4, type_name: 'question', ident_prefix: 'Q', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 5, type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 # ---------------------------------------------------------------------------
