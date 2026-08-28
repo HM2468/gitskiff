@@ -304,10 +304,9 @@ module Repos
     def add_pull_request_template(actions)
       return unless params[:pull_request_template].to_i == 1
 
-      temp_path = "PULL_REQUEST_TEMPLATE_FOR_OTHERS.#{params[:getlocal]}.md"
-      path = "PULL_REQUEST_TEMPLATE.#{params[:getlocal]}.md"
+      path = "PULL_REQUEST.#{params[:getlocal]}.md"
 
-      File.open(Rails.root.join('.gitskiff', temp_path)) do |f|
+      File.open(Rails.root.join('templates', path)) do |f|
         actions << { action: :create, file_path: ".gitskiff/#{path}", content: f.read }
       end
     end
