@@ -292,13 +292,10 @@ module Repos
     end
 
     def add_readme(actions)
-      case params[:readme].to_i
-      when 1
-        actions << { action: :create, file_path: 'README.md',
-                     content: @repo.init_readme_content(params[:getlocal].presence || I18n.locale.to_s) }
-      when 2
-        actions << { action: :create, file_path: 'README.md', content: @repo.init_team_readme_content }
-      end
+      return unless params[:readme].to_i == 1
+
+      actions << { action: :create, file_path: 'README.md',
+                   content: @repo.init_readme_content(params[:getlocal].presence || I18n.locale.to_s) }
     end
 
     def add_pull_request_template(actions)

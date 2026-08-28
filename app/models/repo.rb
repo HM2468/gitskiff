@@ -88,7 +88,6 @@ class Repo < ActiveRecord::Base
   include RepoGitGc
   include RepoToken
   include RepoPathNamespace
-  include RepoTemplates
   include RepoBranchProtectionPolicies
   include RepoReadonlyItems
   include RepoAccessLog
@@ -510,5 +509,18 @@ class Repo < ActiveRecord::Base
 
       Rails.logger.info("#{owner.name} created a new repo \"#{name_with_namespace}\"")
     end
+  end
+
+  def init_readme_content(getlocal, use_desc = true)
+    getlocal ||= 'en'
+    readme_template_path = "README.#{getlocal}.md"
+    content_text = File.read(File.join(Rails.root.to_s + '/templates', readme_template_path))
+    content_text.sub!('REPO_NAME', name)
+    content_text.sub!(/\{([一-龥]|.|\n|\r)*?\}/, description) if description.present? && use_desc
+    content_text
+  end
+
+  def save_readme
+    # readme caching removed — no longer needed for private deployment
   end
 end

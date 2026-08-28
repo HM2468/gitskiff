@@ -72,14 +72,6 @@ module CacheKey
     "branch:name_limit:#{repo_id}"
   end
 
-  def repo_template_file(type, repo_id, last_push_at, default_branch)
-    "repo:template_file:#{type}:#{repo_id}:#{last_push_at}:#{default_branch}"
-  end
-
-  def repo_template(type, repo_id, last_push_at, default_branch)
-    "repo:template:#{type}:#{repo_id}:#{last_push_at}:#{default_branch}"
-  end
-
   def ticket_template(locale)
     "ticket:template:#{locale}"
   end
