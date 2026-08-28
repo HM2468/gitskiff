@@ -1219,7 +1219,6 @@ zh-CN:
         delete_forever_confirm: 确定要永久删除「%{title}」吗？此操作无法撤销。
         delete_forever_title: 永久删除工单
         empty: 暂无工单。
-        expand_children: 展开子工单
         ident: Ident
         move_to_trash: 移入回收站
         move_to_trash_confirm: 确定要将「%{title}」移入回收站吗？

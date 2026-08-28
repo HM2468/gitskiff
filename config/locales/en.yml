@@ -293,7 +293,8 @@ en:
         private: Private
         public: Public
   markdown_assets:
-    invalid_type: Only images and videos supported by the Markdown preview can be uploaded.
+    invalid_type: Only images and videos supported by the Markdown preview can be
+      uploaded.
     missing_file: No file was provided.
     too_large: File exceeds the maximum size of %{max}.
     upload_failed: Upload failed. Please try again.
@@ -1280,7 +1281,6 @@ en:
           This cannot be undone.
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
-        expand_children: Expand sub-tickets
         ident: Ident
         move_to_trash: Move to Trash
         move_to_trash_confirm: Move "%{title}" to the recycle bin?
