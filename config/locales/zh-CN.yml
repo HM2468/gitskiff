@@ -324,8 +324,8 @@ zh-CN:
       added: SSH 密钥添加成功
       added_on: 添加于
       auth_keys: 认证密钥
-      confirm_delete_gpg: 确定删除 GPG 密钥 %{keyid}？
-      confirm_delete_ssh: 确定删除 SSH 密钥“%{title}”？
+      confirm_delete_gpg_html: 确定删除 GPG 密钥<em><strong>%{keyid}</strong></em>吗？
+      confirm_delete_ssh_html: 确定删除 SSH 密钥<em><strong>%{title}</strong></em>吗？
       deleted: SSH 密钥已删除
       gpg_add_key: 添加密钥
       gpg_added: GPG 密钥添加成功
@@ -800,7 +800,7 @@ zh-CN:
         confirm_delete:
           cancel: 取消
           confirm: 删除
-          message_html: 确定要删除发行版 <strong>%{name}</strong> 吗？此操作无法撤销。
+          message_html: 确定要删除发行版 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
           title: 删除发行版
         delete: 删除
         edit: 编辑
@@ -848,7 +848,7 @@ zh-CN:
         cancel: 取消
         create_title: 新建策略
         delete: 删除
-        delete_confirm: 确定删除保护分支策略 "%{name}"？
+        delete_confirm_html: 确定删除保护分支策略<em><strong>%{name}</strong></em>吗？
         delete_success: 保护分支策略已删除。
         edit: 编辑
         edit_title: 编辑策略
@@ -922,7 +922,7 @@ zh-CN:
         delete_success: 仓库已成功删除。
         delete_warning: 删除仓库后将无法恢复，请谨慎操作。
         modal_confirm_label_html: 请输入 %{path} 以确认：
-        modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <strong>%{path}</strong>
+        modal_desc_html: 此操作<strong>不可撤销</strong>。这将永久删除 <em><strong>%{path}</strong></em>
           仓库及其 Wiki、工单、评论、包和所有相关数据。
         modal_title: 删除仓库
         name_mismatch: 仓库路径不匹配，请输入完整路径（owner/repo）后重试。
@@ -1101,7 +1101,7 @@ zh-CN:
       action_download: 下载 ZIP
       action_edit: 编辑描述
       confirm_delete: 确定要删除标签 '%{name}' 吗？
-      confirm_delete_body: 确定要删除标签 %{name} 吗？此操作无法撤销。
+      confirm_delete_body_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
       confirm_delete_title: 删除标签
       create_success: 标签 '%{name}' 创建成功。
       delete_success: 标签 '%{name}' 删除成功。
@@ -1216,12 +1216,12 @@ zh-CN:
         assignee: 负责人
         copy_link: 复制链接
         delete_forever: 永久删除
-        delete_forever_confirm: 确定要永久删除「%{title}」吗？此操作无法撤销。
+        delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
         delete_forever_title: 永久删除工单
         empty: 暂无工单。
         ident: Ident
         move_to_trash: 移入回收站
-        move_to_trash_confirm: 确定要将「%{title}」移入回收站吗？
+        move_to_trash_confirm_html: 确定要将<em><strong>%{title}</strong></em>移入回收站吗？
         move_to_trash_title: 移入回收站
         new_sub_ticket: 新建子工单
         new_ticket: 新建工单

@@ -82,7 +82,7 @@
 
                   <% confirm_payload = {
                     title: t('repos.releases.index.confirm_delete.title'),
-                    body:  t('repos.releases.index.confirm_delete.message_html', name: ERB::Util.html_escape(release.title))
+                    body:  t('repos.releases.index.confirm_delete.message_html', name: release.title)
                   }.to_json %>
                   <%= button_to repo_delete_release_path(params[:namespace], params[:repo_path], release.id),
                         method: :delete,

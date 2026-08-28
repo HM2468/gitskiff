@@ -101,7 +101,7 @@
                 <%= button_to t('common.delete'),
                       profile_destroy_key_path(namespace: current_user.username, id: key.id, kind: 'ssh'),
                       method: :delete,
-                      data: { turbo: false, confirm: t('profiles.sshkeys.confirm_delete_ssh', title: key.title) },
+                      form: { data: { turbo_confirm: t('profiles.sshkeys.confirm_delete_ssh_html', title: key.title) } },
                       class: ui_button_class(:secondary, size: :sm, extra_class: "text-red-600 border-red-200 hover:bg-red-50") %>
               </div>
             </div>
@@ -194,7 +194,7 @@
                 <%= button_to t('common.delete'),
                       profile_destroy_key_path(namespace: current_user.username, id: gpg_key.id, kind: 'gpg'),
                       method: :delete,
-                      data: { turbo: false, confirm: t('profiles.sshkeys.confirm_delete_gpg', keyid: gpg_key.primary_keyid) },
+                      form: { data: { turbo_confirm: t('profiles.sshkeys.confirm_delete_gpg_html', keyid: gpg_key.primary_keyid) } },
                       class: ui_button_class(:secondary, size: :sm, extra_class: "text-red-600 border-red-200 hover:bg-red-50") %>
               </div>
             </div>

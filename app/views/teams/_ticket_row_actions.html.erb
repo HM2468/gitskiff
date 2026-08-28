@@ -30,7 +30,7 @@
         </button>
         <%= render 'shared/second_confirm',
               title:          t('teams.dashboard.tickets.delete_forever_title'),
-              message:        t('teams.dashboard.tickets.delete_forever_confirm', title: ticket.title),
+              message:        t('teams.dashboard.tickets.delete_forever_confirm_html', title: ticket.title),
               confirm_url:    team_ticket_path(params[:namespace], ticket.id),
               confirm_method: :delete,
               confirm_label:  t('teams.dashboard.tickets.delete_forever') %>
@@ -59,7 +59,7 @@
         </button>
         <%= render 'shared/second_confirm',
               title:          t('teams.dashboard.tickets.move_to_trash_title'),
-              message:        t('teams.dashboard.tickets.move_to_trash_confirm', title: ticket.title),
+              message:        t('teams.dashboard.tickets.move_to_trash_confirm_html', title: ticket.title),
               confirm_url:    team_ticket_recycle_bin_path(params[:namespace], ticket.id),
               confirm_method: :delete,
               confirm_label:  t('teams.dashboard.tickets.move_to_trash') %>

@@ -327,8 +327,8 @@ en:
       added: SSH key was successfully added.
       added_on: Added on
       auth_keys: Authentication keys
-      confirm_delete_gpg: Delete GPG key %{keyid}?
-      confirm_delete_ssh: Delete SSH key "%{title}"?
+      confirm_delete_gpg_html: Delete GPG key <em><strong>%{keyid}</strong></em>?
+      confirm_delete_ssh_html: Delete SSH key <em><strong>%{title}</strong></em>?
       deleted: SSH key was successfully deleted.
       gpg_add_key: Add key
       gpg_added: GPG key was successfully added.
@@ -834,7 +834,7 @@ en:
         confirm_delete:
           cancel: Cancel
           confirm: Delete
-          message_html: Are you sure you want to delete release <strong>%{name}</strong>?
+          message_html: Are you sure you want to delete release <em><strong>%{name}</strong></em>?
             This action cannot be undone.
           title: Delete release
         delete: Delete
@@ -884,7 +884,7 @@ en:
         cancel: Cancel
         create_title: New policy
         delete: Delete
-        delete_confirm: Delete branch protection policy "%{name}"?
+        delete_confirm_html: Delete branch protection policy <em><strong>%{name}</strong></em>?
         delete_success: Branch protection policy deleted successfully.
         edit: Edit
         edit_title: Edit policy
@@ -960,8 +960,8 @@ en:
           be certain.
         modal_confirm_label_html: 'Please type %{path} to confirm:'
         modal_desc_html: This action <strong>cannot</strong> be undone. This will
-          permanently delete the <strong>%{path}</strong> repository, wiki, issues,
-          comments, packages, and all related data.
+          permanently delete the <em><strong>%{path}</strong></em> repository, wiki,
+          issues, comments, packages, and all related data.
         modal_title: Delete repository
         name_mismatch: Repository path does not match. Please type the full path (owner/repo)
           to confirm.
@@ -1146,8 +1146,8 @@ en:
       action_download: Download zip
       action_edit: Edit description
       confirm_delete: Are you sure you want to delete tag '%{name}'?
-      confirm_delete_body: Are you sure you want to delete tag %{name}? This action
-        cannot be undone.
+      confirm_delete_body_html: Are you sure you want to delete tag <em><strong>%{name}</strong></em>?
+        This action cannot be undone.
       confirm_delete_title: Delete tag
       create_success: Tag '%{name}' created successfully.
       delete_success: Tag '%{name}' deleted successfully.
@@ -1277,13 +1277,14 @@ en:
         assignee: Assignee
         copy_link: Copy link
         delete_forever: Delete forever
-        delete_forever_confirm: Are you sure you want to permanently delete "%{title}"?
+        delete_forever_confirm_html: Are you sure you want to permanently delete <em><strong>%{title}</strong></em>?
           This cannot be undone.
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
         ident: Ident
         move_to_trash: Move to Trash
-        move_to_trash_confirm: Move "%{title}" to the recycle bin?
+        move_to_trash_confirm_html: Move <em><strong>%{title}</strong></em> to the
+          recycle bin?
         move_to_trash_title: Move to Trash
         new_sub_ticket: New sub-ticket
         new_ticket: New ticket

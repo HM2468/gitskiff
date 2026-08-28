@@ -120,8 +120,7 @@
 
               <%# Delete with confirm dialog %>
               <% confirm_payload = { title: t('repos.tags.confirm_delete_title'),
-                                     body:  t('repos.tags.confirm_delete_body',
-                                              name: "<em><strong>#{ERB::Util.html_escape(tag.name)}</strong></em>") }.to_json %>
+                                     body:  t('repos.tags.confirm_delete_body_html', name: tag.name) }.to_json %>
               <%= button_to repo_delete_tag_path(params[:namespace], params[:repo_path], tag.name),
                     method: :delete,
                     form: { data: { turbo_confirm: confirm_payload } },

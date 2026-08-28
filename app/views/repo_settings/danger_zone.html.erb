@@ -133,7 +133,7 @@
         </h3>
         <p class="text-sm text-gray-600 mb-4">
           <%= t('repos.settings.danger.modal_desc_html',
-                path: content_tag(:strong, @repo.path_with_namespace)) %>
+                path: @repo.path_with_namespace) %>
         </p>
         <p class="text-sm font-medium text-gray-700 mb-2">
           <%= t('repos.settings.danger.modal_confirm_label_html',
