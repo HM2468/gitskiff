@@ -272,7 +272,7 @@ export default class extends Controller {
   }
 
   // Public: replaces the whole document. Used by ticket-form to prefill the
-  // new-ticket description with the locale's TICKET_TEMPLATE. The doc-change
+  // new-ticket description with the locale's TICKET template. The doc-change
   // updateListener already syncs inputTarget.value, so no need to set it here.
   setContent(text) {
     const docLength = this._view.state.doc.length

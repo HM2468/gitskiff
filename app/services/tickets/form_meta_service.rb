@@ -21,9 +21,9 @@ module Tickets
     private
 
     # Default description content for the new-ticket dialog, sourced from
-    # templates/TICKET_TEMPLATE.<locale>.md and matched to the current
-    # request's I18n.locale (falls back to the default locale's file if the
-    # current locale has none).
+    # templates/TICKET.<locale>.md and matched to the current request's
+    # I18n.locale (falls back to the default locale's file if the current
+    # locale has none).
     def description_template
       Rails.cache.fetch(CacheKey.ticket_template(I18n.locale), expires_in: 1.day) do
         path = ticket_template_path(I18n.locale) || ticket_template_path(I18n.default_locale)
@@ -32,7 +32,7 @@ module Tickets
     end
 
     def ticket_template_path(locale)
-      path = Rails.root.join('templates', "TICKET_TEMPLATE.#{locale}.md")
+      path = Rails.root.join('templates', "TICKET.#{locale}.md")
       path.exist? ? path.to_s : nil
     end
 

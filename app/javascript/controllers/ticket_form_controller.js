@@ -88,7 +88,7 @@ export default class extends Controller {
     this.applyDescriptionTemplate()
   }
 
-  // Prefills the description editor with the locale's TICKET_TEMPLATE
+  // Prefills the description editor with the locale's TICKET template
   // (Tickets::FormMetaService#description_template) — only when the field
   // is still empty, so it never clobbers a draft the user is mid-editing.
   applyDescriptionTemplate() {
