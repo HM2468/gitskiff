@@ -4,9 +4,13 @@ import { showFlash } from "flash"
 const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
 // Click-to-edit title/description on the ticket show page. Clicking the
-// view block swaps in its editable counterpart; clicking outside the field
-// (or pressing Escape) saves it via a PUT and reloads to pick up any
-// server-side rendering (markdown). Each field saves independently.
+// view block swaps in its editable counterpart.
+//   - Title: clicking outside the field (or pressing Escape) saves it via a
+//     PUT and reloads to pick up any server-side rendering (markdown).
+//   - Description: explicit Save/Cancel buttons instead of outside-click,
+//     since the markdown editor's toolbar/preview tab clicks land outside
+//     the field too and shouldn't be mistaken for "click away to save".
+// Each field saves independently.
 export default class extends Controller {
   static targets = [
     "titleView", "titleEdit", "descriptionView", "descriptionEdit"
@@ -43,7 +47,6 @@ export default class extends Controller {
     this._active = "description"
     this.descriptionViewTarget.classList.add("hidden")
     this.descriptionEditTarget.classList.remove("hidden")
-    document.addEventListener("click", this._outsideClick, true)
   }
 
   cancelTitle() {
@@ -51,11 +54,25 @@ export default class extends Controller {
     this._deactivate()
   }
 
+  async saveDescription() {
+    const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
+    this._closeDescription()
+    this._deactivate()
+    await this._put({ "ticket[description]": value })
+  }
+
+  cancelDescription() {
+    const editorEl = this.descriptionEditTarget.querySelector("[data-controller~='markdown-editor']")
+    const editor = editorEl && this.application.getControllerForElementAndIdentifier(editorEl, "markdown-editor")
+    editor?.setContent(editorEl.dataset.markdownEditorContentValue || "")
+
+    this._closeDescription()
+    this._deactivate()
+  }
+
   _outsideClick(event) {
     if (this._active === "title" && !this.titleEditTarget.contains(event.target)) {
       this._saveTitle()
-    } else if (this._active === "description" && !this.descriptionEditTarget.contains(event.target)) {
-      this._saveDescription()
     }
   }
 
@@ -64,13 +81,6 @@ export default class extends Controller {
     this._closeTitle()
     this._deactivate()
     await this._put({ "ticket[title]": value })
-  }
-
-  async _saveDescription() {
-    const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
-    this._closeDescription()
-    this._deactivate()
-    await this._put({ "ticket[description]": value })
   }
 
   _closeTitle() {
