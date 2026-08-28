@@ -18,6 +18,7 @@ export default class extends Controller {
     this.collaboratorIds = new Set()
     this.fieldsCache = {}
     this._pendingParentId = null
+    this._appliedTemplate = null
 
     // The per-row "New sub-ticket" trigger lives inside a portaled dropdown
     // menu (reparented to <body> while open by the dropdown controller), so
@@ -85,22 +86,27 @@ export default class extends Controller {
     }
 
     if (this.meta) this.applyType(this.meta.selected_field_set_id)
-    this.applyDescriptionTemplate()
   }
 
-  // Prefills the description editor with the locale's TICKET template
-  // (Tickets::FormMetaService#description_template) — only when the field
-  // is still empty, so it never clobbers a draft the user is mid-editing.
-  applyDescriptionTemplate() {
-    const template = this.meta?.description_template
-    if (!template || !this.hasDescriptionEditorTarget) return
+  // Prefills the description editor with the per-type template
+  // (Tickets::FormMetaService#description_templates, keyed by type_name with
+  // a `general` fallback for custom types). Only applies when the field is
+  // empty or still holds the previously applied template, so switching types
+  // swaps the template but a draft the user is editing is never clobbered.
+  applyDescriptionTemplate(type) {
+    if (!this.hasDescriptionEditorTarget) return
 
     const textarea = this.descriptionEditorTarget.querySelector("[data-markdown-editor-target='input']")
-    if (!textarea || textarea.value.trim() !== "") return
+    if (!textarea) return
+
+    const templates = this.meta?.description_templates || {}
+    const template = templates[type?.type_name] ?? templates.general ?? ""
+    if (textarea.value.trim() !== "" && textarea.value !== this._appliedTemplate) return
 
     const editorEl = this.descriptionEditorTarget.querySelector("[data-controller~='markdown-editor']")
     const editor = editorEl && this.application.getControllerForElementAndIdentifier(editorEl, "markdown-editor")
     editor?.setContent(template)
+    this._appliedTemplate = template
   }
 
   // -- type selection -------------------------------------------------------
@@ -123,6 +129,8 @@ export default class extends Controller {
     } else {
       this.loadFieldsFor(type.id)
     }
+
+    this.applyDescriptionTemplate(type)
   }
 
   // Fields change with the type: fetch meta scoped to the selected type

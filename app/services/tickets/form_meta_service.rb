@@ -5,6 +5,17 @@ module Tickets
   # selectable types, the selected type's field definitions and the team
   # members for assignee / collaborator / user-field pickers.
   class FormMetaService < Service::TeamBase
+    # Ticket type_names that carry a dedicated description template, plus the
+    # `general` fallback used for any type without one (e.g. custom team types).
+    TICKET_TEMPLATE_TYPES = [
+      TicketType::TICKET_TYPE_ISSUE,
+      TicketType::TICKET_TYPE_BUG,
+      TicketType::TICKET_TYPE_FEATURE,
+      TicketType::TICKET_TYPE_QUESTION,
+      TicketType::TICKET_TYPE_CHORE,
+      'general'
+    ].freeze
+
     def call(field_set_id = nil)
       types = selectable_types
       selected = resolve_selected(types, field_set_id)
@@ -14,25 +25,29 @@ module Tickets
         selected_field_set_id: selected&.id,
         fields: selected ? field_payload(selected) : [],
         members: member_payload,
-        description_template: description_template
+        description_templates: description_templates
       }
     end
 
     private
 
-    # Default description content for the new-ticket dialog, sourced from
-    # templates/TICKET.<locale>.md and matched to the current request's
-    # I18n.locale (falls back to the default locale's file if the current
-    # locale has none).
-    def description_template
+    # Per-type default description content for the new-ticket dialog, keyed by
+    # the ticket type_name. Sourced from templates/TICKET_<TYPE>.<locale>.md
+    # and matched to the current request's I18n.locale (falls back to the
+    # default locale's file per template). The `general` entry is the fallback
+    # for types without a dedicated template (e.g. custom team types).
+    def description_templates
       Rails.cache.fetch(CacheKey.ticket_template(I18n.locale), expires_in: 1.day) do
-        path = ticket_template_path(I18n.locale) || ticket_template_path(I18n.default_locale)
-        path ? File.read(path) : ''
+        TICKET_TEMPLATE_TYPES.index_with do |type_name|
+          template = ticket_template_path(type_name, I18n.locale) ||
+                     ticket_template_path(type_name, I18n.default_locale)
+          template ? File.read(template) : ''
+        end
       end
     end
 
-    def ticket_template_path(locale)
-      path = Rails.root.join('templates', "TICKET.#{locale}.md")
+    def ticket_template_path(type_name, locale)
+      path = Rails.root.join('templates', "TICKET_#{type_name.upcase}.#{locale}.md")
       path.exist? ? path.to_s : nil
     end
 

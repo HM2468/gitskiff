@@ -73,6 +73,6 @@ module CacheKey
   end
 
   def ticket_template(locale)
-    "ticket:template:#{locale}"
+    "ticket:template:v2:#{locale}"
   end
 end
