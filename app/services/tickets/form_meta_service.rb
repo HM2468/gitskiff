@@ -21,7 +21,7 @@ module Tickets
     private
 
     # Default description content for the new-ticket dialog, sourced from
-    # .gitskiff/TICKET_TEMPLATE.<locale>.md and matched to the current
+    # templates/TICKET_TEMPLATE.<locale>.md and matched to the current
     # request's I18n.locale (falls back to the default locale's file if the
     # current locale has none).
     def description_template
@@ -32,7 +32,7 @@ module Tickets
     end
 
     def ticket_template_path(locale)
-      path = Rails.root.join('.gitskiff', "TICKET_TEMPLATE.#{locale}.md")
+      path = Rails.root.join('templates', "TICKET_TEMPLATE.#{locale}.md")
       path.exist? ? path.to_s : nil
     end
 
