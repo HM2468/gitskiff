@@ -266,6 +266,23 @@ Only generate migration files. The user runs `rails db:migrate` manually. Never 
 - `attributes :x` for simple delegation, `attribute(:x) { |o| o.x }` for computed values
 - No `.to_a` on AR relations — Alba 3 handles collections automatically
 
+### 6. Second-confirm dialogs — object in bold italic
+Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in confirm messages. Always render it as bold italic:
+
+1. Put the markup in the locale value, and name the key with an `_html` suffix so Rails marks it html-safe and auto-escapes interpolated values:
+   ```yaml
+   # en.yml / zh-CN.yml
+   confirm_delete_html: Are you sure you want to delete <em><strong>%{name}</strong></em>?
+   ```
+2. In views, pass the raw value — do NOT pre-escape with `ERB::Util.html_escape` (double-escaping bug) and do NOT wrap it with markup helpers:
+   ```erb
+   t('...confirm_delete_html', name: tag.name)
+   ```
+3. Two supported implementations, both render HTML bodies:
+   - Dialog partial: `render 'shared/second_confirm', title:, message: t('..._html', ...)`
+   - Turbo form confirm (custom dialog from `app/javascript/application.js`): `form: { data: { turbo_confirm: t('..._html', ...) } }` or a JSON payload `{ title:, body: }`
+4. Never use `data: { confirm: }` / `data-confirm` — nothing handles it (no Rails UJS). Always use `turbo_confirm`.
+
 ---
 
 ## Global Concept Renames (historical, affects all code)
