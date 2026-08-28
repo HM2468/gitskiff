@@ -4,14 +4,22 @@
 <% team_path = @team.complete_path.presence || @team.path %>
 <% breadcrumb_tickets = @ancestors + [ @ticket ] %>
 
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
+<%# lg:h-full + lg:overflow-hidden keep this page's content within the
+    shared layout's scroll container (app/views/layouts/application.html.erb)
+    exactly filling it, so that container never overflows and never draws a
+    scrollbar of its own — which otherwise renders at the far edge of the
+    viewport, spanning both the ticket body and the sidebar. Only the left
+    <section> below scrolls internally, so its scrollbar sits at the
+    section's own right edge instead. Unset below lg (mobile keeps the
+    normal single-column page scroll). %>
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 lg:h-[calc(100vh-56px)] lg:overflow-hidden"
       <% if @can_edit %>
       data-controller="ticket-edit"
       data-ticket-edit-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>"
       <% end %>>
-  <div class="flex flex-col lg:flex-row gap-6">
+  <div class="flex flex-col lg:flex-row gap-6 lg:h-full lg:min-h-0">
     <%# ===== LEFT: title / description / activity ===== %>
-    <section class="flex-1 min-w-0 space-y-6">
+    <section class="flex-1 min-w-0 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
         <div class="border border-gray-200 rounded-lg bg-white p-5">
           <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="cursor-text">
