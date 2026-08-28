@@ -1,13 +1,19 @@
 # encoding: utf-8
 
 module Repos
-  class CreateService < Service::RepoBase
-    attr_accessor :repo, :current_user, :params
-
-    def initialize(user, params, repo = nil, team = nil, set_config = {})
+  # Builds a brand-new Repo (there's no existing repo to operate on at
+  # construction time), so this inherits Service::Base rather than
+  # Service::RepoBase — the latter's `repo`/`repository` accessors assume a
+  # repo already exists and are never applicable here.
+  class CreateService < Service::Base
+    # team: and set_config: aren't used by the only current caller
+    # (ReposController#create) but are load-bearing for team-scoped
+    # creation flows: `team:` lets resolved_creator_id / validate_team_*
+    # attribute the repo to a specific team member, and `set_config:` is
+    # forwarded to Repository::ImportJob for imports.
+    def initialize(user, params, team: nil, set_config: {})
       @current_user = user
       @params = normalize_params(params)
-      @repo = repo
       @set_config = set_config
       @team = team
     end
@@ -32,14 +38,15 @@ module Repos
       @repo
     end
 
+    protected
+
     def init_repo
       return import_repository if @repo.import_url.present?
+
       create_git_repo_with_retry!
       @repo.reload_repository
       create_repo
     end
-
-    protected
 
     def init_label
       return if @repo.labels.exists?
@@ -76,7 +83,6 @@ module Repos
       team = @team || @repo.team
       if @repo.visibility_public? && !can?(current_user, :open_source_repo, team)
         @repo.errors.add(:base, 'Only team administrators can create public repositories')
-        nil
       end
     end
 
@@ -147,6 +153,7 @@ module Repos
 
     def gitskiff_flow_init
       return if params[:model].blank?
+
       @gitskiff_flow = Gitskiff::GitskiffFlow.new
       @gitskiff_flow.create_or_update_gitskiff_flow_branch(
         params[:model],
@@ -257,15 +264,13 @@ module Repos
     end
 
     def persist_repo
-      begin
-        return unless @repo.save
+      return unless @repo.save
 
-        @repo.reload
-        init_label
-        init_repo
-      rescue StandardError => ex
-        cleanup_failed_repo(ex)
-      end
+      @repo.reload
+      init_label
+      init_repo
+    rescue StandardError => ex
+      cleanup_failed_repo(ex)
     end
 
     def cleanup_failed_repo(ex)
