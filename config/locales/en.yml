@@ -1532,6 +1532,7 @@ en:
         system_field_immutable: Storage attributes (key / type) of system fields cannot
           be changed.
         system_field_undeletable: 'System fields cannot be deleted: %{names}'
+        system_name_locked: The name of a system ticket type cannot be changed.
         system_types_hint: Built-in ticket types maintained by the system.
         system_types_title: System ticket types
         title: Ticket Types

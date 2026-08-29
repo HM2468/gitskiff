@@ -1461,6 +1461,7 @@ zh-CN:
         system_field: 系统
         system_field_immutable: 系统字段的存储属性（字段标识 / 类型）不能修改。
         system_field_undeletable: 系统字段不能删除：%{names}
+        system_name_locked: 系统工单类型的名称不能修改。
         system_types_hint: 系统内置的工单类型。
         system_types_title: 系统工单类型
         title: 工单类型

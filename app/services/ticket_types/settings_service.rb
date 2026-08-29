@@ -282,9 +282,11 @@ module TicketTypes
     end
 
     # Editable name / color attributes, applied to both custom types and
-    # system type copies.
+    # system type copies. System type names are i18n-backed and locked.
     def apply_custom_type_attrs!(set, attrs)
       if params.key?(:type_name)
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.system_name_locked') if set.is_system?
+
         name = custom_type_name
         raise ArgumentError, I18n.t('teams.settings.ticket_type.name_required') if name.blank?
         raise ArgumentError, I18n.t('teams.settings.ticket_type.name_taken') if name != set.name && name_taken?(name)

@@ -96,6 +96,7 @@ export default class extends Controller {
     this.rowsTarget.replaceChildren()
     for (let i = 0; i < 3; i += 1) this.addField()
     this.formTarget.reset()
+    this.formTarget.elements["type_name"].disabled = false
     this.dialogTarget.showModal()
     this.positionDialog()
     this.addPositionListeners()
@@ -109,6 +110,8 @@ export default class extends Controller {
     this.formTarget.reset()
     this.rowsTarget.replaceChildren()
 
+    // System type names are i18n-backed — shown but not editable
+    this.formTarget.elements["type_name"].disabled = Boolean(btn.dataset.systemType)
     this.formTarget.elements["type_name"].value = btn.dataset.typeName || ""
     this.formTarget.elements["color"].value = btn.dataset.color || "#8C92A4"
 

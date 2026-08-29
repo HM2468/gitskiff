@@ -37,7 +37,7 @@
                  data-previous-value="<%= type[:ticket_state_set_id] %>">
               <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
                 <button type="button"
-                        class="flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                        class="form-input form-input-borderless flex h-9 w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                         data-action="click->dropdown#toggle">
                   <span class="truncate" data-select-option-label><%= type[:ticket_state_set_name] %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -77,6 +77,7 @@
                   class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                   data-action="team-ticket-type#openCustomEdit"
                   data-type-id="<%= type[:id] %>"
+                  data-system-type="1"
                   data-type-name="<%= type[:name] %>"
                   data-color="<%= type[:color] %>"
                   data-state-set-id="<%= type[:ticket_state_set_id] %>"
@@ -118,7 +119,7 @@
                      data-previous-value="<%= custom_type[:ticket_state_set_id] %>">
                   <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
                     <button type="button"
-                            class="flex h-9 w-full items-center justify-between gap-2 rounded-lg bg-gray-100 px-3 text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+                            class="form-input form-input-borderless flex h-9 w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                             data-action="click->dropdown#toggle">
                       <span class="truncate" data-select-option-label><%= custom_type[:ticket_state_set_name] %></span>
                       <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -225,7 +226,7 @@
             <label class="form-label"><%= t('teams.settings.ticket_type.type_name') %> <span class="text-red-500">*</span></label>
             <%= text_field_tag :type_name,
                   nil,
-                  class: 'form-input',
+                  class: 'form-input disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed',
                   placeholder: t('teams.settings.ticket_type.type_name_placeholder'),
                   required: true %>
           </div>
