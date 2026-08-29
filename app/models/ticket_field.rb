@@ -58,11 +58,18 @@ class TicketField < ActiveRecord::Base
   }
 
   def display_name(locale = I18n.locale)
-    is_system? ? I18n.t(name_i18n_key, locale:) : name
+    return name if name.present?
+    is_system? && name_i18n_key.present? ? I18n.t(name_i18n_key, locale:) : name
   end
 
   def option_field?
     %w[enum multi_enum].include?(value_type)
+  end
+
+  # The field-backed title / description pair stamped on every ticket type;
+  # managed automatically, never editable through the type settings dialogs.
+  def core_field?
+    [Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY].include?(field_key)
   end
 
   def member_field?
@@ -76,7 +83,7 @@ class TicketField < ActiveRecord::Base
   def protect_system_fields
     return unless is_system?
     if (changed & %w[field_key value_type name_i18n_key is_system ticket_field_set_id]).any?
-      errors.add(:base, 'system fields cannot be modified')
+      errors.add(:base, I18n.t('teams.settings.ticket_type.system_field_immutable'))
       throw :abort
     end
   end

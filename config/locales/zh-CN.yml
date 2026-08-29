@@ -1424,6 +1424,7 @@ zh-CN:
         cannot_edit_in_use: 该工单类型正在使用中，无法编辑。
         color: 颜色
         color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
+        core_field_locked: 标题和描述字段由系统自动管理，不能在此编辑。
         core_fields_auto_note: 每个工单类型都会自动创建 Title 和 Description 两个必选字段，无需在下方手动添加。
         created: 自定义工单类型已创建。
         custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
@@ -1458,6 +1459,8 @@ zh-CN:
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
         system_field: 系统
+        system_field_immutable: 系统字段的存储属性（字段标识 / 类型）不能修改。
+        system_field_undeletable: 系统字段不能删除：%{names}
         system_types_hint: 系统内置的工单类型。
         system_types_title: 系统工单类型
         title: 工单类型

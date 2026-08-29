@@ -80,7 +80,7 @@
                   data-type-name="<%= type[:name] %>"
                   data-color="<%= type[:color] %>"
                   data-state-set-id="<%= type[:ticket_state_set_id] %>"
-                  data-fields="<%= type[:fields].reject(&:is_system?).map { |f| { name: f.name, value_type: f.value_type } }.to_json %>"
+                  data-fields="<%= type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
                   aria-label="<%= t('teams.settings.ticket_type.edit_custom') %>"
                   title="<%= t('teams.settings.ticket_type.edit_custom') %>">
             <%= remix_icon(:edit) %>
@@ -161,7 +161,7 @@
                       data-type-name="<%= custom_type[:name] %>"
                       data-color="<%= custom_type[:color] %>"
                       data-state-set-id="<%= custom_type[:ticket_state_set_id] %>"
-                      data-fields="<%= custom_type[:fields].reject(&:is_system?).map { |f| { name: f.name, value_type: f.value_type } }.to_json %>"
+                      data-fields="<%= custom_type[:fields].reject(&:core_field?).map { |f| { id: f.id, name: f.display_name, value_type: f.value_type } }.to_json %>"
                       aria-label="<%= t('teams.settings.ticket_type.edit_custom') %>"
                       title="<%= t('teams.settings.ticket_type.edit_custom') %>">
                 <%= remix_icon(:edit) %>
@@ -282,8 +282,9 @@
         <template data-team-ticket-type-target="template">
           <div class="grid grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3"
                data-team-ticket-type-target="row">
-            <div>
+              <div>
               <label class="form-label"><%= t('teams.settings.ticket_type.field_name') %></label>
+              <input type="hidden" value="" data-field="id">
               <input type="text"
                      class="form-input"
                      placeholder="<%= t('teams.settings.ticket_type.field_name_placeholder') %>"

@@ -1492,6 +1492,8 @@ en:
         cannot_edit_in_use: Cannot edit a ticket type that is currently in use.
         color: Color
         color_invalid: 'Ticket type color must be a hex color, such as #8C92A4.'
+        core_field_locked: Title and description fields are managed automatically
+          and cannot be edited here.
         core_fields_auto_note: Title and description fields are created automatically
           for every ticket type — no need to add them below.
         created: Custom ticket type created.
@@ -1527,6 +1529,9 @@ en:
         state_set: State preset
         state_set_invalid: Choose a valid state preset.
         system_field: System
+        system_field_immutable: Storage attributes (key / type) of system fields cannot
+          be changed.
+        system_field_undeletable: 'System fields cannot be deleted: %{names}'
         system_types_hint: Built-in ticket types maintained by the system.
         system_types_title: System ticket types
         title: Ticket Types

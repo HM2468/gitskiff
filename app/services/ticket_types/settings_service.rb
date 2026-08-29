@@ -40,13 +40,7 @@ module TicketTypes
 
       apply_custom_type_attrs!(set, attrs)
 
-      if params[:fields].present?
-        # Rebuild only the custom fields; system fields (title / description /
-        # behavior fields like cf_deadline) keep their identity so stored
-        # values and behavior-driven scopes keep resolving.
-        set.ticket_fields.where(is_system: false).destroy_all
-        create_fields!(set)
-      end
+      sync_fields!(set) if params[:fields].present?
 
       set.update!(attrs)
     end
@@ -205,6 +199,64 @@ module TicketTypes
       end
     end
 
+    # Id-based field sync for the edit dialog: rows carrying an existing
+    # field's id update that field in place, rows without an id create new
+    # custom fields, custom fields absent from the payload are destroyed.
+    # The UI is unrestricted — invalid operations (deleting a system field,
+    # changing a system field's type, touching the core title/description
+    # pair) are rejected here so the caller can surface the message to the
+    # user.
+    def sync_fields!(set)
+      ensure_core_fields!(set)
+
+      rows = field_rows
+      submitted_ids = rows.filter_map { |attrs| attrs[:id].presence&.to_i }
+      by_id = set.ticket_fields.where(id: submitted_ids).index_by(&:id)
+
+      # Title / description never appear in the dialog; submitting their ids
+      # is an attempt to edit them through the back door.
+      core_ids = set.ticket_fields.where(field_key: [Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY]).ids
+      if (submitted_ids & core_ids).any?
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.core_field_locked')
+      end
+
+      deleted_system = set.ticket_fields.where(is_system: true).where.not(id: submitted_ids + core_ids)
+      if deleted_system.exists?
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.system_field_undeletable',
+                                    names: deleted_system.map(&:display_name).join(', '))
+      end
+
+      # Custom fields removed from the dialog — destroy before the create
+      # loop so freshly created rows (no id in the payload) are not swept.
+      set.ticket_fields.where(is_system: false).where.not(id: submitted_ids).destroy_all
+
+      rows.each_with_index do |attrs, index|
+        field_name = attrs[:name].to_s.strip
+        value_type = attrs[:value_type].to_s.strip
+
+        # Rows left completely blank in the dialog are treated as not added
+        next if field_name.blank? && attrs[:id].blank?
+
+        raise ArgumentError, I18n.t('teams.settings.ticket_type.field_name_required') if field_name.blank?
+        unless TicketField::VALUE_TYPES.include?(value_type)
+          raise ArgumentError, I18n.t('teams.settings.ticket_type.field_value_type_invalid')
+        end
+
+        if (field = by_id[attrs[:id].presence&.to_i])
+          unless field.update(name: field_name, value_type:)
+            raise ArgumentError, field.errors.full_messages.to_sentence
+          end
+        else
+          set.ticket_fields.create!(
+            name: field_name,
+            value_type:,
+            is_system: false,
+            sort: index + CORE_FIELD_COUNT
+          )
+        end
+      end
+    end
+
     # Every ticket type (custom ones included) carries the field-backed
     # title / description attributes. They are stamped automatically — the
     # dialog explicitly tells users not to add them by hand.
@@ -252,13 +304,16 @@ module TicketTypes
       team.ticket_types.where(name:).exists?
     end
 
-    def custom_field_rows
+    # Raw submitted field rows (id / name / value_type), unfiltered
+    def field_rows
       fields = params[:fields]
       return [] unless fields.respond_to?(:permit!)
 
-      fields.permit!.to_h.values
-            .map(&:with_indifferent_access)
-            .select { |attrs| attrs[:name].to_s.strip.present? }
+      fields.permit!.to_h.values.map(&:with_indifferent_access)
+    end
+
+    def custom_field_rows
+      field_rows.select { |attrs| attrs[:name].to_s.strip.present? }
     end
   end
 end

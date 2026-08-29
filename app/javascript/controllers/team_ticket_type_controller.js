@@ -120,7 +120,7 @@ export default class extends Controller {
 
     let fields = []
     try { fields = JSON.parse(btn.dataset.fields || "[]") } catch {}
-    fields.forEach((f) => this.addField(f.name, f.value_type))
+    fields.forEach((f) => this.addField(f.name, f.value_type, f.id))
 
     this.dialogTarget.showModal()
     this.positionDialog()
@@ -263,10 +263,11 @@ export default class extends Controller {
     dialog.style.transform = "translate(-50%, -50%)"
   }
 
-  addField(name = "", valueType = "") {
+  addField(name = "", valueType = "", id = "") {
     const fragment = this.templateTarget.content.cloneNode(true)
     const row = fragment.querySelector("[data-team-ticket-type-target~='row']")
     row.querySelector('[data-field="name"]').value = name
+    row.querySelector('[data-field="id"]').value = id
 
     const hidden = row.querySelector('input[data-field="value_type"]')
     if (hidden && valueType) {
