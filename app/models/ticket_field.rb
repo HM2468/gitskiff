@@ -48,7 +48,6 @@ class TicketField < ActiveRecord::Base
   validates :name, presence: true, if: -> { !is_system? }
 
   before_update :protect_system_fields
-  before_destroy :prevent_system_destroy
 
   scope :for_field_set, ->(field_set_id) {
     where(ticket_field_set_id: field_set_id).order(:sort, :id)
@@ -72,17 +71,13 @@ class TicketField < ActiveRecord::Base
 
   private
 
+  # Storage identity of system fields (key / type / set) must stay stable so
+  # existing field values keep resolving; everything else is editable.
   def protect_system_fields
     return unless is_system?
     if (changed & %w[field_key value_type name_i18n_key is_system ticket_field_set_id]).any?
       errors.add(:base, 'system fields cannot be modified')
       throw :abort
     end
-  end
-
-  def prevent_system_destroy
-    return unless is_system?
-    errors.add(:base, 'system fields cannot be deleted')
-    throw :abort
   end
 end

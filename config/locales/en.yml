@@ -1495,7 +1495,6 @@ en:
         core_fields_auto_note: Title and description fields are created automatically
           for every ticket type — no need to add them below.
         created: Custom ticket type created.
-        custom_badge: Custom
         custom_hint: Define a name and the custom fields this ticket type needs.
         custom_title: New ticket type
         custom_types_hint: Custom ticket types created by this team.
@@ -1527,10 +1526,7 @@ en:
         save_failed: Failed to save ticket type selection.
         state_set: State preset
         state_set_invalid: Choose a valid state preset.
-        state_set_locked: State preset is locked for system default ticket types.
-        system_default: System
         system_field: System
-        system_readonly_tooltip: System default ticket types are read-only.
         system_types_hint: Built-in ticket types maintained by the system.
         system_types_title: System ticket types
         title: Ticket Types

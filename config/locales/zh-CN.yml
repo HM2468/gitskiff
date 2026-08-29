@@ -1426,7 +1426,6 @@ zh-CN:
         color_invalid: '工单类型颜色必须是十六进制颜色，例如 #8C92A4。'
         core_fields_auto_note: 每个工单类型都会自动创建 Title 和 Description 两个必选字段，无需在下方手动添加。
         created: 自定义工单类型已创建。
-        custom_badge: 自定义
         custom_hint: 设置名称，并定义这个工单类型需要的自定义字段。
         custom_title: 新建工单类型
         custom_types_hint: 这个团队创建的自定义工单类型。
@@ -1458,10 +1457,7 @@ zh-CN:
         save_failed: 保存工单类型选择失败。
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
-        state_set_locked: 系统默认工单类型的状态预设不可编辑
-        system_default: 系统
         system_field: 系统
-        system_readonly_tooltip: 系统默认工单类型不可编辑
         system_types_hint: 系统内置的工单类型。
         system_types_title: 系统工单类型
         title: 工单类型

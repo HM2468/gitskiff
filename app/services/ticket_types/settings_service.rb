@@ -38,9 +38,12 @@ module TicketTypes
         attrs[:ticket_state_set_id] = state_set_id
       end
 
-      apply_custom_type_attrs!(set, attrs) unless set.is_system?
+      apply_custom_type_attrs!(set, attrs)
 
-      if !set.is_system? && params[:fields].present?
+      if params[:fields].present?
+        # Rebuild only the custom fields; system fields (title / description /
+        # behavior fields like cf_deadline) keep their identity so stored
+        # values and behavior-driven scopes keep resolving.
         set.ticket_fields.where(is_system: false).destroy_all
         create_fields!(set)
       end
@@ -96,7 +99,6 @@ module TicketTypes
           icon: set.icon,
           fields: set.ticket_fields.order(:sort, :id),
           selected: set.visible?,
-          deletable: !type_in_use?(set),
           ticket_state_set_id: set.ticket_state_set_id,
           ticket_state_set_name: set.ticket_state_set&.display_name
         }
@@ -227,8 +229,8 @@ module TicketTypes
       params[:type_name].to_s.strip
     end
 
-    # Editable attributes for custom types (name / color); system copies keep
-    # their core attributes locked.
+    # Editable name / color attributes, applied to both custom types and
+    # system type copies.
     def apply_custom_type_attrs!(set, attrs)
       if params.key?(:type_name)
         name = custom_type_name

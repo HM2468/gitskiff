@@ -231,9 +231,9 @@ SQL
 
 ### System TicketField Protection
 
-`TicketField#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id`.  
-`TicketField#before_destroy` blocks deletion of any `is_system=true` record.  
-`TicketType#before_destroy` blocks deletion of any `is_system=true` record.
+`TicketField#before_update` blocks changes to `field_key`, `value_type`, `name_i18n_key`, `is_system`, `ticket_field_set_id` (storage identity must stay stable). System fields and system ticket types are otherwise editable and their field records deletable.
+`TicketField` destroy is unrestricted, but `TicketTypes::SettingsService` never deletes the structural `cf_title` / `cf_description` fields.
+`TicketType#before_destroy` blocks deletion of any `is_system=true` record (system types: editable, never deletable).
 
 ---
 

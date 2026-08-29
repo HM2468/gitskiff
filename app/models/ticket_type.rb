@@ -94,7 +94,6 @@ class TicketType < ActiveRecord::Base
 
   before_destroy :remove_core_system_fields, prepend: true
   before_destroy :guard_system
-  before_update  :guard_system_core
 
   # Team-owned types (system copies + custom), plus the global system
   # templates as a fallback for teams that do not own copies yet.
@@ -170,14 +169,8 @@ class TicketType < ActiveRecord::Base
     errors.add(:base, 'name or name_i18n_key must be present') if name.blank? && name_i18n_key.blank?
   end
 
+  # System types are editable but must never be deleted
   def guard_system
     throw(:abort) if is_system?
-  end
-
-  def guard_system_core
-    if is_system? && (name_i18n_key_changed? || color_changed? || icon_changed?)
-      errors.add(:base, 'System type core attributes are immutable')
-      throw(:abort)
-    end
   end
 end
