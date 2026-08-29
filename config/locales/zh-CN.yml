@@ -1459,10 +1459,11 @@ zh-CN:
         state_set: 状态预设
         state_set_invalid: 请选择有效的状态预设。
         state_set_locked: 系统默认工单类型的状态预设不可编辑
-        subtitle: 选择这个团队在创建工单时可以使用的工单类型。
         system_default: 系统
         system_field: 系统
         system_readonly_tooltip: 系统默认工单类型不可编辑
+        system_types_hint: 系统内置的工单类型。
+        system_types_title: 系统工单类型
         title: 工单类型
         type_name: 工单类型名称
         type_name_placeholder: 例如 设计评审

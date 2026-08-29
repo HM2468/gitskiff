@@ -8,8 +8,8 @@
       data-team-ticket-type-url-template-value="<%= team_ticket_type_update_path(team_path, ':id') %>">
   <div class="mb-6 flex items-start justify-between gap-4">
     <div>
-      <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_type.title') %></h2>
-      <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_type.subtitle') %></p>
+      <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_type.system_types_title') %></h2>
+      <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_type.system_types_hint') %></p>
     </div>
     <%= ui_button t('teams.settings.ticket_type.new_ticket_type'),
           variant: :secondary,
@@ -73,7 +73,7 @@
 
   <% if @custom_type_options.present? %>
     <div class="mt-8">
-      <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.ticket_type.custom_types_title') %></h3>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_type.custom_types_title') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_type.custom_types_hint') %></p>
 
       <div class="grid grid-cols-1 gap-4">
@@ -134,20 +134,6 @@
                   <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
                 </label>
               </div>
-              <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
-                <button type="button"
-                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                        data-action="click->modal#open"
-                        aria-label="Delete" title="Delete">
-                  <i class="ri-delete-bin-line"></i>
-                </button>
-                <%= render 'shared/second_confirm',
-                      title:          t('teams.settings.ticket_type.delete_title'),
-                      message:        t('teams.settings.ticket_type.delete_confirm'),
-                      confirm_url:    team_ticket_type_destroy_path(team_path, custom_type[:id]),
-                      confirm_method: :delete,
-                      confirm_label:  t('common.delete') %>
-              </div>
               <button type="button"
                       class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50"
                       data-action="team-ticket-type#openCustomEdit"
@@ -160,6 +146,20 @@
                       title="<%= t('teams.settings.ticket_type.edit_custom') %>">
                 <%= remix_icon(:edit) %>
               </button>
+              <div data-controller="modal" class="shrink-0 <%= '!hidden' unless custom_type[:deletable] %>">
+                <button type="button"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                        data-action="click->modal#open"
+                        aria-label="<%= t('common.delete') %>" title="<%= t('common.delete') %>">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+                <%= render 'shared/second_confirm',
+                      title:          t('teams.settings.ticket_type.delete_title'),
+                      message:        t('teams.settings.ticket_type.delete_confirm'),
+                      confirm_url:    team_ticket_type_destroy_path(team_path, custom_type[:id]),
+                      confirm_method: :delete,
+                      confirm_label:  t('common.delete') %>
+              </div>
             </div>
             <template data-fields-template="<%= custom_type[:id] %>">
               <%= render 'field_rows', fields: custom_type[:fields] %>
