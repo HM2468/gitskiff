@@ -21,14 +21,14 @@
     <%# ===== LEFT: title / description / activity ===== %>
     <section class="flex-1 min-w-0 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
-        <div class="border border-gray-200 rounded-lg bg-white px-5 py-3">
-          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="cursor-text">
+        <div>
+          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="form-input form-input-borderless cursor-text">
             <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
           </div>
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
                    data-action="keydown.esc->ticket-edit#cancelTitle"
-                   class="form-input text-xl font-semibold"
+                   class="form-input form-input-borderless text-xl font-semibold"
                    placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
           </div>
         </div>
