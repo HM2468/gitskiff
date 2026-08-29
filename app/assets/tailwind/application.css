@@ -297,9 +297,21 @@
   /* Single item row inside the panel */
   .dropdown-item {
     @apply flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 whitespace-nowrap text-left;
+    position: relative;
+    padding-right: 1.25rem;
   }
   .dropdown-item:hover { @apply font-semibold text-blue-600 bg-sky-100; }
   .dropdown-item.selected { @apply font-semibold text-blue-600 bg-sky-100; }
+  .dropdown-item.selected::after {
+    content: "";
+    position: absolute;
+    top: 20%;
+    right: 0.25rem;
+    bottom: 20%;
+    width: 0.25rem;
+    border-radius: 9999px;
+    background-color: #2563eb;
+  }
 
   /* Shared "currently selected" look for nav items, list filters, and any
      other selectable row — reuse this instead of ad hoc color combos so
