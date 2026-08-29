@@ -20,11 +20,33 @@ module TicketStates
     def toggle!(set_id)
       reset_schema_cache!
 
-      set = find_system_set!(set_id)
+      template = find_system_set!(set_id)
       enabled = params[:enabled].to_s == '1'
 
-      row = team.team_ticket_state_sets.find_or_initialize_by(ticket_state_set: set)
-      row.update!(enabled:)
+      copy = system_copy_for(template)
+      return copy.update!(enabled:) if copy
+
+      # Legacy team without its own copy yet: stamp one (states included),
+      # same as Team#seed_ticket_state_sets.
+      ActiveRecord::Base.transaction do
+        copy = team.ticket_state_sets.create!(
+          name_i18n_key: template.name_i18n_key,
+          is_system: true,
+          enabled:
+        )
+        template.ticket_states.each do |state|
+          copy.ticket_states.create!(
+            title: state.title,
+            title_i18n_key: state.title_i18n_key,
+            phase: state.phase,
+            color: state.color,
+            icon: state.icon,
+            serial: state.serial,
+            state_to_any: state.state_to_any,
+            is_system: true
+          )
+        end
+      end
     end
 
     def create!
@@ -62,9 +84,17 @@ module TicketStates
       Team.reset_column_information
     end
 
+    # System presets are listed from the global templates, but their enabled /
+    # default state is resolved against the team's own copies — each team
+    # toggles its copy independently.
     def system_set_options
+      copies = team.ticket_state_sets.system_copies.index_by(&:name_i18n_key)
       TicketStateSet.system.includes(:ticket_states).map do |set|
-        set_option(set).merge(default: default_set?(set))
+        copy = copies[set.name_i18n_key]
+        set_option(set).merge(
+          selected: copy&.enabled?,
+          default: copy.present? && team.ticket_state_set_id == copy.id
+        )
       end
     end
 
@@ -83,8 +113,9 @@ module TicketStates
       }
     end
 
-    def default_set?(set)
-      team.ticket_state_set_id == set.id
+    # The team's own copy of a system preset, if it has one
+    def system_copy_for(template)
+      team.ticket_state_sets.system_copies.find_by(name_i18n_key: template.name_i18n_key)
     end
 
     def find_system_set!(set_id)
