@@ -51,8 +51,20 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "[data-controller*='ticket-edit']"
-    assert_select "button[data-action='ticket-edit#edit']"
+    assert_select "[data-action='click->ticket-edit#editTitle']"
+    assert_select "[data-action='click->ticket-edit#editDescription']"
     assert_select "input[name='ticket[title]'][value='Editable']"
+  end
+
+  test 'syntax highlights fenced code in the ticket description' do
+    ticket = create_ticket!(team: team, user: user, title: 'Highlighted code')
+    ticket.update!(description: "```ruby\nclass Ticket\nend\n```", updated_by: user)
+
+    get "/#{team.path}/tickets/#{ticket.id}"
+
+    assert_response :success
+    assert_select '.markdown-code-block .k', text: 'class'
+    assert_select '.markdown-code-block .nc', text: 'Ticket'
   end
 
   test 'updates title, description and a custom field value through the update endpoint' do
