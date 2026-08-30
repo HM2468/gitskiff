@@ -59,6 +59,11 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     assert_select 'aside.w-64'
     assert_select 'main[data-controller~="ticket-form"]' do
       assert_select "form[action='/#{team.path}/tickets'][method='post']"
+      assert_select 'section.flex-1 input.form-input-borderless[name="ticket[title]"]'
+      assert_select 'section.flex-1 button[type="submit"][data-ticket-form-target="submitBtn"]'
+      assert_select 'aside[class*="lg:w-80"] [data-ticket-form-target="typeLabel"]'
+      assert_select 'aside[class*="lg:w-80"] [data-ticket-form-target="fields"]'
+      assert_select 'aside[class*="lg:w-80"] button[type="submit"]', count: 0
       assert_select "input[name='ticket[parent_id]'][value='123']"
       assert_select "a[href='/#{team.path}/dashboard/tickets']", text: /Cancel|取消/
       assert_select 'dialog', count: 0

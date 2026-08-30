@@ -3,17 +3,14 @@
 
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-5xl px-6 lg:px-8 py-6"
+<main class="mx-auto w-full max-w-7xl px-6 py-6 lg:flex lg:h-[calc(100vh-56px)] lg:flex-col lg:overflow-hidden lg:px-8"
       data-controller="ticket-form"
       data-ticket-form-meta-url-value="<%= new_team_tickets_path(team_path) %>"
       data-ticket-form-url-value="<%= team_tickets_path(team_path) %>">
-  <div class="mb-6">
-    <h1 class="mb-1 text-2xl font-bold text-gray-900"><%= t('tickets.form.new_title') %></h1>
-    <p class="text-sm text-gray-500"><%= t('tickets.form.new_hint') %></p>
+  <div class="lg:min-h-0 lg:flex-1">
+    <%= render 'teams/ticket_form',
+          form_url: team_tickets_path(team_path),
+          cancel_url: team_dashboard_tickets_path(team_path),
+          parent_id: params[:parent_id] %>
   </div>
-
-  <%= render 'teams/ticket_form',
-        form_url: team_tickets_path(team_path),
-        cancel_url: team_dashboard_tickets_path(team_path),
-        parent_id: params[:parent_id] %>
 </main>

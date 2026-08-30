@@ -119,7 +119,7 @@ export default class extends Controller {
     if (!fields?.length) return
 
     const grid = document.createElement("div")
-    grid.className = "grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2"
+    grid.className = "grid grid-cols-1 gap-y-4"
 
     fields.forEach((field) => {
       grid.insertAdjacentHTML("beforeend", this.fieldMarkup(field))

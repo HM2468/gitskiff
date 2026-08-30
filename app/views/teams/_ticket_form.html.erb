@@ -1,115 +1,110 @@
-<%# Shared full-page ticket form. Dynamic inputs are rendered client-side
-    from Tickets::FormMetaService (GET /:namespace/tickets/new.json).
+<%# Full-page new-ticket form using the same main-content + details-sidebar
+    information architecture as team_tickets/show.
     locals: form_url, cancel_url, parent_id (optional), ticket (optional).
 %>
 <% ticket = local_assigns[:ticket] %>
 <%= form_with url: form_url,
       method: :post,
       data: { ticket_form_target: 'form', action: 'submit->ticket-form#submit' },
-      class: 'rounded-xl border border-gray-200 bg-white text-left' do %>
-    <input type="hidden" name="ticket[field_set_id]" data-ticket-form-target="fieldSetId">
-    <input type="hidden" name="ticket[parent_id]" value="<%= local_assigns[:parent_id] %>">
+      class: 'lg:h-full lg:min-h-0' do %>
+  <input type="hidden" name="ticket[field_set_id]" data-ticket-form-target="fieldSetId">
+  <input type="hidden" name="ticket[parent_id]" value="<%= local_assigns[:parent_id] %>">
 
-    <div class="px-6 py-6">
-      <%# Type selector (options filled from meta) %>
-      <div class="mb-5">
-        <label class="form-label"><%= t('tickets.form.type') %></label>
-        <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
-          <button type="button"
-                  class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm font-medium text-gray-800 hover:bg-gray-50"
-                  data-action="dropdown#toggle">
-            <span class="inline-flex items-center gap-2">
-              <span data-ticket-form-target="typeIcon" class="text-base leading-none"></span>
-              <span data-ticket-form-target="typeLabel"><%= t('tickets.form.loading') %></span>
-            </span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
-          </button>
-          <div data-dropdown-target="menu"
-               data-ticket-form-target="typeMenu"
-               class="dropdown-menu left-0 hidden w-56 max-h-60 overflow-y-auto"></div>
-        </div>
-      </div>
-
-      <%# Title %>
-      <div class="mb-5">
+  <div class="flex flex-col gap-6 lg:h-full lg:min-h-0 lg:flex-row">
+    <%# Main content mirrors the title + description column on ticket show. %>
+    <section class="min-w-0 flex-1 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+      <div>
         <label class="form-label"><%= t('tickets.form.title') %> <span class="text-red-500">*</span></label>
         <input type="text"
                name="ticket[title]"
                value="<%= ticket&.title %>"
-               class="form-input"
+               class="form-input form-input-borderless text-xl font-semibold"
                placeholder="<%= t('tickets.form.title_placeholder') %>"
+               autofocus
                required>
       </div>
 
-      <%# Description (markdown) — defaults to the selected type's template
-          on create (Tickets::FormMetaService#description_templates, per
-          type_name with a `general` fallback), applied client-side via
-          ticket-form#applyDescriptionTemplate. %>
-      <div class="mb-5" data-ticket-form-target="descriptionEditor">
+      <div class="rounded-lg border border-gray-200 bg-white p-5" data-ticket-form-target="descriptionEditor">
         <label class="form-label"><%= t('tickets.form.description') %></label>
         <%= render 'shared/markdown_editor',
               content: ticket&.description.to_s,
               input_name: 'ticket[description]' %>
       </div>
 
-      <%# Dynamic fields for the selected type (rendered from meta) %>
-      <div data-ticket-form-target="fields" class="mb-5"></div>
+      <div>
+        <div data-ticket-form-target="error" class="mb-3 hidden text-sm text-red-600"></div>
+        <div class="flex justify-start gap-3">
+          <%= ui_button t('common.cancel'), variant: :secondary, href: cancel_url %>
+          <button type="submit" class="<%= ui_button_class(:primary) %>" data-ticket-form-target="submitBtn">
+            <%= ticket ? t('tickets.form.save') : t('tickets.form.create') %>
+          </button>
+        </div>
+      </div>
+    </section>
 
-      <%# Markup source for date/datetime dynamic fields, cloned by the
-          controller so it renders the exact same shared date picker partial. %>
-      <template data-ticket-form-target="datePickerTemplate">
-        <%= render 'shared/date_picker', name: '__FIELD_NAME__', append_to_closest_dialog: false %>
-      </template>
-
-      <%# Assignee / Collaborators (options filled from meta) %>
-      <div class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+    <%# Details sidebar mirrors ticket show's right-hand information card. %>
+    <aside class="w-full space-y-6 lg:w-80 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-0">
+      <div class="rounded-lg border border-gray-200 bg-white p-5">
         <div>
-          <label class="form-label"><%= t('tickets.form.assignee') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="11:30">
+          <label class="form-label"><%= t('tickets.form.type') %></label>
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
             <button type="button"
-                    class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                    class="form-input form-input-borderless flex h-10 items-center justify-between gap-2 font-medium text-gray-800"
                     data-action="dropdown#toggle">
-              <span class="inline-flex items-center gap-2" data-ticket-form-target="assigneeLabel">
-                <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+              <span class="inline-flex min-w-0 items-center gap-2">
+                <span data-ticket-form-target="typeIcon" class="flex-shrink-0 text-base leading-none"></span>
+                <span data-ticket-form-target="typeLabel" class="truncate"><%= t('tickets.form.loading') %></span>
               </span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
-            <div data-dropdown-target="menu"
-                 data-ticket-form-target="assigneeMenu"
-                 class="dropdown-menu bottom-full mb-1 left-0 hidden w-56 max-h-60 overflow-y-auto"></div>
+            <div data-dropdown-target="menu" data-ticket-form-target="typeMenu"
+                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
           </div>
         </div>
 
-        <div>
-          <label class="form-label"><%= t('tickets.form.collaborators') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="1:30">
+        <div class="mt-4">
+          <label class="form-label"><%= t('tickets.form.assignee') %></label>
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
             <button type="button"
-                    class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                    class="form-input form-input-borderless flex h-10 items-center justify-between gap-2 text-gray-800"
                     data-action="dropdown#toggle">
-              <span class="inline-flex items-center gap-1.5" data-ticket-form-target="collaboratorLabel"
+              <span class="inline-flex min-w-0 items-center gap-2" data-ticket-form-target="assigneeLabel">
+                <span class="text-gray-400"><%= t('tickets.form.unassigned') %></span>
+              </span>
+              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
+            </button>
+            <div data-dropdown-target="menu" data-ticket-form-target="assigneeMenu"
+                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="form-label"><%= t('tickets.form.collaborators') %></label>
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+            <button type="button"
+                    class="form-input form-input-borderless flex h-10 items-center justify-between gap-2 text-gray-800"
+                    data-action="dropdown#toggle">
+              <span class="inline-flex min-w-0 items-center gap-1.5"
+                    data-ticket-form-target="collaboratorLabel"
                     data-placeholder="<%= t('tickets.form.unselected') %>">
                 <span class="text-gray-400"><%= t('tickets.form.unselected') %></span>
               </span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
-            <div data-dropdown-target="menu"
-                 data-ticket-form-target="collaboratorMenu"
-                 class="dropdown-menu bottom-full mb-1 right-0 hidden w-56 max-h-60 overflow-y-auto"></div>
+            <div data-dropdown-target="menu" data-ticket-form-target="collaboratorMenu"
+                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
             <div data-ticket-form-target="collaboratorInputs"></div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="flex items-center justify-between gap-3 border-t border-gray-100 px-6 py-4">
-      <div data-ticket-form-target="error" class="hidden text-sm text-red-600"></div>
-      <div class="ml-auto flex gap-3">
-        <%= ui_button t('common.cancel'), variant: :secondary, href: cancel_url %>
-        <button type="submit"
-                class="<%= ui_button_class(:primary) %>"
-                data-ticket-form-target="submitBtn">
-          <%= ticket ? t('tickets.form.save') : t('tickets.form.create') %>
-        </button>
+        <h2 class="mb-3 mt-6 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.show.details') %></h2>
+        <div data-ticket-form-target="fields"></div>
+
+        <template data-ticket-form-target="datePickerTemplate">
+          <%= render 'shared/date_picker', name: '__FIELD_NAME__', append_to_closest_dialog: false %>
+        </template>
+
       </div>
-    </div>
+    </aside>
+  </div>
 <% end %>
