@@ -1,5 +1,18 @@
 <%# app/views/layouts/_header.html.erb %>
-<nav id="gs-header" class="bg-white sticky top-0 z-40">
+<% if user_signed_in? %>
+  <% _ticket_teams = current_user.teams.where(members: { active: true }).order('teams.updated_at DESC').to_a %>
+  <% _ticket_team = current_namespace_kind == 'team' ? current_team : _ticket_teams.first %>
+  <% _ticket_team_path = _ticket_team&.complete_path.presence || _ticket_team&.path %>
+<% end %>
+<nav id="gs-header" class="bg-white sticky top-0 z-40"
+     <% if user_signed_in? %>
+       data-controller="ticket-form"
+       data-ticket-form-meta-url-value="<%= new_team_tickets_path(_ticket_team_path) if _ticket_team_path.present? %>"
+       data-ticket-form-url-value="<%= team_tickets_path(_ticket_team_path) if _ticket_team_path.present? %>"
+       data-ticket-form-meta-url-template-value="<%= new_team_tickets_path('__namespace__') %>"
+       data-ticket-form-url-template-value="<%= team_tickets_path('__namespace__') %>"
+       data-ticket-form-sub-tickets-value="false"
+     <% end %>>
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
@@ -87,10 +100,12 @@
             <%= remix_icon(:team_line, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_team') %>
           <% end %>
-          <%= link_to '#', class: dropdown_item_class do %>
+          <button type="button"
+                  class="<%= dropdown_item_class %> w-full text-left"
+                  data-action="ticket-form#open">
             <%= remix_icon(:tickets_all, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_ticket') %>
-          <% end %>
+          </button>
         <% end %>
         <span class="w-2"></span>
         <% avatar_trigger = capture do %>
@@ -139,4 +154,10 @@
       </div>
     <% end %>
   </div>
+
+  <% if user_signed_in? %>
+    <%= render 'teams/ticket_form_dialog',
+          namespace_teams: (current_namespace_kind == 'team' ? nil : _ticket_teams),
+          selected_namespace: _ticket_team %>
+  <% end %>
 </nav>

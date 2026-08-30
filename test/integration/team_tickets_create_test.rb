@@ -24,6 +24,40 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     assert_select 'main[data-ticket-form-meta-url-value]'
   end
 
+  test 'header new-ticket action uses the current team without a namespace picker' do
+    get "/#{team.path}/dashboard/tickets"
+    assert_response :success
+
+    assert_select '#gs-header[data-controller~="ticket-form"]' do
+      assert_select 'button[data-action="ticket-form#open"]', text: /New ticket|新建工单/
+      assert_select 'dialog[data-ticket-form-target="dialog"]', count: 1
+      assert_select '[data-ticket-form-target="namespaceLabel"]', count: 0
+      assert_select "[data-ticket-form-meta-url-value='/#{team.path}/tickets/new']"
+      assert_select "[data-ticket-form-url-value='/#{team.path}/tickets']"
+    end
+  end
+
+  test 'header new-ticket dialog on a user namespace lists teams but not the user namespace' do
+    get "/#{user.username}/dashboard/tickets"
+    assert_response :success
+
+    assert_select '#gs-header[data-controller~="ticket-form"]' do
+      assert_select '[data-ticket-form-target="namespaceLabel"]', text: team.name
+      assert_select "button[data-namespace-path='#{team.complete_path.presence || team.path}']"
+      assert_select "button[data-namespace-path='#{user.username}']", count: 0
+    end
+  end
+
+  test 'header new-ticket dialog outside a namespace also requires a team selection' do
+    get new_repo_path
+    assert_response :success
+
+    assert_select '#gs-header[data-controller~="ticket-form"]' do
+      assert_select '[data-ticket-form-target="namespaceLabel"]', text: team.name
+      assert_select "button[data-namespace-path='#{team.complete_path.presence || team.path}']"
+    end
+  end
+
   test 'form meta endpoint returns types, default issue fields and members' do
     get "/#{team.path}/tickets/new", as: :json
     assert_response :success

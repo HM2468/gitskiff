@@ -8,9 +8,16 @@ export default class extends Controller {
     "dialog", "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn", "parentId", "datePickerTemplate", "descriptionEditor"
+    "error", "submitBtn", "parentId", "datePickerTemplate", "descriptionEditor",
+    "namespaceAvatar", "namespaceLabel"
   ]
-  static values = { url: String, metaUrl: String }
+  static values = {
+    url: String,
+    metaUrl: String,
+    urlTemplate: String,
+    metaUrlTemplate: String,
+    subTickets: { type: Boolean, default: true }
+  }
 
   connect() {
     this._position = this._position.bind(this)
@@ -25,13 +32,13 @@ export default class extends Controller {
     // it falls outside this controller's DOM scope and a `data-action`
     // binding never fires. Delegate through a document-level listener.
     this._handleNewSubTicketClick = this._handleNewSubTicketClick.bind(this)
-    document.addEventListener("click", this._handleNewSubTicketClick)
+    if (this.subTicketsValue) document.addEventListener("click", this._handleNewSubTicketClick)
 
-    this.metaLoaded = this.loadMeta()
+    this.metaLoaded = this.metaUrlValue ? this.loadMeta() : Promise.resolve(null)
   }
 
   disconnect() {
-    document.removeEventListener("click", this._handleNewSubTicketClick)
+    if (this.subTicketsValue) document.removeEventListener("click", this._handleNewSubTicketClick)
   }
 
   async loadMeta() {
@@ -47,7 +54,8 @@ export default class extends Controller {
     return this.meta
   }
 
-  open() {
+  open(event) {
+    event?.currentTarget.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
     this.reset()
     this.metaLoaded.then(() => this.reset())
 
@@ -55,6 +63,40 @@ export default class extends Controller {
     this._position()
     window.addEventListener("resize", this._position)
     window.addEventListener("scroll", this._position, { passive: true })
+  }
+
+  async selectNamespace(event) {
+    const item = event.currentTarget
+    const path = item.dataset.namespacePath
+    if (!path || !this.hasMetaUrlTemplateValue || !this.hasUrlTemplateValue) return
+
+    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+    item.parentElement?.querySelectorAll(".dropdown-item").forEach((el) => {
+      el.classList.toggle("selected", el === item)
+    })
+
+    if (this.hasNamespaceLabelTarget) this.namespaceLabelTarget.textContent = item.dataset.namespaceName
+    if (this.hasNamespaceAvatarTarget) {
+      this.namespaceAvatarTarget.innerHTML = item.querySelector("[data-namespace-avatar]")?.innerHTML || ""
+    }
+
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/")
+    this.metaUrlValue = this.metaUrlTemplateValue.replace("__namespace__", encodedPath)
+    this.urlValue = this.urlTemplateValue.replace("__namespace__", encodedPath)
+    this.meta = null
+    this.fieldsCache = {}
+    this.typeLabelTarget.textContent = "…"
+    this.typeIconTarget.replaceChildren()
+    this.typeMenuTarget.replaceChildren()
+    this.fieldsTarget.replaceChildren()
+    this.assigneeMenuTarget.replaceChildren()
+    this.collaboratorMenuTarget.replaceChildren()
+    this.submitBtnTarget.disabled = true
+
+    this.metaLoaded = this.loadMeta()
+    await this.metaLoaded
+    this.reset()
+    this.submitBtnTarget.disabled = !this.meta
   }
 
   _handleNewSubTicketClick(event) {

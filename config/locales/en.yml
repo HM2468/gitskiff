@@ -1602,7 +1602,10 @@ en:
       description: Description
       edit_title: Edit ticket
       loading: Loading…
+      namespace: Team namespace
       new_title: New ticket
+      no_team: No team available
+      no_team_hint: Join or create a team before creating a ticket.
       priority: Priority
       save: Save
       title: Title
