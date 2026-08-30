@@ -10,7 +10,10 @@ class TeamTicketsController < ApplicationController
   # GET /:namespace/dashboard/tickets
   def index
     @sub = params[:sub].presence || 'all'
-    @tickets = Tickets::DashboardListService.new(@team, current_user, params).call
+    list_service = Tickets::DashboardListService.new(@team, current_user, params)
+    @tickets = list_service.call
+    @ticket_tree = list_service.tree?
+    @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(@team, current_user).call
     @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.phase').count
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403

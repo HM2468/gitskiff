@@ -1219,6 +1219,18 @@ zh-CN:
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
         delete_forever_title: 永久删除工单
         empty: 暂无工单。
+        filter_by: 筛选条件
+        all_assignees: 全部负责人
+        all_ticket_types: 全部类型
+        all_priorities: 全部优先级
+        all_states: 全部状态
+        unassigned: 未指派
+        search_placeholder: 搜索工单标题
+        clear_search: 清除标题搜索
+        clear_assignee: 清除负责人筛选
+        clear_ticket_type: 清除工单类型筛选
+        clear_priority: 清除优先级筛选
+        clear_state: 清除状态筛选
         ident: Ident
         move_to_trash: 移入回收站
         move_to_trash_confirm_html: 确定要将<em><strong>%{title}</strong></em>移入回收站吗？

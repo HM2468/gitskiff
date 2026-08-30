@@ -2,5 +2,6 @@
 <% content_for :sidebar_tab, 'tickets' %>
 
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <%= render 'teams/ticket_table', tickets: @tickets.limit(50), state_counts: @ticket_state_counts, tree: @sub == 'all' %>
+  <%= render 'teams/ticket_table', tickets: @tickets.limit(50), state_counts: @ticket_state_counts,
+        tree: @ticket_tree, filter_options: @ticket_filter_options %>
 </main>

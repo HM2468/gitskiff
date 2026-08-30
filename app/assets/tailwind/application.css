@@ -77,6 +77,10 @@
   font-size: 1em;
 }
 
+.ticket-filter-search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .prose table {
   border-collapse: collapse;
   width: 100%;

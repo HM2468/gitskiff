@@ -1281,6 +1281,18 @@ en:
           This cannot be undone.
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
+        filter_by: Filter by
+        all_assignees: All assignees
+        all_ticket_types: All types
+        all_priorities: All priorities
+        all_states: All states
+        unassigned: Unassigned
+        search_placeholder: Search ticket title
+        clear_search: Clear title search
+        clear_assignee: Clear assignee filter
+        clear_ticket_type: Clear ticket type filter
+        clear_priority: Clear priority filter
+        clear_state: Clear state filter
         ident: Ident
         move_to_trash: Move to Trash
         move_to_trash_confirm_html: Move <em><strong>%{title}</strong></em> to the
