@@ -16,45 +16,52 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     sign_in user
   end
 
-  test 'tickets page renders the shared new-ticket dialog skeleton' do
+  test 'tickets page links to the full new-ticket page without rendering a dialog' do
     get "/#{team.path}/dashboard/tickets"
     assert_response :success
-    assert_select 'dialog[data-ticket-form-target="dialog"]'
-    assert_select 'button[data-action="ticket-form#open"]'
-    assert_select 'main[data-ticket-form-meta-url-value]'
+    assert_select "a[href='/#{team.path}/tickets/new']", text: /New ticket|新建工单/
+    assert_select 'dialog[data-ticket-form-target="dialog"]', count: 0
+    assert_select 'main[data-controller~="ticket-form"]', count: 0
   end
 
-  test 'header new-ticket action uses the current team without a namespace picker' do
+  test 'header shows the new-ticket page link in a team namespace' do
     get "/#{team.path}/dashboard/tickets"
     assert_response :success
 
-    assert_select '#gs-header[data-controller~="ticket-form"]' do
-      assert_select 'button[data-action="ticket-form#open"]', text: /New ticket|新建工单/
-      assert_select 'dialog[data-ticket-form-target="dialog"]', count: 1
-      assert_select '[data-ticket-form-target="namespaceLabel"]', count: 0
-      assert_select "[data-ticket-form-meta-url-value='/#{team.path}/tickets/new']"
-      assert_select "[data-ticket-form-url-value='/#{team.path}/tickets']"
+    assert_select '#gs-header' do
+      assert_select "a[href='/#{team.path}/tickets/new']", text: /New ticket|新建工单/
     end
   end
 
-  test 'header new-ticket dialog on a user namespace lists teams but not the user namespace' do
+  test 'header hides new ticket in a user namespace' do
     get "/#{user.username}/dashboard/tickets"
     assert_response :success
 
-    assert_select '#gs-header[data-controller~="ticket-form"]' do
-      assert_select '[data-ticket-form-target="namespaceLabel"]', text: team.name
-      assert_select "button[data-namespace-path='#{team.complete_path.presence || team.path}']"
-      assert_select "button[data-namespace-path='#{user.username}']", count: 0
+    assert_select '#gs-header' do
+      assert_select "a[href$='/tickets/new']", count: 0
     end
   end
 
-  test 'header new-ticket dialog outside a namespace also requires a team selection' do
+  test 'header hides new ticket outside a namespace' do
     get new_repo_path
     assert_response :success
 
-    assert_select '#gs-header[data-controller~="ticket-form"]' do
-      assert_select '[data-ticket-form-target="namespaceLabel"]', text: team.name
-      assert_select "button[data-namespace-path='#{team.complete_path.presence || team.path}']"
+    assert_select '#gs-header' do
+      assert_select "a[href$='/tickets/new']", count: 0
+    end
+  end
+
+  test 'new-ticket HTML page uses the team layout and full-page form' do
+    get "/#{team.path}/tickets/new", params: { parent_id: 123 }
+    assert_response :success
+
+    assert_select 'aside.w-24'
+    assert_select 'aside.w-64'
+    assert_select 'main[data-controller~="ticket-form"]' do
+      assert_select "form[action='/#{team.path}/tickets'][method='post']"
+      assert_select "input[name='ticket[parent_id]'][value='123']"
+      assert_select "a[href='/#{team.path}/dashboard/tickets']", text: /Cancel|取消/
+      assert_select 'dialog', count: 0
     end
   end
 
@@ -90,16 +97,32 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
 
     assert_difference -> { team.tickets.count }, 1 do
       post "/#{team.path}/tickets", params: {
-        ticket: { title: 'from dialog', description: 'body', field_set_id: fs.id, assignee_id: user.id },
+        ticket: { title: 'from page', description: 'body', field_set_id: fs.id, assignee_id: user.id },
         ticket_field_values: { deadline.id.to_s => '2026-12-31' }
       }, as: :json
     end
 
     assert_response :success
+    payload = JSON.parse(response.body)
     ticket = team.tickets.order(:id).last
-    assert_equal 'from dialog', ticket.title
+    assert_equal 'from page', ticket.title
     assert_equal user.id, ticket.assignee_id
     assert ticket.ticket_field_values.find_by(field_id: deadline.id)&.value_dt.present?
+    assert_equal "/#{team.path}/tickets/#{ticket.id}", payload['url']
+  end
+
+  test 'HTML ticket creation redirects to the new ticket page' do
+    fs = issue_field_set(team)
+
+    assert_difference -> { team.tickets.count }, 1 do
+      post "/#{team.path}/tickets", params: {
+        ticket: { title: 'from full page', description: 'body', field_set_id: fs.id },
+        ticket_field_values: { deadline_field(fs).id.to_s => '2026-12-31' }
+      }
+    end
+
+    ticket = team.tickets.order(:id).last
+    assert_redirected_to "/#{team.path}/tickets/#{ticket.id}"
   end
 
   test 'returns validation errors as json' do

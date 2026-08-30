@@ -1531,10 +1531,8 @@ zh-CN:
       description: 描述
       edit_title: 编辑工单
       loading: 加载中…
-      namespace: 团队命名空间
+      new_hint: 为当前团队创建工单。请选择类型、描述工作内容，并按需添加协作者。
       new_title: 新建工单
-      no_team: 没有可用团队
-      no_team_hint: 请先加入或创建一个团队，再创建工单。
       priority: 优先级
       save: 保存
       title: 标题

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Tickets
-  # Provides everything the new/edit ticket dialog needs to render:
+  # Provides everything the new-ticket page needs to render:
   # selectable types, the selected type's field definitions and the team
   # members for assignee / collaborator / user-field pickers.
   class FormMetaService < Service::TeamBase
@@ -31,7 +31,7 @@ module Tickets
 
     private
 
-    # Per-type default description content for the new-ticket dialog, keyed by
+    # Per-type default description content for the new-ticket form, keyed by
     # the ticket type_name. Sourced from templates/TICKET_<TYPE>.<locale>.md
     # and matched to the current request's I18n.locale (falls back to the
     # default locale's file per template). The `general` entry is the fallback

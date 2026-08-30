@@ -1,44 +1,23 @@
 import { Controller } from "@hotwired/stimulus"
 
-// New / edit ticket dialog driven by the backend form-meta endpoint
+// Full-page new-ticket form driven by the backend form-meta endpoint
 // (Tickets::FormMetaService): types, per-type dynamic fields and team
 // members are fetched once and rendered client-side.
 export default class extends Controller {
   static targets = [
-    "dialog", "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
+    "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
-    "error", "submitBtn", "parentId", "datePickerTemplate", "descriptionEditor",
-    "namespaceAvatar", "namespaceLabel"
+    "error", "submitBtn", "datePickerTemplate", "descriptionEditor"
   ]
-  static values = {
-    url: String,
-    metaUrl: String,
-    urlTemplate: String,
-    metaUrlTemplate: String,
-    subTickets: { type: Boolean, default: true }
-  }
+  static values = { url: String, metaUrl: String }
 
   connect() {
-    this._position = this._position.bind(this)
     this.meta = null
     this.collaboratorIds = new Set()
     this.fieldsCache = {}
-    this._pendingParentId = null
     this._appliedTemplate = null
-
-    // The per-row "New sub-ticket" trigger lives inside a portaled dropdown
-    // menu (reparented to <body> while open by the dropdown controller), so
-    // it falls outside this controller's DOM scope and a `data-action`
-    // binding never fires. Delegate through a document-level listener.
-    this._handleNewSubTicketClick = this._handleNewSubTicketClick.bind(this)
-    if (this.subTicketsValue) document.addEventListener("click", this._handleNewSubTicketClick)
-
-    this.metaLoaded = this.metaUrlValue ? this.loadMeta() : Promise.resolve(null)
-  }
-
-  disconnect() {
-    if (this.subTicketsValue) document.removeEventListener("click", this._handleNewSubTicketClick)
+    this.loadMeta()
   }
 
   async loadMeta() {
@@ -52,82 +31,6 @@ export default class extends Controller {
     this.fieldsCache[this.meta.selected_field_set_id] = this.meta.fields
     this.applyType(this.meta.selected_field_set_id)
     return this.meta
-  }
-
-  open(event) {
-    event?.currentTarget.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
-    this.reset()
-    this.metaLoaded.then(() => this.reset())
-
-    this.dialogTarget.showModal()
-    this._position()
-    window.addEventListener("resize", this._position)
-    window.addEventListener("scroll", this._position, { passive: true })
-  }
-
-  async selectNamespace(event) {
-    const item = event.currentTarget
-    const path = item.dataset.namespacePath
-    if (!path || !this.hasMetaUrlTemplateValue || !this.hasUrlTemplateValue) return
-
-    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
-    item.parentElement?.querySelectorAll(".dropdown-item").forEach((el) => {
-      el.classList.toggle("selected", el === item)
-    })
-
-    if (this.hasNamespaceLabelTarget) this.namespaceLabelTarget.textContent = item.dataset.namespaceName
-    if (this.hasNamespaceAvatarTarget) {
-      this.namespaceAvatarTarget.innerHTML = item.querySelector("[data-namespace-avatar]")?.innerHTML || ""
-    }
-
-    const encodedPath = path.split("/").map(encodeURIComponent).join("/")
-    this.metaUrlValue = this.metaUrlTemplateValue.replace("__namespace__", encodedPath)
-    this.urlValue = this.urlTemplateValue.replace("__namespace__", encodedPath)
-    this.meta = null
-    this.fieldsCache = {}
-    this.typeLabelTarget.textContent = "…"
-    this.typeIconTarget.replaceChildren()
-    this.typeMenuTarget.replaceChildren()
-    this.fieldsTarget.replaceChildren()
-    this.assigneeMenuTarget.replaceChildren()
-    this.collaboratorMenuTarget.replaceChildren()
-    this.submitBtnTarget.disabled = true
-
-    this.metaLoaded = this.loadMeta()
-    await this.metaLoaded
-    this.reset()
-    this.submitBtnTarget.disabled = !this.meta
-  }
-
-  _handleNewSubTicketClick(event) {
-    const trigger = event.target.closest("[data-new-sub-ticket-parent-id]")
-    if (!trigger) return
-
-    this._pendingParentId = trigger.dataset.newSubTicketParentId
-    trigger.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
-    this.open()
-  }
-
-  close() {
-    this.dialogTarget.close()
-    this._pendingParentId = null
-  }
-
-  backdropClose(event) {
-    if (event.target === this.dialogTarget) this.close()
-  }
-
-  reset() {
-    this.formTarget.reset()
-    this.hideError()
-    this.collaboratorIds.clear()
-    this.renderCollaborators()
-
-    if (this.hasParentIdTarget) {
-      this.parentIdTarget.value = this._pendingParentId || ""
-    }
-
-    if (this.meta) this.applyType(this.meta.selected_field_set_id)
   }
 
   // Prefills the description editor with the per-type template
@@ -438,8 +341,7 @@ export default class extends Controller {
         return
       }
 
-      this.close()
-      window.location.reload()
+      window.location.assign(data.url)
     } catch {
       this.showError("Create failed")
     } finally {
@@ -468,12 +370,4 @@ export default class extends Controller {
     return div.innerHTML
   }
 
-  _position() {
-    if (!this.dialogTarget.open) return
-    const rect = this.element.getBoundingClientRect()
-    this.dialogTarget.style.position = "fixed"
-    this.dialogTarget.style.left = `${Math.max(rect.left, 0) + rect.width / 2}px`
-    this.dialogTarget.style.top = "50vh"
-    this.dialogTarget.style.transform = "translate(-50%, -50%)"
-  }
 }

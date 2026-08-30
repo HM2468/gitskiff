@@ -1602,10 +1602,8 @@ en:
       description: Description
       edit_title: Edit ticket
       loading: Loading…
-      namespace: Team namespace
+      new_hint: Create a ticket for this team. Choose a type, describe the work, and assign collaborators as needed.
       new_title: New ticket
-      no_team: No team available
-      no_team_hint: Join or create a team before creating a ticket.
       priority: Priority
       save: Save
       title: Title

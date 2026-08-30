@@ -1,12 +1,11 @@
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
   <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
     <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.tickets.title') %></h2>
-    <button type="button"
-            class="btn h-8 btn-secondary inline-flex items-center gap-1.5"
-            data-action="ticket-form#open">
+    <%= link_to new_team_tickets_path(params[:namespace]),
+          class: 'btn h-8 btn-secondary inline-flex items-center gap-1.5' do %>
       <%= remix_icon(:add, extra_class: 'text-base') %>
       <span><%= t('teams.dashboard.tickets.new_ticket') %></span>
-    </button>
+    <% end %>
   </div>
 
   <% if tickets.any? %>

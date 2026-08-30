@@ -214,7 +214,8 @@
     </div>
 
     <%# Submit %>
-    <div class="flex justify-end">
+    <div class="flex justify-end gap-3">
+      <%= ui_button t('common.cancel'), variant: :secondary, href: dashboard_path_for %>
       <%= ui_button t('repos.new.submit'), variant: :primary, type: :submit %>
     </div>
 

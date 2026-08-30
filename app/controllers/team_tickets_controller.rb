@@ -17,10 +17,14 @@ class TeamTicketsController < ApplicationController
   end
 
   # GET /:namespace/tickets/new
-  # Meta for the new/edit ticket dialog: types, the selected type's fields,
-  # and team members for the people pickers.
+  # Full-page ticket form for HTML; form metadata for its dynamic fields when
+  # requested as JSON by the ticket-form controller.
   def new
-    render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id])
+    @sub = 'all'
+    respond_to do |format|
+      format.html
+      format.json { render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id]) }
+    end
   end
 
   # GET /:namespace/tickets/:id/children
@@ -108,11 +112,25 @@ class TeamTicketsController < ApplicationController
       validate_values: true
     }).call
 
-    if resp.success?
-      ticket = resp.payload[:ticket]
-      render json: { message: I18n.t('tickets.form.created'), ticket: { id: ticket.id, ident: ticket.ident, title: ticket.title } }
-    else
-      render json: { error: resp.message }, status: resp.http_status || 422
+    respond_to do |format|
+      if resp.success?
+        ticket = resp.payload[:ticket]
+        show_url = team_ticket_show_path(team_path, ticket.id)
+        format.json do
+          render json: {
+            message: I18n.t('tickets.form.created'),
+            url: show_url,
+            ticket: { id: ticket.id, ident: ticket.ident, title: ticket.title }
+          }
+        end
+        format.html { redirect_to show_url, notice: I18n.t('tickets.form.created') }
+      else
+        format.json { render json: { error: resp.message }, status: resp.http_status || 422 }
+        format.html do
+          redirect_to new_team_tickets_path(team_path, parent_id: params.dig(:ticket, :parent_id)),
+                      alert: resp.message
+        end
+      end
     end
   end
 

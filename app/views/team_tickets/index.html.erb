@@ -1,13 +1,6 @@
 <% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.tickets')}" %>
 <% content_for :sidebar_tab, 'tickets' %>
 
-<% team_path = @team.complete_path.presence || @team.path %>
-
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6"
-      data-controller="ticket-form"
-      data-ticket-form-meta-url-value="<%= new_team_tickets_path(team_path) %>"
-      data-ticket-form-url-value="<%= team_tickets_path(team_path) %>">
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <%= render 'teams/ticket_table', tickets: @tickets.limit(50), state_counts: @ticket_state_counts, tree: @sub == 'all' %>
-
-  <%= render 'teams/ticket_form_dialog' %>
 </main>
