@@ -56,7 +56,7 @@ module EventBus
           candidates << [ @event.team.class.name, @event.team.id ]
         end
         if @event.sprint_id
-          candidates << [ 'ScrumSprint', @event.sprint_id ]
+          candidates << [ 'Sprint', @event.sprint_id ]
         end
         candidates
       end

@@ -30,6 +30,7 @@ class NotifyEvent < ActiveRecord::Base
   belongs_to :actor,   polymorphic: true, optional: true
   belongs_to :subject, polymorphic: true, optional: true
   belongs_to :team,    optional: true
+  belongs_to :sprint,  optional: true
 
   has_many :notify_deliveries, dependent: :destroy
 

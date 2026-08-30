@@ -67,6 +67,7 @@ class Team < ActiveRecord::Base
   has_many :wiki_entries,   foreign_key: 'team_id', dependent: :destroy
   has_many :wiki_entry_permissions, foreign_key: 'team_id', dependent: :destroy
   has_many :tickets,              dependent: :destroy
+  has_many :sprints,              dependent: :destroy
   has_many :repo_statistics,      dependent: :destroy, foreign_key: :team_id
   has_many :labels
   has_many :attach_files,         dependent: :destroy

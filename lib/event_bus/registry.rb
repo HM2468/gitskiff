@@ -118,7 +118,7 @@ module EventBus
       webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Note'
     end
 
-    define 'sprint', subject_class: 'ScrumSprint', serializer: 'Base' do
+    define 'sprint', subject_class: 'Sprint', serializer: 'Base' do
       webhook 'sprint.created', 'sprint.started', 'sprint.finished'
     end
 
