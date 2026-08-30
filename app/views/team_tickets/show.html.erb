@@ -22,13 +22,13 @@
     <section class="flex-1 min-w-0 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
         <div>
-          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="form-input form-input-borderless cursor-text">
-            <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
+          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="form-input form-input-borderless -mx-3 cursor-text">
+            <h1 class="text-3xl font-bold leading-tight text-gray-900 break-words"><%= @ticket.title %></h1>
           </div>
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
                    data-action="keydown.esc->ticket-edit#cancelTitle"
-                   class="form-input form-input-borderless text-xl font-semibold"
+                   class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-3xl font-bold leading-tight"
                    placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
           </div>
         </div>
@@ -54,8 +54,8 @@
           </div>
         </div>
       <% else %>
-        <div class="border border-gray-200 rounded-lg bg-white px-5 py-3">
-          <h1 class="text-xl font-semibold text-gray-900 break-words"><%= @ticket.title %></h1>
+        <div>
+          <h1 class="text-3xl font-bold leading-tight text-gray-900 break-words"><%= @ticket.title %></h1>
         </div>
 
         <div class="border border-gray-200 rounded-lg bg-white p-5">
