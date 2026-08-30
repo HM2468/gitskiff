@@ -22,7 +22,7 @@ const markdownHighlight = HighlightStyle.define([
   { tag: tags.emphasis,   fontStyle: "italic" },
   { tag: tags.link,       color: "#0969da", textDecoration: "underline" },
   { tag: tags.url,        color: "#0969da" },
-  { tag: tags.monospace,  fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace", color: "#e85d04", background: "#f6f8fa", borderRadius: "3px", padding: "0 2px" },
+  { tag: tags.monospace,  fontFamily: "ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace", color: "#24292f", background: "rgba(175, 184, 193, 0.2)", borderRadius: "4px", padding: "0 2px" },
   { tag: tags.quote,      color: "#6e7781", fontStyle: "italic" },
   { tag: tags.processingInstruction, color: "#cf222e" },
   { tag: tags.comment,    color: "#6e7781" },
