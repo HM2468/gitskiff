@@ -10,17 +10,17 @@ class WikiEntryPolicy < ApplicationPolicy
   end
 
   def update!
-    return Pundit.policy(user, team).update_wiki! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).update_wiki! { is_owner? } if team.present?
     false
   end
 
   def destroy!
-    return Pundit.policy(user, team).destroy_wiki! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).destroy_wiki! { is_owner? } if team.present?
     false
   end
 
   def setting_auth!
-    return Pundit.policy(user, team).setting_wiki! { is_owner? || is_sprint_assigner? } if team.present?
+    return Pundit.policy(user, team).setting_wiki! { is_owner? } if team.present?
     false
   end
 
@@ -28,10 +28,5 @@ class WikiEntryPolicy < ApplicationPolicy
 
   def is_owner?
     user.present? && user.id == wiki_entry.creator_id
-  end
-
-  def is_sprint_assigner?
-    return false if wiki_entry.sprint_id.zero?
-    user.present? && wiki_entry.sprint.present? && wiki_entry.sprint.assignee_id == user.id
   end
 end

@@ -25,7 +25,6 @@
 #  creator_id                                                          :integer          default(0)
 #  parent_id                                                           :integer          default(0), not null
 #  repo_id                                                             :integer          default(0)
-#  sprint_id                                                           :integer          default(0), not null
 #  target_id(polymorphic FK to entry_type record)                      :integer          default(0), not null
 #  team_id                                                             :integer          default(0), not null
 #
@@ -33,7 +32,6 @@
 #
 #  idx_wiki_entry_entry_type_tid       (entry_type,target_id)
 #  idx_wiki_entry_team_entry_type_tid  (team_id,entry_type,target_id)
-#  idx_wiki_entry_team_sprint_id       (team_id,sprint_id)
 #
 class WikiEntry < ActiveRecord::Base
   # constants
