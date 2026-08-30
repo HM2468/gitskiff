@@ -32,8 +32,6 @@ const editorTheme = EditorView.theme({
   "&": {
     fontSize:     "14px",
     fontFamily:   "ui-sans-serif, system-ui, -apple-system, sans-serif",
-    border:       "1px solid #d0d7de",
-    borderRadius: "0 0 6px 6px",
     background:   "#ffffff",
   },
   ".cm-content": {
@@ -42,7 +40,7 @@ const editorTheme = EditorView.theme({
     minHeight:  "320px",
     caretColor: "#0969da",
   },
-  "&.cm-focused": { outline: "none", borderColor: "#0969da", boxShadow: "0 0 0 3px #dbeafe" },
+  "&.cm-focused": { outline: "none" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#0969da" },
   ".cm-selectionBackground, ::selection": { background: "#c8dfff !important" },
   ".cm-activeLine":   { background: "#f6f8fa" },
@@ -126,13 +124,7 @@ export default class extends Controller {
   }
 
   _setTabActive(tab, active) {
-    if (active) {
-      tab.classList.add("text-gray-900", "border-[#fd8c73]", "bg-white")
-      tab.classList.remove("text-gray-500", "border-transparent")
-    } else {
-      tab.classList.remove("text-gray-900", "border-[#fd8c73]", "bg-white")
-      tab.classList.add("text-gray-500", "border-transparent")
-    }
+    tab.classList.toggle("is-active", active)
   }
 
   //  Toolbar actions

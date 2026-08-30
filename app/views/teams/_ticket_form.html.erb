@@ -24,8 +24,7 @@
                required>
       </div>
 
-      <div class="rounded-lg border border-gray-200 bg-white p-5" data-ticket-form-target="descriptionEditor">
-        <label class="form-label"><%= t('tickets.form.description') %></label>
+      <div data-ticket-form-target="descriptionEditor">
         <%= render 'shared/markdown_editor',
               content: ticket&.description.to_s,
               input_name: 'ticket[description]' %>
