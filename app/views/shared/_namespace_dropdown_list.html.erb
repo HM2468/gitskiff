@@ -4,10 +4,12 @@
       mode:         :link or :button
       item_action:  Stimulus action for button mode
       avatar_size:  :xs/:sm
+      selected_path: namespace path to mark as selected (optional)
 %>
 <% mode = local_assigns.fetch(:mode, :link).to_sym %>
 <% item_action = local_assigns[:item_action] %>
 <% avatar_size = local_assigns.fetch(:avatar_size, :xs) %>
+<% selected_path = local_assigns[:selected_path].to_s %>
 
 <% namespaces.each do |namespace| %>
   <% subject =
@@ -53,7 +55,8 @@
          path
        end %>
   <% dashboard = kind == 'team' ? team_dashboard_path(path) : user_dashboard_path(path) %>
-  <% item_classes = "#{dropdown_item_class} w-full text-left" %>
+  <% selected = selected_path.present? && path.to_s == selected_path %>
+  <% item_classes = "#{dropdown_item_class} w-full text-left#{' selected' if selected}" %>
 
   <% if mode == :button %>
     <button type="button"
@@ -70,7 +73,9 @@
       <% end %>
     </button>
   <% else %>
-    <a href="<%= dashboard %>" class="<%= item_classes %>">
+    <a href="<%= dashboard %>"
+       class="<%= item_classes %>"
+       <% if selected %>aria-current="page"<% end %>>
       <span class="flex-shrink-0">
         <%= render 'shared/avatar', subject:, size: avatar_size %>
       </span>

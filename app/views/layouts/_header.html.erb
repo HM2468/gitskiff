@@ -1,29 +1,31 @@
 <%# app/views/layouts/_header.html.erb %>
-<nav id="gs-header" class="bg-white sticky top-0 z-30">
+<nav id="gs-header" class="bg-white sticky top-0 z-40">
   <div class="<%= local_assigns[:full_width] ? 'w-full px-6' : 'container mx-auto px-4' %> flex items-center h-14">
     <% if current_namespace_kind.present? && current_user %>
       <%# On /:namespace/* pages — replace logo+brand with namespace switcher dropdown %>
       <% _ns_subject = current_namespace_kind == 'team' ? current_team : current_user %>
       <% _ns_name    = current_namespace_kind == 'team' ? current_team&.name : (current_user.name.presence || current_user.username) %>
-      <% _ns_api_url = namespaces_list_path %>
+      <% _ns_api_url = namespaces_list_path(current: current_namespace_path) %>
       <%# Resolve current tab label from @sidebar_tab set by each controller %>
       <% _tab_label = if @sidebar_tab.present?
            scope = current_namespace_kind == 'team' ? 'shared.namespace_sidebar.team' : 'shared.namespace_sidebar.user'
            t("#{scope}.#{@sidebar_tab}", default: nil)
          end %>
       <div class="flex items-center mr-4 min-w-0 leading-none relative flex-shrink-0"
-           data-controller="namespace-switcher"
+           data-controller="dropdown namespace-switcher"
+           data-dropdown-portal-value="true"
+           data-dropdown-dir-value="7:30"
            data-namespace-switcher-url-value="<%= _ns_api_url %>">
         <button type="button"
-                data-action="click->namespace-switcher#toggle"
+                data-action="click->dropdown#toggle click->namespace-switcher#load"
                 class="flex items-center gap-2 min-w-0 bg-gray-100 hover:bg-gray-200 rounded-md px-2 py-1.5 transition-colors">
           <%= render 'layouts/header_namespace_avatar', subject: _ns_subject %>
           <span class="text-base font-semibold leading-none text-gray-900 truncate max-w-40"><%= _ns_name %></span>
           <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
         </button>
-        <div data-namespace-switcher-target="menu"
-             class="hidden absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg w-56 py-1 max-h-72 overflow-y-auto">
-          <div id="header-namespace-list" data-namespace-switcher-target="list" class="px-1">
+        <div data-dropdown-target="menu"
+             class="dropdown-menu left-0 hidden w-56 max-h-72 overflow-y-auto">
+          <div id="header-namespace-list" data-namespace-switcher-target="list" class="px-1 py-1">
             <div class="px-3 py-2 text-xs text-gray-400"><%= t('layouts.header.loading') %></div>
           </div>
         </div>

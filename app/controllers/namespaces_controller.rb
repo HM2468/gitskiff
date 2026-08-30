@@ -10,7 +10,7 @@ class NamespacesController < ApplicationController
     namespaces = [ current_user ] + current_user.teams.order(updated_at: :desc).to_a
     html = render_to_string(
       partial: 'shared/namespace_dropdown_list',
-      locals: { namespaces:, mode: :link, avatar_size: :xs },
+      locals: { namespaces:, mode: :link, avatar_size: :xs, selected_path: params[:current] },
       formats: [ :html ]
     )
 
