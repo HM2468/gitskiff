@@ -5,6 +5,8 @@ module Tickets
   # (All / My Tickets / Assigned to Me / Created by Me / Recycle Bin).
   #
   class DashboardListService < Service::TeamBase
+    include Pageable
+
     SUB_SCOPES = %w[all my_tickets assigned created recycle_bin].freeze
     INCLUDES = [
       :ticket_state, :repo, :assignee, :collaborators,
@@ -25,8 +27,7 @@ module Tickets
       tickets = tickets.where(parent_id: 0) if tree?
       tickets = tickets.includes(*INCLUDES)
       # tickets = sort(tickets)     # TODO: params[:sort] / params[:direction]
-      # tickets = paginate(tickets) # TODO: params[:page] / params[:per_page]
-      tickets
+      tickets.page(page).per(per_page)
     end
 
     # Filtering turns the All Tickets tree into a flat result set. Otherwise

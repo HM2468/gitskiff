@@ -14,7 +14,7 @@ class TeamTicketsController < ApplicationController
     @tickets = list_service.call
     @ticket_tree = list_service.tree?
     @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(@team, current_user).call
-    @ticket_state_counts = @tickets.unscope(:order).joins(:ticket_state).group('ticket_states.phase').count
+    @ticket_state_counts = @tickets.unscope(:order, :limit, :offset).joins(:ticket_state).group('ticket_states.phase').count
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end

@@ -1,7 +1,9 @@
 <% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.tickets')}" %>
 <% content_for :sidebar_tab, 'tickets' %>
 
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <%= render 'teams/ticket_table', tickets: @tickets.limit(50), state_counts: @ticket_state_counts,
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 <%= 'pb-20' if @tickets.total_pages > 1 %>">
+  <%= render 'teams/ticket_table', tickets: @tickets, state_counts: @ticket_state_counts,
         tree: @ticket_tree, filter_options: @ticket_filter_options %>
+  <%= render 'shared/pagination', collection: @tickets,
+        options: request.query_parameters.except('page') %>
 </main>
