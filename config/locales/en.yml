@@ -1743,3 +1743,34 @@ en:
       no_results: No pages found.
       pages: Pages
     update_success: Page updated successfully.
+  sprints:
+    title: Sprints
+    empty: No sprints in this view yet.
+    no_tickets: No tickets are assigned to this sprint.
+    ticket_progress: "%{completed} of %{total} completed"
+    delete_confirm: "Delete %{title}? Its tickets will return to the backlog."
+    statuses:
+      planned: Planned
+      active: Active
+      completed: Completed
+    fields:
+      title: Title
+      description: Goal and description
+      start_date: Start date
+      end_date: End date
+      status: Status
+      schedule: Schedule
+      tickets: Tickets
+      progress: Progress
+    placeholders:
+      title: Sprint title
+      description: What should this sprint achieve?
+    actions:
+      new: New sprint
+      create: Create sprint
+      edit: Edit sprint
+      save: Save changes
+    messages:
+      created: Sprint was created.
+      updated: Sprint was updated.
+      destroyed: Sprint was deleted.

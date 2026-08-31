@@ -191,11 +191,11 @@ module KnowledgeBases
       when 'Team'
         { title: 'Grasp Gitskiff Knowledge Base in just 3 minutes.md',
           source: 'public/team_tickets/wiki.md' }
-      when 'ScrumSprintDaily'
+      when 'SprintDaily'
         date = (extra[:date].presence || Time.now).to_s(:date)
         { title: "#{date}.md",
           content: "Yesterday's completed tickets: --- Today's planned tickets: --- Risks and assistance needed: " }
-      when 'ScrumSprintSummary'
+      when 'SprintSummary'
         { title: 'Home.md',
           content: 'Good points of this iteration: --- The following shortcomings still exist in this iteration: --- Optimization plan for the shortcomings: ' }
       else

@@ -19,6 +19,14 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   get    'tickets/:id',                to: 'team_tickets#show',                 as: :team_ticket_show, constraints: { id: /\d+/ }
   get    'tickets/:id/children',       to: 'team_tickets#children',             as: :team_ticket_children, constraints: { id: /\d+/ }
 
+  # Team sprints
+  get    'sprints/new',     to: 'team_sprints#new',     as: :new_team_sprint
+  post   'sprints',         to: 'team_sprints#create',  as: :team_sprints
+  get    'sprints/:id/edit', to: 'team_sprints#edit',   as: :edit_team_sprint, constraints: { id: /\d+/ }
+  get    'sprints/:id',     to: 'team_sprints#show',    as: :team_sprint, constraints: { id: /\d+/ }
+  patch  'sprints/:id',     to: 'team_sprints#update',  as: :team_sprint_update, constraints: { id: /\d+/ }
+  delete 'sprints/:id',     to: 'team_sprints#destroy', as: :delete_team_sprint, constraints: { id: /\d+/ }
+
   # Team dashboard routes — /:team/dashboard/*
   scope 'dashboard' do
     get '/',              to: 'team_dashboard#overview',        as: :team_dashboard

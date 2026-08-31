@@ -1671,3 +1671,34 @@ zh-CN:
       no_results: 未找到匹配页面。
       pages: 页面
     update_success: 页面更新成功。
+  sprints:
+    title: 迭代
+    empty: 当前分类下暂无迭代。
+    no_tickets: 该迭代暂未分配工单。
+    ticket_progress: "已完成 %{completed} / %{total}"
+    delete_confirm: "确认删除 %{title}？其中的工单将回到待办列表。"
+    statuses:
+      planned: 待规划
+      active: 进行中
+      completed: 已完成
+    fields:
+      title: 标题
+      description: 目标与说明
+      start_date: 开始日期
+      end_date: 结束日期
+      status: 状态
+      schedule: 计划周期
+      tickets: 工单
+      progress: 进度
+    placeholders:
+      title: 迭代标题
+      description: 这个迭代希望完成什么？
+    actions:
+      new: 新建迭代
+      create: 创建迭代
+      edit: 编辑迭代
+      save: 保存修改
+    messages:
+      created: 迭代创建成功。
+      updated: 迭代更新成功。
+      destroyed: 迭代删除成功。

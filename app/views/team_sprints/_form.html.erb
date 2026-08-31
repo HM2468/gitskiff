@@ -1,0 +1,25 @@
+<% team_path = @team.complete_path.presence || @team.path %>
+<% url = sprint.persisted? ? team_sprint_update_path(team_path, sprint) : team_sprints_path(team_path) %>
+
+<%= form_with model: sprint, url: url, method: sprint.persisted? ? :patch : :post, class: 'space-y-6' do |form| %>
+  <div>
+    <%= form.label :title, t('sprints.fields.title'), class: 'form-label' %>
+    <%= form.text_field :title, required: true, autofocus: true, class: 'form-input mt-1 w-full', placeholder: t('sprints.placeholders.title') %>
+  </div>
+  <div>
+    <%= form.label :description, t('sprints.fields.description'), class: 'form-label' %>
+    <%= form.text_area :description, rows: 5, class: 'form-input mt-1 w-full', placeholder: t('sprints.placeholders.description') %>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div><%= form.label :start_date, t('sprints.fields.start_date'), class: 'form-label' %><%= form.date_field :start_date, class: 'form-input mt-1 w-full' %></div>
+    <div><%= form.label :end_date, t('sprints.fields.end_date'), class: 'form-label' %><%= form.date_field :end_date, class: 'form-input mt-1 w-full' %></div>
+  </div>
+  <div>
+    <%= form.label :status, t('sprints.fields.status'), class: 'form-label' %>
+    <%= form.select :status, Sprint::STATUSES.map { |status| [t("sprints.statuses.#{status}"), status] }, {}, class: 'form-input mt-1 w-full' %>
+  </div>
+  <div class="flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
+    <%= link_to t('common.cancel'), sprint.persisted? ? team_sprint_path(team_path, sprint) : team_dashboard_sprints_path(team_path), class: 'btn btn-default' %>
+    <%= form.submit sprint.persisted? ? t('sprints.actions.save') : t('sprints.actions.create'), class: 'btn btn-primary cursor-pointer' %>
+  </div>
+<% end %>

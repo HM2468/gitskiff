@@ -238,13 +238,13 @@ module Wikis
           title: "#{('Grasp Gitskiff Knowledge Base %{extname} in just 3 minutes' % { extname: })}",
           source: "public/team_tickets/wiki#{extname}"
         }
-      when 'ScrumSprintDaily'
+      when 'SprintDaily'
         date = (extra[:date].presence || Time.now).to_s(:date)
         options = {
           title: "#{date}#{extname}",
           content: "#{'Yesterday\'\'s completed tickets: --- Today\'\'s planned tickets: --- Risks and assistance needed: '}"
         }
-      when 'ScrumSprintSummary'
+      when 'SprintSummary'
         options = {
           title: "Home#{extname}",
           content: 'Good points of this iteration: --- The following shortcomings still exist in this iteration: --- Optimization plan for the shortcomings: '
