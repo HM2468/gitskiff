@@ -133,11 +133,10 @@ class DiffPosition < ActiveRecord::Base
   end
 
   def diff_file_review_root_notes(current_user)
-    review_note_root_ids = self.pull_request.review_note_root_ids(current_user)
-    return [] if review_note_root_ids.empty?
+    review_ids = self.pull_request.visible_review_ids(current_user)
+    return [] if review_ids.empty?
 
-    ancestry_range = review_note_root_ids.map { |id| "'#{id}'" }.join(',')
-    self.notes.where("\"notes\".\"ancestry\" IN (#{ancestry_range})").to_a
+    self.notes.where(pr_review_id: review_ids).to_a
   end
 
   def create_pr_conversation
@@ -162,11 +161,7 @@ class DiffPosition < ActiveRecord::Base
   end
 
   private def touch_review_conversations
-    root_note_ids = notes.where(is_pr_review: true)
-                         .pluck(:ancestry)
-                         .select { |s| s&.include?('/') }
-                         .map(&:to_i)
-    review_ids = PrReview.where(pull_request_id:, note_root_id: root_note_ids).ids
+    review_ids = notes.where.not(pr_review_id: nil).distinct.pluck(:pr_review_id)
     PrConversation.where(
       pull_request_id:,
       resource_object_id: review_ids,

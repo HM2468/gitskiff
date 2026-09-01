@@ -695,18 +695,18 @@ class PullRequest < ActiveRecord::Base
   # Private: validations
   # ---------------------------------------------------------------------------
 
-  def review_note_root_ids(current_user)
+  def visible_review_ids(current_user)
     if current_user.present?
       pr_reviews.where(
         'state != :draft_state OR ( author_id = :user_id AND state = :draft_state )',
         draft_state: PrReview.states[:draft],
         user_id: current_user.id
-      ).pluck(:note_root_id)
+      ).ids
     else
       pr_reviews.where(
         'state != :draft_state',
         draft_state: PrReview.states[:draft]
-      ).pluck(:note_root_id)
+      ).ids
     end
   end
 

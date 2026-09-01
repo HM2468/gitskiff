@@ -29,18 +29,11 @@ module Repos
         @view_context = controller&.view_context
 
         @notes = pull_request.notes
-                             .includes(:author, :repo, :diff_position, reactions: :user)
+                             .includes(:author, :repo, :diff_position, :pr_review, reactions: :user)
                              .order('notes.id')
 
         excluded = PrReview.draft_note_ids(pull_request, current_user)
         @notes = @notes.where.not(id: excluded) if excluded.present?
-
-        # Pre-attach review objects to avoid N+1 in downstream helpers.
-        root_ids = @notes.select { |n| n.is_pr_review }
-                         .map { |n| n.parent_id? ? n.ancestor_ids.first : n.id }
-                         .uniq
-        reviews  = PrReview.where(note_root_id: root_ids).index_by(&:note_root_id)
-        @notes.each { |n| n.pr_review = reviews[n.id] if n.is_pr_review }
 
         @team = @repo&.team
       end
