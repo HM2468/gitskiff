@@ -24,6 +24,10 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
     get "/#{team.path}/sprints/new"
     assert_response :success
     assert_select "form[action='/#{team.path}/sprints'][method='post']"
+    assert_select "[data-controller='select-option'][data-select-option-field-value='status']" do
+      assert_select "[data-controller='dropdown']"
+      assert_select "input[type='hidden'][name='sprint[status]'][value='planned']"
+    end
   end
 
   test 'creates, shows and updates a sprint' do

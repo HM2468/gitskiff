@@ -11,12 +11,48 @@
     <%= form.text_area :description, rows: 5, class: 'form-input mt-1 w-full', placeholder: t('sprints.placeholders.description') %>
   </div>
   <div class="grid gap-5 sm:grid-cols-2">
-    <div><%= form.label :start_date, t('sprints.fields.start_date'), class: 'form-label' %><%= form.date_field :start_date, class: 'form-input mt-1 w-full' %></div>
-    <div><%= form.label :end_date, t('sprints.fields.end_date'), class: 'form-label' %><%= form.date_field :end_date, class: 'form-input mt-1 w-full' %></div>
+    <div>
+      <%= form.label :start_date, t('sprints.fields.start_date'), class: 'form-label' %>
+      <div class="mt-1">
+        <%= render 'shared/date_picker',
+              name: 'sprint[start_date]',
+              value: sprint.start_date&.iso8601,
+              append_to_closest_dialog: false,
+              alt_input_class: 'form-input w-full cursor-pointer' %>
+      </div>
+    </div>
+    <div>
+      <%= form.label :end_date, t('sprints.fields.end_date'), class: 'form-label' %>
+      <div class="mt-1">
+        <%= render 'shared/date_picker',
+              name: 'sprint[end_date]',
+              value: sprint.end_date&.iso8601,
+              append_to_closest_dialog: false,
+              alt_input_class: 'form-input w-full cursor-pointer' %>
+      </div>
+    </div>
   </div>
-  <div>
+  <div data-controller="select-option" data-select-option-field-value="status">
     <%= form.label :status, t('sprints.fields.status'), class: 'form-label' %>
-    <%= form.select :status, Sprint::STATUSES.map { |status| [t("sprints.statuses.#{status}"), status] }, {}, class: 'form-input mt-1 w-full' %>
+    <div class="relative mt-1" data-controller="dropdown" data-dropdown-dir-value="7:30">
+      <button type="button"
+              class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+              data-action="click->dropdown#toggle">
+        <span data-select-option-label><%= t("sprints.statuses.#{sprint.status}") %></span>
+        <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
+      </button>
+      <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
+        <% Sprint::STATUSES.each do |status| %>
+          <button type="button"
+                  class="dropdown-item <%= 'selected' if sprint.status == status %>"
+                  data-value="<%= status %>"
+                  data-action="select-option#select">
+            <%= t("sprints.statuses.#{status}") %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+    <%= form.hidden_field :status, data: { field: 'status' } %>
   </div>
   <div class="flex items-center justify-end gap-3 border-t border-gray-200 pt-5">
     <%= link_to t('common.cancel'), sprint.persisted? ? team_sprint_path(team_path, sprint) : team_dashboard_sprints_path(team_path), class: 'btn btn-default' %>
