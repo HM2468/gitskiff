@@ -43,7 +43,7 @@ class User::DestroyJob < ApplicationJob
 
   def destroy_associations_data(user)
     user.class.reflections.except('tickets', 'ticket_collaborators', 'pull_requests', 'attach_files', 'releases', 'events',
-      'notes', 'repos', 'withdraw_info', 'reactions').each do |obj, relation|
+      'comments', 'repos', 'withdraw_info', 'reactions').each do |obj, relation|
       if [ :has_one, :has_many ].include?(relation.macro)
         case relation.options[:dependent]
         when :destroy

@@ -368,10 +368,10 @@ class PullRequest < ActiveRecord::Base
       User.where(id: user_ids)
     end
 
-    def create_note_for_failed_ticket_close(pull_request, ticket_notes = [])
-      return if ticket_notes.blank?
+    def create_note_for_failed_ticket_close(pull_request, ticket_comments = [])
+      return if ticket_comments.blank?
 
-      body = "Ticket(s) #{ticket_notes.join(', ')} could not be auto-closed: a related-ticket dependency prevents auto-close on merge."
+      body = "Ticket(s) #{ticket_comments.join(', ')} could not be auto-closed: a related-ticket dependency prevents auto-close on merge."
       params = { comment: { body:, target_id: pull_request.id, target_type: 'PullRequest', repo_id: pull_request.repo_id } }
       Comments::CreateService.new(nil, pull_request.author, params).call
     rescue => e

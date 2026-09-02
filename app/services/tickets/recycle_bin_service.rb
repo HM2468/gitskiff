@@ -225,12 +225,12 @@ module Tickets
       [ tickets, count, child_map ]
     end
 
-    def notes
+    def comments
       ticket = find_ticket_recycle_bin
-      notes = ticket.comments
+      comments = ticket.comments
       sort, direction = sort_way_fields
-      notes = notes.order(sort.to_sym => direction.to_sym) if sort.present? && direction.present?
-      notes
+      comments = comments.order(sort.to_sym => direction.to_sym) if sort.present? && direction.present?
+      comments
     end
 
     def operate_logs

@@ -160,7 +160,7 @@ module Diff
           path: file_path
         }
 
-        # Takes action when creating diff notes (multiple calls are submitted to this method).
+        # Takes action when creating diff comments (multiple calls are submitted to this method).
 
         if Gitskiff::SafeRequestStore.exist?(cache_key)
           Gitskiff::SafeRequestStore[cache_key]

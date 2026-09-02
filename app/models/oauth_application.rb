@@ -30,8 +30,8 @@
 class OauthApplication < Doorkeeper::Application
   LOGO_ALLOWED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
 
-  USER_SCOPE = %w[user_info repos pull_requests tickets notes keys hook groups gists teams emails].freeze
-  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos members groups pull_requests notes statistics attach_files wiki_entries].freeze
+  USER_SCOPE = %w[user_info repos pull_requests tickets comments keys hook groups gists teams emails].freeze
+  TEAM_SCOPE = %w[user_info team_info user_detail tickets repos members groups pull_requests comments statistics attach_files wiki_entries].freeze
 
   # UIDs of pre-installed system OAuth applications whose client_secret is
   # configured via environment variables (OAUTH_APP_<UID>_SECRET).

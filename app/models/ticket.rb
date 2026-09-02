@@ -362,7 +362,7 @@ class Ticket < ActiveRecord::Base
         users << user if active_user_ids.include?(user.id)
       end
 
-      author_ids    = notes.pluck(:author_id).uniq
+      author_ids    = comments.pluck(:author_id).uniq
       comment_users = User.where(id: author_ids).select do |user|
         next if users.include?(user)
         active_user_ids.include?(user.id)
@@ -374,7 +374,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def public_assignable_users
-    author_ids = notes.pluck(:author_id).uniq
+    author_ids = comments.pluck(:author_id).uniq
     User.where(id: author_ids + [ author_id ])
   end
 

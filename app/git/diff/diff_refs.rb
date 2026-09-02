@@ -33,7 +33,7 @@ module Diff
     # There is only one case in which we will have "start_sha" and "head_sha",
     # but not "base_sha", which is when a diff is generated between an
     # orphaned branch and another branch, which means there _is_ no base, but
-    # we're still able to highlight it, and to create diff notes, which are
+    # we're still able to highlight it, and to create diff comments, which are
     # the primary things "DiffRefs" are used for.
     # "DiffRefs" are "complete" when they have "start_sha" and "head_sha",
     # because "base_sha" can always be derived from this, to return an actual

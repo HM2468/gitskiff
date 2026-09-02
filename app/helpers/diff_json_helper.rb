@@ -37,7 +37,7 @@ module DiffJsonHelper
     }
   end
 
-  def as_to_solve_data(diff_position, notes)
+  def as_to_solve_data(diff_position, comments)
     result = diff_position_json(diff_position)
     result.merge!(
       {
@@ -49,7 +49,7 @@ module DiffJsonHelper
         item_kind: 'diff_position'
       }
     )
-    result[:comment] = notes if notes.present?
+    result[:comment] = comments if comments.present?
     if diff_position.resolved_state
       result[:resolved_user] = UserSerializer.new(current_user:, current_team: @team, thumb: 60).represent(diff_position.resolved_user)
       result[:resolved_user][:remark] = @team&.find_member_in_cached(user_id: diff_position.resolved_user.id)&.remark
@@ -64,17 +64,17 @@ module DiffJsonHelper
     result
   end
 
-  def pr_diff_position_to_solve(diff_position_scope, root_notes)
+  def pr_diff_position_to_solve(diff_position_scope, root_comments)
     result = diff_position_scope.map do |dp|
-      dp_notes = []
-      root_notes.each do |note|
+      dp_comments = []
+      root_comments.each do |note|
         if note[:diff_position_id].present? && note[:diff_position_id] == dp.id
-          dp_notes << note
+          dp_comments << note
         end
       end
 
-      next if dp_notes.empty?
-      as_to_solve_data(dp, dp_notes)
+      next if dp_comments.empty?
+      as_to_solve_data(dp, dp_comments)
     end
 
     result.reject! { |item| item.nil? }
