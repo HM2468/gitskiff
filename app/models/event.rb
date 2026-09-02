@@ -92,7 +92,6 @@ class Event < ActiveRecord::Base
   scope :during_day,       ->(day) { where('created_at >= ?', Time.now - day.days) }
   scope :since,            ->(datetime) { where('"events".created_at >= ?', datetime) }
   scope :before_time,      ->(datetime) { where('created_at <= ?', datetime) }
-  scope :by_note_id,       ->(id) { where(target_type: 'Note', target_id: id) }
   scope :by_comment_id,    ->(id) { where(target_type: 'Comment', target_id: id) }
 
   scope :with_team_repo_ids, ->(repo_ids) {
@@ -109,7 +108,7 @@ class Event < ActiveRecord::Base
     def determine_action(record)
       if %w[Ticket PullRequest].include?(record.class.name)
         Event::CREATED
-      elsif record.kind_of?(Note) || record.kind_of?(Comment)
+      elsif record.kind_of?(Comment)
         Event::COMMENTED
       end
     end

@@ -171,7 +171,7 @@ module PullRequestDiffs
   end
 
   def comment_by_commit(current_user, commit_id, message)
-    Note.create_commit_reference_note(self, current_user, commit_id, message)
+    Comment.create_commit_reference_comment(self, current_user, commit_id, message)
   end
 
   private

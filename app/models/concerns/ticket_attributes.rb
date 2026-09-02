@@ -44,7 +44,7 @@ module TicketAttributes
     belongs_to :team, optional: true
     include NullableTeam
     belongs_to :parent, foreign_key: 'parent_id', class_name: 'Ticket'
-    has_many :notes, as: :noteable, dependent: :destroy
+    has_many :comments, as: :target, dependent: :destroy
     has_many :attach_files, as: :attachable
 
     validates :author, presence: true
@@ -95,14 +95,10 @@ module TicketAttributes
 
   def participates
     participates = [ author ]
-    note_users = if self.is_a?(PullRequest)
-                   self.notes.map(&:author_id) rescue []
-                 else
-                   Note.where(noteable_type: self.class.name, noteable_id: self.id, repo_id: self.repo_id)
-                       .order('id ASC').uniq.pluck(:author_id)
-                 end
-    note_users.delete(author.id)
-    participates.concat User.where(id: note_users) unless note_users.empty?
+    comment_users = Comment.where(target_type: self.class.name, target_id: self.id, repo_id: self.repo_id)
+                           .order('id ASC').uniq.pluck(:author_id)
+    comment_users.delete(author.id)
+    participates.concat User.where(id: comment_users) unless comment_users.empty?
     participates
   end
 end

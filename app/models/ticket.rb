@@ -680,12 +680,12 @@ class Ticket < ActiveRecord::Base
     current_user = Gitskiff::SafeRequestStore.store[:current_user]
     if repo.present? && !(current_user && can?(current_user, :manage, repo))
       return Rails.cache.fetch(CacheKey.ticket_collaborators(id), expires_in: 1.day) do
-        notes.where.not(author_id:).exists? || operate_logs.where.not(user_id: author_id).exists?
+        comments.where.not(author_id:).exists? || operate_logs.where.not(user_id: author_id).exists?
       end
     end
 
     ticket_collaborators.exists? ||
-      notes.where.not(author_id:).exists? ||
+      comments.where.not(author_id:).exists? ||
       (assignee_id.present? && assignee_id != 0 && assignee_id != author_id)
   end
 
@@ -718,7 +718,7 @@ class Ticket < ActiveRecord::Base
   end
 
   def comment_by_commit(current_user, commit_id, message, repo_id)
-    Note.create_commit_reference_note(self, current_user, commit_id, message, repo_id)
+    Comment.create_commit_reference_comment(self, current_user, commit_id, message, repo_id)
   end
 
   def link_to_commit(current_user, commit_id, repo_id)
@@ -827,7 +827,7 @@ class Ticket < ActiveRecord::Base
     keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]
     Rails.cache.delete_multi(keys)
 
-    notes.update_all(repo_id:) if repo_id_changed?
+    comments.update_all(repo_id:) if repo_id_changed?
 
     handle_state_change if state_id_changed?
 

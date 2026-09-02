@@ -42,7 +42,7 @@ module Interceptors
         REPO_WRITE_ACTIONS.include?(@action)
       when Ticket
         ISSUE_WRITE_ACTIONS.include?(@action)
-      when Note
+      when Comment
         %w[update! destroy!].include?(@action)
       when PullRequest, WikiSpace, BranchProtectionPolicy
         CHILD_WRITE_ACTIONS.include?(@action)

@@ -55,7 +55,7 @@ class EventSerializer
       repo ? "#{verb} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['name_with_namespace']}</a>"
            : I18n.t('home.dashboard.feed.pushed_code')
 
-    when 'note'
+    when 'note', 'comment'
       note_target = event_action[:target]
       if note_target && note_target[:path]
         I18n.t('home.dashboard.feed.commented_on',
@@ -77,6 +77,8 @@ class EventSerializer
       serialize_push(event)
     elsif event.note?
       serialize_note(event)
+    elsif event.comment?
+      serialize_comment(event)
     elsif event.ticket?
       serialize_ticket_event(event)
     elsif event.pull_request?
@@ -110,6 +112,14 @@ class EventSerializer
       type:    'note',
       content: event.target.try(:note),
       target:  serialize_note_target(event)
+    }
+  end
+
+  def serialize_comment(event)
+    {
+      type:    'comment',
+      content: event.target.try(:body),
+      target:  serialize_comment_target(event)
     }
   end
 
@@ -214,6 +224,19 @@ class EventSerializer
       type:,
       title: noteable&.try(:title),
       path:  noteable&.try(:iid) ? "/#{event.repo&.path_with_namespace}/#{type&.pluralize}/#{noteable.iid}" : nil
+    }
+  end
+
+  def serialize_comment_target(event)
+    comment = event.target
+    return nil unless comment
+
+    target = comment.target
+    type   = target&.class&.name&.underscore
+    {
+      type:,
+      title: target&.try(:title),
+      path:  target&.try(:iid) ? "/#{event.repo&.path_with_namespace}/#{type&.pluralize}/#{target.iid}" : nil
     }
   end
 

@@ -6,8 +6,7 @@
 #   - action predicate methods  (push?, created? …)
 #   - action naming             (action_name, push_action_name)
 #   - push detail helpers       (ref_name, branch_name, commits, …)
-#   - target helpers            (ticket, note, pull_request, target_title, …)
-#   - note helpers              (note_target, note_target_iid, …)
+#   - target helpers            (ticket, comment, pull_request, target_title, …)
 #   - validity / properness     (valid_action?, valid_target?, proper?)
 #   - compound predicates       (created_repo?, joined_repo?, push_with_commits?, …)
 module EventPresentable
@@ -187,14 +186,14 @@ module EventPresentable
   # Target type predicates
 
   def repo?         = target_type == 'Repo'
-  def note?         = target_type == 'Note'
+  def comment?      = target_type == 'Comment'
   def ticket?       = target_type == 'Ticket'
   def pull_request? = target_type == 'PullRequest'
   def user?         = target_type == 'User'
   def project?      = target_type == 'Project'
 
   def valid_target?
-    (repo? || ticket? || pull_request? || note? || user? || project?) && !!target
+    (repo? || ticket? || pull_request? || comment? || user? || project?) && !!target
   end
 
   # Target accessors
@@ -203,8 +202,8 @@ module EventPresentable
     target if ticket?
   end
 
-  def note
-    target if note?
+  def comment
+    target if comment?
   end
 
   def pull_request
@@ -276,47 +275,6 @@ module EventPresentable
     push? && tag? && rm_ref?
   end
 
-  # Note helpers
-
-  def note_commit?       = target.try(:for_commit?)
-  def note_ticket?       = target.try(:for_ticket?)
-  def note_pull_request? = target.try(:for_pull_request?)
-
-  def note_target
-    target.try(:noteable)
-  end
-
-  def note_commit_id
-    target.commit_id
-  end
-
-  def note_short_commit_id
-    note_commit_id[0, 7]
-  end
-
-  def note_target_id
-    if note_commit?
-      target.commit_id
-    else
-      target.noteable_id.to_s
-    end
-  end
-
-  def note_target_iid
-    target.respond_to?(:noteable_iid) ? target.noteable_iid : note_target_id
-  end
-
-  def note_target_pre_iid
-    target.respond_to?(:noteabled_per_iid) ? target.noteabled_per_iid : ''
-  end
-
-  def note_target_title
-    target.respond_to?(:noteable_title) ? target.noteable_title : ''
-  end
-
-  def wall_note?
-    target.try(:noteable_type).blank?
-  end
 
   # Identity
 

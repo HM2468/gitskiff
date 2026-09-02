@@ -40,12 +40,8 @@ class PrReview < ActiveRecord::Base
   belongs_to :repo
   belongs_to :author, class_name: 'User', foreign_key: :author_id
   # note_root_id column name is unchanged (renaming it is out of scope for
-  # this phase), but it now points at comments.id for PR reviews — the
-  # Note-based associations below are kept for any caller still on the old
-  # Note side; comments/root_comment are the PR-comment-migration path.
-  belongs_to :note_root, class_name: 'Note', foreign_key: :note_root_id, optional: true
+  # this phase); it points at comments.id.
   belongs_to :root_comment, class_name: 'Comment', foreign_key: :note_root_id, optional: true
-  has_many :notes, foreign_key: :pr_review_id
   has_many :comments, foreign_key: :pr_review_id
   has_one :pr_conversation, class_name: 'PrConversation', as: :resource_object, required: false
 
@@ -56,15 +52,6 @@ class PrReview < ActiveRecord::Base
   after_commit :destroy_pr_conversation, on: :destroy
   after_commit :expire_review_ids_cache
   after_update :update_pr_comment_count, if: :state_changed?
-
-  def self.draft_note_ids(pull_request, exclude_user = nil)
-    draft_reviews = pull_request.reviews_with_state(states[:draft])
-    draft_reviews = draft_reviews.reject { |r| r.author_id == exclude_user.id } if exclude_user.present?
-    review_ids = draft_reviews.map(&:id)
-    return [] if review_ids.empty?
-
-    Note.where(pr_review_id: review_ids).pluck(:id)
-  end
 
   def self.draft_comment_ids(pull_request, exclude_user = nil)
     draft_reviews = pull_request.reviews_with_state(states[:draft])

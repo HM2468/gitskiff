@@ -21,7 +21,9 @@ class CommentPolicy < ApplicationPolicy
   def destroy!
     return false if target.blank?
 
-    Pundit.policy(@user, target).send(:update!) do
+    action = target.class.to_s == 'PullRequest' ? :update! : :destroy!
+
+    Pundit.policy(@user, target).send(action) do
       comment_owner?
     end
   end

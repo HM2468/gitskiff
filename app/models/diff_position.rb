@@ -39,7 +39,6 @@ class DiffPosition < ActiveRecord::Base
   belongs_to :resolved_user, class_name: 'User', foreign_key: 'resolved_user_id'
   belongs_to :pull_request, inverse_of: :diff_positions
 
-  has_many :notes, dependent: :destroy, inverse_of: :diff_position
   has_many :comments, dependent: :destroy, inverse_of: :diff_position
 
   before_validation :set_default_diff_refs, on: :create
@@ -119,27 +118,6 @@ class DiffPosition < ActiveRecord::Base
     @position = new_position
   end
 
-  def diff_file_root_notes(current_user)
-    normal_root_notes = normal_root_notes_with_cache || []
-    review_root_notes = diff_file_review_root_notes(current_user)
-    normal_root_notes + review_root_notes
-  end
-
-  def diff_file_normal_root_notes
-    self.notes.where(ancestry: nil)
-  end
-
-  def normal_root_notes_with_cache
-    Note.dp_normal_root_notes_with_cache(self)
-  end
-
-  def diff_file_review_root_notes(current_user)
-    review_ids = self.pull_request.visible_review_ids(current_user)
-    return [] if review_ids.empty?
-
-    self.notes.where(pr_review_id: review_ids).to_a
-  end
-
   def diff_file_root_comments(current_user)
     normal_root_comments_with_cache + diff_file_review_root_comments(current_user)
   end
@@ -181,8 +159,7 @@ class DiffPosition < ActiveRecord::Base
   end
 
   private def touch_review_conversations
-    review_ids = notes.where.not(pr_review_id: nil).distinct.pluck(:pr_review_id) +
-                 comments.where.not(pr_review_id: nil).distinct.pluck(:pr_review_id)
+    review_ids = comments.where.not(pr_review_id: nil).distinct.pluck(:pr_review_id)
     PrConversation.where(
       pull_request_id:,
       resource_object_id: review_ids.uniq,

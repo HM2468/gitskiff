@@ -65,7 +65,6 @@ module PullRequestCallbacks
 
   def cleanup_after_destroy
     NotifyDelivery.joins(:notify_event).where(notify_events: { subject_type: 'PullRequest', subject_id: id }).delete_all
-    PullRequest::NoteJob.perform_later(:delete_notes, pull_request_id: id)
   end
 
   def dispatch_post_commit_events

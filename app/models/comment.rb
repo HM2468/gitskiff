@@ -55,11 +55,13 @@ class Comment < ActiveRecord::Base
   delegate :name, :email, to: :author, prefix: true
 
   alias_method :pull_request, :target
+  alias_method :ticket, :target
 
   after_create  :on_comment_after_create
   after_update  :on_comment_after_update
   after_destroy :on_comment_after_destroy
   after_commit  :on_comment_commit
+  after_commit  :expired_collaborators_cache
   after_commit  :clear_pr_review, on: :destroy
 
   validates :author_id, presence: true
@@ -93,8 +95,26 @@ class Comment < ActiveRecord::Base
     diff_position_id.blank? && !for_pr_review?
   end
 
+  def self.create_commit_reference_comment(subject, author, commit_id, message, repo_id = nil)
+    repo = repo_id.present? ? Repo.find_by_id(repo_id) : subject.repo
+    return if repo.blank?
+
+    short_sha = commit_id[0, 7]
+    commit_url = "#{repo.path_with_namespace}/commit/#{short_sha}"
+    body = "#{message} \n-----From commit <a href=\"#{commit_url}\">#{short_sha}</a>"
+    return if exists?(repo_id: repo.id, target_type: subject.class.name, target_id: subject.id, body:)
+
+    create(
+      body:,
+      target_type: subject.class.name,
+      target_id: subject.id,
+      author:,
+      repo:
+    )
+  end
+
   def votable?
-    for_pull_request?
+    for_ticket? || for_pull_request?
   end
 
   def anchor
@@ -106,7 +126,7 @@ class Comment < ActiveRecord::Base
   end
 
   def discussion_id
-    @discussion_id ||= [ :discussion, 'pull_request', target_id ].join('-').to_sym
+    @discussion_id ||= [ :discussion, target_type.try(:underscore), target_id || commit_id ].join('-').to_sym
   end
 
   def diff_position_attributes=(attributes)
@@ -124,7 +144,35 @@ class Comment < ActiveRecord::Base
 
   def on_comment_after_create
     comment_counter_cache
-    Events::Factory.create_activity(self, Event.determine_action(self)) unless for_pr_review?
+    link_referenced_tickets if for_ticket?
+    activity_create_event_for_comment
+  end
+
+  def link_referenced_tickets
+    ticket_idents = []
+    body.gsub(/(?<prefix>[\w\W])?(\#(?<ticket>[A-Z0-9]+))(?<suffix>[\w\W])?/) do |match|
+      prefix = $~[:prefix]
+      suffix = $~[:suffix]
+      ticket_ref = $~[:ticket]
+      if (prefix.nil? || prefix.match(/\W/)) && (suffix.nil? || suffix.match(/\W/))
+        ticket_idents << ticket_ref
+      end
+    end
+
+    ticket_idents.delete(target.ident)
+    return unless repo.present?
+
+    linked_tickets = repo.can_link_issues(author).where(ident: ticket_idents.uniq)
+    linked_tickets.each { |t| t.two_way_link_to_ticket(target, author) }
+  end
+
+  def activity_create_event_for_comment
+    return if body.include?('_state changed to ')
+    return if body.include?('_submitter changed state to')
+    return if target_type.blank?
+    return if for_pr_review?
+
+    Events::Factory.create_activity(self, Event.determine_action(self))
   end
 
   def on_comment_after_update
@@ -148,33 +196,40 @@ class Comment < ActiveRecord::Base
       EventBus.publish('repo.comment', actor: author, subject: self, team:) unless destroyed_by_association.present?
     end
 
-    target.try(:touch)
+    target.try(:touch) if for_pull_request?
   end
 
   def comment_counter_cache
-    return if for_pr_review?
+    return unless for_ticket? || for_pull_request?
 
-    pr = target&.reload
-    return if pr.blank?
+    t = target&.reload
+    return if t.blank? || for_pr_review?
 
-    pr.update_attribute(:noteable_count, pr.noteable_count + 1)
+    t.update_attribute(:noteable_count, t.noteable_count + 1)
   end
 
   def comment_encounter_cache
+    return unless for_ticket? || for_pull_request?
+
+    t = target&.reload
+    return if t.blank?
     return if for_pr_review? && pr_review.nil?
 
-    pr = target&.reload
-    return if pr.blank?
-
-    pr.update_attribute(:noteable_count, pr.noteable_count - 1)
+    t.update_attribute(:noteable_count, t.noteable_count - 1)
   end
 
   def body_bytesize
     errors.add(:body, :too_long, count: MAX_BODY) if body.try(:bytesize).to_i > MAX_BODY
   end
 
+  def expired_collaborators_cache
+    Rails.cache.delete(CacheKey.ticket_collaborators(target_id)) if for_ticket?
+  end
+
   def team
     @team ||= repo.try(:team)
+    @team ||= target.team if target.respond_to?(:team)
+    @team
   end
 
   def clear_pr_review

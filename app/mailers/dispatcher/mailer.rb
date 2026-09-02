@@ -4,7 +4,6 @@ module Dispatcher
   class Mailer < ActionMailer::Base
     include Emails::TicketMailer
     include Emails::PullRequestMailer
-    include Emails::NoteMailer
     include Emails::RepoMailer
     include Emails::TeamMailer
     include Emails::SystemMailer
@@ -12,7 +11,6 @@ module Dispatcher
     include Emails::UserMailer
     include Emails::EmailMailer
     include Emails::VulnerabilityMailer
-    include NotesHelper
     include ApplicationHelper
 
     include AbstractController::Callbacks

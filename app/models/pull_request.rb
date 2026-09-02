@@ -134,8 +134,6 @@ class PullRequest < ActiveRecord::Base
   has_many :related_tickets,
            through: :related_ticket_links, class_name: 'Ticket', source: :target_ticket
 
-  has_many :notes,            class_name: 'Note', as: :noteable
-  has_many :comments,         class_name: 'Comment', as: :target, dependent: :destroy
   has_many :root_diff_comments, -> { where(parent_id: nil).where.not(diff_position_id: nil) },
            class_name: 'Comment', as: :target
   has_many :diff_positions,   dependent: :destroy, inverse_of: :pull_request

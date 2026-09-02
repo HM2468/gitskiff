@@ -80,10 +80,6 @@ module EventBus
       webhook 'ticket.file_deleted'
     end
 
-    define 'note', subject_class: 'Note', serializer: 'NoteSerializer' do
-      event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated', user_subscribable: true
-    end
-
     define 'comment', subject_class: 'Comment', serializer: 'CommentSerializer' do
       event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated', user_subscribable: true
     end
@@ -118,8 +114,8 @@ module EventBus
       webhook 'repo.delete_branch',  user_subscribable: true
       webhook 'repo.push_tag',       user_subscribable: true
       webhook 'repo.delete_tag',     user_subscribable: true
-      webhook 'repo.comment',        user_subscribable: true, subject_class: 'Note'
-      webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Note'
+      webhook 'repo.comment',        user_subscribable: true, subject_class: 'Comment'
+      webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Comment'
     end
 
     define 'sprint', subject_class: 'Sprint', serializer: 'Base' do

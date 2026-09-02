@@ -227,7 +227,7 @@ module Tickets
 
     def notes
       ticket = find_ticket_recycle_bin
-      notes = ticket.notes
+      notes = ticket.comments
       sort, direction = sort_way_fields
       notes = notes.order(sort.to_sym => direction.to_sym) if sort.present? && direction.present?
       notes
