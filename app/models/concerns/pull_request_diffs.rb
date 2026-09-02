@@ -166,8 +166,8 @@ module PullRequestDiffs
     raise e
   end
 
-  def pr_notes
-    Note.where("(noteable_type = 'PullRequest' AND noteable_id = :pr_id)", pr_id: id)
+  def pr_comments
+    Comment.where(target_type: 'PullRequest', target_id: id)
   end
 
   def comment_by_commit(current_user, commit_id, message)

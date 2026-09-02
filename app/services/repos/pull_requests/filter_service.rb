@@ -59,7 +59,7 @@ module Repos
         when 'updated', 'updated_at'
           scope.order("pull_requests.updated_at #{direction}")
         when 'popularity'
-          scope.joins('LEFT JOIN notes ON notes.noteable_id = pull_requests.id')
+          scope.joins("LEFT JOIN comments ON comments.target_id = pull_requests.id AND comments.target_type = 'PullRequest'")
                .group('pull_requests.id')
                .select('pull_requests.*, COUNT(*) AS comment_count')
                .order('comment_count DESC')

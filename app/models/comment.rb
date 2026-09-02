@@ -22,20 +22,54 @@
 #
 
 class Comment < ActiveRecord::Base
+  include Reactionable
+  include Gitskiff::Routes.url_helpers
+  include PrCommentConversable
+  include DiffPositionRootCommentCache
+
   enum :target_type, {
     ticket:       'Ticket',
     pull_request: 'PullRequest',
     commit:       'Commit'
   }, prefix: :for
 
+  attr_accessor :skip_automation_rule, :updated_through_object, :preload_descendants
+
   belongs_to :repo, class_name: 'Repo', foreign_key: 'repo_id', optional: true
-  belongs_to :target, polymorphic: true, optional: true
-  belongs_to :author, class_name: 'User', optional: true
+  belongs_to :target, polymorphic: true
+  belongs_to :author, class_name: 'User'
   belongs_to :updated_by, class_name: 'User', optional: true
-  belongs_to :parent, class_name: 'Comment', optional: true
+  belongs_to :diff_position, inverse_of: :comments, optional: true
   belongs_to :pr_review, optional: true
+  belongs_to :parent, class_name: 'Comment', optional: true
 
   has_many :children, class_name: 'Comment', foreign_key: :parent_id, dependent: :destroy
+  has_one  :pr_conversation, as: :resource_object
+
+  accepts_nested_attributes_for :diff_position,
+                                allow_destroy: false,
+                                update_only:   true,
+                                reject_if:     :skip_create_diff_position?
+
+  delegate :name, to: :repo, prefix: true
+  delegate :name, :email, to: :author, prefix: true
+
+  alias_method :pull_request, :target
+
+  after_create  :on_comment_after_create
+  after_update  :on_comment_after_update
+  after_destroy :on_comment_after_destroy
+  after_commit  :on_comment_commit
+  after_commit  :clear_pr_review, on: :destroy
+
+  validates :author_id, presence: true
+  validates :target_id, presence: true
+  validate  :body_bytesize
+  MAX_BODY = 64.kilobytes - 1
+
+  scope :fresh,  -> { order('"comments".created_at ASC, "comments".id ASC') }
+  scope :recent, -> { order('"comments".created_at DESC') }
+  scope :inc_author_repo, -> { includes(:repo, :author) }
 
   def root?
     parent_id.nil?
@@ -45,7 +79,114 @@ class Comment < ActiveRecord::Base
     root_id || id
   end
 
+  # Only 1 level of replies is supported (replies always point at the root),
+  # so the ancestor chain is either empty (root) or just the root itself.
+  def ancestor_ids
+    root? ? [] : [ root_comment_id ]
+  end
+
   def for_pr_review?
     pr_review_id.present?
+  end
+
+  def for_pr_normal_comment?
+    diff_position_id.blank? && !for_pr_review?
+  end
+
+  def votable?
+    for_pull_request?
+  end
+
+  def anchor
+    "comment_#{id}"
+  end
+
+  def is_private?
+    repo&.team_internal?
+  end
+
+  def discussion_id
+    @discussion_id ||= [ :discussion, 'pull_request', target_id ].join('-').to_sym
+  end
+
+  def diff_position_attributes=(attributes)
+    attributes[:pull_request_id] = target_id
+    attributes[:author_id]       = author_id
+    attributes = attributes.with_indifferent_access.slice(*DiffPosition.accessible_attributes)
+    super
+  end
+
+  private
+
+  def skip_create_diff_position?
+    persisted?
+  end
+
+  def on_comment_after_create
+    comment_counter_cache
+    Events::Factory.create_activity(self, Event.determine_action(self)) unless for_pr_review?
+  end
+
+  def on_comment_after_update
+    return unless saved_change_to_body?
+
+    event = Event.by_comment_id(id).first
+    event.try(:expire_cache)
+  end
+
+  def on_comment_after_destroy
+    comment_encounter_cache
+  end
+
+  def on_comment_commit
+    if transaction_include_any_action?([ :create ])
+      EventBus.publish('comment.created', actor: author, subject: self, team:)
+      EventBus.publish('repo.comment', actor: author, subject: self, team:)
+    elsif transaction_include_any_action?([ :update ])
+      EventBus.publish('repo.comment', actor: author, subject: self, team:) if saved_change_to_body?
+    else
+      EventBus.publish('repo.comment', actor: author, subject: self, team:) unless destroyed_by_association.present?
+    end
+
+    target.try(:touch)
+  end
+
+  def comment_counter_cache
+    return if for_pr_review?
+
+    pr = target&.reload
+    return if pr.blank?
+
+    pr.update_attribute(:noteable_count, pr.noteable_count + 1)
+  end
+
+  def comment_encounter_cache
+    return if for_pr_review? && pr_review.nil?
+
+    pr = target&.reload
+    return if pr.blank?
+
+    pr.update_attribute(:noteable_count, pr.noteable_count - 1)
+  end
+
+  def body_bytesize
+    errors.add(:body, :too_long, count: MAX_BODY) if body.try(:bytesize).to_i > MAX_BODY
+  end
+
+  def team
+    @team ||= repo.try(:team)
+  end
+
+  def clear_pr_review
+    return unless for_pr_review?
+
+    if root?
+      pr_review&.destroy
+    else
+      review = pr_review
+      return unless review&.state_draft?
+
+      review.root_comment.destroy if Comment.where(pr_review_id: review.id).count == 1
+    end
   end
 end

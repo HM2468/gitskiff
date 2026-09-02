@@ -39,11 +39,14 @@ class PrReview < ActiveRecord::Base
   belongs_to :pull_request
   belongs_to :repo
   belongs_to :author, class_name: 'User', foreign_key: :author_id
-  # note_root_id still pins the root comment (kept for creation ordering /
-  # backref convenience); pr_review_id on notes is now the forward FK used
-  # everywhere else. See Note#pr_review / Note#for_pr_review?.
-  belongs_to :note_root, class_name: 'Note', foreign_key: :note_root_id
+  # note_root_id column name is unchanged (renaming it is out of scope for
+  # this phase), but it now points at comments.id for PR reviews — the
+  # Note-based associations below are kept for any caller still on the old
+  # Note side; comments/root_comment are the PR-comment-migration path.
+  belongs_to :note_root, class_name: 'Note', foreign_key: :note_root_id, optional: true
+  belongs_to :root_comment, class_name: 'Comment', foreign_key: :note_root_id, optional: true
   has_many :notes, foreign_key: :pr_review_id
+  has_many :comments, foreign_key: :pr_review_id
   has_one :pr_conversation, class_name: 'PrConversation', as: :resource_object, required: false
 
   scope :sort_by_self, ->(user) { order("case pr_reviews.author_id when #{user&.id || -1} then 1 else 2 end") }
@@ -52,7 +55,7 @@ class PrReview < ActiveRecord::Base
   after_commit :sync_pr_conversation, on: :update
   after_commit :destroy_pr_conversation, on: :destroy
   after_commit :expire_review_ids_cache
-  after_update :update_pr_note_count, if: :state_changed?
+  after_update :update_pr_comment_count, if: :state_changed?
 
   def self.draft_note_ids(pull_request, exclude_user = nil)
     draft_reviews = pull_request.reviews_with_state(states[:draft])
@@ -61,6 +64,15 @@ class PrReview < ActiveRecord::Base
     return [] if review_ids.empty?
 
     Note.where(pr_review_id: review_ids).pluck(:id)
+  end
+
+  def self.draft_comment_ids(pull_request, exclude_user = nil)
+    draft_reviews = pull_request.reviews_with_state(states[:draft])
+    draft_reviews = draft_reviews.reject { |r| r.author_id == exclude_user.id } if exclude_user.present?
+    review_ids = draft_reviews.map(&:id)
+    return [] if review_ids.empty?
+
+    Comment.where(pr_review_id: review_ids).pluck(:id)
   end
 
   def self.review_with_caches(pull_request)
@@ -82,7 +94,7 @@ class PrReview < ActiveRecord::Base
 
   # TODO cache
   def diff_positions
-    dp_ids = notes.where.not(id: note_root_id).pluck(:diff_position_id).uniq
+    dp_ids = comments.where.not(id: note_root_id).pluck(:diff_position_id).uniq
     DiffPosition.where(id: dp_ids)
   end
 
@@ -116,11 +128,11 @@ class PrReview < ActiveRecord::Base
     self.class.expire_reviews_cache(pull_request_id)
   end
 
-  def update_pr_note_count
+  def update_pr_comment_count
     return if state_outdated?
-    return unless pull_request.present? && note_root.present?
+    return unless pull_request.present? && root_comment.present?
 
-    pull_request.update_attribute(:noteable_count, pull_request.noteable_count + notes.count)
-    notes.each { |note| Events::Factory.create_activity(note, Event::COMMENTED, nil, nil) }
+    pull_request.update_attribute(:noteable_count, pull_request.noteable_count + comments.count)
+    comments.each { |c| Events::Factory.create_activity(c, Event::COMMENTED, nil, nil) }
   end
 end

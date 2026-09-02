@@ -135,7 +135,9 @@ class PullRequest < ActiveRecord::Base
            through: :related_ticket_links, class_name: 'Ticket', source: :target_ticket
 
   has_many :notes,            class_name: 'Note', as: :noteable
-  has_many :root_diff_notes,  -> { where(ancestry: nil).where.not(diff_position_id: nil) }, class_name: 'Note', as: :noteable
+  has_many :comments,         class_name: 'Comment', as: :target, dependent: :destroy
+  has_many :root_diff_comments, -> { where(parent_id: nil).where.not(diff_position_id: nil) },
+           class_name: 'Comment', as: :target
   has_many :diff_positions,   dependent: :destroy, inverse_of: :pull_request
   has_many :operate_logs,     as: :target, dependent: :delete_all
   has_many :pass_review_logs, -> { pass_review.order(:id) }, as: :target, class_name: 'OperateLog'
@@ -372,9 +374,9 @@ class PullRequest < ActiveRecord::Base
     def create_note_for_failed_ticket_close(pull_request, ticket_notes = [])
       return if ticket_notes.blank?
 
-      note_text = "Ticket(s) #{ticket_notes.join(', ')} could not be auto-closed: a related-ticket dependency prevents auto-close on merge."
-      params = { note: { note: note_text, noteable_id: pull_request.id, noteable_type: 'PullRequest', repo_id: pull_request.repo_id } }
-      Notes::CreateService.new(nil, pull_request.author, params).call
+      body = "Ticket(s) #{ticket_notes.join(', ')} could not be auto-closed: a related-ticket dependency prevents auto-close on merge."
+      params = { comment: { body:, target_id: pull_request.id, target_type: 'PullRequest', repo_id: pull_request.repo_id } }
+      Comments::CreateService.new(nil, pull_request.author, params).call
     rescue => e
       Gitskiff::AppLogger.info "#{name}##{__method__} error: #{e.message}"
     end

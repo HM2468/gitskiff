@@ -91,7 +91,7 @@ module Repos
       def validate_conversations_resolved!
         policy = pull_request.current_protection_policy
         return unless policy&.require_all_conversations_resolved?
-        return unless pull_request.notes.where(resolved: false).exists?
+        return unless pull_request.diff_positions.where(resolved_state: false).exists?
         raise_error I18n.t('repos.pull_requests.errors.unresolved_conversations')
       end
 

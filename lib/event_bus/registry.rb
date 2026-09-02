@@ -84,6 +84,10 @@ module EventBus
       event 'note.created', channels: %w[database email webhook], resolver: 'NoteCreated', user_subscribable: true
     end
 
+    define 'comment', subject_class: 'Comment', serializer: 'CommentSerializer' do
+      event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated', user_subscribable: true
+    end
+
     define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequestSerializer' do
       event 'pull_request.created',           channels: %w[database email webhook], resolver: 'PullRequestCreated',          user_subscribable: true
       event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened',         user_subscribable: true

@@ -99,5 +99,10 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post   'pull/draft',  to: 'repo_pull_requests#save_draft',  as: :repo_pull_request_draft
     post   'pull',        to: 'repo_pull_requests#create',      as: :repo_create_pull_request
     get    'pull/:iid',   to: 'repo_pull_requests#show',        as: :repo_pull_request
+    get    'pull/:iid/conversations', to: 'pull_requests/conversations#index', as: :repo_pull_request_conversations
+
+    post   'comments',      to: 'pull_requests/comments#create',  as: :repo_comments
+    patch  'comments/:id',  to: 'pull_requests/comments#update',  as: :repo_comment,          constraints: { id: /\d+/ }
+    delete 'comments/:id',  to: 'pull_requests/comments#destroy', constraints: { id: /\d+/ }
   end
 end
