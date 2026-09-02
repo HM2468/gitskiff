@@ -24,7 +24,7 @@ class PullRequestPolicy < ApplicationPolicy
     RepoPolicy.new(@user, @repo).read_pull_request!
   end
 
-  alias :write_note! :read!
+  alias :write_comment! :read!
 
   def update!
     if @repo.present?

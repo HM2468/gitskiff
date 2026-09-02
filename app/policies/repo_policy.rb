@@ -33,7 +33,7 @@ class RepoPolicy < ApplicationPolicy
     read!
   end
 
-  alias :write_note! :create_comment!
+  alias :write_comment! :create_comment!
 
   def destroy_comment!
     destroy_access = -> { (repo_admin? || repo_master?) || (block_given? ? yield : false) }
