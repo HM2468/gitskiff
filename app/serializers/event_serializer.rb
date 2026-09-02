@@ -55,11 +55,11 @@ class EventSerializer
       repo ? "#{verb} <a href=\"#{repo['path']}\" class=\"text-blue-500 hover:underline\">#{repo['name_with_namespace']}</a>"
            : I18n.t('home.dashboard.feed.pushed_code')
 
-    when 'note', 'comment'
-      note_target = event_action[:target]
-      if note_target && note_target[:path]
+    when 'comment'
+      comment_target = event_action[:target]
+      if comment_target && comment_target[:path]
         I18n.t('home.dashboard.feed.commented_on',
-          type: "<a href=\"#{note_target[:path]}\" class=\"text-blue-500 hover:underline\">#{note_target[:type]&.to_s&.humanize}</a>")
+          type: "<a href=\"#{comment_target[:path]}\" class=\"text-blue-500 hover:underline\">#{comment_target[:type]&.to_s&.humanize}</a>")
       else
         I18n.t('home.dashboard.feed.commented')
       end
@@ -75,8 +75,6 @@ class EventSerializer
   def serialize_event_action(event)
     if event.push?
       serialize_push(event)
-    elsif event.note?
-      serialize_note(event)
     elsif event.comment?
       serialize_comment(event)
     elsif event.ticket?
@@ -104,14 +102,6 @@ class EventSerializer
       commit_to:            event.commit_to&.slice(0, 7),
       target:               serialize_target(event),
       commits:              serialize_push_commits(event)
-    }
-  end
-
-  def serialize_note(event)
-    {
-      type:    'note',
-      content: event.target.try(:note),
-      target:  serialize_note_target(event)
     }
   end
 
@@ -212,19 +202,6 @@ class EventSerializer
       iid = event.target&.iid
       iid ? "/#{repo_path}/pulls/#{iid}" : nil
     end
-  end
-
-  def serialize_note_target(event)
-    note = event.target
-    return nil unless note
-
-    noteable = note.noteable
-    type     = noteable&.class&.name&.underscore
-    {
-      type:,
-      title: noteable&.try(:title),
-      path:  noteable&.try(:iid) ? "/#{event.repo&.path_with_namespace}/#{type&.pluralize}/#{noteable.iid}" : nil
-    }
   end
 
   def serialize_comment_target(event)
