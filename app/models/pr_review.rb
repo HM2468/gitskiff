@@ -33,15 +33,15 @@ class PrReview < ActiveRecord::Base
 
   STATE_OPTIONS = %w[commented approved changes_requested].freeze
 
-  validates :author_id, :pull_request_id, :repo_id, :note_root_id, presence: true
+  validates :author_id, :pull_request_id, :repo_id, :comment_root_id, presence: true
 
   belongs_to :team
   belongs_to :pull_request
   belongs_to :repo
   belongs_to :author, class_name: 'User', foreign_key: :author_id
-  # note_root_id column name is unchanged (renaming it is out of scope for
+  # comment_root_id column name is unchanged (renaming it is out of scope for
   # this phase); it points at comments.id.
-  belongs_to :root_comment, class_name: 'Comment', foreign_key: :note_root_id, optional: true
+  belongs_to :root_comment, class_name: 'Comment', foreign_key: :comment_root_id, optional: true
   has_many :comments, foreign_key: :pr_review_id
   has_one :pr_conversation, class_name: 'PrConversation', as: :resource_object, required: false
 

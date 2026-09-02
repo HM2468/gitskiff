@@ -26,16 +26,16 @@ class RepoPolicy < ApplicationPolicy
   end
 
   alias :read_repo! :read!
-  alias :read_note! :read!
+  alias :read_comment! :read!
 
-  def create_note!
+  def create_comment!
     return false unless @user.kind_of?(User)
     read!
   end
 
-  alias :write_note! :create_note!
+  alias :write_note! :create_comment!
 
-  def destroy_note!
+  def destroy_comment!
     destroy_access = -> { (repo_admin? || repo_master?) || (block_given? ? yield : false) }
     return true if @repo.visibility_public? && destroy_access.call
 
@@ -43,7 +43,7 @@ class RepoPolicy < ApplicationPolicy
     team_gate!(:setting_repo!) { destroy_access.call }
   end
 
-  alias :delete_note! :destroy_note!
+  alias :delete_comment! :destroy_comment!
 
   def admin!
     admin = -> { repo_admin? || repo_master? }

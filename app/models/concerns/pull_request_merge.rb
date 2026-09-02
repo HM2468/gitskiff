@@ -86,6 +86,6 @@ module PullRequestMerge
     related_tickets.each do |ticket|
       failed_ticket_comments << "##{ticket.ident}" unless ticket.close_by_pull_request(self)
     end
-    self.class.create_note_for_failed_ticket_close(self, failed_ticket_comments)
+    self.class.create_comment_for_failed_ticket_close(self, failed_ticket_comments)
   end
 end

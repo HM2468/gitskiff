@@ -19,7 +19,7 @@ class PullRequestPolicy < ApplicationPolicy
 
   alias :read_pull_request! :read!
 
-  def create_note!
+  def create_comment!
     return false if user.blank? || @repo.blank?
     RepoPolicy.new(@user, @repo).read_pull_request!
   end

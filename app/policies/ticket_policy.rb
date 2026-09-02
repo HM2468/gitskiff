@@ -1,6 +1,6 @@
 class TicketPolicy < ApplicationPolicy
   attr_reader :user, :ticket
-  per_interrupt :is_admin!, true, except: [ :create_note! ]
+  per_interrupt :is_admin!, true, except: [ :create_comment! ]
 
   ######################################################
   # assignee: Sanm
@@ -41,7 +41,7 @@ class TicketPolicy < ApplicationPolicy
     end
   end
 
-  def create_note!
+  def create_comment!
     return false if user.blank?
     read!
   end

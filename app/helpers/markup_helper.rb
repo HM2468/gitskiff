@@ -119,7 +119,7 @@ module MarkupHelper
       commonmarker_opts: [ :HARDBREAKS ]
     )
     case context[:pipeline]
-    when :note
+    when :comment
       context[:repo] ||= @repo
       Banzai::Renderer.note(text, context)
     when :single_line

@@ -11,12 +11,12 @@ module Interceptors
       merge_pull_request! accept_pr! close_pull_request!
       write_wiki! destroy_wiki! admin_wiki!
       create_issue! create_ticket! update_issue! update_ticket!
-      destroy_issue! destroy_ticket! create_note! destroy_note!
+      destroy_issue! destroy_ticket! create_comment! destroy_comment!
       gc! transfer! clear! change_namespace!
     ].freeze
 
     ISSUE_WRITE_ACTIONS = %w[
-      create_note! update! update_main! destroy!
+      create_comment! update! update_main! destroy!
       modify_ticket! modify_ticket_main! delete_ticket!
     ].freeze
     CHILD_WRITE_ACTIONS = %w[create! update! destroy! merge! close!].freeze
