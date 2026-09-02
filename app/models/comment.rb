@@ -205,7 +205,7 @@ class Comment < ActiveRecord::Base
     t = target&.reload
     return if t.blank? || for_pr_review?
 
-    t.update_attribute(:noteable_count, t.noteable_count + 1)
+    t.update_attribute(:comment_count, t.comment_count + 1)
   end
 
   def comment_encounter_cache
@@ -215,7 +215,7 @@ class Comment < ActiveRecord::Base
     return if t.blank?
     return if for_pr_review? && pr_review.nil?
 
-    t.update_attribute(:noteable_count, t.noteable_count - 1)
+    t.update_attribute(:comment_count, t.comment_count - 1)
   end
 
   def body_bytesize

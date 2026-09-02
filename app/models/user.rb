@@ -79,7 +79,7 @@ class User < ActiveRecord::Base
   has_many :gpg_keys,         dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
-  has_many :notes,              dependent: :destroy,      foreign_key: :author_id
+  has_many :comment,              dependent: :destroy,      foreign_key: :author_id
   has_many :pull_requests,      dependent: :destroy,      foreign_key: :author_id
   has_many :events,             dependent: :delete_all,   foreign_key: :author_id, class_name: 'Event'
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'

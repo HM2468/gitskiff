@@ -65,7 +65,7 @@ module Repos
         review_comments.each do |rc|
           sub_items = pr_diff_position_to_solve(@pull_request.diff_positions, rc[:descendants])
           rc[:descendants].reject! { |c| c[:diff_position_id].present? }
-          rc[:notes] = rc[:descendants] + sub_items
+          rc[:comment] = rc[:descendants] + sub_items
         end
 
         root_comments.reject! { |c| c[:pr_review] }

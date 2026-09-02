@@ -9,7 +9,7 @@ class TicketSerializer
   attribute(:state)       { |o| o.ticket_state&.title }
   attribute(:state_icon)  { |o| o.ticket_state&.icon }
   attribute(:state_color) { |o| o.ticket_state&.color }
-  attribute(:notes_count) { |o| o.notes_count }
+  attribute(:comment_count) { |o| o.comment_count }
 
   attribute :author do |o|
     author = o.author

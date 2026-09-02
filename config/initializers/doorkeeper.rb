@@ -76,7 +76,7 @@ Doorkeeper.configure do
   # https://github.com/doorkeeper-gem/doorkeeper/wiki/Using-Scopes
 
   default_scopes  :user_info
-  optional_scopes :repos, :pull_requests, :tickets, :notes, :keys, :hook, :groups, :gists, :teams, :emails,
+  optional_scopes :repos, :pull_requests, :tickets, :comment, :keys, :hook, :groups, :gists, :teams, :emails,
                   :team_info, :members, :user_detail, :statistics, :attach_files, :wiki_entries
 
   # Change the way client credentials are retrieved from the request object.

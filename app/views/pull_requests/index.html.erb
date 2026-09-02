@@ -241,10 +241,10 @@
                 </div>
               <% end %>
 
-              <% if pr.noteable_count > 0 %>
+              <% if pr.comment_count > 0 %>
                 <span class="flex items-center gap-1 text-xs text-gray-500">
                   <%= remix_icon(:attachment, extra_class: 'text-sm') %>
-                  <%= pr.noteable_count %>
+                  <%= pr.comment_count %>
                 </span>
               <% end %>
             </div>

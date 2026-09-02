@@ -9,7 +9,7 @@
 #  depth            :integer          default(0), not null
 #  ident            :string(60)
 #  iid              :integer
-#  noteable_count   :integer          default(0)
+#  comment_count    :integer          default(0)
 #  sort             :integer          default(0), not null
 #  source           :string(32)
 #  created_at       :datetime
@@ -86,7 +86,6 @@ class Ticket < ActiveRecord::Base
   attr_accessor :skip_operate_log_attrs
   attr_accessor :skip_automation_rule
 
-  alias_attribute :notes_count, :noteable_count
   # Ticket ↔ Ticket links (source_type = 'Ticket')
   has_many :ticket_links,        -> { where(source_type: 'Ticket') },
            foreign_key: :ticket_id, dependent: :delete_all
@@ -476,7 +475,7 @@ class Ticket < ActiveRecord::Base
       'html_url'        => html_url,
       'label_ids'       => labels.map(&:id),
       'collaborator_ids' => collaborator_ids,
-      'comments'        => notes_count,
+      'comments'        => comment_count,
       'bulk_operate'    => bulk_operate
     )
   end

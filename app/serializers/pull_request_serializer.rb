@@ -13,7 +13,7 @@ class PullRequestSerializer
   attribute(:is_review)   { |o| o.review? }
   attribute(:can_merge)   { |o| o.can_merge?(include_draft: true) }
   attribute(:conflicted)  { |o| o.opened? && !o.can_be_merged? && !o.auto_create_pending? }
-  attribute(:notes_count) { |o| o.notes_count }
+  attribute(:comment_count) { |o| o.comment_count }
 
   attribute :author do |o|
     author = o.author

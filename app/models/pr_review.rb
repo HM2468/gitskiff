@@ -119,7 +119,7 @@ class PrReview < ActiveRecord::Base
     return if state_outdated?
     return unless pull_request.present? && root_comment.present?
 
-    pull_request.update_attribute(:noteable_count, pull_request.noteable_count + comments.count)
+    pull_request.update_attribute(:comment_count, pull_request.comment_count + comments.count)
     comments.each { |c| Events::Factory.create_activity(c, Event::COMMENTED, nil, nil) }
   end
 end

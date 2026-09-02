@@ -12,7 +12,7 @@
 #  iid              :integer
 #  merge_commit_sha :string
 #  merge_status     :string
-#  noteable_count   :integer          default(0)
+#  comment_count    :integer          default(0)
 #  pr_assign_num    :integer          default(0), not null
 #  priority         :integer          default(0)
 #  review_score     :integer          default(0), not null
@@ -122,7 +122,6 @@ class PullRequest < ActiveRecord::Base
 
   alias_method    :target_repo, :repo
   alias_method    :source_repo, :source
-  alias_attribute :notes_count, :noteable_count
 
   belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
 
