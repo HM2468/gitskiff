@@ -88,7 +88,7 @@ module EventPresentable
   }.freeze
 
   def action_name
-    return 'commented' if note?
+    return 'commented' if comment?
     ACTION_NAME_MAP.fetch(action, '')
   end
 
@@ -190,10 +190,9 @@ module EventPresentable
   def ticket?       = target_type == 'Ticket'
   def pull_request? = target_type == 'PullRequest'
   def user?         = target_type == 'User'
-  def project?      = target_type == 'Project'
 
   def valid_target?
-    (repo? || ticket? || pull_request? || comment? || user? || project?) && !!target
+    (repo? || ticket? || pull_request? || comment? || user?) && !!target
   end
 
   # Target accessors

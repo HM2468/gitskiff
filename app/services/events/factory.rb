@@ -101,8 +101,6 @@ module Events
       uid ||= record.try(:updated_by_id) || record.try(:author_id)
       return if uid.nil?
       return if record.is_a?(Ticket) && record.skip_notify
-      return if record.is_a?(Ticket) && record.source == 'shumei'
-      return if record.is_a?(Comment) && record.ticket.is_a?(Ticket) && record.ticket.source == 'shumei'
 
       event = Event.new(
         repo_id:   record.repo_id || 0,
