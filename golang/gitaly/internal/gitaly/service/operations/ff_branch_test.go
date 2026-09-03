@@ -1,0 +1,521 @@
+package operations
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/featureflag"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gittest"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/text"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"google.golang.org/grpc/codes"
+)
+
+func TestUserFFBranch(t *testing.T) {
+	testhelper.NewFeatureSets(featureflag.UserFFBranchStructuredErrors).Run(t, testUserFFBranch)
+}
+
+func testUserFFBranch(t *testing.T, ctx context.Context) {
+	t.Parallel()
+
+	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
+
+	type setupData struct {
+		repoPath         string
+		request          *gitalypb.UserFFBranchRequest
+		expectedResponse *gitalypb.UserFFBranchResponse
+		expectedErr      error
+	}
+
+	testCases := []struct {
+		desc  string
+		setup func(t *testing.T, ctx context.Context) setupData
+	}{
+		{
+			desc: "successful",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						User:       gittest.TestUser,
+						CommitId:   commitToMerge.String(),
+						Branch:     []byte("master"),
+					},
+					expectedResponse: &gitalypb.UserFFBranchResponse{
+						BranchUpdate: &gitalypb.OperationBranchUpdate{
+							RepoCreated:   false,
+							BranchCreated: false,
+							CommitId:      commitToMerge.String(),
+							Newrev:        commitToMerge.String(),
+							Oldrev:        firstCommit.String(),
+							RefName:       "refs/heads/master",
+						},
+					},
+				}
+			},
+		},
+		{
+			desc: "successful + expectedOldOID",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository:     repoProto,
+						User:           gittest.TestUser,
+						CommitId:       commitToMerge.String(),
+						Branch:         []byte("master"),
+						ExpectedOldOid: string(firstCommit),
+					},
+					expectedResponse: &gitalypb.UserFFBranchResponse{
+						BranchUpdate: &gitalypb.OperationBranchUpdate{
+							CommitId: commitToMerge.String(),
+							Newrev:   commitToMerge.String(),
+							Oldrev:   firstCommit.String(),
+							RefName:  "refs/heads/master",
+						},
+					},
+				}
+			},
+		},
+		{
+			desc: "empty repository",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				_, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						User:     gittest.TestUser,
+						CommitId: commitToMerge.String(),
+						Branch:   []byte("master"),
+					},
+					expectedErr: structerr.NewInvalidArgument("%w", storage.ErrRepositoryNotSet),
+				}
+			},
+		},
+		{
+			desc: "empty user",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						CommitId:   commitToMerge.String(),
+						Branch:     []byte("master"),
+					},
+					expectedErr: structerr.NewInvalidArgument("empty user"),
+				}
+			},
+		},
+		{
+			desc: "empty commit",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						User:       gittest.TestUser,
+						Branch:     []byte("master"),
+					},
+					expectedErr: structerr.NewInvalidArgument("empty commit id"),
+				}
+			},
+		},
+		{
+			desc: "non-existing commit",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						User:       gittest.TestUser,
+						CommitId:   gittest.DefaultObjectHash.ZeroOID.String(),
+						Branch:     []byte("master"),
+					},
+					expectedErr: structerr.NewInternal(`checking for ancestry: invalid commit: "%s"`, gittest.DefaultObjectHash.ZeroOID),
+				}
+			},
+		},
+		{
+			desc: "empty branch",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						CommitId:   commitToMerge.String(),
+						User:       gittest.TestUser,
+					},
+					expectedErr: structerr.NewInvalidArgument("empty branch name"),
+				}
+			},
+		},
+		{
+			desc: "non-existing branch",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						CommitId:   commitToMerge.String(),
+						User:       gittest.TestUser,
+						Branch:     []byte("main"),
+					},
+					expectedErr: structerr.NewInvalidArgument("reference not found"),
+				}
+			},
+		},
+		{
+			desc: "commit is not a descendant of branch head",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithTreeEntries(
+					gittest.TreeEntry{Path: "file", Mode: "100644", Content: "something"},
+				))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository: repoProto,
+						CommitId:   commitToMerge.String(),
+						User:       gittest.TestUser,
+						Branch:     []byte("master"),
+					},
+					expectedErr: structerr.NewFailedPrecondition("not fast forward"),
+				}
+			},
+		},
+		{
+			desc: "invalid expectedOldOID",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository:     repoProto,
+						CommitId:       commitToMerge.String(),
+						User:           gittest.TestUser,
+						Branch:         []byte("master"),
+						ExpectedOldOid: "foobar",
+					},
+					expectedErr: structerr.NewInvalidArgument(`invalid expected old object ID: invalid object ID: "foobar", expected length %v, got 6`, gittest.DefaultObjectHash.EncodedLen()),
+				}
+			},
+		},
+		{
+			desc: "valid SHA, but not existing expectedOldOID",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"))
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(firstCommit))
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository:     repoProto,
+						CommitId:       commitToMerge.String(),
+						User:           gittest.TestUser,
+						Branch:         []byte("master"),
+						ExpectedOldOid: gittest.DefaultObjectHash.ZeroOID.String(),
+					},
+					expectedErr: structerr.NewInvalidArgument("cannot resolve expected old object ID: reference not found"),
+				}
+			},
+		},
+		{
+			desc: "expectedOldOID pointing to old commit",
+			setup: func(t *testing.T, ctx context.Context) setupData {
+				repoProto, repoPath := gittest.CreateRepository(t, ctx, cfg)
+
+				firstCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithTreeEntries(
+					gittest.TreeEntry{Path: "bar", Mode: "100644", Content: "something"},
+				))
+				secondCommit := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("master"), gittest.WithParents(firstCommit),
+					gittest.WithTreeEntries(
+						gittest.TreeEntry{Path: "foo", Mode: "100644", Content: "something"},
+					),
+				)
+				commitToMerge := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(secondCommit), gittest.WithTreeEntries(
+					gittest.TreeEntry{Path: "goo", Mode: "100644", Content: "something"},
+				))
+
+				expectedResponse := &gitalypb.UserFFBranchResponse{}
+				var expectedErr error
+
+				if featureflag.UserFFBranchStructuredErrors.IsEnabled(ctx) {
+					expectedResponse = nil
+					expectedErr = structerr.NewFailedPrecondition("update reference with hooks: reference update: reference does not point to expected object").
+						WithDetail(&gitalypb.UserFFBranchError{
+							Error: &gitalypb.UserFFBranchError_ReferenceUpdate{
+								ReferenceUpdate: &gitalypb.ReferenceUpdateError{
+									OldOid: firstCommit.String(),
+									NewOid: commitToMerge.String(),
+								},
+							},
+						})
+				}
+
+				return setupData{
+					repoPath: repoPath,
+					request: &gitalypb.UserFFBranchRequest{
+						Repository:     repoProto,
+						CommitId:       commitToMerge.String(),
+						User:           gittest.TestUser,
+						Branch:         []byte("master"),
+						ExpectedOldOid: firstCommit.String(),
+					},
+					// empty response is the expected (legacy) behavior when we fail to
+					// update the ref.
+					expectedResponse: expectedResponse,
+					expectedErr:      expectedErr,
+				}
+			},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+
+			data := tc.setup(t, ctx)
+
+			resp, err := client.UserFFBranch(ctx, data.request)
+			testhelper.RequireGrpcError(t, data.expectedErr, err)
+			testhelper.ProtoEqual(t, data.expectedResponse, resp)
+
+			if data.expectedResponse != nil && data.expectedResponse.GetBranchUpdate() != nil {
+				newBranchHead := text.ChompBytes(gittest.Exec(t, cfg, "-C", data.repoPath, "rev-parse", string(data.request.GetBranch())))
+				require.Equal(t, data.request.GetCommitId(), newBranchHead, "branch head not updated")
+			}
+		})
+	}
+}
+
+func testUserFFBranchFailure(t *testing.T, ctx context.Context) {
+	t.Parallel()
+
+	ctx, cfg, repo, repoPath, client := setupOperationsService(t, ctx)
+
+	commitID := "cfe32cf61b73a0d5e9f13e774abde7ff789b1660"
+	branchName := "test-ff-target-branch"
+
+	gittest.Exec(t, cfg, "-C", repoPath, "branch", "-f", branchName, "6d394385cf567f80a8fd85055db1ab4c5295806f")
+
+	testCases := []struct {
+		desc     string
+		user     *gitalypb.User
+		branch   []byte
+		commitID string
+		repo     *gitalypb.Repository
+		code     codes.Code
+	}{
+		{
+			desc:     "empty repository",
+			user:     gittest.TestUser,
+			branch:   []byte(branchName),
+			commitID: commitID,
+			code:     codes.InvalidArgument,
+		},
+		{
+			desc:     "empty user",
+			repo:     repo,
+			branch:   []byte(branchName),
+			commitID: commitID,
+			code:     codes.InvalidArgument,
+		},
+		{
+			desc:   "empty commit",
+			repo:   repo,
+			user:   gittest.TestUser,
+			branch: []byte(branchName),
+			code:   codes.InvalidArgument,
+		},
+		{
+			desc:     "non-existing commit",
+			repo:     repo,
+			user:     gittest.TestUser,
+			branch:   []byte(branchName),
+			commitID: "f001",
+			code:     codes.InvalidArgument,
+		},
+		{
+			desc:     "empty branch",
+			repo:     repo,
+			user:     gittest.TestUser,
+			commitID: commitID,
+			code:     codes.InvalidArgument,
+		},
+		{
+			desc:     "non-existing branch",
+			repo:     repo,
+			user:     gittest.TestUser,
+			branch:   []byte("this-isnt-real"),
+			commitID: commitID,
+			code:     codes.InvalidArgument,
+		},
+		{
+			desc:     "commit is not a descendant of branch head",
+			repo:     repo,
+			user:     gittest.TestUser,
+			branch:   []byte(branchName),
+			commitID: "1a0b36b3cdad1d2ee32457c102a8c0b7056fa863",
+			code:     codes.FailedPrecondition,
+		},
+	}
+
+	for _, testCase := range testCases {
+		t.Run(testCase.desc, func(t *testing.T) {
+			request := &gitalypb.UserFFBranchRequest{
+				Repository: testCase.repo,
+				User:       testCase.user,
+				Branch:     testCase.branch,
+				CommitId:   testCase.commitID,
+			}
+			_, err := client.UserFFBranch(ctx, request)
+			testhelper.RequireGrpcCode(t, err, testCase.code)
+		})
+	}
+}
+
+func TestUserFFBranch_failingHooks(t *testing.T) {
+	testhelper.NewFeatureSets(featureflag.UserFFBranchStructuredErrors).Run(t, testUserFFBranchFailingHooks)
+}
+
+func testUserFFBranchFailingHooks(t *testing.T, ctx context.Context) {
+	t.Parallel()
+
+	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
+
+	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
+	parentID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("branch"))
+	childID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithParents(parentID))
+
+	request := &gitalypb.UserFFBranchRequest{
+		Repository: repo,
+		CommitId:   childID.String(),
+		Branch:     []byte("branch"),
+		User:       gittest.TestUser,
+	}
+
+	hookContent := []byte("#!/bin/sh\necho 'failure'\nexit 1")
+
+	hookNameToHookType := map[string]gitalypb.CustomHookError_HookType{
+		"pre-receive": gitalypb.CustomHookError_HOOK_TYPE_PRERECEIVE,
+		"update":      gitalypb.CustomHookError_HOOK_TYPE_UPDATE,
+	}
+
+	for _, hookName := range gitlabPreHooks {
+		t.Run(hookName, func(t *testing.T) {
+			gittest.WriteCustomHook(t, repoPath, hookName, hookContent)
+
+			resp, err := client.UserFFBranch(ctx, request)
+			if featureflag.UserFFBranchStructuredErrors.IsEnabled(ctx) {
+				testhelper.RequireGrpcError(t, structerr.NewPermissionDenied("failure\n").
+					WithDetail(&gitalypb.UserFFBranchError{
+						Error: &gitalypb.UserFFBranchError_CustomHook{
+							CustomHook: &gitalypb.CustomHookError{
+								HookType: hookNameToHookType[hookName],
+								Stdout:   []byte("failure\n"),
+							},
+						},
+					}), err)
+				require.Nil(t, resp)
+				return
+			}
+			require.Nil(t, err)
+			require.Contains(t, resp.PreReceiveError, "failure")
+		})
+	}
+}
+
+func TestUserFFBranch_ambiguousReference(t *testing.T) {
+	t.Parallel()
+	ctx := testhelper.Context(t)
+
+	ctx, cfg, client := setupOperationsServiceWithoutRepo(t, ctx)
+
+	// We're creating both a branch and a tag with the same name.
+	// If `git rev-parse` is called on the branch name directly
+	// without using the fully qualified reference, then it would
+	// return the OID of the tag instead of the branch.
+	//
+	// In the past, this used to cause us to use the tag's OID as
+	// old revision when calling git-update-ref. As a result, the
+	// update would've failed as the branch's current revision
+	// didn't match the specified old revision.
+	repo, repoPath := gittest.CreateRepository(t, ctx, cfg)
+	commitID := gittest.WriteCommit(t, cfg, repoPath, gittest.WithBranch("ambiguous"))
+	gittest.WriteRef(t, cfg, repoPath, "refs/tags/ambiguous", commitID)
+
+	request := &gitalypb.UserFFBranchRequest{
+		Repository: repo,
+		CommitId:   commitID.String(),
+		Branch:     []byte("ambiguous"),
+		User:       gittest.TestUser,
+	}
+	expectedResponse := &gitalypb.UserFFBranchResponse{
+		BranchUpdate: &gitalypb.OperationBranchUpdate{
+			RepoCreated:   false,
+			BranchCreated: false,
+			CommitId:      commitID.String(),
+			Newrev:        commitID.String(),
+			Oldrev:        commitID.String(),
+			RefName:       "refs/heads/ambiguous",
+		},
+	}
+
+	resp, err := client.UserFFBranch(ctx, request)
+	require.NoError(t, err)
+	testhelper.ProtoEqual(t, expectedResponse, resp)
+	newBranchHead := gittest.ResolveRevision(t, cfg, repoPath, "refs/heads/ambiguous")
+	require.Equal(t, commitID, newBranchHead)
+}

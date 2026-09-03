@@ -1,0 +1,38 @@
+package objectpool
+
+import (
+	"context"
+	"errors"
+
+	"gitlab.com/gitlab-org/gitaly/v15/internal/git/objectpool"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+)
+
+func (s *server) GetObjectPool(ctx context.Context, in *gitalypb.GetObjectPoolRequest) (*gitalypb.GetObjectPoolResponse, error) {
+	repository := in.GetRepository()
+	if err := s.locator.ValidateRepository(repository); err != nil {
+		return nil, structerr.NewInvalidArgument("%w", err)
+	}
+
+	repo := s.localrepo(repository)
+
+	objectPool, err := objectpool.FromRepo(ctx, s.logger, s.locator, s.gitCmdFactory, s.catfileCache, s.txManager, s.housekeepingManager, repo)
+	if err != nil && !errors.Is(err, objectpool.ErrAlternateObjectDirNotExist) {
+		s.logger.
+			WithError(err).
+			WithField("storage", repository.GetStorageName()).
+			WithField("relative_path", repository.GetRelativePath()).
+			WarnContext(ctx, "alternates file does not point to valid git repository")
+	}
+
+	if objectPool == nil {
+		return &gitalypb.GetObjectPoolResponse{}, nil
+	}
+
+	objectPoolProto := objectPool.ToProto()
+
+	return &gitalypb.GetObjectPoolResponse{
+		ObjectPool: objectPoolProto,
+	}, nil
+}

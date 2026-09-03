@@ -1,0 +1,22 @@
+bin_dir = "${GITALY_BIN_DIR}"
+listen_addr = "${GITALY_LISTEN_ADDR}"
+
+pilot_max_write = 120
+pilot_max_read = 40
+
+[git]
+bin_path = "${GITALY_GIT_BIN_PATH}"
+catfile_cache_size = 4
+
+[[storage]]
+name = "${GITALY_STORAGE_NAME}"
+path = "${GITALY_STORAGE_PATH}"
+
+[logging]
+dir = "${GITALY_LOG_DIR}"
+format = "json"
+level = "info"
+
+[archive_cache]
+enabled = true
+max_age = "12h"

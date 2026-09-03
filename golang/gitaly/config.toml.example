@@ -1,0 +1,145 @@
+# Example Gitaly configuration file
+# Documentation lives at https://docs.gitlab.com/ee/administration/gitaly/ and
+# https://docs.gitlab.com/ee//administration/gitaly/reference
+
+# socket_path = "/home/git/gitlab/tmp/sockets/private/gitaly.socket"
+
+# The directory where Gitaly's executables are stored
+bin_dir = "/home/git/gitaly"
+
+# # Optional: The directory where Gitaly can create all files required to
+# # properly operate at runtime. If not set, Gitaly will create a directory in
+# # the global temporary directory. This directory must exist.
+# runtime_dir = "/home/git/gitaly/run"
+
+# # Optional: listen on a TCP socket. This is insecure (no authentication)
+listen_addr = "localhost:9999"
+# tls_listen_addr = "localhost:8888"
+
+# # Optional: export metrics via Prometheus
+# prometheus_listen_addr = "localhost:9236"
+
+# Concurrency limit for pilot
+#  it only access a few rpc methods
+#  will response error after limiter overflow
+#  default is 120
+pilot_max_write = 120
+pilot_max_read = 40
+
+# # Optional: authenticate Gitaly requests using a shared secret
+# [auth]
+# token = 'abc123secret'
+# transitioning = false # Set `transitioning` to true to temporarily allow unauthenticated while rolling out authentication.
+
+# # Gitaly supports TLS encryption. You must bring your own certificates because this isn’t provided automatically.
+# [tls]
+# # Path to the certificate.
+# certificate_path = '/home/git/cert.cert'
+# # Path to the key.
+# key_path = '/home/git/key.pem'
+
+# # Git settings
+[git]
+bin_path = "/usr/bin/git"
+catfile_cache_size = 100
+committer_email = "noreply@gmail.com"
+committer_name = "hm"
+# Path to GPG signing key. If not set, Gitaly doesn’t sign commits made using the UI.
+signing_key = ""
+
+# [[git.config]]
+# key = fetch.fsckObjects
+# value = true
+
+[[storage]]
+name = "127.0.0.1"
+path = "/home/git/repositories"
+
+# # You can optionally configure more storages for this Gitaly instance to serve up
+#
+# [[storage]]
+# name = "other_storage"
+# path = "/mnt/other_storage/repositories"
+#
+
+# # You can optionally configure Gitaly to output JSON-formatted log messages to stdout
+[logging]
+# # The directory where Gitaly stores extra log files
+dir = "/home/git/gitaly/logs"
+format = "json"
+# Optional: Set log level to only log entries with that severity or above
+# One of, in order: debug, info, warn, errror, fatal, panic
+# Defaults to "info"
+level = "warn"
+#
+# # Additionally exceptions from the Go server can be reported to Sentry
+# sentry_dsn = "https://<key>:<secret>@sentry.io/<project>"
+
+# # You can optionally configure Gitaly to record histogram latencies on GRPC method calls
+# [prometheus]
+# grpc_latency_buckets = [0.001, 0.005, 0.025, 0.1, 0.5, 1.0, 10.0, 30.0, 60.0, 300.0, 1500.0]
+
+# [gitlab-shell]
+# The directory where gitlab-shell is installed
+# dir = "/home/git/gitlab-shell"
+
+# [hooks]
+# custom_hooks_dir = "/home/git/custom_hooks"
+
+# # Gitaly must connect to the GitLab application to perform access checks when a user performs a change.
+# [gitlab]
+# # URL of the GitLab server.
+# url = "http+unix://%2Fhome%2Fgit%2Fgitlab%2Ftmp%2Fsockets%2Fgitlab-workhorse.socket"
+# # 'relative_url_root' is only needed if a UNIX socket is used in 'url' and GitLab is configured to
+# # use a relative path. For example, '/gitlab'.
+# relative_url_root = '/'
+# # Path of the file containing the secret token used to authenticate with GitLab. Use either 'secret_token' or 'secret'
+# # but not both.
+# secret_file = "/home/git/gitlab-shell/.gitlab_shell_secret"
+# # Secret token used to authenticate with GitLab.
+# secret = ""
+
+# [gitlab.http-settings]
+# read_timeout = 300
+# user = someone
+# password = somepass
+# ca_file = /etc/ssl/cert.pem
+# ca_path = /etc/pki/tls/certs
+
+# # You can adjust the concurrency of each RPC endpoint
+# [[concurrency]]
+# rpc = "/gitaly.RepositoryService/GarbageCollect"
+# max_per_repo = 1
+# max_queue_wait = "1m"
+# max_queue_size = 10
+
+# [[rate_limiting]]
+# rpc = "/gitaly.SmartHTTPService/PostUploadPackWithSidechannel"
+# interval = "1m"
+# burst = 5
+
+# Daily maintenance designates time slots to run daily to optimize and maintain
+# enabled storages.
+[daily_maintenance]
+start_hour = 23
+start_minute = 30
+duration = "45m"
+storages = ["127.0.0.1"]
+disabled = false
+
+# [cgroups]
+# count = 10
+# mountpoint = "/sys/fs/cgroup"
+# hierarchy_root = "gitaly"
+
+# [cgroups.memory]
+# enabled = true
+# limit = 1048576
+
+# [cgroups.cpu]
+# enabled = true
+# shares = 512
+
+[archive_cache]
+enabled = true
+max_age = "12h"

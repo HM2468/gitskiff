@@ -1,0 +1,12 @@
+/app/log/*.log {
+    su root root
+    daily
+    missingok
+    rotate 2
+    compress
+    delaycompress
+    notifempty
+    create 640 root root
+    sharedscripts
+    copytruncate
+}

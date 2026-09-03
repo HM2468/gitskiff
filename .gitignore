@@ -57,6 +57,42 @@ ENABLE_GITALY
 !/app/assets/builds/.keep
 
 /docker/golang/gitaly-bin/gitaly
-/golang/gitaly
-/golang/gitaly.toml
 /golang/logs/
+
+# golang/gitaly (merged from golang/gitaly/.gitignore)
+/golang/gitaly/gitaly
+/golang/gitaly/gitaly-backup
+/golang/gitaly/gitaly-blackbox
+/golang/gitaly/gitaly-debug
+/golang/gitaly/gitaly-git
+/golang/gitaly/gitaly-git-http-backend
+/golang/gitaly/gitaly-git-remote-http
+/golang/gitaly/gitaly-gpg
+/golang/gitaly/gitaly-hooks
+/golang/gitaly/gitaly-lfs-smudge
+/golang/gitaly/gitaly-ssh
+/golang/gitaly/gitaly-wrapper
+/golang/gitaly/praefect
+/golang/gitaly/_build/
+/golang/gitaly/*.deb
+/golang/gitaly/.ruby-bundle
+/golang/gitaly/ruby/vendor/bundle
+/golang/gitaly/ruby/.bundle
+/golang/gitaly/gitaly-*.gem
+/golang/gitaly/config.mak
+/golang/gitaly/*.toml
+
+# golang/git-hook (merged from golang/git-hook/.gitignore)
+/golang/git-hook/bin
+/golang/git-hook/pre-receive
+/golang/git-hook/proc-receive
+/golang/git-hook/update
+/golang/git-hook/post-receive
+/golang/git-hook/logs
+/golang/git-hook/_build
+/golang/git-hook/build
+/golang/git-hook/git-hook-*.sh
+/golang/git-hook/config/pre-receive.yml
+/golang/git-hook/config/proc-receive.yml
+/golang/git-hook/config/update.yml
+/golang/git-hook/config/post-receive.yml

@@ -1,0 +1,2 @@
+*.pb.go gitlab-generated
+*.proto linguist-detectable=true

@@ -1,0 +1,1378 @@
+syntax = "proto3";
+
+package gitaly;
+
+import "lint.proto";
+import "shared.proto";
+
+option go_package = "gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb";
+
+// RepositoryService is a service providing RPCs accessing repositories as a whole.
+service RepositoryService {
+
+  // RepositoryExists returns whether a given repository exists.
+  rpc RepositoryExists(RepositoryExistsRequest) returns (RepositoryExistsResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // RepositorySize returns information on the complete on-disk repository size. If you need more
+  // detailed information about the size of various sub-structures you should instead use the
+  // repositoryInfo RPC.
+  rpc RepositorySize(RepositorySizeRequest) returns (RepositorySizeResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // RepackIncremental is deprecated in favor of OptimizeRepository.
+  rpc RepackIncremental(RepackIncrementalRequest) returns (RepackIncrementalResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  // RepackFull is deprecated in favor of OptimizeRepository.
+  rpc RepackFull(RepackFullRequest) returns (RepackFullResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  // MidxRepack is deprecated in favor of OptimizeRepository.
+  rpc MidxRepack(MidxRepackRequest) returns (MidxRepackResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  rpc GarbageCollect(GarbageCollectRequest) returns (GarbageCollectResponse) {
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  // WriteCommitGraph is deprecated in favor of OptimizeRepository.
+  rpc WriteCommitGraph(WriteCommitGraphRequest) returns (WriteCommitGraphResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  // ObjectFormat determines the object format that is being used by the repository.
+  rpc ObjectFormat(ObjectFormatRequest) returns (ObjectFormatResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // ApplyGitattributes writes the attributes from the given revision to info/attributes.
+  // This RPC will be removed in 17.0.
+  rpc ApplyGitattributes(ApplyGitattributesRequest) returns (ApplyGitattributesResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // FetchRemote fetches references from a remote repository into the local
+  // repository. The remote can be fetched via HTTP or SSH depending on the
+  // request options provided.
+  rpc FetchRemote(FetchRemoteRequest) returns (FetchRemoteResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  rpc FetchInternal(FetchInternalRequest) returns (FetchInternalResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  rpc SnapshotFetch(SnapshotFetchRequest) returns (SnapshotFetchResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  };
+
+  // CreateRepository creates a new empty repository.
+  rpc CreateRepository(CreateRepositoryRequest) returns (CreateRepositoryResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // GetArchive produces and returns an archive of a repository.
+  rpc GetArchive(GetArchiveRequest) returns (stream GetArchiveResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // HasLocalBranches returns whether the given repo contains any branches.
+  rpc HasLocalBranches(HasLocalBranchesRequest) returns (HasLocalBranchesResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // FetchSourceBranch fetches a branch from a second (potentially remote)
+  // repository into the given repository.
+  rpc FetchSourceBranch(FetchSourceBranchRequest) returns (FetchSourceBranchResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // Fsck checks the repository for consistency via git-fsck(1). This can be used to check for
+  // repository corruption.
+  rpc Fsck(FsckRequest) returns (FsckResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // WriteRef creates or updates a ref in a repository to point to a new value.
+  // If the request contains object revisions that do not exist in the repository, the RPC returns
+  // the NOT_FOUND code with the ReferenceNotFoundError detail.
+  rpc WriteRef(WriteRefRequest) returns (WriteRefResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // FindMergeBase returns the best common ancestor between two or more commits. Consult the man
+  // pages of git-merge-base(1) for more information on how this is calculated.
+  rpc FindMergeBase(FindMergeBaseRequest) returns (FindMergeBaseResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // CreateFork creates a new repository from a specific source repository. This new repository will
+  // have the same branches and tags as the source repository. Internal references will not be
+  // recreated in the forked repository.
+  //
+  // all objects of the source repository will be duplicated, that is there are no space savings by
+  // creating the repository like this. The newly created repository does not join the object pool
+  // of the source repository, if there is any.
+  rpc CreateFork(CreateForkRequest) returns (CreateForkResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // CreateRepositoryFromURL creates a new repo and seeds it with the contents of an existing Git repo
+  // reachable at the provided URL.
+  rpc CreateRepositoryFromURL(CreateRepositoryFromURLRequest) returns (CreateRepositoryFromURLResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // CreateBundle creates a bundle from all refs
+  rpc CreateBundle(CreateBundleRequest) returns (stream CreateBundleResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // CreateBundleFromRefList creates a bundle from a stream of ref patterns.
+  // When the bundle would be empty the FailedPrecondition error code is returned.
+  rpc CreateBundleFromRefList(stream CreateBundleFromRefListRequest) returns (stream CreateBundleFromRefListResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // FetchBundle fetches references from a bundle into the local repository.
+  // refs will be mirrored to the target repository with the refspec
+  // "+refs/*:refs/*" and refs that do not exist in the bundle will be removed.
+  rpc FetchBundle(stream FetchBundleRequest) returns (FetchBundleResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // CreateRepositoryFromBundle creates a Git repository at the specified storage and path, if it
+  // does not already exist, from the provided Git bundle.
+  rpc CreateRepositoryFromBundle(stream CreateRepositoryFromBundleRequest) returns (CreateRepositoryFromBundleResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // GetConfig reads the target repository's gitconfig and streams its contents
+  // back. Returns a NotFound error in case no gitconfig was found.
+  rpc GetConfig(GetConfigRequest) returns (stream GetConfigResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // SetConfig writes a set of config entries into the target repository's
+  // gitconfig. This RPC is deprecated with no general replacement: modifying
+  // the on-disk gitconfig is not supported anymore. The only usecase that is
+  // still supported is writing "gitlab.fullpath" via the new `SetFullPath()`
+  // RPC.
+  rpc SetConfig(SetConfigRequest) returns (SetConfigResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  rpc SetSvnUuidToConfig(SetSvnUuidToConfigRequest) returns(SetSvnUuidToConfigResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // DeleteConfig deletes a set of config entries from the target repository's
+  // gitconfig. This RPC is deprecated with no replacement: modifying the
+  // on-disk gitconfig is not supported anymore.
+  rpc DeleteConfig(DeleteConfigRequest) returns (DeleteConfigResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // FindLicense looks in the given repository and attempts to detect all the
+  // details about the license used in the repository.
+  rpc FindLicense(FindLicenseRequest) returns (FindLicenseResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // GetInfoAttributes reads the contents from info/attributes.
+  // This RPC will be removed in 17.0.
+  rpc GetInfoAttributes(GetInfoAttributesRequest) returns (stream GetInfoAttributesResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // CalculateChecksum returns a checksum of the repository by hashing its references. Refs
+  // outside of well-known namespaces are not considered when computing the checksum.
+  rpc CalculateChecksum(CalculateChecksumRequest) returns (CalculateChecksumResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // Cleanup is deprecated in favor of OptimizeRepository.
+  rpc Cleanup(CleanupRequest) returns (CleanupResponse) {
+    option deprecated = true;
+    option (op_type) = {
+      op: MAINTENANCE
+    };
+  }
+
+  // GetSnapshot returns a snapshot of the repository. A snapshot comprises all Git references
+  // and objects required to recreate the state of a repository at a point in time.
+  rpc GetSnapshot(GetSnapshotRequest) returns (stream GetSnapshotResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // CreateRepositoryFromSnapshot creates a new repository based on a snapshot created with
+  // the GetSnapshot RPC. The snapshot is fetched via HTTP.
+  //
+  // Due to the inherent structure of the TAR format, it's challenging to definitively verify
+  // if a provided TAR file is complete or truncated/malformed. While basic integrity checks
+  // are performed, users should ensure the completeness and integrity of their TAR files.
+  rpc CreateRepositoryFromSnapshot(CreateRepositoryFromSnapshotRequest) returns (CreateRepositoryFromSnapshotResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // GetRawChanges returns metadata in raw format on the changes between two revisions.
+  rpc GetRawChanges(GetRawChangesRequest) returns (stream GetRawChangesResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // SearchFilesByContent searches files in the repository using the provided grep pattern.
+  // For each result, the matched line is returned along with the two previous and next lines.
+  rpc SearchFilesByContent(SearchFilesByContentRequest) returns (stream SearchFilesByContentResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // SearchFilesByName searches files in the repository based on its name and an
+  // optional filter.
+  rpc SearchFilesByName(SearchFilesByNameRequest) returns (stream SearchFilesByNameResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // RestoreCustomHooks sets the git hooks for a repository. The hooks are sent
+  // in a tar archive containing a `custom_hooks` directory. This directory is
+  // ultimately extracted to the repository.
+  rpc RestoreCustomHooks(stream RestoreCustomHooksRequest) returns (RestoreCustomHooksResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // SetCustomHooks sets the git hooks for a repository. The hooks are sent in a
+  // tar archive containing a `custom_hooks` directory (i.e. the response from the
+  // GetCustomHooksResponse RPC. This directory will be extracted into the repository.
+  rpc SetCustomHooks(stream SetCustomHooksRequest) returns (SetCustomHooksResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // BackupCustomHooks fetches the git hooks for a repository. The hooks are
+  // sent in a tar archive containing a `custom_hooks` directory. If no hooks
+  // are present in the repository, the response will have no data.
+  rpc BackupCustomHooks(BackupCustomHooksRequest) returns (stream BackupCustomHooksResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // GetCustomHooks fetches the git hooks for a repository. The hooks are sent
+  // in a tar archive containing a `custom_hooks` directory. If no hooks are
+  // present in the repository, the response will have no data.
+  rpc GetCustomHooks(GetCustomHooksRequest) returns (stream GetCustomHooksResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // GetObjectDirectorySize returns the size in kibibytes of the object directory of a repository.
+  rpc GetObjectDirectorySize(GetObjectDirectorySizeRequest) returns (GetObjectDirectorySizeResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // RemoveRepository will move the repository to `+gitaly/tmp/<relative_path>_removed` and
+  // eventually remove it. This ensures that even on networked filesystems the
+  // data is actually removed even if there's someone still handling the data.
+  rpc RemoveRepository(RemoveRepositoryRequest) returns (RemoveRepositoryResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  rpc RenameRepository(RenameRepositoryRequest) returns (RenameRepositoryResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // ReplicateRepository replicates data from a source repository to target repository. On the
+  // target repository, this operation ensures synchronization of the following components:
+  //
+  // - Git config
+  // - Git attributes
+  // - Custom Git hooks,
+  // - References and objects
+  // - (Optional) Object deduplication network membership
+  rpc ReplicateRepository(ReplicateRepositoryRequest) returns (ReplicateRepositoryResponse) {
+    option (op_type)  = {
+      op: MUTATOR
+    };
+  }
+
+  // OptimizeRepository performs all maintenance tasks in a repository to keep
+  // it in an efficient state. It cleans up stale data, repacks objects,
+  // updates auxiliary caches like commit-graphs and packs references. The
+  // optimizations performed are based on heuristics and will adapt to the
+  // repository's size. This RPC call is designed as a black-box such that
+  // Gitaly has complete control of the on-disk state of repositories.
+  rpc OptimizeRepository(OptimizeRepositoryRequest) returns (OptimizeRepositoryResponse) {
+    option (op_type)  = {
+      op: MAINTENANCE
+    };
+  }
+
+  // PruneUnreachableObjects will prune all objects which aren't reachable from
+  // the repository's current set of references. Because pruning can only
+  // happen for objects which aren't packed, you are required to first run
+  // OptimizeRepository to explode any unreachable objects into loose objects.
+  //
+  // Furthermore, this RPC call has a grace period of 30 minutes: any
+  // unreachable loose objects must not have been accessed or modified in the
+  // last 30 minutes. This is a hard requirement to avoid repository corruption.
+  //
+  // to make proper use of this RPC you thus need to call OptimizeRepository,
+  // wait 30 minutes, and then call PruneUnreachableObjects.
+  rpc PruneUnreachableObjects(PruneUnreachableObjectsRequest) returns (PruneUnreachableObjectsResponse) {
+    option (op_type)  = {
+      op: MAINTENANCE
+    };
+  }
+
+
+  // BackupRepository creates a full or incremental backup streamed directly to
+  // object-storage. The backup is created synchronously. The destination must
+  // be configured in config.backup.go_cloud_url
+  rpc BackupRepository(BackupRepositoryRequest) returns (BackupRepositoryResponse) {
+    option (op_type) = {
+      op: ACCESSOR
+    };
+  }
+
+  // RestoreRepository restores a backup streamed directly from object-storage.
+  // The repository is restored synchronously. The source object-storage must
+  // be configured in config.backup.go_cloud_url
+  rpc RestoreRepository(RestoreRepositoryRequest) returns (RestoreRepositoryResponse) {
+    option (op_type) = {
+      op: MUTATOR
+    };
+  }
+
+  // SetFullPath writes the "gitlab.fullpath" configuration into the
+  // repository's gitconfig. This is mainly to help debugging purposes in case
+  // an admin inspects the repository's gitconfig such that he can easily see
+  // what the repository name is.
+  rpc SetFullPath(SetFullPathRequest) returns (SetFullPathResponse) {
+    option (op_type)  = {
+      op: MUTATOR
+    };
+  }
+}
+
+// RepositoryExistsRequest is a request for the RepositoryExists RPC.
+message RepositoryExistsRequest {
+  // repository is the repo to check. The storage_name and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// RepositoryExistsResponse is a response for the RepositoryExists RPC.
+message RepositoryExistsResponse {
+  // exists indicates whether the repo exists.
+  bool exists = 1;
+}
+
+// RepositorySizeRequest is a request for the RepositorySize RPC.
+message RepositorySizeRequest {
+  // repository is the repository for which to determine the repository size.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// RepositorySizeResponse is a response for the RepositorySize RPC.
+message RepositorySizeResponse {
+  // size is the complete size of the on-disk repository in kilobytes. This will include all data
+  // structures and is similar to `du --summarize --bytes $REPO_PATH`.
+  int64 size = 1;
+}
+
+message RepackIncrementalRequest {
+  Repository repository = 1 [(target_repository)=true];
+}
+
+message RepackIncrementalResponse {
+}
+
+message RepackFullRequest {
+  Repository repository = 1 [(target_repository)=true];
+  bool create_bitmap = 2;
+}
+
+message RepackFullResponse {
+}
+
+message MidxRepackRequest {
+  Repository repository = 1 [(target_repository)=true];
+}
+
+message MidxRepackResponse {
+}
+
+message GarbageCollectRequest {
+  Repository repository = 1 [(target_repository)=true];
+  bool create_bitmap = 2;
+  // If set to a non-empty string the 'gc' will be triggered with '--prune=prune_expire' flag.
+  // This will remove dangling objects from the object storage that were not modified in the last prune_expire.
+  // If empty string provided the 'gc' will rely on the default expiration period (2 weeks).
+  // The window of prune_expire exists because of possible concurrent operations running on the same
+  // storage and removal of the objects may cause races and fail concurrent operations.
+  string prune_expire = 4;
+}
+
+message GarbageCollectResponse {}
+
+message WriteCommitGraphRequest {
+  enum SplitStrategy {
+    // SizeMultiple requires to use '--split --size-multiple=4' strategy to create/update commit graph.
+    // https://git-scm.com/docs/git-commit-graph#Documentation/git-commit-graph.txt-emwriteem
+    // It is a default, there is no need to explicitly set it in the request.
+    SizeMultiple = 0;
+  }
+  Repository repository = 1 [(target_repository)=true];
+  // SplitStrategy is a strategy used to create/update commit graph.
+  SplitStrategy splitStrategy = 2;
+}
+
+message WriteCommitGraphResponse {}
+
+message CleanupRequest {
+  Repository repository = 1 [(target_repository)=true];
+}
+
+message CleanupResponse {
+}
+
+// ObjectFormatRequest is a request for the ObjectFormat RPC.
+message ObjectFormatRequest {
+  // repository is the repository for which to determine the object format.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// ObjectFormatResponse is a response for the ObjectFormat RPC.
+message ObjectFormatResponse {
+  // format is the object format that the repository uses.
+  ObjectFormat format = 1;
+}
+
+// ApplyGitattributesRequest ...
+message ApplyGitattributesRequest {
+  // repository ...
+  Repository repository = 1 [(target_repository)=true];
+  // revision ...
+  bytes revision = 2;
+}
+
+// ApplyGitattributesResponse ...
+message ApplyGitattributesResponse {
+}
+
+// FetchBundleRequest is a request for the FetchBundle RPC.
+message FetchBundleRequest {
+  // repository into which the reference shall be fetched.
+  Repository repository = 1 [(target_repository)=true];
+
+  // data is the bundle file stream.
+  bytes data = 2;
+
+  // update_head will update HEAD if there is a HEAD reference listed in the bundle
+  bool update_head = 3;
+}
+
+// FetchBundleResponse is a response for the FetchBundle RPC.
+message FetchBundleResponse {
+}
+
+// FetchRemoteRequest is a request for the FetchRemote RPC.
+message FetchRemoteRequest {
+  // repository is the repository to fetch the remote into. The storage_name
+  // and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // force determines if references should be force-updated in case they have
+  // diverged.
+  bool force = 3;
+  // no_tags determines whether tags should be fetched.
+  bool no_tags = 4;
+  // timeout specifies a timeout for the fetch.
+  int32 timeout = 5;
+  // ssh_key is an optional SSH key to use for fetching the remote.
+  string ssh_key = 6;
+  // known_hosts is the optional content of an SSH known-hosts file to use
+  // for the SSH session.
+  string known_hosts = 7;
+  reserved 8;
+  // no_prune will the fetch to not prune remote references which do not exist
+  // in the remote repository anymore.
+  bool no_prune = 9;
+  // remote_params specifies the remote repository which should be fetched
+  // from.
+  Remote remote_params = 10;
+  // If check_refs_changed is true, the FetchRemote RPC will check whether any
+  // refs were modified, returning the result in the refs_changed field of
+  // FetchRemoteResponse
+  bool check_refs_changed = 12;
+
+  reserved 2;
+  reserved "remote";
+  reserved 11;
+  reserved "check_tags_changed";
+}
+
+// FetchRemoteResponse is a response for the FetchRemote RPC.
+message FetchRemoteResponse {
+  // If check_refs_changed was set in the FetchRemoteRequest, the FetchRemote
+  // RPC will return false when no refs were changed, and true if refs were
+  // changed or answer cannot be determined.
+  bool refs_changed = 2;
+
+  reserved "tags_changed";
+  reserved 1;
+}
+
+message FetchInternalRequest {
+  Repository repository = 1 [(target_repository)=true];
+  Repository source_repository = 2;
+  // force determines if references should be force-updated in case they have
+  // diverged.
+  bool force = 3;
+  // no_tags determines whether tags should be fetched.
+  bool no_tags = 4;
+  // timeout specifies a timeout for the fetch.
+  int32 timeout = 5;
+  // no_prune will the fetch to not prune remote references which do not exist
+  // in the remote repository anymore.
+  bool no_prune = 6;
+  // mirror_refmaps contains the refspecs which shall be fetched. Some special
+  // refspecs are accepted:
+  //
+  // - "all_refs" gets translated to "+refs/*:refs/*", which mirrors all
+  //   references of the source repository.
+  // - "heads" gets translated to "+refs/heads/*:refs/heads/*", which mirrors
+  //   all branches of the source repository.
+  // - "tags" gets translated to "+refs/tags/*:refs/tags/*", which mirrors all
+  //   tags of the source repository.
+  //
+  // If no refspecs are given, this defaults to "all_refs".
+  repeated string mirror_refmaps = 7;
+  // If check_refs_changed is true, the FetchRemote RPC will check whether any
+  // refs were modified, returning the result in the refs_changed field of
+  // FetchRemoteResponse
+  bool check_refs_changed = 9;
+
+  reserved 8;
+  reserved "check_tags_changed";
+}
+
+message FetchInternalResponse {
+  // If check_refs_changed was set in the FetchRemoteRequest, the FetchRemote
+  // RPC will return false when no refs were changed, and true if refs were
+  // changed or answer cannot be determined.
+  bool refs_changed = 2;
+
+  reserved "tags_changed";
+  reserved 1;
+}
+
+message SnapshotFetchRequest {
+
+  Repository repository = 1 [(target_repository)=true];
+
+  Repository source_repository = 2;
+
+  string prune_expire = 3;
+}
+
+message SnapshotFetchResponse {
+
+    int32 backtime = 1;
+
+    repeated int32 backtimes = 2;
+}
+
+// CreateRepositoryRequest is a request for the CreateRepository RPC.
+message CreateRepositoryRequest {
+  // repository represents the repo to create. The storage_name and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // initial_branch is the branch name to set as the default branch of the newly created
+  // repository. Note, this will be treated as the branch name and not a
+  // fully qualified reference.
+  string initial_branch= 2;
+  // object_format is the object format the repository should be created with. Note that this is
+  // experimental and should not be used by callers yet. It is mostly intended for internal testing
+  // purposes in Gitaly right now.
+  ObjectFormat object_format = 3;
+}
+
+// CreateRepositoryResponse is a response for the CreateRepository RPC. An empty
+// response denotes a successful request.
+message CreateRepositoryResponse {
+}
+
+// GetArchiveRequest is a request for the GetArchive RPC.
+message GetArchiveRequest {
+  // Format is the format which the archive should be packaged in.
+  enum Format {
+    // ZIP
+    ZIP = 0; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX ENUM_FIELD_NAMES_ZERO_VALUE_END_WITH
+    // TAR
+    TAR = 1; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+    // TAR_GZ
+    TAR_GZ = 2; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+    // TAR_BZ2
+    TAR_BZ2 = 3; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+  }
+
+  // repository is the repo to archive. The storage_name and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // commit_id is the commit at which to perform the archive.
+  string commit_id = 2;
+  // prefix is an optional prefix to add to paths in the archive.
+  string prefix = 3;
+  // format is the archive format to stream in the response.
+  Format format = 4;
+  // path is the subdirectory of the repo to archive. Provide "." for the entire repo.
+  bytes path = 5;
+  // exclude is a set of paths to exclude from the archive. The paths must exist in the
+  // tree of the provided commit_id.
+  repeated bytes exclude = 6; // protolint:disable:this REPEATED_FIELD_NAMES_PLURALIZED
+  // elide_path whether to elide subdirectories. If it is true and `path` refers
+  // to a subdirectory, that subdirectory will be elided from archive entries.
+  // For example, if `dir` contains `README.md`, with `elide_path = false` the
+  // corresponding entry will be `dir/README.md`; with `elide_path = true`, the
+  // entry will be `README.md`. `elide_path` has no effect if `path` refers to the
+  // repository root. `elide_path = true` is not supported if `path` refers to a file.
+  bool elide_path = 7;
+  // include_lfs_blobs controls whether Git LFS Objects are included in the archive.
+  bool include_lfs_blobs = 8;
+}
+
+// GetArchiveResponse is a response for the GetArchive RPC.
+message GetArchiveResponse {
+  // data contains the archive in the requested format.
+  bytes data = 1;
+}
+
+// HasLocalBranchesRequest is a request for the HasLocalBranches RPC.
+message HasLocalBranchesRequest {
+  // repository is the repo to check. The storage_name and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// HasLocalBranchesResponse is a response for the HasLocalBranches RPC.
+message HasLocalBranchesResponse {
+  // value indicates whether branches exist in the repo.
+  bool value = 1;
+}
+
+// FetchSourceBranchRequest is a request for the FetchSourceBranch RPC.
+message FetchSourceBranchRequest {
+  // repository into which the reference shall be fetched. After a successful
+  // call, it should contain the target reference which points to the same
+  // commit as the source repository's source branch.
+  Repository repository = 1 [(target_repository)=true];
+  // source_repository is the repository from which to fetch the source branch from.
+  Repository source_repository = 2;
+  // source_branch is the name of the branch in the source repository which should be fetched.
+  bytes source_branch = 3;
+  // target_ref is the name of the reference which shall be newly created in the target
+  // repository.
+  bytes target_ref = 4;
+  // If specified, Git will only report commits reachable from the given tips.
+  repeated bytes negotiation_tips = 5;
+}
+
+// FetchSourceBranchResponse is a response for the FetchSourceBranch RPC.
+message FetchSourceBranchResponse {
+  // result denotes if the source branch was successfully fetched into the target
+  // repository. It is false if resolving the remote reference or fetching it failed.
+  bool result = 1;
+}
+
+// FsckRequest is a request for the Fsck RPC.
+message FsckRequest {
+  // repository is the repository that shall be checked for consistency.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// FsckResponse is a response for the Fsck RPC.
+message FsckResponse {
+  // error contains both stdout and stderr of git-fsck(1) in case it returned an error.
+  bytes error = 1;
+}
+
+// WriteRefRequest is a request for the WriteRef RPC.
+message WriteRefRequest {
+  // repository is the repo in which to write a ref. The storage_name and relative_path
+  // attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // ref is the ref to create or update. It should be a fully-resolved value like refs/heads/main.
+  bytes ref = 2;
+  // revision is the new value that the ref should point to.
+  bytes revision = 3;
+  // old_revision is the previous value of the ref, used to prevent race conditions.
+  // If an all-zero object ID is provided, the ref will only be updated if it did not
+  // previously exist.
+  bytes old_revision = 4;
+  bool force = 5;
+  // This used to be a boolean indicating whether or not to shell out or use
+  // the rugged implementation
+  reserved 6;
+}
+
+// WriteRefResponse is a response for the WriteRef RPC.
+message WriteRefResponse {
+  // This used to contain an error message. Since we're shelling out
+  // all exceptions are wrapped in GRPC errors.
+  reserved 1;
+}
+
+// FindMergeBaseRequest is a request for the FindMergeBase RPC.
+message FindMergeBaseRequest {
+  // repository is the repo to find the merge base in. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // revisions is the revisions to find the merge base for.
+  // We use a repeated field because rugged supports finding a base
+  // for more than 2 revisions, so if we needed that in the future we don't
+  // need to change the protocol.
+  repeated bytes revisions = 2;
+}
+
+// FindMergeBaseResponse is a response for the FindMergeBase RPC.
+message FindMergeBaseResponse {
+  // base is the commit ID of the best ancestor between the provided revisions.
+  string base = 1;
+}
+
+// CreateForkRequest is a request for the CreateFork RPC.
+message CreateForkRequest {
+  // repository is the repository that shall be created.
+  Repository repository = 1 [(target_repository)=true];
+  // source_repository is the repository that shall be forked.
+  //
+  // Note that the source repository is intentionally not marked as an additional repository that is
+  // to be rewritten by Praefect. This is because Gitaly will use the source repository to perform a
+  // gRPC call, which must use the original non-rewritten repository.
+  Repository source_repository = 2;
+}
+
+// CreateForkResponse is a response for the CreateFork RPC.
+message CreateForkResponse {
+}
+
+// CreateRepositoryFromURLRequest is a request for the CreateRepositoryFromURL RPC.
+message CreateRepositoryFromURLRequest {
+  // repository represents where the repo should be created. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // url is the URL of the existing Git repository.
+  string url = 2;
+  // HttpHost is the hostname of the remote repository. Use this when the
+  // URL hostname has already been resolved to an IP address to prevent DNS
+  // rebinding.
+  string http_host = 3;
+  // http_authorization_header is the HTTP header which can be added to
+  // the request in order to authenticate against the repository.
+  string http_authorization_header = 4;
+  // mirror defines whether to clone with `--mirror` flag or `--bare`. The default
+  // value `false` will cause us to use `--bare`, which results in a clone that
+  // contains only branches (`refs/heads/`) and tags (`refs/tags/`) of the remote
+  // repository. If set to `true`, create a complete mirror-clone which maps all
+  // remote references into the local repository.
+  bool mirror = 5;
+}
+
+// CreateRepositoryFromURLResponse is a response for the CreateRepositoryFromURL RPC.
+message CreateRepositoryFromURLResponse {
+}
+
+// CreateBundleRequest is a request for the CreateBundle RPC.
+message CreateBundleRequest {
+  // repository is the repository to create a bundle from. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// CreateBundleResponse is a response for the CreateBundle RPC.
+message CreateBundleResponse {
+  // data contains the content of the created bundle.
+  bytes data = 1;
+}
+
+// CreateBundleFromRefListRequest is a request for the CreateBundleFromRefList RPC.
+message CreateBundleFromRefListRequest {
+  // repository is the repository that the bundle is created from.
+  Repository repository = 1 [(target_repository)=true];
+
+  // patterns contains all patterns which shall be bundled. Patterns should be
+  // in the format accepted by git-rev-list(1). Patterns which don't match any
+  // reference will be silently ignored.
+  repeated bytes patterns = 2;
+}
+
+// CreateBundleFromRefListResponse is a response for the CreateBundleFromRefList RPC.
+message CreateBundleFromRefListResponse {
+  // data contains the content of the created bundle.
+  bytes data = 1;
+}
+
+// GetConfigRequest is a request for the GetConfig RPC.
+message GetConfigRequest {
+  // repository is the repository from which the configuration should be read
+  // from.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// GetConfigResponse is a response for the GetConfig RPC.
+message GetConfigResponse {
+  // data contains contents of the gitconfig.
+  bytes data = 1;
+}
+
+message SetSvnUuidToConfigRequest {
+  Repository repository = 1 [(target_repository)=true];
+}
+
+message SetSvnUuidToConfigResponse {
+  string message = 1;
+}
+
+message SetConfigRequest {
+  Repository repository = 1 [(target_repository)=true];
+  message Entry {
+    string key = 1;
+    oneof value {
+      string value_str = 2;
+      int32 value_int32 = 3;
+      bool value_bool = 4;
+    }
+  }
+  repeated Entry entries = 2;
+}
+
+message SetConfigResponse {
+}
+
+message DeleteConfigRequest {
+  Repository repository = 1 [(target_repository)=true];
+  repeated string keys = 2;
+}
+
+message DeleteConfigResponse {
+}
+
+// RestoreCustomHooksRequest ...
+message RestoreCustomHooksRequest {
+  // repository ...
+  Repository repository = 1 [(target_repository)=true];
+  // data ...
+  bytes data = 2;
+}
+
+// SetCustomHooksRequest is a request for the SetCustomHooks RPC.
+message SetCustomHooksRequest {
+  // repository is the repo to set the custom hooks in. The storage_name and relative_path
+  // attributes must be provided. The repository can be omitted in subsequent requests.
+  Repository repository = 1 [(target_repository)=true];
+  // data is a tarball containing a `custom_hooks` directory.
+  bytes data = 2;
+}
+
+// RestoreCustomHooksResponse ...
+message RestoreCustomHooksResponse {
+}
+
+// SetCustomHooksResponse is a response for the SetCustomHooks RPC.
+message SetCustomHooksResponse {
+}
+
+// BackupCustomHooksRequest ...
+message BackupCustomHooksRequest {
+  // repository ...
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// GetCustomHooksRequest is a request for the GetCustomHooks RPC.
+message GetCustomHooksRequest {
+  // repository is the repo to retrieve custom hooks from. The storage_name and relative_path
+  // attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// BackupCustomHooksResponse ...
+message BackupCustomHooksResponse {
+  // data ...
+  bytes data = 1;
+}
+
+// GetCustomHooksResponse is a response for the GetCustomHooks RPC.
+message GetCustomHooksResponse {
+  // data is the tarball containing the `custom_hooks` directory.
+  bytes data = 1;
+}
+
+// CreateRepositoryFromBundleRequest is a request for the CreateRepositoryFromBundle RPC.
+message CreateRepositoryFromBundleRequest {
+  // repository is the repository to be created from the Git bundle. Repository should only be
+  // present in the first message of the stream.
+  Repository repository = 1 [(target_repository)=true];
+  // data contains bytes of the Git bundle file being streamed.
+  bytes data = 2;
+}
+
+// CreateRepositoryFromBundleResponse is a response for the CreateRepositoryFromBundle RPC.
+message CreateRepositoryFromBundleResponse {
+}
+
+// FindLicenseRequest asks to detect the license for the given repository.
+message FindLicenseRequest {
+  // repository is repository where to detect the license.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// FindLicenseResponse contains the result of detecting the license used in the repository.
+// If there is nothing that looks like a license file, the empty response is returned.
+// If there is something that looks like a license, but that license can't be found in the
+// list of known licenses, we return a pre-defined response with "Other" license.
+message FindLicenseResponse {
+  string key = 1;
+  string title = 2;
+  string spdx_id = 3;
+  string path = 4;
+
+  message License {
+    // license_short_name is the license unique SPDX identifier or a short name.
+    // It is always returned lower-cased.
+    string license_short_name = 1;
+    // license_name is the license full name.
+    string license_name = 2;
+    // license_url is a URL to the license on the internet.
+    string license_url = 3;
+    // license_path is a path to the file that contains the text of the license.
+    // When a LICENSE file is found containing the filename of another file,
+    // that filename will be returned, for example "mit.txt".
+    string license_path = 4;
+    // license_nickname is a shortened full name for better readability.
+    // It exists only for a small set of licenses and an empty value is returned in most cases.
+    string license_nickname = 5;
+    // license_confidence is the license confidence.
+    float license_confidence = 6;
+  }
+
+  repeated License licenses = 5;
+}
+
+message GetInfoAttributesRequest {
+  // repository ...
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// GetInfoAttributesResponse ...
+message GetInfoAttributesResponse {
+  // attributes ...
+  bytes attributes = 1;
+}
+
+// CalculateChecksumRequest is a request for the CalculateChecksum RPC.
+message CalculateChecksumRequest {
+  // repository is the repo to calculate the checksum for. The storage_name and relative_path
+  // attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// CalculateChecksumResponse is a response for the CalculateChecksum RPC.
+message CalculateChecksumResponse {
+  // checksum is the checksum of the repo's references.
+  string checksum = 1;
+}
+
+// GetSnapshotRequest is a request for the GetSnapshot RPC.
+message GetSnapshotRequest {
+  // repository is the repository to snapshot. The storage_name and relative_path
+  // attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// GetSnapshotResponse is a response for the GetSnapshot RPC.
+message GetSnapshotResponse {
+  // data is the snapshot of the repo compressed as a TAR archive.
+  bytes data = 1;
+}
+
+// CreateRepositoryFromSnapshotRequest is a request for the CreateRepositoryFromSnapshot RPC.
+message CreateRepositoryFromSnapshotRequest {
+  // repository indicates where the new repo should be created. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // http_url is the full URL of the location of the snapshot TAR.
+  string http_url = 2;
+  // http_auth is the value of the Authorization header to send to http_url.
+  string http_auth = 3;
+  // HttpHost is the hostname of the remote snapshot. Use this when the
+  // URL hostname has already been resolved to an IP address to prevent DNS
+  // rebinding.
+  string http_host = 4;
+}
+
+// CreateRepositoryFromSnapshotResponse is a response for the CreateRepositoryFromSnapshot RPC.
+message CreateRepositoryFromSnapshotResponse {
+}
+
+// GetRawChangesRequest is a request for the GetRawChanges RPC.
+message GetRawChangesRequest {
+  // repository is the repository to run the diff in. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // from_revision is the Git revision to start the diff at.
+  string from_revision = 2;
+  // to_revision is the Git revision to end the diff at.
+  string to_revision = 3;
+}
+
+// GetRawChangesResponse is a response for the GetRawChanges RPC.
+message GetRawChangesResponse {
+  // RawChange represents the metadata for a single change between the two
+  // revisions.
+  message RawChange {
+    // Operation is the change that occurred on the file. Consult the man pages
+    // for git-diff(1) for additional detail on the semantics of each operation.
+    enum Operation {
+      // UNKNOWN
+      UNKNOWN = 0; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX ENUM_FIELD_NAMES_ZERO_VALUE_END_WITH
+      // ADDED
+      ADDED = 1; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+      // COPIED
+      COPIED = 2; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+      // DELETED
+      DELETED = 3; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+      // MODIFIED
+      MODIFIED = 4; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+      // RENAMED
+      RENAMED = 5; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+      // TYPE_CHANGED
+      TYPE_CHANGED = 6; // protolint:disable:this ENUM_FIELD_NAMES_PREFIX
+    }
+
+    // blob_id is the OID of the file that was changed.
+    string blob_id = 1;
+    // size is the blob size in bytes.
+    int64 size = 2;
+
+    // This used to be a string that is now represented by the field 9 as byte array.
+    reserved 3;
+    reserved "new_path";
+    // This used to be a string that is now represented by the field 10 as byte array.
+    reserved 4;
+    reserved "old_path";
+
+    Operation operation= 5;
+    string raw_operation = 6;
+    int32 old_mode = 7;
+    // new_mode is the current mode of the file. This may be equal to old_mode.
+    int32 new_mode = 8;
+
+    // new_path_bytes is the new file path. This may be equal to old_path_bytes.
+    bytes new_path_bytes = 9;
+    // old_path_bytes is the old file path. This may be equal to new_path_bytes.
+    bytes old_path_bytes = 10;
+  }
+
+  // raw_changes is the set of changes between the two revisions.
+  repeated RawChange raw_changes = 1;
+}
+
+// SearchFilesByNameRequest is a request for the SearchFilesByName RPC.
+message SearchFilesByNameRequest {
+  // repository is the repo to execute the search in. The storage_name and
+  // relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // query is the search query.
+  string query = 2;
+  // ref is the Git reference whose tree should be searched.
+  bytes ref = 3;
+  // filter is a regular expression used to filter the result set before it is
+  // transmitted. It is parsed using Go's `regexp` package, which is closely related
+  // to PCRE, excluding backreferences, atomic/possesive operators, and some other
+  // features. It has a maximum length of 1000 bytes.
+  string filter = 4;
+  // limit the number of returned files. Gitaly does not enforce a limit by default.
+  // Clients should always set a value for this field. limit = 0 means unlimited files.
+  uint32 limit = 5;
+  // offset says to skip that many files before beginning to return files.
+  // offset = 0 means starting to return files from beginning.
+  uint32 offset = 6;
+}
+
+// SearchFilesByNameResponse is a response for the SearchFilesByName RPC.
+message SearchFilesByNameResponse {
+  // files contains the paths of files that have been found to match the query.
+  repeated bytes files = 1;
+}
+
+// SearchFilesByContentRequest is a request for the SearchFilesByContent RPC.
+message SearchFilesByContentRequest {
+  // repository is the repo to search. The storage_name and relative_path attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+  // query is the grep pattern to use. Queries are case-insensitive and are compatible
+  // with Perl regexp syntax.
+  string query = 2;
+  // ref is the reference to limit the search scope by, for example a commit or
+  // branch name.
+  bytes ref = 3;
+
+  bool chunked_response = 4;
+}
+
+// SearchFilesByContentResponse is a response for the SearchFilesByContent RPC.
+message SearchFilesByContentResponse {
+
+  repeated bytes matches = 1;
+  // match_data contains the results of the search. Data is streamed in chunks, where
+  // each chunk is an individual result.
+  bytes match_data = 2;
+  // end_of_match indicates the end of an individual match results. Additional results
+  // may follow in subsequent gRPC messages.
+  bool end_of_match = 3;
+}
+
+// Remote represents a git remote repository.
+message Remote {
+  // url is the URL of the remote repository.
+  string url = 1;
+  // http_authorization_header is the HTTP header which should be added to
+  // the request in order to authenticate against the repository.
+  string http_authorization_header = 3;
+  // mirror_refmaps contains the refspecs which shall be fetched. Some special
+  // refspecs are accepted:
+  //
+  // - "all_refs" gets translated to "+refs/*:refs/*", which mirrors all
+  //   references of the source repository.
+  // - "heads" gets translated to "+refs/heads/*:refs/heads/*", which mirrors
+  //   all branches of the source repository.
+  // - "tags" gets translated to "+refs/tags/*:refs/tags/*", which mirrors all
+  //   tags of the source repository.
+  //
+  // If no refspecs are given, this defaults to "all_refs".
+  repeated string mirror_refmaps = 4;
+  // HttpHost is the hostname of the remote repository. Use this when the
+  // URL hostname has already been resolved to an IP address to prevent DNS
+  // rebinding.
+  string http_host = 5;
+
+  // Previously, it was possible to specify a remote name. This was quite a
+  // dangerous field to set though: the name was simply used to create an ad-hoc
+  // remote which got deleted afterwards again. So unexpectedly, the remote
+  // isn't retained. And second, if the user chose the name of an existing
+  // remote, then it would've been deleted after the call. So in effect, the
+  // field was at best confusing and useless and at worst actively harmful.
+  reserved 2;
+  reserved "name";
+}
+
+// GetObjectDirectorySizeRequest is a request for the GetObjectDirectorySize RPC.
+message GetObjectDirectorySizeRequest {
+  // repository is the repo to query. The storage_name and relative_path attributes
+  // must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// GetObjectDirectorySizeResponse is a response for the GetObjectDirectorySize RPC.
+message GetObjectDirectorySizeResponse {
+  // size is the object directory size in kibibytes.
+  int64 size = 1;
+}
+
+// RemoveRepositoryRequest is a request for the RemoveRepository RPC.
+message RemoveRepositoryRequest {
+  // repository is the repo to remove. The storage_name and relative_path attributes
+  // must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// RemoveRepositoryResponse is a response for the RemoveRepository RPC.
+message RemoveRepositoryResponse {
+}
+
+message RenameRepositoryRequest {
+  Repository repository = 1 [(target_repository)=true];
+  string relative_path = 2;
+}
+
+message RenameRepositoryResponse{
+}
+
+// ReplicateRepositoryRequest is a request for the ReplicateRepository RPC.
+message ReplicateRepositoryRequest {
+  // repository is the target repository that the RPC replicates to.
+  Repository repository = 1 [(target_repository)=true];
+  // source is the source repository that the RPC replicates from. This repository can sit on a
+  // different storage node. The information for how to connect to this storage node needs to be
+  // injected into the gRPC context by the caller by setting the `gitaly-servers` metadata.
+  Repository source = 2;
+}
+
+// ReplicateRepositoryResponse is a response for the ReplicateRepository RPC.
+message ReplicateRepositoryResponse{
+}
+
+// OptimizeRepositoryRequest is a request for the OptimizeRepository RPC.
+message OptimizeRepositoryRequest {
+  // repository is the repository that should be optimized.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// OptimizeRepositoryResponse is a response for the OptimizeRepository RPC.
+message OptimizeRepositoryResponse {
+}
+
+// PruneUnreachableObjectsRequest is a request for the PruneUnreachableObjects
+// RPC call.
+message PruneUnreachableObjectsRequest {
+  // repository is the repo to prune. The storage_name and relative_path
+  // attributes must be provided.
+  Repository repository = 1 [(target_repository)=true];
+}
+
+// PruneUnreachableObjectsResponse is a response for the
+// PruneUnreachableObjects RPC call.
+message PruneUnreachableObjectsResponse {
+}
+
+// BackupRepositoryRequest is a request for the BackupRepository RPC.
+message BackupRepositoryRequest {
+  // repository is the repository to be backed up.
+  Repository repository = 1 [(target_repository)=true];
+  // vanity_repository is used to determine the backup path.
+  Repository vanity_repository = 2;
+  // backup_id is the label used to identify this backup when restoring.
+  string backup_id = 3;
+  // incremental controls whether an incremental backup should be performed. An incremental
+  // backup will attempt to locate a previous backup of this repository to base itself off.
+  bool incremental = 4;
+}
+
+// BackupRepositoryResponse is a response for the BackupRepository RPC.
+message BackupRepositoryResponse {
+  // SkippedError is returned when the repository backup has been skipped.
+  message SkippedError {
+  }
+}
+
+// RestoreRepositoryRequest is a request for the RestoreRepository RPC.
+message RestoreRepositoryRequest {
+  // repository is the repository to be restored.
+  Repository repository = 1 [(target_repository)=true];
+  // vanity_repository is used to determine the backup path.
+  Repository vanity_repository = 2;
+  // backup_id is the label used to identify the backup to restore from. If
+  // empty, the latest available backup is used.
+  string backup_id = 3;
+  // always_create will force the repository to exist even if no bundle is
+  // found. See https://gitlab.com/gitlab-org/gitlab/-/issues/357044
+  bool always_create = 4;
+}
+
+// RestoreRepositoryResponse is a response for the RestoreRepository RPC.
+message RestoreRepositoryResponse {
+  // SkippedError is returned when the repository restore has been skipped.
+  message SkippedError {
+  }
+}
+
+// SetFullPathRequest is a request for the SetFullPath RPC.
+message SetFullPathRequest {
+  // Repository is the repository whose gitconfig should be written to.
+  Repository repository = 1 [(target_repository)=true];
+  // Path is the path that shall be written into the "gitlab.fullpath" config key.
+  string path = 2;
+}
+
+// SetFullPathResponse is a response fqor the SetFullPath RPC.
+message SetFullPathResponse {}

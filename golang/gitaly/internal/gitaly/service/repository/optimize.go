@@ -1,0 +1,36 @@
+package repository
+
+import (
+	"context"
+
+	gitalyerrors "gitlab.com/gitlab-org/gitaly/v15/internal/errors"
+	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+)
+
+func (s *server) OptimizeRepository(ctx context.Context, in *gitalypb.OptimizeRepositoryRequest) (*gitalypb.OptimizeRepositoryResponse, error) {
+	if err := s.validateOptimizeRepositoryRequest(in); err != nil {
+		return nil, err
+	}
+
+	repo := s.localrepo(in.GetRepository())
+
+	if err := s.housekeepingManager.OptimizeRepository(ctx, repo); err != nil {
+		return nil, structerr.NewInternal("%w", err)
+	}
+
+	return &gitalypb.OptimizeRepositoryResponse{}, nil
+}
+
+func (s *server) validateOptimizeRepositoryRequest(in *gitalypb.OptimizeRepositoryRequest) error {
+	if in.GetRepository() == nil {
+		return structerr.NewInvalidArgument("%w", gitalyerrors.ErrEmptyRepository)
+	}
+
+	_, err := s.locator.GetRepoPath(in.GetRepository())
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

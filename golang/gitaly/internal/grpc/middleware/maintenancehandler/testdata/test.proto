@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package maintenancehandler.testdata;
+
+option go_package = "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/maintenancehandler/testdata";
+
+import "shared.proto";
+import "lint.proto";
+import "google/protobuf/empty.proto";
+
+service Test {
+  rpc Unary(RepoRequest) returns (google.protobuf.Empty) {
+    option (gitaly.op_type) = {
+      op: MUTATOR
+    };
+  }
+  rpc StreamInput(stream RepoRequest) returns (google.protobuf.Empty) {
+    option (gitaly.op_type) = {
+      op: MUTATOR
+    };
+  }
+  rpc StreamOutput(RepoRequest) returns (stream google.protobuf.Empty) {
+    option (gitaly.op_type) = {
+      op: MUTATOR
+    };
+  }
+  rpc Bidirectional(stream RepoRequest) returns (stream google.protobuf.Empty) {
+    option (gitaly.op_type) = {
+      op: MUTATOR
+    };
+  }
+}
+
+message RepoRequest {
+	gitaly.Repository repo = 1 [(gitaly.target_repository)=true];
+}
