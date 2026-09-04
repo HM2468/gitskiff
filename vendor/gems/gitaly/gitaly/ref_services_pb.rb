@@ -37,6 +37,8 @@ module Gitaly
       # The response is streamed back to the client to divide the list of tags into chunks.
       rpc :FindAllTags, ::Gitaly::FindAllTagsRequest, stream(::Gitaly::FindAllTagsResponse)
       # FindTag looks up a tag by its name and returns it to the caller if it exists. This RPC supports
+      # both lightweight and annotated tags. Note: this RPC returns an `Internal` error if the tag was
+      # not found.
       rpc :FindTag, ::Gitaly::FindTagRequest, ::Gitaly::FindTagResponse
       # FindAllRemoteBranches finds all the remote branches under `refs/remotes/` for the specified repository.
       # The response is streamed back to the client to divide the list of branches into chunks.
