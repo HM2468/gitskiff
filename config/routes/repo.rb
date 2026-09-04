@@ -5,13 +5,16 @@ get  'repos/check_path', to: 'repos#check_path',  as: :repos_check
 post 'repos',            to: 'repos#create',       as: :repos
 
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
-  scope ':repo_path', constraints: Gitskiff::RepoRouteConstraint.new do
+  # repo_path's default segment regex excludes '.', which would reject git
+  # clients that address the repo with a `.git` suffix (e.g. `foo.git/info/refs`).
+  # Gitskiff::RepoRouteConstraint#matches? strips the suffix before querying.
+  scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoRouteConstraint.new do
     get '/', to: 'trees#show', as: :repo
 
     # Git smart HTTP
-    get  'info/refs',        to: 'repositories#info_refs',       format: false
-    post 'git-upload-pack',  to: 'repositories#git_upload_pack'
-    post 'git-receive-pack', to: 'repositories#git_receive_pack'
+    get  'info/refs',        to: 'git_http#info_refs',       format: false
+    post 'git-upload-pack',  to: 'git_http#git_upload_pack'
+    post 'git-receive-pack', to: 'git_http#git_receive_pack'
 
     scope 'settings' do
       get    '/',             to: 'repo_settings#show',                    as: :repo_settings

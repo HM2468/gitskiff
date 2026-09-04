@@ -9,7 +9,7 @@ module Gitskiff
       ns_id = request.env['gitskiff.namespace_id']
       return false unless ns_id
 
-      repo_path = request.path.split('/')[2].to_s
+      repo_path = request.path.split('/')[2].to_s.delete_suffix('.git')
       return false if repo_path.blank?
       return false unless Gitskiff::Regex.repo_path_regex.match?(repo_path)
 

@@ -26,6 +26,26 @@ module GitApi
     # raw File is locked
     STATUS_BLOCK_RAW = 41
 
+    HTTP_STATUS_BY_RESULT = {
+      STATUS_SUCCESS        => :ok,
+      STATUS_UNAUTHORIZED   => :unauthorized,
+      STATUS_NOT_FOUND      => :not_found,
+      STATUS_INTERNAL_ERROR => :internal_server_error,
+      STATUS_ROUTE_ERROR    => :not_found,
+      STATUS_ACCESS_DENIED  => :forbidden,
+      STATUS_BAD_REQUEST    => :bad_request,
+      STATUS_REPO_INVISIBLE => :unavailable_for_legal_reasons,
+      STATUS_REDIRECT       => :moved_permanently,
+      STATUS_BLOCK_RAW      => :unavailable_for_legal_reasons
+    }.freeze
+
+    # Maps a GitApi::*Service result code to a Rails status symbol. Unknown
+    # codes (custom error paths some services use, e.g. team policy blocks)
+    # default to :forbidden, matching the old Grape code's fallback.
+    def self.http_status_for(result_code)
+      HTTP_STATUS_BY_RESULT.fetch(result_code, :forbidden)
+    end
+
     MSG_EMPTY_REF_OR_PATH = 'File path or ref empty'
     MSG_MISSING_REDIRECT_URL = 'Missing redirect url'
     MSG_RAW_ONLY_REPO = 'Only allow Repo to download raw'
@@ -96,6 +116,15 @@ module GitApi
 
     def anonymous?
       !ssh? && @username.blank? && @passwd.blank?
+    end
+
+    # git-over-HTTP Basic Auth accepts either the user's personal access
+    # token or their real account password in the password field.
+    def passwd_auth?(user, password)
+      return false if password.blank?
+      return true if ActiveSupport::SecurityUtils.secure_compare(user.authentication_token.to_s, password.to_s) && user.authentication_token.present?
+
+      user.valid_password?(password)
     end
 
     def from_browser?

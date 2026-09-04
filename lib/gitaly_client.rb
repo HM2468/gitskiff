@@ -91,12 +91,29 @@ module GitalyClient
     end
 
     def self.stub_class(name)
-      if name == :health_check
-        Grpc::Health::V1::Health::Stub
-      else
-        Gitaly.const_get(name.to_s.camelcase.to_sym, false).const_get(:Stub, false)
+      return Grpc::Health::V1::Health::Stub if name == :health_check
+
+      service_modules.fetch(name.to_s) do
+        raise "no Gitaly service module found for #{name.inspect}"
+      end.const_get(:Stub, false)
+    end
+
+    # Maps the snake_case service key (as used in GitalyClient.call) to its
+    # Gitaly:: module. Built from Gitaly's own constants (via #underscore)
+    # instead of guessing the reverse of #camelcase, since a couple of
+    # service names carry all-caps abbreviations (SmartHTTPService,
+    # SSHService) that #camelcase can't round-trip: 'smart_http_service'.camelcase
+    # => 'SmartHttpService', which doesn't exist — the real constant is
+    # 'SmartHTTPService'.
+    def self.service_modules
+      @service_modules ||= Gitaly.constants.each_with_object({}) do |const_name, memo|
+        mod = Gitaly.const_get(const_name, false)
+        next unless mod.is_a?(Module) && mod.const_defined?(:Stub, false)
+
+        memo[const_name.to_s.underscore] = mod
       end
     end
+    private_class_method :service_modules
 
     def self.stub_address(storage)
       address(storage).sub(%r{^tcp://|^tls://}, '')

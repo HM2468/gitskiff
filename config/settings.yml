@@ -40,6 +40,11 @@ development: &development
     # External issue tracker integrations (e.g. jira: {repo_url: ..., new_ticket_url: ...})
     tickets_tracker: {}
 
+    # Multi-replica read/write routing (rime). Not deployed — GitApi::AccessService
+    # falls back to repo.storages when disabled.
+    rime:
+      enabled: false
+
   mailer:
     from: <%= ENV.fetch('MAILER_FROM', 'gitskiff <no-reply@gitskiff.com>') %>
     smtp:
