@@ -20,6 +20,7 @@
 
   post 'uploads/stage'           => 'uploads#stage',        as: :stage_upload
   post 'markdown_assets'         => 'markdown_assets#create', as: :markdown_assets
+  post 'attachments'             => 'attachments#create',   as: :attachments
 
   resources :keys, only: [ :create, :show, :destroy ]
   patch '/locale', to: 'locales#update', as: :update_locale
