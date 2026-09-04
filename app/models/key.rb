@@ -31,7 +31,6 @@
 
 class Key < ActiveRecord::Base
   belongs_to :user
-  has_one :statistics_key, dependent: :destroy
 
   before_validation :strip_white_space, :generate_fingerprint
 
@@ -43,7 +42,6 @@ class Key < ActiveRecord::Base
   delegate :name, :email, to: :user, prefix: true
 
   before_save :split_key_column
-  after_create :generate_statistic_key
   after_commit :on_key_commit
 
   def self.search(q)
@@ -52,6 +50,10 @@ class Key < ActiveRecord::Base
     else
       where('keys.title like :title', title: "%#{q}%")
     end
+  end
+
+  def self.find_by_key_content_and_key_type(key_content, key_type)
+    find_by(key_content:, key_type:)
   end
 
   def strip_white_space
@@ -79,15 +81,10 @@ class Key < ActiveRecord::Base
   end
 
   def update_visit(now = Time.now)
-    time = Time.at(now.to_i)
-    StatisticsKey.where(key_id: id).update_all(last_visited_at: time)
+    update_column(:last_visited_at, Time.at(now.to_i))
   end
 
   private
-
-  def generate_statistic_key
-    create_statistics_key(last_visited_at: self.last_visited_at)
-  end
 
   def on_key_commit
     if transaction_include_any_action?([ :create ]) && self.type.blank?

@@ -9,7 +9,8 @@ module V2; module Helpers; end; end
 Gitskiff::Application.routes.draw do
   default_url_options host: Settings.gitskiff.host, protocol: Settings.gitskiff.protocol
 
-  draw :api
+  draw :api_v2
+  draw :api_internal
   draw :auth
 
   authenticated :user do

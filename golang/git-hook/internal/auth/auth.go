@@ -99,7 +99,7 @@ func NewPreReceiveRequest(hc *hookcontext.HookContext, ac *AuthContext) *PreRece
 }
 
 func (prr *PreReceiveRequest) Auth() (*PreReceiveResult, error) {
-	urlPath := "/api/v3/internal/authorize/hook"
+	urlPath := "/api/internal/authorize/hook"
 	result := &PreReceiveResult{}
 	if err := prr.ac.SendAuth("POST", urlPath, prr, result); err != nil {
 		return nil, err
@@ -145,7 +145,7 @@ func NewUpdateRequest(hc *hookcontext.HookContext, ac *AuthContext) *UpdateReque
 }
 
 func (ur *UpdateRequest) Auth() (*UpdateResult, error) {
-	urlPath := "/api/v3/internal/authorize/hkupdate"
+	urlPath := "/api/internal/authorize/hkupdate"
 
 	result := &UpdateResult{}
 	if err := ur.ac.SendAuth("POST", urlPath, ur, result); err != nil {

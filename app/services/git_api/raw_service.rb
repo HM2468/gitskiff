@@ -5,7 +5,7 @@ module GitApi
     def initialize(*args)
       super
       @referer = @params[:referer] || nil
-      @ref_with_path = URI.decode(@params[:ref_with_path])
+      @ref_with_path = CGI.unescape(@params[:ref_with_path])
 
       @repo = subject
       @ref, @file_path = extract_ref(@ref_with_path)
