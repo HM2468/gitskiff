@@ -78,10 +78,12 @@ export GOPROXY                   ?= https://goproxy.cn
 export PATH                      := ${BUILD_DIR}/bin:${PATH}
 export PKG_CONFIG_PATH           := ${LIBGIT2_INSTALL_DIR}/lib/pkgconfig
 
-all: install
+## Build all hook binaries into _build/bin/ only. Use `make install PREFIX=...`
+## for deployment layouts (<prefix>/bin + <prefix>/config).
+all: build
 
 debug: GO_BUILD_TAGS_EX = $(GIT2GO_BUILD_TAGS)$(GO_DEBUG_TAGS)
-debug: install
+debug: build
 
 .PHONY: clean
 ## Clean up build artifacts.
