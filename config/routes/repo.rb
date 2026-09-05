@@ -11,11 +11,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoRouteConstraint.new do
     get '/', to: 'trees#show', as: :repo
 
-    # Git smart HTTP
-    get  'info/refs',        to: 'git_http#info_refs',       format: false
-    post 'git-upload-pack',  to: 'git_http#git_upload_pack'
-    post 'git-receive-pack', to: 'git_http#git_receive_pack'
-
     scope 'settings' do
       get    '/',             to: 'repo_settings#show',                    as: :repo_settings
       get    'basic',         to: 'repo_settings#basic',                   as: :repo_settings_basic
