@@ -18,11 +18,11 @@ func NewExecutor(hc *hookcontext.HookContext) *Executor {
 	return &Executor{hc: hc}
 }
 
-// When IncomingDir does not exist
+// When no quarantine object directory is set
 //
 //	It means that there is no new object and no need to collect
 func (e *Executor) SkipCollect() bool {
-	return len(e.hc.IncomingDir) == 0
+	return len(e.hc.IncomingObjectDir) == 0
 }
 
 func (e *Executor) Exec() error {
@@ -43,7 +43,7 @@ func (e *Executor) Exec() error {
 	debug.Fprintf(os.Stderr, "[EXEC] single file limit (push config): %.1fMB\n", result.UserSetFileSizeLimit)
 
 	collector := NewRepoCollector(
-		e.hc.IncomingDir,
+		e.hc.IncomingObjectDir,
 		e.hc.Cwd,
 		int64(result.SingleFileLimit)*MB,
 		int64(result.UserSetFileSizeLimit)*MB,

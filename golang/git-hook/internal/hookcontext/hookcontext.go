@@ -39,7 +39,9 @@ type HookContext struct {
 	AppSession        string
 	PathWithNamespace string
 	HookExtend        bool
-	IncomingDir       string
+	// IncomingObjectDir is the absolute path of the quarantine objects
+	// directory holding the newly pushed objects.
+	IncomingObjectDir string
 	StorageName       string
 
 	// from GLID
@@ -97,7 +99,9 @@ func (hc *HookContext) formatFromEnv() error {
 	ENV_GL_PWN := "GL_PWN"
 	ENV_ENABLE_PUSH_CHECKS := "ENABLE_PUSH_CHECKS"
 	ENV_APP_SESSION := "APP_SESSION"
-	ENV_INCOMING_DIR := "GIT_QUARANTINE_PATH"
+	ENV_QUARANTINE_PATH := "GIT_QUARANTINE_PATH"
+	ENV_OBJECT_DIRECTORY := "GIT_OBJECT_DIRECTORY"
+	ENV_APP_STORAGE_NAME := "APP_STORAGE_NAME"
 	ENV_GIT_STORAGE_NAME := "GIT_STORAGE_NAME"
 
 	GL_ID_USER_PREFIX := "user-"
@@ -137,9 +141,24 @@ func (hc *HookContext) formatFromEnv() error {
 		return errors.New("environment variable GL_PWN is not set")
 	}
 
-	hc.IncomingDir = filepath.Base(os.Getenv(ENV_INCOMING_DIR))
+	// Quarantine detection, two layouts:
+	// - Gitaly: GIT_OBJECT_DIRECTORY holds the absolute path of the quarantine
+	//   "objects" directory (storage-level temp dir outside the repository).
+	// - Legacy git-native quarantine: GIT_QUARANTINE_PATH points at
+	//   <repo>/objects/<dir>, i.e. directly below the repository's objects dir.
+	if objectDir := os.Getenv(ENV_OBJECT_DIRECTORY); len(objectDir) != 0 {
+		hc.IncomingObjectDir = objectDir
+	} else if quarantine := os.Getenv(ENV_QUARANTINE_PATH); len(quarantine) != 0 {
+		hc.IncomingObjectDir = filepath.Join(hc.Cwd, "objects", filepath.Base(quarantine))
+	}
+
 	hc.AppSession = os.Getenv(ENV_APP_SESSION)
-	hc.StorageName = os.Getenv(ENV_GIT_STORAGE_NAME)
+	// APP_STORAGE_NAME is injected by gitaly; GIT_STORAGE_NAME is the legacy name.
+	if storageName := os.Getenv(ENV_APP_STORAGE_NAME); len(storageName) != 0 {
+		hc.StorageName = storageName
+	} else {
+		hc.StorageName = os.Getenv(ENV_GIT_STORAGE_NAME)
+	}
 
 	if extend, ok := os.LookupEnv(ENV_ENABLE_PUSH_CHECKS); ok {
 		hc.HookExtend = extend == "1" || extend == "true" || extend == "Yes"

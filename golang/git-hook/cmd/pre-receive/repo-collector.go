@@ -21,9 +21,12 @@ var (
 )
 
 type RepoCollector struct {
-	IncomingDirName string
-	Cwd             string
-	HashSize        uint64
+	// IncomingObjectDir is the absolute path of the quarantine objects
+	// directory: <quarantine>/objects when driven by gitaly (GIT_OBJECT_DIRECTORY),
+	// or <repo>/objects/<incoming> for the legacy git-native quarantine.
+	IncomingObjectDir string
+	Cwd               string
+	HashSize          uint64
 
 	// limit about file size
 	SingleFileLimit      int64
@@ -73,9 +76,9 @@ func getHashSize(gitDir string) uint64 {
 	return size
 }
 
-func NewRepoCollector(incomingDirName, cwd string, flimit, uflimit int64) *RepoCollector {
+func NewRepoCollector(incomingObjectDir, cwd string, flimit, uflimit int64) *RepoCollector {
 	return &RepoCollector{
-		IncomingDirName:        incomingDirName,
+		IncomingObjectDir:      incomingObjectDir,
 		Cwd:                    cwd,
 		SingleFileLimit:        flimit,
 		UserSetFileSizeLimit:   uflimit,
@@ -121,10 +124,9 @@ func (rc *RepoCollector) FilterPackedObject() error {
 //	for Loose Object: filter size
 //	for packed Object: filter by index later
 func (rc *RepoCollector) FilterLooseObject() error {
-	objDir := filepath.Join(rc.Cwd, "objects")
-	incomingDir := filepath.Join(objDir, rc.IncomingDirName)
-	tmpPackPrefix := filepath.Join(objDir, "pack", "tmp_pack_")
-	err := filepath.WalkDir(objDir, func(path string, d fs.DirEntry, err error) error {
+	root := rc.IncomingObjectDir
+	tmpPackPrefix := filepath.Join(root, "pack", "tmp_pack_")
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
 		}
@@ -139,10 +141,6 @@ func (rc *RepoCollector) FilterLooseObject() error {
 
 		size := fastFileSize(path)
 
-		if !strings.HasPrefix(path, incomingDir) {
-			return nil
-		}
-
 		if strings.HasSuffix(path, ".idx") {
 			return nil
 		}
@@ -152,7 +150,7 @@ func (rc *RepoCollector) FilterLooseObject() error {
 			return nil
 		}
 
-		oid := strings.TrimPrefix(filepath.Dir(path), incomingDir+"/") + d.Name()
+		oid := strings.TrimPrefix(filepath.Dir(path), root+"/") + d.Name()
 
 		// check file limit from push config
 		if rc.UserSetFileSizeLimit > 0 && size > rc.UserSetFileSizeLimit {
