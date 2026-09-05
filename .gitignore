@@ -72,7 +72,6 @@ ENABLE_GITALY
 /golang/gitaly/gitaly-lfs-smudge
 /golang/gitaly/gitaly-ssh
 /golang/gitaly/gitaly-wrapper
-/golang/gitaly/praefect
 /golang/gitaly/_build/
 /golang/gitaly/*.deb
 /golang/gitaly/.ruby-bundle
