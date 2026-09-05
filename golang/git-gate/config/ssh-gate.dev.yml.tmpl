@@ -1,0 +1,40 @@
+# Development config for ssh-gate, rendered by Procfile.dev via envsubst
+# (same pattern as http-gate.dev.yml.tmpl). Variables come from .env.
+# Paths are relative to the repo root — run from there.
+
+app:
+  logo: "Gitskiff"
+  address: "127.0.0.1:3002"
+  user: "git"
+  auth_server: "http://localhost:3000"
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  status_token: "dev-status-token"
+  check_ip_enabled: false
+  deadline: 3600
+  idle_timeout: 120
+
+host_keys:
+  - "golang/git-gate/config/ssh_host_ed25519_key"
+
+grpc:
+  port: 9999
+  token: ""
+  # Unit: second
+  timeout: 900
+  repo_prefix: "${GITSKIFF_REPOS_PATH}/"
+  praefect:
+    enabled: false
+    host:
+      - "127.0.0.1"
+
+# Unused with --stdlog (foreground stdout logging); must be in an
+# existing dir (appctl does not create it).
+log:
+  access: "/tmp/gitskiff-ssh-gate-access.log"
+  error: "/tmp/gitskiff-ssh-gate-error.log"
+  pid: "/tmp/gitskiff-ssh-gate.pid"
+  format: "text"
+
+lfs:
+  auth_server: "http://localhost:3000"
+  base_url: ""

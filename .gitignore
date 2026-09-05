@@ -109,3 +109,4 @@ ENABLE_GITALY
 /golang/git-gate/**/*.exe
 /golang/git-gate/**/*.prof
 /golang/git-gate/**/*.out
+/golang/git-gate/config/ssh_host_ed25519_key
