@@ -97,6 +97,9 @@ ifeq ($(origin PROTOC_BUILD_OPTIONS),undefined)
     PROTOC_BUILD_OPTIONS += -DBUILD_SHARED_LIBS=NO
     PROTOC_BUILD_OPTIONS += -DBUILD_TESTS=OFF
     PROTOC_BUILD_OPTIONS += -DCMAKE_INSTALL_PREFIX=${PROTOC_INSTALL_DIR}
+    # protobuf v3.19.6 declares cmake_minimum_required(<3.5), which CMake >= 4
+    # rejects unless this policy floor is set
+    PROTOC_BUILD_OPTIONS += -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 endif
 
 # Git target
@@ -519,7 +522,7 @@ ${PROTOC}: ${DEPENDENCY_DIR}/protoc.version | ${TOOLS_DIR}
 	@echo "==> Building protoc ..."
 	${Q}rm -rf "${PROTOC_BUILD_DIR}"
 	${Q}cmake "${PROTOC_SOURCE_DIR}"/cmake -B "${PROTOC_BUILD_DIR}" ${PROTOC_BUILD_OPTIONS}
-	${Q}cmake --build "${PROTOC_BUILD_DIR}" --target install -- -j $(shell nproc)
+	${Q}cmake --build "${PROTOC_BUILD_DIR}" --target install -- -j $(shell nproc 2>/dev/null || sysctl -n hw.ncpu)
 	${Q}cp "${PROTOC_INSTALL_DIR}"/bin/protoc ${PROTOC}
 	@echo "    protoc ${PROTOC_VERSION} built"
 
