@@ -16,6 +16,11 @@ Gitskiff::Application.configure do
   # Use Redis cache store in development
   config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_URL", "redis://localhost:6379"), expires_in: 15.days }
   config.memory_store = ActiveSupport::Cache::MemoryStore.new
+
+  # Dedicated Redis handle for git gc locks / rime state (see RepoGitGc,
+  # GitApi::AccessService#rime_info). Required — push authorization
+  # (RepoGitGc#git_gc_locked?) fails without it. Mirrors production.rb.example.
+  config.redis_cratos = Redis.new(url: ENV.fetch("REDIS_URL", "redis://localhost:6379"))
   # Don't care if the mailer can't send.
   config.action_mailer.raise_delivery_errors = false
 
