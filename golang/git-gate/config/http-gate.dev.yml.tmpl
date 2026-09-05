@@ -1,0 +1,44 @@
+# Development config for http-gate, rendered by Procfile.dev via envsubst
+# (same pattern as golang/gitaly/gitaly.toml.tmpl). Variables come from .env.
+
+app:
+  address: "127.0.0.1:3001"
+  idle_timeout: 120
+  read_timeout: 480
+  write_timeout: 480
+  auth_server: "http://localhost:3000"
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  basic_realm: 'Basic realm="gitskiff"'
+
+# Redis auth-result cache disabled in development
+auth_cache:
+  mode: ""
+
+grpc:
+  port: 9999
+  token: ""
+  # Unit: second
+  timeout: 900
+  repo_prefix: "${GITSKIFF_REPOS_PATH}/"
+  praefect:
+    enabled: false
+    host:
+      - "127.0.0.1"
+
+# Unused with --stdlog (Procfile runs foreground with stdout logging).
+# NOTE: no ${APPDIR} here — envsubst would blank it before the binary
+# could expand it itself; pid path must be in an existing dir (appctl
+# does not create it).
+log:
+  access: "/tmp/gitskiff-http-gate-access.log"
+  error: "/tmp/gitskiff-http-gate-error.log"
+  pid: "/tmp/gitskiff-http-gate.pid"
+  format: "text"
+
+lfs:
+  host: ""
+  token: ""
+
+raw:
+  scheme: ""
+  host: ""

@@ -2,4 +2,5 @@ web:    bundle exec rails s -p 3000
 css:    bin/rails tailwindcss:watch
 worker: bundle exec sidekiq
 gitaly: envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml && golang/gitaly/_build/bin/gitaly golang/gitaly/gitaly.toml
+http-gate: envsubst < golang/git-gate/config/http-gate.dev.yml.tmpl > golang/git-gate/config/http-gate.yml && golang/git-gate/_build/bin/http-gate -c golang/git-gate/config/http-gate.yml --stdlog
 minio:  docker run --rm --name minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_DATA_PATH}:/data -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data --console-address ":9001"
