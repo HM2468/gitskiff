@@ -2,7 +2,8 @@ GIT_HOOK_VERSION := 1.1.23
 
 SHELL = /usr/bin/env bash -eo pipefail
 
-BUILD_TIME       := $(shell date --rfc-3339=seconds)
+# Portable RFC-3339 UTC timestamp (BSD date has no --rfc-3339).
+BUILD_TIME       := $(shell date -u '+%Y-%m-%dT%H:%M:%SZ')
 BUILD_COMMIT     := $(shell git rev-parse HEAD)
 ROOT_DIR         := $(shell pwd)
 SOURCE_DIR       := $(abspath $(dir $(lastword ${MAKEFILE_LIST})))
@@ -42,6 +43,13 @@ GIT2GO_BUILD_TAGS := static,system_libgit2
 GO_BUILD_TAGS_EX  := $(GIT2GO_BUILD_TAGS)
 GO_DEBUG_TAGS     := ,DEBUG
 
+# Commands are quiet by default; run `make V=1` to print every command line.
+ifeq ($(origin Q),undefined)
+    ifneq ($(V),1)
+        Q := @
+    endif
+endif
+
 GIT_QUIET          :=
 ifeq (${Q},@)
     GIT_QUIET = --quiet
@@ -62,7 +70,15 @@ ifeq ($(origin LIBGIT2_BUILD_OPTIONS),undefined)
     LIBGIT2_BUILD_OPTIONS += -DUSE_HTTPS=OFF
     LIBGIT2_BUILD_OPTIONS += -DUSE_ICONV=OFF
     LIBGIT2_BUILD_OPTIONS += -DUSE_NTLMCLIENT=OFF
-    LIBGIT2_BUILD_OPTIONS += -DUSE_BUNDLED_ZLIB=ON
+    # The bundled zlib shipped with libgit2 does not compile with recent
+    # clang / macOS SDKs (its zutil.h defines an fdopen macro that collides
+    # with the SDK's stdio.h declaration), so use the system zlib on macOS.
+    # Linux production builds keep the bundled zlib for a fully static link.
+    ifeq ($(shell uname),Darwin)
+        LIBGIT2_BUILD_OPTIONS += -DUSE_BUNDLED_ZLIB=OFF
+    else
+        LIBGIT2_BUILD_OPTIONS += -DUSE_BUNDLED_ZLIB=ON
+    endif
     LIBGIT2_BUILD_OPTIONS += -DUSE_HTTP_PARSER=builtin
     LIBGIT2_BUILD_OPTIONS += -DREGEX_BACKEND=builtin
 endif
@@ -80,7 +96,12 @@ export PKG_CONFIG_PATH           := ${LIBGIT2_INSTALL_DIR}/lib/pkgconfig
 
 ## Build all hook binaries into _build/bin/ only. Use `make install PREFIX=...`
 ## for deployment layouts (<prefix>/bin + <prefix>/config).
-all: build
+all: banner build
+
+.PHONY: banner
+banner:
+	@echo "==> pushguard ${GIT_HOOK_VERSION} (hooks: ${HOOK_EXECUTABLES})"
+	@echo "==> platform: $(shell uname) (${RAW_GO_VERSION})"
 
 debug: GO_BUILD_TAGS_EX = $(GIT2GO_BUILD_TAGS)$(GO_DEBUG_TAGS)
 debug: build
@@ -88,14 +109,16 @@ debug: build
 .PHONY: clean
 ## Clean up build artifacts.
 clean:
-	rm -rf ${BUILD_DIR}
+	@echo "==> Removing ${BUILD_DIR}"
+	${Q}rm -rf ${BUILD_DIR}
 
 .PHONY: install
 install: build
+	@echo "==> Installing hooks to ${DESTDIR}${PREFIX}"
 	${Q}mkdir -p ${DESTDIR}${PREFIX}/bin
 	${Q}mkdir -p ${DESTDIR}${PREFIX}/config
 	${Q}mkdir -p ${DESTDIR}${PREFIX}/logs
-	install $(addprefix ${BUILD_DIR}/bin/,${HOOK_EXECUTABLES}) ${DESTDIR}${PREFIX}/bin
+	${Q}install $(addprefix ${BUILD_DIR}/bin/,${HOOK_EXECUTABLES}) ${DESTDIR}${PREFIX}/bin
 ifneq (${PREFIX},${SOURCE_DIR})
 	cp ${SOURCE_DIR}/config/post-receive.yml.example ${DESTDIR}${PREFIX}/config
 	cp ${SOURCE_DIR}/config/pre-receive.yml.example  ${DESTDIR}${PREFIX}/config
@@ -111,18 +134,28 @@ update:       libgit2
 post-receive: GO_BUILD_TAGS = ${GO_BUILD_TAGS_EX}
 post-receive: libgit2
 
-.PHONY: ${HOOK_EXECUTABLES}
-${HOOK_EXECUTABLES}:
-	${Q}go install -ldflags "${GO_LDFLAGS}" -tags "${GO_BUILD_TAGS}" $(addprefix ${HOOK_PACKAGE}/cmd/, $@)
-	@ # To compute a unique and deterministic value for GNU build-id, we build the Go binary a second time.
-	@ # From the first build, we extract its unique and deterministic Go build-id, and use that to derive
-	@ # comparably unique and deterministic GNU build-id to inject into the final binary.
-	@ # If we cannot extract a Go build-id, we punt and fallback to using a random 32-byte hex string.
-	@ # This fallback is unique but non-deterministic, making it sufficient to avoid generating the
-	@ # GNU build-id from the empty string and causing guaranteed collisions.
-	${Q}GO_BUILD_ID=$$( go tool buildid $(addprefix ${BUILD_DIR}/bin/, $@) || openssl rand -hex 32 ) && \
+# To compute a unique and deterministic value for GNU build-id, we build the Go binary a second time.
+# From the first build, we extract its unique and deterministic Go build-id, and use that to derive
+# comparably unique and deterministic GNU build-id to inject into the final binary.
+# If we cannot extract a Go build-id, we punt and fallback to using a random 32-byte hex string.
+# This fallback is unique but non-deterministic, making it sufficient to avoid generating the
+# GNU build-id from the empty string and causing guaranteed collisions.
+#
+# Apple's linker rejects GNU build-id injection (-B is limited to 16 hex digits), so the
+# second pass is skipped on macOS.
+ifeq ($(shell uname),Darwin)
+    HOOK_BUILD_ID_RECIPE = true
+else
+    HOOK_BUILD_ID_RECIPE = GO_BUILD_ID=$$( go tool buildid $(addprefix ${BUILD_DIR}/bin/, $@) || openssl rand -hex 32 ) && \
 	GNU_BUILD_ID=$$( echo $$GO_BUILD_ID | sha1sum | cut -d' ' -f1 ) && \
 	go install -ldflags "${GO_LDFLAGS} -B 0x$$GNU_BUILD_ID" -tags "${GO_BUILD_TAGS}" $(addprefix ${HOOK_PACKAGE}/cmd/, $@)
+endif
+
+.PHONY: ${HOOK_EXECUTABLES}
+${HOOK_EXECUTABLES}:
+	@echo "==> Building hook: $@ -> _build/bin/"
+	${Q}go install -ldflags "${GO_LDFLAGS}" -tags "${GO_BUILD_TAGS}" $(addprefix ${HOOK_PACKAGE}/cmd/, $@)
+	${Q}${HOOK_BUILD_ID_RECIPE}
 
 .PHONY: libgit2
 ## Build libgit2.
@@ -145,14 +178,18 @@ ${DEPENDENCY_DIR}/libgit2.version: dependency-version | ${DEPENDENCY_DIR}
 	${Q}[ x"$$(cat "$@" 2>/dev/null)" = x"${LIBGIT2_VERSION} ${LIBGIT2_BUILD_OPTIONS}" ] || >$@ echo -n "${LIBGIT2_VERSION} ${LIBGIT2_BUILD_OPTIONS}"
 
 ${LIBGIT2_INSTALL_DIR}/lib/libgit2.a: ${DEPENDENCY_DIR}/libgit2.version
+	@echo "==> Fetching libgit2 ${LIBGIT2_VERSION} from ${LIBGIT2_REPO_URL}"
 	${Q}${GIT} -c init.defaultBranch=master init ${GIT_QUIET} ${LIBGIT2_SOURCE_DIR}
 	${Q}${GIT} -C "${LIBGIT2_SOURCE_DIR}" config remote.origin.url ${LIBGIT2_REPO_URL}
 	${Q}${GIT} -C "${LIBGIT2_SOURCE_DIR}" config remote.origin.tagOpt --no-tags
 	${Q}${GIT} -C "${LIBGIT2_SOURCE_DIR}" fetch --depth 1 ${GIT_QUIET} origin ${LIBGIT2_VERSION}
 	${Q}${GIT} -C "${LIBGIT2_SOURCE_DIR}" checkout ${GIT_QUIET} --detach FETCH_HEAD
+	@echo "==> Configuring libgit2 (cmake)"
 	${Q}rm -rf ${LIBGIT2_BUILD_DIR}
 	${Q}mkdir -p ${LIBGIT2_BUILD_DIR}
 	${Q}cd ${LIBGIT2_BUILD_DIR} && cmake ${LIBGIT2_SOURCE_DIR} ${LIBGIT2_BUILD_OPTIONS}
-	${Q}CMAKE_BUILD_PARALLEL_LEVEL=$(shell nproc) cmake --build ${LIBGIT2_BUILD_DIR} --target install
-	go install -a github.com/libgit2/git2go/${GIT2GO_VERSION}
+	@echo "==> Compiling and installing libgit2 (this can take a while)"
+	${Q}CMAKE_BUILD_PARALLEL_LEVEL=$(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4) cmake --build ${LIBGIT2_BUILD_DIR} --target install
+	@echo "==> Building git2go ${GIT2GO_VERSION} bindings"
+	${Q}go install -a github.com/libgit2/git2go/${GIT2GO_VERSION}
 

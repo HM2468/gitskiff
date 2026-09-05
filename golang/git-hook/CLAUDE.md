@@ -22,7 +22,7 @@ GOPROXY=https://goproxy.cn,direct go vet -tags "static,system_libgit2" ./...
 
 - 模块名为本地路径 `pushguard`(无域名),import 直接写 `pushguard/internal/...`
 - git2go(v33, cgo)必须带 `-tags "static,system_libgit2"` 编译;产物在 `_build/bin/`
-- macOS 本机构建 libgit2 v1.3.0 时内置 zlib 与新 clang 不兼容,需改用系统 zlib(`-DUSE_BUNDLED_ZLIB=OFF`);Linux 生产构建不受影响
+- macOS 兼容性已由 Makefile 自动处理:Darwin 下 libgit2 改用系统 zlib(内置 zlib 与新 clang/macOS SDK 不兼容)并跳过 GNU build-id 二次注入(Apple 链接器 `-B` 限 16 位);Linux 生产构建仍用内置 zlib 全静态链接
 
 ## 架构
 
