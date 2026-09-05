@@ -1,13 +1,13 @@
 package diff
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/catfile"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/localrepo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/service"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git/catfile"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 const msgSizeThreshold = 5 * 1024

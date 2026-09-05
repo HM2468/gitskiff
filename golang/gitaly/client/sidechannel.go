@@ -5,10 +5,10 @@ import (
 	"io"
 
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/backchannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/listenmux"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/sidechannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
+	"gitskiff.dev/gitaly/v15/internal/grpc/listenmux"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
+	"gitskiff.dev/gitaly/v15/internal/log"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 )

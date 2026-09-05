@@ -8,9 +8,9 @@ import (
 
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/logrus/ctxlogrus"
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore/glsql"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
 )
 
 // ErrNoPrimary is returned if the repository does not have a primary.

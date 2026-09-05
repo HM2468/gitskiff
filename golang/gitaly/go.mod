@@ -1,4 +1,4 @@
-module gitlab.com/gitlab-org/gitaly/v15
+module gitskiff.dev/gitaly/v15
 
 exclude (
 	// grpc-go version v1.34.0 and v1.35.0-dev have a bug that affects unix domain docket

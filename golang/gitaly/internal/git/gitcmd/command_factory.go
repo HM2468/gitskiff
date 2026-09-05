@@ -10,13 +10,13 @@ import (
 	"sync"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/cgroups"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/command"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/alternates"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/cgroups"
+	"gitskiff.dev/gitaly/v15/internal/command"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/alternates"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 var globalOptions = []GlobalOption{

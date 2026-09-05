@@ -11,17 +11,17 @@ import (
 	"path/filepath"
 
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/logrus/ctxlogrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/catfile"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/transaction"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/safe"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/tempdir"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/voting"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/catfile"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/safe"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/internal/tempdir"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 type createConfig struct {

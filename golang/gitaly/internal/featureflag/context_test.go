@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	gitaly_metadata "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/metadata"
+	gitaly_metadata "gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"google.golang.org/grpc/metadata"
 )
 

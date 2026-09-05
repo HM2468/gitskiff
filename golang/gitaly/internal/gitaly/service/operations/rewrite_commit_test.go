@@ -6,10 +6,10 @@ import (
 
 	"github.com/golang/protobuf/ptypes/timestamp"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gittest"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/localrepo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git/gittest"
+	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 func TestSuccessfulUserRewriteCommitRequest(t *testing.T) {

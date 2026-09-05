@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 func validateCommitIsAncestorRequest(ctx context.Context, locator storage.Locator, in *gitalypb.CommitIsAncestorRequest) error {

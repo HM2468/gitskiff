@@ -7,11 +7,11 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gittest"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/nodes"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper/testdb"
+	"gitskiff.dev/gitaly/v15/internal/git/gittest"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
+	"gitskiff.dev/gitaly/v15/internal/praefect/nodes"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/testhelper/testdb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/protoregistry"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/nodes/tracker"
+	"gitskiff.dev/gitaly/v15/internal/grpc/protoregistry"
+	"gitskiff.dev/gitaly/v15/internal/praefect/nodes/tracker"
 	"google.golang.org/grpc"
 )
 

@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/urfave/cli/v2"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 const (

@@ -9,7 +9,7 @@ import (
 	"io"
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 // section denotes the various conflict sections

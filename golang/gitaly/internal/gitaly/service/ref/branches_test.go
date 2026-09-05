@@ -4,10 +4,10 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/localrepo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc/codes"
 )
 

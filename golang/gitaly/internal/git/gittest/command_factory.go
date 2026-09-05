@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 // NewCommandFactory creates a new Git command factory.

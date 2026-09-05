@@ -12,7 +12,7 @@ import (
 	"math/big"
 	"os"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitio"
+	"gitskiff.dev/gitaly/v15/internal/git/gitio"
 )
 
 // IndexBitmap is the in-memory representation of a .bitmap file.

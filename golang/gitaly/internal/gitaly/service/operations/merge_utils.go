@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
 )
 
 func (s *Server) merge(

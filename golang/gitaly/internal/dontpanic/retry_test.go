@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/dontpanic"
+	"gitskiff.dev/gitaly/v15/internal/dontpanic"
 )
 
 func TestTry(t *testing.T) {

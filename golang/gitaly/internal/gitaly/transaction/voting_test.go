@@ -8,11 +8,11 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/backchannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/safe"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/txinfo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/voting"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
+	"gitskiff.dev/gitaly/v15/internal/safe"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 	"google.golang.org/grpc/peer"
 )
 

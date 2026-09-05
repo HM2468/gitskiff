@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	gitalyauth "gitlab.com/gitlab-org/gitaly/v15/auth"
+	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"google.golang.org/grpc"
 )
 

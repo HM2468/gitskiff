@@ -1,10 +1,10 @@
 package repository
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/housekeeping"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/gitaly/v15/streamio"
+	"gitskiff.dev/gitaly/v15/internal/git/housekeeping"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/streamio"
 )
 
 func (s *server) CreateBundle(req *gitalypb.CreateBundleRequest, stream gitalypb.RepositoryService_CreateBundleServer) error {

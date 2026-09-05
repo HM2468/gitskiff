@@ -7,8 +7,8 @@ import (
 	"context"
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/metadata"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy"
+	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
+	"gitskiff.dev/gitaly/v15/internal/grpc/proxy"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	grpc_metadata "google.golang.org/grpc/metadata"

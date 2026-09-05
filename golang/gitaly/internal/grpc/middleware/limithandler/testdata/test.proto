@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package test.limithandler;
 
-option go_package = "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/limithandler/testdata";
+option go_package = "gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler/testdata";
 
 service Test {
   rpc Unary(UnaryRequest) returns (UnaryResponse) {}

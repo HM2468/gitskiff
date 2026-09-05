@@ -8,8 +8,8 @@ import (
 
 	grpcmwtags "github.com/grpc-ecosystem/go-grpc-middleware/tags"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/metadata"
 )

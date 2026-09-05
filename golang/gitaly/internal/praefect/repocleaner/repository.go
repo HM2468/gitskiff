@@ -7,11 +7,11 @@ import (
 	"io"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/helper"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/praefect"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 // StateOwner performs check for the existence of the repositories.

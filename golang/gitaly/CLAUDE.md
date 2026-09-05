@@ -5,7 +5,7 @@
 **Gitaly** is a gRPC-based Git RPC server written in Go. It handles all Git operations for GitLab — every Git read and write routes through Gitaly instead of directly hitting disk. This fork is customized for the **GitSkiff** project.
 
 - **Version**: 15.202504.1
-- **Module path**: `gitlab.com/gitlab-org/gitaly/v15`
+- **Module path**: `gitskiff.dev/gitaly/v15`
 - **Install path**: `/opt/gitskiff/gitaly` (vs upstream `/opt/gitlab/gitaly`)
 - **Two main binaries**: `gitaly` (core server) and `praefect` (HA reverse proxy)
 

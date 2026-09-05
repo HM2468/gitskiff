@@ -9,7 +9,7 @@ import (
 	"hash"
 	"regexp"
 
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 var (

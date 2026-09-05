@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/metadata"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
+	"gitskiff.dev/gitaly/v15/internal/log"
 	"google.golang.org/grpc"
 	grpcMetadata "google.golang.org/grpc/metadata"
 )

@@ -5,7 +5,7 @@ import (
 
 	"gitgate/internal/auth"
 	"gitgate/internal/gate"
-	"gitgate/internal/gitaly/client"
+	"gitskiff.dev/gitaly/v15/client"
 	"gitgate/internal/logging"
 	"github.com/gliderlabs/ssh"
 )

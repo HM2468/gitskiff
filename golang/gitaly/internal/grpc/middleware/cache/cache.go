@@ -7,8 +7,8 @@ import (
 	"sync"
 
 	"github.com/sirupsen/logrus"
-	diskcache "gitlab.com/gitlab-org/gitaly/v15/internal/cache"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/protoregistry"
+	diskcache "gitskiff.dev/gitaly/v15/internal/cache"
+	"gitskiff.dev/gitaly/v15/internal/grpc/protoregistry"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/pktline"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/text"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git/pktline"
+	"gitskiff.dev/gitaly/v15/internal/helper/text"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 // nolint: revive,stylecheck // This is unintentionally missing documentation.

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/pktline"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/text"
+	"gitskiff.dev/gitaly/v15/internal/git/pktline"
+	"gitskiff.dev/gitaly/v15/internal/helper/text"
 )
 
 // Reference as used by the reference discovery protocol

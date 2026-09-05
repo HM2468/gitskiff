@@ -3,9 +3,9 @@ package operations
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/quarantine"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/quarantine"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 func (s *Server) updateReferenceWithHooks(

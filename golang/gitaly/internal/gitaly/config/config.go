@@ -16,14 +16,14 @@ import (
 
 	"github.com/pelletier/go-toml"
 	log "github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/errors/cfgerror"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/auth"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/cgroups"
-	internallog "gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/sentry"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/duration"
+	"gitskiff.dev/gitaly/v15/internal/errors/cfgerror"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/auth"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/cgroups"
+	internallog "gitskiff.dev/gitaly/v15/internal/gitaly/config/log"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/sentry"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
+	"gitskiff.dev/gitaly/v15/internal/helper/duration"
 )
 
 const (

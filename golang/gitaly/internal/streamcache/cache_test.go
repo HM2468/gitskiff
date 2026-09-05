@@ -15,9 +15,9 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/duration"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/helper/duration"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 func newCache(tb testing.TB, dir string) Cache {

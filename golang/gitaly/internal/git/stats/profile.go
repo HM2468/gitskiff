@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 )
 
 // HasBitmap returns whether or not the repository contains an object bitmap.

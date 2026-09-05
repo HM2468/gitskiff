@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode/permission"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode/permission"
 	"golang.org/x/sys/unix"
 )
 

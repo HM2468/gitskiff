@@ -5,7 +5,7 @@ package mode
 import (
 	"io/fs"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode/permission"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode/permission"
 )
 
 const (

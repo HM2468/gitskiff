@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 )
 
 type lockingDirectoryState int

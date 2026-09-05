@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore/glsql"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
 )
 
 type storages map[string][]string

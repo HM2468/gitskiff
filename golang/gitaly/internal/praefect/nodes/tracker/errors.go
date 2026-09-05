@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/config"
+	"gitskiff.dev/gitaly/v15/internal/praefect/config"
 )
 
 // ErrorTracker allows tracking how many read/write errors have occurred, and whether or not it has

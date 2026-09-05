@@ -3,11 +3,11 @@ package commit
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	gitlog "gitlab.com/gitlab-org/gitaly/v15/internal/git/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/chunk"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	gitlog "gitskiff.dev/gitaly/v15/internal/git/log"
+	"gitskiff.dev/gitaly/v15/internal/helper/chunk"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 func (s *server) sendCommits(

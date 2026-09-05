@@ -8,10 +8,10 @@ import (
 	"strings"
 	"sync"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/command"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/internal/command"
+	"gitskiff.dev/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 )
 
 // CheckAttrCmd can be used to get the gitattributes(5) for a set of files in a

@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 func TestValidationError_Error(t *testing.T) {

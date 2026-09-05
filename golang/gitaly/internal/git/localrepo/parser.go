@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 // ErrParse is returned when the parse of an entry was unsuccessful

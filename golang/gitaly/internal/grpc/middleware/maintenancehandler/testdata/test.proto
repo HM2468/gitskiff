@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package maintenancehandler.testdata;
 
-option go_package = "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/maintenancehandler/testdata";
+option go_package = "gitskiff.dev/gitaly/v15/internal/grpc/middleware/maintenancehandler/testdata";
 
 import "shared.proto";
 import "lint.proto";

@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/featureflag"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/featureflag"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"golang.org/x/sys/unix"
 )
 

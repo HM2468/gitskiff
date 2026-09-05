@@ -5,11 +5,11 @@ import (
 	"fmt"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore/advisorylock"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore/glsql"
+	"gitskiff.dev/gitaly/v15/internal/helper"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/praefect"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/advisorylock"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
 )
 
 const logBatchSize = 25

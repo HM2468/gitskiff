@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage/mode/permission"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode/permission"
 )
 
 func TestOwnerRead(t *testing.T) {

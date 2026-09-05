@@ -3,7 +3,7 @@ package repocleaner
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 // LogWarnAction is an implementation of the Action interface that allows to log a warning message

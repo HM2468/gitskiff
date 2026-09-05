@@ -3,8 +3,8 @@ package client
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/client"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/sidechannel"
+	"gitskiff.dev/gitaly/v15/internal/grpc/client"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
 	"google.golang.org/grpc"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 )

@@ -2,12 +2,12 @@ package praefect
 
 import (
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/protoregistry"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/datastore"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/nodes"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/praefect/transactions"
+	"gitskiff.dev/gitaly/v15/internal/grpc/protoregistry"
+	"gitskiff.dev/gitaly/v15/internal/grpc/proxy"
+	"gitskiff.dev/gitaly/v15/internal/praefect/config"
+	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
+	"gitskiff.dev/gitaly/v15/internal/praefect/nodes"
+	"gitskiff.dev/gitaly/v15/internal/praefect/transactions"
 )
 
 // Dependencies consolidates Praefect service dependencies for injection.

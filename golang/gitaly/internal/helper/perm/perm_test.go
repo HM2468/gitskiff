@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/perm"
+	"gitskiff.dev/gitaly/v15/internal/helper/perm"
 )
 
 func TestUmaskMask(t *testing.T) {

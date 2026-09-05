@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 // StdoutStderrResponse is an interface for RPC responses that need to stream stderr and stdout

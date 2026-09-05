@@ -49,13 +49,10 @@ gitgate/
     ├── logging/        # Structured access/error logging
     ├── cli/            # CLI flag parsing + terminal color helpers
     ├── appctl/         # Graceful server lifecycle + PID management
-    └── gitaly/         # gRPC client for Gitaly (GitLab storage backend) — vendored, do not edit
-        ├── gitalypb/   # Protobuf generated types
-        ├── client/     # Connection pool + upload/receive/archive wrappers
-        ├── stream/     # stdin/stdout bridging for SSH
-        ├── streamio/   # Stream reader/writer helpers
-        ├── auth/       # Gitaly token credentials
-        └── internal/backchannel/  # yamux multiplexer for gRPC (kept for praefect HA)
+    └── gitalyssh/      # SSH session proxying to Gitaly (UploadPack/ReceivePack/UploadArchive
+                        #   + stdin/stdout stream handler). Everything else (gitalypb, client
+                        #   pool/dial, streamio) is imported from the local gitaly module:
+                        ##  gitskiff.dev/gitaly/v15 (go.mod: replace => ../gitaly)
 ```
 
 ---
@@ -163,7 +160,7 @@ The gates proxy all git data to a **Gitaly** gRPC server (GitLab's git storage d
 | `CommitService` | `TreeEntry` (raw file), `FindCommit` (archive) |
 | `RepositoryService` | `GetArchive` |
 
-Connection is pooled (`internal/gitaly/client/pool.go`). Transport is `tcp://host:port`, optionally with a bearer token.
+Connection is pooled (`gitskiff.dev/gitaly/v15/client/pool.go`, via local `../gitaly` replace). Transport is `tcp://host:port`, optionally with a bearer token.
 
 ---
 

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 // GetSymbolicRef reads the symbolic reference.

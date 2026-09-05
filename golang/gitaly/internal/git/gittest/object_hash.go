@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 // DefaultObjectHash is the default object hash used for running tests.

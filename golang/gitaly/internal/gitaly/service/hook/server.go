@@ -1,12 +1,12 @@
 package hook
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	gitalyhook "gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/hook"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/service"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/streamcache"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	gitalyhook "gitskiff.dev/gitaly/v15/internal/gitaly/hook"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/service"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/streamcache"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 type server struct {

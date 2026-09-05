@@ -9,11 +9,11 @@ import (
 
 	"github.com/pelletier/go-toml"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/sentry"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/duration"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/log"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/sentry"
+	"gitskiff.dev/gitaly/v15/internal/helper/duration"
 )
 
 func TestConfigValidation(t *testing.T) {

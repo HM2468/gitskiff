@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 // PruneOldGitalyProcessDirectories removes leftover temporary directories that belonged to processes that

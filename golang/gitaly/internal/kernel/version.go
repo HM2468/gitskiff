@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"sync"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 )
 
 // Version models a kernel version.

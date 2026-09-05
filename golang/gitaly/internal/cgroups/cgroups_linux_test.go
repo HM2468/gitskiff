@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/cgroups"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config/cgroups"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 func TestNewManagerNoop(t *testing.T) {

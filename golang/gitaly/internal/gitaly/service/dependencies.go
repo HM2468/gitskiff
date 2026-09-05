@@ -1,22 +1,22 @@
 package service
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/backup"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/cache"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/catfile"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/housekeeping"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	gitalyhook "gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/hook"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/hook/updateref"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/transaction"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitlab"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/backchannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/client"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/limithandler"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/streamcache"
+	"gitskiff.dev/gitaly/v15/internal/backup"
+	"gitskiff.dev/gitaly/v15/internal/cache"
+	"gitskiff.dev/gitaly/v15/internal/git/catfile"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	"gitskiff.dev/gitaly/v15/internal/git/housekeeping"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	gitalyhook "gitskiff.dev/gitaly/v15/internal/gitaly/hook"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/hook/updateref"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/transaction"
+	"gitskiff.dev/gitaly/v15/internal/gitlab"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
+	"gitskiff.dev/gitaly/v15/internal/grpc/client"
+	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/streamcache"
 )
 
 // Dependencies assembles set of components required by different kinds of services.

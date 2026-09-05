@@ -6,10 +6,10 @@ import (
 	"io"
 	"net"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/pktline"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/client"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/streamio"
+	"gitskiff.dev/gitaly/v15/internal/git/pktline"
+	"gitskiff.dev/gitaly/v15/internal/grpc/client"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/grpc"
 )
 

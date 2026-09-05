@@ -9,8 +9,8 @@ import (
 
 	"gitgate/internal/auth"
 	"gitgate/internal/gate"
-	"gitgate/internal/gitaly/gitalypb"
-	"gitgate/internal/gitaly/streamio"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/streamio"
 	"gitgate/internal/logging"
 	"gitgate/internal/proxy"
 	"google.golang.org/grpc"
@@ -41,8 +41,8 @@ type TransportContext struct {
 	LogMsg              logging.LogMsg // fields written to access/error logs
 	ErrWrapper          *auth.Wrapper  // sanitizes error messages for clients
 	DenyNonFastForwards bool           `json:"dnffs"`
-	PushChecks          bool           `json:"push_checks,omitempty"` // update hook push checks enabled
-	Emails              string         `json:"emails,omitempty"`      // block email exposure
+	PushChecks           bool           `json:"push_checks,omitempty"` // update hook push checks enabled
+	Emails              string         `json:"emails,omitempty"`    // block email exposure
 	RawIsPublic         bool
 	HiddenRefs          []string
 	IsPrivate           bool
@@ -217,10 +217,9 @@ func (app *App) postReceivePack(ctx context.Context, smartClient gitalypb.SmartH
 		GitConfigOptions: transport.gitConfigOptions(),
 		GitProtocol:      transport.GitProtocol,
 		GlId:             transport.GlID,
-		PushChecks:       proxy.FilterBool(transport.PushChecks),
+		PushChecks:        proxy.FilterBool(transport.PushChecks),
 		RoaEnable:        "0",
-		Emails:           transport.Emails,
-		AppRimeLocal:     transport.StorageName,
+		AppEmails:        transport.Emails,
 		AppSession:       logMsg.Session,
 	})
 	if err != nil {

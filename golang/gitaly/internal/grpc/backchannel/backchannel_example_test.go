@@ -7,10 +7,10 @@ import (
 	"net"
 	"os"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/backchannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/listenmux"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
+	"gitskiff.dev/gitaly/v15/internal/grpc/listenmux"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

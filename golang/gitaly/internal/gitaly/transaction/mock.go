@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/txinfo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/voting"
+	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 )
 
 // MockManager is a mock Manager for use in tests.

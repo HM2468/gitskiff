@@ -4,10 +4,10 @@ import (
 	"sync"
 
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/cache"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/backchannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/limithandler"
+	"gitskiff.dev/gitaly/v15/internal/cache"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	"gitskiff.dev/gitaly/v15/internal/grpc/backchannel"
+	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler"
 	"google.golang.org/grpc"
 )
 

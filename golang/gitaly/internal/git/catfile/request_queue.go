@@ -8,7 +8,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 const (

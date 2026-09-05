@@ -13,10 +13,10 @@ import (
 	"github.com/containerd/cgroups/v3/cgroup2"
 	"github.com/opencontainers/runtime-spec/specs-go"
 	"github.com/prometheus/client_golang/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	cgroupscfg "gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/cgroups"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/kernel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	cgroupscfg "gitskiff.dev/gitaly/v15/internal/gitaly/config/cgroups"
+	"gitskiff.dev/gitaly/v15/internal/kernel"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 type cgroupV2Handler struct {

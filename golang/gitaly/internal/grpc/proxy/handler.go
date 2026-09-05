@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/sentryhandler"
+	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/sentryhandler"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"

@@ -7,9 +7,9 @@ import (
 	"io"
 	"os"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/safe"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/txinfo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/transaction/voting"
+	"gitskiff.dev/gitaly/v15/internal/safe"
+	"gitskiff.dev/gitaly/v15/internal/transaction/txinfo"
+	"gitskiff.dev/gitaly/v15/internal/transaction/voting"
 )
 
 // RunOnContext runs the given function if the context identifies a transaction.

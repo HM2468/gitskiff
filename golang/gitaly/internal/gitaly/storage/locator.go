@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
 )
 
 // NewStorageNotFoundError returns a new error wrapping ErrStorageNotFound with an InvalidArgument

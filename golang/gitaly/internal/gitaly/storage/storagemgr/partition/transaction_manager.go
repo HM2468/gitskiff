@@ -3,7 +3,7 @@ package partition
 import (
 	"fmt"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git"
+	"gitskiff.dev/gitaly/v15/internal/git"
 )
 
 // ReferenceVerificationError is returned when a reference's old OID did not match the expected.

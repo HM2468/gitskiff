@@ -11,10 +11,10 @@ import (
 	"syscall"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/bootstrap"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/env"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/ps"
+	"gitskiff.dev/gitaly/v15/internal/bootstrap"
+	"gitskiff.dev/gitaly/v15/internal/helper/env"
+	"gitskiff.dev/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/ps"
 	"golang.org/x/sys/unix"
 )
 

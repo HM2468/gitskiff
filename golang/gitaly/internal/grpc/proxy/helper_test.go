@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy"
-	testservice "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy/testdata"
+	"gitskiff.dev/gitaly/v15/internal/grpc/proxy"
+	testservice "gitskiff.dev/gitaly/v15/internal/grpc/proxy/testdata"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

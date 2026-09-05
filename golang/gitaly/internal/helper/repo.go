@@ -3,7 +3,7 @@ package helper
 import (
 	"os"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/storage"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 )
 
 // RepoPathEqual compares if two repositories are in the same location

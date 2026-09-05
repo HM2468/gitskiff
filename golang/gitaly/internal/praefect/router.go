@@ -3,7 +3,7 @@ package praefect
 import (
 	"context"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/log"
 	"google.golang.org/grpc"
 )
 

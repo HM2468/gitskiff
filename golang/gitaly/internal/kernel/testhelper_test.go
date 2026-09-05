@@ -3,7 +3,7 @@ package kernel
 import (
 	"testing"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 func TestMain(m *testing.M) {

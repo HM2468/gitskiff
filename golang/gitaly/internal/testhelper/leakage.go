@@ -8,8 +8,8 @@ import (
 	"syscall"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/command/commandcounter"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/text"
+	"gitskiff.dev/gitaly/v15/internal/command/commandcounter"
+	"gitskiff.dev/gitaly/v15/internal/helper/text"
 	"go.uber.org/goleak"
 )
 
@@ -30,7 +30,7 @@ func mustHaveNoGoroutines() {
 		goleak.IgnoreTopFunction("gitlab.com/gitlab-org/labkit/log.listenForSignalHangup"),
 		// The backchannel code is somehow stock on closing its connections. I have no clue
 		// why that is, but we should investigate.
-		goleak.IgnoreTopFunction("gitlab.com/gitlab-org/gitaly/v15/internal/backchannel.clientHandshake.serve.func4"),
+		goleak.IgnoreTopFunction("gitskiff.dev/gitaly/v15/internal/backchannel.clientHandshake.serve.func4"),
 	); err != nil {
 		panic(fmt.Errorf("goroutines running: %w", err))
 	}

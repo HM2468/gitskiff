@@ -10,7 +10,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/featureflag"
+	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"google.golang.org/grpc"
 )
 

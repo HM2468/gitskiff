@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"io"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/service/cleanup/internalrefs"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/service/cleanup/notifier"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/chunk"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/gitaly/v15/streamio"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/service/cleanup/internalrefs"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/service/cleanup/notifier"
+	"gitskiff.dev/gitaly/v15/internal/helper/chunk"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/streamio"
 	"google.golang.org/protobuf/proto"
 )
 

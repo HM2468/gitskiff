@@ -5,9 +5,9 @@ import (
 	"fmt"
 
 	"gitgate/internal/auth"
-	"gitgate/internal/gitaly/client"
-	"gitgate/internal/gitaly/gitalypb"
+	"gitgate/internal/gitalyssh"
 	"gitgate/internal/proxy"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 // TransportContext carries the per-request state from authorization to
@@ -69,7 +69,7 @@ func (app *App) streamUploadPack(sess *Session, tc *TransportContext) (int, erro
 		AppSession:       sess.LogMsg.Session,
 	}
 
-	_, reqBytes, resBytes, err := client.UploadPack(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
+	_, reqBytes, resBytes, err := gitalyssh.UploadPack(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Grpc Upload Pack error: %s", err.Error())
 	}
@@ -95,12 +95,11 @@ func (app *App) streamReceivePack(sess *Session, tc *TransportContext) (int, err
 		GlId:             tc.GlID,
 		PushChecks:       proxy.FilterBool(tc.PushChecks),
 		RoaEnable:        "0",
-		Emails:           tc.Emails,
-		AppRimeLocal:     tc.StorageName,
+		AppEmails:        tc.Emails,
 		AppSession:       sess.LogMsg.Session,
 	}
 
-	_, reqBytes, resBytes, err := client.ReceivePack(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
+	_, reqBytes, resBytes, err := gitalyssh.ReceivePack(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Grpc Receive Pack error: %s", err.Error())
 	}
@@ -126,7 +125,7 @@ func (app *App) streamUploadArchive(sess *Session, tc *TransportContext) (int, e
 		AppSession: sess.LogMsg.Session,
 	}
 
-	_, reqBytes, resBytes, err := client.UploadArchive(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
+	_, reqBytes, resBytes, err := gitalyssh.UploadArchive(ctx, conn, sess.sess, sess.sess, sess.sess.Stderr(), req)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Grpc Upload Archive error: %s", err.Error())
 	}

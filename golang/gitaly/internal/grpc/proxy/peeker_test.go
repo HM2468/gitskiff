@@ -7,10 +7,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/metadata"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy"
-	testservice "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/proxy/testdata"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
+	"gitskiff.dev/gitaly/v15/internal/grpc/proxy"
+	testservice "gitskiff.dev/gitaly/v15/internal/grpc/proxy/testdata"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"google.golang.org/protobuf/proto"
 )
 

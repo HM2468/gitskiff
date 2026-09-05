@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/sidechannel"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/testhelper"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"google.golang.org/grpc"
 )
 

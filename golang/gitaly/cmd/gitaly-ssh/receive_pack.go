@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/gitalyclient"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/sidechannel"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/gitalyclient"
+	"gitskiff.dev/gitaly/v15/internal/grpc/sidechannel"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/encoding/protojson"
 )

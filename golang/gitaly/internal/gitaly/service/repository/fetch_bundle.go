@@ -1,10 +1,10 @@
 package repository
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/localrepo"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/gitaly/v15/streamio"
+	"gitskiff.dev/gitaly/v15/internal/git/localrepo"
+	"gitskiff.dev/gitaly/v15/internal/structerr"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/streamio"
 )
 
 func (s *server) FetchBundle(stream gitalypb.RepositoryService_FetchBundleServer) error {

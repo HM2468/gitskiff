@@ -5,7 +5,7 @@ import (
 
 	grpcmwlogging "github.com/grpc-ecosystem/go-grpc-middleware/logging"
 	grpcmwlogrus "github.com/grpc-ecosystem/go-grpc-middleware/logging/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/helper/env"
+	"gitskiff.dev/gitaly/v15/internal/helper/env"
 )
 
 const (

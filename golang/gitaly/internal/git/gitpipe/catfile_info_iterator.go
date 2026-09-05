@@ -1,6 +1,6 @@
 package gitpipe
 
-import "gitlab.com/gitlab-org/gitaly/v15/internal/git"
+import "gitskiff.dev/gitaly/v15/internal/git"
 
 // CatfileInfoIterator is an iterator returned by the Revlist function.
 type CatfileInfoIterator interface {

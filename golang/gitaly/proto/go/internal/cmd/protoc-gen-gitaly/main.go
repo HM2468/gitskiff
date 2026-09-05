@@ -62,7 +62,7 @@ import (
 	"strings"
 	"text/template"
 
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/internal/linter"
+	"gitskiff.dev/gitaly/v15/proto/go/internal/linter"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/pluginpb"
 )

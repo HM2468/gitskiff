@@ -12,7 +12,7 @@
 package mock
 
 import (
-	gitalypb "gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	gitalypb "gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/featureflag"
+	"gitskiff.dev/gitaly/v15/internal/featureflag"
 )
 
 // FeatureSet is a representation of a set of features that should be disabled.

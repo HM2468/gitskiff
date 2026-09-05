@@ -3,7 +3,7 @@ package fieldextractors
 import (
 	"strings"
 
-	"gitlab.com/gitlab-org/gitaly/v15/proto/go/gitalypb"
+	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
 type pilotBaseRequest interface {

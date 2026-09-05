@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/pktline"
+	"gitskiff.dev/gitaly/v15/internal/git/pktline"
 )
 
 // Pktlinef formats the given formatting string into a pktline.

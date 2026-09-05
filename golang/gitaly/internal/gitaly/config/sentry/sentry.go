@@ -4,8 +4,8 @@ import (
 	"fmt"
 
 	sentry "github.com/getsentry/sentry-go"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/panichandler"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/log"
+	"gitskiff.dev/gitaly/v15/internal/grpc/middleware/panichandler"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 // Config contains configuration for sentry

@@ -2,7 +2,7 @@ package main
 
 import (
 	"gitgate/internal/auth"
-	"gitgate/internal/gitaly/client"
+	"gitskiff.dev/gitaly/v15/client"
 	"github.com/gorilla/mux"
 	"github.com/redis/go-redis/v9"
 )

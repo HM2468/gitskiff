@@ -1,7 +1,7 @@
 package cgroups
 
 import (
-	"gitlab.com/gitlab-org/gitaly/v15/internal/errors/cfgerror"
+	"gitskiff.dev/gitaly/v15/internal/errors/cfgerror"
 )
 
 // Config is a struct for cgroups config

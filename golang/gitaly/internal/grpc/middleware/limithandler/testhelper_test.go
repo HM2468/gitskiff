@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync/atomic"
 
-	pb "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/middleware/limithandler/testdata"
+	pb "gitskiff.dev/gitaly/v15/internal/grpc/middleware/limithandler/testdata"
 )
 
 type server struct {

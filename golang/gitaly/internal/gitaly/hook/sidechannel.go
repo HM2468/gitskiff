@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"gitlab.com/gitlab-org/gitaly/v15/internal/git/gitcmd"
-	gitaly_metadata "gitlab.com/gitlab-org/gitaly/v15/internal/grpc/metadata"
+	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
+	gitaly_metadata "gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"google.golang.org/grpc/metadata"
 )
 

@@ -14,11 +14,11 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/sirupsen/logrus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config"
-	gitalycfgprom "gitlab.com/gitlab-org/gitaly/v15/internal/gitaly/config/prometheus"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/gitlab/client"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/prometheus/metrics"
-	"gitlab.com/gitlab-org/gitaly/v15/internal/version"
+	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
+	gitalycfgprom "gitskiff.dev/gitaly/v15/internal/gitaly/config/prometheus"
+	"gitskiff.dev/gitaly/v15/internal/gitlab/client"
+	"gitskiff.dev/gitaly/v15/internal/prometheus/metrics"
+	"gitskiff.dev/gitaly/v15/internal/version"
 )
 
 var glIDRegex = regexp.MustCompile(`\A[0-9]+\z`)

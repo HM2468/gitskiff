@@ -80,9 +80,9 @@ func TestUrlSanitizerHook(t *testing.T) {
 			logFunc: func() {
 				logger.WithFields(Fields{
 					"grpc.method": "CreateRepositoryFromURL",
-				}).Info("asked for: https://gitlab.com/gitlab-org/gitaly/v15")
+				}).Info("asked for: https://gitskiff.dev/gitaly/v15")
 			},
-			expectedString: "asked for: https://gitlab.com/gitlab-org/gitaly/v15",
+			expectedString: "asked for: https://gitskiff.dev/gitaly/v15",
 		},
 	}
 
