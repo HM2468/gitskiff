@@ -5,9 +5,9 @@ import (
 
 	"gitgate/internal/auth"
 	"gitgate/internal/gate"
-	"gitskiff.dev/gitaly/v15/client"
 	"gitgate/internal/logging"
 	"github.com/gliderlabs/ssh"
+	"gitskiff.dev/gitaly/v15/client"
 )
 
 // Session carries one SSH connection's state through command

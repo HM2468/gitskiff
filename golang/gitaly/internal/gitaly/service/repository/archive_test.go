@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/git/gittest"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
@@ -21,7 +22,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testserver"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"gitskiff.dev/gitaly/v15/streamio"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/codes"
 )
 

@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/sirupsen/logrus"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/helper"
 	"gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 

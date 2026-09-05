@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"github.com/urfave/cli/v2"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/log"
 	"gitskiff.dev/gitaly/v15/internal/praefect"
 	"gitskiff.dev/gitaly/v15/internal/praefect/config"
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
 	"gitskiff.dev/gitaly/v15/internal/praefect/repocleaner"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/metadata"
 )
 

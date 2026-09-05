@@ -99,7 +99,6 @@ func TestCreateRepositoryFromBundle_successful(t *testing.T) {
 	require.Equal(t, wantDefaultBranch, gotDefaultBranch.String())
 }
 
-
 func testCreateRepositoryFromBundle_transactional(t *testing.T) {
 	t.Parallel()
 

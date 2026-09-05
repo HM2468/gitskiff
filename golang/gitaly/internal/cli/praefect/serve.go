@@ -16,6 +16,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/urfave/cli/v2"
+	"gitlab.com/gitlab-org/labkit/monitoring"
+	"gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap/starter"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config/sentry"
@@ -36,8 +38,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/praefect/service/transaction"
 	"gitskiff.dev/gitaly/v15/internal/praefect/transactions"
 	"gitskiff.dev/gitaly/v15/internal/version"
-	"gitlab.com/gitlab-org/labkit/monitoring"
-	"gitlab.com/gitlab-org/labkit/tracing"
 )
 
 func newServeCommand() *cli.Command {

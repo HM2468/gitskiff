@@ -2,9 +2,9 @@ package main
 
 import (
 	"gitgate/internal/auth"
-	"gitskiff.dev/gitaly/v15/client"
 	"github.com/gorilla/mux"
 	"github.com/redis/go-redis/v9"
+	"gitskiff.dev/gitaly/v15/client"
 )
 
 const statusURLPath = "/http-gate/status"

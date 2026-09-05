@@ -8,9 +8,9 @@ import (
 	"net/url"
 	"time"
 
-	gitalyx509 "gitskiff.dev/gitaly/v15/internal/x509"
 	grpccorrelation "gitlab.com/gitlab-org/labkit/correlation/grpc"
 	grpctracing "gitlab.com/gitlab-org/labkit/tracing/grpc"
+	gitalyx509 "gitskiff.dev/gitaly/v15/internal/x509"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"

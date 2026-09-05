@@ -12,8 +12,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	log "github.com/sirupsen/logrus"
-	"gitskiff.dev/gitaly/v15/internal/helper"
 	"gitlab.com/gitlab-org/labkit/tracing"
+	"gitskiff.dev/gitaly/v15/internal/helper"
 )
 
 // Config holds configuration for the circuit breaker of the respawn loop.

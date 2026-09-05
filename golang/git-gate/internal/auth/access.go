@@ -13,33 +13,33 @@ import (
 	"strings"
 	"time"
 
-	"gitgate/internal/logging"
 	"gitgate/internal/gate"
+	"gitgate/internal/logging"
 )
 
 // AccessContext is a request being authorized against the auth
 // server. Its JSON encoding is the wire format of the internal
 // authorize API.
 type AccessContext struct {
-	AuthServer     string             `json:"-"`
-	Operate        string             `json:"-"`
-	UA             string             `json:"-"`
-	Session        string             `json:"-"`
-	Cookie         string             `json:"-"`
-	LogMsg         logging.LogMsg     `json:"-"`
-	ErrWrapper     *Wrapper `json:"-"` // sanitizes err messages for clients
-	AcceptLanguage string             `json:"-"` // Accept-Language
-	CMD            int                `json:"cmd,omitempty"`
-	IsInfo         bool               `json:"is_info"`
-	InternalToken  string             `json:"internal_token,omitempty"`
-	Username       string             `json:"username,omitempty"`
-	Password       string             `json:"password,omitempty"`
-	PathNode       string             `json:"pwn,omitempty"`    // user/repo
-	Action         string             `json:"action,omitempty"` // download_code push_code
-	IPOriginal     string             `json:"src,omitempty"`
-	Source         string             `json:"source,omitempty"`
-	KeyId          int64              `json:"kid,omitempty"`
-	ClientHost     string             `json:"client_host,omitempty"` // domain used by the client
+	AuthServer     string         `json:"-"`
+	Operate        string         `json:"-"`
+	UA             string         `json:"-"`
+	Session        string         `json:"-"`
+	Cookie         string         `json:"-"`
+	LogMsg         logging.LogMsg `json:"-"`
+	ErrWrapper     *Wrapper       `json:"-"` // sanitizes err messages for clients
+	AcceptLanguage string         `json:"-"` // Accept-Language
+	CMD            int            `json:"cmd,omitempty"`
+	IsInfo         bool           `json:"is_info"`
+	InternalToken  string         `json:"internal_token,omitempty"`
+	Username       string         `json:"username,omitempty"`
+	Password       string         `json:"password,omitempty"`
+	PathNode       string         `json:"pwn,omitempty"`    // user/repo
+	Action         string         `json:"action,omitempty"` // download_code push_code
+	IPOriginal     string         `json:"src,omitempty"`
+	Source         string         `json:"source,omitempty"`
+	KeyId          int64          `json:"kid,omitempty"`
+	ClientHost     string         `json:"client_host,omitempty"` // domain used by the client
 
 	// raw access
 	Referer         string `json:"referer,omitempty"`
@@ -62,11 +62,11 @@ type AccessResult struct {
 	FilePath                 string   `json:"file_path"`
 	Message                  string   `json:"message,omitempty"`
 	DenyNonFastForwards      bool     `json:"dnffs"`
-	PushChecks                bool     `json:"push_checks,omitempty"` // update hook push checks enabled
-	Writing                  bool     `json:"writing,omitempty"`   // read/write split: being written?
-	Super                    bool     `json:"su,omitempty"`        // super user
-	Emails                   string   `json:"emails,omitempty"`    // block email exposure
-	IsReadOnlyFeatureEnabled bool     `json:"roa,omitempty"`       // enable dir readonly feature
+	PushChecks               bool     `json:"push_checks,omitempty"` // update hook push checks enabled
+	Writing                  bool     `json:"writing,omitempty"`     // read/write split: being written?
+	Super                    bool     `json:"su,omitempty"`          // super user
+	Emails                   string   `json:"emails,omitempty"`      // block email exposure
+	IsReadOnlyFeatureEnabled bool     `json:"roa,omitempty"`         // enable dir readonly feature
 	HiddenRefs               []string `json:"hidden_refs,omitempty"`
 	IsPrivate                bool     `json:"is_private,omitempty"`
 }

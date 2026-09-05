@@ -9,12 +9,12 @@ import (
 
 	"github.com/opentracing/opentracing-go"
 	"github.com/prometheus/client_golang/prometheus"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage"
 	"gitskiff.dev/gitaly/v15/internal/grpc/metadata"
 	"gitskiff.dev/gitaly/v15/internal/helper"
-	"gitlab.com/gitlab-org/labkit/correlation"
 )
 
 const (

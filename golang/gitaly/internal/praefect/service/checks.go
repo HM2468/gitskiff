@@ -10,6 +10,7 @@ import (
 	"time"
 
 	migrate "github.com/rubenv/sql-migrate"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
 	"gitskiff.dev/gitaly/v15/internal/helper"
@@ -20,7 +21,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/migrations"
 	"gitskiff.dev/gitaly/v15/internal/praefect/nodes"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 )

@@ -304,9 +304,9 @@ type SSHReceivePackRequest struct {
 	GitProtocol string `protobuf:"bytes,6,opt,name=git_protocol,json=gitProtocol,proto3" json:"git_protocol,omitempty"`
 	// Parameters to use with git -c (key=value pairs)
 	GitConfigOptions []string `protobuf:"bytes,7,rep,name=git_config_options,json=gitConfigOptions,proto3" json:"git_config_options,omitempty"`
-	PushChecks        string   `protobuf:"bytes,9,opt,name=push_checks,json=pushChecks,proto3" json:"push_checks,omitempty"`
+	PushChecks       string   `protobuf:"bytes,9,opt,name=push_checks,json=pushChecks,proto3" json:"push_checks,omitempty"`
 	RoaEnable        string   `protobuf:"bytes,10,opt,name=roa_enable,json=roaEnable,proto3" json:"roa_enable,omitempty"`
-	AppEmails      string   `protobuf:"bytes,11,opt,name=app_emails,json=appEmails,proto3" json:"app_emails,omitempty"`
+	AppEmails        string   `protobuf:"bytes,11,opt,name=app_emails,json=appEmails,proto3" json:"app_emails,omitempty"`
 	// mark call link
 	AppSession string `protobuf:"bytes,13,opt,name=app_session,json=appSession,proto3" json:"app_session,omitempty"`
 }

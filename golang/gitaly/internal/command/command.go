@@ -19,10 +19,10 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/sirupsen/logrus"
+	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/command/commandcounter"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/log"
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 )
 
 var (

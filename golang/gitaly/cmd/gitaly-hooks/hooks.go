@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
+	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/git/gitcmd"
@@ -19,7 +20,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/stream"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"gitskiff.dev/gitaly/v15/streamio"
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

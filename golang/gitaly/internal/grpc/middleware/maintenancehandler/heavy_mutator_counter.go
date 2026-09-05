@@ -5,10 +5,10 @@ import (
 
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/logrus/ctxlogrus"
 	"github.com/prometheus/client_golang/prometheus"
+	"gitlab.com/gitlab-org/labkit/log"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
 	"gitskiff.dev/gitaly/v15/internal/grpc/protoregistry"
 	"gitskiff.dev/gitaly/v15/internal/helper"
-	"gitlab.com/gitlab-org/labkit/log"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

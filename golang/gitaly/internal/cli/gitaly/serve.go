@@ -10,6 +10,8 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/urfave/cli/v2"
+	"gitlab.com/gitlab-org/labkit/monitoring"
+	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"gitskiff.dev/gitaly/v15/internal/backup"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap"
 	"gitskiff.dev/gitaly/v15/internal/bootstrap/starter"
@@ -41,8 +43,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/streamcache"
 	"gitskiff.dev/gitaly/v15/internal/tempdir"
 	"gitskiff.dev/gitaly/v15/internal/version"
-	"gitlab.com/gitlab-org/labkit/monitoring"
-	labkittracing "gitlab.com/gitlab-org/labkit/tracing"
 	"google.golang.org/grpc"
 
 	// Import to register the proxy codec with gRPC.

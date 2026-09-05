@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"gitskiff.dev/gitaly/v15/internal/command"
 	"gitskiff.dev/gitaly/v15/internal/featureflag"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/config"
@@ -15,7 +16,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/structerr"
 	"gitskiff.dev/gitaly/v15/internal/x509"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )

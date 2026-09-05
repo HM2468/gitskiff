@@ -8,10 +8,10 @@ import (
 	grpcprometheus "github.com/grpc-ecosystem/go-grpc-prometheus"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	gitalyauth "gitskiff.dev/gitaly/v15/auth"
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
 	"gitskiff.dev/gitaly/v15/internal/structerr"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )

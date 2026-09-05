@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/urfave/cli/v2"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	glcli "gitskiff.dev/gitaly/v15/internal/cli"
 	"gitskiff.dev/gitaly/v15/internal/grpc/protoregistry"
 	"gitskiff.dev/gitaly/v15/internal/log"
@@ -18,7 +19,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore"
 	"gitskiff.dev/gitaly/v15/internal/praefect/datastore/glsql"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
-	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/metadata"
 )
 

@@ -56,9 +56,9 @@ linters-settings:
     exclude-functions:
       - (*database/sql.DB).Close
       - (*database/sql.Rows).Close
-      - (*gitlab.com/gitlab-org/gitaly/v16/internal/grpc/sidechannel.ServerConn).Close
-      - (*gitlab.com/gitlab-org/gitaly/v16/internal/streamcache.pipe).Close
-      - (*gitlab.com/gitlab-org/gitaly/v16/internal/streamcache.pipeReader).Close
+      - (*gitskiff.dev/gitaly/v15/internal/grpc/sidechannel.ServerConn).Close
+      - (*gitskiff.dev/gitaly/v15/internal/streamcache.pipe).Close
+      - (*gitskiff.dev/gitaly/v15/internal/streamcache.pipeReader).Close
       - (*google.golang.org/grpc.ClientConn).Close
       - (*google.golang.org/grpc.ServerConn).Close
       - (*io.PipeReader).Close
@@ -172,13 +172,13 @@ linters-settings:
         error_wrap:
           included-functions:
             - fmt.Errorf
-            - gitlab.com/gitlab-org/gitaly/v16/internal/structerr.*
+            - gitskiff.dev/gitaly/v15/internal/structerr.*
         unavailable_code:
           included-functions:
-            - gitlab.com/gitlab-org/gitaly/v16/internal/structerr.NewUnavailable
+            - gitskiff.dev/gitaly/v15/internal/structerr.NewUnavailable
         testhelper_run:
           included-functions:
-            - gitlab.com/gitlab-org/gitaly/v16/internal/testhelper.Run
+            - gitskiff.dev/gitaly/v15/internal/testhelper.Run
 
 issues:
   exclude-use-default: false

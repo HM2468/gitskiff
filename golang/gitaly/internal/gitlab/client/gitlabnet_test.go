@@ -10,8 +10,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
-	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitlab.com/gitlab-org/labkit/correlation"
+	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 const secret = "it's a secret"

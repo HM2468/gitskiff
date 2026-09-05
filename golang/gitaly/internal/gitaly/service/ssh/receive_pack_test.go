@@ -89,7 +89,6 @@ func TestFailedReceivePackRequestDueToValidationError(t *testing.T) {
 	}
 }
 
-
 func testReceivePackPushSuccess(t *testing.T) {
 	t.Parallel()
 
@@ -216,7 +215,6 @@ func TestReceivePackPushFailure(t *testing.T) {
 	require.Error(t, err, "local and remote head equal. push did not fail")
 }
 
-
 func testReceivePackPushHookFailure(t *testing.T) {
 	t.Parallel()
 
@@ -239,7 +237,6 @@ func testReceivePackPushHookFailure(t *testing.T) {
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "(pre-receive hook declined)")
 }
-
 
 func testReceivePackPushHookFailureWithCustomHook(t *testing.T) {
 	t.Parallel()
@@ -328,7 +325,6 @@ func TestObjectPoolRefAdvertisementHidingSSH(t *testing.T) {
 	require.NoError(t, err)
 	require.NotContains(t, b.String(), commitID+" .have")
 }
-
 
 func testReceivePackTransactional(t *testing.T) {
 	t.Parallel()

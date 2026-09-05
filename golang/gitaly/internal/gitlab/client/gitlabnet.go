@@ -12,8 +12,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/sirupsen/logrus"
-	"gitskiff.dev/gitaly/v15/internal/log"
 	"gitlab.com/gitlab-org/labkit/correlation"
+	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 const (

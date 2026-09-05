@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"gitgate/internal/gate"
+	"gitgate/internal/proxy"
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 	"gitskiff.dev/gitaly/v15/streamio"
-	"gitgate/internal/proxy"
 	"google.golang.org/grpc"
 )
 

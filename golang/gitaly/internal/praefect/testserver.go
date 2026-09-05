@@ -10,6 +10,7 @@ import (
 
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/require"
+	correlation "gitlab.com/gitlab-org/labkit/correlation/grpc"
 	gitalycfgauth "gitskiff.dev/gitaly/v15/internal/gitaly/config/auth"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/server/auth"
 	"gitskiff.dev/gitaly/v15/internal/grpc/client"
@@ -25,7 +26,6 @@ import (
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/promtest"
 	"gitskiff.dev/gitaly/v15/internal/testhelper/testdb"
-	correlation "gitlab.com/gitlab-org/labkit/correlation/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"

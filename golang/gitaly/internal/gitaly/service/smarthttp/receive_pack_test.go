@@ -38,7 +38,6 @@ const (
 	uploadPackCapabilities = "report-status side-band-64k agent=git/2.12.0"
 )
 
-
 func testSuccessfulReceivePackRequest(t *testing.T) {
 	t.Parallel()
 
@@ -168,7 +167,6 @@ func TestReceivePackHiddenRefs(t *testing.T) {
 	}
 }
 
-
 func testSuccessfulReceivePackRequestWithGitProtocol(t *testing.T) {
 	t.Parallel()
 
@@ -229,7 +227,6 @@ func TestFailedReceivePackRequestWithGitOpts(t *testing.T) {
 	expectedResponse := "002e\x02fatal: pack exceeds maximum allowed size\n0081\x010028unpack unpack-objects abnormal exit\n0028ng refs/heads/master unpacker error\n0028ng refs/heads/branch unpacker error\n00000000"
 	require.Equal(t, expectedResponse, string(response), "Expected response to be %q, got %q", expectedResponse, response)
 }
-
 
 func testFailedReceivePackRequestDueToHooksFailure(t *testing.T) {
 	t.Parallel()
