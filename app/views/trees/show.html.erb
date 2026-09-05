@@ -170,20 +170,18 @@
               <div class="text-xs text-gray-500 mb-1 font-medium">HTTPS</div>
               <div class="flex items-center gap-1.5 border border-gray-300 rounded-md px-2 py-1.5 bg-gray-50">
                 <span class="text-xs text-gray-700 flex-1 truncate font-mono select-all"><%= @summary[:https_url] %></span>
-                <button class="text-gray-400 hover:text-gray-700 flex-shrink-0"
-                        data-controller="clipboard" data-clipboard-text-value="<%= @summary[:https_url] %>">
-                  <%= remix_icon(:copy, extra_class: 'text-sm') %>
-                </button>
+                <%= render 'shared/clipboard_btn', text: @summary[:https_url],
+                           btn_class: 'text-gray-400 hover:text-gray-700 flex-shrink-0',
+                           icon: :copy, icon_class: 'text-sm' %>
               </div>
             </div>
             <div>
               <div class="text-xs text-gray-500 mb-1 font-medium">SSH</div>
               <div class="flex items-center gap-1.5 border border-gray-300 rounded-md px-2 py-1.5 bg-gray-50">
                 <span class="text-xs text-gray-700 flex-1 truncate font-mono select-all"><%= @summary[:ssh_url] %></span>
-                <button class="text-gray-400 hover:text-gray-700 flex-shrink-0"
-                        data-controller="clipboard" data-clipboard-text-value="<%= @summary[:ssh_url] %>">
-                  <%= remix_icon(:copy, extra_class: 'text-sm') %>
-                </button>
+                <%= render 'shared/clipboard_btn', text: @summary[:ssh_url],
+                           btn_class: 'text-gray-400 hover:text-gray-700 flex-shrink-0',
+                           icon: :copy, icon_class: 'text-sm' %>
               </div>
             </div>
           </div>
