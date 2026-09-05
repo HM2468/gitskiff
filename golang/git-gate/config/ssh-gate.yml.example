@@ -1,0 +1,53 @@
+app:  
+  description: "git via ssh fast proxy server"
+  logo: "GITSKIFF"
+  date: "2021-08-10 12:00"
+  address: "0.0.0.0:22"
+  prometheus_address: "0.0.0.0:9236"
+  user: "git"
+  auth_server: "http://localhost:3000"
+  internal_token: "f2ac95a7-c927-432e-9250-be1b74e1e5b4"
+  status_token: "b1325c8350e4"
+  check_ip_enabled: false
+  deadline: 3600
+  idle_timeout: 120
+
+host_keys:
+  - "/etc/ssh/ssh_host_rsa_key"
+  - "/etc/ssh/ssh_host_dsa_key"
+  - "/etc/ssh/ssh_host_ecdsa_key"
+  - "/etc/ssh/ssh_host_ed25519_key"
+
+grpc:
+  port: 9999
+  token: ""
+  # Unit: second
+  #  Notice: client will heng up after grpc timeout, We cannot effectively notify the client
+  timeout: 900
+  repo_prefix: "/home/git/repositories/"
+  # config of gitaly-praefect, pilot will call host when enabled
+  praefect:
+    enabled: false
+    # In the case of a request with multiple hosts, one will be randomly selected to send the request
+    #   host item will go offline after unable to connect
+    host:
+      - "127.0.0.1"
+
+log:
+  access: "${APPDIR}/logs/ssh-gate-access.log"
+  error: "${APPDIR}/logs/ssh-gate-error.log"
+  pid: "${APPDIR}/logs/ssh-gate.pid"
+  # text or json
+  format: "text"
+  # megabytes
+  max_size: 30
+  # days
+  max_age: 60
+
+lfs:
+  auth_server: "http://localhost:3000"
+  # used to build lfa batch url
+  # auto batch url with ssh start with https://<HOST>/<PATH_WITH_NAMESPACE>.git/info/lfs
+  # if does not use TLS, bash_url should be 'http://<HOST>'
+  # doc: https://github.com/git-lfs/git-lfs/issues/4173
+  base_url: ""

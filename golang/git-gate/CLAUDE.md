@@ -1,0 +1,203 @@
+# Codebase Overview
+
+## Module
+
+```
+gitgate
+```
+
+Local-only module name (no remote repository); all imports resolve to files in this repo, e.g. `gitgate/internal/...`.
+
+Go 1.21.
+
+## Build
+
+```bash
+# Build all binaries (Linux and macOS)
+make
+
+# Build individually
+make build-http        # → ./_build/bin/http-gate
+make build-ssh         # → ./_build/bin/ssh-gate
+
+# Run tests
+make test
+
+# Install to /opt/gitgate (override with PREFIX=...)
+make install PREFIX=/usr/local
+```
+
+`CGO_ENABLED=0` by default — produces fully static binaries on Linux.
+
+---
+
+## Architecture
+
+Two independent proxy servers sharing packages under `internal/`.
+
+```
+gitgate/
+├── server/
+│   ├── http-gate/     # HTTP Git smart protocol proxy
+│   └── ssh-gate/      # SSH Git proxy
+└── internal/
+    ├── gate/           # Shared utilities (StrCat, AppDir, PathNodeCanonicalize)
+    ├── proxy/          # Code shared by both servers (CopyTo, hidden-refs git opts,
+    │                   #   GrpcAddress/HostPort, shared Log/GRPC config types)
+    ├── auth/           # Auth server API client (decode HTTP/SSH, authorize, Redis cache,
+    │                   #   SSH key lookup, LFS auth, error sanitization)
+    ├── logging/        # Structured access/error logging
+    ├── cli/            # CLI flag parsing + terminal color helpers
+    ├── appctl/         # Graceful server lifecycle + PID management
+    └── gitaly/         # gRPC client for Gitaly (GitLab storage backend) — vendored, do not edit
+        ├── gitalypb/   # Protobuf generated types
+        ├── client/     # Connection pool + upload/receive/archive wrappers
+        ├── stream/     # stdin/stdout bridging for SSH
+        ├── streamio/   # Stream reader/writer helpers
+        ├── auth/       # Gitaly token credentials
+        └── internal/backchannel/  # yamux multiplexer for gRPC (kept for praefect HA)
+```
+
+---
+
+## http-gate
+
+**Listen**: configurable `app.address` (default `:80` or `:8080`)
+
+### Routes
+
+| Method | Path pattern | Handler | Description |
+|--------|-------------|---------|-------------|
+| GET | `/{owner}/{repo}/info/refs?service=git-upload-pack\|git-receive-pack` | `handleInfoRefs` | Smart HTTP ref advertisement |
+| POST | `/{owner}/{repo}/git-upload-pack` | `handleUploadPack` | Git clone/fetch (download) |
+| POST | `/{owner}/{repo}/git-receive-pack` | `handleReceivePack` | Git push |
+| GET | `/{owner}/{repo}/repository/archive/{revision_with_format}` | `handleArchiveDownload` | Download archive (Basic auth) |
+| GET/HEAD | `/{owner}/{repo}/raw/{ref_with_path}` | `handleRaw` | Raw file content |
+| GET | `/http-gate/status` | `handleStatus` | Health check |
+
+### Middleware
+
+- `Middleware`: injects response headers (X-Request-Id, X-Frame-Options, Server)
+
+---
+
+## ssh-gate
+
+**Listen**: configurable `app.address` (default `:22`)
+
+### SSH Commands dispatched
+
+| Command | Handler | Description |
+|---------|---------|-------------|
+| `git-upload-pack <pwn>` | `uploadPack` | Clone/fetch |
+| `git-receive-pack <pwn>` | `receivePack` | Push |
+| `git-upload-archive <pwn>` | `uploadArchive` | Archive download |
+| `git-lfs-authenticate <pwn> upload\|download` | `lfsAuthenticate` | LFS token |
+| `status <token>` | `handleStatus` | Health check |
+| _(no command)_ | `prompt` | SSH welcome message |
+
+---
+
+## Downstream API (Auth Server)
+
+Both gates call a configurable `auth_server` over HTTP with an `internal_token`.
+
+### Endpoints called
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/api/internal/authorize/access` | Authorise a git operation (clone/push). Returns storage address, repo path, project metadata. |
+| POST | `/api/internal/authorize/raw` | Authorise a raw file request. Returns ref, file path, public/visibility flags. |
+| POST | `/api/internal/authorize/lfs` | Obtain an LFS download/upload token for SSH clients. |
+| GET | `/api/internal/authorized_keys?fingerprint=<fp>` | Look up SSH public key by fingerprint. |
+| GET | `/api/internal/discover?kid=<id>` | Resolve key ID to username (used after SSH key auth). |
+
+### Auth request body (`POST /authorize/access`)
+
+```json
+{
+  "cmd": 0,          // 0=upload-pack, 1=receive-pack, 2=upload-archive, 3=archive, 6=raw
+  "is_info": true,   // true for info/refs endpoints
+  "internal_token": "...",
+  "username": "...", "password": "...",
+  "pwn": "owner/repo",
+  "action": "download_code|push_code|download_project_raw",
+  "src": "client-ip",
+  "kid": 12345,       // SSH key ID (0 for HTTP)
+  "client_host": "git.example.com",
+  "referer": "...", "ref_with_path": "...", "access_token": "..."
+}
+```
+
+### Auth response
+
+```json
+{
+  "result": 0,        // 0=OK; see auth.go for error codes
+  "uid": 123,
+  "address": "storage-node-hostname",
+  "path": "/absolute/path/to/repo.git",
+  "rid": 456,
+  "is_public": true,
+  "href": "...",      // redirect URL (result=31)
+  "ref": "main",      // for raw
+  "file_path": "README.md",
+  "dnffs": false,     // deny non-fast-forwards
+  "is_private": false,
+  "hidden_refs": ["refs/internal/..."]
+}
+```
+
+---
+
+## Downstream: Gitaly gRPC
+
+The gates proxy all git data to a **Gitaly** gRPC server (GitLab's git storage daemon).
+
+### Services used
+
+| gRPC Service | Methods |
+|-------------|---------|
+| `SmartHTTPService` | `InfoRefsUploadPack`, `InfoRefsReceivePack`, `PostUploadPack`, `PostReceivePack` |
+| `SSHService` | `SSHUploadPack`, `SSHReceivePack`, `SSHUploadArchive` |
+| `CommitService` | `TreeEntry` (raw file), `FindCommit` (archive) |
+| `RepositoryService` | `GetArchive` |
+
+Connection is pooled (`internal/gitaly/client/pool.go`). Transport is `tcp://host:port`, optionally with a bearer token.
+
+---
+
+## Key Internal Packages
+
+### `internal/gate`
+
+Small shared utilities:
+
+- `StrCat(...string) string` — fast string concatenation
+- `ByteCat(...string) []byte`
+- `MB = 1024*1024`
+- `AppDir() string` — directory of the running binary
+- `PathNodeCanonicalize(path) string` — sanitizes `owner/repo` path
+- `StrSplitSkipEmpty(s, sep, n)` — split skipping empties
+- `NewSessionID() string` — random request session id
+
+### `internal/appctl`
+
+Graceful server lifecycle:
+
+- `NewExServer(name, pidFile, srv) *ExServer`
+- `(*ExServer).ListenAndServeEx() error` — writes PID, serves, shuts down on SIGTERM/SIGINT/SIGUSR1
+- `AppDaemonizedEx(name, pidFile, errLog) error` — daemonize
+- `AppExit(name, pidFile, force) error` — stop via PID file
+- `NewAppRestart(name, pidFile) error` — send SIGUSR1
+
+---
+
+## Configuration Files
+
+Both servers use YAML config. Templates in `config/`:
+
+- `http-gate.yml.example`
+- `ssh-gate.yml.example`
+
+`$APPDIR` in path values expands to the binary's directory.

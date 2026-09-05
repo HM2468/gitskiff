@@ -96,3 +96,20 @@ ENABLE_GITALY
 /golang/git-hook/config/proc-receive.yml
 /golang/git-hook/config/update.yml
 /golang/git-hook/config/post-receive.yml
+
+# golang/git-gate (merged from golang/git-gate/.gitignore)
+/golang/git-gate/config/http-gate.yml
+/golang/git-gate/config/ssh-gate.yml
+/golang/git-gate/logs
+/golang/git-gate/_build
+/golang/git-gate/http-gate
+/golang/git-gate/server/http-gate/http-gate
+/golang/git-gate/ssh-gate
+/golang/git-gate/server/ssh-gate/ssh-gate
+/golang/git-gate/dist/http-gate/build/
+/golang/git-gate/dist/ssh-gate/build/
+/golang/git-gate/**/*.tar.gz
+/golang/git-gate/**/*.zip
+/golang/git-gate/**/*.exe
+/golang/git-gate/**/*.prof
+/golang/git-gate/**/*.out
