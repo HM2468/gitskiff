@@ -55,13 +55,7 @@ const (
 //	See: https://gitlab.com/gitlab-org/gitlab-ee/blob/ff9ad690650c23665439499d23f3ed22103b55bb/spec/spec_helper.rb#L50
 func Parse(input []byte) []*gitalypb.CommitTrailer {
 	// The choice of a nil slice instead of an empty one is deliberate: gRPC
-	// turns empty slices into nil.
-	//
-	// If we were to use an empty array, then compare that with a commit
-	// retrieved using e.g. the Ruby server, we'd be comparing different types:
-	// the Ruby server would produce a nil for an empty list of trailers, while
-	// Gitaly would produce an empty slice. Using a nil slice here ensures these
-	// type differences don't occur.
+	// turns empty slices into nil, so we normalize to nil up front.
 	var trailers []*gitalypb.CommitTrailer
 	startPos := 0
 	max := len(input)

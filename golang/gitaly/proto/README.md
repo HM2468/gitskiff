@@ -6,11 +6,10 @@ Gitaly is part of GitLab. It is a [server
 application](https://gitlab.com/gitlab-org/gitaly) that uses its own
 gRPC protocol to communicate with its clients. This repository
 contains the protocol definition and automatically generated wrapper
-code for Go and Ruby.
+code for Go.
 
 The `.proto` files define the remote procedure calls for interacting
-with Gitaly. We keep auto-generated client libraries for Ruby and Go
-in their respective subdirectories. The list of RPCs can be
+with Gitaly. The list of RPCs can be
 [found here](https://gitlab-org.gitlab.io/gitaly-proto/).
 
 Run `make proto` from the root of the repository to regenerate the client
@@ -39,8 +38,7 @@ these to define the Gitaly **protocol**.
     stream/stream (example: git SSH session).
 -   **service** a logical group of RPC's.
 -   **message** like a JSON object except it has pre-defined types.
--   **stream** an unbounded sequence of messages. In the Ruby clients
-    this looks like an Enumerator.
+-   **stream** an unbounded sequence of messages.
 
 gRPC provides an implementation framework based on these Protobuf concepts.
 
@@ -48,7 +46,7 @@ gRPC provides an implementation framework based on these Protobuf concepts.
     listener. Example: the Gitaly server application.
 -   The gRPC toolchain automatically generates **client libraries** that
     handle serialization and connection management. Example: the Go
-    client package and Ruby gem in this repository.
+    client package in this repository.
 -   gRPC **clients** use the client libraries to make remote procedure
     calls. These clients must decide what network address to reach their
     gRPC servers on and handle connection reuse: it is possible to
@@ -56,8 +54,7 @@ gRPC provides an implementation framework based on these Protobuf concepts.
     gRPC server.
 -   Officially a gRPC connection is called a **channel**. In the Go gRPC
     library these channels are called **client connections** because
-    'channel' is already a concept in Go itself. In Ruby a gRPC channel
-    is an instance of GRPC::Core::Channel. We use the word 'connection'
+    'channel' is already a concept in Go itself. We use the word 'connection'
     in this document. The underlying transport of gRPC, HTTP/2, allows
     multiple remote procedure calls to happen at the same time on a
     single connection to a gRPC server. In principle, a multi-threaded
@@ -298,10 +295,10 @@ the output of gzip). **Use the same Go version as .gitlab-ci.yml (Go
 ### Build process
 
 After you change or add a .proto file you need to re-generate the Go
-and Ruby libraries before committing your change.
+libraries before committing your change.
 
 ```shell
-# Re-generate Go and Ruby libraries
+# Re-generate Go libraries
 make proto
 ```
 

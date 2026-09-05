@@ -14,29 +14,26 @@ var (
 	featureFlagB = ff.FeatureFlag{Name: "test_feature_flag_b"}
 )
 
-func TestNewFeatureSetsWithRubyFlags(t *testing.T) {
+func TestNewFeatureSets(t *testing.T) {
 	testcases := []struct {
-		desc         string
-		features     []ff.FeatureFlag
-		rubyFeatures []ff.FeatureFlag
-		expected     FeatureSets
+		desc     string
+		features []ff.FeatureFlag
+		expected FeatureSets
 	}{
 		{
-			desc:     "single Go feature flag",
+			desc:     "single feature flag",
 			features: []ff.FeatureFlag{featureFlagA},
 			expected: FeatureSets{
 				FeatureSet{
-					features:     map[ff.FeatureFlag]bool{featureFlagA: false},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
+					features: map[ff.FeatureFlag]bool{featureFlagA: false},
 				},
 				FeatureSet{
-					features:     map[ff.FeatureFlag]bool{featureFlagA: true},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
+					features: map[ff.FeatureFlag]bool{featureFlagA: true},
 				},
 			},
 		},
 		{
-			desc:     "two Go feature flags",
+			desc:     "two feature flags",
 			features: []ff.FeatureFlag{featureFlagA, featureFlagB},
 			expected: FeatureSets{
 				FeatureSet{
@@ -44,118 +41,23 @@ func TestNewFeatureSetsWithRubyFlags(t *testing.T) {
 						featureFlagA: false,
 						featureFlagB: false,
 					},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
 				},
 				FeatureSet{
 					features: map[ff.FeatureFlag]bool{
 						featureFlagA: true,
 						featureFlagB: false,
 					},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
 				},
 				FeatureSet{
 					features: map[ff.FeatureFlag]bool{
 						featureFlagA: false,
 						featureFlagB: true,
 					},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
 				},
 				FeatureSet{
 					features: map[ff.FeatureFlag]bool{
 						featureFlagA: true,
 						featureFlagB: true,
-					},
-					rubyFeatures: map[ff.FeatureFlag]bool{},
-				},
-			},
-		},
-		{
-			desc:         "single Ruby feature flag",
-			rubyFeatures: []ff.FeatureFlag{featureFlagA},
-			expected: FeatureSets{
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: false,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: true,
-					},
-				},
-			},
-		},
-		{
-			desc:         "two Ruby feature flags",
-			rubyFeatures: []ff.FeatureFlag{featureFlagA, featureFlagB},
-			expected: FeatureSets{
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: false,
-						featureFlagB: false,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: true,
-						featureFlagB: false,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: false,
-						featureFlagB: true,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: true,
-						featureFlagB: true,
-					},
-				},
-			},
-		},
-		{
-			desc:         "Go and Ruby feature flag",
-			features:     []ff.FeatureFlag{featureFlagB},
-			rubyFeatures: []ff.FeatureFlag{featureFlagA},
-			expected: FeatureSets{
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{
-						featureFlagB: false,
-					},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: false,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{
-						featureFlagB: true,
-					},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: false,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{
-						featureFlagB: false,
-					},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: true,
-					},
-				},
-				FeatureSet{
-					features: map[ff.FeatureFlag]bool{
-						featureFlagB: true,
-					},
-					rubyFeatures: map[ff.FeatureFlag]bool{
-						featureFlagA: true,
 					},
 				},
 			},
@@ -164,7 +66,7 @@ func TestNewFeatureSetsWithRubyFlags(t *testing.T) {
 
 	for _, tc := range testcases {
 		t.Run(tc.desc, func(t *testing.T) {
-			featureSets := NewFeatureSetsWithRubyFlags(tc.features, tc.rubyFeatures)
+			featureSets := NewFeatureSets(tc.features...)
 			require.Equal(t, tc.expected, featureSets)
 		})
 	}

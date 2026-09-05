@@ -140,10 +140,9 @@ func (c BundledGitEnvironmentConstructor) Construct(cfg config.Cfg) (_ Execution
 			}
 
 			if err := os.Symlink(bundledGitBinary, filepath.Join(cfg.BinDir, binary)); err != nil {
-				// While Gitaly's Go tests use a temporary binary directory, Ruby
-				// rspecs set up the binary directory to point to our build
-				// directory. They thus already contain the Git binaries and don't
-				// need symlinking.
+				// The target may already exist if the binary directory points
+				// to our build directory, which already contains the Git
+				// binaries.
 				if errors.Is(err, os.ErrExist) {
 					continue
 				}

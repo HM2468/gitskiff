@@ -770,14 +770,8 @@ func SetupRuntimeDirectory(cfg Cfg, processID int) (string, error) {
 
 func trySocketCreation(dir string) error {
 	// To validate the socket can actually be created, we open and close a socket.
-	// Any error will be assumed persistent for when the gitaly-ruby sockets are created
+	// Any error will be assumed persistent for when the internal sockets are created
 	// and thus fatal at boot time.
-	//
-	// There are two kinds of internal sockets we create: the internal server socket
-	// called "intern", and then the Ruby worker sockets called "ruby.$N", with "$N"
-	// being the number of the Ruby worker. Given that we typically wouldn't spawn
-	// hundreds of Ruby workers, the maximum internal socket path name would thus be 7
-	// characters long.
 	socketPath := filepath.Join(dir, "tsocket")
 	defer func() { _ = os.Remove(socketPath) }()
 

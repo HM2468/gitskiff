@@ -26,10 +26,9 @@ Both of these RPCs, when executing `git receive-pack`, set `core.hooksPath` to t
 
 ### Operations service RPCs
 
-In the [operations service](https://gitlab.com/gitlab-org/gitaly/-/tree/master/internal/service/operations) there are RPCs that call out to `gitaly-ruby`, which then do certain operations that execute git hooks.
-This is accomplished through the `with_hooks` method [here](https://gitlab.com/gitlab-org/gitaly/-/blob/master/ruby/lib/gitlab/git/operation_service.rb). Eventually the [`hook.rb`](https://gitlab.com/gitlab-org/gitaly/-/blob/master/ruby/lib/gitlab/git/hook.rb) is
-called, which then calls the `gitaly-hooks` binary. This method doesn't rely on git to run the hooks. Instead, the arguments and input to the
-hooks are built in ruby and then get shelled out to `gitaly-hooks`.
+In the [operations service](internal/gitaly/service/operations) there are RPCs that emulate pushes
+via `updateref.NewUpdaterWithHooks`. This method doesn't rely on git to run the hooks: the hook
+manager invokes the pre-receive, update and post-receive hooks directly.
 
 ### git upload-pack (SSH & HTTP)
 
