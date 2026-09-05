@@ -84,15 +84,12 @@ ENABLE_GITALY
 # golang/git-hook (merged from golang/git-hook/.gitignore)
 /golang/git-hook/bin
 /golang/git-hook/pre-receive
-/golang/git-hook/proc-receive
 /golang/git-hook/update
 /golang/git-hook/post-receive
 /golang/git-hook/logs
 /golang/git-hook/_build
 /golang/git-hook/build
-/golang/git-hook/git-hook-*.sh
 /golang/git-hook/config/pre-receive.yml
-/golang/git-hook/config/proc-receive.yml
 /golang/git-hook/config/update.yml
 /golang/git-hook/config/post-receive.yml
 
