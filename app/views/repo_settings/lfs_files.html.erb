@@ -111,10 +111,9 @@
           </div>
         <% end %>
       <% else %>
-        <div class="text-center py-16 text-gray-400">
-          <%= remix_icon(:hard_drive, extra_class: 'text-4xl mb-3') %>
-          <p class="text-sm"><%= t('repos.settings.lfs_files.empty') %></p>
-        </div>
+        <%= render 'shared/empty_state',
+                   icon_asset: 'icons/git-lfs.svg',
+                   title: t('repos.settings.lfs_files.empty') %>
       <% end %>
 
     </main>

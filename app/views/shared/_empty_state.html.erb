@@ -1,7 +1,9 @@
 <%# app/views/shared/_empty_state.html.erb %>
-<%# Usage: render 'shared/empty_state', title: t('shared.empty_state.default_title'), description: '...', action_text: '...', action_path: new_xxx_path %>
+<%# Usage: render 'shared/empty_state', title: t('shared.empty_state.default_title'), icon: :inbox, icon_asset: 'icons/example.svg', description: '...', action_text: '...', action_path: new_xxx_path %>
 <div class="flex flex-col items-center justify-center py-16 text-center">
-  <% if local_assigns[:icon] %>
+  <% if local_assigns[:icon_asset] %>
+    <div class="mb-4 text-gray-300"><%= inline_svg_asset(icon_asset, size: 48) %></div>
+  <% elsif local_assigns[:icon] %>
     <div class="text-5xl text-gray-300 mb-4"><%= remix_icon(icon) %></div>
   <% else %>
     <svg class="w-16 h-16 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
