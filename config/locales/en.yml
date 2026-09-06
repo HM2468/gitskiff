@@ -1029,6 +1029,7 @@ en:
         wiki: Wiki
         wiki_hint: Enable the wiki for this repository.
       lfs_files:
+        branch: Branches
         branch_scan_limit:
           one: Only the most recently updated branch is scanned for file paths; LFS
             files on the other %{count} branches may be missing.

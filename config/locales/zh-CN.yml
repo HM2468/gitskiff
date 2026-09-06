@@ -988,6 +988,7 @@ zh-CN:
         wiki: Wiki
         wiki_hint: 启用该仓库的 Wiki 功能。
       lfs_files:
+        branch: 分支
         branch_scan_limit: 仅扫描最近更新的 %{count} 个分支解析文件路径，更早分支上的 LFS 文件可能未列出。
         empty: 本仓库暂无 LFS 对象。
         oid: LFS OID
