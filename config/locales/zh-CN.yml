@@ -987,6 +987,17 @@ zh-CN:
         web_edit_hint: 允许直接在浏览器中编辑文件。
         wiki: Wiki
         wiki_hint: 启用该仓库的 Wiki 功能。
+      lfs_files:
+        description: 本仓库存储的 Git LFS 对象，文件路径根据默认分支上的指针文件解析。
+        empty: 本仓库暂无 LFS 对象。
+        oid: OID
+        path: 文件路径
+        path_not_on_branch: 不在默认分支上
+        server_unavailable: LFS 服务暂不可用，请稍后重试。
+        size: 大小
+        title: LFS 文件
+        total_objects: "%{count} 个对象"
+        uploaded_at: 上传时间
       nav:
         basic: 基本设置
         branches: 保护分支
@@ -996,6 +1007,7 @@ zh-CN:
         group_code: 代码管理
         group_integrations: 集成
         group_security: 安全
+        lfs_files: LFS 文件
         readonly_files: 只读文件
         rules: 推送规则
         web_hooks: Web Hooks
@@ -1194,6 +1206,37 @@ zh-CN:
       loading: 正在加载用户...
       no_results: 未找到用户。
       search_placeholder: 搜索用户
+  sprints:
+    actions:
+      create: 创建迭代
+      edit: 编辑迭代
+      new: 新建迭代
+      save: 保存修改
+    delete_confirm: 确认删除 %{title}？其中的工单将回到待办列表。
+    empty: 当前分类下暂无迭代。
+    fields:
+      description: 目标与说明
+      end_date: 结束日期
+      progress: 进度
+      schedule: 计划周期
+      start_date: 开始日期
+      status: 状态
+      tickets: 工单
+      title: 标题
+    messages:
+      created: 迭代创建成功。
+      destroyed: 迭代删除成功。
+      updated: 迭代更新成功。
+    no_tickets: 该迭代暂未分配工单。
+    placeholders:
+      description: 这个迭代希望完成什么？
+      title: 迭代标题
+    statuses:
+      active: 进行中
+      completed: 已完成
+      planned: 待规划
+    ticket_progress: 已完成 %{completed} / %{total}
+    title: 迭代
   teams:
     dashboard:
       mid_bar:
@@ -1213,24 +1256,22 @@ zh-CN:
       open_kb: 知识库
       tickets:
         actions: 操作
+        all_assignees: 全部负责人
+        all_priorities: 全部优先级
+        all_states: 全部状态
+        all_ticket_types: 全部类型
         assignee: 负责人
+        clear_assignee: 清除负责人筛选
+        clear_priority: 清除优先级筛选
+        clear_search: 清除标题搜索
+        clear_state: 清除状态筛选
+        clear_ticket_type: 清除工单类型筛选
         copy_link: 复制链接
         delete_forever: 永久删除
         delete_forever_confirm_html: 确定要永久删除<em><strong>%{title}</strong></em>吗？此操作无法撤销。
         delete_forever_title: 永久删除工单
         empty: 暂无工单。
         filter_by: 筛选条件
-        all_assignees: 全部负责人
-        all_ticket_types: 全部类型
-        all_priorities: 全部优先级
-        all_states: 全部状态
-        unassigned: 未指派
-        search_placeholder: 搜索工单标题
-        clear_search: 清除标题搜索
-        clear_assignee: 清除负责人筛选
-        clear_ticket_type: 清除工单类型筛选
-        clear_priority: 清除优先级筛选
-        clear_state: 清除状态筛选
         ident: Ident
         move_to_trash: 移入回收站
         move_to_trash_confirm_html: 确定要将<em><strong>%{title}</strong></em>移入回收站吗？
@@ -1242,6 +1283,7 @@ zh-CN:
         progressing: "%{count} 个进行中"
         restore: 恢复
         restored: 工单已恢复。
+        search_placeholder: 搜索工单标题
         show:
           activity: 动态
           activity_placeholder: 评论和动态将在这里显示。
@@ -1254,6 +1296,7 @@ zh-CN:
         subject: 标题
         title: 工单
         type: 类型
+        unassigned: 未指派
       title: Dashboard
       total: 共 %{count} 个
     dropdown:
@@ -1671,34 +1714,3 @@ zh-CN:
       no_results: 未找到匹配页面。
       pages: 页面
     update_success: 页面更新成功。
-  sprints:
-    title: 迭代
-    empty: 当前分类下暂无迭代。
-    no_tickets: 该迭代暂未分配工单。
-    ticket_progress: "已完成 %{completed} / %{total}"
-    delete_confirm: "确认删除 %{title}？其中的工单将回到待办列表。"
-    statuses:
-      planned: 待规划
-      active: 进行中
-      completed: 已完成
-    fields:
-      title: 标题
-      description: 目标与说明
-      start_date: 开始日期
-      end_date: 结束日期
-      status: 状态
-      schedule: 计划周期
-      tickets: 工单
-      progress: 进度
-    placeholders:
-      title: 迭代标题
-      description: 这个迭代希望完成什么？
-    actions:
-      new: 新建迭代
-      create: 创建迭代
-      edit: 编辑迭代
-      save: 保存修改
-    messages:
-      created: 迭代创建成功。
-      updated: 迭代更新成功。
-      destroyed: 迭代删除成功。

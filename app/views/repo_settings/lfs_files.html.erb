@@ -1,0 +1,85 @@
+<%# app/views/repo_settings/lfs_files.html.erb %>
+<% content_for :title, t('repos.settings.lfs_files.title') %>
+<% content_for :full_width_main, "1" %>
+
+<div class="max-w-screen-xl mx-auto px-10 py-8">
+  <div class="flex gap-8">
+
+    <%= render 'repo_settings/sidebar' %>
+
+    <main class="flex-1 min-w-0">
+
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.lfs_files.title') %></h2>
+          <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.lfs_files.description') %></p>
+        </div>
+        <% if @lfs_data['total'].to_i.positive? %>
+          <div class="text-right flex-shrink-0">
+            <p class="text-lg font-semibold text-gray-900">
+              <%= number_to_human_size(@lfs_data['total_size'].to_i, strip_insignificant_zeros: true) %>
+            </p>
+            <p class="text-xs text-gray-400">
+              <%= t('repos.settings.lfs_files.total_objects', count: @lfs_data['total'].to_i) %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+
+      <% if @lfs_data['objects'].any? %>
+        <div class="border border-gray-200 rounded-lg overflow-hidden">
+          <div class="grid grid-cols-12 gap-3 px-4 py-2.5 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            <div class="col-span-5"><%= t('repos.settings.lfs_files.path') %></div>
+            <div class="col-span-3"><%= t('repos.settings.lfs_files.oid') %></div>
+            <div class="col-span-2 text-right"><%= t('repos.settings.lfs_files.size') %></div>
+            <div class="col-span-2 text-right"><%= t('repos.settings.lfs_files.uploaded_at') %></div>
+          </div>
+          <% @lfs_data['objects'].each_with_index do |object, idx| %>
+            <% paths = @paths_by_oid[object['oid']] || [] %>
+            <div class="grid grid-cols-12 gap-3 px-4 py-3 items-center <%= idx > 0 ? 'border-t border-gray-100' : '' %>">
+              <div class="col-span-5 min-w-0">
+                <% if paths.any? %>
+                  <% paths.each do |path| %>
+                    <div class="flex items-center gap-2 min-w-0">
+                      <%= remix_icon(:file, extra_class: 'text-sm text-gray-400 flex-shrink-0') %>
+                      <code class="text-sm text-gray-800 truncate" title="<%= path %>"><%= path %></code>
+                    </div>
+                  <% end %>
+                <% else %>
+                  <div class="flex items-center gap-2">
+                    <%= remix_icon(:file, extra_class: 'text-sm text-gray-300 flex-shrink-0') %>
+                    <span class="text-sm text-gray-400"><%= t('repos.settings.lfs_files.path_not_on_branch') %></span>
+                  </div>
+                <% end %>
+              </div>
+              <div class="col-span-3 min-w-0" title="<%= object['oid'] %>">
+                <code class="text-xs text-gray-500"><%= object['oid'][0, 12] %>…</code>
+              </div>
+              <div class="col-span-2 text-right text-sm text-gray-700">
+                <%= number_to_human_size(object['size'].to_i, strip_insignificant_zeros: true) %>
+              </div>
+              <div class="col-span-2 text-right text-xs text-gray-400">
+                <% if object['created_at'].present? %>
+                  <%= l(Time.zone.parse(object['created_at']), format: :short) rescue object['created_at'] %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <% total_pages = [(Float(@lfs_data['total'].to_i) / 25).ceil, 1].max %>
+        <% if total_pages > 1 %>
+          <div class="mt-6">
+            <%= render 'shared/pagination', current_page: @page, total_pages: total_pages %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-16 text-gray-400">
+          <%= remix_icon(:hard_drive, extra_class: 'text-4xl mb-3') %>
+          <p class="text-sm"><%= t('repos.settings.lfs_files.empty') %></p>
+        </div>
+      <% end %>
+
+    </main>
+  </div>
+</div>

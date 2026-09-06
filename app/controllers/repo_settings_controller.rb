@@ -214,6 +214,22 @@ class RepoSettingsController < RepoResourceController
     @branches = @repo.repository.branch_names rescue []
   end
 
+  # GET /:namespace/:repo_path/settings/lfs_files
+  def lfs_files
+    @page = (params[:page] || 1).to_i
+    @page = 1 if @page < 1
+    per_page = 25
+
+    service = Repos::LfsObjectsService.new(@repo)
+    @lfs_data = service.list(page: @page, per_page: per_page)
+    @paths_by_oid = @lfs_data['objects'].to_h { |o| [o['oid'], service.paths_by_oid[o['oid']] || []] }
+  rescue Repos::LfsObjectsService::LfsServerUnavailable => e
+    Gitskiff::AppLogger.error("repo_settings#lfs_files: #{e.message}")
+    flash.now[:alert] = t('repos.settings.lfs_files.server_unavailable')
+    @lfs_data = { 'total' => 0, 'total_size' => 0, 'objects' => [] }
+    @paths_by_oid = {}
+  end
+
   # POST /:namespace/:repo_path/settings/readonly_files
   def create_readonly_file
     branch = readonly_file_params[:branch].to_s.strip

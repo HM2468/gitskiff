@@ -354,3 +354,37 @@ FOR UPDATE SKIP LOCKED`,
 func formatPGInterval(d time.Duration) string {
 	return strconv.FormatFloat(d.Seconds(), 'f', 3, 64) + " seconds"
 }
+
+// ListRepoObjects returns one page of verified objects linked to repoName,
+// largest first, along with the total object count and total size in bytes
+// for the repo.
+func (d *DB) ListRepoObjects(ctx context.Context, repoName string, limit, offset int) (objects []Object, total int64, totalSize int64, err error) {
+	err = d.db.WithContext(ctx).Raw(`
+SELECT count(*), COALESCE(sum(objects.size), 0)
+FROM objects
+JOIN repo_objects ON repo_objects.object_id = objects.id
+WHERE
+	repo_objects.repo_name = @repoName
+AND objects.verified_at IS NOT NULL`,
+		map[string]any{"repoName": repoName},
+	).Row().Scan(&total, &totalSize)
+	if err != nil {
+		return nil, 0, 0, errors.Wrap(err, "count repo objects")
+	}
+
+	err = d.db.WithContext(ctx).Raw(`
+SELECT objects.*
+FROM objects
+JOIN repo_objects ON repo_objects.object_id = objects.id
+WHERE
+	repo_objects.repo_name = @repoName
+AND objects.verified_at IS NOT NULL
+ORDER BY objects.size DESC, objects.oid
+LIMIT @limit OFFSET @offset`,
+		map[string]any{"repoName": repoName, "limit": limit, "offset": offset},
+	).Scan(&objects).Error
+	if err != nil {
+		return nil, 0, 0, errors.Wrap(err, "list repo objects")
+	}
+	return objects, total, totalSize, nil
+}

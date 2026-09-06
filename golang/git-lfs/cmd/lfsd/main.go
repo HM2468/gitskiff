@@ -52,6 +52,13 @@ func main() {
 
 	f.Get("/healthz", serveHealthz(db))
 
+	// Admin endpoints called by the gitskiff Rails app (repo settings
+	// pages), authenticated by the shared internal token instead of git
+	// credentials.
+	f.Group("/admin/repos/{owner}/{repo}", func() {
+		f.Get("/objects", serveAdminRepoObjects(db))
+	}, requireInternalToken(config.Auth.InternalToken))
+
 	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
 		f.Post("/batch", serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))
 		f.Get("/{oid}", serveDownload(db, config.Storage))

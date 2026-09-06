@@ -28,7 +28,8 @@ type ServerConfig struct {
 }
 
 type AuthConfig struct {
-	Provider forge.Provider
+	Provider      forge.Provider
+	InternalToken string
 }
 
 type LogConfig struct {
@@ -74,6 +75,7 @@ func loadConfig(customPath string) (*Config, error) {
 		return nil, errors.Wrap(err, "[auth] REPO_ALLOWLIST")
 	}
 	c.Auth.Provider = forge.NewGitskiffProvider(fc.AuthServer, fc.InternalToken, allowlist)
+	c.Auth.InternalToken = fc.InternalToken
 
 	s := f.Section("storage")
 	scheme := s.Key("SCHEME").String()

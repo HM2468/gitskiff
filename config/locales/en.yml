@@ -1028,6 +1028,20 @@ en:
         web_edit_hint: Allow editing files directly in the browser.
         wiki: Wiki
         wiki_hint: Enable the wiki for this repository.
+      lfs_files:
+        description: Git LFS objects stored for this repository. Paths are resolved
+          from pointer files on the default branch.
+        empty: No LFS objects stored for this repository.
+        oid: OID
+        path: File Path
+        path_not_on_branch: Not on the default branch
+        server_unavailable: The LFS server is unavailable. Please try again later.
+        size: Size
+        title: LFS Files
+        total_objects:
+          one: 1 object
+          other: "%{count} objects"
+        uploaded_at: Uploaded At
       nav:
         basic: Basic
         branches: Branch Protection
@@ -1037,6 +1051,7 @@ en:
         group_code: Code
         group_integrations: Integrations
         group_security: Security
+        lfs_files: LFS Files
         readonly_files: Readonly Files
         rules: Push Rules
         web_hooks: Web Hooks
@@ -1255,6 +1270,37 @@ en:
       loading: Loading users...
       no_results: No users found.
       search_placeholder: Search users
+  sprints:
+    actions:
+      create: Create sprint
+      edit: Edit sprint
+      new: New sprint
+      save: Save changes
+    delete_confirm: Delete %{title}? Its tickets will return to the backlog.
+    empty: No sprints in this view yet.
+    fields:
+      description: Goal and description
+      end_date: End date
+      progress: Progress
+      schedule: Schedule
+      start_date: Start date
+      status: Status
+      tickets: Tickets
+      title: Title
+    messages:
+      created: Sprint was created.
+      destroyed: Sprint was deleted.
+      updated: Sprint was updated.
+    no_tickets: No tickets are assigned to this sprint.
+    placeholders:
+      description: What should this sprint achieve?
+      title: Sprint title
+    statuses:
+      active: Active
+      completed: Completed
+      planned: Planned
+    ticket_progress: "%{completed} of %{total} completed"
+    title: Sprints
   teams:
     dashboard:
       mid_bar:
@@ -1274,7 +1320,16 @@ en:
       open_kb: Knowledge base
       tickets:
         actions: Actions
+        all_assignees: All assignees
+        all_priorities: All priorities
+        all_states: All states
+        all_ticket_types: All types
         assignee: Assignee
+        clear_assignee: Clear assignee filter
+        clear_priority: Clear priority filter
+        clear_search: Clear title search
+        clear_state: Clear state filter
+        clear_ticket_type: Clear ticket type filter
         copy_link: Copy link
         delete_forever: Delete forever
         delete_forever_confirm_html: Are you sure you want to permanently delete <em><strong>%{title}</strong></em>?
@@ -1282,17 +1337,6 @@ en:
         delete_forever_title: Delete ticket forever
         empty: No tickets yet.
         filter_by: Filter by
-        all_assignees: All assignees
-        all_ticket_types: All types
-        all_priorities: All priorities
-        all_states: All states
-        unassigned: Unassigned
-        search_placeholder: Search ticket title
-        clear_search: Clear title search
-        clear_assignee: Clear assignee filter
-        clear_ticket_type: Clear ticket type filter
-        clear_priority: Clear priority filter
-        clear_state: Clear state filter
         ident: Ident
         move_to_trash: Move to Trash
         move_to_trash_confirm_html: Move <em><strong>%{title}</strong></em> to the
@@ -1305,6 +1349,7 @@ en:
         progressing: "%{count} in progress"
         restore: Restore
         restored: Ticket has been restored.
+        search_placeholder: Search ticket title
         show:
           activity: Activity
           activity_placeholder: Comments and activity will show up here.
@@ -1317,6 +1362,7 @@ en:
         subject: Title
         title: Tickets
         type: Type
+        unassigned: Unassigned
       title: Dashboard
       total: "%{count} total"
     dropdown:
@@ -1743,34 +1789,3 @@ en:
       no_results: No pages found.
       pages: Pages
     update_success: Page updated successfully.
-  sprints:
-    title: Sprints
-    empty: No sprints in this view yet.
-    no_tickets: No tickets are assigned to this sprint.
-    ticket_progress: "%{completed} of %{total} completed"
-    delete_confirm: "Delete %{title}? Its tickets will return to the backlog."
-    statuses:
-      planned: Planned
-      active: Active
-      completed: Completed
-    fields:
-      title: Title
-      description: Goal and description
-      start_date: Start date
-      end_date: End date
-      status: Status
-      schedule: Schedule
-      tickets: Tickets
-      progress: Progress
-    placeholders:
-      title: Sprint title
-      description: What should this sprint achieve?
-    actions:
-      new: New sprint
-      create: Create sprint
-      edit: Edit sprint
-      save: Save changes
-    messages:
-      created: Sprint was created.
-      updated: Sprint was updated.
-      destroyed: Sprint was deleted.

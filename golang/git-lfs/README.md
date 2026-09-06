@@ -37,6 +37,8 @@ Locks API is not implemented.
 ## Build and run
 
 Requires Go 1.26+ (same minimum as every project under `golang/`).
+Requires PostgreSQL — it is the only supported database (single gorm
+postgres driver, no fallback).
 
 ```bash
 make build    # -> _build/bin/lfsd

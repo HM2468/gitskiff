@@ -78,6 +78,8 @@ development: &development
   lfs:
     token: <%= ENV['GITSKIFF_LFS_TOKEN'] %>
     host: <%= ENV.fetch('GITSKIFF_LFS_HOST', 'https://lfs.localhost') %>
+    # lfsd admin API base URL used by repo settings pages (object listing)
+    admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL', 'http://127.0.0.1:3356') %>
 
   verification_code:
     expires_in: <%= 5.minutes %>

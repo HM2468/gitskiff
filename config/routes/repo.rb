@@ -37,6 +37,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       get    'readonly_files',         to: 'repo_settings#readonly_files',        as: :repo_settings_readonly_files
       post   'readonly_files',         to: 'repo_settings#create_readonly_file',  as: :repo_settings_create_readonly_file
       delete 'readonly_files/:id',     to: 'repo_settings#destroy_readonly_file', as: :repo_settings_destroy_readonly_file, constraints: { id: /\d+/ }
+      get    'lfs_files',              to: 'repo_settings#lfs_files',             as: :repo_settings_lfs_files
       get    'danger',                 to: 'repo_settings#danger_zone',           as: :repo_settings_danger
       patch  'visibility',             to: 'repo_settings#update_visibility',     as: :repo_settings_update_visibility
       patch  'archive',                to: 'repo_settings#update_archive',        as: :repo_settings_update_archive

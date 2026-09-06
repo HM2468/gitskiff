@@ -28,6 +28,7 @@ module ReposHelper
              when :danger        then action_name == 'danger_zone'
              when :rules         then action_name == 'push_rules'
              when :readonly_files then action_name == 'readonly_files'
+             when :lfs_files    then action_name == 'lfs_files'
              when :deploy_keys   then action_name == 'deploy_keys'
              when :web_hooks     then %w[web_hooks edit_web_hook].include?(action_name)
              end
