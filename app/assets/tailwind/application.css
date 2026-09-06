@@ -1,4 +1,10 @@
 @import "tailwindcss";
+/* Exclude non-frontend trees from Tailwind v4 automatic source detection.
+   Without this, files like the gitaly ansible inventory template
+   (hosts.ini.j2 contains the INI section "[all:vars]") get scanned as CSS
+   candidates and generate invalid utilities such as `.[all\:vars]`. */
+@source not "../../../golang";
+@source not "../../../.claude";
 @import "./repo.css";
 @import "./diff.css";
 
