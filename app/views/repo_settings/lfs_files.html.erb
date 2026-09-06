@@ -81,7 +81,7 @@
                 <% end %>
               </div>
               <div class="flex h-full items-center justify-start border-l border-gray-100 px-3">
-                <%= link_to repo_settings_lfs_file_download_path(
+                <%= link_to repo_lfs_download_path(
                       params[:namespace], params[:repo_path], object['oid'],
                       filename: File.basename(paths.keys.first || object['oid'])
                     ),

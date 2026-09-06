@@ -389,8 +389,8 @@ en:
       copied: Copied
       copy_raw: Copy raw file
       create_success: File created successfully.
-      download_raw: Download raw file
       download_lfs: Download LFS file
+      download_raw: Download raw file
       edit_file: Edit this file
       edit_not_supported: This file type cannot be edited online
       editing_in: in
@@ -398,7 +398,8 @@ en:
       file_too_large_download: Download raw file
       filename_hint: 'Tip: type / to create in a new folder'
       filename_placeholder: Enter file name
-      lfs_stored: This file is stored via Git LFS and cannot be previewed online
+      lfs_stored: This file is stored via Git LFS. It cannot be previewed online,
+        but you can download it.
       raw: Raw
       target_branch: Target branch
       unsupported: Cannot preview this file type
