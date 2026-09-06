@@ -988,12 +988,13 @@ zh-CN:
         wiki: Wiki
         wiki_hint: 启用该仓库的 Wiki 功能。
       lfs_files:
-        description: 本仓库存储的 Git LFS 对象，文件路径根据默认分支上的指针文件解析。
+        branch_scan_limit: 仅扫描最近更新的 %{count} 个分支解析文件路径，更早分支上的 LFS 文件可能未列出。
         empty: 本仓库暂无 LFS 对象。
         oid: LFS OID
         path: 文件路径
         path_not_on_branch: 不在默认分支上
         server_unavailable: LFS 服务暂不可用，请稍后重试。
+        show_more_branches: "+%{count}"
         size: 大小
         title: LFS 文件
         total_objects: "%{count} 个对象"

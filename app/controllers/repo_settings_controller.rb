@@ -222,12 +222,21 @@ class RepoSettingsController < RepoResourceController
 
     service = Repos::LfsObjectsService.new(@repo)
     @lfs_data = service.list(page: @page, per_page: per_page)
-    @paths_by_oid = @lfs_data['objects'].to_h { |o| [o['oid'], service.paths_by_oid[o['oid']] || []] }
+    paths_by_oid = service.paths_by_oid
+    @paths_by_oid = @lfs_data['objects'].to_h { |o| [o['oid'], paths_by_oid[o['oid']] || {}] }
+    # Branch badges default to the default branch plus the two most
+    # recently updated branches; the rest expand via "show more".
+    @visible_branches = service.branch_order.first(3)
+    @branch_count = service.branch_count
+    @scan_limit = Repos::LfsObjectsService::MAX_SCANNED_BRANCHES
   rescue Repos::LfsObjectsService::LfsServerUnavailable => e
     Gitskiff::AppLogger.error("repo_settings#lfs_files: #{e.message}")
     flash.now[:alert] = t('repos.settings.lfs_files.server_unavailable')
     @lfs_data = { 'total' => 0, 'total_size' => 0, 'objects' => [] }
     @paths_by_oid = {}
+    @visible_branches = []
+    @branch_count = 0
+    @scan_limit = Repos::LfsObjectsService::MAX_SCANNED_BRANCHES
   end
 
   # POST /:namespace/:repo_path/settings/readonly_files
