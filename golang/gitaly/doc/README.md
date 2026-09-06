@@ -12,7 +12,6 @@ The reference guide is documented in <https://docs.gitlab.com/ee/administration/
 
 ## Developing Gitaly
 
-- When new to Gitaly development, start by reading the [beginners guide](beginners_guide.md)
 - Tests use Git repositories too, [read more about them](test_repos.md)
 - Praefect uses SQL. To create a new SQL migration see [sql_migrations.md](sql_migrations.md)
 - For Gitaly hooks documentation, see [Gitaly hooks documentation](hooks.md)
@@ -35,7 +34,6 @@ For configuration please read [Praefect's configuration documentation](configura
 - [`gitaly-ssh`](../cmd/gitaly-ssh/README.md)
 - [Git object quarantine during Git push](object_quarantine.md)
 - [Logging in Gitaly](logging.md)
-- [Tips for reading Git source code](reading_git_source.md)
 - [Serverside Git Usage](serverside_git_usage.md)
 - [Object Pools](object_pools.md)
 - [Sidechannel protocol](sidechannel.md)

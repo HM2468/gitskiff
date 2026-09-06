@@ -168,7 +168,6 @@ Defined as structs in `internal/featureflag/ff_*.go`. Passed via gRPC metadata h
 ## Existing Documentation
 
 - `doc/DESIGN.md` — original design rationale
-- `doc/beginners_guide.md` — dev workflow and test patterns
 - `doc/virtual_storage.md` — Praefect data model
 - `doc/hooks.md` — hook architecture
 - `doc/sidechannel.md` — Yamux sidechannel protocol
