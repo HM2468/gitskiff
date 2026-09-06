@@ -46,19 +46,31 @@ module Repos
 
     # LFS oid -> { file path -> [branch names] } covering every scanned
     # branch. Branch names are ordered most-recently-updated first, with the
-    # default branch first among its own list. Each branch is cached for a
-    # day keyed by its tip commit, so pushes only invalidate the touched
-    # branch.
+    # default branch first among its own list. Trees are listed per branch
+    # (attribution lives in each branch's tree), but pointer identification
+    # is deduplicated at repository granularity — branches share most blobs,
+    # so each unique blob id is checked exactly once per scan.
     def paths_by_oid
       return {} if @repo.repository.empty?
 
-      result = Hash.new { |h, oid| h[oid] = {} }
-      scanned_branches.each do |branch|
-        branch_pointers(branch).each do |oid, path|
-          (result[oid][path] ||= []) << branch.name
+      # One ls-tree per branch plus chunked pointer batches on the deduped
+      # blob union — deliberately outside the per-request invocation
+      # guard's budget.
+      GitalyClient.allow_n_plus_1_calls do
+        branch_blobs = scanned_branches.to_h { |b| [b, branch_blobs(b)] }
+        pointer_by_blob_id = lfs_pointers_by_blob_id(branch_blobs.values.flatten.map(&:id).uniq)
+
+        result = Hash.new { |h, oid| h[oid] = {} }
+        branch_blobs.each do |branch, blobs|
+          blobs.each do |blob|
+            pointer = pointer_by_blob_id[blob.id]
+            next unless pointer
+
+            (result[pointer.lfs_oid][blob.path] ||= []) << branch.name
+          end
         end
+        result
       end
-      result
     end
 
     # Branch names in display order: default branch first, then the most
@@ -90,19 +102,22 @@ module Repos
 
     private
 
-    # [oid, path] pairs for every LFS pointer blob on the branch, cached
-    # per branch tip.
-    def branch_pointers(branch)
-      Rails.cache.fetch(['repos', @repo.id, 'lfs_paths', branch.name, branch.target], expires_in: 1.day) do
-        blobs = raw_repository.ls_tree(branch.name, trees: false)
-        next [] if blobs.empty?
+    # All blobs on the branch's tree, cached per branch tip so pushes only
+    # invalidate the touched branch.
+    def branch_blobs(branch)
+      Rails.cache.fetch(['repos', @repo.id, 'lfs_blobs', branch.name, branch.target], expires_in: 1.day) do
+        raw_repository.ls_tree(branch.name, trees: false)
+      end
+    end
 
-        pointers = blobs.each_slice(POINTER_BATCH).flat_map do |chunk|
-          GitObject::Blob.batch_lfs_pointers(raw_repository, chunk.map(&:id)).select(&:lfs_pointer?)
+    # blob id -> pointer, for the given ids. Identification itself cannot be
+    # cached long-term (blob ids alone don't key a stable entry without the
+    # repo), so it re-runs per scan over the deduplicated union.
+    def lfs_pointers_by_blob_id(blob_ids)
+      blob_ids.each_slice(POINTER_BATCH).each_with_object({}) do |chunk, result|
+        GitObject::Blob.batch_lfs_pointers(raw_repository, chunk).select(&:lfs_pointer?).each do |pointer|
+          result[pointer.id] = pointer
         end
-
-        blob_id_to_path = blobs.each_with_object({}) { |b, h| h[b.id] = b.path }
-        pointers.filter_map { |p| [p.lfs_oid, blob_id_to_path[p.id]] }
       end
     end
 
