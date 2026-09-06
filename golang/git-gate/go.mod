@@ -1,8 +1,6 @@
 module gitgate
 
-go 1.26
-
-
+go 1.26.0
 
 require (
 	github.com/gliderlabs/ssh v0.3.8
@@ -14,7 +12,7 @@ require (
 	github.com/redis/go-redis/v9 v9.7.0
 	github.com/sirupsen/logrus v1.9.3
 	gitlab.com/gitlab-org/labkit v1.21.2 // indirect
-	golang.org/x/crypto v0.31.0
+	golang.org/x/crypto v0.56.0
 	google.golang.org/grpc v1.67.1
 	google.golang.org/protobuf v1.34.2 // indirect
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
@@ -36,9 +34,9 @@ require (
 	github.com/prometheus/common v0.49.1-0.20240306132007-4199f18c3e92 // indirect
 	github.com/prometheus/procfs v0.12.0 // indirect
 	github.com/sebest/xff v0.0.0-20210106013422-671bd2870b3a // indirect
-	golang.org/x/net v0.28.0 // indirect
-	golang.org/x/sys v0.28.0 // indirect
-	golang.org/x/text v0.21.0 // indirect
+	golang.org/x/net v0.57.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
+	golang.org/x/text v0.41.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20240814211410-ddb44dafa142 // indirect
 )
 
