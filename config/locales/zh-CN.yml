@@ -990,7 +990,7 @@ zh-CN:
       lfs_files:
         description: 本仓库存储的 Git LFS 对象，文件路径根据默认分支上的指针文件解析。
         empty: 本仓库暂无 LFS 对象。
-        oid: OID
+        oid: LFS OID
         path: 文件路径
         path_not_on_branch: 不在默认分支上
         server_unavailable: LFS 服务暂不可用，请稍后重试。

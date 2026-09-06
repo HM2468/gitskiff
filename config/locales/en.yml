@@ -1032,7 +1032,7 @@ en:
         description: Git LFS objects stored for this repository. Paths are resolved
           from pointer files on the default branch.
         empty: No LFS objects stored for this repository.
-        oid: OID
+        oid: LFS OID
         path: File Path
         path_not_on_branch: Not on the default branch
         server_unavailable: The LFS server is unavailable. Please try again later.
