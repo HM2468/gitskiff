@@ -125,7 +125,23 @@
       <%# File content area %>
       <div class="border border-t-0 border-gray-200 rounded-b-md overflow-hidden">
 
-        <% if @blob[:too_large] %>
+        <% if @blob[:is_lfs] %>
+          <div class="flex flex-col items-center justify-center px-6 py-10 text-center">
+            <div class="mb-3 text-gray-400">
+              <%= inline_svg_asset('icons/git-lfs.svg', size: 48) %>
+            </div>
+            <p class="text-sm text-gray-500"><%= t('repos.blob.lfs_stored') %></p>
+            <%= link_to repo_lfs_download_path(
+                  params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
+                ),
+                  class: 'mt-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                  title: t('repos.blob.download_lfs'),
+                  aria: { label: t('repos.blob.download_lfs') } do %>
+              <%= remix_icon(:download, extra_class: 'text-xl') %>
+            <% end %>
+          </div>
+
+        <% elsif @blob[:too_large] %>
           <div class="px-6 py-8 text-center text-gray-500 text-sm">
             <%= remix_icon(:file_warning, extra_class: 'text-2xl mb-2 block text-gray-400') %>
             <%= t('repos.blob.file_too_large', size: number_to_human_size(@blob[:size])) %>
@@ -133,12 +149,6 @@
               <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/raw/<%= @blob[:blob_id] %>"
                  class="text-[#0969da] hover:underline"><%= t('repos.blob.file_too_large_download') %></a>
             </div>
-          </div>
-
-        <% elsif @blob[:is_lfs] %>
-          <div class="px-6 py-8 text-center text-gray-500 text-sm">
-            <%= remix_icon(:hard_drive, extra_class: 'text-2xl mb-2 block text-gray-400') %>
-            <%= t('repos.blob.lfs_stored') %>
           </div>
 
         <% elsif @blob[:file_type] == 'image' %>

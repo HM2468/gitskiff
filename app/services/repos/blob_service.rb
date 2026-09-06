@@ -23,6 +23,7 @@ module Repos
       raw_blob.path = @path               if @path.present? && raw_blob.path.blank?
 
       blob = Blob.decorate(raw_blob, repo)
+      is_lfs = blob.lfs_pointer?
 
       last_commit = if @path.present? && @ref.present?
                       commit = repository.commit(@ref)
@@ -35,18 +36,19 @@ module Repos
         path:        @path || blob.name.to_s,
         name:        blob.name,
         size:        blob.size,
-        file_type:   detect_file_type(blob),
+        file_type:   detect_file_type(blob, is_lfs:),
         too_large:   too_large?(blob),
         is_binary:   blob.binary?,
         is_image:    blob.image?,
         is_text:     blob.text?,
-        is_lfs:      blob.lfs_stored?,
+        is_lfs:,
+        lfs_oid:      (blob.lfs_oid if is_lfs),
         is_symlink:  blob.symlink?,
         is_markup:   blob.name.present? && gitskiff_markup?(blob.name),
         is_ipynb:    blob.name.present? && gitskiff_ipynb?(blob.name),
         mime_type:   blob.mime_type,
         commit:      serialize_commit(last_commit),
-        content:     render_content(blob),
+        content:     render_content(blob, is_lfs:),
         raw_content: (blob.data if blob.text? && !too_large?(blob)),
         language:    detect_language(blob)
       })
@@ -54,8 +56,8 @@ module Repos
 
     private
 
-    def detect_file_type(blob)
-      if blob.lfs_stored? then 'lfs'
+    def detect_file_type(blob, is_lfs:)
+      if is_lfs           then 'lfs'
       elsif blob.image?   then 'image'
       elsif blob.text?    then 'text'
       else 'binary'
@@ -66,9 +68,9 @@ module Repos
       blob.size > RENDERABLE_TEXT_LIMIT
     end
 
-    def render_content(blob)
+    def render_content(blob, is_lfs:)
+      return nil if is_lfs
       return nil if blob.binary? && !blob.image?
-      return nil if blob.lfs_stored?
       return nil if blob.text? && too_large?(blob)
 
       if blob.image?

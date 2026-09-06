@@ -182,6 +182,27 @@ class BlobsController < RepoResourceController
     end
   end
 
+  # GET /:namespace/:repo_path/lfs/:oid/download
+  def download_lfs
+    oid = params[:oid].to_s
+    return head :bad_request unless oid.match?(/\A[0-9a-f]{64}\z/)
+
+    response = Repos::LfsObjectsService.new(@repo).download(oid)
+    if response.code.in?(300..399) && response.headers[:location].present?
+      redirect_to response.headers[:location], allow_other_host: true
+    elsif response.code == 200
+      send_data response.body,
+                filename: File.basename(params[:filename].presence || oid),
+                type: response.headers[:content_type] || 'application/octet-stream',
+                disposition: 'attachment'
+    else
+      head response.code
+    end
+  rescue StandardError => e
+    Gitskiff::AppLogger.error("blobs#download_lfs: #{e.message}")
+    head :bad_gateway
+  end
+
   private
 
   def load_blob_params

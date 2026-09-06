@@ -383,6 +383,7 @@ zh-CN:
       copy_raw: 复制原始文件
       create_success: 文件创建成功。
       download_raw: 下载原始文件
+      download_lfs: 下载 LFS 文件
       edit_file: 编辑此文件
       edit_not_supported: 此文件类型不支持在线编辑
       editing_in: 位于

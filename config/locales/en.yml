@@ -390,6 +390,7 @@ en:
       copy_raw: Copy raw file
       create_success: File created successfully.
       download_raw: Download raw file
+      download_lfs: Download LFS file
       edit_file: Edit this file
       edit_not_supported: This file type cannot be edited online
       editing_in: in
