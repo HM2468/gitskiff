@@ -244,7 +244,7 @@ func BuildForPreReceive() (*HookContext, error) {
 func BuildForPostReceive(limit int) (*HookContext, error) {
 	c := NewHookContext()
 	if err := c.formatFromEnv(); err != nil {
-		fmt.Fprintf(os.Stderr, err.Error())
+		fmt.Fprintln(os.Stderr, err.Error())
 		return nil, err
 	}
 

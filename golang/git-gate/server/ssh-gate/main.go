@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
 	"os"
 
 	"gitgate/internal/appctl"
@@ -49,7 +48,7 @@ func loadHostKeys(server *ssh.Server) {
 			})
 		}
 
-		pemBytes, err := ioutil.ReadFile(path)
+		pemBytes, err := os.ReadFile(path)
 		if err != nil {
 			logger.ErrorWithFormat(logging.LogMsg{
 				AccessType: "SSH",

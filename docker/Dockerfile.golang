@@ -2,7 +2,7 @@
 # Build environment for Go projects (gitaly, pilot, gitkiff-hook).
 # Mount source into /home/git/source, then run `go build` manually.
 # Binaries are statically linked (CGO_ENABLED=0) so they run on rails:base.
-FROM golang:1.21-bookworm
+FROM golang:1.26-bookworm
 
 ENV CGO_ENABLED=0 \
     GOPATH=/home/git/go \

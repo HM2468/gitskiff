@@ -133,6 +133,8 @@ These drive Praefect's routing and replication logic (parsed by `internal/grpc/p
 
 ## Build & Test
 
+Requires Go 1.26+ (minimum for all `golang/` projects; internal code style intentionally stays close to upstream for mergeability).
+
 ```bash
 make build          # Build all binaries
 make install        # Build + install to INSTALL_DEST_DIR

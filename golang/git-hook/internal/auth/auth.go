@@ -35,7 +35,7 @@ func NewAuthContext(authServer, UA, to string, timeout time.Duration) *AuthConte
 
 // encode request to send auth_server
 // decode auth_server result to response
-func (ac *AuthContext) SendAuth(method, urlPath string, request interface{}, response HookResponse) error {
+func (ac *AuthContext) SendAuth(method, urlPath string, request any, response HookResponse) error {
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(request); err != nil {
 		return err

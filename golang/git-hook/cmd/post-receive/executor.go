@@ -24,7 +24,7 @@ const (
 type PushEventVars struct {
 	JobID string        `json:"jid"`
 	Class string        `json:"class"`
-	Args  []interface{} `json:"args"`
+	Args  []any `json:"args"`
 }
 
 type Executor struct {
@@ -73,7 +73,7 @@ func (e *Executor) createPushEvent() error {
 		debug.Fprintf(os.Stderr, "[EXEC] create push event, %s: %s -> %s\n", refName, rev.Old, rev.New)
 
 		// pwn oldrev newrev refname user-id/key-id
-		args := []interface{}{
+		args := []any{
 			e.hc.PathWithNamespace,
 			rev.Old,
 			rev.New,
@@ -82,7 +82,7 @@ func (e *Executor) createPushEvent() error {
 			"",
 			"",
 			"",
-			map[string]interface{}{
+			map[string]any{
 				"app_session":  e.hc.AppSession,
 				"force_push":   e.IsForcePush(rev.Old, rev.New),
 				"storage_name": e.hc.StorageName,
@@ -117,7 +117,7 @@ func (e *Executor) createPushEvent() error {
 type silentRedisLogger struct {
 }
 
-func (s *silentRedisLogger) Printf(ctx context.Context, format string, v ...interface{}) {}
+func (s *silentRedisLogger) Printf(ctx context.Context, format string, v ...any) {}
 
 func (e *Executor) createRedisClient(ctx context.Context) (*redis.Client, error) {
 	var rdb *redis.Client

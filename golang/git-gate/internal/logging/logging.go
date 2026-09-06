@@ -65,7 +65,7 @@ type Slot struct {
 }
 
 // filterMsg replaces empty strings and zero times with "-"
-func filterMsg(msg interface{}) interface{} {
+func filterMsg(msg any) any {
 	if v, ok := msg.(string); ok && len(v) == 0 {
 		return "-"
 	}
@@ -81,8 +81,8 @@ func filterMsg(msg interface{}) interface{} {
 }
 
 // filterMsgs replaces empty strings and zero times with "-"
-func filterMsgs(msgs []interface{}) []interface{} {
-	var tmp []interface{}
+func filterMsgs(msgs []any) []any {
+	var tmp []any
 	for _, arg := range msgs {
 		tmp = append(tmp, filterMsg(arg))
 	}
@@ -133,14 +133,14 @@ func (s *Slot) AccessWithFormat(msg LogMsg) {
 
 // ErrorWithFormat logs a message with ERROR_FORMAT.
 func (s *Slot) ErrorWithFormat(msg LogMsg) {
-	s.errorLog.Error(fmt.Sprintf(ERROR_FORMAT, filterMsgs([]interface{}{
+	s.errorLog.Error(fmt.Sprintf(ERROR_FORMAT, filterMsgs([]any{
 		msg.BeginTime, msg.ClientIP, msg.AccessType, msg.ResponseCode,
 		msg.Operate, msg.ErrorMsg, msg.Pwn, msg.Session, msg.StorageName,
 	})...))
 }
 
 // Access writes a formatted message to the access log.
-func (s *Slot) Access(format string, args ...interface{}) {
+func (s *Slot) Access(format string, args ...any) {
 	s.accessLog.Info(fmt.Sprintf(format, filterMsgs(args)...))
 }
 

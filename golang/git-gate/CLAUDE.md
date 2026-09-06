@@ -8,7 +8,7 @@ gitgate
 
 Local-only module name (no remote repository); all imports resolve to files in this repo, e.g. `gitgate/internal/...`.
 
-Go 1.21.
+Go 1.26.
 
 ## Build
 

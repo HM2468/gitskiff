@@ -45,7 +45,7 @@ func ApplyLogDefaults(lc *LogConfig) {
 }
 
 // LoadYAML resolves configPath, reads the file and unmarshals it into out.
-func LoadYAML(configPath string, out interface{}) error {
+func LoadYAML(configPath string, out any) error {
 	filePath, err := filepath.Abs(configPath)
 	if err != nil {
 		return fmt.Errorf("failed to resolve config file path: %s", err)

@@ -74,12 +74,12 @@ func (l *Logger) Init(accessPath, errorPath, hookName string) (err error) {
 	return err
 }
 
-func (l *Logger) accessf(format string, m ...interface{}) {
+func (l *Logger) accessf(format string, m ...any) {
 	msg := fmt.Sprintf(format, filterMsgs(m)...)
 	l._access.WriteString(msg)
 }
 
-func (l *Logger) errorf(format string, m ...interface{}) {
+func (l *Logger) errorf(format string, m ...any) {
 	msg := fmt.Sprintf(format, filterMsgs(m)...)
 	l._error.WriteString(msg)
 }
@@ -96,7 +96,7 @@ func (l *Logger) ErrorWithFormat(msg *Message) {
 }
 
 // filter message, replace "" to "-"
-func filterMsg(msg interface{}) interface{} {
+func filterMsg(msg any) any {
 	v, ok := msg.(string)
 	if !ok {
 		return msg
@@ -110,8 +110,8 @@ func filterMsg(msg interface{}) interface{} {
 }
 
 // filter messages, replace "" to "-"
-func filterMsgs(msgs []interface{}) []interface{} {
-	var tmp []interface{}
+func filterMsgs(msgs []any) []any {
+	var tmp []any
 	for _, arg := range msgs {
 		tmp = append(tmp, filterMsg(arg))
 	}

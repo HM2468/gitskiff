@@ -1,8 +1,8 @@
 module gitgate
 
-go 1.21
+go 1.26
 
-toolchain go1.21.12
+
 
 require (
 	github.com/gliderlabs/ssh v0.3.8

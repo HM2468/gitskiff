@@ -36,6 +36,8 @@ Locks API is not implemented.
 
 ## Build and run
 
+Requires Go 1.26+ (same minimum as every project under `golang/`).
+
 ```bash
 make build    # -> _build/bin/lfsd
 make test

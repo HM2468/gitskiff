@@ -56,8 +56,8 @@ func TestInitStdLog(t *testing.T) {
 
 func TestFilterMsg(t *testing.T) {
 	var tests = []struct {
-		input interface{}
-		want  interface{}
+		input any
+		want  any
 	}{
 		{",,,", ",,,"},
 		{"sura", "sura"},
@@ -87,7 +87,7 @@ func TestFastFormatter(t *testing.T) {
 			Level:        4,
 			ExitFunc:     nil,
 		},
-		Data:  map[string]interface{}{},
+		Data:  map[string]any{},
 		Time:  time.Now(),
 		Level: 1,
 		Caller: &runtime.Frame{

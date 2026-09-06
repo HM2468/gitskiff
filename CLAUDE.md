@@ -11,6 +11,7 @@ Git hosting platform (deep fork of early GitLab open-source), providing reposito
 | Layer | Technology |
 |-------|-----------|
 | Language | Ruby **4.0.2** (RVM) |
+| Go (golang/*) | Go **1.26**+ — minimum for all four projects (gitaly, git-gate, git-hook, git-lfs); docker build uses `golang:1.26-bookworm` |
 | Framework | Rails **8.1.3** |
 | Database | PostgreSQL 14 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |

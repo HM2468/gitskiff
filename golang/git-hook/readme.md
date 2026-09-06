@@ -2,6 +2,8 @@
 
 Git 服务端钩子,为 Gitskiff 代码托管平台提供推送校验与推送事件分发能力。
 
+**构建要求**: Go 1.26+(与 `golang/` 下其他项目统一);首次 `make build` 会从源码静态编译 libgit2(需要 cmake/gcc/pkg-config)。
+
 三个钩子由 git 服务端(receive-pack/update)在推送过程中调用,通过环境变量(`GL_ID`/`GL_PWN`/`APP_SESSION`/`GIT_QUARANTINE_PATH`/`ENABLE_PUSH_CHECKS`)获取推送上下文,通过 HTTP 调用鉴权服务获取仓库策略。
 
 ## pre-receive
