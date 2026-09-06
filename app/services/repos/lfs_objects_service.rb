@@ -64,11 +64,13 @@ module Repos
     end
 
     def admin_url
-      Settings.lfs.admin_url.to_s.sub(%r{/\z}, '')
+      # Qualify with :: — inside the Repos namespace a bare `Settings`
+      # resolves to Repos::Settings (the settings service namespace).
+      ::Settings.lfs.admin_url.to_s.sub(%r{/\z}, '')
     end
 
     def internal_token
-      Settings.gitskiff.internal_token
+      ::Settings.gitskiff.internal_token
     end
   end
 end
