@@ -326,49 +326,54 @@ func serveUploadPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 func serveDownload(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
 		logger = logger.Scoped("download")
-		ctx := c.Request().Context()
 
 		if perm != forge.PermissionRead && perm != forge.PermissionWrite {
 			writeLFSError(c.ResponseWriter(), http.StatusForbidden, "read permission required for download")
 			return
 		}
 
-		oid := c.Param("oid")
-		if !oidPattern.MatchString(oid) {
-			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid oid")
-			return
-		}
+		serveDownloadObject(c, logger, db, backend)
+	}
+}
 
-		repoName := repoNameFromContext(c)
-		object, err := db.GetRepoObjectByOID(ctx, repoName, oid)
-		if err != nil {
-			if errors.Is(err, database.ErrObjectNotFound) {
-				writeLFSError(c.ResponseWriter(), http.StatusNotFound, "object does not exist")
-				return
-			}
-			logger.ErrorContext(ctx, "Failed to look up object", "oid", oid, "error", err)
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
-			return
-		}
-		// GetRepoObjectByOID filters verified rows, so Size and ObjectURI are
-		// guaranteed non-nil here by the schema CHECK.
-		objectURI := ptrx.Deref(object.ObjectURI, "")
-		objectSize := ptrx.Deref(object.Size, -1)
-		if objectURI == "" || objectSize < 0 {
-			logger.ErrorContext(ctx, "Verified object has nil size or uri (schema violation)", "oid", oid)
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
-			return
-		}
+func serveDownloadObject(c flamego.Context, logger *logx.Logger, db *database.DB, backend storage.Backend) {
+	ctx := c.Request().Context()
 
-		switch b := backend.(type) {
-		case storage.Proxier:
-			serveDownloadProxy(c, logger, b, oid, objectURI, objectSize)
-		case storage.Presigner:
-			serveDownloadPresign(c, logger, b, oid, objectURI)
-		default:
-			logger.ErrorContext(ctx, "Storage backend does not implement a known transfer mode", "type", fmt.Sprintf("%T", backend))
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
+	oid := c.Param("oid")
+	if !oidPattern.MatchString(oid) {
+		writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid oid")
+		return
+	}
+
+	repoName := repoNameFromContext(c)
+	object, err := db.GetRepoObjectByOID(ctx, repoName, oid)
+	if err != nil {
+		if errors.Is(err, database.ErrObjectNotFound) {
+			writeLFSError(c.ResponseWriter(), http.StatusNotFound, "object does not exist")
+			return
 		}
+		logger.ErrorContext(ctx, "Failed to look up object", "oid", oid, "error", err)
+		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
+		return
+	}
+	// GetRepoObjectByOID filters verified rows, so Size and ObjectURI are
+	// guaranteed non-nil here by the schema CHECK.
+	objectURI := ptrx.Deref(object.ObjectURI, "")
+	objectSize := ptrx.Deref(object.Size, -1)
+	if objectURI == "" || objectSize < 0 {
+		logger.ErrorContext(ctx, "Verified object has nil size or uri (schema violation)", "oid", oid)
+		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
+		return
+	}
+
+	switch b := backend.(type) {
+	case storage.Proxier:
+		serveDownloadProxy(c, logger, b, oid, objectURI, objectSize)
+	case storage.Presigner:
+		serveDownloadPresign(c, logger, b, oid, objectURI)
+	default:
+		logger.ErrorContext(ctx, "Storage backend does not implement a known transfer mode", "type", fmt.Sprintf("%T", backend))
+		writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 	}
 }
 

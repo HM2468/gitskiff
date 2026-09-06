@@ -31,6 +31,19 @@ module Repos
       raise LfsServerUnavailable, e.message
     end
 
+    # Fetches an object through lfsd's internal endpoint. For object stores the
+    # response is a redirect to a short-lived signed URL; local storage returns
+    # the object body directly.
+    def download(oid)
+      RestClient::Request.execute(
+        method: :get,
+        url: "#{admin_url}/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}",
+        headers: { 'X-Internal-Token' => internal_token },
+        max_redirects: 0,
+        timeout: 30
+      ) { |response, _request, _result| response }
+    end
+
     # LFS oid -> { file path -> [branch names] } covering every scanned
     # branch. Branch names are ordered most-recently-updated first, with the
     # default branch first among its own list. Each branch is cached for a

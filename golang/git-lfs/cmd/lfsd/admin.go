@@ -10,6 +10,7 @@ import (
 
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/logx"
+	"gitskiff.dev/lfsd/internal/storage"
 )
 
 const (
@@ -26,6 +27,15 @@ func requireInternalToken(internalToken string) flamego.Handler {
 			http.Error(c.ResponseWriter(), http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
 			return
 		}
+	}
+}
+
+// serveAdminDownload lets the Rails settings UI download an object after
+// Rails has checked repository-admin access. The shared internal token keeps
+// this endpoint unavailable to browsers and git-lfs clients directly.
+func serveAdminDownload(db *database.DB, backend storage.Backend) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		serveDownloadObject(c, logger.Scoped("admin-download"), db, backend)
 	}
 }
 

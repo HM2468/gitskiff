@@ -1029,15 +1029,18 @@ en:
         wiki: Wiki
         wiki_hint: Enable the wiki for this repository.
       lfs_files:
+        actions: Actions
         branch: Branches
         branch_scan_limit:
           one: Only the most recently updated branch is scanned for file paths; LFS
             files on the other %{count} branches may be missing.
           other: Only the %{count} most recently updated branches are scanned for
             file paths; LFS files on older branches may be missing.
+        download: Download LFS file
         empty: No LFS objects stored for this repository.
         oid: LFS OID
         path: File Path
+        path_and_oid: File Path & LFS OID
         path_not_on_branch: Not on the default branch
         server_unavailable: The LFS server is unavailable. Please try again later.
         show_more_branches: "+%{count}"

@@ -57,6 +57,7 @@ func main() {
 	// credentials.
 	f.Group("/admin/repos/{owner}/{repo}", func() {
 		f.Get("/objects", serveAdminRepoObjects(db))
+		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
 	}, requireInternalToken(config.Auth.InternalToken))
 
 	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
