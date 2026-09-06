@@ -1,0 +1,41 @@
+# Development config for lfsd, rendered by Procfile.dev via envsubst.
+# Variables come from .env.
+
+[server]
+LISTEN_ADDRESS = 127.0.0.1:3356
+; Batch API action hrefs must point at the public host that routes
+; /info/lfs/ through nginx to this server.
+EXTERNAL_URL = http://gitskiff.local
+MAX_OBJECT_SIZE = 5368709120
+
+[database]
+HOST = 127.0.0.1
+PORT = 5432
+NAME = gitskiff_lfs
+USER = postgres
+PASSWORD = ${DB_PASSWORD}
+SSL_MODE = disable
+
+[auth]
+AUTH_SERVER = http://127.0.0.1:3000
+INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
+
+[storage]
+TYPE = filesystem
+SCHEME = file://
+ROOT = /path/to/data/lfs-objects
+TEMP_DIR = /path/to/data/lfs-objects/.tmp
+
+; To test the S3 backend against the local MinIO instead, swap [storage] for:
+; [storage]
+; TYPE = s3-presign
+; SCHEME = s3://
+; BUCKET = gitskiff-lfs
+; ACCESS_KEY_ID = ${MINIO_ACCESS_KEY}
+; SECRET_ACCESS_KEY = ${MINIO_SECRET_KEY}
+; ENDPOINT = http://127.0.0.1:9000
+; REGION = auto
+; PATH_STYLE = true
+
+[log]
+LEVEL = debug

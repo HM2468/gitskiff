@@ -121,3 +121,5 @@ ENABLE_GITALY
 /golang/git-lfs/.config/
 /golang/git-lfs/.envrc
 /golang/git-lfs/config.ini
+/golang/git-lfs/config/lfsd.ini
+/golang/git-lfs/_build

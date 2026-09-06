@@ -7,20 +7,17 @@ import (
 	"github.com/cockroachdb/errors"
 	"gopkg.in/ini.v1"
 
-	"unknwon.dev/git-lfs-server/internal/database"
-	"unknwon.dev/git-lfs-server/internal/embed"
-	"unknwon.dev/git-lfs-server/internal/forge"
-	"unknwon.dev/git-lfs-server/internal/storage"
+	"gitskiff.dev/lfsd/internal/database"
+	"gitskiff.dev/lfsd/internal/embed"
+	"gitskiff.dev/lfsd/internal/forge"
+	"gitskiff.dev/lfsd/internal/storage"
 )
-
-// Host is the host of a forge, e.g., "github.com".
-type Host = string
 
 type Config struct {
 	Server   ServerConfig
 	Database database.Config
-	Forges   map[Host]forge.Provider
-	Storages map[Host]storage.Backend
+	Auth     AuthConfig
+	Storage  storage.Backend
 	Log      LogConfig
 }
 
@@ -30,14 +27,13 @@ type ServerConfig struct {
 	MaxObjectSize int64  `ini:"MAX_OBJECT_SIZE"`
 }
 
+type AuthConfig struct {
+	Provider forge.Provider
+}
+
 type LogConfig struct {
 	Level string `ini:"LEVEL"`
 }
-
-const (
-	storageSectionPrefix = `storage "`
-	forgeSectionPrefix   = `forge "`
-)
 
 func loadConfig(customPath string) (*Config, error) {
 	f, err := ini.Load(embed.Config)
@@ -63,97 +59,52 @@ func loadConfig(customPath string) (*Config, error) {
 		return nil, errors.Wrap(err, `map [log] config`)
 	}
 
-	backendsByName := make(map[string]storage.Backend)
-	for _, s := range f.Sections() {
-		rest, ok := strings.CutPrefix(s.Name(), storageSectionPrefix)
-		if !ok {
-			continue
-		}
-		name, ok := strings.CutSuffix(rest, `"`)
-		if !ok {
-			return nil, errors.Newf("malformed storage section name %q", s.Name())
-		}
-		if _, dup := backendsByName[name]; dup {
-			return nil, errors.Newf("duplicate storage configuration for name %q", name)
-		}
-		scheme := s.Key("SCHEME").String()
-		if err := validateStorageScheme(scheme); err != nil {
-			return nil, errors.Wrapf(err, "storage %q", name)
-		}
-		t := storage.Type(s.Key("TYPE").String())
-		switch t {
-		case storage.TypeFilesystem:
-			b, err := storage.NewFilesystemBackend(name, scheme, s.Key("ROOT").String(), s.Key("TEMP_DIR").String())
-			if err != nil {
-				return nil, errors.Wrapf(err, "init storage %q", name)
-			}
-			backendsByName[name] = b
-		case storage.TypeS3Presign:
-			b, err := storage.NewS3PresignBackend(
-				name,
-				scheme,
-				s.Key("BUCKET").String(),
-				s.Key("ACCESS_KEY_ID").String(),
-				s.Key("SECRET_ACCESS_KEY").String(),
-				s.Key("ENDPOINT").String(),
-			)
-			if err != nil {
-				return nil, errors.Wrapf(err, "init storage %q", name)
-			}
-			backendsByName[name] = b
-		case "":
-			return nil, errors.Newf("storage %q is missing required key %q", name, "TYPE")
-		default:
-			return nil, errors.Newf(`storage %q has unknown TYPE %q`, name, t)
-		}
+	var fc forge.Config
+	if err := f.Section("auth").MapTo(&fc); err != nil {
+		return nil, errors.Wrap(err, `map [auth] config`)
 	}
+	if fc.AuthServer == "" {
+		return nil, errors.New(`[auth] is missing required key "AUTH_SERVER"`)
+	}
+	if fc.InternalToken == "" {
+		return nil, errors.New(`[auth] is missing required key "INTERNAL_TOKEN"`)
+	}
+	allowlist, err := forge.NewRepoAllowlist(fc.RepoAllowlist)
+	if err != nil {
+		return nil, errors.Wrap(err, "[auth] REPO_ALLOWLIST")
+	}
+	c.Auth.Provider = forge.NewGitskiffProvider(fc.AuthServer, fc.InternalToken, allowlist)
 
-	c.Forges = make(map[string]forge.Provider)
-	c.Storages = make(map[string]storage.Backend)
-	for _, s := range f.Sections() {
-		rest, ok := strings.CutPrefix(s.Name(), forgeSectionPrefix)
-		if !ok {
-			continue
-		}
-		host, ok := strings.CutSuffix(rest, `"`)
-		if !ok {
-			return nil, errors.Newf("malformed forge section name %q", s.Name())
-		}
-		host = strings.ToLower(host)
-		if _, dup := c.Forges[host]; dup {
-			return nil, errors.Newf("duplicate forge configuration for host %q", host)
-		}
-		var fc forge.Config
-		if err := s.MapTo(&fc); err != nil {
-			return nil, errors.Wrapf(err, "map [forge %q] config", host)
-		}
-		if fc.Storage == "" {
-			return nil, errors.Newf("forge %q is missing required key %q", host, "STORAGE")
-		}
-		backend, ok := backendsByName[fc.Storage]
-		if !ok {
-			return nil, errors.Newf("forge %q references unconfigured storage %q", host, fc.Storage)
-		}
-		allowlist, err := forge.NewRepoAllowlist(fc.RepoAllowlist)
-		if err != nil {
-			return nil, errors.Wrapf(err, "forge %q REPO_ALLOWLIST", host)
-		}
-		if fc.SkipAuth {
-			c.Forges[host] = forge.NewSkipAuthProvider(allowlist)
-		} else {
-			switch fc.Type {
-			case forge.TypeGitHub:
-				c.Forges[host] = forge.NewGitHubProvider(host, allowlist)
-			case forge.TypeGitLab:
-				c.Forges[host] = forge.NewGitLabProvider(host, allowlist)
-			default:
-				return nil, errors.Newf("forge %q has unknown type %q", host, fc.Type)
-			}
-		}
-		c.Storages[host] = backend
+	s := f.Section("storage")
+	scheme := s.Key("SCHEME").String()
+	if err := validateStorageScheme(scheme); err != nil {
+		return nil, errors.Wrap(err, "[storage]")
 	}
-	if len(c.Forges) == 0 {
-		return nil, errors.New("no forge configured")
+	switch t := storage.Type(s.Key("TYPE").String()); t {
+	case storage.TypeFilesystem:
+		b, err := storage.NewFilesystemBackend(s.Key("ROOT").String(), scheme, s.Key("TEMP_DIR").String())
+		if err != nil {
+			return nil, errors.Wrap(err, "init storage")
+		}
+		c.Storage = b
+	case storage.TypeS3Presign:
+		b, err := storage.NewS3PresignBackend(
+			scheme,
+			s.Key("BUCKET").String(),
+			s.Key("ACCESS_KEY_ID").String(),
+			s.Key("SECRET_ACCESS_KEY").String(),
+			s.Key("ENDPOINT").String(),
+			s.Key("REGION").String(),
+			s.Key("PATH_STYLE").MustBool(true),
+		)
+		if err != nil {
+			return nil, errors.Wrap(err, "init storage")
+		}
+		c.Storage = b
+	case "":
+		return nil, errors.New(`[storage] is missing required key "TYPE"`)
+	default:
+		return nil, errors.Newf(`[storage] has unknown TYPE %q`, t)
 	}
 
 	return &c, nil

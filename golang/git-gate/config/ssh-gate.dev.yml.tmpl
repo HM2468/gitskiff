@@ -37,4 +37,6 @@ log:
 
 lfs:
   auth_server: "http://localhost:3000"
-  base_url: ""
+  # git-lfs-authenticate responses carry an absolute href pointing at the
+  # LFS HTTP endpoint (routed by nginx /info/lfs/ -> lfsd)
+  base_url: "http://gitskiff.local"

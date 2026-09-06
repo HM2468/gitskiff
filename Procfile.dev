@@ -4,5 +4,6 @@ worker: bundle exec sidekiq
 gitaly: envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml && golang/gitaly/_build/bin/gitaly golang/gitaly/gitaly.toml
 http-gate: envsubst < golang/git-gate/config/http-gate.dev.yml.tmpl > golang/git-gate/config/http-gate.yml && golang/git-gate/_build/bin/http-gate -c golang/git-gate/config/http-gate.yml --stdlog
 ssh-gate: envsubst < golang/git-gate/config/ssh-gate.dev.yml.tmpl > golang/git-gate/config/ssh-gate.yml && golang/git-gate/_build/bin/ssh-gate -c golang/git-gate/config/ssh-gate.yml --stdlog
+lfs:     envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini golang/git-lfs/_build/bin/lfsd
 minio:  docker run --rm --name minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_DATA_PATH}:/data -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data --console-address ":9001"
 nginx:  docker run --rm --name gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 22:2222 -p 2222:2222 -v ${PWD}/docker/nginx/dev/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/dev/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/dev/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev/dev_proxy_params:/etc/nginx/dev_proxy_params:ro nginx:alpine

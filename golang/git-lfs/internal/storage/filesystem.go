@@ -14,13 +14,12 @@ import (
 var _ Proxier = (*FilesystemBackend)(nil)
 
 type FilesystemBackend struct {
-	name    string
 	scheme  string
 	root    string
 	tempDir string
 }
 
-func NewFilesystemBackend(name, scheme, root, tempDir string) (*FilesystemBackend, error) {
+func NewFilesystemBackend(root, scheme, tempDir string) (*FilesystemBackend, error) {
 	if root == "" {
 		return nil, errors.New("ROOT is required")
 	}
@@ -35,10 +34,8 @@ func NewFilesystemBackend(name, scheme, root, tempDir string) (*FilesystemBacken
 	if err != nil {
 		return nil, errors.Wrap(err, "resolve filesystem storage temp dir")
 	}
-	return &FilesystemBackend{name: name, scheme: scheme, root: absRoot, tempDir: absTempDir}, nil
+	return &FilesystemBackend{scheme: scheme, root: absRoot, tempDir: absTempDir}, nil
 }
-
-func (b *FilesystemBackend) Name() string { return b.name }
 
 func (*FilesystemBackend) Type() Type { return TypeFilesystem }
 
@@ -117,15 +114,8 @@ func (b *FilesystemBackend) Delete(ctx context.Context, uri string) error {
 }
 
 // uriFromPath builds an RFC 8089 file URI from an absolute filesystem path.
-// On Windows, an extra leading slash is inserted so "C:\foo" becomes
-// "file:///C:/foo" rather than "file://C:/foo" (where url.Parse would read
-// "C" as the host and ":/foo" as a port).
 func (b *FilesystemBackend) uriFromPath(path string) string {
-	slashed := filepath.ToSlash(path)
-	if !strings.HasPrefix(slashed, "/") {
-		slashed = "/" + slashed
-	}
-	return b.scheme + slashed
+	return b.scheme + path
 }
 
 func (b *FilesystemBackend) pathFromURI(uri string) (string, error) {
@@ -137,13 +127,7 @@ func (b *FilesystemBackend) pathFromURI(uri string) (string, error) {
 	if u.Scheme != wantScheme {
 		return "", errors.Newf("unsupported scheme %q in uri %q", u.Scheme, uri)
 	}
-	// On Windows, a URI like "file:///C:/foo" parses with Path="/C:/foo";
-	// drop the leading slash so filepath.Abs sees a valid drive-rooted path.
-	rawPath := u.Path
-	if filepath.Separator == '\\' && len(rawPath) >= 3 && rawPath[0] == '/' && rawPath[2] == ':' {
-		rawPath = rawPath[1:]
-	}
-	path, err := filepath.Abs(filepath.FromSlash(rawPath))
+	path, err := filepath.Abs(u.Path)
 	if err != nil {
 		return "", errors.Wrapf(err, "resolve storage uri path %q", u.Path)
 	}

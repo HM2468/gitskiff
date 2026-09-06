@@ -9,7 +9,7 @@ import (
 	"github.com/lib/pq"
 	"gorm.io/gorm"
 
-	"unknwon.dev/git-lfs-server/internal/ptrx"
+	"gitskiff.dev/lfsd/internal/ptrx"
 )
 
 type Object struct {

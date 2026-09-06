@@ -15,12 +15,12 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/flamego/flamego"
 
-	"unknwon.dev/git-lfs-server/internal/database"
-	"unknwon.dev/git-lfs-server/internal/forge"
-	"unknwon.dev/git-lfs-server/internal/iox"
-	"unknwon.dev/git-lfs-server/internal/logx"
-	"unknwon.dev/git-lfs-server/internal/ptrx"
-	"unknwon.dev/git-lfs-server/internal/storage"
+	"gitskiff.dev/lfsd/internal/database"
+	"gitskiff.dev/lfsd/internal/forge"
+	"gitskiff.dev/lfsd/internal/iox"
+	"gitskiff.dev/lfsd/internal/logx"
+	"gitskiff.dev/lfsd/internal/ptrx"
+	"gitskiff.dev/lfsd/internal/storage"
 )
 
 // oidPattern matches the SHA-256 hex digest format used as the LFS object ID:
@@ -210,7 +210,7 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 	}
 }
 
-func serveUpload(db *database.DB, storages map[string]storage.Backend, maxObjectSize int64) flamego.Handler {
+func serveUpload(db *database.DB, backend storage.Backend, maxObjectSize int64) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
 		logger = logger.Scoped("upload")
 		ctx := c.Request().Context()
@@ -233,13 +233,6 @@ func serveUpload(db *database.DB, storages map[string]storage.Backend, maxObject
 		}
 		if maxObjectSize > 0 && size > maxObjectSize {
 			writeLFSError(c.ResponseWriter(), http.StatusRequestEntityTooLarge, fmt.Sprintf("object size %d exceeds limit %d", size, maxObjectSize))
-			return
-		}
-
-		backend, ok := storages[hostFromContext(c)]
-		if !ok {
-			logger.ErrorContext(ctx, "No storage backend configured for host")
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 			return
 		}
 
@@ -330,7 +323,7 @@ func serveUploadPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 	w.WriteHeader(http.StatusTemporaryRedirect)
 }
 
-func serveDownload(db *database.DB, storages map[string]storage.Backend) flamego.Handler {
+func serveDownload(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
 		logger = logger.Scoped("download")
 		ctx := c.Request().Context()
@@ -343,13 +336,6 @@ func serveDownload(db *database.DB, storages map[string]storage.Backend) flamego
 		oid := c.Param("oid")
 		if !oidPattern.MatchString(oid) {
 			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid oid")
-			return
-		}
-
-		backend, ok := storages[hostFromContext(c)]
-		if !ok {
-			logger.ErrorContext(ctx, "No storage backend configured for host")
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 			return
 		}
 
@@ -425,7 +411,7 @@ func serveDownloadPresign(c flamego.Context, logger *logx.Logger, backend storag
 	w.WriteHeader(http.StatusTemporaryRedirect)
 }
 
-func serveVerify(db *database.DB, storages map[string]storage.Backend) flamego.Handler {
+func serveVerify(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
 		logger = logger.Scoped("verify")
 		ctx := c.Request().Context()
@@ -445,13 +431,6 @@ func serveVerify(db *database.DB, storages map[string]storage.Backend) flamego.H
 		}
 		if !oidPattern.MatchString(req.OID) {
 			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, "invalid oid")
-			return
-		}
-
-		backend, ok := storages[hostFromContext(c)]
-		if !ok {
-			logger.ErrorContext(ctx, "No storage backend configured for host")
-			writeLFSError(c.ResponseWriter(), http.StatusInternalServerError, http.StatusText(http.StatusInternalServerError))
 			return
 		}
 

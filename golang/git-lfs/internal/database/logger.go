@@ -6,7 +6,7 @@ import (
 
 	gormlogger "gorm.io/gorm/logger"
 
-	"unknwon.dev/git-lfs-server/internal/logx"
+	"gitskiff.dev/lfsd/internal/logx"
 )
 
 // logxWriter adapts *logx.Logger to GORM's logger.Writer interface so that

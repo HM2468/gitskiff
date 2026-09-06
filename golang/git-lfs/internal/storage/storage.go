@@ -12,11 +12,8 @@ var ErrNotFound = errors.New("storage: object not found")
 // Backend is a storage backend. Implementations must also satisfy either Proxier
 // or Presigner.
 type Backend interface {
-	// Name is the configured name from the [storage "{name}"] section, used in logs
-	// to identify which backend handled a request.
-	Name() string
-	// Type identifies the storage implementation, matching the TYPE key in the
-	// [storage "{name}"] config section.
+	// Type identifies the storage implementation, matching the TYPE key in
+	// the [storage] config section.
 	Type() Type
 	// Scheme returns the URI scheme prefix (including "://") that this backend owns.
 	Scheme() string
@@ -25,7 +22,7 @@ type Backend interface {
 }
 
 // Type identifies a storage backend implementation. The value matches the
-// TYPE key inside a [storage "{name}"] section.
+// TYPE key inside the [storage] section.
 type Type string
 
 const (

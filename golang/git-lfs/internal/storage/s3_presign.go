@@ -18,7 +18,7 @@ import (
 )
 
 // presignURLTTL bounds how long a client has to *initiate* the request.
-// S3/R2 validate the signature at request start. Once the transfer begins
+// S3 validates the signature at request start. Once the transfer begins
 // in-window it can run as long as needed. Because we serve presigned URLs
 // via a 307 redirect, the client follows immediately, so there is no idle
 // gap to budget for. Keep this short so a leaked URL has limited utility.
@@ -27,24 +27,26 @@ const presignURLTTL = 60 * time.Second
 var _ Presigner = (*S3PresignBackend)(nil)
 
 type S3PresignBackend struct {
-	name          string
 	scheme        string
 	bucket        string
 	client        *s3.Client
 	presignClient *s3.PresignClient
 }
 
-func (b *S3PresignBackend) Name() string { return b.name }
-
 func (*S3PresignBackend) Type() Type { return TypeS3Presign }
 
 func (b *S3PresignBackend) Scheme() string { return b.scheme }
 
 // NewS3PresignBackend constructs a Presigner backed by an S3-compatible
-// service (e.g. Cloudflare R2, AWS S3). Credentials are supplied directly to
-// avoid implicit AWS_* env / ~/.aws/config lookups. The scheme is the URI
+// service (AWS S3, MinIO, Cloudflare R2). Credentials are supplied directly
+// to avoid implicit AWS_* env / ~/.aws/config lookups. The scheme is the URI
 // prefix used to form canonical object locations and must end with "://".
-func NewS3PresignBackend(name, scheme, bucket, accessKeyID, secretAccessKey, endpoint string) (*S3PresignBackend, error) {
+//
+// region accepts "auto" for S3-compatible services that ignore regions
+// (MinIO, R2); real AWS S3 needs its actual region, e.g. "us-east-1".
+// pathStyle selects path-style addressing ("<endpoint>/<bucket>/<key>");
+// leave it on for MinIO/R2 and off for AWS virtual-hosted buckets.
+func NewS3PresignBackend(scheme, bucket, accessKeyID, secretAccessKey, endpoint, region string, pathStyle bool) (*S3PresignBackend, error) {
 	if bucket == "" {
 		return nil, errors.New("BUCKET is required")
 	}
@@ -60,20 +62,22 @@ func NewS3PresignBackend(name, scheme, bucket, accessKeyID, secretAccessKey, end
 	if _, err := url.Parse(endpoint); err != nil {
 		return nil, errors.Wrapf(err, "parse endpoint %q", endpoint)
 	}
+	if region == "" {
+		region = "auto"
+	}
 
 	client := s3.NewFromConfig(aws.Config{
-		Region:      "auto",
+		Region:      region,
 		Credentials: credentials.NewStaticCredentialsProvider(accessKeyID, secretAccessKey, ""),
 	}, func(o *s3.Options) {
 		o.BaseEndpoint = aws.String(endpoint)
-		o.UsePathStyle = true
+		o.UsePathStyle = pathStyle
 	})
-	return newS3PresignBackendWithClient(client, name, scheme, bucket), nil
+	return newS3PresignBackendWithClient(client, scheme, bucket), nil
 }
 
-func newS3PresignBackendWithClient(client *s3.Client, name, scheme, bucket string) *S3PresignBackend {
+func newS3PresignBackendWithClient(client *s3.Client, scheme, bucket string) *S3PresignBackend {
 	return &S3PresignBackend{
-		name:          name,
 		scheme:        scheme,
 		bucket:        bucket,
 		client:        client,
@@ -95,7 +99,7 @@ func (b *S3PresignBackend) URI(oid string) string {
 // Note: x-amz-content-sha256 cannot be used here. AWS sigv4 mandates
 // UNSIGNED-PAYLOAD as the canonical-request HashedPayload for query-string
 // presigned URLs (S3 sigv4-query-string-auth spec), so signing the body hash
-// into x-amz-content-sha256 produces a signature that R2 rejects.
+// into x-amz-content-sha256 produces a signature that S3 rejects.
 func (b *S3PresignBackend) PresignPut(ctx context.Context, oid string, size int64) (string, map[string]string, error) {
 	rawOID, err := hex.DecodeString(oid)
 	if err != nil {
@@ -114,7 +118,7 @@ func (b *S3PresignBackend) PresignPut(ctx context.Context, oid string, size int6
 			so.DisableURIPathEscaping = true
 			// DisableHeaderHoisting keeps x-amz-checksum-sha256 as a signed
 			// header instead of hoisting it to a query parameter, which is
-			// what makes S3/R2 enforce the checksum on PUT.
+			// what makes S3 enforce the checksum on PUT.
 			// https://github.com/aws/aws-sdk-go-v2/issues/2610
 			so.DisableHeaderHoisting = true
 		})

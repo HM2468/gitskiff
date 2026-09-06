@@ -45,7 +45,7 @@ func newTestS3PresignBackend(t *testing.T) (*S3PresignBackend, *httptest.Server)
 		o.BaseEndpoint = aws.String(srv.URL)
 		o.UsePathStyle = true
 	})
-	return newS3PresignBackendWithClient(client, "test", testS3Scheme, testBucket), srv
+	return newS3PresignBackendWithClient(client, testS3Scheme, testBucket), srv
 }
 
 func TestS3PresignBackend_URI(t *testing.T) {
@@ -210,7 +210,7 @@ func TestNewS3PresignBackend(t *testing.T) {
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
-				_, err := NewS3PresignBackend("test", testS3Scheme, tc.bucket, tc.accessKey, tc.secretKey, tc.endpoint)
+				_, err := NewS3PresignBackend(testS3Scheme, tc.bucket, tc.accessKey, tc.secretKey, tc.endpoint, "", true)
 				require.Error(t, err)
 				assert.Contains(t, err.Error(), tc.missingField)
 			})

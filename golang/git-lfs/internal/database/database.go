@@ -10,7 +10,7 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 
-	"unknwon.dev/git-lfs-server/internal/logx"
+	"gitskiff.dev/lfsd/internal/logx"
 )
 
 // Config holds PostgreSQL connection and pool settings. The ConnMaxLifetime and

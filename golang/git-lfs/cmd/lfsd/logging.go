@@ -9,7 +9,7 @@ import (
 	charmlog "charm.land/log/v2"
 	"github.com/flamego/flamego"
 
-	"unknwon.dev/git-lfs-server/internal/logx"
+	"gitskiff.dev/lfsd/internal/logx"
 )
 
 func parseLevel(s string) slog.Level {

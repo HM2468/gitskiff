@@ -7,10 +7,10 @@ import (
 
 	"github.com/cockroachdb/errors"
 
-	"unknwon.dev/git-lfs-server/internal/database"
-	"unknwon.dev/git-lfs-server/internal/logx"
-	"unknwon.dev/git-lfs-server/internal/ptrx"
-	"unknwon.dev/git-lfs-server/internal/storage"
+	"gitskiff.dev/lfsd/internal/database"
+	"gitskiff.dev/lfsd/internal/logx"
+	"gitskiff.dev/lfsd/internal/ptrx"
+	"gitskiff.dev/lfsd/internal/storage"
 )
 
 const (
@@ -26,18 +26,9 @@ type Janitor struct {
 	storages []storage.Backend
 }
 
-// New constructs a Janitor using the given list of storage backends.
-func New(db *database.DB, storages map[string]storage.Backend) *Janitor {
-	seen := make(map[string]struct{})
-	uniq := make([]storage.Backend, 0, len(storages))
-	for _, b := range storages {
-		if _, ok := seen[b.Scheme()]; ok {
-			continue
-		}
-		seen[b.Scheme()] = struct{}{}
-		uniq = append(uniq, b)
-	}
-	return &Janitor{db: db, storages: uniq}
+// New constructs a Janitor using the single configured storage backend.
+func New(db *database.DB, backend storage.Backend) *Janitor {
+	return &Janitor{db: db, storages: []storage.Backend{backend}}
 }
 
 // Run blocks until ctx is canceled, sweeping on the configured interval. The

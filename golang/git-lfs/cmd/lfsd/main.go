@@ -13,11 +13,10 @@ import (
 	"github.com/flamego/flamego"
 	"github.com/sourcegraph/conc"
 
-	"unknwon.dev/git-lfs-server/internal/database"
-	"unknwon.dev/git-lfs-server/internal/forge"
-	"unknwon.dev/git-lfs-server/internal/janitor"
-	"unknwon.dev/git-lfs-server/internal/logx"
-	"unknwon.dev/git-lfs-server/internal/strx"
+	"gitskiff.dev/lfsd/internal/database"
+	"gitskiff.dev/lfsd/internal/janitor"
+	"gitskiff.dev/lfsd/internal/logx"
+	"gitskiff.dev/lfsd/internal/strx"
 )
 
 // Set via ldflags.
@@ -38,15 +37,8 @@ func main() {
 	ctx := context.Background()
 	logger := setupLogging(config.Log)
 
-	for host, provider := range config.Forges {
-		logger.InfoContext(ctx, "Forge initialized", "host", host, "type", provider.Type())
-		if provider.Type() == forge.TypeSkipAuth {
-			logger.WarnContext(ctx, "Forge auth is disabled, every request grants write access", "host", host)
-		}
-	}
-	for host, backend := range config.Storages {
-		logger.InfoContext(ctx, "Storage initialized", "host", host, "name", backend.Name(), "type", backend.Type())
-	}
+	logger.InfoContext(ctx, "Forge initialized", "type", config.Auth.Provider.Type())
+	logger.InfoContext(ctx, "Storage initialized", "type", config.Storage.Type(), "scheme", config.Storage.Scheme())
 
 	db, err := database.New(ctx, logger.Scoped("database"), config.Database)
 	if err != nil {
@@ -60,12 +52,12 @@ func main() {
 
 	f.Get("/healthz", serveHealthz(db))
 
-	f.Group("/{host}/{**}/info/lfs/objects", func() {
+	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
 		f.Post("/batch", serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))
-		f.Get("/{oid}", serveDownload(db, config.Storages))
-		f.Put("/{oid}", serveUpload(db, config.Storages, config.Server.MaxObjectSize))
-		f.Post("/verify", serveVerify(db, config.Storages))
-	}, authorize(config.Forges))
+		f.Get("/{oid}", serveDownload(db, config.Storage))
+		f.Put("/{oid}", serveUpload(db, config.Storage, config.Server.MaxObjectSize))
+		f.Post("/verify", serveVerify(db, config.Storage))
+	}, authorize(config.Auth.Provider))
 
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -90,7 +82,7 @@ func main() {
 		}
 	})
 	routines.Go(func() {
-		janitor.New(db, config.Storages).Run(ctx, logger.Scoped("janitor"))
+		janitor.New(db, config.Storage).Run(ctx, logger.Scoped("janitor"))
 	})
 
 	logger.InfoContext(ctx, "Server ready",
@@ -102,12 +94,11 @@ func main() {
 	}
 }
 
-func hostFromContext(c flamego.Context) string {
-	return strings.ToLower(c.Param("host"))
-}
-
+// repoNameFromContext builds the canonical "owner/name" repo path, stripping
+// the optional ".git" suffix git clients send.
 func repoNameFromContext(c flamego.Context) string {
-	return strings.ToLower(c.Param("host") + "/" + c.Param("**"))
+	repo := strings.TrimSuffix(c.Param("repo"), ".git")
+	return strings.ToLower(c.Param("owner") + "/" + repo)
 }
 
 func serveHealthz(db *database.DB) flamego.Handler {
