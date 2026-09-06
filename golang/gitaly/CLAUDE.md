@@ -117,6 +117,25 @@ These drive Praefect's routing and replication logic (parsed by `internal/grpc/p
 - PostgreSQL datastore tracks repository generations and replication jobs
 - Reconciler detects and schedules replication of inconsistent replicas
 
+### Praefect Configuration & Deployment (IMPORTANT: used in production)
+
+Praefect is **production-only** — local dev does not run it (`Procfile.dev` has no praefect entry; gitaly is reached directly). Never delete praefect/transaction/backchannel code because it looks unused locally.
+
+**Gitaly-side touchpoints:**
+- `scripts/praefect-entrypoint.sh` — Docker entrypoint, execs `/app/bin/praefect`
+- `config.praefect.toml.example`, `logrotate.praefect` — config template & log rotation
+- `internal/cli/praefect/`, `internal/praefect/` — binary logic (PostgreSQL datastore, replicator, coordinator, transactions)
+- `internal/praefect/replicator.go` imports `service/repository`; `internal/praefect/delete_object_pool.go` imports `service/objectpool` + `internal/git/objectpool` — these service packages must stay for the praefect build
+- Transaction voting: `internal/gitaly/transaction` (manager), `internal/transaction/voting`, `internal/grpc/backchannel` (Yamux transport), and `gitaly-hooks` (`reference-transaction` hook) are all load-bearing for HA consistency
+
+**Rails-side touchpoints (context):**
+- `ha_enabled?` / `storage_name_primary?` in `app/models/concerns/repo_git_repository.rb` — HA detected by storage name suffix `praefect-pub-gitskiff`
+- `lib/gitaly_client/praefect_info_service.rb` — `repository_replicas`, `get_repository_metadata`
+- `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` — used by cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...)
+
+**Pilot gateway touchpoints:**
+- `docker/golang/pilot/config/http-pilot.yml` / `ssh-pilot.yml` have `praefect:` config blocks — pilot proxies to praefect in production when enabled
+
 ### Hook Architecture
 
 `gitaly-hooks` binary is injected as `core.hooksPath`. It connects back to Gitaly via Unix socket and invokes `HookService` RPCs. The `reference-transaction` hook participates in distributed transaction voting when Praefect is in use.
@@ -162,8 +181,31 @@ Defined as structs in `internal/featureflag/ff_*.go`. Passed via gRPC metadata h
 - **Backchannel**: Yamux multiplexing for server→client gRPC callbacks (used by Praefect transaction voting)
 - **Sidechannel**: high-bandwidth Yamux stream for bulk packfile data (`PostUploadPackWithSidechannel`)
 - **Disk cache**: response cache for ACCESSOR RPCs, invalidated on MUTATOR RPCs
-- **Cgroups**: git subprocesses hashed to per-repository cgroups for resource isolation
 - **Tableflip**: zero-downtime binary upgrades via SIGHUP + fd transfer
+
+## Cgroups (IMPORTANT: keep — enable in production; cgroup v2 only)
+
+`internal/cgroups/` provides per-repository resource isolation for git subprocesses: each repository's relative path is hashed into one of `[cgroups.repositories.count]` cgroups, so a single repo's heavy git operations (giant `pack-objects`/`repack`) cannot starve the whole storage node. Usage stats (memory, CPU throttling, OOM kills) are exported to Prometheus via `metrics_enabled = true`. Linux-only (noop elsewhere).
+
+**Gitskiff change: cgroup v1 support removed.** Production hosts are Ubuntu 24.04+ (cgroup v2 unified hierarchy, kernel ≥ 6.8), so the v1 handler (`v1_linux.go`), cgroup1 library usage, and the v1-only `UnderOOM` stat are gone. `newCgroupManagerWithMode` returns nil (falls back to NoopManager) on non-v2 hosts. The `github.com/containerd/cgroups/v3` dependency stays — its "v3" is the Go module major version; the `cgroup2/` subpackage is the v2 implementation we use.
+
+- **Intentionally kept** even though currently disabled in configs — do not delete. It is the multi-tenant safety net for bare-metal/multi-repo production nodes.
+- **Production config must enable it** (see `config.toml.example` for the full annotated block; current format uses `[cgroups.repositories]` — the old `[cgroups.count]`/`[cgroups.memory]`/`[cgroups.cpu]` keys are deprecated pre-15.0):
+  ```toml
+  [cgroups]
+  mountpoint = "/sys/fs/cgroup"
+  hierarchy_root = "gitaly"          # must be owned by the gitaly runtime user
+  memory_bytes = 0                   # parent memory limit; 0 = unlimited
+  cpu_shares = 1024                  # parent CPU shares; 1024 = full
+  metrics_enabled = true
+
+  [cgroups.repositories]
+  count = 10                         # number of per-repo cgroup buckets
+  max_cgroups_per_repo = 1           # raise for mono-repo imbalance
+  memory_bytes = 4294967296          # per-bucket memory limit (4 GiB)
+  cpu_shares = 512                   # per-bucket CPU shares
+  ```
+- Design doc: `doc/cgroups.md`. Docker: `docker/compose.yml` rails service sets `cgroup: host` so the container shares the host cgroup namespace; the `hierarchy_root` directory under the mountpoint must be pre-created and owned by the gitaly runtime user (uid 1000).
 
 ## Existing Documentation
 

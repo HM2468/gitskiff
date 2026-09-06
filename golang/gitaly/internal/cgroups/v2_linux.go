@@ -39,7 +39,7 @@ func newV2Handler(cfg cgroupscfg.Config, logger log.Logger, pid int) *cgroupV2Ha
 		cfg:             cfg,
 		logger:          logger,
 		pid:             pid,
-		cgroupsMetrics:  newV2CgroupsMetrics(),
+		cgroupsMetrics:  newCgroupsMetrics(),
 		cloneIntoCgroup: cloneIntoCgroup,
 	}
 }

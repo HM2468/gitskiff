@@ -21,8 +21,8 @@ func TestMain(m *testing.M) {
 }
 
 // setupMockCgroup configures some defaults for the mocks
-func setupMockCgroup(t *testing.T, version int) (mockCgroup, cgroups.Config) {
-	mock := newMock(t, version)
+func setupMockCgroup(t *testing.T) (mockCgroup, cgroups.Config) {
+	mock := newMock(t)
 	config := defaultCgroupsConfig()
 	config.Repositories.Count = 10
 	config.Repositories.MemoryBytes = 1024

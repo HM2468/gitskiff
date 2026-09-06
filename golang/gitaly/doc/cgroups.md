@@ -1,5 +1,9 @@
 # Cgroups in Gitaly
 
+> **Gitskiff note**: cgroup v1 support has been removed — this fork targets
+> cgroup v2 (unified hierarchy) hosts only, i.e. Ubuntu 24.04+. Any v1-specific
+> details in the upstream text below are historical.
+
 ## High Level
 
 Gitaly can be configured to run its Git processes inside of cgroups, which prevent

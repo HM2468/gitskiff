@@ -97,6 +97,11 @@ services:
     container_name: rails
     restart: unless-stopped
     networks: [gitskiff-dev]
+    # Use the host's cgroup namespace so gitaly can create per-repository
+    # cgroups (cgroup v2) when [cgroups] is enabled in gitaly.toml.
+    # Requires Docker Engine 20.10+ / docker compose v2 on a cgroup v2 host
+    # (Ubuntu 24.04+). Remove if [cgroups] stays disabled.
+    cgroup: host
     ports:
       - "3000:3000"
     volumes: *rails_vols

@@ -15,33 +15,28 @@ type addCommandCfg struct {
 }
 
 // CgroupStats stores the current usage statistics of the resources managed by
-// cgroup manager. They are fetched from the cgroupfs statistic files.
+// cgroup manager. They are fetched from the cgroupfs statistic files
+// (cgroup v2 unified hierarchy only).
 type CgroupStats struct {
 	// CPUThrottledCount is much the CPU was throttled, this field is fetched from the `nr_throttled` field of
 	// `cpu.stat` file.
 	CPUThrottledCount uint64
 	// CPUThrottledCount is the accumulated duration of CPU throttled time in seconds. It is from the
-	// `throttled_time` (V1) or the `throttled_usec` (v2) field of the `cpu.stat` file.
+	// `throttled_usec` field of the `cpu.stat` file.
 	CPUThrottledDuration float64
-	// MemoryUsage is the current memory usage in bytes of a cgroup. It's fetched from the `memory.usage_in_bytes`
-	// (V1) or the `memory.current` (V2) files.
+	// MemoryUsage is the current memory usage in bytes of a cgroup. It's fetched from the `memory.current` file.
 	MemoryUsage uint64
-	// MemoryLimit is the current memory limit in bytes of a cgroup. It's from the `memory.limit_in_bytes` (V1) or
-	// the `memory.max` (V2) files.
+	// MemoryLimit is the current memory limit in bytes of a cgroup. It's from the `memory.max` file.
 	MemoryLimit uint64
-	// OOMKills is the accumulated count when the cgroup is being OOM-ed. It's read from the `memory.oom_control`
-	// (V1) and the `memory.events` (V2) files.
+	// OOMKills is the accumulated count when the cgroup is being OOM-ed. It's read from the `memory.events` file.
 	OOMKills uint64
-	// UnderOOM is the current OOM status of a cgroup. This information is available for Cgroup V1 only. It's read
-	// from the `memory.oom_control` file.
-	UnderOOM bool
-	// TotalAnon reflects the `rss` (V1) or `anon` (V2) of `memory.stat` file. That's amount of memory used in anonymous mappings
+	// TotalAnon reflects the `anon` of `memory.stat` file. That's amount of memory used in anonymous mappings
 	TotalAnon uint64
 	// ActiveAnon reflects the `active_file` of `memory.stat` file, anonymous and swap cache memory on active LRU list.
 	TotalActiveAnon uint64
 	// InactiveAnon reflects the `inactive_anon` of `memory.stat` file, anonymous and swap cache memory on inactive LRU list.
 	TotalInactiveAnon uint64
-	// TotalFile reflects the `cache` (V1) or `file` (V2) of `memory.stat` file, bytes of page cache memory.
+	// TotalFile reflects the `file` of `memory.stat` file, bytes of page cache memory.
 	TotalFile uint64
 	// TotalActiveFile reflects the `active_file` of `memory.stat` file, bytes of file-backed memory that cannot be reclaimed.
 	TotalActiveFile uint64
@@ -88,8 +83,7 @@ type Manager interface {
 	// that must be closed after the command has been started to close the cgroup's file descriptor.
 	CloneIntoCgroup(*exec.Cmd, ...AddCommandOption) (string, io.Closer, error)
 	// Stats returns cgroup accounting statistics collected by reading
-	// cgroupfs files. Those statistics are generic for both Cgroup V1
-	// and Cgroup V2.
+	// cgroupfs files.
 	Stats() (Stats, error)
 	Describe(ch chan<- *prometheus.Desc)
 	Collect(ch chan<- prometheus.Metric)

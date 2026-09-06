@@ -96,17 +96,14 @@ func newCgroupManager(cfg cgroupscfg.Config, logger log.Logger, pid int) *CGroup
 }
 
 func newCgroupManagerWithMode(cfg cgroupscfg.Config, logger log.Logger, pid int, mode cgrps.CGMode) *CGroupManager {
-	var handler cgroupHandler
-	switch mode {
-	case cgrps.Legacy, cgrps.Hybrid:
-		handler = newV1Handler(cfg, logger, pid)
-	case cgrps.Unified:
-		handler = newV2Handler(cfg, logger, pid)
-		logger.Warn("Gitaly now includes experimental support for CgroupV2. Please proceed with caution and use this experimental feature at your own risk")
-	default:
-		logger.Warn("Gitaly has encountered an issue while trying to detect the version of the system's cgroup. As a result, all subsequent commands will be executed without cgroup support. Please check the system's cgroup configuration and try again")
+	// Gitskiff: production hosts are Ubuntu 24.04+ (cgroup v2 unified only),
+	// so cgroup v1 support has been removed.
+	if mode != cgrps.Unified {
+		logger.Warn("Gitaly requires cgroup v2 (unified hierarchy). As a result, all subsequent commands will be executed without cgroup support. Please check the system's cgroup configuration and try again")
 		return nil
 	}
+
+	handler := newV2Handler(cfg, logger, pid)
 
 	return &CGroupManager{
 		cfg:     cfg,
@@ -315,11 +312,7 @@ func pruneOldCgroupsWithMode(cfg cgroupscfg.Config, logger log.Logger, mode cgrp
 		return
 	}
 
-	switch mode {
-	case cgrps.Legacy, cgrps.Hybrid:
-		pruneOldCgroupsV1(cfg, logger)
-	case cgrps.Unified:
+	if mode == cgrps.Unified {
 		pruneOldCgroupsV2(cfg, logger)
-	default:
 	}
 }

@@ -127,18 +127,22 @@ duration = "45m"
 storages = ["127.0.0.1"]
 disabled = false
 
+# Per-repository resource isolation for git subprocesses (cgroup v2 only —
+# requires Ubuntu 24.04+ or any unified-hierarchy host). Recommended for
+# production: each repository is hashed into one of <count> cgroups so a single
+# repo's heavy git operations cannot starve the storage node.
 # [cgroups]
-# count = 10
 # mountpoint = "/sys/fs/cgroup"
-# hierarchy_root = "gitaly"
+# hierarchy_root = "gitaly"          # must be owned by the gitaly runtime user
+# memory_bytes = 0                   # parent memory limit; 0 = unlimited
+# cpu_shares = 1024                  # parent CPU shares; 1024 = full
+# metrics_enabled = true
 
-# [cgroups.memory]
-# enabled = true
-# limit = 1048576
-
-# [cgroups.cpu]
-# enabled = true
-# shares = 512
+# [cgroups.repositories]
+# count = 10                         # number of per-repo cgroup buckets
+# max_cgroups_per_repo = 1           # raise for mono-repo imbalance
+# memory_bytes = 4294967296          # per-bucket memory limit (4 GiB)
+# cpu_shares = 512                   # per-bucket CPU shares
 
 [archive_cache]
 enabled = true
