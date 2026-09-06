@@ -38,20 +38,22 @@
             <% paths = @paths_by_oid[object['oid']] || {} %>
             <div class="grid grid-cols-12 gap-3 px-4 py-3 items-center <%= idx > 0 ? 'border-t border-gray-100' : '' %>">
               <div class="col-span-5 min-w-0">
-                <% if paths.any? %>
-                  <% paths.each do |path, _branches| %>
-                    <div class="flex items-center gap-2 min-w-0">
-                      <%= remix_icon(:file, extra_class: 'text-sm text-gray-400 flex-shrink-0') %>
-                      <code class="block text-sm text-gray-800 truncate" title="<%= path %>"><%= path %></code>
+                <div class="w-[64ch] max-w-full text-[11px]">
+                  <% if paths.any? %>
+                    <% paths.each do |path, _branches| %>
+                      <div class="flex min-w-0 items-center gap-2">
+                        <%= remix_icon(:file, extra_class: 'text-sm text-gray-400 flex-shrink-0') %>
+                        <code class="block min-w-0 flex-1 truncate text-sm text-gray-800" title="<%= path %>"><%= path %></code>
+                      </div>
+                    <% end %>
+                  <% else %>
+                    <div class="flex min-w-0 items-center gap-2">
+                      <%= remix_icon(:file, extra_class: 'text-sm text-gray-300 flex-shrink-0') %>
+                      <span class="min-w-0 flex-1 truncate text-sm text-gray-400"><%= t('repos.settings.lfs_files.path_not_on_branch') %></span>
                     </div>
                   <% end %>
-                <% else %>
-                  <div class="flex items-center gap-2">
-                    <%= remix_icon(:file, extra_class: 'text-sm text-gray-300 flex-shrink-0') %>
-                    <span class="text-sm text-gray-400"><%= t('repos.settings.lfs_files.path_not_on_branch') %></span>
-                  </div>
-                <% end %>
-                <code class="block mt-1 text-[11px] leading-tight text-gray-400 font-mono break-all"><%= object['oid'] %></code>
+                  <code class="block mt-1 break-all font-mono leading-tight text-gray-400"><%= object['oid'] %></code>
+                </div>
               </div>
               <div class="col-span-3 min-w-0">
                 <% paths.each do |_path, branches| %>
