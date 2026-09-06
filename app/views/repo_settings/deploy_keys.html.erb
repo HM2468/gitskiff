@@ -103,9 +103,10 @@
             <% end %>
           </div>
         <% else %>
-          <div data-deploy-keys-target="emptyState" class="text-center py-16 text-gray-400">
-            <%= remix_icon(:key, extra_class: 'text-4xl mb-3') %>
-            <p class="text-sm"><%= t('repos.settings.deploy_keys.empty') %></p>
+          <div data-deploy-keys-target="emptyState">
+            <%= render 'shared/empty_state',
+                       icon: :key,
+                       title: t('repos.settings.deploy_keys.empty') %>
           </div>
         <% end %>
       </div>

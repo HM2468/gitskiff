@@ -114,10 +114,9 @@
 
       <%# List  %>
       <% if @web_hooks.empty? %>
-        <div class="text-center py-16 text-gray-400">
-          <%= remix_icon(:webhook, extra_class: 'text-4xl mb-3') %>
-          <p class="text-sm"><%= t('repos.settings.web_hooks.empty') %></p>
-        </div>
+        <%= render 'shared/empty_state',
+                   icon: :webhook,
+                   title: t('repos.settings.web_hooks.empty') %>
       <% else %>
         <div class="space-y-3">
           <% @web_hooks.each do |hook| %>

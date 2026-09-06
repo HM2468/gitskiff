@@ -88,10 +88,10 @@
             </div>
           <% end %>
         <% else %>
-          <div data-readonly-files-target="emptyState"
-               class="text-center py-16 text-gray-400">
-            <%= remix_icon(:lock, extra_class: 'text-4xl mb-3') %>
-            <p class="text-sm"><%= t('repos.settings.readonly_files.empty') %></p>
+          <div data-readonly-files-target="emptyState">
+            <%= render 'shared/empty_state',
+                       icon: :lock,
+                       title: t('repos.settings.readonly_files.empty') %>
           </div>
         <% end %>
       </div>
