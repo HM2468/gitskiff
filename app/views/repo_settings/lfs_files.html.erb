@@ -25,8 +25,8 @@
 
       <% if @lfs_data['objects'].any? %>
         <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div class="min-w-[900px]">
-            <div class="grid grid-cols-[minmax(0,6fr)_minmax(12rem,3fr)_7rem_9rem_2.75rem] items-center border-b border-gray-200 bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+          <div class="min-w-[1000px]">
+            <div class="grid grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center border-b border-gray-200 bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
               <div class="px-5 py-3"><%= t('repos.settings.lfs_files.path_and_oid') %></div>
               <div class="border-l border-gray-200/70 px-5 py-3"><%= t('repos.settings.lfs_files.branch') %></div>
               <div class="border-l border-gray-200/70 px-4 py-3"><%= t('repos.settings.lfs_files.size') %></div>
@@ -36,9 +36,9 @@
             <div class="divide-y divide-gray-100">
               <% @lfs_data['objects'].each do |object| %>
                 <% paths = @paths_by_oid[object['oid']] || {} %>
-                <div class="group grid min-h-20 grid-cols-[minmax(0,6fr)_minmax(12rem,3fr)_7rem_9rem_2.75rem] items-center transition-colors hover:bg-gray-50/70">
+                <div class="group grid min-h-20 grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center transition-colors hover:bg-gray-50/70">
                   <div class="min-w-0 px-5 py-3.5">
-                    <div class="w-[64ch] max-w-full font-mono text-xs">
+                    <div class="w-[64ch] max-w-full font-mono text-[11px]">
                       <% if paths.any? %>
                         <% paths.each do |path, _branches| %>
                           <div class="truncate font-sans text-sm font-medium leading-5 text-gray-800" title="<%= path %>"><%= path %></div>
@@ -46,7 +46,7 @@
                       <% else %>
                         <div class="truncate font-sans text-sm font-normal leading-5 text-gray-400"><%= t('repos.settings.lfs_files.path_not_on_branch') %></div>
                       <% end %>
-                      <code class="mt-1 block truncate text-[11px] font-normal leading-4 tracking-tight text-gray-400" title="<%= object['oid'] %>"><%= object['oid'] %></code>
+                      <code class="mt-1 block truncate font-normal leading-4 text-gray-400" title="<%= object['oid'] %>"><%= object['oid'] %></code>
                     </div>
                   </div>
               <div class="min-w-0 border-l border-gray-100 px-5 py-3.5">
@@ -86,6 +86,7 @@
                       filename: File.basename(paths.keys.first || object['oid'])
                     ),
                       class: 'inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                      data: { turbo: false },
                       title: t('repos.settings.lfs_files.download'),
                       aria: { label: t('repos.settings.lfs_files.download') } do %>
                   <%= remix_icon(:download, extra_class: 'text-lg') %>

@@ -67,7 +67,7 @@
     <li>
       <%= link_to repo_settings_lfs_files_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:lfs_files) do %>
-        <%= remix_icon(:hard_drive, extra_class: 'text-base') %>
+        <%= inline_svg_asset('icons/git-lfs.svg', size: 16) %>
         <%= t('repos.settings.nav.lfs_files') %>
       <% end %>
     </li>
