@@ -391,7 +391,7 @@ zh-CN:
       file_too_large_download: 下载原始文件
       filename_hint: 提示：输入 / 可以将文件创建到新文件夹下
       filename_placeholder: 输入文件名称
-      lfs_stored: 此文件通过 Git LFS 存储，无法在线预览，但可以下载。
+      lfs_stored: 此文件由 Git LFS 存储，请下载后查看内容。
       raw: 原始文件
       target_branch: 目标分支
       unsupported: 无法预览此文件类型

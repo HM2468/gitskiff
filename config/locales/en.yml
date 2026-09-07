@@ -398,8 +398,7 @@ en:
       file_too_large_download: Download raw file
       filename_hint: 'Tip: type / to create in a new folder'
       filename_placeholder: Enter file name
-      lfs_stored: This file is stored via Git LFS. It cannot be previewed online,
-        but you can download it.
+      lfs_stored: This file is stored with Git LFS. Download it to view the contents.
       raw: Raw
       target_branch: Target branch
       unsupported: Cannot preview this file type
