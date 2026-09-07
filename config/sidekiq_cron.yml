@@ -12,5 +12,5 @@ sso_schedule_work:
   queue: schedule
 clean_orphan_attach_files:
   cron: "0 3 * * *"
-  class: "CleanOrphanAttachFilesWorker"
+  class: "Files::CleanOrphansJob"
   queue: common
