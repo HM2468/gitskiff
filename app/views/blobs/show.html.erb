@@ -102,17 +102,19 @@
                 tooltip:     t('repos.blob.copy_raw'),
                 copied_text: t('repos.blob.copied') %>
 
-          <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
-             class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
-            <%= remix_icon(:download, extra_class: 'text-base') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
-          </a>
+          <% unless @blob[:is_lfs] %>
+            <a href="<%= raw_url %>" download="<%= @blob[:name] %>"
+               class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
+              <%= remix_icon(:download, extra_class: 'text-base') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.download_raw') %></span>
+            </a>
 
-          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-             class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
-            <%= remix_icon(:edit, extra_class: 'text-base') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
-          </a>
+            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>/edit?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+               class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
+              <%= remix_icon(:edit, extra_class: 'text-base') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.edit_file') %></span>
+            </a>
+          <% end %>
 
           <a href="<%= raw_url %>"
              class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
@@ -134,10 +136,13 @@
             <%= link_to repo_lfs_download_path(
                   params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
                 ),
-                  class: 'mt-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                  class: 'mt-3 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                   title: t('repos.blob.download_lfs'),
-                  aria: { label: t('repos.blob.download_lfs') } do %>
+                  aria: { label: t('repos.blob.download_lfs') },
+                  data: { turbo: false },
+                  download: @blob[:name] do %>
               <%= remix_icon(:download, extra_class: 'text-xl') %>
+              <span class="text-xs tabular-nums">(<%= number_to_human_size(@blob[:lfs_size], strip_insignificant_zeros: true) %>)</span>
             <% end %>
           </div>
 

@@ -43,6 +43,7 @@ module Repos
         is_text:     blob.text?,
         is_lfs:,
         lfs_oid:      (blob.lfs_oid if is_lfs),
+        lfs_size:     (blob.lfs_size if is_lfs),
         is_symlink:  blob.symlink?,
         is_markup:   blob.name.present? && gitskiff_markup?(blob.name),
         is_ipynb:    blob.name.present? && gitskiff_ipynb?(blob.name),
