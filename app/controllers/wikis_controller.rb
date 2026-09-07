@@ -11,6 +11,16 @@ class WikisController < RepoResourceController
     @wiki_space = @repo.wiki_space
     if @wiki_space.present?
       Repos::Wikis::ListService.new(nil, current_user, @wiki_space, {}).wikis
+      @wiki_node = @wiki_space.wiki_nodes.node_file
+                              .order(Arel.sql('last_updated_at DESC NULLS LAST, updated_at DESC'))
+                              .first
+
+      if @wiki_node.present?
+        result          = wiki_service.page_result(@wiki_node)
+        @rendered       = result[:rendered]
+        @revision_count = result[:revision_count]
+        render :page
+      end
     end
   end
 
@@ -26,6 +36,7 @@ class WikisController < RepoResourceController
 
   # GET /:namespace/:repo_path/wiki/new
   def new_page
+    @wiki_space      = @repo.wiki_space
     @initial_title   = @repo.wiki_space.nil? ? 'Home' : ''
     @initial_content = @repo.wiki_space.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
   end

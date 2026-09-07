@@ -35,9 +35,11 @@ module Repos
 
         extname       = params[:extname].presence || Gitskiff::WikiPage::EXTNAME
         new_title     = new_title.presence || wiki_node.name
-        parent_path   = Pathname.new(wiki_node.parent_path)
+        previous_path = wiki_node.git_path.presence ||
+                        Pathname.new(wiki_node.parent_path).join(old_title + extname).to_s
+        parent_path   = Pathname.new(previous_path).dirname
+        parent_path   = Pathname.new('') if parent_path.to_s == '.'
         file_path     = parent_path.join(new_title + extname).to_s
-        previous_path = parent_path.join(old_title + extname).to_s
 
         gollum_wiki.update_file(current_user, file_path, new_content, previous_path:, message: commit_message.presence)
 

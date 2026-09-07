@@ -26,55 +26,9 @@
     </div>
 
   <% else %>
-    <%# Initialized: two-column layout %>
-    <div class="flex gap-8">
-
-      <%# Main content area %>
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between mb-6">
-          <h1 class="text-xl font-semibold text-gray-900"><%= t('wikis.show.pages_title') %></h1>
-          <% if logged_in? && can?(current_user, :push_code, @repo) %>
-            <% if @repo.wiki_enabled? %>
-              <%= link_to t('wikis.show.create_new_wiki'),
-                    repo_wiki_new_path(params[:namespace], params[:repo_path]),
-                    class: 'btn btn-primary btn-sm px-4' %>
-            <% else %>
-              <span class="btn btn-primary btn-sm px-4 opacity-50 cursor-not-allowed"
-                    title="<%= t('repos.feature_disabled.wiki') %>">
-                <%= t('wikis.show.create_new_wiki') %>
-              </span>
-            <% end %>
-          <% end %>
-        </div>
-
-        <% wiki_nodes = @wiki_space.wiki_nodes.where(parent_id: 0).order(:sort_order) %>
-        <% if wiki_nodes.empty? %>
-          <div class="text-center py-16 text-gray-400 text-sm">
-            <%= t('wikis.show.no_pages') %>
-          </div>
-        <% else %>
-          <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
-            <% wiki_nodes.each do |node| %>
-              <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50">
-                <div class="flex items-center gap-2 min-w-0">
-                  <% if node.directory? %>
-                    <%= remix_icon(:folder, extra_class: 'text-gray-400 flex-shrink-0') %>
-                  <% else %>
-                    <%= remix_icon(:file, extra_class: 'text-gray-400 flex-shrink-0') %>
-                  <% end %>
-                  <%= link_to node.name,
-                        repo_wiki_page_path(params[:namespace], params[:repo_path], node.id),
-                        class: 'text-sm text-[#0969da] hover:underline truncate' %>
-                </div>
-                <span class="text-xs text-gray-400 flex-shrink-0 ml-4">
-                  <%= node.last_updated_at&.strftime('%Y-%m-%d') %>
-                </span>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
-
+    <%# Initialized but empty: page creation lives in the wiki mid bar. %>
+    <div class="flex items-center justify-center py-24 text-sm text-gray-400">
+      <%= t('wikis.show.no_pages') %>
     </div>
   <% end %>
 </div>

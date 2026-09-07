@@ -167,11 +167,13 @@ module Gitskiff
         message      ||= "Rename #{previous_path} to #{path}"
         action         = :move
         infer_content  = content.nil?
+        payload         = { action:, file_path: path, previous_path:, content:, infer_content: }
       else
         message ||= "Update #{path}"
         action    = :update
+        payload   = { action:, file_path: path, content: }
       end
-      multi_action(user, message:, actions: [ { action:, file_path: path, previous_path:, content:, infer_content: } ])
+      multi_action(user, message:, actions: [ payload ])
     end
 
     def delete_file(user, path, message: nil)

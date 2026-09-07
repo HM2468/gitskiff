@@ -13,9 +13,22 @@
         <h3 class="text-xs font-semibold text-gray-600 uppercase tracking-wide">
           <%= t('wikis.sidebar.pages') %>
         </h3>
-        <span class="text-xs font-medium text-gray-600 bg-gray-200 rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center leading-tight">
-          <%= wiki_nodes.size %>
-        </span>
+        <% if logged_in? && @wiki_space.can?(:write, current_user) %>
+          <% if @repo.wiki_enabled? %>
+            <%= link_to repo_wiki_new_path(params[:namespace], params[:repo_path]),
+                  class: 'tooltip-wrap inline-flex h-5 w-5 items-center justify-center rounded text-gray-500 hover:bg-gray-200 hover:text-gray-800',
+                  aria: { label: t('wikis.sidebar.new_page') } do %>
+              <%= remix_icon(:add, extra_class: 'text-base leading-none') %>
+              <span class="tooltip-tip"><%= t('wikis.sidebar.new_page') %></span>
+            <% end %>
+          <% else %>
+            <span class="tooltip-wrap inline-flex h-5 w-5 cursor-not-allowed items-center justify-center rounded text-gray-300"
+                  aria-label="<%= t('repos.feature_disabled.wiki') %>">
+              <%= remix_icon(:add, extra_class: 'text-base leading-none') %>
+              <span class="tooltip-tip"><%= t('repos.feature_disabled.wiki') %></span>
+            </span>
+          <% end %>
+        <% end %>
       </div>
 
       <%# Search input %>
