@@ -123,7 +123,7 @@ module Repos
           title     = payload[:title]
           parent_id = payload[:parent_id].to_i
 
-          if payload[:type].to_i.zero?
+          unless %w[file folder].include?(payload[:type].to_s)
             raise ValidationError, 'Invalid type parameter'
           end
 

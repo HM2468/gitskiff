@@ -1,27 +1,10 @@
-<%# Wiki right sidebar: page list + repo link %>
-<aside class="w-64 flex-shrink-0">
-
-  <%# New page button %>
-  <% if @wiki_space&.can?(:write, current_user) %>
-    <div class="mb-4">
-      <% if @repo.wiki_enabled? %>
-        <%= link_to repo_wiki_new_path(params[:namespace], params[:repo_path]),
-              class: 'btn btn-primary btn-sm w-full justify-center' do %>
-          <%= t('wikis.sidebar.new_page') %>
-        <% end %>
-      <% else %>
-        <span class="btn btn-primary btn-sm w-full justify-center opacity-50 cursor-not-allowed"
-              title="<%= t('repos.feature_disabled.wiki') %>">
-          <%= t('wikis.sidebar.new_page') %>
-        </span>
-      <% end %>
-    </div>
-  <% end %>
+<%# Wiki page-list mid bar %>
+<aside class="w-64 max-w-64 flex-shrink-0 overflow-y-auto border-r border-gray-200 bg-white px-4 py-6">
 
   <%# Pages list %>
   <% if @wiki_space.present? %>
     <% wiki_nodes = @wiki_space.wiki_nodes.node_file.where(parent_id: 0).order(:sort_order).limit(20) %>
-    <div class="border border-gray-200 rounded-lg overflow-hidden"
+    <div class="overflow-hidden rounded-lg border border-gray-200"
          data-controller="wiki-search"
          data-wiki-search-url-value="<%= repo_wiki_search_path(params[:namespace], params[:repo_path]) %>">
 

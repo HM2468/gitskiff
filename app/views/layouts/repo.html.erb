@@ -49,6 +49,8 @@
           <%# Repository settings use the same mid-bar position as namespace views. %>
           <% if controller_name == 'repo_settings' %>
             <%= render 'repo_settings/sidebar' %>
+          <% elsif controller_name == 'wikis' && @wiki_space.present? %>
+            <%= render 'wikis/sidebar' %>
           <% end %>
 
           <main class="min-w-0 flex-1 <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
