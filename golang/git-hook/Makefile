@@ -90,7 +90,7 @@ endif
 unexport GOROOT
 export GOBIN                      = ${BUILD_DIR}/bin
 export GOCACHE                   ?= ${BUILD_DIR}/cache
-export GOPROXY                   ?= https://goproxy.cn
+export GOPROXY                   ?= https://goproxy.cn,https://proxy.golang.org,direct
 export PATH                      := ${BUILD_DIR}/bin:${PATH}
 export PKG_CONFIG_PATH           := ${LIBGIT2_INSTALL_DIR}/lib/pkgconfig
 

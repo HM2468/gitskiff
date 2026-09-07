@@ -148,7 +148,7 @@ Praefect is **production-only** — local dev does not run it (`Procfile.dev` ha
 | Pilot limiter | `PilotMaxWrite`/`PilotMaxRead` global semaphores (not in upstream) |
 | Default committer | `CommitterEmail = "noreply@gmail.com"`, `CommitterName = "hm"` |
 | Archive cache | Enabled by default (`max_age = "12h"`) |
-| GOPROXY | `https://goproxy.cn` in Makefile |
+| GOPROXY | `https://goproxy.cn,https://proxy.golang.org,direct` in Makefile |
 
 ## Build & Test
 

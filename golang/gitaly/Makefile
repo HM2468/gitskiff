@@ -201,7 +201,7 @@ run_go_tests = PATH='${SOURCE_DIR}/internal/testhelper/testdata/home/bin:${PATH}
 unexport GOROOT
 export GOBIN                      = ${BUILD_DIR}/bin
 export GOCACHE                   ?= ${BUILD_DIR}/cache
-export GOPROXY                   ?= https://goproxy.cn
+export GOPROXY                   ?= https://goproxy.cn,https://proxy.golang.org,direct
 export PATH                      := ${BUILD_DIR}/bin:${PATH}
 
 # By default, intermediate targets get deleted automatically after a successful

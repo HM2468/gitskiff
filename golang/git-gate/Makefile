@@ -26,7 +26,7 @@ Yellow      := $(Esc)[33m
 Blue        := $(Esc)[34m
 
 export CGO_ENABLED ?= 0
-export GOPROXY     ?= https://goproxy.cn,direct
+export GOPROXY     ?= https://goproxy.cn,https://proxy.golang.org,direct
 
 all: build
 
