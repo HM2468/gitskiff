@@ -73,7 +73,7 @@ func (e *ExServer) ListenAndServeEx() error {
 // in the child (may be empty).
 func AppDaemonizedEx(name, pidFile, errLog string) error {
 	// Already a daemon child?
-	if os.Getenv("_PILOT_DAEMON") == "1" {
+	if os.Getenv("_GATE_DAEMON") == "1" {
 		return nil
 	}
 
@@ -95,7 +95,7 @@ func AppDaemonizedEx(name, pidFile, errLog string) error {
 		}
 	}
 
-	env := append(os.Environ(), "_PILOT_DAEMON=1")
+	env := append(os.Environ(), "_GATE_DAEMON=1")
 	procAttr := &syscall.ProcAttr{
 		Env:   env,
 		Files: []uintptr{devNull.Fd(), devNull.Fd(), errFd},
