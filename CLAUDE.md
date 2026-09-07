@@ -65,7 +65,7 @@ db/
 docker/
   compose.yml       # Full production stack
   Dockerfile.rails  # Rails image (includes assets:precompile)
-  Dockerfile.golang # Builds gitaly / pilot / hook
+  Dockerfile.golang # Builds gitaly / gitgate / hook
   rails/            # production.rb, puma.rb, entrypoint.sh
   nginx/            # Reverse-proxy + SSH stream config
   golang/           # Go binaries and config

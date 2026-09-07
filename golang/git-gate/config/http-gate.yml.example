@@ -26,7 +26,7 @@ grpc:
   #  Notice: client will heng up after grpc timeout, We cannot effectively notify the client
   timeout: 900
   repo_prefix: "/home/git/repositories/"
-  # config of gitaly-praefect, pilot will call host when enabled
+  # config of gitaly-praefect, gitgate will call host when enabled
   praefect:
     enabled: false
     # In the case of a request with multiple hosts, one will be randomly selected to send the request
