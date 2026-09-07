@@ -5,7 +5,6 @@ db/*.sqlite3-journal
 log/*.log*
 docker/golang/logs/*
 docker/golang/git-hook/logs/*
-docker/golang/pilot/logs/*
 tmp/
 .sass-cache/
 coverage/*
