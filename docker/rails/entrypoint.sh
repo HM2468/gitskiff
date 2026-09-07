@@ -65,7 +65,7 @@ cd /home/git/gitskiff
 wait_for_tcp "$PG_HOST" "$PG_PORT" "postgres14"
 wait_for_tcp "$REDIS_HOST" "$REDIS_PORT" "redis"
 
-# 2. Start gitaly / pilot (Go binaries) if enabled
+# 2. Start gitaly / gate (Go binaries) if enabled
 if [ "$START_GITALY" = "true" ]; then
   if [ -x /run/golang/gitaly-bin/gitaly ] && [ -f /run/golang/gitaly.toml.tmpl ]; then
     echo "[entrypoint] generating gitaly.toml from template..."
@@ -82,21 +82,21 @@ else
 fi
 
 if [ "$START_PILOT" = "true" ]; then
-  if [ -x /run/golang/pilot/http-pilot ]; then
-    echo "[entrypoint] starting http-pilot..."
-    start_bg /run/golang/pilot/http-pilot
+  if [ -x /run/golang/gate/http-gate ]; then
+    echo "[entrypoint] starting http-gate..."
+    start_bg /run/golang/gate/http-gate
   else
-    echo "[entrypoint] skip http-pilot (not found)"
+    echo "[entrypoint] skip http-gate (not found)"
   fi
 
-  if [ -x /run/golang/pilot/ssh-pilot ]; then
-    echo "[entrypoint] starting ssh-pilot..."
-    start_bg /run/golang/pilot/ssh-pilot
+  if [ -x /run/golang/gate/ssh-gate ]; then
+    echo "[entrypoint] starting ssh-gate..."
+    start_bg /run/golang/gate/ssh-gate
   else
-    echo "[entrypoint] skip ssh-pilot (not found)"
+    echo "[entrypoint] skip ssh-gate (not found)"
   fi
 else
-  echo "[entrypoint] START_PILOT=false -> skip pilots"
+  echo "[entrypoint] START_PILOT=false -> skip gates"
 fi
 
 # 3. Start Sidekiq in background, covering all queues
