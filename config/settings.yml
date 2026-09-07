@@ -21,24 +21,17 @@ development: &development
     git_local_fetch_queue: 500
     # GPG Key support
     gpg: false
-    # internal token for pilot api
+    # internal token for internal api
     internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'] %>
     # REPOS_PATH MUST NOT BE A SYMLINK!!!
     repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
 
-    # Git over HTTP
-    upload_pack: true
-    receive_pack: true
     # If you use non-standard ssh port you need to specify it
     # ssh_port: 22
     raw_cache_path: /data/rawfiles
-    login_ssl: false
     new_team_email: ''
     never_expired_app_ids: [ 9, 10 ]
     system_oauth_application_id: 1
-    use_native_hook: false
-    # External issue tracker integrations (e.g. jira: {repo_url: ..., new_ticket_url: ...})
-    tickets_tracker: {}
 
     # Multi-replica read/write routing (rime). Not deployed — GitApi::AccessService
     # falls back to repo.storages when disabled.
