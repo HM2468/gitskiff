@@ -119,7 +119,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       START_GITALY: "true"
-      START_PILOT: "true"
+      START_GITGATE: "true"
       START_SIDEKIQ: "true"
       WEB_CONCURRENCY: "1"      # puma workers
       RAILS_MAX_THREADS: "2"    # puma threads

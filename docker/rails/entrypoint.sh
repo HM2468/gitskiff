@@ -7,7 +7,7 @@ set -Ee -o pipefail
 
 ### ---- feature toggles (all overridable via env) ----
 START_GITALY="${START_GITALY:-true}"
-START_PILOT="${START_PILOT:-true}"
+START_GITGATE="${START_GITGATE:-true}"
 START_SIDEKIQ="${START_SIDEKIQ:-true}"
 
 RAILS_ENV="${RAILS_ENV:-production}"
@@ -81,7 +81,7 @@ else
   echo "[entrypoint] START_GITALY=false -> skip gitaly"
 fi
 
-if [ "$START_PILOT" = "true" ]; then
+if [ "$START_GITGATE" = "true" ]; then
   if [ -x /run/golang/gate/http-gate ]; then
     echo "[entrypoint] starting http-gate..."
     start_bg /run/golang/gate/http-gate
@@ -96,7 +96,7 @@ if [ "$START_PILOT" = "true" ]; then
     echo "[entrypoint] skip ssh-gate (not found)"
   fi
 else
-  echo "[entrypoint] START_PILOT=false -> skip gates"
+  echo "[entrypoint] START_GITGATE=false -> skip gates"
 fi
 
 # 3. Start Sidekiq in background, covering all queues
