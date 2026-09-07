@@ -1,7 +1,6 @@
 package main
 
 import (
-	"crypto/subtle"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -18,17 +17,12 @@ const (
 	adminListMaxLimit     = 100
 )
 
-// requireInternalToken guards the /admin endpoints, which are called by the
-// gitskiff Rails app (repo settings pages) rather than by git-lfs clients.
-func requireInternalToken(internalToken string) flamego.Handler {
-	return func(c flamego.Context) {
-		got := c.Request().Header.Get("X-Internal-Token")
-		if subtle.ConstantTimeCompare([]byte(got), []byte(internalToken)) != 1 {
-			http.Error(c.ResponseWriter(), http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-			return
-		}
-	}
-}
+// TODO(internal-auth): the /admin endpoints below are called by the
+// gitskiff Rails app (repo settings pages) and are currently
+// unauthenticated at the application layer — the shared-secret request
+// signing (HMAC over method+path+timestamp+nonce+body) that replaces the
+// old X-Internal-Token comparison removed here is not implemented yet.
+// Do not expose these endpoints beyond a trusted internal network.
 
 // serveAdminDownload lets the Rails settings UI download an object after
 // Rails has checked repository-admin access. The shared internal token keeps

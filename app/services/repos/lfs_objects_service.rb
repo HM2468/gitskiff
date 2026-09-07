@@ -23,7 +23,6 @@ module Repos
       response = RestClient::Request.execute(
         method: :get,
         url: "#{admin_url}/admin/repos/#{@repo.path_with_namespace.downcase}/objects?#{query.to_query}",
-        headers: { 'X-Internal-Token' => internal_token },
         timeout: 5
       )
       JSON.parse(response.body)
@@ -38,7 +37,6 @@ module Repos
       RestClient::Request.execute(
         method: :get,
         url: "#{admin_url}/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}",
-        headers: { 'X-Internal-Token' => internal_token },
         max_redirects: 0,
         timeout: 30
       ) { |response, _request, _result| response }
@@ -138,10 +136,6 @@ module Repos
       # Qualify with :: — inside the Repos namespace a bare `Settings`
       # resolves to Repos::Settings (the settings service namespace).
       ::Settings.lfs.admin_url.to_s.sub(%r{/\z}, '')
-    end
-
-    def internal_token
-      ::Settings.gitskiff.internal_token
     end
   end
 end
