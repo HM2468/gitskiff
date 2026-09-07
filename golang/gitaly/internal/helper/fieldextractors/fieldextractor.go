@@ -6,7 +6,7 @@ import (
 	"gitskiff.dev/gitaly/v15/proto/go/gitalypb"
 )
 
-type pilotBaseRequest interface {
+type gateBaseRequest interface {
 	GetAppSession() string
 }
 
@@ -65,7 +65,7 @@ func FieldExtractor(fullMethod string, req interface{}) map[string]interface{} {
 		addObjectPool(req, result)
 	}
 
-	if r, ok := req.(pilotBaseRequest); ok {
+	if r, ok := req.(gateBaseRequest); ok {
 		result["AppSession"] = r.GetAppSession()
 	}
 

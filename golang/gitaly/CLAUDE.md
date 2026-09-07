@@ -77,7 +77,7 @@ All registered in `internal/gitaly/service/setup/register.go`.
 
 Key `Cfg` struct fields:
 - `SocketPath`, `ListenAddr`, `TLSListenAddr`, `PrometheusListenAddr`
-- `PilotMaxWrite`, `PilotMaxRead` — **GitSkiff-specific** global concurrency semaphores
+- `GateMaxWrite`, `GateMaxRead` — **GitSkiff-specific** global concurrency semaphores
 - `Git.BinPath`, `Git.CatfileCacheSize`, `Git.SigningKey`, `Git.CommitAuthor` (default: `hm <noreply@gmail.com>`)
 - `Storages` — name→path mappings
 - `Cgroups` — per-repository memory/CPU isolation for git processes
@@ -91,13 +91,13 @@ Key `Cfg` struct fields:
 
 1. TOML config loaded → validate
 2. All subsystems initialized (cgroups, git factory, catfile cache, hook manager, etc.)
-3. `grpc.Server` built with ~15 interceptors (auth, pilot limiter, per-RPC concurrency, logging, cache invalidation, panic handler)
+3. `grpc.Server` built with ~15 interceptors (auth, gate limiter, per-RPC concurrency, logging, cache invalidation, panic handler)
 4. 16 gRPC services registered
 5. On RPC: validate → create `localrepo.Repo` → use catfile/gitpipe → stream response
 
 ### Interceptor Chain Order (important)
 
-Auth → Pilot limiter (GitSkiff) → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → Cache invalidator → Panic handler
+Auth → Gate limiter (GitSkiff) → Per-RPC concurrency limiters → OpenTracing → Maintenance guard → Cache invalidator → Panic handler
 
 ### Protobuf Annotations
 
@@ -133,8 +133,8 @@ Praefect is **production-only** — local dev does not run it (`Procfile.dev` ha
 - `lib/gitaly_client/praefect_info_service.rb` — `repository_replicas`, `get_repository_metadata`
 - `gitaly-servers` gRPC metadata header (remote_storage) in `lib/gitaly_client.rb` — used by cross-storage RPCs (`fetch_internal`, `create_fork`, `resolve_conflicts`, `user_rebase_remote`, ...)
 
-**Pilot gateway touchpoints:**
-- `docker/golang/pilot/config/http-pilot.yml` / `ssh-pilot.yml` have `praefect:` config blocks — pilot proxies to praefect in production when enabled
+**gate gateway touchpoints:**
+- `docker/golang/gate/config/http-gate.yml` / `ssh-gate.yml` have `praefect:` config blocks — gate proxies to praefect in production when enabled
 
 ### Hook Architecture
 
@@ -145,7 +145,7 @@ Praefect is **production-only** — local dev does not run it (`Procfile.dev` ha
 | Change | Detail |
 |---|---|
 | Install path | `PREFIX=/opt/gitskiff/gitaly` |
-| Pilot limiter | `PilotMaxWrite`/`PilotMaxRead` global semaphores (not in upstream) |
+| Gate limiter | `GateMaxWrite`/`GateMaxRead` global semaphores (not in upstream) |
 | Default committer | `CommitterEmail = "noreply@gmail.com"`, `CommitterName = "hm"` |
 | Archive cache | Enabled by default (`max_age = "12h"`) |
 | GOPROXY | `https://goproxy.cn,https://proxy.golang.org,direct` in Makefile |

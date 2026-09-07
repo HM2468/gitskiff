@@ -67,7 +67,7 @@ func New(
 		grpcmwtags.WithFieldExtractorForInitialReq(fieldextractors.FieldExtractor),
 	}
 
-	plh := limithandler.NewPilotLimiter(cfg.PilotMaxRead, cfg.PilotMaxWrite)
+	plh := limithandler.NewGateLimiter(cfg.GateMaxRead, cfg.GateMaxWrite)
 	transportCredentials := insecure.NewCredentials()
 	// If tls config is specified attempt to extract tls options and use it
 	// as a grpc.ServerOption

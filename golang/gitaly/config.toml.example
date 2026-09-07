@@ -19,12 +19,12 @@ listen_addr = "localhost:9999"
 # # Optional: export metrics via Prometheus
 # prometheus_listen_addr = "localhost:9236"
 
-# Concurrency limit for pilot
+# Concurrency limit for gate
 #  it only access a few rpc methods
 #  will response error after limiter overflow
 #  default is 120
-pilot_max_write = 120
-pilot_max_read = 40
+gate_max_write = 120
+gate_max_read = 40
 
 # # Optional: authenticate Gitaly requests using a shared secret
 # [auth]

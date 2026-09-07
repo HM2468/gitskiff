@@ -53,8 +53,8 @@ type Cfg struct {
 	TLSListenAddr          string            `toml:"tls_listen_addr" split_words:"true"`
 	PrometheusListenAddr   string            `toml:"prometheus_listen_addr" split_words:"true"`
 	BinDir                 string            `toml:"bin_dir"`
-	PilotMaxWrite          int               `toml:"pilot_max_write"`
-	PilotMaxRead           int               `toml:"pilot_max_read"`
+	GateMaxWrite           int               `toml:"gate_max_write"`
+	GateMaxRead            int               `toml:"gate_max_read"`
 	RuntimeDir             string            `toml:"runtime_dir"`
 	Git                    Git               `toml:"git" envconfig:"git"`
 	Gpg                    Gpg               `toml:"gpg"`
@@ -263,7 +263,7 @@ func (cfg *Cfg) Validate() error {
 		cfg.ValidateBackup,
 		cfg.configurePackObjectsCache,
 		cfg.configureArchiveCache,
-		cfg.configurePilotMaxConcurrent,
+		cfg.configureGateMaxConcurrent,
 	} {
 		if err := run(); err != nil {
 			return err
@@ -688,14 +688,14 @@ func (cfg *Cfg) configureArchiveCache() error {
 	return nil
 }
 
-// PilotMaxConcurrent
-func (cfg *Cfg) configurePilotMaxConcurrent() error {
-	if cfg.PilotMaxRead == 0 {
-		cfg.PilotMaxRead = 120
+// GateMaxConcurrent
+func (cfg *Cfg) configureGateMaxConcurrent() error {
+	if cfg.GateMaxRead == 0 {
+		cfg.GateMaxRead = 120
 	}
 
-	if cfg.PilotMaxWrite == 0 {
-		cfg.PilotMaxWrite = cfg.PilotMaxRead / 3
+	if cfg.GateMaxWrite == 0 {
+		cfg.GateMaxWrite = cfg.GateMaxRead / 3
 	}
 
 	return nil
