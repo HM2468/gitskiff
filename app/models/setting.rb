@@ -3,17 +3,9 @@
 # Setting is a config proxy backed by Gitskiff.config (config/settings.yml).
 # Mutable lists (new_namespace_list) are persisted in Redis.
 module Setting
-  # Legacy key constants (kept for backward compatibility with call sites)
-  HISTORY_PATH_REDIRECT = 'history_path_redirect_setting'.freeze
-
   REDIS_NEW_NAMESPACE_KEY   = 'setting:new_namespace_list'.freeze
 
   DEFAULT_NEW_NAMESPACE_LIST   = [ '127.0.0.1' ].freeze
-
-  # Keys that live at a different path in Gitskiff.config than their legacy name
-  KEY_MAP = {
-    'history_path_redirect_setting' => -> { Gitskiff.config.history_path_redirect_setting }
-  }.freeze
 
   class << self
     # Generic config lookup: returns the value at Gitskiff.config.<key>.
@@ -21,9 +13,7 @@ module Setting
     # callers can still use ['key'] bracket access). Returns nil when the
     # key doesn't exist.
     def value_to_json(key)
-      k = key.to_s
-      return KEY_MAP[k].call if KEY_MAP.key?(k)
-      Gitskiff.config.send(k)
+      Gitskiff.config.send(key.to_s)
     rescue NoMethodError
       nil
     end
