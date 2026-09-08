@@ -34,7 +34,8 @@ class WikiSpace < ActiveRecord::Base
 
   attr_accessor :updated_by
 
-  belongs_to :repo
+  # Team KB spaces are backed by a KnowledgeBase, which Repo's default scope hides.
+  belongs_to :repo, -> { unscope(where: :type) }
   belongs_to :team
   belongs_to :creator,  class_name: 'User', foreign_key: :creator_id, optional: true
 
@@ -70,10 +71,12 @@ class WikiSpace < ActiveRecord::Base
     repo.storages
   end
 
-  # Wiki content lives in its own bare repo under the 'wikis' prefix, keyed by
-  # this record's id — never inside the code repo, which would let wiki pages
-  # and source files collide on the same branch.
+  # Team KB spaces all live in the team's hidden KnowledgeBase repo, separated by
+  # space_path subdirectories. A repo wiki instead gets its own bare repo under
+  # the 'wikis' prefix — storing it in the code repo would let wiki pages and
+  # source files collide on the same branch.
   def disk_path
+    return repo.disk_path if team_kb?
     return nil unless id
 
     hash = Digest::SHA2.hexdigest(id.to_s)
@@ -175,7 +178,7 @@ class WikiSpace < ActiveRecord::Base
   # Initialize a team KB wiki space.
   # team.knowledge_base is created on demand (invisible system repo).
   def self.init_for_team_kb(team, name:, path:, creator:, parent_id: 0)
-    kb_repo = team.knowledge_base || create_kb_repo!(team, creator)
+    kb_repo = KnowledgeBase.init_for_team(team, creator)
 
     begin
       ws = create!(
@@ -195,18 +198,6 @@ class WikiSpace < ActiveRecord::Base
 
   private
 
-  def self.create_kb_repo!(team, creator)
-    KnowledgeBase.create!(
-      name:         "#{team.path}.kb",
-      path:         "#{team.path}.kb",
-      namespace:    team,
-      team_id:      team.id,
-      creator_id:   creator.id,
-      visibility:   'private',
-      wiki_enabled: true
-    )
-  end
-
   def strip_emoji_in_name
     self.name &&= name.strip_emoji
   end
@@ -215,7 +206,12 @@ class WikiSpace < ActiveRecord::Base
     @path_with_namespace = path_with_namespace
   end
 
+  # A repo wiki owns its git repo outright. Team KB spaces share the team's
+  # KnowledgeBase repo, so it may only be dropped once the last one is gone.
   def remove_wiki_repo
+    return wiki.repository.remove unless team_kb?
+    return if WikiSpace.where(repo_id: repo_id).exists?
+
     wiki.repository.remove
   end
 

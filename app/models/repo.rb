@@ -63,6 +63,12 @@
 class Repo < ActiveRecord::Base
   self.inheritance_column = :type
 
+  # Rails adds no type condition to the STI base class, so system repos such as
+  # KnowledgeBase would otherwise surface in every Repo query. Matching on the
+  # allowed types rather than excluding 'KnowledgeBase' keeps the legacy rows
+  # whose type is NULL, which a NOT IN comparison would silently drop.
+  default_scope { where(type: [ nil, 'Repo' ]) }
+
   serialize :lang_stats, coder: LangStatsCoder
 
   extend Gitskiff::PathAdapter

@@ -63,24 +63,30 @@
 #  uq_repos_path_ns                                  (path,namespace_id) UNIQUE
 #
 class KnowledgeBase < Repo
-  # Prevent KnowledgeBase records from leaking into Repo queries
-  default_scope { where(type: 'KnowledgeBase') }
+  # Repo's default scope narrows to non-system types, which this subclass would
+  # inherit and then contradict, matching nothing. Drop that condition and restate
+  # this type — unscoping alone would also discard Rails' own STI condition.
+  default_scope { unscope(where: :type).where(type: 'KnowledgeBase') }
 
   validates :team_id, presence: true
 
-  # Create or find the system wiki repo for a team.
+  # Create or find the system wiki repo for a team. Queries rather than reading
+  # team.knowledge_base, whose association cache would go stale across repeated
+  # calls within one request and make this create a second repo.
   def self.init_for_team(team, creator)
-    return team.knowledge_base if team.knowledge_base.present?
+    existing = find_by(team_id: team.id)
+    return existing if existing
 
     create!(
       name:         "#{team.path}.kb",
       path:         "#{team.path}.kb",
-      namespace:    team,
+      namespace:    team.namespace,
       team_id:      team.id,
       creator_id:   creator.id,
-      visibility:   PRIVATE
+      visibility:   'private',
+      wiki_enabled: true
     )
-  rescue ActiveRecord::RecordNotUnique
-    team.knowledge_base
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    find_by(team_id: team.id)
   end
 end
