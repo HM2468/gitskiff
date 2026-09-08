@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/go-redis/redis/v8"
+	"github.com/redis/go-redis/v9"
 )
 
 const REDIS_QUEUE_KEY_FORMAT = "app:replicate-job;%s;%s"
