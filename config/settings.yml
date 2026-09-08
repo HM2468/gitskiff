@@ -9,7 +9,6 @@ development: &development
     max_request_duration_seconds: 999
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'
-    support_email: support@gitskiff.com
     signup_enabled: true
     gitignore_path: <%= Rails.root.join('docker/gitignore') %>
 
@@ -22,9 +21,6 @@ development: &development
     internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'] %>
     # REPOS_PATH MUST NOT BE A SYMLINK!!!
     repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
-
-    # If you use non-standard ssh port you need to specify it
-    # ssh_port: 22
     raw_cache_path: /data/rawfiles
     never_expired_app_ids: [ 9, 10 ]
     system_oauth_application_id: 1
