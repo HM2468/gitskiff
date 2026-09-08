@@ -15,8 +15,6 @@ development: &development
     git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>
     git_remote_fetch_queue: 500
     git_local_fetch_queue: 500
-    # GPG Key support
-    gpg: false
     # internal token for internal api
     internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'] %>
     # REPOS_PATH MUST NOT BE A SYMLINK!!!

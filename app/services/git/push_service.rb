@@ -13,7 +13,7 @@ module Git
   #   7. Clean up releases and readonly items for deleted refs
   #   8. Record contribution statistics
   #   9. Post-process default branch changes
-  #  10. Update GPG signatures (when enabled)
+  #  10. Update GPG signatures
   #  11. Trigger code-owner checks
   #  12. Update Branch DB records
   #
@@ -47,7 +47,7 @@ module Git
       cleanup_deleted_branches
       Statistics::ContributionJob.perform_later(repo.id, oldrev, newrev, GitObject.ref_name(ref))
       handle_default_branch_change
-      update_gpg_signatures if Settings.gitskiff['gpg']
+      update_gpg_signatures
       refresh_code_owner_checks
       sync_branch_db_records unless pull_branch?
     end
