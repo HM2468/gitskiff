@@ -2,7 +2,6 @@ development: &development
   gitskiff:
     host: <%= ENV.fetch('GITSKIFF_HOST', 'localhost') %>
     hosts: [ 'localhost:3000', 'gitskiff.local:3000' ]
-    api_host: <%= ENV.fetch('GITSKIFF_API_HOST', 'api.localhost') %>
     port: 80
     https: false
     use_https: false
