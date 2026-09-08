@@ -13,6 +13,8 @@ import (
 	"github.com/flamego/flamego"
 	"github.com/sourcegraph/conc"
 
+	internalauth "gitskiff.dev/internalauth"
+	commonredis "gitskiff.dev/common/redis"
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/janitor"
 	"gitskiff.dev/lfsd/internal/logx"
@@ -45,6 +47,12 @@ func main() {
 		logger.FatalContext(ctx, "Failed to connect to database", "error", err)
 	}
 
+	redisClient, err := commonredis.NewClient(config.Redis)
+	if err != nil {
+		logger.FatalContext(ctx, "Failed to build Redis client", "error", err)
+	}
+	nonceStore := internalauth.NewRedisNonceStore(redisClient, "internal_api_nonce:")
+
 	f := flamego.New()
 	f.Map(logger)
 	f.Use(flamego.Recovery())
@@ -56,7 +64,7 @@ func main() {
 	f.Group("/admin/repos/{owner}/{repo}", func() {
 		f.Get("/objects", serveAdminRepoObjects(db))
 		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
-	})
+	}, requireInternalSignature(config.Auth.InternalToken, nonceStore))
 
 	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
 		f.Post("/batch", serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))

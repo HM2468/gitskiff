@@ -1,6 +1,6 @@
 module gitgate
 
-go 1.26.0
+go 1.26.2
 
 require (
 	github.com/gliderlabs/ssh v0.3.8
@@ -33,6 +33,7 @@ require (
 	github.com/prometheus/common v0.49.1-0.20240306132007-4199f18c3e92 // indirect
 	github.com/prometheus/procfs v0.12.0 // indirect
 	github.com/sebest/xff v0.0.0-20210106013422-671bd2870b3a // indirect
+	gitskiff.dev/common v0.0.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
 	golang.org/x/net v0.58.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
@@ -43,3 +44,9 @@ require (
 replace gitskiff.dev/gitaly/v15 => ../gitaly
 
 require gitskiff.dev/gitaly/v15 v15.202504.1
+
+replace gitskiff.dev/internalauth => ../auth
+
+replace gitskiff.dev/common => ../common
+
+require gitskiff.dev/internalauth v0.0.0

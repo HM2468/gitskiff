@@ -5,8 +5,10 @@ import (
 	"strings"
 
 	"github.com/cockroachdb/errors"
+	goredis "github.com/redis/go-redis/v9"
 	"gopkg.in/ini.v1"
 
+	commonredis "gitskiff.dev/common/redis"
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/embed"
 	"gitskiff.dev/lfsd/internal/forge"
@@ -17,6 +19,7 @@ type Config struct {
 	Server   ServerConfig
 	Database database.Config
 	Auth     AuthConfig
+	Redis    commonredis.Config
 	Storage  storage.Backend
 	Log      LogConfig
 }
@@ -76,6 +79,21 @@ func loadConfig(customPath string) (*Config, error) {
 	}
 	c.Auth.Provider = forge.NewGitskiffProvider(fc.AuthServer, fc.InternalToken, allowlist)
 	c.Auth.InternalToken = fc.InternalToken
+
+	redisURL := f.Section("redis").Key("URL").String()
+	if redisURL == "" {
+		return nil, errors.New(`[redis] is missing required key "URL"`)
+	}
+	redisOpts, err := goredis.ParseURL(redisURL)
+	if err != nil {
+		return nil, errors.Wrap(err, "[redis] URL")
+	}
+	c.Redis = commonredis.Config{
+		Mode:    commonredis.ModeNormal,
+		Address: redisOpts.Addr,
+		DB:      redisOpts.DB,
+		Password: redisOpts.Password,
+	}
 
 	s := f.Section("storage")
 	scheme := s.Key("SCHEME").String()

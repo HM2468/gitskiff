@@ -9,7 +9,7 @@ app:
   # 鉴权超时时间
   auth_timeout: 10s
   # 鉴权服务token，需同'gitlab.yml'中的'gitlab.internal_token'一致
-  internal_token: "f2ac95a7-c927-432e-9250-be1b74e1e5b4"
+  internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
 
 log:
   # access日志文件地址
@@ -25,7 +25,7 @@ app:
   # 鉴权超时时间
   auth_timeout: 10s
   # 鉴权服务token，需同'gitlab.yml'中的'gitlab.internal_token'一致
-  internal_token: "f2ac95a7-c927-432e-9250-be1b74e1e5b4"
+  internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
 
 log:
   # access日志文件地址

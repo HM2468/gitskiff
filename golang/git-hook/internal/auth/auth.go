@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	internalauth "gitskiff.dev/internalauth"
 	"pushguard/internal/debug"
 	"pushguard/internal/hookcontext"
 )
@@ -40,12 +41,14 @@ func (ac *AuthContext) SendAuth(method, urlPath string, request any, response Ho
 	if err := json.NewEncoder(&buf).Encode(request); err != nil {
 		return err
 	}
+	body := buf.Bytes()
 
 	url := ac.AuthServer + urlPath
-	req, err := newRequest(method, url, ac.UserAgent, &buf)
+	req, err := newRequest(method, url, ac.UserAgent, bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
+	internalauth.SignRequest(req, ac.Token, body)
 
 	client := &http.Client{
 		Timeout: ac.Timeout,
@@ -70,7 +73,6 @@ type PreReceiveRequest struct {
 	ac             *AuthContext `json:"-"`
 	Pwn            string       `json:"pwn"`
 	AppSession     string       `json:"app_session,omitempty"`
-	InternalToken  string       `json:"internal_token,omitempty"`
 	Branches       []string     `json:"branches"`
 	Tags           []string     `json:"tags"`
 	UserId         int          `json:"user_id,omitempty"`
@@ -84,7 +86,6 @@ type PreReceiveRequest struct {
 func NewPreReceiveRequest(hc *hookcontext.HookContext, ac *AuthContext) *PreReceiveRequest {
 	return &PreReceiveRequest{
 		ac:             ac,
-		InternalToken:  ac.Token,
 		Branches:       hc.Branches(),
 		DeleteBranches: hc.DeleteBranches(),
 		CreateBranches: hc.CreateBranches(),
@@ -118,13 +119,12 @@ func newRequest(method string, url string, ua string, body io.Reader) (*http.Req
 }
 
 type UpdateRequest struct {
-	ac            *AuthContext `json:"-"`
-	Pwn           string       `json:"pwn"`
-	InternalToken string       `json:"internal_token,omitempty"`
-	UserId        int          `json:"user_id,omitempty"`
-	KeyId         int          `json:"key_id,omitempty"`
-	Branch        string       `json:"branch,omitempty"`
-	StorageName   string       `json:"storage_name,omitempty"`
+	ac          *AuthContext `json:"-"`
+	Pwn         string       `json:"pwn"`
+	UserId      int          `json:"user_id,omitempty"`
+	KeyId       int          `json:"key_id,omitempty"`
+	Branch      string       `json:"branch,omitempty"`
+	StorageName string       `json:"storage_name,omitempty"`
 }
 
 func NewUpdateRequest(hc *hookcontext.HookContext, ac *AuthContext) *UpdateRequest {
@@ -134,13 +134,12 @@ func NewUpdateRequest(hc *hookcontext.HookContext, ac *AuthContext) *UpdateReque
 		branch = branches[0]
 	}
 	return &UpdateRequest{
-		ac:            ac,
-		Pwn:           hc.PathWithNamespace,
-		InternalToken: ac.Token,
-		UserId:        hc.UserId,
-		KeyId:         hc.KeyId,
-		Branch:        branch,
-		StorageName:   hc.StorageName,
+		ac:          ac,
+		Pwn:         hc.PathWithNamespace,
+		UserId:      hc.UserId,
+		KeyId:       hc.KeyId,
+		Branch:      branch,
+		StorageName: hc.StorageName,
 	}
 }
 

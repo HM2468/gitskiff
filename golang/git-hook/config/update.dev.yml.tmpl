@@ -1,0 +1,11 @@
+# Development config for update, rendered via envsubst (same pattern as
+# golang/gitaly/gitaly.toml.tmpl and golang/git-gate's *.dev.yml.tmpl).
+# Variables come from .env.
+app:
+  auth_server: "http://localhost:3000"
+  auth_timeout: 10s
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+
+log:
+  access: "${APPDIR}/logs/hook-access.log"
+  error: "${APPDIR}/logs/hook-error.log"

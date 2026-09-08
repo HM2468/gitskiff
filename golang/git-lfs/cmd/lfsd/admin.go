@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strconv"
 
 	"github.com/flamego/flamego"
 
+	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/logx"
 	"gitskiff.dev/lfsd/internal/storage"
@@ -17,12 +20,38 @@ const (
 	adminListMaxLimit     = 100
 )
 
-// TODO(internal-auth): the /admin endpoints below are called by the
-// gitskiff Rails app (repo settings pages) and are currently
-// unauthenticated at the application layer — the shared-secret request
-// signing (HMAC over method+path+timestamp+nonce+body) that replaces the
-// old X-Internal-Token comparison removed here is not implemented yet.
-// Do not expose these endpoints beyond a trusted internal network.
+// requireInternalSignature guards the /admin endpoints, which are called
+// by the gitskiff Rails app (repo settings pages) rather than by
+// git-lfs clients. It validates the shared-secret HMAC signature
+// (X-Internal-* headers) the same way Rails'
+// Api::InternalBaseController#require_internal_signature! validates
+// inbound requests, using internalauth.VerifyRequest against store for
+// replay protection.
+func requireInternalSignature(secret string, store internalauth.NonceStore) flamego.Handler {
+	return func(c flamego.Context, logger *logx.Logger) {
+		req := c.Request().Request
+
+		body, err := io.ReadAll(req.Body)
+		if err != nil {
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+			return
+		}
+		req.Body = io.NopCloser(bytes.NewReader(body)) // restore for downstream handlers
+
+		err = internalauth.VerifyRequest(req.Context(), store, secret,
+			req.Method, req.URL.Path,
+			req.Header.Get(internalauth.HeaderTimestamp),
+			req.Header.Get(internalauth.HeaderNonce),
+			req.Header.Get(internalauth.HeaderSignature),
+			body,
+		)
+		if err != nil {
+			logger.WarnContext(req.Context(), "Rejected unsigned/invalid internal request", "path", req.URL.Path, "error", err)
+			http.Error(c.ResponseWriter(), http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
+			return
+		}
+	}
+}
 
 // serveAdminDownload lets the Rails settings UI download an object after
 // Rails has checked repository-admin access. The shared internal token keeps

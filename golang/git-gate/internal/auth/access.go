@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 
+	internalauth "gitskiff.dev/internalauth"
+
 	"gitgate/internal/gate"
 	"gitgate/internal/logging"
 )
@@ -31,7 +33,7 @@ type AccessContext struct {
 	AcceptLanguage string         `json:"-"` // Accept-Language
 	CMD            int            `json:"cmd,omitempty"`
 	IsInfo         bool           `json:"is_info"`
-	InternalToken  string         `json:"internal_token,omitempty"`
+	InternalToken  string         `json:"-"` // signed via internalauth headers, not sent in the body
 	Username       string         `json:"username,omitempty"`
 	Password       string         `json:"password,omitempty"`
 	PathNode       string         `json:"pwn,omitempty"`    // user/repo
@@ -139,16 +141,22 @@ func (ac *AccessContext) postAuthorize(url string) (*AccessResult, error) {
 	var errReq error
 	retryCount := 3
 
-	for retry := 0; retry < retryCount; retry++ {
-		var buf bytes.Buffer
-		if err := json.NewEncoder(&buf).Encode(ac); err != nil {
-			return nil, ErrEncodeAuthReq
-		}
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(ac); err != nil {
+		return nil, ErrEncodeAuthReq
+	}
+	body := buf.Bytes()
 
-		req, err := newRequest("POST", url, ac.UA, &buf)
+	for retry := 0; retry < retryCount; retry++ {
+		req, err := newRequest("POST", url, ac.UA, bytes.NewReader(body))
 		if err != nil {
 			return nil, ErrBuildAuthReq
 		}
+		// Sign fresh per attempt: a retried request is a new request on
+		// the wire, and reusing a nonce would make the auth server
+		// reject a legitimate retry as a replay if the prior attempt's
+		// request actually reached it but its response was lost.
+		internalauth.SignRequest(req, ac.InternalToken, body)
 		req.Header.Set("X-Forwarded-For", ac.IPOriginal)
 		req.Header.Set("Cookie", ac.Cookie)
 		if len(ac.AcceptLanguage) > 0 {

@@ -6,7 +6,7 @@ app:
   prometheus_address: "0.0.0.0:9236"
   user: "git"
   auth_server: "http://localhost:3000"
-  internal_token: "f2ac95a7-c927-432e-9250-be1b74e1e5b4"
+  internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
   status_token: "b1325c8350e4"
   check_ip_enabled: false
   deadline: 3600

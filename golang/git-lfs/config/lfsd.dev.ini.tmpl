@@ -20,6 +20,10 @@ SSL_MODE = disable
 AUTH_SERVER = http://127.0.0.1:3000
 INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 
+[redis]
+; Used for internal-API signature replay protection (nonce store).
+URL = ${REDIS_URL}
+
 [storage]
 TYPE = filesystem
 SCHEME = file://

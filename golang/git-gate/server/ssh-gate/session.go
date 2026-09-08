@@ -123,8 +123,9 @@ func prompt(s ssh.Session) {
 	// Resolve the username on first use of the key
 	if len(key.Username) == 0 {
 		authCtx := auth.AccessContext{
-			AuthServer: config.App.AuthServer,
-			UA:         UA,
+			AuthServer:    config.App.AuthServer,
+			UA:            UA,
+			InternalToken: config.App.InternalToken,
 		}
 		discovered, err := authCtx.DiscoverEx(key.ID)
 		if err != nil || len(discovered.Username) == 0 {
@@ -253,7 +254,7 @@ func (app *App) dispatch(sess *Session) {
 // PublicKeyHandler authenticates the presented SSH key against the
 // auth server's authorized_keys endpoint.
 func (app *App) PublicKeyHandler(ctx ssh.Context, key ssh.PublicKey) bool {
-	keyCtx := auth.DecodePublicKey(config.App.AuthServer, UA, key)
+	keyCtx := auth.DecodePublicKey(config.App.AuthServer, UA, config.App.InternalToken, key)
 	publicKey, err := keyCtx.AuthKey()
 	if err == nil {
 		ctx.SetValue("PublicKey", *publicKey)
@@ -273,7 +274,7 @@ func (app *App) PublicKeyHandler(ctx ssh.Context, key ssh.PublicKey) bool {
 func (app *App) lfsAuthenticate(sess *Session) (int, error) {
 	sess.LogMsg.Operate = "lfs-auth"
 
-	lfsCtx, err := auth.DecodeSSHLFSAuth(config.LFS.AuthServer, UA, sess.argv, sess.keyID)
+	lfsCtx, err := auth.DecodeSSHLFSAuth(config.LFS.AuthServer, UA, config.App.InternalToken, sess.argv, sess.keyID)
 	if err != nil {
 		return statusNotice, err
 	}

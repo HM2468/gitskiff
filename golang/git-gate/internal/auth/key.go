@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strconv"
 
+	internalauth "gitskiff.dev/internalauth"
+
 	"gitgate/internal/gate"
 	"github.com/gliderlabs/ssh"
 	gossh "golang.org/x/crypto/ssh"
@@ -14,9 +16,10 @@ import (
 // PublicKeyContext resolves an SSH public key against the auth
 // server's internal key endpoints.
 type PublicKeyContext struct {
-	AuthServer  string
-	UA          string
-	Fingerprint string
+	AuthServer    string
+	UA            string
+	InternalToken string
+	Fingerprint   string
 }
 
 // PublicKey is the auth server's record for an SSH public key.
@@ -31,11 +34,12 @@ type PublicKey struct {
 }
 
 // DecodePublicKey builds a PublicKeyContext from a presented SSH key.
-func DecodePublicKey(authServer, ua string, key ssh.PublicKey) *PublicKeyContext {
+func DecodePublicKey(authServer, ua, internalToken string, key ssh.PublicKey) *PublicKeyContext {
 	return &PublicKeyContext{
-		AuthServer:  authServer,
-		UA:          ua,
-		Fingerprint: gossh.FingerprintSHA256(key),
+		AuthServer:    authServer,
+		UA:            ua,
+		InternalToken: internalToken,
+		Fingerprint:   gossh.FingerprintSHA256(key),
 	}
 }
 
@@ -49,6 +53,7 @@ func (pkc *PublicKeyContext) AuthKey() (*PublicKey, error) {
 	if err != nil {
 		return nil, err
 	}
+	internalauth.SignRequest(req, pkc.InternalToken, nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -77,6 +82,7 @@ func (ac *AccessContext) DiscoverEx(kid int64) (*PublicKey, error) {
 	if err != nil {
 		return nil, err
 	}
+	internalauth.SignRequest(req, ac.InternalToken, nil)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return nil, err

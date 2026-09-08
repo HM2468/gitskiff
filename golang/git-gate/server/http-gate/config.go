@@ -113,7 +113,7 @@ func (c *Config) Init() error {
 	}
 
 	if len(c.App.InternalToken) == 0 {
-		c.App.InternalToken = "f2ac95a7-c927-432e-9250-be1b74e1e5b4"
+		return errors.New("missing App.InternalToken from config file: " + arg.ConfigPath)
 	}
 	if len(c.App.BasicRealm) == 0 {
 		c.App.BasicRealm = `Basic realm="gitgate"`

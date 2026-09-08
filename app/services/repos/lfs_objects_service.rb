@@ -20,9 +20,11 @@ module Repos
     # Returns { 'total' =>, 'total_size' =>, 'objects' => [{oid, size, created_at}] }.
     def list(page: 1, per_page: 25)
       query = { limit: per_page, offset: [(page.to_i - 1) * per_page, 0].max }
+      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects"
       response = RestClient::Request.execute(
         method: :get,
-        url: "#{admin_url}/admin/repos/#{@repo.path_with_namespace.downcase}/objects?#{query.to_query}",
+        url: "#{admin_url}#{path}?#{query.to_query}",
+        headers: signed_headers(method: :get, path:),
         timeout: 5
       )
       JSON.parse(response.body)
@@ -34,9 +36,11 @@ module Repos
     # response is a redirect to a short-lived signed URL; local storage returns
     # the object body directly.
     def download(oid)
+      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}"
       RestClient::Request.execute(
         method: :get,
-        url: "#{admin_url}/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}",
+        url: "#{admin_url}#{path}",
+        headers: signed_headers(method: :get, path:),
         max_redirects: 0,
         timeout: 30
       ) { |response, _request, _result| response }
@@ -99,6 +103,14 @@ module Repos
     end
 
     private
+
+    def signed_headers(method:, path:)
+      Gitskiff::Auth::InternalSigner.sign_headers(internal_token, method:, path:)
+    end
+
+    def internal_token
+      ::Settings.gitskiff.internal_token
+    end
 
     # All blobs on the branch's tree, cached per branch tip so pushes only
     # invalidate the touched branch.
