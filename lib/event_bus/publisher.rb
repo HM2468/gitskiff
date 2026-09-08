@@ -17,7 +17,10 @@ module EventBus
       @event_key = event_key
       @actor     = actor
       @subject   = subject
-      @team      = team
+      # Callers commonly pass repo&.team, which returns NullTeam::INSTANCE (not
+      # nil) for unowned repos — normalize it here so NotifyEvent's belongs_to
+      # doesn't raise AssociationTypeMismatch.
+      @team      = team.is_a?(Team) ? team : nil
       @sprint    = sprint
       @metadata  = metadata
     end

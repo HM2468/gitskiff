@@ -62,7 +62,7 @@ module RequestStore
       end
 
       if Rails.env.test?
-        require 'sidekiq/testing'
+        ::Sidekiq.testing!(:fake)
         ::Sidekiq::Testing.server_middleware.add(self)
       end
     end

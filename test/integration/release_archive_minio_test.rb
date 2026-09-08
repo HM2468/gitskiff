@@ -23,7 +23,6 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
 
     setup_release_test_context
     stub_event_class
-    stub_notification_worker
 
     # Override disk_path + storages so Gitaly resolves to the real git repo on disk.
     # This bypasses the hashed-path after_create without triggering callbacks.

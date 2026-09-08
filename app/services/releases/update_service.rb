@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Releases
-  class UpdateService < ::Service::Base
+  class UpdateService < ::Service::RepoBase
     include Concerns
 
     def call
@@ -28,7 +28,7 @@ module Releases
 
         new_attach_files.update_all(attachable_id: release.id) if new_attach_files&.exists?
 
-      success(tag:, release:)
+      success(payload: { tag:, release: })
     rescue => e
       new_attach_files.destroy_all if new_attach_files&.exists?
       error(e.message)

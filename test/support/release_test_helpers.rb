@@ -24,7 +24,7 @@ module ReleaseTestHelpers
       path:         "test-repo-#{SecureRandom.hex(4)}",
       namespace_id: ns.id,
       creator_id:   @user.id,
-      visibility:   Repo::PUBLIC
+      visibility:   'public'
     )
   end
 
@@ -44,10 +44,6 @@ module ReleaseTestHelpers
   def stub_event_class
     Event.define_singleton_method(:create_ref_event)      { |*_| nil }
     Event.define_singleton_method(:update_ref_event_data) { |*_| nil }
-  end
-
-  def stub_notification_worker
-    NotificationWorker.define_singleton_method(:perform_async) { |*_| nil }
   end
 
   # Removes a singleton method added during a test, ignoring NameError if it

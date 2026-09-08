@@ -26,12 +26,12 @@ class ReleasesController < RepoResourceController
       attach_id_array: attach_id_array_param
     }).call
 
-    if result[:status] == :success
+    if result.success?
       redirect_to repo_releases_path(params[:namespace], params[:repo_path]),
-                  notice: t('repos.releases.create_success', name: result[:release].title)
+                  notice: t('repos.releases.create_success', name: result.payload[:release].title)
     else
       @release = Release.new(release_params)
-      flash.now[:alert] = result[:message]
+      flash.now[:alert] = result.message
       render :new, status: :unprocessable_entity
     end
   end
@@ -53,11 +53,11 @@ class ReleasesController < RepoResourceController
       attach_id_array: attach_id_array_param
     }).call
 
-    if result[:status] == :success
+    if result.success?
       redirect_to repo_releases_path(params[:namespace], params[:repo_path]),
-                  notice: t('repos.releases.update_success', name: result[:release].title)
+                  notice: t('repos.releases.update_success', name: result.payload[:release].title)
     else
-      flash.now[:alert] = result[:message]
+      flash.now[:alert] = result.message
       render :edit, status: :unprocessable_entity
     end
   end

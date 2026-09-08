@@ -49,11 +49,14 @@ module TicketCrudFixtures
     field_set.ticket_fields.find_by!(field_key: 'cf_deadline')
   end
 
-  def create_ticket!(team:, user:, title: 'test ticket', field_set: nil)
+  # deadline defaults to 30 days out so it never counts as overdue (schedule
+  # inheritance clamps an overdue parent's deadline to end-of-today instead of
+  # copying it — a fixed past-tense date would silently break that test).
+  def create_ticket!(team:, user:, title: 'test ticket', field_set: nil, deadline: 30.days.from_now.to_date)
     field_set ||= task_field_set(team)
     resp = Tickets::CreateService.new(team, user, {
       ticket: { title: title, description: 'created by test', field_set_id: field_set.id },
-      ticket_field_values: [ { field_id: deadline_field(field_set).id, value: '2026-09-01' } ]
+      ticket_field_values: [ { field_id: deadline_field(field_set).id, value: deadline.to_s } ]
     }).call
     raise "fixture ticket creation failed: #{resp.message}" unless resp.success?
 

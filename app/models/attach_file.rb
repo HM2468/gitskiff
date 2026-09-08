@@ -49,7 +49,7 @@ class AttachFile < ActiveRecord::Base
   belongs_to :user
   belongs_to :attachable, polymorphic: true
   belongs_to :origin_node, class_name: 'WikiEntry', foreign_key: 'node_id', optional: true
-  has_one    :wiki_entry, as: :target, foreign_key: :target_id, dependent: :destroy
+  has_one    :wiki_entry, as: :target, foreign_key: :target_id, foreign_type: :entry_type, dependent: :destroy
 
 
   validates :name, length: { maximum: 180 }

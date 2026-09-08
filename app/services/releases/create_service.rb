@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Releases
-  class CreateService < ::Service::Base
+  class CreateService < ::Service::RepoBase
     include Concerns
 
     def call
@@ -29,7 +29,7 @@ module Releases
         Gitskiff::AppLogger.error "ReleaseArchiveWorker skipped for release=#{release.id}: MinIO unavailable"
       end
 
-      success(tag:, release:, message: 'Create release successful')
+      success(payload: { tag:, release: }, message: 'Create release successful')
     rescue => e
       attach_files.destroy_all if attach_files.present?
       error(e.message)

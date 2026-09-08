@@ -21,8 +21,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   def teardown
     restore_singleton_method(Event,                :create_ref_event)
     restore_singleton_method(Event,                :update_ref_event_data)
-    restore_singleton_method(NotificationWorker,   :perform_async)
-    restore_singleton_method(ReleaseArchiveWorker, :perform_async)
+    restore_singleton_method(Release::ArchiveJob, :perform_later)
     restore_singleton_method(MinioClient,          :new)
     teardown_release_test_context
   end
@@ -42,8 +41,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   def stub_workers
-    stub_notification_worker
-    ReleaseArchiveWorker.define_singleton_method(:perform_async) { |*_| nil }
+    Release::ArchiveJob.define_singleton_method(:perform_later) { |*_| nil }
   end
 
   def stub_minio_available
@@ -104,7 +102,6 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       repo_id:          @repo.id,
       team_id:          @repo.team_id,
       user_id:          @user.id,
-      group_name:       'gitskiff-attach',
       attachable_type:  'Release'
     )
   end
@@ -114,19 +111,19 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   # ---------------------------------------------------------------------------
 
   test 'returns :success for valid params' do
-    assert_equal :success, create_service.execute[:status]
+    assert_equal :success, create_service.call[:status]
   end
 
   test 'persists release to database' do
-    result = create_service.execute
-    assert Release.exists?(result[:release].id)
+    result = create_service.call
+    assert Release.exists?(result.payload[:release].id)
   end
 
   test 'creates release with correct attributes' do
     params = default_params(release: { title: 'My Release', description: 'Desc', tag_version: 'v2.0.0' })
-    result = Releases::CreateService.new(@repo, @user, params).execute
+    result = Releases::CreateService.new(@repo, @user, params).call
 
-    release = result[:release]
+    release = result.payload[:release]
     assert_equal 'My Release', release.title
     assert_equal 'Desc',       release.description
     assert_equal 'v2.0.0',     release.tag_version
@@ -135,8 +132,8 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   test 'result includes tag key' do
-    result = create_service.execute
-    assert_not_nil result[:tag]
+    result = create_service.call
+    assert_not_nil result.payload[:tag]
   end
 
   # ---------------------------------------------------------------------------
@@ -147,10 +144,10 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     af1 = orphan_attach_file(name: 'notes.pdf')
     af2 = orphan_attach_file(name: 'binary.zip')
 
-    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).execute
+    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).call
     assert_equal :success, result[:status]
 
-    release_id = result[:release].id
+    release_id = result.payload[:release].id
     [ af1, af2 ].each do |af|
       af.reload
       assert_equal release_id, af.attachable_id,   "#{af.name}: attachable_id should point to the new release"
@@ -168,11 +165,11 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       remote_file_name: 'gitskiff-attach/xx/other.pdf',
       url: 'http://minio/other.pdf',
       repo_id: @repo.id, team_id: @repo.team_id,
-      user_id: other.id, group_name: 'gitskiff-attach',
+      user_id: other.id,
       attachable_type: 'Release'
     )
 
-    result = create_service(default_params(attach_id_array: [ af.id ])).execute
+    result = create_service(default_params(attach_id_array: [ af.id ])).call
     assert_equal :success, result[:status]
     assert_nil af.reload.attachable_id
   ensure
@@ -184,7 +181,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     af1 = orphan_attach_file(name: 'dup.pdf')
     af2 = orphan_attach_file(name: 'dup.pdf')
 
-    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).execute
+    result = create_service(default_params(attach_id_array: [ af1.id, af2.id ])).call
 
     assert_equal :error, result[:status]
     assert_match /same name/i, result[:message]
@@ -196,7 +193,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
     # Stub Release#save! (called internally by create!) to raise on the relation.
     # We patch the instance method so the AR relation path is also intercepted.
     Release.define_method(:save!) { |*_| raise ActiveRecord::RecordInvalid.new(self) }
-    result = create_service(default_params(attach_id_array: [ af.id ])).execute
+    result = create_service(default_params(attach_id_array: [ af.id ])).call
 
     assert_equal :error, result[:status]
     assert_not AttachFile.exists?(af.id), 'orphan file should be cleaned up on failure'
@@ -205,24 +202,24 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   end
 
   # ---------------------------------------------------------------------------
-  # ReleaseArchiveWorker (MinIO upload trigger)
+  # Release::ArchiveJob (MinIO upload trigger)
   # ---------------------------------------------------------------------------
 
-  test 'enqueues ReleaseArchiveWorker with correct release id when MinIO is available' do
+  test 'enqueues Release::ArchiveJob with correct release id when MinIO is available' do
     enqueued_id = nil
-    ReleaseArchiveWorker.define_singleton_method(:perform_async) { |id| enqueued_id = id }
+    Release::ArchiveJob.define_singleton_method(:perform_later) { |id| enqueued_id = id }
 
-    result = create_service.execute
+    result = create_service.call
 
-    assert_equal result[:release].id, enqueued_id
+    assert_equal result.payload[:release].id, enqueued_id
   end
 
-  test 'does not enqueue ReleaseArchiveWorker when MinIO is unavailable' do
+  test 'does not enqueue Release::ArchiveJob when MinIO is unavailable' do
     enqueued = false
-    ReleaseArchiveWorker.define_singleton_method(:perform_async) { |*_| enqueued = true }
+    Release::ArchiveJob.define_singleton_method(:perform_later) { |*_| enqueued = true }
     stub_minio_unavailable
 
-    create_service.execute
+    create_service.call
 
     assert_not enqueued
   end
@@ -232,7 +229,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
   # ---------------------------------------------------------------------------
 
   test 'returns error when release key is absent from params' do
-    result = Releases::CreateService.new(@repo, @user, {}).execute
+    result = Releases::CreateService.new(@repo, @user, {}).call
     assert_equal :error, result[:status]
   end
 
@@ -243,7 +240,7 @@ class Releases::CreateServiceTest < ActiveSupport::TestCase
       ref: 'a1b2c3d4e5f6' * 3, author_id: @user.id, repo_id: @repo.id
     )
 
-    result = create_service(default_params(release: { tag_version: tag })).execute
+    result = create_service(default_params(release: { tag_version: tag })).call
 
     assert_equal :error, result[:status]
     assert_match /already exists/i, result[:message]
