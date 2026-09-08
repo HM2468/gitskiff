@@ -52,8 +52,7 @@ development: &development
     bin_path: /usr/local/bin/redis-cli
 
   lfs:
-    # lfsd admin API base URL used by repo settings pages (object listing)
-    admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL', 'http://127.0.0.1:3356') %>
+    admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL') %>
 
   verification_code:
     expires_in: <%= 5.minutes %>
