@@ -25,7 +25,6 @@ module Repos
           next if wiki_page.title == '.keep'
 
           wiki_node = find_or_sync_node(wiki_page.title, 'file', wiki_page.extname)
-          next if forbidden_nodes.include?(wiki_node.id)
 
           @wikis << {
             id:       "000000000000#{wiki_page.title}",

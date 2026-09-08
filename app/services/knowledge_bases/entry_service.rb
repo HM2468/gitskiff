@@ -122,7 +122,7 @@ module KnowledgeBases
       space_ids  = entries.spaces.pluck(:target_id)
       wiki_nodes = @team.wiki_spaces.where(id: space_ids)
                         .flat_map(&:wiki_nodes)
-                        .select { |n| n.editor_id == current_user.id || n.editing_user_id == current_user.id }
+                        .select { |n| n.editor_id == current_user.id }
       wiki_nodes.sort_by { |n| -(n.updated_at&.to_i || 0) }
     end
 

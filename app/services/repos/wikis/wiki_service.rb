@@ -59,7 +59,6 @@ module Repos
 
         new_title = wiki[:new_title].strip_emoji
         content   = wiki[:content].blank? ? CREATE_TOKEN : wiki[:content]
-        mentioned_user_ids = wiki[:mentioned_user_ids].to_s.split(',')
 
         Validator.check!(:update, title: new_title)
 
@@ -79,17 +78,12 @@ module Repos
         }
         wiki_page = ActionService.call(:update, current_user, wiki_space, repo_payload)
 
-        team = wiki_node.team
-        valid_mentioned_user_ids = team.present? ? team.all_users.where(id: mentioned_user_ids).pluck(:id) : []
-
         wiki_node.update!(
-          name:              new_title,
-          git_path:          wiki_page.path,
-          editing_user_id:   nil,
-          editor_id:         current_user.id,
-          node_type:         'file',
-          last_updated_at:   Time.now,
-          mentioned_user_ids: valid_mentioned_user_ids
+          name:            new_title,
+          git_path:        wiki_page.path,
+          editor_id:       current_user.id,
+          node_type:       'file',
+          last_updated_at: Time.now
         )
         wiki_node
       end
@@ -156,22 +150,28 @@ module Repos
         wiki_node.reload
       end
 
-      def remark_edit
-        wiki_node = get_node_by_id(params[:sort_id])
-        wiki_node&.update(editing_user_id: current_user.id)
-        { code: 200, msg: 'success' }
-      end
-
       def delete
         raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
 
         wiki_node = get_node_by_id(params[:sort_id])
         raise ValidationError, 'File has been changed, please refresh to get the latest content' if wiki_node.blank?
 
-        file_path = Pathname.new(wiki_node.parent_path).join(wiki_node.name).to_s
+        # node_type on the record is authoritative — no view currently sends
+        # params[:is_file], so relying on it here always fell through to delete_dir.
+        is_file = wiki_node.file?
 
-        if params[:is_file].to_i == 1
-          file_path += (params[:extname].presence || get_extname(wiki_node, :delete))
+        # git_path is the source of truth for where this node actually lives in the
+        # repo — it's kept in sync on every rename/update. Reconstructing the path
+        # from name + parent_path instead can drift out of sync (e.g. it drops the
+        # extension) and makes Gitaly 404 on a file that does exist.
+        if wiki_node.git_path.present?
+          file_path = wiki_node.git_path
+        else
+          file_path = Pathname.new(wiki_node.parent_path).join(wiki_node.name).to_s
+          file_path += (params[:extname].presence || get_extname(wiki_node, :delete)) if is_file
+        end
+
+        if is_file
           gollum_wiki.delete_file(current_user, file_path)
         else
           gollum_wiki.delete_dir(current_user, file_path)
@@ -198,13 +198,6 @@ module Repos
         end
         total_count = wiki_page.commit_total(options)
         [ commits, total_count ]
-      end
-
-      def update_access
-        wiki_node = wiki_space.wiki_nodes.find_by(id: params[:sort_id])
-        return error('Invalid File') if wiki_node.blank?
-        wiki_node.update_attribute(:status, params[:access_level])
-        { code: 200, msg: 'Update successful' }
       end
 
       def show_page
@@ -273,25 +266,10 @@ module Repos
       end
 
       def redis_key(with_content = false)
-        [ 'list_server_', forbidden_nodes.join(':'), wiki_space.id, with_content, wiki_space.last_updated_at.to_i ].join('@')
+        [ 'list_server_', wiki_space.id, with_content, wiki_space.last_updated_at.to_i ].join('@')
       end
 
       private
-
-      def forbidden_nodes
-        return @forbidden_nodes unless @forbidden_nodes.nil?
-        if current_user.present? && @repo.present? && !@repo.visibility_public?
-          @forbidden_nodes = wiki_space.wiki_nodes.reject { |n| can_access_node?(n) }.map(&:id)
-        end
-        @forbidden_nodes || []
-      end
-
-      def can_access_node?(node)
-        return true if node.access_public?
-        return can?(current_user, :admin_wiki, @repo) if node.access_admin_restricted?
-        return can?(current_user, :write_wiki, @repo) if node.access_write_restricted?
-        can?(current_user, :read_wiki, @repo)
-      end
 
       def update_sort_order(sort_ids, wiki_node, parent_id = nil)
         id_order_hash = sort_ids.each_with_index.to_h
