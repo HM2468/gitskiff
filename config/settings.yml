@@ -21,6 +21,7 @@ development: &development
     raw_cache_path: /data/rawfiles
     never_expired_app_ids: [ 9, 10 ]
     system_oauth_application_id: 1
+    lfs_url: <%= ENV.fetch('GITSKIFF_LFS_URL') %>
 
     # Multi-replica read/write routing (rime). Not deployed — GitApi::AccessService
     # falls back to repo.storages when disabled.
@@ -47,9 +48,6 @@ development: &development
 
   redis:
     bin_path: /usr/local/bin/redis-cli
-
-  lfs:
-    admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL') %>
 
   verification_code:
     expires_in: <%= 5.minutes %>

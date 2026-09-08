@@ -147,7 +147,7 @@ module Repos
     def admin_url
       # Qualify with :: — inside the Repos namespace a bare `Settings`
       # resolves to Repos::Settings (the settings service namespace).
-      ::Settings.lfs.admin_url.to_s.sub(%r{/\z}, '')
+      ::Settings.gitskiff.lfs_url.to_s.sub(%r{/\z}, '')
     end
   end
 end
