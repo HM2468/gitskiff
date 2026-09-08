@@ -4,9 +4,6 @@
 # Mutable lists (new_namespace_list) are persisted in Redis.
 module Setting
   # Legacy key constants (kept for backward compatibility with call sites)
-  ORDER_SUCCESS      = 'order-success'.freeze
-  DEAL_PRIZE         = 'deal-prize'.freeze
-  TICKET_FIELD_SETTING = 'ticket_field_setting'.freeze
   HISTORY_PATH_REDIRECT = 'history_path_redirect_setting'.freeze
 
   REDIS_NEW_NAMESPACE_KEY   = 'setting:new_namespace_list'.freeze
