@@ -13,10 +13,7 @@ development: &development
     signup_enabled: true
     gitignore_path: <%= Rails.root.join('docker/gitignore') %>
 
-    ops_token: <%= ENV['GITSKIFF_OPS_TOKEN'] %>
     git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>
-    git_token: <%= ENV['GITSKIFF_GIT_TOKEN'] %>
-    lfs_token_secret: <%= ENV['GITSKIFF_LFS_TOKEN_SECRET'] %>
     git_remote_fetch_queue: 500
     git_local_fetch_queue: 500
     # GPG Key support
