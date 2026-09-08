@@ -26,7 +26,6 @@ development: &development
     # If you use non-standard ssh port you need to specify it
     # ssh_port: 22
     raw_cache_path: /data/rawfiles
-    new_team_email: ''
     never_expired_app_ids: [ 9, 10 ]
     system_oauth_application_id: 1
 

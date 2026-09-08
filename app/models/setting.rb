@@ -7,7 +7,6 @@ module Setting
   ORDER_SUCCESS      = 'order-success'.freeze
   DEAL_PRIZE         = 'deal-prize'.freeze
   TICKET_FIELD_SETTING = 'ticket_field_setting'.freeze
-  NEW_TEAM           = 'new_team'.freeze
   HISTORY_PATH_REDIRECT = 'history_path_redirect_setting'.freeze
 
   REDIS_NEW_NAMESPACE_KEY   = 'setting:new_namespace_list'.freeze
@@ -31,14 +30,6 @@ module Setting
       Gitskiff.config.send(k)
     rescue NoMethodError
       nil
-    end
-
-    # --- Convenience accessors (previously stored in the settings table) ---
-
-    def get_value(name)
-      case name.to_s
-      when 'new_team'       then Gitskiff.config.gitskiff.new_team_email.presence
-      end
     end
 
     # Returns a plain struct with a #value method so callers that do
