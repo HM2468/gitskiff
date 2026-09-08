@@ -19,7 +19,7 @@
     </p>
 
     <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, novalidate: true, "data-turbo": "false" }) do |f| %>
-      <%= devise_error_messages! %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
       <div class="mb-6">
         <%= f.label :email, t(".email_label"), class: 'form-label' %>

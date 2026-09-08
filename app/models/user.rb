@@ -51,7 +51,7 @@ class User < ActiveRecord::Base
     SUPER_ADMIN: 0xFFFF
   }.freeze
 
-  devise :database_authenticatable, :token_authenticatable, :lockable,
+  devise :database_authenticatable, :lockable,
          :recoverable, :rememberable, :validatable, :registerable, :confirmable, :timeoutable
 
   attr_accessor :force_random_password, :operated_action, :param_email, :skip_save_number, :skip_mailer
@@ -598,6 +598,18 @@ class User < ActiveRecord::Base
   end
 
   private
+
+  # Replaces the now-removed devise-token_authenticatable gem (unmaintained,
+  # incompatible with Devise 5.0): generates the private API token once, the
+  # same way that gem did, retrying on the rare collision.
+  def ensure_authentication_token
+    return if authentication_token.present?
+
+    self.authentication_token = loop do
+      token = Devise.friendly_token
+      break token unless self.class.exists?(authentication_token: token)
+    end
+  end
 
   def namespace_without_cache
     @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')

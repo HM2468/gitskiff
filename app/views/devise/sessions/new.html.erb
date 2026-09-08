@@ -22,7 +22,7 @@
     </div>
 
     <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { novalidate: true, "data-turbo": "false" }) do |f| %>
-      <%= devise_error_messages! %>
+      <%= render "devise/shared/error_messages", resource: resource %>
 
       <div class="mb-4">
         <%= f.label :email, t(".email_label"), class: 'form-label' %>
