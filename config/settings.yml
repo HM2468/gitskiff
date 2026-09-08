@@ -74,9 +74,6 @@ development: &development
     ENABLE_SPACE_ID_SET: []
     CHANGE_THRESHOLD: 10
 
-  # Ticket field required settings per team path
-  ticket_field_setting: {}
-
   # Resque/Sidekiq backend machine list: [[name, ip], ...]
   resque_backend:
   - - 'sto1(127.0.0.1)'

@@ -12,7 +12,6 @@ module Setting
 
   # Keys that live at a different path in Gitskiff.config than their legacy name
   KEY_MAP = {
-    'ticket_field_setting'          => -> { Gitskiff.config.ticket_field_setting },
     'history_path_redirect_setting' => -> { Gitskiff.config.history_path_redirect_setting }
   }.freeze
 
