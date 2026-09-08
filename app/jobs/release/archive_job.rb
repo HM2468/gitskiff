@@ -47,8 +47,7 @@ class Release::ArchiveJob < ApplicationJob
         repo_id:          repo.id,
         team_id:          repo.team_id,
         user_id:          release.author_id,
-        attachable:       release,
-        group_name:       bucket
+        attachable:       release
       )
 
       release.update_column(field, af.id)

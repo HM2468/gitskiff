@@ -84,6 +84,7 @@ module Repos
 
         wiki_node.update!(
           name:              new_title,
+          git_path:          wiki_page.path,
           editing_user_id:   nil,
           editor_id:         current_user.id,
           node_type:         'file',

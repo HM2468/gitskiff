@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Integration test: creates a real Release and runs ReleaseArchiveWorker inline,
+# Integration test: creates a real Release and runs Release::ArchiveJob inline,
 # verifying that zip + tar.gz archives are uploaded to MinIO gitskiff-code bucket.
 #
 # Borrows Gitaly data from dev repo 656 (hm303/hm303-repo-01) by hard-wiring its
@@ -34,12 +34,11 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
   def teardown
     restore_singleton_method(Event,               :create_ref_event)
     restore_singleton_method(Event,               :update_ref_event_data)
-    restore_singleton_method(NotificationWorker,  :perform_async)
     @user&.namespace&.delete
     teardown_release_test_context
   end
 
-  test 'ReleaseArchiveWorker uploads zip and tar.gz to MinIO gitskiff-code bucket' do
+  test 'Release::ArchiveJob uploads zip and tar.gz to MinIO gitskiff-code bucket' do
     tag_version = "v-integ-#{SecureRandom.hex(4)}"
     commit_id   = REAL_COMMIT_ID
 
@@ -58,14 +57,14 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
       }
     }
 
-    result = Releases::CreateService.new(@repo, @user, params).execute
-    assert_equal :success, result[:status], "CreateService failed: #{result[:message]}"
+    result = Releases::CreateService.new(@repo, @user, params).call
+    assert result.success?, "CreateService failed: #{result.message}"
 
-    release = result[:release]
+    release = result.payload[:release]
     assert release.persisted?
 
-    # Run the worker inline — no Sidekiq needed
-    ReleaseArchiveWorker.new.perform(release.id)
+    # Run the job inline — no Sidekiq needed
+    Release::ArchiveJob.new.perform(release.id)
 
     release.reload
     bucket = Gitskiff.config.minio.buckets['code']
