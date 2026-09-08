@@ -65,8 +65,6 @@ development: &development
       sidekiq: true
 
   lfs:
-    token: <%= ENV['GITSKIFF_LFS_TOKEN'] %>
-    host: <%= ENV.fetch('GITSKIFF_LFS_HOST', 'https://lfs.localhost') %>
     # lfsd admin API base URL used by repo settings pages (object listing)
     admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL', 'http://127.0.0.1:3356') %>
 
@@ -78,7 +76,6 @@ development: &development
 
   # Feature toggles — replaces watchdog.yml
   feature_toggles:
-    lfs: true
     member:
       add_user_from_other_team: false
       add_single_user_directly: false

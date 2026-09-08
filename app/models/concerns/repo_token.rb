@@ -42,10 +42,6 @@ module RepoToken
     archive_url
   end
 
-  def fetch_lfs(user_id, authenticated_url)
-    Lfs::FetchJob.perform_later(id, user_id, authenticated_url)
-  end
-
   private
 
   def repo_token_secret

@@ -60,20 +60,4 @@ class Blob < SimpleDelegator
 
     @lfs_oid = super
   end
-
-  def lfs_stored?
-    return false unless lfs_pointer?
-
-    ::Teams::Admin::LfsService.new.exists?(repo.id, lfs_oid)
-  rescue => e
-    info = {
-      klass: self.class.name,
-      method: __method__,
-      repo: repo.id,
-      path_with_namespace: repo.path_with_namespace,
-      error: e.message
-    }
-    Gitskiff::AppLogger.info info.to_json
-    false
-  end
 end

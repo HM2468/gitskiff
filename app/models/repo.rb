@@ -385,11 +385,6 @@ class Repo < ActiveRecord::Base
     end
 
     if path_with_namespace_changed?
-      begin
-        Teams::Admin::LfsService.new.rename_repo_path(id, path_with_namespace, old_path_with_namespace)
-      rescue ::Teams::Admin::LfsAdapterService::NotSupportLfsTicket => e
-        Gitskiff::AppLogger.error "Transfer repo call back /api/lfs/storage/repos/#{id}/rename failed, error: #{e.message}"
-      end
       Repos::Transfer::TransferService.new.handle_repo_wiki_relations(self)
     end
 
@@ -420,7 +415,6 @@ class Repo < ActiveRecord::Base
     Events::Factory.destroy_repo(self, operator.id) if operator.present?
     Rails.logger.info("Repo \"#{name_with_namespace}\" was removed")
     NotifyDelivery.where(channel: 'database', repo_id: id).delete_all
-    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if team_scoped?
     ResourcePathHistories::RepoPathHistory.disable_repo(id, namespace&.path, path, true) rescue Gitskiff::AppLogger.warn 'Recording repo path history unsuccessful when deleting repo.'
   end
 
@@ -461,8 +455,6 @@ class Repo < ActiveRecord::Base
     expire_fragment "#{parent_id}_forked_count" if fork?
 
     Events::Factory.clear_repo(self, operator.id)
-
-    Lfs::CleanJob.perform_later(id, path_with_namespace, owner_path) if team_scoped?
   end
 
   def repo_delete_cache

@@ -18,7 +18,6 @@ module Repos
 
         validate_namespace!(repo, new_namespace)
 
-        is_in_team          = repo.team_scoped?
         old_path_with_ns    = repo.path_with_namespace
         old_namespace       = repo.namespace
         kind                = nil
@@ -32,7 +31,6 @@ module Repos
         end
 
         Events::Factory.transfer_repo(old_path_with_ns, repo, options.fetch(:user_id, actor_id))
-        Lfs::TransferJob.perform_later(repo.id, old_path_with_ns, new_namespace.path) if is_in_team
 
         Repository::TransferJob.perform_later(
           repo.id,

@@ -25,7 +25,6 @@ class Namespace::PathHistoryJob < ApplicationJob
     when :update
       prev_path = previous_path(previous_changes)
       namespace&.save_path_history(prev_path) if prev_path.present?
-      Teams::Admin::LfsService.new.rename_repo_path(namespace.id, namespace.path, prev_path) if prev_path.present?
     when :create
       ResourcePathHistories::NamespacePathHistory.only_disable_other_same_path(namespace.path, namespace.id) if namespace.present?
     else
