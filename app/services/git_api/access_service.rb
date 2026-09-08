@@ -89,8 +89,8 @@ module GitApi
     def validate_subject!
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.nil?
 
-      return unless wiki?
-      raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.wiki_info.nil?
+      return if team_wiki? || !wiki?
+      raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.wiki_space.nil?
       raise_error!(MSG_WIKI_NOT_ENABLED, STATUS_NOT_FOUND) unless subject.wiki_enabled?
     end
 
@@ -231,17 +231,11 @@ module GitApi
     end
 
     def full_path
-      disk_path =  if wiki?
-                     wiki_path = subject.wiki_info&.disk_path
-                     wiki_path.present? ? wiki_path : "#{subject.disk_path}.wiki"
-                   else
-                     subject.disk_path
-                   end
-      File.join(Gitskiff.config.gitskiff.repos_path, "#{disk_path}.git")
+      File.join(Gitskiff.config.gitskiff.repos_path, "#{wiki_subject&.disk_path || subject.disk_path}.git")
     end
 
     def repo_rime_id
-      !team_wiki? && wiki? ? "W#{subject.wiki_info&.id}" : "R#{subject.id}"
+      !team_wiki? && wiki? ? "W#{subject.wiki_space&.id}" : "R#{subject.id}"
     end
 
     def rime_id
@@ -281,9 +275,15 @@ module GitApi
     end
 
     def subject_storage
-      return subject.storages unless wiki?
-      wiki_storage = subject.wiki_info&.storages
-      wiki_storage.present? ? wiki_storage : subject.storages
+      wiki_subject&.storages.presence || subject.storages
+    end
+
+    # The WikiSpace backing a `.wiki` request. For `.team.wiki` the subject
+    # already _is_ the WikiSpace; for a repo wiki it hangs off the Repo.
+    def wiki_subject
+      return nil unless wiki?
+
+      team_wiki? ? subject : subject.wiki_space
     end
 
     def rime_address
@@ -327,6 +327,7 @@ module GitApi
         address: rime_address,
         path: full_path,
         rimeid: rime_id,
+        gl_repository: subject.gl_repository,
         dnffs: false
       }
 

@@ -20,6 +20,7 @@ type TransportContext struct {
 	GlID                string        // will be set to env GL_ID
 	PathNode            string        // "owner/repo", will be set to env GL_PWN
 	RepoRelativePath    string        // repo path relative to config.GRPC.RepoPrefix
+	GlRepository        string        // gitaly GL_REPOSITORY, like 'repo-123'
 	ErrWrapper          *auth.Wrapper // sanitizes error messages for clients
 	DenyNonFastForwards bool          `json:"dnffs"`
 	PushChecks          bool          `json:"push_checks,omitempty"` // update hook push checks enabled
@@ -33,6 +34,7 @@ func (tc *TransportContext) repository() *gitalypb.Repository {
 		StorageName:   tc.StorageName,
 		RelativePath:  tc.RepoRelativePath,
 		GlProjectPath: tc.PathNode,
+		GlRepository:  tc.GlRepository,
 	}
 }
 

@@ -36,6 +36,7 @@ type TransportContext struct {
 	PathNode            string         // "owner/repo", will be set to env GL_PWN
 	RepoRelativePath    string         // repo path relative to config.GRPC.RepoPrefix
 	ProjectID           int            // project id
+	GlRepository        string         // gitaly GL_REPOSITORY, like 'repo-123'
 	Raw                 *rawVars       // only used by the raw handler
 	Archive             archiveVars    // only used by the archive handler
 	LogMsg              logging.LogMsg // fields written to access/error logs
@@ -54,6 +55,7 @@ func (tp *TransportContext) repository() *gitalypb.Repository {
 		StorageName:   tp.StorageName,
 		RelativePath:  tp.RepoRelativePath,
 		GlProjectPath: tp.PathNode,
+		GlRepository:  tp.GlRepository,
 	}
 }
 

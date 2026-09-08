@@ -99,6 +99,7 @@ func buildTransport(authCtx *auth.AccessContext, result *auth.AccessResult, gitP
 		GitProtocol:         filterGitProtocol(gitProto),
 		GlID:                authCtx.LogMsg.GL_ID,
 		ProjectID:           result.ProjectID,
+		GlRepository:        result.GlRepository,
 		PathNode:            authCtx.PathNode,
 		RepoRelativePath:    strings.TrimPrefix(result.Path, config.GRPC.RepoPrefix),
 		ErrWrapper:          authCtx.ErrWrapper,

@@ -66,6 +66,7 @@ func authorizeAndBuild(authCtx *auth.AccessContext, sess *Session) (*TransportCo
 		GitProtocol:         sess.env("GIT_PROTOCOL"),
 		GlID:                gate.StrCat("key-", strconv.Itoa(int(authCtx.KeyId))),
 		PathNode:            authCtx.PathNode,
+		GlRepository:        result.GlRepository,
 		RepoRelativePath:    strings.TrimPrefix(result.Path, config.GRPC.RepoPrefix),
 		ErrWrapper:          &sess.ErrWrapper,
 		DenyNonFastForwards: result.DenyNonFastForwards,

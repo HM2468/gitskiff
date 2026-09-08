@@ -100,6 +100,7 @@ module GitApi
         file_path: @file_path,
         uid: @user&.id,
         rid: subject.id,
+        gl_repository: subject.gl_repository,
         address: rime_address,
         path: full_path,
         is_public: subject.visibility_public?

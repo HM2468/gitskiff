@@ -59,7 +59,7 @@ module GitObject
     alias_method :object_pool_remote_name, :gl_repository
 
     # Gitaly-ruby uses a different initializer.
-    # gl_repository: repo-id, code-id, wiki_info-id
+    # gl_repository: repo-<id>, wiki_space-<id>
     # gl_repo_path: gitskiff/gitskiff
     def initialize(storage, relative_path, gl_repository = nil, gl_repo_path = nil)
       @storage = storage
@@ -1189,12 +1189,9 @@ module GitObject
 
     def target
       type, id = gl_repository.split('-')
-      @target ||= if type == 'repo'
-                    Repo.find_by(id:)
-                  elsif type == 'wiki_info'
-                    WikiInfo.find_by(id:)
-                  elsif type == 'code'
-                    Code.find_by(id:)
+      @target ||= case type
+                  when 'repo'       then Repo.find_by(id:)
+                  when 'wiki_space' then WikiSpace.find_by(id:)
                   end
     end
 

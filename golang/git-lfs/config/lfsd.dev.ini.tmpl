@@ -25,21 +25,21 @@ INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 URL = ${REDIS_URL}
 
 [storage]
-TYPE = filesystem
-SCHEME = file://
-ROOT = /path/to/data/lfs-objects
-TEMP_DIR = /path/to/data/lfs-objects/.tmp
+TYPE = s3-presign
+SCHEME = s3://
+BUCKET = gitskiff-lfs
+ACCESS_KEY_ID = ${MINIO_ACCESS_KEY}
+SECRET_ACCESS_KEY = ${MINIO_SECRET_KEY}
+ENDPOINT = ${MINIO_ENDPOINT}
+REGION = auto
+PATH_STYLE = true
 
-; To test the S3 backend against the local MinIO instead, swap [storage] for:
+; To use local filesystem storage instead, swap [storage] for:
 ; [storage]
-; TYPE = s3-presign
-; SCHEME = s3://
-; BUCKET = gitskiff-lfs
-; ACCESS_KEY_ID = ${MINIO_ACCESS_KEY}
-; SECRET_ACCESS_KEY = ${MINIO_SECRET_KEY}
-; ENDPOINT = http://127.0.0.1:9000
-; REGION = auto
-; PATH_STYLE = true
+; TYPE = filesystem
+; SCHEME = file://
+; ROOT = /path/to/data/lfs-objects
+; TEMP_DIR = /path/to/data/lfs-objects/.tmp
 
 [log]
 LEVEL = debug

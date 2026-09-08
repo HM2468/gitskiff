@@ -48,7 +48,7 @@ class WikiSpace < ActiveRecord::Base
 
   before_save    :strip_emoji_in_name
   before_destroy :set_path_with_namespace
-  after_destroy  :remove_kb_repo_wiki_if_last
+  after_destroy  :remove_wiki_repo
   after_destroy  :cleanup_wiki_entry
 
   # type helpers
@@ -70,8 +70,14 @@ class WikiSpace < ActiveRecord::Base
     repo.storages
   end
 
+  # Wiki content lives in its own bare repo under the 'wikis' prefix, keyed by
+  # this record's id — never inside the code repo, which would let wiki pages
+  # and source files collide on the same branch.
   def disk_path
-    repo.disk_path
+    return nil unless id
+
+    hash = Digest::SHA2.hexdigest(id.to_s)
+    "#{StoragesAndDiskPath::WIKIS_REPOSITORY_PATH_PREFIX}/#{hash[0..1]}/#{hash[2..3]}/#{hash}"
   end
 
   def gl_repository
@@ -209,12 +215,8 @@ class WikiSpace < ActiveRecord::Base
     @path_with_namespace = path_with_namespace
   end
 
-  # Remove the underlying git wiki repo when this was the last WikiSpace backed by it.
-  def remove_kb_repo_wiki_if_last
-    return unless team_kb?
-    kb_repo = repo
-    return if WikiSpace.where(repo_id: kb_repo.id).exists?
-    kb_repo.wiki.repository.remove
+  def remove_wiki_repo
+    wiki.repository.remove
   end
 
   def cleanup_wiki_entry

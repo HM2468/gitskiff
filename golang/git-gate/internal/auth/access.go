@@ -57,6 +57,7 @@ type AccessResult struct {
 	Address                  string   `json:"address"`
 	Path                     string   `json:"path"` // repository absolute path
 	ProjectID                int      `json:"rid"`
+	GlRepository             string   `json:"gl_repository,omitempty"`
 	RawIsPublic              bool     `json:"is_public"`
 	RawIsVisible             bool     `json:"is_visible"`
 	Href                     string   `json:"href"`
