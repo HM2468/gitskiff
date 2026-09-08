@@ -74,18 +74,6 @@ development: &development
   gitaly:
     port: <%= ENV.fetch('GITALY_PORT', '9999') %>
 
-  # Feature toggles — replaces watchdog.yml
-  feature_toggles:
-    member:
-      add_user_from_other_team: false
-      add_single_user_directly: false
-      batch_import_users: false
-      reset_password_email: true
-      reset_default_password: false
-      register_link_invitation: true
-    repo:
-      personal_namespace: true
-
   # SSRF rules (list of blocked CIDR/IP ranges)
   ssrf_rules_setting: []
 

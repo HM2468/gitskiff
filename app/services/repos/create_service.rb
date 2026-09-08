@@ -208,7 +208,7 @@ module Repos
     def validate_team_context_namespace(namespace)
       return if @team.blank?
       return if namespace.team? && namespace.entity_id == @team.id
-      return if namespace.user? && Settings.feature_toggles.repo.personal_namespace && @team.member(namespace.owner).present?
+      return if namespace.user? && @team.member(namespace.owner).present?
 
       @repo.errors.add(:base, I18n.t('repos.errors.namespace_not_found'))
     end
