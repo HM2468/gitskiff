@@ -55,15 +55,6 @@ development: &development
   redis:
     bin_path: /usr/local/bin/redis-cli
 
-  function:
-    repo_menu:
-      branch: false
-      releases: false
-      commits: false
-      attach_files: true
-    admin:
-      sidekiq: true
-
   lfs:
     # lfsd admin API base URL used by repo settings pages (object listing)
     admin_url: <%= ENV.fetch('GITSKIFF_LFS_ADMIN_URL', 'http://127.0.0.1:3356') %>
