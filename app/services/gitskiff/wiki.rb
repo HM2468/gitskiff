@@ -203,7 +203,14 @@ module Gitskiff
       raise CouldNotCreateWikiError, ex.message
     rescue GitObject::CommandError => ex
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{path_with_namespace}, #{ex.message}"
-      raise CouldNotCreateWikiError, 'An unexpected error occurred. Please try again later!'
+      # A concurrent write already moved the branch out from under this commit
+      # (e.g. a double-submitted form, or two tabs editing the same page).
+      # Surface it as retryable rather than a generic failure.
+      if ex.message.include?('reference does not point to expected object')
+        raise CouldNotCreateWikiError, I18n.t('wikis.errors.write_conflict')
+      end
+
+      raise CouldNotCreateWikiError, I18n.t('wikis.errors.unexpected_commit_failure')
     end
 
     private

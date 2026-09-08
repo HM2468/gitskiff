@@ -1672,6 +1672,8 @@ zh-CN:
       init_failed: Wiki 初始化失败，请重试。
       no_permission: 您没有权限编辑此 Wiki。
       not_initialized: Wiki 尚未初始化。
+      unexpected_commit_failure: 发生未知错误，请稍后重试！
+      write_conflict: 该页面刚被其他修改更新，请重试。
     form:
       commit_message: 提交说明
       commit_message_placeholder: 描述本次修改内容（可选）

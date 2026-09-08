@@ -59,7 +59,7 @@ class WikisController < RepoResourceController
 
     redirect_to repo_wiki_page_path(params[:namespace], params[:repo_path], wiki_node.id),
                 notice: t('wikis.create_success')
-  rescue Repos::Wikis::ValidationError => e
+  rescue Repos::Wikis::ValidationError, Gitskiff::Wiki::CouldNotCreateWikiError => e
     flash.now[:alert] = e.message
     @initial_title   = params[:title].to_s
     @initial_content = params[:content].to_s
@@ -126,7 +126,7 @@ class WikisController < RepoResourceController
                   params.merge(wiki: (params[:wiki] || {}).merge(sort_id: params[:sort_id]))).update
     redirect_to repo_wiki_page_path(params[:namespace], params[:repo_path], wiki_node.id),
                 notice: t('wikis.update_success')
-  rescue Repos::Wikis::ValidationError, Repos::Wikis::ConflictError => e
+  rescue Repos::Wikis::ValidationError, Repos::Wikis::ConflictError, Gitskiff::Wiki::CouldNotCreateWikiError => e
     flash.now[:alert] = e.message
     @wiki_node = @wiki_space.wiki_nodes.find_by(id: params[:sort_id]) || WikiNode.new
     render :edit, status: :unprocessable_entity
@@ -137,7 +137,7 @@ class WikisController < RepoResourceController
     wiki_service.delete
     redirect_to repo_wiki_path(params[:namespace], params[:repo_path]),
                 notice: t('wikis.delete_success')
-  rescue Repos::Wikis::ValidationError => e
+  rescue Repos::Wikis::ValidationError, Gitskiff::Wiki::CouldNotCreateWikiError => e
     redirect_to repo_wiki_path(params[:namespace], params[:repo_path]), alert: e.message
   end
 

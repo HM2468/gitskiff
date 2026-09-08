@@ -1749,6 +1749,8 @@ en:
       init_failed: Wiki initialization failed, please try again.
       no_permission: You do not have permission to edit this wiki.
       not_initialized: Wiki has not been initialized yet.
+      unexpected_commit_failure: An unexpected error occurred. Please try again later!
+      write_conflict: This page was just updated by another change. Please retry.
     form:
       commit_message: Commit message
       commit_message_placeholder: Describe your changes (optional)
