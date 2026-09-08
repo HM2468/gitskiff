@@ -54,15 +54,6 @@ module Setting
       true
     end
 
-    # --- Delegated helpers (previously in RepoFeatureAccess / Setting model) ---
-
-    def get_ssrf_rule_list
-      Array(value_to_json(:ssrf_rules_setting))
-    rescue => ex
-      Gitskiff::AppLogger.info "Setting#get_ssrf_rule_list raise #{ex.message}"
-      []
-    end
-
     private
 
     def default_new_namespace_list

@@ -65,9 +65,6 @@ development: &development
   gitaly:
     port: <%= ENV.fetch('GITALY_PORT', '9999') %>
 
-  # SSRF rules (list of blocked CIDR/IP ranges)
-  ssrf_rules_setting: []
-
   # Resque/Sidekiq backend machine list: [[name, ip], ...]
   resque_backend:
   - - 'sto1(127.0.0.1)'
