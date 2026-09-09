@@ -35,6 +35,9 @@ class WikiNode < ActiveRecord::Base
 
   belongs_to :wiki_space,   foreign_key: :space_id
   belongs_to :team
+  # creator_id/editor_id are a cached copy of what git log already records
+  # (commit author) — kept here to avoid a Gitaly round trip on every read.
+  # Gitaly/git history is the source of truth if the two ever disagree.
   belongs_to :creator,      class_name: 'User', foreign_key: :creator_id,      optional: true
   belongs_to :editor,       class_name: 'User', foreign_key: :editor_id,       optional: true
 
@@ -60,29 +63,19 @@ class WikiNode < ActiveRecord::Base
     parts.length > 1 ? parts[0..-2].join('/') : ''
   end
 
-  # Build or find the node chain for a slash-separated path within a space.
-  def self.create_by_path(path, space_id)
-    parts     = path.to_s.split('/')
-    space     = WikiSpace.find(space_id)
-    parent_id = 0
-    node      = nil
+  # The only sanctioned way to persist where this node lives in the repo.
+  # wiki_page (a Gitskiff::WikiPage) already knows its own path/title/extname —
+  # callers must not reconstruct git_path by hand (that's how it drifts out of
+  # sync with what Gitaly actually has on disk).
+  def sync_path_from!(wiki_page)
+    raise ArgumentError, 'sync_path_from! requires a wiki_page (Gitaly returned nil)' if wiki_page.nil?
 
-    parts.each_with_index do |seg, idx|
-      next if seg.blank?
-
-      is_last   = idx == parts.length - 1
-      node_type = is_last ? 'file' : 'directory'
-      prefix    = space.root_git_path.present? ? "#{space.root_git_path}/" : ''
-      git_path  = "#{prefix}#{parts[0..idx].join('/')}"
-
-      node = space.wiki_nodes.find_by(name: seg, parent_id:) ||
-             space.wiki_nodes.create!(
-               name: seg, parent_id:, node_type:, git_path:, team_id: space.team_id
-             )
-      parent_id = node.id
-    end
-
-    node
+    update!(
+      git_path:  wiki_page.path,
+      name:      wiki_page.title,
+      extname:   wiki_page.extname.presence,
+      node_type: wiki_page.type == :tree ? 'directory' : 'file'
+    )
   end
 
   private

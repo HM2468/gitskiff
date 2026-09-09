@@ -33,13 +33,6 @@ namespace :api do
 
       post   'attach_files/upload_image',   to: 'attach_files#upload_image',  as: 'repo_attach_files_upload_image'
       delete 'attach_files/:id',            to: 'attach_files#destroy',       as: 'repo_attach_file'
-
-      post 'wiki/init',               to: 'wikis#init',      as: 'repo_wiki_init'
-      get  'wiki/pages',              to: 'wikis#pages',     as: 'repo_wiki_pages'
-      get  'wiki/page',               to: 'wikis#page',      as: 'repo_wiki_page'
-      post 'wiki/pages',              to: 'wikis#create'
-      put  'wiki/pages/:sort_id',     to: 'wikis#update',    as: 'repo_wiki_update'
-      delete 'wiki/pages/:sort_id',   to: 'wikis#delete',    as: 'repo_wiki_delete'
     end
   end
 end

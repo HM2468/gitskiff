@@ -5,26 +5,25 @@ module Repos
     class WikiService < BaseService
       include MarkupHelper
 
-      def get_wiki
-        raise ValidationError, 'You do not have permission to read this document' unless wiki_space&.can?(:read, current_user)
-
-        params[:version_id] ||= 'master'
-        ActionService.call(:search, current_user, wiki_space, params)
-      end
-
       def create
         raise ValidationError, 'Invalid document repository' if gollum_wiki.nil?
         raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
 
-        Validator.check!(:create, params)
+        # A repo wiki is a flat list of pages — no folders, no nesting. Force
+        # this regardless of what a caller (e.g. an API client) passes; only
+        # a team KB space is allowed a real hierarchy.
+        parent_id = wiki_space.repo_wiki? ? 0 : params[:parent_id].to_i
+        type      = wiki_space.repo_wiki? ? 'file' : params[:type].to_s
+
+        Validator.check!(:create, params.merge(parent_id:, type:))
 
         parent_path = nil
-        if params[:parent_id].to_i > 0
-          parent_node = WikiNode.find(params[:parent_id])
+        if parent_id > 0
+          parent_node = WikiNode.find(parent_id)
           parent_path = File.join(parent_node.parent_path, parent_node.name)
         end
 
-        action     = params[:type].to_s == 'folder' ? 'create_folder' : 'create_file'
+        action     = type == 'folder' ? 'create_folder' : 'create_file'
         extname    = '.md'
         content    = params[:content].presence
         message    = params.dig(:wiki, :message).presence
@@ -33,19 +32,18 @@ module Repos
           title: params[:title], parent: parent_path, extname:, content:, message:
         })
 
-        max_order = wiki_space.wiki_nodes.where(parent_id: params[:parent_id].to_i).maximum(:sort_order).to_i
+        max_order = wiki_space.wiki_nodes.where(parent_id:).maximum(:sort_order).to_i
         wiki_node = wiki_space.wiki_nodes.create!(
           name:            wiki_page.title,
-          parent_id:       params[:parent_id].to_i,
+          parent_id:,
           sort_order:      max_order + 1,
           team_id:         @team&.id.to_i,
           editor_id:       current_user.id,
           creator_id:      current_user.id,
-          node_type:       'file',
-          last_updated_at: Time.now,
-          extname:         wiki_page.extname.presence,
-          git_path:        wiki_page.path
+          node_type:       'unknown',
+          last_updated_at: Time.now
         )
+        wiki_node.sync_path_from!(wiki_page)
         [ wiki_node, wiki_page ]
       end
 
@@ -78,76 +76,9 @@ module Repos
         }
         wiki_page = ActionService.call(:update, current_user, wiki_space, repo_payload)
 
-        wiki_node.update!(
-          name:            new_title,
-          git_path:        wiki_page.path,
-          editor_id:       current_user.id,
-          node_type:       'file',
-          last_updated_at: Time.now
-        )
+        wiki_node.sync_path_from!(wiki_page)
+        wiki_node.update!(editor_id: current_user.id, last_updated_at: Time.now)
         wiki_node
-      end
-
-      def rename
-        wiki_node = get_node_by_id(params[:sort_id].to_i)
-        raise ValidationError, 'Invalid File' if wiki_node.blank?
-        raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
-
-        if params[:new_title].blank? || params[:new_title].include?('/') || params[:new_title].length > 64
-          raise ValidationError, 'Title is empty or contains /, please enter again'
-        end
-
-        new_title   = params[:new_title]
-        parent_path = wiki_node.parent_path
-        old_path    = Pathname.new(parent_path).join(wiki_node.title).to_s
-        new_path    = Pathname.new(parent_path).join(new_title).to_s.strip_emoji
-
-        gollum_wiki.move_dir(current_user, new_path, old_path)
-        wiki_node.update!(name: new_title, git_path: new_path)
-        wiki_node
-      end
-
-      def drag
-        old_path       = params[:old_path]
-        new_path       = params[:new_path]
-        node_id        = params[:sort_id]
-        parent_node_id = params[:parent_sort_id].to_i
-
-        raise ValidationError, 'You do not have permission to write to the document' unless wiki_space&.can?(:write, current_user)
-
-        wiki_node = get_node_by_id(node_id)
-        return error 'Invalid node, please refresh and try again' if wiki_node.blank?
-
-        if wiki_node.parent_id == parent_node_id
-          sorts = wiki_space.wiki_nodes.where(parent_id: wiki_node.parent_id).order(:sort_order)
-          if params[:prev_id].blank? || params[:prev_id].to_i == 0
-            wiki_node.update_attribute(:sort_order, sorts.first.sort_order.to_i - 1)
-          else
-            sort_ids = sorts.pluck(:id).reject { |id| id == wiki_node.id }
-            up_index = sort_ids.find_index { |s| s == params[:prev_id].to_i }
-            sort_ids.insert(up_index.to_i + 1, wiki_node.id)
-            update_sort_order(sort_ids.compact, wiki_node, nil)
-          end
-        else
-          if params[:is_file].to_i == 1
-            old_path += (params[:extname].presence || get_extname(wiki_node))
-            new_path += (params[:extname].presence || get_extname(wiki_node))
-            gollum_wiki.move_file(current_user, new_path, old_path)
-            wiki_node.update(git_path: new_path)
-          else
-            gollum_wiki.move_dir(current_user, new_path, old_path)
-          end
-
-          sort_ids = wiki_space.wiki_nodes.where(parent_id: parent_node_id).order(:sort_order).pluck(:id)
-          if params[:prev_id].present?
-            up_index = sort_ids.find_index { |s| s == params[:prev_id].to_i }
-            sort_ids.insert(up_index.to_i + 1, wiki_node.id)
-          else
-            sort_ids.insert(0, wiki_node.id)
-          end
-          update_sort_order(sort_ids.compact, wiki_node, parent_node_id)
-        end
-        wiki_node.reload
       end
 
       def delete
@@ -160,16 +91,11 @@ module Repos
         # params[:is_file], so relying on it here always fell through to delete_dir.
         is_file = wiki_node.file?
 
-        # git_path is the source of truth for where this node actually lives in the
-        # repo — it's kept in sync on every rename/update. Reconstructing the path
-        # from name + parent_path instead can drift out of sync (e.g. it drops the
-        # extension) and makes Gitaly 404 on a file that does exist.
-        if wiki_node.git_path.present?
-          file_path = wiki_node.git_path
-        else
-          file_path = Pathname.new(wiki_node.parent_path).join(wiki_node.name).to_s
-          file_path += (params[:extname].presence || get_extname(wiki_node, :delete)) if is_file
-        end
+        # git_path is the only trusted source for where this node lives in the
+        # repo — it's kept in sync on every create/update via sync_path_from!.
+        # No fallback reconstruction here: a blank git_path means the record is
+        # broken and should fail loudly rather than guess a path that may not exist.
+        file_path = wiki_node.git_path
 
         if is_file
           gollum_wiki.delete_file(current_user, file_path)
@@ -198,23 +124,6 @@ module Repos
         end
         total_count = wiki_page.commit_total(options)
         [ commits, total_count ]
-      end
-
-      def show_page
-        return unless wiki_space&.can?(:read, current_user) || wiki_space&.all_public?
-
-        node_id    = @params[:sort_id]
-        wiki_title = @params[:wiki_title]
-        parent     = @params[:parent]
-
-        if node_id.present? && (wiki_node = get_node_by_id(node_id)).present?
-          wiki_title = wiki_node.name
-          parent     = wiki_node.parent_path
-        end
-
-        wiki_page = find_page(wiki_title, parent)
-        wiki_node&.update(git_path: wiki_page.path) if wiki_page.present?
-        wiki_page
       end
 
       def commit
@@ -271,17 +180,6 @@ module Repos
 
       private
 
-      def update_sort_order(sort_ids, wiki_node, parent_id = nil)
-        id_order_hash = sort_ids.each_with_index.to_h
-        wiki_space.wiki_nodes.where(id: sort_ids).each do |node|
-          update_params = { sort_order: id_order_hash[node.id] }
-          if parent_id && node.id == wiki_node.id && parent_id != node.parent_id
-            update_params[:parent_id] = parent_id
-          end
-          node.update(update_params)
-        end
-      end
-
       def collect_node_ids(wiki_node)
         ids = [ wiki_node.id ]
         wiki_space.wiki_nodes.where(parent_id: wiki_node.id).each do |child|
@@ -290,7 +188,7 @@ module Repos
         ids
       end
 
-      def get_extname(wiki_node, action = nil)
+      def get_extname(wiki_node)
         return wiki_node.extname if wiki_node.extname.present?
 
         space = wiki_node.wiki_space
@@ -305,7 +203,7 @@ module Repos
         filenames.each do |filename|
           if wiki_node.name == filename.split('.')[0]
             extname = File.extname(filename)
-            wiki_node.update(extname:) unless action == :delete
+            wiki_node.update(extname:)
             return extname
           end
         end

@@ -24,7 +24,7 @@ module Repos
           build_folder_data(wiki_parent) if wiki_parent.present?
           next if wiki_page.title == '.keep'
 
-          wiki_node = find_or_sync_node(wiki_page.title, 'file', wiki_page.extname)
+          wiki_node = find_or_sync_node(wiki_page)
 
           @wikis << {
             id:       "000000000000#{wiki_page.title}",
@@ -56,18 +56,18 @@ module Repos
 
       def build_folder_data(parent)
         unless parent.include?('/')
-          return build_wikis(parent, parent, '', 'directory')
+          return build_wikis(parent, parent, '')
         end
 
         parents = parent.split('/')
         parents.each_with_index do |name, level|
           sha    = level == 0 ? name : parents[0..level].join('-')
           parent_str = level == 0 ? '' : parents[0..level-1].join('/')
-          build_wikis(name, sha, parent_str, 'directory')
+          build_wikis(name, sha, parent_str)
         end
       end
 
-      def build_wikis(name, key, parent = '', node_type)
+      def build_wikis(name, key, parent = '')
         sha_encryp = Digest::SHA1.hexdigest(key)[0..6]
         target     = @ids.find { |hs| hs[:id] == sha_encryp }
 
@@ -77,7 +77,8 @@ module Repos
           return
         end
 
-        wiki_node = find_or_sync_node(name, node_type)
+        dir_path  = [ parent, name ].reject(&:blank?).join('/')
+        wiki_node = find_or_sync_node(Gitskiff::WikiPage.new(gollum_wiki, Gitskiff::Wiki::BRANCH, dir_path, type: :tree))
         @wikis << {
           id:       sha_encryp,
           pId:      @pId,
@@ -94,21 +95,19 @@ module Repos
         @pId       = sha_encryp
       end
 
-      def find_or_sync_node(name, node_type = 'file', extname = nil)
-        wiki_node = wiki_space.wiki_nodes.find_by(name:, parent_id: @parent_id)
-        if wiki_node.blank?
-          wiki_node = WikiNode.create(
-            name:     name.strip_emoji,
-            parent_id: @parent_id,
-            team_id:  @team&.id.to_i,
-            space_id: wiki_space.id,
-            node_type:,
-            extname:  extname.presence,
-            git_path: [ wiki_space.root_git_path, name ].reject(&:blank?).join('/')
-          )
-        else
-          wiki_node.update(node_type:) if wiki_node.node_type != node_type
-        end
+      # wiki_page already carries its own path/title/extname/type — find the
+      # matching WikiNode by name+parent, or create a bare one and let
+      # sync_path_from! be the single place that fills in the path fields.
+      def find_or_sync_node(wiki_page)
+        wiki_node = wiki_space.wiki_nodes.find_by(name: wiki_page.title, parent_id: @parent_id)
+        wiki_node ||= wiki_space.wiki_nodes.create!(
+          name:      wiki_page.title,
+          parent_id: @parent_id,
+          team_id:   @team&.id.to_i,
+          node_type: 'unknown',
+          git_path:  wiki_page.path
+        )
+        wiki_node.sync_path_from!(wiki_page)
         @new_node_ids << wiki_node.id
         wiki_node
       end

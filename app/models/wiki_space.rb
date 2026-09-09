@@ -6,6 +6,12 @@
 # Team KB:    repo is a KnowledgeBase (type='KnowledgeBase', invisible);
 #             space_path = "docs/{path}" (subdirectory prefix inside shared KB repo).
 #             Multiple WikiSpaces can share the same KnowledgeBase repo.
+#
+# team_kb?/repo_wiki? exist solely to pick a storage route (disk_path, path
+# naming, wiki_entry repo_id) — they are not a signal that WikiSpace has two
+# business forms. Repos::Wikis::* services must not branch on these; the one
+# accepted exception is WikiService#create forcing a repo wiki to stay flat
+# (no folders, no nesting) regardless of caller input.
 # == Schema Information
 #
 # Table name: wiki_spaces

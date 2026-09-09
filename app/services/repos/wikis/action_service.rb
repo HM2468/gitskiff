@@ -6,27 +6,10 @@ module Repos
       def self.call(action, user, wiki_space, payload)
         srv = new(nil, user, wiki_space, payload)
         case action.to_s
-        when 'search'       then srv.search(payload[:sort_id], payload[:version_id])
         when 'update'       then srv.update(payload[:sort_id], payload[:old_title], payload[:new_title], payload[:new_content], payload[:commit_message])
         when 'create_file'  then srv.create_file(payload[:title], format_file_path(payload[:parent]), content: payload[:content])
         when 'create_folder' then srv.create_folder(payload[:title], format_file_path(payload[:parent]))
         end
-      end
-
-      def search(node_id, version_id)
-        wiki_node   = get_node_by_id(node_id)
-        parent_path = params[:parent].to_s
-        wiki_title  = params[:wiki_title].to_s
-
-        title      = wiki_node&.title || wiki_title
-        parent     = wiki_node&.parent_path || parent_path
-        wiki_page  = find_page(title, parent, version_id)
-        raise RepoActionError, 'File query failed' if wiki_page.blank?
-
-        path = File.join(wiki_page.parent.to_s, wiki_page.title.to_s)
-        wiki_node ||= WikiNode.create_by_path(path, @wiki_space.id) if path.present?
-        wiki_node.content = wiki_page.content if wiki_node
-        wiki_node
       end
 
       def update(node_id, old_title, new_title, new_content, commit_message)

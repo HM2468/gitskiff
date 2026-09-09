@@ -52,17 +52,6 @@ module Repos
 
         commit_data.merge(diffs: diffs_data)
       end
-
-      def reset(commit_id, path, content)
-        return false if path.blank?
-
-        if gollum_wiki.reset_page(current_user, commit_id, path, content) == :update
-          file_path = Gitskiff::Wiki.strip_extname(path)
-          WikiNode.create_by_path(file_path, @wiki_space.id)
-        end
-
-        @wiki_space.update_column(:last_updated_at, Time.now)
-      end
     end
   end
 end
