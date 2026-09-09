@@ -84,6 +84,7 @@
 
 /*  Markdown code block wrapper (GitskiffHTML formatter) */
 .markdown-code-block {
+  border: 1px solid #d0d7de;
   border-radius: 6px;
   overflow: hidden;
   margin-bottom: 1em;
