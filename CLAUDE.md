@@ -325,6 +325,9 @@ bundle exec sidekiq
 
 Sidekiq queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default`
 
+Local dev login for manual UI testing: username `devuser`, password `change-me`.
+**Never change any local account's password or credentials** (e.g. via `update_columns(encrypted_password: ...)` or similar) — always reuse the existing credentials above.
+
 ---
 
 ## Architecture Notes
