@@ -17,7 +17,7 @@ module Repos
 
     def call
       commit = repository.commit(@ref)
-      return error('Branch or tag does not exist', 404) unless commit
+      return error('Branch or tag does not exist', http_status: 404) unless commit
 
       tree              = repository.tree(commit.id, @path)
       tree_entries_count = tree.tree? ? tree.entries.count : 0

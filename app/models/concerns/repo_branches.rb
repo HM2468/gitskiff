@@ -6,13 +6,26 @@ module RepoBranches
   end
 
   def default_branch
-    stored_default_branch || discover_default_branch
+    @default_branch ||= begin
+      branch = stored_default_branch
+      if branch.blank?
+        discover_default_branch
+      # The stored value can drift from the actual git ref (e.g. after a
+      # branch rename/deletion outside the normal push flow), so verify it
+      # still exists before trusting it.
+      elsif repository.branch_exists?(branch)
+        branch
+      else
+        discover_default_branch
+      end
+    end
   end
 
   def discover_default_branch
     return unless repository.exists?
 
     branch_name = repository.default_branch
+    @default_branch = branch_name
     return branch_name if stored_default_branch == branch_name
 
     update_column(:default_branch, branch_name)
@@ -32,6 +45,7 @@ module RepoBranches
     raise ArgumentError, 'Branch name too long' if branch_name.length > 191
 
     update_column(:default_branch, branch_name)
+    @default_branch = branch_name
     repository.set_default_branch(branch_name)
 
     after_update_default_branch
