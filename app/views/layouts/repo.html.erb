@@ -49,7 +49,7 @@
           <%# Repository settings use the same mid-bar position as namespace views. %>
           <% if controller_name == 'repo_settings' %>
             <%= render 'repo_settings/sidebar' %>
-          <% elsif controller_name == 'wikis' && @wiki_space.present? && !(action_name == 'show' && @wiki_node.nil?) %>
+          <% elsif controller_name == 'wikis' && (action_name == 'new_page' || (@wiki_space.present? && !(action_name == 'show' && @wiki_node.nil?))) %>
             <%= render 'wikis/sidebar' %>
           <% end %>
 
