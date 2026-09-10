@@ -27,8 +27,7 @@ class AccessSecretKey < ActiveRecord::Base
     return if app_key.blank?
     access_secret_key = AccessSecretKeySettings[app_key]
     return unless access_secret_key
-    # Settingslogic values already support method access; no Hashie needed
-    # (the hashie gem is not bundled in this fork).
+
     access_secret_key
   end
 
