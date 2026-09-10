@@ -18,7 +18,7 @@
       <%= render 'layouts/flash' %>
     </div>
 
-    <div class="flex min-h-[calc(100vh-56px)] border-t border-gray-100">
+    <div class="flex h-[calc(100vh-56px)] overflow-hidden border-t border-gray-100">
       <%# Sidebar — sticks directly below header, unaffected by repo_header %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
@@ -29,7 +29,7 @@
 
       <%# Repository navigation spans the settings mid-bar and main content. %>
       <div class="flex-1 min-w-0 flex flex-col bg-gray-50">
-        <div class="sticky top-14 z-20 bg-white">
+        <div class="bg-white flex-shrink-0">
           <% if @repo&.persisted? %>
             <%= render 'repos/repo_header' %>
           <% end %>
@@ -39,7 +39,7 @@
         </div>
 
         <% if @repo&.archived? %>
-          <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800">
+          <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800 flex-shrink-0">
             <%= remix_icon(:archive, extra_class: 'mr-1 align-[-2px]') %>
             <%= t('repos.archived_notice') %>
           </div>
@@ -53,7 +53,7 @@
             <%= render 'wikis/sidebar' %>
           <% end %>
 
-          <main class="min-w-0 flex-1 <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
+          <main class="min-w-0 flex-1 overflow-y-auto <%= content_for?(:full_width_main) ? '' : 'gs-page-container' %>">
             <%= yield %>
           </main>
         </div>
