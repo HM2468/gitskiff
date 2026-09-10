@@ -61,7 +61,7 @@ Git 服务端钩子,为 Gitskiff 代码托管平台提供推送校验与推送�
 ### 推送事件投递
 - 连接 sidekiq redis(单点 normal / 哨兵 sentinel 模式,来自 `sidekiq_redis` 配置)
 - 遍历推送 refs(仅分支/标签,oldrev == newrev 的跳过),为每个 ref 生成 `PostReceive` 任务消息,`RPUSH` 到 `resque:gitlab:queue:post_receive` 队列,供主站 sidekiq 消费
-- 事件 payload:仓库路径、oldrev/newrev、refname、用户标识(GL_ID),附加 `app_session`、`force_push`、`storage_name`
+- 事件 payload:仓库路径、oldrev/newrev、refname、用户标识(GL_ID),附加 `app_session`(键名须与 Rails PostReceiveJob 的去重锁读取一致)、`force_push`、`storage_name`
 - **强推检测**:`newrev` 不是 `oldrev` 的后代(git DescendantOf)即判定为强制推送,事件中带 `force_push` 标志
 - 主站消费事件后:生成推送动态、更新贡献度、更新/关闭关联 PR
 

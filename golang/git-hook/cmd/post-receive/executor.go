@@ -83,6 +83,9 @@ func (e *Executor) createPushEvent() error {
 			"",
 			"",
 			map[string]any{
+				// Key name must match what Rails' Git::PostReceiveJob reads
+				// (options['app_session']) — it feeds the push-event dedup
+				// lock, so a mismatch silently disables idempotency.
 				"app_session":  e.hc.AppSession,
 				"force_push":   e.IsForcePush(rev.Old, rev.New),
 				"storage_name": e.hc.StorageName,

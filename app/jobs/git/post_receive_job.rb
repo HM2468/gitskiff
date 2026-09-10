@@ -26,9 +26,9 @@ class Git::PostReceiveJob < ApplicationJob
     end
 
     one_day = 86400
-    gitskiff_session = options['gitskiff_session']
-    if gitskiff_session.present?
-      lock_key = "push-event-#{repo.id}-#{gitskiff_session}"
+    app_session = options['app_session']
+    if app_session.present?
+      lock_key = "push-event-#{repo.id}-#{app_session}"
       unless Rails.cache.set(lock_key, job_id, nx: true, ex: one_day)
         return if job_id != Rails.cache.read(lock_key)
       end
