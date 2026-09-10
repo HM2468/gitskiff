@@ -241,7 +241,7 @@ SQL
 ## Coding Conventions
 
 ### 1. Comments — English only
-All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to all files under `app/`, `lib/`, `config/`, and `db/`. When writing or editing any comment, always use English regardless of the surrounding context.
+All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to the ENTIRE repository — `app/`, `lib/`, `config/`, `db/`, `golang/` (all Go projects), `docker/`, scripts, Makefiles, and config templates. Documentation files (`*.md`) written for developers must also use English. When writing or editing any comment, always use English regardless of the surrounding context (even when nearby comments or docs are in Chinese).
 
 ### 2. Frontend text — i18n required
 No hardcoded user-facing strings. Always use `t('key')` / `I18n.t('key')`. Add keys to **both** `config/locales/en.yml` and `config/locales/zh-CN.yml`.

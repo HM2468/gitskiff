@@ -36,15 +36,16 @@ cd git-hook
 make debug
 ```
 
-# 启用钩子
+# Enabling the hooks
 
-钩子通过 gitaly 的 custom hooks 机制接入(不再使用全局 gitconfig 的 `core.hooksPath`)。
+The hooks are wired in through gitaly's custom hooks mechanism (the global
+gitconfig `core.hooksPath` approach is no longer used).
 
-1. 安装并生成 `<hook>.d/` 目录布局:
+1. Install and generate the `<hook>.d/` directory layout:
 
 ```shell
 make install PREFIX=/opt/gitskiff/git-hook
-# 布局:
+# Layout:
 # /opt/gitskiff/git-hook/
 #   pre-receive.d/pre-receive   -> ../bin/pre-receive
 #   update.d/update             -> ../bin/update
@@ -52,14 +53,15 @@ make install PREFIX=/opt/gitskiff/git-hook
 #   bin/  config/  logs/
 ```
 
-2. 在 gitaly.toml 中指向该目录:
+2. Point gitaly.toml at that directory:
 
 ```toml
 [hooks]
 custom_hooks_dir = "/opt/gitskiff/git-hook"
 ```
 
-gitaly 的 hook manager 会在 pre-receive / update / post-receive 阶段执行
-`<custom_hooks_dir>/<hook>.d/` 下的可执行文件,推送(SSH/HTTP)与 web 操作
-(merge / 在线编辑)两条链路都会经过。历史的
-`git config --global core.hookspath` 方式已废弃,升级时需手动移除该全局配置。
+Gitaly's hook manager executes the executables under
+`<custom_hooks_dir>/<hook>.d/` at the pre-receive / update / post-receive
+stages. Both paths go through them: pushes (SSH/HTTP) and web operations
+(merge / online edit). The legacy `git config --global core.hookspath`
+approach is deprecated; remove that global config manually when upgrading.
