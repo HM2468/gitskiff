@@ -107,7 +107,7 @@
           </p>
         <% end %>
 
-        <% total_pages = [(Float(@lfs_data['total'].to_i) / 25).ceil, 1].max %>
+        <% total_pages = [(Float(@lfs_data['total'].to_i) / ApplicationController::PAGE_SIZE_MD).ceil, 1].max %>
         <% if total_pages > 1 %>
           <div class="mt-6">
             <%= render 'shared/pagination', current_page: @page, total_pages: total_pages %>

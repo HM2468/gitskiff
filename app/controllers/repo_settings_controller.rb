@@ -218,7 +218,7 @@ class RepoSettingsController < RepoResourceController
   def lfs_files
     @page = (params[:page] || 1).to_i
     @page = 1 if @page < 1
-    per_page = 25
+    per_page = PAGE_SIZE_MD
 
     service = Repos::LfsObjectsService.new(@repo)
     @lfs_data = service.list(page: @page, per_page:)
