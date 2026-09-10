@@ -25,19 +25,14 @@ class Git::PostReceiveJob < ApplicationJob
       return unless repo.storage_name_primary?(storage_name:)
     end
 
-    one_day = 86400
     app_session = options['app_session']
     if app_session.present?
-      lock_key = "push-event-#{repo.id}-#{app_session}"
-      unless Rails.cache.set(lock_key, job_id, nx: true, ex: one_day)
+      # First job for this push claims the lock (SET NX under the redis
+      # cache store); replayed duplicates see someone else's job_id and stop.
+      lock_key = "push-event-#{repo.id}-#{app_session}-#{ref}"
+      unless Rails.cache.write(lock_key, job_id, unless_exist: true, expires_in: 1.day)
         return if job_id != Rails.cache.read(lock_key)
       end
-    end
-
-    begin
-      Repos::Mirrors::PushService.after_post_receive(repo, nil, skip_same_remote: false)
-    rescue ActiveRecord::StatementInvalid => e
-      GitalyClient::Logger.error("POST-RECEIVE: Repos::Mirrors::PushService error \"#{e.message} \"")
     end
 
     user = if identifier.blank?

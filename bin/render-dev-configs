@@ -1,0 +1,13 @@
+#!/bin/sh
+# Renders dev config templates before gitaly starts. Kept out of
+# Procfile.dev because foreman interpolates $VAR in Procfile lines,
+# which breaks both envsubst shell-format args and shell loop variables.
+set -e
+
+envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml
+
+for h in pre-receive update post-receive; do
+  envsubst '$GITSKIFF_INTERNAL_TOKEN' \
+    < "golang/git-hook/config/$h.dev.yml.tmpl" \
+    > "golang/git-hook/_build/config/$h.yml"
+done
