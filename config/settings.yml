@@ -1,7 +1,7 @@
 development: &development
   gitskiff:
     host: <%= ENV.fetch('GITSKIFF_HOST', 'localhost') %>
-    hosts: [ 'localhost:3000', 'gitskiff.local:3000' ]
+    hosts: [ 'localhost:3000', 'gitskiff.com:3000' ]
     port: 80
     https: false
     use_https: false
@@ -33,7 +33,7 @@ development: &development
     smtp:
       address: <%= ENV.fetch('SMTP_ADDRESS', 'mailpit') %>
       port: <%= ENV.fetch('SMTP_PORT', '1025') %>
-      domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.local') %>
+      domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.com') %>
       authentication: 'none'
       enable_starttls_auto: false
       openssl_verify_mode: 'none'
@@ -41,7 +41,7 @@ development: &development
   exception_smtp:
     address: <%= ENV.fetch('SMTP_ADDRESS', 'mailpit') %>
     port: <%= ENV.fetch('SMTP_PORT', '1025') %>
-    domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.local') %>
+    domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.com') %>
     authentication: 'none'
     enable_starttls_auto: false
     openssl_verify_mode: 'none'

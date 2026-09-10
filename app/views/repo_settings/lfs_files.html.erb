@@ -28,10 +28,10 @@
           <div class="min-w-[1000px]">
             <div class="grid grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center border-b border-gray-200 bg-gray-50/80 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
               <div class="px-5 py-3"><%= t('repos.settings.lfs_files.path_and_oid') %></div>
-              <div class="border-l border-gray-200/70 px-5 py-3"><%= t('repos.settings.lfs_files.branch') %></div>
-              <div class="border-l border-gray-200/70 px-4 py-3"><%= t('repos.settings.lfs_files.size') %></div>
-              <div class="border-l border-gray-200/70 px-4 py-3"><%= t('repos.settings.lfs_files.uploaded_at') %></div>
-              <div class="border-l border-gray-200/70 px-3 py-3" aria-label="<%= t('repos.settings.lfs_files.actions') %>"></div>
+              <div class="px-5 py-3"><%= t('repos.settings.lfs_files.branch') %></div>
+              <div class="px-4 py-3"><%= t('repos.settings.lfs_files.size') %></div>
+              <div class="px-4 py-3"><%= t('repos.settings.lfs_files.uploaded_at') %></div>
+              <div class="px-3 py-3" aria-label="<%= t('repos.settings.lfs_files.actions') %>"></div>
             </div>
             <div class="divide-y divide-gray-100">
               <% @lfs_data['objects'].each do |object| %>
@@ -49,7 +49,7 @@
                       <code class="mt-1 block truncate font-normal leading-4 text-gray-400" title="<%= object['oid'] %>"><%= object['oid'] %></code>
                     </div>
                   </div>
-              <div class="min-w-0 border-l border-gray-100 px-5 py-3.5">
+              <div class="min-w-0 px-5 py-3.5">
                 <% paths.each do |_path, branches| %>
                   <% next if branches.empty? %>
                   <div class="flex flex-wrap items-center gap-1 py-0.5" data-controller="lfs-branch-badges">
@@ -72,15 +72,15 @@
                   </div>
                 <% end %>
               </div>
-              <div class="border-l border-gray-100 px-4 py-3.5 text-left text-sm font-medium tabular-nums text-gray-700">
+              <div class="px-4 py-3.5 text-left text-sm font-medium tabular-nums text-gray-700">
                 <%= number_to_human_size(object['size'].to_i, strip_insignificant_zeros: true) %>
               </div>
-              <div class="border-l border-gray-100 px-4 py-3.5 text-left text-xs tabular-nums text-gray-400">
+              <div class="px-4 py-3.5 text-left text-xs tabular-nums text-gray-400">
                 <% if object['created_at'].present? %>
                   <%= l(Time.zone.parse(object['created_at']), format: :short) rescue object['created_at'] %>
                 <% end %>
               </div>
-              <div class="flex h-full items-center justify-start border-l border-gray-100 px-3">
+              <div class="flex h-full items-center justify-start px-3">
                 <%= link_to repo_lfs_download_path(
                       params[:namespace], params[:repo_path], object['oid'],
                       filename: File.basename(paths.keys.first || object['oid'])

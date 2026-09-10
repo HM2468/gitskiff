@@ -7,7 +7,7 @@ Gitskiff::Application.configure do
   config.eager_load = false
 
   # Allow requests from custom hostname
-  config.hosts << "gitskiff.local"
+  config.hosts << "gitskiff.com"
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true

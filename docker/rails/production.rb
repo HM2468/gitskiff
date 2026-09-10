@@ -24,7 +24,7 @@ Gitskiff::Application.configure do
     port:    ENV.fetch('SMTP_PORT', 1025).to_i
   }
   config.action_mailer.default_url_options = {
-    host: ENV.fetch('APP_HOST', 'gitskiff.local')
+    host: ENV.fetch('APP_HOST', 'gitskiff.com')
   }
 
   config.log_level = :info

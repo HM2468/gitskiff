@@ -11,7 +11,7 @@ git repositories, which only hold pointer files.
 
 ```
 git client (git-lfs)
-  HTTP  http://gitskiff.local/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
+  HTTP  http://gitskiff.com/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
   SSH   git-lfs-authenticate -> ssh-gate -> Rails issues a 1h sharedtoken -> HTTP
         v
 nginx  location /info/lfs/ -> lfsd :3356
@@ -51,7 +51,7 @@ Run with `LFSD_CONFIG_PATH` pointing at an INI override (defaults embedded in
 ```ini
 [server]
 LISTEN_ADDRESS = 127.0.0.1:3356
-EXTERNAL_URL   = http://gitskiff.local
+EXTERNAL_URL   = http://gitskiff.com
 [database]
 NAME = gitskiff_lfs
 [auth]

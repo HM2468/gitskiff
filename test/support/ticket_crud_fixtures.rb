@@ -12,7 +12,7 @@ module TicketCrudFixtures
       id: TEST_USER_ID,
       name: 'Test Fixture User',
       username: 'test-fixture-user',
-      email: 'test-fixture-user@gitskiff.local',
+      email: 'test-fixture-user@gitskiff.com',
       password: 'Passw0rd!'
     )
   end
