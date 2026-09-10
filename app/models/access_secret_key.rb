@@ -19,8 +19,6 @@
 #
 
 class AccessSecretKey < ActiveRecord::Base
-  GITSKIFF_UMS_KEY = 'gitskiff-ums'
-  GITSKIFF_UMS_REMOTE = '_gitskiff_ums_remote'
   GITSKIFF_POLICY_KEY = 'gitskiff-policy'
 
   def self.find_by(app_key: nil)
