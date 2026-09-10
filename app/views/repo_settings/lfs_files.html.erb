@@ -53,20 +53,23 @@
                 <% paths.each do |_path, branches| %>
                   <% next if branches.empty? %>
                   <div class="flex flex-wrap items-center gap-1 py-0.5" data-controller="lfs-branch-badges">
-                    <% hidden = branches.count { |b| !@visible_branches.include?(b) } %>
+                    <% hidden_count = branches.count { |b| !@visible_branches.include?(b) } %>
                     <% branches.each do |branch| %>
                       <% visible = @visible_branches.include?(branch) %>
-                      <span class="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] <%= branch == @repo.default_branch ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500' %> <%= 'hidden' unless visible %>" <%= 'data-lfs-branch-badges-target="extra"' unless visible %>>
+                      <% color_classes = branch == @repo.default_branch ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500' %>
+                      <%= content_tag :span,
+                            class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px]', color_classes, ('!hidden' unless visible) ],
+                            data: ({ lfs_branch_badges_target: 'extra' } unless visible) do %>
                         <%= remix_icon(:branch, extra_class: 'text-[10px]') %>
                         <span class="max-w-40 truncate" title="<%= branch %>"><%= branch %></span>
-                      </span>
+                      <% end %>
                     <% end %>
-                    <% if hidden.positive? %>
+                    <% if hidden_count.positive? %>
                       <button type="button"
                               class="text-[11px] text-gray-400 hover:text-gray-600 underline underline-offset-2"
                               data-lfs-branch-badges-target="toggle"
                               data-action="lfs-branch-badges#toggle">
-                        <%= t('repos.settings.lfs_files.show_more_branches', count: hidden) %>
+                        <%= t('repos.settings.lfs_files.show_more_branches', count: hidden_count) %>
                       </button>
                     <% end %>
                   </div>
