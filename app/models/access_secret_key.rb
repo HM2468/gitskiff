@@ -27,7 +27,9 @@ class AccessSecretKey < ActiveRecord::Base
     return if app_key.blank?
     access_secret_key = AccessSecretKeySettings[app_key]
     return unless access_secret_key
-    Hashie::Mash.new(access_secret_key)
+    # Settingslogic values already support method access; no Hashie needed
+    # (the hashie gem is not bundled in this fork).
+    access_secret_key
   end
 
   def self.create!(app_key:, private_key:, public_key:)
@@ -40,6 +42,6 @@ class AccessSecretKey < ActiveRecord::Base
     yaml_content = YAML.dump(access_secret_keys)
     File.write(AccessSecretKeySettings.source, yaml_content, mode: 'w')
     AccessSecretKeySettings.reload!
-    Hashie::Mash.new(access_secret_keys[Rails.env][app_key])
+    AccessSecretKeySettings[app_key]
   end
 end

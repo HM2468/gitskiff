@@ -79,7 +79,7 @@ module GitApi
         rid: subject.id,
         writable:,
         writeable: writable,
-        rlimit: subject.space_limit_m,
+        rlimit: subject.space_quota,
         flimit: subject.single_file_limit
       }
 

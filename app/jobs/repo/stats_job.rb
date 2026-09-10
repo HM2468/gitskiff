@@ -19,7 +19,6 @@ class Repo::StatsJob < ApplicationJob
   def count_repo_size_sync(repo)
     size = repo.repository.size
     repo.update_column(:repo_size, size)
-    repo.space_limit_m
   end
 
   def lang_stats(repo_id)

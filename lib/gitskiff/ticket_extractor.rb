@@ -34,8 +34,11 @@ module Gitskiff
       return result unless message.present?
       return result unless ticket_states.present?
 
-      state_commands = ticket_states.map(&:command).reject(&:blank?)
-      state_titles = ticket_states.map(&:title)
+      # Legacy per-state custom commands were dropped with the dynamic
+      # ticket schema (ticket_states has no `command` column any more);
+      # state_custom_command_regex degrades to a never-matching branch.
+      state_commands = []
+      state_titles = ticket_states.map(&:display_title).reject(&:blank?)
 
       regex = Regexp.new("(#{state_custom_command_regex(state_commands)}|#{TICKET_COMMAND_REGEX})?"\
                          "[\s\S]*"\

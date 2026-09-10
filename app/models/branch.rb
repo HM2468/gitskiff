@@ -152,7 +152,7 @@ class Branch < ActiveRecord::Base
   def set_commit_info(commit = nil)
     commit = case commit
              when GitObject::Commit then Commit.new(commit)
-             when Commit, Hashie::Mash then commit
+             when Commit then commit
              else
                Commit.new(GitObject::Commit.find(repo.repository, commit_sha))
              end
