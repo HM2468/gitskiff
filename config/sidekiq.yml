@@ -1,8 +1,8 @@
 :queues:
 - [ default, 1 ]
 - [ common, 3 ]
+- [ post_receive, 10 ]
 
-# - [post_receive, 10]
 # - [git_hook, 10]
 # - [notification, 8]
 # - [webhook, 6]

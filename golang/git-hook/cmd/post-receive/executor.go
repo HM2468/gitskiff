@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 	git "github.com/libgit2/git2go/v33"
@@ -17,14 +18,36 @@ import (
 )
 
 const (
-	SidekiqPushEventQueueName  = "resque:gitlab:queue:post_receive"
-	SidekiqPushEventQueueClass = "PostReceive"
+	// Sidekiq 8 without a redis namespace reads "queue:<name>"; the queue
+	// name must be listed in Rails' config/sidekiq.yml.
+	SidekiqPushEventQueueName = "queue:post_receive"
+	// Rails consumes jobs through the ActiveJob adapter, so the message
+	// must be an ActiveJob-wrapped Sidekiq payload targeting this class.
+	SidekiqPushEventJobClass      = "Git::PostReceiveJob"
+	SidekiqActiveJobWrapper       = "Sidekiq::ActiveJob::Wrapper"
+	SidekiqPushEventQueueBareName = "post_receive"
 )
 
+// PushEventVars is an ActiveJob-compatible Sidekiq message, mirroring what
+// Rails produces when enqueuing Git::PostReceiveJob (see the JSON written
+// by Sidekiq::ActiveJob::Wrapper).
 type PushEventVars struct {
-	JobID string        `json:"jid"`
-	Class string        `json:"class"`
-	Args  []any `json:"args"`
+	JobID     string        `json:"jid"`
+	Class     string        `json:"class"`
+	Wrapped   string        `json:"wrapped"`
+	Queue     string        `json:"queue"`
+	Retry     int           `json:"retry"`
+	CreatedAt float64       `json:"created_at"`
+	Args      []ActiveJobArg `json:"args"`
+}
+
+// ActiveJobArg is the single ActiveJob envelope inside "args".
+type ActiveJobArg struct {
+	JobClass  string `json:"job_class"`
+	JobID     string `json:"job_id"`
+	QueueName string `json:"queue_name"`
+	Arguments []any  `json:"arguments"`
+	Locale    string `json:"locale"`
 }
 
 type Executor struct {
@@ -72,8 +95,9 @@ func (e *Executor) createPushEvent() error {
 
 		debug.Fprintf(os.Stderr, "[EXEC] create push event, %s: %s -> %s\n", refName, rev.Old, rev.New)
 
-		// pwn oldrev newrev refname user-id/key-id
-		args := []any{
+		// Positional arguments of Git::PostReceiveJob#perform:
+		// repo_path, oldrev, newrev, ref, identifier, ip, stat_type, batch_refs, options
+		arguments := []any{
 			e.hc.PathWithNamespace,
 			rev.Old,
 			rev.New,
@@ -93,9 +117,19 @@ func (e *Executor) createPushEvent() error {
 		}
 
 		pushEventMessage := &PushEventVars{
-			Class: SidekiqPushEventQueueClass,
-			JobID: uuid.NewString(),
-			Args:  args,
+			JobID:     strings.ReplaceAll(uuid.NewString(), "-", "")[:24],
+			Class:     SidekiqActiveJobWrapper,
+			Wrapped:   SidekiqPushEventJobClass,
+			Queue:     SidekiqPushEventQueueBareName,
+			Retry:     5,
+			CreatedAt: float64(nowUnixMilli()),
+			Args: []ActiveJobArg{{
+				JobClass:  SidekiqPushEventJobClass,
+				JobID:     uuid.NewString(),
+				QueueName: SidekiqPushEventQueueBareName,
+				Arguments: arguments,
+				Locale:    "en",
+			}},
 		}
 
 		var buf bytes.Buffer
@@ -115,6 +149,10 @@ func (e *Executor) createPushEvent() error {
 	pip.Exec(ctx)
 
 	return nil
+}
+
+func nowUnixMilli() int64 {
+	return time.Now().UnixMilli()
 }
 
 type silentRedisLogger struct {
