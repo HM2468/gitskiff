@@ -30,7 +30,14 @@ module GitObject
     end
 
     def to_gitaly
-      Gitaly::User.new(name: name.b, email: email.b)
+      # gl_id/gl_username feed gitaly's hooks payload (UserDetails); without
+      # them the hook manager rejects web operations with "user ID not set".
+      Gitaly::User.new(
+        gl_id: gl_id.to_s,
+        gl_username: username.to_s,
+        name: name.b,
+        email: email.b
+      )
     end
 
     def to_hash
