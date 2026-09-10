@@ -1,9 +1,14 @@
 package gitlab
 
 import (
+	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
 	"crypto/tls"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -14,8 +19,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
+	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/gitaly/storage/mode"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
@@ -61,12 +66,13 @@ func NewTestServer(tb testing.TB, options TestServerOptions) (url string, cleanu
 	tb.Helper()
 
 	mux := http.NewServeMux()
-	prefix := strings.TrimRight(options.RelativeURLRoot, "/") + "/api/v4/internal"
+	prefix := strings.TrimRight(options.RelativeURLRoot, "/") + "/api/internal"
 	mux.Handle(prefix+"/allowed", http.HandlerFunc(handleAllowed(tb, options)))
 	mux.Handle(prefix+"/pre_receive", http.HandlerFunc(handlePreReceive(tb, options)))
 	mux.Handle(prefix+"/post_receive", http.HandlerFunc(handlePostReceive(options)))
 	mux.Handle(prefix+"/check", http.HandlerFunc(handleCheck(tb, options)))
 	mux.Handle(prefix+"/lfs", http.HandlerFunc(handleLfs(tb, options)))
+	handler := withSignatureVerification(mux, options.SecretToken)
 
 	var tlsCfg *tls.Config
 	if options.ClientCertificate != nil {
@@ -84,14 +90,14 @@ func NewTestServer(tb testing.TB, options TestServerOptions) (url string, cleanu
 	}
 
 	if options.UnixSocket {
-		return startSocketHTTPServer(tb, mux, tlsCfg)
+		return startSocketHTTPServer(tb, handler, tlsCfg)
 	}
 
 	var server *httptest.Server
 	if tlsCfg == nil {
-		server = httptest.NewServer(mux)
+		server = httptest.NewServer(handler)
 	} else {
-		server = httptest.NewUnstartedServer(mux)
+		server = httptest.NewUnstartedServer(handler)
 		server.TLS = tlsCfg
 		server.StartTLS()
 	}
@@ -295,7 +301,7 @@ func handleAllowed(tb testing.TB, options TestServerOptions) func(w http.Respons
 			}
 		}
 
-		if verifyJWT(r.Header.Get("Gitlab-Shell-Api-Request"), options.SecretToken) {
+		if signatureVerified(r) {
 			_, err := w.Write([]byte(`{"status":true}`))
 			require.NoError(tb, err)
 			return
@@ -363,7 +369,7 @@ func handlePreReceive(tb testing.TB, options TestServerOptions) func(w http.Resp
 			}
 		}
 
-		if !verifyJWT(r.Header.Get("Gitlab-Shell-Api-Request"), options.SecretToken) {
+		if !signatureVerified(r) {
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
@@ -412,8 +418,8 @@ func handlePostReceive(options TestServerOptions) func(w http.ResponseWriter, r 
 			}
 		}
 
-		if !verifyJWT(r.Header.Get("Gitlab-Shell-Api-Request"), options.SecretToken) {
-			http.Error(w, "jwt header is invalid", http.StatusUnauthorized)
+		if !signatureVerified(r) {
+			http.Error(w, "signature is invalid", http.StatusUnauthorized)
 			return
 		}
 
@@ -534,16 +540,49 @@ func handleLfs(tb testing.TB, options TestServerOptions) func(w http.ResponseWri
 	}
 }
 
-func verifyJWT(header, secretToken string) bool {
-	claims := &jwt.RegisteredClaims{}
-	token, err := jwt.ParseWithClaims(header, claims, func(token *jwt.Token) (interface{}, error) {
-		return []byte(secretToken), nil
-	})
+// verifiedHeader carries the HMAC verification result computed by the
+// signature middleware, so handlers that already consumed the request
+// body can still check authentication.
+const verifiedHeader = "X-Test-Signature-Verified"
 
-	return err == nil && token.Valid && claims.Issuer == "gitlab-shell"
+// withSignatureVerification wraps mux and verifies the X-Internal-*
+// HMAC signature headers against secretToken, mirroring what the Rails
+// Api::InternalBaseController does in production. The result is stored
+// in a request header for handlers to inspect via signatureVerified.
+func withSignatureVerification(mux http.Handler, secretToken string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, "failed reading body", http.StatusBadRequest)
+			return
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+
+		bodyDigest := sha256.Sum256(body)
+		signingString := r.Method + "\n" + r.URL.Path + "\n" +
+			r.Header.Get(internalauth.HeaderTimestamp) + "\n" +
+			r.Header.Get(internalauth.HeaderNonce) + "\n" +
+			hex.EncodeToString(bodyDigest[:])
+
+		mac := hmac.New(sha256.New, []byte(secretToken))
+		mac.Write([]byte(signingString))
+		expected := hex.EncodeToString(mac.Sum(nil))
+
+		if hmac.Equal([]byte(r.Header.Get(internalauth.HeaderSignature)), []byte(expected)) {
+			r.Header.Set(verifiedHeader, "true")
+		} else {
+			r.Header.Set(verifiedHeader, "false")
+		}
+
+		mux.ServeHTTP(w, r)
+	})
 }
 
-func startSocketHTTPServer(tb testing.TB, mux *http.ServeMux, tlsCfg *tls.Config) (string, func()) {
+func signatureVerified(r *http.Request) bool {
+	return r.Header.Get(verifiedHeader) == "true"
+}
+
+func startSocketHTTPServer(tb testing.TB, mux http.Handler, tlsCfg *tls.Config) (string, func()) {
 	tempDir := testhelper.TempDir(tb)
 
 	filename := filepath.Join(tempDir, "http-test-server")

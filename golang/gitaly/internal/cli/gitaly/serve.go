@@ -171,7 +171,7 @@ func run(appCtx *cli.Context, cfg config.Cfg, logger log.Logger) error {
 	}
 	logger.WithField("duration_ms", time.Since(began).Milliseconds()).Info("finished initializing bootstrap")
 
-	skipHooks, _ := env.GetBool("GITALY_TESTING_NO_GIT_HOOKS", true)
+	skipHooks, _ := env.GetBool("GITALY_TESTING_NO_GIT_HOOKS", false)
 	var commandFactoryOpts []gitcmd.ExecCommandFactoryOption
 	if skipHooks {
 		commandFactoryOpts = append(commandFactoryOpts, gitcmd.WithSkipHooks())

@@ -669,7 +669,7 @@ func TestPostReceivePackToHooks(t *testing.T) {
 
 	response := doPush(t, stream, firstRequest, push.body)
 
-	expectedResponse := "0049\x01000eunpack ok\n0019ok refs/heads/master\n0019ok refs/heads/branch\n00000000"
+	expectedResponse := "0005\x010049\x01000eunpack ok\n0019ok refs/heads/master\n0019ok refs/heads/branch\n00000000"
 	require.Equal(t, expectedResponse, string(response), "Expected response to be %q, got %q", expectedResponse, response)
 	require.Equal(t, io.EOF, drainPostReceivePackResponse(stream))
 }
@@ -776,8 +776,7 @@ func TestPostReceiveWithReferenceTransactionHook(t *testing.T) {
 		expectedResponse := "0049\x01000eunpack ok\n0019ok refs/heads/master\n0019ok refs/heads/branch\n00000000"
 		require.Equal(t, expectedResponse, string(response), "Expected response to be %q, got %q", expectedResponse, response)
 
-		// require.Equal(t, 4, refTransactionServer.called)
-		require.Equal(t, 0, refTransactionServer.called)
+		require.Equal(t, 4, refTransactionServer.called)
 	})
 
 	t.Run("delete", func(t *testing.T) {
@@ -806,7 +805,6 @@ func TestPostReceiveWithReferenceTransactionHook(t *testing.T) {
 		expectedResponse := "0033\x01000eunpack ok\n001cok refs/heads/delete-me\n00000000"
 		require.Equal(t, expectedResponse, string(response), "Expected response to be %q, got %q", expectedResponse, response)
 
-		// require.Equal(t, 2, refTransactionServer.called)
-		require.Equal(t, 0, refTransactionServer.called)
+		require.Equal(t, 2, refTransactionServer.called)
 	})
 }

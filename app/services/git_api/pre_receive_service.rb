@@ -68,8 +68,8 @@ module GitApi
       return {} unless subject.is_a?(Repo)
       quota_level = subject.namespace.try(:level) || 1
       {
-        repo_limitsize: subject.space_limit_m,
-        rlimit: subject.space_limit_m,
+        repo_limitsize: subject.space_quota,
+        rlimit: subject.space_quota,
         file_limitsize: subject.single_file_limit,
         flimit: subject.single_file_limit,
         isent: subject.team_scoped?,

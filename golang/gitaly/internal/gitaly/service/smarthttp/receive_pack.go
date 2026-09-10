@@ -64,7 +64,7 @@ func (s *server) PostReceivePack(stream gitalypb.SmartHTTPService_PostReceivePac
 		},
 		gitcmd.WithStdin(stdin),
 		gitcmd.WithStdout(stdout),
-		// git.WithReceivePackHooks(req, "http"),
+		gitcmd.WithReceivePackHooks(req, "http"),
 		gitcmd.WithGitProtocol(req),
 		gitcmd.WithConfig(config...),
 		gitcmd.WithEnv(exEnv...),

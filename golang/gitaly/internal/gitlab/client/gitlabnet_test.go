@@ -1,31 +1,60 @@
 package client
 
 import (
-	"fmt"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/labkit/correlation"
+	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/testhelper"
 )
 
 const secret = "it's a secret"
 
-func TestJWTAuthenticationHeader(t *testing.T) {
+func computeTestSignature(secret, method, path, timestamp, nonce string, body []byte) string {
+	bodyDigest := sha256.Sum256(body)
+	signingString := method + "\n" + path + "\n" + timestamp + "\n" + nonce + "\n" + hex.EncodeToString(bodyDigest[:])
+
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(signingString))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+func TestHMACAuthenticationHeaders(t *testing.T) {
+	type sigHeaders struct {
+		Timestamp string `json:"timestamp"`
+		Nonce     string `json:"nonce"`
+		Signature string `json:"signature"`
+		Path      string `json:"path"`
+		Body      string `json:"body"`
+	}
+
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, err := fmt.Fprint(w, r.Header.Get(apiSecretHeaderName))
+		body, err := io.ReadAll(r.Body)
 		require.NoError(t, err)
+		require.NoError(t, json.NewEncoder(w).Encode(sigHeaders{
+			Timestamp: r.Header.Get(internalauth.HeaderTimestamp),
+			Nonce:     r.Header.Get(internalauth.HeaderNonce),
+			Signature: r.Header.Get(internalauth.HeaderSignature),
+			Path:      r.URL.Path,
+			Body:      string(body),
+		}))
 	}))
 	defer server.Close()
 
 	tests := []struct {
 		secret string
 		method string
+		data   interface{}
 	}{
 		{
 			secret: secret,
@@ -34,6 +63,7 @@ func TestJWTAuthenticationHeader(t *testing.T) {
 		{
 			secret: secret,
 			method: http.MethodPost,
+			data:   map[string]string{"key": "value"},
 		},
 		{
 			secret: "\n\t " + secret + "\t \n",
@@ -42,6 +72,7 @@ func TestJWTAuthenticationHeader(t *testing.T) {
 		{
 			secret: "\n \t" + secret + "\n\t ",
 			method: http.MethodPost,
+			data:   map[string]string{"key": "value"},
 		},
 	}
 
@@ -60,23 +91,26 @@ func TestJWTAuthenticationHeader(t *testing.T) {
 			require.NoError(t, err)
 
 			ctx := testhelper.Context(t)
-			response, err := gitlabnet.DoRequest(ctx, tc.method, "/jwt_auth", nil)
+			response, err := gitlabnet.DoRequest(ctx, tc.method, "/hmac_auth", tc.data)
 			require.NoError(t, err)
 			require.NotNil(t, response)
 			defer response.Body.Close()
 
-			responseBody, err := io.ReadAll(response.Body)
-			require.NoError(t, err)
+			var got sigHeaders
+			require.NoError(t, json.NewDecoder(response.Body).Decode(&got))
 
-			claims := &jwt.RegisteredClaims{}
-			token, err := jwt.ParseWithClaims(string(responseBody), claims, func(token *jwt.Token) (interface{}, error) {
-				return []byte(secret), nil
-			})
+			require.NotEmpty(t, got.Timestamp)
+			require.NotEmpty(t, got.Nonce)
+			require.NotEmpty(t, got.Signature)
+
+			ts, err := strconv.ParseInt(got.Timestamp, 10, 64)
 			require.NoError(t, err)
-			require.True(t, token.Valid)
-			require.Equal(t, "gitlab-shell", claims.Issuer)
-			require.WithinDuration(t, time.Now().Truncate(time.Second), claims.IssuedAt.Time, time.Second)
-			require.WithinDuration(t, time.Now().Truncate(time.Second).Add(time.Minute), claims.ExpiresAt.Time, time.Second)
+			require.WithinDuration(t, time.Now(), time.Unix(ts, 0), time.Minute)
+
+			// The signature must verify against the trimmed secret and the
+			// exact transmitted body, matching the Rails-side verification.
+			expected := computeTestSignature(secret, tc.method, got.Path, got.Timestamp, got.Nonce, []byte(got.Body))
+			require.Equal(t, expected, got.Signature)
 
 			logEntry := hook.LastEntry()
 			require.Equal(t, "Finished HTTP request", logEntry.Message)

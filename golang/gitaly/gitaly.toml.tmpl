@@ -12,6 +12,13 @@ catfile_cache_size = 4
 name = "${GITALY_STORAGE_NAME}"
 path = "${GITALY_STORAGE_PATH}"
 
+[gitlab]
+url = "${GITSKIFF_RAILS_URL}"
+secret = "${GITSKIFF_INTERNAL_TOKEN}"
+
+[hooks]
+custom_hooks_dir = "${GITSKIFF_HOOK_DIR}"
+
 [logging]
 dir = "${GITALY_LOG_DIR}"
 format = "json"

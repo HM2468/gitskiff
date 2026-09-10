@@ -69,6 +69,10 @@ wait_for_tcp "$REDIS_HOST" "$REDIS_PORT" "redis"
 if [ "$START_GITALY" = "true" ]; then
   if [ -x /run/golang/gitaly-bin/gitaly ] && [ -f /run/golang/gitaly.toml.tmpl ]; then
     echo "[entrypoint] generating gitaly.toml from template..."
+    # Rails runs in the same container, so the internal API is on localhost.
+    export GITSKIFF_RAILS_URL="${GITSKIFF_RAILS_URL:-http://localhost:3000}"
+    # pushguard install prefix with the <hook>.d/ symlink layout (make install hookd)
+    export GITSKIFF_HOOK_DIR="${GITSKIFF_HOOK_DIR:-/run/golang/git-hook}"
     envsubst < /run/golang/gitaly.toml.tmpl > /run/golang/gitaly.toml
     echo "[entrypoint] starting gitaly..."
     /run/golang/gitaly-bin/gitaly /run/golang/gitaly.toml \

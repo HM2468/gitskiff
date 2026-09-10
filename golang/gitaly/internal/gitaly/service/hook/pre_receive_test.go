@@ -238,8 +238,10 @@ func TestPreReceive_APIErrors(t *testing.T) {
 			gitlab.WriteShellSecretFile(t, tmpDir, "token")
 
 			mux := http.NewServeMux()
-			mux.Handle("/api/v4/internal/allowed", tc.allowedHandler)
-			mux.Handle("/api/v4/internal/pre_receive", tc.preReceiveHandler)
+			mux.Handle("/api/internal/allowed", tc.allowedHandler)
+			if tc.preReceiveHandler != nil {
+				mux.Handle("/api/internal/pre_receive", tc.preReceiveHandler)
+			}
 			srv := httptest.NewServer(mux)
 			defer srv.Close()
 
@@ -300,8 +302,8 @@ func TestPreReceiveHook_CustomHookErrors(t *testing.T) {
 	cfg := testcfg.Build(t)
 
 	mux := http.NewServeMux()
-	mux.Handle("/api/v4/internal/allowed", allowedHandler(t, true))
-	mux.Handle("/api/v4/internal/pre_receive", preReceiveHandler(t, true))
+	mux.Handle("/api/internal/allowed", allowedHandler(t, true))
+	mux.Handle("/api/internal/pre_receive", preReceiveHandler(t, true))
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
@@ -431,8 +433,10 @@ func TestPreReceiveHook_Primary(t *testing.T) {
 			cfg := testcfg.Build(t)
 
 			mux := http.NewServeMux()
-			mux.Handle("/api/v4/internal/allowed", tc.allowedHandler)
-			mux.Handle("/api/v4/internal/pre_receive", tc.preReceiveHandler)
+			mux.Handle("/api/internal/allowed", tc.allowedHandler)
+			if tc.preReceiveHandler != nil {
+				mux.Handle("/api/internal/pre_receive", tc.preReceiveHandler)
+			}
 			srv := httptest.NewServer(mux)
 			defer srv.Close()
 

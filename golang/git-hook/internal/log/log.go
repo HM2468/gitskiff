@@ -42,10 +42,16 @@ func NewMessage() *Message {
 
 // AppDir returns the installation directory of the hooks: the directory
 // of the running executable, or its parent when it sits in a "bin" dir.
+// Symlinks are resolved first so the <hook>.d/<hook> symlink layout used
+// by gitaly's custom_hooks_dir still locates config/ and logs/ next to
+// the real binaries (os.Executable does not resolve symlinks on darwin).
 func AppDir() string {
 	exe, err := os.Executable()
 	if err != nil {
 		return "."
+	}
+	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = resolved
 	}
 	exedir := filepath.Dir(exe)
 	if filepath.Base(exedir) == "bin" {

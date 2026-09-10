@@ -97,6 +97,7 @@ require (
 	github.com/onsi/gomega v1.18.1 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/prometheus/prometheus v0.51.2 // indirect
+	gitskiff.dev/common v0.0.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.51.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.51.0 // indirect
 	go.opentelemetry.io/otel v1.26.0 // indirect
@@ -190,4 +191,10 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-go 1.26
+go 1.26.2
+
+replace gitskiff.dev/internalauth => ../auth
+
+replace gitskiff.dev/common => ../common
+
+require gitskiff.dev/internalauth v0.0.0

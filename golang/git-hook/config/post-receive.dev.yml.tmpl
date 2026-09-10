@@ -1,0 +1,14 @@
+# Development config for post-receive, rendered via envsubst (same pattern
+# as pre-receive.dev.yml.tmpl / update.dev.yml.tmpl). Variables come from .env.
+app:
+  branch_limit: 50
+
+log:
+  access: "${APPDIR}/logs/hook-access.log"
+  error: "${APPDIR}/logs/hook-error.log"
+
+sidekiq_redis:
+  mode: "normal"
+  address: "127.0.0.1:6379"
+  db: 0
+  password: ""

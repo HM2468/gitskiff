@@ -124,6 +124,17 @@ ifneq (${PREFIX},${SOURCE_DIR})
 	cp ${SOURCE_DIR}/config/pre-receive.yml.example  ${DESTDIR}${PREFIX}/config
 	cp ${SOURCE_DIR}/config/update.yml.example       ${DESTDIR}${PREFIX}/config
 endif
+	${Q}$(MAKE) hookd PREFIX=${PREFIX} DESTDIR=${DESTDIR}
+
+## Create the <hook>.d/<hook> symlink layout consumed by gitaly's
+## [hooks] custom_hooks_dir (hook/custom.go looks up <dir>/<hook>.d/*).
+.PHONY: hookd
+hookd:
+	@echo "==> Creating custom_hooks_dir layout in ${DESTDIR}${PREFIX}"
+	${Q}for hook in ${HOOK_EXECUTABLES}; do \
+		mkdir -p "${DESTDIR}${PREFIX}/$$hook.d"; \
+		ln -sf "../bin/$$hook" "${DESTDIR}${PREFIX}/$$hook.d/$$hook"; \
+	done
 
 .PHONY: build
 build: ${HOOK_EXECUTABLES}

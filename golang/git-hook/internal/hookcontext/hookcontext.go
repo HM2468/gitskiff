@@ -97,6 +97,10 @@ func (hc *HookContext) DeleteTags() []string {
 func (hc *HookContext) formatFromEnv() error {
 	ENV_GL_ID := "GL_ID"
 	ENV_GL_PWN := "GL_PWN"
+	// gitaly's custom-hooks executor injects the project path as
+	// GL_PROJECT_PATH (hook/custom.go customHooksEnv); receive-pack pushes
+	// keep using GL_PWN.
+	ENV_GL_PROJECT_PATH := "GL_PROJECT_PATH"
 	ENV_ENABLE_PUSH_CHECKS := "ENABLE_PUSH_CHECKS"
 	ENV_APP_SESSION := "APP_SESSION"
 	ENV_QUARANTINE_PATH := "GIT_QUARANTINE_PATH"
@@ -137,6 +141,9 @@ func (hc *HookContext) formatFromEnv() error {
 	}
 
 	hc.PathWithNamespace = os.Getenv(ENV_GL_PWN)
+	if len(hc.PathWithNamespace) == 0 {
+		hc.PathWithNamespace = os.Getenv(ENV_GL_PROJECT_PATH)
+	}
 	if len(hc.PathWithNamespace) == 0 {
 		return errors.New("environment variable GL_PWN is not set")
 	}

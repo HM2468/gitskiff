@@ -102,6 +102,17 @@ var (
 		// libcurl settings: https://curl.haxx.se/libcurl/c/CURLOPT_NOPROXY.html
 		"no_proxy",
 		"NO_PROXY",
+
+		// Gitskiff push context, injected into git-receive-pack by the ssh/
+		// smarthttp services and consumed by the pushguard custom hooks.
+		// AllowedEnvironment (used by customHooksEnv) filters against this
+		// list, so hooks lose these variables if they are not exported here.
+		"GL_PWN",
+		"APP_SESSION",
+		"APP_STORAGE_NAME",
+		"APP_EMAILS",
+		"ENABLE_PUSH_CHECKS",
+		"GIT_QUARANTINE_PATH",
 	}
 
 	// envInjector is responsible for injecting environment variables required for tracing into

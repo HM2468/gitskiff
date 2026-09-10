@@ -212,6 +212,14 @@ func (m *GitLabHookManager) customHooksEnv(ctx context.Context, payload gitcmd.H
 	// case we're running with bundled Git such that Git can locate its binaries.
 	customEnvs = append(customEnvs, gitExecEnv.EnvironmentVariables...)
 
+	// Web operations (merge / revert / online edit) don't pass through
+	// receive-pack, so the gate never sets ENABLE_PUSH_CHECKS. Default it to
+	// true here so pushguard's update hook doesn't silently skip all checks;
+	// pushes keep the gate-provided value which passed the allowlist above.
+	if env.ExtractValue(envs, "ENABLE_PUSH_CHECKS") == "" {
+		customEnvs = append(customEnvs, "ENABLE_PUSH_CHECKS=true")
+	}
+
 	return append(customEnvs,
 		"GIT_DIR="+repoPath,
 		"GL_REPOSITORY="+payload.Repo.GetGlRepository(),

@@ -10,18 +10,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/sirupsen/logrus"
 	"gitlab.com/gitlab-org/labkit/correlation"
+	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/gitaly/v15/internal/log"
 )
 
 const (
-	internalAPIPath     = "/api/v4/internal"
-	apiSecretHeaderName = "Gitlab-Shell-Api-Request"
-	defaultUserAgent    = "GitLab-Shell"
-	jwtTTL              = time.Minute
-	jwtIssuer           = "gitlab-shell"
+	internalAPIPath  = "/api/internal"
+	defaultUserAgent = "GitLab-Shell"
 )
 
 //nolint:revive // This is unintentionally missing documentation.
@@ -91,23 +88,25 @@ func normalizePath(path string) string {
 	return path
 }
 
-func newRequest(ctx context.Context, method, host, path string, data interface{}) (*http.Request, error) {
+func newRequest(ctx context.Context, method, host, path string, data interface{}) (*http.Request, []byte, error) {
+	var body []byte
 	var jsonReader io.Reader
 	if data != nil {
 		jsonData, err := json.Marshal(data)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 
+		body = jsonData
 		jsonReader = bytes.NewReader(jsonData)
 	}
 
 	request, err := http.NewRequestWithContext(ctx, method, host+path, jsonReader)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return request, nil
+	return request, body, nil
 }
 
 func parseError(resp *http.Response) error {
@@ -136,7 +135,7 @@ func (c *GitlabNetClient) Post(ctx context.Context, path string, data interface{
 
 //nolint:revive // This is unintentionally missing documentation.
 func (c *GitlabNetClient) DoRequest(ctx context.Context, method, path string, data interface{}) (*http.Response, error) {
-	request, err := newRequest(ctx, method, c.httpClient.Host, path, data)
+	request, body, err := newRequest(ctx, method, c.httpClient.Host, path, data)
 	if err != nil {
 		return nil, err
 	}
@@ -146,17 +145,9 @@ func (c *GitlabNetClient) DoRequest(ctx context.Context, method, path string, da
 		request.SetBasicAuth(user, password)
 	}
 
-	claims := jwt.RegisteredClaims{
-		Issuer:    jwtIssuer,
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
-	}
-	secretBytes := []byte(strings.TrimSpace(c.secret))
-	tokenString, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(secretBytes)
-	if err != nil {
-		return nil, err
-	}
-	request.Header.Set(apiSecretHeaderName, tokenString)
+	// HMAC request signing shared with the other gitskiff golang services;
+	// verified by Api::InternalBaseController#require_internal_signature!.
+	internalauth.SignRequest(request, strings.TrimSpace(c.secret), body)
 
 	originalRemoteIP, ok := ctx.Value(OriginalRemoteIPContextKey{}).(string)
 	if ok {

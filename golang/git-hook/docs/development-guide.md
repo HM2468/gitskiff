@@ -37,11 +37,29 @@ make debug
 ```
 
 # 启用钩子
-将~/.gitconfig中的`core.hooksPath`配置到项目目录下的bin即可
-```shell
-git config --global core.hookspath #{PATH_TO_GIT_HOOK}/bin
 
-cat ~/.gitconfig
-> [core]
-> 	hooksPath = #{PATH_TO_GIT_HOOK}/bin
+钩子通过 gitaly 的 custom hooks 机制接入(不再使用全局 gitconfig 的 `core.hooksPath`)。
+
+1. 安装并生成 `<hook>.d/` 目录布局:
+
+```shell
+make install PREFIX=/opt/gitskiff/git-hook
+# 布局:
+# /opt/gitskiff/git-hook/
+#   pre-receive.d/pre-receive   -> ../bin/pre-receive
+#   update.d/update             -> ../bin/update
+#   post-receive.d/post-receive -> ../bin/post-receive
+#   bin/  config/  logs/
 ```
+
+2. 在 gitaly.toml 中指向该目录:
+
+```toml
+[hooks]
+custom_hooks_dir = "/opt/gitskiff/git-hook"
+```
+
+gitaly 的 hook manager 会在 pre-receive / update / post-receive 阶段执行
+`<custom_hooks_dir>/<hook>.d/` 下的可执行文件,推送(SSH/HTTP)与 web 操作
+(merge / 在线编辑)两条链路都会经过。历史的
+`git config --global core.hookspath` 方式已废弃,升级时需手动移除该全局配置。

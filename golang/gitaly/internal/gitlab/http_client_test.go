@@ -665,9 +665,9 @@ func TestNewHTTPClient_gitlabSecretConfig(t *testing.T) {
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
 
-			server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-				require.True(t, verifyJWT(request.Header.Get("Gitlab-Shell-Api-Request"), tc.expectedToken))
-			}))
+			server := httptest.NewServer(withSignatureVerification(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+				require.True(t, signatureVerified(request))
+			}), tc.expectedToken))
 			defer server.Close()
 
 			httpClient, err := NewHTTPClient(

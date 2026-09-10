@@ -67,6 +67,15 @@ func run(config *ConfigVars, logger *log.Logger) hookbase.ExitCode {
 		msg.Pwn = c.PathWithNamespace
 		msg.Session = c.AppSession
 
+		// Web operations (GL_PROTOCOL=web, no APP_SESSION) reach this hook
+		// via gitaly's custom-hooks executor. Rails handles their post-write
+		// side effects itself, and without APP_SESSION the PostReceiveJob
+		// dedup lock can't work — skip event delivery entirely.
+		if c.AppSession == "" && os.Getenv("GL_PROTOCOL") == "web" {
+			debug.Fprintln(os.Stderr, "[EXEC] skip event delivery for web operation")
+			return nil
+		}
+
 		debug.Fprintln(os.Stderr, "[EXEC] executor build and start")
 		if err := NewExecutor(c, config).Exec(); err != nil {
 			msg.ErrorMsg = fmt.Sprintf("Executor exec err: %s", err.Error())

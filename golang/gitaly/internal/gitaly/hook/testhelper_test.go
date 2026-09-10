@@ -34,6 +34,9 @@ func getExpectedEnv(tb testing.TB, ctx context.Context, locator storage.Locator,
 		"GL_REPOSITORY":       repo.GetGlRepository(),
 		"GL_USERNAME":         "user",
 		"PWD":                 repoPath,
+		// customHooksEnv defaults ENABLE_PUSH_CHECKS to true when the caller
+		// didn't provide it (web operations don't pass through the gate).
+		"ENABLE_PUSH_CHECKS": "true",
 	}
 
 	execEnv := gitCmdFactory.GetExecutionEnvironment(ctx)
