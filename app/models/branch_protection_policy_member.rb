@@ -30,19 +30,19 @@
 
 class BranchProtectionPolicyMember < ActiveRecord::Base
   belongs_to :repo
-  belongs_to :policy, class_name: "BranchProtectionPolicy", foreign_key: :policy_id
+  belongs_to :policy, class_name: 'BranchProtectionPolicy', foreign_key: :policy_id
   belongs_to :user
 
   enum :permission_type, {
-    pusher:     "pusher",
-    merger:     "merger",
-    reviewer:   "reviewer",
-    maintainer: "maintainer",
-    bypasser:   "bypasser"
+    pusher:     'pusher',
+    merger:     'merger',
+    reviewer:   'reviewer',
+    maintainer: 'maintainer',
+    bypasser:   'bypasser'
   }
 
   validates :approval_weight, numericality: { greater_than_or_equal_to: 1 }
-  validates :user_id, uniqueness: { scope: [:policy_id, :permission_type] }
+  validates :user_id, uniqueness: { scope: [ :policy_id, :permission_type ] }
   validate  :policy_repo_must_match
   validate  :user_must_be_repo_member
 
@@ -59,11 +59,11 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
     return if repo.team_scoped? && repo.team&.member(user)&.active?
     return if !repo.team_scoped? && repo.owner == user
 
-    errors.add(:user, "must be an active member of the repository owner")
+    errors.add(:user, 'must be an active member of the repository owner')
   end
 
   def policy_repo_must_match
     return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
-    errors.add(:repo_id, "must match policy repo")
+    errors.add(:repo_id, 'must match policy repo')
   end
 end

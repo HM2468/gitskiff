@@ -28,13 +28,13 @@
 
 class BranchProtectionTarget < ActiveRecord::Base
   belongs_to :repo
-  belongs_to :policy, class_name: "BranchProtectionPolicy", foreign_key: :policy_id
+  belongs_to :policy, class_name: 'BranchProtectionPolicy', foreign_key: :policy_id
 
   enum :target_type, {
-    exact:   "exact",
-    prefix:  "prefix",
-    glob:    "glob",
-    default: "default"
+    exact:   'exact',
+    prefix:  'prefix',
+    glob:    'glob',
+    default: 'default'
   }
 
   validates :pattern, presence: true, length: { maximum: 255 }
@@ -49,21 +49,21 @@ class BranchProtectionTarget < ActiveRecord::Base
   def matches?(branch_name)
     return false if branch_name.blank?
     case target_type
-    when "exact"   then normalized_pattern == branch_name
-    when "prefix"  then branch_name.start_with?(normalized_pattern)
-    when "glob"    then File.fnmatch(pattern, branch_name)
-    when "default" then true
+    when 'exact'   then normalized_pattern == branch_name
+    when 'prefix'  then branch_name.start_with?(normalized_pattern)
+    when 'glob'    then File.fnmatch(pattern, branch_name)
+    when 'default' then true
     else false
     end
   end
 
   def sort_key
     case target_type
-    when "exact"   then [0, 0, id.to_i]
-    when "prefix"  then [1, -normalized_pattern.length, id.to_i]
-    when "glob"    then [2, -glob_specificity, id.to_i]
-    when "default" then [3, 0, id.to_i]
-    else [4, 0, id.to_i]
+    when 'exact'   then [ 0, 0, id.to_i ]
+    when 'prefix'  then [ 1, -normalized_pattern.length, id.to_i ]
+    when 'glob'    then [ 2, -glob_specificity, id.to_i ]
+    when 'default' then [ 3, 0, id.to_i ]
+    else [ 4, 0, id.to_i ]
     end
   end
 
@@ -82,10 +82,10 @@ class BranchProtectionTarget < ActiveRecord::Base
 
   def set_normalized_pattern
     self.normalized_pattern = case target_type
-                              when "exact"   then pattern.to_s.strip
-                              when "prefix"  then pattern.to_s.strip
-                              when "glob"    then pattern.to_s.strip
-                              when "default" then "*"
+                              when 'exact'   then pattern.to_s.strip
+                              when 'prefix'  then pattern.to_s.strip
+                              when 'glob'    then pattern.to_s.strip
+                              when 'default' then '*'
                               else pattern.to_s.strip
                               end
   end
@@ -94,19 +94,19 @@ class BranchProtectionTarget < ActiveRecord::Base
     return if pattern.blank?
 
     case target_type
-    when "exact"
-      errors.add(:pattern, "cannot contain wildcards for exact type") if pattern.include?("*") || pattern.include?("?")
-    when "prefix"
-      errors.add(:pattern, "cannot be empty") if pattern.blank?
+    when 'exact'
+      errors.add(:pattern, 'cannot contain wildcards for exact type') if pattern.include?('*') || pattern.include?('?')
+    when 'prefix'
+      errors.add(:pattern, 'cannot be empty') if pattern.blank?
     end
   end
 
   def glob_specificity
-    normalized_pattern.to_s.delete("*?[]{}").length
+    normalized_pattern.to_s.delete('*?[]{}').length
   end
 
   def policy_repo_must_match
     return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
-    errors.add(:repo_id, "must match policy repo")
+    errors.add(:repo_id, 'must match policy repo')
   end
 end

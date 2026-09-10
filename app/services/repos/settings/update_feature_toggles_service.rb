@@ -15,7 +15,7 @@ module Repos
         forbid_force_push:      AC::REPO_TOGGLE_FORBID_PUSH,
         readonly_enabled:       AC::REPO_TOGGLE_READONLY_FILES,
         web_edit_enabled:       AC::REPO_TOGGLE_WEB_EDIT,
-        pr_close_issue_enabled: AC::REPO_TOGGLE_PR_CLOSE_ISSUE,
+        pr_close_issue_enabled: AC::REPO_TOGGLE_PR_CLOSE_ISSUE
       }.freeze
 
       def call

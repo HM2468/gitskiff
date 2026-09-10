@@ -146,10 +146,10 @@ module RepoBranches
   end
 
   def allow_push?(user, branch_name = nil)
-    protection_state = branch_name.present? ? effective_branch_protection_state(branch_name) : "none"
+    protection_state = branch_name.present? ? effective_branch_protection_state(branch_name) : 'none'
 
-    return false if protection_state == "readonly"
-    if protection_state == "protected"
+    return false if protection_state == 'readonly'
+    if protection_state == 'protected'
       policy = BranchProtectionPolicy.resolve_for(self, branch_name)
       return false unless policy&.user_can_push?(user)
     end
@@ -168,5 +168,4 @@ module RepoBranches
     entries = { 'receive.denyNonFastForwards' => forbid_force_push }
     repository.set_config(entries)
   end
-
 end

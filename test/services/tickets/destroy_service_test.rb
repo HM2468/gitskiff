@@ -8,7 +8,7 @@ class Tickets::DestroyServiceTest < ActiveSupport::TestCase
 
   def user = @user ||= fixture_user
   def team = @team ||= fixture_team
-  def ticket = @ticket ||= create_ticket!(team: team, user: user, title: 'test destroy')
+  def ticket = @ticket ||= create_ticket!(team:, user:, title: 'test destroy')
 
   setup do
     ensure_owner_membership!(team, user)

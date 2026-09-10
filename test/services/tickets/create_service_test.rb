@@ -168,7 +168,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
   end
 
   test 'inherits the parent schedule when the child does not provide one' do
-    parent = create_ticket!(team: team, user: user, title: 'test parent')
+    parent = create_ticket!(team:, user:, title: 'test parent')
     plan_start = field_set.ticket_fields.find_by!(field_key: 'cf_plan_started_at')
 
     resp = call(ticket: { title: 'test child', field_set_id: field_set.id, parent_id: parent.id })
@@ -185,7 +185,7 @@ class Tickets::CreateServiceTest < ActiveSupport::TestCase
   end
 
   test 'keeps an explicitly provided schedule over the parent one' do
-    parent = create_ticket!(team: team, user: user, title: 'test parent 2')
+    parent = create_ticket!(team:, user:, title: 'test parent 2')
 
     resp = call(
       ticket: { title: 'test child own schedule', field_set_id: field_set.id, parent_id: parent.id },

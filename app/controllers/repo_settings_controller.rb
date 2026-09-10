@@ -151,7 +151,7 @@ class RepoSettingsController < RepoResourceController
     enabled = ActiveModel::Type::Boolean.new.cast(params[:deploy_key][:enabled])
 
     dk = DeployKey.find_by(key: key_val) ||
-         DeployKey.new(title: title, key: key_val, user_id: current_user.id)
+         DeployKey.new(title:, key: key_val, user_id: current_user.id)
 
     unless dk.persisted?
       unless dk.valid?
@@ -166,7 +166,7 @@ class RepoSettingsController < RepoResourceController
                     status: :unprocessable_entity
     end
 
-    ref = @repo.repo_key_refs.create!(deploy_key_id: dk.id, enabled: enabled)
+    ref = @repo.repo_key_refs.create!(deploy_key_id: dk.id, enabled:)
     render json: {
       ok: true,
       item: deploy_key_json(ref)
@@ -221,9 +221,9 @@ class RepoSettingsController < RepoResourceController
     per_page = 25
 
     service = Repos::LfsObjectsService.new(@repo)
-    @lfs_data = service.list(page: @page, per_page: per_page)
+    @lfs_data = service.list(page: @page, per_page:)
     paths_by_oid = service.paths_by_oid
-    @paths_by_oid = @lfs_data['objects'].to_h { |o| [o['oid'], paths_by_oid[o['oid']] || {}] }
+    @paths_by_oid = @lfs_data['objects'].to_h { |o| [ o['oid'], paths_by_oid[o['oid']] || {} ] }
     # Branch badges default to the default branch plus the two most
     # recently updated branches; the rest expand via "show more".
     @visible_branches = service.branch_order.first(3)

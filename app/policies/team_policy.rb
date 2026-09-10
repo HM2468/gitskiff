@@ -207,7 +207,7 @@ class TeamPolicy < ApplicationPolicy
   #   read_role!          setting_role!       export_role!
   #   read_emergency!     setting_emergency!
   #   read_security!      setting_security!
-#   add_member_member!  add_other_team_member_member!
+  #   add_member_member!  add_other_team_member_member!
   #   destroy_member!     setting_member!     change_role_member!
   #   admin_team!         merge_pr_repo!
   #

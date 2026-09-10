@@ -5,7 +5,7 @@ module OperateLogs
     WRITER_MAP = {
       'Ticket'      => -> { OperateLogs::Writers::TicketWriter },
       'PullRequest' => -> { OperateLogs::Writers::PrWriter },
-      'Repo'        => -> { OperateLogs::Writers::RepoWriter },
+      'Repo'        => -> { OperateLogs::Writers::RepoWriter }
     }.freeze
 
     # Single entry point for all operate log writes.
@@ -18,7 +18,7 @@ module OperateLogs
     #   OperateLogs::Writers.record(pr, user: user, action: AC::PR_MERGE, meta: { merge_method: 'web' })
     def self.record(target, user:, action:, **opts)
       writer_class = resolve_writer(target)
-      writer_class.new(target: target, user: user, action_code: action, **opts).write
+      writer_class.new(target:, user:, action_code: action, **opts).write
     end
 
     # Batch write for rows already built as plain hashes (e.g. bulk label removal).
@@ -28,14 +28,14 @@ module OperateLogs
 
     # Triggered from after_save: derives log entries from previous_changes.
     def self.from_changes(ticket, user:, through: nil)
-      TicketWriter.from_changes(ticket, user: user, through: through)
+      TicketWriter.from_changes(ticket, user:, through:)
     end
 
     # Bulk version for batch ticket operations.
     def self.from_changes_for(tickets, through: nil)
       tickets.each do |ticket|
         next if ticket.skip_notify
-        TicketWriter.from_changes(ticket, user: ticket.updated_by, through: through)
+        TicketWriter.from_changes(ticket, user: ticket.updated_by, through:)
       end
     end
 

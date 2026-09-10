@@ -37,7 +37,7 @@ class LabelPullRequestRef < ActiveRecord::Base
     action = type == :add ? OperateLogs::ActionCode::PR_ADD_LABEL : OperateLogs::ActionCode::PR_REMOVE_LABEL
     OperateLogs::Writers.record(
       pull_request,
-      user: actor, action: action,
+      user: actor, action:,
       after_change_id: label.id, after_change_value: label.name
     )
   end

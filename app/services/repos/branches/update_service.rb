@@ -102,7 +102,7 @@ module Repos
           raise Service::ValidationError, I18n.t('repos.branches.errors.invalid_type')
         end
 
-        return if branch_type.to_s != "none"
+        return if branch_type.to_s != 'none'
 
         if (policy = BranchProtectionPolicy.resolve_for(repo, @branch_name))
           raise Service::ForbiddenStateError,
@@ -123,13 +123,12 @@ module Repos
         end
 
         case repo.effective_branch_protection_state(@branch_name)
-        when "readonly"
+        when 'readonly'
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_readonly')
-        when "protected"
+        when 'protected'
           raise Service::ForbiddenStateError, I18n.t('repos.branches.errors.cannot_rename_protected')
         end
       end
-
     end
   end
 end

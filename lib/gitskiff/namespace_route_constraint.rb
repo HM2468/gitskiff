@@ -25,7 +25,7 @@ module Gitskiff
 
       ns = Namespace.where('lower(complete_path) = ?', key).select(:id, :kind).first
       if ns
-        PROCESS_CACHE[key] = [ns.id, ns.kind]
+        PROCESS_CACHE[key] = [ ns.id, ns.kind ]
         request.env['gitskiff.namespace_id']   = ns.id
         request.env['gitskiff.namespace_kind'] = ns.kind
         @kind.nil? || ns.kind == @kind

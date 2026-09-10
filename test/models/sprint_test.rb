@@ -12,7 +12,7 @@ class SprintTest < ActiveSupport::TestCase
 
   test 'accepts the supported statuses' do
     Sprint::STATUSES.each do |status|
-      sprint = Sprint.new(status: status)
+      sprint = Sprint.new(status:)
       sprint.validate
 
       assert_empty sprint.errors[:status]

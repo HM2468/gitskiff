@@ -149,9 +149,9 @@ class PrReviewer < ActiveRecord::Base
     OperateLogs::Writers.record(
       pull_request, user: actor,
       action: OperateLogs::ActionCode::PR_CHECK_PASS,
-      after_change_value: score.to_s, score: score, reviewer_name: actor&.name
+      after_change_value: score.to_s, score:, reviewer_name: actor&.name
     )
-    EventBus.publish('pull_request.review_passed', actor: actor, subject: pull_request, team: pull_request.team)
+    EventBus.publish('pull_request.review_passed', actor:, subject: pull_request, team: pull_request.team)
   end
 
   def after_reject

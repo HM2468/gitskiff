@@ -27,16 +27,16 @@
 
 class BranchProtectionException < ActiveRecord::Base
   belongs_to :repo
-  belongs_to :policy, class_name: "BranchProtectionPolicy", foreign_key: :policy_id
+  belongs_to :policy, class_name: 'BranchProtectionPolicy', foreign_key: :policy_id
 
   enum :exception_type, {
-    exclude:     "exclude",
-    readonly:    "readonly",
-    unprotected: "unprotected"
+    exclude:     'exclude',
+    readonly:    'readonly',
+    unprotected: 'unprotected'
   }, prefix: :exception
 
   validates :branch_name, presence: true, length: { maximum: 255 }
-  validates :branch_name, uniqueness: { scope: [:repo_id, :policy_id] }
+  validates :branch_name, uniqueness: { scope: [ :repo_id, :policy_id ] }
   validate  :branch_name_must_be_exact
   validate  :policy_repo_must_match
 
@@ -58,13 +58,13 @@ class BranchProtectionException < ActiveRecord::Base
   def branch_name_must_be_exact
     return if branch_name.blank?
 
-    if branch_name.include?("*") || branch_name.include?("?")
-      errors.add(:branch_name, "must be an exact branch name, not a pattern")
+    if branch_name.include?('*') || branch_name.include?('?')
+      errors.add(:branch_name, 'must be an exact branch name, not a pattern')
     end
   end
 
   def policy_repo_must_match
     return if policy.blank? || repo_id.blank? || policy.repo_id == repo_id
-    errors.add(:repo_id, "must match policy repo")
+    errors.add(:repo_id, 'must match policy repo')
   end
 end

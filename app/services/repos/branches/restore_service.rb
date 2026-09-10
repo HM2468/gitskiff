@@ -72,8 +72,8 @@ module Repos
         end
 
         case BranchProtectionPolicy.protection_state_for(repo, @new_name)
-        when "protected" then b.set_protected_by_policy
-        when "readonly"  then b.set_readonly_by_policy
+        when 'protected' then b.set_protected_by_policy
+        when 'readonly'  then b.set_readonly_by_policy
         end
       end
 

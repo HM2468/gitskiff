@@ -44,7 +44,7 @@ class LabelTicketRef < ActiveRecord::Base
     OperateLogs::Writers.record(
       ticket,
       user:    updated_by.presence || User.find_by(id: ticket.updated_by_id),
-      action:  action,
+      action:,
       after:   label,
       through: updated_through_object
     )

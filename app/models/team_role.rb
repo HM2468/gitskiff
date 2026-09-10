@@ -45,7 +45,7 @@ class TeamRole < ActiveRecord::Base
     MANAGER    => 2,
     DEVELOPER  => 3,
     MEMBER     => 4,
-    CONTRACTOR => 5,
+    CONTRACTOR => 5
   }.freeze
 
   def self.builtin_id(team_id, ident)

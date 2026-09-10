@@ -25,7 +25,7 @@ module Tickets
         selected_field_set_id: selected&.id,
         fields: selected ? field_payload(selected) : [],
         members: member_payload,
-        description_templates: description_templates
+        description_templates:
       }
     end
 

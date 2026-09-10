@@ -19,7 +19,7 @@ module Ident
     ident = nil
     loop do
       ident = "#{prefix}#{Array.new(IDENT_LENGTH - 1) { IDENT_CHARS.sample }.join}"
-      break unless self.class.where(team_id: team_id, ident: ident).exists?
+      break unless self.class.where(team_id:, ident:).exists?
     end
     self.update_column(:ident, ident)
   end

@@ -19,7 +19,7 @@ module Repos
     # One page of LFS objects stored for the repo.
     # Returns { 'total' =>, 'total_size' =>, 'objects' => [{oid, size, created_at}] }.
     def list(page: 1, per_page: 25)
-      query = { limit: per_page, offset: [(page.to_i - 1) * per_page, 0].max }
+      query = { limit: per_page, offset: [ (page.to_i - 1) * per_page, 0 ].max }
       path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects"
       response = RestClient::Request.execute(
         method: :get,
@@ -59,7 +59,7 @@ module Repos
       # blob union — deliberately outside the per-request invocation
       # guard's budget.
       GitalyClient.allow_n_plus_1_calls do
-        branch_blobs = scanned_branches.to_h { |b| [b, branch_blobs(b)] }
+        branch_blobs = scanned_branches.to_h { |b| [ b, branch_blobs(b) ] }
         pointer_by_blob_id = lfs_pointers_by_blob_id(branch_blobs.values.flatten.map(&:id).uniq)
 
         result = Hash.new { |h, oid| h[oid] = {} }
@@ -79,8 +79,8 @@ module Repos
     # recently updated branches (excluding the default).
     def branch_order
       @branch_order ||= begin
-        recent = recent_branch_names - [@repo.default_branch]
-        [@repo.default_branch, *recent]
+        recent = recent_branch_names - [ @repo.default_branch ]
+        [ @repo.default_branch, *recent ]
       end
     end
 
@@ -97,7 +97,7 @@ module Repos
         branches = local_branches
         scanned = branches.first(MAX_SCANNED_BRANCHES)
         default = branches.find { |b| b.name == @repo.default_branch }
-        scanned = [default, *scanned.reject { |b| b.name == @repo.default_branch }] if default && !scanned.include?(default)
+        scanned = [ default, *scanned.reject { |b| b.name == @repo.default_branch } ] if default && !scanned.include?(default)
         scanned
       end
     end
@@ -115,7 +115,7 @@ module Repos
     # All blobs on the branch's tree, cached per branch tip so pushes only
     # invalidate the touched branch.
     def branch_blobs(branch)
-      Rails.cache.fetch(['repos', @repo.id, 'lfs_blobs', branch.name, branch.target], expires_in: 1.day) do
+      Rails.cache.fetch([ 'repos', @repo.id, 'lfs_blobs', branch.name, branch.target ], expires_in: 1.day) do
         raw_repository.ls_tree(branch.name, trees: false)
       end
     end

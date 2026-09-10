@@ -51,7 +51,7 @@ class TicketCollaborator < ActiveRecord::Base
     OperateLogs::Writers.record(
       ticket,
       user:    User.find_by(id: current_user_id),
-      action:  action,
+      action:,
       after:   user,
       through: updated_through_object
     )

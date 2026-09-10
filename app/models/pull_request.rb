@@ -401,11 +401,11 @@ class PullRequest < ActiveRecord::Base
   end
 
   def num_strategy?
-    review_strategy == "count"
+    review_strategy == 'count'
   end
 
   def score_strategy?
-    review_strategy == "score"
+    review_strategy == 'score'
   end
 
   def need_some_review?
@@ -464,7 +464,7 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def target_normal_branch?
-    target_branch_protection_state == "none"
+    target_branch_protection_state == 'none'
   end
 
   def target_protected_can_merge?(current_user)
@@ -472,15 +472,15 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_protected_branch?
-    source_branch_protection_state == "protected"
+    source_branch_protection_state == 'protected'
   end
 
   def target_protected_branch?
-    target_branch_protection_state == "protected"
+    target_branch_protection_state == 'protected'
   end
 
   def target_readonly_branch?
-    target_branch_protection_state == "readonly"
+    target_branch_protection_state == 'readonly'
   end
 
   def current_protection_policy
@@ -656,17 +656,17 @@ class PullRequest < ActiveRecord::Base
 
     case type
     when OperateLog::PUSH
-      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_PUSH_CODE, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_PUSH_CODE, reset_states:)
     when OperateLog::FORCE_PUSH
-      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_FORCE_PUSH_CODE, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_FORCE_PUSH_CODE, reset_states:)
     when OperateLog::REOPENED_ACTION
-      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_REOPEN, reset_states: reset_states)
+      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_REOPEN, reset_states:)
     when OperateLog::CHANGE_TARGET_BRANCH_STR
       chmap = changes.presence || previous_changes.presence || {}
-      before_b, after_b = chmap['target_branch'] || [target_branch, target_branch]
+      before_b, after_b = chmap['target_branch'] || [ target_branch, target_branch ]
       OperateLogs::Writers.record(
         self, user: updated_by, action: ac::PR_CHANGE_TARGET_BRANCH,
-        before_branch: before_b, after_branch: after_b, reset_states: reset_states
+        before_branch: before_b, after_branch: after_b, reset_states:
       )
     when OperateLog::MERGED_ACTION
       OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_MERGE, merge_method: merge_by_things)

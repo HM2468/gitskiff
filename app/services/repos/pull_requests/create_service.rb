@@ -97,11 +97,11 @@ module Repos
 
       def apply_assign_numbers
         policy = protection_policy
-        strategy = policy&.approval_strategy || "count"
+        strategy = policy&.approval_strategy || 'count'
         snapshot = {
           review_strategy: strategy,
-          review_score:    strategy == "score" ? policy&.required_approval_score.to_i : 0,
-          pr_assign_num:   strategy == "count" ? policy&.required_approval_count.to_i : 0
+          review_score:    strategy == 'score' ? policy&.required_approval_score.to_i : 0,
+          pr_assign_num:   strategy == 'count' ? policy&.required_approval_count.to_i : 0
         }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)

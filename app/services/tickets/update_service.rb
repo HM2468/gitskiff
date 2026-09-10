@@ -31,7 +31,7 @@ module Tickets
         end
       end
 
-      success(payload: { ticket: ticket }, message: success_message(ticket, attrs))
+      success(payload: { ticket: }, message: success_message(ticket, attrs))
     rescue ActiveRecord::RecordInvalid => e
       error(e.record.errors.full_messages.to_sentence.presence || e.message)
     rescue ActiveRecord::RecordNotFound

@@ -38,7 +38,7 @@ module EventBus
           serializer:        "#{S}::#{serializer || @serializer}",
           default_channels:  channels,
           configurable:      @configurable,
-          user_subscribable: user_subscribable
+          user_subscribable:
         }
       end
 
@@ -52,7 +52,7 @@ module EventBus
             serializer:        "#{S}::WebhookEvent",
             default_channels:  %w[webhook],
             configurable:      true,
-            user_subscribable: user_subscribable
+            user_subscribable:
           }
         end
       end

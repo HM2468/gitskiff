@@ -517,7 +517,7 @@ class Ticket < ActiveRecord::Base
     if ticket_field_values.loaded?
       ticket_field_values.find { |fv| fv.field_id == field_id }
     else
-      ticket_field_values.find_by(field_id: field_id)
+      ticket_field_values.find_by(field_id:)
     end
   end
 
@@ -582,7 +582,7 @@ class Ticket < ActiveRecord::Base
     field_id = field_id_for(field_key)
     return if field_id.blank?
 
-    fv = ticket_field_values.find_or_initialize_by(field_id: field_id)
+    fv = ticket_field_values.find_or_initialize_by(field_id:)
     return if fv.persisted? && fv.value_text == value
 
     fv.value_text = value

@@ -10,7 +10,7 @@ def main(migration_name)
   end
 
   sequence_number = Time.now.utc.strftime('%Y%m%d%H%M%S')
- 
+
   migration_file =  File.join(MIGRATIONS_DIR, "#{sequence_number}_#{migration_name}.go")
   warn "#{PROGNAME}: creating #{migration_file}"
   IO.write(migration_file, ERB.new(DATA.read).result(binding))

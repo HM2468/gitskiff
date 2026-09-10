@@ -80,9 +80,9 @@ module Repos
                              BranchProtectionPolicy.protection_state_for(repo, pull_request.target_branch)
                            end
 
-        if protection_state == "readonly"
+        if protection_state == 'readonly'
           raise_error I18n.t('repos.pull_requests.errors.target_branch_readonly', branch: pull_request.target_branch)
-        elsif protection_state == "protected"
+        elsif protection_state == 'protected'
           policy = BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
           raise_error I18n.t('repos.pull_requests.errors.merge_no_permission') unless policy&.user_can_merge?(current_user)
         end

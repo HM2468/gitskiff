@@ -23,7 +23,7 @@ module Tickets
 
       Events::Factory.destroy_ticket(ticket)
 
-      success(message: 'Ticket has been successfully deleted', payload: { ticket: ticket })
+      success(message: 'Ticket has been successfully deleted', payload: { ticket: })
     rescue ActiveRecord::RecordNotFound
       error('Ticket not found', http_status: 404)
     rescue ActiveRecord::RecordNotDestroyed => e

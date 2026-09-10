@@ -32,7 +32,7 @@ module Gitskiff
         end
 
         def compute_signature(secret, method:, path:, timestamp:, nonce:, body:)
-          signing_string = [method.to_s.upcase, path, timestamp, nonce, Digest::SHA256.hexdigest(body.to_s)].join("\n")
+          signing_string = [ method.to_s.upcase, path, timestamp, nonce, Digest::SHA256.hexdigest(body.to_s) ].join("\n")
           OpenSSL::HMAC.hexdigest('SHA256', secret, signing_string)
         end
       end

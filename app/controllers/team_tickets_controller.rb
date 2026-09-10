@@ -41,7 +41,7 @@ class TeamTicketsController < ApplicationController
 
     children = Tickets::ChildrenListService.new(@team, current_user, { parent_id: parent.id }).call
 
-    render partial: 'teams/ticket_rows', locals: { tickets: children, team_path: team_path }
+    render partial: 'teams/ticket_rows', locals: { tickets: children, team_path: }
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end
@@ -182,9 +182,9 @@ class TeamTicketsController < ApplicationController
 
   def redirect_with_response(resp, sub:)
     if resp.success?
-      redirect_to team_dashboard_tickets_path(team_path, sub: sub), notice: resp.message
+      redirect_to team_dashboard_tickets_path(team_path, sub:), notice: resp.message
     else
-      redirect_to team_dashboard_tickets_path(team_path, sub: sub), alert: resp.message
+      redirect_to team_dashboard_tickets_path(team_path, sub:), alert: resp.message
     end
   end
 
@@ -214,7 +214,7 @@ class TeamTicketsController < ApplicationController
     raw.to_unsafe_h.filter_map do |field_id, value|
       next if value.blank?
 
-      { field_id: field_id.to_i, value: value }
+      { field_id: field_id.to_i, value: }
     end
   end
 end

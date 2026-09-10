@@ -22,7 +22,7 @@ class UserProfilesController < ApplicationController
     events = events_scope.limit(limit)
     events = Event.preload_data(
       events,
-      [:target, :team, :event_data_obj, :author, repo: :namespace]
+      [ :target, :team, :event_data_obj, :author, repo: :namespace ]
     )
 
     @events = EventSerializer.new(
@@ -68,7 +68,7 @@ class UserProfilesController < ApplicationController
                  .pluck(Arel.sql('EXTRACT(YEAR FROM date_time)::int'))
                  .sort
                  .reverse
-    years = [Time.now.year] if years.empty?
+    years = [ Time.now.year ] if years.empty?
     years.unshift(Time.now.year) unless years.include?(Time.now.year)
     render json: { years: }
   end
@@ -128,4 +128,3 @@ class UserProfilesController < ApplicationController
     Team.find_by(complete_path: team_path) || Team.find_by(path: team_path)
   end
 end
-

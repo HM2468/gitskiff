@@ -8,7 +8,7 @@ class Tickets::ShowServiceTest < ActiveSupport::TestCase
 
   def user = @user ||= fixture_user
   def team = @team ||= fixture_team
-  def ticket = @ticket ||= create_ticket!(team: team, user: user, title: 'test show')
+  def ticket = @ticket ||= create_ticket!(team:, user:, title: 'test show')
 
   setup do
     ensure_owner_membership!(team, user)

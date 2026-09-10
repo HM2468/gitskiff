@@ -228,7 +228,7 @@ class AttachFile < ActiveRecord::Base
     return unless attachable_type == 'Ticket' && resolved_attachable
 
     code = action == :upload ? OperateLogs::ActionCode::TICKET_UPLOAD_ATTACH : OperateLogs::ActionCode::TICKET_DELETE_ATTACH
-    OperateLogs::Writers.record(resolved_attachable, user: user, action: code, after: self)
+    OperateLogs::Writers.record(resolved_attachable, user:, action: code, after: self)
   end
 
   private

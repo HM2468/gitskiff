@@ -29,7 +29,7 @@ BUILTIN_ROLES = [
     description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
   { index: 5, ident: 'contractor', name: 'Contractor',
     permissions_1: 18727165789217,       permissions_2: 0,
-    description: 'Read-only access to repositories, documents and tickets.' },
+    description: 'Read-only access to repositories, documents and tickets.' }
 ].freeze
 
 conn = ActiveRecord::Base.connection

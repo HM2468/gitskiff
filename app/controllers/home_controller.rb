@@ -24,5 +24,4 @@ class HomeController < ApplicationController
   def error_500
     render layout: 'error', status: 500
   end
-
 end

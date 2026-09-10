@@ -11,7 +11,7 @@ module Tickets
 
       preload_associations(ticket)
 
-      success(payload: { ticket: ticket, field_values: ticket.ticket_field_values })
+      success(payload: { ticket:, field_values: ticket.ticket_field_values })
     rescue ActiveRecord::RecordNotFound
       error('Ticket not found', http_status: 404)
     end

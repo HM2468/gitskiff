@@ -79,7 +79,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
     assert_equal issue.id, meta['selected_field_set_id']
     assert meta['types'].any? { |t| t['type_name'] == 'issue' }
     assert meta['fields'].any? { |f| f['field_key'] == 'cf_deadline' }
-    assert meta['fields'].none? { |f| ['cf_title', 'cf_description'].include?(f['field_key']) }
+    assert meta['fields'].none? { |f| [ 'cf_title', 'cf_description' ].include?(f['field_key']) }
     assert meta['members'].any? { |m| m['id'] == user.id }
   end
 

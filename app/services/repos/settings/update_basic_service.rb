@@ -31,7 +31,7 @@ module Repos
       FIELD_CODE_MAP = {
         name:           AC::REPO_CHANGE_NAME,
         description:    AC::REPO_CHANGE_DESCRIPTION,
-        default_branch: AC::REPO_CHANGE_DEFAULT_BRANCH,
+        default_branch: AC::REPO_CHANGE_DEFAULT_BRANCH
       }.freeze
 
       def write_change_logs

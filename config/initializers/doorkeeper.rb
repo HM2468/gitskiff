@@ -151,7 +151,6 @@ module Doorkeeper
 
         scopes
       end
-
     end
   end
 end

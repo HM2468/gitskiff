@@ -69,7 +69,7 @@ class TicketField < ActiveRecord::Base
   # The field-backed title / description pair stamped on every ticket type;
   # managed automatically, never editable through the type settings dialogs.
   def core_field?
-    [Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY].include?(field_key)
+    [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ].include?(field_key)
   end
 
   def member_field?

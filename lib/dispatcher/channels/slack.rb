@@ -32,7 +32,7 @@ module Dispatcher
         payload = delivery.payload
         text = payload.dig('presentation', 'title').presence ||
                "#{payload.dig('actor', 'name') || 'Someone'} triggered #{payload['event']}"
-        { text: text }
+        { text: }
       end
     end
   end

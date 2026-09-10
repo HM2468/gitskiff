@@ -208,7 +208,7 @@ module TeamRoleRule
         automation:        { rules: { read: { value: 0b01 }, setting: { value: 0b10 } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } },
+        role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } }
       }
     },
     hide_function: {

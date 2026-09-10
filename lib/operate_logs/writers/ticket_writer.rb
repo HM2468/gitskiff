@@ -1,11 +1,11 @@
 module OperateLogs
   module Writers
     class TicketWriter < BaseWriter
-      NOT_SET = [0, nil].freeze
+      NOT_SET = [ 0, nil ].freeze
 
       # Triggered from after_save: derives log entries from previous_changes.
       def self.from_changes(ticket, user:, through: nil)
-        writer  = new(target: ticket, user: user, action_code: nil)
+        writer  = new(target: ticket, user:, action_code: nil)
         entries = writer.send(:build_entries_from_changes, ticket.previous_changes, through)
         bulk_write(entries) if entries.any?
       end
@@ -51,7 +51,7 @@ module OperateLogs
             after_change_id:    target.ticket_field_set&.id
           )
           attach_through!(log, through) if through
-          return [log]
+          return [ log ]
         end
 
         skip_attrs = target.respond_to?(:skip_operate_log_attrs) ? (target.skip_operate_log_attrs || []) : []
@@ -80,7 +80,7 @@ module OperateLogs
           time_keys = plan_time + %w[started_at finished_at]
           if time_keys.include?(key)
             return nil if value[0]&.to_s(:date_consec) == value[1]&.to_s(:date_consec) && plan_time.include?(key)
-            value = [value[0]&.to_s(:date_to_sec), value[1]&.to_s(:date_to_sec)]
+            value = [ value[0]&.to_s(:date_to_sec), value[1]&.to_s(:date_to_sec) ]
           end
           log[:before_change_value] = value[0]
           log[:after_change_value]  = value[1]

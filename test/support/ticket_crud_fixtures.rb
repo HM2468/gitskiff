@@ -55,7 +55,7 @@ module TicketCrudFixtures
   def create_ticket!(team:, user:, title: 'test ticket', field_set: nil, deadline: 30.days.from_now.to_date)
     field_set ||= task_field_set(team)
     resp = Tickets::CreateService.new(team, user, {
-      ticket: { title: title, description: 'created by test', field_set_id: field_set.id },
+      ticket: { title:, description: 'created by test', field_set_id: field_set.id },
       ticket_field_values: [ { field_id: deadline_field(field_set).id, value: deadline.to_s } ]
     }).call
     raise "fixture ticket creation failed: #{resp.message}" unless resp.success?

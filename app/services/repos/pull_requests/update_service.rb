@@ -107,8 +107,8 @@ module Repos
 
         pull_request.update_columns(
           review_strategy: new_strategy,
-          review_score:    new_strategy == "score" ? policy.required_approval_score : PrReviewer::DEFAULT_SCORE,
-          pr_assign_num:   new_strategy == "count" ? policy.required_approval_count : PrReviewer::DEFAULT_SCORE
+          review_score:    new_strategy == 'score' ? policy.required_approval_score : PrReviewer::DEFAULT_SCORE,
+          pr_assign_num:   new_strategy == 'count' ? policy.required_approval_count : PrReviewer::DEFAULT_SCORE
         )
       end
 

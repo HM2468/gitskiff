@@ -30,7 +30,7 @@ module Tickets
       end
 
       ticket.reload
-      success(message: 'Ticket has been restored', payload: { ticket: ticket })
+      success(message: 'Ticket has been restored', payload: { ticket: })
     rescue ActiveRecord::RecordNotFound
       error('Ticket not found', http_status: 404)
     rescue TicketTree::MissingAncestorError

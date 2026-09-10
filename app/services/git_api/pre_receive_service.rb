@@ -57,9 +57,9 @@ module GitApi
                            BranchProtectionPolicy.protection_state_for(subject, branch_name)
                          end
 
-      if protection_state == "readonly"
+      if protection_state == 'readonly'
         raise_error!(MSG_REJECT_READONLY_BRANCH)
-      elsif protection_state == "protected"
+      elsif protection_state == 'protected'
         raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user) || policy&.mode_review?
       end
     end

@@ -14,7 +14,7 @@ module Dispatcher
         Dispatcher::Mailer
           .with(
             recipient:    delivery.recipient,
-            presentation: presentation,
+            presentation:,
             event_key:    delivery.notify_event.event_key
           )
           .event_notification

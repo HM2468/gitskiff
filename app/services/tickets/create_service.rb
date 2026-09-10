@@ -45,7 +45,7 @@ module Tickets
         ::Tickets::CustomizeService.new(ticket, field_values, team).create_extra
       end
 
-      success(payload: { ticket: ticket })
+      success(payload: { ticket: })
     rescue ActiveRecord::RecordInvalid => e
       error(e.record.errors.full_messages.to_sentence.presence || e.message)
     rescue TicketFields::FieldCommonError => e
@@ -60,7 +60,7 @@ module Tickets
       return unless state_id
 
       unless field_set.ticket_state_set.ticket_states.exists?(id: state_id)
-        return error('Invalid ticket state', http_status: 422)
+        error('Invalid ticket state', http_status: 422)
       end
     end
 
@@ -78,14 +78,14 @@ module Tickets
 
       parent = team.tickets.find_by(id: parent_id)
       return error('Parent ticket not found', http_status: 422) if parent.blank?
-      return error('Maximum ticket nesting depth reached', http_status: 422) if parent.depth >= Ticket::MAX_DEPTH
+      error('Maximum ticket nesting depth reached', http_status: 422) if parent.depth >= Ticket::MAX_DEPTH
     end
 
     def find_field_set
       id = ticket_params[:field_set_id].presence&.to_i
       return if id.blank?
 
-      TicketType.for_team(team).find_by(id: id)
+      TicketType.for_team(team).find_by(id:)
     end
 
     # Fields with a configured default_value that the caller did not provide.

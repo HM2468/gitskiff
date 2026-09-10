@@ -17,7 +17,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
   end
 
   test 'renders the ticket detail page with breadcrumb, description and custom fields' do
-    ticket = create_ticket!(team: team, user: user, title: 'Show me')
+    ticket = create_ticket!(team:, user:, title: 'Show me')
 
     get "/#{team.path}/tickets/#{ticket.id}"
 
@@ -28,8 +28,8 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
   end
 
   test 'renders the parent/child breadcrumb chain' do
-    parent = create_ticket!(team: team, user: user, title: 'Parent ticket')
-    child = create_ticket!(team: team, user: user, title: 'Child ticket')
+    parent = create_ticket!(team:, user:, title: 'Parent ticket')
+    child = create_ticket!(team:, user:, title: 'Child ticket')
     child.update!(parent_id: parent.id, updated_by: user)
 
     get "/#{team.path}/tickets/#{child.id}"
@@ -45,7 +45,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
   end
 
   test 'renders the inline edit controls for a user who can modify the ticket' do
-    ticket = create_ticket!(team: team, user: user, title: 'Editable')
+    ticket = create_ticket!(team:, user:, title: 'Editable')
 
     get "/#{team.path}/tickets/#{ticket.id}"
 
@@ -57,7 +57,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
   end
 
   test 'syntax highlights fenced code in the ticket description' do
-    ticket = create_ticket!(team: team, user: user, title: 'Highlighted code')
+    ticket = create_ticket!(team:, user:, title: 'Highlighted code')
     ticket.update!(description: "```ruby\nclass Ticket\nend\n```", updated_by: user)
 
     get "/#{team.path}/tickets/#{ticket.id}"
@@ -70,7 +70,7 @@ class TeamTicketsShowTest < ActionDispatch::IntegrationTest
   test 'updates title, description and a custom field value through the update endpoint' do
     fs = issue_field_set(team)
     deadline = deadline_field(fs)
-    ticket = create_ticket!(team: team, user: user, title: 'Before edit', field_set: fs)
+    ticket = create_ticket!(team:, user:, title: 'Before edit', field_set: fs)
 
     put "/#{team.path}/tickets/#{ticket.id}", params: {
       ticket: { title: 'After edit', description: 'new body' },

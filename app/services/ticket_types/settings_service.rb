@@ -10,10 +10,10 @@ module TicketTypes
 
       {
         sub: 'ticket_types',
-        type_options: type_options,
-        custom_type_options: custom_type_options,
+        type_options:,
+        custom_type_options:,
         value_types: TicketField::VALUE_TYPES,
-        state_set_options: state_set_options
+        state_set_options:
       }
     end
 
@@ -215,7 +215,7 @@ module TicketTypes
 
       # Title / description never appear in the dialog; submitting their ids
       # is an attempt to edit them through the back door.
-      core_ids = set.ticket_fields.where(field_key: [Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY]).ids
+      core_ids = set.ticket_fields.where(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ]).ids
       if (submitted_ids & core_ids).any?
         raise ArgumentError, I18n.t('teams.settings.ticket_type.core_field_locked')
       end
@@ -269,7 +269,7 @@ module TicketTypes
 
         set.ticket_fields.create!(
           field_key: key,
-          value_type: value_type,
+          value_type:,
           name_i18n_key: i18n_key,
           is_system: true,
           sort: index

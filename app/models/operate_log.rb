@@ -121,8 +121,8 @@ class OperateLog < ActiveRecord::Base
   CHECK_OVER        = AC::PR_CHECK_OVER
 
   def can_read_link?(current_user)
-    pr_link_codes   = [AC::TICKET_LINK_PR, AC::TICKET_UNLINK_PR]
-    commit_codes    = [AC::TICKET_LINK_COMMIT]
+    pr_link_codes   = [ AC::TICKET_LINK_PR, AC::TICKET_UNLINK_PR ]
+    commit_codes    = [ AC::TICKET_LINK_COMMIT ]
 
     begin
       if pr_link_codes.include?(state_type) || change_type == 'PullRequest'

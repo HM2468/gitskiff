@@ -19,29 +19,29 @@ module RepoBranchProtectionPolicies
 
     ActiveRecord::Base.transaction do
       policy = branch_protection_policies.create!(
-        name:                    "Default",
-        state:                   "active",
-        push_permission:         "no_one",
-        merge_permission:        "team_maintainers",
+        name:                    'Default',
+        state:                   'active',
+        push_permission:         'no_one',
+        merge_permission:        'team_maintainers',
         require_pull_request:    false,
-        approval_strategy:       "count",
+        approval_strategy:       'count',
         required_approval_count: 1,
-        mode:                    "standard",
+        mode:                    'standard',
         created_by_id:           creator_id
       )
 
       policy.targets.create!(
         repo_id:            id,
-        target_type:        "default",
-        pattern:            "*",
-        normalized_pattern: "*"
+        target_type:        'default',
+        pattern:            '*',
+        normalized_pattern: '*'
       )
 
       if creator_id.present?
         policy.members.create!(
           repo_id:         id,
           user_id:         creator_id,
-          permission_type: "reviewer",
+          permission_type: 'reviewer',
           approval_weight: 1
         )
       end

@@ -39,40 +39,40 @@
 
 class BranchProtectionPolicy < ActiveRecord::Base
   belongs_to :repo
-  belongs_to :created_by, class_name: "User", optional: true
+  belongs_to :created_by, class_name: 'User', optional: true
 
-  has_many :targets,   class_name: "BranchProtectionTarget",        foreign_key: :policy_id, dependent: :destroy
-  has_many :exceptions, class_name: "BranchProtectionException",    foreign_key: :policy_id, dependent: :destroy
-  has_many :members,   class_name: "BranchProtectionPolicyMember",  foreign_key: :policy_id, dependent: :destroy
+  has_many :targets,   class_name: 'BranchProtectionTarget',        foreign_key: :policy_id, dependent: :destroy
+  has_many :exceptions, class_name: 'BranchProtectionException',    foreign_key: :policy_id, dependent: :destroy
+  has_many :members,   class_name: 'BranchProtectionPolicyMember',  foreign_key: :policy_id, dependent: :destroy
 
   enum :state, {
-    active:   "active",
-    disabled: "disabled"
+    active:   'active',
+    disabled: 'disabled'
   }, prefix: :state
 
   enum :push_permission, {
-    no_one:           "no_one",
-    owner:            "owner",
-    team_maintainers: "team_maintainers",
-    team_developers:  "team_developers",
-    selected_users:   "selected_users"
+    no_one:           'no_one',
+    owner:            'owner',
+    team_maintainers: 'team_maintainers',
+    team_developers:  'team_developers',
+    selected_users:   'selected_users'
   }, prefix: :push
 
   enum :merge_permission, {
-    owner:            "owner",
-    team_maintainers: "team_maintainers",
-    team_developers:  "team_developers",
-    selected_users:   "selected_users"
+    owner:            'owner',
+    team_maintainers: 'team_maintainers',
+    team_developers:  'team_developers',
+    selected_users:   'selected_users'
   }, prefix: :merge
 
   enum :approval_strategy, {
-    count: "count",
-    score: "score"
+    count: 'count',
+    score: 'score'
   }, prefix: :approval
 
   enum :mode, {
-    standard: "standard",
-    review:   "review"
+    standard: 'standard',
+    review:   'review'
   }, prefix: :mode
 
   validates :name, presence: true, length: { maximum: 255 }
@@ -101,20 +101,20 @@ class BranchProtectionPolicy < ActiveRecord::Base
   def self.protection_state_for(repo, branch_name)
     sorted_matching_targets(repo, branch_name).each do |policy, _target|
       exception = policy.exception_for(branch_name)
-      return "readonly" if exception&.exception_readonly?
-      return "none" if exception&.exception_unprotected?
+      return 'readonly' if exception&.exception_readonly?
+      return 'none' if exception&.exception_unprotected?
       next if exception&.exception_exclude?
-      return "protected"
+      return 'protected'
     end
 
-    "none"
+    'none'
   end
 
   def self.sorted_matching_targets(repo, branch_name)
     branch_name = branch_name.to_s
     repo.branch_protection_policies.active_policies
         .includes(:targets, :exceptions)
-        .flat_map { |policy| policy.targets.select { |target| target.matches?(branch_name) }.map { |target| [policy, target] } }
+        .flat_map { |policy| policy.targets.select { |target| target.matches?(branch_name) }.map { |target| [ policy, target ] } }
         .sort_by { |_policy, target| target.sort_key }
   end
 
@@ -145,11 +145,11 @@ class BranchProtectionPolicy < ActiveRecord::Base
   def user_can_push?(user)
     return false if user.blank?
     case push_permission
-    when "no_one"          then false
-    when "owner"           then user_is_owner?(user)
-    when "team_maintainers" then user_is_team_maintainer?(user)
-    when "team_developers" then user_is_team_developer?(user)
-    when "selected_users"  then pusher_members.exists?(user_id: user.id)
+    when 'no_one'          then false
+    when 'owner'           then user_is_owner?(user)
+    when 'team_maintainers' then user_is_team_maintainer?(user)
+    when 'team_developers' then user_is_team_developer?(user)
+    when 'selected_users'  then pusher_members.exists?(user_id: user.id)
     else false
     end
   end
@@ -157,10 +157,10 @@ class BranchProtectionPolicy < ActiveRecord::Base
   def user_can_merge?(user)
     return false if user.blank?
     case merge_permission
-    when "owner"           then user_is_owner?(user)
-    when "team_maintainers" then user_is_team_maintainer?(user)
-    when "team_developers" then user_is_team_developer?(user)
-    when "selected_users"  then merger_members.exists?(user_id: user.id)
+    when 'owner'           then user_is_owner?(user)
+    when 'team_maintainers' then user_is_team_maintainer?(user)
+    when 'team_developers' then user_is_team_developer?(user)
+    when 'selected_users'  then merger_members.exists?(user_id: user.id)
     else false
     end
   end
@@ -173,9 +173,9 @@ class BranchProtectionPolicy < ActiveRecord::Base
       next if branch.protection_source_manual?
 
       case BranchProtectionPolicy.protection_state_for(repo, branch.name)
-      when "protected"
+      when 'protected'
         branch.set_protected_by_policy unless branch.protection_protected? && branch.protection_source_policy?
-      when "readonly"
+      when 'readonly'
         branch.set_readonly_by_policy unless branch.protection_readonly? && branch.protection_source_policy?
       else
         branch.set_to_normal if branch.protection_source_policy?

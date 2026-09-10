@@ -216,7 +216,7 @@ class WikiSpace < ActiveRecord::Base
   # KnowledgeBase repo, so it may only be dropped once the last one is gone.
   def remove_wiki_repo
     return wiki.repository.remove unless team_kb?
-    return if WikiSpace.where(repo_id: repo_id).exists?
+    return if WikiSpace.where(repo_id:).exists?
 
     wiki.repository.remove
   end

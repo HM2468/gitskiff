@@ -10,7 +10,7 @@ class Tickets::UpdateServiceTest < ActiveSupport::TestCase
   def team = @team ||= fixture_team
   def field_set = @field_set ||= task_field_set(team)
   def deadline = @deadline ||= deadline_field(field_set)
-  def ticket = @ticket ||= create_ticket!(team: team, user: user, title: 'test update')
+  def ticket = @ticket ||= create_ticket!(team:, user:, title: 'test update')
 
   setup do
     ensure_owner_membership!(team, user)
