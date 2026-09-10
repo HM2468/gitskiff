@@ -42,8 +42,8 @@ module Gitskiff
         [ allow_localhost, allow_local_network ]
       end
 
-      def blocked_url?(*args)
-        validate!(*args)
+      def blocked_url?(*args, **kwargs)
+        validate!(*args, **kwargs)
 
         false
       rescue BlockedUrlError
