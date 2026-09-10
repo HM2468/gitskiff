@@ -103,48 +103,12 @@ else
   echo "[entrypoint] START_GITGATE=false -> skip gates"
 fi
 
-# 3. Start Sidekiq in background, covering all queues
+# 3. Start Sidekiq in background. Queue list comes from config/sidekiq.yml
+# (the single source of truth) — do not duplicate queue names here.
 if [ "$START_SIDEKIQ" = "true" ]; then
   echo "[entrypoint] starting sidekiq (concurrency=$SIDEKIQ_CONCURRENCY)..."
 
-  QUEUES=(
-    repo
-    common
-    remove_repo
-    notification
-    http_request
-    doc_file
-    post_receive
-    pull_request
-    note
-    create_pull_request
-    update_pull_requests
-    slow_update_pull_requests
-    contribution_statistic
-    mailer
-    default
-    webhook
-    http_request_webhook
-    repo_contributors
-    invalid_gpg_signature_update
-    create_gpg_signature
-    doc_version
-    file_export
-    doc_backup
-    migrate_issues
-    issue_state_migrate
-    doc_export
-    git_api
-    branch
-    event
-  )
-
-  SIDEKIQ_ARGS=(-e "$RAILS_ENV" -c "$SIDEKIQ_CONCURRENCY")
-  for q in "${QUEUES[@]}"; do
-    SIDEKIQ_ARGS+=(-q "$q")
-  done
-
-  start_bg bundle exec sidekiq "${SIDEKIQ_ARGS[@]}"
+  start_bg bundle exec sidekiq -e "$RAILS_ENV" -c "$SIDEKIQ_CONCURRENCY" -C config/sidekiq.yml
 else
   echo "[entrypoint] START_SIDEKIQ=false -> skip sidekiq"
 fi

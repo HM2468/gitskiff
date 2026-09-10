@@ -1,15 +1,3 @@
-schedule_work:
-  cron: "0 0 * * *"
-  class: "ScheduleWork"
-  queue: schedule
-all_schedule_work:
-  cron: "0 0 * * *"
-  class: "AllScheduleWork"
-  queue: schedule
-sso_schedule_work:
-  cron: "0 23 * * *"
-  class: "SsoScheduleWork"
-  queue: schedule
 clean_orphan_attach_files:
   cron: "0 3 * * *"
   class: "Files::CleanOrphansJob"
