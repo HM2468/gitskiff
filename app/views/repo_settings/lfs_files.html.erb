@@ -115,8 +115,10 @@
         <% end %>
       <% else %>
         <%= render 'shared/empty_state',
-                   icon_asset: 'icons/git-lfs.svg',
-                   title: t('repos.settings.lfs_files.empty') %>
+              icon_asset: 'icons/git-lfs.svg',
+              title: t('repos.settings.lfs_files.empty'),
+              description: t('repos.settings.lfs_files.empty_help'),
+              code: %(git lfs install\ngit lfs track "*.zip"\ngit add .gitattributes) %>
       <% end %>
 
     </main>

@@ -994,6 +994,7 @@ zh-CN:
         branch_scan_limit: 仅扫描最近更新的 %{count} 个分支解析文件路径，更早分支上的 LFS 文件可能未列出。
         download: 下载 LFS 文件
         empty: 本仓库暂无 LFS 对象。
+        empty_help: 使用 Git LFS 跟踪大文件，然后照常提交并推送。
         oid: LFS OID
         path: 文件路径
         path_and_oid: 文件路径 & LFS OID

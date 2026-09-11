@@ -5,15 +5,12 @@
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">
 
-    <main class="flex-1 min-w-0">
-      <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
-        <div>
-          <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.web_hooks.title') %></h2>
-          <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.web_hooks.description') %></p>
-        </div>
-        <% unless @web_hook&.persisted? %>
+    <main class="flex-1 min-w-0" data-controller="collapse">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.web_hooks.title') %></h2>
+        <% if !@web_hook&.persisted? && @web_hooks.any? %>
           <button type="button"
-                  onclick="document.getElementById('wh-form').classList.toggle('hidden')"
+                  data-action="click->collapse#toggle"
                   class="btn btn-primary btn-sm px-4">
             <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
             <%= t('repos.settings.web_hooks.add') %>
@@ -22,7 +19,8 @@
       </div>
 
       <%# Form (new or edit)  %>
-      <div id="wh-form" class="<%= @web_hook&.persisted? ? '' : 'hidden' %> bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
+      <div id="wh-form" data-collapse-target="panel"
+           class="<%= @web_hook&.persisted? ? '' : 'hidden' %> bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
         <% editing = @web_hook&.persisted? %>
         <h3 class="text-sm font-semibold text-gray-700 mb-4">
           <%= editing ? t('repos.settings.web_hooks.edit') : t('repos.settings.web_hooks.add') %>
@@ -105,7 +103,7 @@
               <%= link_to t('common.cancel'), repo_settings_web_hooks_path(params[:namespace], params[:repo_path]),
                     class: 'btn btn-secondary btn-sm px-4' %>
             <% else %>
-              <button type="button" onclick="document.getElementById('wh-form').classList.add('hidden')"
+              <button type="button" data-action="click->collapse#close"
                       class="btn btn-secondary btn-sm px-4"><%= t('common.cancel') %></button>
             <% end %>
           </div>
@@ -115,8 +113,13 @@
       <%# List  %>
       <% if @web_hooks.empty? %>
         <%= render 'shared/empty_state',
-                   icon: :webhook,
-                   title: t('repos.settings.web_hooks.empty') %>
+              icon: :webhook,
+              title: t('repos.settings.web_hooks.empty'),
+              description: t('repos.settings.web_hooks.description'),
+              data: { collapse_target: 'placeholder' },
+              button: ui_button(t('repos.settings.web_hooks.add'),
+                        variant: :primary, icon: 'ri-add-line',
+                        data: { action: 'click->collapse#toggle' }) %>
       <% else %>
         <div class="space-y-3">
           <% @web_hooks.each do |hook| %>

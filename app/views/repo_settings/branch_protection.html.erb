@@ -8,7 +8,7 @@
   <div class="w-full">
 
     <main class="flex-1 min-w-0" data-controller="collapse">
-      <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
+      <div class="flex items-center justify-between gap-4 mb-6">
         <h2 class="text-xl font-semibold text-gray-900">
           <%= t('repos.settings.branch_protection.title') %>
         </h2>
@@ -95,20 +95,15 @@
             </div>
           <% end %>
         <% else %>
-          <div data-collapse-target="placeholder"
-               class="<%= 'hidden' if form_has_errors %> border border-dashed border-gray-300 rounded-lg px-5 py-12 text-center">
-            <div class="flex justify-center mb-4 text-gray-400">
-              <%= inline_svg_asset('icons/branch-protection.svg', size: 48) %>
-            </div>
-            <p class="text-sm font-medium text-gray-900"><%= t('repos.settings.branch_protection.empty_title') %></p>
-            <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.branch_protection.empty_desc') %></p>
-            <div class="mt-4">
-              <%= ui_button t('repos.settings.branch_protection.new_policy'),
-                    variant: :primary,
-                    icon: 'ri-add-line',
-                    data: { action: 'click->collapse#toggle' } %>
-            </div>
-          </div>
+          <%= render 'shared/empty_state',
+                icon_asset: 'icons/branch-protection.svg',
+                title: t('repos.settings.branch_protection.empty_title'),
+                description: t('repos.settings.branch_protection.empty_desc'),
+                hidden: form_has_errors,
+                data: { collapse_target: 'placeholder' },
+                button: ui_button(t('repos.settings.branch_protection.new_policy'),
+                          variant: :primary, icon: 'ri-add-line',
+                          data: { action: 'click->collapse#toggle' }) %>
         <% end %>
       </div>
 

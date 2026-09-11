@@ -1039,6 +1039,7 @@ en:
             file paths; LFS files on older branches may be missing.
         download: Download LFS file
         empty: No LFS objects stored for this repository.
+        empty_help: Track large files with Git LFS, then commit and push as usual.
         oid: LFS OID
         path: File Path
         path_and_oid: File Path & LFS OID
