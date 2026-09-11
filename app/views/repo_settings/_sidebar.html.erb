@@ -49,7 +49,7 @@
     <li>
       <%= link_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:branch_protection) do %>
-        <%= remix_icon(:branch, extra_class: 'text-base') %>
+        <%= inline_svg_asset('icons/branch-protection.svg', size: 16) %>
         <%= t('repos.settings.nav.branches') %>
       <% end %>
     </li>
@@ -58,7 +58,7 @@
     <li>
       <%= link_to repo_settings_readonly_files_path(params[:namespace], params[:repo_path]),
             class: settings_nav_item_class(:readonly_files) do %>
-        <%= remix_icon(:lock, extra_class: 'text-base') %>
+        <%= remix_icon(:file_lock, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.readonly_files') %>
       <% end %>
     </li>
