@@ -1,7 +1,8 @@
 <% form_url = policy.persisted? ? repo_settings_update_branch_protection_path(params[:namespace], params[:repo_path], policy.id) : repo_settings_create_branch_protection_path(params[:namespace], params[:repo_path]) %>
 <% form_method = policy.persisted? ? :patch : :post %>
 
-<section class="border border-gray-200 rounded-lg bg-white">
+<section class="border border-gray-200 rounded-lg bg-white"
+         data-controller="branch-protection">
   <div class="px-5 py-4 border-b border-gray-200">
     <h3 class="text-base font-semibold text-gray-900">
       <%= policy.persisted? ? t('repos.settings.branch_protection.edit_title') : t('repos.settings.branch_protection.create_title') %>
@@ -10,216 +11,295 @@
 
   <%= form_with model: policy, scope: :branch_protection_policy, url: form_url, method: form_method, local: true do |f| %>
     <div class="p-5 space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="md:col-span-2">
-          <label class="form-label" for="branch_protection_policy_name">
-            <%= t('repos.settings.branch_protection.name') %> <span class="text-red-500">*</span>
-          </label>
-          <%= f.text_field :name,
-                id: 'branch_protection_policy_name',
-                class: 'form-input',
-                required: true,
-                autocomplete: 'off',
-                placeholder: t('repos.settings.branch_protection.name_placeholder') %>
-        </div>
 
-        <div>
-          <label class="form-label" for="branch_protection_policy_state">
-            <%= t('repos.settings.branch_protection.state') %>
-          </label>
-          <%= f.select :state,
-                options_for_select(BranchProtectionPolicy.states.keys.map { |state| [t("repos.settings.branch_protection.states.#{state}"), state] }, policy.state || 'active'),
-                {},
-                id: 'branch_protection_policy_state',
-                class: 'form-input' %>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="form-label" for="branch_protection_policy_target_type">
-            <%= t('repos.settings.branch_protection.target_type') %>
-          </label>
-          <%= select_tag 'branch_protection_policy[target_type]',
-                options_for_select(BranchProtectionTarget.target_types.keys.map { |type| [t("repos.settings.branch_protection.target_types.#{type}"), type] }, target.target_type || 'exact'),
-                id: 'branch_protection_policy_target_type',
-                class: 'form-input' %>
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="form-label" for="branch_protection_policy_pattern">
-            <%= t('repos.settings.branch_protection.pattern') %> <span class="text-red-500">*</span>
-          </label>
-          <%= text_field_tag 'branch_protection_policy[pattern]',
-                target.pattern,
-                id: 'branch_protection_policy_pattern',
-                class: 'form-input',
-                required: true,
-                autocomplete: 'off',
-                placeholder: t('repos.settings.branch_protection.pattern_placeholder') %>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="form-label" for="branch_protection_policy_mode">
-            <%= t('repos.settings.branch_protection.mode') %>
-          </label>
-          <%= f.select :mode,
-                options_for_select(BranchProtectionPolicy.modes.keys.map { |mode| [t("repos.settings.branch_protection.modes.#{mode}"), mode] }, policy.mode || 'standard'),
-                {},
-                id: 'branch_protection_policy_mode',
-                class: 'form-input' %>
-        </div>
-
-        <div>
-          <label class="form-label" for="branch_protection_policy_push_permission">
-            <%= t('repos.settings.branch_protection.push_permission') %>
-          </label>
-          <%= f.select :push_permission,
-                options_for_select(BranchProtectionPolicy.push_permissions.keys.map { |permission| [t("repos.settings.branch_protection.push_permissions.#{permission}"), permission] }, policy.push_permission || 'no_one'),
-                {},
-                id: 'branch_protection_policy_push_permission',
-                class: 'form-input' %>
-        </div>
-
-        <div>
-          <label class="form-label" for="branch_protection_policy_merge_permission">
-            <%= t('repos.settings.branch_protection.merge_permission') %>
-          </label>
-          <%= f.select :merge_permission,
-                options_for_select(BranchProtectionPolicy.merge_permissions.keys.map { |permission| [t("repos.settings.branch_protection.merge_permissions.#{permission}"), permission] }, policy.merge_permission || 'team_maintainers'),
-                {},
-                id: 'branch_protection_policy_merge_permission',
-                class: 'form-input' %>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="form-label" for="branch_protection_policy_approval_strategy">
-            <%= t('repos.settings.branch_protection.approval_strategy') %>
-          </label>
-          <%= f.select :approval_strategy,
-                options_for_select(BranchProtectionPolicy.approval_strategies.keys.map { |strategy| [t("repos.settings.branch_protection.approval_strategies.#{strategy}"), strategy] }, policy.approval_strategy || 'count'),
-                {},
-                id: 'branch_protection_policy_approval_strategy',
-                class: 'form-input' %>
-        </div>
-
-        <div>
-          <label class="form-label" for="branch_protection_policy_required_approval_count">
-            <%= t('repos.settings.branch_protection.required_approval_count') %>
-          </label>
-          <%= f.number_field :required_approval_count,
-                id: 'branch_protection_policy_required_approval_count',
-                min: 0,
-                class: 'form-input' %>
-        </div>
-
-        <div>
-          <label class="form-label" for="branch_protection_policy_required_approval_score">
-            <%= t('repos.settings.branch_protection.required_approval_score') %>
-          </label>
-          <%= f.number_field :required_approval_score,
-                id: 'branch_protection_policy_required_approval_score',
-                min: 0,
-                class: 'form-input' %>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <% [
-          [:require_pull_request, t('repos.settings.branch_protection.require_pull_request')],
-          [:require_status_checks, t('repos.settings.branch_protection.require_status_checks')],
-          [:strict_status_checks, t('repos.settings.branch_protection.strict_status_checks')],
-          [:require_code_owner_review, t('repos.settings.branch_protection.require_code_owner_review')],
-          [:require_all_conversations_resolved, t('repos.settings.branch_protection.require_all_conversations_resolved')]
-        ].each do |field, label| %>
-          <label class="flex items-center gap-2 text-sm text-gray-700">
-            <%= hidden_field_tag "branch_protection_policy[#{field}]", '0' %>
-            <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
-            <span><%= label %></span>
-          </label>
-        <% end %>
-      </div>
-
-      <div>
-        <label class="form-label" for="branch_protection_policy_required_status_check_contexts">
-          <%= t('repos.settings.branch_protection.required_status_check_contexts') %>
-        </label>
-        <%= text_field_tag 'branch_protection_policy[required_status_check_contexts]',
-              form_values[:required_status_check_contexts],
-              id: 'branch_protection_policy_required_status_check_contexts',
-              class: 'form-input',
-              autocomplete: 'off',
-              placeholder: t('repos.settings.branch_protection.status_checks_placeholder') %>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label class="form-label" for="branch_protection_policy_exclude_branches">
-            <%= t('repos.settings.branch_protection.exclude_branches') %>
-          </label>
-          <%= text_area_tag 'branch_protection_policy[exclude_branches]',
-                form_values[:exclude_branches],
-                id: 'branch_protection_policy_exclude_branches',
-                rows: 3,
-                class: 'form-textarea',
-                placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
-        </div>
-        <div>
-          <label class="form-label" for="branch_protection_policy_readonly_branches">
-            <%= t('repos.settings.branch_protection.readonly_branches') %>
-          </label>
-          <%= text_area_tag 'branch_protection_policy[readonly_branches]',
-                form_values[:readonly_branches],
-                id: 'branch_protection_policy_readonly_branches',
-                rows: 3,
-                class: 'form-textarea',
-                placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
-        </div>
-        <div>
-          <label class="form-label" for="branch_protection_policy_unprotected_branches">
-            <%= t('repos.settings.branch_protection.unprotected_branches') %>
-          </label>
-          <%= text_area_tag 'branch_protection_policy[unprotected_branches]',
-                form_values[:unprotected_branches],
-                id: 'branch_protection_policy_unprotected_branches',
-                rows: 3,
-                class: 'form-textarea',
-                placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
-        </div>
-      </div>
-
-      <datalist id="branch-protection-users">
-        <% users.each do |user| %>
-          <option value="<%= user.username %>"><%= user.name.presence || user.username %></option>
-        <% end %>
-      </datalist>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <% [
-          [:reviewer_members, t('repos.settings.branch_protection.reviewer_members')],
-          [:maintainer_members, t('repos.settings.branch_protection.maintainer_members')],
-          [:pusher_members, t('repos.settings.branch_protection.pusher_members')],
-          [:merger_members, t('repos.settings.branch_protection.merger_members')],
-          [:bypasser_members, t('repos.settings.branch_protection.bypasser_members')]
-        ].each do |field, label| %>
-          <div>
-            <label class="form-label" for="branch_protection_policy_<%= field %>">
-              <%= label %>
+      <%# ---- Group 1: Basics ---- %>
+      <fieldset class="space-y-4">
+        <legend class="text-sm font-semibold text-gray-900 pb-2">
+          <%= t('repos.settings.branch_protection.group_basics') %>
+        </legend>
+        <div class="flex items-start justify-between gap-6">
+          <div class="flex-1 max-w-lg">
+            <%= ui_input :name, f: f,
+                  label: t('repos.settings.branch_protection.name'),
+                  required: true,
+                  autocomplete: 'off',
+                  placeholder: t('repos.settings.branch_protection.name_placeholder') %>
+          </div>
+          <div class="flex items-center gap-3 pt-7 flex-shrink-0">
+            <span class="text-sm text-gray-700"><%= t('repos.settings.branch_protection.states.active') %></span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="hidden" name="branch_protection_policy[state]" value="disabled">
+              <input type="checkbox" name="branch_protection_policy[state]" value="active"
+                     class="sr-only peer" <%= 'checked' unless policy.state_disabled? %>>
+              <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
             </label>
-            <%= text_field_tag "branch_protection_policy[#{field}]",
-                  form_values[field],
-                  id: "branch_protection_policy_#{field}",
+          </div>
+        </div>
+
+        <div>
+          <p class="form-label"><%= t('repos.settings.branch_protection.mode') %></p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <% BranchProtectionPolicy.modes.keys.each do |mode| %>
+              <label class="flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-colors
+                            has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50 border-gray-200 hover:border-gray-300">
+                <%= f.radio_button :mode, mode, class: 'mt-0.5 border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                <span>
+                  <span class="block text-sm font-medium text-gray-900"><%= t("repos.settings.branch_protection.modes.#{mode}") %></span>
+                  <span class="block text-xs text-gray-500 mt-0.5"><%= t("repos.settings.branch_protection.mode_hints.#{mode}") %></span>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+      </fieldset>
+
+      <%# ---- Group 2: Target branches ---- %>
+      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+        <legend class="text-sm font-semibold text-gray-900 pb-2">
+          <%= t('repos.settings.branch_protection.group_target') %>
+        </legend>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="form-label" for="branch_protection_policy_target_type">
+              <%= t('repos.settings.branch_protection.target_type') %>
+            </label>
+            <%= ui_select_dropdown name: 'branch_protection_policy[target_type]',
+                  id: 'branch_protection_policy_target_type',
+                  options: BranchProtectionTarget.target_types.keys.map { |type| [t("repos.settings.branch_protection.target_types.#{type}"), type] },
+                  selected: target.target_type || 'exact',
+                  input_data: { branch_protection_target: 'targetType', action: 'change->branch-protection#refresh' } %>
+          </div>
+          <div class="md:col-span-2" data-branch-protection-target="patternField">
+            <%= ui_input 'branch_protection_policy[pattern]',
+                  name: 'branch_protection_policy[pattern]',
+                  id: 'branch_protection_policy_pattern',
+                  label: t('repos.settings.branch_protection.pattern'),
+                  required: true,
+                  autocomplete: 'off',
+                  value: target.pattern,
+                  placeholder: t('repos.settings.branch_protection.pattern_placeholder') %>
+          </div>
+        </div>
+
+        <details class="group" <%= 'open' if form_values[:exclude_branches].present? || form_values[:readonly_branches].present? || form_values[:unprotected_branches].present? %>>
+          <summary class="flex items-center gap-1 text-sm text-gray-600 cursor-pointer select-none hover:text-gray-900">
+            <%= remix_icon(:tree_expand, extra_class: 'transition-transform group-open:rotate-90') %>
+            <%= t('repos.settings.branch_protection.exceptions') %>
+          </summary>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+            <%= ui_textarea 'branch_protection_policy[exclude_branches]',
+                  name: 'branch_protection_policy[exclude_branches]',
+                  id: 'branch_protection_policy_exclude_branches',
+                  label: t('repos.settings.branch_protection.exclude_branches'),
+                  hint: t('repos.settings.branch_protection.exclude_branches_hint'),
+                  rows: 3,
+                  value: form_values[:exclude_branches],
+                  placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
+            <%= ui_textarea 'branch_protection_policy[readonly_branches]',
+                  name: 'branch_protection_policy[readonly_branches]',
+                  id: 'branch_protection_policy_readonly_branches',
+                  label: t('repos.settings.branch_protection.readonly_branches'),
+                  hint: t('repos.settings.branch_protection.readonly_branches_hint'),
+                  rows: 3,
+                  value: form_values[:readonly_branches],
+                  placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
+            <%= ui_textarea 'branch_protection_policy[unprotected_branches]',
+                  name: 'branch_protection_policy[unprotected_branches]',
+                  id: 'branch_protection_policy_unprotected_branches',
+                  label: t('repos.settings.branch_protection.unprotected_branches'),
+                  hint: t('repos.settings.branch_protection.unprotected_branches_hint'),
+                  rows: 3,
+                  value: form_values[:unprotected_branches],
+                  placeholder: t('repos.settings.branch_protection.branch_list_placeholder') %>
+          </div>
+        </details>
+      </fieldset>
+
+      <%# ---- Group 3: Push & merge permissions ---- %>
+      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+        <legend class="text-sm font-semibold text-gray-900 pb-2">
+          <%= t('repos.settings.branch_protection.group_permissions') %>
+        </legend>
+        <datalist id="branch-protection-users">
+          <% users.each do |user| %>
+            <option value="<%= user.username %>"><%= user.name.presence || user.username %></option>
+          <% end %>
+        </datalist>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div>
+              <label class="form-label" for="branch_protection_policy_push_permission">
+                <%= t('repos.settings.branch_protection.push_permission') %>
+              </label>
+              <%= ui_select_dropdown name: 'branch_protection_policy[push_permission]',
+                    id: 'branch_protection_policy_push_permission',
+                    options: BranchProtectionPolicy.push_permissions.keys.map { |permission| [t("repos.settings.branch_protection.push_permissions.#{permission}"), permission] },
+                    selected: policy.push_permission || 'no_one',
+                    input_data: { branch_protection_target: 'pushPermission', action: 'change->branch-protection#refresh' } %>
+            </div>
+            <div data-branch-protection-target="pusherMembersField" class="hidden">
+              <div>
+                <label class="form-label" for="branch_protection_policy_pusher_members">
+                  <%= t('repos.settings.branch_protection.pusher_members') %>
+                </label>
+                <%= text_field_tag 'branch_protection_policy[pusher_members]',
+                      form_values[:pusher_members],
+                      id: 'branch_protection_policy_pusher_members',
+                      class: 'form-input',
+                      list: 'branch-protection-users',
+                      autocomplete: 'off',
+                      placeholder: t('repos.settings.branch_protection.members_placeholder') %>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="form-label" for="branch_protection_policy_merge_permission">
+                <%= t('repos.settings.branch_protection.merge_permission') %>
+              </label>
+              <%= ui_select_dropdown name: 'branch_protection_policy[merge_permission]',
+                    id: 'branch_protection_policy_merge_permission',
+                    options: BranchProtectionPolicy.merge_permissions.keys.map { |permission| [t("repos.settings.branch_protection.merge_permissions.#{permission}"), permission] },
+                    selected: policy.merge_permission || 'team_maintainers',
+                    input_data: { branch_protection_target: 'mergePermission', action: 'change->branch-protection#refresh' } %>
+            </div>
+            <div data-branch-protection-target="mergerMembersField" class="hidden">
+              <div>
+                <label class="form-label" for="branch_protection_policy_merger_members">
+                  <%= t('repos.settings.branch_protection.merger_members') %>
+                </label>
+                <%= text_field_tag 'branch_protection_policy[merger_members]',
+                      form_values[:merger_members],
+                      id: 'branch_protection_policy_merger_members',
+                      class: 'form-input',
+                      list: 'branch-protection-users',
+                      autocomplete: 'off',
+                      placeholder: t('repos.settings.branch_protection.members_placeholder') %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label" for="branch_protection_policy_maintainer_members">
+              <%= t('repos.settings.branch_protection.maintainer_members') %>
+            </label>
+            <%= text_field_tag 'branch_protection_policy[maintainer_members]',
+                  form_values[:maintainer_members],
+                  id: 'branch_protection_policy_maintainer_members',
                   class: 'form-input',
                   list: 'branch-protection-users',
                   autocomplete: 'off',
                   placeholder: t('repos.settings.branch_protection.members_placeholder') %>
           </div>
-        <% end %>
-      </div>
+          <div>
+            <label class="form-label" for="branch_protection_policy_bypasser_members">
+              <%= t('repos.settings.branch_protection.bypasser_members') %>
+            </label>
+            <%= text_field_tag 'branch_protection_policy[bypasser_members]',
+                  form_values[:bypasser_members],
+                  id: 'branch_protection_policy_bypasser_members',
+                  class: 'form-input',
+                  list: 'branch-protection-users',
+                  autocomplete: 'off',
+                  placeholder: t('repos.settings.branch_protection.members_placeholder') %>
+          </div>
+        </div>
+      </fieldset>
+
+      <%# ---- Group 4: Merge gates (PR rules) ---- %>
+      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+        <div class="flex items-center justify-between">
+          <legend class="text-sm font-semibold text-gray-900">
+            <%= t('repos.settings.branch_protection.group_gates') %>
+          </legend>
+          <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+            <%= hidden_field_tag 'branch_protection_policy[require_pull_request]', '0' %>
+            <input type="checkbox" name="branch_protection_policy[require_pull_request]" value="1"
+                   class="sr-only peer"
+                   <%= 'checked' if policy.require_pull_request %>
+                   data-branch-protection-target="requirePr"
+                   data-action="change->branch-protection#refresh">
+            <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+        <p class="text-xs text-gray-500 -mt-2"><%= t('repos.settings.branch_protection.require_pull_request') %></p>
+
+        <div data-branch-protection-target="gatesPanel" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="form-label" for="branch_protection_policy_approval_strategy">
+                <%= t('repos.settings.branch_protection.approval_strategy') %>
+              </label>
+              <%= ui_select_dropdown name: 'branch_protection_policy[approval_strategy]',
+                    id: 'branch_protection_policy_approval_strategy',
+                    options: BranchProtectionPolicy.approval_strategies.keys.map { |strategy| [t("repos.settings.branch_protection.approval_strategies.#{strategy}"), strategy] },
+                    selected: policy.approval_strategy || 'count',
+                    input_data: { branch_protection_target: 'approvalStrategy', action: 'change->branch-protection#refresh' } %>
+            </div>
+            <div data-branch-protection-target="approvalCountField">
+              <%= ui_input :required_approval_count, f: f, type: :number,
+                    label: t('repos.settings.branch_protection.required_approval_count') %>
+            </div>
+            <div data-branch-protection-target="approvalScoreField" class="hidden">
+              <%= ui_input :required_approval_score, f: f, type: :number,
+                    label: t('repos.settings.branch_protection.required_approval_score') %>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="branch_protection_policy_reviewer_members">
+              <%= t('repos.settings.branch_protection.reviewer_members') %>
+            </label>
+            <%= text_field_tag 'branch_protection_policy[reviewer_members]',
+                  form_values[:reviewer_members],
+                  id: 'branch_protection_policy_reviewer_members',
+                  class: 'form-input',
+                  list: 'branch-protection-users',
+                  autocomplete: 'off',
+                  placeholder: t('repos.settings.branch_protection.members_placeholder') %>
+          </div>
+
+          <div class="space-y-3">
+            <% [
+              [:require_code_owner_review, t('repos.settings.branch_protection.require_code_owner_review')],
+              [:require_all_conversations_resolved, t('repos.settings.branch_protection.require_all_conversations_resolved')]
+            ].each do |field, label| %>
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <%= hidden_field_tag "branch_protection_policy[#{field}]", '0' %>
+                <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                <span><%= label %></span>
+              </label>
+            <% end %>
+
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+              <%= hidden_field_tag 'branch_protection_policy[require_status_checks]', '0' %>
+              <%= check_box_tag 'branch_protection_policy[require_status_checks]', '1', policy.require_status_checks,
+                    class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500',
+                    data: { branch_protection_target: 'requireStatusChecks', action: 'change->branch-protection#refresh' } %>
+              <span><%= t('repos.settings.branch_protection.require_status_checks') %></span>
+            </label>
+
+            <div data-branch-protection-target="statusChecksPanel" class="pl-6 space-y-3 hidden">
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <%= hidden_field_tag 'branch_protection_policy[strict_status_checks]', '0' %>
+                <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+                <span><%= t('repos.settings.branch_protection.strict_status_checks') %></span>
+              </label>
+              <%= ui_input 'branch_protection_policy[required_status_check_contexts]',
+                    name: 'branch_protection_policy[required_status_check_contexts]',
+                    id: 'branch_protection_policy_required_status_check_contexts',
+                    label: t('repos.settings.branch_protection.required_status_check_contexts'),
+                    autocomplete: 'off',
+                    value: form_values[:required_status_check_contexts],
+                    placeholder: t('repos.settings.branch_protection.status_checks_placeholder') %>
+            </div>
+          </div>
+        </div>
+      </fieldset>
     </div>
 
     <div class="px-5 py-4 border-t border-gray-200 flex items-center gap-3">

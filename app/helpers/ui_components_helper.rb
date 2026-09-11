@@ -69,6 +69,40 @@ module UiComponentsHelper
     end
   end
 
+  # Form select rendered as a dropdown menu (shared dropdown styling) backed
+  # by a hidden input, so it submits like a native <select>.
+  #
+  # Usage:
+  #   <%= ui_select_dropdown name: 'policy[mode]',
+  #         options: [['Standard', 'standard'], ['Review', 'review']],
+  #         selected: 'standard',
+  #         input_data: { branch_protection_target: 'mode' } %>
+  #
+  # options: array of [label, value] pairs
+  # input_data: data attrs for the hidden input (targets/actions on value change)
+  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {})
+    selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
+    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
+
+    tag.div(class: 'relative', data: { controller: 'dropdown select-dropdown' }) do
+      concat hidden_field_tag(name, selected_pair&.last, id:, data: { select_dropdown_target: 'input' }.merge(input_data))
+      concat(tag.button(type: 'button',
+                        class: 'form-input flex items-center justify-between gap-2 text-left w-full',
+                        data: { action: 'click->dropdown#toggle' }) do
+        concat tag.span(selected_pair&.first, class: 'truncate', data: { select_dropdown_target: 'label' })
+        concat remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0')
+      end)
+      concat(tag.div(class: "dropdown-menu left-0 hidden #{width_class}", data: { dropdown_target: 'menu' }) do
+        safe_join(options.map do |label, value|
+          tag.button(label, type: 'button',
+                     class: [ 'dropdown-item w-full', ('selected' if value.to_s == selected_pair&.last.to_s) ].compact.join(' '),
+                     data: { select_dropdown_target: 'option', value:, label:,
+                             action: 'click->select-dropdown#select' })
+        end)
+      end)
+    end
+  end
+
   # Returns [text, css_color_class] for a key's last-used timestamp.
   def key_last_used(last_visited_at)
     return [ t('profiles.sshkeys.never_used'), 'text-gray-400' ] if last_visited_at.blank?

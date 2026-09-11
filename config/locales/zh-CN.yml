@@ -861,6 +861,11 @@ zh-CN:
         empty_title: 暂无保护分支策略
         exceptions: 例外
         exclude_branches: 排除分支
+        exclude_branches_hint: 跳过本策略，继续匹配下一条策略。
+        group_basics: 基础
+        group_gates: 合并门禁
+        group_permissions: 推送与合并权限
+        group_target: 匹配目标
         maintainer_members: 维护者
         members: 成员
         members_placeholder: username, another-user
@@ -873,6 +878,9 @@ zh-CN:
           team_maintainers: 团队维护者
         merger_members: 可合并成员
         mode: 模式
+        mode_hints:
+          review: 直接推送将转入评审流程（proc-receive），不会立即更新分支。
+          standard: 推送与合并按下方配置的权限进行校验。
         modes:
           review: 评审模式
           standard: 标准
@@ -891,6 +899,7 @@ zh-CN:
           team_maintainers: 团队维护者
         pusher_members: 可推送成员
         readonly_branches: 只读分支
+        readonly_branches_hint: 这些分支拒绝一切推送。
         require_all_conversations_resolved: 要求所有讨论已解决
         require_code_owner_review: 要求 Code Owner 审核
         require_pull_request: 合并前必须创建 Pull Request
@@ -916,6 +925,7 @@ zh-CN:
           prefix: 前缀匹配
         title: 保护分支
         unprotected_branches: 不保护分支
+        unprotected_branches_hint: 强制这些分支不受保护。
         user_not_found: 未找到用户 "%{user}"。
       danger:
         archive_btn: 归档该仓库

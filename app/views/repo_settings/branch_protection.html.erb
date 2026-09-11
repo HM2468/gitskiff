@@ -22,7 +22,6 @@
       <div class="space-y-5 mb-8">
         <% if @branch_protection_policies.any? %>
           <% @branch_protection_policies.each do |policy| %>
-            <% target = policy.targets.first %>
             <div class="border border-gray-200 rounded-lg bg-white">
               <div class="px-5 py-4 flex items-start justify-between gap-4">
                 <div class="min-w-0">
@@ -36,11 +35,18 @@
                     </span>
                   </div>
                   <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
-                    <span>
+                    <span class="flex items-center gap-1.5 flex-wrap">
                       <%= t('repos.settings.branch_protection.target') %>:
-                      <span class="font-medium text-gray-900">
-                        <%= target ? "#{t("repos.settings.branch_protection.target_types.#{target.target_type}")} #{target.pattern}" : '-' %>
-                      </span>
+                      <% if policy.targets.any? %>
+                        <% policy.targets.each do |target| %>
+                          <span class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5">
+                            <span class="text-[10px] font-semibold uppercase tracking-wide text-gray-500"><%= t("repos.settings.branch_protection.target_types.#{target.target_type}") %></span>
+                            <code class="font-medium text-gray-900"><%= target.pattern %></code>
+                          </span>
+                        <% end %>
+                      <% else %>
+                        <span class="font-medium text-gray-900">-</span>
+                      <% end %>
                     </span>
                     <span>
                       <%= t('repos.settings.branch_protection.push') %>:

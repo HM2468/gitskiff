@@ -897,6 +897,12 @@ en:
         empty_title: No branch protection policies yet
         exceptions: Exceptions
         exclude_branches: Excluded branches
+        exclude_branches_hint: Skip this policy; the branch falls through to the next
+          matching policy.
+        group_basics: Basics
+        group_gates: Merge gates
+        group_permissions: Push & merge permissions
+        group_target: Target branches
         maintainer_members: Maintainers
         members: Members
         members_placeholder: username, another-user
@@ -909,6 +915,10 @@ en:
           team_maintainers: Team maintainers
         merger_members: Mergers
         mode: Mode
+        mode_hints:
+          review: Direct pushes are diverted into a review flow (proc-receive) instead
+            of updating the branch immediately.
+          standard: Pushes and merges are checked against the permissions below.
         modes:
           review: Review
           standard: Standard
@@ -927,6 +937,7 @@ en:
           team_maintainers: Team maintainers
         pusher_members: Pushers
         readonly_branches: Read-only branches
+        readonly_branches_hint: Reject every push to these branches.
         require_all_conversations_resolved: Require all conversations to be resolved
         require_code_owner_review: Require code owner review
         require_pull_request: Require a pull request before merging
@@ -952,6 +963,7 @@ en:
           prefix: Prefix
         title: Branch Protection
         unprotected_branches: Unprotected branches
+        unprotected_branches_hint: Force these branches to stay unprotected.
         user_not_found: User "%{user}" was not found.
       danger:
         archive_btn: Archive this repository
