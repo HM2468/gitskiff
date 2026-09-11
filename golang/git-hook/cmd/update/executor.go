@@ -152,6 +152,14 @@ func (e *Executor) filterEmailAndMessage(ur *auth.UpdateResult, oldrev, newrev s
 			return err
 		}
 
+		if err := ur.CheckAuthorEmailSuffix(c); err != nil {
+			return err
+		}
+
+		if err := ur.CheckRegisteredEmail(c); err != nil {
+			return err
+		}
+
 		if err := ur.CheckCommitAuthor(c); err != nil {
 			return err
 		}

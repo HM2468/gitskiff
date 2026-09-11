@@ -53,14 +53,23 @@ module GitApi
     def fetch_repo_push_rule(repo, user)
       push_config = repo.fetch_push_config_without_create
       return {} if push_config.nil?
-      commit_message_regex = push_config.restrict_commit_message ? push_config.commit_message_regex : ''
-      commit_emails = push_config.restrict_push_own_commit ? user.commit_emails : []
+      # Admin bypass (except_manager) + global switch: skip all rules
+      return {} unless push_config.allow_invoke?(repo, user)
+
       {
-        cmrule: commit_message_regex,
-        esuffixs: push_config.author_email_suffixes,
-        efilter: commit_emails,
+        cmrule: push_config.restrict_commit_message ? push_config.commit_message_regex : '',
+        esuffixs: push_config.restrict_author_email_suffix ? push_config.author_email_suffixes : [],
+        regcheck: push_config.require_author_email_registered || false,
+        efilter: rule_emails(push_config, user),
         accheck: push_config.restrict_push_own_commit || false
       }
+    end
+
+    # Registered emails of the pusher, used by both "author email must be
+    # registered" (narrowed to the pusher's own emails) and commit ownership.
+    def rule_emails(push_config, user)
+      return [] unless push_config.require_author_email_registered || push_config.restrict_push_own_commit
+      user.commit_emails
     end
   end
 end

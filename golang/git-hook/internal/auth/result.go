@@ -45,6 +45,15 @@ type UpdateResult struct {
 	CommitMessageRegex    *regexp.Regexp `json:"-"`
 	OnlyAllowedSameEmail  bool           `json:"accheck"` // commitor and author
 
+	// allowed author email suffixes; empty = rule disabled
+	AuthorEmailSuffixes []string `json:"esuffixs"`
+
+	// require author email to be one of RegisteredEmails (the pusher's
+	// registered emails); RegisteredEmails is also used by the commit
+	// ownership check (accheck)
+	RegisteredCheck  bool     `json:"regcheck"`
+	RegisteredEmails []string `json:"efilter"`
+
 	// if not blank, author's name must match it
 	ExpectAuthorName string `json:"expect_author_name"`
 }
@@ -79,6 +88,19 @@ func (ur *UpdateResult) checkExpectAuthorName() bool {
 	return len(ur.ExpectAuthorName) != 0
 }
 
+func (ur *UpdateResult) checkEmailSuffixEnabled() bool {
+	return len(ur.AuthorEmailSuffixes) > 0
+}
+
+func (ur *UpdateResult) isRegisteredEmail(email string) bool {
+	for _, allowed := range ur.RegisteredEmails {
+		if strings.EqualFold(email, allowed) {
+			return true
+		}
+	}
+	return false
+}
+
 func (ur *UpdateResult) NeedFilterReadonlyDirs() bool {
 	return len(ur.ReadonlyDirs) > 0
 }
@@ -89,6 +111,14 @@ func (ur *UpdateResult) NeedFilterEmailOrMessage() bool {
 	}
 
 	if ur.checkExpectAuthorName() {
+		return true
+	}
+
+	if ur.checkEmailSuffixEnabled() {
+		return true
+	}
+
+	if ur.RegisteredCheck {
 		return true
 	}
 
@@ -130,17 +160,52 @@ func (ur *UpdateResult) checkOnlyAllowedSameEmail(commit *git.Commit) error {
 		return nil
 	}
 
-	if commit.Author().Email == commit.Committer().Email {
-		return nil
+	if commit.Author().Email != commit.Committer().Email {
+		errMsg := fmt.Sprintf("{%s} Email mismatch: the author email must be the same as the committer email", commit.Id().String())
+		return errors.New(errMsg)
 	}
 
-	errMsg := fmt.Sprintf("{%s} Email mismatch: the author email must be the same as the committer email", commit.Id().String())
-	return errors.New(errMsg)
+	// the author email must belong to the pusher
+	if len(ur.RegisteredEmails) > 0 && !ur.isRegisteredEmail(commit.Author().Email) {
+		errMsg := fmt.Sprintf("{%s} Author email %q does not belong to the pusher", commit.Id().String(), commit.Author().Email)
+		return errors.New(errMsg)
+	}
+
+	return nil
 }
 
 func (ur *UpdateResult) CheckEmail(commit *git.Commit) error {
 	// author's email same with commitor
 	return ur.checkOnlyAllowedSameEmail(commit)
+}
+
+func (ur *UpdateResult) CheckAuthorEmailSuffix(commit *git.Commit) error {
+	if !ur.checkEmailSuffixEnabled() {
+		return nil
+	}
+
+	email := commit.Author().Email
+	for _, suffix := range ur.AuthorEmailSuffixes {
+		if strings.HasSuffix(email, suffix) {
+			return nil
+		}
+	}
+
+	errMsg := fmt.Sprintf("{%s} Author email %q does not match the allowed suffixes %v", commit.Id().String(), email, ur.AuthorEmailSuffixes)
+	return errors.New(errMsg)
+}
+
+func (ur *UpdateResult) CheckRegisteredEmail(commit *git.Commit) error {
+	if !ur.RegisteredCheck {
+		return nil
+	}
+
+	if ur.isRegisteredEmail(commit.Author().Email) {
+		return nil
+	}
+
+	errMsg := fmt.Sprintf("{%s} Author email %q is not registered in the system", commit.Id().String(), commit.Author().Email)
+	return errors.New(errMsg)
 }
 
 func (ur *UpdateResult) CheckReadonlyDirByOneCommit(repo *git.Repository, oid *git.Oid) error {
