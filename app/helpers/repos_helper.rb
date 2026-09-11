@@ -4,7 +4,7 @@ module ReposHelper
   REPO_NAV_ACTIVE   = 'repo-nav-tab repo-nav-tab-active'
   REPO_NAV_INACTIVE = 'repo-nav-tab'
 
-  SETTINGS_NAV_ACTIVE   = 'repo-settings-nav-item sidebar-selected'
+  SETTINGS_NAV_ACTIVE   = 'repo-settings-nav-item selected-tab'
   SETTINGS_NAV_INACTIVE = 'repo-settings-nav-item'
 
   def repo_nav_tab_class(tab)

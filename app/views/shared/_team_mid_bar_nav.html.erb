@@ -12,7 +12,7 @@
     <% items.each do |item| %>
       <% active = item[:sub] == active_sub %>
       <%= link_to item[:path],
-            class: "mid-bar-tab #{'is-selected' if active}",
+            class: "mid-bar-tab #{'selected-tab' if active}",
             aria: { current: (active ? 'page' : nil) } do %>
         <%= remix_icon(item[:icon], extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') if item[:icon] %>
         <span><%= item[:label] %></span>
