@@ -120,12 +120,6 @@
         <legend class="text-sm font-semibold text-gray-900 pb-2">
           <%= t('repos.settings.branch_protection.group_permissions') %>
         </legend>
-        <datalist id="branch-protection-users">
-          <% users.each do |user| %>
-            <option value="<%= user.username %>"><%= user.name.presence || user.username %></option>
-          <% end %>
-        </datalist>
-
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="space-y-3">
             <div>
@@ -139,18 +133,12 @@
                     input_data: { branch_protection_target: 'pushPermission', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="pusherMembersField" class="hidden">
-              <div>
-                <label class="form-label" for="branch_protection_policy_pusher_members">
-                  <%= t('repos.settings.branch_protection.pusher_members') %>
-                </label>
-                <%= text_field_tag 'branch_protection_policy[pusher_members]',
-                      form_values[:pusher_members],
-                      id: 'branch_protection_policy_pusher_members',
-                      class: 'form-input',
-                      list: 'branch-protection-users',
-                      autocomplete: 'off',
-                      placeholder: t('repos.settings.branch_protection.members_placeholder') %>
-              </div>
+              <%= render 'shared/multi_user_select',
+                    input_name: 'branch_protection_policy[pusher_members]',
+                    input_id: 'branch_protection_policy_pusher_members',
+                    value: form_values[:pusher_members],
+                    users: users,
+                    label: t('repos.settings.branch_protection.pusher_members') %>
             </div>
           </div>
 
@@ -166,47 +154,29 @@
                     input_data: { branch_protection_target: 'mergePermission', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="mergerMembersField" class="hidden">
-              <div>
-                <label class="form-label" for="branch_protection_policy_merger_members">
-                  <%= t('repos.settings.branch_protection.merger_members') %>
-                </label>
-                <%= text_field_tag 'branch_protection_policy[merger_members]',
-                      form_values[:merger_members],
-                      id: 'branch_protection_policy_merger_members',
-                      class: 'form-input',
-                      list: 'branch-protection-users',
-                      autocomplete: 'off',
-                      placeholder: t('repos.settings.branch_protection.members_placeholder') %>
-              </div>
+              <%= render 'shared/multi_user_select',
+                    input_name: 'branch_protection_policy[merger_members]',
+                    input_id: 'branch_protection_policy_merger_members',
+                    value: form_values[:merger_members],
+                    users: users,
+                    label: t('repos.settings.branch_protection.merger_members') %>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="form-label" for="branch_protection_policy_maintainer_members">
-              <%= t('repos.settings.branch_protection.maintainer_members') %>
-            </label>
-            <%= text_field_tag 'branch_protection_policy[maintainer_members]',
-                  form_values[:maintainer_members],
-                  id: 'branch_protection_policy_maintainer_members',
-                  class: 'form-input',
-                  list: 'branch-protection-users',
-                  autocomplete: 'off',
-                  placeholder: t('repos.settings.branch_protection.members_placeholder') %>
-          </div>
-          <div>
-            <label class="form-label" for="branch_protection_policy_bypasser_members">
-              <%= t('repos.settings.branch_protection.bypasser_members') %>
-            </label>
-            <%= text_field_tag 'branch_protection_policy[bypasser_members]',
-                  form_values[:bypasser_members],
-                  id: 'branch_protection_policy_bypasser_members',
-                  class: 'form-input',
-                  list: 'branch-protection-users',
-                  autocomplete: 'off',
-                  placeholder: t('repos.settings.branch_protection.members_placeholder') %>
-          </div>
+          <%= render 'shared/multi_user_select',
+                input_name: 'branch_protection_policy[maintainer_members]',
+                input_id: 'branch_protection_policy_maintainer_members',
+                value: form_values[:maintainer_members],
+                users: users,
+                label: t('repos.settings.branch_protection.maintainer_members') %>
+          <%= render 'shared/multi_user_select',
+                input_name: 'branch_protection_policy[bypasser_members]',
+                input_id: 'branch_protection_policy_bypasser_members',
+                value: form_values[:bypasser_members],
+                users: users,
+                label: t('repos.settings.branch_protection.bypasser_members') %>
         </div>
       </fieldset>
 
@@ -250,18 +220,12 @@
             </div>
           </div>
 
-          <div>
-            <label class="form-label" for="branch_protection_policy_reviewer_members">
-              <%= t('repos.settings.branch_protection.reviewer_members') %>
-            </label>
-            <%= text_field_tag 'branch_protection_policy[reviewer_members]',
-                  form_values[:reviewer_members],
-                  id: 'branch_protection_policy_reviewer_members',
-                  class: 'form-input',
-                  list: 'branch-protection-users',
-                  autocomplete: 'off',
-                  placeholder: t('repos.settings.branch_protection.members_placeholder') %>
-          </div>
+          <%= render 'shared/multi_user_select',
+                input_name: 'branch_protection_policy[reviewer_members]',
+                input_id: 'branch_protection_policy_reviewer_members',
+                value: form_values[:reviewer_members],
+                users: users,
+                label: t('repos.settings.branch_protection.reviewer_members') %>
 
           <div class="space-y-3">
             <% [

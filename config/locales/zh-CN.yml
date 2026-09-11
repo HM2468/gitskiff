@@ -1228,6 +1228,7 @@ zh-CN:
       loading: 正在加载用户...
       no_results: 未找到用户。
       search_placeholder: 搜索用户
+      select_users: 选择用户
   sprints:
     actions:
       create: 创建迭代

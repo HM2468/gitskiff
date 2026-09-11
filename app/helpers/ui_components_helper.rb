@@ -424,7 +424,7 @@ module UiComponentsHelper
   def _ui_field_wrap(field_html, label: nil, label_for: nil, hint: nil, error: nil, required: false)
     tag.div do
       if label.present?
-        label_text = required ? "#{label} *".html_safe : label
+        label_text = required ? safe_join([ label, ' ', tag.span('*', class: 'text-red-500') ]) : label
         concat(tag.label(label_text, for: label_for, class: 'form-label'))
       end
       concat(field_html)

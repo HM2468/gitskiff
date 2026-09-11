@@ -1300,6 +1300,7 @@ en:
       loading: Loading users...
       no_results: No users found.
       search_placeholder: Search users
+      select_users: Select users
   sprints:
     actions:
       create: Create sprint
