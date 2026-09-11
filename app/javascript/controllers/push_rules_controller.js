@@ -1,22 +1,44 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 export default class extends Controller {
-  static values = { url: String }
-
-  connect() {
-    this._original = this._snapshot()
+  static values = {
+    url: String,
+    savedTemplate: String,
+    enabledTemplate: String,
+    disabledTemplate: String
   }
 
   toggleSection(event) {
     const section = event.target.closest("[data-push-rules-section]")
     const panel = section?.querySelector("[data-push-rules-panel]")
     if (panel) panel.classList.toggle("hidden", !event.target.checked)
-    // Turning a rule off takes effect immediately; turning it on waits
-    // for the per-section Save so the rule value is filled in first.
-    if (!event.target.checked) this.save(event)
+
+    if (!event.target.checked) {
+      this.save(event)
+      return
+    }
+
+    // Enabling only takes effect when the rule value is present;
+    // otherwise wait for the input's change event to submit.
+    if (this._panelFilled(section)) {
+      this.save(event)
+    } else {
+      showFlash("info", this._template(this.enabledTemplateValue, section))
+      panel?.querySelector("input")?.focus()
+    }
   }
 
   async save(event) {
+    const section = event.target.closest("[data-push-rules-section]")
+
+    // An enabled rule without a value is meaningless — never submit it.
+    const toggle = section.querySelector("input[type='checkbox']")
+    if (toggle?.checked && !this._panelFilled(section)) {
+      showFlash("info", this._template(this.enabledTemplateValue, section))
+      return
+    }
+
     const body = this._collectFormData()
 
     try {
@@ -29,33 +51,30 @@ export default class extends Controller {
         body
       })
       const data = await resp.json()
-      if (resp.ok) this._original = this._snapshot()
-      this._showIndicator(event, resp.ok, resp.ok ? (data.message || "✓ Saved") : (data.error || "✗ Error"))
+      if (resp.ok) {
+        showFlash("notice", this._flashMessage(section))
+      } else {
+        showFlash("alert", data.error)
+      }
     } catch {
-      this._showIndicator(event, false, "✗ Network error")
+      showFlash("alert", "Network error. Please try again.")
     }
   }
 
-  cancel(event) {
-    const section = event.target.closest("[data-push-rules-section]")
-    section.querySelectorAll("input[name^='push_config']").forEach(el => {
-      if (el.type === "checkbox") {
-        el.checked = !!this._original[el.name]
-      } else {
-        el.value = this._original[el.name] ?? ""
-      }
-    })
-    const toggle = section.querySelector("input[type='checkbox']")
-    const panel = section.querySelector("[data-push-rules-panel]")
-    if (panel && toggle) panel.classList.toggle("hidden", !toggle.checked)
+  _panelFilled(section) {
+    const panel = section?.querySelector("[data-push-rules-panel]")
+    if (!panel) return true
+    return [...panel.querySelectorAll("input[name^='push_config']")]
+      .every(el => el.value.trim() !== "")
   }
 
-  _snapshot() {
-    const map = {}
-    this.element.querySelectorAll("input[name^='push_config']").forEach(el => {
-      map[el.name] = el.type === "checkbox" ? el.checked : el.value
-    })
-    return map
+  _flashMessage(section) {
+    const toggle = section?.querySelector("input[type='checkbox']")
+    return this._template(toggle?.checked ? this.savedTemplateValue : this.disabledTemplateValue, section)
+  }
+
+  _template(template, section) {
+    return template.replace("%{rule}", section?.dataset.ruleName || "")
   }
 
   _collectFormData() {
@@ -69,16 +88,5 @@ export default class extends Controller {
       }
     })
     return form
-  }
-
-  _showIndicator(event, success, msg) {
-    const section = event.target.closest("[data-push-rules-section]")
-    const el = section?.querySelector("[data-push-rules-indicator]")
-    if (!el) return
-    el.textContent = msg
-    el.className = `text-sm transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
-    el.style.opacity = "1"
-    clearTimeout(el._timer)
-    el._timer = setTimeout(() => { el.style.opacity = "0" }, 2500)
   }
 }

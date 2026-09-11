@@ -12,17 +12,20 @@
       </div>
 
       <div data-controller="push-rules"
-           data-push-rules-url-value="<%= repo_settings_update_push_rules_path(params[:namespace], params[:repo_path]) %>">
+           data-push-rules-url-value="<%= repo_settings_update_push_rules_path(params[:namespace], params[:repo_path]) %>"
+           data-push-rules-saved-template-value="<%= t('repos.settings.push_rules.rule_saved_flash', rule: '%{rule}') %>"
+           data-push-rules-enabled-template-value="<%= t('repos.settings.push_rules.rule_enabled_flash', rule: '%{rule}') %>"
+           data-push-rules-disabled-template-value="<%= t('repos.settings.push_rules.rule_disabled_flash', rule: '%{rule}') %>">
 
         <%# Commit Message %>
-        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section>
+        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.commit_message_section') %>">
           <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
             <div>
               <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.commit_message_section') %></p>
               <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.commit_message_toggle') %></p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
-              <span data-push-rules-indicator class="text-sm opacity-0 transition-opacity duration-300"></span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" name="push_config[restrict_commit_message]" value="1"
                        class="sr-only peer"
@@ -40,23 +43,20 @@
             <input type="text" name="push_config[commit_message_regex]"
                    value="<%= @push_config.commit_message_regex %>"
                    placeholder="<%= t('repos.settings.push_rules.commit_message_regex_placeholder') %>"
-                   class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <div class="flex items-center gap-2 mt-3">
-              <button type="button" data-action="click->push-rules#save" class="btn btn-primary btn-sm px-4"><%= t('common.save') %></button>
-              <button type="button" data-action="click->push-rules#cancel" class="btn btn-secondary btn-sm px-4"><%= t('common.cancel') %></button>
-            </div>
+                   class="form-input form-input-borderless font-mono"
+                   data-action="change->push-rules#save">
           </div>
         </section>
 
         <%# Author Email %>
-        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section>
+        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.email_section') %>">
           <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
             <div>
               <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.email_section') %></p>
               <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.email_suffix_toggle') %></p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
-              <span data-push-rules-indicator class="text-sm opacity-0 transition-opacity duration-300"></span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" name="push_config[restrict_author_email_suffix]" value="1"
                        class="sr-only peer"
@@ -74,23 +74,20 @@
             <input type="text" name="push_config[author_email_suffix]"
                    value="<%= @push_config.author_email_suffix %>"
                    placeholder="<%= t('repos.settings.push_rules.email_suffix_placeholder') %>"
-                   class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <div class="flex items-center gap-2 mt-3">
-              <button type="button" data-action="click->push-rules#save" class="btn btn-primary btn-sm px-4"><%= t('common.save') %></button>
-              <button type="button" data-action="click->push-rules#cancel" class="btn btn-secondary btn-sm px-4"><%= t('common.cancel') %></button>
-            </div>
+                   class="form-input form-input-borderless"
+                   data-action="change->push-rules#save">
           </div>
         </section>
 
         <%# File Size %>
-        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section>
+        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.file_size_section') %>">
           <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
             <div>
               <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.file_size_section') %></p>
               <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.file_size_toggle') %></p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
-              <span data-push-rules-indicator class="text-sm opacity-0 transition-opacity duration-300"></span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" name="push_config[restrict_file_size]" value="1"
                        class="sr-only peer"
@@ -108,23 +105,20 @@
             <input type="number" name="push_config[max_file_size]"
                    value="<%= @push_config.max_file_size.to_i.zero? ? '' : @push_config.max_file_size %>"
                    min="1" max="<%= @repo.single_file_limit %>"
-                   class="w-32 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <div class="flex items-center gap-2 mt-3">
-              <button type="button" data-action="click->push-rules#save" class="btn btn-primary btn-sm px-4"><%= t('common.save') %></button>
-              <button type="button" data-action="click->push-rules#cancel" class="btn btn-secondary btn-sm px-4"><%= t('common.cancel') %></button>
-            </div>
+                   class="form-input form-input-borderless w-32"
+                   data-action="change->push-rules#save">
           </div>
         </section>
 
         <%# Commit Ownership %>
-        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section>
+        <section class="mb-6 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.own_commit_section') %>">
           <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
             <div>
               <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.own_commit_section') %></p>
               <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.own_commit_toggle') %></p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
-              <span data-push-rules-indicator class="text-sm opacity-0 transition-opacity duration-300"></span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" name="push_config[restrict_push_own_commit]" value="1"
                        class="sr-only peer"
@@ -137,14 +131,14 @@
         </section>
 
         <%# Admin Bypass %>
-        <section class="mb-8 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section>
+        <section class="mb-8 border border-gray-200 rounded-lg overflow-hidden" data-push-rules-section
+                 data-rule-name="<%= t('repos.settings.push_rules.manager_section') %>">
           <div class="flex items-center justify-between gap-4 px-5 py-4 bg-white">
             <div>
               <p class="text-sm font-semibold text-gray-900"><%= t('repos.settings.push_rules.manager_section') %></p>
               <p class="text-xs text-gray-500 mt-0.5"><%= t('repos.settings.push_rules.manager_toggle') %></p>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
-              <span data-push-rules-indicator class="text-sm opacity-0 transition-opacity duration-300"></span>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" name="push_config[except_manager]" value="1"
                        class="sr-only peer"

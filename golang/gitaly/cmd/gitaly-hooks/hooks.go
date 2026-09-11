@@ -286,6 +286,10 @@ func referenceTransactionHook(ctx context.Context, payload gitcmd.HooksPayload, 
 
 	var state gitalypb.ReferenceTransactionHookRequest_State
 	switch args[0] {
+	case "preparing":
+		// git >= 2.54 emits an extra "preparing" state before "prepared";
+		// it carries no vote so we ignore it instead of failing.
+		return nil
 	case "prepared":
 		state = gitalypb.ReferenceTransactionHookRequest_PREPARED
 	case "committed":

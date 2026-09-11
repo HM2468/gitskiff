@@ -2,6 +2,10 @@
 en:
   activerecord:
     attributes:
+      repo_push_config:
+        author_email_suffix: Email suffix
+        commit_message_regex: Regex pattern
+        max_file_size: File size limit
       rule:
         event_kind:
           created_ticket: Ticket Created
@@ -1085,8 +1089,10 @@ en:
         manager_toggle: Administrators bypass all of the above rules
         own_commit_section: Commit Ownership
         own_commit_toggle: Only allow users to push their own commits
-        save: Save
-        save_success: Push rules saved.
+        rule_disabled_flash: "%{rule} rule disabled. It no longer applies to pushes."
+        rule_enabled_flash: "%{rule} rule takes effect after the setting below is
+          filled in."
+        rule_saved_flash: "%{rule} rule saved and now applies to every push."
         title: Push Rules
       readonly_files:
         add: Add Readonly Path

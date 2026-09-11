@@ -28,6 +28,10 @@ class RepoPushConfig < ActiveRecord::Base
 
   validate :validate_file_size
   validate :not_fork_repo
+  # An enabled rule without its value is meaningless
+  validates :commit_message_regex, presence: true, if: :restrict_commit_message
+  validates :author_email_suffix, presence: true, if: :restrict_author_email_suffix
+  validates :max_file_size, numericality: { greater_than: 0 }, if: :restrict_file_size
 
   # @param [Repo] current_repo
   # @param [User] user

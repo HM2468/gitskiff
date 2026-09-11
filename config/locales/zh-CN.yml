@@ -2,6 +2,10 @@
 zh-CN:
   activerecord:
     attributes:
+      repo_push_config:
+        author_email_suffix: 邮箱后缀
+        commit_message_regex: 正则表达式
+        max_file_size: 文件大小限制
       rule:
         event_kind:
           created_ticket: Ticket 被创建
@@ -1036,8 +1040,9 @@ zh-CN:
         manager_toggle: 管理员豁免以上所有规则
         own_commit_section: 提交归属
         own_commit_toggle: 只允许用户推送自己的提交
-        save: 保存
-        save_success: 推送规则已保存。
+        rule_disabled_flash: "%{rule} 规则已停用，不再对推送生效。"
+        rule_enabled_flash: "%{rule} 规则需填写下方配置后才会生效。"
+        rule_saved_flash: "%{rule} 规则已保存，将对每次推送生效。"
         title: 推送规则
       readonly_files:
         add: 添加只读路径
