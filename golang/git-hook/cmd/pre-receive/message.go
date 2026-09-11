@@ -22,6 +22,10 @@ func printAuthError(err error) {
 // print single file overflow message to Stderr
 func printSingleFileOverflow() {
 	fmt.Fprintln(os.Stderr, "Please remove these files from the commit history and push again")
+	fmt.Fprintln(os.Stderr, "Tip: consider tracking large files with Git LFS instead:")
+	fmt.Fprintln(os.Stderr, "  git lfs install")
+	fmt.Fprintln(os.Stderr, "  git lfs track \"*.bin\"    # replace with your file pattern")
+	fmt.Fprintln(os.Stderr, "  git add .gitattributes")
 }
 
 func printFileWarning(num int, quota int64) {
