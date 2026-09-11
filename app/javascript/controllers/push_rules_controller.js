@@ -1,22 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = [
-    "commitMessageToggle", "commitMessageSection",
-    "emailSuffixToggle",   "emailSuffixSection",
-    "fileSizeToggle",      "fileSizeSection",
-    "indicator"
-  ]
   static values = { url: String }
 
-  toggleSection(event) {
-    const toggle = event.target
-    const sectionName = toggle.dataset.pushRulesTarget.replace("Toggle", "Section")
-    const section = this[`${sectionName.charAt(0).toLowerCase()}${sectionName.slice(1)}Target`]
-    if (section) section.classList.toggle("hidden", !toggle.checked)
+  connect() {
+    this._original = this._snapshot()
   }
 
-  async save() {
+  toggleSection(event) {
+    const section = event.target.closest("[data-push-rules-section]")
+    const panel = section?.querySelector("[data-push-rules-panel]")
+    if (panel) panel.classList.toggle("hidden", !event.target.checked)
+    // Turning a rule off takes effect immediately; turning it on waits
+    // for the per-section Save so the rule value is filled in first.
+    if (!event.target.checked) this.save(event)
+  }
+
+  async save(event) {
     const body = this._collectFormData()
 
     try {
@@ -29,45 +29,52 @@ export default class extends Controller {
         body
       })
       const data = await resp.json()
-      this._showIndicator(resp.ok, resp.ok ? (data.message || "✓ Saved") : (data.error || "✗ Error"))
+      if (resp.ok) this._original = this._snapshot()
+      this._showIndicator(event, resp.ok, resp.ok ? (data.message || "✓ Saved") : (data.error || "✗ Error"))
     } catch {
-      this._showIndicator(false, "✗ Network error")
+      this._showIndicator(event, false, "✗ Network error")
     }
+  }
+
+  cancel(event) {
+    const section = event.target.closest("[data-push-rules-section]")
+    section.querySelectorAll("input[name^='push_config']").forEach(el => {
+      if (el.type === "checkbox") {
+        el.checked = !!this._original[el.name]
+      } else {
+        el.value = this._original[el.name] ?? ""
+      }
+    })
+    const toggle = section.querySelector("input[type='checkbox']")
+    const panel = section.querySelector("[data-push-rules-panel]")
+    if (panel && toggle) panel.classList.toggle("hidden", !toggle.checked)
+  }
+
+  _snapshot() {
+    const map = {}
+    this.element.querySelectorAll("input[name^='push_config']").forEach(el => {
+      map[el.name] = el.type === "checkbox" ? el.checked : el.value
+    })
+    return map
   }
 
   _collectFormData() {
     const form = new FormData()
     form.append("_method", "patch")
-
-    const checkboxNames = [
-      "push_config[restrict_commit_message]",
-      "push_config[restrict_author_email_suffix]",
-      "push_config[require_author_email_registered]",
-      "push_config[restrict_file_size]",
-      "push_config[restrict_push_own_commit]",
-      "push_config[except_manager]"
-    ]
-    checkboxNames.forEach(name => {
-      const el = this.element.querySelector(`[name="${name}"]`)
-      form.append(name, el?.checked ? "1" : "0")
+    this.element.querySelectorAll("input[name^='push_config']").forEach(el => {
+      if (el.type === "checkbox") {
+        form.append(el.name, el.checked ? "1" : "0")
+      } else {
+        form.append(el.name, el.value)
+      }
     })
-
-    const textNames = [
-      "push_config[commit_message_regex]",
-      "push_config[author_email_suffix]",
-      "push_config[max_file_size]"
-    ]
-    textNames.forEach(name => {
-      const el = this.element.querySelector(`[name="${name}"]`)
-      if (el) form.append(name, el.value)
-    })
-
     return form
   }
 
-  _showIndicator(success, msg) {
-    if (!this.hasIndicatorTarget) return
-    const el = this.indicatorTarget
+  _showIndicator(event, success, msg) {
+    const section = event.target.closest("[data-push-rules-section]")
+    const el = section?.querySelector("[data-push-rules-indicator]")
+    if (!el) return
     el.textContent = msg
     el.className = `text-sm transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
     el.style.opacity = "1"
