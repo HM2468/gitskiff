@@ -2,10 +2,12 @@
 <% content_for :title, t('repos.settings.branch_protection.title') %>
 <% content_for :full_width_main, "1" %>
 
+<% form_has_errors = @branch_protection_policy.errors.any? %>
+
 <div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
   <div class="w-full">
 
-    <main class="flex-1 min-w-0">
+    <main class="flex-1 min-w-0" data-controller="collapse">
       <div class="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
         <h2 class="text-xl font-semibold text-gray-900">
           <%= t('repos.settings.branch_protection.title') %>
@@ -93,18 +95,33 @@
             </div>
           <% end %>
         <% else %>
-          <div class="border border-dashed border-gray-300 rounded-lg px-5 py-8 text-center">
+          <div data-collapse-target="placeholder"
+               class="<%= 'hidden' if form_has_errors %> border border-dashed border-gray-300 rounded-lg px-5 py-12 text-center">
+            <div class="flex justify-center mb-4 text-gray-400">
+              <%= inline_svg_asset('icons/branch-protection.svg', size: 48) %>
+            </div>
             <p class="text-sm font-medium text-gray-900"><%= t('repos.settings.branch_protection.empty_title') %></p>
             <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.branch_protection.empty_desc') %></p>
+            <div class="mt-4">
+              <%= ui_button t('repos.settings.branch_protection.new_policy'),
+                    variant: :primary,
+                    icon: 'ri-add-line',
+                    data: { action: 'click->collapse#toggle' } %>
+            </div>
           </div>
         <% end %>
       </div>
 
-      <%= render 'repo_settings/branch_protection_form',
-            policy: @branch_protection_policy,
-            target: @branch_protection_target,
-            form_values: @branch_protection_form,
-            users: @branch_protection_users %>
+      <% form_hidden = @branch_protection_policies.empty? && !form_has_errors %>
+      <div data-collapse-target="panel"
+           data-has-errors="<%= form_has_errors %>"
+           class="<%= 'hidden' if form_hidden %>">
+        <%= render 'repo_settings/branch_protection_form',
+              policy: @branch_protection_policy,
+              target: @branch_protection_target,
+              form_values: @branch_protection_form,
+              users: @branch_protection_users %>
+      </div>
     </main>
 
   </div>
