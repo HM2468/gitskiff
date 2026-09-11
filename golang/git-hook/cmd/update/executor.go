@@ -11,6 +11,12 @@ import (
 	"pushguard/internal/hookcontext"
 )
 
+// DefaultMaxCheckedCommits is the fallback cap on how many new commits the
+// push rules inspect in one ref update when the auth server does not supply
+// one. A push exceeding the cap is rejected outright: silently skipping the
+// excess would let unchecked commits through.
+const DefaultMaxCheckedCommits = 100
+
 type Executor struct {
 	hc     *hookcontext.HookContext
 	config *Config
@@ -130,10 +136,21 @@ func (e *Executor) filterEmailAndMessage(ur *auth.UpdateResult, oldrev, newrev s
 		return err
 	}
 
+	maxCommits := ur.MaxCheckedCommits
+	if maxCommits <= 0 {
+		maxCommits = DefaultMaxCheckedCommits
+	}
+
+	checked := 0
 	for {
 		var rev git.Oid
 		if err := w.Next(&rev); err != nil {
 			break
+		}
+
+		checked++
+		if checked > maxCommits {
+			return fmt.Errorf("Push rejected: this push contains more than %d new commits, which exceeds the push rules check limit. Split it into smaller pushes.", maxCommits)
 		}
 
 		c, err := repo.LookupCommit(&rev)

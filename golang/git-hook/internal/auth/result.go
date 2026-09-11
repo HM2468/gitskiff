@@ -56,6 +56,9 @@ type UpdateResult struct {
 
 	// if not blank, author's name must match it
 	ExpectAuthorName string `json:"expect_author_name"`
+
+	// max new commits inspected per ref update; <=0 falls back to the default
+	MaxCheckedCommits int `json:"maxcommits"`
 }
 
 func (ur *UpdateResult) filter(statusCode int) error {

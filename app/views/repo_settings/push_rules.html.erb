@@ -8,7 +8,7 @@
     <main class="flex-1 min-w-0">
       <div class="mb-6 pb-4 border-b border-gray-200">
         <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.push_rules.title') %></h2>
-        <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.push_rules.description') %></p>
+        <p class="text-sm text-gray-500 mt-1"><%= t('repos.settings.push_rules.description', max_commits: Gitskiff.config.gitskiff.push_rules_max_commits) %></p>
       </div>
 
       <div data-controller="push-rules"

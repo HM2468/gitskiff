@@ -1075,7 +1075,8 @@ en:
         commit_message_section: Commit Message
         commit_message_toggle: Require commit message to match a regex pattern
         description: Configure quality gates applied to every push. When enabled,
-          pushes that violate the rules are rejected.
+          pushes that violate the rules are rejected. A push with more than %{max_commits}
+          new commits is rejected outright.
         email_registered_toggle: Require author email to be one of the pusher's registered
           emails
         email_section: Author Email

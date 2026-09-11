@@ -61,7 +61,8 @@ module GitApi
         esuffixs: push_config.restrict_author_email_suffix ? push_config.author_email_suffixes : [],
         regcheck: push_config.require_author_email_registered || false,
         efilter: rule_emails(push_config, user),
-        accheck: push_config.restrict_push_own_commit || false
+        accheck: push_config.restrict_push_own_commit || false,
+        maxcommits: Gitskiff.config.gitskiff.push_rules_max_commits.to_i
       }
     end
 

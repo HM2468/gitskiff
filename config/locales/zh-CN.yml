@@ -1027,7 +1027,7 @@ zh-CN:
         commit_message_regex_placeholder: '例如 ^(feat|fix|chore): .+'
         commit_message_section: Commit Message
         commit_message_toggle: 要求 Commit Message 符合正则表达式
-        description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。
+        description: 配置推送质量门禁，开启后不符合规则的推送将被拒绝。单次推送新提交超过 %{max_commits} 个时将被直接拦截。
         email_registered_toggle: 要求作者邮箱为推送者本人的已注册邮箱
         email_section: 作者邮箱
         email_suffix_label: 允许的后缀（分号分隔）
