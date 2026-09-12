@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: members(Team members)
+# Table name: team_members(Team members)
 #
 #  id            :integer          not null, primary key
 #  active        :boolean          default(TRUE)
@@ -19,14 +19,12 @@
 #
 # Indexes
 #
-#  idx_members_expired_at_auth_source  (expired_at,auth_source)
-#  idx_members_team_role_id            (team_id,role_id)
-#  idx_members_user                    (user_id)
+#  idx_team_members_expired_at_auth_source  (expired_at,auth_source)
+#  idx_team_members_team_role_id            (team_id,role_id)
+#  idx_team_members_user                    (user_id)
 #
 
 class TeamMember < ActiveRecord::Base
-  self.table_name = 'members'
-
   enum :block_status, {
     admin_blocked:            'admin_blocked',
     password_expired:         'password_expired',
