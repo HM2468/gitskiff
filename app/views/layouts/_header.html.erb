@@ -67,9 +67,9 @@
       <div class="flex items-center gap-1 ml-auto">
         <%# Dashboard home %>
         <%= link_to user_dashboard_path(current_user.username),
-              class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+              class: 'btn btn-ghost h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
           <%= remix_icon(:notification, extra_class: 'text-base leading-none') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.user_home') %></span>
+          <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.notifications') %></span>
         <% end %>
         <%# Create new dropdown %>
         <% plus_trigger = capture do %>
@@ -78,7 +78,7 @@
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
-                        trigger_class: 'btn btn-secondary h-8 px-2 tooltip-wrap rounded-md') do %>
+                        trigger_class: 'btn btn-ghost bg-gray-200 hover:bg-gray-300 h-8 px-2 tooltip-wrap rounded-md') do %>
           <%= link_to new_repo_path, class: dropdown_item_class do %>
             <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>
@@ -119,15 +119,15 @@
                 instantly close the submenu. py-2 also tolerates small vertical drift. %>
             <div class="hidden group-hover/lang:block absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40">
               <div class="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden w-36">
-                <button class="dropdown-item w-full text-left"
+                <button class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :"zh-CN" %>"
                         data-action="click->locale#switch"
                         data-locale-param="zh-CN">
-                  中文<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :"zh-CN" %>
+                  中文
                 </button>
-                <button class="dropdown-item w-full text-left"
+                <button class="dropdown-item w-full text-left <%= 'selected' if I18n.locale == :en %>"
                         data-action="click->locale#switch"
                         data-locale-param="en">
-                  English<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :en %>
+                  English
                 </button>
               </div>
             </div>

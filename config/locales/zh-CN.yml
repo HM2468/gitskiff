@@ -285,12 +285,12 @@ zh-CN:
       create_new: 新建...
       language: 语言
       loading: 加载中…
+      notifications: 通知
       profile: 个人主页
       settings: 设置
       sign_in: 登录
       sign_out: 退出
       sign_up: 注册
-      user_home: 个人空间
       visibility:
         internal: 内部
         private: 私有

@@ -36,7 +36,7 @@ module UiIconsHelper
     team:          'ri-team-fill',
     team_line:     'ri-team-line',
     feed:          'ri-pulse-line',
-    notification:  'ri-notification-3-line',
+    notification:  'ri-notification-3-fill',
     inbox:         'ri-inbox-line',
     # user / account
     user:          'ri-user-line',

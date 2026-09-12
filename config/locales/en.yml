@@ -286,12 +286,12 @@ en:
       create_new: Create new...
       language: Language
       loading: Loading…
+      notifications: Notifications
       profile: Profile
       settings: Settings
       sign_in: Sign in
       sign_out: Sign out
       sign_up: Sign up
-      user_home: Personal space
       visibility:
         internal: Internal
         private: Private
