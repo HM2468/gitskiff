@@ -14,6 +14,8 @@ module RepoMembership
   end
 
   def member?(user)
+    return false unless user.is_a?(User)
+    return true if repo_members.active.exists?(user_id: user.id)
     return user == owner unless team_scoped?
     team&.has_member?(user)
   end

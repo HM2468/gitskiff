@@ -872,10 +872,11 @@ zh-CN:
         merge: 合并
         merge_permission: 合并权限
         merge_permissions:
+          admins: 仓库管理员
+          developers: 开发者
+          maintainers: 维护者
           owner: 仓库所有者
           selected_users: 指定用户
-          team_developers: 团队开发者
-          team_maintainers: 团队维护者
         merger_members: 可合并成员
         mode: 模式
         mode_hints:
@@ -892,11 +893,12 @@ zh-CN:
         push: 推送
         push_permission: 推送权限
         push_permissions:
+          admins: 仓库管理员
+          developers: 开发者
+          maintainers: 维护者
           no_one: 无人
           owner: 仓库所有者
           selected_users: 指定用户
-          team_developers: 团队开发者
-          team_maintainers: 团队维护者
         pusher_members: 可推送成员
         readonly_branches: 只读分支
         readonly_branches_hint: 这些分支拒绝一切推送。
@@ -1019,6 +1021,32 @@ zh-CN:
         title: LFS 文件
         total_objects: "%{count} 个对象"
         uploaded_at: 上传时间
+      members:
+        access_level_label: 角色
+        access_levels:
+          admin: 管理员
+          developer: 开发者
+          maintainer: 维护者
+          owner: 所有者
+          reader: 只读成员
+        add: 添加成员
+        confirm_remove_html: 确定要将 <em><strong>%{name}</strong></em> 移出该仓库吗？
+        description: 为用户直接授予仓库访问权限，支持团队外协作者。
+        direct_title: 直接成员
+        empty: 暂无直接成员
+        expired: 已过期
+        expires_at_hint: 留空表示永久有效，所有者不可设置到期时间。
+        expires_at_label: 到期时间
+        last_owner_hint: 仓库的最后一名所有者不能被移除或降级。
+        remove_success: 成员已移除。
+        save_success: 成员已保存。
+        source_creator: 创建者
+        team_derived_hint: 该权限由团队角色折算而来，请前往团队成员页调整。
+        team_derived_title: 团队成员（继承）
+        title: 成员管理
+        user_not_found: 用户不存在。
+        username_label: 用户名
+        username_placeholder: 输入完整用户名
       nav:
         basic: 基本设置
         branches: 保护分支
@@ -1029,6 +1057,7 @@ zh-CN:
         group_integrations: 集成
         group_security: 安全
         lfs_files: LFS 文件
+        members: 成员管理
         readonly_files: 只读文件
         rules: 推送规则
         web_hooks: Web Hooks

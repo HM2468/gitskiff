@@ -72,6 +72,7 @@ class User < ActiveRecord::Base
   end
 
   has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
+  has_many :repo_members, dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
@@ -479,41 +480,63 @@ class User < ActiveRecord::Base
   # Returns the TeamRole for this user in the repo's team, or nil for personal repos / non-members.
   def repo_role(repo)
     return nil unless repo.team_scoped?
-    team_role(repo.namespace)
+    team_role(repo.team)
   end
 
-  # True if the user can read the repo (is owner, or team member with read access, or repo is public).
+  # Effective repo access level: the single entry point for repo permission checks.
+  # max(team-role-derived level, explicit repo_members level, visibility floor).
+  def repo_access_level(repo)
+    @repo_access_level ||= {}
+    @repo_access_level[repo.id] ||= compute_repo_access_level(repo)
+  end
+
+  # True if the user can read the repo.
   def can_read_repo?(repo)
     return true if repo.visibility_public?
-    return true if repo.owner == self
-    return false unless repo.team_scoped?
-    role = repo_role(repo)
-    role&.read_repo? || role&.global_read_repo?
+
+    repo_access_level(repo) >= RepoMember::READER
   end
 
   # True if the user can write (push) to the repo.
   def can_write_repo?(repo)
-    return true if repo.owner == self
-    return false unless repo.team_scoped?
-    role = repo_role(repo)
-    role&.push_repo? || role&.global_push_repo?
+    repo_access_level(repo) >= RepoMember::DEVELOPER
   end
 
-  # True if the user has admin/master level access to the repo.
+  # True if the user has admin level access to the repo (settings, member management).
   def can_admin_repo?(repo)
-    return true if repo.owner == self
-    return false unless repo.team_scoped?
-    role = repo_role(repo)
-    role&.global_setting_repo?
+    repo_access_level(repo) >= RepoMember::ADMIN
   end
 
   # True if the user can merge pull requests on the repo.
   def can_merge_repo?(repo)
-    return true if repo.owner == self
-    return false unless repo.team_scoped?
-    role = repo_role(repo)
-    role&.merge_pr_repo? || role&.global_merge_pr_repo?
+    repo_access_level(repo) >= RepoMember::MAINTAINER
   end
+
+  # True if the user owns the repo (explicit owner membership or transitional fallback).
+  def owns_repo?(repo)
+    repo_access_level(repo) >= RepoMember::OWNER
+  end
+
+  def compute_repo_access_level(repo)
+    return RepoMember::OWNER if admin?
+    # Transitional fallback until owner backfill has proven stable; remove afterwards.
+    return RepoMember::OWNER if repo.owner == self
+
+    levels = [ 0 ]
+    levels << repo_member_level(repo)
+    levels << (repo_role(repo)&.repo_access_level || 0) if repo.team_scoped?
+    levels << RepoMember::READER if repo.visibility_public?
+    levels.max
+  end
+  private :compute_repo_access_level
+
+  def repo_member_level(repo)
+    member = RepoMember.active.find_by(repo_id: repo.id, user_id: id)
+    return 0 unless member
+
+    RepoMember.access_levels[member.access_level]
+  end
+  private :repo_member_level
 
   def manage_deploy_key?(key)
     return false if key.blank? || key.system?

@@ -24,6 +24,7 @@ module ReposHelper
     active = case section
              when :basic         then action_name == 'basic'
              when :features      then action_name == 'features'
+             when :members       then action_name == 'members'
              when :branch_protection then %w[branch_protection edit_branch_protection create_branch_protection update_branch_protection].include?(action_name)
              when :danger        then action_name == 'danger_zone'
              when :rules         then action_name == 'push_rules'

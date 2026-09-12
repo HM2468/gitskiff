@@ -22,7 +22,7 @@ module RepoBranchProtectionPolicies
         name:                    'Default',
         state:                   'active',
         push_permission:         'no_one',
-        merge_permission:        'team_maintainers',
+        merge_permission:        'admins',
         require_pull_request:    false,
         approval_strategy:       'count',
         required_approval_count: 1,

@@ -150,7 +150,7 @@
               <%= ui_select_dropdown name: 'branch_protection_policy[merge_permission]',
                     id: 'branch_protection_policy_merge_permission',
                     options: BranchProtectionPolicy.merge_permissions.keys.map { |permission| [t("repos.settings.branch_protection.merge_permissions.#{permission}"), permission] },
-                    selected: policy.merge_permission || 'team_maintainers',
+                    selected: policy.merge_permission || 'admins',
                     input_data: { branch_protection_target: 'mergePermission', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="mergerMembersField" class="hidden">

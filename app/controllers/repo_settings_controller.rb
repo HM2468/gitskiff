@@ -37,6 +37,62 @@ class RepoSettingsController < RepoResourceController
     end
   end
 
+  # GET /:namespace/:repo_path/settings/members
+  def members
+    load_members_page
+  end
+
+  # POST /:namespace/:repo_path/settings/members
+  def create_member
+    target_user = User.find_by(username: params[:username].to_s.strip)
+    unless target_user
+      flash[:alert] = t('repos.settings.members.user_not_found')
+      return redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
+    end
+
+    member = @repo.repo_members.build(
+      user: target_user,
+      access_level: member_params[:access_level],
+      expires_at: member_params[:expires_at].presence,
+      invited_by: current_user
+    )
+    return render_403 unless can?(current_user, :create, member)
+
+    if member.save
+      flash[:notice] = t('repos.settings.members.save_success')
+    else
+      flash[:alert] = member.errors.full_messages.first
+    end
+    redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
+  end
+
+  # PATCH /:namespace/:repo_path/settings/members/:id
+  def update_member
+    member = @repo.repo_members.find(params[:id])
+    member.assign_attributes(access_level: member_params[:access_level], expires_at: member_params[:expires_at].presence)
+    return render_403 unless can?(current_user, :update, member)
+
+    if member.save
+      flash[:notice] = t('repos.settings.members.save_success')
+    else
+      flash[:alert] = member.errors.full_messages.first
+    end
+    redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
+  end
+
+  # DELETE /:namespace/:repo_path/settings/members/:id
+  def destroy_member
+    member = @repo.repo_members.find(params[:id])
+    return render_403 unless can?(current_user, :destroy, member)
+
+    if member.destroy
+      flash[:notice] = t('repos.settings.members.remove_success')
+    else
+      flash[:alert] = member.errors.full_messages.first
+    end
+    redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
+  end
+
   # GET /:namespace/:repo_path/settings/branch_protection
   def branch_protection
     load_branch_protection_page
@@ -330,6 +386,20 @@ class RepoSettingsController < RepoResourceController
     )
   end
 
+  def member_params
+    params.require(:repo_member).permit(:access_level, :expires_at)
+  end
+
+  def load_members_page
+    @repo_members = @repo.repo_members.includes(:user, :invited_by).order(access_level: :desc, created_at: :asc)
+    @team_members = if @repo.team_scoped?
+                      @repo.team.all_team_members.includes(:user, :team_role)
+                           .reject { |tm| tm.team_role.repo_access_level.zero? }
+                    else
+                      []
+                    end
+  end
+
   def web_hook_params
     p = params.require(:web_hook).permit(
       :url, :auth_type, :auth_secret, :description, :active,
@@ -385,7 +455,7 @@ class RepoSettingsController < RepoResourceController
       state: 'active',
       mode: 'standard',
       push_permission: 'no_one',
-      merge_permission: 'team_maintainers',
+      merge_permission: 'admins',
       approval_strategy: 'count',
       required_approval_count: 1,
       required_approval_score: 0,

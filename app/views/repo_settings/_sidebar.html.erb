@@ -21,6 +21,15 @@
       <% end %>
     </li>
 
+    <%# Members %>
+    <li>
+      <%= link_to repo_settings_members_path(params[:namespace], params[:repo_path]),
+            class: settings_nav_item_class(:members) do %>
+        <%= remix_icon(:people, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.members') %>
+      <% end %>
+    </li>
+
     <%# Danger Zone %>
     <li>
       <%= link_to repo_settings_danger_path(params[:namespace], params[:repo_path]),

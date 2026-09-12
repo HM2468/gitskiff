@@ -27,6 +27,11 @@ namespace :api do
     end
 
     scope '/repos/*repo_path' do
+      get    'members',     to: 'repo_members#index',   as: 'repo_members'
+      post   'members',     to: 'repo_members#create'
+      patch  'members/:id', to: 'repo_members#update',  as: 'repo_member', constraints: { id: /\d+/ }
+      delete 'members/:id', to: 'repo_members#destroy', constraints: { id: /\d+/ }
+
       get  'summary',                 to: 'repos#summary',   as: 'repo_summary'
       get  'tree/*ref_and_path',      to: 'repos#tree',      as: 'repo_tree'
       get  'logs_tree/*ref_and_path', to: 'repos#logs_tree', as: 'repo_logs_tree'

@@ -6,7 +6,7 @@
 #
 #  id                                 :bigint(8)        not null, primary key
 #  approval_strategy                  :string           default("count"), not null
-#  merge_permission                   :string           default("team_maintainers"), not null
+#  merge_permission                   :string           default("admins"), not null
 #  mode                               :string           default("standard"), not null
 #  name                               :string           not null
 #  push_permission                    :string           default("no_one"), not null
@@ -50,19 +50,23 @@ class BranchProtectionPolicy < ActiveRecord::Base
     disabled: 'disabled'
   }, prefix: :state
 
+  # Permission tiers map to RepoMember access level thresholds:
+  # owner >= OWNER(50), admins >= ADMIN(40), maintainers >= MAINTAINER(30), developers >= DEVELOPER(20).
   enum :push_permission, {
-    no_one:           'no_one',
-    owner:            'owner',
-    team_maintainers: 'team_maintainers',
-    team_developers:  'team_developers',
-    selected_users:   'selected_users'
+    no_one:         'no_one',
+    owner:          'owner',
+    admins:         'admins',
+    maintainers:    'maintainers',
+    developers:     'developers',
+    selected_users: 'selected_users'
   }, prefix: :push
 
   enum :merge_permission, {
-    owner:            'owner',
-    team_maintainers: 'team_maintainers',
-    team_developers:  'team_developers',
-    selected_users:   'selected_users'
+    owner:          'owner',
+    admins:         'admins',
+    maintainers:    'maintainers',
+    developers:     'developers',
+    selected_users: 'selected_users'
   }, prefix: :merge
 
   enum :approval_strategy, {
@@ -142,26 +146,27 @@ class BranchProtectionPolicy < ActiveRecord::Base
     members.bypasser
   end
 
+  PERMISSION_LEVEL_THRESHOLDS = {
+    'owner'       => RepoMember::OWNER,
+    'admins'      => RepoMember::ADMIN,
+    'maintainers' => RepoMember::MAINTAINER,
+    'developers'  => RepoMember::DEVELOPER
+  }.freeze
+
   def user_can_push?(user)
     return false if user.blank?
     case push_permission
-    when 'no_one'          then false
-    when 'owner'           then user_is_owner?(user)
-    when 'team_maintainers' then user_is_team_maintainer?(user)
-    when 'team_developers' then user_is_team_developer?(user)
-    when 'selected_users'  then pusher_members.exists?(user_id: user.id)
-    else false
+    when 'no_one'         then false
+    when 'selected_users' then pusher_members.exists?(user_id: user.id)
+    else meets_level_threshold?(user, push_permission)
     end
   end
 
   def user_can_merge?(user)
     return false if user.blank?
     case merge_permission
-    when 'owner'           then user_is_owner?(user)
-    when 'team_maintainers' then user_is_team_maintainer?(user)
-    when 'team_developers' then user_is_team_developer?(user)
-    when 'selected_users'  then merger_members.exists?(user_id: user.id)
-    else false
+    when 'selected_users' then merger_members.exists?(user_id: user.id)
+    else meets_level_threshold?(user, merge_permission)
     end
   end
 
@@ -201,21 +206,10 @@ class BranchProtectionPolicy < ActiveRecord::Base
 
   private
 
-  def user_is_owner?(user)
-    repo.team_scoped? ? user.can_admin_repo?(repo) : repo.creator_id == user.id
-  end
+  def meets_level_threshold?(user, permission)
+    threshold = PERMISSION_LEVEL_THRESHOLDS[permission]
+    return false unless threshold
 
-  def user_is_team_maintainer?(user)
-    return false unless repo.team_scoped?
-    active_team_member_for(user).present? && user.can_admin_repo?(repo)
-  end
-
-  def user_is_team_developer?(user)
-    return false unless repo.team_scoped?
-    active_team_member_for(user).present? && user.can_write_repo?(repo)
-  end
-
-  def active_team_member_for(user)
-    repo.team&.member(user).presence&.then { |member| member.active? ? member : nil }
+    user.repo_access_level(repo) >= threshold
   end
 end

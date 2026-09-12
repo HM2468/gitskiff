@@ -258,6 +258,18 @@ class TeamRole < ActiveRecord::Base
   alias_method :merge_pull_request?, :merge_pr_repo?
   alias_method :global_merge_pull_request?, :global_merge_pr_repo?
 
+  # Converts this role's repo permission bits into a RepoMember access level.
+  # Capped at ADMIN: ownership (RepoMember::OWNER) must come from an explicit
+  # repo_members record, never from a team role.
+  def repo_access_level
+    return RepoMember::ADMIN      if global_setting_repo? || setting_repo?
+    return RepoMember::MAINTAINER if merge_pr_repo? || global_merge_pr_repo?
+    return RepoMember::DEVELOPER  if push_repo? || global_push_repo?
+    return RepoMember::READER     if read_repo? || global_read_repo?
+
+    0
+  end
+
   def validate(resource, rule_value)
     return false if rule_value == 0
     col, offset = TeamRoleRule.column_and_offset_for(resource)

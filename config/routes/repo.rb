@@ -17,6 +17,10 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       patch  'basic',         to: 'repo_settings#update_basic',            as: :repo_settings_update_basic
       get    'features',      to: 'repo_settings#features',                as: :repo_settings_features
       patch  'features',      to: 'repo_settings#update_features',         as: :repo_settings_update_features
+      get    'members',       to: 'repo_settings#members',                 as: :repo_settings_members
+      post   'members',       to: 'repo_settings#create_member',           as: :repo_settings_create_member
+      patch  'members/:id',   to: 'repo_settings#update_member',           as: :repo_settings_update_member,  constraints: { id: /\d+/ }
+      delete 'members/:id',   to: 'repo_settings#destroy_member',          as: :repo_settings_destroy_member, constraints: { id: /\d+/ }
       get    'branch_protection',          to: 'repo_settings#branch_protection',         as: :repo_settings_branch_protection
       post   'branch_protection',          to: 'repo_settings#create_branch_protection',  as: :repo_settings_create_branch_protection
       get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection,    constraints: { id: /\d+/ }

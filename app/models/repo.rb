@@ -135,6 +135,7 @@ class Repo < ActiveRecord::Base
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'Ticket', foreign_key: :repo_id
+  has_many :repo_members, dependent: :destroy
   has_many :branch_protection_policies,     dependent: :destroy
   has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
   has_many :branch_protection_exceptions,   through: :branch_protection_policies, source: :exceptions
@@ -189,6 +190,8 @@ class Repo < ActiveRecord::Base
 
   before_validation :sync_name_new, if: :name_changed?
   before_validation :sync_path_new, if: :path_changed?
+  # Same-transaction as the repo INSERT: a repo must never exist without an owner membership.
+  after_create :create_owner_membership
   after_update :on_repo_after_update
   after_update :invalidate_route_constraint_cache, if: -> { path_changed? || namespace_id_changed? }
   after_destroy :on_repo_after_destroy
@@ -374,6 +377,12 @@ class Repo < ActiveRecord::Base
       Gitskiff::RepoRouteConstraint::PROCESS_CACHE.delete(key)
       Gitskiff::RepoRouteConstraint::NEGATIVE_CACHE.delete(key)
     end
+  end
+
+  def create_owner_membership
+    return if creator_id.blank?
+
+    repo_members.create!(user_id: creator_id, access_level: RepoMember::OWNER)
   end
 
   def on_repo_after_update

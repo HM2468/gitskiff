@@ -93,7 +93,7 @@ class UserProfilesController < ApplicationController
 
     # Public repos + repos where viewer has access
     @user.repos.where(visibility: :public)
-         .or(@user.repos.joins(:members).where(members: { user_id: current_user.id }))
+         .or(@user.repos.joins(:repo_members).where(repo_members: { user_id: current_user.id }))
   end
 
   def visible_teams
@@ -103,8 +103,8 @@ class UserProfilesController < ApplicationController
 
     # Public teams + teams where viewer is also a member
     public_teams = @user.teams.where(visibility: :public)
-    common_teams = @user.teams.joins(:members)
-                        .where(members: { user_id: current_user.id, state: :active })
+    common_teams = @user.teams.joins(:team_members)
+                        .where(team_members: { user_id: current_user.id, active: true })
     (public_teams + common_teams).uniq
   end
 

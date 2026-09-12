@@ -909,10 +909,11 @@ en:
         merge: Merge
         merge_permission: Merge permission
         merge_permissions:
-          owner: Owner
+          admins: Admins
+          developers: Developers
+          maintainers: Maintainers
+          owner: Owners
           selected_users: Selected users
-          team_developers: Team developers
-          team_maintainers: Team maintainers
         merger_members: Mergers
         mode: Mode
         mode_hints:
@@ -930,11 +931,12 @@ en:
         push: Push
         push_permission: Push permission
         push_permissions:
+          admins: Admins
+          developers: Developers
+          maintainers: Maintainers
           no_one: No one
-          owner: Owner
+          owner: Owners
           selected_users: Selected users
-          team_developers: Team developers
-          team_maintainers: Team maintainers
         pusher_members: Pushers
         readonly_branches: Read-only branches
         readonly_branches_hint: Reject every push to these branches.
@@ -1068,6 +1070,35 @@ en:
           one: 1 object
           other: "%{count} objects"
         uploaded_at: Uploaded At
+      members:
+        access_level_label: Role
+        access_levels:
+          admin: Admin
+          developer: Developer
+          maintainer: Maintainer
+          owner: Owner
+          reader: Reader
+        add: Add member
+        confirm_remove_html: Are you sure you want to remove <em><strong>%{name}</strong></em>
+          from this repository?
+        description: Grant users direct access to this repository, including collaborators
+          outside the team.
+        direct_title: Direct members
+        empty: No direct members
+        expired: Expired
+        expires_at_hint: Leave blank for permanent access. Not available for owners.
+        expires_at_label: Expires at
+        last_owner_hint: The last owner of a repository cannot be removed or demoted.
+        remove_success: Member removed.
+        save_success: Member saved.
+        source_creator: Creator
+        team_derived_hint: Access inherited from team roles. Manage it on the team
+          members page.
+        team_derived_title: Team members (inherited)
+        title: Members
+        user_not_found: User not found.
+        username_label: Username
+        username_placeholder: Enter an exact username
       nav:
         basic: Basic
         branches: Branch Protection
@@ -1078,6 +1109,7 @@ en:
         group_integrations: Integrations
         group_security: Security
         lfs_files: LFS Files
+        members: Members
         readonly_files: Readonly Files
         rules: Push Rules
         web_hooks: Web Hooks
