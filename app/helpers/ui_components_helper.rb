@@ -211,8 +211,7 @@ module UiComponentsHelper
                                            end
 
     letter   = label.to_s[0]&.upcase
-    bg_color = AVATAR_LETTER_COLORS[letter] || '#6B7280'
-    color_style = "background-color:#{bg_color};"
+    color_style = "background-color:#{ui_avatar_color(label)};"
 
     classes = [
       size_class, font_class,
@@ -222,6 +221,25 @@ module UiComponentsHelper
     ].compact.join(' ')
 
     tag.div(letter, class: classes, style: [ inline_style, color_style ].compact.join)
+  end
+
+  # Letter-avatar background color for a label; shared by ui_avatar and JSON
+  # endpoints that let the client render the same fallback avatar.
+  # Blends the palette colors of the initials of up to 3 name segments
+  # ("json wang" → J+W averaged) — plain first-letter lookup collides far
+  # too often. Single-segment names (e.g. Chinese) fall back to one letter.
+  def ui_avatar_color(label)
+    letters = label.to_s.split.first(3).filter_map { |seg| seg[0]&.upcase }
+    return '#6B7280' if letters.empty?
+
+    # Non-A-Z initials (e.g. CJK names) map into the palette by codepoint,
+    # so they still get stable, non-gray colors.
+    palette = AVATAR_LETTER_COLORS.values
+    colors  = letters.map { |letter| AVATAR_LETTER_COLORS[letter] || palette[letter.ord % palette.size] }
+
+    channels = colors.map { |hex| hex.delete('#').scan(/../).map { |c| c.to_i(16) } }
+    blended  = channels.transpose.map { |vals| vals.sum / vals.size }
+    format('#%02X%02X%02X', *blended)
   end
 
   def _build_input_field(attr, f:, type:, opts:)

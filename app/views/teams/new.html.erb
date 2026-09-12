@@ -10,8 +10,7 @@
   <%= form_with model: @team, url: teams_path, method: :post,
                 data: { controller: 'new-team',
                         turbo: false,
-                        'new-team-check-path-url-value': possible_names_teams_path,
-                        'new-team-users-url-value': system_users_path } do |f| %>
+                        'new-team-check-path-url-value': possible_names_teams_path } do |f| %>
     <div class="flex gap-6 mb-7">
       <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gray-800 text-white text-sm font-bold flex items-center justify-center mt-0.5">1</div>
       <div class="flex-1">
@@ -74,11 +73,15 @@
             <p class="text-sm font-semibold text-gray-900"><%= t('teams.new.owner') %></p>
             <p class="text-xs text-gray-400 mt-0.5"><%= t('teams.new.owner_hint') %></p>
           </div>
-          <%= render 'shared/user_dropdown_list',
-                selected_user: @selected_owner,
-                input_name: 'team[owner_id]',
-                action_prefix: 'new-team',
-                avatar_size: :sm %>
+          <div class="w-64">
+            <%= render 'shared/user_dropdown_list',
+                  remote_url: system_users_path,
+                  preselected: [{ id: @selected_owner.id,
+                                  name: @selected_owner.name.presence || @selected_owner.username,
+                                  avatar_url: @selected_owner.avatar_url,
+                                  avatar_color: ui_avatar_color(@selected_owner.name.presence || @selected_owner.username) }],
+                  input_name: 'team[owner_id]' %>
+          </div>
         </div>
       </div>
     </div>

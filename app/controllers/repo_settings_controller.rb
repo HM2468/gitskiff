@@ -42,10 +42,43 @@ class RepoSettingsController < RepoResourceController
     load_members_page
   end
 
+  # GET /:namespace/:repo_path/settings/member_candidates
+  # Candidate users for a new repo member at the given access_level.
+  # Excludes existing repo members AND team members whose role already
+  # derives an equal or higher level (max semantics: such a grant would
+  # never take effect, so it must not be offered).
+  def member_candidates
+    level = RepoMember.access_levels[params[:access_level].to_s] || RepoMember::DEVELOPER
+
+    users = User.active.select(:id, :name, :username, :avatar)
+                .where.not(id: @repo.repo_members.select(:user_id))
+    users = users.where.not(id: @repo.creator_id) if @repo.creator_id.present?
+
+    if @repo.team_scoped?
+      covered_role_ids = @repo.team.team_roles.select { |role| role.repo_access_level >= level }.map(&:id)
+      if covered_role_ids.any?
+        users = users.where.not(id: TeamMember.where(team_id: @repo.team_id, role_id: covered_role_ids).select(:user_id))
+      end
+    end
+
+    query = params[:q].to_s.strip.downcase
+    users = users.where('LOWER(username) LIKE :q OR LOWER(name) LIKE :q', q: "%#{query}%") if query.present?
+    users = users.order(Arel.sql('LOWER(username) ASC')).page(page_param).per(per_page_param)
+
+    render json: {
+      items: users.map do |user|
+        display_name = user.name.presence || user.username
+        { id: user.id, name: display_name, avatar_url: user.avatar_url,
+          avatar_color: helpers.ui_avatar_color(display_name) }
+      end,
+      total: users.total_count
+    }
+  end
+
   # POST /:namespace/:repo_path/settings/members
   def create_member
-    usernames = params[:usernames].to_s.split(',').map(&:strip).reject(&:blank?).uniq
-    target_users = User.where(username: usernames).to_a
+    user_ids = params[:user_ids].to_s.split(',').map(&:strip).reject(&:blank?).uniq
+    target_users = User.active.where(id: user_ids).to_a
     if target_users.empty?
       flash[:alert] = t('repos.settings.members.user_not_found')
       return redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
@@ -68,20 +101,6 @@ class RepoSettingsController < RepoResourceController
       flash[:notice] = t('repos.settings.members.save_success')
     else
       flash[:alert] = errors.join('; ')
-    end
-    redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
-  end
-
-  # PATCH /:namespace/:repo_path/settings/members/:id
-  def update_member
-    member = @repo.repo_members.find(params[:id])
-    member.assign_attributes(access_level: member_params[:access_level], expires_at: member_params[:expires_at].presence)
-    return render_403 unless can?(current_user, :update, member)
-
-    if member.save
-      flash[:notice] = t('repos.settings.members.save_success')
-    else
-      flash[:alert] = member.errors.full_messages.first
     end
     redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
   end
@@ -397,10 +416,10 @@ class RepoSettingsController < RepoResourceController
   end
 
   def load_members_page
+    # Candidates come from the remote system_users endpoint (all system users,
+    # not just team members — repo members exist precisely to grant access
+    # across team boundaries); existing members are excluded via exclude_ids.
     @repo_members = @repo.repo_members.includes(:user, :invited_by).order(access_level: :desc, created_at: :asc)
-    # Candidates are all system users, not just team members — repo members
-    # exist precisely to grant access across team boundaries.
-    @candidate_users = User.active.where.not(id: @repo_members.map(&:user_id)).order(:username)
   end
 
   def web_hook_params

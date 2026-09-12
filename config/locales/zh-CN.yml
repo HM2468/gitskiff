@@ -1038,7 +1038,9 @@ zh-CN:
         expired: 已过期
         expires_at_hint: 留空表示永久有效，所有者不可设置到期时间。
         expires_at_label: 到期时间
+        joined_at_column: 加入时间
         last_owner_hint: 仓库的最后一名所有者不能被移除或降级。
+        member_column: 成员
         remove_success: 成员已移除。
         save_success: 成员已保存。
         source_creator: 创建者

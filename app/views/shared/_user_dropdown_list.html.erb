@@ -1,51 +1,91 @@
-<%# Reusable remote user dropdown with search and scroll.
-    Locals:
-      selected_user: selected User
-      input_name:    hidden input name, e.g. "team[owner_id]"
-      action_prefix: Stimulus controller prefix, e.g. "new-team"
-      avatar_size:   :xs/:sm
+<%# Reusable user select dropdown (search + single/multiple selection).
+    Data source — exactly one of:
+      users:      lean array [{ id:, name:, avatar_url: }] rendered server-side,
+                  search filters locally. For small candidate sets.
+      remote_url: JSON endpoint (e.g. system_users_path) supporting q/page/
+                  per_page → { items: [{ id, name, avatar_url }] }. Search and
+                  pagination (infinite scroll) happen server-side.
+    Other locals:
+      input_name:   hidden input name, e.g. "team[owner_id]" (required)
+      mode:         :single (default) or :multiple
+      preselected:  pre-selected users as [{ id:, name:, avatar_url: }]
+      placeholder:  trigger text when nothing selected
+    Single mode submits one id; multiple mode submits comma-separated ids.
+    In multiple mode the trigger shows avatar-only chips (name on hover)
+    with an X badge to deselect.
 %>
-<% selected_user = local_assigns[:selected_user] %>
-<% input_name = local_assigns[:input_name] %>
-<% action_prefix = local_assigns.fetch(:action_prefix, 'user-dropdown') %>
-<% avatar_size = local_assigns.fetch(:avatar_size, :sm) %>
+<% mode          = local_assigns.fetch(:mode, :single).to_s %>
+<% remote_url    = local_assigns[:remote_url] %>
+<% users         = local_assigns[:users] || [] %>
+<% preselected   = local_assigns[:preselected] || [] %>
+<% placeholder   = local_assigns[:placeholder] || t('shared.user_dropdown.select_users') %>
+<%# refresh_on (CSS selector) + refresh_param: reload remote candidates with
+    refresh_param=<value> whenever the matching input fires change, clearing
+    current selections. E.g. link the candidate list to a role dropdown. %>
+<% refresh_on    = local_assigns[:refresh_on] %>
+<% refresh_param = local_assigns[:refresh_param] %>
 
-<div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
+<div class="relative" data-controller="dropdown user-select"
+     data-dropdown-dir-value="4:30"
+     data-user-select-mode-value="<%= mode %>"
+     data-user-select-url-value="<%= remote_url %>"
+     data-user-select-per-page-value="<%= ApplicationController::PAGE_SIZE_LG %>"
+     data-user-select-preselected-value="<%= preselected.to_json %>"
+     <% if refresh_on.present? %>
+     data-user-select-refresh-on-value="<%= refresh_on %>"
+     data-user-select-refresh-param-value="<%= refresh_param %>"
+     data-action="change@window->user-select#externalChange"
+     <% end %>>
+  <input type="hidden" name="<%= input_name %>"
+         value="<%= preselected.map { |u| u[:id] }.join(',') %>"
+         data-user-select-target="input">
+
   <button type="button"
-          data-action="click->dropdown#toggle click-><%= action_prefix %>#loadUsers"
-          class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-48"
-          data-<%= action_prefix %>-target="ownerButton">
-    <span data-<%= action_prefix %>-target="ownerAvatar">
-      <%= render 'shared/avatar', subject: selected_user, size: avatar_size, extra_class: 'w-5 h-5' %>
-    </span>
-    <span class="font-medium text-gray-800 truncate" data-<%= action_prefix %>-target="ownerLabel">
-      <%= selected_user&.name.presence || selected_user&.username %>
-    </span>
-    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>
+          data-action="click->dropdown#toggle click->user-select#open"
+          class="form-input form-input-borderless flex h-10 items-center justify-between gap-2 text-gray-800 w-full">
+    <span class="inline-flex min-w-0 items-center gap-1.5 flex-wrap"
+          data-user-select-target="label"
+          data-placeholder="<%= placeholder %>"></span>
+    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
   </button>
 
-  <input type="hidden"
-         name="<%= input_name %>"
-         value="<%= selected_user&.id %>"
-         data-<%= action_prefix %>-target="ownerId">
-
-  <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-72 overflow-hidden">
-    <div class="dropdown-filter">
+  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-72 overflow-hidden">
+    <div class="border-b border-gray-100 p-1">
       <div class="relative">
-        <%= remix_icon(:search, extra_class: 'absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none') %>
+        <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>
         <input type="search"
                placeholder="<%= t('shared.user_dropdown.search_placeholder') %>"
                autocomplete="off"
-               data-action="input-><%= action_prefix %>#searchUsers"
-               data-<%= action_prefix %>-target="userSearch">
+               class="form-input-borderless w-full rounded-md py-2 pl-8 pr-2 text-sm focus:outline-none"
+               data-action="input->user-select#search"
+               data-user-select-target="search">
       </div>
     </div>
 
     <div class="max-h-64 overflow-y-auto py-1"
-         data-<%= action_prefix %>-target="userList"
+         data-user-select-target="list"
+         data-action="scroll->user-select#scroll"
          data-loading-text="<%= t('shared.user_dropdown.loading') %>"
          data-empty-text="<%= t('shared.user_dropdown.no_results') %>">
-      <div class="px-3 py-2 text-xs text-gray-400"><%= t('shared.user_dropdown.loading') %></div>
+      <% users.each do |u| %>
+        <button type="button"
+                class="dropdown-item w-full text-left"
+                data-action="click->user-select#select"
+                data-user-select-target="item"
+                data-user-id="<%= u[:id] %>"
+                data-user-name="<%= u[:name] %>"
+                data-avatar-url="<%= u[:avatar_url] %>"
+                data-avatar-color="<%= ui_avatar_color(u[:name]) %>">
+          <span class="flex-shrink-0">
+            <% if u[:avatar_url].present? %>
+              <img src="<%= u[:avatar_url] %>" alt="<%= u[:name] %>" class="w-6 h-6 rounded-full object-cover flex-shrink-0">
+            <% else %>
+              <%= ui_avatar(u[:name], size: :sm) %>
+            <% end %>
+          </span>
+          <span class="truncate font-medium"><%= u[:name] %></span>
+        </button>
+      <% end %>
     </div>
   </div>
 </div>

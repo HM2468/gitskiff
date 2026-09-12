@@ -39,6 +39,7 @@ class RepoMember < ActiveRecord::Base
   validates :user_id, uniqueness: { scope: :repo_id }
   validate  :owner_without_expiry
   validate  :keep_last_owner, on: :update
+  validate  :must_raise_team_derived_level
 
   before_destroy :forbid_destroying_last_owner
 
@@ -74,5 +75,20 @@ class RepoMember < ActiveRecord::Base
 
   def other_owners_exist?
     self.class.owners.where(repo_id:).where.not(id:).exists?
+  end
+
+  # Effective level is max(team-derived, repo member): a record at or below
+  # the user's team-derived level would never take effect, so reject it.
+  # Owner records are exempt — they are the explicit ownership registry
+  # (creator auto-enrollment, transfers), not a permission bump.
+  def must_raise_team_derived_level
+    return if level_owner?
+    return unless repo&.team_scoped? && user
+
+    derived = user.repo_role(repo)&.repo_access_level.to_i
+    level = self.class.access_levels[access_level].to_i
+    return if level > derived
+
+    errors.add(:access_level, :invalid, message: 'is already covered by the user\'s team role')
   end
 end
