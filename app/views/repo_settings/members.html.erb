@@ -19,12 +19,7 @@
         </button>
       </div>
 
-      <div class="text-sm text-gray-500 mb-6 space-y-1">
-        <p><%= t('repos.settings.members.description') %></p>
-        <% if @repo.team_scoped? %>
-          <p><%= t('repos.settings.members.team_derived_hint') %></p>
-        <% end %>
-      </div>
+      <%= render 'shared/info_banner', message: t('repos.settings.members.description'), extra_class: 'mb-6' %>
 
       <%# Add member form %>
       <div data-collapse-target="panel"

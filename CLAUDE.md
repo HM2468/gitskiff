@@ -284,18 +284,19 @@ Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in con
    - Turbo form confirm (custom dialog from `app/javascript/application.js`): `form: { data: { turbo_confirm: t('..._html', ...) } }` or a JSON payload `{ title:, body: }`
 4. Never use `data: { confirm: }` / `data-confirm` — nothing handles it (no Rails UJS). Always use `turbo_confirm`.
 
-### 7. Date pickers — shared partials only
-Never write a raw `<input type="date">` or wire up flatpickr manually in a view. Always reuse the shared partials (flatpickr via the `datepicker` Stimulus controller, `app/javascript/controllers/datepicker_controller.js`):
+### 7. Reuse shared view components — never re-implement
+Before writing any form control or common UI element, check `app/views/shared/` and `app/helpers/ui_components_helper.rb` for an existing component. Known components:
 
-```erb
-<%# single date %>
-<%= render 'shared/date_picker', name: 'model[field]' %>
-<%# optional locals: value ("YYYY-MM-DD"), placeholder, alt_input_class,
-    append_to_closest_dialog (set true when rendered inside a <dialog>) %>
-
-<%# date range %>
-<%= render 'shared/date_range_picker', ... %>
-```
+| Need | Use |
+|------|-----|
+| Single date input | `render 'shared/date_picker', name: 'model[field]'` — never a raw `<input type="date">` or manual flatpickr. Locals: `value` ("YYYY-MM-DD"), `placeholder`, `alt_input_class`, `append_to_closest_dialog` (true inside a `<dialog>`) |
+| Date range | `render 'shared/date_range_picker', ...` |
+| Select dropdown | `ui_select_dropdown name:, options:, selected:` helper |
+| Multi-user picker (searchable, avatar chips) | `render 'shared/multi_user_select', input_name:, input_id:, users:` — submits comma-separated usernames |
+| Informational banner (system usage notes) | `render 'shared/info_banner', message:, extra_class:` — capped at `max-w-3xl`, sky style |
+| Empty state | `render 'shared/empty_state', icon:, title:, description:` |
+| Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
+| Avatar | `render 'shared/avatar', subject:, size:, link:` |
 
 ---
 

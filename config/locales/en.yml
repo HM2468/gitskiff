@@ -1081,8 +1081,10 @@ en:
         add: Add member
         confirm_remove_html: Are you sure you want to remove <em><strong>%{name}</strong></em>
           from this repository?
-        description: Grant users direct access to this repository, including collaborators
-          outside the team.
+        description: 'Grant users direct access to this repository, including collaborators
+          outside the team. Team members are not listed here — their access is mapped
+          from their team role: owner/manager → Admin, developer → Developer, member
+          → Reader. Manage them on the team members page.'
         direct_title: Direct members
         empty: No direct members
         expired: Expired
@@ -1092,9 +1094,6 @@ en:
         remove_success: Member removed.
         save_success: Member saved.
         source_creator: Creator
-        team_derived_hint: 'Team members are not listed here — their access is mapped
-          from their team role: owner/manager → Admin, developer → Developer, member
-          → Reader. Manage them on the team members page.'
         title: Members
         user_not_found: User not found.
         users_label: Users
