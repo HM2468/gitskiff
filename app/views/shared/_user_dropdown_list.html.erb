@@ -78,7 +78,9 @@
                 data-avatar-color="<%= ui_avatar_color(u[:name]) %>">
           <span class="flex-shrink-0">
             <% if u[:avatar_url].present? %>
-              <img src="<%= u[:avatar_url] %>" alt="<%= u[:name] %>" class="w-6 h-6 rounded-full object-cover flex-shrink-0">
+              <img src="<%= u[:avatar_url] %>" alt="<%= u[:name] %>" class="w-6 h-6 rounded-full object-cover flex-shrink-0"
+                   onerror="var f=this.nextElementSibling;f.classList.remove('hidden');this.replaceWith(f)">
+              <span class="hidden"><%= ui_avatar(u[:name], size: :sm) %></span>
             <% else %>
               <%= ui_avatar(u[:name], size: :sm) %>
             <% end %>

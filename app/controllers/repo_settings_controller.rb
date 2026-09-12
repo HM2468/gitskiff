@@ -66,11 +66,7 @@ class RepoSettingsController < RepoResourceController
     users = users.order(Arel.sql('LOWER(username) ASC')).page(page_param).per(per_page_param)
 
     render json: {
-      items: users.map do |user|
-        display_name = user.name.presence || user.username
-        { id: user.id, name: display_name, avatar_url: user.avatar_url,
-          avatar_color: helpers.ui_avatar_color(display_name) }
-      end,
+      items: users.map { |user| lean_user(user) },
       total: users.total_count
     }
   end
@@ -493,7 +489,9 @@ class RepoSettingsController < RepoResourceController
       @branch_protection_target.target_type = params[:branch_protection_policy][:target_type]
       @branch_protection_target.pattern = params[:branch_protection_policy][:pattern]
     end
-    @branch_protection_users = @repo.can_assignee_users
+    # Team members + direct repo members, deduplicated (can_assignee_users),
+    # as lean hashes for the user_dropdown_list partial.
+    @branch_protection_users = @repo.can_assignee_users.map { |user| lean_user(user) }
   end
 
   def find_branch_protection_policy
@@ -606,11 +604,11 @@ class RepoSettingsController < RepoResourceController
       exclude_branches: exception_names(policy, 'exclude'),
       readonly_branches: exception_names(policy, 'readonly'),
       unprotected_branches: exception_names(policy, 'unprotected'),
-      reviewer_members: member_names(policy, 'reviewer'),
-      maintainer_members: member_names(policy, 'maintainer'),
-      pusher_members: member_names(policy, 'pusher'),
-      merger_members: member_names(policy, 'merger'),
-      bypasser_members: member_names(policy, 'bypasser')
+      reviewer_members: member_preselect(policy, 'reviewer'),
+      maintainer_members: member_preselect(policy, 'maintainer'),
+      pusher_members: member_preselect(policy, 'pusher'),
+      merger_members: member_preselect(policy, 'merger'),
+      bypasser_members: member_preselect(policy, 'bypasser')
     }
   end
 
@@ -620,11 +618,11 @@ class RepoSettingsController < RepoResourceController
       exclude_branches: attrs[:exclude_branches],
       readonly_branches: attrs[:readonly_branches],
       unprotected_branches: attrs[:unprotected_branches],
-      reviewer_members: attrs[:reviewer_members],
-      maintainer_members: attrs[:maintainer_members],
-      pusher_members: attrs[:pusher_members],
-      merger_members: attrs[:merger_members],
-      bypasser_members: attrs[:bypasser_members]
+      reviewer_members: member_preselect_from_param(attrs[:reviewer_members]),
+      maintainer_members: member_preselect_from_param(attrs[:maintainer_members]),
+      pusher_members: member_preselect_from_param(attrs[:pusher_members]),
+      merger_members: member_preselect_from_param(attrs[:merger_members]),
+      bypasser_members: member_preselect_from_param(attrs[:bypasser_members])
     }
   end
 
@@ -633,10 +631,22 @@ class RepoSettingsController < RepoResourceController
           .map(&:branch_name).join(', ')
   end
 
-  def member_names(policy, permission_type)
+  # Preselected users for the user_dropdown_list partial ([{id, name, ...}]).
+  def member_preselect(policy, permission_type)
     policy.members.select { |member| member.permission_type == permission_type }
-          .map { |member| member.user&.username || member.user_id }
-          .join(', ')
+          .filter_map(&:user).map { |user| lean_user(user) }
+  end
+
+  # Re-render after a validation error: the form submits comma-separated ids.
+  def member_preselect_from_param(value)
+    ids = parse_list(value).grep(/\A\d+\z/)
+    User.where(id: ids).map { |user| lean_user(user) }
+  end
+
+  def lean_user(user)
+    display_name = user.name.presence || user.username
+    { id: user.id, name: display_name, avatar_url: user.avatar_url,
+      avatar_color: helpers.ui_avatar_color(display_name) }
   end
 
   def parse_list(value)

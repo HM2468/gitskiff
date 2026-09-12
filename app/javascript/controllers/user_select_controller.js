@@ -139,18 +139,21 @@ export default class extends Controller {
   }
 
   #avatarHtml(name, avatarUrl, avatarColor, cls = "w-6 h-6") {
-    if (avatarUrl) {
-      const img = document.createElement("img")
-      img.src = avatarUrl
-      img.alt = name
-      img.className = `${cls} rounded-full object-cover flex-shrink-0`
-      return img
+    const letter = () => {
+      const span = document.createElement("span")
+      span.className = `${cls} rounded-full text-white text-xs font-bold select-none inline-flex items-center justify-center flex-shrink-0`
+      span.style.backgroundColor = avatarColor || "#6B7280"
+      span.textContent = (name || "?").charAt(0).toUpperCase()
+      return span
     }
-    const span = document.createElement("span")
-    span.className = `${cls} rounded-full text-white text-xs font-bold select-none inline-flex items-center justify-center flex-shrink-0`
-    span.style.backgroundColor = avatarColor || "#6B7280"
-    span.textContent = (name || "?").charAt(0).toUpperCase()
-    return span
+    if (!avatarUrl) return letter()
+
+    const img = document.createElement("img")
+    img.src = avatarUrl
+    img.alt = name
+    img.className = `${cls} rounded-full object-cover flex-shrink-0`
+    img.onerror = () => img.replaceWith(letter())
+    return img
   }
 
   #renderTrigger() {

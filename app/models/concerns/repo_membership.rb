@@ -20,10 +20,13 @@ module RepoMembership
     team&.has_member?(user)
   end
 
+  # Users assignable/selectable on this repo: team members plus direct repo
+  # members (external collaborators), deduplicated.
   def can_assignee_users
     @can_assignee_users ||= begin
       users = team_scoped? ? team&.users.to_a : [ owner ]
-      users.uniq
+      users += User.joins(:repo_members).where(repo_members: { repo_id: id }).to_a
+      users.compact.uniq
     end
   end
 

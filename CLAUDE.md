@@ -292,7 +292,7 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | Single date input | `render 'shared/date_picker', name: 'model[field]'` — never a raw `<input type="date">` or manual flatpickr. Locals: `value` ("YYYY-MM-DD"), `placeholder`, `alt_input_class`, `append_to_closest_dialog` (true inside a `<dialog>`) |
 | Date range | `render 'shared/date_range_picker', ...` |
 | Select dropdown | `ui_select_dropdown name:, options:, selected:` helper |
-| Multi-user picker (searchable, avatar chips) | `render 'shared/multi_user_select', input_name:, input_id:, users:` — submits comma-separated usernames |
+| User select (single/multiple, searchable, avatar chips) | `render 'shared/user_dropdown_list', input_name:, mode:` + either `users:` (lean `[{id:, name:, avatar_url:}]` array, local filter) or `remote_url:` (JSON endpoint with q/page, infinite scroll). Submits comma-separated user ids |
 | Informational banner (system usage notes) | `render 'shared/info_banner', message:, extra_class:` — capped at `max-w-3xl`, sky style |
 | Empty state | `render 'shared/empty_state', icon:, title:, description:` |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
