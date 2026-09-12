@@ -1035,9 +1035,6 @@ zh-CN:
           → 开发者、普通成员 → 只读成员，如需调整请前往团队成员页。
         direct_title: 直接成员
         empty: 暂无直接成员
-        expired: 已过期
-        expires_at_hint: 留空表示永久有效，所有者不可设置到期时间。
-        expires_at_label: 到期时间
         joined_at_column: 加入时间
         last_owner_hint: 仓库的最后一名所有者不能被移除或降级。
         member_column: 成员

@@ -80,14 +80,16 @@ module UiComponentsHelper
   #
   # options: array of [label, value] pairs
   # input_data: data attrs for the hidden input (targets/actions on value change)
-  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {})
+  def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil)
     selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
+    trigger_class = [ 'form-input', ('form-input-borderless' if borderless),
+                      'flex items-center justify-between gap-2 text-left w-full', trigger_extra_class ].compact.join(' ')
 
     tag.div(class: 'relative', data: { controller: 'dropdown select-dropdown' }) do
       concat hidden_field_tag(name, selected_pair&.last, id:, data: { select_dropdown_target: 'input' }.merge(input_data))
       concat(tag.button(type: 'button',
-                        class: 'form-input flex items-center justify-between gap-2 text-left w-full',
+                        class: trigger_class,
                         data: { action: 'click->dropdown#toggle' }) do
         concat tag.span(selected_pair&.first, class: 'truncate', data: { select_dropdown_target: 'label' })
         concat remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0')

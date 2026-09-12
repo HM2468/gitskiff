@@ -4,7 +4,6 @@
 #
 #  id            :bigint           not null, primary key
 #  access_level  :integer          not null
-#  expires_at    :datetime
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #  invited_by_id :bigint
@@ -37,26 +36,14 @@ class RepoMember < ActiveRecord::Base
   belongs_to :invited_by, class_name: 'User', optional: true
 
   validates :user_id, uniqueness: { scope: :repo_id }
-  validate  :owner_without_expiry
   validate  :keep_last_owner, on: :update
   validate  :must_raise_team_derived_level
 
   before_destroy :forbid_destroying_last_owner
 
-  scope :active, -> { where('expires_at IS NULL OR expires_at > ?', Time.current) }
   scope :owners, -> { where(access_level: OWNER) }
 
-  def expired?
-    expires_at.present? && expires_at <= Time.current
-  end
-
   private
-
-  def owner_without_expiry
-    return unless level_owner? && expires_at.present?
-
-    errors.add(:expires_at, :present, message: 'cannot be set on an owner membership')
-  end
 
   def keep_last_owner
     return unless access_level_changed? && access_level_was == OWNER

@@ -531,7 +531,7 @@ class User < ActiveRecord::Base
   private :compute_repo_access_level
 
   def repo_member_level(repo)
-    member = RepoMember.active.find_by(repo_id: repo.id, user_id: id)
+    member = RepoMember.find_by(repo_id: repo.id, user_id: id)
     return 0 unless member
 
     RepoMember.access_levels[member.access_level]

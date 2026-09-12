@@ -89,7 +89,6 @@ class RepoSettingsController < RepoResourceController
       member = @repo.repo_members.build(
         user: target_user,
         access_level: member_params[:access_level],
-        expires_at: member_params[:expires_at].presence,
         invited_by: current_user
       )
       return render_403 unless can?(current_user, :create, member)
@@ -412,7 +411,7 @@ class RepoSettingsController < RepoResourceController
   end
 
   def member_params
-    params.require(:repo_member).permit(:access_level, :expires_at)
+    params.require(:repo_member).permit(:access_level)
   end
 
   def load_members_page

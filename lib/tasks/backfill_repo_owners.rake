@@ -10,7 +10,6 @@ namespace :data do
         WHERE r.creator_id IS NOT NULL
         ON CONFLICT (repo_id, user_id) DO UPDATE
           SET access_level = EXCLUDED.access_level,
-              expires_at   = NULL,
               updated_at   = NOW()
           WHERE repo_members.access_level < EXCLUDED.access_level
       SQL

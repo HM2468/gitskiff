@@ -1087,9 +1087,6 @@ en:
           → Reader. Manage them on the team members page.'
         direct_title: Direct members
         empty: No direct members
-        expired: Expired
-        expires_at_hint: Leave blank for permanent access. Not available for owners.
-        expires_at_label: Expires at
         joined_at_column: Joined at
         last_owner_hint: The last owner of a repository cannot be removed or demoted.
         member_column: Member
