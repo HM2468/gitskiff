@@ -68,7 +68,7 @@
         <%# Dashboard home %>
         <%= link_to user_dashboard_path(current_user.username),
               class: 'btn btn-secondary h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
-          <%= remix_icon(:user_received, extra_class: 'text-base leading-none') %>
+          <%= remix_icon(:notification, extra_class: 'text-base leading-none') %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.user_home') %></span>
         <% end %>
         <%# Create new dropdown %>
@@ -114,17 +114,22 @@
               <%= t('layouts.header.language') %>
               <span class="ml-auto"><%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400 text-base') %></span>
             </div>
-            <div class="hidden group-hover/lang:block absolute right-full top-0 mr-1 bg-white border border-gray-200 rounded-lg shadow-lg z-40 overflow-hidden w-36">
-              <button class="dropdown-item w-full text-left"
-                      data-action="click->locale#switch"
-                      data-locale-param="zh-CN">
-                中文<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :"zh-CN" %>
-              </button>
-              <button class="dropdown-item w-full text-left"
-                      data-action="click->locale#switch"
-                      data-locale-param="en">
-                English<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :en %>
-              </button>
+            <%# Outer wrapper carries the visual gap as hoverable padding (pr-1) —
+                a margin gap would drop :hover while the cursor crosses it and
+                instantly close the submenu. py-2 also tolerates small vertical drift. %>
+            <div class="hidden group-hover/lang:block absolute right-full top-0 -translate-y-2 pr-1 py-2 z-40">
+              <div class="bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden w-36">
+                <button class="dropdown-item w-full text-left"
+                        data-action="click->locale#switch"
+                        data-locale-param="zh-CN">
+                  中文<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :"zh-CN" %>
+                </button>
+                <button class="dropdown-item w-full text-left"
+                        data-action="click->locale#switch"
+                        data-locale-param="en">
+                  English<%= tag.span(' ✓', class: 'ml-auto text-blue-600') if I18n.locale == :en %>
+                </button>
+              </div>
             </div>
           </div>
           <div class="border-t border-gray-100 my-1"></div>
