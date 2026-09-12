@@ -171,7 +171,7 @@ RAILS_ENV=development bundle exec rake sidekiq:start
 
 ## API Structure
 
-All legacy Grape API (v2/v3/v4/v5/teams under `app/api/`) has been **fully removed**. The grape gem is gone. Old implementations are archived in `doc/api-old/` for business logic reference only — they are not runnable.
+All legacy Grape API (v2/v3/v4/v5/teams under `app/api/`) has been **fully removed**. The grape gem is gone, and the old `doc/api-old/` archive has also been deleted.
 
 | Namespace | Description |
 |-----------|-------------|

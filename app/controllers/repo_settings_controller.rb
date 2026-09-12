@@ -44,24 +44,30 @@ class RepoSettingsController < RepoResourceController
 
   # POST /:namespace/:repo_path/settings/members
   def create_member
-    target_user = User.find_by(username: params[:username].to_s.strip)
-    unless target_user
+    usernames = params[:usernames].to_s.split(',').map(&:strip).reject(&:blank?).uniq
+    target_users = User.where(username: usernames).to_a
+    if target_users.empty?
       flash[:alert] = t('repos.settings.members.user_not_found')
       return redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
     end
 
-    member = @repo.repo_members.build(
-      user: target_user,
-      access_level: member_params[:access_level],
-      expires_at: member_params[:expires_at].presence,
-      invited_by: current_user
-    )
-    return render_403 unless can?(current_user, :create, member)
+    errors = []
+    target_users.each do |target_user|
+      member = @repo.repo_members.build(
+        user: target_user,
+        access_level: member_params[:access_level],
+        expires_at: member_params[:expires_at].presence,
+        invited_by: current_user
+      )
+      return render_403 unless can?(current_user, :create, member)
 
-    if member.save
+      errors << "#{target_user.username}: #{member.errors.full_messages.first}" unless member.save
+    end
+
+    if errors.empty?
       flash[:notice] = t('repos.settings.members.save_success')
     else
-      flash[:alert] = member.errors.full_messages.first
+      flash[:alert] = errors.join('; ')
     end
     redirect_to repo_settings_members_path(params[:namespace], params[:repo_path])
   end
@@ -392,12 +398,9 @@ class RepoSettingsController < RepoResourceController
 
   def load_members_page
     @repo_members = @repo.repo_members.includes(:user, :invited_by).order(access_level: :desc, created_at: :asc)
-    @team_members = if @repo.team_scoped?
-                      @repo.team.all_team_members.includes(:user, :team_role)
-                           .reject { |tm| tm.team_role.repo_access_level.zero? }
-                    else
-                      []
-                    end
+    # Candidates are all system users, not just team members — repo members
+    # exist precisely to grant access across team boundaries.
+    @candidate_users = User.active.where.not(id: @repo_members.map(&:user_id)).order(:username)
   end
 
   def web_hook_params

@@ -113,7 +113,7 @@ Base class: `Api::BaseController < ActionController::API` — JWT/token/OAuth2 a
 - `GET /api/v2/ticket_priorities` — priority definitions
 - `GET /api/v2/ticket_states` — state definitions
 
-**Grape API is gone**: all legacy Grape endpoints (`app/api/`, grape gem) removed. Archive in `doc/api-old/` — reference only, not runnable.
+**Grape API is gone**: all legacy Grape endpoints (`app/api/`, grape gem) fully removed, including the old `doc/api-old/` archive.
 
 **Alba rules**:
 - Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed.
@@ -283,6 +283,19 @@ Never wrap the operation object in quotes (`"%{name}"` / `「%{name}」`) in con
    - Dialog partial: `render 'shared/second_confirm', title:, message: t('..._html', ...)`
    - Turbo form confirm (custom dialog from `app/javascript/application.js`): `form: { data: { turbo_confirm: t('..._html', ...) } }` or a JSON payload `{ title:, body: }`
 4. Never use `data: { confirm: }` / `data-confirm` — nothing handles it (no Rails UJS). Always use `turbo_confirm`.
+
+### 7. Date pickers — shared partials only
+Never write a raw `<input type="date">` or wire up flatpickr manually in a view. Always reuse the shared partials (flatpickr via the `datepicker` Stimulus controller, `app/javascript/controllers/datepicker_controller.js`):
+
+```erb
+<%# single date %>
+<%= render 'shared/date_picker', name: 'model[field]' %>
+<%# optional locals: value ("YYYY-MM-DD"), placeholder, alt_input_class,
+    append_to_closest_dialog (set true when rendered inside a <dialog>) %>
+
+<%# date range %>
+<%= render 'shared/date_range_picker', ... %>
+```
 
 ---
 

@@ -1092,13 +1092,12 @@ en:
         remove_success: Member removed.
         save_success: Member saved.
         source_creator: Creator
-        team_derived_hint: Access inherited from team roles. Manage it on the team
-          members page.
-        team_derived_title: Team members (inherited)
+        team_derived_hint: 'Team members are not listed here — their access is mapped
+          from their team role: owner/manager → Admin, developer → Developer, member
+          → Reader. Manage them on the team members page.'
         title: Members
         user_not_found: User not found.
-        username_label: Username
-        username_placeholder: Enter an exact username
+        users_label: Users
       nav:
         basic: Basic
         branches: Branch Protection

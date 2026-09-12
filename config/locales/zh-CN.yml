@@ -1041,12 +1041,11 @@ zh-CN:
         remove_success: 成员已移除。
         save_success: 成员已保存。
         source_creator: 创建者
-        team_derived_hint: 该权限由团队角色折算而来，请前往团队成员页调整。
-        team_derived_title: 团队成员（继承）
+        team_derived_hint: 团队成员不在此列出，其仓库权限由团队角色折算而来：负责人/管理员 → 管理员、开发者 → 开发者、普通成员 →
+          只读成员；如需调整请前往团队成员页。
         title: 成员管理
         user_not_found: 用户不存在。
-        username_label: 用户名
-        username_placeholder: 输入完整用户名
+        users_label: 用户
       nav:
         basic: 基本设置
         branches: 保护分支

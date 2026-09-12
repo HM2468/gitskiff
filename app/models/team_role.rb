@@ -261,9 +261,15 @@ class TeamRole < ActiveRecord::Base
   # Converts this role's repo permission bits into a RepoMember access level.
   # Capped at ADMIN: ownership (RepoMember::OWNER) must come from an explicit
   # repo_members record, never from a team role.
+  # ADMIN and MAINTAINER require the GLOBAL bits only — local bits mean
+  # "related to me" and must not grant team-wide admin/merge power. As a
+  # result the builtin developer role (local merge bit only) maps to
+  # DEVELOPER: merging PRs / pushing protected branches on a specific repo
+  # requires an explicit repo_members promotion to maintainer.
+  # Full mapping table: docs/repo-permissions.md
   def repo_access_level
-    return RepoMember::ADMIN      if global_setting_repo? || setting_repo?
-    return RepoMember::MAINTAINER if merge_pr_repo? || global_merge_pr_repo?
+    return RepoMember::ADMIN      if global_setting_repo?
+    return RepoMember::MAINTAINER if global_merge_pr_repo?
     return RepoMember::DEVELOPER  if push_repo? || global_push_repo?
     return RepoMember::READER     if read_repo? || global_read_repo?
 
