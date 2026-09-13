@@ -1,12 +1,26 @@
-# Development config for post-receive, rendered via envsubst (same pattern
-# as pre-receive.dev.yml.tmpl / update.dev.yml.tmpl). Variables come from .env.
+# Development config for the post-receive git hook (pushguard), rendered by
+# bin/render-dev-configs into golang/git-hook/_build/config/post-receive.yml.
+# envsubst substitutes only GITSKIFF_INTERNAL_TOKEN; APPDIR placeholders are
+# expanded by the hook binary itself at runtime (see
+# pre-receive.dev.yml.tmpl for the full notes).
+#
+# Runs AFTER refs are updated (push already accepted): reads the new refs
+# from stdin and enqueues push events onto the Sidekiq Redis so Rails
+# processes them (activity events, webhooks, ticket/PR updates). No auth
+# section — it does not call the Rails internal API directly.
 app:
+  # Cap on refs included per event payload; pushes touching more refs are
+  # chunked into multiple events.
   branch_limit: 50
 
+# APPDIR is _build (binaries live in _build/bin) — logs land in _build/logs.
 log:
   access: "${APPDIR}/logs/hook-access.log"
   error: "${APPDIR}/logs/hook-error.log"
 
+# Must point at the SAME Redis instance Rails/Sidekiq use (REDIS_URL in
+# .env) — otherwise the enqueued events are never consumed. Plain TCP, no
+# sentinel/cluster.
 sidekiq_redis:
   mode: "normal"
   address: "127.0.0.1:6379"

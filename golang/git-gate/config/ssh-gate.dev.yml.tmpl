@@ -1,34 +1,80 @@
-# Development config for ssh-gate, rendered by Procfile.dev via envsubst
-# (same pattern as http-gate.dev.yml.tmpl). Variables come from .env.
-# Paths are relative to the repo root — run from there.
+# Development config for ssh-gate, rendered by the Procfile.dev "ssh-gate"
+# entry at startup: envsubst < this template > ssh-gate.yml, then the binary
+# starts with -c ssh-gate.yml --stdlog. Variables come from .env and are
+# re-rendered on every bin/dev start.
+#
+# Editing note: envsubst runs unfiltered here, so it substitutes EVERY
+# dollar-prefixed variable it encounters — including inside comments. Keep
+# comments dollar-sign-free, and do not use APPDIR placeholders in this file
+# (unset variables get blanked; the git-hook configs avoid this by
+# substituting a single explicit variable, see bin/render-dev-configs).
 
 app:
+  # Branding shown in the SSH welcome banner (connecting without a command)
+  # and status output.
   logo: "Gitskiff"
-  address: "127.0.0.1:3002"
+  # Bind all interfaces. Request chain:
+  #   ssh client -> nginx (docker container, ports 22/2222, stream module)
+  #            -> host.docker.internal -> ssh-gate on port 3002.
+  # On Linux/WSL2, host.docker.internal maps to the docker bridge gateway
+  # (host-gateway), which CANNOT reach services bound to host loopback
+  # (127.0.0.1) — hence 0.0.0.0. On macOS, Docker Desktop forwards to host
+  # loopback either way, so the same value works on both. The same reasoning
+  # applies to http-gate (3001), lfsd (3356) and the Rails server
+  # (-b 0.0.0.0 in Procfile.dev).
+  address: "0.0.0.0:3002"
+  # Username git clients connect as (git@gitskiff.com:owner/repo.git).
+  # Cosmetic/protocol-level only — real authentication happens via SSH keys.
   user: "git"
+  # Rails base URL for the internal API: /api/internal/authorize/access for
+  # git operations, plus /api/internal/authorized_keys and
+  # /api/internal/discover to resolve SSH public keys to users. Must be
+  # reachable from the host — the gate runs outside docker.
   auth_server: "http://localhost:3000"
+  # Shared internal-API secret — must equal GITSKIFF_INTERNAL_TOKEN in .env
+  # (Rails, gitaly, the git hooks and lfsd all use the same token).
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  # Token accepted by the `status <token>` SSH health-check command.
   status_token: "dev-status-token"
+  # Skip the source-IP allowlist check in development.
   check_ip_enabled: false
+  # Unit: second. Hard cap for a whole SSH git session, big clones included.
   deadline: 3600
+  # Unit: second. Drop the connection after this much inactivity.
   idle_timeout: 120
 
+# SSH host keys presented to clients. The dev key is committed to the repo
+# so its fingerprint stays stable across container restarts and reinstalls —
+# clients do not get host-key-changed warnings between dev environments.
 host_keys:
   - "golang/git-gate/config/ssh_host_ed25519_key"
 
 grpc:
+  # gitaly gRPC dial port. Rails returns the storage name
+  # (GITALY_STORAGE_NAME, "127.0.0.1" in dev) as the storage address and the
+  # gate dials tcp://<storage-name>:<this port> — so this MUST equal the
+  # port in GITALY_LISTEN_ADDR (see golang/gitaly/gitaly.toml.tmpl).
   port: 9999
   token: ""
   # Unit: second
   timeout: 900
+  # Prefix stripped from the absolute repo paths returned by the authorize
+  # API to obtain the gitaly-relative repo path. Must equal
+  # GITALY_STORAGE_PATH plus the trailing slash — and GITALY_STORAGE_PATH
+  # must be the same directory as GITSKIFF_REPOS_PATH. Also used to scrub
+  # storage paths out of client-facing error messages.
   repo_prefix: "${GITSKIFF_REPOS_PATH}/"
   praefect:
+    # Praefect (HA gitaly cluster) is production-only; dev talks to the
+    # single local gitaly directly. See golang/gitaly/CLAUDE.md.
     enabled: false
     host:
       - "127.0.0.1"
 
-# Unused with --stdlog (foreground stdout logging); must be in an
-# existing dir (appctl does not create it).
+# Unused with --stdlog (the Procfile runs the gate in the foreground,
+# logging to stdout). appctl does not create missing directories, so paths
+# must live somewhere that always exists — /tmp avoids permission and
+# portability issues across machines.
 log:
   access: "/tmp/gitskiff-ssh-gate-access.log"
   error: "/tmp/gitskiff-ssh-gate-error.log"
@@ -36,7 +82,11 @@ log:
   format: "text"
 
 lfs:
+  # Rails internal API for issuing LFS tokens to SSH clients (invoked when
+  # the client runs git-lfs-authenticate).
   auth_server: "http://localhost:3000"
-  # git-lfs-authenticate responses carry an absolute href pointing at the
-  # LFS HTTP endpoint (routed by nginx /info/lfs/ -> lfsd)
+  # Public origin returned to git-lfs clients in their token response; its
+  # /info/lfs/ routes through nginx to lfsd (0.0.0.0:3356). Must be the host
+  # users actually clone from (gitskiff.com in dev) — never a local address —
+  # because clients hit these hrefs directly.
   base_url: "http://gitskiff.com"

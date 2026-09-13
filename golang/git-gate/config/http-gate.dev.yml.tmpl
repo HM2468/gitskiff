@@ -1,44 +1,87 @@
-# Development config for http-gate, rendered by Procfile.dev via envsubst
-# (same pattern as golang/gitaly/gitaly.toml.tmpl). Variables come from .env.
+# Development config for http-gate, rendered by the Procfile.dev "http-gate"
+# entry at startup: envsubst < this template > http-gate.yml, then the binary
+# starts with -c http-gate.yml --stdlog. Variables come from .env and are
+# re-rendered on every bin/dev start.
+#
+# Editing note: envsubst runs unfiltered here, so it substitutes EVERY
+# dollar-prefixed variable it encounters — including inside comments. Keep
+# comments dollar-sign-free, and do not use APPDIR placeholders in this file
+# (unset variables get blanked; the git-hook configs avoid this by
+# substituting a single explicit variable, see bin/render-dev-configs).
 
 app:
-  address: "127.0.0.1:3001"
+  # Bind all interfaces. Request chain:
+  #   git client -> nginx (docker container, port 80)
+  #             -> host.docker.internal -> http-gate on port 3001.
+  # On Linux/WSL2, host.docker.internal maps to the docker bridge gateway
+  # (host-gateway), which CANNOT reach services bound to host loopback
+  # (127.0.0.1) — hence 0.0.0.0. On macOS, Docker Desktop forwards to host
+  # loopback either way, so the same value works on both. The same reasoning
+  # applies to ssh-gate (3002), lfsd (3356) and the Rails server
+  # (-b 0.0.0.0 in Procfile.dev).
+  address: "0.0.0.0:3001"
+  # Timeouts in seconds. read/write are generous so large clones/pushes
+  # streaming through the gate do not get cut off mid-transfer.
   idle_timeout: 120
   read_timeout: 480
   write_timeout: 480
+  # Rails base URL for the internal authorize API
+  # (POST /api/internal/authorize/access|raw|lfs). Must be reachable from
+  # the host — the gate runs outside docker.
   auth_server: "http://localhost:3000"
+  # Shared internal-API secret — must equal GITSKIFF_INTERNAL_TOKEN in .env
+  # (Rails, gitaly, the git hooks and lfsd all use the same token).
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  # WWW-Authenticate realm returned with 401s for Basic-auth git over HTTPS.
   basic_realm: 'Basic realm="gitskiff"'
 
-# Redis auth-result cache disabled in development
+# Redis auth-result cache. Empty mode disables it in development: every
+# request authorizes against Rails directly. Production points this at
+# Redis to cache /authorize/access verdicts.
 auth_cache:
   mode: ""
 
 grpc:
+  # gitaly gRPC dial port. Rails returns the storage name
+  # (GITALY_STORAGE_NAME, "127.0.0.1" in dev) as the storage address and the
+  # gate dials tcp://<storage-name>:<this port> — so this MUST equal the
+  # port in GITALY_LISTEN_ADDR (see golang/gitaly/gitaly.toml.tmpl).
   port: 9999
   token: ""
-  # Unit: second
+  # Unit: second. Long enough for slow pushes to complete.
   timeout: 900
+  # Prefix stripped from the absolute repo paths returned by the authorize
+  # API to obtain the gitaly-relative repo path. Must equal
+  # GITALY_STORAGE_PATH plus the trailing slash — and GITALY_STORAGE_PATH
+  # must be the same directory as GITSKIFF_REPOS_PATH. Also used to scrub
+  # storage paths out of client-facing error messages.
   repo_prefix: "${GITSKIFF_REPOS_PATH}/"
   praefect:
+    # Praefect (HA gitaly cluster) is production-only; dev talks to the
+    # single local gitaly directly. See golang/gitaly/CLAUDE.md.
     enabled: false
     host:
       - "127.0.0.1"
 
-# Unused with --stdlog (Procfile runs foreground with stdout logging).
-# NOTE: no ${APPDIR} here — envsubst would blank it before the binary
-# could expand it itself; pid path must be in an existing dir (appctl
-# does not create it).
+# Unused with --stdlog (the Procfile runs the gate in the foreground,
+# logging to stdout). appctl does not create missing directories, so paths
+# must live somewhere that always exists — /tmp avoids permission and
+# portability issues across machines.
 log:
   access: "/tmp/gitskiff-http-gate-access.log"
   error: "/tmp/gitskiff-http-gate-error.log"
   pid: "/tmp/gitskiff-http-gate.pid"
   format: "text"
 
+# Used only by /raw file requests whose blob turns out to be an LFS pointer:
+# the gate HMAC-signs a 20-minute redirect to lfs.host using lfs.token.
+# Empty host disables the redirect in dev (pointer files are served as-is).
 lfs:
   host: ""
   token: ""
 
+# Optional redirect of raw file access to a dedicated raw domain; empty
+# values disable it.
 raw:
   scheme: ""
   host: ""

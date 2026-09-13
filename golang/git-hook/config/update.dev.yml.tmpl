@@ -1,11 +1,19 @@
-# Development config for update, rendered via envsubst (same pattern as
-# golang/gitaly/gitaly.toml.tmpl and golang/git-gate's *.dev.yml.tmpl).
-# Variables come from .env.
+# Development config for the update git hook (pushguard), rendered by
+# bin/render-dev-configs into golang/git-hook/_build/config/update.yml.
+# envsubst substitutes only GITSKIFF_INTERNAL_TOKEN; APPDIR placeholders are
+# expanded by the hook binary itself at runtime (see
+# pre-receive.dev.yml.tmpl for the full notes).
+#
+# Runs once PER REF being updated, after pre-receive and before the ref is
+# written: enforces per-ref push policy from the Rails internal API. Exits
+# non-zero to reject just that ref.
 app:
   auth_server: "http://localhost:3000"
   auth_timeout: 10s
+  # Must equal GITSKIFF_INTERNAL_TOKEN in .env.
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
 
+# APPDIR is _build (binaries live in _build/bin) — logs land in _build/logs.
 log:
   access: "${APPDIR}/logs/hook-access.log"
   error: "${APPDIR}/logs/hook-error.log"

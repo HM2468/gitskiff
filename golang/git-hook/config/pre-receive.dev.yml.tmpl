@@ -1,12 +1,28 @@
-# Development config for pre-receive, rendered via envsubst (same pattern
-# as golang/gitaly/gitaly.toml.tmpl and golang/git-gate's *.dev.yml.tmpl).
-# Variables come from .env.
+# Development config for the pre-receive git hook (pushguard), rendered by
+# bin/render-dev-configs (called from the Procfile.dev "gitaly" entry) into
+# golang/git-hook/_build/config/pre-receive.yml.
+#
+# Unlike the gate/gitaly/lfsd templates, envsubst here substitutes ONLY
+# GITSKIFF_INTERNAL_TOKEN (explicit variable filter), so APPDIR placeholders
+# survive rendering and are expanded by the hook binary itself at runtime.
+#
+# Runs BEFORE refs are updated on every push (invoked by gitaly through the
+# [hooks] custom_hooks_dir setting): prints the logo banner users see in
+# their git client, reads old/new refs from stdin, and asks the Rails
+# internal API whether the push is allowed (branch protection, force-push
+# rules, ...). Exits non-zero to reject the whole push.
 app:
   logo: "GITSKIFF"
+  # Rails base URL for the internal push-policy API.
   auth_server: "http://localhost:3000"
   auth_timeout: 10s
+  # Must equal GITSKIFF_INTERNAL_TOKEN in .env — the same shared secret
+  # used by Rails, gitaly, the gates and lfsd.
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
 
+# Resolved relative to the binary's directory: binaries live in _build/bin,
+# so APPDIR is _build — logs land in _build/logs (create it once:
+# mkdir -p golang/git-hook/_build/logs).
 log:
   access: "${APPDIR}/logs/hook-access.log"
   error: "${APPDIR}/logs/hook-error.log"

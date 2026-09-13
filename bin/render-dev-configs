@@ -1,7 +1,23 @@
 #!/bin/sh
-# Renders dev config templates before gitaly starts. Kept out of
-# Procfile.dev because foreman interpolates $VAR in Procfile lines,
-# which breaks both envsubst shell-format args and shell loop variables.
+# Renders the development configs that need envsubst, right before gitaly
+# starts (called from the Procfile.dev "gitaly" entry, so every bin/dev boot
+# re-renders them; variables come from .env via foreman):
+#
+#   golang/gitaly/gitaly.toml.tmpl             -> golang/gitaly/gitaly.toml
+#   golang/git-hook/config/<h>.dev.yml.tmpl    -> golang/git-hook/_build/config/<h>.yml
+#
+# This lives in a script instead of a Procfile.dev line because foreman
+# interpolates env vars into Procfile lines itself, which mangles both the
+# envsubst variable filter below and shell loop variables.
+#
+# The http-gate / ssh-gate / lfsd templates are still rendered inline in
+# Procfile.dev with UNFILTERED envsubst (every variable substituted). That
+# is why those templates must not contain APPDIR placeholders or dollar
+# signs in comments — unset variables come out blank. The hook configs
+# rendered below pass an explicit variable list, so only
+# GITSKIFF_INTERNAL_TOKEN is substituted and the APPDIR placeholders
+# survive for the hook binaries to expand at runtime (APPDIR = parent of
+# the binary's bin/ directory, i.e. git-hook/_build).
 set -e
 
 envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml

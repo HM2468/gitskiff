@@ -1,14 +1,35 @@
-# Development config for lfsd, rendered by Procfile.dev via envsubst.
-# Variables come from .env.
+# Development config for lfsd, rendered by the Procfile.dev "lfs" entry at
+# startup: envsubst < this template > lfsd.ini, then the binary starts with
+# LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini. Variables come from .env
+# and are re-rendered on every bin/dev start.
+#
+# Editing note: envsubst runs unfiltered here, so it substitutes EVERY
+# dollar-prefixed variable it encounters — including inside comments. Keep
+# comments dollar-sign-free.
 
 [server]
-LISTEN_ADDRESS = 127.0.0.1:3356
-; Batch API action hrefs must point at the public host that routes
-; /info/lfs/ through nginx to this server.
+; Bind all interfaces. Request chain:
+;   git-lfs client -> nginx /info/lfs/ (docker container)
+;                 -> host.docker.internal -> lfsd on port 3356.
+; On Linux/WSL2, host.docker.internal maps to the docker bridge gateway
+; (host-gateway), which CANNOT reach services bound to host loopback
+; (127.0.0.1) — hence 0.0.0.0. On macOS, Docker Desktop forwards to host
+; loopback either way, so the same value works on both. The same reasoning
+; applies to the gates (3001/3002) and the Rails server (-b 0.0.0.0 in
+; Procfile.dev).
+LISTEN_ADDRESS = 0.0.0.0:3356
+; Public origin embedded in the batch-API action hrefs returned to clients.
+; Must be the vhost nginx serves (its /info/lfs/ location routes back to
+; this server), never a local address — clients hit these hrefs directly.
 EXTERNAL_URL = http://gitskiff.com
+; Hard cap per LFS object upload/download: 5 GiB.
 MAX_OBJECT_SIZE = 5368709120
 
 [database]
+; lfsd migrates its own tables on boot, but the DATABASE itself must already
+; exist — create it once:
+;   docker exec -it <postgres container> psql -U postgres \
+;     -c 'CREATE DATABASE gitskiff_lfs;'
 HOST = 127.0.0.1
 PORT = 5432
 NAME = gitskiff_lfs
@@ -17,14 +38,24 @@ PASSWORD = ${DB_PASSWORD}
 SSL_MODE = disable
 
 [auth]
+; Rails internal API used to validate the LFS tokens issued to clients
+; (via git-lfs-authenticate over HTTP, or over SSH through ssh-gate).
+; INTERNAL_TOKEN must equal GITSKIFF_INTERNAL_TOKEN in .env — the same
+; shared secret used by Rails, gitaly, the gates and the git hooks.
 AUTH_SERVER = http://127.0.0.1:3000
 INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 
 [redis]
-; Used for internal-API signature replay protection (nonce store).
+; Nonce store for internal-API signature replay protection. Must be the
+; same Redis the rest of the stack uses (REDIS_URL in .env).
 URL = ${REDIS_URL}
 
 [storage]
+; Objects live in MinIO (started by Procfile.dev). TYPE s3-presign means
+; lfsd answers batch requests with pre-signed URLs, so object data streams
+; directly between the git client and MinIO — the MINIO_ENDPOINT in .env
+; must be reachable FROM THE CLIENT machine, not just from lfsd.
+; PATH_STYLE is required by MinIO (it does not do bucket-subdomain routing).
 TYPE = s3-presign
 SCHEME = s3://
 BUCKET = gitskiff-lfs
@@ -34,12 +65,14 @@ ENDPOINT = ${MINIO_ENDPOINT}
 REGION = auto
 PATH_STYLE = true
 
-; To use local filesystem storage instead, swap [storage] for:
-; [storage]
-; TYPE = filesystem
-; SCHEME = file://
-; ROOT = /path/to/data/lfs-objects
-; TEMP_DIR = /path/to/data/lfs-objects/.tmp
+; Local filesystem storage alternative (no MinIO): swap [storage] for the
+; block below and adjust the paths for this machine. The sample paths are
+; the original author's macOS locations.
+;[storage]
+;TYPE = filesystem
+;SCHEME = file://
+;ROOT = /path/to/data/lfs-objects
+;TEMP_DIR = /path/to/data/lfs-objects/.tmp
 
 [log]
 LEVEL = debug

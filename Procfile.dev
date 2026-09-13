@@ -1,9 +1,42 @@
-web:    bundle exec rails s -p 3000
+# Development process manifest, started by bin/dev (foreman + .env).
+# foreman accepts these comment lines, but interpolates env vars into every
+# Procfile line — keep comment text free of dollar signs (they would get
+# substituted/blanked). If any single process exits, foreman SIGTERMs all
+# the others: recovery is "restart bin/dev", not "restart one process".
+
+# Rails server. Binds 0.0.0.0 (not 127.0.0.1) so the nginx container can
+# proxy to it via host.docker.internal on Linux/WSL2, where the docker
+# bridge gateway cannot reach host loopback binds. macOS works either way.
+web:    bundle exec rails s -p 3000 -b 0.0.0.0
+# Tailwind CSS: watches source files and recompiles on change (no manual
+# build step needed in development).
 css:    bin/rails tailwindcss:watch
+# Sidekiq worker for all background queues (post_receive, mailer, ...).
 worker: bundle exec sidekiq
+
+# Gitaly git storage daemon. bin/render-dev-configs regenerates gitaly.toml
+# and the git-hook configs from the *.tmpl files before exec — see the
+# header comment there for the render pipeline.
 gitaly: bin/render-dev-configs && exec golang/gitaly/_build/bin/gitaly golang/gitaly/gitaly.toml
+# HTTP git smart-protocol gate (nginx /<owner>/<repo> routes here). Config
+# re-rendered from the .tmpl on every start; --stdlog logs to stdout.
 http-gate: envsubst < golang/git-gate/config/http-gate.dev.yml.tmpl > golang/git-gate/config/http-gate.yml && exec golang/git-gate/_build/bin/http-gate -c golang/git-gate/config/http-gate.yml --stdlog
+# SSH git gate (nginx stream module on :22/:2222 routes here). Same
+# render-then-exec pattern as http-gate.
 ssh-gate: envsubst < golang/git-gate/config/ssh-gate.dev.yml.tmpl > golang/git-gate/config/ssh-gate.yml && exec golang/git-gate/_build/bin/ssh-gate -c golang/git-gate/config/ssh-gate.yml --stdlog
+# LFS server (nginx /info/lfs/ routes here). Same render-then-exec pattern.
 lfs:     envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
+
+# MinIO object storage for LFS objects. "docker rm -f ... || true" first so
+# bin/dev is idempotent: a leftover container from a previous run (fixed
+# name) would make docker run fail on name/port conflicts. Console UI is
+# bound to host loopback only (127.0.0.1:9001); the API on 9000 must stay
+# reachable by git clients for pre-signed LFS URLs to work.
 minio:  docker rm -f minio >/dev/null 2>&1 || true; docker run --rm --name minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_DATA_PATH}:/data -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data --console-address ":9001"
+# nginx reverse proxy: :80 web + git HTTP, :22/:2222 git SSH (stream
+# module) — all forwarded to host services via host.docker.internal.
+# --add-host maps that name to host-gateway on Linux/WSL2 (macOS Docker
+# Desktop provides it natively; the flag is harmless there). Same
+# idempotent "docker rm -f" pattern as minio. Config trees are mounted
+# read-only from docker/nginx/dev/.
 nginx:  docker rm -f gitskiff-nginx >/dev/null 2>&1 || true; docker run --rm --name gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 22:2222 -p 2222:2222 -v ${PWD}/docker/nginx/dev/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/dev/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/dev/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev/dev_proxy_params:/etc/nginx/dev_proxy_params:ro nginx:alpine

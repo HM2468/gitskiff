@@ -1,22 +1,69 @@
+# Development config for gitaly, rendered by bin/render-dev-configs (called
+# from the Procfile.dev "gitaly" entry) via envsubst; variables come from
+# .env. Re-rendered on every bin/dev start.
+#
+# Editing note: envsubst runs unfiltered here, so it substitutes EVERY
+# dollar-prefixed variable it encounters — including inside comments. Keep
+# comments dollar-sign-free, and do not use APPDIR placeholders in this file
+# (unset variables get blanked; the git-hook configs avoid this by
+# substituting a single explicit variable, see bin/render-dev-configs).
+
+# Directory holding gitaly's helper binaries (gitaly-hooks, gitaly-ssh, ...)
+# — the output of `make build` in golang/gitaly. gitaly installs gitaly-hooks
+# as core.hooksPath for every git operation it runs, so hook events travel
+# back into this server as HookService RPCs.
 bin_dir = "${GITALY_BIN_DIR}"
+
+# gRPC listen address. The gates dial tcp://<storage-name>:<port>: Rails
+# returns GITALY_STORAGE_NAME as the storage address in authorize responses
+# and the gates append their own grpc.port (9999). The port here therefore
+# MUST match grpc.port in golang/git-gate/config/*.dev.yml.tmpl. Binding all
+# interfaces is not strictly required (the gates run on the host), but is
+# harmless and keeps the config portable.
 listen_addr = "${GITALY_LISTEN_ADDR}"
 
+# GitSkiff-specific global concurrency caps: max simultaneous write-side and
+# read-side git RPCs (receive-pack vs upload-pack traffic) across the whole
+# server. Not present in upstream Gitaly.
 gate_max_write = 120
 gate_max_read = 40
 
 [git]
 bin_path = "${GITALY_GIT_BIN_PATH}"
+# Max number of concurrent git cat-file --batch processes in the catfile
+# cache (long-lived per-repo object-reading workers).
 catfile_cache_size = 4
 
 [[storage]]
+# Storage name Rails knows this node by (returned as "address" by the
+# internal authorize API). The gates use that value directly as the dial
+# hostname, so in single-machine dev it doubles as the gitaly host: keep it
+# "127.0.0.1" unless you genuinely run a second node.
 name = "${GITALY_STORAGE_NAME}"
+# On-disk root under which repo .git directories live. MUST be the same
+# directory as GITSKIFF_REPOS_PATH: Rails computes absolute repo paths from
+# that variable and gitaly must be able to resolve them locally.
 path = "${GITALY_STORAGE_PATH}"
 
 [gitlab]
+# Rails base URL for the internal API (hook callbacks, repository lookups).
 url = "${GITSKIFF_RAILS_URL}"
+# Shared internal-API secret. Must equal GITSKIFF_INTERNAL_TOKEN in .env —
+# Rails, both gates, the git hooks and lfsd all authenticate with the same
+# token; a mismatch surfaces as 401s from /api/internal/*.
 secret = "${GITSKIFF_INTERNAL_TOKEN}"
 
 [hooks]
+# Custom git hook root. gitaly executes <custom_hooks_dir>/<hook>.d/<hook>
+# for each hook name (see internal/gitaly/hook/custom.go), resolving the
+# directory PER PUSH — hook changes take effect without restarting gitaly.
+# Point this at git-hook/_build and create the layout once from
+# golang/git-hook:
+#   make hookd PREFIX=_build && mkdir -p _build/logs
+# (hookd creates <hook>.d/<hook> symlinks to ../bin/<hook>; the hooks write
+# their logs to APPDIR/logs = _build/logs and read their config from
+# APPDIR/config = _build/config, rendered by bin/render-dev-configs, because
+# APPDIR resolves to the parent of the binary's bin/ directory.)
 custom_hooks_dir = "${GITSKIFF_HOOK_DIR}"
 
 [logging]
@@ -25,5 +72,7 @@ format = "json"
 level = "info"
 
 [archive_cache]
+# Disk cache for GetArchive responses: repeated archive downloads of the
+# same revision within max_age are served without re-running git archive.
 enabled = true
 max_age = "12h"
