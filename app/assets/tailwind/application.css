@@ -169,21 +169,28 @@
   }
 
   /* Borderless interactive field — shared by inputs and custom-select
-     buttons so inline fields have the same idle, hover, and active states. */
+     buttons so inline fields have the same idle, hover, disabled, and
+     active states. idle gray-200 / hover gray-300 / disabled gray-100. */
   .form-input-borderless {
     border: 1px solid transparent;
-    background-color: #f3f4f6;
+    background-color: #e5e7eb;
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-input-borderless:hover {
     border-color: transparent;
-    background-color: #e5e7eb;
+    background-color: #d1d5db;
   }
   .form-input-borderless:focus {
     border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
     background-color: #fff;
+  }
+  .form-input-borderless:disabled,
+  .form-input-borderless:disabled:hover {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
   }
   .form-textarea {
     @apply w-full rounded-md bg-white px-3 py-2

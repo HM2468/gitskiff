@@ -299,7 +299,6 @@ class RepoSettingsController < RepoResourceController
   # GET /:namespace/:repo_path/settings/readonly_files
   def readonly_files
     @readonly_items = @repo.readonly_items.order(:branch, :path)
-    @branches = @repo.repository.branch_names rescue []
   end
 
   # GET /:namespace/:repo_path/settings/lfs_files

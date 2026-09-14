@@ -27,17 +27,18 @@
            class="hidden bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
         <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.readonly_files.add') %></h3>
         <div class="flex gap-3 items-end">
-          <div class="w-48 flex-shrink-0">
+          <div class="flex-shrink-0">
             <label class="block text-xs font-medium text-gray-600 mb-1">
               <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
             </label>
-            <select data-readonly-files-target="branchSelect"
-                    class="form-input form-input-borderless">
-              <option value=""><%= t('repos.settings.readonly_files.branch_placeholder') %></option>
-              <% @branches.each do |branch| %>
-                <option value="<%= branch %>" <%= 'selected' if branch == @repo.default_branch %>><%= branch %></option>
-              <% end %>
-            </select>
+            <%= render 'shared/ref_selector',
+                  branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+                  tags_url:       '',
+                  tags_enabled:   false,
+                  current_ref:    @repo.default_branch,
+                  default_branch: @repo.default_branch,
+                  input_name:     'branch',
+                  input_data:     { 'readonly-files-target': 'branchSelect' } %>
           </div>
           <div class="flex-1">
             <label class="block text-xs font-medium text-gray-600 mb-1">
