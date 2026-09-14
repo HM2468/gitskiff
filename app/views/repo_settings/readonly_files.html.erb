@@ -32,7 +32,7 @@
               <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
             </label>
             <select data-readonly-files-target="branchSelect"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white">
+                    class="form-input form-input-borderless">
               <option value=""><%= t('repos.settings.readonly_files.branch_placeholder') %></option>
               <% @branches.each do |branch| %>
                 <option value="<%= branch %>" <%= 'selected' if branch == @repo.default_branch %>><%= branch %></option>
@@ -46,7 +46,7 @@
             <input type="text"
                    data-readonly-files-target="pathInput"
                    placeholder="<%= t('repos.settings.readonly_files.path_placeholder') %>"
-                   class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                   class="form-input form-input-borderless">
           </div>
           <button type="button"
                   data-action="click->readonly-files#add"
