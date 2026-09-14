@@ -17,7 +17,6 @@
           <button type="button"
                   data-action="click->collapse#toggle"
                   class="btn btn-primary btn-sm px-4">
-            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
             <%= t('repos.settings.deploy_keys.add') %>
           </button>
         <% end %>
@@ -67,8 +66,10 @@
         </div>
       </div>
 
-      <%# List %>
-      <div data-deploy-keys-target="list">
+      <%# List — mutually exclusive with the add form (empty_state carries its
+          own placeholder target, so only mark the wrapper when items render). %>
+      <div data-deploy-keys-target="list"
+           <% if @deploy_keys.any? %>data-collapse-target="placeholder"<% end %>>
         <% if @deploy_keys.any? %>
           <div class="border border-gray-200 rounded-lg overflow-hidden">
             <% @deploy_keys.each_with_index do |ref, idx| %>
@@ -116,7 +117,7 @@
                   description: t('repos.settings.deploy_keys.description'),
                   data: { collapse_target: 'placeholder' },
                   button: ui_button(t('repos.settings.deploy_keys.add'),
-                            variant: :primary, icon: 'ri-add-line',
+                            variant: :primary,
                             data: { action: 'click->collapse#toggle' }) %>
           </div>
         <% end %>

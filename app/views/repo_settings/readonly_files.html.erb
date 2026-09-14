@@ -16,7 +16,6 @@
           <button type="button"
                   data-action="click->collapse#toggle"
                   class="btn btn-primary btn-sm px-4">
-            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
             <%= t('repos.settings.readonly_files.add') %>
           </button>
         <% end %>
@@ -52,16 +51,18 @@
           <button type="button"
                   data-action="click->readonly-files#add"
                   class="btn btn-primary btn-sm px-4 flex-shrink-0">
-            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
-            <%= t('repos.settings.readonly_files.add') %>
+            <%= t('common.save') %>
           </button>
         </div>
         <p class="text-xs text-gray-400 mt-2"><%= t('repos.settings.readonly_files.note') %></p>
         <p data-readonly-files-target="errorMsg" class="text-xs text-red-500 mt-1 hidden"></p>
       </div>
 
-      <%# List %>
-      <div data-readonly-files-target="list">
+      <%# List — mutually exclusive with the add form: mark it as a collapse
+          placeholder only when items render (the empty_state inside carries
+          its own placeholder target; nesting both would double-toggle). %>
+      <div data-readonly-files-target="list"
+           <% if @readonly_items.any? %>data-collapse-target="placeholder"<% end %>>
         <% if @readonly_items.any? %>
           <% @readonly_items.group_by(&:branch).each do |branch, items| %>
             <div class="mb-4">
@@ -102,7 +103,7 @@
                   description: t('repos.settings.readonly_files.description'),
                   data: { collapse_target: 'placeholder' },
                   button: ui_button(t('repos.settings.readonly_files.add'),
-                            variant: :primary, icon: 'ri-add-line',
+                            variant: :primary,
                             data: { action: 'click->collapse#toggle' }) %>
           </div>
         <% end %>

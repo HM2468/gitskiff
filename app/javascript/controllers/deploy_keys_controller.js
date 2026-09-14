@@ -32,6 +32,10 @@ export default class extends Controller {
     this.titleInputTarget.value = ""
     this.keyInputTarget.value   = ""
     this.enabledInputTarget.checked = false
+    // Form and list are mutually exclusive — close the form to reveal the
+    // list. close() re-shows every placeholder including the empty state,
+    // so hide that afterwards.
+    this.application.getControllerForElementAndIdentifier(this.element, "collapse")?.close()
     this._hideEmptyState()
   }
 

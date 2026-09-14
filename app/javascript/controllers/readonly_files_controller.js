@@ -39,6 +39,10 @@ export default class extends Controller {
       // Insert the new item into the list DOM
       this._insertItem(data.item)
       this.pathInputTarget.value = ""
+      // Form and list are mutually exclusive — close the form so the list
+      // (with the new item) becomes visible again. close() re-shows every
+      // placeholder including the empty state, so hide that afterwards.
+      this.application.getControllerForElementAndIdentifier(this.element, "collapse")?.close()
       this._hideEmptyState()
     } catch {
       this._showError("Network error. Please try again.")

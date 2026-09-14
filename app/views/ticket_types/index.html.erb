@@ -14,7 +14,6 @@
     <%= ui_button t('teams.settings.ticket_type.new_ticket_type'),
           variant: :secondary,
           type: :button,
-          icon: 'ri-add-line',
           data: { action: 'team-ticket-type#openNewModal' } %>
   </div>
 
@@ -266,7 +265,6 @@
             <%= ui_button t('teams.settings.ticket_type.add_field'),
                   variant: :secondary,
                   type: :button,
-                  icon: 'ri-add-line',
                   full_width: true,
                   extra_class: 'h-8 justify-center text-sm',
                   data: { action: 'team-ticket-type#addField' } %>

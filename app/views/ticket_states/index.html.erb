@@ -20,7 +20,6 @@
     <%= ui_button t('teams.settings.ticket_state.new_custom_states'),
           variant: :secondary,
           type: :button,
-          icon: 'ri-add-line',
           data: { action: 'team-ticket-state#openNewModal' } %>
   </div>
 
@@ -136,7 +135,6 @@
             <%= ui_button t('teams.settings.ticket_state.add_state'),
                   variant: :secondary,
                   type: :button,
-                  icon: 'ri-add-line',
                   extra_class: 'whitespace-nowrap',
                   data: { action: 'team-ticket-state#addRow' } %>
           </div>

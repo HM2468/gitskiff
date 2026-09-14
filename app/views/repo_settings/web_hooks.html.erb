@@ -12,7 +12,6 @@
           <button type="button"
                   data-action="click->collapse#toggle"
                   class="btn btn-primary btn-sm px-4">
-            <%= remix_icon(:add, extra_class: 'text-sm mr-1') %>
             <%= t('repos.settings.web_hooks.add') %>
           </button>
         <% end %>
@@ -110,7 +109,8 @@
         <% end %>
       </div>
 
-      <%# List  %>
+      <%# List — mutually exclusive with the form: hidden upfront in edit mode,
+          and toggled off as a collapse placeholder when the new form opens. %>
       <% if @web_hooks.empty? %>
         <%= render 'shared/empty_state',
               icon: :webhook,
@@ -118,10 +118,10 @@
               description: t('repos.settings.web_hooks.description'),
               data: { collapse_target: 'placeholder' },
               button: ui_button(t('repos.settings.web_hooks.add'),
-                        variant: :primary, icon: 'ri-add-line',
+                        variant: :primary,
                         data: { action: 'click->collapse#toggle' }) %>
       <% else %>
-        <div class="space-y-3">
+        <div class="space-y-3 <%= 'hidden' if @web_hook&.persisted? %>" data-collapse-target="placeholder">
           <% @web_hooks.each do |hook| %>
             <div class="border border-gray-200 rounded-lg bg-white">
               <div class="flex items-start justify-between px-5 py-4">

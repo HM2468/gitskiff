@@ -20,7 +20,7 @@
           <%# List view: toggling swaps the list (placeholder targets, this button included)
               for the new-policy form. Successful submit redirects back to the list view. %>
           <%= ui_button t('repos.settings.branch_protection.new_policy'),
-                variant: :primary, icon: 'ri-add-line',
+                variant: :primary,
                 data: { action: 'click->collapse#toggle', collapse_target: 'placeholder' } %>
         <% end %>
       </div>
@@ -130,7 +130,7 @@
                 hidden: form_has_errors,
                 data: { collapse_target: 'placeholder' },
                 button: ui_button(t('repos.settings.branch_protection.new_policy'),
-                          variant: :primary, icon: 'ri-add-line',
+                          variant: :primary,
                           data: { action: 'click->collapse#toggle' }) %>
         <% end %>
       </div>
