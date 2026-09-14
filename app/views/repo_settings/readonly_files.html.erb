@@ -24,9 +24,10 @@
       <%# Add form %>
       <div data-collapse-target="panel"
            class="hidden bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4"><%= t('repos.settings.readonly_files.add') %></h3>
-        <div class="flex gap-3 items-end">
-          <div class="flex-shrink-0">
+        <h3 class="text-sm font-semibold text-gray-700 mb-1"><%= t('repos.settings.readonly_files.add') %></h3>
+        <p class="text-xs text-gray-400 mb-4"><%= t('repos.settings.readonly_files.note') %></p>
+        <div class="flex gap-3 items-start">
+          <div class="w-56 flex-shrink-0">
             <label class="block text-xs font-medium text-gray-600 mb-1">
               <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
             </label>
@@ -37,7 +38,13 @@
                   current_ref:    @repo.default_branch,
                   default_branch: @repo.default_branch,
                   input_name:     'branch',
-                  input_data:     { 'readonly-files-target': 'branchSelect' } %>
+                  input_data:     { 'readonly-files-target': 'branchSelect' },
+                  trigger_class:  'form-input form-input-borderless flex h-10 w-full items-center gap-1.5 text-sm text-gray-800' %>
+            <button type="button"
+                    data-action="click->readonly-files#add"
+                    class="btn btn-primary btn-sm px-4 mt-2">
+              <%= t('common.save') %>
+            </button>
           </div>
           <div class="flex-1">
             <label class="block text-xs font-medium text-gray-600 mb-1">
@@ -46,15 +53,9 @@
             <input type="text"
                    data-readonly-files-target="pathInput"
                    placeholder="<%= t('repos.settings.readonly_files.path_placeholder') %>"
-                   class="form-input form-input-borderless">
+                   class="form-input form-input-borderless h-10">
           </div>
-          <button type="button"
-                  data-action="click->readonly-files#add"
-                  class="btn btn-primary btn-sm px-4 flex-shrink-0">
-            <%= t('common.save') %>
-          </button>
         </div>
-        <p class="text-xs text-gray-400 mt-2"><%= t('repos.settings.readonly_files.note') %></p>
         <p data-readonly-files-target="errorMsg" class="text-xs text-red-500 mt-1 hidden"></p>
       </div>
 

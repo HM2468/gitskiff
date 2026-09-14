@@ -70,15 +70,17 @@
 
         <%# Default branch %>
         <div class="mb-5">
-          <label class="form-label" for="repo_default_branch">
+          <label class="form-label">
             <%= t('repos.settings.basic.default_branch') %>
           </label>
-          <% branches = @repository&.branch_names.presence || [@repo.default_branch.presence || 'main'] %>
-          <%= f.select :default_branch,
-                options_for_select(branches, @repo.default_branch),
-                {},
-                id: 'repo_default_branch',
-                class: 'form-input form-input-borderless' %>
+          <%= render 'shared/ref_selector',
+                branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+                tags_url:       '',
+                tags_enabled:   false,
+                current_ref:    @repo.default_branch.presence || 'main',
+                default_branch: @repo.default_branch,
+                input_name:     'repo[default_branch]',
+                trigger_class:  'form-input form-input-borderless flex h-10 w-full items-center gap-1.5 text-sm text-gray-800' %>
         </div>
 
         <%# Submit %>

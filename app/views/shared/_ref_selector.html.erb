@@ -7,6 +7,10 @@
 <% input_data         ||= {} %>   <%# extra data-* attributes for the hidden input %>
 <% panel_width        ||= "w-80" %>
 <% align              ||= :left %>  <%# :left or :right — which edge of the trigger the panel aligns to %>
+<%# trigger_class: full override of the trigger button styling (width/height/
+    background/border...), e.g. 'form-input form-input-borderless h-10 w-full'
+    to match form fields. Defaults to the compact white pill used on code pages. %>
+<% trigger_class      ||= 'flex items-center gap-1.5 text-sm font-medium border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors' %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"
      data-ref-selector-tags-url-value="<%= tags_enabled ? tags_url : '' %>"
@@ -26,13 +30,13 @@
            data-ref-selector-target="hiddenInput" <%= input_data.map { |k, v| "data-#{k}=\"#{v}\"" }.join(' ').html_safe %>>
   <% end %>
   <button type="button" data-action="click->ref-selector#toggle" data-ref-selector-target="trigger"
-          class="flex items-center gap-1.5 text-sm font-medium border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors">
+          class="<%= trigger_class %>">
     <%= remix_icon(:branch, extra_class: 'text-gray-500 flex-shrink-0', data: { 'ref-selector-target': 'icon' }) %>
     <% if trigger_label %>
       <span class="text-gray-500 text-xs flex-shrink-0"><%= trigger_label %>:</span>
     <% end %>
     <span class="truncate max-w-32 font-mono" data-ref-selector-target="label"><%= current_ref %></span>
-    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0 ml-auto') %>
   </button>
   <%# Dropdown panel %>
   <div data-ref-selector-target="panel"
