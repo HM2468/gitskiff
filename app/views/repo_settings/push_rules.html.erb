@@ -43,7 +43,7 @@
             <input type="text" name="push_config[commit_message_regex]"
                    value="<%= @push_config.commit_message_regex %>"
                    placeholder="<%= t('repos.settings.push_rules.commit_message_regex_placeholder') %>"
-                   class="form-input form-input-borderless font-mono"
+                   class="form-input form-input-borderless font-mono max-w-lg"
                    data-action="change->push-rules#save">
           </div>
         </section>
@@ -74,7 +74,7 @@
             <input type="text" name="push_config[author_email_suffix]"
                    value="<%= @push_config.author_email_suffix %>"
                    placeholder="<%= t('repos.settings.push_rules.email_suffix_placeholder') %>"
-                   class="form-input form-input-borderless"
+                   class="form-input form-input-borderless max-w-lg"
                    data-action="change->push-rules#save">
           </div>
         </section>

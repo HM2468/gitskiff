@@ -168,18 +168,23 @@
     box-shadow: 0 0 0 3px #fee2e2;
   }
 
-  /* Borderless interactive field — shared by inputs and custom-select
+  /* Soft interactive field — shared by inputs, textareas and custom-select
      buttons so inline fields have the same idle, hover, disabled, and
-     active states. idle gray-200 / hover gray-300 / disabled gray-100. */
+     active states. Fill/border are custom blue-gray values tuned one step
+     darker than the #f6f8fa page background: visibly a field, but low
+     contrast so large textareas never become heavy slabs. Pure tailwind
+     grays don't work here — gray-50/100 vanish into the page, gray-200
+     is two steps too heavy.
+     idle #f0f2f5 + hairline / hover one step darker / focus white + ring. */
   .form-input-borderless {
-    border: 1px solid transparent;
-    background-color: #e5e7eb;
+    border: 1px solid #e4e7ec;
+    background-color: #f0f2f5;
     transition-property: color, background-color, border-color, box-shadow;
     transition-duration: 150ms;
   }
   .form-input-borderless:hover {
-    border-color: transparent;
-    background-color: #d1d5db;
+    border-color: #d5dae1;
+    background-color: #eaedf1;
   }
   .form-input-borderless:focus {
     border-color: var(--input-focus-border);
@@ -188,9 +193,18 @@
   }
   .form-input-borderless:disabled,
   .form-input-borderless:disabled:hover {
+    border-color: #e4e7ec;
     background-color: #f3f4f6;
     color: #9ca3af;
     cursor: not-allowed;
+  }
+
+  /* Dropdown chevrons (ri-arrow-down-s-line) render too thin at the small
+     sizes used in triggers — bump them up a size step and fake a bolder
+     stroke (icon fonts have no real weight axis). */
+  i.ri-arrow-down-s-line {
+    font-size: 1.4em;
+    -webkit-text-stroke: 0.6px currentColor;
   }
   .form-textarea {
     @apply w-full rounded-md bg-white px-3 py-2
