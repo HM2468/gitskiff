@@ -4,14 +4,21 @@ export default class extends Controller {
   static targets = ["branchSelect", "pathInput", "errorMsg", "list", "emptyState"]
   static values  = { createUrl: String, deleteUrlPrefix: String }
 
-  async add() {
+  async add(event) {
     const branch = this.branchSelectTarget.value.trim()
     const path   = this.pathInputTarget.value.trim()
+
+    // Blur fires whenever the field loses focus, including when the user
+    // leaves it empty (e.g. clicking around the panel) — don't nag them
+    // with a validation error in that case, only on an explicit Enter.
+    const isSilentBlur = event?.type === "blur"
 
     this._clearError()
 
     if (!branch || !path) {
-      this._showError(this.element.dataset.errorRequired || "Branch and path are required.")
+      if (!isSilentBlur) {
+        this._showError(this.element.dataset.errorRequired || "Branch and path are required.")
+      }
       return
     }
 
