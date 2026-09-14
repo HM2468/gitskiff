@@ -25,6 +25,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       post   'branch_protection',          to: 'repo_settings#create_branch_protection',  as: :repo_settings_create_branch_protection
       get    'branch_protection/:id/edit', to: 'repo_settings#edit_branch_protection',    as: :repo_settings_edit_branch_protection,    constraints: { id: /\d+/ }
       patch  'branch_protection/:id',      to: 'repo_settings#update_branch_protection',  as: :repo_settings_update_branch_protection,  constraints: { id: /\d+/ }
+      patch  'branch_protection/:id/state', to: 'repo_settings#toggle_branch_protection_state', as: :repo_settings_toggle_branch_protection_state, constraints: { id: /\d+/ }
       delete 'branch_protection/:id',      to: 'repo_settings#destroy_branch_protection', as: :repo_settings_destroy_branch_protection, constraints: { id: /\d+/ }
       get    'web_hooks',              to: 'repo_settings#web_hooks',             as: :repo_settings_web_hooks
       post   'web_hooks',              to: 'repo_settings#create_web_hook',       as: :repo_settings_create_web_hook

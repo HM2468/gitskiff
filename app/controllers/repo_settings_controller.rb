@@ -150,6 +150,18 @@ class RepoSettingsController < RepoResourceController
     render :branch_protection, status: :unprocessable_entity
   end
 
+  # PATCH /:namespace/:repo_path/settings/branch_protection/:id/state
+  # Lightweight state-only toggle from the policy list (does not touch
+  # targets/exceptions/members like the full update does).
+  def toggle_branch_protection_state
+    policy = find_branch_protection_policy
+    state = params[:state] == 'active' ? 'active' : 'disabled'
+    policy.update!(state:)
+
+    flash[:notice] = t('repos.settings.branch_protection.save_success')
+    redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
+  end
+
   # DELETE /:namespace/:repo_path/settings/branch_protection/:id
   def destroy_branch_protection
     find_branch_protection_policy.destroy!

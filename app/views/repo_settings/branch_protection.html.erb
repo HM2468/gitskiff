@@ -26,8 +26,10 @@
       </div>
 
       <%# The empty_state inside carries its own placeholder target, so only mark the
-          wrapper when the list renders — otherwise nested targets would double-toggle. %>
-      <div class="space-y-5 mb-8" <% if @branch_protection_policies.any? && !@branch_protection_policy.persisted? %>data-collapse-target="placeholder"<% end %>>
+          wrapper when the list renders — otherwise nested targets would double-toggle.
+          Edit mode hides the list entirely: the form is the whole page there. %>
+      <div class="space-y-5 mb-8 <%= 'hidden' if @branch_protection_policy.persisted? || form_has_errors %>"
+           <% if @branch_protection_policies.any? && !@branch_protection_policy.persisted? %>data-collapse-target="placeholder"<% end %>>
         <% if @branch_protection_policies.any? %>
           <% @branch_protection_policies.each do |policy| %>
             <div class="border border-gray-200 rounded-lg bg-white">
@@ -77,7 +79,19 @@
                   </div>
                 </div>
 
-                <div class="flex items-center gap-2 flex-shrink-0">
+                <div class="flex items-center gap-3 flex-shrink-0">
+                  <%# State toggle — submits on change (state-only endpoint) %>
+                  <%= form_with url: repo_settings_toggle_branch_protection_state_path(params[:namespace], params[:repo_path], policy.id),
+                                method: :patch, local: true, class: 'flex items-center',
+                                html: { onchange: 'this.requestSubmit()' } do %>
+                    <label class="relative inline-flex items-center cursor-pointer tooltip-wrap">
+                      <input type="hidden" name="state" value="disabled">
+                      <input type="checkbox" name="state" value="active"
+                             class="sr-only peer" <%= 'checked' if policy.state_active? %>>
+                      <div class="w-10 h-6 rounded-full bg-gray-200 peer-checked:bg-sky-600 transition-colors duration-200 after:content-[''] after:absolute after:top-1 after:left-1 after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:after:translate-x-4"></div>
+                      <span class="tooltip-tip tooltip-tip--below"><%= t('repos.settings.branch_protection.states.active') %></span>
+                    </label>
+                  <% end %>
                   <%= ui_button t('repos.settings.branch_protection.edit'),
                         variant: :secondary,
                         size: :sm,
