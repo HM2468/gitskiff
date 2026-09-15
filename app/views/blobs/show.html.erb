@@ -79,11 +79,9 @@
 
     <%# Breadcrumb navigation %>
     <div class="flex items-center gap-1 px-6 py-3 bg-white text-sm flex-wrap">
-      <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>"
-         class="text-[#0969da] hover:underline font-medium"><%= params[:repo_path] %></a>
       <% path_parts = @blob[:path].split('/') %>
       <% path_parts.each_with_index do |part, idx| %>
-        <span class="text-gray-400">/</span>
+        <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
         <% if idx < path_parts.length - 1 %>
           <% partial_path = path_parts[0..idx].join('/') %>
           <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/tree/<%= @blob[:ref] %>/<%= partial_path %>"
@@ -92,6 +90,13 @@
           <span class="font-semibold text-gray-900"><%= part %></span>
         <% end %>
       <% end %>
+      <%= render 'shared/clipboard_btn',
+            text:        @blob[:path],
+            tooltip:     t('repos.blob.copy_path'),
+            copied_text: t('repos.blob.copied'),
+            btn_class:   'btn btn-ghost h-6 w-6 p-0 rounded',
+            icon:        :file_copy,
+            icon_class:  'text-sm' %>
     </div>
 
     <div class="flex-1 px-6 py-4 overflow-auto" data-repo-sidebar-target="mainTree">

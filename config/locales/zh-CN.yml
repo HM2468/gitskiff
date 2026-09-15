@@ -384,6 +384,7 @@ zh-CN:
       commit_message_placeholder: 更新 %{file}
       commit_message_placeholder_new: 新建文件
       copied: 已复制
+      copy_path: 复制文件路径
       copy_raw: 复制原始文件
       create_success: 文件创建成功。
       download_lfs: 下载 LFS 文件

@@ -391,6 +391,7 @@ en:
       commit_message_placeholder: Update %{file}
       commit_message_placeholder_new: Create new file
       copied: Copied
+      copy_path: Copy file path
       copy_raw: Copy raw file
       create_success: File created successfully.
       download_lfs: Download LFS file
