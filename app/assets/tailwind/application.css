@@ -186,7 +186,8 @@
     border-color: #d5dae1;
     background-color: #eaedf1;
   }
-  .form-input-borderless:focus {
+  .form-input-borderless:focus,
+  .form-input-borderless:focus-within {
     border-color: var(--input-focus-border);
     box-shadow: 0 0 0 3px var(--input-focus-ring);
     background-color: #fff;

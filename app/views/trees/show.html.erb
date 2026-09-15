@@ -29,10 +29,10 @@
     </div>
 
     <%# Go to file search box %>
-    <div class="px-3 py-2 relative"
+    <div class="px-3 pb-2 relative"
          data-repo-sidebar-target="fileSearch"
          data-action="keydown->repo-sidebar#fileSearchKeydown">
-      <div class="flex items-center gap-2 border border-gray-400 rounded-md px-3 py-1.5 bg-white input-focus-within">
+      <div class="flex items-center gap-2 form-input-borderless rounded-md px-3 py-1.5">
         <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
         <input type="text" placeholder="<%= t('repos.show.go_to_file') %>"
                data-repo-sidebar-target="fileSearchInput"
