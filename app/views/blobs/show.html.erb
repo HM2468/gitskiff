@@ -52,12 +52,12 @@
     <div class="hidden px-2 py-1.5 bg-gray-50 flex items-center gap-0.5"
          data-repo-sidebar-target="navBar">
       <button data-action="click->repo-sidebar#goRoot"
-              class="flex items-center justify-center text-gray-500 hover:text-gray-900 w-7 h-7 rounded hover:bg-gray-200 transition-colors flex-shrink-0"
+              class="btn-icon btn-icon-sm btn-icon-ghost"
               title="<%= t('repos.show.back_to_root') %>">
         <%= remix_icon(:home, extra_class: 'text-base') %>
       </button>
       <button data-action="click->repo-sidebar#goUp"
-              class="flex items-center justify-center text-gray-500 hover:text-gray-900 w-7 h-7 rounded hover:bg-gray-200 transition-colors flex-shrink-0"
+              class="btn-icon btn-icon-sm btn-icon-ghost"
               title="<%= t('repos.show.go_up') %>">
         <%= remix_icon(:arrow_up, extra_class: 'text-base') %>
       </button>
@@ -160,7 +160,7 @@
             <%= link_to repo_lfs_download_path(
                   params[:namespace], params[:repo_path], @blob[:lfs_oid], filename: @blob[:name]
                 ),
-                  class: 'mt-3 inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-2 text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                  class: 'btn btn-md btn-ghost mt-3 hover:bg-blue-50 hover:text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                   title: t('repos.blob.download_lfs'),
                   aria: { label: t('repos.blob.download_lfs') },
                   data: { turbo: false },

@@ -75,7 +75,7 @@
               <% if @can_admin %>
                 <div class="flex items-center gap-1 ml-3 flex-shrink-0">
                   <%= link_to repo_edit_release_path(params[:namespace], params[:repo_path], release.id),
-                        class: 'tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200 transition-colors' do %>
+                        class: 'btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap' do %>
                     <%= remix_icon(:edit) %>
                     <span class="tooltip-tip"><%= t('repos.releases.index.edit') %></span>
                   <% end %>
@@ -87,7 +87,7 @@
                   <%= button_to repo_delete_release_path(params[:namespace], params[:repo_path], release.id),
                         method: :delete,
                         form: { data: { turbo_confirm: confirm_payload } },
-                        class: 'tooltip-wrap flex items-center justify-center w-7 h-7 rounded text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors bg-transparent border-0 cursor-pointer' do %>
+                        class: 'btn-icon btn-icon-sm btn-icon-danger tooltip-wrap bg-transparent cursor-pointer' do %>
                     <%= remix_icon(:delete) %>
                     <span class="tooltip-tip"><%= t('repos.releases.index.delete') %></span>
                   <% end %>

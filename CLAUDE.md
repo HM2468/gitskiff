@@ -297,6 +297,8 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | Empty state | `render 'shared/empty_state', icon:, title:, description:` |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
+| Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn`/`.btn-{sm,md,lg}`/`.btn-{primary,secondary,danger,danger-outline,ghost,black}` or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
+| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` (7/8/9 sizes) + `.btn-icon-{ghost,danger,primary-outline}`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
 
 ---
 

@@ -94,14 +94,14 @@
                           data-action="click->deploy-keys#toggleEnabled"
                           data-ref-id="<%= ref.id %>"
                           data-enabled="<%= ref.enabled %>"
-                          class="text-xs text-gray-500 hover:text-sky-600 border border-gray-200 rounded px-2 py-1 transition-colors"
+                          class="btn btn-sm btn-secondary"
                           title="<%= ref.enabled? ? 'Switch to read-only' : 'Enable write access' %>">
                     <%= ref.enabled? ? remix_icon(:lock, extra_class: 'text-sm') : remix_icon(:lock_unlock, extra_class: 'text-sm') %>
                   </button>
                   <button type="button"
                           data-action="click->deploy-keys#remove"
                           data-ref-id="<%= ref.id %>"
-                          class="text-gray-400 hover:text-red-500 transition-colors"
+                          class="btn-icon btn-icon-sm btn-icon-danger"
                           title="<%= t('repos.settings.deploy_keys.delete_confirm') %>">
                     <%= remix_icon(:delete, extra_class: 'text-base') %>
                   </button>

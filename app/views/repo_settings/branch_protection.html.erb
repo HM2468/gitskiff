@@ -15,12 +15,14 @@
         <% if @branch_protection_policy.persisted? %>
           <%= ui_button t('repos.settings.branch_protection.new_policy'),
                 variant: :secondary,
+                size: :sm,
                 href: repo_settings_branch_protection_path(params[:namespace], params[:repo_path]) %>
         <% elsif @branch_protection_policies.any? %>
           <%# List view: toggling swaps the list (placeholder targets, this button included)
               for the new-policy form. Successful submit redirects back to the list view. %>
           <%= ui_button t('repos.settings.branch_protection.new_policy'),
                 variant: :primary,
+                size: :sm,
                 data: { action: 'click->collapse#toggle', collapse_target: 'placeholder' } %>
         <% end %>
       </div>

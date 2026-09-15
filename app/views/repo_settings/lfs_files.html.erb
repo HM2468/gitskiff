@@ -88,7 +88,7 @@
                       params[:namespace], params[:repo_path], object['oid'],
                       filename: File.basename(paths.keys.first || object['oid'])
                     ),
-                      class: 'inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-blue-50 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
+                      class: 'btn-icon btn-icon-md btn-icon-ghost hover:bg-blue-50 hover:text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-1',
                       data: { turbo: false },
                       title: t('repos.settings.lfs_files.download'),
                       aria: { label: t('repos.settings.lfs_files.download') } do %>

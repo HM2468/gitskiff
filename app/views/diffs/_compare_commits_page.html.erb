@@ -31,7 +31,7 @@
         <%= commit.short_id %>
       <% end %>
       <button type="button"
-              class="relative text-gray-400 hover:text-gray-700 transition-colors p-1 leading-none"
+              class="btn-icon btn-icon-sm btn-icon-ghost relative"
               data-action="click->clipboard#copy">
         <%= remix_icon(:copy, extra_class: 'text-sm leading-none') %>
         <span data-clipboard-target="label"

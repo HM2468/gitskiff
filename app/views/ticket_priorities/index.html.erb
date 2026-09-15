@@ -76,7 +76,7 @@
               </label>
               <div class="flex shrink-0 flex-col items-end gap-2">
                 <button type="button"
-                        class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
+                        class="btn-icon btn-icon-md rounded-lg border-gray-900 text-gray-900 hover:bg-gray-50"
                         data-action="team-ticket-priority#openEditModal"
                         data-update-url="<%= team_ticket_priority_update_path(team_path, set_id) %>"
                         data-encoded-priorities="<%= encoded_priority_payload %>"
@@ -89,7 +89,7 @@
                      data-team-ticket-priority-target="deleteButton"
                      class="<%= '!hidden' unless deletable %>">
                   <button type="button"
-                          class="inline-flex h-[30px] w-[30px] items-center justify-center rounded-lg border border-gray-900 text-gray-900 hover:bg-gray-50"
+                          class="btn-icon btn-icon-md rounded-lg border-gray-900 text-gray-900 hover:bg-gray-50"
                           data-action="click->modal#open"
                           aria-label="Delete"
                           title="Delete">
@@ -126,7 +126,7 @@
           <p class="mt-1 text-sm text-gray-500"><%= t('teams.settings.ticket_priority.custom_hint') %></p>
         </div>
         <button type="button"
-                class="text-gray-400 hover:text-gray-700"
+                class="btn-icon btn-icon-sm btn-icon-ghost"
                 data-action="team-ticket-priority#closeModal"
                 aria-label="<%= t('common.cancel') %>">
           <i class="ri-close-line text-2xl"></i>
@@ -179,7 +179,7 @@
                       data: { field: 'color' } %>
               </div>
               <button type="button"
-                      class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
+                      class="btn-icon btn-icon-lg mb-0.5 text-gray-900 hover:bg-red-50 hover:text-red-600"
                       data-action="team-ticket-priority#removeRow"
                       aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
                 <i class="ri-delete-bin-line"></i>
@@ -207,7 +207,7 @@
                      data-field="color">
             </div>
             <button type="button"
-                    class="mb-0.5 inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-900 hover:bg-red-50 hover:text-red-600"
+                    class="btn-icon btn-icon-lg mb-0.5 text-gray-900 hover:bg-red-50 hover:text-red-600"
                     data-action="team-ticket-priority#removeRow"
                     aria-label="<%= t('teams.settings.ticket_priority.remove_priority') %>">
               <i class="ri-delete-bin-line"></i>

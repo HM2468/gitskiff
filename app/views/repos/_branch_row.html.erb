@@ -14,7 +14,7 @@
             repo_tree_path(owner, repo_path, branch.name),
             class: "text-[#0969da] hover:underline font-medium text-sm truncate max-w-xs" %>
       <button type="button"
-              class="relative flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors p-0.5 leading-none"
+              class="btn-icon btn-icon-sm btn-icon-ghost relative"
               data-action="click->clipboard#copy"
               title="<%= t('repos.branches.copy_sha') %>">
         <%= remix_icon(:copy, extra_class: 'text-xs leading-none') %>
@@ -86,7 +86,7 @@
     <% unless is_default %>
       <div data-controller="modal">
         <button type="button"
-                class="text-gray-400 hover:text-red-500 transition-colors p-1"
+                class="btn-icon btn-icon-sm btn-icon-danger"
                 title="<%= t('repos.branches.delete_branch') %>"
                 data-action="click->modal#open">
           <%= remix_icon(:delete, extra_class: 'text-sm') %>
