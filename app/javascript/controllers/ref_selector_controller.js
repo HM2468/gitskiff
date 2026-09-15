@@ -141,9 +141,8 @@ export default class extends Controller {
       const badge     = isDefault
         ? `<span class="text-xs rounded-full px-2 py-0.5 flex-shrink-0 font-normal border" style="border-color:var(--color-primary);color:var(--color-primary)">default</span>`
         : ""
-      const check = `<i class="ri-check-line text-sm flex-shrink-0 ${isCurrent ? "" : "invisible"}"></i>`
       const cls   = `dropdown-item${isCurrent ? " selected" : ""}`
-      const inner = `<i class="${iconClass} text-sm flex-shrink-0"></i><span class="truncate flex-1">${this._escape(name)}</span>${badge}${check}`
+      const inner = `<i class="${iconClass} text-sm flex-shrink-0"></i><span class="truncate flex-1">${this._escape(name)}</span>${badge}`
 
       if (useButton) {
         return `<button type="button" class="${cls}" data-action="click->ref-selector#_selectItem" data-ref="${this._escape(name)}">${inner}</button>`

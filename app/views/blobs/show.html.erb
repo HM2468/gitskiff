@@ -14,7 +14,13 @@
   <%# Left file tree panel (async expanded via JS, same structure as show page) %>
   <aside class="w-72 flex-shrink-0 bg-white flex flex-col border-r border-gray-200">
 
-    <%# Branch / tag switcher %>
+    <%# Branch / tag switcher.
+        The current blob_id is content-addressed and won't exist under another
+        ref, so switching refs here navigates to the file's parent directory
+        listing on the new ref instead of trying to reuse the blob route. %>
+    <% blob_dir = File.dirname(@blob[:path].to_s) %>
+    <% blob_dir = '' if blob_dir == '.' %>
+    <% blob_dir_encoded = blob_dir.split('/').map { |seg| ERB::Util.url_encode(seg) }.join('/') %>
     <div class="px-3 py-2">
       <%= render 'shared/ref_selector',
             branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
@@ -23,7 +29,8 @@
             default_branch: @summary[:default_branch],
             title:          t('repos.show.branch_switcher.switch_title'),
             trigger_class:  'flex items-center gap-1.5 text-sm font-medium form-input-borderless rounded-md px-3 py-1.5 w-full',
-            panel_width:    'w-full' %>
+            panel_width:    'w-full',
+            url_template:   "/#{params[:namespace]}/#{params[:repo_path]}/tree/{ref}#{"/#{blob_dir_encoded}" if blob_dir.present?}" %>
     </div>
 
     <div class="px-3 pb-2 relative"
