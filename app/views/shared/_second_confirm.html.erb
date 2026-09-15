@@ -1,12 +1,14 @@
 <%# Second-confirm dialog partial.
     Required locals:
-      title:        dialog heading text
-      message:      body text shown to the user
-      confirm_form: a proc/block that renders the submit button inside a form
-                    OR pass confirm_url + confirm_method + confirm_label as shortcuts.
+      title:   dialog heading text
+      message: body text shown to the user
+      One of:
+        confirm_url:  URL for the confirm action (renders a button_to form submit)
+        confirm_data: Hash of data-* attributes for a JS-driven confirm button
+                      (e.g. { action: "click->my-controller#remove modal#close", item_id: 1 }),
+                      used when the action is AJAX-driven instead of a full form submit.
     Optional locals:
-      confirm_url:    URL for the confirm action (used with button_to shortcut)
-      confirm_method: HTTP method for confirm action (default: :delete)
+      confirm_method: HTTP method for confirm action (default: :delete, only with confirm_url)
       confirm_label:  label for the confirm button (default: t('shared.confirm'))
       cancel_label:   label for the cancel button (default: t('shared.cancel'))
 %>
@@ -34,6 +36,11 @@
             confirm_url,
             method: confirm_method,
             class: 'btn btn-primary btn-sm' %>
+    <% elsif local_assigns[:confirm_data].present? %>
+      <button type="button" class="btn btn-primary btn-sm" data-turbo="false"
+              <%= confirm_data.map { |k, v| "data-#{k}=\"#{ERB::Util.html_escape(v)}\"" }.join(' ').html_safe %>>
+        <%= confirm_label %>
+      </button>
     <% end %>
   </div>
 </dialog>

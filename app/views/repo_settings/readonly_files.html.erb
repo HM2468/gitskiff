@@ -8,7 +8,13 @@
     <main class="flex-1 min-w-0"
           data-controller="readonly-files collapse"
           data-readonly-files-create-url-value="<%= repo_settings_create_readonly_file_path(params[:namespace], params[:repo_path]) %>"
-          data-readonly-files-delete-url-prefix-value="<%= repo_settings_destroy_readonly_file_path(params[:namespace], params[:repo_path], 0).sub('/0', '') %>">
+          data-readonly-files-delete-url-prefix-value="<%= repo_settings_destroy_readonly_file_path(params[:namespace], params[:repo_path], 0).sub('/0', '') %>"
+          data-readonly-files-save-success-value="<%= t('repos.settings.readonly_files.save_success') %>"
+          data-readonly-files-delete-success-value="<%= t('repos.settings.readonly_files.delete_success') %>"
+          data-readonly-files-delete-confirm-title-value="<%= t('repos.settings.readonly_files.delete_confirm_title') %>"
+          data-readonly-files-delete-confirm-message-template-value="<%= t('repos.settings.readonly_files.delete_confirm_message_html', path: '__PATH__') %>"
+          data-readonly-files-confirm-label-value="<%= t('common.delete') %>"
+          data-readonly-files-cancel-label-value="<%= t('common.cancel') %>">
 
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.readonly_files.title') %></h2>
@@ -62,13 +68,13 @@
            <% if @readonly_items.any? %>data-collapse-target="placeholder"<% end %>>
         <% if @readonly_items.any? %>
           <% @readonly_items.group_by(&:branch).each do |branch, items| %>
-            <div class="mb-4">
+            <div class="mb-4" data-branch-group="<%= branch %>">
               <div class="flex items-center gap-2 mb-2">
                 <%= remix_icon(:branch, extra_class: 'text-sm text-gray-400') %>
                 <span class="text-sm font-semibold text-gray-700"><%= branch %></span>
-                <span class="text-xs text-gray-400">(<%= items.size %>)</span>
+                <span class="text-xs text-gray-400" data-branch-count>(<%= items.size %>)</span>
               </div>
-              <div class="border border-gray-200 rounded-lg overflow-hidden">
+              <div class="border border-gray-200 rounded-lg overflow-hidden" data-branch-items>
                 <% items.each_with_index do |item, idx| %>
                   <div class="flex items-center justify-between px-4 py-3 <%= idx > 0 ? 'border-t border-gray-100' : '' %>"
                        data-readonly-item-id="<%= item.id %>">
@@ -80,13 +86,19 @@
                       <% end %>
                       <code class="text-sm text-gray-800"><%= item.path %></code>
                     </div>
-                    <button type="button"
-                            data-action="click->readonly-files#remove"
-                            data-item-id="<%= item.id %>"
-                            class="text-gray-400 hover:text-red-500 transition-colors"
-                            title="<%= t('repos.settings.readonly_files.delete_confirm') %>">
-                      <%= remix_icon(:delete, extra_class: 'text-base') %>
-                    </button>
+                    <div data-controller="modal">
+                      <button type="button"
+                              data-action="click->modal#open"
+                              class="text-gray-400 hover:text-red-500 transition-colors"
+                              title="<%= t('repos.settings.readonly_files.delete_confirm') %>">
+                        <%= remix_icon(:delete, extra_class: 'text-base') %>
+                      </button>
+                      <%= render 'shared/second_confirm',
+                            title:        t('repos.settings.readonly_files.delete_confirm_title'),
+                            message:      t('repos.settings.readonly_files.delete_confirm_message_html', path: item.path),
+                            confirm_data: { action: 'click->readonly-files#remove click->modal#close', 'item-id': item.id },
+                            confirm_label: t('common.delete') %>
+                    </div>
                   </div>
                 <% end %>
               </div>

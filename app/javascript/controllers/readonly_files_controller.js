@@ -1,8 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
 
 export default class extends Controller {
   static targets = ["branchSelect", "pathInput", "errorMsg", "list", "emptyState"]
-  static values  = { createUrl: String, deleteUrlPrefix: String }
+  static values  = {
+    createUrl: String, deleteUrlPrefix: String, saveSuccess: String, deleteSuccess: String,
+    deleteConfirmTitle: String, deleteConfirmMessageTemplate: String, confirmLabel: String, cancelLabel: String
+  }
 
   async add(event) {
     const branch = this.branchSelectTarget.value.trim()
@@ -51,6 +55,7 @@ export default class extends Controller {
       // placeholder including the empty state, so hide that afterwards.
       this.application.getControllerForElementAndIdentifier(this.element, "collapse")?.close()
       this._hideEmptyState()
+      showFlash("notice", this.saveSuccessValue)
     } catch {
       this._showError("Network error. Please try again.")
     }
@@ -75,9 +80,12 @@ export default class extends Controller {
       })
       if (!resp.ok) return
 
-      const row = this.listTarget.querySelector(`[data-readonly-item-id="${itemId}"]`)
+      const row   = this.listTarget.querySelector(`[data-readonly-item-id="${itemId}"]`)
+      const group = row?.closest('[data-branch-group]')
       row?.remove()
+      if (group) this._updateBranchCount(group)
       this._cleanupEmptyBranchGroups()
+      showFlash("notice", this.deleteSuccessValue)
     } catch {
       // silent
     }
@@ -93,6 +101,7 @@ export default class extends Controller {
       group.dataset.branchGroup = item.branch
       group.innerHTML = `
         <div class="flex items-center gap-2 mb-2">
+          <i class="ri-git-branch-line text-sm text-gray-400"></i>
           <span class="text-sm font-semibold text-gray-700">${this._escapeHtml(item.branch)}</span>
           <span class="text-xs text-gray-400" data-branch-count>(1)</span>
         </div>
@@ -110,23 +119,48 @@ export default class extends Controller {
     const row = document.createElement('div')
     row.className = 'flex items-center justify-between px-4 py-3' + (container.children.length > 0 ? ' border-t border-gray-100' : '')
     row.dataset.readonlyItemId = item.id
+    const confirmMessage = this.deleteConfirmMessageTemplateValue.replace('__PATH__', this._escapeHtml(item.path))
     row.innerHTML = `
       <div class="flex items-center gap-2">
         ${icon}
         <code class="text-sm text-gray-800">${this._escapeHtml(item.path)}</code>
       </div>
-      <button type="button"
-              data-action="click->readonly-files#remove"
-              data-item-id="${item.id}"
-              class="text-gray-400 hover:text-red-500 transition-colors">
-        <i class="ri-delete-bin-line text-base"></i>
-      </button>
+      <div data-controller="modal">
+        <button type="button"
+                data-action="click->modal#open"
+                class="text-gray-400 hover:text-red-500 transition-colors">
+          <i class="ri-delete-bin-line text-base"></i>
+        </button>
+        <dialog data-modal-target="dialog"
+                data-action="click->modal#backdropClose"
+                class="m-auto rounded-2xl shadow-xl border border-gray-200 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
+          <div class="px-6 pt-6 pb-2">
+            <h3 class="text-base font-semibold text-gray-900 mb-3">${this._escapeHtml(this.deleteConfirmTitleValue)}</h3>
+            <p class="text-sm text-gray-700">${confirmMessage}</p>
+          </div>
+          <div class="px-6 py-4 flex justify-end gap-3">
+            <button type="button" class="btn btn-secondary btn-sm" data-action="click->modal#close">
+              ${this._escapeHtml(this.cancelLabelValue)}
+            </button>
+            <button type="button" class="btn btn-primary btn-sm"
+                    data-action="click->readonly-files#remove click->modal#close"
+                    data-item-id="${item.id}">
+              ${this._escapeHtml(this.confirmLabelValue)}
+            </button>
+          </div>
+        </dialog>
+      </div>
     `
     container.appendChild(row)
 
     // Update count badge
+    this._updateBranchCount(group)
+  }
+
+  _updateBranchCount(group) {
     const countEl = group.querySelector('[data-branch-count]')
-    if (countEl) countEl.textContent = `(${container.children.length})`
+    const count   = group.querySelectorAll('[data-readonly-item-id]').length
+    if (countEl) countEl.textContent = `(${count})`
   }
 
   _cleanupEmptyBranchGroups() {

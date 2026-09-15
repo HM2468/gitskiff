@@ -1142,6 +1142,9 @@ en:
         branch_label: Branch
         branch_placeholder: Select a branch
         delete_confirm: Remove this readonly path?
+        delete_confirm_message_html: Are you sure you want to remove <em><strong>%{path}</strong></em>
+          from the readonly list?
+        delete_confirm_title: Remove readonly path
         delete_success: Readonly path removed.
         description: Mark specific files or directories as read-only. Push operations
           that modify these paths will be rejected.

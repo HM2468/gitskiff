@@ -1086,6 +1086,8 @@ zh-CN:
         branch_label: 分支
         branch_placeholder: 选择分支
         delete_confirm: 移除该只读路径？
+        delete_confirm_message_html: 确定要将 <em><strong>%{path}</strong></em> 从只读列表中移除吗？
+        delete_confirm_title: 移除只读路径
         delete_success: 只读路径已移除。
         description: 将特定文件或目录标记为只读，推送时若修改这些路径将被拒绝。
         empty: 暂未配置任何只读路径。
