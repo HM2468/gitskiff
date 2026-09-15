@@ -157,7 +157,6 @@ module Git
       return unless branch? && GitObject.branch_name(ref) == repo.default_branch
 
       repo.after_update_default_branch
-      repo.search_code_commits_record(last_push_commits)
     end
 
     def update_gpg_signatures
