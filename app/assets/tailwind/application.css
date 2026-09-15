@@ -204,6 +204,7 @@
      stroke (icon fonts have no real weight axis). */
   i.ri-arrow-down-s-line {
     font-size: 1.4em;
+    line-height: 1;
     -webkit-text-stroke: 0.6px currentColor;
   }
   .form-textarea {
