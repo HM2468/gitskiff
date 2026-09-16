@@ -10,7 +10,7 @@
 <%# trigger_class: full override of the trigger button styling (width/height/
     background/border...), e.g. 'form-input form-input-borderless h-10 w-full'
     to match form fields. Defaults to the compact white pill used on code pages. %>
-<% trigger_class      ||= 'flex items-center gap-1.5 text-sm font-medium border border-gray-400 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors' %>
+<% trigger_class      ||= 'btn btn-md dropdown-trigger' %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"
      data-ref-selector-tags-url-value="<%= tags_enabled ? tags_url : '' %>"

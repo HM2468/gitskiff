@@ -277,17 +277,14 @@
 
   /*  Dropdown */
 
-  /* Trigger button: icon + label + chevron */
-  .dropdown-trigger {
-    @apply inline-flex items-center gap-1.5 text-sm text-gray-700
-           border border-gray-400 rounded-md px-3
-           bg-white hover:bg-gray-50 transition-colors;
-    height: 2rem;
-    line-height: 1;
-    vertical-align: middle;
+  /* Trigger button: icon + label + chevron.
+     Sizing comes from .btn + .btn-md (markup applies `btn btn-md dropdown-trigger`);
+     this class only adds the bordered-filter look — never give it its own height. */
+  .btn.dropdown-trigger {
+    @apply gap-1.5 border-gray-400 text-gray-700 bg-white hover:bg-gray-50;
     appearance: none;
   }
-  .dropdown-trigger.active {
+  .btn.dropdown-trigger.active {
     @apply border-blue-500 text-blue-600;
   }
 
@@ -502,6 +499,14 @@
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px #fee2e2 !important;
   }
+}
+
+/* Icons inside .btn inherit the line-height of text-size utilities
+   (e.g. text-base → 24px), which silently grows the button past the standard
+   .btn height. Pin every icon to its glyph box so all buttons stay equal
+   height — outside @layer to beat the line-height set by text-* utilities. */
+.btn i {
+  line-height: 1;
 }
 
 /* Override icon color on dropdown item hover/selected and .is-selected rows —

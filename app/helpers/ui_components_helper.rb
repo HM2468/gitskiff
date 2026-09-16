@@ -43,7 +43,7 @@ module UiComponentsHelper
     align_class = align.to_sym == :right ? 'right-0' : 'left-0'
     width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
 
-    btn_classes = [ (trigger_content ? 'inline-flex items-center gap-1.5' : 'dropdown-trigger'), ('active' if active), trigger_class ].compact.join(' ')
+    btn_classes = [ (trigger_content ? 'inline-flex items-center gap-1.5' : 'btn btn-md dropdown-trigger'), ('active' if active), trigger_class ].compact.join(' ')
     trigger = tag.button(type: 'button', class: btn_classes,
                          data: { action: 'click->dropdown#toggle' }) do
       if trigger_content
