@@ -118,7 +118,7 @@
           <div class="relative flex-shrink-0" data-controller="dropdown" data-dropdown-dir-value="4:30">
             <button type="button"
                     data-action="click->dropdown#toggle"
-                    class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm"
+                    class="flex h-(--control-height) items-center gap-2 border border-gray-300 rounded-md px-3 bg-white hover:bg-gray-50 transition-colors text-sm"
                     data-new-repo-target="visibilityBtn">
               <%= remix_icon(:repo, extra_class: 'text-gray-500') %>
               <span data-new-repo-target="visibilityLabel">
@@ -168,7 +168,7 @@
           <div class="relative flex-shrink-0" data-controller="dropdown" data-dropdown-dir-value="1:30">
             <button type="button"
                     data-action="click->dropdown#toggle"
-                    class="flex items-center gap-2 border border-gray-300 rounded-md px-3 py-1.5 bg-white hover:bg-gray-50 transition-colors text-sm min-w-36"
+                    class="flex h-(--control-height) items-center gap-2 border border-gray-300 rounded-md px-3 bg-white hover:bg-gray-50 transition-colors text-sm min-w-36"
                     data-new-repo-target="gitignoreBtn">
               <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs ml-auto') %>

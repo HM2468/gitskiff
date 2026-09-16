@@ -78,7 +78,7 @@
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.create_new') %></span>
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
-                        trigger_class: 'btn btn-ghost bg-gray-200 hover:bg-gray-300 h-8 px-2 tooltip-wrap rounded-md') do %>
+                        trigger_class: 'btn btn-ghost bg-gray-200 hover:bg-gray-300 px-2 tooltip-wrap rounded-md') do %>
           <%= link_to new_repo_path, class: dropdown_item_class do %>
             <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>

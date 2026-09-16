@@ -20,14 +20,14 @@
       <%= form_with url: team_dashboard_tickets_path(params[:namespace]), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', testid: 'ticket-title-search' } do |form| %>
         <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
         <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-        <%= form.search_field :q, value: params[:q], class: 'ticket-filter-search form-input form-input-borderless h-9 pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
+        <%= form.search_field :q, value: params[:q], class: 'ticket-filter-search form-input form-input-borderless pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
         <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 <%= 'hidden' if params[:q].blank? %>" aria-label="<%= t('teams.dashboard.tickets.clear_search') %>" data-filter-search-target="clear" data-action="filter-search#clear" data-testid="clear-title-search">
           <%= remix_icon(:close, extra_class: 'text-sm') %>
         </button>
       <% end %>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex h-9 min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
+        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="ticket-type-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_ticket_type&.dig(:icon).present? %>
@@ -60,7 +60,7 @@
       </div>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex h-9 min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
+        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="assignee-filter">
           <span class="truncate"><%= selected_member&.dig(:label) || (params[:assignee_id] == 'unassigned' ? t('teams.dashboard.tickets.unassigned') : t('teams.dashboard.tickets.all_assignees')) %></span>
           <% unless params[:assignee_id].present? %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
@@ -83,7 +83,7 @@
       </div>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex h-9 min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
+        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:priority].present? %>"
                 data-action="click->dropdown#toggle" data-testid="priority-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_priority %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_priority[:color] %>"></span><% end %>
@@ -111,7 +111,7 @@
       </div>
 
       <div class="relative" data-controller="dropdown">
-        <button type="button" class="form-input form-input-borderless flex h-9 min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
+        <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:state_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="state-filter">
           <span class="inline-flex min-w-0 items-center gap-2">
             <% if selected_state %><span class="h-3 w-3 flex-shrink-0 rounded-full" style="background-color: <%= selected_state[:color] %>"></span><% end %>
@@ -141,7 +141,7 @@
     </div>
 
     <%= link_to new_team_tickets_path(params[:namespace]),
-          class: 'btn h-9 btn-secondary inline-flex flex-shrink-0 items-center gap-1.5' do %>
+          class: 'btn btn-secondary inline-flex flex-shrink-0 items-center gap-1.5' do %>
       <span><%= t('teams.dashboard.tickets.new_ticket') %></span>
     <% end %>
   </div>

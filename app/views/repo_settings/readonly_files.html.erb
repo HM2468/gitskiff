@@ -45,7 +45,7 @@
                   default_branch: @repo.default_branch,
                   input_name:     'branch',
                   input_data:     { 'readonly-files-target': 'branchSelect' },
-                  trigger_class:  'form-input form-input-borderless flex h-10 w-full items-center gap-1.5 text-sm text-gray-800' %>
+                  trigger_class:  'form-input form-input-borderless flex w-full items-center gap-1.5 text-sm text-gray-800' %>
           </div>
           <div class="flex-1">
             <label class="block text-xs font-medium text-gray-600 mb-1">
@@ -55,7 +55,7 @@
                    data-readonly-files-target="pathInput"
                    data-action="keydown.enter->readonly-files#add blur->readonly-files#add"
                    placeholder="<%= t('repos.settings.readonly_files.path_placeholder') %>"
-                   class="form-input form-input-borderless h-10">
+                   class="form-input form-input-borderless">
           </div>
         </div>
         <p data-readonly-files-target="errorMsg" class="text-xs text-red-500 mt-1 hidden"></p>

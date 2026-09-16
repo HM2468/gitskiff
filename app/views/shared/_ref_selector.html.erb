@@ -7,9 +7,11 @@
 <% input_data         ||= {} %>   <%# extra data-* attributes for the hidden input %>
 <% panel_width        ||= "w-80" %>
 <% align              ||= :left %>  <%# :left or :right — which edge of the trigger the panel aligns to %>
-<%# trigger_class: full override of the trigger button styling (width/height/
-    background/border...), e.g. 'form-input form-input-borderless h-10 w-full'
-    to match form fields. Defaults to the compact white pill used on code pages. %>
+<%# trigger_class: full override of the trigger button styling (width/
+    background/border...), e.g. 'form-input form-input-borderless flex w-full items-center gap-1.5'
+    to match form fields. Height always comes from the shared control-height
+    tokens (via .form-input / .btn) — never hardcode h-* here.
+    Defaults to the compact white pill used on code pages. %>
 <% trigger_class      ||= 'btn btn-md dropdown-trigger' %>
 <div class="relative" data-controller="ref-selector"
      data-ref-selector-branches-url-value="<%= branches_url %>"

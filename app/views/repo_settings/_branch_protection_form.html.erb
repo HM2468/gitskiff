@@ -23,7 +23,7 @@
                   label: t('repos.settings.branch_protection.name'),
                   required: true,
                   autocomplete: 'off',
-                  extra_class: 'form-input-borderless h-10',
+                  extra_class: 'form-input-borderless',
                   placeholder: t('repos.settings.branch_protection.name_placeholder') %>
           </div>
           <div class="flex items-center justify-end gap-3 pt-7">
@@ -69,7 +69,6 @@
                   options: BranchProtectionTarget.target_types.keys.map { |type| [t("repos.settings.branch_protection.target_types.#{type}"), type] },
                   selected: target.target_type || 'exact',
                   borderless: true,
-                  trigger_extra_class: 'h-10',
                   input_data: { branch_protection_target: 'targetType', action: 'change->branch-protection#refresh' } %>
           </div>
           <div data-branch-protection-target="patternField">
@@ -79,7 +78,7 @@
                   label: t('repos.settings.branch_protection.pattern'),
                   required: true,
                   autocomplete: 'off',
-                  extra_class: 'form-input-borderless h-10',
+                  extra_class: 'form-input-borderless',
                   value: target.pattern,
                   placeholder: t('repos.settings.branch_protection.pattern_placeholder') %>
           </div>
@@ -138,7 +137,6 @@
                     options: BranchProtectionPolicy.push_permissions.keys.map { |permission| [t("repos.settings.branch_protection.push_permissions.#{permission}"), permission] },
                     selected: policy.push_permission || 'no_one',
                     borderless: true,
-                    trigger_extra_class: 'h-10',
                     input_data: { branch_protection_target: 'pushPermission', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="pusherMembersField" class="hidden">
@@ -161,7 +159,6 @@
                     options: BranchProtectionPolicy.merge_permissions.keys.map { |permission| [t("repos.settings.branch_protection.merge_permissions.#{permission}"), permission] },
                     selected: policy.merge_permission || 'admins',
                     borderless: true,
-                    trigger_extra_class: 'h-10',
                     input_data: { branch_protection_target: 'mergePermission', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="mergerMembersField" class="hidden">
@@ -224,17 +221,16 @@
                     options: BranchProtectionPolicy.approval_strategies.keys.map { |strategy| [t("repos.settings.branch_protection.approval_strategies.#{strategy}"), strategy] },
                     selected: policy.approval_strategy || 'count',
                     borderless: true,
-                    trigger_extra_class: 'h-10',
                     input_data: { branch_protection_target: 'approvalStrategy', action: 'change->branch-protection#refresh' } %>
             </div>
             <div data-branch-protection-target="approvalCountField">
               <%= ui_input :required_approval_count, f: f, type: :number,
-                    extra_class: 'form-input-borderless h-10',
+                    extra_class: 'form-input-borderless',
                     label: t('repos.settings.branch_protection.required_approval_count') %>
             </div>
             <div data-branch-protection-target="approvalScoreField" class="hidden">
               <%= ui_input :required_approval_score, f: f, type: :number,
-                    extra_class: 'form-input-borderless h-10',
+                    extra_class: 'form-input-borderless',
                     label: t('repos.settings.branch_protection.required_approval_score') %>
             </div>
           </div>
@@ -281,7 +277,7 @@
                     id: 'branch_protection_policy_required_status_check_contexts',
                     label: t('repos.settings.branch_protection.required_status_check_contexts'),
                     autocomplete: 'off',
-                    extra_class: 'form-input-borderless h-10',
+                    extra_class: 'form-input-borderless',
                     value: form_values[:required_status_check_contexts],
                     placeholder: t('repos.settings.branch_protection.status_checks_placeholder') %>
             </div>

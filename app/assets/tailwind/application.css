@@ -143,6 +143,15 @@
     --border-default:      #9ca3af;
     --input-focus-border:  #0969da;
     --input-focus-ring:    #dbeafe;
+    /* Single source of truth for the height of every inline control:
+       buttons, icon buttons, inputs, selects, dropdown triggers, search
+       boxes. Values match the historical .btn heights (text + py + border)
+       so buttons keep their exact size. Change these three values to
+       retune the whole app. Never hardcode h-8/h-9/h-10 or vertical
+       padding on a control in a view. */
+    --control-height-sm:   1.625rem;  /* 26px */
+    --control-height:      1.875rem;  /* 30px (md, default) */
+    --control-height-lg:   2.125rem;  /* 34px */
   }
 
   /*  Form inputs */
@@ -160,6 +169,14 @@
   }
   .form-input-sm { @apply text-xs px-2.5 py-1.5; }
   .form-input-lg { @apply text-base px-4 py-2.5; }
+  /* Unified control height: every single-line .form-input (input, select,
+     or button-style dropdown trigger) gets the shared control height so it
+     always matches .btn. Textareas and multi-selects keep their natural
+     py-driven height. Never re-add h-* or py-* utilities on these
+     elements in views. */
+  .form-input:not(textarea):not([multiple])    { height: var(--control-height); padding-block: 0; }
+  .form-input-sm:not(textarea):not([multiple]) { height: var(--control-height-sm); }
+  .form-input-lg:not(textarea):not([multiple]) { height: var(--control-height-lg); }
   .form-input-error {
     @apply border-red-400;
   }
@@ -229,8 +246,9 @@
 
   /* Search box wrapper: icon + input inside a bordered pill */
   .search-box {
-    @apply flex items-center gap-2 rounded-md px-3 py-1.5 bg-white;
+    @apply flex items-center gap-2 rounded-md px-3 bg-white;
     border: 1px solid var(--border-default);
+    height: var(--control-height);
   }
 
   /* Input/search wrapper focus-within highlight (for icon-inside wrappers) */
@@ -381,13 +399,14 @@
      basis in a view, override `border-color` on a variant instead. */
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 font-medium rounded-md
-           text-sm px-4 py-1 border border-transparent
+           text-sm px-4 border border-transparent
            transition-colors focus:outline-none
            disabled:opacity-50 disabled:cursor-not-allowed;
+    height: var(--control-height);
   }
-  .btn-sm  { @apply text-xs px-3 py-1; }
-  .btn-md  { @apply text-sm px-4 py-1; }
-  .btn-lg  { @apply text-sm px-5 py-1.5; }
+  .btn-sm  { @apply text-xs px-3; height: var(--control-height-sm); }
+  .btn-md  { @apply text-sm px-4; height: var(--control-height); }
+  .btn-lg  { @apply text-sm px-5; height: var(--control-height-lg); }
   /* Primary uses sky-600 token */
   .btn-primary            { background-color: var(--color-primary); @apply text-white; }
   .btn-primary:hover      { background-color: var(--color-primary-hover); }
@@ -406,9 +425,9 @@
            transition-colors focus:outline-none flex-shrink-0
            disabled:opacity-50 disabled:cursor-not-allowed;
   }
-  .btn-icon-sm { @apply h-7 w-7 text-sm; }
-  .btn-icon-md { @apply h-8 w-8 text-base; }
-  .btn-icon-lg { @apply h-9 w-9 text-base; }
+  .btn-icon-sm { @apply text-sm;   height: var(--control-height-sm); width: var(--control-height-sm); }
+  .btn-icon-md { @apply text-base; height: var(--control-height);    width: var(--control-height); }
+  .btn-icon-lg { @apply text-base; height: var(--control-height-lg); width: var(--control-height-lg); }
   .btn-icon-ghost  { @apply text-gray-400 hover:text-gray-700 hover:bg-gray-100; }
   .btn-icon-danger { @apply text-gray-400 hover:text-red-500 hover:bg-red-50; }
   .btn-icon-primary-outline { @apply border-gray-900 text-gray-700 hover:bg-gray-50; }

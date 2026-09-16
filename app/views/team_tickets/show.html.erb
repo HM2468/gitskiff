@@ -47,9 +47,9 @@
             <%= render 'shared/markdown_editor', content: @ticket.description.to_s, input_name: 'ticket[description]' %>
             <div class="flex justify-start gap-2 mt-3">
               <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
-                    extra_class: 'h-8', data: { action: 'ticket-edit#saveDescription' } %>
+                    data: { action: 'ticket-edit#saveDescription' } %>
               <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
-                    extra_class: 'h-8', data: { action: 'ticket-edit#cancelDescription' } %>
+                    data: { action: 'ticket-edit#cancelDescription' } %>
             </div>
           </div>
         </div>

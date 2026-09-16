@@ -36,7 +36,7 @@
                  data-previous-value="<%= type[:ticket_state_set_id] %>">
               <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
                 <button type="button"
-                        class="form-input form-input-borderless flex h-9 w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
+                        class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                         data-action="click->dropdown#toggle">
                   <span class="truncate" data-select-option-label><%= type[:ticket_state_set_name] %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -118,7 +118,7 @@
                      data-previous-value="<%= custom_type[:ticket_state_set_id] %>">
                   <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
                     <button type="button"
-                            class="form-input form-input-borderless flex h-9 w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
+                            class="form-input form-input-borderless flex w-full items-center justify-between gap-2 rounded-lg text-sm font-medium text-gray-700"
                             data-action="click->dropdown#toggle">
                       <span class="truncate" data-select-option-label><%= custom_type[:ticket_state_set_name] %></span>
                       <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -231,7 +231,7 @@
           </div>
           <div>
             <label class="form-label text-center"><%= t('teams.settings.ticket_type.color') %></label>
-            <div class="flex h-10 items-center justify-center bg-white">
+            <div class="flex h-(--control-height) items-center justify-center bg-white">
               <%= color_field_tag :color,
                     '#8C92A4',
                     class: 'color-circle-input' %>
@@ -243,7 +243,7 @@
             <label class="form-label"><%= t('teams.settings.ticket_type.state_set') %></label>
             <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
               <button type="button"
-                      class="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                      class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
                       data-action="click->dropdown#toggle">
                 <span data-select-option-label><%= @state_set_options.first[:name] %></span>
                 <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
@@ -266,7 +266,7 @@
                   variant: :secondary,
                   type: :button,
                   full_width: true,
-                  extra_class: 'h-8 justify-center text-sm',
+                  extra_class: 'justify-center text-sm',
                   data: { action: 'team-ticket-type#addField' } %>
           </div>
           <div class="hidden md:block"></div>
@@ -293,7 +293,7 @@
               <label class="form-label"><%= t('teams.settings.ticket_type.field_value_type') %></label>
               <div class="relative" data-controller="dropdown" data-dropdown-dir-value="1:30">
                 <button type="button"
-                        class="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                        class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
                         data-action="click->dropdown#toggle">
                   <span data-select-option-label><%= t("ticket_field_value_types.#{@value_types.first}") %></span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>

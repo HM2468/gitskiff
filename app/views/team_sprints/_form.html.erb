@@ -36,7 +36,7 @@
     <%= form.label :status, t('sprints.fields.status'), class: 'form-label' %>
     <div class="relative mt-1" data-controller="dropdown" data-dropdown-dir-value="7:30">
       <button type="button"
-              class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+              class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
               data-action="click->dropdown#toggle">
         <span data-select-option-label><%= t("sprints.statuses.#{sprint.status}") %></span>
         <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>

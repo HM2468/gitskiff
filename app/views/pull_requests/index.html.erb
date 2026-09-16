@@ -16,7 +16,7 @@
       <%= f.hidden_field :assignee_id,  value: @filters[:assignee_id]  if @filters[:assignee_id].present? %>
       <%= f.hidden_field :label_ids,    value: @filters[:label_ids]    if @filters[:label_ids].present? %>
 
-      <div class="flex-1 flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-1.5 bg-white focus-within:ring-2 focus-within:ring-blue-500">
+      <div class="flex-1 flex h-(--control-height) items-center gap-2 border border-gray-200 rounded-lg px-3 bg-white focus-within:ring-2 focus-within:ring-blue-500">
         <%= remix_icon(:search, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
         <%= f.text_field :search,
               value: @filters[:search],
@@ -28,7 +28,7 @@
 
     <%# Labels link (repo context only) %>
     <% if @repo %>
-      <a href="#" class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 py-1.5 bg-white">
+      <a href="#" class="flex h-(--control-height) items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 bg-white">
         <%= remix_icon(:tag, extra_class: 'text-sm') %>
         <%= t('repos.pull_requests.index.labels') %>
       </a>
