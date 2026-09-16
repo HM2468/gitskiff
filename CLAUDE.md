@@ -298,7 +298,26 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
 | Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn`/`.btn-{sm,md,lg}`/`.btn-{primary,secondary,danger,danger-outline,ghost,black}` or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |
-| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` (7/8/9 sizes) + `.btn-icon-{ghost,danger,primary-outline}`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
+| Icon-only square button (copy/edit/delete/download/close triggers) | `.btn-icon` + `.btn-icon-{sm,md,lg}` + `.btn-icon-{ghost,danger,primary-outline}`. Exempt: `wiki-toolbar-btn`, `pagination-btn`, `diff-file-action-btn` — those are intentionally separate systems, don't migrate them to `.btn-icon`. |
+
+### 8. Unified control height — never hardcode heights on inline controls
+
+All single-line controls (buttons, icon buttons, text inputs, selects, dropdown triggers, search boxes) share one height system, defined by three CSS variables in `app/assets/tailwind/application.css` `:root`:
+
+```css
+--control-height-sm  /* 26px */
+--control-height     /* 30px — md, the default */
+--control-height-lg  /* 34px */
+```
+
+Classes already wired to these variables: `.btn` (+ `.btn-{sm,md,lg}`), `.btn-icon-{sm,md,lg}`, `.form-input` (single-line only — textarea / `select[multiple]` keep natural height), `.search-box`.
+
+Rules:
+- **Never** put `h-8` / `h-9` / `h-10` / `py-*` on any inline control in a view. Height comes from the class (`.btn`, `.form-input`, `.search-box`); adjust size with the `sm`/`md`/`lg` variants only.
+- Dropdown trigger buttons must use `form-input` (usually + `form-input-borderless`) or `btn btn-md dropdown-trigger` — never hand-roll `border + px-* + py-*` triggers.
+- If a one-off container must match control height and no class fits, use the arbitrary-value utility `h-(--control-height)` — still driven by the same variable.
+- Filter/search inputs **inside** dropdown panels (`.dropdown-filter`, user-select panel search) are not inline controls — leave their own sizing alone.
+- To retune heights app-wide, change the three variables — nothing else.
 
 ---
 
