@@ -1,0 +1,38 @@
+<%# One ticket row on the planning page, shared by both panes.
+    Locals: ticket, team_path, can_move; mode: :backlog or :sprint.
+    Both pane-specific controls are always rendered (checkbox for backlog,
+    remove button for sprint) and toggled via `hidden`, so rows can move
+    between panes in JS without rebuilding DOM. %>
+<div class="planning-row group flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-gray-50 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+     data-ticket-id="<%= ticket.id %>">
+  <% if can_move %>
+    <input type="checkbox"
+           class="planning-checkbox h-4 w-4 flex-shrink-0 rounded border-gray-300 accent-blue-600 <%= 'hidden' if mode == :sprint %>"
+           data-sprint-planning-target="checkbox"
+           data-action="sprint-planning#toggleSelection"
+           data-ticket-id="<%= ticket.id %>">
+  <% end %>
+  <% type = ticket.ticket_type %>
+  <span class="flex-shrink-0" style="color: <%= type&.color || '#8C92A4' %>" title="<%= type&.display_name %>">
+    <%= type&.icon.present? ? remix_icon(type.icon.to_sym) : remix_icon(:ticket) %>
+  </span>
+  <span class="flex-shrink-0 font-mono text-xs text-gray-500">#<%= ticket.ident %></span>
+  <%# draggable=false stops the browser's native link-drag from hijacking
+      the sortablejs row drag when the user grabs the title text %>
+  <%= link_to ticket.title, team_ticket_show_path(team_path, ticket.id),
+        class: 'min-w-0 flex-1 truncate text-sm text-gray-900 hover:text-blue-600',
+        target: '_blank', rel: 'noopener', draggable: 'false', data: { turbo_frame: '_top' } %>
+  <span class="inline-flex flex-shrink-0 items-center gap-1.5 text-xs text-gray-500">
+    <span class="h-2.5 w-2.5 rounded-full" style="background-color: <%= ticket.ticket_state&.color.presence || '#8C92A4' %>"></span>
+    <%= ticket.ticket_state&.display_title %>
+  </span>
+  <% if can_move %>
+    <button type="button"
+            class="planning-remove btn-icon btn-icon-sm btn-icon-ghost flex-shrink-0 opacity-0 group-hover:opacity-100 <%= 'hidden' if mode == :backlog %>"
+            title="<%= t('sprints.planning.remove_from_sprint') %>"
+            data-action="sprint-planning#removeOne"
+            data-ticket-id="<%= ticket.id %>">
+      <%= remix_icon(:close) %>
+    </button>
+  <% end %>
+</div>

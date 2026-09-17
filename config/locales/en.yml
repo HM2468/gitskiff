@@ -1369,8 +1369,10 @@ en:
       return to the backlog.
     errors:
       active_sprint_exists: Another sprint is already active. Complete it first.
+      invalid_move_target: The target sprint is invalid.
       invalid_rollover_target: The selected rollover sprint is invalid.
       invalid_transition: This status change is not allowed.
+      no_tickets_selected: No tickets selected.
     fields:
       description: Goal and description
       end_date: End date
@@ -1393,6 +1395,27 @@ en:
     placeholders:
       description: What should this sprint achieve?
       title: Sprint title
+    planning:
+      backlog_empty: The backlog is empty.
+      backlog_empty_drop_hint: The backlog is empty. Drag tickets here to remove them
+        from a sprint.
+      backlog_title: Backlog
+      drop_hint: Drag tickets here
+      expand_all: Show all %{count}
+      move_to: Move to
+      moved:
+        one: "%{count} ticket moved."
+        other: "%{count} tickets moved."
+      no_sprints: No sprints to plan. Create one to get started.
+      remove_from_sprint: Remove from sprint
+      search_placeholder: Search title…
+      select_page: Select page
+      selected_count_html: "%{count} selected"
+      sprints_title: Sprints
+      ticket_count:
+        one: "%{count} ticket"
+        other: "%{count} tickets"
+      title: Backlog Planning
     reopen_confirm_html: Reopen <em><strong>%{title}</strong></em>? It will become
       the active sprint again.
     sections:
@@ -1513,6 +1536,7 @@ en:
       sprints:
         all: All Sprints
         desc: Plan and track your team's sprints.
+        planning: Backlog Planning
         title: Sprints
       tabs:
         knowledge_base: Knowledge Base

@@ -39,9 +39,10 @@
 
   <% elsif active_scope == 'sprints' %>
     <% items = [
-      { sub: 'all', label: t('teams.mid_bar.sprints.all'), path: team_dashboard_sprints_path(team_path) },
+      { sub: 'all',      label: t('teams.mid_bar.sprints.all'),      path: team_dashboard_sprints_path(team_path) },
+      { sub: 'planning', label: t('teams.mid_bar.sprints.planning'), path: team_sprints_planning_path(team_path) },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: 'all' %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || 'all' %>
 
   <% elsif active_scope == 'members' %>
     <% items = [

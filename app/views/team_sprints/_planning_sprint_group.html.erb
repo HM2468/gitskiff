@@ -1,0 +1,40 @@
+<%# Right pane: one sprint block with its tickets as a drop target.
+    Locals: sprint, team_path, can_move %>
+<% tickets = sprint.tickets.reject(&:deleted_at) %>
+<% collapsed_limit = 15 %>
+<div class="overflow-hidden rounded-lg border <%= sprint.active? ? 'border-blue-200' : 'border-gray-200' %> bg-white">
+  <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
+    <%= link_to sprint.title, team_sprint_path(team_path, sprint),
+          class: 'truncate text-sm font-semibold text-gray-900 hover:text-blue-600',
+          data: { turbo_frame: '_top' } %>
+    <%= sprint_status_badge(sprint) %>
+    <span class="ml-auto flex-shrink-0 text-xs text-gray-400"
+          data-sprint-planning-target="counter" data-sprint-id="<%= sprint.id %>">
+      <%= t('sprints.planning.ticket_count', count: tickets.size) %>
+    </span>
+  </div>
+
+  <%# All rows must be direct children of the sortable container — nesting
+      them (e.g. inside <details>) breaks sortablejs drop positioning. Rows
+      beyond the limit start hidden and are revealed by the expand button. %>
+  <div class="divide-y divide-gray-100 min-h-14"
+       data-controller="planning-collapse"
+       data-sprint-planning-target="sprintList" data-sprint-id="<%= sprint.id %>">
+    <% tickets.each_with_index do |ticket, index| %>
+      <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move,
+            mode: :sprint, hidden: index >= collapsed_limit %>
+    <% end %>
+    <% if tickets.size > collapsed_limit %>
+      <button type="button"
+              class="planning-expand w-full cursor-pointer px-4 py-2 text-left text-xs text-blue-600 hover:bg-gray-50"
+              data-action="planning-collapse#expand">
+        <%= t('sprints.planning.expand_all', count: tickets.size) %>
+      </button>
+    <% end %>
+    <% if tickets.empty? %>
+      <div class="planning-drop-hint px-4 py-4 text-center text-xs text-gray-400">
+        <%= can_move ? t('sprints.planning.drop_hint') : t('sprints.no_tickets') %>
+      </div>
+    <% end %>
+  </div>
+</div>

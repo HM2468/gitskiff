@@ -1284,8 +1284,10 @@ zh-CN:
     delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
     errors:
       active_sprint_exists: 已有正在进行中的迭代，请先完成它。
+      invalid_move_target: 目标迭代无效。
       invalid_rollover_target: 所选的目标迭代无效。
       invalid_transition: 不允许的状态变更。
+      no_tickets_selected: 未选择任何工单。
     fields:
       description: 目标与说明
       end_date: 结束日期
@@ -1308,6 +1310,22 @@ zh-CN:
     placeholders:
       description: 这个迭代希望完成什么？
       title: 迭代标题
+    planning:
+      backlog_empty: Backlog 已清空。
+      backlog_empty_drop_hint: Backlog 已清空，拖拽工单到这里可将其移出迭代。
+      backlog_title: Backlog
+      drop_hint: 拖拽工单到这里
+      expand_all: 展开全部 %{count} 条
+      move_to: 移动到
+      moved: 已移动 %{count} 个工单。
+      no_sprints: 暂无可规划的迭代，先创建一个。
+      remove_from_sprint: 移出迭代
+      search_placeholder: 搜索标题…
+      select_page: 全选本页
+      selected_count_html: 已选 %{count} 项
+      sprints_title: Sprints
+      ticket_count: "%{count} 个工单"
+      title: Backlog 规划
     reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
     sections:
       active: 进行中
@@ -1422,6 +1440,7 @@ zh-CN:
       sprints:
         all: 全部迭代
         desc: 规划并跟踪团队的迭代。
+        planning: Backlog 规划
         title: Sprints
       tabs:
         knowledge_base: Knowledge Base

@@ -20,6 +20,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   get    'tickets/:id/children',       to: 'team_tickets#children',             as: :team_ticket_children, constraints: { id: /\d+/ }
 
   # Team sprints
+  get    'sprints/planning',     to: 'team_sprints#planning',     as: :team_sprints_planning
+  patch  'sprints/move_tickets', to: 'team_sprints#move_tickets', as: :move_tickets_team_sprints
   get    'sprints/new',     to: 'team_sprints#new',     as: :new_team_sprint
   post   'sprints',         to: 'team_sprints#create',  as: :team_sprints
   get    'sprints/:id/edit', to: 'team_sprints#edit',   as: :edit_team_sprint, constraints: { id: /\d+/ }

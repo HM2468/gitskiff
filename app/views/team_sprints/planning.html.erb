@@ -1,0 +1,44 @@
+<% content_for :title, "#{@team.name} · #{t('sprints.planning.title')}" %>
+<% content_for :sidebar_tab, 'sprints' %>
+<% team_path = @team.complete_path.presence || @team.path %>
+
+<main class="mx-auto w-full max-w-[110rem] px-6 lg:px-8 py-6"
+      data-controller="sprint-planning"
+      data-sprint-planning-move-url-value="<%= move_tickets_team_sprints_path(team_path) %>"
+      data-sprint-planning-can-move-value="<%= @can_move %>">
+  <div class="mb-5 flex items-center justify-between">
+    <h1 class="text-xl font-semibold text-gray-900"><%= t('sprints.planning.title') %></h1>
+    <%= link_to t('sprints.title'), team_dashboard_sprints_path(team_path), class: 'btn btn-secondary btn-md' %>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <%# --- LEFT: backlog --- %>
+    <section class="min-w-0">
+      <h2 class="mb-3 text-sm font-semibold text-gray-500"><%= t('sprints.planning.backlog_title') %></h2>
+      <%= turbo_frame_tag 'planning_backlog' do %>
+        <%= render 'team_sprints/planning_backlog',
+              tickets: @backlog_tickets, filter_options: @filter_options,
+              sprints: @sprints, team_path: team_path, can_move: @can_move %>
+      <% end %>
+    </section>
+
+    <%# --- RIGHT: sprints --- %>
+    <section class="min-w-0">
+      <h2 class="mb-3 text-sm font-semibold text-gray-500"><%= t('sprints.planning.sprints_title') %></h2>
+      <% if @sprints.any? %>
+        <div class="space-y-4">
+          <% @sprints.each do |sprint| %>
+            <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path, can_move: @can_move %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-10 text-center">
+          <p class="mb-4 text-sm text-gray-500"><%= t('sprints.planning.no_sprints') %></p>
+          <% if @can_create %>
+            <%= link_to t('sprints.actions.new'), team_dashboard_sprints_path(team_path), class: 'btn btn-primary btn-md' %>
+          <% end %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+</main>

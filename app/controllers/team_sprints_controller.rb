@@ -8,6 +8,7 @@ class TeamSprintsController < ApplicationController
   before_action { @sidebar_tab = 'sprints' }
 
   def index
+    @sub = 'all'
     list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_MD))
     render_service(Sprints::ListService.new(@team, current_user, list_params).call) do |payload|
       @new_sprint = payload[:new_sprint]
@@ -49,6 +50,29 @@ class TeamSprintsController < ApplicationController
   def destroy
     response = Sprints::DestroyService.new(@team, current_user, id: params[:id]).call
     redirect_to team_dashboard_sprints_path(team_path), response.success? ? { notice: response.message } : { alert: response.message }
+  end
+
+  def planning
+    @sub = 'planning'
+    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_LG))
+    render_service(Sprints::PlanningService.new(@team, current_user, list_params).call) do |payload|
+      @backlog_tickets = payload[:backlog_tickets]
+      @sprints = payload[:sprints]
+      @filter_options = payload[:filter_options]
+      @can_move = payload[:can_move]
+      @can_create = payload[:can_create]
+    end
+  end
+
+  def move_tickets
+    resp = Sprints::MoveTicketsService.new(@team, current_user,
+                                           ticket_ids: params[:ticket_ids],
+                                           sprint_id: params[:sprint_id]).call
+    if resp.success?
+      render json: { message: resp.message, moved: resp.payload[:moved_count] }
+    else
+      render json: { error: resp.message }, status: resp.http_status || 422
+    end
   end
 
   def start

@@ -1,0 +1,86 @@
+<%# Left pane: filterable, paginated backlog list with bulk-move bar.
+    Lives inside the `planning_backlog` turbo frame so filters/pagination
+    refresh only this pane. Locals: tickets, filter_options, sprints, team_path, can_move %>
+<% filter_params = request.query_parameters.slice('q', 'ticket_type_id', 'assignee_id') %>
+
+<div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+  <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 px-4 py-3">
+    <%= form_with url: team_sprints_planning_path(team_path), method: :get,
+          class: 'relative min-w-40 flex-1', data: { controller: 'filter-search' } do |form| %>
+      <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+      <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+      <%= form.search_field :q, value: params[:q],
+            class: 'form-input form-input-borderless w-full pl-9 pr-9',
+            placeholder: t('sprints.planning.search_placeholder'),
+            data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
+      <button type="button"
+              class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 <%= 'hidden' if params[:q].blank? %>"
+              aria-label="<%= t('teams.dashboard.tickets.clear_search') %>"
+              data-filter-search-target="clear" data-action="filter-search#clear">
+        <%= remix_icon(:close, extra_class: 'text-sm leading-none') %>
+      </button>
+    <% end %>
+
+    <% type_options = [[t('teams.dashboard.tickets.all_ticket_types'), '']] +
+         filter_options[:ticket_types].map { |item| [item[:label], item[:id]] } %>
+    <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="ticket_type_id">
+      <%= ui_select_dropdown name: 'ticket_type_id', options: type_options, selected: params[:ticket_type_id],
+            borderless: true, input_data: { action: 'change->planning-filter#apply' } %>
+    </div>
+
+    <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
+         filter_options[:members].map { |item| [item[:label], item[:id]] } %>
+    <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
+      <%= ui_select_dropdown name: 'assignee_id', options: member_options, selected: params[:assignee_id],
+            borderless: true, input_data: { action: 'change->planning-filter#apply' } %>
+    </div>
+  </div>
+
+  <% if can_move && tickets.any? %>
+    <div class="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2">
+      <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600">
+        <input type="checkbox" class="h-4 w-4 rounded border-gray-300 accent-blue-600"
+               data-sprint-planning-target="selectAll"
+               data-action="sprint-planning#toggleAll">
+        <%= t('sprints.planning.select_page') %>
+      </label>
+
+      <div class="ml-auto hidden items-center gap-2" data-sprint-planning-target="bulkBar">
+        <span class="text-xs text-gray-600">
+          <%= t('sprints.planning.selected_count_html', count: '<span data-sprint-planning-target="count">0</span>'.html_safe) %>
+        </span>
+        <div class="relative" data-controller="dropdown">
+          <button type="button" class="btn btn-primary btn-sm" data-action="click->dropdown#toggle">
+            <%= t('sprints.planning.move_to') %><%= remix_icon(:chevron_down, extra_class: 'ml-1 text-xs') %>
+          </button>
+          <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-56">
+            <% sprints.each do |sprint| %>
+              <button type="button" class="dropdown-item w-full text-left"
+                      data-action="sprint-planning#bulkMove"
+                      data-sprint-id="<%= sprint.id %>">
+                <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
+                <%= sprint_status_badge(sprint) %>
+              </button>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <%# The drop container must always exist and stay tall — when the backlog
+      has few rows, drops in the whitespace below them must still land inside
+      the sortable container, otherwise dragging out of a sprint no-ops. %>
+  <div class="divide-y divide-gray-100 min-h-64" data-sprint-planning-target="backlog" data-sprint-id="">
+    <% tickets.each do |ticket| %>
+      <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move, mode: :backlog %>
+    <% end %>
+    <% if tickets.empty? %>
+      <div class="planning-drop-hint px-4 py-8 text-center text-sm text-gray-400">
+        <%= can_move ? t('sprints.planning.backlog_empty_drop_hint') : t('sprints.planning.backlog_empty') %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%= render 'shared/pagination', collection: tickets, options: request.query_parameters.except('page') %>
