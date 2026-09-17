@@ -117,6 +117,7 @@ module UiIconsHelper
     restore:          'ri-arrow-go-back-line',
     recycle_bin:      'ri-delete-bin-6-line',
     sprint_start:     'ri-play-circle-line',
+    sprint_planned:   'ri-calendar-check-fill',
     sprint_complete:  'ri-flag-line',
     sprint_planning:  'ri-drag-drop-line',
     kb_folder:        'ri-folder-3-line',

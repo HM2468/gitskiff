@@ -14,7 +14,13 @@
       <%= link_to item[:path],
             class: "mid-bar-tab #{'selected-tab' if active}",
             aria: { current: (active ? 'page' : nil) } do %>
-        <%= remix_icon(item[:icon], extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') if item[:icon] %>
+        <% if item[:icon_asset] %>
+          <span class="flex w-5 flex-shrink-0 items-center justify-center text-gray-400">
+            <%= inline_svg_asset(item[:icon_asset], size: 16) %>
+          </span>
+        <% elsif item[:icon] %>
+          <%= remix_icon(item[:icon], extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') %>
+        <% end %>
         <span><%= item[:label] %></span>
       <% end %>
     <% end %>
