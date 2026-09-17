@@ -62,6 +62,40 @@
         </div>
 
         <div class="mt-4">
+          <label class="form-label"><%= t('tickets.form.priority') %></label>
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+            <button type="button"
+                    class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
+                    data-action="dropdown#toggle">
+              <span class="inline-flex min-w-0 items-center gap-2" data-ticket-form-target="priorityLabel"
+                    data-placeholder="<%= t('tickets.form.unselected') %>">
+                <span class="text-gray-400"><%= t('tickets.form.unselected') %></span>
+              </span>
+              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
+            </button>
+            <div data-dropdown-target="menu" data-ticket-form-target="priorityMenu"
+                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="form-label"><%= t('tickets.form.sprint') %></label>
+          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
+            <button type="button"
+                    class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
+                    data-action="dropdown#toggle">
+              <span class="inline-flex min-w-0 items-center gap-2" data-ticket-form-target="sprintLabel"
+                    data-placeholder="<%= t('tickets.form.no_sprint') %>">
+                <span class="text-gray-400"><%= t('tickets.form.no_sprint') %></span>
+              </span>
+              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
+            </button>
+            <div data-dropdown-target="menu" data-ticket-form-target="sprintMenu"
+                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="mt-4">
           <label class="form-label"><%= t('tickets.form.assignee') %></label>
           <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
             <button type="button"

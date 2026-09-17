@@ -112,7 +112,7 @@ class TeamTicketsController < ApplicationController
     resp = Tickets::CreateService.new(@team, current_user, {
       ticket: params[:ticket]&.permit(:title, :description, :field_set_id, :state_id,
                                       :priority_id, :assignee_id, :parent_id, :repo_id,
-                                      collaborator_ids: []),
+                                      :sprint_id, collaborator_ids: []),
       ticket_field_values: field_value_params,
       validate_values: true
     }).call

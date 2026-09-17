@@ -4,7 +4,7 @@ module Tickets
   class CreateService < Service::TeamBase
     TICKET_ATTRS = %i[
       title description field_set_id state_id priority_id assignee_id
-      parent_id repo_id label_ids collaborator_ids
+      parent_id repo_id label_ids collaborator_ids sprint_id
     ].freeze
 
     # The ticket type (field_set_id) is the primary parameter: it determines
@@ -20,6 +20,9 @@ module Tickets
 
       state_error = validate_state!(field_set)
       return state_error if state_error
+
+      sprint_error = validate_sprint!
+      return sprint_error if sprint_error
 
       depth_error = validate_parent_depth!
       return depth_error if depth_error
@@ -61,6 +64,17 @@ module Tickets
 
       unless field_set.ticket_state_set.ticket_states.exists?(id: state_id)
         error('Invalid ticket state', http_status: 422)
+      end
+    end
+
+    # Same rule as Tickets::UpdateService: only non-completed sprints of this
+    # team are assignable.
+    def validate_sprint!
+      sprint_id = ticket_params[:sprint_id].presence
+      return unless sprint_id
+
+      unless team.sprints.where.not(status: 'completed').exists?(id: sprint_id.to_i)
+        error('Invalid sprint', http_status: 422)
       end
     end
 

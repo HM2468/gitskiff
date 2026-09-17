@@ -7,6 +7,7 @@ export default class extends Controller {
   static targets = [
     "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
+    "priorityLabel", "priorityMenu", "sprintLabel", "sprintMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
     "error", "submitBtn", "datePickerTemplate", "descriptionEditor"
   ]
@@ -27,8 +28,11 @@ export default class extends Controller {
     this.meta = await resp.json()
     this.renderTypeMenu()
     this.renderMemberMenus()
-    // The initial payload already carries the default (issue) type's fields.
+    this.renderSprintMenu()
+    // The initial payload already carries the default (issue) type's fields
+    // and priorities.
     this.fieldsCache[this.meta.selected_field_set_id] = this.meta.fields
+    this.prioritiesCache = { [this.meta.selected_field_set_id]: this.meta.priorities }
     this.applyType(this.meta.selected_field_set_id)
     return this.meta
   }
@@ -71,6 +75,7 @@ export default class extends Controller {
 
     if (this.fieldsCache[type.id]) {
       this.renderFields(this.fieldsCache[type.id])
+      this.renderPriorityMenu(this.prioritiesCache[type.id] || [])
     } else {
       this.loadFieldsFor(type.id)
     }
@@ -78,8 +83,9 @@ export default class extends Controller {
     this.applyDescriptionTemplate(type)
   }
 
-  // Fields change with the type: fetch meta scoped to the selected type
-  // (cached per type id; stale responses are dropped on quick switches).
+  // Fields and priorities change with the type: fetch meta scoped to the
+  // selected type (cached per type id; stale responses are dropped on quick
+  // switches).
   async loadFieldsFor(typeId) {
     const resp = await fetch(`${this.metaUrlValue}?field_set_id=${typeId}`, { headers: { "Accept": "application/json" } })
     if (!resp.ok) return
@@ -88,7 +94,9 @@ export default class extends Controller {
     if (String(this.fieldSetIdTarget.value) !== String(typeId)) return
 
     this.fieldsCache[typeId] = data.fields
+    this.prioritiesCache[typeId] = data.priorities
     this.renderFields(data.fields)
+    this.renderPriorityMenu(data.priorities || [])
   }
 
   renderTypeMenu() {
@@ -222,6 +230,86 @@ export default class extends Controller {
 
     const label = wrapper.querySelector("[data-field-label]")
     if (label) label.textContent = selected.map((el) => el.dataset.label).join(", ")
+  }
+
+  // -- priority / sprint ------------------------------------------------------
+
+  // Priorities come from the selected type's priority set; switching types
+  // re-renders the menu and drops a selection the new set doesn't contain.
+  renderPriorityMenu(priorities) {
+    this.priorityMenuTarget.replaceChildren()
+    priorities.forEach((p) => {
+      const btn = document.createElement("button")
+      btn.type = "button"
+      btn.className = "dropdown-item"
+      btn.dataset.value = p.level
+      btn.dataset.label = p.name
+      btn.dataset.color = p.color
+      btn.dataset.action = "ticket-form#pickPriority"
+      btn.innerHTML = `${this.priorityDotMarkup(p.color)} ${this.esc(p.name)}`
+      this.priorityMenuTarget.appendChild(btn)
+    })
+
+    const current = this.formTarget.querySelector('input[name="ticket[priority_id]"]')
+    if (current && !priorities.some((p) => String(p.level) === current.value)) {
+      current.remove()
+      this.priorityLabelTarget.innerHTML = `<span class="text-gray-400">${this.esc(this.priorityLabelTarget.dataset.placeholder || "—")}</span>`
+    }
+  }
+
+  priorityDotMarkup(color) {
+    return `<span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: ${this.esc(color || "#8C92A4")}"></span>`
+  }
+
+  pickPriority(event) {
+    const item = event.currentTarget
+    this._setHiddenField("ticket[priority_id]", item.dataset.value)
+    this.priorityLabelTarget.innerHTML = `${this.priorityDotMarkup(item.dataset.color)}
+      <span class="text-gray-800">${this.esc(item.dataset.label)}</span>`.trim()
+    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+  }
+
+  renderSprintMenu() {
+    this.sprintMenuTarget.replaceChildren()
+    ;(this.meta?.sprints || []).forEach((s) => {
+      const btn = document.createElement("button")
+      btn.type = "button"
+      btn.className = "dropdown-item"
+      btn.dataset.value = s.id
+      btn.dataset.label = s.title
+      btn.dataset.action = "ticket-form#pickSprint"
+      btn.textContent = s.title
+      this.sprintMenuTarget.appendChild(btn)
+    })
+
+    const clear = document.createElement("button")
+    clear.type = "button"
+    clear.className = "dropdown-item text-gray-500"
+    clear.dataset.value = ""
+    clear.dataset.label = this.sprintLabelTarget.dataset.placeholder || "—"
+    clear.dataset.action = "ticket-form#pickSprint"
+    clear.textContent = clear.dataset.label
+    this.sprintMenuTarget.appendChild(clear)
+  }
+
+  pickSprint(event) {
+    const item = event.currentTarget
+    this._setHiddenField("ticket[sprint_id]", item.dataset.value)
+    this.sprintLabelTarget.innerHTML = item.dataset.value
+      ? `<span class="truncate text-gray-800">${this.esc(item.dataset.label)}</span>`
+      : `<span class="text-gray-400">${this.esc(item.dataset.label)}</span>`
+    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
+  }
+
+  _setHiddenField(name, value) {
+    this.formTarget.querySelector(`input[name="${name}"]`)?.remove()
+    if (value === "") return
+
+    const hidden = document.createElement("input")
+    hidden.type = "hidden"
+    hidden.name = name
+    hidden.value = value
+    this.formTarget.appendChild(hidden)
   }
 
   // -- assignee / collaborators ---------------------------------------------

@@ -22,13 +22,16 @@
     <section class="flex-1 min-w-0 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
         <div>
-          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle" class="form-input form-input-borderless -mx-3 cursor-text">
-            <h1 class="text-3xl font-bold leading-tight text-gray-900 break-words"><%= @ticket.title %></h1>
+          <%# Not .form-input: that class pins single-line control height, which
+              clips multi-line titles; this block must grow with wrapped text. %>
+          <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
+               class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
+            <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
           </div>
           <div data-ticket-edit-target="titleEdit" class="hidden">
             <input type="text" name="ticket[title]" value="<%= @ticket.title %>"
                    data-action="keydown.esc->ticket-edit#cancelTitle"
-                   class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-3xl font-bold leading-tight"
+                   class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-2xl font-semibold leading-snug"
                    placeholder="<%= t('teams.dashboard.tickets.show.title_placeholder') %>">
           </div>
         </div>
@@ -55,7 +58,7 @@
         </div>
       <% else %>
         <div>
-          <h1 class="text-3xl font-bold leading-tight text-gray-900 break-words"><%= @ticket.title %></h1>
+          <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words"><%= @ticket.title %></h1>
         </div>
 
         <div class="border border-gray-200 rounded-lg bg-white p-5">
