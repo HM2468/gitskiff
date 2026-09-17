@@ -8,13 +8,12 @@ class TeamSprintsController < ApplicationController
   before_action { @sidebar_tab = 'sprints' }
 
   def index
-    @sub = 'all'
-    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_MD))
+    @sub = Sprints::ListService::SUB_SCOPES.include?(params[:sub].to_s) ? params[:sub].to_s : 'all'
+    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_LG))
     render_service(Sprints::ListService.new(@team, current_user, list_params).call) do |payload|
-      @new_sprint = payload[:new_sprint]
-      @active_sprint = payload[:active_sprint]
+      @sprints = payload[:sprints]
       @planned_sprints = payload[:planned_sprints]
-      @completed_sprints = payload[:completed_sprints]
+      @new_sprint = payload[:new_sprint]
       @can_create = payload[:can_create]
       @can_update = payload[:can_update]
       @can_destroy = payload[:can_destroy]

@@ -2,7 +2,7 @@
 <% content_for :sidebar_tab, 'sprints' %>
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 <%= 'pb-20' if @sprints.total_pages > 1 %>">
   <div class="mb-5 flex items-center justify-between">
     <h1 class="text-xl font-semibold text-gray-900"><%= t('sprints.title') %></h1>
     <% if @can_create %>
@@ -27,61 +27,17 @@
     <% end %>
   </div>
 
-  <%# --- Active sprint --- %>
-  <section class="mb-8">
-    <h2 class="mb-3 text-sm font-semibold text-gray-500"><%= t('sprints.sections.active') %></h2>
-    <% if @active_sprint %>
-      <%= render 'team_sprints/active_card', sprint: @active_sprint, team_path: team_path,
-                 planned_sprints: @planned_sprints, can_update: @can_update %>
-    <% else %>
-      <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-8 text-center text-sm text-gray-500">
-        <%= t('sprints.no_active') %>
-      </div>
-    <% end %>
-  </section>
-
-  <%# --- Planned sprints --- %>
-  <section class="mb-8">
-    <h2 class="mb-3 text-sm font-semibold text-gray-500">
-      <%= t('sprints.sections.planned') %>
-      <span class="ml-1 font-normal text-gray-400"><%= @planned_sprints.size %></span>
-    </h2>
-    <% if @planned_sprints.any? %>
-      <div class="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
-        <% @planned_sprints.each do |sprint| %>
-          <%= render 'team_sprints/sprint_row', sprint: sprint, team_path: team_path,
-                     can_update: @can_update, can_destroy: @can_destroy %>
-        <% end %>
-      </div>
-    <% else %>
-      <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-6 text-center text-sm text-gray-500">
-        <%= t('sprints.no_planned') %>
-      </div>
-    <% end %>
-  </section>
-
-  <%# --- Completed sprints (collapsed by default) --- %>
-  <section>
-    <details <%= 'open' if params[:page].present? %>>
-      <summary class="mb-3 flex cursor-pointer select-none items-center gap-1 text-sm font-semibold text-gray-500">
-        <%= remix_icon(:chevron_right_s, extra_class: 'text-base') %>
-        <%= t('sprints.sections.completed') %>
-        <span class="ml-1 font-normal text-gray-400"><%= @completed_sprints.total_count %></span>
-      </summary>
-      <% if @completed_sprints.any? %>
-        <div class="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
-          <% @completed_sprints.each do |sprint| %>
-            <%= render 'team_sprints/sprint_row', sprint: sprint, team_path: team_path,
-                       can_update: @can_update, can_destroy: @can_destroy %>
-          <% end %>
-        </div>
-        <%= render 'shared/pagination', collection: @completed_sprints,
-              options: request.query_parameters.except('page') %>
-      <% else %>
-        <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-6 text-center text-sm text-gray-500">
-          <%= t('sprints.no_completed') %>
-        </div>
+  <% if @sprints.any? %>
+    <div class="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
+      <% @sprints.each do |sprint| %>
+        <%= render 'team_sprints/sprint_row', sprint: sprint, team_path: team_path,
+              planned_sprints: @planned_sprints,
+              can_update: @can_update, can_destroy: @can_destroy %>
       <% end %>
-    </details>
-  </section>
+    </div>
+    <%= render 'shared/pagination', collection: @sprints,
+          options: request.query_parameters.except('page') %>
+  <% else %>
+    <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg', title: t('sprints.no_sprints_in_view') %>
+  <% end %>
 </main>

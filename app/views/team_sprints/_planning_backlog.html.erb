@@ -76,8 +76,10 @@
       <%= render 'team_sprints/planning_row', ticket: ticket, team_path: team_path, can_move: can_move, mode: :backlog %>
     <% end %>
     <% if tickets.empty? %>
-      <div class="planning-drop-hint px-4 py-8 text-center text-sm text-gray-400">
-        <%= can_move ? t('sprints.planning.backlog_empty_drop_hint') : t('sprints.planning.backlog_empty') %>
+      <div class="planning-drop-hint">
+        <%= render 'shared/empty_state', icon: :inbox,
+              title: t('sprints.planning.backlog_empty'),
+              description: (t('sprints.planning.backlog_empty_drop_hint') if can_move) %>
       </div>
     <% end %>
   </div>

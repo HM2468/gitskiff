@@ -20,12 +20,12 @@
     <%# --- RIGHT: sprints --- %>
     <section class="min-w-0">
       <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
-      <% if @sprints.any? %>
-        <%# One sprint at a time: the selector (with an in-panel search) plus a
-            status dropdown share a single row, mirroring the backlog pane.
-            Picking an option shows only that sprint block; all blocks stay in
-            the DOM so switching keeps drag instances. %>
-        <div class="mb-4 flex flex-wrap items-center gap-2">
+      <%# One sprint at a time: the selector (with an in-panel search) plus a
+          status dropdown share a single row, mirroring the backlog pane.
+          Picking an option shows only that sprint block; all blocks stay in
+          the DOM so switching keeps drag instances. The filter row renders
+          even with zero sprints so the two panes stay visually aligned. %>
+      <div class="mb-4 flex flex-wrap items-center gap-2">
           <div class="relative min-w-40 flex-1" data-controller="dropdown">
             <button type="button"
                     class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
@@ -34,13 +34,18 @@
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
             </button>
             <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
-              <div class="relative border-b border-gray-100">
-                <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-                <input type="text" placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
-                       autocomplete="off"
-                       class="form-input form-input-borderless w-full py-2 pl-9 text-sm"
-                       data-sprint-planning-target="sprintSearch"
-                       data-action="input->sprint-planning#filterSprints">
+              <%# In-panel filter, not an inline control (CLAUDE.md §8): the
+                  input is inset with rounded corners so its focus ring stays
+                  inside the panel; its own height matches the option rows. %>
+              <div class="border-b border-gray-100 p-1.5">
+                <div class="relative">
+                  <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+                  <input type="text" placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
+                         autocomplete="off"
+                         class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+                         data-sprint-planning-target="sprintSearch"
+                         data-action="input->sprint-planning#filterSprints">
+                </div>
               </div>
               <div class="max-h-72 overflow-y-auto">
                 <% @sprints.each do |sprint| %>
@@ -72,16 +77,16 @@
           </div>
         </div>
 
+      <% if @sprints.any? %>
         <% @sprints.each do |sprint| %>
           <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
                 can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
         <% end %>
       <% else %>
-        <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-10 text-center">
-          <p class="mb-4 text-sm text-gray-500"><%= t('sprints.planning.no_sprints') %></p>
-          <% if @can_create %>
-            <%= link_to t('sprints.actions.new'), team_dashboard_sprints_path(team_path), class: 'btn btn-primary btn-md' %>
-          <% end %>
+        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+          <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg',
+                title: t('sprints.planning.no_sprints'),
+                description: t('sprints.planning.no_sprints_hint') %>
         </div>
       <% end %>
     </section>

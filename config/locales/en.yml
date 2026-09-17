@@ -1388,9 +1388,7 @@ en:
       reopened: Sprint was reopened.
       started: Sprint was started.
       updated: Sprint was updated.
-    no_active: No active sprint. Start a planned sprint to begin.
-    no_completed: No completed sprints yet.
-    no_planned: No planned sprints. Create one to get started.
+    no_sprints_in_view: No sprints in this view yet.
     no_tickets: No tickets are assigned to this sprint.
     placeholders:
       description: What should this sprint achieve?
@@ -1398,8 +1396,7 @@ en:
     planning:
       all_statuses: All statuses
       backlog_empty: The backlog is empty.
-      backlog_empty_drop_hint: The backlog is empty. Drag tickets here to remove them
-        from a sprint.
+      backlog_empty_drop_hint: Drag tickets here to remove them from a sprint.
       backlog_title: Backlog
       drop_hint: Drag tickets here
       expand_all: Show all %{count}
@@ -1408,7 +1405,9 @@ en:
         one: "%{count} ticket moved."
         other: "%{count} tickets moved."
       no_matching_sprints: No matching sprints.
-      no_sprints: No sprints to plan. Create one to get started.
+      no_sprints: No sprints to plan.
+      no_sprints_hint: Create a sprint on the All Sprints page, then assign backlog
+        tickets to it here.
       remove_from_sprint: Remove from sprint
       search_placeholder: Search title…
       search_sprints_placeholder: Search sprints…
@@ -1421,10 +1420,6 @@ en:
       title: Backlog Planning
     reopen_confirm_html: Reopen <em><strong>%{title}</strong></em>? It will become
       the active sprint again.
-    sections:
-      active: Active
-      completed: Completed
-      planned: Planned
     start_confirm_html: Start <em><strong>%{title}</strong></em>? It will become the
       team's active sprint.
     statuses:
