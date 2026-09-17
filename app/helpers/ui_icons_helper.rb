@@ -115,7 +115,9 @@ module UiIconsHelper
     sub_ticket:       'ri-corner-down-right-line',
     tree_expand:      'ri-arrow-right-s-fill',
     restore:          'ri-arrow-go-back-line',
-    recycle_bin:      'ri-delete-bin-6-line'
+    recycle_bin:      'ri-delete-bin-6-line',
+    sprint_start:     'ri-play-circle-line',
+    sprint_complete:  'ri-flag-line'
   }.freeze
 
   SVG_ICONS = {

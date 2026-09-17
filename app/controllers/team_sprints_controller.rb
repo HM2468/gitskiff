@@ -8,10 +8,15 @@ class TeamSprintsController < ApplicationController
   before_action { @sidebar_tab = 'sprints' }
 
   def index
-    @sub = params[:sub].presence || 'active'
-    render_service(Sprints::ListService.new(@team, current_user, params).call) do |payload|
-      @sprints = payload[:sprints]
+    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_MD))
+    render_service(Sprints::ListService.new(@team, current_user, list_params).call) do |payload|
+      @new_sprint = payload[:new_sprint]
+      @active_sprint = payload[:active_sprint]
+      @planned_sprints = payload[:planned_sprints]
+      @completed_sprints = payload[:completed_sprints]
       @can_create = payload[:can_create]
+      @can_update = payload[:can_update]
+      @can_destroy = payload[:can_destroy]
     end
   end
 
@@ -27,6 +32,7 @@ class TeamSprintsController < ApplicationController
     render_service(Sprints::ShowService.new(@team, current_user, id: params[:id], page: params[:page]).call) do |payload|
       @sprint = payload[:sprint]
       @tickets = payload[:tickets]
+      @planned_sprints = payload[:planned_sprints]
       @can_update = payload[:can_update]
       @can_destroy = payload[:can_destroy]
     end
@@ -45,10 +51,24 @@ class TeamSprintsController < ApplicationController
     redirect_to team_dashboard_sprints_path(team_path), response.success? ? { notice: response.message } : { alert: response.message }
   end
 
+  def start
+    respond_with_transition(Sprints::StartService.new(@team, current_user, id: params[:id]).call)
+  end
+
+  def complete
+    respond_with_transition(Sprints::CompleteService.new(@team, current_user,
+                                                         id: params[:id],
+                                                         rollover_sprint_id: params[:rollover_sprint_id]).call)
+  end
+
+  def reopen
+    respond_with_transition(Sprints::ReopenService.new(@team, current_user, id: params[:id]).call)
+  end
+
   private
 
   def sprint_params
-    params.require(:sprint).permit(:title, :description, :start_date, :end_date, :status)
+    params.require(:sprint).permit(:title, :description, :start_date, :end_date)
   end
 
   def render_service(response)
@@ -66,6 +86,14 @@ class TeamSprintsController < ApplicationController
   def respond_with_mutation(response)
     if response.success?
       redirect_to team_sprint_path(team_path, response.payload[:sprint]), notice: response.message
+    else
+      redirect_back fallback_location: team_dashboard_sprints_path(team_path), alert: response.message
+    end
+  end
+
+  def respond_with_transition(response)
+    if response.success?
+      redirect_back fallback_location: team_dashboard_sprints_path(team_path), notice: response.message
     else
       redirect_back fallback_location: team_dashboard_sprints_path(team_path), alert: response.message
     end

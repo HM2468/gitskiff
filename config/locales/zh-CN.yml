@@ -12,6 +12,12 @@ zh-CN:
           created_ticket_comment: Ticket 评论被添加
           moved_to_kanban_column: Ticket 被移入看板列
           updated_ticket_field: Ticket 字段被更新
+    errors:
+      models:
+        sprint:
+          attributes:
+            status:
+              one_active_per_team: 无法开始：团队已有一个进行中的迭代
   admin:
     home:
       minio_desc: 浏览和管理对象存储 Bucket。
@@ -1260,33 +1266,59 @@ zh-CN:
       select_users: 选择用户
   sprints:
     actions:
+      complete: 完成迭代
       create: 创建迭代
       edit: 编辑迭代
       new: 新建迭代
+      reopen: 重新打开
       save: 保存修改
-    delete_confirm: 确认删除 %{title}？其中的工单将回到待办列表。
-    empty: 当前分类下暂无迭代。
+      start: 开始迭代
+    complete_dialog:
+      message_html: 确认完成 <em><strong>%{title}</strong></em>？完成后数据将被冻结。
+      move_to_backlog: 将未完成工单移回待办列表
+      move_to_sprint_html: 将未完成工单移入 <em><strong>%{title}</strong></em>
+      title: 完成迭代
+      unfinished_notice: 该迭代还有 %{count} 个未完成的工单。
+    days_overdue: 已逾期 %{count} 天
+    days_remaining: 剩余 %{count} 天
+    delete_confirm_html: 确认删除 <em><strong>%{title}</strong></em>？其中的工单将回到待办列表。
+    errors:
+      active_sprint_exists: 已有正在进行中的迭代，请先完成它。
+      invalid_rollover_target: 所选的目标迭代无效。
+      invalid_transition: 不允许的状态变更。
     fields:
       description: 目标与说明
       end_date: 结束日期
       progress: 进度
       schedule: 计划周期
       start_date: 开始日期
-      status: 状态
       tickets: 工单
       title: 标题
     messages:
+      completed: 迭代已完成。
       created: 迭代创建成功。
       destroyed: 迭代删除成功。
+      reopened: 迭代已重新打开。
+      started: 迭代已开始。
       updated: 迭代更新成功。
+    no_active: 暂无进行中的迭代，开始一个规划中的迭代吧。
+    no_completed: 暂无已完成的迭代。
+    no_planned: 暂无规划中的迭代，点击右上角新建。
     no_tickets: 该迭代暂未分配工单。
     placeholders:
       description: 这个迭代希望完成什么？
       title: 迭代标题
+    reopen_confirm_html: 确认重新打开 <em><strong>%{title}</strong></em>？它将重新成为进行中的迭代。
+    sections:
+      active: 进行中
+      completed: 已完成
+      planned: 规划中
+    start_confirm_html: 确认开始 <em><strong>%{title}</strong></em>？它将成为团队当前进行中的迭代。
     statuses:
       active: 进行中
       completed: 已完成
       planned: 待规划
+    ticket_count: "%{count} 个工单"
     ticket_progress: 已完成 %{completed} / %{total}
     title: 迭代
   teams:
@@ -1388,10 +1420,8 @@ zh-CN:
         ticket_states: 状态配置
         ticket_types: 类型配置
       sprints:
-        active: 当前迭代
-        backlog: 待办事项
-        completed: 已完成
-        desc: 这里预留 Sprint 计划入口，启用 Sprint 模块后可继续扩展。
+        all: 全部迭代
+        desc: 规划并跟踪团队的迭代。
         title: Sprints
       tabs:
         knowledge_base: Knowledge Base

@@ -12,6 +12,13 @@ en:
           created_ticket_comment: Ticket Comment Added
           moved_to_kanban_column: Ticket Moved to Kanban Column
           updated_ticket_field: Ticket Field Updated
+    errors:
+      models:
+        sprint:
+          attributes:
+            status:
+              one_active_per_team: 'cannot be activated: another sprint is already
+                active in this team'
   admin:
     home:
       minio_desc: Browse and manage object storage buckets.
@@ -1336,33 +1343,71 @@ en:
       select_users: Select users
   sprints:
     actions:
+      complete: Complete sprint
       create: Create sprint
       edit: Edit sprint
       new: New sprint
+      reopen: Reopen sprint
       save: Save changes
-    delete_confirm: Delete %{title}? Its tickets will return to the backlog.
-    empty: No sprints in this view yet.
+      start: Start sprint
+    complete_dialog:
+      message_html: Complete <em><strong>%{title}</strong></em>? Its data will be
+        frozen afterwards.
+      move_to_backlog: Move unfinished tickets back to the backlog
+      move_to_sprint_html: Move unfinished tickets to <em><strong>%{title}</strong></em>
+      title: Complete sprint
+      unfinished_notice:
+        one: There is %{count} unfinished ticket in this sprint.
+        other: There are %{count} unfinished tickets in this sprint.
+    days_overdue:
+      one: "%{count} day overdue"
+      other: "%{count} days overdue"
+    days_remaining:
+      one: "%{count} day left"
+      other: "%{count} days left"
+    delete_confirm_html: Delete <em><strong>%{title}</strong></em>? Its tickets will
+      return to the backlog.
+    errors:
+      active_sprint_exists: Another sprint is already active. Complete it first.
+      invalid_rollover_target: The selected rollover sprint is invalid.
+      invalid_transition: This status change is not allowed.
     fields:
       description: Goal and description
       end_date: End date
       progress: Progress
       schedule: Schedule
       start_date: Start date
-      status: Status
       tickets: Tickets
       title: Title
     messages:
+      completed: Sprint was completed.
       created: Sprint was created.
       destroyed: Sprint was deleted.
+      reopened: Sprint was reopened.
+      started: Sprint was started.
       updated: Sprint was updated.
+    no_active: No active sprint. Start a planned sprint to begin.
+    no_completed: No completed sprints yet.
+    no_planned: No planned sprints. Create one to get started.
     no_tickets: No tickets are assigned to this sprint.
     placeholders:
       description: What should this sprint achieve?
       title: Sprint title
+    reopen_confirm_html: Reopen <em><strong>%{title}</strong></em>? It will become
+      the active sprint again.
+    sections:
+      active: Active
+      completed: Completed
+      planned: Planned
+    start_confirm_html: Start <em><strong>%{title}</strong></em>? It will become the
+      team's active sprint.
     statuses:
       active: Active
       completed: Completed
       planned: Planned
+    ticket_count:
+      one: "%{count} ticket"
+      other: "%{count} tickets"
     ticket_progress: "%{completed} of %{total} completed"
     title: Sprints
   teams:
@@ -1466,11 +1511,8 @@ en:
         ticket_states: Ticket States
         ticket_types: Ticket Types
       sprints:
-        active: Active Sprint
-        backlog: Backlog
-        completed: Completed
-        desc: Sprint planning is reserved here and will become available when the
-          sprint module is enabled.
+        all: All Sprints
+        desc: Plan and track your team's sprints.
         title: Sprints
       tabs:
         knowledge_base: Knowledge Base

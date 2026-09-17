@@ -319,6 +319,13 @@ Rules:
 - Filter/search inputs **inside** dropdown panels (`.dropdown-filter`, user-select panel search) are not inline controls — leave their own sizing alone.
 - To retune heights app-wide, change the three variables — nothing else.
 
+### 9. Pagination — shared constants and helpers only, never ad-hoc
+
+Never define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`) or hand-roll `params[:page].presence || 1` / hardcoded `.per(20)`. Use the two existing layers:
+
+- **Controllers**: pick a density from the standard constants in `ApplicationController` — `PAGE_SIZE_SM = 5` (compact lists), `PAGE_SIZE_MD = 10` (medium-density lists), `PAGE_SIZE_LG = 20` (standard tables), `PAGE_SIZE_XL = 50` (large datasets) — and read params via the `page_param` / `per_page_param(default:, max:)` helpers, e.g. `per_page_param(default: PAGE_SIZE_MD)`.
+- **List services**: `include Pageable` (`app/services/pageable.rb`) and paginate with `.page(page).per(per_page)`; it reads `:page` / `:per_page` from the service params (`DEFAULT_PER_PAGE = 20`, `MAX_PER_PAGE = 100`). To use a non-default density, have the controller pass `per_page: per_page_param(default: PAGE_SIZE_MD)` into the service params rather than hardcoding a number in the service.
+
 ---
 
 ## Global Concept Renames (historical, affects all code)

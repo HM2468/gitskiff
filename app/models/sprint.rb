@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Sprint < ActiveRecord::Base
+  include AASM
+
   STATUSES = %w[planned active completed].freeze
 
   belongs_to :team
@@ -9,10 +11,45 @@ class Sprint < ActiveRecord::Base
   validates :title, presence: true, uniqueness: { scope: :team_id }
   validates :status, inclusion: { in: STATUSES }
   validate :end_date_not_before_start_date
+  validate :only_one_active_per_team
 
   scope :planned, -> { where(status: 'planned') }
   scope :active, -> { where(status: 'active') }
   scope :completed, -> { where(status: 'completed') }
+
+  aasm column: :status do
+    state :planned, initial: true
+    state :active
+    state :completed
+
+    # NOTE: transition-level `after` runs before persistence; event-level `after` runs after it
+    event :start do
+      transitions from: :planned, to: :active, after: -> { self.started_at = Time.current }
+    end
+
+    event :complete do
+      transitions from: :active, to: :completed, after: -> { self.completed_at = Time.current }
+    end
+
+    event :reopen do
+      transitions from: :completed, to: :active, after: -> { self.completed_at = nil }
+    end
+  end
+
+  # Defaults for the new-sprint form: title "Sprint N", starts right after the
+  # latest sprint, two-week length
+  def self.build_default(team)
+    last_end = team.sprints.maximum(:end_date)
+    start_date = [last_end&.next_day, Date.current].compact.max
+    existing = team.sprints.where("title LIKE 'Sprint %'").pluck(:title).to_set
+    n = team.sprints.count + 1
+    n += 1 while existing.include?("Sprint #{n}")
+    team.sprints.new(title: "Sprint #{n}", start_date:, end_date: start_date + 13.days)
+  end
+
+  def unfinished_tickets
+    tickets.active.joins(:ticket_state).where.not(ticket_states: { phase: %w[closed rejected] })
+  end
 
   def total_count
     tickets.active.count
@@ -29,11 +66,24 @@ class Sprint < ActiveRecord::Base
     completed_count.fdiv(total)
   end
 
+  def remaining_days
+    return nil if end_date.blank? || !active?
+
+    (end_date - Date.current).to_i
+  end
+
   private
 
   def end_date_not_before_start_date
     return if start_date.blank? || end_date.blank? || end_date >= start_date
 
     errors.add(:end_date, :invalid)
+  end
+
+  def only_one_active_per_team
+    return unless status == 'active' && (new_record? || status_changed?)
+    return unless team_id && Sprint.active.where(team_id:).where.not(id: id).exists?
+
+    errors.add(:status, :one_active_per_team)
   end
 end
