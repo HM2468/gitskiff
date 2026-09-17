@@ -6,11 +6,14 @@
       data-controller="sprint-planning"
       data-sprint-planning-move-url-value="<%= move_tickets_team_sprints_path(team_path) %>"
       data-sprint-planning-can-move-value="<%= @can_move %>">
-  <div class="grid gap-6 lg:grid-cols-2">
+  <%# Both panes stretch to the bottom of the viewport regardless of row
+      count, so drops always have a large, easy-to-hit target area.
+      (100vh minus topbar + main padding + this page's own chrome) %>
+  <div class="grid gap-6 lg:grid-cols-2 lg:min-h-[calc(100vh-7.5rem)] items-stretch">
     <%# --- LEFT: backlog --- %>
-    <section class="min-w-0">
+    <section class="flex min-w-0 flex-col">
       <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.backlog_title') %></h2>
-      <%= turbo_frame_tag 'planning_backlog' do %>
+      <%= turbo_frame_tag 'planning_backlog', class: 'flex flex-1 flex-col' do %>
         <%= render 'team_sprints/planning_backlog',
               tickets: @backlog_tickets, filter_options: @filter_options,
               sprints: @sprints, team_path: team_path, can_move: @can_move %>
@@ -18,7 +21,7 @@
     </section>
 
     <%# --- RIGHT: sprints --- %>
-    <section class="min-w-0">
+    <section class="flex min-w-0 flex-col">
       <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
       <%# One sprint at a time: the selector (with an in-panel search) plus a
           status dropdown share a single row, mirroring the backlog pane.
@@ -78,12 +81,14 @@
         </div>
 
       <% if @sprints.any? %>
-        <% @sprints.each do |sprint| %>
-          <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
-                can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
-        <% end %>
+        <div class="flex flex-1 flex-col">
+          <% @sprints.each do |sprint| %>
+            <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
+                  can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
+          <% end %>
+        </div>
       <% else %>
-        <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
+        <div class="flex flex-1 flex-col justify-center overflow-hidden rounded-lg border border-gray-200 bg-white">
           <%= render 'shared/empty_state', icon_asset: 'icons/sprint-agile.svg',
                 title: t('sprints.planning.no_sprints'),
                 description: t('sprints.planning.no_sprints_hint') %>

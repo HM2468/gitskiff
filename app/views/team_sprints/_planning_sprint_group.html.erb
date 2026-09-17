@@ -2,7 +2,7 @@
     Locals: sprint, team_path, can_move %>
 <% tickets = sprint.tickets.reject(&:deleted_at) %>
 <% collapsed_limit = 15 %>
-<div class="overflow-hidden rounded-lg border <%= sprint.active? ? 'border-blue-200' : 'border-gray-200' %> bg-white <%= 'hidden' if local_assigns[:hidden] %>"
+<div class="flex flex-1 flex-col overflow-hidden rounded-lg border <%= sprint.active? ? 'border-blue-200' : 'border-gray-200' %> bg-white <%= 'hidden' if local_assigns[:hidden] %>"
      data-sprint-planning-target="sprintGroup" data-sprint-id="<%= sprint.id %>">
   <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
     <%= link_to sprint.title, team_sprint_path(team_path, sprint),
@@ -18,7 +18,7 @@
   <%# All rows must be direct children of the sortable container — nesting
       them (e.g. inside <details>) breaks sortablejs drop positioning. Rows
       beyond the limit start hidden and are revealed by the expand button. %>
-  <div class="divide-y divide-gray-100 min-h-14"
+  <div class="flex-1 divide-y divide-gray-100"
        data-controller="planning-collapse"
        data-sprint-planning-target="sprintList" data-sprint-id="<%= sprint.id %>">
     <% tickets.each_with_index do |ticket, index| %>
