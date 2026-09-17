@@ -22,7 +22,7 @@
     <%= remix_icon(is_folder ? :kb_folder : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
   </span>
   <span class="kb-node-name min-w-0 flex-1 truncate"><%= entry.name %></span>
-  <% if can_write %>
+  <% if can_write && is_folder %>
     <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
               title="<%= t('knowledge_base.tree.add_child') %>"

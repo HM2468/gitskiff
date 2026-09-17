@@ -319,7 +319,15 @@ Rules:
 - Filter/search inputs **inside** dropdown panels (`.dropdown-filter`, user-select panel search) are not inline controls — leave their own sizing alone.
 - To retune heights app-wide, change the three variables — nothing else.
 
-### 9. Pagination — shared constants and helpers only, never ad-hoc
+### 9. No native browser dialogs — always use in-page `<dialog>` partials
+
+Never use `window.prompt()`, `window.alert()`, or `window.confirm()` in JS. They render unstyled browser chrome (shows "site says…"), can't be styled or i18n-formatted, and break the confirm-dialog conventions in §6. Instead:
+
+- **Confirmations**: `shared/second_confirm` partial or `turbo_confirm` (see §6); for JS-driven dynamic content, render a `<dialog>` partial with a message target the controller fills in.
+- **Text input / forms**: render a `<dialog>` partial (modal pattern: `data-controller="modal"` + `dialog#showModal()`, or controller-managed targets) with `.form-input` fields.
+- Dialog markup convention: `rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `tags/_new_tag_modal.html.erb`, `team_knowledge_bases/_create_dialog.html.erb`).
+
+### 10. Pagination — shared constants and helpers only, never ad-hoc
 
 Never define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`) or hand-roll `params[:page].presence || 1` / hardcoded `.per(20)`. Use the two existing layers:
 

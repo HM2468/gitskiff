@@ -125,8 +125,6 @@ module UiIconsHelper
     kb_attachment:    'ri-attachment-2',
     kb_all:           'ri-book-shelf-line',
     kb_draft:         'ri-draft-line',
-    panel_collapse:   'ri-contract-left-line',
-    panel_expand:     'ri-expand-right-line',
     time_line:        'ri-time-line'
   }.freeze
 

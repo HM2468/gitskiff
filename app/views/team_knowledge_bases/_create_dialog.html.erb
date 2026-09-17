@@ -1,0 +1,45 @@
+<%# Name-input dialog for creating a doc/folder in the KB tree. Opened and
+    submitted by kb_tree_controller (kind/parent context set at open time). %>
+<dialog data-kb-tree-target="createDialog"
+        data-action="click->kb-tree#dialogBackdropClose"
+        class="mx-auto mt-32 mb-auto w-full max-w-sm overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
+  <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-5 py-3.5">
+    <h2 class="text-base font-semibold text-gray-900" data-kb-tree-target="createDialogTitle"></h2>
+    <button type="button" class="text-gray-400 transition-colors hover:text-gray-600" data-action="kb-tree#closeCreateDialog">
+      <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
+    </button>
+  </div>
+  <div class="rounded-b-xl bg-white px-5 py-4">
+    <input type="text"
+           class="form-input w-full"
+           autocomplete="off"
+           data-kb-tree-target="createDialogInput"
+           data-action="keydown.enter->kb-tree#submitCreateDialog keydown.esc->kb-tree#closeCreateDialog">
+    <div class="mt-4 flex items-center justify-end gap-2">
+      <button type="button" class="btn btn-secondary btn-sm" data-action="kb-tree#closeCreateDialog">
+        <%= t('shared.cancel') %>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" data-action="kb-tree#submitCreateDialog">
+        <%= t('common.confirm') %>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<%# Delete confirmation dialog (message filled in by kb_tree_controller). %>
+<dialog data-kb-tree-target="confirmDialog"
+        data-action="click->kb-tree#dialogBackdropClose"
+        class="m-auto w-full max-w-sm rounded-2xl border border-gray-200 p-0 text-left shadow-xl backdrop:bg-black/40">
+  <div class="px-6 pt-6 pb-2">
+    <h3 class="mb-3 text-base font-semibold text-gray-900"><%= t('common.delete') %></h3>
+    <p class="text-sm text-gray-700" data-kb-tree-target="confirmDialogMessage"></p>
+  </div>
+  <div class="flex justify-end gap-3 px-6 py-4">
+    <button type="button" class="btn btn-secondary btn-sm" data-action="kb-tree#closeConfirmDialog">
+      <%= t('shared.cancel') %>
+    </button>
+    <button type="button" class="btn btn-danger btn-sm" data-action="kb-tree#submitConfirmDialog">
+      <%= t('common.delete') %>
+    </button>
+  </div>
+</dialog>

@@ -15,6 +15,7 @@
       data-kb-i18n-delete-confirm="<%= t('knowledge_base.tree.delete_confirm', name: '%{name}') %>"
       data-kb-i18n-empty-folder="<%= t('knowledge_base.tree.empty_folder') %>"
       data-kb-i18n-no-results="<%= t('knowledge_base.tree.no_results') %>">
+  <%= render 'team_knowledge_bases/create_dialog' %>
   <% if @kb_empty && @sub == 'all' %>
     <%# Whole KB empty: tree + content panes collapse into one big empty state. %>
     <div class="flex flex-1 flex-col justify-center">
@@ -43,11 +44,12 @@
 
     <%# Collapsed-state expander strip %>
     <button type="button"
-            class="hidden w-6 flex-shrink-0 cursor-pointer items-center justify-center border-r border-gray-200 bg-white text-gray-400 hover:bg-gray-50 hover:text-gray-600"
-            title="<%= t('knowledge_base.tree.expand') %>"
+            class="tooltip-wrap hidden w-6 flex-shrink-0 cursor-pointer items-center justify-center border-r border-gray-200 bg-white text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+            aria-label="<%= t('knowledge_base.tree.expand') %>"
             data-kb-tree-target="expandStrip"
             data-action="kb-tree#togglePane">
-      <%= remix_icon(:panel_expand) %>
+      <%= remix_icon(:sidebar_unfold) %>
+      <span class="tooltip-tip tooltip-tip--side"><%= t('knowledge_base.tree.expand') %></span>
     </button>
 
     <%# --- Pane 4: content --- %>

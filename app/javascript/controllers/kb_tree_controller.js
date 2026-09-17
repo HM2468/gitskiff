@@ -5,7 +5,9 @@ import { showFlash } from "flash"
 // toggleFolder pattern), node hover actions (+ / …), title search, pane
 // collapse, and doc opening into the kb_content turbo frame.
 export default class extends Controller {
-  static targets = ["treePane", "expandStrip", "tree", "searchInput", "searchResults", "node"]
+  static targets = ["treePane", "expandStrip", "tree", "searchInput", "searchResults", "node",
+                    "createDialog", "createDialogTitle", "createDialogInput",
+                    "confirmDialog", "confirmDialogMessage"]
   static values  = { baseUrl: String }
 
   connect() {
@@ -131,7 +133,8 @@ export default class extends Controller {
       ? '<i class="ri-arrow-right-s-line text-base transition-transform"></i>' : ""
     const iconClass = isFolder ? "ri-folder-3-line" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
     const iconColor = isFolder ? "text-amber-500" : "text-gray-400"
-    const actions = entry.can_write ? `
+    // Hover actions are folder-only; docs are managed from the content pane.
+    const actions = (entry.can_write && isFolder) ? `
       <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openActionMenu"><i class="ri-more-2-fill"></i></button>
@@ -207,14 +210,29 @@ export default class extends Controller {
     this._promptAndCreate(kind, node.dataset.entryId, node)
   }
 
-  async _promptAndCreate(kind, parentId, parentNode) {
-    const name = window.prompt(this._t(kind === "folder" ? "new_folder_prompt" : "new_doc_prompt"))
-    if (!name || !name.trim()) return
+  _promptAndCreate(kind, parentId, parentNode) {
+    this._pendingCreate = { kind, parentId, parentNode }
+    this.createDialogTitleTarget.textContent = this._t(kind === "folder" ? "new_folder" : "new_doc")
+    this.createDialogInputTarget.placeholder = this._t(kind === "folder" ? "new_folder_prompt" : "new_doc_prompt")
+    this.createDialogInputTarget.value = ""
+    this.createDialogTarget.showModal()
+    this.createDialogInputTarget.focus()
+  }
+
+  closeCreateDialog() {
+    this.createDialogTarget.close()
+  }
+
+  async submitCreateDialog() {
+    const { kind, parentId, parentNode } = this._pendingCreate || {}
+    const name = this.createDialogInputTarget.value.trim()
+    if (!kind || !name) return
 
     const path = kind === "folder" ? "folders" : "spaces"
-    const data = await this._post(`${this.baseUrlValue}/${path}`, { name: name.trim(), parent_id: parentId }, "POST")
+    const data = await this._post(`${this.baseUrlValue}/${path}`, { name, parent_id: parentId }, "POST")
     if (!data) return
 
+    this.closeCreateDialog()
     showFlash("notice", data.message)
     if (parentNode) {
       // Ensure the parent is expanded, then refresh its children.
@@ -225,6 +243,10 @@ export default class extends Controller {
     } else {
       window.location.reload()
     }
+  }
+
+  dialogBackdropClose(event) {
+    if (event.target instanceof HTMLDialogElement) event.target.close()
   }
 
   _startRename(node) {
@@ -264,8 +286,30 @@ export default class extends Controller {
     window.location.reload()
   }
 
-  async _destroy(node) {
-    if (!window.confirm(this._t("delete_confirm").replace("%{name}", node.dataset.entryName))) return
+  _destroy(node) {
+    this._pendingDestroy = node
+    const message = document.createElement("span")
+    // Bold-italic object per the app's confirm-dialog convention.
+    const parts = this._t("delete_confirm").split("%{name}")
+    message.append(parts[0] ?? "")
+    const em = document.createElement("em")
+    const strong = document.createElement("strong")
+    strong.textContent = node.dataset.entryName
+    em.appendChild(strong)
+    message.appendChild(em)
+    message.append(parts[1] ?? "")
+    this.confirmDialogMessageTarget.replaceChildren(message)
+    this.confirmDialogTarget.showModal()
+  }
+
+  closeConfirmDialog() {
+    this.confirmDialogTarget.close()
+  }
+
+  async submitConfirmDialog() {
+    const node = this._pendingDestroy
+    this.closeConfirmDialog()
+    if (!node) return
 
     const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}`, {}, "DELETE")
     if (!data) return
