@@ -118,7 +118,16 @@ module UiIconsHelper
     recycle_bin:      'ri-delete-bin-6-line',
     sprint_start:     'ri-play-circle-line',
     sprint_complete:  'ri-flag-line',
-    sprint_planning:  'ri-drag-drop-line'
+    sprint_planning:  'ri-drag-drop-line',
+    kb_folder:        'ri-folder-3-line',
+    kb_folder_open:   'ri-folder-open-line',
+    kb_doc:           'ri-file-text-line',
+    kb_attachment:    'ri-attachment-2',
+    kb_all:           'ri-book-shelf-line',
+    kb_draft:         'ri-draft-line',
+    panel_collapse:   'ri-contract-left-line',
+    panel_expand:     'ri-expand-right-line',
+    time_line:        'ri-time-line'
   }.freeze
 
   SVG_ICONS = {

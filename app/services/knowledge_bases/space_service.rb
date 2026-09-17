@@ -10,7 +10,7 @@ module KnowledgeBases
       doc = params[:doc]
       return error 'Parameter error, please refresh the page and try again' if doc.blank?
 
-      unless can?(current_user, :global_create_doc, @team)
+      unless can?(current_user, :global_create_wiki, @team)
         directory_id = doc[:directory_id].to_i
         unless directory_id.zero?
           parent_entry = @team.wiki_entries.find_by(id: directory_id)
@@ -49,7 +49,7 @@ module KnowledgeBases
     end
 
     def delete_space(wiki_space)
-      unless wiki_space.wiki_entry&.can_write?(current_user) || can?(current_user, :global_destroy_doc, @team)
+      unless wiki_space.wiki_entry&.can_write?(current_user) || can?(current_user, :global_destroy_wiki, @team)
         raise ValidationError, 'You do not have permission to delete this document'
       end
 

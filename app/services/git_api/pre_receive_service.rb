@@ -65,16 +65,21 @@ module GitApi
     end
 
     def query_quota
-      return {} unless subject.is_a?(Repo)
-      quota_level = subject.namespace.try(:level) || 1
+      # A team-KB wiki space is not a Repo itself; quota comes from its
+      # underlying KnowledgeBase repo. Without this the hook receives a zero
+      # file limit and rejects every wiki commit.
+      quota_subject = subject.is_a?(WikiSpace) ? subject.repo : subject
+      return {} unless quota_subject.is_a?(Repo)
+
+      quota_level = quota_subject.namespace.try(:level) || 1
       {
-        repo_limitsize: subject.space_quota,
-        rlimit: subject.space_quota,
-        file_limitsize: subject.single_file_limit,
-        flimit: subject.single_file_limit,
-        isent: subject.team_scoped?,
+        repo_limitsize: quota_subject.space_quota,
+        rlimit: quota_subject.space_quota,
+        file_limitsize: quota_subject.single_file_limit,
+        flimit: quota_subject.single_file_limit,
+        isent: quota_subject.team_scoped?,
         level: quota_level,
-        uflimit: fetch_max_file_size(subject)
+        uflimit: fetch_max_file_size(quota_subject)
       }
     end
 

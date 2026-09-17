@@ -1,0 +1,44 @@
+<%# Flat entry list for recently_updated / my_docs / recycle_bin subs.
+    Locals: entries, sub, team_path, draft_entry_ids %>
+<div class="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-700">
+  <%= t("teams.mid_bar.knowledge_base.#{sub}") %>
+</div>
+<div class="flex-1 overflow-y-auto py-1">
+  <% if entries.any? %>
+    <% entries.each do |entry| %>
+      <div class="group flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 <%= 'cursor-pointer' if entry.entry_type == 'WikiSpace' && sub != 'recycle_bin' %>"
+           <% if entry.entry_type == 'WikiSpace' && sub != 'recycle_bin' %>
+             data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
+             data-action="click->kb-tree#openDoc"
+           <% end %>>
+        <span class="flex-shrink-0 <%= entry.entry_type == 'Folder' ? 'text-amber-500' : 'text-gray-400' %>">
+          <%= remix_icon(entry.entry_type == 'Folder' ? :kb_folder : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate"><%= entry.name %></span>
+          <span class="block text-xs text-gray-400">
+            <%= sub == 'recycle_bin' ? l(entry.deleted_at, format: :short) : l(entry.updated_at, format: :short) %>
+          </span>
+        </span>
+        <% if draft_entry_ids.include?(entry.id) %>
+          <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+            <%= remix_icon(:kb_draft, extra_class: 'text-xs') %><%= t('knowledge_base.flat.draft') %>
+          </span>
+        <% end %>
+        <% if sub == 'recycle_bin' %>
+          <button type="button"
+                  class="btn-icon btn-icon-sm btn-icon-ghost hidden flex-shrink-0 group-hover:inline-flex"
+                  title="<%= t('knowledge_base.flat.restore') %>"
+                  data-action="kb-tree#restoreEntry"
+                  data-entry-id="<%= entry.id %>">
+            <%= remix_icon(:restore) %>
+          </button>
+        <% end %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= render 'shared/empty_state',
+          icon: (sub == 'recycle_bin' ? :recycle_bin : :kb_doc),
+          title: t("knowledge_base.flat.empty_#{sub}") %>
+  <% end %>
+</div>

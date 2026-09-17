@@ -31,11 +31,12 @@
 
   <% elsif active_scope == 'knowledge_base' %>
     <% items = [
-      { sub: 'all',              label: t('teams.mid_bar.knowledge_base.all'),              path: team_dashboard_knowledge_base_path(team_path, sub: 'all') },
-      { sub: 'recently_updated', label: t('teams.mid_bar.knowledge_base.recently_updated'), path: team_dashboard_knowledge_base_path(team_path, sub: 'recently_updated') },
-      { sub: 'my_drafts',        label: t('teams.mid_bar.knowledge_base.my_drafts'),        path: team_dashboard_knowledge_base_path(team_path, sub: 'my_drafts') },
+      { sub: 'all',              icon: :kb_all,      label: t('teams.mid_bar.knowledge_base.all'),              path: team_dashboard_knowledge_base_path(team_path) },
+      { sub: 'recently_updated', icon: :time_line,   label: t('teams.mid_bar.knowledge_base.recently_updated'), path: team_dashboard_knowledge_base_path(team_path, sub: 'recently_updated') },
+      { sub: 'my_docs',          icon: :kb_draft,    label: t('teams.mid_bar.knowledge_base.my_docs'),          path: team_dashboard_knowledge_base_path(team_path, sub: 'my_docs') },
+      { sub: 'recycle_bin',      icon: :recycle_bin, label: t('teams.mid_bar.knowledge_base.recycle_bin'),      path: team_dashboard_knowledge_base_path(team_path, sub: 'recycle_bin') },
     ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
+    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'all' %>
 
   <% elsif active_scope == 'sprints' %>
     <% items = [

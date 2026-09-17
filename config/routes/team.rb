@@ -19,6 +19,21 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   get    'tickets/:id',                to: 'team_tickets#show',                 as: :team_ticket_show, constraints: { id: /\d+/ }
   get    'tickets/:id/children',       to: 'team_tickets#children',             as: :team_ticket_children, constraints: { id: /\d+/ }
 
+  # Team knowledge base — /:team/kb/*
+  scope 'kb' do
+    get    'entries/:id/children', to: 'team_knowledge_bases#children',      as: :team_kb_entry_children, constraints: { id: /\d+/ }
+    post   'folders',              to: 'team_knowledge_bases#create_folder', as: :team_kb_folders
+    post   'spaces',               to: 'team_knowledge_bases#create_space',  as: :team_kb_spaces
+    patch  'entries/:id',          to: 'team_knowledge_bases#update_entry',  as: :team_kb_entry,          constraints: { id: /\d+/ }
+    patch  'entries/:id/move',     to: 'team_knowledge_bases#move_entry',    as: :move_team_kb_entry,     constraints: { id: /\d+/ }
+    put    'entries/:id/restore',  to: 'team_knowledge_bases#restore_entry', as: :restore_team_kb_entry,  constraints: { id: /\d+/ }
+    delete 'entries/:id',          to: 'team_knowledge_bases#destroy_entry', constraints: { id: /\d+/ }
+    get    'search',               to: 'team_knowledge_bases#search',        as: :team_kb_search
+    get    'docs/:id',             to: 'team_knowledge_bases#show_doc',      as: :team_kb_doc,            constraints: { id: /\d+/ }
+    get    'docs/:id/edit',        to: 'team_knowledge_bases#edit_doc',      as: :edit_team_kb_doc,       constraints: { id: /\d+/ }
+    put    'docs/:id',             to: 'team_knowledge_bases#update_doc',    constraints: { id: /\d+/ }
+  end
+
   # Team sprints
   get    'sprints/planning',     to: 'team_sprints#planning',     as: :team_sprints_planning
   patch  'sprints/move_tickets', to: 'team_sprints#move_tickets', as: :move_tickets_team_sprints

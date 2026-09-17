@@ -281,6 +281,52 @@ zh-CN:
       done: 已完成
       footer_text: 来自 %{site}
       todo: 待处理
+  knowledge_base:
+    content:
+      empty_doc: 这篇文档还是空的，点击编辑开始撰写。
+      last_updated: 最后更新于 %{time}
+      pick_a_doc: 选择一篇文档
+      pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。
+    editor:
+      draft_restored: 已恢复未保存的草稿，草稿将在 7 天后过期。
+      save_draft: 保存草稿
+    empty:
+      description: 创建第一篇文档或文件夹，开始搭建团队知识库。
+      title: 知识库还是空的
+    errors:
+      folder_not_empty: 文件夹不为空，请先移动或删除其中的内容。
+    flat:
+      draft: 草稿
+      empty_my_docs: 你还没有创建过文档。
+      empty_recently_updated: 最近没有更新的文档。
+      empty_recycle_bin: 回收站是空的。
+      restore: 恢复
+    messages:
+      deleted: 已移入回收站。
+      doc_created: 文档创建成功。
+      doc_saved: 文档已保存。
+      draft_saved: 草稿已保存，将保留 7 天。
+      folder_created: 文件夹创建成功。
+      moved: 已移动。
+      renamed: 已重命名。
+      restored: 已恢复。
+    tree:
+      add_child: 新建子节点
+      collapse: 收起面板
+      delete_confirm: 确认删除 %{name}？它将被移入回收站。
+      empty: 暂无文档。
+      empty_folder: 空文件夹
+      expand: 展开面板
+      more_actions: 更多操作
+      move_to_root: 移动到根目录
+      new: 新建
+      new_doc: 新建文档
+      new_doc_prompt: 文档名称
+      new_folder: 新建文件夹
+      new_folder_prompt: 文件夹名称
+      no_results: 没有匹配的文档。
+      rename: 重命名
+      search_placeholder: 搜索文档…
   layouts:
     header:
       create_menu:
@@ -1406,8 +1452,9 @@ zh-CN:
       knowledge_base:
         all: 全部文档
         desc: 集中沉淀团队文档、决策记录和协作规范。
-        my_drafts: 我的草稿
+        my_docs: 我的文档
         recently_updated: 最近更新
+        recycle_bin: 回收站
         title: Knowledge Base
       members:
         all: 全部成员

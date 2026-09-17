@@ -1,0 +1,33 @@
+<%# Content pane edit mode: markdown editor + save / draft actions.
+    Assigns: @entry, @content, @draft_restored %>
+<% team_path = @team.complete_path.presence || @team.path %>
+<%= turbo_frame_tag 'kb_content' do %>
+  <div class="mx-auto w-full max-w-4xl px-8 py-6"
+       data-controller="kb-doc-edit"
+       data-kb-doc-edit-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>"
+       data-kb-doc-edit-show-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>">
+    <div class="rounded-lg border border-gray-200 bg-white p-6">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h1 class="min-w-0 truncate text-xl font-semibold text-gray-900"><%= @entry.name %></h1>
+        <div class="flex flex-shrink-0 items-center gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="kb-doc-edit#saveDraft">
+            <%= t('knowledge_base.editor.save_draft') %>
+          </button>
+          <%= link_to t('common.cancel'), team_kb_doc_path(team_path, @entry.id), class: 'btn btn-secondary btn-sm' %>
+          <button type="button" class="btn btn-primary btn-sm" data-action="kb-doc-edit#save"
+                  data-kb-doc-edit-target="saveBtn">
+            <%= t('common.save') %>
+          </button>
+        </div>
+      </div>
+
+      <% if @draft_restored %>
+        <%= render 'shared/info_banner', message: t('knowledge_base.editor.draft_restored'), extra_class: 'mb-4' %>
+      <% end %>
+
+      <div data-kb-doc-edit-target="editor">
+        <%= render 'shared/markdown_editor', content: @content, input_name: 'content' %>
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -32,7 +32,7 @@ module KnowledgeBases
         when 'recycle'
           entries = @team.wiki_entries
           entries = entries.where(parent_id: params[:directory]) if params[:directory].present?
-          entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_doc, @team)
+          entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
           entries = entries.only_deleted
           entries = filter_by_recycle(entries) if params[:directory].to_i.zero?
         end
@@ -58,7 +58,7 @@ module KnowledgeBases
     def recycle_list
       entries = @team.wiki_entries.only_deleted.order(deleted_at: :desc)
       entries = entries.where(parent_id: params[:parent_id]) if params[:parent_id].present?
-      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_doc, @team)
+      entries = entries.where(creator_id: current_user.id) unless can?(current_user, :global_read_wiki, @team)
       entries = filter_by_recycle(entries) if params[:parent_id].to_i.zero?
       entries = filter_entry_type(entries)
       entries_sort_filter(entries)
@@ -100,6 +100,63 @@ module KnowledgeBases
     def delete_folder(wiki_entry)
       raise DocFileError, 'You do not have permission to delete this folder' unless can?(current_user, :destroy, wiki_entry)
       wiki_entry.destroy
+    end
+
+    def create_folder(name:, parent_id:)
+      parent_id = parent_id.to_i
+      ensure_write_on_parent!(parent_id)
+      raise DocFileError, 'Folder name cannot be blank' if name.blank?
+
+      if @team.wiki_entries.without_deleted
+              .where(name:, entry_type: 'Folder', parent_id:).exists?
+        raise DocFileError, 'A file with the same name already exists in this directory'
+      end
+
+      @team.wiki_entries.create!(
+        name:, entry_type: 'Folder', parent_id:,
+        creator_id: current_user.id, repo_id: @team.knowledge_base&.id.to_i
+      )
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      raise DocFileError, 'A file with the same name already exists in this directory'
+    end
+
+    def move_entry(wiki_entry, target_parent_id:)
+      target_parent_id = target_parent_id.to_i
+      raise DocFileError, 'You do not have permission to move this entry' unless can?(current_user, :destroy, wiki_entry)
+      return wiki_entry if wiki_entry.parent_id == target_parent_id
+
+      ensure_write_on_parent!(target_parent_id)
+      validate_move_target!(wiki_entry, target_parent_id)
+
+      if @team.wiki_entries.without_deleted
+              .where(name: wiki_entry.name, entry_type: wiki_entry.entry_type, parent_id: target_parent_id)
+              .where.not(id: wiki_entry.id).exists?
+        raise DocFileError, 'A file with the same name already exists in this directory'
+      end
+
+      wiki_entry.update!(parent_id: target_parent_id)
+      wiki_entry
+    end
+
+    def restore_entry(wiki_entry)
+      raise DocFileError, 'You do not have permission to restore this entry' unless can?(current_user, :destroy, wiki_entry)
+
+      # If the original parent is gone (or itself deleted), restore to root.
+      parent_alive = wiki_entry.parent_id.zero? ||
+                     @team.wiki_entries.without_deleted.exists?(id: wiki_entry.parent_id)
+      wiki_entry.update!(deleted_at: nil, parent_id: parent_alive ? wiki_entry.parent_id : 0)
+      wiki_entry
+    end
+
+    def search(query)
+      query = query.to_s.strip
+      return WikiEntry.none if query.blank?
+
+      escaped = ActiveRecord::Base.sanitize_sql_like(query)
+      entries = TeamPolicy::Scope.new(current_user, @team).resolve_wiki_entries
+      entries.without_deleted
+             .where('wiki_entries.name ILIKE ?', "%#{escaped}%")
+             .order(:name).limit(50)
     end
 
     def breadcrumb_data(parent_id)
@@ -148,6 +205,33 @@ module KnowledgeBases
     end
 
     private
+
+    def ensure_write_on_parent!(parent_id)
+      if parent_id.zero?
+        unless can?(current_user, :global_create_wiki, @team)
+          raise DocFileError, 'You do not have permission to write to the document'
+        end
+        return
+      end
+
+      parent = @team.wiki_entries.without_deleted.folders.find_by(id: parent_id)
+      raise DocFileError, 'Target folder not found' if parent.blank?
+      unless parent.can_write?(current_user)
+        raise DocFileError, 'You do not have permission to write to the document'
+      end
+    end
+
+    # A node must never be moved into itself or any of its descendants.
+    def validate_move_target!(wiki_entry, target_parent_id)
+      raise DocFileError, 'Cannot move an entry into itself' if wiki_entry.id == target_parent_id
+
+      cursor = target_parent_id
+      until cursor.zero?
+        raise DocFileError, 'Cannot move an entry into its own subtree' if cursor == wiki_entry.id
+
+        cursor = @team.wiki_entries.where(id: cursor).pick(:parent_id).to_i
+      end
+    end
 
     def update_attach_file(wiki_entry)
       attach_file   = wiki_entry.target

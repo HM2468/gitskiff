@@ -1,0 +1,38 @@
+<%# Tree pane header + root-level nodes. Deeper levels are lazy-loaded as
+    JSON and inserted by kb_tree_controller. Locals: entries, team_path, can_write %>
+<div class="flex items-center gap-1.5 border-b border-gray-100 px-3 py-2.5">
+  <% if can_write %>
+    <%= render 'team_knowledge_bases/new_menu', team_path: team_path, parent_id: 0, variant: :secondary %>
+  <% end %>
+  <button type="button"
+          class="btn-icon btn-icon-sm btn-icon-ghost ml-auto"
+          title="<%= t('knowledge_base.tree.collapse') %>"
+          data-action="kb-tree#togglePane">
+    <%= remix_icon(:panel_collapse) %>
+  </button>
+</div>
+
+<div class="border-b border-gray-100 px-3 py-2">
+  <div class="relative">
+    <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400') %>
+    <input type="search"
+           class="form-input form-input-sm form-input-borderless w-full pl-8"
+           placeholder="<%= t('knowledge_base.tree.search_placeholder') %>"
+           data-kb-tree-target="searchInput"
+           data-action="input->kb-tree#search">
+  </div>
+</div>
+
+<%# Search results replace the tree while a query is active. %>
+<div class="hidden flex-1 overflow-y-auto py-1" data-kb-tree-target="searchResults"></div>
+
+<div class="flex-1 overflow-y-auto py-1" data-kb-tree-target="tree">
+  <% parent_ids = @team.wiki_entries.without_deleted.where(parent_id: entries.map(&:id)).distinct.pluck(:parent_id).to_set %>
+  <% entries.each do |entry| %>
+    <%= render 'team_knowledge_bases/tree_node', entry: entry, depth: 0, team_path: team_path,
+          has_children: parent_ids.include?(entry.id) %>
+  <% end %>
+  <% if entries.none? %>
+    <p class="px-4 py-6 text-center text-xs text-gray-400"><%= t('knowledge_base.tree.empty') %></p>
+  <% end %>
+</div>

@@ -7,8 +7,171 @@ class TeamKnowledgeBasesController < ApplicationController
 
   before_action { @sidebar_tab = 'knowledge_base' }
 
+  SUB_SCOPES = %w[all recently_updated my_docs recycle_bin].freeze
+
   def index
-    @sub = params[:sub].presence || 'all'
-    @knowledge_base_repo = @team.knowledge_base
+    @sub = SUB_SCOPES.include?(params[:sub].to_s) ? params[:sub].to_s : 'all'
+    @can_write = can?(current_user, :global_create_wiki, @team)
+
+    case @sub
+    when 'all'
+      @root_entries = entry_service(parent_id: 0).level
+    when 'recently_updated'
+      @flat_entries = entry_service.recent_space_list.limit(PAGE_SIZE_XL)
+    when 'my_docs'
+      @flat_entries = entry_service(scope: 'create_by_me').get_entries.limit(PAGE_SIZE_XL)
+      @draft_entry_ids = doc_service.draft_entry_ids
+    when 'recycle_bin'
+      @flat_entries = entry_service.recycle_list.limit(PAGE_SIZE_XL)
+    end
+
+    @kb_empty = @team.wiki_entries.without_deleted.none?
+    @open_doc = find_readable_entry(params[:doc]) if params[:doc].present?
+  end
+
+  # GET /:team/kb/entries/:id/children — lazy-loads one tree level as JSON.
+  def children
+    entries = entry_service(parent_id: params[:id]).level
+    render json: entries.map { |entry| entry_json(entry) }
+  end
+
+  def create_folder
+    entry = entry_service.create_folder(name: params[:name], parent_id: params[:parent_id])
+    render json: { message: t('knowledge_base.messages.folder_created'), entry: entry_json(entry) }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  def create_space
+    result = KnowledgeBases::SpaceService.new(@team, current_user,
+                                              doc: { name: params[:name], directory_id: params[:parent_id].to_i }).create_space
+    if result[:code] == 200
+      # create_wiki_entry! runs after the has_one was first read (cached nil).
+      entry = result[:data].reload.wiki_entry
+      render json: { message: t('knowledge_base.messages.doc_created'), entry: entry_json(entry) }
+    else
+      render json: { error: result[:msg] }, status: 422
+    end
+  end
+
+  def update_entry
+    entry = find_writable_entry!
+    entry = entry_service(name: params[:name]).update_entry(entry)
+    render json: { message: t('knowledge_base.messages.renamed'), entry: entry_json(entry) }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  def move_entry
+    entry = find_writable_entry!
+    entry = entry_service.move_entry(entry, target_parent_id: params[:target_parent_id])
+    render json: { message: t('knowledge_base.messages.moved'), entry: entry_json(entry) }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  def destroy_entry
+    entry = find_writable_entry!
+    case entry.entry_type
+    when 'Folder'
+      # Folder children are re-parented visually next reload; keep it simple:
+      # folders can only be deleted when empty (Confluence-like guard).
+      if @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?
+        return render json: { error: t('knowledge_base.errors.folder_not_empty') }, status: 422
+      end
+      entry.move_to_recycle
+    when 'WikiSpace'
+      entry_service.delete_space_entry(entry)
+      entry.move_to_recycle
+    else
+      entry_service.delete_attach_file(entry)
+    end
+    render json: { message: t('knowledge_base.messages.deleted') }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  def restore_entry
+    entry = @team.wiki_entries.only_deleted.find(params[:id])
+    entry_service.restore_entry(entry)
+    render json: { message: t('knowledge_base.messages.restored') }
+  rescue KnowledgeBases::DocFileError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  def search
+    entries = entry_service.search(params[:q])
+    render json: entries.map { |entry| entry_json(entry) }
+  end
+
+  # GET /:team/kb/docs/:id — content pane (turbo frame)
+  def show_doc
+    entry = @team.wiki_entries.without_deleted.spaces.find(params[:id])
+    result = doc_service.show(entry)
+    @entry = result[:entry]
+    @rendered = result[:rendered]
+    @breadcrumbs = entry_service.breadcrumb_data(entry.parent_id)
+    @can_edit = entry.can_write?(current_user)
+    render partial: 'team_knowledge_bases/doc', layout: false
+  rescue KnowledgeBases::DocFileError
+    render_403
+  end
+
+  def edit_doc
+    entry = @team.wiki_entries.without_deleted.spaces.find(params[:id])
+    result = doc_service.edit(entry)
+    @entry = result[:entry]
+    @content = result[:content]
+    @draft_restored = result[:draft_restored]
+    render partial: 'team_knowledge_bases/doc_edit', layout: false
+  rescue KnowledgeBases::DocFileError
+    render_403
+  end
+
+  def update_doc
+    entry = @team.wiki_entries.without_deleted.spaces.find(params[:id])
+    if params[:draft].present?
+      doc_service.save_draft(entry, content: params[:content])
+      render json: { message: t('knowledge_base.messages.draft_saved') }
+    else
+      doc_service.update(entry, content: params[:content])
+      render json: { message: t('knowledge_base.messages.doc_saved') }
+    end
+  rescue KnowledgeBases::DocFileError, Repos::Wikis::ValidationError => e
+    render json: { error: e.message }, status: 422
+  end
+
+  private
+
+  def entry_service(extra = {})
+    KnowledgeBases::EntryService.new(@team, current_user, params.to_unsafe_h.merge(extra))
+  end
+
+  def doc_service
+    KnowledgeBases::DocService.new(@team, current_user)
+  end
+
+  def find_writable_entry!
+    entry = @team.wiki_entries.without_deleted.find(params[:id])
+    unless entry.can_write?(current_user)
+      raise KnowledgeBases::DocFileError, 'You do not have permission to write to the document'
+    end
+    entry
+  end
+
+  def find_readable_entry(id)
+    entry = @team.wiki_entries.without_deleted.spaces.find_by(id:)
+    entry if entry&.can_read?(current_user)
+  end
+
+  def entry_json(entry)
+    {
+      id: entry.id,
+      name: entry.name,
+      entry_type: entry.entry_type,
+      parent_id: entry.parent_id,
+      has_children: @team.wiki_entries.without_deleted.where(parent_id: entry.id).exists?,
+      can_write: entry.can_write?(current_user)
+    }
   end
 end

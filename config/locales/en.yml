@@ -283,6 +283,53 @@ en:
       done: Done
       footer_text: Sent by %{site}
       todo: Todo
+  knowledge_base:
+    content:
+      empty_doc: This document is empty. Click Edit to add content.
+      last_updated: Last updated %{time}
+      pick_a_doc: Select a document
+      pick_a_doc_hint: Pick a document from the tree on the left to read it here.
+    editor:
+      draft_restored: An unsaved draft has been restored. It will expire after 7 days.
+      save_draft: Save draft
+    empty:
+      description: Create your first document or folder to start building the team
+        knowledge base.
+      title: The knowledge base is empty
+    errors:
+      folder_not_empty: The folder is not empty. Move or delete its contents first.
+    flat:
+      draft: Draft
+      empty_my_docs: You have not created any documents yet.
+      empty_recently_updated: No documents updated recently.
+      empty_recycle_bin: The recycle bin is empty.
+      restore: Restore
+    messages:
+      deleted: Moved to recycle bin.
+      doc_created: Document created.
+      doc_saved: Document saved.
+      draft_saved: Draft saved. It will be kept for 7 days.
+      folder_created: Folder created.
+      moved: Entry moved.
+      renamed: Renamed.
+      restored: Restored.
+    tree:
+      add_child: Add child
+      collapse: Collapse panel
+      delete_confirm: Delete %{name}? It will be moved to the recycle bin.
+      empty: No documents yet.
+      empty_folder: Empty folder
+      expand: Expand panel
+      more_actions: More actions
+      move_to_root: Move to root
+      new: New
+      new_doc: New document
+      new_doc_prompt: Document name
+      new_folder: New folder
+      new_folder_prompt: Folder name
+      no_results: No matching documents.
+      rename: Rename
+      search_placeholder: Search documents…
   layouts:
     header:
       create_menu:
@@ -1502,8 +1549,9 @@ en:
       knowledge_base:
         all: All Documents
         desc: Keep team documents, decisions, and operating notes in one shared space.
-        my_drafts: My Drafts
+        my_docs: My Docs
         recently_updated: Recently Updated
+        recycle_bin: Recycle Bin
         title: Knowledge Base
       members:
         all: All Members

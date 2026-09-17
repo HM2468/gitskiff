@@ -1,13 +1,66 @@
 <% content_for :title, "#{@team.name} · #{t('shared.namespace_sidebar.team.knowledge_base')}" %>
 <% content_for :sidebar_tab, 'knowledge_base' %>
-
 <% team_path = @team.complete_path.presence || @team.path %>
 
-<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
-  <%= render 'teams/empty_module',
-        icon: :wiki,
-        title: t('teams.dashboard.knowledge_base.title'),
-        description: t('teams.dashboard.knowledge_base.desc'),
-        action_label: (@knowledge_base_repo ? t('teams.dashboard.open_kb') : nil),
-        action_href:  (@knowledge_base_repo ? repo_path(team_path, @knowledge_base_repo.path) : nil) %>
+<main class="flex h-[calc(100vh-56px)] w-full overflow-hidden"
+      data-controller="kb-tree"
+      data-kb-tree-base-url-value="<%= team_kb_search_path(team_path).sub(%r{/search\z}, '') %>"
+      data-kb-i18n-new-doc="<%= t('knowledge_base.tree.new_doc') %>"
+      data-kb-i18n-new-folder="<%= t('knowledge_base.tree.new_folder') %>"
+      data-kb-i18n-new-doc-prompt="<%= t('knowledge_base.tree.new_doc_prompt') %>"
+      data-kb-i18n-new-folder-prompt="<%= t('knowledge_base.tree.new_folder_prompt') %>"
+      data-kb-i18n-rename="<%= t('knowledge_base.tree.rename') %>"
+      data-kb-i18n-move-to-root="<%= t('knowledge_base.tree.move_to_root') %>"
+      data-kb-i18n-delete="<%= t('common.delete') %>"
+      data-kb-i18n-delete-confirm="<%= t('knowledge_base.tree.delete_confirm', name: '%{name}') %>"
+      data-kb-i18n-empty-folder="<%= t('knowledge_base.tree.empty_folder') %>"
+      data-kb-i18n-no-results="<%= t('knowledge_base.tree.no_results') %>">
+  <% if @kb_empty && @sub == 'all' %>
+    <%# Whole KB empty: tree + content panes collapse into one big empty state. %>
+    <div class="flex flex-1 flex-col justify-center">
+      <% if @can_write %>
+        <%= render 'shared/empty_state', icon: :wiki_fill,
+              title: t('knowledge_base.empty.title'),
+              description: t('knowledge_base.empty.description'),
+              button: capture { render('team_knowledge_bases/new_menu', team_path: team_path, parent_id: 0, variant: :primary) } %>
+      <% else %>
+        <%= render 'shared/empty_state', icon: :wiki_fill,
+              title: t('knowledge_base.empty.title'),
+              description: t('knowledge_base.empty.description') %>
+      <% end %>
+    </div>
+  <% else %>
+    <%# --- Pane 3: tree (sub=all) or flat list (other subs), collapsible --- %>
+    <aside class="flex w-72 flex-shrink-0 flex-col border-r border-gray-200 bg-white"
+           data-kb-tree-target="treePane">
+      <% if @sub == 'all' %>
+        <%= render 'team_knowledge_bases/tree', entries: @root_entries, team_path: team_path, can_write: @can_write %>
+      <% else %>
+        <%= render 'team_knowledge_bases/flat_list', entries: @flat_entries, sub: @sub,
+              team_path: team_path, draft_entry_ids: @draft_entry_ids || [] %>
+      <% end %>
+    </aside>
+
+    <%# Collapsed-state expander strip %>
+    <button type="button"
+            class="hidden w-6 flex-shrink-0 cursor-pointer items-center justify-center border-r border-gray-200 bg-white text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+            title="<%= t('knowledge_base.tree.expand') %>"
+            data-kb-tree-target="expandStrip"
+            data-action="kb-tree#togglePane">
+      <%= remix_icon(:panel_expand) %>
+    </button>
+
+    <%# --- Pane 4: content --- %>
+    <section class="min-w-0 flex-1 overflow-y-auto bg-gray-50">
+      <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil) do %>
+        <% unless @open_doc %>
+          <div class="flex h-full min-h-96 flex-col justify-center">
+            <%= render 'shared/empty_state', icon: :kb_doc,
+                  title: t('knowledge_base.content.pick_a_doc'),
+                  description: t('knowledge_base.content.pick_a_doc_hint') %>
+          </div>
+        <% end %>
+      <% end %>
+    </section>
+  <% end %>
 </main>

@@ -1,0 +1,350 @@
+import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
+
+// Knowledge base pane: lazy-loading entry tree (mirrors the repo sidebar's
+// toggleFolder pattern), node hover actions (+ / …), title search, pane
+// collapse, and doc opening into the kb_content turbo frame.
+export default class extends Controller {
+  static targets = ["treePane", "expandStrip", "tree", "searchInput", "searchResults", "node"]
+  static values  = { baseUrl: String }
+
+  connect() {
+    this._searchTimer = null
+    if (localStorage.getItem("kb-tree-collapsed") === "1") this._setCollapsed(true)
+  }
+
+  // -- pane collapse ----------------------------------------------------------
+
+  togglePane() {
+    const collapsed = !this.treePaneTarget.classList.contains("hidden")
+    this._setCollapsed(collapsed)
+    localStorage.setItem("kb-tree-collapsed", collapsed ? "1" : "0")
+  }
+
+  _setCollapsed(collapsed) {
+    if (!this.hasTreePaneTarget) return
+    this.treePaneTarget.classList.toggle("hidden", collapsed)
+    this.expandStripTarget.classList.toggle("hidden", !collapsed)
+    this.expandStripTarget.classList.toggle("flex", collapsed)
+  }
+
+  // -- tree: expand / collapse / open -----------------------------------------
+
+  async nodeClick(event) {
+    if (event.target.closest("button")) return
+
+    const node = event.currentTarget
+    if (node.dataset.entryType === "WikiSpace") {
+      this._openDocById(node.dataset.entryId)
+      this._highlight(node)
+    }
+    if (node.dataset.hasChildren === "true" || node.dataset.entryType === "Folder") {
+      await this._toggleChildren(node)
+    }
+  }
+
+  openDoc(event) {
+    if (event.target.closest("button")) return
+    this._openDocById(event.currentTarget.dataset.entryId)
+  }
+
+  _openDocById(entryId) {
+    const frame = document.getElementById("kb_content")
+    if (frame) frame.src = `${this.baseUrlValue}/docs/${entryId}`
+    const url = new URL(window.location.href)
+    url.searchParams.set("doc", entryId)
+    history.replaceState({}, "", url)
+  }
+
+  async _toggleChildren(node) {
+    if (node.dataset.open === "true") {
+      this._removeChildren(node)
+      this._setOpen(node, false)
+      return
+    }
+
+    const resp = await fetch(`${this.baseUrlValue}/entries/${node.dataset.entryId}/children`,
+                             { headers: { "Accept": "application/json" } })
+    if (!resp.ok) return
+
+    const children = await resp.json()
+    const depth = parseInt(node.dataset.depth, 10) + 1
+    let anchor = node
+    children.forEach((child) => {
+      const el = this._buildNode(child, depth)
+      anchor.after(el)
+      anchor = el
+    })
+    if (children.length === 0) {
+      const hint = document.createElement("div")
+      hint.className = "kb-node-empty-hint px-2 py-1 text-xs text-gray-400"
+      hint.style.paddingLeft = `${depth * 14 + 28}px`
+      hint.dataset.childOf = node.dataset.entryId
+      hint.textContent = this._t("empty_folder")
+      node.after(hint)
+    }
+    this._setOpen(node, true)
+  }
+
+  // Removes all descendant rows (any row with greater depth until a row of
+  // equal/lower depth appears) — same walk as the repo sidebar.
+  _removeChildren(node) {
+    const depth = parseInt(node.dataset.depth, 10)
+    let next = node.nextElementSibling
+    while (next) {
+      const isHint = next.classList.contains("kb-node-empty-hint")
+      const nextDepth = isHint ? depth + 1 : parseInt(next.dataset.depth || "-1", 10)
+      if (!isHint && (isNaN(nextDepth) || nextDepth <= depth)) break
+      const toRemove = next
+      next = next.nextElementSibling
+      toRemove.remove()
+    }
+  }
+
+  _setOpen(node, open) {
+    node.dataset.open = open
+    node.querySelector(".kb-node-toggle i")?.classList.toggle("rotate-90", open)
+  }
+
+  _highlight(node) {
+    this.element.querySelectorAll(".kb-node.kb-selected").forEach((el) =>
+      el.classList.remove("kb-selected", "bg-sky-100", "text-blue-600", "font-medium"))
+    node.classList.add("kb-selected", "bg-sky-100", "text-blue-600", "font-medium")
+  }
+
+  // Client-side node markup — must stay in sync with _tree_node.html.erb.
+  _buildNode(entry, depth) {
+    const el = document.createElement("div")
+    el.className = "kb-node group flex cursor-pointer select-none items-center gap-1 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-100"
+    el.style.paddingLeft = `${depth * 14 + 8}px`
+    el.dataset.kbTreeTarget = "node"
+    el.dataset.entryId = entry.id
+    el.dataset.entryType = entry.entry_type
+    el.dataset.entryName = entry.name
+    el.dataset.depth = depth
+    el.dataset.hasChildren = entry.has_children
+    el.dataset.canWrite = entry.can_write
+    el.dataset.action = "click->kb-tree#nodeClick"
+
+    const isFolder = entry.entry_type === "Folder"
+    const toggle = (entry.has_children || isFolder)
+      ? '<i class="ri-arrow-right-s-line text-base transition-transform"></i>' : ""
+    const iconClass = isFolder ? "ri-folder-3-line" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
+    const iconColor = isFolder ? "text-amber-500" : "text-gray-400"
+    const actions = entry.can_write ? `
+      <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openActionMenu"><i class="ri-more-2-fill"></i></button>
+      </span>` : ""
+
+    el.innerHTML = `
+      <span class="flex w-4 flex-shrink-0 items-center justify-center text-gray-400 kb-node-toggle">${toggle}</span>
+      <span class="flex-shrink-0 ${iconColor}"><i class="${iconClass}"></i></span>
+      <span class="kb-node-name min-w-0 flex-1 truncate"></span>
+      ${actions}`
+    el.querySelector(".kb-node-name").textContent = entry.name
+    return el
+  }
+
+  // -- node actions: + (add child) / … (rename, move, delete) -----------------
+
+  openAddMenu(event) {
+    event.stopPropagation()
+    const node = event.currentTarget.closest(".kb-node")
+    this._showMenu(event.currentTarget, [
+      { label: this._t("new_doc"), action: () => this._createUnder(node, "space") },
+      { label: this._t("new_folder"), action: () => this._createUnder(node, "folder") }
+    ])
+  }
+
+  openActionMenu(event) {
+    event.stopPropagation()
+    const node = event.currentTarget.closest(".kb-node")
+    this._showMenu(event.currentTarget, [
+      { label: this._t("rename"), action: () => this._startRename(node) },
+      { label: this._t("move_to_root"), action: () => this._move(node, 0) },
+      { label: this._t("delete"), danger: true, action: () => this._destroy(node) }
+    ])
+  }
+
+  // Lightweight one-off popup menu anchored to the trigger button.
+  _showMenu(anchor, items) {
+    this._closeMenu()
+    const menu = document.createElement("div")
+    menu.className = "dropdown-menu fixed z-50 w-44"
+    menu.id = "kb-popup-menu"
+    items.forEach(({ label, action, danger }) => {
+      const btn = document.createElement("button")
+      btn.type = "button"
+      btn.className = `dropdown-item w-full text-left${danger ? " text-red-600" : ""}`
+      btn.textContent = label
+      btn.addEventListener("click", () => { this._closeMenu(); action() })
+      menu.appendChild(btn)
+    })
+    document.body.appendChild(menu)
+    const rect = anchor.getBoundingClientRect()
+    menu.style.left = `${Math.min(rect.left, window.innerWidth - 190)}px`
+    menu.style.top = `${rect.bottom + 4}px`
+    this._menuCloser = (e) => { if (!menu.contains(e.target)) this._closeMenu() }
+    setTimeout(() => document.addEventListener("click", this._menuCloser), 0)
+  }
+
+  _closeMenu() {
+    document.getElementById("kb-popup-menu")?.remove()
+    if (this._menuCloser) {
+      document.removeEventListener("click", this._menuCloser)
+      this._menuCloser = null
+    }
+  }
+
+  promptCreate(event) {
+    const { kind, parentId } = event.currentTarget.dataset
+    event.currentTarget.closest(".dropdown-menu")?.classList.add("hidden")
+    this._promptAndCreate(kind, parentId, null)
+  }
+
+  _createUnder(node, kind) {
+    this._promptAndCreate(kind, node.dataset.entryId, node)
+  }
+
+  async _promptAndCreate(kind, parentId, parentNode) {
+    const name = window.prompt(this._t(kind === "folder" ? "new_folder_prompt" : "new_doc_prompt"))
+    if (!name || !name.trim()) return
+
+    const path = kind === "folder" ? "folders" : "spaces"
+    const data = await this._post(`${this.baseUrlValue}/${path}`, { name: name.trim(), parent_id: parentId }, "POST")
+    if (!data) return
+
+    showFlash("notice", data.message)
+    if (parentNode) {
+      // Ensure the parent is expanded, then refresh its children.
+      if (parentNode.dataset.open === "true") this._removeChildren(parentNode)
+      parentNode.dataset.open = "false"
+      parentNode.dataset.hasChildren = "true"
+      await this._toggleChildren(parentNode)
+    } else {
+      window.location.reload()
+    }
+  }
+
+  _startRename(node) {
+    const nameEl = node.querySelector(".kb-node-name")
+    const input = document.createElement("input")
+    input.type = "text"
+    input.value = node.dataset.entryName
+    input.className = "form-input form-input-sm w-full"
+    nameEl.replaceChildren(input)
+    input.focus()
+    input.select()
+
+    const finish = async (commit) => {
+      const value = input.value.trim()
+      if (commit && value && value !== node.dataset.entryName) {
+        const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}`, { name: value }, "PATCH")
+        if (data) {
+          node.dataset.entryName = value
+          showFlash("notice", data.message)
+        }
+      }
+      nameEl.textContent = node.dataset.entryName
+    }
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true) }
+      if (e.key === "Escape") finish(false)
+    })
+    input.addEventListener("blur", () => finish(true))
+    input.addEventListener("click", (e) => e.stopPropagation())
+  }
+
+  async _move(node, targetParentId) {
+    const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}/move`,
+                                  { target_parent_id: targetParentId }, "PATCH")
+    if (!data) return
+    showFlash("notice", data.message)
+    window.location.reload()
+  }
+
+  async _destroy(node) {
+    if (!window.confirm(this._t("delete_confirm").replace("%{name}", node.dataset.entryName))) return
+
+    const data = await this._post(`${this.baseUrlValue}/entries/${node.dataset.entryId}`, {}, "DELETE")
+    if (!data) return
+    showFlash("notice", data.message)
+    if (node.dataset.open === "true") this._removeChildren(node)
+    node.remove()
+  }
+
+  async restoreEntry(event) {
+    event.stopPropagation()
+    const id = event.currentTarget.dataset.entryId
+    const data = await this._post(`${this.baseUrlValue}/entries/${id}/restore`, {}, "PUT")
+    if (!data) return
+    showFlash("notice", data.message)
+    event.currentTarget.closest(".group")?.remove()
+  }
+
+  // -- search ------------------------------------------------------------------
+
+  search() {
+    clearTimeout(this._searchTimer)
+    const query = this.searchInputTarget.value.trim()
+    if (!query) {
+      this.searchResultsTarget.classList.add("hidden")
+      this.treeTarget.classList.remove("hidden")
+      return
+    }
+    this._searchTimer = setTimeout(() => this._runSearch(query), 250)
+  }
+
+  async _runSearch(query) {
+    const resp = await fetch(`${this.baseUrlValue}/search?q=${encodeURIComponent(query)}`,
+                             { headers: { "Accept": "application/json" } })
+    if (!resp.ok) return
+
+    const results = await resp.json()
+    this.treeTarget.classList.add("hidden")
+    this.searchResultsTarget.classList.remove("hidden")
+    this.searchResultsTarget.replaceChildren()
+
+    if (results.length === 0) {
+      const empty = document.createElement("p")
+      empty.className = "px-4 py-6 text-center text-xs text-gray-400"
+      empty.textContent = this._t("no_results")
+      this.searchResultsTarget.appendChild(empty)
+      return
+    }
+    results.forEach((entry) => {
+      const el = this._buildNode(entry, 0)
+      // Search hits are flat: no expand toggle, doc rows open directly.
+      el.querySelector(".kb-node-toggle").innerHTML = ""
+      this.searchResultsTarget.appendChild(el)
+    })
+  }
+
+  // -- helpers -----------------------------------------------------------------
+
+  async _post(url, payload, method) {
+    const body = new FormData()
+    Object.entries(payload).forEach(([key, value]) => body.append(key, value))
+    body.append("_method", method.toLowerCase())
+
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+        "Accept": "application/json"
+      },
+      body
+    })
+    const data = await resp.json().catch(() => ({}))
+    if (!resp.ok) {
+      showFlash("alert", data.error || "Operation failed.")
+      return null
+    }
+    return data
+  }
+
+  _t(key) {
+    return this.element.dataset[`kbI18n${key.replace(/(^|_)(\w)/g, (_, __, c) => c.toUpperCase())}`] || key
+  }
+}
