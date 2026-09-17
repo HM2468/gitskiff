@@ -1669,8 +1669,10 @@ zh-CN:
       edit_title: 编辑工单
       loading: 加载中…
       new_title: 新建工单
+      no_sprint: 无迭代
       priority: 优先级
       save: 保存
+      sprint: 迭代
       title: 标题
       title_placeholder: 简要描述这个工单
       type: 工单类型
@@ -1683,6 +1685,7 @@ zh-CN:
       updated_field: "%{field} 已更新。"
       updated_fields: 详情已更新。
       updated_priority: 优先级已更新。
+      updated_sprint: 迭代已更新。
       updated_state: 状态已更新。
       updated_title: 标题已更新。
   time:

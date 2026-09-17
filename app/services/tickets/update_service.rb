@@ -5,7 +5,7 @@ module Tickets
     # Main content changes require the stronger :update_main permission;
     # plain attribute changes only need :update.
     MAIN_ATTRS  = %i[title description state_id field_set_id].freeze
-    PLAIN_ATTRS = %i[priority_id assignee_id parent_id label_ids collaborator_ids].freeze
+    PLAIN_ATTRS = %i[priority_id assignee_id parent_id label_ids collaborator_ids sprint_id].freeze
     ALL_ATTRS   = (MAIN_ATTRS + PLAIN_ATTRS).freeze
 
     def call
@@ -18,6 +18,11 @@ module Tickets
 
       if attrs.key?(:state_id) && attrs[:state_id].to_s != ticket.state_id.to_s
         return error('Invalid ticket state', http_status: 422) unless valid_state?(ticket, attrs[:state_id])
+      end
+
+      if attrs.key?(:sprint_id)
+        attrs[:sprint_id] = attrs[:sprint_id].presence
+        return error('Invalid sprint', http_status: 422) unless valid_sprint?(attrs[:sprint_id])
       end
 
       validate_field_values!(ticket)
@@ -59,6 +64,14 @@ module Tickets
       ticket.ticket_type&.ticket_state_set&.ticket_states&.exists?(id: state_id.to_i)
     end
 
+    # Tickets may only be assigned to non-completed sprints of the same team;
+    # blank clears the assignment.
+    def valid_sprint?(sprint_id)
+      return true if sprint_id.nil?
+
+      team.sprints.where.not(status: 'completed').exists?(id: sprint_id.to_i)
+    end
+
     def validate_field_values!(ticket)
       return if field_value_params.blank?
 
@@ -83,7 +96,8 @@ module Tickets
       state_id: 'tickets.form.updated_state',
       priority_id: 'tickets.form.updated_priority',
       assignee_id: 'tickets.form.updated_assignee',
-      collaborator_ids: 'tickets.form.updated_collaborators'
+      collaborator_ids: 'tickets.form.updated_collaborators',
+      sprint_id: 'tickets.form.updated_sprint'
     }.freeze
 
     # Names the single thing that changed when the request touched exactly

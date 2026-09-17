@@ -1767,8 +1767,10 @@ en:
       edit_title: Edit ticket
       loading: Loading…
       new_title: New ticket
+      no_sprint: No sprint
       priority: Priority
       save: Save
+      sprint: Sprint
       title: Title
       title_placeholder: Briefly describe this ticket
       type: Ticket type
@@ -1781,6 +1783,7 @@ en:
       updated_field: "%{field} updated."
       updated_fields: Details updated.
       updated_priority: Priority updated.
+      updated_sprint: Sprint updated.
       updated_state: State updated.
       updated_title: Title updated.
   time:

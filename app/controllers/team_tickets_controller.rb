@@ -49,7 +49,7 @@ class TeamTicketsController < ApplicationController
   # GET /:namespace/tickets/:id
   def show
     @ticket = @team.tickets.includes(:author, :assignee, :collaborators, :ticket_state, :ticket_field_values,
-                                      ticket_type: :ticket_fields).find_by(id: params[:id])
+                                      :sprint, ticket_type: :ticket_fields).find_by(id: params[:id])
     return render_404 if @ticket.blank?
     return render_403 unless can?(current_user, :read_ticket, @ticket)
 
@@ -59,6 +59,8 @@ class TeamTicketsController < ApplicationController
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)
     @can_edit_members = can?(current_user, :modify_ticket, @ticket)
     @assignable_users = @ticket.can_assignee_users if @can_edit_members
+    @selectable_sprints = @team.sprints.where.not(status: 'completed')
+                               .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
   end
 
   # PUT /:namespace/tickets/:id
@@ -66,7 +68,7 @@ class TeamTicketsController < ApplicationController
   def update
     resp = Tickets::UpdateService.new(@team, current_user, {
       id: params[:id],
-      ticket: params[:ticket]&.permit(:title, :description, :state_id, :priority_id) || {},
+      ticket: params[:ticket]&.permit(:title, :description, :state_id, :priority_id, :sprint_id) || {},
       ticket_field_values: field_value_params
     }).call
 
