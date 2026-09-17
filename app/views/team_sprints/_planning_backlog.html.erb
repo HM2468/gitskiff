@@ -3,14 +3,13 @@
     refresh only this pane. Locals: tickets, filter_options, sprints, team_path, can_move %>
 <% filter_params = request.query_parameters.slice('q', 'ticket_type_id', 'assignee_id') %>
 
-<div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
-  <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 px-4 py-3">
-    <%= form_with url: team_sprints_planning_path(team_path), method: :get,
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <%= form_with url: team_sprints_planning_path(team_path), method: :get,
           class: 'relative min-w-40 flex-1', data: { controller: 'filter-search' } do |form| %>
       <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
       <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
       <%= form.search_field :q, value: params[:q],
-            class: 'form-input form-input-borderless w-full pl-9 pr-9',
+            class: 'form-input w-full pl-9 pr-9',
             placeholder: t('sprints.planning.search_placeholder'),
             data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
       <button type="button"
@@ -25,17 +24,18 @@
          filter_options[:ticket_types].map { |item| [item[:label], item[:id]] } %>
     <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="ticket_type_id">
       <%= ui_select_dropdown name: 'ticket_type_id', options: type_options, selected: params[:ticket_type_id],
-            borderless: true, input_data: { action: 'change->planning-filter#apply' } %>
+            input_data: { action: 'change->planning-filter#apply' } %>
     </div>
 
-    <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
-         filter_options[:members].map { |item| [item[:label], item[:id]] } %>
-    <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
-      <%= ui_select_dropdown name: 'assignee_id', options: member_options, selected: params[:assignee_id],
-            borderless: true, input_data: { action: 'change->planning-filter#apply' } %>
-    </div>
+  <% member_options = [[t('teams.dashboard.tickets.all_assignees'), ''], [t('tickets.form.unassigned'), 'unassigned']] +
+       filter_options[:members].map { |item| [item[:label], item[:id]] } %>
+  <div class="w-36 flex-shrink-0" data-controller="planning-filter" data-planning-filter-param-value="assignee_id">
+    <%= ui_select_dropdown name: 'assignee_id', options: member_options, selected: params[:assignee_id],
+          input_data: { action: 'change->planning-filter#apply' } %>
   </div>
+</div>
 
+<div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
   <% if can_move && tickets.any? %>
     <div class="flex items-center gap-3 border-b border-gray-100 bg-gray-50 px-4 py-2">
       <label class="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600">

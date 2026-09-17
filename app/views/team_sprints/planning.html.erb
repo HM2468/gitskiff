@@ -6,15 +6,10 @@
       data-controller="sprint-planning"
       data-sprint-planning-move-url-value="<%= move_tickets_team_sprints_path(team_path) %>"
       data-sprint-planning-can-move-value="<%= @can_move %>">
-  <div class="mb-5 flex items-center justify-between">
-    <h1 class="text-xl font-semibold text-gray-900"><%= t('sprints.planning.title') %></h1>
-    <%= link_to t('sprints.title'), team_dashboard_sprints_path(team_path), class: 'btn btn-secondary btn-md' %>
-  </div>
-
   <div class="grid gap-6 lg:grid-cols-2">
     <%# --- LEFT: backlog --- %>
     <section class="min-w-0">
-      <h2 class="mb-3 text-sm font-semibold text-gray-500"><%= t('sprints.planning.backlog_title') %></h2>
+      <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.backlog_title') %></h2>
       <%= turbo_frame_tag 'planning_backlog' do %>
         <%= render 'team_sprints/planning_backlog',
               tickets: @backlog_tickets, filter_options: @filter_options,
@@ -24,8 +19,30 @@
 
     <%# --- RIGHT: sprints --- %>
     <section class="min-w-0">
-      <h2 class="mb-3 text-sm font-semibold text-gray-500"><%= t('sprints.planning.sprints_title') %></h2>
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
+        <%= link_to t('sprints.title'), team_dashboard_sprints_path(team_path), class: 'btn btn-secondary btn-md' %>
+      </div>
       <% if @sprints.any? %>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <div class="relative min-w-40 flex-1">
+            <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+            <input type="search"
+                   class="form-input w-full pl-9"
+                   placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
+                   data-sprint-planning-target="sprintSearch"
+                   data-action="input->sprint-planning#filterSprints">
+          </div>
+          <div class="w-36 flex-shrink-0">
+            <%= ui_select_dropdown name: 'sprint_status',
+                  options: [[t('sprints.planning.all_statuses'), ''],
+                            [t('sprints.statuses.active'), 'active'],
+                            [t('sprints.statuses.planned'), 'planned']],
+                  selected: '',
+                  input_data: { sprint_planning_target: 'sprintStatusFilter',
+                                action: 'change->sprint-planning#filterSprints' } %>
+          </div>
+        </div>
         <div class="space-y-4">
           <% @sprints.each do |sprint| %>
             <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path, can_move: @can_move %>

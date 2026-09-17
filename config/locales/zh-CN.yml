@@ -1311,6 +1311,7 @@ zh-CN:
       description: 这个迭代希望完成什么？
       title: 迭代标题
     planning:
+      all_statuses: 全部状态
       backlog_empty: Backlog 已清空。
       backlog_empty_drop_hint: Backlog 已清空，拖拽工单到这里可将其移出迭代。
       backlog_title: Backlog
@@ -1321,6 +1322,7 @@ zh-CN:
       no_sprints: 暂无可规划的迭代，先创建一个。
       remove_from_sprint: 移出迭代
       search_placeholder: 搜索标题…
+      search_sprints_placeholder: 搜索迭代…
       select_page: 全选本页
       selected_count_html: 已选 %{count} 项
       sprints_title: Sprints

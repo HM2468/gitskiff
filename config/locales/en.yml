@@ -1396,6 +1396,7 @@ en:
       description: What should this sprint achieve?
       title: Sprint title
     planning:
+      all_statuses: All statuses
       backlog_empty: The backlog is empty.
       backlog_empty_drop_hint: The backlog is empty. Drag tickets here to remove them
         from a sprint.
@@ -1409,6 +1410,7 @@ en:
       no_sprints: No sprints to plan. Create one to get started.
       remove_from_sprint: Remove from sprint
       search_placeholder: Search title…
+      search_sprints_placeholder: Search sprints…
       select_page: Select page
       selected_count_html: "%{count} selected"
       sprints_title: Sprints

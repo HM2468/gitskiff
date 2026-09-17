@@ -7,7 +7,8 @@ import { showFlash } from "flash"
 // sortablejs drag-and-drop. All three paths PATCH the same move_tickets
 // endpoint; DOM is updated in place so filters/pagination state survives.
 export default class extends Controller {
-  static targets = ["backlog", "sprintList", "checkbox", "selectAll", "bulkBar", "count", "counter"]
+  static targets = ["backlog", "sprintList", "checkbox", "selectAll", "bulkBar", "count", "counter",
+                    "sprintGroup", "sprintSearch", "sprintStatusFilter"]
   static values  = { moveUrl: String, canMove: Boolean }
 
   initialize() {
@@ -36,6 +37,17 @@ export default class extends Controller {
   disconnect() {
     this.sortables.forEach((sortable) => sortable.destroy())
     this.sortables.clear()
+  }
+
+  // Client-side sprint filter (title + status): every block is in the DOM.
+  filterSprints() {
+    const query = this.hasSprintSearchTarget ? this.sprintSearchTarget.value.trim().toLowerCase() : ""
+    const status = this.hasSprintStatusFilterTarget ? this.sprintStatusFilterTarget.value : ""
+    this.sprintGroupTargets.forEach((group) => {
+      const titleMiss = query !== "" && !group.dataset.sprintTitle.includes(query)
+      const statusMiss = status !== "" && group.dataset.sprintStatus !== status
+      group.classList.toggle("hidden", titleMiss || statusMiss)
+    })
   }
 
   // --- selection / bulk move ---------------------------------------------
