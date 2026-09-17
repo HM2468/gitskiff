@@ -214,6 +214,7 @@ module KnowledgeBases
         return
       end
 
+      # Only folders can hold children; documents are leaves.
       parent = @team.wiki_entries.without_deleted.folders.find_by(id: parent_id)
       raise DocFileError, 'Target folder not found' if parent.blank?
       unless parent.can_write?(current_user)

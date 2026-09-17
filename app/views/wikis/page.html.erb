@@ -32,14 +32,14 @@
               <%= link_to repo_wiki_edit_path(params[:namespace], params[:repo_path], @wiki_node.id),
                     class: 'tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center' do %>
                 <%= remix_icon(:edit, extra_class: 'text-sm') %>
-                <span class="tooltip-tip"><%= t('wikis.page.edit') %></span>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('wikis.page.edit') %></span>
               <% end %>
               <div data-controller="modal">
                 <button type="button"
                         class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center"
                         data-action="click->modal#open">
                   <%= remix_icon(:delete, extra_class: 'text-sm') %>
-                  <span class="tooltip-tip"><%= t('common.delete') %></span>
+                  <span class="tooltip-tip tooltip-tip--below"><%= t('common.delete') %></span>
                 </button>
                 <%= render 'shared/second_confirm',
                       title:          t('wikis.page.delete_title'),
@@ -50,7 +50,7 @@
             <% else %>
               <span class="tooltip-wrap btn btn-secondary btn-sm w-6 h-6 p-0 flex items-center justify-center opacity-50 cursor-not-allowed">
                 <%= remix_icon(:edit, extra_class: 'text-sm') %>
-                <span class="tooltip-tip"><%= t('repos.feature_disabled.wiki') %></span>
+                <span class="tooltip-tip tooltip-tip--below"><%= t('repos.feature_disabled.wiki') %></span>
               </span>
             <% end %>
           </div>

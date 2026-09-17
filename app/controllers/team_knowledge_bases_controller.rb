@@ -104,14 +104,17 @@ class TeamKnowledgeBasesController < ApplicationController
     render json: entries.map { |entry| entry_json(entry) }
   end
 
-  # GET /:team/kb/docs/:id — content pane (turbo frame)
+  # GET /:team/kb/docs/:id — content pane (turbo frame).
+  # Recycled docs stay previewable (read-only); every mutation path elsewhere
+  # scopes to without_deleted, so this is view-only by construction.
   def show_doc
-    entry = @team.wiki_entries.without_deleted.spaces.find(params[:id])
+    entry = @team.wiki_entries.spaces.find(params[:id])
     result = doc_service.show(entry)
     @entry = result[:entry]
     @rendered = result[:rendered]
-    @breadcrumbs = entry_service.breadcrumb_data(entry.parent_id)
-    @can_edit = entry.can_write?(current_user)
+    @in_recycle_bin = entry.deleted_at.present?
+    @breadcrumbs = @in_recycle_bin ? [] : entry_service.breadcrumb_data(entry.parent_id)
+    @can_edit = !@in_recycle_bin && entry.can_write?(current_user)
     render partial: 'team_knowledge_bases/doc', layout: false
   rescue KnowledgeBases::DocFileError
     render_403
@@ -123,6 +126,7 @@ class TeamKnowledgeBasesController < ApplicationController
     @entry = result[:entry]
     @content = result[:content]
     @draft_restored = result[:draft_restored]
+    @is_new_doc = result[:is_new]
     render partial: 'team_knowledge_bases/doc_edit', layout: false
   rescue KnowledgeBases::DocFileError
     render_403

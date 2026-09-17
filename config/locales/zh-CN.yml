@@ -284,6 +284,7 @@ zh-CN:
   knowledge_base:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
+      in_recycle_bin: 该文档在回收站中，恢复后才能进行修改。
       last_updated: 最后更新于 %{time}
       pick_a_doc: 选择一篇文档
       pick_a_doc_hint: 从左侧目录树中选择文档开始阅读。

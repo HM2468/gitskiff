@@ -1,6 +1,7 @@
 <%# Tree pane header + root-level nodes. Deeper levels are lazy-loaded as
     JSON and inserted by kb_tree_controller. Locals: entries, team_path, can_write %>
-<div class="flex items-center gap-1.5 border-b border-gray-100 px-3 py-2.5">
+<%# pl-0.5 lines the collapse icon's center up with the depth-0 node icons. %>
+<div class="flex items-center gap-1.5 border-b border-gray-100 pl-0.5 pr-3 py-2.5">
   <button type="button"
           class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
           aria-label="<%= t('knowledge_base.tree.collapse') %>"

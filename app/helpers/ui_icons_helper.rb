@@ -120,7 +120,6 @@ module UiIconsHelper
     sprint_complete:  'ri-flag-line',
     sprint_planning:  'ri-drag-drop-line',
     kb_folder:        'ri-folder-3-line',
-    kb_folder_open:   'ri-folder-open-line',
     kb_doc:           'ri-file-text-line',
     kb_attachment:    'ri-attachment-2',
     kb_all:           'ri-book-shelf-line',

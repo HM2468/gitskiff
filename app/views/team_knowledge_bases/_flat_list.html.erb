@@ -6,8 +6,8 @@
 <div class="flex-1 overflow-y-auto py-1">
   <% if entries.any? %>
     <% entries.each do |entry| %>
-      <div class="group flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 <%= 'cursor-pointer' if entry.entry_type == 'WikiSpace' && sub != 'recycle_bin' %>"
-           <% if entry.entry_type == 'WikiSpace' && sub != 'recycle_bin' %>
+      <div class="group flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 <%= 'cursor-pointer' if entry.entry_type == 'WikiSpace' %>"
+           <% if entry.entry_type == 'WikiSpace' %>
              data-kb-tree-target="flatRow" data-entry-id="<%= entry.id %>"
              data-action="click->kb-tree#openDoc"
            <% end %>>

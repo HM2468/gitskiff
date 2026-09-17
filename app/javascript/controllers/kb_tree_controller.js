@@ -103,9 +103,14 @@ export default class extends Controller {
     }
   }
 
+  // Folder open/closed is indicated by the icon itself (repo-tree style).
   _setOpen(node, open) {
     node.dataset.open = open
-    node.querySelector(".kb-node-toggle i")?.classList.toggle("rotate-90", open)
+    const icon = node.querySelector(".kb-node-icon i")
+    if (!icon || node.dataset.entryType !== "Folder") return
+    icon.className = open
+      ? icon.className.replace("ri-folder-fill", "ri-folder-open-fill")
+      : icon.className.replace("ri-folder-open-fill", "ri-folder-fill")
   }
 
   _highlight(node) {
@@ -123,26 +128,27 @@ export default class extends Controller {
     el.dataset.entryId = entry.id
     el.dataset.entryType = entry.entry_type
     el.dataset.entryName = entry.name
+    el.dataset.parentId = entry.parent_id
     el.dataset.depth = depth
     el.dataset.hasChildren = entry.has_children
     el.dataset.canWrite = entry.can_write
     el.dataset.action = "click->kb-tree#nodeClick"
 
     const isFolder = entry.entry_type === "Folder"
-    const toggle = (entry.has_children || isFolder)
-      ? '<i class="ri-arrow-right-s-line text-base transition-transform"></i>' : ""
-    const iconClass = isFolder ? "ri-folder-3-line" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
+    const iconClass = isFolder ? "ri-folder-fill" : (entry.entry_type === "AttachFile" ? "ri-attachment-2" : "ri-file-text-line")
     const iconColor = isFolder ? "text-amber-500" : "text-gray-400"
-    // Hover actions are folder-only; docs are managed from the content pane.
-    const actions = (entry.can_write && isFolder) ? `
+    // "+" (add child) is folder-only: documents cannot hold children.
+    const addBtn = isFolder
+      ? '<button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>'
+      : ""
+    const actions = entry.can_write ? `
       <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
-        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openAddMenu"><i class="ri-add-line"></i></button>
+        ${addBtn}
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#openActionMenu"><i class="ri-more-2-fill"></i></button>
       </span>` : ""
 
     el.innerHTML = `
-      <span class="flex w-4 flex-shrink-0 items-center justify-center text-gray-400 kb-node-toggle">${toggle}</span>
-      <span class="flex-shrink-0 ${iconColor}"><i class="${iconClass}"></i></span>
+      <span class="kb-node-icon flex-shrink-0 ${iconColor}"><i class="${iconClass}"></i></span>
       <span class="kb-node-name min-w-0 flex-1 truncate"></span>
       ${actions}`
     el.querySelector(".kb-node-name").textContent = entry.name
@@ -163,11 +169,13 @@ export default class extends Controller {
   openActionMenu(event) {
     event.stopPropagation()
     const node = event.currentTarget.closest(".kb-node")
-    this._showMenu(event.currentTarget, [
-      { label: this._t("rename"), action: () => this._startRename(node) },
-      { label: this._t("move_to_root"), action: () => this._move(node, 0) },
-      { label: this._t("delete"), danger: true, action: () => this._destroy(node) }
-    ])
+    const items = [{ label: this._t("rename"), action: () => this._startRename(node) }]
+    // Already at root — offering "move to root" would be a no-op.
+    if (node.dataset.parentId !== "0") {
+      items.push({ label: this._t("move_to_root"), action: () => this._move(node, 0) })
+    }
+    items.push({ label: this._t("delete"), danger: true, action: () => this._destroy(node) })
+    this._showMenu(event.currentTarget, items)
   }
 
   // Lightweight one-off popup menu anchored to the trigger button.
@@ -358,10 +366,8 @@ export default class extends Controller {
       return
     }
     results.forEach((entry) => {
-      const el = this._buildNode(entry, 0)
-      // Search hits are flat: no expand toggle, doc rows open directly.
-      el.querySelector(".kb-node-toggle").innerHTML = ""
-      this.searchResultsTarget.appendChild(el)
+      // Search hits are a flat list; doc rows open directly on click.
+      this.searchResultsTarget.appendChild(this._buildNode(entry, 0))
     })
   }
 

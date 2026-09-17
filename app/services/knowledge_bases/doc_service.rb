@@ -27,7 +27,9 @@ module KnowledgeBases
 
       draft = read_draft(wiki_entry)
       content = draft || node&.content.to_s
-      { entry: wiki_entry, space:, node:, content:, draft_restored: draft.present? }
+      # No wiki node yet = the doc has never been saved; only then are drafts
+      # offered (a saved doc's safety net is git history, not a draft).
+      { entry: wiki_entry, space:, node:, content:, draft_restored: draft.present?, is_new: node.nil? }
     end
 
     def update(wiki_entry, content:)
@@ -52,6 +54,9 @@ module KnowledgeBases
 
     def save_draft(wiki_entry, content:)
       ensure_write!(wiki_entry)
+      _space, node = resolve_doc(wiki_entry)
+      raise DocFileError, 'Drafts are only available for unsaved documents' if node
+
       Rails.cache.write(draft_key(wiki_entry), content, expires_in: DRAFT_TTL)
     end
 

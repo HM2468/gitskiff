@@ -9,24 +9,26 @@
      data-entry-id="<%= entry.id %>"
      data-entry-type="<%= entry.entry_type %>"
      data-entry-name="<%= entry.name %>"
+     data-parent-id="<%= entry.parent_id %>"
      data-depth="<%= depth %>"
      data-has-children="<%= has_children %>"
      data-can-write="<%= can_write %>"
      data-action="click->kb-tree#nodeClick">
-  <span class="flex w-4 flex-shrink-0 items-center justify-center text-gray-400 kb-node-toggle">
-    <% if has_children || is_folder %>
-      <%= remix_icon(:chevron_right_s, extra_class: 'text-base transition-transform') %>
-    <% end %>
-  </span>
-  <span class="flex-shrink-0 <%= is_folder ? 'text-amber-500' : 'text-gray-400' %>">
-    <%= remix_icon(is_folder ? :kb_folder : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
+  <%# Open/closed state is shown by swapping the folder icon itself
+      (ri-folder-fill <-> ri-folder-open-fill), like the repo file tree —
+      no separate expand arrow. %>
+  <%# Amber (not the repo tree's blue) so KB folders read as docs, not code. %>
+  <span class="kb-node-icon flex-shrink-0 <%= is_folder ? 'text-amber-500' : 'text-gray-400' %>">
+    <%= remix_icon(is_folder ? :folder_fill : (entry.entry_type == 'AttachFile' ? :kb_attachment : :kb_doc)) %>
   </span>
   <span class="kb-node-name min-w-0 flex-1 truncate"><%= entry.name %></span>
-  <% if can_write && is_folder %>
+  <% if can_write %>
     <span class="hidden flex-shrink-0 items-center gap-0.5 group-hover:flex kb-node-actions">
-      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
-              title="<%= t('knowledge_base.tree.add_child') %>"
-              data-action="kb-tree#openAddMenu"><%= remix_icon(:add) %></button>
+      <% if is_folder %>
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
+                title="<%= t('knowledge_base.tree.add_child') %>"
+                data-action="kb-tree#openAddMenu"><%= remix_icon(:add) %></button>
+      <% end %>
       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost"
               title="<%= t('knowledge_base.tree.more_actions') %>"
               data-action="kb-tree#openActionMenu"><%= remix_icon(:more) %></button>

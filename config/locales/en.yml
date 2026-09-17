@@ -286,6 +286,7 @@ en:
   knowledge_base:
     content:
       empty_doc: This document is empty. Click Edit to add content.
+      in_recycle_bin: This document is in the recycle bin. Restore it to make changes.
       last_updated: Last updated %{time}
       pick_a_doc: Select a document
       pick_a_doc_hint: Pick a document from the tree on the left to read it here.
