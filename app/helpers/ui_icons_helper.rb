@@ -117,7 +117,8 @@ module UiIconsHelper
     restore:          'ri-arrow-go-back-line',
     recycle_bin:      'ri-delete-bin-6-line',
     sprint_start:     'ri-play-circle-line',
-    sprint_complete:  'ri-flag-line'
+    sprint_complete:  'ri-flag-line',
+    sprint_planning:  'ri-drag-drop-line'
   }.freeze
 
   SVG_ICONS = {

@@ -39,11 +39,11 @@
 
   <% elsif active_scope == 'sprints' %>
     <% items = [
-      { sub: 'all',       label: t('teams.mid_bar.sprints.all'),       path: team_dashboard_sprints_path(team_path) },
-      { sub: 'active',    label: t('sprints.statuses.active'),         path: team_dashboard_sprints_path(team_path, sub: 'active') },
-      { sub: 'planned',   label: t('sprints.statuses.planned'),        path: team_dashboard_sprints_path(team_path, sub: 'planned') },
-      { sub: 'completed', label: t('sprints.statuses.completed'),      path: team_dashboard_sprints_path(team_path, sub: 'completed') },
-      { sub: 'planning',  label: t('teams.mid_bar.sprints.planning'),  path: team_sprints_planning_path(team_path) },
+      { sub: 'all',       icon: :list_ul,         label: t('teams.mid_bar.sprints.all'),      path: team_dashboard_sprints_path(team_path) },
+      { sub: 'active',    icon: :sprint_start,    label: t('sprints.statuses.active'),        path: team_dashboard_sprints_path(team_path, sub: 'active') },
+      { sub: 'planned',   icon: :calendar,        label: t('sprints.statuses.planned'),       path: team_dashboard_sprints_path(team_path, sub: 'planned') },
+      { sub: 'completed', icon: :check_circle,    label: t('sprints.statuses.completed'),     path: team_dashboard_sprints_path(team_path, sub: 'completed') },
+      { sub: 'planning',  icon: :sprint_planning, label: t('teams.mid_bar.sprints.planning'), path: team_sprints_planning_path(team_path) },
     ] %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || 'all' %>
 
