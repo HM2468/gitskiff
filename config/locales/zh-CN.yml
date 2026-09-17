@@ -1319,6 +1319,7 @@ zh-CN:
       expand_all: 展开全部 %{count} 条
       move_to: 移动到
       moved: 已移动 %{count} 个工单。
+      no_matching_sprints: 没有匹配的迭代。
       no_sprints: 暂无可规划的迭代，先创建一个。
       remove_from_sprint: 移出迭代
       search_placeholder: 搜索标题…

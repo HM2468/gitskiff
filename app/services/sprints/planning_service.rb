@@ -9,9 +9,11 @@ module Sprints
     def call
       return error('You do not have permission to view sprints', http_status: 403) unless can?(current_user, :read_sprint, team)
 
+      sprints = sprint_groups
       success(payload: {
         backlog_tickets:,
-        sprints: sprint_groups,
+        sprints:,
+        selected_sprint: sprints.find { |s| s.id == params[:sprint_id].to_i } || sprints.find(&:active?) || sprints.first,
         filter_options: Tickets::DashboardFilterOptionsService.new(team, current_user).call,
         can_move: can?(current_user, :update_sprint, team),
         can_create: can?(current_user, :create_sprint, team)

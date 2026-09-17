@@ -1407,6 +1407,7 @@ en:
       moved:
         one: "%{count} ticket moved."
         other: "%{count} tickets moved."
+      no_matching_sprints: No matching sprints.
       no_sprints: No sprints to plan. Create one to get started.
       remove_from_sprint: Remove from sprint
       search_placeholder: Search title…

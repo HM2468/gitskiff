@@ -8,7 +8,8 @@ import { showFlash } from "flash"
 // endpoint; DOM is updated in place so filters/pagination state survives.
 export default class extends Controller {
   static targets = ["backlog", "sprintList", "checkbox", "selectAll", "bulkBar", "count", "counter",
-                    "sprintGroup", "sprintSearch", "sprintStatusFilter"]
+                    "sprintGroup", "sprintSearch", "sprintStatusFilter",
+                    "sprintOption", "sprintOptionEmpty", "sprintSelectorLabel"]
   static values  = { moveUrl: String, canMove: Boolean }
 
   initialize() {
@@ -39,15 +40,35 @@ export default class extends Controller {
     this.sortables.clear()
   }
 
-  // Client-side sprint filter (title + status): every block is in the DOM.
+  // --- sprint selector -----------------------------------------------------
+  // Search + status filter narrow the SELECTOR's option list (client-side);
+  // picking an option shows exactly one sprint block as the drop target.
+
   filterSprints() {
     const query = this.hasSprintSearchTarget ? this.sprintSearchTarget.value.trim().toLowerCase() : ""
     const status = this.hasSprintStatusFilterTarget ? this.sprintStatusFilterTarget.value : ""
-    this.sprintGroupTargets.forEach((group) => {
-      const titleMiss = query !== "" && !group.dataset.sprintTitle.includes(query)
-      const statusMiss = status !== "" && group.dataset.sprintStatus !== status
-      group.classList.toggle("hidden", titleMiss || statusMiss)
+    let visible = 0
+    this.sprintOptionTargets.forEach((option) => {
+      const miss = (query !== "" && !option.dataset.sprintTitle.includes(query)) ||
+                   (status !== "" && option.dataset.sprintStatus !== status)
+      option.classList.toggle("hidden", miss)
+      if (!miss) visible++
     })
+    if (this.hasSprintOptionEmptyTarget) this.sprintOptionEmptyTarget.classList.toggle("hidden", visible > 0)
+  }
+
+  selectSprint(event) {
+    const option = event.currentTarget
+    const sprintId = option.dataset.sprintId
+
+    this.sprintOptionTargets.forEach((el) => el.classList.toggle("selected", el === option))
+    if (this.hasSprintSelectorLabelTarget) {
+      this.sprintSelectorLabelTarget.textContent = option.querySelector("span")?.textContent.trim() || ""
+    }
+    this.sprintGroupTargets.forEach((group) => {
+      group.classList.toggle("hidden", group.dataset.sprintId !== sprintId)
+    })
+    option.closest(".dropdown-menu")?.classList.add("hidden")
   }
 
   // --- selection / bulk move ---------------------------------------------

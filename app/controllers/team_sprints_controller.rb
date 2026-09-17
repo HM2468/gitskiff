@@ -58,6 +58,7 @@ class TeamSprintsController < ApplicationController
     render_service(Sprints::PlanningService.new(@team, current_user, list_params).call) do |payload|
       @backlog_tickets = payload[:backlog_tickets]
       @sprints = payload[:sprints]
+      @selected_sprint = payload[:selected_sprint]
       @filter_options = payload[:filter_options]
       @can_move = payload[:can_move]
       @can_create = payload[:can_create]

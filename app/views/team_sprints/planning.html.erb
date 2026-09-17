@@ -21,14 +21,45 @@
     <section class="min-w-0">
       <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
       <% if @sprints.any? %>
+        <%# One sprint at a time: the selector (with an in-panel search) plus a
+            status dropdown share a single row, mirroring the backlog pane.
+            Picking an option shows only that sprint block; all blocks stay in
+            the DOM so switching keeps drag instances. %>
         <div class="mb-4 flex flex-wrap items-center gap-2">
-          <div class="relative min-w-40 flex-1">
-            <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-            <input type="search"
-                   class="form-input w-full pl-9"
-                   placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
-                   data-sprint-planning-target="sprintSearch"
-                   data-action="input->sprint-planning#filterSprints">
+          <div class="relative min-w-40 flex-1" data-controller="dropdown">
+            <button type="button"
+                    class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
+                    data-action="click->dropdown#toggle">
+              <span class="truncate" data-sprint-planning-target="sprintSelectorLabel"><%= @selected_sprint&.title %></span>
+              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+            </button>
+            <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
+              <div class="relative border-b border-gray-100">
+                <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+                <input type="text" placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
+                       autocomplete="off"
+                       class="form-input form-input-borderless w-full py-2 pl-9 text-sm"
+                       data-sprint-planning-target="sprintSearch"
+                       data-action="input->sprint-planning#filterSprints">
+              </div>
+              <div class="max-h-72 overflow-y-auto">
+                <% @sprints.each do |sprint| %>
+                  <button type="button"
+                          class="dropdown-item w-full text-left <%= 'selected' if sprint.id == @selected_sprint&.id %>"
+                          data-sprint-planning-target="sprintOption"
+                          data-action="sprint-planning#selectSprint"
+                          data-sprint-id="<%= sprint.id %>"
+                          data-sprint-title="<%= sprint.title.downcase %>"
+                          data-sprint-status="<%= sprint.status %>">
+                    <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
+                    <%= sprint_status_badge(sprint) %>
+                  </button>
+                <% end %>
+                <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprint-planning-target="sprintOptionEmpty">
+                  <%= t('sprints.planning.no_matching_sprints') %>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="w-36 flex-shrink-0">
             <%= ui_select_dropdown name: 'sprint_status',
@@ -40,11 +71,11 @@
                                 action: 'change->sprint-planning#filterSprints' } %>
           </div>
         </div>
-        <div class="space-y-4">
-          <% @sprints.each do |sprint| %>
-            <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path, can_move: @can_move %>
-          <% end %>
-        </div>
+
+        <% @sprints.each do |sprint| %>
+          <%= render 'team_sprints/planning_sprint_group', sprint: sprint, team_path: team_path,
+                can_move: @can_move, hidden: sprint.id != @selected_sprint&.id %>
+        <% end %>
       <% else %>
         <div class="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-10 text-center">
           <p class="mb-4 text-sm text-gray-500"><%= t('sprints.planning.no_sprints') %></p>
