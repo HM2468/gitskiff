@@ -19,10 +19,7 @@
 
     <%# --- RIGHT: sprints --- %>
     <section class="min-w-0">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
-        <%= link_to t('sprints.title'), team_dashboard_sprints_path(team_path), class: 'btn btn-secondary btn-md' %>
-      </div>
+      <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
       <% if @sprints.any? %>
         <div class="mb-4 flex flex-wrap items-center gap-2">
           <div class="relative min-w-40 flex-1">
