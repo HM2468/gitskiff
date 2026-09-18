@@ -154,9 +154,6 @@ class PullRequest < ActiveRecord::Base
 
   has_one :merged_log,             -> { merged_pr }, as: :target, class_name: 'OperateLog'
   has_one :pr_info,      dependent: :destroy, inverse_of: :pull_request
-  has_one :lite_pr_info,
-          -> { select(PrInfo.column_names - %w[st_commits st_diffs]) },
-          class_name: 'PrInfo'
 
   delegate :st_commits, :commits_count, :diffs_real_size, :diffs_overflow?,
            :viewed_file?, :update_viewed_file,

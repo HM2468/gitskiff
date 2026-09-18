@@ -7,10 +7,6 @@ module PullRequestDiffs
     @body ||= pr_info.try(:body)
   end
 
-  def body_from_lite_info
-    @body_from_lite_info ||= lite_pr_info.try(:body)
-  end
-
   def body_before_type_cast
     pr_info.try(:body_before_type_cast)
   end
@@ -82,14 +78,6 @@ module PullRequestDiffs
                    else
       repository_diff_refs
                    end
-  end
-
-  def diff_refs_from_lite_info
-    @diff_refs_from_lite_info ||= if lite_pr_info.try(:diff_refs_valid?)
-      lite_pr_info.diff_refs
-                                  else
-      repository_diff_refs
-                                  end
   end
 
   def raw_diffs(options = {})
