@@ -15,10 +15,10 @@
   <%# GitHub-style layout: everything is centered on the conversation/commits
       tabs; on the files tab the header + panel expand to the full width
       (prTabSwitch toggles #pr-page-head classes). %>
-  <div id="pr-page-head" class="gs-page-container py-0 sticky top-0 z-30 bg-white">
+  <div id="pr-page-head" class="gs-page-container !py-0 sticky top-0 z-30 bg-white">
 
   <%# ===== Header: title + state + branches ===== %>
-  <div class="pt-6 mb-4 pb-4 border-b border-gray-200">
+  <div class="pt-3 pb-3">
     <% if @can_update %>
       <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
            class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
@@ -40,7 +40,7 @@
       </h1>
     <% end %>
 
-    <div class="flex items-center gap-3 mt-3 flex-wrap">
+    <div class="flex items-center gap-3 mt-2 flex-wrap">
       <%= render 'repo_pull_requests/state_badge', pull_request: @pull_request %>
 
       <span class="text-sm text-gray-500">
@@ -63,7 +63,7 @@
   </div>
 
   <%# ===== Tabs: conversation / commits / files ===== %>
-  <div class="flex items-center gap-1 mb-4 border-b border-gray-200" data-controller="dropdown">
+  <div class="flex items-center gap-1 mb-3 border-b border-gray-200" data-controller="dropdown">
     <% tab_base = 'pr-tab-btn flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px transition-colors' %>
     <button onclick="prTabSwitch('conversation')" id="pr-tab-conversation"
             class="<%= tab_base %> border-[#fd8c73] font-semibold text-gray-900">
@@ -93,7 +93,7 @@
   </div><%# /#pr-page-head %>
 
   <%# ===== Conversation panel (centered) ===== %>
-  <div id="pr-panel-conversation" class="gs-page-container pt-0">
+  <div id="pr-panel-conversation" class="gs-page-container !pt-0 !pb-8">
     <div class="flex gap-6 items-start">
       <div class="flex-1 min-w-0 space-y-5">
 
@@ -216,7 +216,7 @@
   </div>
 
   <%# ===== Commits panel (centered) ===== %>
-  <div id="pr-panel-commits" class="hidden gs-page-container pt-0">
+  <div id="pr-panel-commits" class="hidden gs-page-container !pt-0 !pb-8">
     <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch) %>
     <div class="border border-gray-200 rounded-lg overflow-hidden"
          data-controller="compare-loader"
