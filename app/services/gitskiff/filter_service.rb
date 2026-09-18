@@ -69,10 +69,6 @@ module Gitskiff
         tickets = tickets.where(id: my_ticket_ids)
       end
 
-      if params[:top_level].present? && Ticket::ALL_TOP_LEVELS.include?(params[:top_level].to_i)
-        tickets = tickets.where(top_level: params[:top_level])
-      end
-
       assignee_ids = params[:assignee_ids].presence || params[:assignee_id]
       tickets = tickets.where(assignee_id: assignee_ids) if assignee_ids.present?
 

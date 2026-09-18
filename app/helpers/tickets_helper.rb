@@ -132,75 +132,6 @@ module TicketsHelper
   end
 
 
-  def ticket_top_level
-    {
-      'Not pinned'    => Ticket::TOP_LEVEL_NONE,
-      'Priority: High'    => Ticket::TOP_LEVEL_HIGH,
-      'Priority: Medium'  => Ticket::TOP_LEVEL_MEDIUM,
-      'Priority: Low'     => Ticket::TOP_LEVEL_LOW
-    }
-  end
-
-  def ticket_priority(from_team: nil)
-    if from_team.present?
-      from_team.get_priority_template.invert
-    else
-      {
-        'Priority: Unspecified ' => Ticket::PRIORITY_NONE,
-        'Priority: Trivial' => Ticket::PRIORITY_LOW,
-        'Priority: Minor' => Ticket::PRIORITY_MEDIUM,
-        'Priority: Major' => Ticket::PRIORITY_HIGH,
-        'Priority: Critical' => Ticket::PRIORITY_CRITICAL
-      }
-    end
-  end
-
-  def priority_text(priority, local = I18n.locale.to_s, from_team: nil)
-    if from_team.present?
-      priority_template = from_team.get_priority_template
-      priority_template[priority]
-    else
-      case priority
-      when Ticket::PRIORITY_NONE
-        'Unspecified'
-      when Ticket::PRIORITY_LOW
-        'Trivial'
-      when Ticket::PRIORITY_MEDIUM
-        'Minor'
-      when Ticket::PRIORITY_HIGH
-        'Major'
-      when Ticket::PRIORITY_CRITICAL
-        'Critical'
-      end
-    end
-  end
-
-  def top_level_text(top_level, local = I18n.locale.to_s)
-    case top_level
-    when Ticket::TOP_LEVEL_NONE
-      'Not pinned'
-    when Ticket::TOP_LEVEL_LOW
-      'Low'
-    when Ticket::TOP_LEVEL_MEDIUM
-      'Medium'
-    when Ticket::TOP_LEVEL_HIGH
-      'High'
-    end
-  end
-
-  def ticket_top_style(level)
-    case level
-    when 1
-        'green'
-    when 2
-        'orange'
-    when 3
-        'red'
-    else
-        'gray'
-    end
-  end
-
   def created_at_and_obj_to_hash(obj_array)
     hash = Hash.new
     obj_array.each do |obj|
@@ -304,16 +235,6 @@ module TicketsHelper
     elsif ticket.repo
       repo_ticket_url(ticket.repo, ticket)
     end
-  end
-
-  def ticket_priority_hash
-    {
-      Ticket::PRIORITY_NONE => { color: '#B0B0B0', text: t('repo.tickets.tickets_detail.priority_null') },
-      Ticket::PRIORITY_CRITICAL => { color: '#EF0016', text: t('repo.tickets.tickets_detail.priority_critical') },
-      Ticket::PRIORITY_HIGH => { color: '#FF8F00', text: t('repo.tickets.tickets_detail.priority_major') },
-      Ticket::PRIORITY_MEDIUM => { color: '#008AFF', text: t('repo.tickets.tickets_detail.priority_minor') },
-      Ticket::PRIORITY_LOW => { color: '#73E06F', text: t('repo.tickets.tickets_detail.priority_trivial') }
-    }
   end
 
   def ticket_state_data(ticket_state)

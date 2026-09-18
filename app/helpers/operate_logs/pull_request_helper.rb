@@ -124,15 +124,15 @@ module OperateLogs::PullRequestHelper
     when TicketOperateLog::STATE_TYPE[:setting_priority]
       options = {
         attr: 'Priority',
-        change: priority_text(log.after_change_value.to_i, from_team:),
+        change: from_team&.priority_label(log.after_change_value.to_i) || log.after_change_value,
         through: ''
       }
       ('%{through} sets %{attr} to %{change}' % options)
     when TicketOperateLog::STATE_TYPE[:change_priority]
       options = {
         attr: 'Priority',
-        before_change: priority_text(log.before_change_value.to_i, from_team:),
-        after_change: priority_text(log.after_change_value.to_i, from_team:),
+        before_change: from_team&.priority_label(log.before_change_value.to_i) || log.before_change_value,
+        after_change: from_team&.priority_label(log.after_change_value.to_i) || log.after_change_value,
         through: ''
       }
       ('%{through} change <b>%{attr}</b> from <b>%{before_change}</b> to <b>%{after_change}</b>' % options)
