@@ -1,0 +1,99 @@
+<%# Reusable sprint select dropdown: in-panel search + one option per sprint
+    with its status badge. Picking an option updates the trigger label (input
+    trigger only), fills the hidden input when input_name is given, and
+    dispatches a `sprints-select:change` event carrying { id, title, status } —
+    listen for it via wrapper_data, e.g.
+    wrapper_data: { action: 'sprints-select:change->my-controller#pick' }.
+    Options can also be narrowed by status from outside by setting
+    `data-sprints-select-status-value` on the wrapper.
+    locals:
+      sprints         - sprint collection (responds to id / title / status)
+      selected_sprint - optional, pre-selected sprint (input trigger label + highlight)
+      trigger         - :input (default, form-input style showing the selection)
+                        or :button (primary button, e.g. bulk "Move to")
+      trigger_label   - text for the :button trigger
+      borderless      - true for a form-input-borderless :input trigger
+      placeholder     - grey label text when nothing is selected (:input trigger)
+      allow_clear     - true appends a "clear" option (empty id) after the sprints
+      clear_label     - text for the clear option (defaults to placeholder)
+      input_name      - optional hidden input name (e.g. "ticket[sprint_id]") so
+                        the selection submits with a surrounding form
+      menu_class        - dropdown menu position/size classes (default 'left-0 w-full')
+      wrapper_class     - extra classes on the wrapper (e.g. sizing)
+      wrapper_data      - extra data attrs on the wrapper (targets / values /
+                          change listener); must NOT contain :controller
+      extra_controllers - additional Stimulus controllers on the wrapper, e.g.
+                          'ticket-sprint' (merged into data-controller)
+%>
+<% trigger         = local_assigns.fetch(:trigger, :input) %>
+<% selected_sprint = local_assigns[:selected_sprint] %>
+<% placeholder     = local_assigns[:placeholder] %>
+<% clear_label     = local_assigns[:clear_label] || placeholder %>
+<% menu_class      = local_assigns.fetch(:menu_class, 'left-0 w-full') %>
+<% trigger_class   = ['form-input', ('form-input-borderless' if local_assigns[:borderless]),
+                      'flex w-full items-center justify-between gap-2',
+                      ('hover:bg-gray-50' unless local_assigns[:borderless])].compact.join(' ') %>
+
+<div class="relative <%= local_assigns[:wrapper_class] %>"
+     data-controller="dropdown sprints-select <%= local_assigns[:extra_controllers] %>"
+     <%= tag.attributes(data: local_assigns.fetch(:wrapper_data, {})) %>>
+  <% if local_assigns[:input_name] %>
+    <input type="hidden" name="<%= local_assigns[:input_name] %>"
+           value="<%= selected_sprint&.id %>" data-sprints-select-target="input">
+  <% end %>
+
+  <% if trigger == :button %>
+    <button type="button" class="btn btn-primary btn-sm" data-action="click->dropdown#toggle">
+      <%= local_assigns[:trigger_label] %><%= remix_icon(:chevron_down, extra_class: 'ml-1 text-xs') %>
+    </button>
+  <% else %>
+    <button type="button" class="<%= trigger_class %>" data-action="click->dropdown#toggle">
+      <span class="truncate <%= 'text-gray-400' if selected_sprint.blank? %>"
+            data-sprints-select-target="label"><%= selected_sprint&.title || placeholder %></span>
+      <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
+    </button>
+  <% end %>
+
+  <div data-dropdown-target="menu" class="dropdown-menu hidden <%= menu_class %>">
+    <%# In-panel filter, not an inline control (CLAUDE.md §8): the input is
+        inset with rounded corners so its focus ring stays inside the panel. %>
+    <div class="border-b border-gray-100 p-1.5">
+      <div class="relative">
+        <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+        <input type="text" placeholder="<%= t('shared.sprints_select.search_placeholder') %>"
+               autocomplete="off"
+               class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
+               data-sprints-select-target="search"
+               data-action="input->sprints-select#filter">
+      </div>
+    </div>
+    <div class="max-h-72 overflow-y-auto">
+      <% sprints.each do |sprint| %>
+        <button type="button"
+                class="dropdown-item w-full text-left <%= 'selected' if sprint.id == selected_sprint&.id %>"
+                data-sprints-select-target="option"
+                data-action="sprints-select#select"
+                data-id="<%= sprint.id %>"
+                data-title="<%= sprint.title %>"
+                data-status="<%= sprint.status %>">
+          <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
+          <%= sprint_status_badge(sprint) %>
+        </button>
+      <% end %>
+      <% if local_assigns[:allow_clear] %>
+        <button type="button"
+                class="dropdown-item w-full text-left text-gray-500 <%= 'selected' if selected_sprint.blank? %>"
+                data-sprints-select-target="option"
+                data-action="sprints-select#select"
+                data-id=""
+                data-title="<%= clear_label %>"
+                data-clear="true">
+          <%= clear_label %>
+        </button>
+      <% end %>
+      <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprints-select-target="empty">
+        <%= t('shared.sprints_select.no_matching') %>
+      </div>
+    </div>
+  </div>
+</div>

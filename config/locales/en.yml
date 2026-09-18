@@ -1382,6 +1382,9 @@ en:
       previous: Previous
     retry: Retry
     save: Save
+    sprints_select:
+      no_matching: No matching sprints.
+      search_placeholder: Search sprints…
     uploader:
       hint: Drop files here or click to upload
     user_dropdown:
@@ -1446,19 +1449,21 @@ en:
       backlog_empty: The backlog is empty.
       backlog_empty_drop_hint: Drag tickets here to remove them from a sprint.
       backlog_title: Backlog
+      drag_hint_backlog: Drag a ticket to the right pane to add it to the selected
+        sprint.
+      drag_hint_sprints: Drag a ticket back to the left pane to remove it from its
+        sprint.
       drop_hint: Drag tickets here
       expand_all: Show all %{count}
       move_to: Move to
       moved:
         one: "%{count} ticket moved."
         other: "%{count} tickets moved."
-      no_matching_sprints: No matching sprints.
       no_sprints: No sprints to plan.
       no_sprints_hint: Create a sprint on the All Sprints page, then assign backlog
         tickets to it here.
       remove_from_sprint: Remove from sprint
       search_placeholder: Search title…
-      search_sprints_placeholder: Search sprints…
       select_page: Select page
       selected_count_html: "%{count} selected"
       sprints_title: Sprints

@@ -3,8 +3,17 @@
     locals:
       message     - text (or html_safe string) to display
       extra_class - optional extra classes on the wrapper (e.g. margins, custom max width)
+      compact     - true for a slim inline banner that shrinks to its content
+                    (single-line hint next to a heading)
 %>
-<div class="flex items-start gap-2.5 max-w-3xl rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 <%= local_assigns[:extra_class] %>">
-  <%= remix_icon(:information, extra_class: 'text-base text-sky-500 flex-shrink-0 mt-0.5') %>
-  <p class="text-sm leading-relaxed text-sky-900"><%= message %></p>
-</div>
+<% if local_assigns[:compact] %>
+  <div class="inline-flex items-center gap-2 self-center rounded-lg border border-sky-200 bg-sky-50 px-3 py-1 <%= local_assigns[:extra_class] %>">
+    <%= remix_icon(:information, extra_class: 'text-base text-sky-500 flex-shrink-0') %>
+    <p class="text-sm leading-5 text-sky-900"><%= message %></p>
+  </div>
+<% else %>
+  <div class="flex items-start gap-2.5 max-w-3xl rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 <%= local_assigns[:extra_class] %>">
+    <%= remix_icon(:information, extra_class: 'text-base text-sky-500 flex-shrink-0 mt-0.5') %>
+    <p class="text-sm leading-relaxed text-sky-900"><%= message %></p>
+  </div>
+<% end %>

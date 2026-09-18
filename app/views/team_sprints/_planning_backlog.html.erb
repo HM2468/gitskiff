@@ -49,21 +49,11 @@
         <span class="text-xs text-gray-600">
           <%= t('sprints.planning.selected_count_html', count: '<span data-sprint-planning-target="count">0</span>'.html_safe) %>
         </span>
-        <div class="relative" data-controller="dropdown">
-          <button type="button" class="btn btn-primary btn-sm" data-action="click->dropdown#toggle">
-            <%= t('sprints.planning.move_to') %><%= remix_icon(:chevron_down, extra_class: 'ml-1 text-xs') %>
-          </button>
-          <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-56">
-            <% sprints.each do |sprint| %>
-              <button type="button" class="dropdown-item w-full text-left"
-                      data-action="sprint-planning#bulkMove"
-                      data-sprint-id="<%= sprint.id %>">
-                <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
-                <%= sprint_status_badge(sprint) %>
-              </button>
-            <% end %>
-          </div>
-        </div>
+        <%= render 'shared/sprints_select_list',
+              sprints: sprints, trigger: :button,
+              trigger_label: t('sprints.planning.move_to'),
+              menu_class: 'right-0 w-64',
+              wrapper_data: { action: 'sprints-select:change->sprint-planning#bulkMove' } %>
       </div>
     </div>
   <% end %>

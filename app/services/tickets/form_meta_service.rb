@@ -25,7 +25,6 @@ module Tickets
         selected_field_set_id: selected&.id,
         fields: selected ? field_payload(selected) : [],
         priorities: selected ? priority_payload(selected) : [],
-        sprints: sprint_payload,
         members: member_payload,
         description_templates:
       }
@@ -115,13 +114,6 @@ module Tickets
       field_set.ticket_priorities.order(:level).map do |priority|
         { level: priority.level, name: priority.display_name, color: priority.color }
       end
-    end
-
-    # Only non-completed sprints are assignable (completed data is frozen).
-    def sprint_payload
-      team.sprints.where.not(status: 'completed')
-          .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
-          .map { |sprint| { id: sprint.id, title: sprint.title, status: sprint.status } }
     end
 
     def member_payload

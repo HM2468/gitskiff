@@ -100,33 +100,15 @@
         </nav>
 
         <label class="form-label"><%= t('tickets.form.sprint') %></label>
-        <div class="relative mb-4" data-controller="dropdown ticket-sprint" data-ticket-sprint-url-value="<%= team_ticket_update_path(team_path, @ticket.id) %>">
-          <button type="button"
-                  class="w-full flex items-center justify-between gap-2 form-input form-input-borderless cursor-pointer"
-                  data-action="click->dropdown#toggle">
-            <span data-ticket-sprint-target="label" class="truncate <%= 'text-gray-400' if @ticket.sprint.blank? %>"><%= @ticket.sprint&.title || t('tickets.form.no_sprint') %></span>
-            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
-          </button>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
-            <% @selectable_sprints.each do |sprint| %>
-              <button type="button"
-                      class="dropdown-item w-full text-left <%= 'selected' if sprint.id == @ticket.sprint_id %>"
-                      data-action="ticket-sprint#select"
-                      data-sprint-id="<%= sprint.id %>"
-                      data-sprint-title="<%= sprint.title %>">
-                <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
-                <%= sprint_status_badge(sprint) %>
-              </button>
-            <% end %>
-            <button type="button"
-                    class="dropdown-item w-full text-left text-gray-500 <%= 'selected' if @ticket.sprint_id.blank? %>"
-                    data-action="ticket-sprint#select"
-                    data-sprint-id=""
-                    data-sprint-title="<%= t('tickets.form.no_sprint') %>">
-              <%= t('tickets.form.no_sprint') %>
-            </button>
-          </div>
-        </div>
+        <%= render 'shared/sprints_select_list',
+              sprints: @selectable_sprints, selected_sprint: @ticket.sprint,
+              borderless: true, placeholder: t('tickets.form.no_sprint'),
+              allow_clear: true,
+              menu_class: 'left-0 dropdown-menu-w-sm',
+              wrapper_class: 'mb-4',
+              extra_controllers: 'ticket-sprint',
+              wrapper_data: { ticket_sprint_url_value: team_ticket_update_path(team_path, @ticket.id),
+                              action: 'sprints-select:change->ticket-sprint#select' } %>
 
         <label class="form-label"><%= t('tickets.form.priority') %></label>
         <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>

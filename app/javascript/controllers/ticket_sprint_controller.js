@@ -1,21 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Inline sprint switcher on the ticket show page. Sits alongside the shared
-// `dropdown` controller (button + .dropdown-menu); picking an item PUTs the
-// new sprint_id (blank clears the assignment) and updates the trigger's
-// label optimistically — mirrors ticket_state_controller.
+// Inline sprint switcher on the ticket show page. Wraps the shared
+// sprints-select dropdown: reacts to its change event and PUTs the new
+// sprint_id (blank clears the assignment). Label/selection updates are
+// handled by the shared controller.
 export default class extends Controller {
-  static targets = ["label"]
-  static values  = { url: String }
+  static values = { url: String }
 
   async select(event) {
-    const item     = event.currentTarget
-    const sprintId = item.dataset.sprintId || ""
-    const text     = item.dataset.sprintTitle
-
-    const menu = item.closest(".dropdown-menu")
-    menu?.classList.add("hidden")
+    const sprintId = event.detail.id || ""
 
     const body = new FormData()
     body.append("ticket[sprint_id]", sprintId)
@@ -36,13 +30,6 @@ export default class extends Controller {
       showFlash("alert", data.error || "Failed to update ticket sprint.")
       return
     }
-
-    this.labelTarget.textContent = text
-    this.labelTarget.classList.toggle("text-gray-400", !sprintId)
-
-    menu?.querySelectorAll(".dropdown-item").forEach((el) => {
-      el.classList.toggle("selected", el === item)
-    })
 
     showFlash("notice", data.message)
   }

@@ -25,7 +25,10 @@ class TeamTicketsController < ApplicationController
   def new
     @sub = 'all'
     respond_to do |format|
-      format.html
+      format.html do
+        @selectable_sprints = @team.sprints.where.not(status: 'completed')
+                                   .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
+      end
       format.json { render json: Tickets::FormMetaService.new(@team, current_user).call(params[:field_set_id]) }
     end
   end

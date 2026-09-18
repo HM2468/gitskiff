@@ -80,19 +80,13 @@
 
         <div class="mt-4">
           <label class="form-label"><%= t('tickets.form.sprint') %></label>
-          <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
-            <button type="button"
-                    class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800"
-                    data-action="dropdown#toggle">
-              <span class="inline-flex min-w-0 items-center gap-2" data-ticket-form-target="sprintLabel"
-                    data-placeholder="<%= t('tickets.form.no_sprint') %>">
-                <span class="text-gray-400"><%= t('tickets.form.no_sprint') %></span>
-              </span>
-              <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
-            </button>
-            <div data-dropdown-target="menu" data-ticket-form-target="sprintMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
-          </div>
+          <%= render 'shared/sprints_select_list',
+                sprints: @selectable_sprints || [],
+                borderless: true, placeholder: t('tickets.form.no_sprint'),
+                allow_clear: true,
+                input_name: 'ticket[sprint_id]',
+                menu_class: 'left-0 w-56',
+                wrapper_data: { dropdown_dir_value: '7:30' } %>
         </div>
 
         <div class="mt-4">

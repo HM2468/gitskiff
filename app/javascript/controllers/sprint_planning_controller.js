@@ -8,8 +8,7 @@ import { showFlash } from "flash"
 // endpoint; DOM is updated in place so filters/pagination state survives.
 export default class extends Controller {
   static targets = ["backlog", "sprintList", "checkbox", "selectAll", "bulkBar", "count", "counter",
-                    "sprintGroup", "sprintSearch", "sprintStatusFilter",
-                    "sprintOption", "sprintOptionEmpty", "sprintSelectorLabel"]
+                    "sprintGroup", "sprintSelect"]
   static values  = { moveUrl: String, canMove: Boolean }
 
   initialize() {
@@ -41,34 +40,20 @@ export default class extends Controller {
   }
 
   // --- sprint selector -----------------------------------------------------
-  // Search + status filter narrow the SELECTOR's option list (client-side);
-  // picking an option shows exactly one sprint block as the drop target.
+  // The shared sprints-select dropdown handles search/label; here we react to
+  // its change event to show exactly one sprint block as the drop target, and
+  // forward the external status filter into it.
 
-  filterSprints() {
-    const query = this.hasSprintSearchTarget ? this.sprintSearchTarget.value.trim().toLowerCase() : ""
-    const status = this.hasSprintStatusFilterTarget ? this.sprintStatusFilterTarget.value : ""
-    let visible = 0
-    this.sprintOptionTargets.forEach((option) => {
-      const miss = (query !== "" && !option.dataset.sprintTitle.includes(query)) ||
-                   (status !== "" && option.dataset.sprintStatus !== status)
-      option.classList.toggle("hidden", miss)
-      if (!miss) visible++
-    })
-    if (this.hasSprintOptionEmptyTarget) this.sprintOptionEmptyTarget.classList.toggle("hidden", visible > 0)
-  }
-
-  selectSprint(event) {
-    const option = event.currentTarget
-    const sprintId = option.dataset.sprintId
-
-    this.sprintOptionTargets.forEach((el) => el.classList.toggle("selected", el === option))
-    if (this.hasSprintSelectorLabelTarget) {
-      this.sprintSelectorLabelTarget.textContent = option.querySelector("span")?.textContent.trim() || ""
-    }
+  showSprint(event) {
+    const sprintId = event.detail.id
     this.sprintGroupTargets.forEach((group) => {
       group.classList.toggle("hidden", group.dataset.sprintId !== sprintId)
     })
-    option.closest(".dropdown-menu")?.classList.add("hidden")
+  }
+
+  filterSprintStatus(event) {
+    if (!this.hasSprintSelectTarget) return
+    this.sprintSelectTarget.setAttribute("data-sprints-select-status-value", event.target.value)
   }
 
   // --- selection / bulk move ---------------------------------------------
@@ -83,11 +68,9 @@ export default class extends Controller {
   }
 
   async bulkMove(event) {
-    const sprintId = event.currentTarget.dataset.sprintId
+    const sprintId = event.detail.id
     const ids = this._selectedIds()
     if (ids.length === 0) return
-
-    event.currentTarget.closest(".dropdown-menu")?.classList.add("hidden")
 
     const data = await this._move(ids, sprintId)
     if (!data) return

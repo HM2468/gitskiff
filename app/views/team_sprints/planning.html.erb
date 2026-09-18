@@ -12,7 +12,10 @@
   <div class="grid gap-6 lg:grid-cols-2 lg:min-h-[calc(100vh-7.5rem)] items-stretch">
     <%# --- LEFT: backlog --- %>
     <section class="flex min-w-0 flex-col">
-      <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.backlog_title') %></h2>
+      <div class="mb-4 flex items-center gap-4">
+        <h2 class="flex-shrink-0 text-xl font-semibold text-gray-900"><%= t('sprints.planning.backlog_title') %></h2>
+        <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_backlog'), compact: true %>
+      </div>
       <%= turbo_frame_tag 'planning_backlog', class: 'flex flex-1 flex-col' do %>
         <%= render 'team_sprints/planning_backlog',
               tickets: @backlog_tickets, filter_options: @filter_options,
@@ -22,61 +25,28 @@
 
     <%# --- RIGHT: sprints --- %>
     <section class="flex min-w-0 flex-col">
-      <h2 class="mb-4 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
+      <div class="mb-4 flex items-center gap-4">
+        <h2 class="flex-shrink-0 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
+        <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_sprints'), compact: true %>
+      </div>
       <%# One sprint at a time: the selector (with an in-panel search) plus a
           status dropdown share a single row, mirroring the backlog pane.
           Picking an option shows only that sprint block; all blocks stay in
           the DOM so switching keeps drag instances. The filter row renders
           even with zero sprints so the two panes stay visually aligned. %>
       <div class="mb-4 flex flex-wrap items-center gap-2">
-          <div class="relative min-w-40 flex-1" data-controller="dropdown">
-            <button type="button"
-                    class="form-input flex w-full items-center justify-between gap-2 hover:bg-gray-50"
-                    data-action="click->dropdown#toggle">
-              <span class="truncate" data-sprint-planning-target="sprintSelectorLabel"><%= @selected_sprint&.title %></span>
-              <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
-            </button>
-            <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-full">
-              <%# In-panel filter, not an inline control (CLAUDE.md §8): the
-                  input is inset with rounded corners so its focus ring stays
-                  inside the panel; its own height matches the option rows. %>
-              <div class="border-b border-gray-100 p-1.5">
-                <div class="relative">
-                  <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
-                  <input type="text" placeholder="<%= t('sprints.planning.search_sprints_placeholder') %>"
-                         autocomplete="off"
-                         class="form-input-borderless w-full rounded-md py-[7px] pl-9 pr-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none"
-                         data-sprint-planning-target="sprintSearch"
-                         data-action="input->sprint-planning#filterSprints">
-                </div>
-              </div>
-              <div class="max-h-72 overflow-y-auto">
-                <% @sprints.each do |sprint| %>
-                  <button type="button"
-                          class="dropdown-item w-full text-left <%= 'selected' if sprint.id == @selected_sprint&.id %>"
-                          data-sprint-planning-target="sprintOption"
-                          data-action="sprint-planning#selectSprint"
-                          data-sprint-id="<%= sprint.id %>"
-                          data-sprint-title="<%= sprint.title.downcase %>"
-                          data-sprint-status="<%= sprint.status %>">
-                    <span class="min-w-0 flex-1 truncate"><%= sprint.title %></span>
-                    <%= sprint_status_badge(sprint) %>
-                  </button>
-                <% end %>
-                <div class="hidden px-4 py-3 text-center text-xs text-gray-400" data-sprint-planning-target="sprintOptionEmpty">
-                  <%= t('sprints.planning.no_matching_sprints') %>
-                </div>
-              </div>
-            </div>
-          </div>
+          <%= render 'shared/sprints_select_list',
+                sprints: @sprints, selected_sprint: @selected_sprint,
+                wrapper_class: 'min-w-40 flex-1',
+                wrapper_data: { sprint_planning_target: 'sprintSelect',
+                                action: 'sprints-select:change->sprint-planning#showSprint' } %>
           <div class="w-36 flex-shrink-0">
             <%= ui_select_dropdown name: 'sprint_status',
                   options: [[t('sprints.planning.all_statuses'), ''],
                             [t('sprints.statuses.active'), 'active'],
                             [t('sprints.statuses.planned'), 'planned']],
                   selected: '',
-                  input_data: { sprint_planning_target: 'sprintStatusFilter',
-                                action: 'change->sprint-planning#filterSprints' } %>
+                  input_data: { action: 'change->sprint-planning#filterSprintStatus' } %>
           </div>
         </div>
 

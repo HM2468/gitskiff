@@ -7,7 +7,7 @@ export default class extends Controller {
   static targets = [
     "form", "fieldSetId", "typeLabel", "typeIcon", "typeMenu",
     "fields", "assigneeLabel", "assigneeMenu",
-    "priorityLabel", "priorityMenu", "sprintLabel", "sprintMenu",
+    "priorityLabel", "priorityMenu",
     "collaboratorLabel", "collaboratorMenu", "collaboratorInputs",
     "error", "submitBtn", "datePickerTemplate", "descriptionEditor"
   ]
@@ -28,7 +28,6 @@ export default class extends Controller {
     this.meta = await resp.json()
     this.renderTypeMenu()
     this.renderMemberMenus()
-    this.renderSprintMenu()
     // The initial payload already carries the default (issue) type's fields
     // and priorities.
     this.fieldsCache[this.meta.selected_field_set_id] = this.meta.fields
@@ -266,38 +265,6 @@ export default class extends Controller {
     this._setHiddenField("ticket[priority_id]", item.dataset.value)
     this.priorityLabelTarget.innerHTML = `${this.priorityDotMarkup(item.dataset.color)}
       <span class="text-gray-800">${this.esc(item.dataset.label)}</span>`.trim()
-    item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
-  }
-
-  renderSprintMenu() {
-    this.sprintMenuTarget.replaceChildren()
-    ;(this.meta?.sprints || []).forEach((s) => {
-      const btn = document.createElement("button")
-      btn.type = "button"
-      btn.className = "dropdown-item"
-      btn.dataset.value = s.id
-      btn.dataset.label = s.title
-      btn.dataset.action = "ticket-form#pickSprint"
-      btn.textContent = s.title
-      this.sprintMenuTarget.appendChild(btn)
-    })
-
-    const clear = document.createElement("button")
-    clear.type = "button"
-    clear.className = "dropdown-item text-gray-500"
-    clear.dataset.value = ""
-    clear.dataset.label = this.sprintLabelTarget.dataset.placeholder || "—"
-    clear.dataset.action = "ticket-form#pickSprint"
-    clear.textContent = clear.dataset.label
-    this.sprintMenuTarget.appendChild(clear)
-  }
-
-  pickSprint(event) {
-    const item = event.currentTarget
-    this._setHiddenField("ticket[sprint_id]", item.dataset.value)
-    this.sprintLabelTarget.innerHTML = item.dataset.value
-      ? `<span class="truncate text-gray-800">${this.esc(item.dataset.label)}</span>`
-      : `<span class="text-gray-400">${this.esc(item.dataset.label)}</span>`
     item.closest("[data-dropdown-target='menu']")?.classList.add("hidden")
   }
 
