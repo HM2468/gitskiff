@@ -19,7 +19,9 @@ export default class extends Controller {
   static values = {
     url: String,
     param: { type: String, default: "ticket" },
-    method: { type: String, default: "put" }
+    method: { type: String, default: "put" },
+    // model attribute that stores the description (ticket: description, PR: body)
+    descriptionField: { type: String, default: "description" }
   }
 
   connect() {
@@ -63,7 +65,7 @@ export default class extends Controller {
     const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
     this._closeDescription()
     this._deactivate()
-    await this._put({ [`${this.paramValue}[description]`]: value })
+    await this._put({ [`${this.paramValue}[${this.descriptionFieldValue}]`]: value })
   }
 
   cancelDescription() {

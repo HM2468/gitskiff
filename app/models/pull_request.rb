@@ -109,7 +109,10 @@ class PullRequest < ActiveRecord::Base
 
   max_paginates_per 300
 
-  attr_accessor :body, :label_ids, :label_names, :skip_labels
+  # body reader lives in PullRequestDiffs (falls back to pr_info.body);
+  # an attr_accessor here would shadow it and always return the bare ivar.
+  attr_writer   :body
+  attr_accessor :label_ids, :label_names, :skip_labels
   attr_accessor :can_be_created, :merge_by_things, :cared_tickets,
                 :stale_label_ids, :stale_related_ticket_ids
   attr_accessor :merge_type, :is_appoint_review
