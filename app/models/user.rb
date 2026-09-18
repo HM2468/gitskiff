@@ -306,7 +306,7 @@ class User < ActiveRecord::Base
     !pull_request.merged? && can?(:modify_pull_request, pull_request)
   end
 
-  def can_change_pr_assigner?(pull_request)
+  def can_change_pr_reviewer?(pull_request)
     (pull_request.default_none_reviewer? || can?(:modify_pull_request, pull_request.repo)) && !pull_request.merged?
   end
 

@@ -39,7 +39,7 @@ module Repos
           end
           pull_request.skip_labels = true
           setup_assigns
-          apply_assign_numbers
+          apply_review_numbers
           sync_assign_counts
           attach_code_owners
           attach_related_tickets
@@ -94,14 +94,14 @@ module Repos
         pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
-      def apply_assign_numbers
-        snapshot = { pr_assign_num: protection_policy&.required_approval_count.to_i }
-        snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
+      def apply_review_numbers
+        snapshot = { pr_review_num: protection_policy&.required_approval_count.to_i }
+        snapshot[:pr_review_num] = params[:pr_review_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
       end
 
       def sync_assign_counts
-        pull_request.sync_update_assign_num(force: false) if pull_request.pr_assign_num > 0
+        pull_request.sync_update_review_num(force: false) if pull_request.pr_review_num > 0
       end
 
       def attach_code_owners

@@ -69,7 +69,7 @@ module RepoBranchProtectionPolicies
   end
 
   # Update reviewer members for the default policy and sync min_pr_reviewers.
-  def update_reviewer(assigners, assign_num)
+  def update_reviewer(assigners, review_num)
     policy = default_branch_protection_policy || create_default_branch_protection_policy
     return unless policy
 
@@ -84,8 +84,8 @@ module RepoBranchProtectionPolicies
         )
       end
 
-      policy.update!(required_approval_count: assign_num)
-      self.update!(min_pr_reviewers: assign_num)
+      policy.update!(required_approval_count: review_num)
+      self.update!(min_pr_reviewers: review_num)
     end
 
     Rails.cache.delete(CacheKey.repo_default_reviewers(id))

@@ -13,7 +13,7 @@
 #  merge_commit_sha :string
 #  merge_status     :string
 #  comment_count    :integer          default(0)
-#  pr_assign_num    :integer          default(0), not null
+#  pr_review_num    :integer          default(0), not null
 #  priority         :integer          default(0)
 #  review_score     :integer          default(0), not null
 #  review_strategy  :string           default("num"), not null

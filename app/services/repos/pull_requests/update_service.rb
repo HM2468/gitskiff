@@ -12,7 +12,7 @@ module Repos
       PERMITTED_PARAMS = %i[
         title body label_names priority state_event
         prune_branch close_related_ticket
-        pr_assign_num
+        pr_review_num
       ].freeze
 
       def call(pull_request)
@@ -58,7 +58,7 @@ module Repos
         attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
         # Merged PRs can only update cosmetic fields.
         attrs = attrs.slice(:title, :body, :label_ids, :label_names, :priority) if pull_request.merged?
-        attrs.delete(:pr_assign_num) unless current_user.can_change_pr_assigner?(pull_request)
+        attrs.delete(:pr_review_num) unless current_user.can_change_pr_reviewer?(pull_request)
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs
       end
@@ -95,17 +95,17 @@ module Repos
         pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
         create_ids.each { |uid| pull_request.add_reviewer(uid) }
 
-        pull_request.update_columns(pr_assign_num: policy.required_approval_count)
+        pull_request.update_columns(pr_review_num: policy.required_approval_count)
       end
 
       def update_assignees(pull_request)
-        return unless current_user.can_change_pr_assigner?(pull_request)
+        return unless current_user.can_change_pr_reviewer?(pull_request)
 
         user_ids = format_reviewer_params
         return if user_ids.nil?
 
         pull_request.sync_reviewers(user_ids)
-        pull_request.sync_update_assign_num
+        pull_request.sync_update_review_num
       end
 
 

@@ -129,7 +129,7 @@ module PullRequestCallbacks
 
   def sync_assign_states
     new_states = {}
-    new_states[:check_state] = current_check_state if pr_assign_num_changed?
+    new_states[:check_state] = current_check_state if pr_review_num_changed?
     update_columns(new_states) unless new_states.empty?
   rescue StandardError => e
     Gitskiff::AppLogger.error "Sync assign states error[#{id}]: #{e.message}"
