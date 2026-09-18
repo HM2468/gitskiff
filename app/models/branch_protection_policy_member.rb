@@ -41,7 +41,6 @@ class BranchProtectionPolicyMember < ActiveRecord::Base
     bypasser:   'bypasser'
   }
 
-  validates :approval_weight, numericality: { greater_than_or_equal_to: 1 }
   validates :user_id, uniqueness: { scope: [ :policy_id, :permission_type ] }
   validate  :policy_repo_must_match
   validate  :user_must_be_repo_member

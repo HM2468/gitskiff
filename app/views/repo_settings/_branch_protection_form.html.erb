@@ -212,26 +212,10 @@
 
         <div data-branch-protection-target="gatesPanel" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="form-label" for="branch_protection_policy_approval_strategy">
-                <%= t('repos.settings.branch_protection.approval_strategy') %>
-              </label>
-              <%= ui_select_dropdown name: 'branch_protection_policy[approval_strategy]',
-                    id: 'branch_protection_policy_approval_strategy',
-                    options: BranchProtectionPolicy.approval_strategies.keys.map { |strategy| [t("repos.settings.branch_protection.approval_strategies.#{strategy}"), strategy] },
-                    selected: policy.approval_strategy || 'count',
-                    borderless: true,
-                    input_data: { branch_protection_target: 'approvalStrategy', action: 'change->branch-protection#refresh' } %>
-            </div>
             <div data-branch-protection-target="approvalCountField">
               <%= ui_input :required_approval_count, f: f, type: :number,
                     extra_class: 'form-input-borderless',
                     label: t('repos.settings.branch_protection.required_approval_count') %>
-            </div>
-            <div data-branch-protection-target="approvalScoreField" class="hidden">
-              <%= ui_input :required_approval_score, f: f, type: :number,
-                    extra_class: 'form-input-borderless',
-                    label: t('repos.settings.branch_protection.required_approval_score') %>
             </div>
           </div>
 

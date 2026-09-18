@@ -380,14 +380,6 @@ class PullRequest < ActiveRecord::Base
     repo.team
   end
 
-  def num_strategy?
-    review_strategy == 'count'
-  end
-
-  def score_strategy?
-    review_strategy == 'score'
-  end
-
   def need_some_review?
     need_check?
   end

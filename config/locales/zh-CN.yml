@@ -954,10 +954,6 @@ zh-CN:
         visibility_public: 公开（所有人可见）
         visibility_public_hint: 任何人均可查看该仓库。
       branch_protection:
-        approval_strategies:
-          count: 人数
-          score: 分数
-        approval_strategy: 审核策略
         approvals: 审核
         branch_list_placeholder: 每行一个分支，或用逗号分隔
         bypasser_members: 可绕过成员
@@ -1018,7 +1014,6 @@ zh-CN:
         require_pull_request: 合并前必须创建 Pull Request
         require_status_checks: 要求状态检查通过
         required_approval_count: 所需审核人数
-        required_approval_score: 所需审核分数
         required_status_check_contexts: 必需状态检查
         reviewer_members: 审核人
         save: 保存策略

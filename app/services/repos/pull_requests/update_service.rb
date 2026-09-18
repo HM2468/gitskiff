@@ -12,7 +12,7 @@ module Repos
       PERMITTED_PARAMS = %i[
         title body label_names priority state_event
         prune_branch close_related_ticket
-        pr_assign_num review_score
+        pr_assign_num
       ].freeze
 
       def call(pull_request)
@@ -58,8 +58,7 @@ module Repos
         attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
         # Merged PRs can only update cosmetic fields.
         attrs = attrs.slice(:title, :body, :label_ids, :label_names, :priority) if pull_request.merged?
-        attrs.delete(:pr_assign_num) unless current_user.can_change_pr_assigner?(pull_request) && pull_request.num_strategy?
-        attrs.delete(:review_score)  unless current_user.can_change_pr_assigner?(pull_request) && pull_request.score_strategy?
+        attrs.delete(:pr_assign_num) unless current_user.can_change_pr_assigner?(pull_request)
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs
       end
@@ -87,43 +86,26 @@ module Repos
         policy = BranchProtectionPolicy.resolve_for(pull_request.repo, target_branch)
         return unless policy.present?
 
-        new_strategy    = policy.approval_strategy
         current_members = pull_request.assigns.reviewers.index_by(&:user_id)
         new_members     = policy.members.where(permission_type: %w[reviewer maintainer]).index_by(&:user_id)
 
-        if new_strategy != pull_request.review_strategy
-          delete_ids = current_members.keys
-          create_ids = new_members.keys
-        else
-          delete_ids = current_members.keys - new_members.keys
-          create_ids = new_members.keys - current_members.keys
-          (current_members.keys & new_members.keys).each do |uid|
-            if current_members[uid].score != new_members[uid].approval_weight.to_i
-              delete_ids << uid
-              create_ids << uid
-            end
-          end
-        end
+        delete_ids = current_members.keys - new_members.keys
+        create_ids = new_members.keys - current_members.keys
 
         pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
-        create_ids.each { |uid| pull_request.add_reviewer(uid, score: new_members[uid].approval_weight.to_i) }
+        create_ids.each { |uid| pull_request.add_reviewer(uid) }
 
-        pull_request.update_columns(
-          review_strategy: new_strategy,
-          review_score:    new_strategy == 'score' ? policy.required_approval_score : PrReviewer::DEFAULT_SCORE,
-          pr_assign_num:   new_strategy == 'count' ? policy.required_approval_count : PrReviewer::DEFAULT_SCORE
-        )
+        pull_request.update_columns(pr_assign_num: policy.required_approval_count)
       end
 
       def update_assignees(pull_request)
         return unless current_user.can_change_pr_assigner?(pull_request)
 
-        user_ids, score_map = format_reviewer_params
+        user_ids = format_reviewer_params
         return if user_ids.nil?
 
-        pull_request.sync_reviewers(user_ids, score_map:)
-        pull_request.sync_update_assign_num   if pull_request.num_strategy?
-        pull_request.sync_update_assign_score if pull_request.score_strategy?
+        pull_request.sync_reviewers(user_ids)
+        pull_request.sync_update_assign_num
       end
 
 
@@ -157,23 +139,16 @@ module Repos
       end
 
       def format_reviewer_params
-        return [ nil, {} ] if params[:assignee_id].nil? && params[:reviewers].nil?
+        return nil if params[:assignee_id].nil? && params[:reviewers].nil?
 
-        user_ids  = []
-        score_map = {}
-        score_for = ->(s) {
-          v = PrReviewer::SUPPORT_SCORE.include?(s) ? s : PrReviewer::REVIEWER_SCORE
-          pull_request.score_strategy? ? v : PrReviewer::DEFAULT_SCORE
-        }
-
-        if params[:reviewers].present?
-          params[:reviewers].each { |r| user_ids << r[:user_id]; score_map[r[:user_id]] = score_for.(r[:score]) }
-        elsif params[:assignee_id].present?
-          params[:assignee_id].to_s.split(',').each { |uid| user_ids << uid.to_i; score_map[uid.to_i] = score_for.(PrReviewer::REVIEWER_SCORE) }
-        end
+        user_ids = if params[:reviewers].present?
+                     params[:reviewers].map { |r| r[:user_id] }
+                   else
+                     params[:assignee_id].to_s.split(',').map(&:to_i)
+                   end
 
         code_owner_ids = pull_request.code_owner_assigns.pluck(:user_id)
-        [ (user_ids + code_owner_ids).uniq, score_map ]
+        (user_ids + code_owner_ids).uniq
       end
 
       def normalise_label_ids(val)

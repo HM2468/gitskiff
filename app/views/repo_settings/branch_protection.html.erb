@@ -70,13 +70,7 @@
                     </span>
                     <span>
                       <%= t('repos.settings.branch_protection.approvals') %>:
-                      <span class="font-medium text-gray-900">
-                        <% if policy.approval_count? %>
-                          <%= policy.required_approval_count %>
-                        <% else %>
-                          <%= policy.required_approval_score %>
-                        <% end %>
-                      </span>
+                      <span class="font-medium text-gray-900"><%= policy.required_approval_count %></span>
                     </span>
                   </div>
                 </div>

@@ -484,9 +484,7 @@ class RepoSettingsController < RepoResourceController
       mode: 'standard',
       push_permission: 'no_one',
       merge_permission: 'admins',
-      approval_strategy: 'count',
       required_approval_count: 1,
-      required_approval_score: 0,
       required_status_check_contexts: []
     )
     @branch_protection_target = @branch_protection_policy.targets.first ||
@@ -519,9 +517,7 @@ class RepoSettingsController < RepoResourceController
         mode: attrs[:mode],
         push_permission: attrs[:push_permission],
         merge_permission: attrs[:merge_permission],
-        approval_strategy: attrs[:approval_strategy],
         required_approval_count: attrs[:required_approval_count].to_i,
-        required_approval_score: attrs[:required_approval_score].to_i,
         required_status_check_contexts: parse_list(attrs[:required_status_check_contexts]),
         require_pull_request: boolean_param(attrs[:require_pull_request]),
         require_status_checks: boolean_param(attrs[:require_status_checks]),
@@ -576,8 +572,7 @@ class RepoSettingsController < RepoResourceController
         policy.members.create!(
           repo_id: @repo.id,
           user:,
-          permission_type:,
-          approval_weight: permission_type == 'maintainer' ? 3 : 1
+          permission_type:
         )
       end
     end
@@ -599,7 +594,7 @@ class RepoSettingsController < RepoResourceController
   def branch_protection_policy_params
     params.require(:branch_protection_policy).permit(
       :name, :state, :mode, :push_permission, :merge_permission,
-      :approval_strategy, :required_approval_count, :required_approval_score,
+      :required_approval_count,
       :required_status_check_contexts, :require_pull_request,
       :require_status_checks, :strict_status_checks,
       :require_code_owner_review, :require_all_conversations_resolved,

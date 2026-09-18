@@ -89,27 +89,19 @@ module Repos
       def setup_assigns
         assigners_map = policy_review_members.index_by(&:user_id)
         assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
-        score_for     = ->(uid) { protection_policy&.approval_score? ? assigners_map[uid]&.approval_weight.to_i : PrReviewer::DEFAULT_SCORE }
 
-        assigner_ids.uniq.each { |uid| pull_request.add_reviewer(uid, score: score_for.(uid)) }
+        assigner_ids.uniq.each { |uid| pull_request.add_reviewer(uid) }
         pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       def apply_assign_numbers
-        policy = protection_policy
-        strategy = policy&.approval_strategy || 'count'
-        snapshot = {
-          review_strategy: strategy,
-          review_score:    strategy == 'score' ? policy&.required_approval_score.to_i : 0,
-          pr_assign_num:   strategy == 'count' ? policy&.required_approval_count.to_i : 0
-        }
+        snapshot = { pr_assign_num: protection_policy&.required_approval_count.to_i }
         snapshot[:pr_assign_num] = params[:pr_assign_num].to_i if can_choose_assigners?
         pull_request.update!(snapshot)
       end
 
       def sync_assign_counts
-        pull_request.sync_update_assign_num(force: false)   if pull_request.pr_assign_num > 0
-        pull_request.sync_update_assign_score(force: false) if pull_request.review_score > 0
+        pull_request.sync_update_assign_num(force: false) if pull_request.pr_assign_num > 0
       end
 
       def attach_code_owners

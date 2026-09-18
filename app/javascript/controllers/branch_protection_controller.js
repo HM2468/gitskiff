@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Conditional show/hide for the branch protection policy form:
-// - approval strategy toggles between count and score inputs
 // - status-check sub-options only show when status checks are required
 // - the whole merge-gates panel dims when "require pull request" is off
 // - member inputs only show for the selected_users permission
@@ -10,7 +9,7 @@ export default class extends Controller {
     "targetType", "patternField",
     "pushPermission", "pusherMembersField",
     "mergePermission", "mergerMembersField",
-    "approvalStrategy", "approvalCountField", "approvalScoreField",
+    "approvalCountField",
     "requireStatusChecks", "statusChecksPanel",
     "requirePr", "gatesPanel"
   ]
@@ -22,10 +21,6 @@ export default class extends Controller {
   refresh() {
     this._toggle(this.pusherMembersFieldTarget, this.pushPermissionTarget.value === "selected_users")
     this._toggle(this.mergerMembersFieldTarget, this.mergePermissionTarget.value === "selected_users")
-
-    const score = this.approvalStrategyTarget.value === "score"
-    this._toggle(this.approvalCountFieldTarget, !score)
-    this._toggle(this.approvalScoreFieldTarget, score)
 
     this._toggle(this.statusChecksPanelTarget, this.requireStatusChecksTarget.checked)
 

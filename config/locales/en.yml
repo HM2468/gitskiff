@@ -992,10 +992,6 @@ en:
         visibility_public: Public (visible to everyone)
         visibility_public_hint: Anyone can see this repository.
       branch_protection:
-        approval_strategies:
-          count: Count
-          score: Score
-        approval_strategy: Approval strategy
         approvals: Approvals
         branch_list_placeholder: One branch per line, or comma separated
         bypasser_members: Bypassers
@@ -1058,7 +1054,6 @@ en:
         require_pull_request: Require a pull request before merging
         require_status_checks: Require status checks
         required_approval_count: Required approvals
-        required_approval_score: Required approval score
         required_status_check_contexts: Required status check contexts
         reviewer_members: Reviewers
         save: Save policy

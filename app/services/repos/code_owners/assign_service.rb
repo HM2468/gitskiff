@@ -56,7 +56,6 @@ module Repos
           next if current_owner_ids.include?(reviewer.user_id)
 
           reviewer.code_owner_duty.destroy
-          reviewer.delete if @pull_request.score_strategy? && reviewer.score.zero?
         end
       end
 

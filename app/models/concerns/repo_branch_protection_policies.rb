@@ -24,7 +24,6 @@ module RepoBranchProtectionPolicies
         push_permission:         'no_one',
         merge_permission:        'admins',
         require_pull_request:    false,
-        approval_strategy:       'count',
         required_approval_count: 1,
         mode:                    'standard',
         created_by_id:           creator_id
@@ -41,8 +40,7 @@ module RepoBranchProtectionPolicies
         policy.members.create!(
           repo_id:         id,
           user_id:         creator_id,
-          permission_type: 'reviewer',
-          approval_weight: 1
+          permission_type: 'reviewer'
         )
       end
 
@@ -82,8 +80,7 @@ module RepoBranchProtectionPolicies
         policy.members.create!(
           repo_id:         id,
           user_id:         a[:user_id],
-          permission_type: a[:role] == 'maintainer' ? 'maintainer' : 'reviewer',
-          approval_weight: a[:role] == 'maintainer' ? 3 : 1
+          permission_type: a[:role] == 'maintainer' ? 'maintainer' : 'reviewer'
         )
       end
 

@@ -27,11 +27,6 @@ class PrReviewer < ActiveRecord::Base
   REVIEWER = 'reviewer'
   CREATOR  = 'creator'
 
-  MAINTAINER_SCORE = 2
-  REVIEWER_SCORE   = 1
-  DEFAULT_SCORE    = 0
-  SUPPORT_SCORE    = [ MAINTAINER_SCORE, REVIEWER_SCORE, DEFAULT_SCORE ]
-
   belongs_to :pull_request
   belongs_to :repo, required: false
   belongs_to :user
@@ -75,11 +70,11 @@ class PrReviewer < ActiveRecord::Base
       transitions from: :pending, to: :approved
     end
 
-    event :reject, after: :after_reject do
+    event :reject do
       transitions from: :pending, to: :rejected
     end
 
-    event :neutral, after: :after_neutral do
+    event :neutral do
       transitions from: :pending, to: :abstained
     end
   end
@@ -96,48 +91,17 @@ class PrReviewer < ActiveRecord::Base
   def neutral?   = result == 'abstained'
   def rejected?  = result == 'rejected'
 
-  def current_score
-    return DEFAULT_SCORE if neutral? || pending?
-    return -_score if rejected?
-    DEFAULT_SCORE == _score ? REVIEWER_SCORE : _score
-  end
-
-  def _score
-    code_owner? ? MAINTAINER_SCORE : score
-  end
-
   private
 
   def after_pass
     pull_request.update(updated_by_id: user_id)
     actor = User.find_by(id: user_id)
-    score = pull_request.score_strategy? ? self.score : 0
     OperateLogs::Writers.record(
       pull_request, user: actor,
       action: OperateLogs::ActionCode::PR_CHECK_PASS,
-      after_change_value: score.to_s, score:, reviewer_name: actor&.name
+      reviewer_name: actor&.name
     )
     EventBus.publish('pull_request.review_passed', actor:, subject: pull_request, team: pull_request.team)
-  end
-
-  def after_reject
-    return unless pull_request.score_strategy?
-    actor = User.find_by(id: user_id)
-    OperateLogs::Writers.record(
-      pull_request, user: actor,
-      action: OperateLogs::ActionCode::PR_CHECK_OVER,
-      after_change_value: DEFAULT_SCORE.to_s, score: DEFAULT_SCORE, reviewer_name: actor&.name
-    )
-  end
-
-  def after_neutral
-    return unless pull_request.score_strategy?
-    actor = User.find_by(id: user_id)
-    OperateLogs::Writers.record(
-      pull_request, user: actor,
-      action: OperateLogs::ActionCode::PR_CHECK_OVER,
-      after_change_value: self.score.to_s, score: self.score, reviewer_name: actor&.name
-    )
   end
 
   def on_reviewer_create  = touch_pr_if_needed

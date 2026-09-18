@@ -69,11 +69,9 @@ class BranchProtectionPolicy < ActiveRecord::Base
     selected_users: 'selected_users'
   }, prefix: :merge
 
-  enum :approval_strategy, {
-    count: 'count',
-    score: 'score'
-  }, prefix: :approval
-
+  # Approval is count-based only; the legacy score strategy was removed.
+  # approval_strategy / required_approval_score columns remain in the schema
+  # but are no longer read.
   enum :mode, {
     standard: 'standard',
     review:   'review'
@@ -81,7 +79,6 @@ class BranchProtectionPolicy < ActiveRecord::Base
 
   validates :name, presence: true, length: { maximum: 255 }
   validates :required_approval_count, numericality: { greater_than_or_equal_to: 0 }
-  validates :required_approval_score, numericality: { greater_than_or_equal_to: 0 }
 
   scope :active_policies, -> { state_active }
 
