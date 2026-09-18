@@ -119,8 +119,8 @@ module Repos
 
         pull_request.destroy_source_branch
       rescue GitObject::Repository::ConflictError => ex
-        pull_request.mark_as_unchecked
-        pull_request.mark_as_unmergeable
+        pull_request.mark_as_unchecked!
+        pull_request.mark_as_unmergeable!
         raise_error ex.message
       rescue GitObject::CommandError, GitObject::Repository::GitError => ex
         msg = ex.message

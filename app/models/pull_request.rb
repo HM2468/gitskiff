@@ -345,7 +345,10 @@ class PullRequest < ActiveRecord::Base
     def close_with_branch_and_repo_id(branch, repo_id, user)
       prs  = PullRequest.where(state: 'opened', repo_id:, target_branch: branch)
       prs |= PullRequest.where(state: 'opened', source_repo: repo_id, source_branch: branch)
-      prs.each { |pr| pr.update(updated_by_id: user.try(:id), state_event: 'close') }
+      prs.each do |pr|
+        pr.updated_by_id = user.try(:id)
+        pr.close!
+      end
     end
 
     def pr_ids_set_cache_key(repo_id, assign_type, is_group = nil, group_id = nil)
@@ -451,7 +454,7 @@ class PullRequest < ActiveRecord::Base
   rescue GitObject::Repository::GitError => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{e.message}"
     if opened? && e.message.include?("couldn't find remote ref")
-      update(state_event: 'close')
+      close!
     else
       raise e
     end
@@ -533,7 +536,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def check_mergeability(recheck: false)
-    mark_as_mergeable if merged? && unchecked?
+    mark_as_mergeable! if merged? && unchecked?
     return unless opened?
     return unless unchecked? || recheck
 

@@ -22,18 +22,18 @@ module Repos
       end
 
       def call
-        pull_request.mark_as_unchecked
+        pull_request.mark_as_unchecked!
 
         if pull_request.diff_refs.base_sha.blank?
-          pull_request.mark_as_unmergeable
+          pull_request.mark_as_unmergeable!
         elsif (sha = pre_merge_to_ref)
           pull_request.update_column(:merge_commit_sha, sha)
-          pull_request.mark_as_mergeable
+          pull_request.mark_as_mergeable!
         else
           check_resolvable
         end
       rescue Repos::PullRequests::Conflicts::BaseService::ValidationError
-        pull_request.mark_as_unmergeable
+        pull_request.mark_as_unmergeable!
       rescue LockError
         # PG lock timeout — silently skip; the next push will re-trigger the check.
       end
@@ -80,7 +80,7 @@ module Repos
         svc.send(:validate_repos_present!)
         svc.send(:validate_branches_exist!)
         svc.send(:validate_resolvable_in_ui!)
-        pull_request.mark_as_resolveable
+        pull_request.mark_as_resolveable!
       end
     end
   end

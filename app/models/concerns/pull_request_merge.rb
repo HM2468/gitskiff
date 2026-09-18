@@ -5,8 +5,9 @@ module PullRequestMerge
 
   def merge_by_commit(user_id, commit_id)
     update_columns(updated_by_id: user_id, merge_commit_sha: commit_id)
-    merge
-    mark_as_mergeable if unchecked?
+    # bang version persists the state transition (non-bang only mutates memory)
+    merge!
+    mark_as_mergeable! if unchecked?
   end
 
   def merge_reference_name
