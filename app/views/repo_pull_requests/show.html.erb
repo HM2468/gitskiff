@@ -1,0 +1,283 @@
+<% content_for :title, "!#{@pull_request.iid} #{@pull_request.title} · #{@repo.name_with_namespace}" %>
+
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% pr_url = repo_pull_request_path(ns, rp, iid: @pull_request.iid) %>
+
+<div
+     <% if @can_update %>
+     data-controller="ticket-edit"
+     data-ticket-edit-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
+     data-ticket-edit-param-value="pull_request"
+     data-ticket-edit-method-value="patch"
+     <% end %>>
+
+  <%# ===== Header: title + state + branches ===== %>
+  <div class="mb-4 pb-4 border-b border-gray-200">
+    <% if @can_update %>
+      <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
+           class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
+        <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words">
+          <%= @pull_request.title %>
+          <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
+        </h1>
+      </div>
+      <div data-ticket-edit-target="titleEdit" class="hidden">
+        <input type="text" name="pull_request[title]" value="<%= @pull_request.title %>"
+               data-action="keydown.esc->ticket-edit#cancelTitle"
+               class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-2xl font-semibold leading-snug"
+               placeholder="<%= t('repos.pull_requests.new.title_placeholder') %>">
+      </div>
+    <% else %>
+      <h1 class="text-2xl font-semibold leading-snug text-gray-900 break-words">
+        <%= @pull_request.title %>
+        <span class="font-normal text-gray-400">!<%= @pull_request.iid %></span>
+      </h1>
+    <% end %>
+
+    <div class="flex items-center gap-3 mt-3 flex-wrap">
+      <%= render 'repo_pull_requests/state_badge', pull_request: @pull_request %>
+
+      <span class="text-sm text-gray-500">
+        <%= t('repos.pull_requests.show.opened_by_html',
+              user: tag.span(@pull_request.author&.name, class: 'font-medium text-gray-700'),
+              time: time_ago_in_words(@pull_request.created_at)) %>
+      </span>
+
+      <span class="inline-flex items-center gap-1 text-sm text-gray-600">
+        <span class="font-mono text-xs bg-blue-50 text-[#0969da] rounded px-1.5 py-0.5"><%= @pull_request.source_branch %></span>
+        <span class="text-gray-400">→</span>
+        <span class="font-mono text-xs bg-blue-50 text-[#0969da] rounded px-1.5 py-0.5"><%= @pull_request.target_branch %></span>
+      </span>
+
+      <% @pull_request.labels.each do |label| %>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+              style="background-color: #<%= label.color %>"><%= label.name %></span>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ===== Tabs: conversation / commits / files ===== %>
+  <div class="flex items-center gap-1 mb-4 border-b border-gray-200" data-controller="dropdown">
+    <% tab_base = 'pr-tab-btn flex items-center gap-1.5 px-3 py-2 text-sm border-b-2 -mb-px transition-colors' %>
+    <button onclick="prTabSwitch('conversation')" id="pr-tab-conversation"
+            class="<%= tab_base %> border-[#fd8c73] font-semibold text-gray-900">
+      <%= remix_icon(:comment, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.conversation') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @pull_request.comment_count %></span>
+    </button>
+    <button onclick="prTabSwitch('commits')" id="pr-tab-commits"
+            class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+      <%= remix_icon(:commit, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.commits') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_commits %></span>
+    </button>
+    <button onclick="prTabSwitch('files')" id="pr-tab-files"
+            class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+      <%= remix_icon(:file_diff, extra_class: 'text-base') %>
+      <%= t('repos.pull_requests.show.tabs.files') %>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_diff_files %></span>
+    </button>
+    <span class="ml-auto text-sm pb-2">
+      <span class="diff-add-count font-medium">+<%= @total_added %></span>
+      <span class="text-gray-300">/</span>
+      <span class="diff-del-count font-medium">-<%= @total_removed %></span>
+    </span>
+  </div>
+
+  <%# ===== Conversation panel ===== %>
+  <div id="pr-panel-conversation">
+    <div class="flex gap-6 items-start">
+      <div class="flex-1 min-w-0 space-y-5">
+
+        <%# Description %>
+        <div class="flex items-start gap-3">
+          <%= render 'shared/avatar', subject: @pull_request.author, size: :sm, link: false %>
+          <div class="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
+            <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
+              <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
+              <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(@pull_request.created_at)) %></span>
+            </div>
+            <% if @can_update %>
+              <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription"
+                   class="px-4 py-3 cursor-text min-h-[3rem]">
+                <% if @pull_request.body.present? %>
+                  <div class="prose prose-sm max-w-none text-sm">
+                    <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
+                  </div>
+                <% else %>
+                  <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
+                <% end %>
+              </div>
+              <div data-ticket-edit-target="descriptionEdit" class="hidden px-4 py-3">
+                <%= render 'shared/markdown_editor',
+                           content: @pull_request.body.to_s,
+                           input_name: 'pull_request[body]' %>
+                <div class="flex justify-start gap-2 mt-3">
+                  <%= ui_button t('common.save'), variant: :primary, size: :sm, type: :button,
+                        data: { action: 'ticket-edit#saveDescription' } %>
+                  <%= ui_button t('common.cancel'), variant: :secondary, size: :sm, type: :button,
+                        data: { action: 'ticket-edit#cancelDescription' } %>
+                </div>
+              </div>
+            <% else %>
+              <div class="px-4 py-3">
+                <% if @pull_request.body.present? %>
+                  <div class="prose prose-sm max-w-none text-sm">
+                    <%= markup_s(@pull_request.body, pipeline: :markdown).html_safe %>
+                  </div>
+                <% else %>
+                  <p class="text-sm text-gray-400"><%= t('repos.pull_requests.show.no_description') %></p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <%# Timeline %>
+        <%= render 'repo_pull_requests/conversation', items: @conversation_items, pull_request: @pull_request %>
+
+        <%# Merge box %>
+        <%= render 'repo_pull_requests/merge_box', pull_request: @pull_request %>
+
+        <%# Comment form %>
+        <% if logged_in? %>
+          <div class="flex items-start gap-3 pt-2 border-t border-gray-200"
+               data-controller="pr-comment"
+               data-pr-comment-url-value="<%= repo_comments_path(ns, rp) %>"
+               data-pr-comment-target-id-value="<%= @pull_request.id %>">
+            <%= render 'shared/avatar', subject: current_user, size: :sm, link: false %>
+            <div class="flex-1 min-w-0">
+              <%= render 'shared/markdown_editor', content: '', input_name: 'comment[body]' %>
+              <div class="flex justify-end mt-3">
+                <%= ui_button t('repos.pull_requests.show.comment_submit'), variant: :primary, size: :md, type: :button,
+                      data: { action: 'pr-comment#submit' } %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+      </div>
+
+      <%# Sidebar %>
+      <aside class="w-64 flex-shrink-0 space-y-5 text-sm hidden lg:block">
+        <div>
+          <h3 class="text-xs font-semibold text-gray-500 mb-2"><%= t('repos.pull_requests.show.sidebar.reviewers') %></h3>
+          <% reviewers = @pull_request.assigns.reviewers.includes(:user) %>
+          <% if reviewers.any? %>
+            <ul class="space-y-1.5">
+              <% reviewers.each do |assign| %>
+                <li class="flex items-center gap-2">
+                  <%= render 'shared/avatar', subject: assign.user, size: :xs, link: false %>
+                  <span class="text-gray-700 truncate"><%= assign.user&.name %></span>
+                  <% if assign.result == 'approved' %>
+                    <%= remix_icon(:check, extra_class: 'text-green-500 text-sm ml-auto') %>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% else %>
+            <p class="text-gray-400 text-xs"><%= t('repos.pull_requests.show.sidebar.no_reviewers') %></p>
+          <% end %>
+        </div>
+
+        <div class="border-t border-gray-100 pt-4">
+          <h3 class="text-xs font-semibold text-gray-500 mb-2"><%= t('repos.pull_requests.show.sidebar.labels') %></h3>
+          <% if @pull_request.labels.any? %>
+            <div class="flex flex-wrap gap-1.5">
+              <% @pull_request.labels.each do |label| %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                      style="background-color: #<%= label.color %>"><%= label.name %></span>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-gray-400 text-xs"><%= t('repos.pull_requests.show.sidebar.no_labels') %></p>
+          <% end %>
+        </div>
+
+        <% if @can_update || @can_close %>
+          <div class="border-t border-gray-100 pt-4 space-y-2">
+            <% if @can_update && !@pull_request.merged? && !@pull_request.closed? %>
+              <%= button_to @pull_request.draft? ? t('repos.pull_requests.show.mark_ready') : t('repos.pull_requests.show.convert_draft'),
+                    repo_toggle_draft_pull_request_path(ns, rp, iid: @pull_request.iid),
+                    method: :post, class: 'btn btn-sm btn-secondary w-full' %>
+            <% end %>
+          </div>
+        <% end %>
+      </aside>
+    </div>
+  </div>
+
+  <%# ===== Commits panel ===== %>
+  <div id="pr-panel-commits" class="hidden">
+    <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch) %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden"
+         data-controller="compare-loader"
+         data-compare-loader-url-value="<%= commits_url %>"
+         data-compare-loader-has-more-value="<%= @more_commits %>"
+         data-compare-loader-container-value="#pr-commits-list">
+      <% if @commits.any? %>
+        <div id="pr-commits-list" class="divide-y divide-gray-100">
+          <%= render 'diffs/compare_commits_page',
+                     commits: @commits,
+                     commit_users_by_email: @commit_users_by_email,
+                     owner: ns, repo_path: rp %>
+        </div>
+        <% if @more_commits %>
+          <div data-compare-loader-target="sentinel" class="h-4"></div>
+        <% end %>
+      <% else %>
+        <p class="px-3 py-6 text-sm text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <%# ===== Files panel ===== %>
+  <div id="pr-panel-files" class="hidden" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
+    <% if @diff_files.any? %>
+      <% diffs_url = repo_compare_diffs_path(ns, rp, from: @diff_from, to: @diff_to, view: @diff_view) %>
+      <div data-controller="compare-loader"
+           data-compare-loader-url-value="<%= diffs_url %>"
+           data-compare-loader-has-more-value="<%= @more_diffs %>"
+           data-compare-loader-container-value="#pr-diff-list">
+        <div id="pr-diff-list">
+          <%= render 'diffs/compare_diff_files',
+                     diff_files: @diff_files,
+                     from: @diff_from, to: @diff_to,
+                     diff_view: @diff_view,
+                     owner: ns, repo_path: rp %>
+        </div>
+        <% if @more_diffs %>
+          <div data-compare-loader-target="sentinel" class="h-4"></div>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render 'shared/empty_state',
+                 icon: :compare,
+                 title: t('repos.compare.no_changes'),
+                 description: t('repos.compare.no_changes_desc') %>
+    <% end %>
+  </div>
+
+</div>
+
+<script>
+  function prTabSwitch(tab) {
+    const tabs = ['conversation', 'commits', 'files']
+    tabs.forEach(key => {
+      document.getElementById(`pr-panel-${key}`)?.classList.toggle('hidden', key !== tab)
+      const btn = document.getElementById(`pr-tab-${key}`)
+      if (!btn) return
+      btn.classList.toggle('border-[#fd8c73]', key === tab)
+      btn.classList.toggle('font-semibold', key === tab)
+      btn.classList.toggle('text-gray-900', key === tab)
+      btn.classList.toggle('border-transparent', key !== tab)
+      btn.classList.toggle('font-medium', key !== tab)
+      btn.classList.toggle('text-gray-500', key !== tab)
+    })
+  }
+
+  {
+    const hashTab = new URLSearchParams(window.location.hash.replace('#', '?')).get('tab')
+    if (hashTab === 'commits' || hashTab === 'files') prTabSwitch(hashTab)
+  }
+</script>

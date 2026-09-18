@@ -537,26 +537,19 @@ class PullRequest < ActiveRecord::Base
     Repos::PullRequests::MergeabilityCheckService.new(self).call
   end
 
+  # CI status checks are not implemented yet (no check_runs table) —
+  # always empty until the CI integration lands.
   def check_runs
-    return @check_runs if defined?(@check_runs)
-
-    @check_runs = repo.check_runs.where(head_sha:).latest.to_a
-
-    if current_protection_policy&.strict_status_checks? && current_protection_policy&.require_status_checks?
-      (current_protection_policy.required_status_check_contexts || []).each do |check_name|
-        if (check = @check_runs.find { |c| c.name == check_name })
-          check.strict = true
-        else
-          @check_runs << repo.check_runs.build(name: check_name, status: :expected, strict: true, head_sha:)
-        end
-      end
-    end
-
-    @check_runs
+    []
   end
 
   def check_failed?
     check_runs.any? { |check| check.strict && !check.passed? }
+  end
+
+  # True when all required (strict) status checks have passed.
+  def already_test?
+    !check_failed?
   end
 
   # ---------------------------------------------------------------------------

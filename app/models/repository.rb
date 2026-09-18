@@ -514,14 +514,12 @@ class Repository
     [ @repo.id, type ].join(':')
   end
 
-  def method_missing(m, *args, &block)
-    raw_repository.send(m, *args, &block)
+  def method_missing(m, *args, **kwargs, &block)
+    raw_repository.send(m, *args, **kwargs, &block)
   end
 
-  def respond_to?(method)
-    return true if raw_repository.respond_to?(method)
-
-    super
+  def respond_to_missing?(method, include_private = false)
+    raw_repository.respond_to?(method, include_private) || super
   end
 
   def find_branch(name)

@@ -428,12 +428,26 @@ en:
         keys that you do not recognize.
       tabs_label: Key types
       title: SSH keys
+  pull_request:
+    conflict:
+      forbidden_handle: You are not allowed to resolve these conflicts.
+      non_opened: Conflicts can only be resolved on open pull requests.
+      non_reslove: These conflicts cannot be resolved in the UI. Please resolve them
+        locally.
+      source_branch_miss: The source branch no longer exists.
+      stale_list: The conflict list is out of date. Please refresh and try again.
+      still_conflict: Conflicts remain unresolved.
+      target_branch_miss: The target branch no longer exists.
   reactions:
     errors:
       operation_failed: Operation failed.
     success:
       created: Reaction added.
       destroyed: Reaction removed.
+  repo:
+    repository:
+      branch_not_push: You do not have permission to push to this branch.
+      not_allowed_modify_readonly: The read-only path %{path} cannot be modified.
   repos:
     archived_notice: This repository is archived and read-only.
     blob:
@@ -852,6 +866,49 @@ en:
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
           own result.
         reset_success: "%{action} cancelled successfully."
+      show:
+        close: Close pull request
+        close_success: Pull request closed.
+        comment_submit: Comment
+        commented_at: commented %{time} ago
+        confirm_close_html: Are you sure you want to close <em><strong>%{title}</strong></em>?
+        convert_draft: Convert to draft
+        mark_ready: Ready for review
+        merge:
+          checking: Checking mergeability…
+          closed_title: This pull request is closed.
+          conflicts: This branch has conflicts that must be resolved.
+          draft_notice: This pull request is still a draft and cannot be merged.
+          merged_commit: 'Merged as commit:'
+          merged_title: This pull request has been merged.
+          no_conflicts: This branch has no conflicts with the base branch.
+          submit: Merge pull request
+          type_merge: Merge
+          type_rebase: Rebase
+          type_squash: Squash
+        merge_success: Pull request merged successfully.
+        no_comments: No comments yet.
+        no_description: No description provided.
+        opened_by_html: "%{user} opened %{time} ago"
+        outdated: Outdated
+        reopen: Reopen
+        reopen_success: Pull request reopened.
+        resolved: Resolved
+        sidebar:
+          labels: Labels
+          no_labels: None yet
+          no_reviewers: No reviewers
+          reviewers: Reviewers
+        state:
+          closed: Closed
+          draft: Draft
+          merged: Merged
+          open: Open
+        tabs:
+          commits: Commits
+          conversation: Conversation
+          files: Files changed
+        update_success: Pull request updated.
     releases:
       create_success: Release '%{name}' created successfully.
       delete_success: Release '%{name}' deleted successfully.

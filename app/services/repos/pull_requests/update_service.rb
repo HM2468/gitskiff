@@ -22,6 +22,7 @@ module Repos
         return error(I18n.t('errors.forbidden'))       unless can?(current_user, :modify_pull_request, pull_request)
 
         attrs = build_attrs
+        state_event = attrs.delete(:state_event).presence
         apply_squash_option
         handle_target_branch_change
 
@@ -35,6 +36,8 @@ module Repos
           end
 
           pull_request.update!(attrs)
+          # state_event is an AASM event name (close / reopen), not a column.
+          pull_request.aasm.fire!(state_event.to_sym) if state_event
         end
 
         update_related_tickets(pull_request) if params[:state_event] != 'close'

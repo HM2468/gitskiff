@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class RepoPullRequestsController < RepoResourceController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, except: %i[show]
   before_action :require_pr_enabled!, only: %i[new create]
+  before_action :load_pull_request, only: %i[show update merge close reopen toggle_draft]
 
   # GET /:namespace/:repo_path/pull/new
   def new
@@ -33,9 +34,87 @@ class RepoPullRequestsController < RepoResourceController
     head :no_content
   end
 
+  COMMITS_PER_PAGE = DiffsController::COMMITS_PER_PAGE
+  DIFFS_PER_PAGE   = DiffsController::DIFFS_PER_PAGE
+
   # GET /:namespace/:repo_path/pull/:iid
   def show
-    @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
+    return render_403 unless can?(current_user, :read, @pull_request)
+
+    @pull_request.check_mergeability if @pull_request.opened?
+
+    @conversation_items = Repos::PullRequests::ConversationService
+                            .new(@pull_request, params, current_user, self).list
+
+    load_pr_commits
+    load_pr_diffs
+
+    @can_update = can?(current_user, :modify_pull_request, @pull_request)
+    @can_merge  = can?(current_user, :accept_pr, @pull_request)
+    @can_close  = can?(current_user, :close, @pull_request)
+    @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
+  end
+
+  # PATCH /:namespace/:repo_path/pull/:iid
+  def update
+    return render_403 unless can?(current_user, :modify_pull_request, @pull_request)
+
+    result = Repos::PullRequests::UpdateService.new(
+      @repo, current_user, update_params
+    ).call(@pull_request)
+
+    if result.success?
+      render json: { message: t('repos.pull_requests.show.update_success') }
+    else
+      render json: { error: result.message }, status: :unprocessable_entity
+    end
+  end
+
+  # POST /:namespace/:repo_path/pull/:iid/merge
+  def merge
+    result = Repos::PullRequests::MergeService.new(
+      @repo, current_user, params.permit(:merge_type, :message).to_h.merge(remote_ip: request.remote_ip)
+    ).call(@pull_request)
+
+    if result.success?
+      redirect_to pr_path, notice: t('repos.pull_requests.show.merge_success')
+    else
+      redirect_to pr_path, alert: result.message
+    end
+  end
+
+  # POST /:namespace/:repo_path/pull/:iid/close
+  def close
+    return render_403 unless can?(current_user, :close, @pull_request)
+
+    @pull_request.updated_by_id = current_user.id
+    if @pull_request.may_close? && @pull_request.close!
+      redirect_to pr_path, notice: t('repos.pull_requests.show.close_success')
+    else
+      redirect_to pr_path, alert: t('repos.pull_requests.errors.merge_already_done')
+    end
+  end
+
+  # POST /:namespace/:repo_path/pull/:iid/reopen
+  def reopen
+    return render_403 unless can?(current_user, :close, @pull_request)
+
+    result = Repos::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
+    if result.success?
+      redirect_to pr_path, notice: t('repos.pull_requests.show.reopen_success')
+    else
+      redirect_to pr_path, alert: result.message
+    end
+  end
+
+  # POST /:namespace/:repo_path/pull/:iid/toggle_draft
+  def toggle_draft
+    return render_403 unless can?(current_user, :modify_pull_request, @pull_request)
+
+    Repos::PullRequests::ToggleDraftService
+      .new(@repo, current_user, {}, @pull_request)
+      .call(draft: !@pull_request.draft?)
+    redirect_to pr_path
   end
 
   # POST /:namespace/:repo_path/pull
@@ -49,7 +128,8 @@ class RepoPullRequestsController < RepoResourceController
         params.dig(:pull_request, :target_branch).to_s,
         params.dig(:pull_request, :source_branch).to_s
       )
-      redirect_to repo_path(@repo.owner_name, @repo.path), notice: t('repos.pull_requests.create.success')
+      redirect_to repo_pull_request_path(params[:namespace], params[:repo_path], iid: result.iid),
+                  notice: t('repos.pull_requests.create.success')
     else
       @pull_request    = result
       @base_branch     = result.target_branch
@@ -63,6 +143,49 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   private
+
+  def load_pull_request
+    return unless params[:iid].to_s.match?(/\A\d+\z/)
+    @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
+  end
+
+  def pr_path
+    repo_pull_request_path(params[:namespace], params[:repo_path], iid: @pull_request.iid)
+  end
+
+  def update_params
+    params.require(:pull_request)
+          .permit(:title, :body, :target_branch, :draft, :prune_branch, :close_related_ticket)
+          .to_h.symbolize_keys
+  end
+
+  def load_pr_commits
+    all_commits    = @pull_request.commits
+    @total_commits = all_commits.size
+    @commits       = all_commits.first(COMMITS_PER_PAGE)
+    @more_commits  = @total_commits > COMMITS_PER_PAGE
+    emails = @commits.map(&:author_email).uniq
+    @commit_users_by_email = User.where(email: emails).index_by(&:email)
+  rescue => e
+    Rails.logger.warn "PR commits load failed — #{e.message}"
+    @total_commits, @commits, @more_commits, @commit_users_by_email = 0, [], false, {}
+  end
+
+  def load_pr_diffs
+    all_diff_files    = @pull_request.diffs(expanded: true).diff_files
+    @total_diff_files = all_diff_files.size
+    @total_added      = all_diff_files.sum(&:added_lines)
+    @total_removed    = all_diff_files.sum(&:removed_lines)
+    @diff_files       = all_diff_files.first(DIFFS_PER_PAGE)
+    @more_diffs       = @total_diff_files > DIFFS_PER_PAGE
+    @all_diff_files   = all_diff_files
+    @diff_from        = @pull_request.diff_refs.base_sha
+    @diff_to          = @pull_request.diff_refs.head_sha
+  rescue => e
+    Rails.logger.warn "PR diffs load failed — #{e.message}"
+    @total_diff_files, @total_added, @total_removed = 0, 0, 0
+    @diff_files, @more_diffs, @all_diff_files = [], false, []
+  end
 
   DRAFT_TTL = 30.minutes
 

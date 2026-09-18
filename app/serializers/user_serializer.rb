@@ -7,4 +7,13 @@ class UserSerializer
   attribute(:name)       { object.name }
   attribute(:avatar_url) { object.avatar_url }
   attribute(:href)       { "/#{object.username}" }
+
+  # Hash representation for callers that embed user data into larger
+  # payloads (conversation timeline, reactions, diff positions).
+  def self.represent(user)
+    return nil if user.blank?
+
+    { id: user.id, username: user.username, name: user.name,
+      avatar_url: user.avatar_url, href: "/#{user.username}" }
+  end
 end

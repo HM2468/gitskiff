@@ -18,7 +18,7 @@ module Repos
 
       CACHE_VERSION = 1
 
-      attr_reader :current_user, :params
+      attr_reader :current_user, :params, :view_context
 
       def initialize(pull_request, params, current_user, controller)
         @pull_request = pull_request
@@ -84,7 +84,7 @@ module Repos
           @comments.flat_map(&:reactions).max_by(&:id)&.id.to_i,
           @pull_request.diff_refs.base_sha,
           @pull_request.diff_refs.head_sha,
-          @repo&.public,
+          @repo&.visibility,
           @repo&.archived?,
           @is_api_call
         ].join('-')

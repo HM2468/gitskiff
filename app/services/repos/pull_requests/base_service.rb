@@ -29,7 +29,7 @@ module Repos
         link = ActionController::Base.helpers.link_to(
           "!#{duplicate.iid} #{duplicate.title}",
           Gitskiff::Routes.url_helpers.repo_pull_request_path(
-            namespace: duplicate.repo.owner_name, repo_path: duplicate.repo.path, iid: duplicate.iid
+            namespace: duplicate.repo.namespace.path, repo_path: duplicate.repo.path, iid: duplicate.iid
           )
         )
         raise_error(I18n.t('repos.pull_requests.errors.duplicate', url: link).html_safe)

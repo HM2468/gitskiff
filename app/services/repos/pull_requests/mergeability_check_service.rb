@@ -72,10 +72,14 @@ module Repos
         nil
       end
 
+      # Only run the user-independent validations (no current_user here):
+      # push permission and readonly checks belong to the actual resolve flow.
       def check_resolvable
         svc = Repos::PullRequests::Conflicts::BaseService.new(nil, pull_request)
-        svc.send(:pull_request_validate!)
-        svc.send(:conflicts_validate!)
+        svc.send(:validate_pr_open!)
+        svc.send(:validate_repos_present!)
+        svc.send(:validate_branches_exist!)
+        svc.send(:validate_resolvable_in_ui!)
         pull_request.mark_as_resolveable
       end
     end

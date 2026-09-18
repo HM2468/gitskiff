@@ -3,19 +3,24 @@ import { showFlash } from "flash"
 
 const PENDING_FLASH_KEY = "gs-ticket-edit-pending-flash"
 
-// Click-to-edit title/description on the ticket show page. Clicking the
-// view block swaps in its editable counterpart.
+// Click-to-edit title/description on the ticket / pull request show page.
+// Clicking the view block swaps in its editable counterpart.
 //   - Title: clicking outside the field (or pressing Escape) saves it via a
 //     PUT and reloads to pick up any server-side rendering (markdown).
 //   - Description: explicit Save/Cancel buttons instead of outside-click,
 //     since the markdown editor's toolbar/preview tab clicks land outside
 //     the field too and shouldn't be mistaken for "click away to save".
-// Each field saves independently.
+// Each field saves independently. The `param` value sets the form param
+// prefix (e.g. "ticket" or "pull_request") and the HTTP method.
 export default class extends Controller {
   static targets = [
     "titleView", "titleEdit", "descriptionView", "descriptionEdit"
   ]
-  static values = { url: String }
+  static values = {
+    url: String,
+    param: { type: String, default: "ticket" },
+    method: { type: String, default: "put" }
+  }
 
   connect() {
     this._outsideClick = this._outsideClick.bind(this)
@@ -58,7 +63,7 @@ export default class extends Controller {
     const value = this.descriptionEditTarget.querySelector("textarea[data-markdown-editor-target='input']").value
     this._closeDescription()
     this._deactivate()
-    await this._put({ "ticket[description]": value })
+    await this._put({ [`${this.paramValue}[description]`]: value })
   }
 
   cancelDescription() {
@@ -80,7 +85,7 @@ export default class extends Controller {
     const value = this.titleEditTarget.querySelector("input").value
     this._closeTitle()
     this._deactivate()
-    await this._put({ "ticket[title]": value })
+    await this._put({ [`${this.paramValue}[title]`]: value })
   }
 
   _closeTitle() {
@@ -101,7 +106,7 @@ export default class extends Controller {
   async _put(fields) {
     const body = new FormData()
     Object.entries(fields).forEach(([ key, value ]) => body.append(key, value))
-    body.append("_method", "put")
+    body.append("_method", this.methodValue)
 
     try {
       const resp = await fetch(this.urlValue, {

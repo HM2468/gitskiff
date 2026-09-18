@@ -419,12 +419,25 @@ zh-CN:
       subtitle: 以下是与您账户关联的 SSH 密钥列表，请删除任何您不认识的密钥。
       tabs_label: 密钥类型
       title: SSH 密钥
+  pull_request:
+    conflict:
+      forbidden_handle: 您没有权限解决这些冲突。
+      non_opened: 只有开启中的合并请求才能解决冲突。
+      non_reslove: 这些冲突无法在页面上解决，请在本地解决。
+      source_branch_miss: 源分支已不存在。
+      stale_list: 冲突列表已过期，请刷新后重试。
+      still_conflict: 仍有未解决的冲突。
+      target_branch_miss: 目标分支已不存在。
   reactions:
     errors:
       operation_failed: 操作失败。
     success:
       created: 已添加表情。
       destroyed: 已取消表情。
+  repo:
+    repository:
+      branch_not_push: 您没有权限推送到该分支。
+      not_allowed_modify_readonly: 只读路径 %{path} 不允许修改。
   repos:
     archived_notice: 该仓库已归档，当前为只读状态。
     blob:
@@ -821,6 +834,49 @@ zh-CN:
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
+      show:
+        close: 关闭合并请求
+        close_success: 合并请求已关闭。
+        comment_submit: 评论
+        commented_at: 评论于 %{time}前
+        confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
+        convert_draft: 转为草稿
+        mark_ready: 准备就绪
+        merge:
+          checking: 正在检查可合并性…
+          closed_title: 此合并请求已关闭。
+          conflicts: 该分支存在冲突，必须先解决。
+          draft_notice: 此合并请求仍为草稿，无法合并。
+          merged_commit: 合并提交：
+          merged_title: 此合并请求已合并。
+          no_conflicts: 该分支与目标分支没有冲突。
+          submit: 合并
+          type_merge: 合并（Merge）
+          type_rebase: 变基（Rebase）
+          type_squash: 压缩（Squash）
+        merge_success: 合并请求合并成功。
+        no_comments: 暂无评论。
+        no_description: 暂无描述。
+        opened_by_html: "%{user} 创建于 %{time}前"
+        outdated: 已过期
+        reopen: 重新打开
+        reopen_success: 合并请求已重新打开。
+        resolved: 已解决
+        sidebar:
+          labels: 标签
+          no_labels: 暂无
+          no_reviewers: 暂无评审人
+          reviewers: 评审人
+        state:
+          closed: 已关闭
+          draft: 草稿
+          merged: 已合并
+          open: 开启中
+        tabs:
+          commits: 提交
+          conversation: 会话
+          files: 文件变更
+        update_success: 合并请求已更新。
     releases:
       create_success: 发行版 '%{name}' 创建成功。
       delete_success: 发行版 '%{name}' 删除成功。

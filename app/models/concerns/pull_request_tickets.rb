@@ -34,8 +34,8 @@ module PullRequestTickets
 
   def sync_related_tickets_from_body
     current_user = updated_by
-    old_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(pr_info&.body || '')
-    new_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(body)
+    old_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(pr_info&.body.to_s)
+    new_idents = Gitskiff::TicketExtractor.new.pr_relate_ticket(body.to_s)
 
     tickets = if team_scoped?
       ent = team

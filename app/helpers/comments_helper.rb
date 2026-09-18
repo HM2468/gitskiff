@@ -6,8 +6,7 @@ module CommentsHelper
     return if pull_request.blank?
     anchor = comment ? comment.anchor : opts[:anchor]
 
-    return if can_link_team?(current_user, pull_request)
-    repo_pull_request_path(pull_request.repo, pull_request, anchor:)
+    repo_pull_request_path(pull_request.repo.namespace.path, pull_request.repo.path, iid: pull_request.iid, anchor:)
   end
 
   def pr_root_comments(comment_scope)

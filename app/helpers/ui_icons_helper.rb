@@ -125,7 +125,8 @@ module UiIconsHelper
     kb_attachment:    'ri-attachment-2',
     kb_all:           'ri-book-shelf-line',
     kb_draft:         'ri-draft-line',
-    time_line:        'ri-time-line'
+    time_line:        'ri-time-line',
+    comment:          'ri-chat-3-line'
   }.freeze
 
   SVG_ICONS = {

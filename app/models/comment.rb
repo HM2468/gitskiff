@@ -27,11 +27,12 @@ class Comment < ActiveRecord::Base
   include PrCommentConversable
   include DiffPositionRootCommentCache
 
-  enum :target_type, {
-    ticket:       'Ticket',
-    pull_request: 'PullRequest',
-    commit:       'Commit'
-  }, prefix: :for
+  # NOTE: no enum here — target_type backs the polymorphic :target association,
+  # and an enum accessor would return the key ("pull_request") instead of the
+  # class name ("PullRequest"), breaking constantize.
+  def for_ticket?       = target_type == 'Ticket'
+  def for_pull_request? = target_type == 'PullRequest'
+  def for_commit?       = target_type == 'Commit'
 
   attr_accessor :skip_automation_rule, :updated_through_object, :preload_descendants
 

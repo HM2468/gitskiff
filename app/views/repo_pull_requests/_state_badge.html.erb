@@ -1,0 +1,22 @@
+<%# locals: pull_request %>
+<% if pull_request.merged? %>
+  <span class="inline-flex items-center gap-1.5 px-3 h-(--control-height) rounded-full text-sm font-medium bg-purple-600 text-white flex-shrink-0">
+    <%= remix_icon(:prs, extra_class: 'text-base') %>
+    <%= t('repos.pull_requests.show.state.merged') %>
+  </span>
+<% elsif pull_request.closed? %>
+  <span class="inline-flex items-center gap-1.5 px-3 h-(--control-height) rounded-full text-sm font-medium bg-red-600 text-white flex-shrink-0">
+    <%= remix_icon(:close, extra_class: 'text-base') %>
+    <%= t('repos.pull_requests.show.state.closed') %>
+  </span>
+<% elsif pull_request.draft? %>
+  <span class="inline-flex items-center gap-1.5 px-3 h-(--control-height) rounded-full text-sm font-medium bg-gray-500 text-white flex-shrink-0">
+    <%= remix_icon(:pr, extra_class: 'text-base') %>
+    <%= t('repos.pull_requests.show.state.draft') %>
+  </span>
+<% else %>
+  <span class="inline-flex items-center gap-1.5 px-3 h-(--control-height) rounded-full text-sm font-medium bg-green-600 text-white flex-shrink-0">
+    <%= remix_icon(:pr, extra_class: 'text-base') %>
+    <%= t('repos.pull_requests.show.state.open') %>
+  </span>
+<% end %>

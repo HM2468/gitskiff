@@ -1,0 +1,81 @@
+<%# locals: pull_request %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<div class="border border-gray-200 rounded-lg overflow-hidden">
+  <% if pull_request.merged? %>
+    <div class="flex items-center gap-3 px-4 py-3 bg-purple-50">
+      <%= remix_icon(:prs, extra_class: 'text-purple-600 text-xl flex-shrink-0') %>
+      <div class="text-sm">
+        <p class="font-medium text-gray-900"><%= t('repos.pull_requests.show.merge.merged_title') %></p>
+        <% if pull_request.merge_commit_sha.present? %>
+          <p class="text-gray-500 text-xs mt-0.5">
+            <%= t('repos.pull_requests.show.merge.merged_commit') %>
+            <%= link_to pull_request.merge_commit_sha.first(10),
+                  repo_commit_path(ns, rp, pull_request.merge_commit_sha),
+                  class: 'font-mono text-[#0969da] hover:underline' %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+
+  <% elsif pull_request.closed? %>
+    <div class="flex items-center gap-3 px-4 py-3 bg-red-50">
+      <%= remix_icon(:close, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+      <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.closed_title') %></p>
+      <% if @can_close %>
+        <%= button_to t('repos.pull_requests.show.reopen'),
+              repo_reopen_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-secondary' %>
+      <% end %>
+    </div>
+
+  <% elsif pull_request.draft? %>
+    <div class="flex items-center gap-3 px-4 py-3 bg-gray-50">
+      <%= remix_icon(:pr, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
+      <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
+      <% if @can_update %>
+        <%= button_to t('repos.pull_requests.show.mark_ready'),
+              repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
+              method: :post, class: 'btn btn-sm btn-primary' %>
+      <% end %>
+    </div>
+
+  <% else %>
+    <% mergeable = pull_request.can_be_merged? %>
+    <% conflicted = pull_request.cannot_be_merged? %>
+    <div class="flex items-center gap-3 px-4 py-3 <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-gray-50') %>">
+      <% if mergeable %>
+        <%= remix_icon(:check, extra_class: 'text-green-600 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>
+      <% elsif conflicted %>
+        <%= remix_icon(:error_warning, extra_class: 'text-orange-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.conflicts') %></p>
+      <% else %>
+        <%= remix_icon(:time_line, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
+        <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.checking') %></p>
+      <% end %>
+    </div>
+
+    <% if @can_merge || @can_close %>
+      <div class="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-white">
+        <% if @can_merge %>
+          <%= form_with url: repo_merge_pull_request_path(ns, rp, iid: pull_request.iid),
+                        method: :post, local: true, class: 'flex items-center gap-2' do %>
+            <% merge_options = [[t('repos.pull_requests.show.merge.type_merge'), 'merge']] %>
+            <% merge_options << [t('repos.pull_requests.show.merge.type_squash'), 'squash'] if @repo.squash_enabled? %>
+            <% merge_options << [t('repos.pull_requests.show.merge.type_rebase'), 'rebase'] if @repo.rebase_enabled? %>
+            <%= ui_select_dropdown name: 'merge_type', options: merge_options, selected: 'merge', width: :sm %>
+            <%= submit_tag t('repos.pull_requests.show.merge.submit'),
+                  disabled: !mergeable,
+                  class: "btn btn-md #{mergeable ? 'btn-primary cursor-pointer' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}" %>
+          <% end %>
+        <% end %>
+        <% if @can_close %>
+          <%= button_to t('repos.pull_requests.show.close'),
+                repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
+                method: :post, class: 'btn btn-md btn-danger-outline ml-auto',
+                form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

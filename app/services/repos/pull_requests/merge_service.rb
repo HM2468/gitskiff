@@ -11,7 +11,7 @@ module Repos
     #   result = Repos::PullRequests::MergeService.new(repo, current_user, params).call(pull_request)
     #   result.success?  # => true
     #   result.error?    # => true + result.message for failure reason
-    class MergeService < Service::RepoBase
+    class MergeService < BaseService
       READONLY_ITEMS_DISPLAY_LIMIT = 100
 
       attr_reader :readonly_items
@@ -63,13 +63,14 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')  unless pull_request.can_be_merged? || pull_request.unchecked?
         raise_error I18n.t('repos.pull_requests.errors.merge_review_pending') unless pull_request.already_check?
         raise_error I18n.t('repos.pull_requests.errors.merge_test_pending')   unless pull_request.already_test?
-        raise_error I18n.t('repos.pull_requests.errors.merge_check_failed')   if repo.check_run? && !can?(current_user, :setting, repo) && pull_request.check_failed?
+        # CI status checks not implemented yet — check_failed? is always false until then.
+        raise_error I18n.t('repos.pull_requests.errors.merge_check_failed')   if !can?(current_user, :setting, repo) && pull_request.check_failed?
         raise_error I18n.t('repos.pull_requests.errors.merge_blocked_prs')    unless pull_request.pr_blocks_merged?
       end
 
       def validate_repo_access!
         raise_error I18n.t('repos.pull_requests.errors.pr_disabled')       unless can?(current_user, :manage_readonly_pull_request, repo)
-        raise_error I18n.t('repos.pull_requests.errors.target_repo_gc')    if repo.in_git_gc?
+        raise_error I18n.t('repos.pull_requests.errors.target_repo_gc')    if repo.git_gc_locked?
       end
 
       def validate_target_branch!
@@ -152,7 +153,7 @@ module Repos
 
       def commit_message
         params[:message].presence ||
-          "Merge pull request !#{pull_request.iid} from #{pull_request.name}/#{pull_request.source_branch}\n"
+          "Merge pull request !#{pull_request.iid} from #{pull_request.source&.namespace&.path}/#{pull_request.source_branch}\n"
       end
     end
   end

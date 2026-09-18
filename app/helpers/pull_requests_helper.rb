@@ -13,7 +13,7 @@ module PullRequestsHelper
       id: pull_request.id,
       iid: pull_request.iid,
       title: html_escape(pull_request.display_title),
-      path: repo_pull_request_path(pull_request.repo, pull_request)
+      path: repo_pull_request_path(pull_request.repo.namespace.path, pull_request.repo.path, iid: pull_request.iid)
     }
   end
 
@@ -84,23 +84,9 @@ module PullRequestsHelper
   end
 
   def pull_request_path(pull_request, user = nil, opts = {})
-    url_helpers = Gitskiff::Routes.url_helpers
-    show_files = opts[:show_files] || false
-    user ||= current_user
-
-    if can_link_team?(user, pull_request)
-      if show_files
-
-      else
-
-      end
-    else
-      if show_files
-        url_helpers.files_repo_pull_request_path(pull_request.repo, pull_request)
-      else
-        url_helpers.repo_pull_request_path(pull_request.repo, pull_request)
-      end
-    end
+    Gitskiff::Routes.url_helpers.repo_pull_request_path(
+      pull_request.repo.namespace.path, pull_request.repo.path, iid: pull_request.iid
+    )
   end
 
   def link_to_url(*args, &block)

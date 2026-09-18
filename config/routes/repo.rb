@@ -104,6 +104,11 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post   'pull/draft',  to: 'repo_pull_requests#save_draft',  as: :repo_pull_request_draft
     post   'pull',        to: 'repo_pull_requests#create',      as: :repo_create_pull_request
     get    'pull/:iid',   to: 'repo_pull_requests#show',        as: :repo_pull_request
+    patch  'pull/:iid',   to: 'repo_pull_requests#update',      as: :repo_update_pull_request
+    post   'pull/:iid/merge',        to: 'repo_pull_requests#merge',        as: :repo_merge_pull_request
+    post   'pull/:iid/close',        to: 'repo_pull_requests#close',        as: :repo_close_pull_request
+    post   'pull/:iid/reopen',       to: 'repo_pull_requests#reopen',       as: :repo_reopen_pull_request
+    post   'pull/:iid/toggle_draft', to: 'repo_pull_requests#toggle_draft', as: :repo_toggle_draft_pull_request
     get    'pull/:iid/conversations', to: 'pull_requests/conversations#index', as: :repo_pull_request_conversations
 
     post   'comments',      to: 'pull_requests/comments#create',  as: :repo_comments

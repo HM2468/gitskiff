@@ -30,7 +30,7 @@ module Repos
       end
 
       def validate_no_git_gc!
-        raise Service::ForbiddenStateError, I18n.t('repos.files.errors.gc_in_progress') if repo.in_git_gc?
+        raise Service::ForbiddenStateError, I18n.t('repos.files.errors.gc_in_progress') if repo.git_gc_locked?
       end
     end
   end

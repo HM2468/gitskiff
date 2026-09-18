@@ -46,7 +46,7 @@ module Repos
 
       def validate!
         raise_validation_error I18n.t('repos.files.errors.online_edit_disabled') unless repo.web_edit_enabled
-        raise_validation_error I18n.t('repos.files.errors.gc_in_progress')       if repo.in_git_gc?
+        raise_validation_error I18n.t('repos.files.errors.gc_in_progress')       if repo.git_gc_locked?
         super
       end
     end
