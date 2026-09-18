@@ -52,12 +52,12 @@ module DiffJsonHelper
     result[:comment] = comments if comments.present?
     if diff_position.resolved_state
       result[:resolved_user] = UserSerializer.represent(diff_position.resolved_user)
-      result[:resolved_user][:remark] = @team&.find_member_in_cached(user_id: diff_position.resolved_user.id)&.remark
+      result[:resolved_user][:remark] = @team&.member(diff_position.resolved_user.id)&.remark
     end
 
     if diff_position.author_id.present?
       result[:author] = UserSerializer.represent(diff_position.author)
-      result[:author][:remark] = @team&.find_member_in_cached(user_id: diff_position.author.id)&.remark
+      result[:author][:remark] = @team&.member(diff_position.author.id)&.remark
       result[:repo_role] = diff_position.repo.try('human_brief_role', diff_position.author)
     end
 

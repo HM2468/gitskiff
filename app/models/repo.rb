@@ -441,22 +441,13 @@ class Repo < ActiveRecord::Base
         after_namespace_id = prev_changes[:namespace_id][1] rescue nil
       end
 
-      if (prev_changes.keys & %w[visibility team_id]).present? && namespace.present?
-        namespace.expire_repo_ids_cache if namespace.respond_to?(:expire_repo_ids_cache)
-        team.expire_repo_ids_cache if team_scoped? && team.respond_to?(:expire_repo_ids_cache)
-      end
-
       repo_record_path_history
     elsif transaction_include_any_action?([ :destroy ])
       leave_pool_repository
 
       Git::ApiJob.perform_later('delete_events_by_repo', id, Time.current.to_s)
-      namespace.expire_repo_ids_cache if namespace.present? && namespace.respond_to?(:expire_repo_ids_cache)
-      team.expire_repo_ids_cache if team_scoped? && team.respond_to?(:expire_repo_ids_cache)
     elsif transaction_include_any_action?([ :create ])
       repo_create_statistics
-      namespace.expire_repo_ids_cache if namespace.present? && namespace.respond_to?(:expire_repo_ids_cache)
-      team.expire_repo_ids_cache if team_scoped? && team.respond_to?(:expire_repo_ids_cache)
     end
   end
 

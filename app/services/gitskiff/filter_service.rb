@@ -58,9 +58,6 @@ module Gitskiff
                 condition = condition.sub('merged_at', 'closed_at')
                 pull_requests.except(:order).order("pull_requests.#{condition}")
               end
-      if pull_requests.respond_to?(:cached_count)
-        pulls.define_singleton_method(:cached_count) { pull_requests.cached_count }
-      end
       pulls
     end
 

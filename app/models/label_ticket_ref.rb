@@ -23,7 +23,6 @@ class LabelTicketRef < ActiveRecord::Base
   after_destroy -> { create_operate_log(:remove) }
   after_save :on_label_ticket_ref_save
   after_commit :on_label_ticket_ref_commit
-  after_commit :expire_labels_cache
   after_commit :dispatch_automation_events
 
   def on_label_ticket_ref_save
@@ -48,10 +47,6 @@ class LabelTicketRef < ActiveRecord::Base
       after:   label,
       through: updated_through_object
     )
-  end
-
-  def expire_labels_cache
-    LabelTicketRef.expire_labels_cache(ticket_id)
   end
 
   def validate_migrate_ticket_setting_state
@@ -83,31 +78,4 @@ class LabelTicketRef < ActiveRecord::Base
     end
   end
 
-  private
-
-  class << self
-    def labels_cache_key(ticket_id)
-      "ticket_#{ticket_id}_labels_cache_key"
-    end
-
-    def label_ids_cache(ticket)
-      Rails.cache.fetch(labels_cache_key(ticket.id), expires_in: 1.day) do
-        ticket.label_ticket_refs.map(&:label_id)
-      end
-    end
-
-    def labels_with_cache(ticket)
-      begin
-        retries ||= 0
-        Label.find(label_ids_cache(ticket))
-      rescue ActiveRecord::RecordNotFound
-        expire_labels_cache(ticket.id)
-        retry if (retries += 1) < 2
-      end
-    end
-
-    def expire_labels_cache(ticket_id)
-      Rails.cache.delete(labels_cache_key(ticket_id))
-    end
-  end
 end

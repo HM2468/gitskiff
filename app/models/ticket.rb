@@ -348,7 +348,7 @@ class Ticket < ActiveRecord::Base
     @assignable_users ||= begin
       return public_assignable_users if team.blank?
 
-      active_user_ids = team.users_with_cache.map(&:id).to_set
+      active_user_ids = team.team_users.map(&:id).to_set
 
       users     = []
       assigneer = assignee
@@ -392,19 +392,6 @@ class Ticket < ActiveRecord::Base
   end
 
   # ---------------------------------------------------------------------------
-  # Labels (with cache)
-  # ---------------------------------------------------------------------------
-
-  def labels
-    ns = association(:labels)
-    ns.target = labels_with_cache unless ns.loaded?
-    super
-  end
-
-  def labels_with_cache
-    LabelTicketRef.labels_with_cache(self)
-  end
-
   # ---------------------------------------------------------------------------
   # PR / commit relations
   # ---------------------------------------------------------------------------

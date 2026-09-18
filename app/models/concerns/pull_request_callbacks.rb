@@ -71,11 +71,8 @@ module PullRequestCallbacks
     if transaction_include_any_action?([ :create ])
       PrInfo.find_or_create_by(pull_request_id: id)
       EventBus.publish('pull_request.created', actor: updated_by, subject: self, team:)
-      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     elsif transaction_include_any_action?([ :update ])
       dispatch_state_change_events
-    elsif transaction_include_any_action?([ :destroy ])
-      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
     end
 
     if previous_changes.has_key?('state')
@@ -83,7 +80,6 @@ module PullRequestCallbacks
         CacheKey.pr_active_count(repo_id),
         "#{Ticket::COUNT_GROUP_TICKETS}#{repo.namespace_id}"
       ]
-      Team.find_by(id: repo.team_id)&.expire_pull_request_count_cache if repo&.team_id.present?
       Rails.cache.delete_multi(keys)
     end
   end

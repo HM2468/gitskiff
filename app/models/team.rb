@@ -199,11 +199,6 @@ class Team < ActiveRecord::Base
     end
   end
 
-  def find_member_in_cached(user_id: nil, member_id: nil)
-    @team_members_with_cached ||= team_members_with_cache.group_by(&:user_id)
-    @team_members_with_cached[user_id]&.first
-  end
-
   TRANSFER_CODE_KEY = 'key_of_team_transfer_code'
 
   def generate_transfer_code(source)
@@ -221,87 +216,23 @@ class Team < ActiveRecord::Base
     []
   end
 
-  def ent_member_ids_set
-    @ent_member_ids_set ||= TeamMember.member_ids_set_with_cache(id)
-  end
-
-  def pull_requests_count_cache_key
-    "pull_requests_count_with_team_#{id}"
-  end
-
-  def pull_requests_count_with_cache
-    @pull_requests_total_count ||= Rails.cache.fetch(pull_requests_count_cache_key) do
-      self.pull_requests.size
-    end
-  end
-
-  def expire_pull_request_count_cache
-    Rails.cache.delete pull_requests_count_cache_key
-    @pull_requests_total_count = nil
-  end
-
-  def users_with_cache
-    retries ||= 0
-    User.find(ent_member_ids_set.map { |set| set[1] })
-  rescue ActiveRecord::RecordNotFound
-    TeamMember.expire_member_ids_set_cache(id)
-    @ent_member_ids_set = nil
-    retry if (retries += 1) < 2
+  def team_users
+    @team_users ||= users.to_a
   end
 
   def member(user)
-    retries ||= 0
     user_id = user.is_a?(User) ? user.id : user.to_i
-    ids_set = ent_member_ids_set.find { |id_set| id_set[1] == user_id }
-    return unless ids_set
-    TeamMember.find(ids_set[0])
-  rescue ActiveRecord::RecordNotFound
-    TeamMember.expire_member_ids_set_cache(id)
-    @ent_member_ids_set = nil
-    retry if (retries += 1) < 2
+    all_members.find { |m| m.user_id == user_id }
   end
 
-  def repo_ids_cache_key
-    "repo_ids_cache_eid_#{self.id}"
+  def team_repo_ids(public: nil)
+    scope = repos
+    scope = scope.where(visibility: public) if public.present?
+    scope.pluck(:id)
   end
 
-  def repo_ids_with_cache(public: nil)
-    @repo_ids_with_cache_obj ||= {}
-    @repo_ids_with_cache_obj[public] ||= begin
-      repo_ids_hash = Rails.cache.fetch(repo_ids_cache_key, expires_in: 1.day) do
-        Repo.where(team_id: id).select(:visibility, :id)
-            .group_by(&:visibility)
-            .transform_values { |repos| repos.map(&:id) }
-      end
-      public.nil? ? repo_ids_hash.values.flatten : (repo_ids_hash[public] || [])
-    end
-  end
-
-  def repos_with_cache(public: nil)
-    @repos_with_cache_obj ||= {}
-    @repos_with_cache_obj[public] ||= begin
-      retries ||= 0
-      Repo.find(repo_ids_with_cache(public:))
-    rescue
-      Repo.expire_ids_cache_for_team(team_id: id)
-      retry if (retries += 1) < 2
-      []
-    end
-  end
-
-  def expire_repo_ids_cache
-    Rails.cache.delete(repo_ids_cache_key)
-  end
-
-  def team_members_with_cache
-    @team_members_with_cache_obj ||= begin
-      retries ||= 0
-      TeamMember.find(ent_member_ids_set.map(&:first))
-    rescue ActiveRecord::RecordNotFound
-      TeamMember.expire_member_ids_set_cache(id)
-      @ent_member_ids_set = nil
-      retry if (retries += 1) < 2
-    end
+  def all_members
+    @all_members ||= team_members.to_a
   end
 
   def inside_member(user)

@@ -3,13 +3,13 @@ module ScopeConcerns
     extend ActiveSupport::Concern
     included do
       def resolve_repo_ids
-        return team.repo_ids_with_cache if member_role.global_read_repo?
+        return team.team_repo_ids if member_role.global_read_repo?
 
-        repo_ids = team.repo_ids_with_cache(public: 'public')
+        repo_ids = team.team_repo_ids(public: 'public')
         return repo_ids unless member_role.read_repo?
 
         if member_role.global_read_internal_source_repo?
-          repo_ids += team.repo_ids_with_cache(public: 'internal')
+          repo_ids += team.team_repo_ids(public: 'internal')
         end
 
         repo_ids += user.repos.in_team(team).pluck(:id)

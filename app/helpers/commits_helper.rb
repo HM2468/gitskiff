@@ -66,7 +66,7 @@ module CommitsHelper
     user_is_manager_gpg_whitelist = user.try(:manager_gpg_whitelist?)
     user = nil if user_is_manager_gpg_whitelist
     team = @repo&.team
-    team_user_check =  ->(user) { user && team && team.team_members_with_cache.any? { |member| member.user_id == user.id } }
+    team_user_check =  ->(user) { user && team && team.all_members.any? { |member| member.user_id == user.id } }
     is_team_user = team_user_check.call(user)
     source_name = if user
                     (defined?(current_user) && user&.nickname(current_user, team)).presence || user.display_name

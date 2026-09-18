@@ -419,7 +419,7 @@ class User < ActiveRecord::Base
   def has_team_membership?
     return @_has_team_membership if defined?(@_has_team_membership)
 
-    @_has_team_membership = TeamMember.teams_count_with_cache(self).positive?
+    @_has_team_membership = team_members.exists?
   end
 
   def in_the_team?(team)
@@ -456,10 +456,6 @@ class User < ActiveRecord::Base
     role.send(:"#{action}?")
   end
 
-  def teams_with_cache
-    TeamMember.teams_with_cache(self)
-  end
-
   def admin_teams
     ids = team_members
             .joins(:team_role)
@@ -471,7 +467,7 @@ class User < ActiveRecord::Base
   def admin_team_repo_ids(team)
     @admin_team_repo_ids ||= {}
     @admin_team_repo_ids[team.id] ||= if can?(:global_setting_repo, team)
-      team.repo_ids_with_cache
+      team.team_repo_ids
                                       else
       team.repos_by_user(self).pluck(:id)
                                       end

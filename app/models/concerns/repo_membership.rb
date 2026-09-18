@@ -30,8 +30,6 @@ module RepoMembership
     end
   end
 
-  alias :can_assignee_users_with_cache :can_assignee_users
-
   def can_assignee_user_ids
     @can_assignee_user_ids ||= can_assignee_users.map(&:id)
   end

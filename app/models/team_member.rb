@@ -55,7 +55,6 @@ class TeamMember < ActiveRecord::Base
   before_save :set_admin
 
   after_commit :add_access_log, on: :update
-  after_commit :expire_teams_cache, :expire_member_ids_set_cache
 
   after_destroy do
     team.wiki_entry_permissions.where(target_type: 'User', target_id: user_id).destroy_all
@@ -148,13 +147,6 @@ class TeamMember < ActiveRecord::Base
     Rails.cache.set("add_team_introduction_#{self.user_id}:#{self.team_id}", true)
   end
 
-  def expire_teams_cache
-    TeamMember.expire_teams_cache(user_id)
-  end
-
-  def expire_member_ids_set_cache
-    TeamMember.expire_member_ids_set_cache(team_id)
-  end
 
   class << self
     def active_member(user)
@@ -165,47 +157,5 @@ class TeamMember < ActiveRecord::Base
       end
     end
 
-    def teams_cache_key(user_id)
-      "user_#{user_id}_user_teams_key"
-    end
-
-    def expire_teams_cache(user_id)
-      Rails.cache.delete(teams_cache_key(user_id))
-    end
-
-    def teams_ids_with_cache(user)
-      Rails.cache.fetch(teams_cache_key(user.id), expires_in: 1.day) do
-        user.teams.pluck(:id)
-      end
-    end
-
-    def teams_count_with_cache(user)
-      teams_ids_with_cache(user).size
-    end
-
-    def teams_with_cache(user)
-      begin
-        retries ||= 0
-        Team.find(teams_ids_with_cache(user))
-      rescue ActiveRecord::RecordNotFound
-        expire_teams_cache(user.id)
-        retry if (retries += 1) < 2
-      end
-    end
-
-    def member_ids_set_cache_key(team_id)
-      "team_#{team_id}_member_user_ids_set_key"
-    end
-
-    def expire_member_ids_set_cache(team_ids)
-      keys = Array(team_ids).map { |id| member_ids_set_cache_key(id) }
-      Rails.cache.delete_multi(keys) if keys.present?
-    end
-
-    def member_ids_set_with_cache(team_id)
-      Rails.cache.fetch(member_ids_set_cache_key(team_id), expires_in: 1.day) do
-        where(team_id:).select(:id, :user_id).map { |m| [ m.id, m.user_id ] }
-      end
-    end
   end
 end
