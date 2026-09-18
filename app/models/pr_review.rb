@@ -48,7 +48,6 @@ class PrReview < ActiveRecord::Base
   after_commit :add_pr_conversation, on: :create
   after_commit :sync_pr_conversation, on: :update
   after_commit :destroy_pr_conversation, on: :destroy
-  after_commit :expire_review_ids_cache
   after_update :update_pr_comment_count, if: :state_changed?
 
   def self.draft_comment_ids(pull_request, exclude_user = nil)
@@ -60,24 +59,6 @@ class PrReview < ActiveRecord::Base
     Comment.where(pr_review_id: review_ids).pluck(:id)
   end
 
-  def self.review_with_caches(pull_request)
-    exception_cb = proc { |_| expire_reviews_cache(pull_request&.id) }
-    Retryable.retryable(exception_cb:, on: [ ::ActiveRecord::RecordNotFound ]) do
-      PrReview.find(review_ids_with_caches(pull_request))
-    end
-  end
-
-  def self.review_ids_with_caches(pull_request)
-    Rails.cache.fetch(CacheKey.pr_reviews(pull_request.id), expires_in: 1.hour) do
-      pull_request.pr_reviews.pluck(:id)
-    end
-  end
-
-  def self.expire_reviews_cache(pull_request_id)
-    Rails.cache.delete(CacheKey.pr_reviews(pull_request_id))
-  end
-
-  # TODO cache
   def diff_positions
     dp_ids = comments.where.not(id: root_comment_id).pluck(:diff_position_id).uniq
     DiffPosition.where(id: dp_ids)
@@ -107,10 +88,6 @@ class PrReview < ActiveRecord::Base
 
   def destroy_pr_conversation
     PrConversation.find_by(resource_object_type: 'PrReview', resource_object_id: id)&.destroy
-  end
-
-  def expire_review_ids_cache
-    self.class.expire_reviews_cache(pull_request_id)
   end
 
   def update_pr_comment_count

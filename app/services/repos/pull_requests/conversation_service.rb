@@ -78,7 +78,7 @@ module Repos
           @current_user&.id,
           @pull_request.id,
           @comments.to_a.max_by(&:updated_at)&.updated_at.to_i,
-          @pull_request.pr_reviews_with_cache.max_by(&:updated_at)&.updated_at.to_i,
+          @pull_request.pr_reviews.maximum(:updated_at).to_i,
           @pull_request.diff_positions.to_a.max_by(&:updated_at)&.updated_at.to_i,
           @comments.size,
           @comments.flat_map(&:reactions).max_by(&:id)&.id.to_i,

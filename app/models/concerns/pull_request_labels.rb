@@ -3,10 +3,6 @@
 module PullRequestLabels
   extend ActiveSupport::Concern
 
-  def labels
-    LabelPullRequestRef.labels_with_cache(self)
-  end
-
   private
 
   def sync_label_ids

@@ -348,29 +348,6 @@ class PullRequest < ActiveRecord::Base
       end
     end
 
-    def pr_ids_set_cache_key(repo_id, assign_type, is_group = nil, group_id = nil)
-      is_group ? "group_#{group_id}_#{assign_type}_pr_ids_set_key" : "repo_#{repo_id}_#{assign_type}_pr_ids_set_key"
-    end
-
-    def expire_pr_ids_set_cache(repo_ids, assign_type, is_group = nil, group_id = nil)
-      keys = Array(repo_ids).map { |id| pr_ids_set_cache_key(id, assign_type, is_group, group_id) }
-      Rails.cache.delete_multi(keys) if keys.present?
-    end
-
-    def pr_ids_set_with_cache(repo_id, assign_type, is_group = nil, group_id = nil)
-      Rails.cache.fetch(pr_ids_set_cache_key(repo_id, assign_type, is_group, group_id), expires_in: 1.day) do
-        PrReviewer.where(repo_id:, role: assign_type).uniq.pluck(:user_id)
-      end
-    end
-
-    def users_with_cache(repo_id, assign_type, is_group = nil, group_id = nil)
-      user_ids = pr_ids_set_with_cache(repo_id, assign_type, is_group, group_id)
-      User.where(id: user_ids)
-    rescue
-      expire_pr_ids_set_cache(Array(repo_id), assign_type, is_group, group_id)
-      User.where(id: user_ids)
-    end
-
     def create_comment_for_failed_ticket_close(pull_request, ticket_comments = [])
       return if ticket_comments.blank?
 
@@ -540,21 +517,6 @@ class PullRequest < ActiveRecord::Base
     Repos::PullRequests::MergeabilityCheckService.new(self).call
   end
 
-  # CI status checks are not implemented yet (no check_runs table) —
-  # always empty until the CI integration lands.
-  def check_runs
-    []
-  end
-
-  def check_failed?
-    check_runs.any? { |check| check.strict && !check.passed? }
-  end
-
-  # True when all required (strict) status checks have passed.
-  def already_test?
-    !check_failed?
-  end
-
   # ---------------------------------------------------------------------------
   # Instance methods — head commit
   # ---------------------------------------------------------------------------
@@ -585,12 +547,8 @@ class PullRequest < ActiveRecord::Base
   # Instance methods — reviews
   # ---------------------------------------------------------------------------
 
-  def pr_reviews_with_cache
-    PrReview.review_with_caches(self)
-  end
-
   def reviews_with_state(state, author_id: nil, review_id: nil, sort_by_id: nil)
-    reviews = pr_reviews_with_cache
+    reviews = pr_reviews.to_a
     reviews.select! do |r|
       r.state == state &&
         (author_id.blank? || r.author_id == author_id.to_i) &&

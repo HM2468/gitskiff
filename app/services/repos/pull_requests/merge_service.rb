@@ -62,9 +62,6 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_already_done')   unless pull_request.opened?
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')  unless pull_request.can_be_merged? || pull_request.unchecked?
         raise_error I18n.t('repos.pull_requests.errors.merge_review_pending') unless pull_request.already_check?
-        raise_error I18n.t('repos.pull_requests.errors.merge_test_pending')   unless pull_request.already_test?
-        # CI status checks not implemented yet — check_failed? is always false until then.
-        raise_error I18n.t('repos.pull_requests.errors.merge_check_failed')   if !can?(current_user, :setting, repo) && pull_request.check_failed?
         raise_error I18n.t('repos.pull_requests.errors.merge_blocked_prs')    unless pull_request.pr_blocks_merged?
       end
 

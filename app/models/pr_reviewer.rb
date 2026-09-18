@@ -62,7 +62,6 @@ class PrReviewer < ActiveRecord::Base
   after_update  :on_reviewer_update
   after_destroy :on_reviewer_destroy
   after_commit  :on_reviewer_commit
-  after_commit  :expire_reviewer_ids_cache
 
   include AASM
 
@@ -85,39 +84,6 @@ class PrReviewer < ActiveRecord::Base
     end
   end
 
-  class << self
-    def assigns_with_cache(pull_request, role)
-      retries ||= 0
-      ids = ids_from_cache(pull_request, role, 'id')
-      find(ids)
-    rescue ActiveRecord::RecordNotFound
-      expire_assigns_cache(pull_request.id)
-      retry if (retries += 1) < 2
-    end
-
-    def assigners_with_cache(pull_request, role)
-      retries ||= 0
-      ids = ids_from_cache(pull_request, role, 'user_id')
-      User.find(ids)
-    rescue ActiveRecord::RecordNotFound
-      expire_assigns_cache(pull_request.id)
-      retry if (retries += 1) < 2
-    end
-
-    def ids_from_cache(pull_request, role, field)
-      set = pull_request.assign_sets_with_cache
-      idx = field == 'id' ? 0 : 1
-      set.select { |r| r[2] == role }.map { |r| r[idx] }
-    end
-
-    def assigns_cache_key(pull_request_id)
-      "pr_#{pull_request_id}_reviewers_cache_key"
-    end
-
-    def expire_assigns_cache(pull_request_id, _role = nil)
-      Rails.cache.delete(assigns_cache_key(pull_request_id))
-    end
-  end
 
   def reviewer? = role == REVIEWER
   def creator?  = role == CREATOR
@@ -137,7 +103,7 @@ class PrReviewer < ActiveRecord::Base
   end
 
   def _score
-    code_owner_with_cache? ? MAINTAINER_SCORE : score
+    code_owner? ? MAINTAINER_SCORE : score
   end
 
   private
@@ -179,7 +145,6 @@ class PrReviewer < ActiveRecord::Base
   def on_reviewer_destroy = touch_pr_if_needed
 
   def on_reviewer_commit
-    PullRequest.expire_pr_ids_set_cache([ pull_request.repo_id ], role)
     return unless reviewer?
     if transaction_include_any_action?([ :create ])
       EventBus.publish('pull_request.reviewer_assigned', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
@@ -194,10 +159,6 @@ class PrReviewer < ActiveRecord::Base
        result_changed?
       pull_request.touch
     end
-  end
-
-  def expire_reviewer_ids_cache
-    self.class.expire_assigns_cache(pull_request_id)
   end
 
   def update_pr_review_state

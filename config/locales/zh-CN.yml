@@ -745,12 +745,10 @@ zh-CN:
         duplicate: 已存在相同分支的 Pull Request：%{url}
         merge_already_done: 该 Pull Request 已被合并或关闭。
         merge_blocked_prs: 存在未处理的 Pull Request 依赖项。
-        merge_check_failed: 检查未通过，仅管理员可跳过合并检查。
         merge_draft: 草稿 Pull Request 无法合并。
         merge_no_permission: 您没有权限合并该 Pull Request。
         merge_not_mergeable: 该 Pull Request 无法自动合并。
         merge_review_pending: 该 Pull Request 未通过所需审核。
-        merge_test_pending: 该 Pull Request 未通过所需测试。
         merge_type_disabled: 合并方式 '%{type}' 已禁用，可用方式：%{available}。
         no_diff: "%{target} 与 %{source} 之间没有差异。"
         no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。

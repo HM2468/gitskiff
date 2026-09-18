@@ -23,8 +23,7 @@ class CodeOwnerDuty < ActiveRecord::Base
 
   validates :rule_regex, :line_num, :file_path, :commit_id, presence: true
 
-  after_destroy :add_code_owner_revoke_log, :expire_code_owner_user_ids_cache
-  after_create :expire_code_owner_user_ids_cache
+  after_destroy :add_code_owner_revoke_log
 
   def to_hash
     {
@@ -53,7 +52,4 @@ class CodeOwnerDuty < ActiveRecord::Base
     )
   end
 
-  def expire_code_owner_user_ids_cache
-    assign&.pull_request&.expire_code_owner_user_ids_cache
-  end
 end

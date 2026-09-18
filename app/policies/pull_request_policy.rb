@@ -72,6 +72,6 @@ class PullRequestPolicy < ApplicationPolicy
   end
 
   def pr_assigner?
-    @is_assigner ||= @user.present? && @user.id.in?(@pull_request.assign_sets_with_cache&.map { |arr| arr.second })
+    @is_assigner ||= @user.present? && @pull_request.assigns.exists?(user_id: @user.id)
   end
 end
