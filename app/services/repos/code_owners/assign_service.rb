@@ -38,7 +38,7 @@ module Repos
       def assign_owners
         code_owners.each do |owner|
           user   = owner[:user]
-          assign = @pull_request.assigns.assigners.find_by(user_id: user.id)
+          assign = @pull_request.assigns.reviewers.find_by(user_id: user.id)
 
           unless assign
             assign = @pull_request.add_reviewer(user.id, is_code_owner: true)
@@ -51,7 +51,7 @@ module Repos
       def revoke_stale_owners
         current_owner_ids = code_owners.map { |o| o[:user].id }
 
-        @pull_request.assigns.assigners.each do |reviewer|
+        @pull_request.assigns.reviewers.each do |reviewer|
           next if reviewer.code_owner_duty.blank?
           next if current_owner_ids.include?(reviewer.user_id)
 
@@ -61,7 +61,7 @@ module Repos
       end
 
       def refresh_check_state
-        case @pull_request.check_state_name
+        case @pull_request.check_state&.to_sym
         when :check_off
           @pull_request.start_check if @pull_request.code_owner_assigns.pendings.any?
         when :check_pending

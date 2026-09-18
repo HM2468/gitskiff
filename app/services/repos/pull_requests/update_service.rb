@@ -8,7 +8,7 @@ module Repos
     # Usage:
     #   result = Repos::PullRequests::UpdateService.new(repo, current_user, params).call(pull_request)
     #   result.success?  # => true / false
-    class UpdateService < Service::Base
+    class UpdateService < BaseService
       PERMITTED_PARAMS = %i[
         title body label_names priority state_event
         prune_branch close_related_ticket

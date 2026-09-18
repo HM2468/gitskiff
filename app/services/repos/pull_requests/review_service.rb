@@ -141,7 +141,7 @@ module Repos
       end
 
       def assigns_for(action)
-        @pull_request.assigns.assigners
+        @pull_request.assigns.reviewers
       end
 
       def action_label(_action)

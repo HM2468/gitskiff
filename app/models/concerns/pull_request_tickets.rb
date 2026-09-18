@@ -4,7 +4,7 @@ module PullRequestTickets
   extend ActiveSupport::Concern
 
   def add_relate_ticket(link_ticket, user = updated_by)
-    self.stale_related_ticket_ids = related_ticket_tasks.pluck(:targetable_id)
+    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
     if add_relate_ticket_by_id(link_ticket.id, user)
       touch
       EventBus.publish('pull_request.ticket_updated', actor: updated_by, subject: self, team:)
@@ -12,15 +12,15 @@ module PullRequestTickets
   end
 
   def add_relate_ticket_by_id(link_ticket_id, user = updated_by)
-    unless related_ticket_tasks.find_by_targetable_id(link_ticket_id)
-      related_ticket_tasks.create(targetable_id: link_ticket_id, operated_id: user.try(:id))
+    unless related_ticket_links.find_by(target_id: link_ticket_id)
+      related_ticket_links.create(target_id: link_ticket_id, author_id: user.try(:id))
     end
   end
 
   def remove_relate_ticket(link_ticket, user)
-    self.stale_related_ticket_ids = related_ticket_tasks.pluck(:targetable_id)
-    if (task = related_ticket_tasks.find_by_targetable_id(link_ticket.id))
-      task.destroy(user)
+    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
+    if (link = related_ticket_links.find_by(target_id: link_ticket.id))
+      link.destroy(user)
       touch
       EventBus.publish('pull_request.ticket_updated', actor: updated_by, subject: self, team:)
     end
@@ -53,11 +53,11 @@ module PullRequestTickets
     add_ids    = new_ids - old_ids
     remove_ids = old_ids - new_ids
 
-    self.stale_related_ticket_ids = related_ticket_tasks.pluck(:targetable_id)
+    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
     add_ids.each { |id| add_relate_ticket_by_id(id) } if add_ids.present?
 
     if remove_ids.present?
-      related_ticket_tasks.where(targetable_id: remove_ids).each { |task| task.destroy(current_user) }
+      related_ticket_links.where(target_id: remove_ids).each { |link| link.destroy(current_user) }
     end
 
     if add_ids.present? && !transaction_include_any_action?([ :create ])

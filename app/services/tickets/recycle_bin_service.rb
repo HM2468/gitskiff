@@ -355,9 +355,7 @@ module Tickets
         team_id: @team.id
       )
       NotifyDelivery.joins(:notify_event).where(notify_events: { subject_type: 'Ticket', subject_id: ticket.id }).delete_all
-      ticket.related_tickets&.destroy_all
-      ticket.related_ticket_tasks&.destroy_all
-      ticket.related_pr_tasks&.destroy_all
+      TicketLink.ticket_ticket.where(target_id: ticket.id).destroy_all
       ticket.ticket_collaborators&.destroy_all
       ticket.operate_logs&.destroy_all
       ticket.label_ticket_refs&.destroy_all

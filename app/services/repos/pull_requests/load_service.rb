@@ -37,7 +37,7 @@ module Repos
         end
         pull_requests = pull_requests.tagged_with_label_ids(params[:label_ids]) if params[:label_ids].present?
 
-        pull_requests = pull_requests.where(priority_id: params[:priority]) if params[:priority].present?
+        pull_requests = pull_requests.where(priority: params[:priority]) if params[:priority].present?
         pull_requests = case params[:sort]
                         when 'updated_at desc' then pull_requests.order('pull_requests.updated_at desc')
                         when 'closed_at desc' then pull_requests.order('pull_requests.closed_at desc')
