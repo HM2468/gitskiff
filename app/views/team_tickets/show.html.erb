@@ -104,7 +104,6 @@
               sprints: @selectable_sprints, selected_sprint: @ticket.sprint,
               borderless: true, placeholder: t('tickets.form.no_sprint'),
               allow_clear: true,
-              menu_class: 'left-0 dropdown-menu-w-sm',
               wrapper_class: 'mb-4',
               extra_controllers: 'ticket-sprint',
               wrapper_data: { ticket_sprint_url_value: team_ticket_update_path(team_path, @ticket.id),
@@ -123,7 +122,7 @@
             </span>
             <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
           </button>
-          <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
+          <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
             <% ticket_priorities.each do |priority| %>
               <button type="button"
                       class="dropdown-item w-full text-left <%= 'selected' if priority.level == @ticket.priority_id %>"
@@ -149,7 +148,7 @@
               </span>
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
             </button>
-            <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm hidden">
+            <div data-dropdown-target="menu" class="dropdown-menu left-0 w-full hidden">
               <% (@ticket.ticket_type&.ticket_states || []).each do |state| %>
                 <button type="button"
                         class="dropdown-item w-full text-left <%= 'selected' if state.id == @ticket.state_id %>"
@@ -186,7 +185,7 @@
                   </span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
                 </button>
-                <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu dropdown-menu-w-sm hidden">
+                <div data-dropdown-target="menu" data-ticket-members-target="assigneeMenu" class="dropdown-menu left-0 w-full hidden">
                   <button type="button"
                           class="dropdown-item w-full text-left <%= 'selected' if @ticket.assignee_id.to_i == 0 %>"
                           data-action="ticket-members#selectAssignee"
@@ -237,7 +236,7 @@
                   </span>
                   <%= remix_icon(:chevron_down, extra_class: 'text-gray-400') %>
                 </button>
-                <div data-dropdown-target="menu" data-ticket-members-target="collaboratorMenu" class="dropdown-menu dropdown-menu-w-sm hidden">
+                <div data-dropdown-target="menu" data-ticket-members-target="collaboratorMenu" class="dropdown-menu left-0 w-full hidden">
                   <% (@assignable_users || []).reject { |user| user.id == @ticket.assignee_id }.each do |user| %>
                     <button type="button"
                             class="dropdown-item w-full text-left <%= 'selected' if @ticket.collaborators.include?(user) %>"

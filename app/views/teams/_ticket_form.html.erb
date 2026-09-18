@@ -57,7 +57,7 @@
               <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
             <div data-dropdown-target="menu" data-ticket-form-target="typeMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
           </div>
         </div>
 
@@ -74,7 +74,7 @@
               <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
             <div data-dropdown-target="menu" data-ticket-form-target="priorityMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
           </div>
         </div>
 
@@ -85,7 +85,6 @@
                 borderless: true, placeholder: t('tickets.form.no_sprint'),
                 allow_clear: true,
                 input_name: 'ticket[sprint_id]',
-                menu_class: 'left-0 w-56',
                 wrapper_data: { dropdown_dir_value: '7:30' } %>
         </div>
 
@@ -101,7 +100,7 @@
               <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
             <div data-dropdown-target="menu" data-ticket-form-target="assigneeMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
           </div>
         </div>
 
@@ -119,7 +118,7 @@
               <%= remix_icon(:chevron_down, extra_class: 'flex-shrink-0 text-xs text-gray-400') %>
             </button>
             <div data-dropdown-target="menu" data-ticket-form-target="collaboratorMenu"
-                 class="dropdown-menu left-0 hidden max-h-60 w-56 overflow-y-auto"></div>
+                 class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
             <div data-ticket-form-target="collaboratorInputs"></div>
           </div>
         </div>
