@@ -133,7 +133,7 @@ class Comment < ActiveRecord::Base
   def diff_position_attributes=(attributes)
     attributes[:pull_request_id] = target_id
     attributes[:author_id]       = author_id
-    attributes = attributes.with_indifferent_access.slice(*DiffPosition.accessible_attributes)
+    attributes = attributes.with_indifferent_access.slice(:pull_request_id, :author_id, *DiffPosition.attrs)
     super
   end
 

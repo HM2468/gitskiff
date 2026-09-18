@@ -894,6 +894,9 @@ en:
         reopen: Reopen
         reopen_success: Pull request reopened.
         resolved: Resolved
+        review:
+          placeholder: Leave a comment on this line…
+          submit: Add comment
         sidebar:
           labels: Labels
           no_labels: None yet

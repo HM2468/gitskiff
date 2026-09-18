@@ -51,10 +51,10 @@ module Diff
       else
         straight = start_sha == base_sha
 
-        CompareService.new(repo, head_sha).execute(repo,
-                                                      start_sha,
-                                                      base_sha:,
-                                                      straight:)
+        CompareService.new(repo, head_sha).call(repo,
+                                                start_sha,
+                                                base_sha:,
+                                                straight:)
       end
     end
   end

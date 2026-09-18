@@ -41,7 +41,7 @@ class DiffsController < RepoResourceController
     render json: {
       html:     render_to_string(partial: 'diffs/compare_commits_page', formats: [ :html ],
                                  locals: { commits:, commit_users_by_email: commit_users,
-                                           namespace: params[:namespace], repo_path: params[:repo_path] }),
+                                           owner: params[:namespace], repo_path: params[:repo_path] }),
       has_more:,
       next_page: page + 1
     }
@@ -54,6 +54,8 @@ class DiffsController < RepoResourceController
     diff_view = parse_diff_view
     compare   = Git::CompareService.new(@repo, from).call(@repo, to, straight:)
 
+    review = params[:review] == '1'
+
     if (path = params[:path].presence)
       file = compare.diffs(expanded: true).diff_files.find { |f| f.file_path == path }
       return render json: { error: 'not found' }, status: :not_found unless file
@@ -61,8 +63,8 @@ class DiffsController < RepoResourceController
       return render json: {
         html: render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
                                locals: { diff_files: [ file ], from:, to:,
-                                         diff_view:,
-                                         namespace: params[:namespace], repo_path: params[:repo_path] })
+                                         diff_view:, review:,
+                                         owner: params[:namespace], repo_path: params[:repo_path] })
       }
     end
 
@@ -74,8 +76,8 @@ class DiffsController < RepoResourceController
     render json: {
       html:     render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
                                  locals: { diff_files: files, from:, to:,
-                                           diff_view:,
-                                           namespace: params[:namespace], repo_path: params[:repo_path] }),
+                                           diff_view:, review:,
+                                           owner: params[:namespace], repo_path: params[:repo_path] }),
       has_more:,
       next_page: page + 1
     }

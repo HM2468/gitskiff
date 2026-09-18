@@ -38,66 +38,7 @@
   <% end %>
 <% end %>
 
-<div class="px-6 pt-3 pb-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
-
-  <%# Stats bar (only when diffs exist)  %>
-  <% unless @compare.same? || @diff_files.empty? %>
-    <% total_add_inline = @all_diff_files.sum(&:added_lines) %>
-    <% total_del_inline = @all_diff_files.sum(&:removed_lines) %>
-    <div id="compare-sticky-bar"
-         class="flex items-center gap-2 mb-3 text-sm text-gray-600 flex-wrap sticky bg-white border-b border-gray-200 py-2 -mx-6 px-6 z-10" style="top: var(--layout-sticky-bottom, 0)">
-      <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-              data-action="click->diff-view#toggleSidebar"
-              data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
-              data-collapse-title="<%= t('repos.commits.show.collapse_sidebar') %>">
-        <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
-        <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
-        <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
-      </button>
-      <button id="compare-fullscreen-btn"
-              class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
-              onclick="compareToggleFullscreen()">
-        <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
-        <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
-        <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
-      </button>
-      <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
-        <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap"
-                data-action="click->diff-view#togglePanel">
-          <%= remix_icon(:settings, extra_class: 'text-lg') %>
-          <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.layout') %></span>
-        </button>
-        <div class="diff-settings-panel hidden" data-diff-view-target="panel">
-          <p class="diff-settings-section-label"><%= t('repos.commits.show.layout') %></p>
-          <div class="diff-settings-item" data-action="click->diff-view#selectUnified">
-            <span class="check-icon" data-diff-view-target="unifiedCheck">✓</span>
-            <%= t('repos.commits.show.unified') %>
-          </div>
-          <div class="diff-settings-item" data-action="click->diff-view#selectSplit">
-            <span class="check-icon invisible" data-diff-view-target="splitCheck">✓</span>
-            <%= t('repos.commits.show.split') %>
-          </div>
-        </div>
-      </div>
-      <span class="text-gray-300">·</span>
-      <button id="compare-stat-commits" onclick="compareTabSwitch('commits')"
-              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors">
-        <%= remix_icon(:commit, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
-        <%= t('repos.compare.commits_heading', count: @total_commits) %>
-      </button>
-      <span class="text-gray-300">·</span>
-      <button id="compare-stat-files" onclick="compareTabSwitch('files')"
-              class="flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:bg-gray-100 transition-colors">
-        <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm flex-shrink-0') %>
-        <%= t('repos.compare.files_changed', count: @total_diff_files) %>
-      </button>
-      <span class="text-gray-300">·</span>
-      <span class="diff-add-count font-medium">+<%= total_add_inline %></span>
-      <span class="text-gray-300">/</span>
-      <span class="diff-del-count font-medium">-<%= total_del_inline %></span>
-      <div class="ml-auto"><%= render 'shared/back_button' %></div>
-    </div>
-  <% end %>
+<div class="px-6 pt-3 pb-6">
 
   <% if @compare.same? || @diff_files.empty? %>
     <% if @compare.same? %>
@@ -113,199 +54,20 @@
     <% end %>
 
   <% else %>
-    <%# Two-column layout  %>
-    <% diffs_url = repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
-    <div class="flex gap-4 items-start"
-         data-controller="compare-nav"
-         data-compare-nav-diffs-url-value="<%= diffs_url %>">
-
-      <%# Left sidebar placeholder — keeps the right column offset correct %>
-      <div class="flex-shrink-0 w-96" aria-hidden="true" data-diff-view-target="sidebarPlaceholder"></div>
-
-      <%# Left sidebar: commits / files tab (fixed)  %>
-      <div id="compare-sidebar"
-           class="fixed flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white"
-           style="width: 384px; top: 200px; bottom: 0;"
-           data-diff-view-target="fileTree">
-
-        <%# Commits panel — infinite scroll %>
-        <% commits_url = repo_compare_commits_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight) %>
-        <div id="compare-panel-commits"
-             class="overflow-y-auto flex-1"
-             data-controller="compare-loader"
-             data-compare-loader-url-value="<%= commits_url %>"
-             data-compare-loader-has-more-value="<%= @more_commits %>"
-             data-compare-loader-container-value="#compare-commits-list"
-             data-compare-loader-scroll-root-value="#compare-panel-commits">
-          <% if @commits.any? %>
-            <div id="compare-commits-list" class="divide-y divide-gray-100">
-              <%= render 'diffs/compare_commits_page',
-                         commits: @commits,
-                         commit_users_by_email: @commit_users_by_email,
-                         owner: params[:namespace],
-                         repo_path: params[:repo_path] %>
-            </div>
-            <% if @more_commits %>
-              <div data-compare-loader-target="sentinel" class="h-4"></div>
-            <% end %>
-          <% else %>
-            <p class="px-3 py-4 text-xs text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>
-          <% end %>
-        </div>
-
-        <%# Files panel — file tree always fully loaded %>
-        <div id="compare-panel-files" class="hidden overflow-y-auto flex-1"
-             data-compare-nav-target="filesPanel">
-          <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
-            <div class="flex items-center gap-1.5 border border-gray-200 rounded px-2 py-1 bg-gray-50">
-              <%= remix_icon(:search, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
-              <input type="text" placeholder="Filter files…" id="compare-file-filter"
-                     class="flex-1 text-xs text-gray-600 placeholder-gray-400 bg-transparent outline-none min-w-0">
-            </div>
-          </div>
-          <%
-            def build_diff_tree(paths_with_files)
-              tree = {}
-              paths_with_files.each do |path, df|
-                parts = path.split('/')
-                node = tree
-                parts[0..-2].each { |part| node = (node[part] ||= {}) }
-                node[parts.last] = df
-              end
-              tree
-            end
-            diff_tree = build_diff_tree(@all_diff_files.map { |df| [df.file_path, df] })
-          %>
-          <div id="compare-file-list" class="py-1">
-            <%= render 'diffs/file_tree_node', nodes: diff_tree, depth: 0 %>
-          </div>
-        </div>
-
-      </div>
-
-      <%# Right: diff area  %>
-      <div class="flex-1 min-w-0">
-
-        <%# Single-file view (shown when a file is selected from tree) %>
-        <div id="compare-single-file" class="hidden" data-compare-nav-target="singleFile">
-          <div class="flex items-center gap-2 mb-3 text-sm text-gray-500">
-            <button class="flex items-center gap-1 text-[#0969da] hover:underline text-xs"
-                    data-action="click->compare-nav#showAll">
-              <%= remix_icon(:arrow_left, extra_class: 'text-xs') %>
-              <%= t('repos.compare.show_all_files') %>
-            </button>
-          </div>
-          <div id="compare-single-file-content"></div>
-        </div>
-
-        <%# All-files view (infinite scroll) %>
-        <div id="compare-all-files"
-             data-compare-nav-target="allFiles"
-             data-controller="compare-loader"
-             data-compare-loader-url-value="<%= diffs_url %>"
-             data-compare-loader-has-more-value="<%= @more_diffs %>"
-             data-compare-loader-container-value="#compare-diff-list">
-
-          <div id="compare-diff-list">
-            <%= render 'diffs/compare_diff_files',
-                       diff_files: @diff_files,
-                       from: @from, to: @to,
-                       diff_view: @diff_view,
-                       owner: params[:namespace],
-                       repo_path: params[:repo_path] %>
-          </div>
-
-          <% if @more_diffs %>
-            <div data-compare-loader-target="sentinel" class="h-4"></div>
-          <% end %>
-
-        </div>
-
-      </div>
-    </div>
-
+    <%= render 'shared/diffs/browser',
+          owner: params[:namespace],
+          repo_path: params[:repo_path],
+          from: @from, to: @to, straight: @straight,
+          diff_view: @diff_view,
+          commits: @commits,
+          commit_users_by_email: @commit_users_by_email,
+          total_commits: @total_commits,
+          more_commits: @more_commits,
+          commits_url: repo_compare_commits_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight),
+          diff_files: @diff_files,
+          all_diff_files: @all_diff_files,
+          total_diff_files: @total_diff_files,
+          more_diffs: @more_diffs,
+          diffs_url: repo_compare_diffs_path(params[:namespace], params[:repo_path], from: @from, to: @to, straight: @straight, view: @diff_view) %>
   <% end %>
 </div>
-
-<script>
-  function compareTabSwitch(tab) {
-    const panels = { commits: document.getElementById('compare-panel-commits'), files: document.getElementById('compare-panel-files') }
-    const stats  = { commits: document.getElementById('compare-stat-commits'),  files: document.getElementById('compare-stat-files') }
-    const activeClass   = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded font-semibold text-gray-900 border-b-2 border-[#fd8c73] hover:bg-gray-100 transition-colors'
-    const inactiveClass = 'flex items-center gap-1.5 px-1.5 py-0.5 rounded font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-700 hover:bg-gray-100 transition-colors'
-
-    Object.keys(panels).forEach(key => {
-      if (panels[key]) panels[key].classList.toggle('hidden', key !== tab)
-      if (stats[key])  stats[key].className = key === tab ? activeClass : inactiveClass
-    })
-  }
-
-  function compareToggleFullscreen() {
-    const isFullscreen = document.body.classList.toggle('compare-fullscreen')
-    document.getElementById('compare-fullscreen-icon').classList.toggle('hidden', isFullscreen)
-    document.getElementById('compare-fullscreen-exit-icon').classList.toggle('hidden', !isFullscreen)
-    document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
-      ? '<%= t('repos.compare.exit_fullscreen') %>'
-      : '<%= t('repos.compare.fullscreen') %>'
-  }
-
-  function compareTreeToggleDir(btn) {
-    const children = btn.nextElementSibling
-    const arrow    = btn.querySelector('.dir-arrow')
-    const collapsed = children.classList.contains('hidden')
-    children.classList.toggle('hidden', !collapsed)
-    arrow.style.transform = collapsed ? 'rotate(90deg)' : ''
-  }
-
-  document.getElementById('compare-file-filter')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase().trim()
-    if (!q) {
-      document.querySelectorAll('#compare-file-list .compare-file-dir, #compare-file-list a.compare-file-item').forEach(el => {
-        el.style.display = ''
-      })
-      return
-    }
-    // Show/hide file links; show parent dirs if any child matches
-    document.querySelectorAll('#compare-file-list a.compare-file-item').forEach(el => {
-      el.style.display = el.title?.toLowerCase().includes(q) || el.textContent.toLowerCase().includes(q) ? '' : 'none'
-    })
-    document.querySelectorAll('#compare-file-list .compare-file-dir').forEach(dir => {
-      const hasVisible = dir.querySelector('a.compare-file-item:not([style*="none"])')
-      dir.style.display = hasVisible ? '' : 'none'
-      if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
-    })
-  })
-
-  // Auto-switch sidebar tab based on URL hash (#tab=commits or #tab=files)
-  {
-    const hashTab = new URLSearchParams(window.location.hash.replace('#', '?')).get('tab')
-    if (hashTab === 'commits' || hashTab === 'files') compareTabSwitch(hashTab)
-  }
-
-  // Set --layout-sticky-bottom CSS var and position fixed sidebar
-  {
-    const layoutSticky = document.querySelector('div.sticky.top-14')
-    const statsBar     = document.getElementById('compare-sticky-bar')
-    const sidebar      = document.getElementById('compare-sidebar')
-
-    const update = () => {
-      const layoutBottom = layoutSticky ? layoutSticky.getBoundingClientRect().bottom : 0
-      document.documentElement.style.setProperty('--layout-sticky-bottom', layoutBottom + 'px')
-
-      if (sidebar) {
-        let top = layoutBottom + 8
-        if (statsBar) {
-          const statsBottom = statsBar.getBoundingClientRect().bottom + 8
-          if (statsBottom > top) top = statsBottom
-        }
-        sidebar.style.top    = top + 'px'
-        sidebar.style.bottom = '0'
-      }
-    }
-
-    if (layoutSticky) new ResizeObserver(update).observe(layoutSticky)
-    if (statsBar)     new ResizeObserver(update).observe(statsBar)
-    window.addEventListener('scroll', update, { passive: true })
-    update()
-  }
-</script>

@@ -862,6 +862,9 @@ zh-CN:
         reopen: 重新打开
         reopen_success: 合并请求已重新打开。
         resolved: 已解决
+        review:
+          placeholder: 对这一行发表评论…
+          submit: 添加评论
         sidebar:
           labels: 标签
           no_labels: 暂无

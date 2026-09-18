@@ -35,7 +35,9 @@ module PullRequests
     def comment_params
       {
         comment: params.require(:comment)
-                       .permit(:body, :target_id, :target_type, :reply_id, :diff_position_id)
+                       .permit(:body, :target_id, :target_type, :reply_id, :diff_position_id,
+                               diff_position_attributes: %i[new_path old_path new_line old_line
+                                                            base_sha start_sha head_sha])
                        .to_h
                        .merge(repo_id: @repo.id)
       }

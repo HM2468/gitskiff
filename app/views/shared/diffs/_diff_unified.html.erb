@@ -1,10 +1,12 @@
-<%# locals: diff_file %>
+<%# locals: diff_file, review (optional — adds line data attrs for inline review comments) %>
+<% review = local_assigns.fetch(:review, false) %>
 <% has_old_lines = diff_file.highlighted_diff_lines.any? { |l| l.removed? || l.unchanged? } %>
 <% has_new_lines = diff_file.highlighted_diff_lines.any? { |l| l.added?   || l.unchanged? } %>
 <div data-diff-view-target="unifiedView" class="overflow-x-auto <%= 'hidden' if @diff_view == :split %>">
-  <table class="diff-table">
+  <table class="diff-table <%= 'pr-review-table' if review %>">
     <tbody>
       <% diff_file.highlighted_diff_lines.each do |line| %>
+        <% line_attrs = review && !line.meta? ? { data: { old_line: line.old_line, new_line: line.new_line } } : {} %>
         <% if line.meta? %>
           <tr class="diff-hunk-header">
             <% if has_old_lines %><td class="diff-ln"></td><% end %>
@@ -12,23 +14,23 @@
             <td class="diff-code"><span class="diff-marker"></span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
           </tr>
         <% elsif line.added? %>
-          <tr class="diff-row-add">
+          <%= tag.tr(class: 'diff-row-add', **line_attrs) do %>
             <% if has_old_lines %><td class="diff-ln"></td><% end %>
             <td class="diff-ln"><%= line.new_line %></td>
             <td class="diff-code"><span class="diff-marker">+</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-          </tr>
+          <% end %>
         <% elsif line.removed? %>
-          <tr class="diff-row-del">
+          <%= tag.tr(class: 'diff-row-del', **line_attrs) do %>
             <td class="diff-ln"><%= line.old_line %></td>
             <% if has_new_lines %><td class="diff-ln"></td><% end %>
             <td class="diff-code"><span class="diff-marker">-</span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-          </tr>
+          <% end %>
         <% else %>
-          <tr class="diff-row-ctx">
+          <%= tag.tr(class: 'diff-row-ctx', **line_attrs) do %>
             <td class="diff-ln"><%= line.old_line %></td>
             <td class="diff-ln"><%= line.new_line %></td>
             <td class="diff-code"><span class="diff-marker"> </span><span class="diff-code-inner"><%= line.diff_line_content %></span></td>
-          </tr>
+          <% end %>
         <% end %>
       <% end %>
     </tbody>

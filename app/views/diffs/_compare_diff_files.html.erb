@@ -1,6 +1,9 @@
+<% review = local_assigns.fetch(:review, false) %>
 <% diff_files.each do |diff_file| %>
   <% file_anchor = "diff-#{diff_file.file_path.gsub('/', '-').gsub('.', '_')}" %>
   <div class="diff-file-block" id="<%= file_anchor %>"
+       <% if review %>data-pr-review-file-path="<%= diff_file.file_path %>"
+       data-pr-review-old-path="<%= diff_file.old_path %>"<% end %>
        data-controller="diff-file"
        data-diff-file-content-url-value="<%= repo_diff_file_content_path(owner, repo_path, from: from, to: to, path: diff_file.file_path) %>"
        data-diff-file-i18n-expand-value="<%= t('repos.commits.show.expand_all') %>"
@@ -63,8 +66,8 @@
       <% elsif diff_file.renamed_file? && diff_file.diff_lines.empty? %>
         <div class="diff-notice"><%= t('repos.commits.show.file_renamed') %></div>
       <% else %>
-        <%= render 'shared/diffs/diff_unified', diff_file: diff_file %>
-        <%= render 'shared/diffs/diff_split',   diff_file: diff_file %>
+        <%= render 'shared/diffs/diff_unified', diff_file: diff_file, review: review %>
+        <%= render 'shared/diffs/diff_split',   diff_file: diff_file, review: review %>
       <% end %>
     </div>
   </div>

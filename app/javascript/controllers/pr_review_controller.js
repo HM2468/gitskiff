@@ -1,0 +1,139 @@
+import { Controller } from "@hotwired/stimulus"
+import { showFlash } from "flash"
+
+// Inline review comments on the PR "Files changed" tab.
+//
+// Attached to the files panel root. Delegates events so it keeps working on
+// rows loaded later by the infinite-scroll loader:
+//   - hover over a commentable diff row shows a "+" gutter button
+//   - clicking it inserts a comment form row under that line
+//   - submit POSTs to the comments endpoint with nested
+//     comment[diff_position_attributes], then reloads the page
+export default class extends Controller {
+  static values = {
+    url: String,          // comments endpoint
+    targetId: Number,     // pull request id
+    baseSha: String,
+    startSha: String,
+    headSha: String,
+    placeholder: String,
+    submitLabel: String,
+    cancelLabel: String
+  }
+
+  connect() {
+    this._over = this._over.bind(this)
+    this._out = this._out.bind(this)
+    this._click = this._click.bind(this)
+    this.element.addEventListener("mouseover", this._over)
+    this.element.addEventListener("mouseout", this._out)
+    this.element.addEventListener("click", this._click)
+  }
+
+  disconnect() {
+    this.element.removeEventListener("mouseover", this._over)
+    this.element.removeEventListener("mouseout", this._out)
+    this.element.removeEventListener("click", this._click)
+  }
+
+  _row(event) {
+    const row = event.target.closest("tr[data-new-line], tr[data-old-line]")
+    return row && row.closest(".pr-review-table") ? row : null
+  }
+
+  _over(event) {
+    const row = this._row(event)
+    if (!row || row.querySelector(".pr-review-add-btn")) return
+    const cell = row.querySelector("td.diff-code")
+    if (!cell) return
+    const btn = document.createElement("button")
+    btn.type = "button"
+    btn.className = "pr-review-add-btn"
+    btn.textContent = "+"
+    cell.prepend(btn)
+  }
+
+  _out(event) {
+    const row = this._row(event)
+    if (!row) return
+    if (row.contains(event.relatedTarget)) return
+    row.querySelector(".pr-review-add-btn")?.remove()
+  }
+
+  _click(event) {
+    const btn = event.target.closest(".pr-review-add-btn")
+    if (!btn) return
+    event.preventDefault()
+    const row = btn.closest("tr")
+    btn.remove()
+    this._openForm(row)
+  }
+
+  _openForm(row) {
+    // one open form at a time
+    this.element.querySelector(".pr-review-form-row")?.remove()
+
+    const fileBlock = row.closest("[data-pr-review-file-path]")
+    if (!fileBlock) return
+
+    const colCount = row.children.length
+    const formRow = document.createElement("tr")
+    formRow.className = "pr-review-form-row"
+    formRow.innerHTML = `
+      <td colspan="${colCount}" class="p-3 bg-gray-50 border-y border-gray-200">
+        <textarea class="form-input w-full !h-auto min-h-[72px] text-sm font-sans" rows="3"
+                  placeholder="${this.placeholderValue}"></textarea>
+        <div class="flex gap-2 mt-2">
+          <button type="button" class="btn btn-sm btn-primary" data-pr-review-submit>${this.submitLabelValue}</button>
+          <button type="button" class="btn btn-sm btn-secondary" data-pr-review-cancel>${this.cancelLabelValue}</button>
+        </div>
+      </td>`
+    row.after(formRow)
+
+    const textarea = formRow.querySelector("textarea")
+    textarea.focus()
+
+    formRow.querySelector("[data-pr-review-cancel]").addEventListener("click", () => formRow.remove())
+    formRow.querySelector("[data-pr-review-submit]").addEventListener("click", () => {
+      this._submit(textarea.value.trim(), row, fileBlock, formRow)
+    })
+  }
+
+  async _submit(body, row, fileBlock, formRow) {
+    if (!body) return
+
+    const data = new FormData()
+    data.append("comment[body]", body)
+    data.append("comment[target_id]", this.targetIdValue)
+    data.append("comment[target_type]", "PullRequest")
+    data.append("comment[diff_position_attributes][new_path]", fileBlock.dataset.prReviewFilePath)
+    data.append("comment[diff_position_attributes][old_path]", fileBlock.dataset.prReviewOldPath || fileBlock.dataset.prReviewFilePath)
+    if (row.dataset.newLine) data.append("comment[diff_position_attributes][new_line]", row.dataset.newLine)
+    if (row.dataset.oldLine) data.append("comment[diff_position_attributes][old_line]", row.dataset.oldLine)
+    data.append("comment[diff_position_attributes][base_sha]", this.baseShaValue)
+    data.append("comment[diff_position_attributes][start_sha]", this.startShaValue)
+    data.append("comment[diff_position_attributes][head_sha]", this.headShaValue)
+
+    try {
+      const resp = await fetch(this.urlValue, {
+        method: "POST",
+        headers: {
+          "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content,
+          "Accept": "application/json"
+        },
+        body: data
+      })
+      const json = await resp.json().catch(() => ({}))
+
+      if (!resp.ok || json.error) {
+        showFlash("alert", Array.isArray(json.error) ? json.error.join(", ") : (json.error || "Failed to post comment."))
+        return
+      }
+
+      formRow.remove()
+      window.location.reload()
+    } catch {
+      showFlash("alert", "Failed to post comment.")
+    }
+  }
+}

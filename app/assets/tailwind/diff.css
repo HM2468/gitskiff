@@ -408,31 +408,49 @@
   margin: 0.25rem 0;
 }
 
-/*  Compare fullscreen mode */
+/* Compare / PR-files fullscreen mode: hide ALL chrome (top nav, repo nav,
+   namespace sidebar, PR page head) — only the diff stats bar, file tree and
+   diff area remain. */
 body.compare-fullscreen #gs-header,
-body.compare-fullscreen #gs-repo-header {
+body.compare-fullscreen #gs-repo-header,
+body.compare-fullscreen #gs-namespace-sidebar,
+body.compare-fullscreen #gs-namespace-sidebar-placeholder,
+body.compare-fullscreen #pr-page-head {
   display: none !important;
 }
 
-body.compare-fullscreen main {
-  padding-top: 0 !important;
+/* Reclaim the header height: layout body normally is 100vh - 56px header */
+body.compare-fullscreen #gs-layout-body {
+  height: 100vh !important;
+  border-top: none !important;
 }
 
 body.compare-fullscreen #compare-sticky-bar {
   top: 0 !important;
 }
 
-body.compare-fullscreen #compare-picker-header,
-body.compare-fullscreen #compare-picker-row > *:not(.compare-stats-bar) {
-  display: none !important;
+/* --- PR inline review comments --- */
+.pr-review-table td.diff-code { position: relative; }
+
+.pr-review-add-btn {
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #0969da;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
 }
 
-body.compare-fullscreen #compare-picker-row {
-  margin-bottom: 0 !important;
-}
+.pr-review-add-btn:hover { background: #0550ae; }
 
-body.compare-fullscreen .compare-stats-bar {
-  width: 100%;
-  margin-top: 0 !important;
-  margin-left: 0 !important;
-}
+.pr-review-form-row textarea { white-space: pre-wrap; }
