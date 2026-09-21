@@ -6,7 +6,7 @@ module PullRequestCallbacks
   included do
     before_save  :normalize_fields
     before_save  :sync_state_int
-    after_create :record_create_assign_and_activity
+    after_create :record_creator_and_activity
     after_save   :process_labels_and_changes
     after_update :log_title_and_body_changes
     after_destroy :cleanup_after_destroy
@@ -27,8 +27,8 @@ module PullRequestCallbacks
     self.state_int = PullRequest::STATE_INT[state] if state_changed?
   end
 
-  def record_create_assign_and_activity
-    assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: author_id)
+  def record_creator_and_activity
+    pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: author_id)
     Events::Factory.create_activity(self, Event.determine_action(self))
   end
 
@@ -43,7 +43,7 @@ module PullRequestCallbacks
 
     track_attribute_changes
     persist_pr_info
-    sync_assign_states
+    sync_check_state
   end
 
   def log_title_and_body_changes
@@ -127,12 +127,12 @@ module PullRequestCallbacks
     self.pr_info = pr_info
   end
 
-  def sync_assign_states
+  def sync_check_state
     new_states = {}
     new_states[:check_state] = current_check_state if pr_review_num_changed?
     update_columns(new_states) unless new_states.empty?
   rescue StandardError => e
-    Gitskiff::AppLogger.error "Sync assign states error[#{id}]: #{e.message}"
+    Gitskiff::AppLogger.error "Sync check state error[#{id}]: #{e.message}"
   end
 
   def log_priority_change

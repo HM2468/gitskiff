@@ -68,7 +68,7 @@ module PullRequestsHelper
 
     if options[:skip_user].blank?
       exits_opts[:scope]= params[:scope]
-      exits_opts[:assignee_id] = params[:assignee_id]
+      exits_opts[:reviewer_id] = params[:reviewer_id]
       exits_opts[:author_id] = params[:author_id]
     end
 
@@ -99,7 +99,7 @@ module PullRequestsHelper
 
   def pull_requests_quick_filter_title
     return 'All' if current_user.blank?
-    if params[:assignee_id].to_i == current_user.id
+    if params[:reviewer_id].to_i == current_user.id
       'My reviews'
     elsif params[:author_id].to_i == current_user.id
       'My creations'

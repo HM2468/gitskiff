@@ -2,7 +2,7 @@
 
 module Repos
   module PullRequests
-    # Updates pull request attributes: title, body, labels, assignees,
+    # Updates pull request attributes: title, body, labels, reviewers,
     # target branch, draft state, merge options, and blocking PR dependencies.
     #
     # Usage:
@@ -28,7 +28,7 @@ module Repos
 
         PullRequest.transaction do
           pull_request.updated_by_id = current_user.id
-          update_assignees(pull_request)
+          update_reviewers(pull_request)
           attrs[:check_state] = pull_request.current_check_state
 
           if params.key?('ref_pull_request_numbers') && update_blocking_prs(pull_request) == :limit_exceeded
@@ -78,15 +78,15 @@ module Repos
 
         Repos::PullRequests::ReloadDiffsService.new(pull_request, current_user.id)
                                                .call(branch_type: OperateLog::CHANGE_TARGET_BRANCH_STR)
-        sync_assigns_for_target_branch_change(pull_request, new_branch)
+        sync_reviewers_for_target_branch_change(pull_request, new_branch)
         Repos::CodeOwners::CheckService.new(pull_request).call
       end
 
-      def sync_assigns_for_target_branch_change(pull_request, target_branch)
+      def sync_reviewers_for_target_branch_change(pull_request, target_branch)
         policy = BranchProtectionPolicy.resolve_for(pull_request.repo, target_branch)
         return unless policy.present?
 
-        current_members = pull_request.assigns.reviewers.index_by(&:user_id)
+        current_members = pull_request.pr_reviewers.reviewers.index_by(&:user_id)
         new_members     = policy.members.where(permission_type: %w[reviewer maintainer]).index_by(&:user_id)
 
         delete_ids = current_members.keys - new_members.keys
@@ -98,7 +98,7 @@ module Repos
         pull_request.update_columns(pr_review_num: policy.required_approval_count)
       end
 
-      def update_assignees(pull_request)
+      def update_reviewers(pull_request)
         return unless current_user.can_change_pr_reviewer?(pull_request)
 
         user_ids = format_reviewer_params
@@ -139,15 +139,15 @@ module Repos
       end
 
       def format_reviewer_params
-        return nil if params[:assignee_id].nil? && params[:reviewers].nil?
+        return nil if params[:reviewer_ids].nil? && params[:reviewers].nil?
 
         user_ids = if params[:reviewers].present?
                      params[:reviewers].map { |r| r[:user_id] }
                    else
-                     params[:assignee_id].to_s.split(',').map(&:to_i)
+                     params[:reviewer_ids].to_s.split(',').map(&:to_i)
                    end
 
-        code_owner_ids = pull_request.code_owner_assigns.pluck(:user_id)
+        code_owner_ids = pull_request.code_owner_pr_reviewers.pluck(:user_id)
         (user_ids + code_owner_ids).uniq
       end
 

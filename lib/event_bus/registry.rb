@@ -89,7 +89,6 @@ module EventBus
       event 'pull_request.reopened',          channels: %w[database email webhook], resolver: 'PullRequestReopened',         user_subscribable: true
       event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed',           user_subscribable: true
       event 'pull_request.merged',            channels: %w[database email webhook], resolver: 'PullRequestMerged',           user_subscribable: true
-      event 'pull_request.assigned',          channels: %w[database email],         resolver: 'PullRequestAssigned'
       event 'pull_request.review_requested',  channels: %w[database email],         resolver: 'PullRequestReviewRequested'
       event 'pull_request.recheck_requested', channels: %w[database],               resolver: 'PullRequestRecheckRequested'
 

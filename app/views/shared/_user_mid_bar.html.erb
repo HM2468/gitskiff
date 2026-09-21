@@ -53,7 +53,6 @@
       <% items = [
         { sub: 'open',     label: t('users.mid_bar.pull_requests.open'),     path: user_dashboard_pull_requests_path(user.username, sub: 'open') },
         { sub: 'created',  label: t('users.mid_bar.pull_requests.created'),  path: user_dashboard_pull_requests_path(user.username, sub: 'created') },
-        { sub: 'assigned', label: t('users.mid_bar.pull_requests.assigned'), path: user_dashboard_pull_requests_path(user.username, sub: 'assigned') },
         { sub: 'reviewed', label: t('users.mid_bar.pull_requests.reviewed'), path: user_dashboard_pull_requests_path(user.username, sub: 'reviewed') },
       ] %>
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>

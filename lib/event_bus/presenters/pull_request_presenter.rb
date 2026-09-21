@@ -15,6 +15,8 @@ module EventBus
           t('pull_request.closed', actor: actor_name, iid: subject['iid'])
         when 'pull_request.reopened'
           t('pull_request.reopened', actor: actor_name, iid: subject['iid'])
+        # 'pull_request.assigned' kept for rows persisted before the event was
+        # merged into review_requested
         when 'pull_request.assigned', 'pull_request.review_requested'
           t('pull_request.review_requested', actor: actor_name, iid: subject['iid'])
         else

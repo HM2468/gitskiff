@@ -39,17 +39,17 @@ module Repos
 
       def reset_check(target_id: nil)
         label = action_label('check')
-        assigns = assigns_for('check')
-        assign  = assigns.find_by(user_id: current_user.id)
+        reviewers = reviewers_for('check')
+        reviewer = reviewers.find_by(user_id: current_user.id)
         @pull_request.updated_by = current_user
 
-        return failure_response(I18n.t('repos.pull_requests.review.reset_permission', action: label))           unless assign.present? && assign.user_id == target_id.to_i
+        return failure_response(I18n.t('repos.pull_requests.review.reset_permission', action: label))           unless reviewer.present? && reviewer.user_id == target_id.to_i
 
         unless can?(current_user, :manage_readonly_pull_request, repo)
           return failure_response(I18n.t('repos.pull_requests.errors.pr_disabled'))
         end
 
-        if assign.approved?
+        if reviewer.approved?
           @pull_request.reset_reviewer_result(current_user)
           @pull_request.re_check if @pull_request.can_re_check? && @pull_request.require_check? && !@pull_request.check_approved?
           success_response(I18n.t('repos.pull_requests.review.reset_success', action: label))
@@ -62,21 +62,21 @@ module Repos
 
       def run_accept(action, force_accept: false)
         label   = action_label(action)
-        assigns = assigns_for(action)
-        assign  = assigns.find_by_user_id(current_user.id)
+        reviewers = reviewers_for(action)
+        reviewer = reviewers.find_by_user_id(current_user.id)
         @pull_request.updated_by = current_user
         can_admin = can?(current_user, :setting, repo)
         force_accept = false unless can_admin
 
-        unless assign.present? || can_admin
+        unless reviewer.present? || can_admin
           return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label))
         end
 
-        if force_accept && assign&.rejected?
+        if force_accept && reviewer&.rejected?
           return failure_response(I18n.t('repos.pull_requests.review.cannot_force_rejected', action: label))
         end
 
-        if assign&.pending? && assign.pass && !force_accept
+        if reviewer&.pending? && reviewer.pass && !force_accept
           poll_passed = @pull_request.send(poll_method_for(action))
           if poll_passed
             @pull_request.send(:"#{action}_pass")
@@ -88,16 +88,16 @@ module Repos
         if can_admin
           _, add_method, pass_method, log_type = role_methods_for(action)
           unless @pull_request.pending_reviewer?(current_user)
-            assign = @pull_request.send(add_method, current_user.id)
+            reviewer = @pull_request.send(add_method, current_user.id)
             if @pull_request.errors.present?
               return failure_response(I18n.t('repos.pull_requests.review.accept_failed',
                                               action: label, detail: @pull_request.errors.full_messages.join(' ')))
             end
           end
-          assign.pass
+          reviewer.pass
           @pull_request.send(pass_method)
           @pull_request.create_operation_log(log_type)
-          assigns.update_all(result: 'approved')
+          reviewers.update_all(result: 'approved')
           UserStatistic.pr_statistics_add(repo.team_id, current_user.id, repo.id, action) if repo.team_scoped?
           success_response_with_states(I18n.t('repos.pull_requests.review.accepted', action: label))
         else
@@ -108,14 +108,14 @@ module Repos
 
       def run_reject(action)
         label   = action_label(action)
-        assigns = assigns_for(action)
-        assign  = assigns.find_by_user_id(current_user.id)
+        reviewers = reviewers_for(action)
+        reviewer = reviewers.find_by_user_id(current_user.id)
         @pull_request.updated_by = current_user
 
-        return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless assign.present?
+        return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless reviewer.present?
 
-        if assign.pending? && assign.reject
-          @pull_request.re_check if @pull_request.check_approved? && !@pull_request.check_assign_poll?
+        if reviewer.pending? && reviewer.reject
+          @pull_request.re_check if @pull_request.check_approved? && !@pull_request.review_poll_passed?
           success_response_with_states(I18n.t('repos.pull_requests.review.completed', action: label))
         else
           failure_response(I18n.t('repos.pull_requests.review.reject_failed',
@@ -125,13 +125,13 @@ module Repos
 
       def run_neutral(action)
         label   = action_label(action)
-        assigns = assigns_for(action)
-        assign  = assigns.find_by_user_id(current_user.id)
+        reviewers = reviewers_for(action)
+        reviewer = reviewers.find_by_user_id(current_user.id)
         @pull_request.updated_by = current_user
 
-        return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless assign.present?
+        return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless reviewer.present?
 
-        if assign.pending? && assign.neutral
+        if reviewer.pending? && reviewer.neutral
           success_response_with_states(I18n.t('repos.pull_requests.review.completed', action: label))
         else
           failure_response(I18n.t('repos.pull_requests.review.neutral_failed',
@@ -139,8 +139,8 @@ module Repos
         end
       end
 
-      def assigns_for(action)
-        @pull_request.assigns.reviewers
+      def reviewers_for(action)
+        @pull_request.pr_reviewers.reviewers
       end
 
       def action_label(_action)
@@ -148,7 +148,7 @@ module Repos
       end
 
       def poll_method_for(_action)
-        'check_assign_poll?'
+        'review_poll_passed?'
       end
 
       def role_methods_for(_action)

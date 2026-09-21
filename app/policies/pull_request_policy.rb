@@ -72,6 +72,6 @@ class PullRequestPolicy < ApplicationPolicy
   end
 
   def pr_reviewer?
-    @is_assigner ||= @user.present? && @pull_request.assigns.exists?(user_id: @user.id)
+    @is_reviewer ||= @user.present? && @pull_request.pr_reviewers.exists?(user_id: @user.id)
   end
 end

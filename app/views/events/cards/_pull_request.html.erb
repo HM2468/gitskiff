@@ -42,7 +42,7 @@
       </div>
     <% end %>
 
-    <% all_users = (pr[:assign_users] || []).map { |u| u.merge(role: "review") } %>
+    <% all_users = (pr[:reviewer_users] || []).map { |u| u.merge(role: "review") } %>
     <% if all_users.any? %>
       <div class="flex items-center gap-1 mt-1.5">
         <% all_users.first(5).each do |u| %>

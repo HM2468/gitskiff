@@ -53,12 +53,10 @@ class Api::V2::UsersController < Api::BaseController
   # GET /api/v2/user/pull_requests
   def pull_requests
     pull_requests = case params[:scope]
-                    when 'assigned-to-me'
-                      PullRequest.not_internal_repo.assigned(current_user)
+                    when 'review-by-me'
+                      PullRequest.not_internal_repo.review_by(current_user)
                     when 'created-by-me'
                       PullRequest.not_internal_repo.authored(current_user)
-                    when 'review-by-me'
-                      PullRequest.not_internal_repo.assigned_to(current_user.id, PrReviewer::REVIEWER)
                     else
                       current_user.cared_pull_requests.not_internal_repo
                     end

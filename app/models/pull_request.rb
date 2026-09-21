@@ -25,7 +25,6 @@
 #  title            :string
 #  created_at       :datetime
 #  updated_at       :datetime
-#  assignee_id      :integer          default(0)
 #  author_id        :integer
 #  repo_id          :integer          not null
 #  revert_id        :integer          default(0), not null
@@ -61,7 +60,7 @@ class PullRequest < ActiveRecord::Base
   include InternalId
   include Reactionable
   include CodeOwnerReviewable
-  include PrReviewAssignable
+  include PrReviewable
   include CommitLinkTicket
 
   include Bitfields
@@ -76,7 +75,6 @@ class PullRequest < ActiveRecord::Base
   # Constants
   # ---------------------------------------------------------------------------
 
-  NO_SET        = 0
   NO_NEED_STATE = 0
   NEED_STATE    = 1
   PASS_STATE    = 2
@@ -125,9 +123,7 @@ class PullRequest < ActiveRecord::Base
   alias_method    :target_repo, :repo
   alias_method    :source_repo, :source
 
-  belongs_to :assigned_user, foreign_key: 'assignee_id', class_name: 'User'
-
-  has_many :assign_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :assigns, source: :user
+  has_many :reviewer_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :pr_reviewers, source: :user
 
   has_many :related_ticket_links,
            -> { where(source_type: 'PullRequest') },
@@ -247,7 +243,6 @@ class PullRequest < ActiveRecord::Base
   validates :target_branch, presence: true
   validate  :pr_feature_enabled,  on: :create
   validate  :no_duplicate_pr
-  validate  :assignee_id_validate
   validate  :check_state_validate
 
   # ---------------------------------------------------------------------------
@@ -265,10 +260,10 @@ class PullRequest < ActiveRecord::Base
   scope :belongs_team, ->(team) { where(pull_requests: { team_id: team.id }) }
   scope :not_in_team,  -> { where(pull_requests: { team_id: 0 }) }
 
-  scope :assigned,      ->(user) { joins(:assigns).where(pr_reviewers: { role: PrReviewer::REVIEWER, user_id: user.id }) }
-  scope :cared,         ->(user) { joins(:assigns).where(pr_reviewers: { user_id: user&.id }).distinct }
-  scope :assigned_to,      ->(uid, type) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role = ?', uid, type) }
-  scope :related_to_me,    ->(uid) { joins(:assigns).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [ PrReviewer::CREATOR, PrReviewer::REVIEWER ]).uniq }
+  scope :review_by,     ->(user) { joins(:pr_reviewers).where(pr_reviewers: { role: PrReviewer::REVIEWER, user_id: user.id }) }
+  scope :cared,         ->(user) { joins(:pr_reviewers).where(pr_reviewers: { user_id: user&.id }).distinct }
+  scope :with_role,     ->(uid, role) { joins(:pr_reviewers).where('pr_reviewers.user_id = ? AND pr_reviewers.role = ?', uid, role) }
+  scope :related_to_me,    ->(uid) { joins(:pr_reviewers).where('pr_reviewers.user_id = ? AND pr_reviewers.role IN (?)', uid, [ PrReviewer::CREATOR, PrReviewer::REVIEWER ]).uniq }
 
   scope :with_merge_status,     ->(*s) { where(merge_status: s.flatten.map(&:to_s)) }
   scope :with_check_state,      ->(*s) { where(check_state: s.flatten.map { |v| check_states[v.to_s] }) }
@@ -285,14 +280,15 @@ class PullRequest < ActiveRecord::Base
     joins(:repo).where("\"repos\".visibility IN ('public', 'internal') AND repos.parent_id > -1")
   }
 
-  scope :filter_assigns, ->(pull_requests, assignee: nil) do
-    next unless assignee.present?
+  # reviewer_id == 0 filters PRs with NO reviewer at all
+  scope :filter_by_reviewer, ->(pull_requests, reviewer_id: nil) do
+    next unless reviewer_id.present?
 
     all_ids = pull_requests.pluck(:id)
     opts    = { role: PrReviewer::REVIEWER }
-    opts[:user_id] = assignee if assignee.to_i != 0
-    ids = pull_requests.joins(:assigns).where(pr_reviewers: opts).pluck(:id)
-    where(id: assignee.to_i == 0 ? all_ids - ids : ids)
+    opts[:user_id] = reviewer_id if reviewer_id.to_i != 0
+    ids = pull_requests.joins(:pr_reviewers).where(pr_reviewers: opts).pluck(:id)
+    where(id: reviewer_id.to_i == 0 ? all_ids - ids : ids)
   end
 
   # ---------------------------------------------------------------------------

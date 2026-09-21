@@ -13,7 +13,7 @@
                   class: 'flex-1 flex items-center gap-2' do |f| %>
       <%= f.hidden_field :state,        value: @state %>
       <%= f.hidden_field :author_id,    value: @filters[:author_id]    if @filters[:author_id].present? %>
-      <%= f.hidden_field :assignee_id,  value: @filters[:assignee_id]  if @filters[:assignee_id].present? %>
+      <%= f.hidden_field :reviewer_id,  value: @filters[:reviewer_id]  if @filters[:reviewer_id].present? %>
       <%= f.hidden_field :label_ids,    value: @filters[:label_ids]    if @filters[:label_ids].present? %>
 
       <div class="flex-1 flex h-(--control-height) items-center gap-2 border border-gray-200 rounded-lg px-3 bg-white focus-within:ring-2 focus-within:ring-blue-500">
@@ -101,17 +101,17 @@
         <div class="relative" data-controller="dropdown" data-dropdown-dir-value="4:30">
           <button class="flex items-center gap-1 px-2 py-1 rounded hover:bg-gray-100"
                   data-action="click->dropdown#toggle">
-            <%= t('repos.pull_requests.index.filter.assignee') %>
+            <%= t('repos.pull_requests.index.filter.reviewer') %>
             <%= remix_icon(:chevron_down, extra_class: 'text-xs') %>
           </button>
           <div class="hidden absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
                data-dropdown-target="menu">
             <%= link_to t('common.all'),
-                  url_for_filters(base_path, @filters.except('assignee_id'), state: @state),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['assignee_id'].blank? ? 'font-semibold' : ''}" %>
-            <%= link_to t('common.assigned_to_me'),
-                  url_for_filters(base_path, @filters, state: @state, assignee_id: current_user.id),
-                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['assignee_id'].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
+                  url_for_filters(base_path, @filters.except('reviewer_id'), state: @state),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['reviewer_id'].blank? ? 'font-semibold' : ''}" %>
+            <%= link_to t('common.review_by_me'),
+                  url_for_filters(base_path, @filters, state: @state, reviewer_id: current_user.id),
+                  class: "block px-3 py-1.5 text-sm hover:bg-gray-50 #{@filters['reviewer_id'].to_s == current_user.id.to_s ? 'font-semibold' : ''}" %>
           </div>
         </div>
 
@@ -223,9 +223,9 @@
 
             <%# Right: assignees + comments %>
             <div class="flex items-center gap-3 flex-shrink-0 ml-2">
-              <% if pr.assign_users.any? %>
+              <% if pr.reviewer_users.any? %>
                 <div class="flex -space-x-1">
-                  <% pr.assign_users.first(3).each do |u| %>
+                  <% pr.reviewer_users.first(3).each do |u| %>
                     <% if u.avatar.present? %>
                       <img src="<%= u.avatar %>" title="<%= u.name %>"
                            class="w-5 h-5 rounded-full border border-white ring-1 ring-gray-200 object-cover"

@@ -41,13 +41,13 @@ zh-CN:
       signature_mismatch: 请求签名验证失败
   common:
     all: 全部
-    assigned_to_me: 分配给我的
     cancel: 取消
     confirm: 确定
     created_by_me: 我创建的
     delete: 删除
     edit: 编辑
     'no': 否
+    review_by_me: 待我审查
     save: 保存
     'yes': 是
   date:
@@ -765,9 +765,9 @@ zh-CN:
         closed_count: "%{count} 个已关闭"
         empty: 暂无合并请求
         filter:
-          assignee: 负责人
           author: 作者
           label: 标签
+          reviewer: 审查人
           sort: 排序
         labels: 标签
         merged: 已合并
@@ -1802,7 +1802,6 @@ zh-CN:
   users:
     mid_bar:
       pull_requests:
-        assigned: 指派给我的
         created: 我创建的
         open: 开放中
         reviewed: 我审查的

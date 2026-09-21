@@ -7,7 +7,6 @@ module EventBus
         pr = subject
         users = []
         users << pr.author
-        users << pr.assigned_user if pr.assigned_user
         filter(users)
       end
     end

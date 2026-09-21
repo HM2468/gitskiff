@@ -23,7 +23,7 @@ module Repos
                         else pull_requests
                         end
 
-        pull_requests = pull_requests.filter_assigns(pull_requests, assignee: params[:assignee_id])
+        pull_requests = pull_requests.filter_by_reviewer(pull_requests, reviewer_id: params[:reviewer_id])
 
         pull_requests = pull_requests.cared(current_user) if params[:scope] == 'my-pulls'
 
@@ -45,7 +45,7 @@ module Repos
                         when 'priority asc' then pull_requests.order('pull_requests.priority ASC, pull_requests.created_at desc')
                         else pull_requests.order('pull_requests.created_at desc')
                         end unless params[:count] == 'count'
-        pull_requests = pull_requests.includes(:author, repo: [ :team ], assigns: [ :user ]) unless params[:count] == 'count'
+        pull_requests = pull_requests.includes(:author, repo: [ :team ], pr_reviewers: [ :user ]) unless params[:count] == 'count'
 
         pull_requests
       end

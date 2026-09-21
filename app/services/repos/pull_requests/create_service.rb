@@ -2,7 +2,7 @@
 
 module Repos
   module PullRequests
-    # Creates a new pull request and wires up assigns, code owners, and ticket links.
+    # Creates a new pull request and wires up reviewers, code owners, and ticket links.
     #
     # Returns the PullRequest AR object; callers should check pr.errors.empty? or
     # pr.persisted? to determine success.
@@ -38,9 +38,9 @@ module Repos
             after_create
           end
           pull_request.skip_labels = true
-          setup_assigns
+          setup_reviewers
           apply_review_numbers
-          sync_assign_counts
+          sync_reviewer_counts
           attach_code_owners
           attach_related_tickets
         end
@@ -70,7 +70,7 @@ module Repos
       end
 
       def valid_for_create?
-        errors.add(:assignee_id, I18n.t('repos.pull_requests.errors.reviewers_required')) if pull_request.need_check? && params[:assignee_id].blank?
+        errors.add(:reviewer_ids, I18n.t('repos.pull_requests.errors.reviewers_required')) if pull_request.need_check? && params[:reviewer_ids].blank?
         errors.add(:source_repo,   I18n.t('repos.pull_requests.errors.no_fork_relation')) unless source_repo.can_pull?(target_repo)
         errors.empty?
       end
@@ -86,21 +86,21 @@ module Repos
         false
       end
 
-      def setup_assigns
-        assigners_map = policy_review_members.index_by(&:user_id)
-        assigner_ids  = can_choose_assigners? ? params[:assignee_id].to_s.split(',').map(&:to_i) : assigners_map.keys
+      def setup_reviewers
+        reviewers_map = policy_review_members.index_by(&:user_id)
+        reviewer_ids  = can_choose_reviewers? ? params[:reviewer_ids].to_s.split(',').map(&:to_i) : reviewers_map.keys
 
-        assigner_ids.uniq.each { |uid| pull_request.add_reviewer(uid) }
-        pull_request.assigns.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
+        reviewer_ids.uniq.each { |uid| pull_request.add_reviewer(uid) }
+        pull_request.pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
       def apply_review_numbers
         snapshot = { pr_review_num: protection_policy&.required_approval_count.to_i }
-        snapshot[:pr_review_num] = params[:pr_review_num].to_i if can_choose_assigners?
+        snapshot[:pr_review_num] = params[:pr_review_num].to_i if can_choose_reviewers?
         pull_request.update!(snapshot)
       end
 
-      def sync_assign_counts
+      def sync_reviewer_counts
         pull_request.sync_update_review_num(force: false) if pull_request.pr_review_num > 0
       end
 
@@ -150,7 +150,7 @@ module Repos
         @protection_policy ||= BranchProtectionPolicy.resolve_for(repo, pull_request.target_branch)
       end
 
-      def can_choose_assigners? = policy_review_members.none?
+      def can_choose_reviewers? = policy_review_members.none?
 
       def normalise_label_ids(val)
         val.is_a?(Array) ? val : val.split(',')

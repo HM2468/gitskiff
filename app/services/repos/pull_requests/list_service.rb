@@ -51,7 +51,7 @@ module Repos
           result = apply_state(result)
           result = apply_label(result)
           result = apply_author(result)
-          result = apply_assignee(result)
+          result = apply_reviewer(result)
           result = apply_mention(result)
           result = apply_sort(result)
           result
@@ -88,7 +88,7 @@ module Repos
         def filter_by_state      = update_result { apply_state(@pull_requests) }
         def filter_by_label      = update_result { apply_label(@pull_requests) }
         def filter_by_author     = update_result { apply_author(@pull_requests) }
-        def filter_by_assignee   = update_result { apply_assignee(@pull_requests) }
+        def filter_by_reviewer   = update_result { apply_reviewer(@pull_requests) }
         def filter_by_mention    = update_result { apply_mention(@pull_requests) }
         def filter_by_sort       = update_result { apply_sort(@pull_requests) }
 
@@ -146,11 +146,11 @@ module Repos
           scope.where(author_id: @opts[:author_id])
         end
 
-        def apply_assignee(scope)
-          return scope unless @opts[:assignee_id].present?
+        def apply_reviewer(scope)
+          return scope unless @opts[:reviewer_id].present?
 
           @params_can_cached = false
-          scope.assigned_to(@opts[:assignee_id])
+          scope.with_role(@opts[:reviewer_id], PrReviewer::REVIEWER)
         end
 
         def apply_mention(scope)

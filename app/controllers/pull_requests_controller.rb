@@ -86,7 +86,7 @@ class PullRequestsController < ApplicationController
   end
 
   def index_params
-    params.permit(:state, :author_id, :assignee_id,
+    params.permit(:state, :author_id, :reviewer_id,
                   :label_ids, :single_label_id, :search, :sort, :direction,
                   :page, :per_page)
   end

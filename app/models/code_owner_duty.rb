@@ -2,24 +2,24 @@
 #
 # Table name: code_owner_duties(Code owner duty assignments)
 #
-#  id         :integer          not null, primary key
-#  file_path  :string
-#  line_num   :string
-#  rule_regex :string
-#  assign_id  :integer
-#  commit_id  :string
+#  id             :integer          not null, primary key
+#  file_path      :string
+#  line_num       :string
+#  rule_regex     :string
+#  pr_reviewer_id :integer
+#  commit_id      :string
 #
 # Indexes
 #
-#  idx_code_duty_assign_id  (assign_id)
+#  idx_code_duty_pr_reviewer_id  (pr_reviewer_id)
 #
 
 class CodeOwnerDuty < ActiveRecord::Base
-  belongs_to :assign, foreign_key: :assign_id, class_name: 'PrReviewer'
+  belongs_to :pr_reviewer, class_name: 'PrReviewer'
 
-  delegate :user, :accepted?, to: :assign
+  delegate :user, :accepted?, to: :pr_reviewer
 
-  delegate :repo, to: :assign
+  delegate :repo, to: :pr_reviewer
 
   validates :rule_regex, :line_num, :file_path, :commit_id, presence: true
 
@@ -37,13 +37,13 @@ class CodeOwnerDuty < ActiveRecord::Base
   end
 
   def pusher
-    assign&.pull_request&.repo&.repository&.commit(self.commit_id)&.author
+    pr_reviewer&.pull_request&.repo&.repository&.commit(self.commit_id)&.author
   end
 
   private
 
   def add_code_owner_revoke_log
-    pr = self.assign.pull_request
+    pr = self.pr_reviewer.pull_request
     OperateLogs::Writers.record(
       pr,
       user: pr.updated_by,

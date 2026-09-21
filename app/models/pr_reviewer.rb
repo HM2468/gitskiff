@@ -22,7 +22,7 @@
 
 class PrReviewer < ActiveRecord::Base
   ForbiddenCancelCodeOwnerReviewer = Class.new(StandardError)
-  include CodeOwnerAssignable
+  include CodeOwnerDutyHolder
 
   REVIEWER = 'reviewer'
   CREATOR  = 'creator'
@@ -82,9 +82,6 @@ class PrReviewer < ActiveRecord::Base
 
   def reviewer? = role == REVIEWER
   def creator?  = role == CREATOR
-
-  alias :assign?  :reviewer?
-  alias :review?  :reviewer?
 
   def pending?   = result == 'pending'
   def accepted?  = result == 'approved'

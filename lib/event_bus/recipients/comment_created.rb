@@ -14,7 +14,7 @@ module EventBus
         pull_request = comment.target
         if pull_request
           users << pull_request.author if pull_request.respond_to?(:author)
-          users += pull_request.assign_users.to_a if pull_request.respond_to?(:assign_users)
+          users += pull_request.reviewer_users.to_a if pull_request.respond_to?(:reviewer_users)
         end
 
         # Reply-to: parent comment author

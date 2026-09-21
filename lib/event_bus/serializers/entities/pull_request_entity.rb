@@ -19,7 +19,7 @@ module EventBus
             source_branch:    pr.source_branch,
             target_branch:    pr.target_branch,
             author:           UserEntity.build(pr.author),
-            assignees:        pr.assign_users.map { |u| UserEntity.build(u, team: pr.team) },
+            reviewers:        pr.reviewer_users.map { |u| UserEntity.build(u, team: pr.team) },
             labels:           pr.label_pull_request_refs.includes(:label).map { |ref| LabelEntity.build(ref.label) },
             repo:             RepoEntity.build(pr.repo),
             url:              pr_url(pr),

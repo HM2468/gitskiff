@@ -28,30 +28,30 @@ module Repos
       def call
         return unless Setting.access_codeowner?(@pull_request.repo_id)
 
-        assign_owners
+        sync_owner_reviewers
         revoke_stale_owners
         refresh_check_state
       end
 
       private
 
-      def assign_owners
+      def sync_owner_reviewers
         code_owners.each do |owner|
           user   = owner[:user]
-          assign = @pull_request.assigns.reviewers.find_by(user_id: user.id)
+          reviewer = @pull_request.pr_reviewers.reviewers.find_by(user_id: user.id)
 
-          unless assign
-            assign = @pull_request.add_reviewer(user.id, is_code_owner: true)
+          unless reviewer
+            reviewer = @pull_request.add_reviewer(user.id, is_code_owner: true)
           end
 
-          assign.add_code_owner(owner, new_assign: assign.new_record?)
+          reviewer.add_code_owner(owner, new_reviewer: reviewer.new_record?)
         end
       end
 
       def revoke_stale_owners
         current_owner_ids = code_owners.map { |o| o[:user].id }
 
-        @pull_request.assigns.reviewers.each do |reviewer|
+        @pull_request.pr_reviewers.reviewers.each do |reviewer|
           next if reviewer.code_owner_duty.blank?
           next if current_owner_ids.include?(reviewer.user_id)
 
@@ -64,9 +64,9 @@ module Repos
         when :check_off
           @pull_request.start_check if @pull_request.code_owner_assigns.pendings.any?
         when :check_pending
-          @pull_request.stop_check if @pull_request.check_assign_poll?
+          @pull_request.stop_check if @pull_request.review_poll_passed?
         when :check_approved
-          @pull_request.re_check unless @pull_request.check_assign_poll?
+          @pull_request.re_check unless @pull_request.review_poll_passed?
         end
       end
 

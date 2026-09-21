@@ -43,13 +43,13 @@ en:
       signature_mismatch: Request signature verification failed
   common:
     all: All
-    assigned_to_me: Assigned to me
     cancel: Cancel
     confirm: OK
     created_by_me: Created by me
     delete: Delete
     edit: Edit
     'no': 'No'
+    review_by_me: Review requested
     save: Save
     'yes': 'Yes'
   date:
@@ -793,9 +793,9 @@ en:
         closed_count: "%{count} Closed"
         empty: No pull requests found
         filter:
-          assignee: Assignee
           author: Author
           label: Label
+          reviewer: Reviewer
           sort: Sort
         labels: Labels
         merged: Merged
@@ -1908,7 +1908,6 @@ en:
   users:
     mid_bar:
       pull_requests:
-        assigned: Assigned to Me
         created: Created by Me
         open: Open
         reviewed: Reviewed by Me

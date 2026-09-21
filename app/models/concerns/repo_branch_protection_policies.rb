@@ -69,14 +69,14 @@ module RepoBranchProtectionPolicies
   end
 
   # Update reviewer members for the default policy and sync min_pr_reviewers.
-  def update_reviewer(assigners, review_num)
+  def update_reviewer(reviewers, review_num)
     policy = default_branch_protection_policy || create_default_branch_protection_policy
     return unless policy
 
     ActiveRecord::Base.transaction do
       policy.members.where(permission_type: %w[reviewer maintainer]).destroy_all
 
-      Array(assigners).each do |a|
+      Array(reviewers).each do |a|
         policy.members.create!(
           repo_id:         id,
           user_id:         a[:user_id],
