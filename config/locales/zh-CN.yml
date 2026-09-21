@@ -1048,6 +1048,13 @@ zh-CN:
         title: 危险操作
         transfer_btn: 转让
         transfer_desc: 将该仓库转让给其他用户或团队。
+        transfer_modal_desc: 仓库的所有资源（代码、工单、合并请求、Wiki、标签、WebHook）将一并转移，此操作无法在此撤销。
+        transfer_modal_title: 转让仓库
+        transfer_no_target_permission: 你没有在目标命名空间创建仓库的权限。
+        transfer_same_namespace: 仓库已经属于该命名空间。
+        transfer_success: 仓库正在转让至 %{target}，存储迁移将异步进行，请稍后刷新查看。
+        transfer_target_label: 目标命名空间（用户名或团队路径）
+        transfer_target_placeholder: 例如 my-team 或 username
         transfer_title: 转让仓库
         unarchive_btn: 取消归档
         unarchive_desc: 恢复该仓库的写入操作。

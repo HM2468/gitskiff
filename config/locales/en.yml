@@ -1091,6 +1091,17 @@ en:
         title: Danger Zone
         transfer_btn: Transfer
         transfer_desc: Transfer this repository to another user or team.
+        transfer_modal_desc: All repository resources (code, tickets, pull requests,
+          wiki, labels, webhooks) move with it. This action cannot be undone from
+          here.
+        transfer_modal_title: Transfer repository
+        transfer_no_target_permission: You cannot create repositories in the target
+          namespace.
+        transfer_same_namespace: The repository already belongs to that namespace.
+        transfer_success: Repository transfer to %{target} has started. Storage migration
+          runs asynchronously — refresh in a moment.
+        transfer_target_label: Target namespace (username or team path)
+        transfer_target_placeholder: e.g. my-team or username
         transfer_title: Transfer ownership
         unarchive_btn: Unarchive this repository
         unarchive_desc: Restore write operations for this repository.

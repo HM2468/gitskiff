@@ -44,7 +44,9 @@
               <%= t('repos.settings.danger.transfer_desc') %>
             </p>
           </div>
-          <button type="button" class="flex-shrink-0 btn btn-md btn-danger-outline" disabled>
+          <button type="button"
+                  class="flex-shrink-0 btn btn-md btn-danger-outline"
+                  data-action="click->delete-confirm#openTransfer">
             <%= t('repos.settings.danger.transfer_btn') %>
           </button>
         </div>
@@ -119,6 +121,52 @@
             </button>
             <%= f.submit t('repos.settings.danger.visibility_save'),
                   class: 'btn btn-md btn-primary' %>
+          </div>
+        <% end %>
+      </dialog>
+
+      <%# Transfer ownership dialog — centered inside main %>
+      <dialog data-delete-confirm-target="transferDialog"
+              class="absolute inset-0 m-auto h-fit w-full max-w-md rounded-lg shadow-xl p-6 backdrop:bg-black/50">
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">
+          <%= t('repos.settings.danger.transfer_modal_title') %>
+        </h3>
+        <p class="text-sm text-gray-600 mb-4">
+          <%= t('repos.settings.danger.transfer_modal_desc') %>
+        </p>
+        <%= form_with url: repo_settings_transfer_path(params[:namespace], params[:repo_path]),
+                      method: :post do |f| %>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            <%= t('repos.settings.danger.transfer_target_label') %>
+          </label>
+          <input type="text"
+                 name="target_namespace"
+                 class="form-input form-input-borderless mb-4"
+                 placeholder="<%= t('repos.settings.danger.transfer_target_placeholder') %>"
+                 autocomplete="off"
+                 required />
+          <p class="text-sm font-medium text-gray-700 mb-2">
+            <%= t('repos.settings.danger.modal_confirm_label_html',
+                  path: content_tag(:code, @repo.path_with_namespace,
+                                    class: 'bg-gray-100 px-1 rounded font-mono text-sm')) %>
+          </p>
+          <input type="text"
+                 name="confirm_name"
+                 class="form-input form-input-borderless mb-4"
+                 placeholder="<%= @repo.path_with_namespace %>"
+                 autocomplete="off"
+                 data-delete-confirm-target="transferInput"
+                 data-action="input->delete-confirm#checkTransfer" />
+          <div class="flex justify-end gap-3">
+            <button type="button"
+                    class="btn btn-md btn-secondary"
+                    data-action="click->delete-confirm#closeTransfer">
+              <%= t('common.cancel') %>
+            </button>
+            <%= f.submit t('repos.settings.danger.transfer_btn'),
+                  class: 'btn btn-md btn-danger',
+                  disabled: true,
+                  data: { 'delete-confirm-target': 'transferSubmit' } %>
           </div>
         <% end %>
       </dialog>

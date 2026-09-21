@@ -94,9 +94,6 @@ class RepoPolicy < ApplicationPolicy
   alias :write_release! :release_update!
 
   def destroy!
-    block_without_toobig!
-
-
     if team_namespace?
       Pundit.policy(@user, @team).destroy_repo! do
         return true if repo_admin? || repo_creator?

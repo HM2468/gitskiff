@@ -385,6 +385,42 @@ class RepoSettingsController < RepoResourceController
     redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
   end
 
+  # POST /:namespace/:repo_path/settings/transfer
+  def transfer_repo
+    unless params[:confirm_name] == @repo.path_with_namespace
+      flash[:alert] = t('repos.settings.danger.name_mismatch')
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+
+    # Transferring ownership away is as destructive as deleting from this
+    # namespace's perspective, so it requires the destroy permission.
+    return render_403 unless can?(current_user, :destroy, @repo)
+
+    target = Namespace.find_by(complete_path: params[:target_namespace].to_s.strip)
+    if target.nil?
+      flash[:alert] = t('repos.transfer.errors.namespace_missing')
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+    if target.id == @repo.namespace_id
+      flash[:alert] = t('repos.settings.danger.transfer_same_namespace')
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+    unless current_user.can?(:create_repo, target)
+      flash[:alert] = t('repos.settings.danger.transfer_no_target_permission')
+      return redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+    end
+
+    msg = "Transfer(settings): user #{current_user.username} moves " \
+          "#{@repo.path_with_namespace} to #{target.complete_path}"
+    Repos::Transfer::TransferService.new.transfer(@repo, target, current_user.id, msg:)
+
+    flash[:notice] = t('repos.settings.danger.transfer_success', target: target.complete_path)
+    redirect_to "/#{@repo.reload.path_with_namespace}"
+  rescue Repos::Transfer::TransferService::TransferError => e
+    flash[:alert] = e.message
+    redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])
+  end
+
   # DELETE /:namespace/:repo_path/settings/danger (destroy repo)
   def destroy_repo
     unless params[:confirm_name] == @repo.path_with_namespace

@@ -86,13 +86,24 @@ module Repos
         end
       end
 
+      # Tickets carry team-scoped references (type/state/priority live per
+      # team). On team change we sync team_id, detach tickets from ticket
+      # trees of the old team, and drop old-team-only associations (sprint,
+      # kanban-free since kanban was removed).
       def handle_issue_relations(repo, old_team_id)
-        # implemented in downstream service
+        return if old_team_id == repo.team_id
+
+        issues = repo.issues
+        return if issues.empty?
+
+        grafting_issues_tree(repo, repo.team_scoped? ? repo.team : nil)
+        issues.update_all(team_id: repo.team_id.to_i, sprint_id: 0, updated_at: Time.current)
       end
 
-      def handle_member_relations(repo)
-        # implemented in downstream service
-      end
+      # Direct repo members whose access came via the old team keep their
+      # explicit repo_members rows; team-level implicit access changes with
+      # the namespace automatically. Nothing to migrate here today.
+      def handle_member_relations(repo); end
 
       def cleanup_readonly_if_needed(repo, old_team_id)
         return unless old_team_id.present? && old_team_id > 0 && !repo.team_scoped?
