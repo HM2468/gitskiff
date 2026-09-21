@@ -41,16 +41,30 @@
          data-user-select-target="input"
          <% local_assigns.fetch(:input_attrs, {}).each do |k, v| %><%= k %>="<%= v %>" <% end %>>
 
-  <button type="button"
-          data-action="click->dropdown#toggle click->user-select#open"
-          class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800 w-full">
-    <span class="inline-flex min-w-0 items-center gap-1.5 flex-wrap"
-          data-user-select-target="label"
-          data-placeholder="<%= placeholder %>"></span>
-    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
-  </button>
+  <% if local_assigns[:trigger] == :icon %>
+    <%# Icon-only trigger: selections are rendered by the host page, not the
+        trigger — the label target stays hidden but JS still needs it. %>
+    <span class="tooltip-wrap inline-flex">
+      <button type="button"
+              data-action="click->dropdown#toggle click->user-select#open"
+              class="btn-icon btn-icon-md btn-icon-ghost">
+        <%= remix_icon(:settings, extra_class: 'text-base') %>
+      </button>
+      <span class="tooltip-tip tooltip-tip--below"><%= placeholder %></span>
+    </span>
+    <span class="hidden" data-user-select-target="label" data-placeholder=""></span>
+  <% else %>
+    <button type="button"
+            data-action="click->dropdown#toggle click->user-select#open"
+            class="form-input form-input-borderless flex items-center justify-between gap-2 text-gray-800 w-full">
+      <span class="inline-flex min-w-0 items-center gap-1.5 flex-wrap"
+            data-user-select-target="label"
+            data-placeholder="<%= placeholder %>"></span>
+      <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+    </button>
+  <% end %>
 
-  <div data-dropdown-target="menu" class="dropdown-menu left-0 hidden w-72 overflow-hidden">
+  <div data-dropdown-target="menu" class="dropdown-menu <%= local_assigns[:trigger] == :icon ? 'right-0' : 'left-0' %> hidden w-72 overflow-hidden">
     <div class="border-b border-gray-100 p-1">
       <div class="relative">
         <%= remix_icon(:search, extra_class: 'absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none') %>

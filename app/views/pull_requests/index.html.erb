@@ -26,12 +26,13 @@
       </div>
     <% end %>
 
-    <%# Labels link (repo context only) %>
-    <% if @repo %>
-      <a href="#" class="flex h-(--control-height) items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 bg-white">
+    <%# Labels link — team repos only (labels are managed in team settings) %>
+    <% if @repo&.team_scoped? %>
+      <%= link_to team_labels_path(@repo.team.complete_path.presence || @repo.team.path),
+            class: 'flex h-(--control-height) items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 bg-white' do %>
         <%= remix_icon(:tag, extra_class: 'text-sm') %>
         <%= t('repos.pull_requests.index.labels') %>
-      </a>
+      <% end %>
     <% end %>
 
     <%# New pull request %>
@@ -184,11 +185,13 @@
                   </span>
                 <% end %>
 
-                <% pr.labels.each do |label| %>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
-                        style="background-color: #<%= label.color %>">
-                    <%= label.name %>
-                  </span>
+                <% if pr.repo.team_scoped? %>
+                  <% pr.labels.each do |label| %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                          style="background-color: #<%= label.color %>">
+                      <%= label.name %>
+                    </span>
+                  <% end %>
                 <% end %>
               </div>
 

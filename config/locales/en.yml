@@ -1639,6 +1639,7 @@ en:
         general: General
         initial_branch: Initial branch
         integrations: Integrations
+        labels: Labels
         roles: Roles
         select_section: Select a section from the left to get started.
         ticket_priorities: Ticket Priorities
@@ -1698,6 +1699,23 @@ en:
       change_path_hint: Changing the team namespace may have unintended side effects.
       description: Description
       description_hint: A short description of this team.
+      labels:
+        color: Color
+        confirm_delete_html: Are you sure you want to delete label <em><strong>%{name}</strong></em>?
+          It will be removed from all tickets and pull requests.
+        created: Label created.
+        deleted: Label deleted.
+        description: Description
+        description_placeholder: Optional description
+        edit_label: Edit label
+        empty_desc: Create labels to categorize tickets and pull requests.
+        empty_title: No labels yet
+        name: Name
+        name_placeholder: e.g. bug
+        new_label: New label
+        subtitle: Labels apply to tickets and pull requests across all team repositories.
+        title: Labels
+        updated: Label updated.
       name: Name
       name_hint: The team's display name across Gitskiff.
       new_path: New namespace

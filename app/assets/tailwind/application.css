@@ -467,6 +467,14 @@
   .tooltip-wrap.tooltip-suppressed:hover .tooltip-tip {
     @apply opacity-0;
   }
+
+  /* User-select chips: the X badge only shows while the dropdown is open
+     (i.e. its menu is not .hidden), keeping the resting state clean.
+     !important: the button also carries the `flex` utility, and the utilities
+     layer would otherwise override this components-layer rule. */
+  [data-controller~="user-select"]:not(:has([data-dropdown-target="menu"]:not(.hidden))) .user-chip-remove {
+    display: none !important;
+  }
   .tooltip-tip--visible {
     @apply opacity-100;
   }

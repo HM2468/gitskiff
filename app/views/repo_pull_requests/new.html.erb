@@ -92,6 +92,8 @@
         <% end %>
       </div>
 
+      <%# PR labels are a team collaboration feature; personal repos hide them %>
+      <% if @repo.team_scoped? %>
       <div>
         <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.labels_label') %></label>
         <div class="relative" data-controller="dropdown label-select" data-dropdown-dir-value="4:30">
@@ -121,6 +123,7 @@
           </div>
         </div>
       </div>
+      <% end %>
     </div>
 
     <%# Options row %>

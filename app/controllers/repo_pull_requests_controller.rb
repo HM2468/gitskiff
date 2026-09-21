@@ -176,8 +176,8 @@ class RepoPullRequestsController < RepoResourceController
     @policy_enforced_reviewers = User.where(id: policy_members.map(&:user_id)).map { |u| lean_user(u) }
     @reviewer_candidates       = @policy_enforced_reviewers.any? ? [] : @repo.can_assignee_users.map { |u| lean_user(u) }
 
-    label_scope = @repo.team_scoped? ? @repo.team : @repo
-    @label_options = label_scope.labels.order(:name).map { |l| { id: l.id, name: l.name, color: l.color } }
+    # PR labels are team-only; personal repo labels stay for tickets
+    @label_options = @repo.team_scoped? ? @repo.team.labels.order(:name).map { |l| { id: l.id, name: l.name, color: l.color } } : []
   end
 
   def lean_user(user)

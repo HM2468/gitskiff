@@ -1536,6 +1536,7 @@ zh-CN:
         general: 基本设置
         initial_branch: Initial branch
         integrations: 集成
+        labels: 标签配置
         roles: 角色权限
         select_section: 从左侧选择一个设置项开始。
         ticket_priorities: 优先级配置
@@ -1595,6 +1596,22 @@ zh-CN:
       change_path_hint: 修改团队命名空间可能会带来意外的副作用。
       description: 简介
       description_hint: 一句话介绍这个团队。
+      labels:
+        color: 颜色
+        confirm_delete_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？该标签将从所有工单和合并请求中移除。
+        created: 标签已创建。
+        deleted: 标签已删除。
+        description: 描述
+        description_placeholder: 可选描述
+        edit_label: 编辑标签
+        empty_desc: 创建标签用于分类工单和合并请求。
+        empty_title: 还没有标签
+        name: 名称
+        name_placeholder: 例如 bug
+        new_label: 新建标签
+        subtitle: 标签作用于团队所有仓库的工单和合并请求。
+        title: 标签配置
+        updated: 标签已更新。
       name: 名称
       name_hint: 团队在 Gitskiff 上的显示名称。
       new_path: 新命名空间
