@@ -10,8 +10,6 @@ module Repos
     #
     # For reviewers who were previously assigned as code owners but are no longer
     # matched (e.g. because CODEOWNERS file changed), their duty is revoked.
-    # If the PR uses a score strategy and the revoked reviewer has a zero score,
-    # the assignment is deleted entirely.
     #
     # Updates the PR check state:
     #   - Starts a check when owners are pending but check is off
@@ -62,7 +60,7 @@ module Repos
       def refresh_check_state
         case @pull_request.check_state&.to_sym
         when :check_off
-          @pull_request.start_check if @pull_request.code_owner_assigns.pendings.any?
+          @pull_request.start_check if @pull_request.code_owner_pr_reviewers.pendings.any?
         when :check_pending
           @pull_request.stop_check if @pull_request.review_poll_passed?
         when :check_approved
