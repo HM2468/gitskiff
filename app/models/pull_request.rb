@@ -12,7 +12,6 @@
 #  merge_commit_sha :string
 #  merge_status     :string
 #  comment_count    :integer          default(0)
-#  pr_review_num    :integer          default(0), not null
 #  source_branch    :string(255)      not null
 #  source_repo      :integer          not null
 #  state            :string

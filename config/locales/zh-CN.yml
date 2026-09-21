@@ -842,6 +842,7 @@ zh-CN:
           merged_commit: 合并提交：
           merged_title: 此合并请求已合并。
           no_conflicts: 该分支与目标分支没有冲突。
+          review_required: 合并前至少需要 %{count} 位审查人通过。
           submit: 合并
           type_merge: 合并（Merge）
           type_rebase: 变基（Rebase）

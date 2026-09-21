@@ -57,7 +57,7 @@ module PrReviewable
     pr_reviewer = pr_reviewers.find_by(user_id: user.id, role: PrReviewer::REVIEWER)
     return if pr_reviewer.result == 'pending'
     pr_reviewer.update(user_id: user.id, result: 'pending')
-    self.update_column(:check_state, current_check_state)
+    refresh_check_state!
     OperateLogs::Writers.record(
       self,
       user: updated_by, action: OperateLogs::ActionCode::PR_RESET_REVIEWER_RESULT,
@@ -109,33 +109,31 @@ module PrReviewable
     OperateLogs::Writers.bulk_write(rows)
   end
 
+  # The branch protection policy is the single source of truth for how many
+  # approvals a PR needs — nothing is stored on the PR itself.
+  def required_review_num
+    current_protection_policy&.required_approval_count.to_i
+  end
+
   def review_poll_passed?
     all_reviewers = pr_reviewers.reviewers.includes(:code_owner_duty).to_a
     code_owners   = all_reviewers.select { |r| r.code_owner? }
 
     code_owner_passed = check_code_owner_poll?(code_owners)
-    reviewers_passed  = all_reviewers.count(&:approved?) >= [ all_reviewers.count, pr_review_num ].min
+    reviewers_passed  = all_reviewers.count(&:approved?) >= [ all_reviewers.count, required_review_num ].min
 
     code_owner_passed && reviewers_passed
   end
 
-  def sync_update_review_num(force: true)
-    reviewers_count = pr_reviewers.reviewers.count
-    this_review_num = [ pr_review_num, reviewers_count ].min
-
-    return if this_review_num == pr_review_num
-
-    if force
-      update_column(:pr_review_num, this_review_num)
-    else
-      update(pr_review_num: this_review_num)
-    end
-  rescue StandardError => e
-    Gitskiff::AppLogger.error "Sync update review num error[#{id}]: #{e.message}"
+  def require_check?
+    required_review_num > 0 || code_owner_pr_reviewers.exists?
   end
 
-  def require_check?
-    pr_review_num > 0 || code_owner_pr_reviewers.exists?
+  # check_state is a cached projection of current_check_state (kept for list
+  # filtering); refresh it whenever the policy may have changed.
+  def refresh_check_state!
+    fresh = current_check_state
+    update_columns(check_state: fresh) if self.class.check_states[check_state] != fresh
   end
 
   def check_code_owner_poll?(code_owners)
@@ -146,13 +144,14 @@ module PrReviewable
     review_pass    = review_poll_passed?
     code_owners    = self.code_owner_pr_reviewers.to_a
     has_code_owner = !code_owners.empty?
+    required       = required_review_num
 
     pass_state = -> {
-      (pr_review_num > 0 && review_pass) || (pr_review_num.zero? && check_code_owner_poll?(code_owners))
+      (required > 0 && review_pass) || (required.zero? && check_code_owner_poll?(code_owners))
     }
 
     no_need_state = -> {
-      pr_review_num.zero? && review_pass && !has_code_owner
+      required.zero? && review_pass && !has_code_owner
     }
 
     return PullRequest::NO_NEED_STATE if no_need_state.call

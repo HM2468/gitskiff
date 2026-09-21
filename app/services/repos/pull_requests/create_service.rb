@@ -39,8 +39,6 @@ module Repos
           end
           pull_request.skip_labels = true
           setup_reviewers
-          apply_review_numbers
-          sync_reviewer_counts
           attach_code_owners
           attach_related_tickets
         end
@@ -92,16 +90,6 @@ module Repos
 
         reviewer_ids.uniq.each { |uid| pull_request.add_reviewer(uid) }
         pull_request.pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
-      end
-
-      def apply_review_numbers
-        snapshot = { pr_review_num: protection_policy&.required_approval_count.to_i }
-        snapshot[:pr_review_num] = params[:pr_review_num].to_i if can_choose_reviewers?
-        pull_request.update!(snapshot)
-      end
-
-      def sync_reviewer_counts
-        pull_request.sync_update_review_num(force: false) if pull_request.pr_review_num > 0
       end
 
       def attach_code_owners

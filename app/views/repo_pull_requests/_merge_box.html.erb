@@ -41,7 +41,8 @@
     </div>
 
   <% else %>
-    <% mergeable = pull_request.can_be_merged? %>
+    <% review_pending = !pull_request.already_check? %>
+    <% mergeable  = pull_request.can_be_merged? && !review_pending %>
     <% conflicted = pull_request.cannot_be_merged? %>
     <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-gray-50') %>">
       <% if mergeable %>
@@ -50,6 +51,9 @@
       <% elsif conflicted %>
         <%= remix_icon(:error_warning, extra_class: 'text-orange-500 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.conflicts') %></p>
+      <% elsif review_pending %>
+        <%= remix_icon(:time_line, extra_class: 'text-yellow-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.review_required', count: pull_request.required_review_num) %></p>
       <% else %>
         <%= remix_icon(:time_line, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
         <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.checking') %></p>

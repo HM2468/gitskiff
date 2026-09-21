@@ -873,6 +873,9 @@ en:
           merged_commit: 'Merged as commit:'
           merged_title: This pull request has been merged.
           no_conflicts: This branch has no conflicts with the base branch.
+          review_required:
+            one: At least %{count} approving review is required before merging.
+            other: At least %{count} approving reviews are required before merging.
           submit: Merge pull request
           type_merge: Merge
           type_rebase: Rebase

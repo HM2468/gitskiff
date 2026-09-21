@@ -12,7 +12,6 @@ module Repos
       PERMITTED_PARAMS = %i[
         title body label_names state_event
         prune_branch close_related_ticket
-        pr_review_num
       ].freeze
 
       def call(pull_request)
@@ -29,7 +28,7 @@ module Repos
         PullRequest.transaction do
           pull_request.updated_by_id = current_user.id
           update_reviewers(pull_request)
-          attrs[:check_state] = pull_request.current_check_state
+          # check_state is refreshed by the save callback (sync_check_state)
 
           if params.key?('ref_pull_request_numbers') && update_blocking_prs(pull_request) == :limit_exceeded
             return error(I18n.t('repos.pull_requests.errors.too_many_blocks', max: PrBlock::MAX_REF_COUNT))
@@ -58,7 +57,6 @@ module Repos
         attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
         # Merged PRs can only update cosmetic fields.
         attrs = attrs.slice(:title, :body, :label_ids, :label_names) if pull_request.merged?
-        attrs.delete(:pr_review_num) unless current_user.can_change_pr_reviewer?(pull_request)
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs
       end
@@ -95,7 +93,6 @@ module Repos
         pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
         create_ids.each { |uid| pull_request.add_reviewer(uid) }
 
-        pull_request.update_columns(pr_review_num: policy.required_approval_count)
       end
 
       def update_reviewers(pull_request)
@@ -105,7 +102,6 @@ module Repos
         return if user_ids.nil?
 
         pull_request.sync_reviewers(user_ids)
-        pull_request.sync_update_review_num
       end
 
 

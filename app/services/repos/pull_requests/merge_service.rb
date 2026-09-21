@@ -53,8 +53,13 @@ module Repos
         raise_error I18n.t('repos.pull_requests.errors.merge_no_permission')  unless can?(current_user, :accept_pr, repo)
         raise_error I18n.t('repos.pull_requests.errors.merge_already_done')   unless pull_request.opened?
         raise_error I18n.t('repos.pull_requests.errors.merge_not_mergeable')  unless pull_request.can_be_merged? || pull_request.unchecked?
+        validate_review_requirement!
         raise_error I18n.t('repos.pull_requests.errors.merge_review_pending') unless pull_request.already_check?
         raise_error I18n.t('repos.pull_requests.errors.merge_blocked_prs')    unless pull_request.pr_blocks_merged?
+      end
+
+      def validate_review_requirement!
+        pull_request.refresh_check_state!
       end
 
       def validate_repo_access!

@@ -22,6 +22,8 @@ module Repos
 
         return error(pull_request.errors.full_messages.first) unless repos_and_branches_valid?
 
+        # UpdateService recomputes check_state on save, picking up any policy
+        # changes made while the PR was closed.
         Repos::PullRequests::UpdateService.new(repo, current_user, { state_event: :reopen }).call(pull_request)
         success(payload: { pull_request: })
       end

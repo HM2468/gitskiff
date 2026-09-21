@@ -84,6 +84,7 @@ class BranchProtectionPolicy < ActiveRecord::Base
 
   after_commit :sync_branch_protection_states
   after_commit :sync_git_review_config
+  after_commit :sync_open_pull_requests
 
   # Find the effective policy for a given branch name using priority resolution:
   # exact > prefix (longest first) > glob (by specificity) > default.
@@ -199,6 +200,14 @@ class BranchProtectionPolicy < ActiveRecord::Base
     end
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_git_review_config error: #{e.message}")
+  end
+
+  # updated, toggled, or destroyed — their cached check_state is
+  # snapshots and would otherwise keep the stale requirement.
+  def sync_open_pull_requests
+    repo.pull_requests.active.find_each(&:refresh_check_state!)
+  rescue => e
+    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_open_pull_requests error: #{e.message}")
   end
 
   private
