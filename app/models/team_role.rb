@@ -75,7 +75,6 @@ class TeamRole < ActiveRecord::Base
   }.freeze
 
   RESOURCE_NAMES = {
-    'automation'        => 'Automation CRUD',
     'git_lfs'           => 'Git LFS',
     'hook'              => 'WebHooks CRUD',
     'info'              => 'Team Info CRUD',
@@ -121,7 +120,6 @@ class TeamRole < ActiveRecord::Base
     'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'ticket_type'       => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'automation'        => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
     'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } },

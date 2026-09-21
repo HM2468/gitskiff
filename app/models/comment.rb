@@ -34,7 +34,7 @@ class Comment < ActiveRecord::Base
   def for_pull_request? = target_type == 'PullRequest'
   def for_commit?       = target_type == 'Commit'
 
-  attr_accessor :skip_automation_rule, :updated_through_object, :preload_descendants
+  attr_accessor :updated_through_object, :preload_descendants
 
   belongs_to :repo, class_name: 'Repo', foreign_key: 'repo_id', optional: true
   belongs_to :target, polymorphic: true

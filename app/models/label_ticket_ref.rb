@@ -10,7 +10,7 @@
 #
 
 class LabelTicketRef < ActiveRecord::Base
-  attr_accessor :updated_by, :updated_through_object, :skip_operate_log, :skip_automation_rule
+  attr_accessor :updated_by, :updated_through_object, :skip_operate_log
 
   validates :label, presence: true
   validates :ticket, presence: true
@@ -23,7 +23,6 @@ class LabelTicketRef < ActiveRecord::Base
   after_destroy -> { create_operate_log(:remove) }
   after_save :on_label_ticket_ref_save
   after_commit :on_label_ticket_ref_commit
-  after_commit :dispatch_automation_events
 
   def on_label_ticket_ref_save
     ticket.touch
@@ -55,26 +54,6 @@ class LabelTicketRef < ActiveRecord::Base
     if migrating.present?
       Gitskiff::AppLogger.info "LabelTicketRef#validate_migrate_ticket_setting_state:team_id: #{label.team_id}, label_id: #{label.id}, migrate_ticket_setting_id: #{migrating.id}"
       errors.add(:base, 'This label is currently being migrated and cannot be added')
-    end
-  end
-
-  def dispatch_automation_events
-    return if skip_automation_rule
-    return if ticket.blank?
-    label_changes =
-      if transaction_include_any_action?([ :create ])
-        { label_action_kind: 'add', label_id: }
-      elsif transaction_include_any_action?([ :destroy ])
-        { label_action_kind: 'remove', label_id: }
-      end
-
-    if label_changes.present? && Gitskiff::SafeRequestStore.store[:current_user].present?
-      dispatch_params = {
-        team_id: ticket.team_id,
-        trigger_user_id: Gitskiff::SafeRequestStore.store[:current_user].id,
-        event_params: label_changes
-      }
-      Automation::EventDispatcher.call('updated_ticket_field', ticket, dispatch_params)
     end
   end
 

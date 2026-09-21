@@ -91,10 +91,6 @@ class Team < ActiveRecord::Base
   has_many :trigger
   has_many :ticket_views
   has_many :case_modules
-  has_many :rule_groups,   class_name: 'RuleGroup',   dependent: :destroy
-  has_many :rules,         class_name: 'Rule',        dependent: :destroy
-  has_many :rule_runs,     class_name: 'RuleRun',     dependent: :destroy
-  has_many :rule_triggers, class_name: 'RuleTrigger', dependent: :destroy
   has_many :ticket_fields, through: :ticket_types
   has_many :oauth_applications, foreign_key: 'team_id'
 

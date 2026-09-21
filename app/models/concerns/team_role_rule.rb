@@ -19,7 +19,7 @@ module TeamRoleRule
   #
   # permissions_2  (bits 0–28 used, [29–62] reserved)
   #   admin/resident resources — alphabetical order
-  #   [0–1]   automation      2 bits (read + setting)
+  #   [0–1]   (reserved — formerly automation)
   #   [2–3]   git_lfs         2 bits (read + reserved)
   #   [4–5]   hook            2 bits (read + setting)
   #   [6–7]   info            2 bits (read + setting)
@@ -44,7 +44,8 @@ module TeamRoleRule
     repo:              { col: :permissions_1, offset: 40 },
 
     # permissions_2 — admin/resident (alphabetical)
-    automation:        { col: :permissions_2, offset: 0  },
+    # offsets 0-1 formerly held the removed automation resource; kept reserved
+    # so existing permission bitmaps stay valid
     git_lfs:           { col: :permissions_2, offset: 2  },
     hook:              { col: :permissions_2, offset: 4  },
     info:              { col: :permissions_2, offset: 6  },
@@ -205,7 +206,6 @@ module TeamRoleRule
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         type_name: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        automation:        { rules: { read: { value: 0b01 }, setting: { value: 0b10 } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } }

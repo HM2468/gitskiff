@@ -15,7 +15,7 @@
 #
 
 class TicketCollaborator < ActiveRecord::Base
-  attr_accessor :current_user_id, :updated_through_object, :skip_automation_rule
+  attr_accessor :current_user_id, :updated_through_object
 
   belongs_to :ticket, touch: true
   belongs_to :user
@@ -26,7 +26,6 @@ class TicketCollaborator < ActiveRecord::Base
   after_create :on_ticket_collaborator_create
   after_destroy :on_ticket_collaborator_destroy
   after_commit :on_ticket_collaborator_commit
-  after_commit :dispatch_automation_events
 
   private
 
@@ -55,26 +54,5 @@ class TicketCollaborator < ActiveRecord::Base
       after:   user,
       through: updated_through_object
     )
-  end
-
-  def dispatch_automation_events
-    return if skip_automation_rule
-    ticket = self.ticket
-    return if ticket.blank?
-    collaborator_changes =
-      if transaction_include_any_action?([ :create ])
-        { collaborator_action_kind: 'add', user_id: }
-      elsif transaction_include_any_action?([ :destroy ])
-        { collaborator_action_kind: 'remove', user_id: }
-      end
-
-    if collaborator_changes.present? && Gitskiff::SafeRequestStore.store[:current_user].present?
-      dispatch_params = {
-        team_id: ticket.team_id,
-        trigger_user_id: Gitskiff::SafeRequestStore.store[:current_user].id,
-        event_params: collaborator_changes
-      }
-      Automation::EventDispatcher.call('updated_ticket_field', ticket, dispatch_params)
-    end
   end
 end

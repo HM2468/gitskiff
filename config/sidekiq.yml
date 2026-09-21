@@ -42,4 +42,3 @@
 - [ object_pool_destroy, 2 ]
 - [ object_pool_join, 2 ]
 - [ object_pool_schedule_join, 2 ]
-- [ automation_ticket_event_worker, 3 ]

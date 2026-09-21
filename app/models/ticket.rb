@@ -84,7 +84,6 @@ class Ticket < ActiveRecord::Base
                 :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
                 :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
-  attr_accessor :skip_automation_rule
 
   # Ticket ↔ Ticket links (source_type = 'Ticket')
   has_many :ticket_links,        -> { where(source_type: 'Ticket') },
@@ -104,7 +103,6 @@ class Ticket < ActiveRecord::Base
   has_many :ticket_collections,  dependent: :delete_all
   has_many :kanban_column_ticket_refs, dependent: :delete_all
 
-  has_many :rule_triggers, class_name: 'RuleTrigger', as: :event_source
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 
   belongs_to :ticket_type, class_name: 'TicketType', foreign_key: :field_set_id, optional: true
@@ -119,7 +117,6 @@ class Ticket < ActiveRecord::Base
 
   after_create :sync_core_field_values, prepend: true
   after_update :sync_core_field_values, prepend: true
-  after_commit :dispatch_automation_events
   after_commit :expire_cache_for_repo
 
   validates :description, length: { maximum: 65535, message: :ticket_text_is_to_long }
@@ -468,18 +465,6 @@ class Ticket < ActiveRecord::Base
   end
 
   # ---------------------------------------------------------------------------
-  # Automation label helpers
-  # ---------------------------------------------------------------------------
-
-  def automation_collaborator_ids
-    ticket_collaborators.pluck(:user_id)
-  end
-
-  def automation_label_ids
-    labels.pluck(:id)
-  end
-
-  # ---------------------------------------------------------------------------
   # Ticket type / state checks
   # ---------------------------------------------------------------------------
 
@@ -720,26 +705,6 @@ class Ticket < ActiveRecord::Base
     repo.expire_count_cache(RepoCounterCache::OPENED_ISSUES_KEY) if repo.present?
   end
 
-
-  def dispatch_automation_events
-    event_params = {
-      team_id:,
-      trigger_user_id: Gitskiff::SafeRequestStore.store[:current_user]&.id
-    }
-    return false if event_params[:team_id].blank? || event_params[:trigger_user_id].blank?
-
-    if transaction_include_any_action?([ :create ])
-      ::Automation::EventDispatcher.call('created_ticket', self, event_params)
-    elsif !skip_automation_rule && transaction_include_any_action?([ :update ]) && previous_changes.present?
-      field_changes = previous_changes.slice(*Automation::EventHandlers::UpdatedTicketField::TICKET_ATTRIBUTES)
-      field_changes['description'] = [ 'old', 'new' ] if field_changes.key?('description')
-
-      if field_changes.present?
-        event_params[:event_source_changes] = field_changes
-        ::Automation::EventDispatcher.call('updated_ticket_field', self, event_params)
-      end
-    end
-  end
 
   # ---------------------------------------------------------------------------
   # Callbacks — before_create

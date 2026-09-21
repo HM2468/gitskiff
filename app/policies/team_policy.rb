@@ -201,7 +201,6 @@ class TeamPolicy < ApplicationPolicy
   #   read_hook!          setting_hook!
   #   read_key!           setting_key!
   #   read_ticket_type!      setting_ticket_type!
-  #   read_automation!    setting_automation!
   #   read_label_manage!  setting_label_manage!
   #   read_info!          setting_info!
   #   read_role!          setting_role!       export_role!

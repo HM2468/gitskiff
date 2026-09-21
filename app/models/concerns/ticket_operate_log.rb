@@ -77,7 +77,6 @@ module TicketOperateLog
     when 'User', 'AttachFile' then :name
     when 'Repo'               then :name_with_namespace
     when 'PullRequest'        then :iid
-    when 'RuleRun'            then :operate_log_title
     when 'TicketState'        then :to_text
     else                           :title
     end
