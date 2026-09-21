@@ -27,7 +27,7 @@ module EventBus
         definition[:default_channels].each do |channel|
           next if %w[webhook feishu slack wechat_work dingtalk].include?(channel)
 
-          next unless PreferenceFilter.enabled?(recipient, event, channel)
+          next unless Preferences::Filter.enabled?(recipient, event, channel)
 
           payload = serialize(event, definition)
           key = idempotency_key(event, channel, 'user', recipient.id)
