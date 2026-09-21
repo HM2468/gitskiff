@@ -80,10 +80,7 @@ class PullRequest < ActiveRecord::Base
   NO_NEED_STATE = 0
   NEED_STATE    = 1
   PASS_STATE    = 2
-  API_MERGE     = 'api_merge'.freeze
-  WEB_MERGE     = 'web_merge'.freeze
   COMMIT_MERGE  = 'commit_merge'.freeze
-  FILTER_STATE  = %w[all opened merged closed].freeze
 
   STATE_INT = {
     opened:   40,
