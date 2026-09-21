@@ -1,19 +1,51 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Auto-saves PR sidebar edits (reviewers / labels). Each editable field wraps
-// a hidden input that fires `change`; we PATCH `pull_request[<field>]` to the
-// update endpoint and reload so server-rendered state stays authoritative.
+// Saves PR sidebar edits (reviewers / labels). Selections are multi-select:
+// changes accumulate while the dropdown is open and are PATCHed as
+// `pull_request[<field>]` only when the menu closes, then the page reloads so
+// server-rendered state stays authoritative.
 export default class extends Controller {
   static values = { url: String }
 
-  async save(event) {
+  connect() {
+    this.pending = {}
+    // Flush when any dropdown menu inside the sidebar closes (gains .hidden).
+    this.observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === "class" && m.target.classList.contains("hidden")) {
+          this.flush()
+          return
+        }
+      }
+    })
+    this.element.querySelectorAll('[data-dropdown-target="menu"]').forEach((menu) => {
+      this.observer.observe(menu, { attributes: true, attributeFilter: ["class"] })
+    })
+    // Safety net: leaving the page with an open dropdown still saves.
+    this.beforeUnload = () => this.flush({ sync: true })
+    window.addEventListener("pagehide", this.beforeUnload)
+  }
+
+  disconnect() {
+    this.observer?.disconnect()
+    window.removeEventListener("pagehide", this.beforeUnload)
+  }
+
+  save(event) {
     const input = event.target
     const field = input.dataset.prSidebarField
     if (!field) return
+    this.pending[field] = input.value
+  }
+
+  async flush({ sync = false } = {}) {
+    const entries = Object.entries(this.pending)
+    if (entries.length === 0) return
+    this.pending = {}
 
     const body = new FormData()
-    body.append(`pull_request[${field}]`, input.value)
+    entries.forEach(([field, value]) => body.append(`pull_request[${field}]`, value))
 
     const resp = await fetch(this.urlValue, {
       method: "PATCH",
@@ -21,7 +53,8 @@ export default class extends Controller {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content,
         "Accept": "application/json"
       },
-      body
+      body,
+      keepalive: sync
     })
 
     if (resp.ok) {

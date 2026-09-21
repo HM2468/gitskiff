@@ -247,12 +247,14 @@
             <% end %>
           </div>
           <% if @pull_request.labels.any? %>
-            <div class="flex flex-wrap gap-1.5">
+            <ul class="space-y-1.5">
               <% @pull_request.labels.each do |label| %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
-                      style="background-color: #<%= label.color %>"><%= label.name %></span>
+                <li>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
+                        style="background-color: #<%= label.color %>"><%= label.name %></span>
+                </li>
               <% end %>
-            </div>
+            </ul>
           <% else %>
             <p class="text-gray-400 text-xs"><%= t('repos.pull_requests.show.sidebar.no_labels') %></p>
           <% end %>
