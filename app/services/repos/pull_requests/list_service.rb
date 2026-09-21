@@ -128,7 +128,7 @@ module Repos
 
         def apply_state(scope)
           case @opts[:state]&.to_s
-          when 'open'   then scope.opened
+          when 'open'   then scope.active
           when 'closed' then scope.closed
           when 'merged' then scope.merged
           else scope

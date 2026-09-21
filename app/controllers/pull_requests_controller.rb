@@ -52,8 +52,20 @@ class PullRequestsController < ApplicationController
   # HTML
 
   def render_html
-    scope  = Repos::PullRequests::ListService.new(current_user, index_params).call(repo: @repo)
-    counts = RepoPrStatistic.counts_by_pr_state(scope)
+    @state = index_params[:state].presence || 'open'
+
+    # Counts must come from the scope BEFORE the state filter, otherwise the
+    # inactive tabs always show 0.
+    base   = Repos::PullRequests::ListService.new(
+      current_user, index_params.to_h.merge(state: 'all')
+    ).call(repo: @repo)
+    counts = RepoPrStatistic.counts_by_pr_state(base)
+
+    scope = case @state
+            when 'closed' then base.closed
+            when 'merged' then base.merged
+            else               base.active
+            end
 
     @prs          = scope.distinct
                          .includes(:author, :labels, :repo)
@@ -61,7 +73,6 @@ class PullRequestsController < ApplicationController
     @open_count   = counts[:opened_count]
     @merged_count = counts[:merged_count]
     @closed_count = counts[:closed_count]
-    @state        = index_params[:state].presence || 'open'
     @filters      = index_params.to_h.compact_blank
 
     render :index

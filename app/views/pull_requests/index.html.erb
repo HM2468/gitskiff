@@ -59,19 +59,19 @@
       <div class="flex items-center gap-5">
         <%= link_to url_for_filters(base_path, @filters, state: 'open'),
               class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'open' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:pr, extra_class: 'text-base') %>
+          <%= remix_icon(:pr, extra_class: 'text-base text-green-600') %>
           <%= t('repos.pull_requests.index.open_count', count: @open_count) %>
         <% end %>
 
         <%= link_to url_for_filters(base_path, @filters, state: 'merged'),
               class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'merged' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:prs, extra_class: 'text-base') %>
+          <%= remix_icon(:prs, extra_class: 'text-base text-purple-600') %>
           <%= t('repos.pull_requests.index.merged_count', count: @merged_count) %>
         <% end %>
 
         <%= link_to url_for_filters(base_path, @filters, state: 'closed'),
               class: "flex items-center gap-1.5 text-sm font-medium #{@state == 'closed' ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:close, extra_class: 'text-base') %>
+          <%= remix_icon(:close, extra_class: 'text-base text-red-500') %>
           <%= t('repos.pull_requests.index.closed_count', count: @closed_count) %>
         <% end %>
       </div>
