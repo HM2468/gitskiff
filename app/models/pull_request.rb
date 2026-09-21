@@ -6,7 +6,6 @@
 #
 #  id               :integer          not null, primary key
 #  bits             :integer          default(8), not null
-#  category         :integer          default(0), not null
 #  check_state      :integer
 #  closed_at        :datetime
 #  iid              :integer
@@ -14,7 +13,6 @@
 #  merge_status     :string
 #  comment_count    :integer          default(0)
 #  pr_review_num    :integer          default(0), not null
-#  priority         :integer          default(0)
 #  source_branch    :string(255)      not null
 #  source_repo      :integer          not null
 #  state            :string
@@ -34,7 +32,6 @@
 #  idx_pr_author_updated               (author_id,updated_at)
 #  idx_pr_created                      (created_at)
 #  idx_pr_repo_author                  (repo_id,author_id)
-#  idx_pr_repo_category                (repo_id,category)
 #  idx_pr_repo_created                 (repo_id,created_at)
 #  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state_int)
 #  idx_pr_repo_state_closed_at         (repo_id,state_int,closed_at)
@@ -44,7 +41,6 @@
 #  idx_pr_repo_updated                 (repo_id,updated_at)
 #  idx_pr_src_repo_src_branch          (source_repo,source_branch)
 #  idx_pr_src_repo_state_src_branch    (source_repo,state,source_branch)
-#  idx_pr_team_category                (team_id,category)
 #  idx_pr_team_repo                    (team_id,repo_id)
 #  idx_pr_team_src_branch              (team_id,source_branch)
 #  idx_pr_team_state_created           (team_id,state_int,created_at)

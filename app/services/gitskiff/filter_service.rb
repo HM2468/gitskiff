@@ -53,7 +53,7 @@ module Gitskiff
                 pull_requests.except(:order).order(condition)
               else
                 condition = [ 'created_at desc', 'created_at', 'created_at asc', 'closed_at asc', 'closed_at desc',
-                             'closed_at', 'priority desc', 'priority asc', 'priority', 'merged_at desc', 'merged_at asc', 'updated_at desc', 'updated_at asc'
+                             'closed_at', 'merged_at desc', 'merged_at asc', 'updated_at desc', 'updated_at asc'
                             ].include?(condition) ? condition : 'created_at desc'
                 condition = condition.sub('merged_at', 'closed_at')
                 pull_requests.except(:order).order("pull_requests.#{condition}")
@@ -138,8 +138,6 @@ module Gitskiff
         label_ids += params[:label_ids].split(',') if params[:label_ids].present?
         pull_requests = pull_requests.tagged_with_label_ids(label_ids.uniq)
       end
-
-      pull_requests = pull_requests.where(priority: params[:priority]) if params[:priority].present?
 
       if need_count
         counts = RepoPrStatistic.counts_by_pr_state(pull_requests)

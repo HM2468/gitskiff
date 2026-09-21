@@ -37,12 +37,9 @@ module Repos
         end
         pull_requests = pull_requests.tagged_with_label_ids(params[:label_ids]) if params[:label_ids].present?
 
-        pull_requests = pull_requests.where(priority: params[:priority]) if params[:priority].present?
         pull_requests = case params[:sort]
                         when 'updated_at desc' then pull_requests.order('pull_requests.updated_at desc')
                         when 'closed_at desc' then pull_requests.order('pull_requests.closed_at desc')
-                        when 'priority desc' then pull_requests.order('pull_requests.priority DESC, pull_requests.created_at desc')
-                        when 'priority asc' then pull_requests.order('pull_requests.priority ASC, pull_requests.created_at desc')
                         else pull_requests.order('pull_requests.created_at desc')
                         end unless params[:count] == 'count'
         pull_requests = pull_requests.includes(:author, repo: [ :team ], pr_reviewers: [ :user ]) unless params[:count] == 'count'

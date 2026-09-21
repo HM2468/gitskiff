@@ -58,7 +58,6 @@ module PullRequestsHelper
       search:       params[:search],
       label_ids:    params[:label_ids],
       label_text:   params[:label_text],
-      priority:     params[:priority],
       repo_type: params[:repo_type],
       repo_id: params[:repo_id],
       target_repo: params[:target_repo],

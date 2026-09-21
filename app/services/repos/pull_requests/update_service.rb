@@ -10,7 +10,7 @@ module Repos
     #   result.success?  # => true / false
     class UpdateService < BaseService
       PERMITTED_PARAMS = %i[
-        title body label_names priority state_event
+        title body label_names state_event
         prune_branch close_related_ticket
         pr_review_num
       ].freeze
@@ -57,7 +57,7 @@ module Repos
         attrs = params.slice(*PERMITTED_PARAMS)
         attrs[:label_ids] = normalise_label_ids(params[:label_ids]) unless params[:label_ids].nil?
         # Merged PRs can only update cosmetic fields.
-        attrs = attrs.slice(:title, :body, :label_ids, :label_names, :priority) if pull_request.merged?
+        attrs = attrs.slice(:title, :body, :label_ids, :label_names) if pull_request.merged?
         attrs.delete(:pr_review_num) unless current_user.can_change_pr_reviewer?(pull_request)
         attrs[:draft] = params[:draft]   unless params[:draft].nil?
         attrs

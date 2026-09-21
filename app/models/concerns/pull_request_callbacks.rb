@@ -19,7 +19,6 @@ module PullRequestCallbacks
   def normalize_fields
     self.title    &&= self[:title]&.strip_4bytes
     self.body     &&= body.strip_4bytes
-    self.priority ||= 0
     self.team_id  = repo.team_id
   end
 
@@ -118,7 +117,6 @@ module PullRequestCallbacks
       code = state == 'merged' ? OperateLogs::ActionCode::PR_MERGE : OperateLogs::ActionCode::PR_CLOSE
       OperateLogs::Writers.record(self, user: updated_by, action: code)
     end
-    log_priority_change if priority_changed?
   end
 
   def persist_pr_info
@@ -133,13 +131,5 @@ module PullRequestCallbacks
     update_columns(new_states) unless new_states.empty?
   rescue StandardError => e
     Gitskiff::AppLogger.error "Sync check state error[#{id}]: #{e.message}"
-  end
-
-  def log_priority_change
-    code = priority_was.to_i == 0 ? OperateLogs::ActionCode::TICKET_SET_PRIORITY : OperateLogs::ActionCode::TICKET_CHANGE_PRIORITY
-    OperateLogs::Writers.record(
-      self, user: updated_by, action: code,
-      before_change_value: priority_was.to_s, after_change_value: priority.to_s
-    )
   end
 end
