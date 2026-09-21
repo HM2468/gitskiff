@@ -12,6 +12,9 @@
           <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs text-gray-500">
             <%= remix_icon(:file_diff, extra_class: 'text-sm') %>
             <span class="font-mono truncate"><%= item.dig(:position, :new_path) || item.dig(:position, :old_path) %></span>
+            <% if (line = item.dig(:position, :new_line) || item.dig(:position, :old_line)) %>
+              <span class="text-gray-400">:<%= line %></span>
+            <% end %>
             <% if item[:resolved_state] %>
               <span class="ml-auto inline-flex items-center gap-1 text-green-600 font-medium">
                 <%= remix_icon(:check, extra_class: 'text-sm') %>
@@ -21,6 +24,34 @@
               <span class="ml-auto text-gray-400"><%= t('repos.pull_requests.show.outdated') %></span>
             <% end %>
           </div>
+
+          <%# Commented code lines (highlighted context around the position).
+              Reuses the same .diff-row-*/.diff-ln/.diff-code classes as the
+              Files changed tab (see diff.css) so colors match exactly. %>
+          <% context_lines = Array(item[:content]) %>
+          <% if context_lines.any? %>
+            <div class="overflow-x-auto border-b border-gray-100">
+              <table class="diff-table">
+                <tbody>
+                  <% context_lines.each do |cl| %>
+                    <% cl = cl.symbolize_keys rescue cl %>
+                    <% line_type = cl[:type].to_s %>
+                    <% row_class = line_type == 'new' ? 'diff-row-add' : (line_type == 'old' ? 'diff-row-del' : 'diff-row-ctx') %>
+                    <% marker = line_type == 'new' ? '+' : (line_type == 'old' ? '-' : ' ') %>
+                    <tr class="<%= row_class %>">
+                      <td class="diff-ln"><%= cl[:old_line] %></td>
+                      <td class="diff-ln"><%= cl[:new_line] %></td>
+                      <td class="diff-code">
+                        <span class="diff-marker"><%= marker %></span>
+                        <span class="diff-code-inner"><%= (cl[:rich_text].presence || h(cl[:text])).html_safe %></span>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
+
           <div class="p-4 space-y-4">
             <% Array(item[:comment]).each do |note| %>
               <%= render 'repo_pull_requests/conversation_note', note: note %>

@@ -303,6 +303,20 @@
        data-pr-review-submit-label-value="<%= t('repos.pull_requests.show.review.submit') %>"
        data-pr-review-cancel-label-value="<%= t('common.cancel') %>"
        <% end %>>
+    <%# Existing line-comment threads; JS moves each under its diff row %>
+    <% diff_threads = Array(@conversation_items).select { |i| i[:item_kind] == 'diff_position' } %>
+    <% Array(@conversation_items).each do |i| %>
+      <% Array(i[:comment]).each do |c| %>
+        <% diff_threads << c if c.is_a?(Hash) && c[:item_kind] == 'diff_position' %>
+      <% end %>
+    <% end %>
+    <% if diff_threads.any? %>
+      <div class="hidden" data-pr-review-threads>
+        <% diff_threads.each do |thread| %>
+          <%= render 'repo_pull_requests/diff_thread', item: thread %>
+        <% end %>
+      </div>
+    <% end %>
     <% if @diff_files.any? %>
       <%# compare_diffs / file_content resolve branch refs, not SHAs — pass branch names %>
       <%= render 'shared/diffs/browser',

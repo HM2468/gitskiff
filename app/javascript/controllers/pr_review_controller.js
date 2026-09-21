@@ -28,12 +28,71 @@ export default class extends Controller {
     this.element.addEventListener("mouseover", this._over)
     this.element.addEventListener("mouseout", this._out)
     this.element.addEventListener("click", this._click)
+
+    this._placeThreads()
+    // Diff rows stream in via the infinite-scroll loader — retry placement
+    // whenever new file blocks land.
+    this._observer = new MutationObserver(() => this._placeThreads())
+    this._observer.observe(this.element, { childList: true, subtree: true })
   }
 
   disconnect() {
     this.element.removeEventListener("mouseover", this._over)
     this.element.removeEventListener("mouseout", this._out)
     this.element.removeEventListener("click", this._click)
+    this._observer?.disconnect()
+  }
+
+  // Move each server-rendered thread under its matching diff row.
+  _placeThreads() {
+    const stash = this.element.querySelector("[data-pr-review-threads]")
+    if (!stash) return
+
+    stash.querySelectorAll(".pr-review-thread").forEach((thread) => {
+      const fileBlock = this._findFileBlock(thread.dataset.filePath, thread.dataset.oldPath)
+      if (!fileBlock) return
+
+      const row = this._findRow(fileBlock, thread.dataset.newLine, thread.dataset.oldLine)
+      if (!row) return
+
+      const colCount = row.children.length
+      const threadRow = document.createElement("tr")
+      threadRow.className = "pr-review-thread-row"
+      const cell = document.createElement("td")
+      cell.colSpan = colCount
+      cell.className = "p-2 bg-gray-50/60"
+      cell.appendChild(thread)
+      thread.classList.remove("hidden")
+      threadRow.appendChild(cell)
+      row.after(threadRow)
+      this._clampToViewport(thread, row)
+    })
+  }
+
+  // Wide diffs overflow their scroll container; a colspan cell spans the full
+  // table width, dragging comment boxes off-screen. Pin the box to the
+  // visible area instead (sticky + clamp to the scroller's client width).
+  _clampToViewport(box, row) {
+    const scroller = row.closest(".overflow-x-auto")
+    if (!box || !scroller) return
+    box.style.position = "sticky"
+    box.style.left = "8px"
+    box.style.maxWidth = `${scroller.clientWidth - 16}px`
+  }
+
+  _findFileBlock(filePath, oldPath) {
+    return this.element.querySelector(
+      `[data-pr-review-file-path="${CSS.escape(filePath || "")}"], [data-pr-review-old-path="${CSS.escape(oldPath || "")}"]`
+    )
+  }
+
+  _findRow(fileBlock, newLine, oldLine) {
+    if (newLine) {
+      const row = fileBlock.querySelector(`tr[data-new-line="${CSS.escape(newLine)}"]`)
+      if (row) return row
+    }
+    if (oldLine) return fileBlock.querySelector(`tr[data-old-line="${CSS.escape(oldLine)}"]`)
+    return null
   }
 
   _row(event) {
@@ -76,19 +135,23 @@ export default class extends Controller {
     const fileBlock = row.closest("[data-pr-review-file-path]")
     if (!fileBlock) return
 
+    // Same shell as .pr-review-thread rows so form and threads align.
     const colCount = row.children.length
     const formRow = document.createElement("tr")
     formRow.className = "pr-review-form-row"
     formRow.innerHTML = `
-      <td colspan="${colCount}" class="p-3 bg-gray-50 border-y border-gray-200">
-        <textarea class="form-input w-full !h-auto min-h-[72px] text-sm font-sans" rows="3"
-                  placeholder="${this.placeholderValue}"></textarea>
-        <div class="flex gap-2 mt-2">
-          <button type="button" class="btn btn-sm btn-primary" data-pr-review-submit>${this.submitLabelValue}</button>
-          <button type="button" class="btn btn-sm btn-secondary" data-pr-review-cancel>${this.cancelLabelValue}</button>
+      <td colspan="${colCount}" class="p-2 bg-gray-50/60">
+        <div class="border border-gray-200 rounded-lg bg-white p-3">
+          <textarea class="form-input w-full !h-auto min-h-[72px] text-sm font-sans" rows="3"
+                    placeholder="${this.placeholderValue}"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button type="button" class="btn btn-sm btn-primary" data-pr-review-submit>${this.submitLabelValue}</button>
+            <button type="button" class="btn btn-sm btn-secondary" data-pr-review-cancel>${this.cancelLabelValue}</button>
+          </div>
         </div>
       </td>`
     row.after(formRow)
+    this._clampToViewport(formRow.querySelector("td > div"), row)
 
     const textarea = formRow.querySelector("textarea")
     textarea.focus()
