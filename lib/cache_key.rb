@@ -75,4 +75,8 @@ module CacheKey
   def ticket_template(locale)
     "ticket:template:v2:#{locale}"
   end
+
+  def pull_request_template(locale)
+    "pull_request:template:v1:#{locale}"
+  end
 end

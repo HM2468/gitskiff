@@ -20,7 +20,7 @@ class RepoPullRequestsController < RepoResourceController
     }).call
 
     @suggested_title = @pull_request.title
-    @draft_body      = draft[:body]
+    @draft_body      = draft[:body].presence || pull_request_body_template
     @draft_options   = draft
 
     load_compare_stats
@@ -143,6 +143,17 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   private
+
+  # Default body for the new-PR form, sourced from
+  # templates/PULL_REQUEST.<locale>.md (falls back to the default locale).
+  def pull_request_body_template
+    Rails.cache.fetch(CacheKey.pull_request_template(I18n.locale), expires_in: 1.day) do
+      path = [ I18n.locale, I18n.default_locale ].map { |l|
+        Rails.root.join('templates', "PULL_REQUEST.#{l}.md")
+      }.find(&:exist?)
+      path ? File.read(path) : ''
+    end
+  end
 
   def load_pull_request
     return unless params[:iid].to_s.match?(/\A\d+\z/)
