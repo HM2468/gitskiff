@@ -889,6 +889,8 @@ en:
           placeholder: Leave a comment on this line…
           submit: Add comment
         sidebar:
+          edit_labels: Set labels
+          edit_reviewers: Set reviewers
           labels: Labels
           no_labels: None yet
           no_reviewers: No reviewers

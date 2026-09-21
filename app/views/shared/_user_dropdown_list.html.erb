@@ -38,7 +38,8 @@
      <% end %>>
   <input type="hidden" name="<%= input_name %>"
          value="<%= preselected.map { |u| u[:id] }.join(',') %>"
-         data-user-select-target="input">
+         data-user-select-target="input"
+         <% local_assigns.fetch(:input_attrs, {}).each do |k, v| %><%= k %>="<%= v %>" <% end %>>
 
   <button type="button"
           data-action="click->dropdown#toggle click->user-select#open"

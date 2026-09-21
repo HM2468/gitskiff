@@ -116,6 +116,7 @@ export default class extends Controller {
     }
     this.#syncItemStates()
     this.#renderTrigger()
+    this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   // Remove one selection from a chip's X badge (multiple mode).
@@ -125,6 +126,7 @@ export default class extends Controller {
     this.inputTarget.value = this.#selectedIds().filter(v => v !== id).join(",")
     this.#syncItemStates()
     this.#renderTrigger()
+    this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   #selectedIds() {

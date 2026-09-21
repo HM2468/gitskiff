@@ -168,12 +168,16 @@
       </div>
 
       <%# Sidebar %>
-      <aside class="w-64 flex-shrink-0 space-y-5 text-sm hidden lg:block">
+      <aside class="w-64 flex-shrink-0 space-y-5 text-sm hidden lg:block"
+             <% if @can_update %>
+             data-controller="pr-sidebar"
+             data-pr-sidebar-url-value="<%= repo_update_pull_request_path(ns, rp, iid: @pull_request.iid) %>"
+             <% end %>>
         <div>
           <h3 class="text-xs font-semibold text-gray-500 mb-2"><%= t('repos.pull_requests.show.sidebar.reviewers') %></h3>
           <% reviewers = @pull_request.pr_reviewers.reviewers.includes(:user) %>
           <% if reviewers.any? %>
-            <ul class="space-y-1.5">
+            <ul class="space-y-1.5 mb-2">
               <% reviewers.each do |reviewer| %>
                 <li class="flex items-center gap-2">
                   <%= render 'shared/avatar', subject: reviewer.user, size: :xs, link: false %>
@@ -185,21 +189,64 @@
               <% end %>
             </ul>
           <% else %>
-            <p class="text-gray-400 text-xs"><%= t('repos.pull_requests.show.sidebar.no_reviewers') %></p>
+            <p class="text-gray-400 text-xs mb-2"><%= t('repos.pull_requests.show.sidebar.no_reviewers') %></p>
+          <% end %>
+          <% if @can_edit_reviewers && @policy_enforced_reviewers.blank? %>
+            <div data-action="change->pr-sidebar#save">
+              <%= render 'shared/user_dropdown_list',
+                    input_name: 'pr_sidebar_reviewer_ids',
+                    mode: :multiple,
+                    users: @reviewer_candidates,
+                    preselected: reviewers.map { |r| { id: r.user_id, name: r.user&.name.presence || r.user&.username, avatar_url: r.user&.avatar_url } },
+                    placeholder: t('repos.pull_requests.show.sidebar.edit_reviewers'),
+                    input_attrs: { 'data-pr-sidebar-field' => 'reviewer_ids' } %>
+            </div>
           <% end %>
         </div>
 
         <div class="border-t border-gray-100 pt-4">
           <h3 class="text-xs font-semibold text-gray-500 mb-2"><%= t('repos.pull_requests.show.sidebar.labels') %></h3>
           <% if @pull_request.labels.any? %>
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-1.5 mb-2">
               <% @pull_request.labels.each do |label| %>
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-white"
                       style="background-color: #<%= label.color %>"><%= label.name %></span>
               <% end %>
             </div>
           <% else %>
-            <p class="text-gray-400 text-xs"><%= t('repos.pull_requests.show.sidebar.no_labels') %></p>
+            <p class="text-gray-400 text-xs mb-2"><%= t('repos.pull_requests.show.sidebar.no_labels') %></p>
+          <% end %>
+          <% if @can_update %>
+            <% selected_label_ids = @pull_request.labels.map(&:id) %>
+            <div class="relative" data-controller="dropdown label-select" data-dropdown-dir-value="4:30"
+                 data-action="change->pr-sidebar#save">
+              <input type="hidden" name="pr_sidebar_label_ids"
+                     value="<%= selected_label_ids.join(',') %>"
+                     data-label-select-target="input" data-pr-sidebar-field="label_ids">
+              <button type="button" class="form-input form-input-sm flex items-center justify-between gap-2 text-left w-full"
+                      data-action="click->dropdown#toggle">
+                <span class="flex flex-wrap items-center gap-1 min-w-0">
+                  <span class="text-gray-400 <%= 'hidden' if selected_label_ids.any? %>" data-label-select-target="placeholder"><%= t('repos.pull_requests.show.sidebar.edit_labels') %></span>
+                  <span class="contents" data-label-select-target="chips"><% @pull_request.labels.each do |label| %><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs text-white" style="background-color: #<%= label.color %>"><%= label.name %></span><% end %></span>
+                </span>
+                <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+              </button>
+              <div class="dropdown-menu left-0 hidden dropdown-menu-w-md max-h-64 overflow-y-auto" data-dropdown-target="menu">
+                <% if @label_options.any? %>
+                  <% @label_options.each do |l| %>
+                    <button type="button" class="dropdown-item w-full <%= 'selected' if selected_label_ids.include?(l[:id]) %>"
+                            data-label-select-target="option"
+                            data-id="<%= l[:id] %>" data-name="<%= l[:name] %>" data-color="<%= l[:color] %>"
+                            data-action="click->label-select#toggle">
+                      <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: #<%= l[:color] %>"></span>
+                      <span class="truncate"><%= l[:name] %></span>
+                    </button>
+                  <% end %>
+                <% else %>
+                  <p class="px-3 py-2 text-sm text-gray-400"><%= t('repos.pull_requests.new.no_labels') %></p>
+                <% end %>
+              </div>
+            </div>
           <% end %>
         </div>
 

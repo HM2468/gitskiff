@@ -858,6 +858,8 @@ zh-CN:
           placeholder: 对这一行发表评论…
           submit: 添加评论
         sidebar:
+          edit_labels: 设置标签
+          edit_reviewers: 设置评审人
           labels: 标签
           no_labels: 暂无
           no_reviewers: 暂无评审人

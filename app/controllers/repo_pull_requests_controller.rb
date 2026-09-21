@@ -54,6 +54,10 @@ class RepoPullRequestsController < RepoResourceController
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
     @can_close  = can?(current_user, :close, @pull_request)
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
+
+    @can_edit_reviewers = @can_update && current_user.can_change_pr_reviewer?(@pull_request)
+    @base_branch = @pull_request.target_branch
+    load_reviewer_and_label_options if @can_update
   end
 
   # PATCH /:namespace/:repo_path/pull/:iid
@@ -187,7 +191,8 @@ class RepoPullRequestsController < RepoResourceController
 
   def update_params
     params.require(:pull_request)
-          .permit(:title, :body, :target_branch, :draft, :prune_branch, :close_related_ticket)
+          .permit(:title, :body, :target_branch, :draft, :prune_branch, :close_related_ticket,
+                  :reviewer_ids, :label_ids)
           .to_h.symbolize_keys
   end
 
