@@ -2,9 +2,11 @@
   locals:
     content     (String)  — initial markdown content
     input_name  (String)  — form field name, e.g. "content" or "wiki[content]"
+    min_height  (String, optional) — editor min height, e.g. "160px" (default 320px)
 %>
 
 <div class="markdown-editor"
+     <% if local_assigns[:min_height].present? %>style="--md-editor-min-height: <%= local_assigns[:min_height] %>"<% end %>
      data-controller="markdown-editor"
      data-markdown-editor-content-value="<%= h(content.to_s) %>"
      data-markdown-editor-preview-url-value="<%= markdown_preview_path %>"
@@ -55,7 +57,7 @@
 
   <%# Preview pane %>
   <div data-markdown-editor-target="previewPane"
-       class="hidden prose max-w-none px-4 py-3 min-h-[320px] bg-white text-sm"></div>
+       class="hidden prose max-w-none px-4 py-3 min-h-[var(--md-editor-min-height,320px)] bg-white text-sm"></div>
 
   <%# Hidden textarea synced by JS %>
   <textarea name="<%= input_name %>"

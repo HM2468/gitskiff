@@ -5,12 +5,29 @@ import { showFlash } from "flash"
 // content to the comments endpoint, then reloads to re-render the timeline
 // (conversation HTML is produced server-side by ConversationService).
 export default class extends Controller {
+  static targets = ["submit"]
   static values = { url: String, targetId: Number }
+
+  connect() {
+    this.refreshSubmitState()
+  }
+
+  // Enable the Comment button only when the editor has content.
+  refreshSubmitState() {
+    if (!this.hasSubmitTarget) return
+    this.submitTarget.disabled = !this.#content()
+    this.submitTarget.classList.toggle("opacity-50", this.submitTarget.disabled)
+    this.submitTarget.classList.toggle("cursor-not-allowed", this.submitTarget.disabled)
+  }
+
+  #content() {
+    const textarea = this.element.querySelector("textarea[data-markdown-editor-target='input']")
+    return textarea?.value?.trim()
+  }
 
   async submit(event) {
     event.preventDefault()
-    const textarea = this.element.querySelector("textarea[data-markdown-editor-target='input']")
-    const value = textarea?.value?.trim()
+    const value = this.#content()
     if (!value) return
 
     const body = new FormData()

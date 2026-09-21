@@ -37,7 +37,8 @@ const editorTheme = EditorView.theme({
   ".cm-content": {
     padding:    "12px 16px",
     lineHeight: "1.6",
-    minHeight:  "320px",
+    // Overridable per instance via --md-editor-min-height on .markdown-editor
+    minHeight:  "var(--md-editor-min-height, 320px)",
     caretColor: "#0969da",
   },
   "&.cm-focused": { outline: "none" },
