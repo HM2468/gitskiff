@@ -1,8 +1,9 @@
 <%# locals: pull_request %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
-<div class="border border-gray-200 rounded-lg overflow-hidden">
+<%# no overflow-hidden here: it would clip the merge-type dropdown menu %>
+<div class="border border-gray-200 rounded-lg">
   <% if pull_request.merged? %>
-    <div class="flex items-center gap-3 px-4 py-3 bg-purple-50">
+    <div class="flex items-center gap-3 px-4 py-3 bg-purple-50 rounded-lg">
       <%= remix_icon(:prs, extra_class: 'text-purple-600 text-xl flex-shrink-0') %>
       <div class="text-sm">
         <p class="font-medium text-gray-900"><%= t('repos.pull_requests.show.merge.merged_title') %></p>
@@ -18,7 +19,7 @@
     </div>
 
   <% elsif pull_request.closed? %>
-    <div class="flex items-center gap-3 px-4 py-3 bg-red-50">
+    <div class="flex items-center gap-3 px-4 py-3 bg-red-50 rounded-lg">
       <%= remix_icon(:close, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
       <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.closed_title') %></p>
       <% if @can_close %>
@@ -29,7 +30,7 @@
     </div>
 
   <% elsif pull_request.draft? %>
-    <div class="flex items-center gap-3 px-4 py-3 bg-gray-50">
+    <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-lg">
       <%= remix_icon(:pr, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
       <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
       <% if @can_update %>
@@ -42,7 +43,7 @@
   <% else %>
     <% mergeable = pull_request.can_be_merged? %>
     <% conflicted = pull_request.cannot_be_merged? %>
-    <div class="flex items-center gap-3 px-4 py-3 <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-gray-50') %>">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-gray-50') %>">
       <% if mergeable %>
         <%= remix_icon(:check, extra_class: 'text-green-600 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>
@@ -55,8 +56,8 @@
       <% end %>
     </div>
 
-    <% if @can_merge || @can_close %>
-      <div class="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-white">
+    <% if @can_merge || @can_close || @can_update %>
+      <div class="flex items-center gap-2 px-4 py-3 border-t border-gray-100 bg-white rounded-b-lg">
         <% if @can_merge %>
           <%= form_with url: repo_merge_pull_request_path(ns, rp, iid: pull_request.iid),
                         method: :post, local: true, class: 'flex items-center gap-2' do %>
@@ -74,6 +75,11 @@
                 repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
                 method: :post, class: 'btn btn-md btn-danger-outline ml-auto',
                 form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
+        <% end %>
+        <% if @can_update %>
+          <%= button_to t('repos.pull_requests.show.convert_draft'),
+                repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
+                method: :post, class: "btn btn-md btn-secondary #{'ml-auto' unless @can_close}" %>
         <% end %>
       </div>
     <% end %>

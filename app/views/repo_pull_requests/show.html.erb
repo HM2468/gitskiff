@@ -203,15 +203,6 @@
           <% end %>
         </div>
 
-        <% if @can_update || @can_close %>
-          <div class="border-t border-gray-100 pt-4 space-y-2">
-            <% if @can_update && !@pull_request.merged? && !@pull_request.closed? %>
-              <%= button_to @pull_request.draft? ? t('repos.pull_requests.show.mark_ready') : t('repos.pull_requests.show.convert_draft'),
-                    repo_toggle_draft_pull_request_path(ns, rp, iid: @pull_request.iid),
-                    method: :post, class: 'btn btn-sm btn-secondary w-full' %>
-            <% end %>
-          </div>
-        <% end %>
       </aside>
     </div>
   </div>
