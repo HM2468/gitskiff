@@ -85,8 +85,6 @@ class Team < ActiveRecord::Base
   has_many :notify_integrations,  class_name: 'NotifyIntegration', dependent: :destroy
   has_many :notify_routes,        through: :notify_integrations
   has_many :pull_requests
-  has_many :kanbans
-  has_many :kanban_columns
   has_many :credentials,  -> { where(target_type: 'Team') }, foreign_key: 'target_id'
   has_many :trigger
   has_many :ticket_views

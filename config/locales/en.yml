@@ -6,12 +6,6 @@ en:
         author_email_suffix: Email suffix
         commit_message_regex: Regex pattern
         max_file_size: File size limit
-      rule:
-        event_kind:
-          created_ticket: Ticket Created
-          created_ticket_comment: Ticket Comment Added
-          moved_to_kanban_column: Ticket Moved to Kanban Column
-          updated_ticket_field: Ticket Field Updated
     errors:
       models:
         sprint:
@@ -277,12 +271,6 @@ en:
         private: Private
         public: Public
       updated: Updated
-  kanban:
-    default_columns:
-      doing: Ongoing
-      done: Done
-      footer_text: Sent by %{site}
-      todo: Todo
   knowledge_base:
     content:
       empty_doc: This document is empty. Click Edit to add content.

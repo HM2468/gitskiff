@@ -81,7 +81,7 @@ class Ticket < ActiveRecord::Base
 
   attr_accessor :close_by, :label_ids, :label_names, :collaborator_ids, :link_children, :attachment_ids,
                 :skip_notify, :bulk_operate,
-                :kanban_id, :kanban_column_id, :updated_through_object, :copied_ticket_id,
+                :updated_through_object, :copied_ticket_id,
                 :reopened, :reopened_at
   attr_accessor :skip_operate_log_attrs
 
@@ -101,7 +101,6 @@ class Ticket < ActiveRecord::Base
   has_many :labels,         through: :label_ticket_refs, class_name: 'Label', source: :label
 
   has_many :ticket_collections,  dependent: :delete_all
-  has_many :kanban_column_ticket_refs, dependent: :delete_all
 
   has_many :wiki_entry_ticket_refs, foreign_key: :ticket_id, dependent: :delete_all
 

@@ -37,7 +37,6 @@ class TicketViewCondition < ActiveRecord::Base
   TICKET_AUTHOR         = 'ticket_author'
   TICKET_COLLABORATOR   = 'ticket_collaborator'
   TICKET_REPO           = 'ticket_repo'
-  TICKET_KANBAN         = 'ticket_kanban'
   TICKET_PRIORITY       = 'ticket_priority'
   TICKET_LABEL          = 'ticket_label'
   TICKET_CREATED_AT     = 'ticket_created_at'
@@ -68,7 +67,7 @@ class TicketViewCondition < ActiveRecord::Base
   ].freeze
 
   TICKET_SUPPORT_PROPERTIES = (TICKET_SYSTEM_FILTER_CONDITIONS + MULTI_VALUE_TICKET_PROPERTIES + [
-    TICKET_DEADLINE_TYPE, TICKET_TYPE, TICKET_REPO, TICKET_KANBAN, TICKET_PRIORITY,
+    TICKET_DEADLINE_TYPE, TICKET_TYPE, TICKET_REPO, TICKET_PRIORITY,
     TICKET_CREATED_AT, TICKET_CUSTOM_FIELD, TICKET_UPDATED_AT
   ]).uniq.freeze
 
@@ -122,7 +121,7 @@ class TicketViewCondition < ActiveRecord::Base
   TICKET_BETWEEN_SUPPORT_PROPERTIES               = TICKET_LESS_THAN_SUPPORT_PROPERTIES
 
   TICKET_EQUAL_SUPPORT_PROPERTIES = [ TICKET_DEADLINE_TYPE, TICKET_REPO,
-    TICKET_KANBAN, TICKET_CREATED_AT, TICKET_UPDATED_AT,
+    TICKET_CREATED_AT, TICKET_UPDATED_AT,
     'ticket_custom_field_enum', 'ticket_custom_field_boolean' ].freeze
 
   TICKET_NOT_EQUAL_SUPPORT_PROPERTIES = [ 'ticket_custom_field_enum' ].freeze

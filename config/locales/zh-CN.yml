@@ -6,12 +6,6 @@ zh-CN:
         author_email_suffix: 邮箱后缀
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
-      rule:
-        event_kind:
-          created_ticket: Ticket 被创建
-          created_ticket_comment: Ticket 评论被添加
-          moved_to_kanban_column: Ticket 被移入看板列
-          updated_ticket_field: Ticket 字段被更新
     errors:
       models:
         sprint:
@@ -275,12 +269,6 @@ zh-CN:
         private: 私有
         public: 公开
       updated: 更新于
-  kanban:
-    default_columns:
-      doing: 进行中
-      done: 已完成
-      footer_text: 来自 %{site}
-      todo: 待处理
   knowledge_base:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。

@@ -108,40 +108,36 @@ module Tickets
     end
 
     def sort_for_team(tickets)
-      if params[:kanban_column_ids].present?
-        tickets = tickets.order('kanban_column_ticket_refs.sort desc')
+      sort_key, sort_way = (params[:sort] || '').split(' ')
+      sort_way =  params[:direction].presence || sort_way
+      sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
+      if sort_key.in?(%w[created_at updated_at])
+        condition = "\"tickets\".#{sort_key} #{sort_way}"
+      elsif sort_key.in?(%w[deadline plan_started_at finished_at started_at])
+        fkey = { 'deadline' => 'cf_deadline', 'plan_started_at' => 'cf_plan_started_at',
+                 'finished_at' => 'cf_finished_at', 'started_at' => 'cf_started_at' }[sort_key]
+        tickets = tickets.joins(field_value_join_sql(fkey, 'fv_sort'))
+        condition = "fv_sort.value_dt #{sort_way} NULLS LAST"
+      elsif sort_key == 'assignee_id'
+        condition = "\"tickets\".assignee_id #{sort_way}"
+      elsif sort_key == 'gantt_tree'
+        condition = '"tickets".parent_id ASC, "tickets".sort DESC'
+      elsif sort_key == 'mp_deadline'
+        tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl'))
+        condition = "fv_dl.value_dt #{sort_way} NULLS LAST, \"tickets\".created_at desc"
+      elsif sort_key == 'mp_created_at'
+        condition = "\"tickets\".created_at #{sort_way}"
+      elsif sort_key == 'priority'
+        condition = "tickets.priority_id #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
+      elsif sort_key.present? && sort_key.in?(Ticket.column_names)
+        condition = "\"tickets\".\"state_id\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
+      elsif params[:scope].to_s == 'my-favorite'
+        condition = 'ticket_collections.created_at desc'
       else
-        sort_key, sort_way = (params[:sort] || '').split(' ')
-        sort_way =  params[:direction].presence || sort_way
-        sort_way = sort_way.in?(%w[desc asc DESC ASC]) ? sort_way : 'DESC'
-        if sort_key.in?(%w[created_at updated_at])
-          condition = "\"tickets\".#{sort_key} #{sort_way}"
-        elsif sort_key.in?(%w[deadline plan_started_at finished_at started_at])
-          fkey = { 'deadline' => 'cf_deadline', 'plan_started_at' => 'cf_plan_started_at',
-                   'finished_at' => 'cf_finished_at', 'started_at' => 'cf_started_at' }[sort_key]
-          tickets = tickets.joins(field_value_join_sql(fkey, 'fv_sort'))
-          condition = "fv_sort.value_dt #{sort_way} NULLS LAST"
-        elsif sort_key == 'assignee_id'
-          condition = "\"tickets\".assignee_id #{sort_way}"
-        elsif sort_key == 'gantt_tree'
-          condition = '"tickets".parent_id ASC, "tickets".sort DESC'
-        elsif sort_key == 'mp_deadline'
-          tickets = tickets.joins(field_value_join_sql('cf_deadline', 'fv_dl'))
-          condition = "fv_dl.value_dt #{sort_way} NULLS LAST, \"tickets\".created_at desc"
-        elsif sort_key == 'mp_created_at'
-          condition = "\"tickets\".created_at #{sort_way}"
-        elsif sort_key == 'priority'
-          condition = "tickets.priority_id #{sort_way}, tickets.state_id DESC, tickets.created_at DESC"
-        elsif sort_key.present? && sort_key.in?(Ticket.column_names)
-          condition = "\"tickets\".\"state_id\" DESC, \"tickets\".#{sort_key} #{sort_way}, \"tickets\".\"created_at\" DESC"
-        elsif params[:scope].to_s == 'my-favorite'
-          condition = 'ticket_collections.created_at desc'
-        else
-          condition = '"tickets"."state_id" DESC, "tickets".priority_id DESC, "tickets"."created_at" DESC'
-        end
-
-        tickets.except(:order).order(condition)
+        condition = '"tickets"."state_id" DESC, "tickets".priority_id DESC, "tickets"."created_at" DESC'
       end
+
+      tickets.except(:order).order(condition)
     end
 
     def ticket_children_idents(ticket)
@@ -211,8 +207,6 @@ module Tickets
         tickets = tickets.joins(:ticket_collaborators).where('"ticket_collaborators".user_id IN (?)', params[:collaborator_ids])
       end
 
-      tickets = filter_by_kanban(tickets, belongs_to) if params[:kanban_column_ids].present? || params[:kanban_ids].present?
-
       tickets = filter_by_date(tickets, 'created_at')
       tickets = filter_by_field_date(tickets, 'cf_deadline')
       tickets = filter_by_field_date(tickets, 'cf_plan_started_at')
@@ -275,17 +269,6 @@ module Tickets
       else
         tickets
       end
-    end
-
-    def filter_by_kanban(tickets, belongs_to = nil)
-      return tickets if params[:kanban_column_ids].blank? && params[:kanban_ids].blank?
-
-      team_id = belongs_to.is_a?(Team) ? belongs_to.id : (belongs_to.team_id rescue 0)
-      return tickets if team_id.zero?
-      tickets = tickets.joins(kanban_column_ticket_refs: :kanban_column)
-      tickets = tickets.where(kanban_columns: { kanban_id: params[:kanban_ids] }) if params[:kanban_ids].present?
-      tickets = tickets.where(kanban_column_ticket_refs: { kanban_column_id: params[:kanban_column_ids] }) if params[:kanban_column_ids].present?
-      tickets
     end
 
     def filter_by_date(tickets, field)
