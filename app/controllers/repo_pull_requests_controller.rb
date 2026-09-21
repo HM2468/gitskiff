@@ -23,6 +23,7 @@ class RepoPullRequestsController < RepoResourceController
     @draft_body      = draft[:body].presence || pull_request_body_template
     @draft_options   = draft
 
+    load_reviewer_and_label_options
     load_compare_stats
   end
 
@@ -137,6 +138,7 @@ class RepoPullRequestsController < RepoResourceController
       @suggested_title = params.dig(:pull_request, :title)
       @draft_body      = params.dig(:pull_request, :body)
       @draft_options   = {}
+      load_reviewer_and_label_options
       load_compare_stats
       render :new, status: :unprocessable_entity
     end
@@ -158,6 +160,25 @@ class RepoPullRequestsController < RepoResourceController
   def load_pull_request
     return unless params[:iid].to_s.match?(/\A\d+\z/)
     @pull_request = @repo.pull_requests.find_by!(iid: params[:iid])
+  end
+
+  # Candidates for the new-PR reviewer / label pickers. When the target branch
+  # has a protection policy with review members, reviewers are enforced by the
+  # policy and cannot be chosen manually (mirrors CreateService#setup_reviewers).
+  def load_reviewer_and_label_options
+    policy = BranchProtectionPolicy.resolve_for(@repo, @base_branch)
+    policy_members = policy&.members&.where(permission_type: %w[reviewer maintainer]) || []
+
+    @policy_enforced_reviewers = User.where(id: policy_members.map(&:user_id)).map { |u| lean_user(u) }
+    @reviewer_candidates       = @policy_enforced_reviewers.any? ? [] : @repo.can_assignee_users.map { |u| lean_user(u) }
+
+    label_scope = @repo.team_scoped? ? @repo.team : @repo
+    @label_options = label_scope.labels.order(:name).map { |l| { id: l.id, name: l.name, color: l.color } }
+  end
+
+  def lean_user(user)
+    display_name = user.name.presence || user.username
+    { id: user.id, name: display_name, avatar_url: user.avatar_url }
   end
 
   def pr_path
@@ -223,7 +244,8 @@ class RepoPullRequestsController < RepoResourceController
   def pull_request_params
     nested = params.fetch(:pull_request, {}).permit(
       :title, :body, :source_branch, :target_branch,
-      :draft, :prune_branch, :close_related_ticket
+      :draft, :prune_branch, :close_related_ticket,
+      :reviewer_ids, :label_ids
     ).to_h.symbolize_keys
 
     # title and options may arrive at the top level when form_with uses url: without model:

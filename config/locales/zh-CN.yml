@@ -798,8 +798,14 @@ zh-CN:
         files_changed_count:
           one: "%{count} 个文件变更"
           other: "%{count} 个文件变更"
+        labels_label: 标签
+        labels_placeholder: 选择标签
         no_conflict: 未存在冲突
+        no_labels: 该仓库还没有标签
         prune_branch: 合并后删除提交分支
+        reviewers_enforced_hint: 审查人由分支保护策略指定
+        reviewers_label: 审查人
+        reviewers_placeholder: 选择审查人
         set_as_draft: 设为草稿
         source_branch: 源分支
         submit: 新建

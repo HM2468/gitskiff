@@ -72,6 +72,57 @@
                  input_name: 'pull_request[body]' %>
     </div>
 
+    <%# Reviewers + Labels row %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.reviewers_label') %></label>
+        <% if @policy_enforced_reviewers.any? %>
+          <div class="flex flex-wrap items-center gap-2 border border-gray-200 rounded-md bg-gray-50 px-3 py-1.5 min-h-(--control-height)">
+            <% @policy_enforced_reviewers.each do |u| %>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-gray-200 text-xs text-gray-700"><%= u[:name] %></span>
+            <% end %>
+            <span class="text-xs text-gray-400"><%= t('repos.pull_requests.new.reviewers_enforced_hint') %></span>
+          </div>
+        <% else %>
+          <%= render 'shared/user_dropdown_list',
+                input_name: 'pull_request[reviewer_ids]',
+                mode: :multiple,
+                users: @reviewer_candidates,
+                placeholder: t('repos.pull_requests.new.reviewers_placeholder') %>
+        <% end %>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.labels_label') %></label>
+        <div class="relative" data-controller="dropdown label-select" data-dropdown-dir-value="4:30">
+          <input type="hidden" name="pull_request[label_ids]" value="" data-label-select-target="input">
+          <button type="button" class="form-input flex items-center justify-between gap-2 text-left w-full"
+                  data-action="click->dropdown#toggle">
+            <span class="flex flex-wrap items-center gap-1 min-w-0">
+              <span class="text-gray-400" data-label-select-target="placeholder"><%= t('repos.pull_requests.new.labels_placeholder') %></span>
+              <span class="contents" data-label-select-target="chips"></span>
+            </span>
+            <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs flex-shrink-0') %>
+          </button>
+          <div class="dropdown-menu left-0 hidden dropdown-menu-w-md max-h-64 overflow-y-auto" data-dropdown-target="menu">
+            <% if @label_options.any? %>
+              <% @label_options.each do |l| %>
+                <button type="button" class="dropdown-item w-full"
+                        data-label-select-target="option"
+                        data-id="<%= l[:id] %>" data-name="<%= l[:name] %>" data-color="<%= l[:color] %>"
+                        data-action="click->label-select#toggle">
+                  <span class="w-3 h-3 rounded-full flex-shrink-0" style="background-color: #<%= l[:color] %>"></span>
+                  <span class="truncate"><%= l[:name] %></span>
+                </button>
+              <% end %>
+            <% else %>
+              <p class="px-3 py-2 text-sm text-gray-400"><%= t('repos.pull_requests.new.no_labels') %></p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <%# Options row %>
     <div class="flex items-center gap-6 text-sm text-gray-600">
       <label class="flex items-center gap-2 cursor-pointer select-none">

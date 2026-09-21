@@ -826,8 +826,14 @@ en:
         files_changed_count:
           one: "%{count} file changed"
           other: "%{count} files changed"
+        labels_label: Labels
+        labels_placeholder: Select labels
         no_conflict: No conflict
+        no_labels: No labels in this repository yet
         prune_branch: Delete source branch after merge
+        reviewers_enforced_hint: Reviewers are enforced by the branch protection policy
+        reviewers_label: Reviewers
+        reviewers_placeholder: Select reviewers
         set_as_draft: Set as draft
         source_branch: Source branch
         submit: Create
