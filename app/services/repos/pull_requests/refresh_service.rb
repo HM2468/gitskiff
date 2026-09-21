@@ -42,7 +42,7 @@ module Repos
           head_sha = pr.diff_refs.head_sha
           next unless head_sha && push_commit_ids.include?(head_sha)
 
-          pr.merge_by_things = PullRequest::COMMIT_MERGE
+          pr.merge_method = PullRequest::AUTO_MERGE
           merge_commit_id    = repository.commits_between(@oldrev, @newrev)
                                          .find { |c| c.parent_ids.include?(head_sha) }
                                          &.id || head_sha

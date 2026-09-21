@@ -4,7 +4,6 @@ module PullRequestTickets
   extend ActiveSupport::Concern
 
   def add_relate_ticket(link_ticket, user = updated_by)
-    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
     if add_relate_ticket_by_id(link_ticket.id, user)
       touch
       EventBus.publish('pull_request.ticket_updated', actor: updated_by, subject: self, team:)
@@ -18,7 +17,6 @@ module PullRequestTickets
   end
 
   def remove_relate_ticket(link_ticket, user)
-    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
     if (link = related_ticket_links.find_by(target_id: link_ticket.id))
       link.destroy(user)
       touch
@@ -53,7 +51,6 @@ module PullRequestTickets
     add_ids    = new_ids - old_ids
     remove_ids = old_ids - new_ids
 
-    self.stale_related_ticket_ids = related_ticket_links.pluck(:target_id)
     add_ids.each { |id| add_relate_ticket_by_id(id) } if add_ids.present?
 
     if remove_ids.present?

@@ -112,12 +112,6 @@ module Repos
         commit_msgs = pull_request.st_commits.to_a.map { |c| c[:message] }
         ids         = pull_request.commit_link_ticket_ids(commit_msgs)
 
-        if params[:cared_tickets].present?
-          scope      = repo.team.present? ? repo.team.tickets : repo.issues
-          ticket_ids = scope.where(id: params[:cared_tickets].to_s.split(',')).pluck(:id)
-          ids.concat(ticket_ids)
-        end
-
         ids.uniq.each { |id| pull_request.add_relate_ticket_by_id(id) }
 
         if pull_request.related_tickets.present?

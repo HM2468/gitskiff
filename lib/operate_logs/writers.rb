@@ -15,7 +15,7 @@ module OperateLogs
     #
     # Examples:
     #   OperateLogs::Writers.record(ticket, user: user, action: AC::TICKET_ADD_LABEL, after: label)
-    #   OperateLogs::Writers.record(pr, user: user, action: AC::PR_MERGE, meta: { merge_method: 'web' })
+    #   OperateLogs::Writers.record(pr, user: user, action: AC::PR_MERGE, merge_method: 'squash')
     def self.record(target, user:, action:, **opts)
       writer_class = resolve_writer(target)
       writer_class.new(target:, user:, action_code: action, **opts).write

@@ -80,7 +80,11 @@ class PullRequest < ActiveRecord::Base
   NO_NEED_STATE = 0
   NEED_STATE    = 1
   PASS_STATE    = 2
-  COMMIT_MERGE  = 'commit_merge'.freeze
+  # merge_method values recorded in the PR_MERGE operate log:
+  # 'merge' / 'squash' / 'rebase' (user-selected), or AUTO_MERGE when the
+  # head commit was pushed directly to the target branch.
+  # Value kept as 'commit_merge' for compatibility with existing log rows.
+  AUTO_MERGE = 'commit_merge'.freeze
 
   STATE_INT = {
     opened:   40,
@@ -110,9 +114,7 @@ class PullRequest < ActiveRecord::Base
   # an attr_accessor here would shadow it and always return the bare ivar.
   attr_writer   :body
   attr_accessor :label_ids, :label_names, :skip_labels
-  attr_accessor :can_be_created, :merge_by_things, :cared_tickets,
-                :stale_label_ids, :stale_related_ticket_ids
-  attr_accessor :merge_type, :is_appoint_review
+  attr_accessor :can_be_created, :merge_method
 
   # ---------------------------------------------------------------------------
   # Associations
@@ -612,7 +614,7 @@ class PullRequest < ActiveRecord::Base
         before_branch: before_b, after_branch: after_b, reset_states:
       )
     when OperateLog::MERGED_ACTION
-      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_MERGE, merge_method: merge_by_things)
+      OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_MERGE, merge_method:)
     when 'change_draft'
       OperateLogs::Writers.record(self, user: updated_by, action: ac::PR_CHANGE_DRAFT)
     when 'cancel_draft'

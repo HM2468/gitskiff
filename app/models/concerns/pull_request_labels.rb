@@ -28,7 +28,6 @@ module PullRequestLabels
     end
 
     if persisted? && opened? && (delete_ids.present? || insert_ids.present?)
-      self.stale_label_ids = old_label_ids
       EventBus.publish('pull_request.label_updated', actor: updated_by, subject: self, team:)
     end
   end

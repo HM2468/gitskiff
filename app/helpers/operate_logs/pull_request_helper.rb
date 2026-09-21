@@ -69,8 +69,7 @@ module OperateLogs::PullRequestHelper
       user_link = build_user_link.call
       ('%{user_link} was unset as %{codeowner}' % { user_link:, codeowner: log_codeowner })
     when OperateLog::MERGED_PR
-      auto_merged = log.metadata&.dig('merge_method') == PullRequest::COMMIT_MERGE
-      auto_merged ? 'Merged Pull Request(Auto Merge)' : 'Merged Pull Request'
+      'Merged Pull Request' + merge_method_suffix(log.metadata&.dig('merge_method'))
     when OperateLog::CLOSED_PR
       'Closed Pull Request'
     when OperateLog::REOPENED_PR
@@ -198,6 +197,17 @@ module OperateLogs::PullRequestHelper
     ", and reset to#{changes_str.join(',')}"
   end
 
+  MERGE_METHOD_NAMES = {
+    'merge'                 => 'Merge',
+    'squash'                => 'Squash',
+    'rebase'                => 'Rebase',
+    PullRequest::AUTO_MERGE => 'Auto Merge'
+  }.freeze
+
+  def merge_method_suffix(merge_method)
+    name = MERGE_METHOD_NAMES[merge_method]
+    name ? "(#{name})" : ''
+  end
 
   def get_role_msg(score, state_type = nil)
     role = case score.to_i.abs

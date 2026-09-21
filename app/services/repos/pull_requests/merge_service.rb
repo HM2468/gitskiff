@@ -17,9 +17,9 @@ module Repos
       attr_reader :readonly_items
 
       def call(pull_request)
-        self.pull_request  = pull_request
-        pull_request.merge_type = merge_type_label
+        self.pull_request = pull_request
         validate!
+        pull_request.merge_method = params[:merge_type]
         perform_merge!
         repo.async_update_size
         success
@@ -28,14 +28,6 @@ module Repos
       end
 
       private
-
-      def merge_type_label
-        case params[:merge_type]
-        when 'squash' then 'Flatten'
-        when 'rebase' then 'Rebase'
-        else               'Merge'
-        end
-      end
 
       def validate!
         validate_merge_type_allowed!
