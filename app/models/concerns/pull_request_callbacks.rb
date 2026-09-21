@@ -46,11 +46,11 @@ module PullRequestCallbacks
   end
 
   def log_title_and_body_changes
-    if title_changed?
+    if saved_change_to_title?
       OperateLogs::Writers.record(
         self, user: updated_by,
         action: OperateLogs::ActionCode::PR_CHANGE_TITLE,
-        before_change_value: title_was, after_change_value: title
+        before_change_value: title_before_last_save, after_change_value: title
       )
     end
     if body_changed?

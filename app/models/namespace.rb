@@ -136,19 +136,12 @@ class Namespace < ActiveRecord::Base
     Gitskiff::AppLogger.info "ChangeUsername:was - #{path_was} - now - #{path}"
     begin
       notify_repo_owners_of_path_change unless skip_mailer
-      update_repo_pages_after_path_change
     rescue => e
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e} - #{path_was} - now - #{path}"
       false
     ensure
       Rails.cache.write("namespace_retains_#{path_was.downcase}", '1', expires_in: 10.minutes)
       Rails.cache.write("limit_namespace_frq_#{path.downcase}", '1', expires_in: 2.hours) if team?
-    end
-  end
-
-  def update_repo_pages_after_path_change
-    namespace_repos.joins(:page).includes(:page).each do |repo|
-      repo.page.try(:update_page, path_was.downcase, path.downcase)
     end
   end
 

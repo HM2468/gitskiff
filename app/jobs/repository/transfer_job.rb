@@ -29,8 +29,7 @@ class Repository::TransferJob < ApplicationJob
     transfer_repository
     transfer_wiki
 
-    user = notification
-    repo.page.try(:execute_hook, user)
+    notification
   end
 
   private
@@ -49,14 +48,14 @@ class Repository::TransferJob < ApplicationJob
   end
 
   def transfer_wiki
-    return unless wiki_info = repo.wiki_info
+    return unless wiki_space = repo.wiki_space
 
-    result = Storages::MigrateWikiInfoService.new(wiki_info).call
+    result = Storages::MigrateWikiInfoService.new(wiki_space).call
     if result[:status] != :success
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{result}"
     end
 
-    wiki_info.wiki.reload_repository
+    wiki_space.wiki.reload_repository
     sync_wiki_nodes(repo)
   rescue Exception => e
     info = @info.merge(error: e.message)
@@ -64,24 +63,6 @@ class Repository::TransferJob < ApplicationJob
     raise e
   end
 
-  def update_storage(wiki_info_or_repo, source_repository)
-    storage = repo.team.address
-    return if storage == source_repository.storage
-
-    repo.repo_fetch_key_cache(source_repository.gl_repository)
-
-    target_repository = GitObject::Repository.new(
-      storage,
-      source_repository.relative_path,
-      source_repository.gl_repository,
-      source_repository.gl_repo_path)
-    target_repository.replicate(source_repository)
-
-    wiki_info_or_repo.update_column(:storages, storage)
-    source_repository.remove_by_trans
-
-    repo.del_fetch
-  end
 
   def notification
     user = User.find_by(id: target_id)

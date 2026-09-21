@@ -23,7 +23,6 @@ class Repository::FetchJob < ApplicationJob
       Events::Factory.sync_repo(repo, user_id) if user.present? && repo.member?(user) && refs_changed
       EventBus::RepoNotifier.new(action: :syn_fork, actor: user, repo:).call if need_notify
 
-      repo.page&.execute_hook(user)
       Repos::Branches::SyncService.new(repo, user).call
     rescue => e
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} fetch #{logger_url})"

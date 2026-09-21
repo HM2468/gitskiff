@@ -245,9 +245,9 @@ class AttachFile < ActiveRecord::Base
   end
 
   def expire_count_cache
-    return unless repo_id_changed?
+    return unless saved_change_to_repo_id?
 
-    Rails.cache.delete_multi([ "#{repo_id}_attach_files_count", "#{repo_id_was}_attach_files_count" ])
+    Rails.cache.delete_multi([ "#{repo_id}_attach_files_count", "#{repo_id_before_last_save}_attach_files_count" ])
   end
 
   def repo_id_not_null

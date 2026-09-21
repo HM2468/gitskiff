@@ -94,10 +94,10 @@ module Routable
   end
 
   def rename_descendants
-    return unless complete_path_changed? || complete_name_changed? || parent_id_changed?
+    return unless saved_change_to_complete_path? || saved_change_to_complete_name? || saved_change_to_parent_id?
 
-    old_complete_path = complete_path_change&.first || complete_path
-    old_complete_name = complete_name_change&.first
+    old_complete_path = saved_change_to_complete_path&.first || complete_path
+    old_complete_name = saved_change_to_complete_name&.first
 
     return unless old_complete_path.present?
 

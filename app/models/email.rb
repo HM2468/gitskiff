@@ -275,7 +275,7 @@ class Email < ActiveRecord::Base
   end
 
   def sync_confirmed_user
-    user.update_column(:confirmed_at, confirmed_at) if confirmed_at_changed? && !user.confirmed_at
+    user.update_column(:confirmed_at, confirmed_at) if saved_change_to_confirmed_at? && !user.confirmed_at
   end
 
   def prevent_role_email_destroy

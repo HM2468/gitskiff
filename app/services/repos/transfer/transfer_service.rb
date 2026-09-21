@@ -13,9 +13,12 @@ module Repos
     class TransferService
       TransferError = Class.new(Service::BusinessError)
 
+      # new_namespace may arrive as a Namespace, Team, or User — callers are
+      # inconsistent; normalise to the Namespace row before doing anything.
       def transfer(repo, new_namespace, actor_id = nil, options = {})
         Gitskiff::DangerOperationLogger.info(options[:msg]) if options[:msg].present?
 
+        new_namespace = new_namespace.namespace unless new_namespace.is_a?(Namespace)
         validate_namespace!(repo, new_namespace)
 
         old_path_with_ns    = repo.path_with_namespace
@@ -47,14 +50,10 @@ module Repos
       end
 
       def handle_repo_wiki_relations(repo)
-        wiki_info = repo.wiki_info
-        return unless wiki_info
+        wiki_space = repo.wiki_space
+        return unless wiki_space
 
-        if repo.team_scoped?
-          wiki_info.upgrade_to(repo.team)
-        else
-          wiki_info.downgrade_from_team
-        end
+        wiki_space.update_columns(team_id: repo.team_id.to_i) if wiki_space.team_id != repo.team_id.to_i
       end
 
       def grafting_issues_tree(repo, new_team = nil)
@@ -74,9 +73,8 @@ module Repos
       end
 
       def assign_team_and_kind(repo, ns, options)
-        case ns.type
-        when 'Team'
-          repo.team_id = ns.id
+        if ns.team?
+          repo.team_id = ns.entity_id
           Kinds::TEAM
         else
           repo.team_id    = 0

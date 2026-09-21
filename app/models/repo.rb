@@ -351,12 +351,6 @@ class Repo < ActiveRecord::Base
     end
   end
 
-  def ban_change_private?
-    current_user = Gitskiff::SafeRequestStore.store[:current_user]
-    return false if current_user&.super_admin?
-
-    page.present? && page.status.present?
-  end
 
   def fetch_push_config
     return root.fetch_push_config if root.present?
@@ -385,33 +379,27 @@ class Repo < ActiveRecord::Base
     repo_members.create!(user_id: creator_id, access_level: RepoMember::OWNER)
   end
 
+  # after_update runs post-save, so dirty state must be read via
+  # saved_change_to_* — the *_changed? forms are always false here.
   def on_repo_after_update
-    if path_changed?
-      page.try(:delete_page)
-    end
-
-    if namespace_id_changed?
-      page.try(:delete_page)
-    end
-
-    if team_id_changed?
+    if saved_change_to_team_id?
       pull_requests.update_all(team_id:)
-      Repos::Transfer::TransferService.new.handle_repo_relations(self, team_id_was)
+      Repos::Transfer::TransferService.new.handle_repo_relations(self, team_id_before_last_save)
     end
 
-    if path_with_namespace_changed?
+    if saved_change_to_path? || saved_change_to_namespace_id? || saved_change_to_team_id?
       Repos::Transfer::TransferService.new.handle_repo_wiki_relations(self)
     end
 
     repo_record_path_history
     repo_delete_cache
 
-    if forbid_force_push_changed?
+    if saved_change_to_forbid_force_push?
       entries = { 'receive.denyNonFastForwards' => forbid_force_push }
       repository.set_config(entries)
     end
 
-    repo_delete_raw_cache_file if visibility_changed? && !visibility_public?
+    repo_delete_raw_cache_file if saved_change_to_visibility? && !visibility_public?
   end
 
   def on_repo_after_destroy

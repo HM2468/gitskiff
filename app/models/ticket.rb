@@ -777,20 +777,20 @@ class Ticket < ActiveRecord::Base
     keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]
     Rails.cache.delete_multi(keys)
 
-    comments.update_all(repo_id:) if repo_id_changed?
+    comments.update_all(repo_id:) if saved_change_to_repo_id?
 
-    handle_state_change if state_id_changed?
+    handle_state_change if saved_change_to_state_id?
 
     if link_children.present?
       # link_children handling delegated to subclasses if needed
     end
 
-    if assignee_id_changed? && assignee_id.to_i > 0 && assignee_id_was.to_i > 0 &&
-       assignee_id_was == updated_by_id
-      add_collaborator(assignee_id_was)
+    if saved_change_to_assignee_id? && assignee_id.to_i > 0 && assignee_id_before_last_save.to_i > 0 &&
+       assignee_id_before_last_save == updated_by_id
+      add_collaborator(assignee_id_before_last_save)
     end
 
-    create_activity_event(Event::CHANGED_STATE, nil, state_display_message) if state_id_changed?
+    create_activity_event(Event::CHANGED_STATE, nil, state_display_message) if saved_change_to_state_id?
   end
 
   # ---------------------------------------------------------------------------
@@ -880,7 +880,8 @@ class Ticket < ActiveRecord::Base
       close_open_children
       UserStatistic.ticket_statistics_add(self, :closed)
     end
-    prev_phase = state_id_was.present? ? TicketState.find_by(id: state_id_was)&.phase : nil
+    prev_state_id = state_id_before_last_save
+    prev_phase = prev_state_id.present? ? TicketState.find_by(id: prev_state_id)&.phase : nil
     UserStatistic.ticket_statistics_add(self, :reduce_closed) if prev_phase == 'closed'
     TicketStatistics.add_statistics(self, "#{prev_phase}-#{ticket_state&.phase}")
   end

@@ -697,17 +697,17 @@ class User < ActiveRecord::Base
       ns.save!(validate: !removed?)
     end
 
-    if username_changed?
+    if saved_change_to_username?
       namespace_without_cache.skip_mailer = true if skip_mailer
       namespace_without_cache.update!(path: username)
       update_column(:email, virtual_email) if virtual_email?
     end
 
-    namespace_without_cache.update!(name:) if name_changed?
+    namespace_without_cache.update!(name:) if saved_change_to_name?
   end
 
   def confirm_on_password_change
-    update_column(:confirmed_at, Time.now) if encrypted_password_changed?
+    update_column(:confirmed_at, Time.now) if saved_change_to_encrypted_password?
   end
 
   def cleanup_namespace
