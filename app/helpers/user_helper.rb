@@ -20,7 +20,7 @@ module UserHelper
       path: user_profile_path(user),
       is_admin: user.admin_role?,
       color_scheme_class: user_color_scheme_class,
-      block: user.block?
+      block: user.blocked?
     }
   end
 

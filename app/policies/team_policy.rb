@@ -355,7 +355,7 @@ class TeamPolicy < ApplicationPolicy
 
     def valid_member_role!
       raise ScopeError.new('team or user does not exist') unless user.present? && team.present?
-      raise ScopeError.new('This user has been blocked or deactivated') if user.block?
+      raise ScopeError.new('This user has been blocked or deactivated') if user.blocked?
       raise ScopeError.new('The user is not a member of the team or has been blocked by the team!') unless user.team_member(team).try(:active?)
     end
   end
