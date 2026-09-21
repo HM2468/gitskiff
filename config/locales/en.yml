@@ -870,16 +870,18 @@ en:
           closed_title: This pull request is closed.
           conflicts: This branch has conflicts that must be resolved.
           draft_notice: This pull request is still a draft and cannot be merged.
+          hint_merge: All commits are added to the base branch via a merge commit.
+          hint_rebase: All commits are rebased onto the base branch.
+          hint_squash: All commits are combined into one commit on the base branch.
           merged_commit: 'Merged as commit:'
           merged_title: This pull request has been merged.
           no_conflicts: This branch has no conflicts with the base branch.
           review_required:
             one: At least %{count} approving review is required before merging.
             other: At least %{count} approving reviews are required before merging.
-          submit: Merge pull request
-          type_merge: Merge
-          type_rebase: Rebase
-          type_squash: Squash
+          submit_merge: Merge pull request
+          submit_rebase: Rebase and merge
+          submit_squash: Squash and merge
         merge_success: Pull request merged successfully.
         no_comments: No comments yet.
         no_description: No description provided.

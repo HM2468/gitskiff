@@ -839,14 +839,16 @@ zh-CN:
           closed_title: 此合并请求已关闭。
           conflicts: 该分支存在冲突，必须先解决。
           draft_notice: 此合并请求仍为草稿，无法合并。
+          hint_merge: 通过一个合并提交将所有提交加入目标分支。
+          hint_rebase: 将所有提交变基到目标分支之上。
+          hint_squash: 将所有提交压缩为一个提交后并入目标分支。
           merged_commit: 合并提交：
           merged_title: 此合并请求已合并。
           no_conflicts: 该分支与目标分支没有冲突。
           review_required: 合并前至少需要 %{count} 位审查人通过。
-          submit: 合并
-          type_merge: 合并（Merge）
-          type_rebase: 变基（Rebase）
-          type_squash: 压缩（Squash）
+          submit_merge: 合并请求
+          submit_rebase: 变基合并
+          submit_squash: 压缩合并
         merge_success: 合并请求合并成功。
         no_comments: 暂无评论。
         no_description: 暂无描述。
