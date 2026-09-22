@@ -81,62 +81,62 @@ module OperateLogs::PullRequestHelper
     when AC::PR_MERGE
       merge_method = log.metadata&.dig('merge_method')
       if merge_method.present?
-        t('repos.pull_requests.operate_log.merged_with_method', method: merge_method_label(merge_method))
+        t('repos.pull_requests.operate_log.merged_with_method', user_link: build_user_link.call, method: merge_method_label(merge_method))
       else
-        t('repos.pull_requests.operate_log.merged')
+        t('repos.pull_requests.operate_log.merged', user_link: build_user_link.call)
       end
     when AC::PR_CLOSE
-      t('repos.pull_requests.operate_log.closed')
+      t('repos.pull_requests.operate_log.closed', user_link: build_user_link.call)
     when AC::PR_REOPEN
-      t('repos.pull_requests.operate_log.reopened', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+      t('repos.pull_requests.operate_log.reopened', user_link: build_user_link.call, suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
     when AC::PR_CHECK_PASS
       score = log.after_change_value
       if score.to_i.zero?
-        pass_content(t('repos.pull_requests.operate_log.review_completed'))
+        t('repos.pull_requests.operate_log.review_completed_html', user_link: build_user_link.call)
       else
         role, operator = get_role_msg(score)
-        t('repos.pull_requests.operate_log.review_passed_scored_html', role:, operator:, score: score.to_i.abs)
+        t('repos.pull_requests.operate_log.review_passed_scored_html', user_link: build_user_link.call, role:, operator:, score: score.to_i.abs)
       end
     when AC::PR_FORCE_CHECK_PASS
-      pass_content(t('repos.pull_requests.operate_log.all_approved'))
+      t('repos.pull_requests.operate_log.all_approved_html', user_link: build_user_link.call)
     when AC::PR_CHECK_OVER
       score = log.after_change_value
       if score.nil?
-        pass_content(t('repos.pull_requests.operate_log.review_completed'))
+        t('repos.pull_requests.operate_log.review_completed_html', user_link: build_user_link.call)
       else
         role, operator = get_role_msg(score, AC::PR_CHECK_OVER)
-        t('repos.pull_requests.operate_log.review_completed_scored_html', role:, operator:, score: score.to_i.abs)
+        t('repos.pull_requests.operate_log.review_completed_scored_html', user_link: build_user_link.call, role:, operator:, score: score.to_i.abs)
       end
     when AC::PR_CHANGE_DRAFT
-      pass_content(t('repos.pull_requests.operate_log.set_as_draft'))
+      t('repos.pull_requests.operate_log.set_as_draft_html', user_link: build_user_link.call)
     when AC::PR_CANCEL_DRAFT
-      pass_content(t('repos.pull_requests.operate_log.cancel_draft'))
+      t('repos.pull_requests.operate_log.cancel_draft_html', user_link: build_user_link.call)
     when AC::PR_ADD_BLOCK_PR
-      t('repos.pull_requests.operate_log.block_added', pr_ref: block_pr_ref(log))
+      t('repos.pull_requests.operate_log.block_added_html', user_link: build_user_link.call, pr_ref: block_pr_ref(log))
     when AC::PR_REMOVE_BLOCK_PR
-      t('repos.pull_requests.operate_log.block_removed', pr_ref: block_pr_ref(log))
+      t('repos.pull_requests.operate_log.block_removed_html', user_link: build_user_link.call, pr_ref: block_pr_ref(log))
     when AC::PR_CHANGE_TITLE
-      t('repos.pull_requests.operate_log.updated_title')
+      t('repos.pull_requests.operate_log.updated_title_html', user_link: build_user_link.call)
     when AC::PR_CHANGE_BODY
-      t('repos.pull_requests.operate_log.updated_description')
+      t('repos.pull_requests.operate_log.updated_description_html', user_link: build_user_link.call)
     when AC::PR_CHANGE_TARGET_BRANCH
-      t('repos.pull_requests.operate_log.changed_target_branch', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+      t('repos.pull_requests.operate_log.changed_target_branch_html', user_link: build_user_link.call, suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
     when AC::PR_PUSH_CODE
-      t('repos.pull_requests.operate_log.pushed', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+      t('repos.pull_requests.operate_log.pushed_html', user_link: build_user_link.call, suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
     when AC::PR_FORCE_PUSH_CODE
-      t('repos.pull_requests.operate_log.force_pushed', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+      t('repos.pull_requests.operate_log.force_pushed_html', user_link: build_user_link.call, suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
     when AC::PR_RESET_REVIEWER_RESULT
       reset_content(log, viewer, build_user_link.call)
     when AC::PR_DISMISS_REVIEW
       t('repos.pull_requests.operate_log.dismissed_review', name: log.metadata&.dig('reviewer_name'))
     when AC::PR_ADD_LABEL
-      t('repos.pull_requests.operate_log.added_label_html', label: label_ref(log))
+      t('repos.pull_requests.operate_log.added_label_html', user_link: build_user_link.call, label: label_ref(log))
     when AC::PR_REMOVE_LABEL
-      t('repos.pull_requests.operate_log.removed_label_html', label: label_ref(log))
+      t('repos.pull_requests.operate_log.removed_label_html', user_link: build_user_link.call, label: label_ref(log))
     when AC::PR_LINK_TICKET
-      t('repos.pull_requests.operate_log.linked_ticket_html', ticket: ticket_content(log))
+      t('repos.pull_requests.operate_log.linked_ticket_html', user_link: build_user_link.call, ticket: ticket_content(log))
     when AC::PR_UNLINK_TICKET
-      t('repos.pull_requests.operate_log.unlinked_ticket_html', ticket: ticket_content(log))
+      t('repos.pull_requests.operate_log.unlinked_ticket_html', user_link: build_user_link.call, ticket: ticket_content(log))
     else
       ''
     end
@@ -171,10 +171,6 @@ module OperateLogs::PullRequestHelper
     label = Label.find_by(id: log.after_change_id)
     tag.span(label&.name || log.after_change_value, class: 'ui label',
              style: "background-color: transparent; color: ##{label&.color}")
-  end
-
-  def pass_content(content)
-    tag.b(content, class: 'check_test_pass')
   end
 
   # "Cancel Review" (first person) when the current viewer is the one who

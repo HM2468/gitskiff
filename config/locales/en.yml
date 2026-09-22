@@ -844,52 +844,53 @@ en:
         title_placeholder: Pull request title
         view_changes: View changes
       operate_log:
-        added_label_html: Added label %{label}
-        all_approved: All approved
+        added_label_html: "%{user_link} added label %{label}"
+        all_approved_html: "%{user_link} approved all reviews"
         assigned_codeowner_html: Assigned %{user_link} for review
         assigned_reviewer_html: Assigned %{user_link} to participate in review
         assigned_reviewer_role_html: Assigned %{role}%{user_link} to participate in
           review
-        block_added: Dependency PR %{pr_ref} has been added
-        block_removed: Dependency PR %{pr_ref} has been removed
-        cancel_draft: Cancel draft setting
+        block_added_html: "%{user_link} added dependency PR %{pr_ref}"
+        block_removed_html: "%{user_link} removed dependency PR %{pr_ref}"
+        cancel_draft_html: "%{user_link} cancelled the draft setting"
         cancel_review: Cancel Review
-        changed_target_branch: Changed target branch%{suffix}
-        closed: Closed Pull Request
+        changed_target_branch_html: "%{user_link} changed the target branch%{suffix}"
+        closed: "%{user_link} closed this pull request"
         codeowner: CODEOWNER
         deleted_ticket: Ticket %{ident} (Deleted)
         deleted_user: "%{name} (deleted)"
         dismissed_review: Dismissed %{name}'s review
-        force_pushed: Force pushed code%{suffix}
+        force_pushed_html: "%{user_link} force pushed code%{suffix}"
         general_reviewer: General reviewer
-        linked_ticket_html: Linked %{ticket}
+        linked_ticket_html: "%{user_link} linked %{ticket}"
         merge_method:
           auto_merge: Auto Merge
           merge: Merge
           rebase: Rebase
           squash: Squash
-        merged: Merged Pull Request
-        merged_with_method: Merged Pull Request (%{method})
+        merged: "%{user_link} merged this pull request"
+        merged_with_method: "%{user_link} merged this pull request (%{method})"
         primary_reviewer: Primary Reviewer
-        pushed: Pushed code%{suffix}
-        removed_label_html: Removed label %{label}
-        reopened: Reopened Pull Request%{suffix}
+        pushed_html: "%{user_link} pushed code%{suffix}"
+        removed_label_html: "%{user_link} removed label %{label}"
+        reopened: "%{user_link} reopened this pull request%{suffix}"
         reset_reviewer_html: Reset %{user_link} to Not reviewed.
         reset_state:
           uncheck: Not reviewed
         reset_suffix: ", and reset to %{states}"
-        review_completed: Review completed
-        review_completed_scored_html: "%{role} review completed, Pull Request score:
-          %{operator}%{score}"
-        review_passed_scored_html: "%{role} review passed, Pull Request score: %{operator}%{score}"
-        set_as_draft: Set as draft
+        review_completed_html: "%{user_link} completed the review"
+        review_completed_scored_html: "%{user_link}, %{role} review completed, Pull
+          Request score: %{operator}%{score}"
+        review_passed_scored_html: "%{user_link}, %{role} review passed, Pull Request
+          score: %{operator}%{score}"
+        set_as_draft_html: "%{user_link} set this as a draft"
         set_codeowner_html: "%{user_link} was set as %{codeowner}"
         unassigned_reviewer_html: Unassigned %{user_link} from review
         unassigned_reviewer_role_html: Unassigned %{role}%{user_link} from review
-        unlinked_ticket_html: Unlinked %{ticket}
+        unlinked_ticket_html: "%{user_link} unlinked %{ticket}"
         unset_codeowner_html: "%{user_link} was unset as %{codeowner}"
-        updated_description: Updated description
-        updated_title: Updated title
+        updated_description_html: "%{user_link} updated the description"
+        updated_title_html: "%{user_link} updated the title"
       review:
         accept_failed: "%{action} failed: %{detail}"
         accepted: "%{action} approved."

@@ -97,27 +97,21 @@ class UserProfilesController < ApplicationController
   end
 
   def visible_teams
-    # Return visible teams based on viewer permissions
-    return @user.teams.where(visibility: :public) if current_user.blank?
-    return @user.teams if @user == current_user
-
-    # Public teams + teams where viewer is also a member
-    public_teams = @user.teams.where(visibility: :public)
-    common_teams = @user.teams.joins(:team_members)
-                        .where(team_members: { user_id: current_user.id, active: true })
-    (public_teams + common_teams).uniq
+    # Teams have no public/private concept of their own — membership is the
+    # only signal, so a stranger simply sees every team the profile belongs to.
+    @user.teams
   end
 
   def visible_events
     # Return visible events based on viewer permissions
-    return Event.where(author_id: @user.id, visibility: :public) if current_user.blank?
+    return Event.where(author_id: @user.id, public: true) if current_user.blank?
     return Event.where(author_id: @user.id) if @user == current_user
 
     # Public events + events from teams viewer has access to
     Event.where(author_id: @user.id)
-         .where('visibility = ? OR team_id IN (?)',
-                :public,
-                current_user.teams.pluck(:id))
+         .where('public = :public OR team_id IN (:team_ids)',
+                public: true,
+                team_ids: current_user.teams.pluck(:id))
   end
 
   def find_context_team

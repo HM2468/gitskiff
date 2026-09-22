@@ -816,50 +816,50 @@ zh-CN:
         title_placeholder: 合并请求标题
         view_changes: 查看变更详情
       operate_log:
-        added_label_html: 添加了标签 %{label}
-        all_approved: 全部审核通过
+        added_label_html: "%{user_link} 添加了标签 %{label}"
+        all_approved_html: "%{user_link} 通过了全部审核"
         assigned_codeowner_html: 指派 %{user_link} 进行审核
         assigned_reviewer_html: 指派 %{user_link} 参与审核
         assigned_reviewer_role_html: 指派 %{role}%{user_link} 参与审核
-        block_added: 已添加依赖的 Pull Request %{pr_ref}
-        block_removed: 已移除依赖的 Pull Request %{pr_ref}
-        cancel_draft: 取消草稿设置
+        block_added_html: "%{user_link} 添加了依赖的 Pull Request %{pr_ref}"
+        block_removed_html: "%{user_link} 移除了依赖的 Pull Request %{pr_ref}"
+        cancel_draft_html: "%{user_link} 取消了草稿设置"
         cancel_review: 取消审核
-        changed_target_branch: 修改了目标分支%{suffix}
-        closed: 关闭了 Pull Request
+        changed_target_branch_html: "%{user_link} 修改了目标分支%{suffix}"
+        closed: "%{user_link} 关闭了此 Pull Request"
         codeowner: CODEOWNER
         deleted_ticket: 工单 %{ident}（已删除）
         deleted_user: "%{name}（已删除）"
         dismissed_review: 已撤销 %{name} 的审核
-        force_pushed: 强制推送了代码%{suffix}
+        force_pushed_html: "%{user_link} 强制推送了代码%{suffix}"
         general_reviewer: 普通审核人
-        linked_ticket_html: 关联了 %{ticket}
+        linked_ticket_html: "%{user_link} 关联了 %{ticket}"
         merge_method:
           auto_merge: 自动合并
           merge: 合并
           rebase: Rebase
           squash: 扁平合并
-        merged: 合并了 Pull Request
-        merged_with_method: 合并了 Pull Request（%{method}）
+        merged: "%{user_link} 合并了此 Pull Request"
+        merged_with_method: "%{user_link} 合并了此 Pull Request（%{method}）"
         primary_reviewer: 主审核人
-        pushed: 推送了代码%{suffix}
-        removed_label_html: 移除了标签 %{label}
-        reopened: 重新打开了 Pull Request%{suffix}
+        pushed_html: "%{user_link} 推送了代码%{suffix}"
+        removed_label_html: "%{user_link} 移除了标签 %{label}"
+        reopened: "%{user_link} 重新打开了此 Pull Request%{suffix}"
         reset_reviewer_html: 将 %{user_link} 重置为待审核。
         reset_state:
           uncheck: 待审核
         reset_suffix: "，并重置为%{states}"
-        review_completed: 审核完成
-        review_completed_scored_html: "%{role}审核完成，Pull Request 得分：%{operator}%{score}"
-        review_passed_scored_html: "%{role}审核通过，Pull Request 得分：%{operator}%{score}"
-        set_as_draft: 设为草稿
+        review_completed_html: "%{user_link} 完成了审核"
+        review_completed_scored_html: "%{user_link}，%{role}审核完成，Pull Request 得分：%{operator}%{score}"
+        review_passed_scored_html: "%{user_link}，%{role}审核通过，Pull Request 得分：%{operator}%{score}"
+        set_as_draft_html: "%{user_link} 将其设为草稿"
         set_codeowner_html: "%{user_link} 被设为%{codeowner}"
         unassigned_reviewer_html: 取消 %{user_link} 的审核任务
         unassigned_reviewer_role_html: 取消 %{role}%{user_link} 的审核任务
-        unlinked_ticket_html: 取消关联了 %{ticket}
+        unlinked_ticket_html: "%{user_link} 取消关联了 %{ticket}"
         unset_codeowner_html: "%{user_link} 被取消%{codeowner}身份"
-        updated_description: 更新了描述
-        updated_title: 更新了标题
+        updated_description_html: "%{user_link} 更新了描述"
+        updated_title_html: "%{user_link} 更新了标题"
       review:
         accept_failed: "%{action} 失败：%{detail}"
         accepted: "%{action} 已通过。"
