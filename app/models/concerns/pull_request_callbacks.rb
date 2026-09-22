@@ -115,9 +115,16 @@ module PullRequestCallbacks
     sync_related_tickets_from_body if body_changed?
     # Runs in after_save, where state_changed? is already cleared — the
     # saved_change_to_ variant is what actually reflects this save's diff.
-    if saved_change_to_state? && %w[merged closed].include?(state)
+    return unless saved_change_to_state?
+
+    if %w[merged closed].include?(state)
       code = state == 'merged' ? OperateLogs::ActionCode::PR_MERGE : OperateLogs::ActionCode::PR_CLOSE
       OperateLogs::Writers.record(self, user: updated_by, action: code)
+    elsif state == 'opened' && saved_change_to_state.first == 'closed'
+      # Logged synchronously (unlike the git-level reopen work, which stays
+      # in PullRequest::ManageJob) so the conversation timeline reflects a
+      # reopen immediately instead of waiting on that async job.
+      create_operation_log(OperateLog::REOPENED_ACTION)
     end
   end
 

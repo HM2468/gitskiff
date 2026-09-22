@@ -78,13 +78,16 @@ module Repos
         @pull_request.update(updated_by_id: @current_user_id)
       end
 
+      # The reopen event itself is logged synchronously by
+      # PullRequestCallbacks#track_attribute_changes (see that method for
+      # why) — this job only re-syncs diffs/ticket links after the branch
+      # comes back, so a 'reopen' branch_type logs as a plain push rather
+      # than a second PR_REOPEN entry.
       def write_operation_log(log:, is_force_push:, branch_type:)
         return unless log
 
         action = if is_force_push
                    OperateLog::FORCE_PUSH
-                 elsif branch_type == 'reopen'
-                   'reopened_pr'
                  elsif branch_type == OperateLog::CHANGE_TARGET_BRANCH_STR
                    branch_type
                  else
