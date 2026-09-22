@@ -33,13 +33,15 @@ class AccessLog < ActiveRecord::Base
   HTTP_PULL     = 3
   SSH_PUSH      = 4
   HTTP_PUSH     = 5
+  DOWNLOAD_ZIP  = 6
 
   STAT_TYPE = {
       0 => 'HTTP_ACCESS',
       1 => 'SSH_PULL',
       3 => 'HTTP_PULL',
       4 => 'SSH_PUSH',
-      5 => 'HTTP_PUSH'
+      5 => 'HTTP_PUSH',
+      6 => 'DOWNLOAD_ZIP'
   }
 
   class << self
