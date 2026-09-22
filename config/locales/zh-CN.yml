@@ -815,6 +815,56 @@ zh-CN:
         title_label: 标题
         title_placeholder: 合并请求标题
         view_changes: 查看变更详情
+      operate_log:
+        added_label_html: 添加了标签 %{label}
+        all_approved: 全部审核通过
+        assigned_codeowner_html: 指派 %{user_link} 进行审核
+        assigned_reviewer_html: 指派 %{user_link} 参与审核
+        assigned_reviewer_role_html: 指派 %{role}%{user_link} 参与审核
+        block_added: 已添加依赖的 Pull Request %{pr_ref}
+        block_removed: 已移除依赖的 Pull Request %{pr_ref}
+        cancel_draft: 取消草稿设置
+        cancel_review: 取消审核
+        changed_target_branch: 修改了目标分支%{suffix}
+        closed: 关闭了 Pull Request
+        codeowner: CODEOWNER
+        deleted_ticket: 工单 %{ident}（已删除）
+        deleted_user: "%{name}（已删除）"
+        dismissed_review: 已撤销 %{name} 的审核
+        force_pushed: 强制推送了代码%{suffix}
+        general_reviewer: 普通审核人
+        linked_ticket_html: 关联了 %{ticket}
+        merge_method:
+          auto_merge: 自动合并
+          merge: 合并
+          rebase: Rebase
+          squash: 扁平合并
+        merged: 合并了 Pull Request
+        merged_with_method: 合并了 Pull Request（%{method}）
+        primary_reviewer: 主审核人
+        pushed: 推送了代码%{suffix}
+        removed_label_html: 移除了标签 %{label}
+        reopened: 重新打开了 Pull Request%{suffix}
+        reset_reviewer_html: 将 %{user_link} 重置为待审核。
+        reset_state:
+          closed: 已关闭
+          merged: 已合并
+          reopened: 已重新打开
+          unapireview: API 未通过
+          uncheck: 待审核
+          untest: 未测试
+        reset_suffix: "，并重置为%{states}"
+        review_completed: 审核完成
+        review_completed_scored_html: "%{role}审核完成，Pull Request 得分：%{operator}%{score}"
+        review_passed_scored_html: "%{role}审核通过，Pull Request 得分：%{operator}%{score}"
+        set_as_draft: 设为草稿
+        set_codeowner_html: "%{user_link} 被设为%{codeowner}"
+        unassigned_reviewer_html: 取消 %{user_link} 的审核任务
+        unassigned_reviewer_role_html: 取消 %{role}%{user_link} 的审核任务
+        unlinked_ticket_html: 取消关联了 %{ticket}
+        unset_codeowner_html: "%{user_link} 被取消%{codeowner}身份"
+        updated_description: 更新了描述
+        updated_title: 更新了标题
       review:
         accept_failed: "%{action} 失败：%{detail}"
         accepted: "%{action} 已通过。"

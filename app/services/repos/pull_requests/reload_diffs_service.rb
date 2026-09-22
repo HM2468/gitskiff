@@ -93,11 +93,28 @@ module Repos
         @pull_request.create_operation_log(action)
       end
 
-      # New commits do NOT change mergeability: reviewer verdicts (approved /
-      # rejected) stand until the reviewer re-votes or an admin dismisses
-      # them, so the aggregated check_state is left untouched too.
+      # New commits invalidate standing approvals: an "approved" verdict was
+      # given against a specific diff, so once that diff changes the approval
+      # no longer speaks to the new code. Request-changes/abstain verdicts are
+      # untouched — those still require the reviewer to re-vote or an admin to
+      # dismiss.
       def trigger_review_actions
-        @pull_request.refresh_check_state!
+        reset_stale_approvals
+      end
+
+      def reset_stale_approvals
+        approved_reviewers = @pull_request.pr_reviewers.reviewers.where(result: 'approved')
+        return @pull_request.refresh_check_state! if approved_reviewers.blank?
+
+        was_approved = @pull_request.check_approved?
+        approved_reviewers.update_all(result: 'pending')
+
+        if was_approved
+          # re_check (no bang) only flips the in-memory state; re_check! persists it.
+          @pull_request.re_check! if @pull_request.may_re_check?
+        else
+          @pull_request.refresh_check_state!
+        end
       end
 
       def fire_webhook(branch_type)

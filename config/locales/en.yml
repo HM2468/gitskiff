@@ -843,6 +843,58 @@ en:
         title_label: Title
         title_placeholder: Pull request title
         view_changes: View changes
+      operate_log:
+        added_label_html: Added label %{label}
+        all_approved: All approved
+        assigned_codeowner_html: Assigned %{user_link} for review
+        assigned_reviewer_html: Assigned %{user_link} to participate in review
+        assigned_reviewer_role_html: Assigned %{role}%{user_link} to participate in
+          review
+        block_added: Dependency PR %{pr_ref} has been added
+        block_removed: Dependency PR %{pr_ref} has been removed
+        cancel_draft: Cancel draft setting
+        cancel_review: Cancel Review
+        changed_target_branch: Changed target branch%{suffix}
+        closed: Closed Pull Request
+        codeowner: CODEOWNER
+        deleted_ticket: Ticket %{ident} (Deleted)
+        deleted_user: "%{name} (deleted)"
+        dismissed_review: Dismissed %{name}'s review
+        force_pushed: Force pushed code%{suffix}
+        general_reviewer: General reviewer
+        linked_ticket_html: Linked %{ticket}
+        merge_method:
+          auto_merge: Auto Merge
+          merge: Merge
+          rebase: Rebase
+          squash: Squash
+        merged: Merged Pull Request
+        merged_with_method: Merged Pull Request (%{method})
+        primary_reviewer: Primary Reviewer
+        pushed: Pushed code%{suffix}
+        removed_label_html: Removed label %{label}
+        reopened: Reopened Pull Request%{suffix}
+        reset_reviewer_html: Reset %{user_link} to Not reviewed.
+        reset_state:
+          closed: Closed
+          merged: Merged
+          reopened: Reopened
+          unapireview: API not yet approved
+          uncheck: Not reviewed
+          untest: Not tested
+        reset_suffix: ", and reset to %{states}"
+        review_completed: Review completed
+        review_completed_scored_html: "%{role} review completed, Pull Request score:
+          %{operator}%{score}"
+        review_passed_scored_html: "%{role} review passed, Pull Request score: %{operator}%{score}"
+        set_as_draft: Set as draft
+        set_codeowner_html: "%{user_link} was set as %{codeowner}"
+        unassigned_reviewer_html: Unassigned %{user_link} from review
+        unassigned_reviewer_role_html: Unassigned %{role}%{user_link} from review
+        unlinked_ticket_html: Unlinked %{ticket}
+        unset_codeowner_html: "%{user_link} was unset as %{codeowner}"
+        updated_description: Updated description
+        updated_title: Updated title
       review:
         accept_failed: "%{action} failed: %{detail}"
         accepted: "%{action} approved."

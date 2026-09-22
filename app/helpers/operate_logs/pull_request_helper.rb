@@ -1,224 +1,223 @@
 module OperateLogs::PullRequestHelper
-  def pr_operate_log_icon_helper(log, is_ent_call = false)
-    case log.state_type
-    when OperateLog::SET_REVIEWER, OperateLog::SET_CODEOWNER, OperateLog::SET_CODEOWNER_WITH_ASSIGN
-        'add user icon'
-    when OperateLog::UNSET_REVIEWER, OperateLog::UNSET_CODEOWNER
-        'remove user icon'
-    when OperateLog::MERGED_PR, OperateLog::REOPENED_PR
-        'fa-code-fork icon'
-    when OperateLog::ADD_BLOCK_PR, OperateLog::REMOVE_BLOCK_PR
-        'fa-code-fork icon'
-    when OperateLog::CLOSED_PR
-        'remove icon'
-    when OperateLog::CHECK_PASS, OperateLog::FORCE_CHECK_PASS, OperateLog::CHECK_OVER
-        'fa-calendar-check-o icon'
-    when OperateLog::PUSH_CODE, OperateLog::FORCE_PUSH_CODE
-        'arrow circle up icon'
-    when OperateLog::ADD_LABEL, OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:add_label], TicketOperateLog::STATE_TYPE[:remove_label]
-        'tag icon'
-    when OperateLog::CHANGE_DRAFT, OperateLog::CANCEL_DRAFT
-        is_ent_call ? 'gitskiff-icon ic_draft' : 'icon iconfont icon-ic_draft'
-    when OperateLog::LINK_TICKET
-        'linkify icon'
-    when OperateLog::UNLINK_TICKET
-        'unlinkify icon'
-    else
-        'write icon'
-    end
+  AC = OperateLogs::ActionCode
+
+  # Built from AC directly rather than the OperateLog:: aliases — several of
+  # those aliases (ADD_LABEL, REMOVE_LABEL, UPDATE_TITLE) actually point at
+  # the Ticket action codes of the same name, not the PR ones, since OperateLog
+  # only defines one alias per name and the ticket helper claimed it first.
+  ICON_MAP = {
+    AC::PR_SET_REVIEWER             => :user_add,
+    AC::PR_SET_CODEOWNER            => :user_add,
+    AC::PR_SET_CODEOWNER_WITH_ASSIGN => :user_add,
+    AC::PR_UNSET_REVIEWER           => :user_remove,
+    AC::PR_UNSET_CODEOWNER          => :user_remove,
+    AC::PR_MERGE                    => :merge,
+    AC::PR_REOPEN                   => :repeat,
+    AC::PR_ADD_BLOCK_PR             => :branch,
+    AC::PR_REMOVE_BLOCK_PR          => :branch,
+    AC::PR_CLOSE                    => :close,
+    AC::PR_CHECK_PASS               => :check_circle,
+    AC::PR_FORCE_CHECK_PASS         => :check_circle,
+    AC::PR_CHECK_OVER               => :check_circle,
+    AC::PR_PUSH_CODE                => :push_code,
+    AC::PR_FORCE_PUSH_CODE          => :push_code,
+    AC::PR_ADD_LABEL                => :tag,
+    AC::PR_REMOVE_LABEL             => :tag,
+    AC::PR_CHANGE_DRAFT             => :kb_draft,
+    AC::PR_CANCEL_DRAFT             => :kb_draft,
+    AC::PR_LINK_TICKET              => :link,
+    AC::PR_UNLINK_TICKET            => :link,
+    AC::PR_RESET_REVIEWER_RESULT    => :repeat,
+    AC::PR_DISMISS_REVIEW           => :user_remove,
+    AC::PR_CHANGE_TITLE             => :edit,
+    AC::PR_CHANGE_BODY              => :edit,
+    AC::PR_CHANGE_TARGET_BRANCH     => :branch
+  }.freeze
+
+  def pr_operate_log_icon_helper(log)
+    ICON_MAP.fetch(log.state_type, :edit)
   end
 
-  def pr_operate_log_helper(log, team: nil, user: nil, from_team: nil)
-    c_user = user || current_user
-    if log.operated_by.is_a?(User)
-      user = log.operated_by
-      name = user&.nickname(c_user, team).presence || log.metadata&.dig('reviewer_name')
-    end
+  # log.user is the actor recorded by OperateLogs::Writers (base_attrs sets
+  # user_id, never operated_by_id — this helper must not read operated_by).
+  def pr_operate_log_helper(log, team: nil, viewer: nil, from_team: nil)
+    actor  = log.user
+    viewer ||= current_user
 
     build_user_link = -> do
       fallback_name = log.metadata&.dig('reviewer_name') || ''
-      user.present? ? link_to_url(name, ::Gitskiff::Routes.url_helpers.user_profile_path(user), target: '_blank') : "#{fallback_name} (deleted)"
+      if actor.present?
+        # User#nickname/#display_name are not usable here (display_name is
+        # undefined on User); use the same name-fallback UserSerializer relies on.
+        link_to_url(actor.name.presence || actor.username, user_profile_path(actor), target: '_blank')
+      else
+        t('repos.pull_requests.operate_log.deleted_user', name: fallback_name)
+      end
     end
 
     case log.state_type
-    when OperateLog::SET_REVIEWER
+    when AC::PR_SET_REVIEWER
       score = log.after_change_value
       if score.to_i.zero?
-        user_link = build_user_link.call
-        ('Assigned %{user_link} to participate in review' % { user_link: })
+        t('repos.pull_requests.operate_log.assigned_reviewer_html', user_link: build_user_link.call)
       else
-        role, _ = get_role_msg(score)
-        ('Assigned %{role}%{user_link} to participate in review' % { role:, user_link: })
+        role, = get_role_msg(score)
+        t('repos.pull_requests.operate_log.assigned_reviewer_role_html', role:, user_link: build_user_link.call)
       end
-    when OperateLog::UNSET_REVIEWER
+    when AC::PR_UNSET_REVIEWER
       score = log.after_change_value
-      user_link = build_user_link.call
       if score.to_i.zero?
-        ('Unassigned %{user_link} from review' % { user_link: })
+        t('repos.pull_requests.operate_log.unassigned_reviewer_html', user_link: build_user_link.call)
       else
-        role, _ = get_role_msg(score)
-        ('Unassigned %{role}%{user_link} from review' % { role:, user_link: })
+        role, = get_role_msg(score)
+        t('repos.pull_requests.operate_log.unassigned_reviewer_role_html', role:, user_link: build_user_link.call)
       end
-    when OperateLog::SET_CODEOWNER_WITH_ASSIGN
-      user_link = build_user_link.call
-      ('Assigned %{user_link} for review' % { user_link: })
-    when OperateLog::SET_CODEOWNER
-      user_link = build_user_link.call
-      ('%{user_link} was set as %{codeowner}' % { user_link:, codeowner: log_codeowner })
-    when OperateLog::UNSET_CODEOWNER
-      user_link = build_user_link.call
-      ('%{user_link} was unset as %{codeowner}' % { user_link:, codeowner: log_codeowner })
-    when OperateLog::MERGED_PR
-      'Merged Pull Request' + merge_method_suffix(log.metadata&.dig('merge_method'))
-    when OperateLog::CLOSED_PR
-      'Closed Pull Request'
-    when OperateLog::REOPENED_PR
-      'Reopened Pull Request' + operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))
-    when OperateLog::CHECK_PASS
+    when AC::PR_SET_CODEOWNER_WITH_ASSIGN
+      t('repos.pull_requests.operate_log.assigned_codeowner_html', user_link: build_user_link.call)
+    when AC::PR_SET_CODEOWNER
+      t('repos.pull_requests.operate_log.set_codeowner_html', user_link: build_user_link.call, codeowner: log_codeowner)
+    when AC::PR_UNSET_CODEOWNER
+      t('repos.pull_requests.operate_log.unset_codeowner_html', user_link: build_user_link.call, codeowner: log_codeowner)
+    when AC::PR_MERGE
+      merge_method = log.metadata&.dig('merge_method')
+      if merge_method.present?
+        t('repos.pull_requests.operate_log.merged_with_method', method: merge_method_label(merge_method))
+      else
+        t('repos.pull_requests.operate_log.merged')
+      end
+    when AC::PR_CLOSE
+      t('repos.pull_requests.operate_log.closed')
+    when AC::PR_REOPEN
+      t('repos.pull_requests.operate_log.reopened', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+    when AC::PR_CHECK_PASS
       score = log.after_change_value
       if score.to_i.zero?
-        pass_content('Complete Review')
+        pass_content(t('repos.pull_requests.operate_log.review_completed'))
       else
         role, operator = get_role_msg(score)
-        score = score.to_i.abs
-        ('%{role} review passed, Pull Request score: %{operator}%{score}' % { role:, operator:, score: })
+        t('repos.pull_requests.operate_log.review_passed_scored_html', role:, operator:, score: score.to_i.abs)
       end
-    when OperateLog::FORCE_CHECK_PASS
-      pass_content('All approved')
-    when OperateLog::CHECK_OVER
+    when AC::PR_FORCE_CHECK_PASS
+      pass_content(t('repos.pull_requests.operate_log.all_approved'))
+    when AC::PR_CHECK_OVER
       score = log.after_change_value
       if score.nil?
-        pass_content('Review completed')
+        pass_content(t('repos.pull_requests.operate_log.review_completed'))
       else
-        role, operator = get_role_msg(score, OperateLog::CHECK_OVER)
-        score = score.to_i.abs
-        ('%{role} review completed, Pull Request score: %{operator}%{score}' % { role:, operator:, score: })
+        role, operator = get_role_msg(score, AC::PR_CHECK_OVER)
+        t('repos.pull_requests.operate_log.review_completed_scored_html', role:, operator:, score: score.to_i.abs)
       end
-    when OperateLog::CHANGE_DRAFT
-      pass_content('Set as draft')
-    when OperateLog::CANCEL_DRAFT
-      pass_content('Cancel draft setting')
-    when OperateLog::ADD_BLOCK_PR
-      ('Dependency PR %{log_display_after_change_value} has been added' % { log_display_after_change_value: log.display_after_change_value })
-    when OperateLog::REMOVE_BLOCK_PR
-      ('Dependency PR %{log_display_after_change_value} has been removed' % { log_display_after_change_value: log.display_after_change_value })
-    when OperateLog::UPDATE
-      'Updated Pull Request'
-    when OperateLog::UPDATE_TITLE
-      'Updated title'
-    when OperateLog::UPDATE_BODY
-      'Updated description'
-    when OperateLog::CHANGE_TARGET_BRANCH
-      "Changed target branch #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
-    when OperateLog::PUSH_CODE
-      "<b class= 'push_log'>Pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
-    when OperateLog::FORCE_PUSH_CODE
-      "Force pushed code #{operate_log_push_code_help(log.metadata&.dig('reset_states')&.join('_'))}"
-    when OperateLog::RESET_REVIEWER_RESULT
-      user_link = build_user_link.call
-      reset_content('check', log, user, user_link)
-    when OperateLog::DISMISS_REVIEW
-      "Dismissed #{log.metadata&.dig('reviewer_name')}'s review"
-    when OperateLog::ADD_LABEL, TicketOperateLog::STATE_TYPE[:add_label]
-      "#{new_operate_log_t(:add_label, change_text: labels_html(log.after_change))}"
-    when OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:remove_label]
-      "#{new_operate_log_t(:remove_label, change_text: labels_html(log.after_change))}"
-    when TicketOperateLog::STATE_TYPE[:setting_priority]
-      options = {
-        attr: 'Priority',
-        change: from_team&.priority_label(log.after_change_value.to_i) || log.after_change_value,
-        through: ''
-      }
-      ('%{through} sets %{attr} to %{change}' % options)
-    when TicketOperateLog::STATE_TYPE[:change_priority]
-      options = {
-        attr: 'Priority',
-        before_change: from_team&.priority_label(log.before_change_value.to_i) || log.before_change_value,
-        after_change: from_team&.priority_label(log.after_change_value.to_i) || log.after_change_value,
-        through: ''
-      }
-      ('%{through} change <b>%{attr}</b> from <b>%{before_change}</b> to <b>%{after_change}</b>' % options)
-    when OperateLog::LINK_TICKET
-      "#{operate_log_t(:related)} #{ticket_content(log)}"
-    when OperateLog::UNLINK_TICKET
-      "#{operate_log_t(:unrelated)} #{ticket_content(log)}"
+    when AC::PR_CHANGE_DRAFT
+      pass_content(t('repos.pull_requests.operate_log.set_as_draft'))
+    when AC::PR_CANCEL_DRAFT
+      pass_content(t('repos.pull_requests.operate_log.cancel_draft'))
+    when AC::PR_ADD_BLOCK_PR
+      t('repos.pull_requests.operate_log.block_added', pr_ref: block_pr_ref(log))
+    when AC::PR_REMOVE_BLOCK_PR
+      t('repos.pull_requests.operate_log.block_removed', pr_ref: block_pr_ref(log))
+    when AC::PR_CHANGE_TITLE
+      t('repos.pull_requests.operate_log.updated_title')
+    when AC::PR_CHANGE_BODY
+      t('repos.pull_requests.operate_log.updated_description')
+    when AC::PR_CHANGE_TARGET_BRANCH
+      t('repos.pull_requests.operate_log.changed_target_branch', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+    when AC::PR_PUSH_CODE
+      t('repos.pull_requests.operate_log.pushed', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+    when AC::PR_FORCE_PUSH_CODE
+      t('repos.pull_requests.operate_log.force_pushed', suffix: operate_log_push_code_help(log.metadata&.dig('reset_states')))
+    when AC::PR_RESET_REVIEWER_RESULT
+      reset_content(log, viewer, build_user_link.call)
+    when AC::PR_DISMISS_REVIEW
+      t('repos.pull_requests.operate_log.dismissed_review', name: log.metadata&.dig('reviewer_name'))
+    when AC::PR_ADD_LABEL
+      t('repos.pull_requests.operate_log.added_label_html', label: label_ref(log))
+    when AC::PR_REMOVE_LABEL
+      t('repos.pull_requests.operate_log.removed_label_html', label: label_ref(log))
+    when AC::PR_LINK_TICKET
+      t('repos.pull_requests.operate_log.linked_ticket_html', ticket: ticket_content(log))
+    when AC::PR_UNLINK_TICKET
+      t('repos.pull_requests.operate_log.unlinked_ticket_html', ticket: ticket_content(log))
     else
       ''
     end
   end
 
+  # PR_LINK_TICKET/PR_UNLINK_TICKET logs never set change_type (see
+  # TicketLink#two_way_link_to_ticket), so the polymorphic after_change
+  # association can't resolve — look the ticket up by after_change_id
+  # directly instead. Tickets are team-scoped (team_ticket_show), not
+  # repo-scoped — TicketsHelper#ticket_path's non-team_scoped branch calls a
+  # repo_ticket_path route that doesn't exist.
   def ticket_content(log)
-    if log.after_change.present?
-      ticket = log.after_change
-      link_to_url "#{ticket.repo&.path_with_namespace} Ticket #{ticket.ident}", ticket_path(ticket)
+    ticket = Ticket.find_by(id: log.after_change_id)
+    if ticket.present? && ticket.team.present?
+      link_to_url "#{ticket.team.name} Ticket #{ticket.ident}", team_ticket_show_path(ticket.team.path, ticket.id)
     else
-      "Ticket #{log.display_after_change_value} (Deleted)"
+      t('repos.pull_requests.operate_log.deleted_ticket', ident: log.after_change_value)
     end
+  end
+
+  # PR_ADD_BLOCK_PR/PR_REMOVE_BLOCK_PR logs store the referenced PR's iid and
+  # title in metadata (see PrBlock#add_block_pr_log) — there's no display_*
+  # accessor on OperateLog to fall back on.
+  def block_pr_ref(log)
+    "!#{log.metadata&.dig('ref_pr_iid')} #{log.metadata&.dig('ref_pr_title')}"
+  end
+
+  # PR_ADD_LABEL/PR_REMOVE_LABEL logs never set change_type (see
+  # LabelPullRequestRef#create_operate_log), so log.after_change can't
+  # resolve through the polymorphic association — look the label up directly.
+  def label_ref(log)
+    label = Label.find_by(id: log.after_change_id)
+    tag.span(label&.name || log.after_change_value, class: 'ui label',
+             style: "background-color: transparent; color: ##{label&.color}")
   end
 
   def pass_content(content)
-    "<b class='check_test_pass'>#{content}</b>"
+    tag.b(content, class: 'check_test_pass')
   end
 
-  PR_OPERATE_RESET_NAMES = {
-    'check'     => 'Cancel Review',
-    'apireview' => 'Cancel API review'
-  }.freeze
-
-  PR_OPERATE_UN_NAMES = {
-    'check'     => 'Not reviewed',
-    'apireview' => 'API not yet approved'
-  }.freeze
-
-  def reset_content(type, log, user, user_link)
-    if log.user_id == user&.id
-      "<b class='reset_test_pass'>#{PR_OPERATE_RESET_NAMES[type] || "Cancel #{type}"}</b>"
+  # "Cancel Review" (first person) when the current viewer is the one who
+  # reset their own result; "Reset X to Not reviewed" (third person) otherwise.
+  def reset_content(log, viewer, user_link)
+    if log.user_id == viewer&.id
+      tag.b(t('repos.pull_requests.operate_log.cancel_review'), class: 'reset_test_pass')
     else
-      "Reset #{user_link} to #{PR_OPERATE_UN_NAMES[type] || type}."
+      t('repos.pull_requests.operate_log.reset_reviewer_html', user_link:)
     end
   end
 
-  def log_maintainer(content)
-    "<span class='log-reviewer'>#{content}</span>"
+  def log_codeowner
+    tag.span(t('repos.pull_requests.operate_log.codeowner'), class: 'log-codeowner')
   end
 
-  def log_reviewer(content)
-    "<span class='log-reviewer'>#{content}</span>"
+  def operate_log_push_code_help(reset_states)
+    return '' if reset_states.blank?
+
+    names = Array(reset_states).map { |state| t("repos.pull_requests.operate_log.reset_state.#{state}", default: state) }
+    t('repos.pull_requests.operate_log.reset_suffix', states: names.join(', '))
   end
 
-  def log_codeowner(content = 'CODEOWNER')
-    "<span class='log-codeowner'>#{content}</span>"
-  end
-
-  def operate_log_push_code_help(type)
-    return '' unless type.present?
-    state_changes = type.split('_')
-    return '' if state_changes.empty?
-    pr_state_names = { 'uncheck' => 'Not reviewed', 'untest' => 'Not tested', 'unapireview' => 'API not yet approved', 'merged' => 'Merged', 'closed' => 'Closed', 'reopened' => 'Reopened' }
-    changes_str = state_changes.map { |change_type| pr_state_names[change_type] || change_type }
-    ", and reset to#{changes_str.join(',')}"
-  end
-
-  MERGE_METHOD_NAMES = {
-    'merge'                 => 'Merge',
-    'squash'                => 'Squash',
-    'rebase'                => 'Rebase',
-    PullRequest::AUTO_MERGE => 'Auto Merge'
+  MERGE_METHOD_KEYS = {
+    'merge'                 => :merge,
+    'squash'                => :squash,
+    'rebase'                => :rebase,
+    PullRequest::AUTO_MERGE => :auto_merge
   }.freeze
 
-  def merge_method_suffix(merge_method)
-    name = MERGE_METHOD_NAMES[merge_method]
-    name ? "(#{name})" : ''
+  def merge_method_label(merge_method)
+    key = MERGE_METHOD_KEYS[merge_method]
+    key ? t("repos.pull_requests.operate_log.merge_method.#{key}") : merge_method
   end
 
   def get_role_msg(score, state_type = nil)
     role = case score.to_i.abs
            when 3
-             log_codeowner('CODEOWNER')
+             log_codeowner
            when 2
-             log_maintainer('Primary Reviewer')
+             tag.span(t('repos.pull_requests.operate_log.primary_reviewer'), class: 'log-reviewer')
            else
-             log_reviewer('General reviewer')
+             tag.span(t('repos.pull_requests.operate_log.general_reviewer'), class: 'log-reviewer')
            end
     operator = '+'
     operator = '-' if state_type == OperateLog::CHECK_OVER && !score.to_i.zero?

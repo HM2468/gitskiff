@@ -585,7 +585,8 @@ class PullRequest < ActiveRecord::Base
 
   def create_operation_log(type)
     reset_states = []
-    reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE
+    reset_states << 'uncheck' if PullRequest.check_states[check_state] == PASS_STATE ||
+                                  pr_reviewers.reviewers.where(result: 'approved').exists?
     ac = OperateLogs::ActionCode
 
     case type

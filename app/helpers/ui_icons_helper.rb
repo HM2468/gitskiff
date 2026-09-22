@@ -127,7 +127,13 @@ module UiIconsHelper
     kb_draft:         'ri-draft-line',
     time_line:        'ri-time-line',
     comment:          'ri-chat-3-line',
-    subtract_line:    'ri-subtract-line'
+    subtract_line:    'ri-subtract-line',
+    # PR operate-log timeline
+    merge:            'ri-git-merge-line',
+    repeat:           'ri-restart-line',
+    user_add:         'ri-user-add-line',
+    user_remove:      'ri-user-unfollow-line',
+    push_code:        'ri-upload-2-line'
   }.freeze
 
   SVG_ICONS = {
