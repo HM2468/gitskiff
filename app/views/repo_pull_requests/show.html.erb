@@ -149,7 +149,9 @@
         </div>
 
         <%# Timeline %>
-        <%= render 'repo_pull_requests/conversation', items: @conversation_items, pull_request: @pull_request %>
+        <%= render 'repo_pull_requests/conversation',
+              items: @conversation_items, older_count: @conversation_older_count,
+              before_id: @conversation_before_id, pull_request: @pull_request %>
 
         <%# Review actions (approve / request changes) — only shown to the
             current user's own reviewer slot. ml-9 = avatar (w-6) + gap-3 so

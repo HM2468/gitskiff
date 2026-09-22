@@ -1,0 +1,4 @@
+<%# locals: items (Array), pull_request %>
+<% items.each do |item| %>
+  <%= render 'repo_pull_requests/conversation_item', item:, pull_request: %>
+<% end %>

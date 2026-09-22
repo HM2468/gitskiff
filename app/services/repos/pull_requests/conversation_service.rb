@@ -2,18 +2,24 @@
 
 module Repos
   module PullRequests
-    # Builds the nested conversation timeline for a pull request view.
+    # Builds the conversation timeline for a pull request view.
     #
     # PrConversation is the single index of every timeline-worthy event on a
     # PR (comments, diff-position threads, and system operate logs); this
     # service reads that index, batch-loads the underlying resource for each
-    # entry, and formats them into the shapes the view/API already expect.
-    # Result is cached by content hashes so the view renders fast on repeat
-    # requests.
+    # entry, and formats them into the shapes the view/API expect.
+    #
+    # Diff-position threads are always returned in full — they're capped by
+    # how many lines a diff can have and the Files-changed tab needs the
+    # complete set to mount each thread under its code row. Plain notes and
+    # operate logs (which can grow unbounded on a long-lived PR) are paged:
+    # #list returns only the most recent `limit`, and #earlier walks further
+    # back via an id cursor.
     #
     # Usage:
-    #   svc  = Repos::PullRequests::ConversationService.new(pull_request, params, current_user, view_context)
-    #   list = svc.list
+    #   svc = Repos::PullRequests::ConversationService.new(pull_request, params, current_user, view_context)
+    #   items, older_count, before_id = svc.list
+    #   items, older_count, before_id = svc.earlier(before_id:, limit: 10) if before_id
     class ConversationService
       include Gitskiff::Routes.url_helpers
       include PunditCan
@@ -21,7 +27,7 @@ module Repos
       include ActionView::Helpers::TagHelper
       include DashboardCommentHelper, DiffJsonHelper, CommentsHelper, OperateLogs::PullRequestHelper
 
-      CACHE_VERSION = 3
+      DEFAULT_LIMIT = 10
 
       attr_reader :current_user, :params, :view_context
 
@@ -36,23 +42,73 @@ module Repos
         @draft_review_comment_ids = PrReview.draft_comment_ids(pull_request, current_user)
       end
 
-      def list
-        Rails.cache.fetch(cache_key) { build_list }
+      # Diff-position threads (always in full) + the most recent `limit`
+      # notes/operate logs. Returns [items, older_count, next_before_id] —
+      # older_count is how many earlier notes/operate logs exist beyond what's
+      # included, and next_before_id is the cursor #earlier needs to fetch the
+      # page before this one (nil once there's nothing earlier). Tracked
+      # separately from `items` because diff-position entries — interleaved
+      # into the sorted result — carry no conversation_id, so the earliest
+      # array entry isn't reliably a note/operate_log.
+      def list(limit: DEFAULT_LIMIT)
+        visible_scope = visible_conversations
+        total = visible_scope.count
+        recent = visible_scope.order(id: :desc).limit(limit).to_a.reverse
+
+        items = format_conversations(recent) + diff_position_items
+        [ items.sort_by { |i| i[:created_at] }, [ total - recent.size, 0 ].max, recent.first&.id ]
+      end
+
+      # The next page of earlier notes/operate logs, walking backwards from
+      # before_id (exclusive). Returns [items, older_count, next_before_id] like #list.
+      def earlier(before_id:, limit: DEFAULT_LIMIT)
+        visible_scope = visible_conversations.where('id < ?', before_id)
+        total = visible_scope.count
+        page = visible_scope.order(id: :desc).limit(limit).to_a.reverse
+
+        [ format_conversations(page).sort_by { |i| i[:created_at] }, [ total - page.size, 0 ].max, page.first&.id ]
       end
 
       private
 
-      def build_list
-        conversations = @pull_request.conversations.order(:id).to_a
-        grouped_ids   = conversations.map { |c| [ c.resource_object_id, c.resource_object_type ] }
-                                      .group_by { |_id, type| type }
-                                      .transform_values { |pairs| pairs.map(&:first) }
+      # 'PrReview' has no production write path (see
+      # PullRequests::ReviewsController#submit) — excluded rather than
+      # rendering a half-built GitHub-style pending-review entry.
+      def visible_conversations
+        @pull_request.conversations.where(resource_object_type: %w[Comment OperateLog])
+      end
 
-        comments_by_id       = preload_comments(grouped_ids['Comment'])
-        diff_positions_by_id = preload_diff_positions(grouped_ids['DiffPosition'])
-        operate_logs_by_id   = preload_operate_logs(grouped_ids['OperateLog'])
+      def diff_position_items
+        conversations = @pull_request.conversations.where(resource_object_type: 'DiffPosition').order(:id).to_a
+        diff_positions_by_id = preload_diff_positions(conversations.map(&:resource_object_id))
 
-        items = conversations.filter_map do |conversation|
+        conversations.filter_map do |conversation|
+          diff_position = diff_positions_by_id[conversation.resource_object_id]
+          next if diff_position.nil?
+
+          # Comments attached to a PrReview (pr_review_id present) belong to
+          # the 'PrReview' conversation entry, which is excluded above —
+          # exclude them here too so a shared diff_position thread doesn't
+          # leak review-only comments into the plain diff-position rendering.
+          visible_comments = diff_position.comments.reject { |c| c.for_pr_review? || @draft_review_comment_ids.include?(c.id) }
+          root_comments = pr_root_comments(visible_comments)
+          next if root_comments.empty?
+
+          as_to_solve_data(diff_position, root_comments)
+        end
+      end
+
+      def format_conversations(conversations)
+        return [] if conversations.blank?
+
+        grouped_ids = conversations.map { |c| [ c.resource_object_id, c.resource_object_type ] }
+                                    .group_by { |_id, type| type }
+                                    .transform_values { |pairs| pairs.map(&:first) }
+
+        comments_by_id     = preload_comments(grouped_ids['Comment'])
+        operate_logs_by_id = preload_operate_logs(grouped_ids['OperateLog'])
+
+        conversations.filter_map do |conversation|
           case conversation.resource_object_type
           when 'Comment'
             root, replies = comments_by_id[conversation.resource_object_id]
@@ -62,32 +118,13 @@ module Repos
             entry[:descendants] = replies.reject { |c| @draft_review_comment_ids.include?(c.id) }
                                           .map { |c| as_pr_conversion_comment(c) }
             entry
-          when 'DiffPosition'
-            diff_position = diff_positions_by_id[conversation.resource_object_id]
-            next if diff_position.nil?
-
-            # Comments attached to a PrReview (pr_review_id present) belong to
-            # the 'PrReview' conversation entry, which is skipped above —
-            # exclude them here so a shared diff_position thread doesn't leak
-            # review-only comments into the plain diff-position rendering.
-            visible_comments = diff_position.comments.reject { |c| c.for_pr_review? || @draft_review_comment_ids.include?(c.id) }
-            root_comments = pr_root_comments(visible_comments)
-            next if root_comments.empty?
-
-            as_to_solve_data(diff_position, root_comments)
           when 'OperateLog'
             log = operate_logs_by_id[conversation.resource_object_id]
             next if log.nil?
 
             as_operate_log_conversion(log)
-          else
-            # 'PrReview' has no production write path (see PullRequests::ReviewsController#submit) —
-            # skip rather than render a half-built GitHub-style pending-review entry.
-            next
           end
         end
-
-        items.sort_by { |i| i[:created_at] }
       end
 
       # PrConversation only indexes a top-level comment's root; replies never
@@ -140,20 +177,6 @@ module Repos
       # back to; go straight through view_context, same as basic_comment_template's markup_s calls.
       def link_to_url(*args, &block)
         view_context.link_to(*args, &block)
-      end
-
-      def cache_key
-        [
-          "pr-conversation-list-#{CACHE_VERSION}",
-          I18n.locale,
-          @current_user&.id,
-          @pull_request.id,
-          @pull_request.conversations.maximum(:updated_at).to_i,
-          @pull_request.diff_refs.base_sha,
-          @pull_request.diff_refs.head_sha,
-          @repo&.visibility,
-          @repo&.archived?
-        ].join('-')
       end
     end
   end

@@ -44,7 +44,7 @@ class RepoPullRequestsController < RepoResourceController
 
     @pull_request.check_mergeability if @pull_request.opened?
 
-    @conversation_items = Repos::PullRequests::ConversationService
+    @conversation_items, @conversation_older_count, @conversation_before_id = Repos::PullRequests::ConversationService
                             .new(@pull_request, params, current_user, view_context).list
 
     load_pr_commits

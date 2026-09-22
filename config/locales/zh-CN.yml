@@ -893,6 +893,7 @@ zh-CN:
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
         hidden_context_lines: 还有 %{count} 行
+        load_earlier: 加载更早的 %{count} 条记录
         mark_ready: 准备就绪
         merge:
           changes_requested_by: "%{names} 请求修改。需要该评审人重新通过，或由管理员撤销其评审后才能合并。"
