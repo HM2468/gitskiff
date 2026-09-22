@@ -892,8 +892,6 @@ en:
       review:
         accept_failed: "%{action} failed: %{detail}"
         accepted: "%{action} approved."
-        approve: Approve
-        awaiting_your_review: Your review is requested on this pull request.
         cannot_force_rejected: "%{action} failed — you have already rejected this
           PR."
         comment_required: Please leave a comment before submitting.
@@ -906,7 +904,6 @@ en:
         neutral_failed: "%{action} failed: %{detail}"
         no_permission: "%{action} failed — you do not have permission."
         reject_failed: "%{action} failed: %{detail}"
-        request_changes: Request changes
         reset_not_approved: "%{action} reset failed — the target is not in an approved
           state."
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
@@ -915,10 +912,6 @@ en:
         submit_not_reviewer: Only assigned reviewers can review this pull request,
           and you cannot review your own pull request.
         submitted: Review submitted.
-        undo: Undo
-        you_approved: You approved these changes.
-        you_left_neutral: You left a neutral review.
-        you_requested_changes: You requested changes.
       show:
         close: Close pull request
         close_success: Pull request closed.

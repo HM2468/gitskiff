@@ -861,8 +861,6 @@ zh-CN:
       review:
         accept_failed: "%{action} 失败：%{detail}"
         accepted: "%{action} 已通过。"
-        approve: 通过
-        awaiting_your_review: 该合并请求正等待你的审核。
         cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
         comment_required: 提交前请先填写评论内容。
         completed: "%{action} 已完成。"
@@ -874,16 +872,11 @@ zh-CN:
         neutral_failed: "%{action} 失败：%{detail}"
         no_permission: "%{action} 失败 — 您没有操作权限。"
         reject_failed: "%{action} 失败：%{detail}"
-        request_changes: 请求修改
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
         submit_not_reviewer: 只有该合并请求的评审人才能提交评审，且不能评审自己创建的合并请求。
         submitted: 评审已提交。
-        undo: 撤销
-        you_approved: 你已通过此次变更。
-        you_left_neutral: 你保留了中立意见。
-        you_requested_changes: 你已请求修改。
       show:
         close: 关闭合并请求
         close_success: 合并请求已关闭。

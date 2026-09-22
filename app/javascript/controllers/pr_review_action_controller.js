@@ -1,20 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFlash } from "flash"
 
-// Approve / request changes / reset buttons for the current user's own
-// reviewer slot on a pull request (see _review_bar.html.erb).
+// Admin-only "dismiss review" button in the reviewer sidebar list — clears
+// another reviewer's standing verdict. Approve/request-changes/undo now go
+// exclusively through the Submit review dialog (_review_submit_dialog.html.erb).
 export default class extends Controller {
   static values = {
-    acceptUrl: String,
-    rejectUrl: String,
-    resetUrl: String,
     dismissUrl: String,
     targetId: Number
   }
 
-  accept(event)  { this.#post(this.acceptUrlValue, event) }
-  reject(event)  { this.#post(this.rejectUrlValue, event) }
-  reset(event)   { this.#post(this.resetUrlValue, event, { target_id: this.targetIdValue }) }
   dismiss(event) { this.#post(this.dismissUrlValue, event, { target_id: this.targetIdValue }) }
 
   async #post(url, event, extra = {}) {
