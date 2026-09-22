@@ -846,17 +846,24 @@ en:
       review:
         accept_failed: "%{action} failed: %{detail}"
         accepted: "%{action} approved."
+        approve: Approve
+        awaiting_your_review: Your review is requested on this pull request.
         cannot_force_rejected: "%{action} failed — you have already rejected this
           PR."
         completed: "%{action} completed."
         neutral_failed: "%{action} failed: %{detail}"
         no_permission: "%{action} failed — you do not have permission."
         reject_failed: "%{action} failed: %{detail}"
+        request_changes: Request changes
         reset_not_approved: "%{action} reset failed — the target is not in an approved
           state."
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
           own result.
         reset_success: "%{action} cancelled successfully."
+        undo: Undo
+        you_approved: You approved these changes.
+        you_left_neutral: You left a neutral review.
+        you_requested_changes: You requested changes.
       show:
         close: Close pull request
         close_success: Pull request closed.
@@ -864,6 +871,9 @@ en:
         commented_at: commented %{time} ago
         confirm_close_html: Are you sure you want to close <em><strong>%{title}</strong></em>?
         convert_draft: Convert to draft
+        hidden_context_lines:
+          one: "+%{count} line"
+          other: "+%{count} lines"
         mark_ready: Ready for review
         merge:
           checking: Checking mergeability…
@@ -889,10 +899,15 @@ en:
         outdated: Outdated
         reopen: Reopen
         reopen_success: Pull request reopened.
+        resolve: Resolve conversation
         resolved: Resolved
+        resolved_by: Resolved by %{name}
         review:
           placeholder: Leave a comment on this line…
+          reply_placeholder: Reply…
+          reply_submit: Reply
           submit: Add comment
+        show_resolved: Show resolved
         sidebar:
           edit_labels: Set labels
           edit_reviewers: Set reviewers
@@ -909,6 +924,7 @@ en:
           commits: Commits
           conversation: Conversation
           files: Files changed
+        unresolve: Unresolve conversation
         update_success: Pull request updated.
     releases:
       create_success: Release '%{name}' created successfully.

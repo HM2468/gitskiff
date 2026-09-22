@@ -8,8 +8,35 @@ module PullRequests
     before_action :set_comment, only: %i[update destroy]
 
     def create
-      comment = Comments::CreateService.new(@repo, current_user, comment_params).call
-      render json: comment_create_response(comment)
+      permitted = comment_params
+      # CreateService deletes :reply_id off this same hash in place, so grab
+      # it before calling — otherwise it always reads back nil afterwards.
+      was_a_reply = permitted[:comment][:reply_id].present?
+      comment = Comments::CreateService.new(@repo, current_user, permitted).call
+      response = comment_create_response(comment)
+
+      if params[:render_html].present? && comment.persisted?
+        if response[:diff_position] && !was_a_reply
+          # A brand-new diff_position comment (no existing thread on this
+          # line yet) — the caller has nowhere to insert a lone note, so hand
+          # back the whole thread wrapper (header, code context, reply box,
+          # resolve button) ready to drop in next to the diff row.
+          @pull_request = comment.target
+          response[:thread_html] = render_to_string(
+            partial: 'repo_pull_requests/diff_thread',
+            formats: [:html],
+            locals: { item: response[:diff_position] }
+          )
+        else
+          response[:note_html] = render_to_string(
+            partial: 'repo_pull_requests/thread_note',
+            formats: [:html],
+            locals: { note: response }
+          )
+        end
+      end
+
+      render json: response
     end
 
     def update

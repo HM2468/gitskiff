@@ -818,14 +818,21 @@ zh-CN:
       review:
         accept_failed: "%{action} 失败：%{detail}"
         accepted: "%{action} 已通过。"
+        approve: 通过
+        awaiting_your_review: 该合并请求正等待你的审核。
         cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
         completed: "%{action} 已完成。"
         neutral_failed: "%{action} 失败：%{detail}"
         no_permission: "%{action} 失败 — 您没有操作权限。"
         reject_failed: "%{action} 失败：%{detail}"
+        request_changes: 请求修改
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
+        undo: 撤销
+        you_approved: 你已通过此次变更。
+        you_left_neutral: 你保留了中立意见。
+        you_requested_changes: 你已请求修改。
       show:
         close: 关闭合并请求
         close_success: 合并请求已关闭。
@@ -833,6 +840,7 @@ zh-CN:
         commented_at: 评论于 %{time}前
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
         convert_draft: 转为草稿
+        hidden_context_lines: 还有 %{count} 行
         mark_ready: 准备就绪
         merge:
           checking: 正在检查可合并性…
@@ -856,10 +864,15 @@ zh-CN:
         outdated: 已过期
         reopen: 重新打开
         reopen_success: 合并请求已重新打开。
+        resolve: 标记为已解决
         resolved: 已解决
+        resolved_by: 由 %{name} 标记为已解决
         review:
           placeholder: 对这一行发表评论…
+          reply_placeholder: 回复…
+          reply_submit: 回复
           submit: 添加评论
+        show_resolved: 展开已解决
         sidebar:
           edit_labels: 设置标签
           edit_reviewers: 设置评审人
@@ -876,6 +889,7 @@ zh-CN:
           commits: 提交
           conversation: 会话
           files: 文件变更
+        unresolve: 取消标记
         update_success: 合并请求已更新。
     releases:
       create_success: 发行版 '%{name}' 创建成功。

@@ -112,8 +112,16 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post   'pull/:iid/toggle_draft', to: 'repo_pull_requests#toggle_draft', as: :repo_toggle_draft_pull_request
     get    'pull/:iid/conversations', to: 'pull_requests/conversations#index', as: :repo_pull_request_conversations
 
+    post   'pull/:iid/review/accept',  to: 'pull_requests/reviews#accept',  as: :repo_pull_request_review_accept
+    post   'pull/:iid/review/reject',  to: 'pull_requests/reviews#reject',  as: :repo_pull_request_review_reject
+    post   'pull/:iid/review/neutral', to: 'pull_requests/reviews#neutral', as: :repo_pull_request_review_neutral
+    post   'pull/:iid/review/reset',   to: 'pull_requests/reviews#reset',   as: :repo_pull_request_review_reset
+
     post   'comments',      to: 'pull_requests/comments#create',  as: :repo_comments
     patch  'comments/:id',  to: 'pull_requests/comments#update',  as: :repo_comment,          constraints: { id: /\d+/ }
     delete 'comments/:id',  to: 'pull_requests/comments#destroy', constraints: { id: /\d+/ }
+
+    patch  'diff_positions/:id/resolve',   to: 'pull_requests/diff_positions#resolve',   as: :repo_resolve_diff_position,   constraints: { id: /\d+/ }
+    patch  'diff_positions/:id/unresolve', to: 'pull_requests/diff_positions#unresolve', as: :repo_unresolve_diff_position, constraints: { id: /\d+/ }
   end
 end

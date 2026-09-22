@@ -1,0 +1,24 @@
+<%# locals: reply_to_id (Integer — the thread's root comment id, becomes comment[reply_id]) %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5"
+     data-controller="pr-thread-reply"
+     data-pr-thread-reply-url-value="<%= repo_comments_path(ns, rp) %>"
+     data-pr-thread-reply-target-id-value="<%= @pull_request.id %>"
+     data-pr-thread-reply-reply-id-value="<%= reply_to_id %>">
+  <%= render 'shared/avatar', subject: current_user, size: :sm, link: false %>
+  <div class="flex-1 min-w-0">
+    <textarea rows="1"
+              class="form-input w-full !h-auto resize-none text-sm"
+              placeholder="<%= t('repos.pull_requests.show.review.reply_placeholder') %>"
+              data-pr-thread-reply-target="input"
+              data-action="input->pr-thread-reply#autoResize focus->pr-thread-reply#expand"></textarea>
+    <div class="flex justify-end gap-2 mt-2 hidden" data-pr-thread-reply-target="actions">
+      <button type="button" class="btn btn-sm btn-secondary" data-action="click->pr-thread-reply#cancel">
+        <%= t('common.cancel') %>
+      </button>
+      <button type="button" class="btn btn-sm btn-primary" data-action="click->pr-thread-reply#submit">
+        <%= t('repos.pull_requests.show.review.reply_submit') %>
+      </button>
+    </div>
+  </div>
+</div>

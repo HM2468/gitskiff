@@ -176,6 +176,7 @@ export default class extends Controller {
     data.append("comment[diff_position_attributes][base_sha]", this.baseShaValue)
     data.append("comment[diff_position_attributes][start_sha]", this.startShaValue)
     data.append("comment[diff_position_attributes][head_sha]", this.headShaValue)
+    data.append("render_html", "1")
 
     try {
       const resp = await fetch(this.urlValue, {
@@ -194,9 +195,30 @@ export default class extends Controller {
       }
 
       formRow.remove()
-      window.location.reload()
+      if (json.thread_html) this._insertThread(json.thread_html, row)
     } catch {
       showFlash("alert", "Failed to post comment.")
     }
+  }
+
+  // Drop a freshly-created thread (server-rendered .pr-review-thread markup)
+  // right under the diff row it was commented on — same wrapper shape
+  // _placeThreads uses for threads present at page load.
+  _insertThread(html, row) {
+    const wrapper = document.createElement("template")
+    wrapper.innerHTML = html.trim()
+    const thread = wrapper.content.firstElementChild
+    if (!thread) return
+
+    const colCount = row.children.length
+    const threadRow = document.createElement("tr")
+    threadRow.className = "pr-review-thread-row"
+    const cell = document.createElement("td")
+    cell.colSpan = colCount
+    cell.className = "p-2 bg-gray-50/60"
+    cell.appendChild(thread)
+    threadRow.appendChild(cell)
+    row.after(threadRow)
+    this._clampToViewport(thread, row)
   }
 }

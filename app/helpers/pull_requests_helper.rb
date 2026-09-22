@@ -2,9 +2,21 @@ module PullRequestsHelper
   include OperateLogs::PullRequestHelper
   include ApplicationHelper
 
+  DIFF_COMMENT_CONTEXT_LIMIT = 4
+
   def url_for_filters(base_path, filters, **overrides)
     merged = (filters || {}).stringify_keys.merge(overrides.stringify_keys.reject { |_, v| v.nil? })
     merged.blank? ? base_path : "#{base_path}?#{merged.to_query}"
+  end
+
+  # GitHub trims a multi-line comment's quoted code to its last 4 lines,
+  # with a "+N lines" placeholder standing in for the rest. Single-line
+  # comments (the common case) are unaffected.
+  def diff_comment_context_lines(context_lines)
+    lines = Array(context_lines)
+    return [ 0, lines ] if lines.size <= DIFF_COMMENT_CONTEXT_LIMIT
+
+    [ lines.size - DIFF_COMMENT_CONTEXT_LIMIT, lines.last(DIFF_COMMENT_CONTEXT_LIMIT) ]
   end
 
   def pull_request_base_data(pull_request)
