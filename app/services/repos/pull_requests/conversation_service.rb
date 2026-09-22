@@ -12,7 +12,7 @@ module Repos
     # requests.
     #
     # Usage:
-    #   svc  = Repos::PullRequests::ConversationService.new(pull_request, params, current_user, controller)
+    #   svc  = Repos::PullRequests::ConversationService.new(pull_request, params, current_user, view_context)
     #   list = svc.list
     class ConversationService
       include Gitskiff::Routes.url_helpers
@@ -25,13 +25,12 @@ module Repos
 
       attr_reader :current_user, :params, :view_context
 
-      def initialize(pull_request, params, current_user, controller)
+      def initialize(pull_request, params, current_user, view_context)
         @pull_request = pull_request
         @params       = params
         @current_user = current_user
         @repo         = pull_request.repo
-        @is_api_call  = controller.blank?
-        @view_context = controller&.view_context
+        @view_context = view_context
         @team         = @repo&.team
 
         @draft_review_comment_ids = PrReview.draft_comment_ids(pull_request, current_user)
@@ -153,8 +152,7 @@ module Repos
           @pull_request.diff_refs.base_sha,
           @pull_request.diff_refs.head_sha,
           @repo&.visibility,
-          @repo&.archived?,
-          @is_api_call
+          @repo&.archived?
         ].join('-')
       end
     end
