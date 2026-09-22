@@ -73,7 +73,6 @@ class PrReview < ActiveRecord::Base
   def add_pr_conversation
     PrConversation.create(
       pull_request_id:,
-      owner_id: author_id,
       resource_object_id: id,
       resource_object_type: 'PrReview',
       public_state: pr_conversation_state,

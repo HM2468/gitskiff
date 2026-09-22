@@ -7,7 +7,6 @@
 #  resource_object_type :string           not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
-#  owner_id             :integer
 #  pull_request_id      :integer          not null
 #  resource_object_id   :integer          not null
 #
@@ -21,11 +20,9 @@ class PrConversation < ActiveRecord::Base
   enum :public_state, { hidden: 0, visible: 1 }, prefix: :visibility
 
   validates_presence_of :public_state, :created_at, :updated_at, :resource_object_id, :pull_request_id
-  validates_presence_of :owner_id, if: Proc.new { |conversation| conversation.resource_object_type == 'PrReview' }
   validates_uniqueness_of :resource_object_id, scope: [ :resource_object_type ]
 
   belongs_to :pull_request
-  belongs_to :owner, foreign_key: :owner_id, class_name: 'User', required: false
   belongs_to :resource_object, polymorphic: true
 
   def reset_update_time
