@@ -117,6 +117,8 @@ module OperateLogs::PullRequestHelper
     when OperateLog::RESET_REVIEWER_RESULT
       user_link = build_user_link.call
       reset_content('check', log, user, user_link)
+    when OperateLog::DISMISS_REVIEW
+      "Dismissed #{log.metadata&.dig('reviewer_name')}'s review"
     when OperateLog::ADD_LABEL, TicketOperateLog::STATE_TYPE[:add_label]
       "#{new_operate_log_t(:add_label, change_text: labels_html(log.after_change))}"
     when OperateLog::REMOVE_LABEL, TicketOperateLog::STATE_TYPE[:remove_label]

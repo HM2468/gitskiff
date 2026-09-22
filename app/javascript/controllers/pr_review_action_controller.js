@@ -8,12 +8,14 @@ export default class extends Controller {
     acceptUrl: String,
     rejectUrl: String,
     resetUrl: String,
+    dismissUrl: String,
     targetId: Number
   }
 
   accept(event)  { this.#post(this.acceptUrlValue, event) }
   reject(event)  { this.#post(this.rejectUrlValue, event) }
   reset(event)   { this.#post(this.resetUrlValue, event, { target_id: this.targetIdValue }) }
+  dismiss(event) { this.#post(this.dismissUrlValue, event, { target_id: this.targetIdValue }) }
 
   async #post(url, event, extra = {}) {
     const button = event.currentTarget

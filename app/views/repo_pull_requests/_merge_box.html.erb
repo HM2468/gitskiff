@@ -41,6 +41,7 @@
     </div>
 
   <% else %>
+    <% blocking = pull_request.blocking_reviewers.includes(:user).to_a %>
     <% review_pending = !pull_request.already_check? %>
     <% mergeable  = pull_request.can_be_merged? && !review_pending %>
     <% conflicted = pull_request.cannot_be_merged? %>
@@ -51,6 +52,11 @@
       <% elsif conflicted %>
         <%= remix_icon(:error_warning, extra_class: 'text-orange-500 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.conflicts') %></p>
+      <% elsif blocking.any? %>
+        <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-xl flex-shrink-0') %>
+        <p class="text-sm font-medium text-gray-900 flex-1">
+          <%= t('repos.pull_requests.show.merge.changes_requested_by', names: blocking.map { |r| r.user&.name }.compact.join(', ')) %>
+        </p>
       <% elsif review_pending %>
         <%= remix_icon(:time_line, extra_class: 'text-yellow-500 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.review_required', count: pull_request.required_review_num) %></p>

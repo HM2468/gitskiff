@@ -99,6 +99,7 @@ module OperateLogs
     PR_UNLINK_TICKET               = 2022
     PR_ADD_BLOCK_PR                = 2023
     PR_REMOVE_BLOCK_PR             = 2024
+    PR_DISMISS_REVIEW              = 2025
 
     # Repo action codes (3000-3999)
 

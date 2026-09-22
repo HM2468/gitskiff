@@ -117,12 +117,22 @@ module PrReviewable
 
   def review_poll_passed?
     all_reviewers = pr_reviewers.reviewers.includes(:code_owner_duty).to_a
-    code_owners   = all_reviewers.select { |r| r.code_owner? }
+
+    # GitHub semantics: any standing "request changes" blocks the merge no
+    # matter how many approvals exist. Only the reviewer changing their vote
+    # or an admin dismissing the review lifts the block.
+    return false if all_reviewers.any?(&:rejected?)
+
+    code_owners = all_reviewers.select { |r| r.code_owner? }
 
     code_owner_passed = check_code_owner_poll?(code_owners)
     reviewers_passed  = all_reviewers.count(&:approved?) >= [ all_reviewers.count, required_review_num ].min
 
     code_owner_passed && reviewers_passed
+  end
+
+  def blocking_reviewers
+    pr_reviewers.reviewers.where(result: 'rejected')
   end
 
   def require_check?
@@ -141,6 +151,10 @@ module PrReviewable
   end
 
   def current_check_state
+    # A standing "request changes" always keeps the PR in the needs-review
+    # state, regardless of approval counts or code-owner status.
+    return PullRequest::NEED_STATE if blocking_reviewers.exists?
+
     review_pass    = review_poll_passed?
     code_owners    = self.code_owner_pr_reviewers.to_a
     has_code_owner = !code_owners.empty?

@@ -25,6 +25,10 @@ module PullRequests
       render_result review_service.reset_check(target_id: params[:target_id])
     end
 
+    def dismiss
+      render_result review_service.dismiss(target_id: params[:target_id])
+    end
+
     # GitHub-style "Finish your review": one call carrying an optional comment
     # body plus the review verdict (comment / approve / request_changes).
     def submit

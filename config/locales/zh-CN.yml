@@ -823,6 +823,11 @@ zh-CN:
         cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
         comment_required: 提交前请先填写评论内容。
         completed: "%{action} 已完成。"
+        dismiss: 撤销评审
+        dismiss_not_found: 该用户不是此合并请求的评审人。
+        dismiss_pending: 该评审人尚未提交评审结果。
+        dismiss_permission: 只有仓库管理员可以撤销评审。
+        dismissed: 已撤销 %{name} 的评审。
         neutral_failed: "%{action} 失败：%{detail}"
         no_permission: "%{action} 失败 — 您没有操作权限。"
         reject_failed: "%{action} 失败：%{detail}"
@@ -846,6 +851,7 @@ zh-CN:
         hidden_context_lines: 还有 %{count} 行
         mark_ready: 准备就绪
         merge:
+          changes_requested_by: "%{names} 请求修改。需要该评审人重新通过，或由管理员撤销其评审后才能合并。"
           checking: 正在检查可合并性…
           closed_title: 此合并请求已关闭。
           conflicts: 该分支存在冲突，必须先解决。

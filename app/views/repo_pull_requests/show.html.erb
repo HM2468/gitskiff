@@ -204,14 +204,32 @@
             <% end %>
           </div>
           <% if reviewers.any? %>
+            <% can_dismiss = logged_in? && can?(current_user, :setting, @repo) %>
             <ul class="space-y-1.5">
               <% reviewers.each do |reviewer| %>
-                <li class="flex items-center gap-2">
+                <li class="flex items-center gap-2 group"
+                    <% if can_dismiss && !reviewer.pending? %>
+                    data-controller="pr-review-action"
+                    data-pr-review-action-dismiss-url-value="<%= repo_pull_request_review_dismiss_path(ns, rp, iid: @pull_request.iid) %>"
+                    data-pr-review-action-target-id-value="<%= reviewer.user_id %>"
+                    <% end %>>
                   <%= render 'shared/avatar', subject: reviewer.user, size: :xs, link: false %>
                   <span class="text-gray-700 truncate"><%= reviewer.user&.name %></span>
-                  <% if reviewer.result == 'approved' %>
-                    <%= remix_icon(:check, extra_class: 'text-green-500 text-sm ml-auto') %>
-                  <% end %>
+                  <span class="ml-auto flex items-center gap-1">
+                    <% if can_dismiss && !reviewer.pending? %>
+                      <button type="button"
+                              class="btn-icon btn-icon-sm btn-icon-ghost opacity-0 group-hover:opacity-100 transition-opacity"
+                              title="<%= t('repos.pull_requests.review.dismiss') %>"
+                              data-action="click->pr-review-action#dismiss">
+                        <%= remix_icon(:close) %>
+                      </button>
+                    <% end %>
+                    <% if reviewer.result == 'approved' %>
+                      <%= remix_icon(:check, extra_class: 'text-green-500 text-sm') %>
+                    <% elsif reviewer.result == 'rejected' %>
+                      <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-sm') %>
+                    <% end %>
+                  </span>
                 </li>
               <% end %>
             </ul>

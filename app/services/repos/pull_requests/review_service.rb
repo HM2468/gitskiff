@@ -58,6 +58,28 @@ module Repos
         end
       end
 
+      # ---------- dismiss ----------
+
+      # Admin-only: clear another reviewer's standing verdict (typically a
+      # blocking "request changes") back to pending, GitHub-dismiss style.
+      def dismiss(target_id:)
+        return failure_response(I18n.t('repos.pull_requests.review.dismiss_permission')) unless can?(current_user, :setting, repo)
+
+        reviewer = @pull_request.pr_reviewers.reviewers.find_by(user_id: target_id)
+        return failure_response(I18n.t('repos.pull_requests.review.dismiss_not_found')) if reviewer.blank?
+        return failure_response(I18n.t('repos.pull_requests.review.dismiss_pending')) if reviewer.pending?
+
+        @pull_request.updated_by = current_user
+        reviewer.update!(result: 'pending')
+        @pull_request.refresh_check_state!
+        OperateLogs::Writers.record(
+          @pull_request, user: current_user,
+          action: OperateLogs::ActionCode::PR_DISMISS_REVIEW,
+          after_change_id: reviewer.user_id, reviewer_name: reviewer.user&.name
+        )
+        success_response(I18n.t('repos.pull_requests.review.dismissed', name: reviewer.user&.name))
+      end
+
       private
 
       def run_accept(action, force_accept: false)

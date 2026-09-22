@@ -93,9 +93,11 @@ module Repos
         @pull_request.create_operation_log(action)
       end
 
+      # New commits do NOT change mergeability: reviewer verdicts (approved /
+      # rejected) stand until the reviewer re-votes or an admin dismisses
+      # them, so the aggregated check_state is left untouched too.
       def trigger_review_actions
-        @pull_request.re_check
-        @pull_request.reset_reviewer_results
+        @pull_request.refresh_check_state!
       end
 
       def fire_webhook(branch_type)

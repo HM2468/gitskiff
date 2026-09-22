@@ -852,6 +852,11 @@ en:
           PR."
         comment_required: Please leave a comment before submitting.
         completed: "%{action} completed."
+        dismiss: Dismiss review
+        dismiss_not_found: This user is not a reviewer on this pull request.
+        dismiss_pending: This reviewer has not submitted a review yet.
+        dismiss_permission: Only repository admins can dismiss a review.
+        dismissed: "%{name}'s review has been dismissed."
         neutral_failed: "%{action} failed: %{detail}"
         no_permission: "%{action} failed — you do not have permission."
         reject_failed: "%{action} failed: %{detail}"
@@ -879,6 +884,8 @@ en:
           other: "+%{count} lines"
         mark_ready: Ready for review
         merge:
+          changes_requested_by: "%{names} requested changes. The reviewer must re-approve
+            or an admin must dismiss the review before merging."
           checking: Checking mergeability…
           closed_title: This pull request is closed.
           conflicts: This branch has conflicts that must be resolved.
