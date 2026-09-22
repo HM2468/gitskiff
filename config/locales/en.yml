@@ -846,10 +846,9 @@ en:
       operate_log:
         added_label_html: "%{user_link} added label %{label}"
         all_approved_html: "%{user_link} approved all reviews"
-        assigned_codeowner_html: Assigned %{user_link} for review
-        assigned_reviewer_html: Assigned %{user_link} to participate in review
-        assigned_reviewer_role_html: Assigned %{role}%{user_link} to participate in
-          review
+        assigned_codeowner_html: "%{user_link} assigned %{subject_link} for review"
+        assigned_reviewer_html: "%{user_link} assigned %{subject_link} to participate
+          in review"
         block_added_html: "%{user_link} added dependency PR %{pr_ref}"
         block_removed_html: "%{user_link} removed dependency PR %{pr_ref}"
         cancel_draft_html: "%{user_link} cancelled the draft setting"
@@ -859,7 +858,7 @@ en:
         codeowner: CODEOWNER
         deleted_ticket: Ticket %{ident} (Deleted)
         deleted_user: "%{name} (deleted)"
-        dismissed_review: Dismissed %{name}'s review
+        dismissed_review_html: "%{user_link} dismissed %{subject_link}'s review"
         force_pushed_html: "%{user_link} force pushed code%{suffix}"
         general_reviewer: General reviewer
         linked_ticket_html: "%{user_link} linked %{ticket}"
@@ -884,11 +883,10 @@ en:
         review_passed_scored_html: "%{user_link}, %{role} review passed, Pull Request
           score: %{operator}%{score}"
         set_as_draft_html: "%{user_link} set this as a draft"
-        set_codeowner_html: "%{user_link} was set as %{codeowner}"
-        unassigned_reviewer_html: Unassigned %{user_link} from review
-        unassigned_reviewer_role_html: Unassigned %{role}%{user_link} from review
+        set_codeowner_html: "%{user_link} set %{subject_link} as %{codeowner}"
+        unassigned_reviewer_html: "%{user_link} unassigned %{subject_link} from review"
         unlinked_ticket_html: "%{user_link} unlinked %{ticket}"
-        unset_codeowner_html: "%{user_link} was unset as %{codeowner}"
+        unset_codeowner_html: "%{user_link} unset %{subject_link} as %{codeowner}"
         updated_description_html: "%{user_link} updated the description"
         updated_title_html: "%{user_link} updated the title"
       review:

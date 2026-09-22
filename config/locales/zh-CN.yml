@@ -818,9 +818,8 @@ zh-CN:
       operate_log:
         added_label_html: "%{user_link} 添加了标签 %{label}"
         all_approved_html: "%{user_link} 通过了全部审核"
-        assigned_codeowner_html: 指派 %{user_link} 进行审核
-        assigned_reviewer_html: 指派 %{user_link} 参与审核
-        assigned_reviewer_role_html: 指派 %{role}%{user_link} 参与审核
+        assigned_codeowner_html: "%{user_link} 指派 %{subject_link} 进行审核"
+        assigned_reviewer_html: "%{user_link} 指派 %{subject_link} 参与审核"
         block_added_html: "%{user_link} 添加了依赖的 Pull Request %{pr_ref}"
         block_removed_html: "%{user_link} 移除了依赖的 Pull Request %{pr_ref}"
         cancel_draft_html: "%{user_link} 取消了草稿设置"
@@ -830,7 +829,7 @@ zh-CN:
         codeowner: CODEOWNER
         deleted_ticket: 工单 %{ident}（已删除）
         deleted_user: "%{name}（已删除）"
-        dismissed_review: 已撤销 %{name} 的审核
+        dismissed_review_html: "%{user_link} 撤销了 %{subject_link} 的审核"
         force_pushed_html: "%{user_link} 强制推送了代码%{suffix}"
         general_reviewer: 普通审核人
         linked_ticket_html: "%{user_link} 关联了 %{ticket}"
@@ -853,11 +852,10 @@ zh-CN:
         review_completed_scored_html: "%{user_link}，%{role}审核完成，Pull Request 得分：%{operator}%{score}"
         review_passed_scored_html: "%{user_link}，%{role}审核通过，Pull Request 得分：%{operator}%{score}"
         set_as_draft_html: "%{user_link} 将其设为草稿"
-        set_codeowner_html: "%{user_link} 被设为%{codeowner}"
-        unassigned_reviewer_html: 取消 %{user_link} 的审核任务
-        unassigned_reviewer_role_html: 取消 %{role}%{user_link} 的审核任务
+        set_codeowner_html: "%{user_link} 将 %{subject_link} 设为%{codeowner}"
+        unassigned_reviewer_html: "%{user_link} 取消了 %{subject_link} 的审核任务"
         unlinked_ticket_html: "%{user_link} 取消关联了 %{ticket}"
-        unset_codeowner_html: "%{user_link} 被取消%{codeowner}身份"
+        unset_codeowner_html: "%{user_link} 取消了 %{subject_link} 的%{codeowner}身份"
         updated_description_html: "%{user_link} 更新了描述"
         updated_title_html: "%{user_link} 更新了标题"
       review:

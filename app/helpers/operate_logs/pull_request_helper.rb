@@ -45,39 +45,30 @@ module OperateLogs::PullRequestHelper
     viewer ||= current_user
 
     build_user_link = -> do
-      fallback_name = log.metadata&.dig('reviewer_name') || ''
-      if actor.present?
-        # User#nickname/#display_name are not usable here (display_name is
-        # undefined on User); use the same name-fallback UserSerializer relies on.
-        link_to_url(actor.name.presence || actor.username, user_profile_path(actor), target: '_blank')
-      else
-        t('repos.pull_requests.operate_log.deleted_user', name: fallback_name)
-      end
+      user_link_for(actor, log.metadata&.dig('reviewer_name'), team)
+    end
+
+    # For reviewer/codeowner assignment logs, log.user is who performed the
+    # action; the assigned/removed reviewer is after_change_id/reviewer_name
+    # (see PrReviewable#add_reviewer, CodeOwnerDutyHolder#add_code_owner) —
+    # score/after_change_value is never actually set on these, so there's no
+    # real role distinction to render, just the two distinct people involved.
+    build_subject_link = -> do
+      subject = User.find_by(id: log.after_change_id)
+      user_link_for(subject, log.metadata&.dig('reviewer_name'), team)
     end
 
     case log.state_type
     when AC::PR_SET_REVIEWER
-      score = log.after_change_value
-      if score.to_i.zero?
-        t('repos.pull_requests.operate_log.assigned_reviewer_html', user_link: build_user_link.call)
-      else
-        role, = get_role_msg(score)
-        t('repos.pull_requests.operate_log.assigned_reviewer_role_html', role:, user_link: build_user_link.call)
-      end
+      t('repos.pull_requests.operate_log.assigned_reviewer_html', user_link: build_user_link.call, subject_link: build_subject_link.call)
     when AC::PR_UNSET_REVIEWER
-      score = log.after_change_value
-      if score.to_i.zero?
-        t('repos.pull_requests.operate_log.unassigned_reviewer_html', user_link: build_user_link.call)
-      else
-        role, = get_role_msg(score)
-        t('repos.pull_requests.operate_log.unassigned_reviewer_role_html', role:, user_link: build_user_link.call)
-      end
+      t('repos.pull_requests.operate_log.unassigned_reviewer_html', user_link: build_user_link.call, subject_link: build_subject_link.call)
     when AC::PR_SET_CODEOWNER_WITH_ASSIGN
-      t('repos.pull_requests.operate_log.assigned_codeowner_html', user_link: build_user_link.call)
+      t('repos.pull_requests.operate_log.assigned_codeowner_html', user_link: build_user_link.call, subject_link: build_subject_link.call)
     when AC::PR_SET_CODEOWNER
-      t('repos.pull_requests.operate_log.set_codeowner_html', user_link: build_user_link.call, codeowner: log_codeowner)
+      t('repos.pull_requests.operate_log.set_codeowner_html', user_link: build_user_link.call, subject_link: build_subject_link.call, codeowner: log_codeowner)
     when AC::PR_UNSET_CODEOWNER
-      t('repos.pull_requests.operate_log.unset_codeowner_html', user_link: build_user_link.call, codeowner: log_codeowner)
+      t('repos.pull_requests.operate_log.unset_codeowner_html', user_link: build_user_link.call, subject_link: build_subject_link.call, codeowner: log_codeowner)
     when AC::PR_MERGE
       merge_method = log.metadata&.dig('merge_method')
       if merge_method.present?
@@ -128,7 +119,7 @@ module OperateLogs::PullRequestHelper
     when AC::PR_RESET_REVIEWER_RESULT
       reset_content(log, viewer, build_user_link.call)
     when AC::PR_DISMISS_REVIEW
-      t('repos.pull_requests.operate_log.dismissed_review', name: log.metadata&.dig('reviewer_name'))
+      t('repos.pull_requests.operate_log.dismissed_review_html', user_link: build_user_link.call, subject_link: build_subject_link.call)
     when AC::PR_ADD_LABEL
       t('repos.pull_requests.operate_log.added_label_html', user_link: build_user_link.call, label: label_ref(log))
     when AC::PR_REMOVE_LABEL
@@ -185,6 +176,18 @@ module OperateLogs::PullRequestHelper
 
   def log_codeowner
     tag.span(t('repos.pull_requests.operate_log.codeowner'), class: 'log-codeowner')
+  end
+
+  # User#nickname/#display_name are not usable here (display_name is
+  # undefined on User); use the same name-fallback UserSerializer relies on.
+  # Styled like other in-line links in the PR views (_merge_box.html.erb).
+  def user_link_for(user, fallback_name, team)
+    if user.present?
+      link_to_url(user.name.presence || user.username, user_profile_path(user),
+                  target: '_blank', class: 'font-medium text-[#0969da] hover:underline')
+    else
+      t('repos.pull_requests.operate_log.deleted_user', name: fallback_name || '')
+    end
   end
 
   def operate_log_push_code_help(reset_states)
