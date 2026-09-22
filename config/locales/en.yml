@@ -876,12 +876,7 @@ en:
         reopened: Reopened Pull Request%{suffix}
         reset_reviewer_html: Reset %{user_link} to Not reviewed.
         reset_state:
-          closed: Closed
-          merged: Merged
-          reopened: Reopened
-          unapireview: API not yet approved
           uncheck: Not reviewed
-          untest: Not tested
         reset_suffix: ", and reset to %{states}"
         review_completed: Review completed
         review_completed_scored_html: "%{role} review completed, Pull Request score:

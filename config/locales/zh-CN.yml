@@ -847,12 +847,7 @@ zh-CN:
         reopened: 重新打开了 Pull Request%{suffix}
         reset_reviewer_html: 将 %{user_link} 重置为待审核。
         reset_state:
-          closed: 已关闭
-          merged: 已合并
-          reopened: 已重新打开
-          unapireview: API 未通过
           uncheck: 待审核
-          untest: 未测试
         reset_suffix: "，并重置为%{states}"
         review_completed: 审核完成
         review_completed_scored_html: "%{role}审核完成，Pull Request 得分：%{operator}%{score}"
