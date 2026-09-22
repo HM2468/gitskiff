@@ -110,13 +110,15 @@
         <% if @can_close %>
           <%= button_to t('repos.pull_requests.show.close'),
                 repo_close_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: 'btn btn-md btn-danger-outline ml-auto',
+                method: :post, class: 'btn btn-md btn-danger-outline',
+                form_class: 'button_to ml-auto',
                 form: { data: { turbo_confirm: t('repos.pull_requests.show.confirm_close_html', title: pull_request.title) } } %>
         <% end %>
         <% if @can_update %>
           <%= button_to t('repos.pull_requests.show.convert_draft'),
                 repo_toggle_draft_pull_request_path(ns, rp, iid: pull_request.iid),
-                method: :post, class: "btn btn-md btn-secondary #{'ml-auto' unless @can_close}" %>
+                method: :post, class: 'btn btn-md btn-secondary',
+                form_class: "button_to #{'ml-auto' unless @can_close}" %>
         <% end %>
       </div>
     <% end %>
