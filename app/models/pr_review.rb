@@ -46,7 +46,6 @@ class PrReview < ActiveRecord::Base
   scope :sort_by_self, ->(user) { order("case pr_reviews.author_id when #{user&.id || -1} then 1 else 2 end") }
 
   after_commit :add_pr_conversation, on: :create
-  after_commit :sync_pr_conversation, on: :update
   after_commit :destroy_pr_conversation, on: :destroy
   after_update :update_pr_comment_count, if: :state_changed?
 
@@ -64,10 +63,6 @@ class PrReview < ActiveRecord::Base
     DiffPosition.where(id: dp_ids)
   end
 
-  def pr_conversation_state
-    state_draft? ? 0 : 1
-  end
-
   private
 
   def add_pr_conversation
@@ -75,14 +70,9 @@ class PrReview < ActiveRecord::Base
       pull_request_id:,
       resource_object_id: id,
       resource_object_type: 'PrReview',
-      public_state: pr_conversation_state,
       created_at:,
       updated_at:
     )
-  end
-
-  def sync_pr_conversation
-    pr_conversation&.update(public_state: pr_conversation_state)
   end
 
   def destroy_pr_conversation

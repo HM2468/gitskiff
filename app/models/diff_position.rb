@@ -142,7 +142,6 @@ class DiffPosition < ActiveRecord::Base
       pull_request_id:,
       resource_object_id: id,
       resource_object_type: 'DiffPosition',
-      public_state: 1,
       created_at:,
       updated_at:
     )

@@ -195,7 +195,6 @@ class OperateLog < ActiveRecord::Base
       pull_request_id: target_id,
       resource_object_id: id,
       resource_object_type: 'OperateLog',
-      public_state: 1,
       created_at:,
       updated_at:
     )
