@@ -13,6 +13,7 @@
         <% notes = Array(item[:comment]) %>
         <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
         <div class="border border-gray-200 rounded-lg overflow-hidden"
+             data-pr-note-thread
              data-controller="pr-resolve-thread"
              data-pr-resolve-thread-resolved-value="<%= item[:resolved_state] ? 'true' : 'false' %>"
              data-pr-resolve-thread-resolve-url-value="<%= repo_resolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"

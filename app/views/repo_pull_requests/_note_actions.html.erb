@@ -1,0 +1,19 @@
+<%# locals: note — edit/delete icon buttons for the note author. %>
+<% can_modify = note.dig(:operating, :can_modify) && note[:update_path].present? %>
+<% can_delete = note.dig(:operating, :can_delete) && note[:update_path].present? %>
+<% if can_modify || can_delete %>
+  <span class="flex items-center">
+    <% if can_modify %>
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" title="<%= t('common.edit') %>"
+              data-action="click->pr-note#startEdit">
+        <%= remix_icon(:edit) %>
+      </button>
+    <% end %>
+    <% if can_delete %>
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-danger" title="<%= t('common.delete') %>"
+              data-action="click->pr-note#destroy">
+        <%= remix_icon(:delete) %>
+      </button>
+    <% end %>
+  </span>
+<% end %>

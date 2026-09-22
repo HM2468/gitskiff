@@ -6,6 +6,7 @@
 <% notes = Array(item[:comment]) %>
 <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
 <div class="pr-review-thread border border-gray-200 rounded-lg overflow-hidden my-2 bg-white"
+     data-pr-note-thread
      data-file-path="<%= item.dig(:position, :new_path) %>"
      data-old-path="<%= item.dig(:position, :old_path) %>"
      data-new-line="<%= item.dig(:position, :new_line) %>"

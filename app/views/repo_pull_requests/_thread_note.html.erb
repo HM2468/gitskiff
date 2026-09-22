@@ -6,7 +6,14 @@
 <% note_author = note[:author] || {} %>
 <% raw_created_at = note[:created_at] || note.dig(:data, :created_at) %>
 <% note_created_at = raw_created_at.respond_to?(:to_time) ? raw_created_at.to_time : Time.zone.at(raw_created_at.to_i) %>
-<div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5" id="note_<%= note[:id] %>">
+<% can_act = note[:update_path].present? && (note.dig(:operating, :can_modify) || note.dig(:operating, :can_delete)) %>
+<div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5 group" id="note_<%= note[:id] %>"
+     <% if can_act %>
+     data-controller="pr-note"
+     data-pr-note-url-value="<%= note[:update_path] %>"
+     data-pr-note-root-value="<%= note[:root_node] ? 'true' : 'false' %>"
+     data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
+     <% end %>>
   <%= render 'shared/avatar',
         subject: OpenStruct.new(name: note_author[:name].to_s, avatar_url: note_author[:avatar_url]),
         size: :sm, link: false %>
@@ -19,9 +26,15 @@
       <span class="text-gray-400">
         <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(note_created_at)) %>
       </span>
+      <% if can_act %>
+        <%= render 'repo_pull_requests/note_actions', note: %>
+      <% end %>
     </div>
-    <div class="prose prose-sm max-w-none text-sm">
+    <div class="prose prose-sm max-w-none text-sm" data-pr-note-target="body">
       <%= note.dig(:data, :note_html).to_s.html_safe %>
     </div>
+    <% if can_act %>
+      <%= render 'repo_pull_requests/note_edit_form', note: %>
+    <% end %>
   </div>
 </div>

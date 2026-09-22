@@ -1,0 +1,16 @@
+<%# locals: note, extra_class (optional) — hidden inline edit form toggled
+    by pr_note_controller in place of the rendered note body. %>
+<div class="hidden <%= local_assigns[:extra_class] %>" data-pr-note-target="form">
+  <textarea rows="3"
+            class="form-input w-full !h-auto resize-none text-sm"
+            data-pr-note-target="input"
+            data-action="input->pr-note#autoResize"><%= note.dig(:data, :note) %></textarea>
+  <div class="flex justify-end gap-2 mt-2">
+    <button type="button" class="btn btn-sm btn-secondary" data-action="click->pr-note#cancelEdit">
+      <%= t('common.cancel') %>
+    </button>
+    <button type="button" class="btn btn-sm btn-primary" data-action="click->pr-note#save">
+      <%= t('common.save') %>
+    </button>
+  </div>
+</div>

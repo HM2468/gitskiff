@@ -1,27 +1,50 @@
 <%# locals: note (Hash from ConversationService — item_kind 'note') %>
 <% author = note[:author] || {} %>
-<div class="flex items-start gap-3" id="note_<%= note[:id] %>">
+<% can_act = note[:update_path].present? && (note.dig(:operating, :can_modify) || note.dig(:operating, :can_delete)) %>
+<div class="flex items-start gap-3" id="note_<%= note[:id] %>" data-pr-note-thread>
   <%= render 'shared/avatar',
         subject: OpenStruct.new(name: author[:name].to_s, avatar_url: author[:avatar_url]),
         size: :sm, link: false %>
 
   <div class="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
-    <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
-      <span class="font-medium text-gray-900"><%= author[:name] %></span>
-      <% if note[:repo_role].present? %>
-        <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
+    <div class="group"
+         <% if can_act %>
+         data-controller="pr-note"
+         data-pr-note-url-value="<%= note[:update_path] %>"
+         data-pr-note-root-value="true"
+         data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
+         <% end %>>
+      <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
+        <span class="font-medium text-gray-900"><%= author[:name] %></span>
+        <% if note[:repo_role].present? %>
+          <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
+        <% end %>
+        <span class="text-gray-400">
+          <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(Time.zone.at(note[:created_at].to_i))) %>
+        </span>
+        <% if can_act %>
+          <%= render 'repo_pull_requests/note_actions', note: %>
+        <% end %>
+      </div>
+      <div class="px-4 py-3 prose prose-sm max-w-none text-sm" data-pr-note-target="body">
+        <%= note.dig(:data, :note_html).to_s.html_safe %>
+      </div>
+      <% if can_act %>
+        <%= render 'repo_pull_requests/note_edit_form', note:, extra_class: 'px-4 pb-3' %>
       <% end %>
-      <span class="text-gray-400">
-        <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(Time.zone.at(note[:created_at].to_i))) %>
-      </span>
-    </div>
-    <div class="px-4 py-3 prose prose-sm max-w-none text-sm">
-      <%= note.dig(:data, :note_html).to_s.html_safe %>
     </div>
 
     <% Array(note[:descendants]).each do |reply| %>
       <% reply_author = reply[:author] || {} %>
-      <div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5 bg-gray-50/50">
+      <% reply_can_act = reply[:update_path].present? && (reply.dig(:operating, :can_modify) || reply.dig(:operating, :can_delete)) %>
+      <div class="border-t border-gray-100 px-4 py-3 flex items-start gap-2.5 bg-gray-50/50 group"
+           id="note_<%= reply[:id] %>"
+           <% if reply_can_act %>
+           data-controller="pr-note"
+           data-pr-note-url-value="<%= reply[:update_path] %>"
+           data-pr-note-root-value="false"
+           data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
+           <% end %>>
         <%= render 'shared/avatar',
               subject: OpenStruct.new(name: reply_author[:name].to_s, avatar_url: reply_author[:avatar_url]),
               size: :xs, link: false %>
@@ -31,10 +54,16 @@
             <span class="text-gray-400">
               <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(Time.zone.at(reply[:created_at].to_i))) %>
             </span>
+            <% if reply_can_act %>
+              <%= render 'repo_pull_requests/note_actions', note: reply %>
+            <% end %>
           </div>
-          <div class="prose prose-sm max-w-none text-sm">
+          <div class="prose prose-sm max-w-none text-sm" data-pr-note-target="body">
             <%= reply.dig(:data, :note_html).to_s.html_safe %>
           </div>
+          <% if reply_can_act %>
+            <%= render 'repo_pull_requests/note_edit_form', note: reply %>
+          <% end %>
         </div>
       </div>
     <% end %>

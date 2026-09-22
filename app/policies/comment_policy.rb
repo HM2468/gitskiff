@@ -21,9 +21,11 @@ class CommentPolicy < ApplicationPolicy
   def destroy!
     return false if target.blank?
 
-    action = target.class.to_s == 'PullRequest' ? :update! : :destroy!
+    # PR comments: only the comment author may delete their own comment
+    # (maintainers/reviewers must not delete others' comments).
+    return comment_owner? if target.is_a?(PullRequest)
 
-    Pundit.policy(@user, target).send(action) do
+    Pundit.policy(@user, target).destroy! do
       comment_owner?
     end
   end

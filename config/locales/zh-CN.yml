@@ -839,6 +839,7 @@ zh-CN:
         comment_submit: 评论
         commented_at: 评论于 %{time}前
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
+        confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
         hidden_context_lines: 还有 %{count} 行
         mark_ready: 准备就绪

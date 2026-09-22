@@ -16,7 +16,7 @@ module Repos
       include PunditCan
       include DashboardCommentHelper, DiffJsonHelper, CommentsHelper
 
-      CACHE_VERSION = 1
+      CACHE_VERSION = 2
 
       attr_reader :current_user, :params, :view_context
 
