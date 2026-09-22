@@ -1,7 +1,11 @@
 <%# locals: items (Array), older_count (Integer), before_id (Integer, nil), pull_request %>
 <% ns, rp = params[:namespace], params[:repo_path] %>
 <% if items.blank? && older_count.zero? %>
-  <p class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
+  <%# Once the PR is merged/closed, the merge box below already states the
+      outcome — an empty-timeline hint here would be redundant noise. %>
+  <% if pull_request.opened? %>
+    <p class="text-sm text-gray-400 py-6 text-center"><%= t('repos.pull_requests.show.no_comments') %></p>
+  <% end %>
 <% else %>
   <div class="space-y-4"
        data-controller="pr-conversation-earlier"

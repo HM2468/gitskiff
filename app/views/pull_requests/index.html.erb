@@ -156,9 +156,6 @@
         <% @prs.each do |pr| %>
           <li class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50">
 
-            <%# Checkbox %>
-            <input type="checkbox" class="mt-1 flex-shrink-0 rounded border-gray-300 text-blue-500">
-
             <%# State icon %>
             <div class="mt-0.5 flex-shrink-0">
               <% if pr.merged? %>
