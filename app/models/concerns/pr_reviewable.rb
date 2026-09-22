@@ -135,6 +135,16 @@ module PrReviewable
     pr_reviewers.reviewers.where(result: 'rejected')
   end
 
+  # Single source of truth for who may submit a review (used by both the
+  # Submit review button render guard and reviews#submit): assigned reviewers
+  # only, never the PR author, and only while the PR is open.
+  def can_review?(user)
+    return false if user.blank? || !opened?
+    return false if author_id == user.id
+
+    pr_reviewers.reviewers.exists?(user_id: user.id)
+  end
+
   def require_check?
     required_review_num > 0 || code_owner_pr_reviewers.exists?
   end

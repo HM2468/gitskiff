@@ -835,6 +835,7 @@ zh-CN:
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
+        submit_not_reviewer: 只有该合并请求的评审人才能提交评审，且不能评审自己创建的合并请求。
         submitted: 评审已提交。
         undo: 撤销
         you_approved: 你已通过此次变更。

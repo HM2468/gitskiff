@@ -866,6 +866,8 @@ en:
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
           own result.
         reset_success: "%{action} cancelled successfully."
+        submit_not_reviewer: Only assigned reviewers can review this pull request,
+          and you cannot review your own pull request.
         submitted: Review submitted.
         undo: Undo
         you_approved: You approved these changes.

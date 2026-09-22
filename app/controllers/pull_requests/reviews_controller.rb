@@ -31,7 +31,12 @@ module PullRequests
 
     # GitHub-style "Finish your review": one call carrying an optional comment
     # body plus the review verdict (comment / approve / request_changes).
+    # can_review? is the shared guard with the Submit review render condition.
     def submit
+      unless @pull_request.can_review?(current_user)
+        return render_result({ status: false, message: I18n.t('repos.pull_requests.review.submit_not_reviewer') })
+      end
+
       body = params[:body].to_s.strip
 
       result =

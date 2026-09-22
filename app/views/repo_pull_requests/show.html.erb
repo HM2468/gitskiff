@@ -61,7 +61,7 @@
               style="background-color: #<%= label.color %>"><%= label.name %></span>
       <% end %>
 
-      <% if logged_in? && @pull_request.opened? %>
+      <% if @can_review %>
         <span class="ml-auto">
           <%= render 'repo_pull_requests/review_submit_dialog', pull_request: @pull_request %>
         </span>

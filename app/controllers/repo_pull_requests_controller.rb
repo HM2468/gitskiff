@@ -53,6 +53,7 @@ class RepoPullRequestsController < RepoResourceController
     @can_update = can?(current_user, :modify_pull_request, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
     @can_close  = can?(current_user, :close, @pull_request)
+    @can_review = @pull_request.can_review?(current_user)
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
 
     @can_edit_reviewers = @can_update && current_user.can_change_pr_reviewer?(@pull_request)
