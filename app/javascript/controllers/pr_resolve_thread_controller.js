@@ -20,7 +20,12 @@ export default class extends Controller {
     resolvedByTemplate: String
   }
 
+  // Re-synced on every connect (not just on first render) because Turbo
+  // Drive can restore a cached DOM snapshot from before the last
+  // resolve/unresolve — without this, the resolve button and the "Resolved"
+  // badge can both be visible at once until the user interacts again.
   connect() {
+    this.#syncVisibility(this.resolvedValue)
     if (this.resolvedValue) this.#setCollapsed(true)
   }
 
@@ -62,12 +67,16 @@ export default class extends Controller {
     this.resolvedValue = resolved
     this.#setCollapsed(resolved)
 
-    if (this.hasResolvedBadgeTarget) {
-      if (resolved && resolvedUser?.name && this.hasResolvedByTextTarget && this.resolvedByTemplateValue) {
-        this.resolvedByTextTarget.textContent = this.resolvedByTemplateValue.replace("%{name}", resolvedUser.name)
-      }
-      this.resolvedBadgeTarget.classList.toggle("hidden", !resolved)
+    if (resolved && resolvedUser?.name && this.hasResolvedByTextTarget && this.resolvedByTemplateValue) {
+      this.resolvedByTextTarget.textContent = this.resolvedByTemplateValue.replace("%{name}", resolvedUser.name)
     }
+    this.#syncVisibility(resolved)
+  }
+
+  // resolveBtn / unresolveBtn / resolvedBadge are mutually exclusive —
+  // exactly one of {resolveBtn} and {unresolveBtn + resolvedBadge} is visible.
+  #syncVisibility(resolved) {
+    if (this.hasResolvedBadgeTarget) this.resolvedBadgeTarget.classList.toggle("hidden", !resolved)
     if (this.hasResolveBtnTarget) {
       this.resolveBtnTarget.classList.toggle("hidden", resolved)
       this.resolveBtnTarget.disabled = false
