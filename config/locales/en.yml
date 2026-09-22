@@ -923,9 +923,7 @@ en:
         hidden_context_lines:
           one: "+%{count} line"
           other: "+%{count} lines"
-        load_earlier:
-          one: Load %{count} earlier item
-          other: Load %{count} earlier items
+        load_earlier: Load more
         mark_ready: Ready for review
         merge:
           changes_requested_by: "%{names} requested changes. The reviewer must re-approve

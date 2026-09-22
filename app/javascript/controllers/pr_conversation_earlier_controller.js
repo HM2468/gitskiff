@@ -12,6 +12,7 @@ export default class extends Controller {
     if (!beforeId) return
 
     this.buttonTarget.disabled = true
+    this.buttonTarget.classList.add("opacity-50", "pointer-events-none")
 
     fetch(`${this.urlValue}?before_id=${beforeId}`, {
       headers: { "Accept": "text/html", "X-Requested-With": "XMLHttpRequest" }
@@ -23,6 +24,7 @@ export default class extends Controller {
         if (olderCount > 0 && nextBeforeId) {
           this.buttonTarget.dataset.prConversationEarlierBeforeIdValue = nextBeforeId
           this.buttonTarget.disabled = false
+          this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")
         } else {
           this.buttonTarget.remove()
         }
@@ -32,6 +34,9 @@ export default class extends Controller {
       .then(html => {
         this.itemsTarget.insertAdjacentHTML("afterbegin", html)
       })
-      .catch(() => { this.buttonTarget.disabled = false })
+      .catch(() => {
+        this.buttonTarget.disabled = false
+        this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")
+      })
   }
 }

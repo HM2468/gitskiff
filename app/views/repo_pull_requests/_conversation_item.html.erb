@@ -4,7 +4,7 @@
 <% when 'note' %>
   <%= render 'repo_pull_requests/conversation_note', note: item %>
 <% when 'operate_log' %>
-  <div class="flex items-center gap-2 text-sm text-gray-500 py-1" id="operate_log_<%= item[:id] %>">
+  <div class="flex items-center gap-2 px-4 py-1 text-sm text-gray-500" id="operate_log_<%= item[:id] %>">
     <%= remix_icon(item[:icon], extra_class: 'text-base flex-shrink-0') %>
     <span><%= item[:html].html_safe %></span>
     <span class="text-gray-400">&middot; <%= time_ago_label(Time.zone.at(item[:created_at])) %></span>
