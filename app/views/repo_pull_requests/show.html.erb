@@ -152,13 +152,18 @@
         <%= render 'repo_pull_requests/conversation', items: @conversation_items, pull_request: @pull_request %>
 
         <%# Review actions (approve / request changes) — only shown to the
-            current user's own reviewer slot %>
+            current user's own reviewer slot. ml-9 = avatar (w-6) + gap-3 so
+            these boxes line up with the timeline cards / comment editor. %>
         <% if logged_in? %>
-          <%= render 'repo_pull_requests/review_bar', pull_request: @pull_request %>
+          <div class="ml-9">
+            <%= render 'repo_pull_requests/review_bar', pull_request: @pull_request %>
+          </div>
         <% end %>
 
         <%# Merge box %>
-        <%= render 'repo_pull_requests/merge_box', pull_request: @pull_request %>
+        <div class="ml-9">
+          <%= render 'repo_pull_requests/merge_box', pull_request: @pull_request %>
+        </div>
 
         <%# Comment form %>
         <% if logged_in? %>
