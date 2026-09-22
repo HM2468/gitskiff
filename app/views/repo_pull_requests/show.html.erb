@@ -47,7 +47,7 @@
       <span class="text-sm text-gray-500">
         <%= t('repos.pull_requests.show.opened_by_html',
               user: tag.span(@pull_request.author&.name, class: 'font-medium text-gray-700'),
-              time: time_ago_in_words(@pull_request.created_at)) %>
+              time: time_ago_label(@pull_request.created_at)) %>
       </span>
 
       <span class="inline-flex items-center gap-1 text-sm text-gray-600">
@@ -110,7 +110,7 @@
           <div class="flex-1 min-w-0 border border-gray-200 rounded-lg overflow-hidden">
             <div class="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100 text-xs">
               <span class="font-medium text-gray-900"><%= @pull_request.author&.name %></span>
-              <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(@pull_request.created_at)) %></span>
+              <span class="text-gray-400"><%= t('repos.pull_requests.show.commented_at', time: time_ago_label(@pull_request.created_at)) %></span>
             </div>
             <% if @can_update %>
               <div data-ticket-edit-target="descriptionView" data-action="click->ticket-edit#editDescription"

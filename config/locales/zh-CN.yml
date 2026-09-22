@@ -888,7 +888,7 @@ zh-CN:
         close: 关闭合并请求
         close_success: 合并请求已关闭。
         comment_submit: 评论
-        commented_at: 评论于 %{time}前
+        commented_at: 评论于 %{time}
         confirm_close_html: 确定要关闭 <em><strong>%{title}</strong></em> 吗？
         confirm_delete_comment: 确定要删除这条评论吗？
         convert_draft: 转为草稿
@@ -913,7 +913,7 @@ zh-CN:
         merge_success: 合并请求合并成功。
         no_comments: 暂无评论。
         no_description: 暂无描述。
-        opened_by_html: "%{user} 创建于 %{time}前"
+        opened_by_html: "%{user} 创建于 %{time}"
         outdated: 已过期
         reopen: 重新打开
         reopen_success: 合并请求已重新打开。

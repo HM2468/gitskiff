@@ -20,7 +20,7 @@
           <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
         <% end %>
         <span class="text-gray-400">
-          <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(Time.zone.at(note[:created_at].to_i))) %>
+          <%= t('repos.pull_requests.show.commented_at', time: time_ago_label(Time.zone.at(note[:created_at].to_i))) %>
         </span>
         <% if can_act %>
           <%= render 'repo_pull_requests/note_actions', note: %>
@@ -52,7 +52,7 @@
           <div class="flex items-center gap-2 text-xs mb-1">
             <span class="font-medium text-gray-900"><%= reply_author[:name] %></span>
             <span class="text-gray-400">
-              <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(Time.zone.at(reply[:created_at].to_i))) %>
+              <%= t('repos.pull_requests.show.commented_at', time: time_ago_label(Time.zone.at(reply[:created_at].to_i))) %>
             </span>
             <% if reply_can_act %>
               <%= render 'repo_pull_requests/note_actions', note: reply %>

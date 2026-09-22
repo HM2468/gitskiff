@@ -146,6 +146,7 @@ module Repos
       def cache_key
         [
           "pr-conversation-list-#{CACHE_VERSION}",
+          I18n.locale,
           @current_user&.id,
           @pull_request.id,
           @pull_request.conversations.maximum(:updated_at).to_i,

@@ -24,7 +24,7 @@
         <span class="text-gray-400 border border-gray-200 rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>
       <% end %>
       <span class="text-gray-400">
-        <%= t('repos.pull_requests.show.commented_at', time: time_ago_in_words(note_created_at)) %>
+        <%= t('repos.pull_requests.show.commented_at', time: time_ago_label(note_created_at)) %>
       </span>
       <% if can_act %>
         <%= render 'repo_pull_requests/note_actions', note: %>

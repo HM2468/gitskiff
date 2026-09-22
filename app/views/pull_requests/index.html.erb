@@ -203,7 +203,7 @@
                 <% end %>
                 <span>
                   <%= t('repos.pull_requests.index.meta.opened_by',
-                        time: time_ago_in_words(pr.created_at),
+                        time: time_ago_label(pr.created_at),
                         user: pr.author&.name.to_s) %>
                 </span>
 
