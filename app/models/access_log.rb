@@ -22,7 +22,6 @@
 #
 
 class AccessLog < ActiveRecord::Base
-  attr_accessor :es_id
   belongs_to :repo
   belongs_to :user
   belongs_to :team
@@ -33,19 +32,15 @@ class AccessLog < ActiveRecord::Base
   SSH_PULL      = 1
   HTTP_PULL     = 3
   SSH_PUSH      = 4
-  HTTP_PUSH     = 6
-  DOWNLOAD_ZIP  = 7
+  HTTP_PUSH     = 5
 
   STAT_TYPE = {
       0 => 'HTTP_ACCESS',
       1 => 'SSH_PULL',
       3 => 'HTTP_PULL',
       4 => 'SSH_PUSH',
-      6 => 'HTTP_PUSH',
-      7 => 'DOWNLOAD_ZIP'
+      5 => 'HTTP_PUSH'
   }
-
-  after_commit :roll_update_document, on: :create
 
   class << self
     def preload_data(access_logs, associations, options = {})
@@ -85,10 +80,8 @@ class AccessLog < ActiveRecord::Base
       end
     end
 
-    # Override by Premium
     def access_init(params)
-      log = AccessLog.new(params)
-      log.roll_update_document
+      AccessLog.new(params)
     end
   end
 end
