@@ -821,6 +821,7 @@ zh-CN:
         approve: 通过
         awaiting_your_review: 该合并请求正等待你的审核。
         cannot_force_rejected: "%{action} 失败 — 您已拒绝此 PR，无法强制通过。"
+        comment_required: 提交前请先填写评论内容。
         completed: "%{action} 已完成。"
         neutral_failed: "%{action} 失败：%{detail}"
         no_permission: "%{action} 失败 — 您没有操作权限。"
@@ -829,6 +830,7 @@ zh-CN:
         reset_not_approved: "%{action} 撤销失败 — 目标未处于已通过状态。"
         reset_permission: 无法撤销 %{action} — 只有操作者本人可以撤销。
         reset_success: "%{action} 已成功撤销。"
+        submitted: 评审已提交。
         undo: 撤销
         you_approved: 你已通过此次变更。
         you_left_neutral: 你保留了中立意见。
@@ -869,10 +871,19 @@ zh-CN:
         resolved: 已解决
         resolved_by: 由 %{name} 标记为已解决
         review:
+          event_approve: 通过
+          event_approve_hint: 提交反馈并同意合并这些变更。
+          event_comment: 评论
+          event_comment_hint: 提交一般性反馈，不代表明确同意。
+          event_request_changes: 请求修改
+          event_request_changes_hint: 提交反馈并建议修改。
+          finish_title: 完成你的评审
+          leave_comment: 发表评论
           placeholder: 对这一行发表评论…
           reply_placeholder: 回复…
           reply_submit: 回复
           submit: 添加评论
+          submit_review: 提交评审
         show_resolved: 展开已解决
         sidebar:
           edit_labels: 设置标签

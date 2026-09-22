@@ -850,6 +850,7 @@ en:
         awaiting_your_review: Your review is requested on this pull request.
         cannot_force_rejected: "%{action} failed — you have already rejected this
           PR."
+        comment_required: Please leave a comment before submitting.
         completed: "%{action} completed."
         neutral_failed: "%{action} failed: %{detail}"
         no_permission: "%{action} failed — you do not have permission."
@@ -860,6 +861,7 @@ en:
         reset_permission: Cannot reset %{action} — only the reviewer can reset their
           own result.
         reset_success: "%{action} cancelled successfully."
+        submitted: Review submitted.
         undo: Undo
         you_approved: You approved these changes.
         you_left_neutral: You left a neutral review.
@@ -904,10 +906,19 @@ en:
         resolved: Resolved
         resolved_by: Resolved by %{name}
         review:
+          event_approve: Approve
+          event_approve_hint: Submit feedback and approve merging these changes.
+          event_comment: Comment
+          event_comment_hint: Submit general feedback without explicit approval.
+          event_request_changes: Request changes
+          event_request_changes_hint: Submit feedback suggesting changes.
+          finish_title: Finish your review
+          leave_comment: Leave a comment
           placeholder: Leave a comment on this line…
           reply_placeholder: Reply…
           reply_submit: Reply
           submit: Add comment
+          submit_review: Submit review
         show_resolved: Show resolved
         sidebar:
           edit_labels: Set labels

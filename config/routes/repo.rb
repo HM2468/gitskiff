@@ -116,6 +116,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     post   'pull/:iid/review/reject',  to: 'pull_requests/reviews#reject',  as: :repo_pull_request_review_reject
     post   'pull/:iid/review/neutral', to: 'pull_requests/reviews#neutral', as: :repo_pull_request_review_neutral
     post   'pull/:iid/review/reset',   to: 'pull_requests/reviews#reset',   as: :repo_pull_request_review_reset
+    post   'pull/:iid/review/submit',  to: 'pull_requests/reviews#submit',  as: :repo_pull_request_review_submit
 
     post   'comments',      to: 'pull_requests/comments#create',  as: :repo_comments
     patch  'comments/:id',  to: 'pull_requests/comments#update',  as: :repo_comment,          constraints: { id: /\d+/ }

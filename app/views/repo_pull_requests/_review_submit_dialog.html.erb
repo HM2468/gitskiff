@@ -1,0 +1,68 @@
+<%# locals: pull_request
+    GitHub-style "Finish your review" popup: optional summary comment plus a
+    verdict (comment / approve / request changes). Approve and request-changes
+    options only render for the current user's reviewer slot. %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% is_reviewer = pull_request.pr_reviewers.reviewers.exists?(user_id: current_user&.id) %>
+<div data-controller="pr-review-submit"
+     data-pr-review-submit-url-value="<%= repo_pull_request_review_submit_path(ns, rp, iid: pull_request.iid) %>">
+  <button type="button" class="btn btn-sm btn-primary"
+          data-action="click->pr-review-submit#open">
+    <%= t('repos.pull_requests.show.review.submit_review') %>
+    <%= remix_icon(:chevron_down, extra_class: 'text-sm') %>
+  </button>
+
+  <dialog data-pr-review-submit-target="dialog"
+          data-action="click->pr-review-submit#backdropClose"
+          class="mx-auto mt-24 mb-auto rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40 w-full max-w-3xl p-0">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('repos.pull_requests.show.review.finish_title') %></h2>
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->pr-review-submit#close">
+        <%= remix_icon(:close) %>
+      </button>
+    </div>
+
+    <div class="px-5 py-4 space-y-4">
+      <%= render 'shared/markdown_editor', content: '', input_name: 'review[body]', min_height: '120px' %>
+
+      <div class="space-y-3">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="radio" name="review_event" value="comment" checked class="mt-0.5"
+                 data-pr-review-submit-target="event">
+          <span>
+            <span class="block text-sm font-semibold text-gray-900"><%= t('repos.pull_requests.show.review.event_comment') %></span>
+            <span class="block text-xs text-gray-500"><%= t('repos.pull_requests.show.review.event_comment_hint') %></span>
+          </span>
+        </label>
+        <% if is_reviewer %>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="radio" name="review_event" value="approve" class="mt-0.5"
+                   data-pr-review-submit-target="event">
+            <span>
+              <span class="block text-sm font-semibold text-gray-900"><%= t('repos.pull_requests.show.review.event_approve') %></span>
+              <span class="block text-xs text-gray-500"><%= t('repos.pull_requests.show.review.event_approve_hint') %></span>
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="radio" name="review_event" value="request_changes" class="mt-0.5"
+                   data-pr-review-submit-target="event">
+            <span>
+              <span class="block text-sm font-semibold text-gray-900"><%= t('repos.pull_requests.show.review.event_request_changes') %></span>
+              <span class="block text-xs text-gray-500"><%= t('repos.pull_requests.show.review.event_request_changes_hint') %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 px-5 py-4 bg-gray-50 border-t border-gray-200">
+      <button type="button" class="btn btn-sm btn-secondary" data-action="click->pr-review-submit#close">
+        <%= t('common.cancel') %>
+      </button>
+      <button type="button" class="btn btn-sm btn-primary" data-pr-review-submit-target="submit"
+              data-action="click->pr-review-submit#submit">
+        <%= t('repos.pull_requests.show.review.submit_review') %>
+      </button>
+    </div>
+  </dialog>
+</div>

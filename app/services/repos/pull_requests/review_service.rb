@@ -76,7 +76,8 @@ module Repos
           return failure_response(I18n.t('repos.pull_requests.review.cannot_force_rejected', action: label))
         end
 
-        if reviewer&.pending? && reviewer.pass && !force_accept
+        # AASM non-bang events only mutate in memory; bang versions persist.
+        if reviewer&.pending? && reviewer.pass! && !force_accept
           poll_passed = @pull_request.send(poll_method_for(action))
           if poll_passed
             @pull_request.send(:"#{action}_pass")
@@ -94,7 +95,7 @@ module Repos
                                               action: label, detail: @pull_request.errors.full_messages.join(' ')))
             end
           end
-          reviewer.pass
+          reviewer.pass!
           @pull_request.send(pass_method)
           @pull_request.create_operation_log(log_type)
           reviewers.update_all(result: 'approved')
@@ -114,7 +115,7 @@ module Repos
 
         return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless reviewer.present?
 
-        if reviewer.pending? && reviewer.reject
+        if reviewer.pending? && reviewer.reject!
           @pull_request.re_check if @pull_request.check_approved? && !@pull_request.review_poll_passed?
           success_response_with_states(I18n.t('repos.pull_requests.review.completed', action: label))
         else
@@ -131,7 +132,7 @@ module Repos
 
         return failure_response(I18n.t('repos.pull_requests.review.no_permission', action: label)) unless reviewer.present?
 
-        if reviewer.pending? && reviewer.neutral
+        if reviewer.pending? && reviewer.neutral!
           success_response_with_states(I18n.t('repos.pull_requests.review.completed', action: label))
         else
           failure_response(I18n.t('repos.pull_requests.review.neutral_failed',

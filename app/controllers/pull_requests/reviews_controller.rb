@@ -25,6 +25,37 @@ module PullRequests
       render_result review_service.reset_check(target_id: params[:target_id])
     end
 
+    # GitHub-style "Finish your review": one call carrying an optional comment
+    # body plus the review verdict (comment / approve / request_changes).
+    def submit
+      body = params[:body].to_s.strip
+
+      result =
+        case params[:event]
+        when 'comment'
+          if body.blank?
+            { status: false, message: I18n.t('repos.pull_requests.review.comment_required') }
+          else
+            { status: true, message: I18n.t('repos.pull_requests.review.submitted') }
+          end
+        when 'approve'
+          review_service.accept_check
+        when 'request_changes'
+          review_service.reject_check
+        else
+          { status: false, message: 'Unknown review event' }
+        end
+
+      if result[:status] && body.present?
+        comment = Comments::CreateService.new(@repo, current_user, {
+          comment: { body:, target_id: @pull_request.id, target_type: 'PullRequest', repo_id: @repo.id }
+        }).call
+        result = { status: false, message: comment.errors.full_messages.join(', ') } unless comment.persisted?
+      end
+
+      render_result(result)
+    end
+
     private
 
     def load_pull_request
