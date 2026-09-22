@@ -63,6 +63,12 @@ export default class extends Controller {
         return
       }
 
+      const data = await resp.json().catch(() => ({}))
+      if (data.comment_count != null) {
+        const badge = document.getElementById("pr-conversation-count")
+        if (badge) badge.textContent = data.comment_count
+      }
+
       const removable = this.rootValue ? (this.element.closest("[data-pr-note-thread]") || this.element) : this.element
       removable.remove()
     } catch {

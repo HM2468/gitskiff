@@ -70,7 +70,7 @@
             class="<%= tab_base %> border-[#fd8c73] font-semibold text-gray-900">
       <%= remix_icon(:comment, extra_class: 'text-base') %>
       <%= t('repos.pull_requests.show.tabs.conversation') %>
-      <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @pull_request.comment_count %></span>
+      <span class="text-xs bg-gray-100 rounded-full px-1.5" id="pr-conversation-count"><%= @pull_request.comment_count %></span>
     </button>
     <button onclick="prTabSwitch('commits')" id="pr-tab-commits"
             class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">

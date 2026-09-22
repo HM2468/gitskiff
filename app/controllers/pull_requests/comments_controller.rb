@@ -49,8 +49,9 @@ module PullRequests
     def destroy
       return render_403 unless can?(current_user, :destroy, @comment)
 
+      target = @comment.target
       @comment.destroy
-      head :ok
+      render json: { comment_count: target.reload.comment_count }
     end
 
     private
