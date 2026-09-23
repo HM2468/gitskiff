@@ -155,7 +155,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p2 = apply_member_rule(p2,
       resident_actions: [ :read ],
-      admin_actions: [ :add_member, :add_other_team_member, :destroy, :setting ])
+      admin_actions: [ :add_member, :destroy, :setting ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     p1, p2 = apply_rule(:log,           p1, p2, user_actions: [ :read ])
 
@@ -192,7 +192,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :update, :destroy, :setting ])
     p2 = apply_member_rule(p2,
       resident_actions: [ :read ],
-      admin_actions: [ :add_member, :add_other_team_member, :destroy, :setting, :change_role ])
+      admin_actions: [ :add_member, :destroy, :setting, :change_role ])
     p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
     p1, p2 = apply_rule(:log,           p1, p2, user_actions: [ :read ])
 

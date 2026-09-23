@@ -112,7 +112,7 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Update', 'destroy' => 'Delete', 'setting' => 'Permission settings', 'download' => 'Export' }
     },
     'member' => {
-      rules: { 'read' => 'View', 'add_member' => 'Add member', 'add_other_team_member' => 'Add members from other companies', 'destroy' => 'Remove from team', 'setting' => 'Manage (modify remarks, block members, etc.)', 'change_role' => 'Change member role' }
+      rules: { 'read' => 'View', 'add_member' => 'Add member', 'destroy' => 'Remove from team', 'setting' => 'Manage (modify remarks, block members, etc.)', 'change_role' => 'Change member role' }
     },
     'statistic'         => { rules: { 'read' => 'View' } },
     'log'               => { rules: { 'read' => 'View' } },

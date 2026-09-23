@@ -14,7 +14,8 @@ module TeamRoleRule
   #   [10–19] sprint        general user(5) + global(5)
   #   [20–29] ticket        general user(5) + global(5)
   #   [30–39] wiki          general user(5) + global(5)
-  #   [40–57] repo          general user(9) + global(9)
+  #   [40–57] repo          general user(9) + global(9);
+  #           [54–55] reserved (formerly open_source / read_internal_source)
   #   [58–62] (reserved)
   #
   # permissions_2  (bits 0–28 used, [29–62] reserved)
@@ -26,7 +27,8 @@ module TeamRoleRule
   #   [8–9]   key             2 bits (read + setting)
   #   [10–11] label_manage    2 bits (read + setting)
   #   [12]    log             1 bit  (read)
-  #   [13–21] member          9 bits: bit13=read(resident), bits14–21=admin ops
+  #   [13–21] member          9 bits: bit13=read(resident), bits14–19=admin ops,
+  #                            bit20 reserved (formerly add_other_team_member)
   #   [22–24] role            3 bits (read/setting/export)
   #   [25]    statistic       1 bit  (resident read)
   #   [26]    access          1 bit  (resident read, reserved)
@@ -56,14 +58,15 @@ module TeamRoleRule
     role:              { col: :permissions_2, offset: 22 },
     statistic:         { col: :permissions_2, offset: 25 },
     access:            { col: :permissions_2, offset: 26 },
-    type_name:       { col: :permissions_2, offset: 27 },
+    type_name:         { col: :permissions_2, offset: 27 },
     team:              { col: :permissions_2, offset: 29 }
   }.freeze
 
   # member.read (resident) lives at p2[13]: value=0b1 << 13 = bit 13.
   # Admin ops share the same base offset=13: value=0b10 << 13 = bit 14, etc.
   # RESOURCE_OFFSETS[:member]=13 covers both — validate reads from offset 13,
-  # and admin ops with values 0b10..0b10000000 land on bits 14–20.
+  # and admin ops with values 0b10..0b1000000 land on bits 14–19
+  # (bit 20 reserved, formerly add_other_team_member).
   ADMIN_MEMBER_OFFSET = 13
 
   RULES = {
@@ -195,8 +198,10 @@ module TeamRoleRule
       resources: {
         member: {
           rules: {
+            # value 0b10000000 (bit 20) formerly held the removed
+            # add_other_team_member permission; kept reserved so existing
+            # permission bitmaps stay valid
             add_member:           { value: 0b000010 },
-            add_other_team_member: { value: 0b10000000 },
             destroy:              { value: 0b000100 },
             setting:              { value: 0b001000 },
             change_role:          { value: 0b1000000 }
@@ -206,7 +211,7 @@ module TeamRoleRule
         git_lfs:           { rules: { read: { value: 0b01 } } },
         hook:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         key:               { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
-        type_name: { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
+        type_name:         { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         label_manage:      { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         info:              { rules: { read: { value: 0b01 }, setting: { value: 0b10, rely: :read } } },
         role:              { rules: { read: { value: 0b001 }, setting: { value: 0b010, rely: :read }, export: { value: 0b100, rely: :read } } }
