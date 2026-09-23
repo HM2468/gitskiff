@@ -5,7 +5,7 @@
 #  id         :integer          not null, primary key
 #  day        :integer          not null
 #  month      :integer          not null
-#  stat_type  :integer          default(0)
+#  stat_type  :string           not null
 #  year       :integer          not null
 #  created_at :datetime
 #  updated_at :datetime
@@ -25,15 +25,7 @@ class AccessLog < ActiveRecord::Base
   belongs_to :user, optional: true
   belongs_to :team, optional: true
 
-  # Value 2 was never assigned historically; kept skipped to preserve stored data.
-  enum :stat_type, {
-    http_access:  0,
-    ssh_pull:     1,
-    http_pull:    3,
-    ssh_push:     4,
-    http_push:    5,
-    download_zip: 6
-  }
+  enum :stat_type, %w[http_access ssh_pull http_pull ssh_push http_push download_zip].index_by(&:itself)
 
   PUSH_TYPES = %w[ssh_push http_push].freeze
   PULL_TYPES = %w[ssh_pull http_pull download_zip].freeze
