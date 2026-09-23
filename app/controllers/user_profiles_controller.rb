@@ -17,7 +17,7 @@ class UserProfilesController < ApplicationController
     prev_id = params[:prev_id]
     limit   = (params[:limit] || 20).to_i.clamp(1, 50)
 
-    events_scope = visible_events
+    events_scope = visible_events.recent_id
     events_scope = events_scope.where('id < ?', prev_id) if prev_id.present?
     events = events_scope.limit(limit)
     events = Event.preload_data(

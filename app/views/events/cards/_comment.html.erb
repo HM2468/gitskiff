@@ -1,0 +1,19 @@
+<%# locals: (action:, event:) %>
+<% target = action[:target] %>
+
+<% if target %>
+  <% target_title = h(target[:title].to_s.first(80)) %>
+  <div class="text-xs text-gray-400 mb-1">
+    <% if target[:path] %>
+      <a href="<%= target[:path] %>" class="hover:underline"><%= target_title %></a>
+    <% else %>
+      <%= target_title %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if action[:content].present? %>
+  <div class="text-gray-600 text-xs line-clamp-3 whitespace-pre-wrap break-words">
+    <%= h(action[:content].to_s.first(300)) %>
+  </div>
+<% end %>
