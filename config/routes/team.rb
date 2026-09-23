@@ -83,6 +83,5 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     put     'update',                       to: 'team_settings#update',         as: :team_settings_update
     put     'update_path',                  to: 'team_settings#update_path',    as: :team_settings_update_path
     post    'upload_avatar',                to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
-    post    'members/exit',                 to: 'teams#exit_team',              as: :team_exit_member
   end
 end
