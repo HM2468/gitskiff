@@ -51,9 +51,6 @@ module Teams
         options[:user_ids] = [ current_user.id ]
         options[:show_all] = true
         options[:exclude_actions] = [ Event::SYNCED ]
-      when 'outsource'
-        perf_filter_by_outsourced
-        options[:exclude_actions] = [ Event::SYNCED ]
       when 'sprint'
         options[:targets] = [
           { target_type: 'Ticket', target_ids: params[:ticket_ids] }
@@ -76,30 +73,6 @@ module Teams
     end
 
     protected
-
-    def perf_filter_by_outsourced
-      contractor_role = team.team_roles.find_by(ident: TeamRole::CONTRACTOR)
-      if contractor_role.present?
-        outsourced_user_ids = team.team_members.where(role_id: contractor_role.id).pluck(:user_id)
-      else
-        outsourced_user_ids = []
-      end
-      if repo_ids.present? && outsourced_user_ids.present?
-        options[:repo_ids] = repo_ids
-        options[:outsourced_user_ids] = outsourced_user_ids
-        options[:show_all] = true
-      elsif outsourced_user_ids.present?
-        options[:outsourced_user_ids] = outsourced_user_ids
-        options[:show_all] = true
-      elsif repo_ids.present?
-        options[:repo_ids] = repo_ids
-        options[:show_all] = true
-      else
-        options[:repo_ids] = [ 0 ]
-        options[:outsourced_user_ids] = [ 0 ]
-        options[:show_all] = false
-      end
-    end
 
     def repo_ids
       @repo_ids ||= begin
