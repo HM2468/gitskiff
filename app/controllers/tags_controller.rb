@@ -103,6 +103,8 @@ class TagsController < RepoResourceController
       FileUtils.rm_f(arc.archive_path)
     end
 
+    AccessLog.create_access_async(@repo, current_user, 'download_zip')
+
     url = client.presigned_url(minio_key, expires_in: 300,
             response_content_disposition: "attachment; filename=\"#{arc_filename(@repo, tag_name, format)}\"")
     redirect_to url, allow_other_host: true

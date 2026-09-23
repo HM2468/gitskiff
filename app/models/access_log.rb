@@ -25,9 +25,14 @@ class AccessLog < ActiveRecord::Base
   belongs_to :user, optional: true
   belongs_to :team, optional: true
 
-  enum :access_type, %w[http_access ssh_pull http_pull ssh_push http_push download_zip].index_by(&:itself)
+  # web_push covers browser-side repo writes (online edit / upload / merge /
+  # conflict resolution) — gitaly reports these as protocol "web", distinct
+  # from git-client ssh/http pushes.
+  # web_view records repo page visits. The unique daily index makes it a
+  # per-user-per-day visit metric (daily UV), not a raw page-view counter.
+  enum :access_type, %w[web_view ssh_pull http_pull ssh_push http_push web_push download_zip].index_by(&:itself)
 
-  PUSH_TYPES = %w[ssh_push http_push].freeze
+  PUSH_TYPES = %w[ssh_push http_push web_push].freeze
   PULL_TYPES = %w[ssh_pull http_pull download_zip].freeze
 
   class << self

@@ -6,6 +6,7 @@ class RepoResourceController < ApplicationController
   after_action  :release_resource
   before_action :check_content_review
   before_action :set_repo_nav_counts
+  after_action  :record_web_view, if: -> { request.get? }
 
   def release_resource
     @repo&.close_repo
@@ -54,5 +55,19 @@ class RepoResourceController < ApplicationController
     return unless @repo
     @repo_open_tickets_count      = @repo.issues.not_finished.count
     @repo_open_pull_requests_count = @repo.pull_requests.opened.count
+  end
+
+  # Daily-UV repo visit metric: one row per user per repo per day (enforced
+  # by the unique index on access_logs). The cache gate here keeps repeat
+  # visits within the day from even enqueuing the job.
+  def record_web_view
+    return unless @repo && current_user && response.successful?
+
+    today = Date.current
+    cache_key = "web_view:#{@repo.id}-#{current_user.id}-#{today}"
+    Rails.cache.fetch(cache_key, expires_in: 1.day) do
+      AccessLog.create_access_async(@repo, current_user, 'web_view')
+      true
+    end
   end
 end

@@ -222,14 +222,17 @@ func (e *Executor) IsForcePush(oldrev, newrev string) bool {
 }
 
 // AccessType maps GL_PROTOCOL to the AccessLog access_type enum expected by
-// Rails (AccessLog::PUSH_TYPES). Web operations (merge / online edit) are not
-// client pushes and are intentionally left blank.
+// Rails (AccessLog::PUSH_TYPES). "web" covers browser-side repo writes
+// (online edit / upload / merge / conflict resolution) driven by gitaly's
+// UpdaterWithHooks.
 func AccessType(protocol string) string {
 	switch protocol {
 	case "ssh":
 		return "ssh_push"
 	case "http":
 		return "http_push"
+	case "web":
+		return "web_push"
 	default:
 		return ""
 	}

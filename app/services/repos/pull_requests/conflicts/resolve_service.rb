@@ -36,7 +36,7 @@ module Repos
             update.oldrev, update.newrev, update.ref_name,
             "user-#{current_user.id}",
             options[:ip],
-            'http_push',
+            'web_push',
             nil
           )
         rescue => ex
