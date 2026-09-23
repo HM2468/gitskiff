@@ -34,17 +34,6 @@
       <% end %>
     </div>
 
-    <%# Action buttons %>
-    <div class="flex items-center gap-2 flex-shrink-0">
-      <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
-         class="btn btn-md btn-secondary">
-        <%= t('repos.blob.cancel_changes') %>
-      </a>
-      <button type="submit" form="blob-edit-form"
-              class="btn btn-md btn-primary">
-        <%= t('repos.blob.commit_changes') %>
-      </button>
-    </div>
   </div>
 
   <%# Main area %>
@@ -108,6 +97,16 @@
                class="form-input"
                placeholder="<%= t('repos.blob.commit_message_placeholder', file: @blob[:name]) %>">
         <p class="form-hint"><%= t('repos.blob.commit_message_hint') %></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="submit" form="blob-edit-form"
+                class="btn btn-md btn-primary">
+          <%= t('repos.blob.commit_changes') %>
+        </button>
+        <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/blob/<%= @blob[:blob_id] %>?ref=<%= @blob[:ref] %>&path=<%= @blob[:path] %>"
+           class="btn btn-md btn-secondary">
+          <%= t('repos.blob.cancel_changes') %>
+        </a>
       </div>
     </div>
 

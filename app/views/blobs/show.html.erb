@@ -74,7 +74,11 @@
   </aside>
 
   <%# Right content area — Turbo Frame so sidebar stays intact on file navigation %>
-  <turbo-frame id="blob-content" data-blob-id="<%= @blob[:blob_id] %>"
+  <%# target="_top": links inside this frame navigate the full page by
+      default — destinations (edit / tree / commit / raw) have no matching
+      frame and would render "Content missing". Only sidebar file links
+      opt back in via data-turbo-frame="blob-content" (repo_sidebar_controller). %>
+  <turbo-frame id="blob-content" target="_top" data-blob-id="<%= @blob[:blob_id] %>"
                class="flex-1 min-w-0 flex flex-col overflow-hidden">
 
     <%# Breadcrumb navigation %>

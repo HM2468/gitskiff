@@ -431,8 +431,8 @@ zh-CN:
     blob:
       binary_download: 下载文件
       binary_file: 二进制文件，无法在线预览
-      cancel_changes: 取消更改
-      commit_changes: 提交更改...
+      cancel_changes: 取消
+      commit_changes: 提交
       commit_message: 提交说明
       commit_message_hint: 可选，描述此次修改的内容。
       commit_message_placeholder: 更新 %{file}
