@@ -6,7 +6,7 @@ class Git::ApiJob < ApplicationJob
 
   ValidationError = Class.new(StandardError)
 
-  def perform(action, obj_id, now, user_id = 0, stat_type = 'http_access', _legacy_ip = nil)
+  def perform(action, obj_id, now, user_id = 0, stat_type = 'http_access')
     case action
     when 'update_key_visit'
       update_key_visit(obj_id, now)
