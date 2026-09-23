@@ -77,7 +77,7 @@ module Teams
           m = TeamMember.find_by_user_id_and_team_id(user.id, team.id)
           m.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).try(:id)) if m.present?
           if remove_current_user.present?
-            Teams::Admin::MemberService.move_user_outside_team(current_user, current_user, team)
+            Teams::MemberService.move_user_outside_team(current_user, current_user, team)
           else
             current_member = TeamMember.find_by_user_id_and_team_id(current_user.id, team.id)
             current_member.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).try(:id))
