@@ -35,9 +35,6 @@ class RepoPullRequestsController < RepoResourceController
     head :no_content
   end
 
-  COMMITS_PER_PAGE = DiffsController::COMMITS_PER_PAGE
-  DIFFS_PER_PAGE   = DiffsController::DIFFS_PER_PAGE
-
   # GET /:namespace/:repo_path/pull/:iid
   def show
     return render_403 unless can?(current_user, :read, @pull_request)
@@ -200,8 +197,8 @@ class RepoPullRequestsController < RepoResourceController
   def load_pr_commits
     all_commits    = @pull_request.commits
     @total_commits = all_commits.size
-    @commits       = all_commits.first(COMMITS_PER_PAGE)
-    @more_commits  = @total_commits > COMMITS_PER_PAGE
+    @commits       = all_commits.first(PAGE_SIZE_LG)
+    @more_commits  = @total_commits > PAGE_SIZE_LG
     emails = @commits.map(&:author_email).uniq
     @commit_users_by_email = User.where(email: emails).index_by(&:email)
   rescue => e
@@ -214,8 +211,8 @@ class RepoPullRequestsController < RepoResourceController
     @total_diff_files = all_diff_files.size
     @total_added      = all_diff_files.sum(&:added_lines)
     @total_removed    = all_diff_files.sum(&:removed_lines)
-    @diff_files       = all_diff_files.first(DIFFS_PER_PAGE)
-    @more_diffs       = @total_diff_files > DIFFS_PER_PAGE
+    @diff_files       = all_diff_files.first(PAGE_SIZE_SM)
+    @more_diffs       = @total_diff_files > PAGE_SIZE_SM
     @all_diff_files   = all_diff_files
     @diff_from        = @pull_request.diff_refs.base_sha
     @diff_to          = @pull_request.diff_refs.head_sha

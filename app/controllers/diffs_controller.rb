@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class DiffsController < RepoResourceController
-  COMMITS_PER_PAGE = 15
-  DIFFS_PER_PAGE   = 5
-
   # GET /:namespace/:repo_path/compare/*refs
   # Convention everywhere in this controller: from = base ref, to = head ref
   # (GitHub-style base...head). CompareService takes the HEAD ref first.
@@ -14,15 +11,15 @@ class DiffsController < RepoResourceController
 
     all_commits  = @compare.commits
     @total_commits = all_commits.size
-    @commits     = all_commits.first(COMMITS_PER_PAGE)
-    @more_commits = @total_commits > COMMITS_PER_PAGE
+    @commits     = all_commits.first(PAGE_SIZE_LG)
+    @more_commits = @total_commits > PAGE_SIZE_LG
     emails = @commits.map(&:author_email).uniq
     @commit_users_by_email = User.where(email: emails).index_by(&:email)
 
     all_diff_files  = @compare.diffs(expanded: true).diff_files
     @total_diff_files = all_diff_files.size
-    @diff_files     = all_diff_files.first(DIFFS_PER_PAGE)
-    @more_diffs     = @total_diff_files > DIFFS_PER_PAGE
+    @diff_files     = all_diff_files.first(PAGE_SIZE_SM)
+    @more_diffs     = @total_diff_files > PAGE_SIZE_SM
 
     # File tree always loads all files for the sidebar
     @all_diff_files = all_diff_files
@@ -32,10 +29,10 @@ class DiffsController < RepoResourceController
   def compare_commits
     from, to, straight = parse_compare_refs_from_params
     compare  = Git::CompareService.new(@repo, to).call(@repo, from, straight:)
-    page     = (params[:page] || 1).to_i
+    page     = page_param
     all      = compare.commits
-    commits  = all.drop((page - 1) * COMMITS_PER_PAGE).first(COMMITS_PER_PAGE)
-    has_more = all.size > page * COMMITS_PER_PAGE
+    commits  = all.drop((page - 1) * PAGE_SIZE_LG).first(PAGE_SIZE_LG)
+    has_more = all.size > page * PAGE_SIZE_LG
 
     emails = commits.map(&:author_email).uniq
     commit_users = User.where(email: emails).index_by(&:email)
@@ -70,10 +67,10 @@ class DiffsController < RepoResourceController
       }
     end
 
-    page      = (params[:page] || 1).to_i
+    page      = page_param
     all_files = compare.diffs(expanded: true).diff_files
-    files     = all_files.drop((page - 1) * DIFFS_PER_PAGE).first(DIFFS_PER_PAGE)
-    has_more  = all_files.size > page * DIFFS_PER_PAGE
+    files     = all_files.drop((page - 1) * PAGE_SIZE_SM).first(PAGE_SIZE_SM)
+    has_more  = all_files.size > page * PAGE_SIZE_SM
 
     render json: {
       html:     render_to_string(partial: 'diffs/compare_diff_files', formats: [ :html ],
