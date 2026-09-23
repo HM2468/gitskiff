@@ -71,17 +71,10 @@
       <div data-user-profile-target="events">
         <div class="text-sm text-gray-400 text-center py-10"><%= t('users.profile.loading') %></div>
       </div>
-      <button type="button"
-              class="group w-full flex items-center gap-3 text-sm text-gray-400 hover:text-[#0969da] mt-4 hidden"
-              data-user-profile-target="loadMore"
-              data-action="click->user-profile#loadMoreEvents">
-        <span class="flex-1 border-t border-gray-200 group-hover:border-[#0969da]/30"></span>
-        <span class="flex items-center gap-1.5 flex-shrink-0">
-          <%= remix_icon(:arrow_down, extra_class: 'text-sm') %>
-          <%= t('users.profile.load_more') %>
-        </span>
-        <span class="flex-1 border-t border-gray-200 group-hover:border-[#0969da]/30"></span>
-      </button>
+      <%= render 'shared/load_more',
+                 text: t('shared.load_more'),
+                 extra_class: 'mt-4 hidden',
+                 data: { user_profile_target: 'loadMore', action: 'click->user-profile#loadMoreEvents' } %>
     </section>
 
   </div>
