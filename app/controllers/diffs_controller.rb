@@ -5,9 +5,11 @@ class DiffsController < RepoResourceController
   DIFFS_PER_PAGE   = 5
 
   # GET /:namespace/:repo_path/compare/*refs
+  # Convention everywhere in this controller: from = base ref, to = head ref
+  # (GitHub-style base...head). CompareService takes the HEAD ref first.
   def compare
     @from, @to, @straight = parse_compare_refs(params[:refs])
-    @compare    = Git::CompareService.new(@repo, @from).call(@repo, @to, straight: @straight)
+    @compare    = Git::CompareService.new(@repo, @to).call(@repo, @from, straight: @straight)
     @diff_view  = parse_diff_view
 
     all_commits  = @compare.commits
@@ -29,7 +31,7 @@ class DiffsController < RepoResourceController
   # GET /:namespace/:repo_path/diffs/compare_commits?from=&to=&page=
   def compare_commits
     from, to, straight = parse_compare_refs_from_params
-    compare  = Git::CompareService.new(@repo, from).call(@repo, to, straight:)
+    compare  = Git::CompareService.new(@repo, to).call(@repo, from, straight:)
     page     = (params[:page] || 1).to_i
     all      = compare.commits
     commits  = all.drop((page - 1) * COMMITS_PER_PAGE).first(COMMITS_PER_PAGE)
@@ -52,7 +54,7 @@ class DiffsController < RepoResourceController
   def compare_diffs
     from, to, straight = parse_compare_refs_from_params
     diff_view = parse_diff_view
-    compare   = Git::CompareService.new(@repo, from).call(@repo, to, straight:)
+    compare   = Git::CompareService.new(@repo, to).call(@repo, from, straight:)
 
     review = params[:review] == '1'
 
@@ -110,7 +112,7 @@ class DiffsController < RepoResourceController
       diff_file = diffs.diff_files.first
       blob_ref  = sha
     elsif params[:from].present? && params[:to].present?
-      compare   = Git::CompareService.new(@repo, params[:from]).call(@repo, params[:to])
+      compare   = Git::CompareService.new(@repo, params[:to]).call(@repo, params[:from])
       diffs     = compare.diffs(paths: [ path ], expanded: true)
       diff_file = diffs.diff_files.find { |f| f.file_path == path }
       blob_ref  = params[:to]
