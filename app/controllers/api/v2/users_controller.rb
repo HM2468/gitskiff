@@ -95,8 +95,8 @@ class Api::V2::UsersController < Api::BaseController
                team = current_user.teams.find_by_id(scope)
                if team.is_a?(Team)
                  event_params = { scope:, prev_id:, limit:, end_time: }
-                 Teams::Dashboard::EventService.new(team, current_user, event_params, self)
-                                               .perf_events(prev_id, limit)
+                 Teams::EventService.new(team, current_user, event_params, self)
+                                    .perf_events(prev_id, limit)
                else
                  []
                end
