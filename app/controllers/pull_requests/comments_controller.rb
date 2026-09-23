@@ -2,7 +2,7 @@
 
 module PullRequests
   class CommentsController < RepoResourceController
-    include DashboardCommentHelper, CommentsHelper, DiffJsonHelper
+    include CommentHelper, CommentsHelper, DiffJsonHelper
 
     before_action :authenticate_user!
     before_action :set_comment, only: %i[update destroy]
