@@ -346,6 +346,7 @@ Rules:
 - **Controllers**: read params via the `page_param` / `per_page_param(default:, max:)` helpers, e.g. `per_page_param(default: PAGE_SIZE_MD)`.
 - **List services**: `include Pageable` (`app/services/pageable.rb`) and paginate with `.page(page).per(per_page)`; it reads `:page` / `:per_page` from the service params. To use a non-default density, have the controller pass `per_page: per_page_param(default: PAGE_SIZE_MD)` into the service params rather than hardcoding a number in the service.
 - **Untrusted per-page values must be clamped**: never feed `params[:per_page]` (or any user-supplied size) directly into `.per(...)` — a huge value becomes a DoS vector. Use `clamp_per_page(raw, default: PAGE_SIZE_*)` (instance method wherever PageSizes is included; `PageSizes.clamp_per_page` for plain classes). It clamps into `[1, PAGE_SIZE_MAX]` and falls back to `default` for absent/invalid input. `Pageable#per_page` and `per_page_param` already do this.
+- **No magic numbers in pagination expressions** — the `default:` of `clamp_per_page` / `per_page_param` must be a `PAGE_SIZE_*` constant, never a bare number (`default: 15` ✗, `default: PAGE_SIZE_MD` ✓). Arithmetic like the fetch-one-extra-row has-more probe must keep the constant and the offset visibly separate: `.per(per_page + 1)` with `rows.count > per_page` — never pre-bake the offset into the size (`per = clamp_per_page(...) + 1` ✗).
 - To adjust a density app-wide, change it once in `PageSizes` — nothing else.
 
 ---

@@ -102,15 +102,16 @@ class EventBus::InboxService
       base = base.where.not(repo_id: options[:repo_ids].split(',').map(&:to_i))
     end
 
-    per = PageSizes.clamp_per_page(options[:per], default: 15) + 1
+    per_page = PageSizes.clamp_per_page(options[:per], default: PageSizes::PAGE_SIZE_MD)
+    # Fetch one extra row beyond per_page to detect whether more rows exist.
     rows = base
       .select('repo_id, COUNT(*) as count')
       .group(:repo_id)
       .order('count DESC')
-      .page(1).per(per)
+      .page(1).per(per_page + 1)
 
-    has_more = rows.count >= per
-    results = rows.first(per - 1).map do |obj|
+    has_more = rows.count > per_page
+    results = rows.first(per_page).map do |obj|
       {
         scope: obj.repo_id,
         count: obj.count,
