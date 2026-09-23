@@ -58,8 +58,8 @@ module Repos
       end
 
       def fetch(scope, paginate: false, to_raw: false)
-        page     = [ @query[:page].to_i, 1 ].max
-        per_page = [ (@query[:per_page].presence || PAGE_SIZE_LG).to_i, 1 ].max
+        page     = [ @query[:page].to_i, DEFAULT_PAGE ].max
+        per_page = clamp_per_page(@query[:per_page])
 
         if SQL_SCOPES.include?(scope) || @query[:creator_id].present?
           branches = sql_fetch(scope)

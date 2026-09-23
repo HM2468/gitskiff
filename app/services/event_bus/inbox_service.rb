@@ -102,7 +102,7 @@ class EventBus::InboxService
       base = base.where.not(repo_id: options[:repo_ids].split(',').map(&:to_i))
     end
 
-    per = (options[:per].to_i.nonzero? || 15) + 1
+    per = PageSizes.clamp_per_page(options[:per], default: 15) + 1
     rows = base
       .select('repo_id, COUNT(*) as count')
       .group(:repo_id)

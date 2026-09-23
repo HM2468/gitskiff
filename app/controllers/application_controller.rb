@@ -2,7 +2,6 @@
 
 class ApplicationController < ActionController::Base
   include PunditCan
-
   include PageSizes
 
   protect_from_forgery with: :exception

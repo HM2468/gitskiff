@@ -221,7 +221,7 @@ module Tickets
       tickets = sort_by_field(tickets, params[:sort], params[:direction])
       count = tickets.count
       child_map = @team.tickets.deleted.where(parent_id: tickets.pluck(:id)).group(:parent_id).count
-      tickets = tickets.page(params[:page]).per(params[:per_page])
+      tickets = tickets.page(params[:page]).per(PageSizes.clamp_per_page(params[:per_page]))
       [ tickets, count, child_map ]
     end
 

@@ -26,8 +26,6 @@ module Pageable
   end
 
   def per_page
-    requested = params[:per_page].to_i
-    return DEFAULT_PER_PAGE if requested <= 0
-    [ requested, MAX_PER_PAGE ].min
+    clamp_per_page(params[:per_page], default: DEFAULT_PER_PAGE)
   end
 end

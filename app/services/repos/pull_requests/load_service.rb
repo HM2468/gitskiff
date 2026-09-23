@@ -10,7 +10,7 @@ module Repos
           params[k] = v.gsub(/'|"|`|;|\./, '') if v && v.is_a?(String)
         end
 
-        params[:per] ||= 10
+        params[:per] = clamp_per_page(params[:per], default: PAGE_SIZE_MD)
         params[:status] = tickets_filter[:open] if params[:status].blank?
 
         pull_requests = params[:author_id].blank? ? repo.pull_requests : repo.pull_requests.where(author_id: params[:author_id])
