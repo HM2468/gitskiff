@@ -1,6 +1,7 @@
 module Repos
   class ListService
     include PunditCan
+    include Pageable
     attr_reader :current_user, :namespace, :params
 
     def initialize(user, namespace, params = {})
@@ -26,7 +27,7 @@ module Repos
       repos = filter_by_query(repos)
       repos = filter_by_type(repos)
       repos = sort(repos)
-      repos.page(params[:page] || 1).per(20)
+      repos.page(page).per(per_page)
     end
 
     private

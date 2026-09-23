@@ -24,7 +24,6 @@ module Repos
     #   result.payload[:scope_count]
     #   result.payload[:total_count]
     class ListService < Service::RepoBase
-      DEFAULT_PER_PAGE = 20
       ALL_SCOPES       = %w[deleted created_by_me stale active all].freeze
       SQL_SCOPES       = %w[deleted created_by_me].freeze
 
@@ -60,7 +59,7 @@ module Repos
 
       def fetch(scope, paginate: false, to_raw: false)
         page     = [ @query[:page].to_i, 1 ].max
-        per_page = [ (@query[:per_page].presence || DEFAULT_PER_PAGE).to_i, 1 ].max
+        per_page = [ (@query[:per_page].presence || Pageable::DEFAULT_PER_PAGE).to_i, 1 ].max
 
         if SQL_SCOPES.include?(scope) || @query[:creator_id].present?
           branches = sql_fetch(scope)

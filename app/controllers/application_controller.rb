@@ -3,11 +3,13 @@
 class ApplicationController < ActionController::Base
   include PunditCan
 
-  # Standard pagination sizes — pick the one that fits the content density.
-  PAGE_SIZE_SM = 5   # compact lists (releases, milestones)
-  PAGE_SIZE_MD = 10  # medium-density lists (events, dashboard feeds)
-  PAGE_SIZE_LG = 20  # standard tables (tags, branches, wiki history)
-  PAGE_SIZE_XL = 50  # large datasets (commits, contributors)
+  # Standard pagination sizes — single source of truth lives in Pageable
+  # (shared with list services); pick the one that fits the content density.
+  PAGE_SIZE_XS = Pageable::PAGE_SIZE_XS
+  PAGE_SIZE_SM = Pageable::PAGE_SIZE_SM
+  PAGE_SIZE_MD = Pageable::PAGE_SIZE_MD
+  PAGE_SIZE_LG = Pageable::PAGE_SIZE_LG
+  PAGE_SIZE_XL = Pageable::PAGE_SIZE_XL
 
   protect_from_forgery with: :exception
 

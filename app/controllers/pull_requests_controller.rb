@@ -9,9 +9,6 @@ class PullRequestsController < ApplicationController
   before_action :maybe_use_repo_context
   before_action :authenticate_user!
 
-  HTML_PER_PAGE = 25
-  JSON_PER_PAGE = 5
-
   # GET /pull_requests
   # GET /:namespace/:repo_path/pulls
   def index
@@ -69,7 +66,7 @@ class PullRequestsController < ApplicationController
 
     @prs          = scope.distinct
                          .includes(:author, :labels, :repo)
-                         .page(params[:page]).per(HTML_PER_PAGE)
+                         .page(page_param).per(PAGE_SIZE_LG)
     @open_count   = counts[:opened_count]
     @merged_count = counts[:merged_count]
     @closed_count = counts[:closed_count]
@@ -86,7 +83,7 @@ class PullRequestsController < ApplicationController
 
     prs = scope.distinct
                .reorder('pull_requests.updated_at desc')
-               .page(params[:page]).per(JSON_PER_PAGE)
+               .page(page_param).per(PAGE_SIZE_SM)
 
     render json: {
       items:        PullRequestSerializer.new(prs).as_json.map(&:deep_stringify_keys),
