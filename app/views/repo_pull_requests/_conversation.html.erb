@@ -11,18 +11,14 @@
        data-controller="pr-conversation-earlier"
        data-pr-conversation-earlier-url-value="<%= repo_pull_request_conversations_earlier_path(ns, rp, iid: pull_request.iid) %>">
     <% if older_count.positive? && before_id.present? %>
-      <button type="button"
-              class="group w-full flex items-center gap-3 text-sm text-gray-400 hover:text-[#0969da]"
-              data-pr-conversation-earlier-target="button"
-              data-pr-conversation-earlier-before-id-value="<%= before_id %>"
-              data-action="click->pr-conversation-earlier#load">
-        <span class="flex-1 border-t border-gray-200 group-hover:border-[#0969da]/30"></span>
-        <span class="flex items-center gap-1.5 flex-shrink-0">
-          <%= remix_icon(:arrow_up, extra_class: 'text-sm') %>
-          <%= t('repos.pull_requests.show.load_earlier') %>
-        </span>
-        <span class="flex-1 border-t border-gray-200 group-hover:border-[#0969da]/30"></span>
-      </button>
+      <%= render 'shared/load_more',
+                 text: t('repos.pull_requests.show.load_earlier'),
+                 direction: :up,
+                 data: {
+                   pr_conversation_earlier_target: 'button',
+                   pr_conversation_earlier_before_id_value: before_id,
+                   action: 'click->pr-conversation-earlier#load'
+                 } %>
     <% end %>
     <div data-pr-conversation-earlier-target="items">
       <%= render 'repo_pull_requests/conversation_items', items:, pull_request: %>
