@@ -8,7 +8,7 @@ module Repos
     #
     # Usage:
     #   Repos::Filex::MultiService.new(repo, current_user, params).call
-    class MultiService < Service::RepoBase
+    class MultiService < BaseService
       # Actions that require an existing file and can become stale.
       MUTABLE_ACTIONS = %w[update move delete chmod].freeze
       # All supported action types.

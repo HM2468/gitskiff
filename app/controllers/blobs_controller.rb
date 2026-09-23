@@ -81,7 +81,7 @@ class BlobsController < RepoResourceController
   def create
     result = Repos::Filex::CreateService.new(@repo, current_user, create_params).call
     if result[:status] == :success
-      commit_sha = result[:result]
+      commit_sha = result.payload[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, create_params[:file_path])&.id || commit_sha
       redirect_to repo_blob_path(params[:namespace], params[:repo_path], blob_sha,
                                  ref: create_params[:branch_name], path: create_params[:file_path]),
@@ -144,7 +144,7 @@ class BlobsController < RepoResourceController
   def update
     result = Repos::Filex::UpdateService.new(@repo, current_user, update_params).call
     if result[:status] == :success
-      commit_sha = result[:result]
+      commit_sha = result.payload[:result]
       blob_sha   = @repo.repository.blob_at(commit_sha, update_params[:file_path])&.id || commit_sha
       redirect_to repo_blob_path(params[:namespace], params[:repo_path], blob_sha,
                                  ref: update_params[:branch_name], path: update_params[:file_path]),
