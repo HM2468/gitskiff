@@ -133,8 +133,7 @@ module UiIconsHelper
     merge:            'ri-git-merge-line',
     repeat:           'ri-restart-line',
     user_add:         'ri-user-add-line',
-    user_remove:      'ri-user-unfollow-line',
-    push_code:        'ri-upload-2-line'
+    user_remove:      'ri-user-unfollow-line'
   }.freeze
 
   SVG_ICONS = {
