@@ -8,7 +8,6 @@ module GitApi
       @username = @params[:username]&.gsub(/^[[:space:]]+|[[:space:]]+$/, '')
       @username = @username&.gsub(/^[\u001b]+|[\u001b]+$/, '')
       @passwd = @params[:passwd]
-      @src = @params[:src]
       @action = @params[:action]&.to_sym
       @user = @params[:user]
       @is_info = !!@params[:is_info]
@@ -111,10 +110,6 @@ module GitApi
       if http? && !team.https_push_pull?
         raise_error!(MSG_ENT_NOT_HTTP)
       end
-    end
-
-    def client_ip
-      @src || '127.0.0.1'
     end
 
     def ssh_handler
@@ -223,11 +218,11 @@ module GitApi
       return if user&.super_admin?
 
       access_type = if ssh?
-                      pull? ? AccessLog::SSH_PULL : AccessLog::SSH_PUSH
+                      pull? ? 'ssh_pull' : 'ssh_push'
                     else
-                      pull? ? AccessLog::HTTP_PULL : AccessLog::HTTP_PUSH
+                      pull? ? 'http_pull' : 'http_push'
                     end
-      AccessLog.create_access_async(subject, user, access_type, client_ip)
+      AccessLog.create_access_async(subject, user, access_type)
     end
 
     def full_path

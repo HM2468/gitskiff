@@ -4,7 +4,6 @@
 #
 #  id         :integer          not null, primary key
 #  day        :integer          not null
-#  ip         :string           not null
 #  month      :integer          not null
 #  stat_type  :integer          default(0)
 #  year       :integer          not null
@@ -16,74 +15,59 @@
 #
 # Indexes
 #
-#  idx_access_log_repo_stat_created_user            (repo_id,stat_type,created_at,user_id)
-#  idx_access_log_repo_stat_year_month_day_user_ip  (repo_id,stat_type,year,month,day,user_id,ip)
-#  idx_access_log_team_created_stat                 (team_id,created_at,stat_type)
+#  idx_access_log_repo_stat_created_user           (repo_id,stat_type,created_at,user_id)
+#  idx_access_log_repo_stat_year_month_day_user    (repo_id,stat_type,year,month,day,user_id) UNIQUE
+#  idx_access_log_team_created_stat                (team_id,created_at,stat_type)
 #
 
 class AccessLog < ActiveRecord::Base
   belongs_to :repo
-  belongs_to :user
-  belongs_to :team
+  belongs_to :user, optional: true
+  belongs_to :team, optional: true
 
-  validates :ip, length: { maximum: 255 }
-
-  HTTP_ACCESS   = 0
-  SSH_PULL      = 1
-  HTTP_PULL     = 3
-  SSH_PUSH      = 4
-  HTTP_PUSH     = 5
-  DOWNLOAD_ZIP  = 6
-
-  STAT_TYPE = {
-      0 => 'HTTP_ACCESS',
-      1 => 'SSH_PULL',
-      3 => 'HTTP_PULL',
-      4 => 'SSH_PUSH',
-      5 => 'HTTP_PUSH',
-      6 => 'DOWNLOAD_ZIP'
+  # Value 2 was never assigned historically; kept skipped to preserve stored data.
+  enum :stat_type, {
+    http_access:  0,
+    ssh_pull:     1,
+    http_pull:    3,
+    ssh_push:     4,
+    http_push:    5,
+    download_zip: 6
   }
 
+  PUSH_TYPES = %w[ssh_push http_push].freeze
+  PULL_TYPES = %w[ssh_pull http_pull download_zip].freeze
+
   class << self
-    def preload_data(access_logs, associations, options = {})
-      ActiveRecord::Associations::Preloader.new.preload(access_logs, associations)
-      access_logs
+    def create_access_async(repo, user, stat_type)
+      Git::ApiJob.perform_later('create_access_log', repo.id, '', user&.id || 0, stat_type)
     end
 
-    def create_access_async(repo, user, stat_type, ip)
-      user_id = user&.id || 0
-      Git::ApiJob.perform_later('create_access_log', repo.id, '', user_id, stat_type, ip)
-    end
-
-    def create_access(repo, user, stat_type, ip)
-      now = Time.now
+    def create_access(repo, user, stat_type)
+      now = Time.current
 
       params = {
-          team_id: repo.team_id,
-          repo_id: repo.id,
-          stat_type:,
-          ip:,
-          user_id: user.try(:id),
-          year: now.year,
-          month: now.month,
-          day: now.day
+        team_id: repo.team_id,
+        repo_id: repo.id,
+        stat_type: stat_type.to_s,
+        user_id: user&.id || 0,
+        year: now.year,
+        month: now.month,
+        day: now.day
       }
 
       if !user&.super_admin? || repo.member?(user)
+        # Cache is a cheap first-level dedup; the unique index makes
+        # create_or_find_by the hard guarantee of one row per day.
         Rails.cache.fetch("access_log:#{params.values.join('-')}", expires_in: 1.day) do
-          # id = AccessLog.where(params).select(:id).limit(1)[0]&.id
-          access_init(params)
+          create_or_find_by(params)
           true
         end
       end
 
-      if repo.present? && repo.team_scoped?
-        RepoStatistic.access_log_statistics_add(stat_type, repo.team_id, repo.id)
+      if repo.team_scoped?
+        RepoStatistic.access_log_statistics_add(params[:stat_type], repo.team_id, repo.id)
       end
-    end
-
-    def access_init(params)
-      AccessLog.new(params)
     end
   end
 end

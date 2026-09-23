@@ -6,12 +6,12 @@ class Git::ApiJob < ApplicationJob
 
   ValidationError = Class.new(StandardError)
 
-  def perform(action, obj_id, now, user_id = 0, stat_type = AccessLog::HTTP_ACCESS, ip = '')
+  def perform(action, obj_id, now, user_id = 0, stat_type = 'http_access', _legacy_ip = nil)
     case action
     when 'update_key_visit'
       update_key_visit(obj_id, now)
     when 'create_access_log'
-      create_access_log(obj_id, user_id, stat_type, ip)
+      create_access_log(obj_id, user_id, stat_type)
     when 'delete_events_by_repo'
       delete_events_by_repo(obj_id)
     when 'inc_file_count'
@@ -35,11 +35,11 @@ class Git::ApiJob < ApplicationJob
     key.update_visit(now)
   end
 
-  def create_access_log(repo_id, user_id, stat_type, ip)
+  def create_access_log(repo_id, user_id, stat_type)
     repo = Repo.find_by(id: repo_id)
     return if repo.nil?
     user = User.find_by(id: user_id)
-    AccessLog.create_access(repo, user, stat_type, ip)
+    AccessLog.create_access(repo, user, stat_type)
   end
 
   def delete_events_by_repo(repo_id)

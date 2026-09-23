@@ -140,7 +140,7 @@ class Repository
       branch_update.ref_name,
       "user-#{user.id}",
       remote_ip,
-      AccessLog::HTTP_PUSH,
+      'http_push',
       nil,
       detail_action:,
       is_webide:

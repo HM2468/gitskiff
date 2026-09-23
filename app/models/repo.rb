@@ -96,7 +96,6 @@ class Repo < ActiveRecord::Base
   include RepoPathNamespace
   include RepoBranchProtectionPolicies
   include RepoReadonlyItems
-  include RepoAccessLog
   include RepoDeployKeys
 
   bitfield :bits, 2 ** 0 => :squash_enabled,
@@ -131,6 +130,7 @@ class Repo < ActiveRecord::Base
   has_many :user_pinned_repos, dependent: :destroy
   has_many :events
   has_many :repo_statistics, dependent: :destroy
+  has_many :access_logs, dependent: :delete_all
   has_many :user_statistics, dependent: :destroy
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
