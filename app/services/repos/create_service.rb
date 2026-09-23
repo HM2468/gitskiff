@@ -80,9 +80,8 @@ module Repos
     def validate_team_visibility
       return if @repo.team_id == 0
 
-      team = @team || @repo.team
-      if @repo.visibility_public? && !can?(current_user, :open_source_repo, team)
-        @repo.errors.add(:base, 'Only team administrators can create public repositories')
+      if @repo.visibility_public? && !can?(current_user, :open_source, @repo)
+        @repo.errors.add(:base, 'Only the repository owner can create public repositories')
       end
     end
 

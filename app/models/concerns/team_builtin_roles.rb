@@ -101,7 +101,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create ])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :pull ],
-      global_actions: [ :read, :read_internal_source ])
+      global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update ])
@@ -125,7 +125,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :merge_pr ],
-      global_actions: [ :read, :read_internal_source ])
+      global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
@@ -149,7 +149,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
-      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr ])
+      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])
@@ -186,7 +186,7 @@ module TeamBuiltinRoles
       global_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ])
     p1, p2 = apply_rule(:repo, p1, p2,
       user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
-      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :open_source, :read_internal_source, :merge_pr ])
+      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
       global_actions: [ :read, :create, :update, :destroy, :setting ])

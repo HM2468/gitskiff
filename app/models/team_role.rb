@@ -103,8 +103,8 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' }
     },
     'repo' => {
-      rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow to delete repositories created by me', 'setting' => 'Manage (members, basic settings of repositories)', 'open_source' => 'Repository open source management', 'pull' => 'Pull Code', 'push' => 'Push Code', 'read_internal_source' => 'Access to internal open-source repositories', 'merge_pr' => 'Merge Pull Request' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow deleting any repository within team', 'setting' => 'Manage (members, basic settings of repositories)', 'open_source' => 'Repository open source management', 'pull' => 'Pull Code', 'push' => 'Push Code', 'read_internal_source' => 'Access to internal open-source repositories', 'merge_pr' => 'Merge Pull Request' }
+      rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow to delete repositories created by me', 'setting' => 'Manage (members, basic settings of repositories)', 'pull' => 'Pull Code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request' },
+      global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow deleting any repository within team', 'setting' => 'Manage (members, basic settings of repositories)', 'pull' => 'Pull Code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request' }
     },
 
     'wiki' => {
@@ -286,8 +286,7 @@ class TeamRole < ActiveRecord::Base
 
   def can_enter_repos_bulk_mode
     rules = TeamRole.resource_rules[:repo]
-    mask = rules.slice(:destroy, :global_destroy, :setting, :global_setting,
-                       :global_open_source, :global_read_internal_source).values.sum
+    mask = rules.slice(:destroy, :global_destroy, :setting, :global_setting).values.sum
     _, offset = TeamRoleRule.column_and_offset_for(:repo)
     (self.permissions_1.to_i >> offset) & mask > 0
   end

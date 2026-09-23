@@ -133,13 +133,14 @@ class RepoPolicy < ApplicationPolicy
 
   alias :scan_code! :push_code!
 
+  # Visibility changes are reserved for the repo owner (and super admins via
+  # per_interrupt) — no team role bit grants this anymore.
   def open_source!
     if @repo.visibility_private? && @repo.root && !repo.root.visibility_public?
       raise Pundit::ModifyPrivateForkPublicProperty.new('The source repository is private, the forked repository cannot be set as public!')
     end
 
-
-    team_gate!(:open_source_repo!, nil) { repo_admin? }
+    repo_admin?
   end
 
   def read_team_member!
@@ -167,12 +168,11 @@ class RepoPolicy < ApplicationPolicy
   # `if team_namespace? … else … end` pattern from every permission method.
   #
   # Pass visibility explicitly when the team method accepts it; omit or pass
-  # nil to call the team method with no positional argument (e.g. open_source_repo!).
+  # nil to call the team method with no positional argument.
   #
   # Usage:
   #   team_gate!(:read_repo!, @repo.visibility) { repo_reporter? }
   #   team_gate!(:push_repo!, @repo.visibility) { repo_developer? }
-  #   team_gate!(:open_source_repo!)            { repo_admin? }
   def team_gate!(team_method, visibility = :_default, &local_check)
     if team_namespace?
       policy = Pundit.policy(@user, @team)

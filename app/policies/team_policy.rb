@@ -38,11 +38,6 @@ class TeamPolicy < ApplicationPolicy
     block_given? ? yield : false
   end
 
-  def open_source_repo!
-    member_active!
-    member_role && member_role.global_open_source_repo?
-  end
-
   def pull_repo!(visible = 'private')
     member_active! unless visible == 'public'
     return true if member && member_role.global_pull_repo?
@@ -219,14 +214,13 @@ class TeamPolicy < ApplicationPolicy
   #   global_admin_team!  global_merge_pr_repo!
   #   global_read_repo!   global_create_repo!  global_destroy_repo!
   #   global_setting_repo! global_pull_repo!   global_push_repo!
-  #   global_open_source_repo!
   #   global_merge_pr_repo!
   #   global_read_ticket! global_create_ticket! ...
   #   global_read_pull_request! global_create_pull_request! ...
   # ---------------------------------------------------------------------------
 
   SKIP_GENERATE = %w[
-    read_repo! create_repo! setting_repo! destroy_repo! open_source_repo!
+    read_repo! create_repo! setting_repo! destroy_repo!
     pull_repo! push_repo! fork_repo!
     read_pull_request! create_pull_request! modify_pull_request!
     merge_pull_request! close_pull_request!

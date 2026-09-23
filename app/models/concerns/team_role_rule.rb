@@ -105,13 +105,14 @@ module TeamRoleRule
           },
           global: {
             rules: {
+              # bits 14-15 formerly held the removed open_source /
+              # read_internal_source permissions; kept reserved so existing
+              # permission bitmaps stay valid
               read:                { value: 0b0000000100000000 },
               create:              { value: 0b0000001000000000 },
               destroy:             { value: 0b0000010000000000, rely: [ :read, :setting ] },
               pull:                { value: 0b0001000000000000, rely: :read },
               push:                { value: 0b0010000000000000, rely: :read },
-              open_source:         { value: 0b0100000000000000, rely: [ :read, :setting ] },
-              read_internal_source: { value: 0b1000000000000000 },
               merge_pr:            { value: 0b100000000000000000, rely: :read },
               setting:             { value: 0b0000100000000000, rely: :read }
             }
