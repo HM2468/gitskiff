@@ -2,22 +2,22 @@
 #
 # Table name: access_logs(Repository access statistics log)
 #
-#  id         :integer          not null, primary key
-#  day        :integer          not null
-#  month      :integer          not null
-#  stat_type  :string           not null
-#  year       :integer          not null
-#  created_at :datetime
-#  updated_at :datetime
-#  repo_id    :integer          default(0)
-#  team_id    :integer          default(0)
-#  user_id    :integer          default(0)
+#  id          :integer          not null, primary key
+#  day         :integer          not null
+#  month       :integer          not null
+#  access_type :string           not null
+#  year        :integer          not null
+#  created_at  :datetime
+#  updated_at  :datetime
+#  repo_id     :integer          default(0)
+#  team_id     :integer          default(0)
+#  user_id     :integer          default(0)
 #
 # Indexes
 #
-#  idx_access_log_repo_stat_created_user           (repo_id,stat_type,created_at,user_id)
-#  idx_access_log_repo_stat_year_month_day_user    (repo_id,stat_type,year,month,day,user_id) UNIQUE
-#  idx_access_log_team_created_stat                (team_id,created_at,stat_type)
+#  idx_access_log_repo_type_created_user         (repo_id,access_type,created_at,user_id)
+#  idx_access_log_repo_type_year_month_day_user  (repo_id,access_type,year,month,day,user_id) UNIQUE
+#  idx_access_log_team_created_type              (team_id,created_at,access_type)
 #
 
 class AccessLog < ActiveRecord::Base
@@ -25,23 +25,23 @@ class AccessLog < ActiveRecord::Base
   belongs_to :user, optional: true
   belongs_to :team, optional: true
 
-  enum :stat_type, %w[http_access ssh_pull http_pull ssh_push http_push download_zip].index_by(&:itself)
+  enum :access_type, %w[http_access ssh_pull http_pull ssh_push http_push download_zip].index_by(&:itself)
 
   PUSH_TYPES = %w[ssh_push http_push].freeze
   PULL_TYPES = %w[ssh_pull http_pull download_zip].freeze
 
   class << self
-    def create_access_async(repo, user, stat_type)
-      Git::ApiJob.perform_later('create_access_log', repo.id, '', user&.id || 0, stat_type)
+    def create_access_async(repo, user, access_type)
+      Git::ApiJob.perform_later('create_access_log', repo.id, '', user&.id || 0, access_type)
     end
 
-    def create_access(repo, user, stat_type)
+    def create_access(repo, user, access_type)
       now = Time.current
 
       params = {
         team_id: repo.team_id,
         repo_id: repo.id,
-        stat_type: stat_type.to_s,
+        access_type: access_type.to_s,
         user_id: user&.id || 0,
         year: now.year,
         month: now.month,
@@ -58,7 +58,7 @@ class AccessLog < ActiveRecord::Base
       end
 
       if repo.team_scoped?
-        RepoStatistic.access_log_statistics_add(params[:stat_type], repo.team_id, repo.id)
+        RepoStatistic.access_log_statistics_add(params[:access_type], repo.team_id, repo.id)
       end
     end
   end

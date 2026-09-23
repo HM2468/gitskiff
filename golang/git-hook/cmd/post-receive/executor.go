@@ -96,7 +96,7 @@ func (e *Executor) createPushEvent() error {
 		debug.Fprintf(os.Stderr, "[EXEC] create push event, %s: %s -> %s\n", refName, rev.Old, rev.New)
 
 		// Positional arguments of Git::PostReceiveJob#perform:
-		// repo_path, oldrev, newrev, ref, identifier, ip, stat_type, batch_refs, options
+		// repo_path, oldrev, newrev, ref, identifier, ip, access_type, batch_refs, options
 		arguments := []any{
 			e.hc.PathWithNamespace,
 			rev.Old,

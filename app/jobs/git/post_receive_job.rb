@@ -5,8 +5,8 @@ class Git::PostReceiveJob < ApplicationJob
   queue_as :post_receive
   sidekiq_options retry: 5
 
-  def perform(repo_path, oldrev, newrev, ref, identifier, ip = nil, stat_type = nil, batch_refs = nil, options = {})
-    Rails.logger.info "[POST RECEIVE] repo_path: #{repo_path} | oldrev: #{oldrev} | newrev: #{newrev} | ref: #{ref} | identifier: #{identifier} | ip: #{ip} | stat_type: #{stat_type} | batch_refs: #{batch_refs} | options: #{options}"
+  def perform(repo_path, oldrev, newrev, ref, identifier, ip = nil, access_type = nil, batch_refs = nil, options = {})
+    Rails.logger.info "[POST RECEIVE] repo_path: #{repo_path} | oldrev: #{oldrev} | newrev: #{newrev} | ref: #{ref} | identifier: #{identifier} | ip: #{ip} | access_type: #{access_type} | batch_refs: #{batch_refs} | options: #{options}"
 
     repo_path.gsub!(Gitskiff.config.gitskiff.repos_path.to_s, '')
     repo_path.gsub!(/\.git$/, '')
@@ -53,7 +53,7 @@ class Git::PostReceiveJob < ApplicationJob
       return false
     end
 
-    options = options.merge(ip:, stat_type:)
+    options = options.merge(ip:, access_type:)
     batch_refs = JSON.parse(batch_refs) rescue {} if batch_refs.present?
     options[:batch_refs] = batch_refs if batch_refs.present?
     begin

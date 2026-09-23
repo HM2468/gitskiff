@@ -102,9 +102,9 @@ module Git
     private
 
     def record_access_log(options)
-      return unless AccessLog::PUSH_TYPES.include?(options[:stat_type].to_s)
+      return unless AccessLog::PUSH_TYPES.include?(options[:access_type].to_s)
 
-      AccessLog.create_access(repo, user, options[:stat_type])
+      AccessLog.create_access(repo, user, options[:access_type])
     end
 
     def expire_caches
