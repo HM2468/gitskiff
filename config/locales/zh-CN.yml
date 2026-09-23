@@ -1408,6 +1408,7 @@ zh-CN:
     empty_state:
       default_title: 暂无数据
     load_failed: 加载失败，请刷新重试
+    load_more: 加载更多
     loading: 加载中…
     namespace_sidebar:
       team:

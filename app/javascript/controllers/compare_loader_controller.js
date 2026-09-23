@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Infinite-scroll loader for compare page (commits sidebar panel + diff files area).
+// Loader for compare page (commits sidebar panel + diff files area) and other
+// paginated JSON endpoints. Supports two trigger modes:
+// - sentinel target: auto-loads via IntersectionObserver (infinite scroll)
+// - button target: loads on click (see #load action)
 //
 // data-compare-loader-url-value        — paginated JSON endpoint
 // data-compare-loader-has-more-value   — whether a next page exists
@@ -8,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 // data-compare-loader-scroll-root-value — CSS selector of the scrollable root (optional;
 //                                         omit for page scroll, set for overflow containers)
 export default class extends Controller {
-  static targets = ["sentinel"]
+  static targets = ["sentinel", "button"]
   static values  = {
     url:        String,
     page:       { type: Number, default: 2 },
@@ -18,12 +21,20 @@ export default class extends Controller {
   }
 
   connect() {
-    if (!this.hasMoreValue) return
+    if (!this.hasMoreValue || !this.hasSentinelTarget) return
     this._setupObserver()
   }
 
   disconnect() {
     this._observer?.disconnect()
+  }
+
+  load() {
+    if (this.hasButtonTarget) {
+      this.buttonTarget.disabled = true
+      this.buttonTarget.classList.add("opacity-50", "pointer-events-none")
+    }
+    this._loadNext()
   }
 
   _setupObserver() {
@@ -58,11 +69,19 @@ export default class extends Controller {
       this.hasMoreValue = data.has_more
       this.pageValue    = data.next_page
 
-      if (!this.hasMoreValue && this.hasSentinelTarget) {
-        this.sentinelTarget.remove()
+      if (!this.hasMoreValue) {
+        if (this.hasSentinelTarget) this.sentinelTarget.remove()
+        if (this.hasButtonTarget) this.buttonTarget.remove()
+      } else if (this.hasButtonTarget) {
+        this.buttonTarget.disabled = false
+        this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")
       }
     } catch (_e) {
-      // silently ignore — user can scroll again to retry
+      // silently ignore — user can retry (scroll again, or click the button)
+      if (this.hasButtonTarget) {
+        this.buttonTarget.disabled = false
+        this.buttonTarget.classList.remove("opacity-50", "pointer-events-none")
+      }
     } finally {
       this._loading = false
     }

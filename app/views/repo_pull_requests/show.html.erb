@@ -310,7 +310,10 @@
                      owner: ns, repo_path: rp %>
         </div>
         <% if @more_commits %>
-          <div data-compare-loader-target="sentinel" class="h-4"></div>
+          <%= render 'shared/load_more',
+                     text: t('shared.load_more'),
+                     extra_class: 'px-3 py-3',
+                     data: { compare_loader_target: 'button', action: 'click->compare-loader#load' } %>
         <% end %>
       <% else %>
         <p class="px-3 py-6 text-sm text-gray-400 text-center"><%= t('repos.commits.no_commits') %></p>

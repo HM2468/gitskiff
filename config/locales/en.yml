@@ -1499,6 +1499,7 @@ en:
     empty_state:
       default_title: No data
     load_failed: Failed to load, please refresh
+    load_more: Load more
     loading: Loading…
     namespace_sidebar:
       team:
