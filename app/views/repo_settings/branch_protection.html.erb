@@ -42,9 +42,6 @@
                     <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600' %>">
                       <%= t("repos.settings.branch_protection.states.#{policy.state}") %>
                     </span>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-sky-50 text-sky-700">
-                      <%= t("repos.settings.branch_protection.modes.#{policy.mode}") %>
-                    </span>
                   </div>
                   <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                     <span class="flex items-center gap-1.5 flex-wrap">

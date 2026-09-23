@@ -1054,13 +1054,6 @@ zh-CN:
           owner: 仓库所有者
           selected_users: 指定用户
         merger_members: 可合并成员
-        mode: 模式
-        mode_hints:
-          review: 直接推送将转入评审流程（proc-receive），不会立即更新分支。
-          standard: 推送与合并按下方配置的权限进行校验。
-        modes:
-          review: 评审模式
-          standard: 标准
         name: 策略名称
         name_placeholder: 保护 main
         new_policy: 新建策略

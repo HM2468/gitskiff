@@ -60,7 +60,7 @@ module GitApi
       if protection_state == 'readonly'
         raise_error!(MSG_REJECT_READONLY_BRANCH)
       elsif protection_state == 'protected'
-        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user) || policy&.mode_review?
+        raise_error!(MSG_REJECT_PROTECTED_BRANCH) unless policy&.user_can_push?(@user)
       end
     end
 

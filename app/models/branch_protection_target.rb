@@ -71,7 +71,6 @@ class BranchProtectionTarget < ActiveRecord::Base
 
   def trigger_policy_sync
     policy.sync_branch_protection_states
-    policy.sync_git_review_config
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionTarget#trigger_policy_sync error: #{e.message}")
   end

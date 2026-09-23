@@ -43,6 +43,9 @@ type HookContext struct {
 	// directory holding the newly pushed objects.
 	IncomingObjectDir string
 	StorageName       string
+	// Protocol is the transport of the push: "ssh", "http" or "web"
+	// (GL_PROTOCOL, injected by gitaly's hook manager).
+	Protocol string
 
 	// from GLID
 	UserId int
@@ -103,6 +106,7 @@ func (hc *HookContext) formatFromEnv() error {
 	ENV_GL_PROJECT_PATH := "GL_PROJECT_PATH"
 	ENV_ENABLE_PUSH_CHECKS := "ENABLE_PUSH_CHECKS"
 	ENV_APP_SESSION := "APP_SESSION"
+	ENV_GL_PROTOCOL := "GL_PROTOCOL"
 	ENV_QUARANTINE_PATH := "GIT_QUARANTINE_PATH"
 	ENV_OBJECT_DIRECTORY := "GIT_OBJECT_DIRECTORY"
 	ENV_APP_STORAGE_NAME := "APP_STORAGE_NAME"
@@ -160,6 +164,7 @@ func (hc *HookContext) formatFromEnv() error {
 	}
 
 	hc.AppSession = os.Getenv(ENV_APP_SESSION)
+	hc.Protocol = os.Getenv(ENV_GL_PROTOCOL)
 	// APP_STORAGE_NAME is injected by gitaly; GIT_STORAGE_NAME is the legacy name.
 	if storageName := os.Getenv(ENV_APP_STORAGE_NAME); len(storageName) != 0 {
 		hc.StorageName = storageName

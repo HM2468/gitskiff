@@ -104,7 +104,7 @@ func (e *Executor) createPushEvent() error {
 			refName,
 			e.hc.GLID,
 			"",
-			"",
+			AccessType(e.hc.Protocol),
 			"",
 			map[string]any{
 				// Key name must match what Rails' Git::PostReceiveJob reads
@@ -219,6 +219,20 @@ func (e *Executor) IsForcePush(oldrev, newrev string) bool {
 	}
 
 	return !result
+}
+
+// AccessType maps GL_PROTOCOL to the AccessLog access_type enum expected by
+// Rails (AccessLog::PUSH_TYPES). Web operations (merge / online edit) are not
+// client pushes and are intentionally left blank.
+func AccessType(protocol string) string {
+	switch protocol {
+	case "ssh":
+		return "ssh_push"
+	case "http":
+		return "http_push"
+	default:
+		return ""
+	}
 }
 
 func BranchOrTag(ref string) bool {

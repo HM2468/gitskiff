@@ -7,7 +7,6 @@
 #  id                                 :bigint(8)        not null, primary key
 #  approval_strategy                  :string           default("count"), not null
 #  merge_permission                   :string           default("admins"), not null
-#  mode                               :string           default("standard"), not null
 #  name                               :string           not null
 #  push_permission                    :string           default("no_one"), not null
 #  require_all_conversations_resolved :boolean          default(FALSE), not null
@@ -26,7 +25,6 @@
 #
 # Indexes
 #
-#  idx_bpp_repo_mode                                  (repo_id,mode)
 #  idx_bpp_repo_state                                 (repo_id,state)
 #  index_branch_protection_policies_on_created_by_id  (created_by_id)
 #  index_branch_protection_policies_on_repo_id        (repo_id)
@@ -72,18 +70,12 @@ class BranchProtectionPolicy < ActiveRecord::Base
   # Approval is count-based only; the legacy score strategy was removed.
   # approval_strategy / required_approval_score columns remain in the schema
   # but are no longer read.
-  enum :mode, {
-    standard: 'standard',
-    review:   'review'
-  }, prefix: :mode
-
   validates :name, presence: true, length: { maximum: 255 }
   validates :required_approval_count, numericality: { greater_than_or_equal_to: 0 }
 
   scope :active_policies, -> { state_active }
 
   after_commit :sync_branch_protection_states
-  after_commit :sync_git_review_config
   after_commit :sync_open_pull_requests
 
   # Find the effective policy for a given branch name using priority resolution:
@@ -187,19 +179,6 @@ class BranchProtectionPolicy < ActiveRecord::Base
     Rails.cache.delete(CacheKey.repo_protected_branches(repo_id))
   rescue => e
     Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_branch_protection_states error: #{e.message}")
-  end
-
-  # Keep git receive.procReceiveRefs in sync with review-mode policies.
-  def sync_git_review_config
-    return unless repo.repository.exists?
-    has_review_policy = repo.branch_protection_policies.active_policies.mode_review.exists?
-    if has_review_policy
-      repo.repository.set_config('receive.procReceiveRefs' => 'refs/heads/')
-    else
-      repo.repository.delete_config('receive.procReceiveRefs')
-    end
-  rescue => e
-    Gitskiff::AppLogger.error("BranchProtectionPolicy#sync_git_review_config error: #{e.message}")
   end
 
   # updated, toggled, or destroyed — their cached check_state is

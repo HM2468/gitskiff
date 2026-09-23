@@ -36,22 +36,6 @@
             </label>
           </div>
         </div>
-
-        <div>
-          <p class="form-label"><%= t('repos.settings.branch_protection.mode') %></p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <% BranchProtectionPolicy.modes.keys.each do |mode| %>
-              <label class="flex items-start gap-3 p-3 border rounded-lg cursor-pointer transition-colors
-                            has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50 border-gray-200 hover:border-gray-300">
-                <%= f.radio_button :mode, mode, class: 'mt-0.5 border-gray-300 text-sky-600 focus:ring-sky-500' %>
-                <span>
-                  <span class="block text-sm font-medium text-gray-900"><%= t("repos.settings.branch_protection.modes.#{mode}") %></span>
-                  <span class="block text-xs text-gray-500 mt-0.5"><%= t("repos.settings.branch_protection.mode_hints.#{mode}") %></span>
-                </span>
-              </label>
-            <% end %>
-          </div>
-        </div>
       </fieldset>
 
       <%# ---- Group 2: Target branches ---- %>

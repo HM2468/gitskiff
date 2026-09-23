@@ -517,7 +517,6 @@ class RepoSettingsController < RepoResourceController
                                        .order(created_at: :desc)
     @branch_protection_policy = policy || @repo.branch_protection_policies.build(
       state: 'active',
-      mode: 'standard',
       push_permission: 'no_one',
       merge_permission: 'admins',
       required_approval_count: 1,
@@ -550,7 +549,6 @@ class RepoSettingsController < RepoResourceController
       policy.assign_attributes(
         name: attrs[:name],
         state: attrs[:state],
-        mode: attrs[:mode],
         push_permission: attrs[:push_permission],
         merge_permission: attrs[:merge_permission],
         required_approval_count: attrs[:required_approval_count].to_i,
@@ -629,7 +627,7 @@ class RepoSettingsController < RepoResourceController
 
   def branch_protection_policy_params
     params.require(:branch_protection_policy).permit(
-      :name, :state, :mode, :push_permission, :merge_permission,
+      :name, :state, :push_permission, :merge_permission,
       :required_approval_count,
       :required_status_check_contexts, :require_pull_request,
       :require_status_checks, :strict_status_checks,

@@ -1102,14 +1102,6 @@ en:
           owner: Owners
           selected_users: Selected users
         merger_members: Mergers
-        mode: Mode
-        mode_hints:
-          review: Direct pushes are diverted into a review flow (proc-receive) instead
-            of updating the branch immediately.
-          standard: Pushes and merges are checked against the permissions below.
-        modes:
-          review: Review
-          standard: Standard
         name: Policy name
         name_placeholder: Protect main
         new_policy: New policy
