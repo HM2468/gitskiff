@@ -327,12 +327,25 @@ Never use `window.prompt()`, `window.alert()`, or `window.confirm()` in JS. They
 - **Text input / forms**: render a `<dialog>` partial (modal pattern: `data-controller="modal"` + `dialog#showModal()`, or controller-managed targets) with `.form-input` fields.
 - Dialog markup convention: `rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `tags/_new_tag_modal.html.erb`, `team_knowledge_bases/_create_dialog.html.erb`).
 
-### 10. Pagination — shared constants and helpers only, never ad-hoc
+### 10. Pagination — all sizes come from `PageSizes`, never ad-hoc
 
-Never define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`) or hand-roll `params[:page].presence || 1` / hardcoded `.per(20)`. Use the two existing layers:
+Every pagination size in the app is owned by the `PageSizes` module (`app/lib/page_sizes.rb`) — the single source of truth:
 
-- **Controllers**: pick a density from the standard constants in `ApplicationController` — `PAGE_SIZE_SM = 5` (compact lists), `PAGE_SIZE_MD = 10` (medium-density lists), `PAGE_SIZE_LG = 20` (standard tables), `PAGE_SIZE_XL = 50` (large datasets) — and read params via the `page_param` / `per_page_param(default:, max:)` helpers, e.g. `per_page_param(default: PAGE_SIZE_MD)`.
-- **List services**: `include Pageable` (`app/services/pageable.rb`) and paginate with `.page(page).per(per_page)`; it reads `:page` / `:per_page` from the service params (`DEFAULT_PER_PAGE = 20`, `MAX_PER_PAGE = 100`). To use a non-default density, have the controller pass `per_page: per_page_param(default: PAGE_SIZE_MD)` into the service params rather than hardcoding a number in the service.
+| Constant | Value | Use for |
+|----------|-------|---------|
+| `PAGE_SIZE_XS` | 3 | teaser lists (previews, "recent N" blocks) |
+| `PAGE_SIZE_SM` | 5 | compact lists (releases, milestones, heavy rows like diffs) |
+| `PAGE_SIZE_MD` | 10 | medium-density lists (events, dashboard feeds) |
+| `PAGE_SIZE_LG` | 20 | standard tables (tags, branches, wiki history) |
+| `PAGE_SIZE_XL` | 50 | large datasets (commits, contributors, search results) |
+| `PAGE_SIZE_MAX` | 100 | hard per-page ceiling (API / bulk endpoints) |
+
+Rules:
+- **Never** define per-controller/per-service page-size constants (e.g. `PER_PAGE = 10`, `HTML_PER_PAGE = 25`), hardcode `.per(20)` / `.first(15)` for pagination, or hand-roll `params[:page].presence || 1` / `(params[:page] || 1).to_i`.
+- `PageSizes` is already included at the base layers — `ApplicationController` and `Service::Base` (`app/services/infra/base.rb`) — so every controller and service uses `PAGE_SIZE_*` directly (no prefix, no extra `include`). Do NOT re-include it in subclasses.
+- **Controllers**: read params via the `page_param` / `per_page_param(default:, max:)` helpers, e.g. `per_page_param(default: PAGE_SIZE_MD)`.
+- **List services**: `include Pageable` (`app/services/pageable.rb`) and paginate with `.page(page).per(per_page)`; it reads `:page` / `:per_page` from the service params. To use a non-default density, have the controller pass `per_page: per_page_param(default: PAGE_SIZE_MD)` into the service params rather than hardcoding a number in the service.
+- To adjust a density app-wide, change it once in `PageSizes` — nothing else.
 
 ---
 

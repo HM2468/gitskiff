@@ -3,13 +3,7 @@
 class ApplicationController < ActionController::Base
   include PunditCan
 
-  # Standard pagination sizes — single source of truth lives in Pageable
-  # (shared with list services); pick the one that fits the content density.
-  PAGE_SIZE_XS = Pageable::PAGE_SIZE_XS
-  PAGE_SIZE_SM = Pageable::PAGE_SIZE_SM
-  PAGE_SIZE_MD = Pageable::PAGE_SIZE_MD
-  PAGE_SIZE_LG = Pageable::PAGE_SIZE_LG
-  PAGE_SIZE_XL = Pageable::PAGE_SIZE_XL
+  include PageSizes
 
   protect_from_forgery with: :exception
 
@@ -97,7 +91,7 @@ class ApplicationController < ActionController::Base
   end
 
   def page_param
-    [ params[:page].to_i, 1 ].max
+    [ params[:page].to_i, DEFAULT_PAGE ].max
   end
 
   def per_page_param(default: PAGE_SIZE_LG, max: 100)

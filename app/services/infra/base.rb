@@ -13,6 +13,7 @@ module Service
   class Base
     include Gitskiff::Routes.url_helpers
     include PunditCan
+    include PageSizes
 
     attr_reader :current_user, :params
 
