@@ -31,7 +31,7 @@ module Teams
 
           create_team_owner!(owner, team)
 
-          ::Teams::Ticket::StateService.new(team).create_type_states_template
+          ::TicketStates::CreateTemplateService.new(team).create_type_states_template
           [ team, owner ]
         end
         Team::ManageJob.perform_later('after_create_team', team.id)

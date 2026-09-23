@@ -60,7 +60,7 @@ module Repos
         issues = repo.issues
         return if issues.empty?
 
-        tree = Teams::Ticket::TreeService.new(issues.where(root_id: 0).first) if issues.where(root_id: 0).any?
+        tree = Tickets::TreeService.new(issues.where(root_id: 0).first) if issues.where(root_id: 0).any?
         tree&.transfer_out_team(issues.pluck(:id), new_team)
       end
 
