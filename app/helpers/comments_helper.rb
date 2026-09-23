@@ -23,7 +23,7 @@ module CommentsHelper
     repo_comment_path(comment.repo.namespace.path, comment.repo.path, id: comment.id) if comment.repo
   end
 
-  def reviewed_comment_view_content(comment, controller)
+  def render_comment_html(comment)
     if !comment.is_private?
       view_context.markup_s(comment.body, pipeline: :comment, repo: comment.repo, note: comment)
     else
@@ -32,7 +32,7 @@ module CommentsHelper
   end
 
   def basic_comment_template(comment)
-    comment_html = reviewed_comment_view_content(comment, params[:controller])
+    comment_html = render_comment_html(comment)
 
     data = {
       id: comment.id,
