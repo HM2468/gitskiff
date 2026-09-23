@@ -61,6 +61,7 @@ module UiIconsHelper
     download:      'ri-download-line',
     swap:          'ri-arrow-left-right-line',
     arrow_up:      'ri-arrow-up-line',
+    arrow_down:    'ri-arrow-down-line',
     arrow_left:    'ri-arrow-left-line',
     arrow_right:   'ri-arrow-right-line',
     chevron_down:  'ri-arrow-down-s-line',
