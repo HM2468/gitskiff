@@ -12,7 +12,6 @@ module ScopeConcerns
         return repo.pull_requests if repo.visibility_public?
         return ::PullRequest.none unless member_role
         return repo.pull_requests if member_role.global_read_pull_request?
-        return repo.pull_requests if repo.visibility_internal? && member_role.global_read_internal_source_repo?
         return ::PullRequest.none unless member_role.read_pull_request?
         repo.pull_requests
       end

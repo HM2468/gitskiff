@@ -269,8 +269,8 @@ class PullRequest < ActiveRecord::Base
     joins('INNER JOIN repos ON repos.id = "pull_requests".repo_id')
       .where('"pull_requests".team_id = ? OR repos.visibility = ?', 0, 'public')
   }
-  scope :belongs_public_or_internal, -> {
-    joins(:repo).where("\"repos\".visibility IN ('public', 'internal') AND repos.parent_id > -1")
+  scope :belongs_public_repo, -> {
+    joins(:repo).where("\"repos\".visibility = 'public' AND repos.parent_id > -1")
   }
 
   # reviewer_id == 0 filters PRs with NO reviewer at all

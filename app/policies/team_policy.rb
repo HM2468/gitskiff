@@ -45,7 +45,6 @@ class TeamPolicy < ApplicationPolicy
 
   def pull_repo!(visible = 'private')
     member_active! unless visible == 'public'
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member && member_role.global_pull_repo?
     return false unless member && member_role.pull_repo?
     block_given? ? yield : false
@@ -67,7 +66,6 @@ class TeamPolicy < ApplicationPolicy
     unless visible == 'public'
       member_active!
       team_active!
-      return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
       return true if member && member_role.global_pull_repo?
       return false unless member && member_role.pull_repo?
     else
@@ -106,7 +104,6 @@ class TeamPolicy < ApplicationPolicy
 
   def read_ticket!(visible = 'private')
     member_active!
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member && member_role.global_read_ticket?
     return false unless member && member_role.read_ticket?
     block_given? ? yield : true
@@ -115,7 +112,6 @@ class TeamPolicy < ApplicationPolicy
   def create_ticket!(visible = 'private')
     team_active!
     member_active!
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     return true if member_role && member_role.global_create_ticket?
     return false unless member_role && member_role.create_ticket?
     block_given? ? yield : true
@@ -223,7 +219,7 @@ class TeamPolicy < ApplicationPolicy
   #   global_admin_team!  global_merge_pr_repo!
   #   global_read_repo!   global_create_repo!  global_destroy_repo!
   #   global_setting_repo! global_pull_repo!   global_push_repo!
-  #   global_open_source_repo! global_read_internal_source_repo!
+  #   global_open_source_repo!
   #   global_merge_pr_repo!
   #   global_read_ticket! global_create_ticket! ...
   #   global_read_pull_request! global_create_pull_request! ...
@@ -294,7 +290,6 @@ class TeamPolicy < ApplicationPolicy
 
   def read_rules(action, resource, visible, block)
     member_active! unless visible == 'public'
-    return true if visible == 'internal' && member_role && member_role.global_read_internal_source_repo?
     global_rule_value = member_role && member_role.send("global_#{action}_#{resource}?")
     return global_rule_value if TeamRole.admin_rules.include?("#{action}_#{resource}".to_sym) || global_rule_value
     if block.present? && block.is_a?(Proc)

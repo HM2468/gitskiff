@@ -211,7 +211,6 @@ class AttachFile < ActiveRecord::Base
 
     if repo.present? && repo.team_scoped?(team)
       return true if repo.visibility_public?
-      return true if repo.visibility_internal? && can?(user, :access, team)
       return true if repo.visibility_private? && can?(user, :is_team_member, repo)
     end
 

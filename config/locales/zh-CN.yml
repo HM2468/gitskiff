@@ -265,7 +265,6 @@ zh-CN:
         updated: 最近更新
       type:
         all: 全部
-        internal: 内部
         private: 私有
         public: 公开
       updated: 更新于
@@ -333,7 +332,6 @@ zh-CN:
       sign_out: 退出
       sign_up: 注册
       visibility:
-        internal: 内部
         private: 私有
         public: 公开
   markdown_assets:
@@ -678,8 +676,6 @@ zh-CN:
       description_count: "%{count} / 350 字符"
       description_placeholder: 简短描述（可选）
       gitignore_none: 不使用 .gitignore
-      internal: 内部
-      internal_hint: 仅您的组织成员可查看该仓库。
       name: 仓库名称 *
       name_hint: 好的仓库名称简短易记。
       name_label: 仓库名称
@@ -1016,8 +1012,6 @@ zh-CN:
         save: 保存
         save_success: 仓库设置已保存。
         title: 基本设置
-        visibility_internal: 内部（仅团队成员可见）
-        visibility_internal_hint: 仅您的团队成员可查看该仓库。
         visibility_private: 私有（仅自己可见）
         visibility_private_hint: 仅作者自己可访问。
         visibility_public: 公开（所有人可见）
@@ -1127,7 +1121,6 @@ zh-CN:
         unarchive_success: 仓库已成功取消归档。
         unarchive_title: 取消归档该仓库
         visibility_btn: 修改可见性
-        visibility_current_internal: 该仓库当前为内部状态。
         visibility_current_private: 该仓库当前为私有状态。
         visibility_current_public: 该仓库当前为公开状态。
         visibility_modal_title: 修改仓库可见性

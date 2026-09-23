@@ -267,7 +267,6 @@ en:
         updated: Last updated
       type:
         all: All
-        internal: Internal
         private: Private
         public: Public
       updated: Updated
@@ -336,7 +335,6 @@ en:
       sign_out: Sign out
       sign_up: Sign up
       visibility:
-        internal: Internal
         private: Private
         public: Public
   markdown_assets:
@@ -701,8 +699,6 @@ en:
       description_count: "%{count} / 350 characters"
       description_placeholder: Short description (optional)
       gitignore_none: No .gitignore
-      internal: Internal
-      internal_hint: Only members of your organization can see this repository.
       name: Repository name *
       name_hint: Great repository names are short and memorable.
       name_label: Repository name
@@ -1063,8 +1059,6 @@ en:
         save: Save
         save_success: Repository settings saved successfully.
         title: Basic Settings
-        visibility_internal: Internal (visible to team members only)
-        visibility_internal_hint: Only your team members can see this repository.
         visibility_private: Private (visible to you only)
         visibility_private_hint: Only you can access this repository.
         visibility_public: Public (visible to everyone)
@@ -1182,7 +1176,6 @@ en:
         unarchive_success: Repository unarchived successfully.
         unarchive_title: Unarchive this repository
         visibility_btn: Change visibility
-        visibility_current_internal: This repository is currently internal.
         visibility_current_private: This repository is currently private.
         visibility_current_public: This repository is currently public.
         visibility_modal_title: Change repository visibility

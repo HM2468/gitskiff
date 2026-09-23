@@ -210,7 +210,9 @@ class Repo < ActiveRecord::Base
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
 
-  enum :visibility,      { private: 'private', public: 'public', internal: 'internal' }, prefix: :visibility
+  # private on a team repo: visible to team members and repo members;
+  # private on a personal repo: visible to the owner only.
+  enum :visibility,      { private: 'private', public: 'public' }, prefix: :visibility
   enum :pr_merge_option, { merge: 'merge', squash: 'squash', rebase: 'rebase' },        prefix: :merge_option
 
   class << self
@@ -314,14 +316,13 @@ class Repo < ActiveRecord::Base
   end
 
   def team_internal?
-    visibility_internal? || visibility_private?
+    visibility_private?
   end
 
   def public_validate
     return unless visibility_changed?
 
-    valid_values = team_scoped? ? self.class.visibilities.keys : %w[private public]
-    self.visibility = 'private' unless valid_values.include?(visibility)
+    self.visibility = 'private' unless self.class.visibilities.key?(visibility)
   end
 
   def check_empty_repo

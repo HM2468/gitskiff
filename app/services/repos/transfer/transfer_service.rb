@@ -78,7 +78,6 @@ module Repos
           Kinds::TEAM
         else
           repo.team_id    = 0
-          repo.visibility = 'public' if repo.visibility == 'internal'
           repo.changed_owner(ns.owner)
           options[:in_team] ? Kinds::MEMBER : Kinds::PERSON
         end

@@ -96,7 +96,7 @@
         <%= form_with url: repo_settings_update_visibility_path(params[:namespace], params[:repo_path]),
                       method: :patch do |f| %>
           <div class="space-y-2 mb-6">
-            <% %w[public private internal].each do |v| %>
+            <% %w[public private].each do |v| %>
               <label class="flex items-start gap-3 cursor-pointer">
                 <%= f.radio_button 'repo[visibility]', v,
                       checked: @repo.visibility == v,

@@ -42,7 +42,6 @@ module Repos
       case params[:type].to_s
       when 'public'   then repos.where(visibility: 'public')
       when 'private'  then repos.where(visibility: 'private')
-      when 'internal' then repos.where(visibility: 'internal')
       else repos
       end
     end

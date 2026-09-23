@@ -193,6 +193,9 @@ module Repos
     def build_repo
       attrs = repo_attributes.dup
       attrs[:creator_id] ||= resolved_creator_id
+      # Enum raises ArgumentError on unknown values before validation runs,
+      # so coerce user input here instead of relying on public_validate.
+      attrs[:visibility] = 'private' unless Repo.visibilities.key?(attrs[:visibility].to_s)
 
       @repo = Repo.new(attrs)
       @repo.come_from = params[:come_from] if params[:come_from].present?

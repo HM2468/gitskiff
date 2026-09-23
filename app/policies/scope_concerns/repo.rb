@@ -8,10 +8,6 @@ module ScopeConcerns
         repo_ids = team.team_repo_ids(public: 'public')
         return repo_ids unless member_role.read_repo?
 
-        if member_role.global_read_internal_source_repo?
-          repo_ids += team.team_repo_ids(public: 'internal')
-        end
-
         repo_ids += user.repos.in_team(team).pluck(:id)
         repo_ids.uniq
       end
@@ -27,7 +23,7 @@ module ScopeConcerns
       def can_pr_repos
         team_repos = team.repos
         return team_repos if member_role.global_read_repo?
-        return team_repos.visibility_internal unless member_role.read_repo?
+        return team_repos.visibility_public unless member_role.read_repo?
         team_repos.where(id: resolve_repo_ids)
       end
     end

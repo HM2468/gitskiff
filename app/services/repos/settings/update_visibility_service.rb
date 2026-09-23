@@ -3,7 +3,7 @@
 module Repos
   module Settings
     class UpdateVisibilityService < Service::RepoBase
-      VALID_VISIBILITIES = %w[public private internal].freeze
+      VALID_VISIBILITIES = %w[public private].freeze
 
       def call
         new_visibility = params[:visibility].to_s

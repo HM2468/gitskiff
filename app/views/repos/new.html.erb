@@ -127,7 +127,7 @@
               <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 text-xs') %>
             </button>
             <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-80 p-1">
-              <% %w[public private internal].each do |v| %>
+              <% %w[public private].each do |v| %>
                 <% selected = (@repo.visibility.presence || 'private') == v %>
                 <button type="button"
                         class="<%= "#{dropdown_item_class} #{'selected' if selected}" %> w-full text-left whitespace-normal"

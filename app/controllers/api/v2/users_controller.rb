@@ -148,7 +148,6 @@ class Api::V2::UsersController < Api::BaseController
     case visibility
     when 'public'   then repos.visibility_public
     when 'private'  then repos.visibility_private
-    when 'internal' then repos.visibility_internal
     else repos
     end
   end
@@ -160,7 +159,6 @@ class Api::V2::UsersController < Api::BaseController
     when 'personal' then Repo.in_namespace(user.namespace)
     when 'public'   then user.repos.visibility_public
     when 'private'  then user.repos.visibility_private
-    when 'internal' then user.repos.visibility_internal
     else user.repos
     end
   end
