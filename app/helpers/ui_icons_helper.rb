@@ -45,6 +45,7 @@ module UiIconsHelper
     settings_fill: 'ri-settings-3-fill',
     sign_out:      'ri-logout-box-r-line',
     lock:          'ri-lock-line',
+    globe:         'ri-global-line',
     key:           'ri-key-line',
     translate:     'ri-translate-2',
     language:      'ri-earth-line',

@@ -310,14 +310,16 @@ class User < ActiveRecord::Base
     (pull_request.default_none_reviewer? || can?(:modify_pull_request, pull_request.repo)) && !pull_request.merged?
   end
 
-  def authorized_repos
-    repos.order('public ASC, parent_id ASC')
+  # Repos under the user's personal namespace. Ownership follows the namespace,
+  # not creator_id (creator_id is kept after a repo is transferred away).
+  def personal_repos
+    namespace ? Repo.in_namespace(namespace) : Repo.none
   end
 
   def all_admin_repos
     @all_admin_repos ||= begin
       team_ids = team_members.includes(:team_role).filter_map { |m| m.team if m.team_role.global_setting_repo? }
-      repo_ids = own_repos.pluck(:id)
+      repo_ids = personal_repos.pluck(:id)
       repo_ids += Repo.where(team_id: team_ids).pluck('repos.id')
       Repo.where(id: repo_ids.flatten.uniq)
     end

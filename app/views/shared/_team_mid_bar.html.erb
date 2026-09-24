@@ -12,12 +12,7 @@
   </div>
 
   <% if active_scope == 'repos' %>
-    <% items = [
-      { sub: 'all',      label: t('teams.mid_bar.repos.all'),      path: team_dashboard_repos_path(team_path, sub: 'all') },
-      { sub: 'active',   label: t('teams.mid_bar.repos.active'),   path: team_dashboard_repos_path(team_path, sub: 'active') },
-      { sub: 'archived', label: t('teams.mid_bar.repos.archived'), path: team_dashboard_repos_path(team_path, sub: 'archived') },
-    ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
+    <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
 
   <% elsif active_scope == 'tickets' %>
     <% items = [

@@ -41,13 +41,7 @@
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
 
     <% elsif mid_bar_scope == 'repos' %>
-      <% items = [
-        { sub: 'all',     label: t('users.mid_bar.repos.all'),     path: user_dashboard_repos_path(user.username, sub: 'all') },
-        { sub: 'owner',   label: t('users.mid_bar.repos.owner'),   path: user_dashboard_repos_path(user.username, sub: 'owner') },
-        { sub: 'member',  label: t('users.mid_bar.repos.member'),  path: user_dashboard_repos_path(user.username, sub: 'member') },
-        { sub: 'starred', label: t('users.mid_bar.repos.starred'), path: user_dashboard_repos_path(user.username, sub: 'starred') },
-      ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
+      <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
 
     <% elsif mid_bar_scope == 'pull_requests' %>
       <% items = [

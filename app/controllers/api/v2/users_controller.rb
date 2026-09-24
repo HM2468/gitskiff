@@ -132,11 +132,11 @@ class Api::V2::UsersController < Api::BaseController
   end
 
   def filter_repos_by_affiliation(affiliation)
-    return current_user.repos if affiliation.blank?
+    return current_user.personal_repos if affiliation.blank?
 
     ids = []
     parts = affiliation.split(',').map(&:strip)
-    ids << current_user.own_repos.pluck(:id)       if parts.include?('owner')
+    ids << current_user.personal_repos.pluck(:id)  if parts.include?('owner')
     ids << current_user.repos.pluck(:id)            if parts.include?('collaborator')
     ids << current_user.groups_repos.pluck(:id)     if parts.include?('organization_member')
     ids << current_user.team_repos.pluck(:id)       if parts.include?('team_member')
@@ -155,11 +155,9 @@ class Api::V2::UsersController < Api::BaseController
   def filter_repos_by_type(type)
     user = current_user
     case type
-    when 'owner'    then user.own_repos
-    when 'personal' then Repo.in_namespace(user.namespace)
-    when 'public'   then user.repos.visibility_public
-    when 'private'  then user.repos.visibility_private
-    else user.repos
+    when 'public'  then user.personal_repos.visibility_public
+    when 'private' then user.personal_repos.visibility_private
+    else user.personal_repos
     end
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ReposController < RepoResourceController
-  NEW_ACTIONS = [ :index, :new, :create, :check_path ].freeze
+  NEW_ACTIONS = [ :new, :create, :check_path ].freeze
 
   skip_before_action :load_repo,            only: NEW_ACTIONS
   skip_before_action :load_repository,      only: NEW_ACTIONS
@@ -10,48 +10,6 @@ class ReposController < RepoResourceController
   skip_after_action  :release_resource,     only: NEW_ACTIONS
 
   before_action :authenticate_user!, only: NEW_ACTIONS
-
-  # GET /repos
-  def index
-    @q    = params[:q].to_s.strip
-    @sort = params[:sort].presence || 'updated'
-    @type = params[:type].presence || 'all'
-
-    @repos = Repos::ListService.new(current_user, nil, params).call
-
-    repo_ids = @repos.map(&:id)
-
-    # latest event per repo (single query)
-    latest_event_ids = Event.where(repo_id: repo_ids)
-                            .select('DISTINCT ON (repo_id) id, repo_id')
-                            .order('repo_id, created_at DESC')
-    latest_events    = Event.where(id: latest_event_ids.map(&:id))
-                            .includes(:author)
-                            .index_by(&:repo_id)
-    @latest_event_by_repo = latest_events
-
-    @push_sparklines = AccessLog.push_sparklines(repo_ids)
-
-    if request.headers['X-Repos-List-Partial'] == '1'
-      render partial: 'repos/repos_list_items', locals: {
-        repos: @repos,
-        latest_event_by_repo: @latest_event_by_repo,
-        push_sparklines: @push_sparklines
-      }
-    elsif request.format.json?
-      sidebar_repos = current_user.repos
-                                  .joins(:namespace).readonly(false)
-                                  .reorder('repos.updated_at desc')
-                                  .includes(namespace: [ :team, :user ])
-                                  .page(page_param).per(per_page_param)
-      render json: {
-        items: RepoSerializer.new(sidebar_repos).as_json.map(&:deep_stringify_keys),
-        total: sidebar_repos.total_count
-      }
-    else
-      render partial: 'repos/repos_list', layout: false
-    end
-  end
 
   # GET /repos/check_path?namespace_path=xxx&path=yyy
   def check_path

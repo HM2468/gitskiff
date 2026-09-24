@@ -1,5 +1,4 @@
 
-get  'repos',            to: 'repos#index',      as: :repos_index
 get  'repos/new',        to: 'repos#new',         as: :new_repo
 get  'repos/check_path', to: 'repos#check_path',  as: :repos_check
 post 'repos',            to: 'repos#create',       as: :repos

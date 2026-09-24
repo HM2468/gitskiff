@@ -60,11 +60,6 @@ class Key < ActiveRecord::Base
     self.key = self.key.strip unless self.key.blank?
   end
 
-  # repos that has this key
-  def repos
-    user.authorized_repos
-  end
-
   def shell_id
     "key-#{self.id}"
   end

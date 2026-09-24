@@ -86,16 +86,6 @@ class UserProfilesController < ApplicationController
     # Currently defaults to public
   end
 
-  def visible_repos
-    # Return visible repos based on viewer permissions
-    return @user.repos.where(visibility: :public) if current_user.blank?
-    return @user.repos if @user == current_user
-
-    # Public repos + repos where viewer has access
-    @user.repos.where(visibility: :public)
-         .or(@user.repos.joins(:repo_members).where(repo_members: { user_id: current_user.id }))
-  end
-
   def visible_teams
     # Teams have no public/private concept of their own — membership is the
     # only signal, so a stranger simply sees every team the profile belongs to.

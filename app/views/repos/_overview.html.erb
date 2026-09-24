@@ -1,0 +1,62 @@
+<%# Mid-bar namespace repo overview. locals: overview (Repos::OverviewService#call) %>
+<% counts    = overview[:counts]
+   languages = overview[:languages]
+   lang_sum  = languages.sum { |l| l[:count] } %>
+
+<div class="space-y-6 text-sm">
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.summary') %></h3>
+    <div class="grid grid-cols-2 gap-2">
+      <% [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].each do |key, icon| %>
+        <div class="rounded-lg border border-gray-200 px-3 py-2">
+          <div class="flex items-center gap-1 text-xs text-gray-500">
+            <%= remix_icon(icon, extra_class: 'text-gray-400') %><%= t("repos.overview.counts.#{key}") %>
+          </div>
+          <div class="mt-0.5 text-lg font-semibold text-gray-900"><%= counts[key] %></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.languages') %></h3>
+    <% if languages.any? %>
+      <div class="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
+        <% languages.each do |l| %>
+          <span class="h-full" style="width: <%= (l[:count] * 100.0 / lang_sum).round(2) %>%; background-color: <%= l[:color] %>"
+                title="<%= l[:language] %> · <%= l[:count] %>"></span>
+        <% end %>
+      </div>
+      <ul class="space-y-1.5">
+        <% languages.first(6).each do |l| %>
+          <li class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" style="background-color: <%= l[:color] %>"></span>
+            <span class="flex-1 truncate text-gray-700"><%= l[:language] %></span>
+            <span class="text-xs text-gray-400"><%= t('repos.overview.repo_count', count: l[:count]) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-xs text-gray-400"><%= t('repos.overview.no_languages') %></p>
+    <% end %>
+  </section>
+
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.most_active') %></h3>
+    <% if overview[:active_repos].any? %>
+      <ul class="space-y-1.5">
+        <% overview[:active_repos].each do |item| %>
+          <% repo = item[:repo] %>
+          <li class="flex items-center gap-2">
+            <%= remix_icon(:repo, extra_class: 'text-gray-400 flex-shrink-0') %>
+            <%= link_to repo.name.presence || repo.path, repo_path(repo.namespace.path, repo.path),
+                  class: 'flex-1 truncate text-gray-700 hover:text-blue-600', title: repo.path_with_namespace %>
+            <span class="text-xs text-gray-400"><%= item[:count] %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-xs text-gray-400"><%= t('repos.overview.no_activity') %></p>
+    <% end %>
+  </section>
+</div>

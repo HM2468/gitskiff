@@ -255,19 +255,6 @@ zh-CN:
         closed: 已关闭 (%{count})
         open: 开放中 (%{count})
       title: 我的工作台
-    repos_list:
-      empty: 未找到仓库。
-      find_placeholder: 搜索仓库…
-      new: 新建
-      sort:
-        name: 名称
-        stars: Stars
-        updated: 最近更新
-      type:
-        all: 全部
-        private: 私有
-        public: 公开
-      updated: 更新于
   knowledge_base:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。
@@ -656,6 +643,32 @@ zh-CN:
         readonly_path: 只读路径不可修改：%{path}
         stale_content: 文件已被他人修改，请刷新后重试。
         unsupported_action: 不支持的操作：%{action}
+    list:
+      clear_filters: 清除筛选
+      clear_search: 清除搜索
+      columns:
+        activity: 更新动态
+        languages: 语言
+        name: 仓库
+        updated: 更新时间
+        visibility: 可见性
+      empty: 暂无仓库。
+      no_match: 没有符合当前筛选条件的仓库。
+      search_placeholder: 搜索仓库...
+      sort:
+        name: 名称
+        pushed: 最近推送
+        updated: 最近更新
+      status:
+        active: 活跃
+        all: 全部状态
+        archived: 已归档
+      title: 仓库
+      total: 共 %{count} 个
+      visibility:
+        all: 全部可见性
+        private: 私有
+        public: 公开
     nav:
       aria_label: 仓库导航
       branches: 分支
@@ -701,6 +714,20 @@ zh-CN:
       visibility: 可见性 *
       visibility_hint: 选择谁可以查看和提交到此仓库
       visibility_label: 可见性
+    overview:
+      counts:
+        archived: 已归档
+        private: 私有
+        public: 公开
+        total: 全部
+      languages: 主语言分布
+      most_active: 近 30 天最活跃
+      no_activity: 近 30 天暂无推送。
+      no_languages: 暂无语言数据。
+      repo_count:
+        one: "%{count} 个仓库"
+        other: "%{count} 个仓库"
+      summary: 概览
     pull_requests:
       cherry_pick_comment: 'Cherry Pick 提交到分支 [%{branch}](%{url})
 
@@ -1582,16 +1609,6 @@ zh-CN:
         pending: 待审邀请
         roles: 角色管理
         title: 成员
-      repos:
-        active: 活跃
-        activity: 更新动态
-        all: 全部
-        archived: 已归档
-        empty: 暂无仓库。
-        name: 仓库
-        title: 仓库
-        updated: 更新时间
-        visibility: 可见性
       settings:
         danger_zone: 危险操作
         general: 基本设置
@@ -1898,11 +1915,6 @@ zh-CN:
         created: 我创建的
         open: 开放中
         reviewed: 我审查的
-      repos:
-        all: 全部
-        member: 我参与的
-        owner: 我创建的
-        starred: 已收藏
       teams:
         all: 全部团队
         member: 我加入的

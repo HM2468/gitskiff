@@ -18,16 +18,24 @@ module Repos
       end
     end
 
-    # Returns a filtered, sorted, paginated Kaminari relation for the current user's repos.
+    # Returns a filtered, sorted, paginated Kaminari relation.
+    # Scope: repos under the team's namespace (limited to what the member can
+    # read) when namespace is a Team, else repos under the user's personal
+    # namespace. Repos a user created inside a team namespace are excluded.
     def call
-      repos = current_user.repos
-                          .joins(:namespace).readonly(false)
-                          .includes(namespace: [ :team, :user ])
+      repos = base_scope.joins(:namespace).readonly(false)
+                        .includes(namespace: [ :team, :user ])
 
       repos = filter_by_query(repos)
       repos = filter_by_type(repos)
+      repos = filter_by_status(repos)
       repos = sort(repos)
       repos.page(page).per(per_page)
+    end
+
+    # Unfiltered, unpaginated repo scope (used for namespace-level overview stats).
+    def base_scope
+      @base_scope ||= namespace.is_a?(Team) ? load_team_repos(namespace) : personal_repos
     end
 
     private
@@ -35,7 +43,7 @@ module Repos
     def filter_by_query(repos)
       q = params[:q].to_s.strip
       return repos if q.blank?
-      repos.where('repos.name ILIKE :q OR repos.path ILIKE :q', q: "%#{q}%")
+      repos.where('repos.name ILIKE :q OR repos.path ILIKE :q', q: "%#{Repo.sanitize_sql_like(q)}%")
     end
 
     def filter_by_type(repos)
@@ -46,11 +54,20 @@ module Repos
       end
     end
 
+    def filter_by_status(repos)
+      case params[:status].to_s
+      when 'active'   then repos.unarchived
+      when 'archived' then repos.archived
+      else repos
+      end
+    end
+
     def sort(repos)
       case params[:sort].to_s
-      when 'name'  then repos.reorder('repos.name asc')
-      when 'forks' then repos.reorder('repos.forks_count desc nulls last')
-      else              repos.reorder('repos.updated_at desc nulls last')
+      when 'name'   then repos.reorder('repos.name asc')
+      when 'pushed' then repos.reorder('repos.last_push_at desc nulls last')
+      when 'forks'  then repos.reorder('repos.forks_count desc nulls last')
+      else               repos.reorder('repos.updated_at desc nulls last')
       end
     end
 
@@ -59,11 +76,11 @@ module Repos
     end
 
     def load_team_repos(team)
-      if can?(current_user, :access, team)
-        TeamPolicy::Scope.new(current_user, team).resolve_repos
-      else
-        team.visible_repos(current_user)
-      end
+      TeamPolicy::Scope.new(current_user, team).resolve_repos.where(namespace_id: team.namespace&.id)
+    end
+
+    def personal_repos
+      current_user.namespace&.repos || Repo.none
     end
   end
 end

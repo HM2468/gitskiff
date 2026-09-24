@@ -258,18 +258,6 @@ en:
         closed: Closed (%{count})
         open: Open (%{count})
       title: Dashboard
-    repos_list:
-      empty: No repositories found.
-      find_placeholder: Find a repository...
-      new: New
-      sort:
-        name: Name
-        updated: Last updated
-      type:
-        all: All
-        private: Private
-        public: Public
-      updated: Updated
   knowledge_base:
     content:
       empty_doc: This document is empty. Click Edit to add content.
@@ -679,6 +667,32 @@ en:
         stale_content: The file has been modified since you started editing. Please
           refresh and try again.
         unsupported_action: 'Unsupported action: %{action}'
+    list:
+      clear_filters: Clear filters
+      clear_search: Clear search
+      columns:
+        activity: Activity
+        languages: Languages
+        name: Repository
+        updated: Updated
+        visibility: Visibility
+      empty: No repositories yet.
+      no_match: No repositories match the current filters.
+      search_placeholder: Find a repository...
+      sort:
+        name: Name
+        pushed: Recently pushed
+        updated: Recently updated
+      status:
+        active: Active
+        all: All statuses
+        archived: Archived
+      title: Repositories
+      total: "%{count} total"
+      visibility:
+        all: All visibility
+        private: Private
+        public: Public
     nav:
       aria_label: Repository navigation
       branches: Branches
@@ -724,6 +738,20 @@ en:
       visibility: Choose visibility *
       visibility_hint: Choose who can see and commit to this repository
       visibility_label: Choose visibility
+    overview:
+      counts:
+        archived: Archived
+        private: Private
+        public: Public
+        total: Total
+      languages: Primary languages
+      most_active: Most active (30 days)
+      no_activity: No push activity in the last 30 days.
+      no_languages: No language data yet.
+      repo_count:
+        one: "%{count} repo"
+        other: "%{count} repos"
+      summary: Overview
     pull_requests:
       cherry_pick_comment: 'CherryPick commits to branch [%{branch}](%{url})
 
@@ -1693,16 +1721,6 @@ en:
         pending: Pending Invitations
         roles: Roles
         title: Members
-      repos:
-        active: Active
-        activity: Activity
-        all: All
-        archived: Archived
-        empty: No repositories yet.
-        name: Repository
-        title: Repositories
-        updated: Updated
-        visibility: Visibility
       settings:
         danger_zone: Danger Zone
         general: General
@@ -2017,11 +2035,6 @@ en:
         created: Created by Me
         open: Open
         reviewed: Reviewed by Me
-      repos:
-        all: All
-        member: Contributed
-        owner: Created by Me
-        starred: Starred
       teams:
         all: All Teams
         member: Member
