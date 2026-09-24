@@ -138,10 +138,18 @@ class Api::V2::UsersController < Api::BaseController
     parts = affiliation.split(',').map(&:strip)
     ids << current_user.personal_repos.pluck(:id)  if parts.include?('owner')
     ids << current_user.repos.pluck(:id)            if parts.include?('collaborator')
-    ids << current_user.groups_repos.pluck(:id)     if parts.include?('organization_member')
-    ids << current_user.team_repos.pluck(:id)       if parts.include?('team_member')
+    ids << team_member_repo_ids                     if parts.include?('team_member')
     ids << current_user.all_admin_repos.pluck(:id)  if parts.include?('admin')
     Repo.where(id: ids.flatten.uniq)
+  end
+
+  # Repos the user can read under the namespaces of the teams they belong to.
+  def team_member_repo_ids
+    current_user.teams.flat_map do |team|
+      Repos::ListService.new(current_user, team).base_scope.pluck(:id)
+    rescue TeamPolicy::Scope::ScopeError
+      []
+    end
   end
 
   def filter_repos_by_visibility(repos, visibility)
