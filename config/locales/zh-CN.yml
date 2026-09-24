@@ -653,6 +653,7 @@ zh-CN:
         updated: 更新时间
         visibility: 可见性
       empty: 暂无仓库。
+      new: 新建
       no_match: 没有符合当前筛选条件的仓库。
       search_placeholder: 搜索仓库...
       sort:

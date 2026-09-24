@@ -677,6 +677,7 @@ en:
         updated: Updated
         visibility: Visibility
       empty: No repositories yet.
+      new: New
       no_match: No repositories match the current filters.
       search_placeholder: Find a repository...
       sort:

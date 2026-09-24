@@ -36,7 +36,7 @@
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.title') %></h2>
           <p class="mt-1 text-sm text-gray-500"><%= t('profiles.sshkeys.subtitle') %></p>
         </div>
-        <%= ui_button t('profiles.sshkeys.new_key'), variant: :success,
+        <%= ui_button t('profiles.sshkeys.new_key'), variant: :primary,
               data: { action: "click->collapse#toggle" } %>
       </div>
 
@@ -118,7 +118,7 @@
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.gpg_title') %></h2>
           <p class="mt-1 text-sm text-gray-500"><%= t('profiles.sshkeys.gpg_subtitle') %></p>
         </div>
-        <%= ui_button t('profiles.sshkeys.gpg_new_key'), variant: :success,
+        <%= ui_button t('profiles.sshkeys.gpg_new_key'), variant: :primary,
               data: { action: "click->collapse#toggle" } %>
       </div>
 

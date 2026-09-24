@@ -1,4 +1,5 @@
-<%# locals: repos (Kaminari collection), push_sparklines ({ repo_id => [daily push counts] }) %>
+<%# locals: repos (Kaminari collection), push_sparklines ({ repo_id => [daily push counts] }),
+    new_repo_url (optional; renders the "New" button when present) %>
 <% push_sparklines = local_assigns[:push_sparklines] || {} %>
 <% filter_params = request.query_parameters.slice('q', 'type', 'status', 'sort') %>
 <% filter_url = lambda do |changes|
@@ -38,6 +39,11 @@
           options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
           selected: params[:sort].presence || 'updated',
           url_for: ->(v) { filter_url.call(sort: v, page: nil) } %>
+    <% if local_assigns[:new_repo_url] %>
+      <%= link_to new_repo_url, class: ui_button_class(:primary) do %>
+        <%= remix_icon(:repo) %><span><%= t('repos.list.new') %></span>
+      <% end %>
+    <% end %>
   </div>
 
   <% if repos.any? %>

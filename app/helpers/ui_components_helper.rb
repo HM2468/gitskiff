@@ -129,11 +129,11 @@ module UiComponentsHelper
   # Returns the CSS class string for a button.
   # Useful when you need to apply button styles to a `link_to` or custom element.
   #
-  # Variants: :primary, :success, :danger, :secondary, :ghost
+  # Variants: :primary, :secondary, :danger, :danger-outline, :ghost, :black
   # Sizes:    :sm, :md (default), :lg
   #
   # Example:
-  #   <%= link_to "Save", path, class: ui_button_class(:success) %>
+  #   <%= link_to "Save", path, class: ui_button_class(:primary) %>
   def ui_button_class(variant = :primary, size: :md, full_width: false, extra_class: nil)
     [
       'btn',
@@ -147,13 +147,13 @@ module UiComponentsHelper
   # Renders a styled <button> (or <a> when href: is given).
   #
   # Usage:
-  #   <%= ui_button("Save", variant: :success, type: :submit) %>
+  #   <%= ui_button("Save", variant: :primary, type: :submit) %>
   #   <%= ui_button("Delete", variant: :danger, icon: "ri-delete-bin-line") %>
   #   <%= ui_button("New repo", variant: :primary, href: new_repo_path) %>
   #   <%= ui_button(variant: :secondary) { "Custom <b>content</b>".html_safe } %>
   #
   # Options:
-  #   variant:     :primary | :success | :danger | :secondary | :ghost
+  #   variant:     :primary | :secondary | :danger | :danger-outline | :ghost | :black
   #   size:        :sm | :md | :lg
   #   icon:        remix icon class string or REMIX_ICONS key (shown before label)
   #   href:        renders an <a> tag instead of <button>

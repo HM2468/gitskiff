@@ -36,7 +36,7 @@ class ReposController < RepoResourceController
     end
   end
 
-  # GET /repos/new
+  # GET /repos/new[?namespace_path=xxx]
   def new
     @repo = Repo.new(visibility: 'private')
     load_new_repo_options
@@ -66,6 +66,10 @@ class ReposController < RepoResourceController
 
   def load_new_repo_options
     @namespaces = creatable_namespaces
+    # Preselect the requested owner (from the namespace repo list, or the
+    # submitted form on re-render); fall back to the personal namespace.
+    selected_path = params.dig(:repo, :namespace_path).presence || params[:namespace_path]
+    @selected_namespace = @namespaces.find { |ns| ns.complete_path == selected_path } || current_user.namespace
     @gitignore_options = Repos::GitignoreOptionsService.call
   end
 
