@@ -36,6 +36,22 @@ class AccessLog < ActiveRecord::Base
   PULL_TYPES = %w[ssh_pull http_pull download_zip].freeze
 
   class << self
+    # Daily push counts per repo for the last `days` days (sparkline data).
+    # Rows are unique per (user, type, day), so each point is daily pusher count.
+    # Returns { repo_id => [count_day0, ..., count_dayN] }, oldest day first.
+    def push_sparklines(repo_ids, days: 30)
+      today = Date.current
+      since = today - (days - 1)
+      rows  = where(repo_id: repo_ids, access_type: PUSH_TYPES)
+                .where(created_at: since.beginning_of_day..)
+                .group(:repo_id, :year, :month, :day)
+                .count
+      days_range = (since..today).to_a
+      repo_ids.index_with do |rid|
+        days_range.map { |d| rows[[ rid, d.year, d.month, d.day ]].to_i }
+      end
+    end
+
     def create_access_async(repo, user, access_type)
       Git::ApiJob.perform_later('create_access_log', repo.id, '', user&.id || 0, access_type)
     end

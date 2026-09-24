@@ -30,19 +30,7 @@ class ReposController < RepoResourceController
                             .index_by(&:repo_id)
     @latest_event_by_repo = latest_events
 
-    # push counts per repo per day for the last 30 days (sparkline data)
-    since = 30.days.ago.beginning_of_day
-    rows  = Event.code_push
-                 .where(repo_id: repo_ids)
-                 .where('created_at >= ?', since)
-                 .group(:repo_id, "DATE(created_at AT TIME ZONE 'UTC')")
-                 .count
-
-    # build a hash: { repo_id => [count_day0, count_day1, ..., count_day29] }
-    days_range = (0..29).map { |i| (Date.today - (29 - i)) }
-    @push_sparklines = repo_ids.index_with do |rid|
-      days_range.map { |d| rows[[ rid, d ]].to_i }
-    end
+    @push_sparklines = AccessLog.push_sparklines(repo_ids)
 
     if request.headers['X-Repos-List-Partial'] == '1'
       render partial: 'repos/repos_list_items', locals: {

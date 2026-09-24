@@ -1695,6 +1695,7 @@ en:
         title: Members
       repos:
         active: Active
+        activity: Activity
         all: All
         archived: Archived
         empty: No repositories yet.

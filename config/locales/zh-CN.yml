@@ -1584,6 +1584,7 @@ zh-CN:
         title: 成员
       repos:
         active: 活跃
+        activity: 更新动态
         all: 全部
         archived: 已归档
         empty: 暂无仓库。

@@ -1,0 +1,42 @@
+<%# locals: repos (Kaminari collection), push_sparklines ({ repo_id => [daily push counts] }) %>
+<% push_sparklines = local_assigns[:push_sparklines] || {} %>
+<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+    <h2 class="text-base font-semibold text-gray-900"><%= t('teams.dashboard.repos.title') %></h2>
+    <span class="text-xs text-gray-500"><%= t('teams.dashboard.total', count: repos.total_count) %></span>
+  </div>
+
+  <% if repos.any? %>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
+          <tr>
+            <th class="px-5 py-3 text-left"><%= t('teams.dashboard.repos.name') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.dashboard.repos.visibility') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.dashboard.repos.updated') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.dashboard.repos.activity') %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% repos.each do |repo| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-5 py-3">
+                <%= link_to repo.name, repo_path(repo.namespace.path, repo.path), class: 'font-medium text-gray-900 hover:text-blue-600' %>
+                <p class="text-xs text-gray-500"><%= repo.path_with_namespace %></p>
+              </td>
+              <td class="px-5 py-3 text-gray-600"><%= repo.visibility %></td>
+              <td class="px-5 py-3 text-gray-500"><%= l(repo.updated_at, format: :short) if repo.updated_at %></td>
+              <td class="px-5 py-3">
+                <div class="w-24 h-7"><%= repo_push_sparkline(push_sparklines[repo.id]) %></div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="px-5 py-12 text-center text-sm text-gray-500"><%= t('teams.dashboard.repos.empty') %></div>
+  <% end %>
+</section>
+
+<%= render 'shared/pagination', collection: repos %>
