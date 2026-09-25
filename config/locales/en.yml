@@ -1781,7 +1781,6 @@ en:
       overview:
         active: Active
         blocked: Blocked
-        recent: Recently joined
         roles: Roles
         summary: Overview
         total: All

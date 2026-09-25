@@ -2,15 +2,14 @@
 
 module Teams
   # Team member directory: filtered/paginated member list, mid-bar overview
-  # (status and role counts, recently joined) and the current user's member
-  # management permissions.
+  # (status and role counts) and the current user's member management
+  # permissions.
   class MemberListService < Service::TeamBase
     include Pageable
 
-    STATUSES    = %w[active blocked].freeze
-    RECENT_SIZE = PAGE_SIZE_SM
+    STATUSES   = %w[active blocked].freeze
     # Admin roles first, then everyone else by join date.
-    ROLE_ORDER  = Arel.sql("CASE team_roles.ident WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END")
+    ROLE_ORDER = Arel.sql("CASE team_roles.ident WHEN 'owner' THEN 0 WHEN 'manager' THEN 1 ELSE 2 END")
 
     def call
       members = filtered_members.page(page).per(per_page)
@@ -57,8 +56,7 @@ module Teams
         total:   role_counts.values.sum,
         active:  base_scope.where(active: true).count,
         blocked: base_scope.where(active: false).count,
-        roles:   team.team_roles.order(:id).map { |role| { role:, count: role_counts[role.id].to_i } },
-        recent:  base_scope.includes(:user).order(created_at: :desc).limit(RECENT_SIZE).to_a
+        roles:   team.team_roles.order(:id).map { |role| { role:, count: role_counts[role.id].to_i } }
       }
     end
 

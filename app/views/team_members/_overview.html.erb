@@ -16,17 +16,15 @@
 <div class="space-y-6 text-sm">
   <section>
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.summary') %></h3>
-    <div class="grid grid-cols-3 gap-2">
+    <div class="space-y-2">
       <% status_cards.each do |key, icon, filters| %>
         <% active = current == filters %>
         <%= link_to filter_link.call(filters),
-              class: "block rounded-lg border px-2.5 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
+              class: "flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
               aria: { current: (active ? 'true' : nil) } do %>
-          <div class="flex items-center gap-1 text-xs <%= active ? 'text-sky-700' : 'text-gray-500' %>">
-            <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %>
-            <span class="truncate"><%= t("teams.members.overview.#{key}") %></span>
-          </div>
-          <div class="mt-0.5 text-lg font-semibold <%= key == :blocked && overview[key].positive? ? 'text-red-600' : 'text-gray-900' %>"><%= overview[key] %></div>
+          <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %>
+          <span class="flex-1 truncate <%= active ? 'text-sky-700' : 'text-gray-600' %>"><%= t("teams.members.overview.#{key}") %></span>
+          <span class="text-base font-semibold <%= key == :blocked && overview[key].positive? ? 'text-red-600' : 'text-gray-900' %>"><%= overview[key] %></span>
         <% end %>
       <% end %>
     </div>
@@ -58,22 +56,5 @@
         </li>
       <% end %>
     </ul>
-  </section>
-
-  <section>
-    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.recent') %></h3>
-    <% if overview[:recent].any? %>
-      <ul class="space-y-2">
-        <% overview[:recent].each do |member| %>
-          <li class="flex items-center gap-2">
-            <%= render 'shared/avatar', subject: member.user, size: :sm %>
-            <span class="flex-1 truncate text-gray-700"><%= member.user&.name.presence || member.user&.username %></span>
-            <span class="text-xs text-gray-400"><%= time_ago_label(member.created_at) %></span>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="text-xs text-gray-400"><%= t('teams.members.empty') %></p>
-    <% end %>
   </section>
 </div>
