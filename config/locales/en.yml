@@ -683,7 +683,7 @@ en:
       contributions: Member contributions
       kpis:
         open_issues: Open issues
-        open_prs: Open pull requests
+        open_prs: Open PRs
         releases: Releases
         visitors: Visitors
       languages: Languages
@@ -700,7 +700,6 @@ en:
       clear_search: Clear search
       columns:
         activity: Activity
-        languages: Languages
         name: Repository
         updated: Updated
         visibility: Visibility
@@ -1703,7 +1702,7 @@ en:
         active_members: "%{count} active in 30 days"
         active_repos: "%{count} active in 30 days"
         merged_prs: "%{count} merged in 30 days"
-        open_prs: Open pull requests
+        open_prs: Open PRs
         open_tickets: Open tickets
         tickets_overdue: "%{total} total · %{count} overdue"
       mid_bar:

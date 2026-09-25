@@ -42,18 +42,16 @@
       <table class="min-w-full text-sm">
         <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
           <tr>
-            <th class="px-5 py-3 text-left"><%= t('repos.list.columns.name') %></th>
-            <th class="px-5 py-3 text-left w-48"><%= t('repos.list.columns.languages') %></th>
-            <th class="px-5 py-3 text-left w-28"><%= t('repos.list.columns.visibility') %></th>
-            <th class="px-5 py-3 text-left w-36"><%= t('repos.list.columns.updated') %></th>
-            <th class="px-5 py-3 text-left w-36"><%= t('repos.list.columns.activity') %></th>
+            <th class="px-5 py-3 text-left min-w-64"><%= t('repos.list.columns.name') %></th>
+            <th class="px-5 py-3 text-left w-32"><%= t('repos.list.columns.visibility') %></th>
+            <th class="px-5 py-3 text-left w-40"><%= t('repos.list.columns.updated') %></th>
+            <th class="px-5 py-3 text-left w-44"><%= t('repos.list.columns.activity') %></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
           <% repos.each do |repo| %>
-            <% langs = Array(repo.lang_stats).select { |l| l[:percent].to_f.positive? } %>
             <tr class="hover:bg-gray-50 align-top">
-              <td class="px-5 py-3 max-w-md">
+              <td class="px-5 py-3">
                 <div class="flex items-center gap-2">
                   <%= link_to repo.name.presence || repo.path, repo_path(repo.namespace.path, repo.path), class: 'font-medium text-gray-900 hover:text-blue-600 truncate' %>
                   <% if repo.archived? %>
@@ -67,27 +65,6 @@
                   <p class="mt-1 text-xs text-gray-600 line-clamp-1" title="<%= repo.description %>"><%= repo.description %></p>
                 <% end %>
               </td>
-              <td class="px-5 py-3">
-                <% if langs.any? %>
-                  <div class="flex h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
-                       title="<%= langs.map { |l| "#{l[:language]} #{l[:percent]}%" }.join(' · ') %>">
-                    <% langs.each do |l| %>
-                      <span class="h-full" style="width: <%= l[:percent].to_f %>%; background-color: <%= l[:color].presence || '#9ca3af' %>"></span>
-                    <% end %>
-                  </div>
-                  <div class="mt-1.5 flex items-center gap-3 text-xs text-gray-600">
-                    <% langs.first(2).each do |l| %>
-                      <span class="inline-flex min-w-0 items-center gap-1">
-                        <span class="h-2 w-2 flex-shrink-0 rounded-full" style="background-color: <%= l[:color].presence || '#9ca3af' %>"></span>
-                        <span class="truncate"><%= l[:language] %></span>
-                        <span class="text-gray-400"><%= l[:percent] %>%</span>
-                      </span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <span class="text-gray-300">—</span>
-                <% end %>
-              </td>
               <td class="px-5 py-3 text-gray-600">
                 <span class="inline-flex items-center gap-1">
                   <%= remix_icon(repo.visibility_private? ? :lock : :globe, extra_class: 'text-gray-400') %>
@@ -96,7 +73,7 @@
               </td>
               <td class="px-5 py-3 whitespace-nowrap text-gray-500"><% if repo.updated_at %><span title="<%= l(repo.updated_at, format: :short) %>"><%= time_ago_label(repo.updated_at) %></span><% end %></td>
               <td class="px-5 py-3">
-                <div class="w-24 h-7"><%= repo_push_sparkline(push_sparklines[repo.id]) %></div>
+                <div class="w-32 h-7"><%= repo_push_sparkline(push_sparklines[repo.id]) %></div>
               </td>
             </tr>
           <% end %>
