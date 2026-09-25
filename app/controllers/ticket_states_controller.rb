@@ -76,11 +76,7 @@ class TicketStatesController < ApplicationController
   end
 
   def authorize_team_admin!
-    member = @team.member(current_user)
-    return if member&.active? && TeamRole::ADMIN_IDENTS.include?(member.team_role&.ident)
-    return if current_user&.super_admin?
-
-    render_403
+    render_403 unless @team.manageable_by?(current_user)
   end
 
   def settings_service

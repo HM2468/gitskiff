@@ -219,6 +219,15 @@ class Team < ActiveRecord::Base
     all_members.find { |m| m.user_id == user_id }
   end
 
+  # Team settings access: active admin-role members and super admins.
+  def manageable_by?(user)
+    return false unless user
+    return true if user.super_admin?
+
+    m = member(user)
+    m&.active? && TeamRole::ADMIN_IDENTS.include?(m.team_role&.ident)
+  end
+
   def team_repo_ids(public: nil)
     scope = repos
     scope = scope.where(visibility: public) if public.present?

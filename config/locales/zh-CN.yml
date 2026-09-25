@@ -1422,9 +1422,9 @@ zh-CN:
     loading: 加载中…
     namespace_sidebar:
       team:
+        dashboard: 概览
         knowledge_base: 知识库
         members: 成员
-        overview: 概览
         repos: 仓库
         settings: 团队设置
         sprints: 迭代

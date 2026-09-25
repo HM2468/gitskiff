@@ -1513,9 +1513,9 @@ en:
     loading: Loading…
     namespace_sidebar:
       team:
+        dashboard: Dashboard
         knowledge_base: Knowledge Base
         members: Members
-        overview: Overview
         repos: Repositories
         settings: Team Settings
         sprints: Sprints
