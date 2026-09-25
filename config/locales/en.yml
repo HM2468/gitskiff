@@ -1638,21 +1638,58 @@ en:
     title: Sprints
   teams:
     dashboard:
+      actions:
+        members: Members
+        new_repo: New repo
+        new_sprint: New sprint
+        new_ticket: New ticket
+        planning: Sprint planning
+      charts:
+        closed: Closed
+        code_activity: Code pushes
+        created: Created
+        last_days: Last %{count} days
+        last_weeks: Last %{count} weeks
+        no_data: No data yet
+        no_priority: No priority
+        open_tickets: Open tickets
+        pr_merged: Merged
+        pr_opened: Opened
+        pr_trend: Pull requests
+        pushes: Pushes
+        ticket_phases: Ticket status
+        ticket_priorities: Open tickets by priority
+        ticket_trend: Ticket trend
+        unassigned: "%{count} unassigned"
+        workload: Member workload
+      kpis:
+        active_members: "%{count} active in 30 days"
+        active_repos: "%{count} active in 30 days"
+        merged_prs: "%{count} merged in 30 days"
+        open_prs: Open pull requests
+        open_tickets: Open tickets
+        tickets_overdue: "%{total} total · %{count} overdue"
+      members:
+        empty: No members yet.
+        inactive: Inactive
+        title: Members
       mid_bar:
-        knowledge_base_hint: Open shared team documents and notes.
-        members_hint: Manage team members and roles.
-        overview_hint: Review team activity and module summaries.
-        repos_hint: Browse repositories owned by this team.
-        sprints_hint: Review team sprint planning.
-        tickets_hint: Track tickets owned by this team.
+        assigned: Assigned to me
+        created: Created by me
+        current_sprint: Current sprint
+        my_prs: My open PRs
+        my_work: My work
+        no_sprint: No active or planned sprint.
+        overdue: Overdue
+        quick_actions: Quick actions
+        sprint_done: "%{done}/%{total} done"
+        sprint_overdue: "%{count} days overdue"
+        sprint_remaining: "%{count} days left"
       modules:
         knowledge_base: Knowledge Base
         members: Members
         repos: Repositories
         sprints: Sprints
-        tickets: Tickets
-      new_repo: New repository
-      open_kb: Knowledge base
       tickets:
         actions: Actions
         all_assignees: All assignees
@@ -1695,7 +1732,6 @@ en:
           title_placeholder: Ticket title
         state: State
         subject: Title
-        title: Tickets
         type: Type
         unassigned: Unassigned
       title: Dashboard

@@ -1528,21 +1528,58 @@ zh-CN:
     title: 迭代
   teams:
     dashboard:
+      actions:
+        members: 成员管理
+        new_repo: 新建仓库
+        new_sprint: 新建迭代
+        new_ticket: 新建工单
+        planning: Backlog 规划
+      charts:
+        closed: 关闭
+        code_activity: 代码推送
+        created: 新建
+        last_days: 近 %{count} 天
+        last_weeks: 近 %{count} 周
+        no_data: 暂无数据
+        no_priority: 无优先级
+        open_tickets: 未完成工单
+        pr_merged: 已合并
+        pr_opened: 新建
+        pr_trend: Pull Request 趋势
+        pushes: 推送次数
+        ticket_phases: 工单状态分布
+        ticket_priorities: 未完成工单优先级
+        ticket_trend: 工单趋势
+        unassigned: "%{count} 个未指派"
+        workload: 成员工作量
+      kpis:
+        active_members: 近 30 天 %{count} 人活跃
+        active_repos: 近 30 天 %{count} 个活跃
+        merged_prs: 近 30 天合并 %{count} 个
+        open_prs: 待合并 Pull Request
+        open_tickets: 未完成工单
+        tickets_overdue: 共 %{total} 个 · %{count} 个逾期
+      members:
+        empty: 暂无成员。
+        inactive: 未激活
+        title: 成员
       mid_bar:
-        knowledge_base_hint: 打开团队共享文档和知识沉淀。
-        members_hint: 管理团队成员和角色。
-        overview_hint: 查看团队动态和模块概览。
-        repos_hint: 浏览该团队拥有的仓库。
-        sprints_hint: 查看团队迭代计划。
-        tickets_hint: 跟进该团队下的工单。
+        assigned: 指派给我
+        created: 我创建的
+        current_sprint: 当前迭代
+        my_prs: 我的待合并 PR
+        my_work: 我的工作
+        no_sprint: 暂无进行中或待规划的迭代。
+        overdue: 已逾期
+        quick_actions: 快捷操作
+        sprint_done: 已完成 %{done}/%{total}
+        sprint_overdue: 已超期 %{count} 天
+        sprint_remaining: 剩余 %{count} 天
       modules:
         knowledge_base: Knowledge Base
         members: 成员
         repos: 仓库
         sprints: Sprints
-        tickets: Tickets
-      new_repo: 新建仓库
-      open_kb: 知识库
       tickets:
         actions: 操作
         all_assignees: 全部负责人
@@ -1583,7 +1620,6 @@ zh-CN:
           title_placeholder: 工单标题
         state: 状态
         subject: 标题
-        title: 工单
         type: 类型
         unassigned: 未指派
       title: Dashboard

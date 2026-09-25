@@ -11,7 +11,10 @@
     <% end %>
   </div>
 
-  <% if active_scope == 'repos' %>
+  <% if active_scope == 'overview' %>
+    <%= render 'team_dashboard/mid_bar', team:, dashboard: @dashboard if @dashboard %>
+
+  <% elsif active_scope == 'repos' %>
     <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
 
   <% elsif active_scope == 'tickets' %>

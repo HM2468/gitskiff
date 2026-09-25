@@ -21,3 +21,6 @@ pin '@codemirror/view',          to: 'https://esm.sh/@codemirror/view'
 pin '@codemirror/lang-markdown', to: 'https://esm.sh/@codemirror/lang-markdown'
 pin '@codemirror/language',      to: 'https://esm.sh/@codemirror/language'
 pin '@lezer/highlight',          to: 'https://esm.sh/@lezer/highlight'
+
+# Chart.js (team dashboard charts)
+pin 'chart.js/auto', to: 'https://esm.sh/chart.js@4.5.0/auto'

@@ -3,7 +3,8 @@
   'emerald' => 'bg-emerald-50 text-emerald-700 border-emerald-100',
   'violet' => 'bg-violet-50 text-violet-700 border-violet-100',
   'amber' => 'bg-amber-50 text-amber-700 border-amber-100',
-  'rose' => 'bg-rose-50 text-rose-700 border-rose-100'
+  'rose' => 'bg-rose-50 text-rose-700 border-rose-100',
+  'blue' => 'bg-blue-50 text-blue-700 border-blue-100'
 } %>
 <% card_classes = 'border border-gray-200 rounded-lg bg-white px-5 py-4 flex items-center justify-between gap-4 transition-colors' %>
 <% icon_classes = "w-10 h-10 rounded-lg border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
@@ -11,6 +12,9 @@
   <div class="min-w-0">
     <p class="text-sm font-medium text-gray-500 truncate"><%= label %></p>
     <p class="mt-1 text-2xl font-semibold text-gray-900"><%= value %></p>
+    <% if local_assigns[:hint].present? %>
+      <p class="mt-0.5 text-xs text-gray-500 truncate"><%= hint %></p>
+    <% end %>
   </div>
   <span class="<%= icon_classes %>">
     <% if icon.to_sym == :ticket %>
