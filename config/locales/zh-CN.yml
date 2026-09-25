@@ -640,6 +640,30 @@ zh-CN:
         readonly_path: 只读路径不可修改：%{path}
         stale_content: 文件已被他人修改，请刷新后重试。
         unsupported_action: 不支持的操作：%{action}
+    insights:
+      access_trend: 访问趋势
+      access_trend_hint: 近 %{count} 天各访问类型每日独立用户数
+      access_types:
+        download_zip: ZIP 下载
+        http_pull: HTTP 拉取
+        http_push: HTTP 推送
+        ssh_pull: SSH 拉取
+        ssh_push: SSH 推送
+        web_push: 网页提交
+        web_view: 页面访问
+      contribution_kinds:
+        issues: 创建议题
+        prs_merged: 合并 PR
+        prs_opened: 发起 PR
+        pushes: 推送天数
+      contributions: 成员贡献
+      kpis:
+        open_issues: 未完成议题
+        open_prs: 开放的合并请求
+        releases: 发行版
+        visitors: 访客
+      languages: 编程语言
+      last_days: 近 %{count} 天
     issues:
       empty: 暂无 Issue。
       new_issue: 新建 Issue

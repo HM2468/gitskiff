@@ -49,10 +49,10 @@
 
     <%# Insights %>
     <li>
-      <a href="#" class="<%= repo_nav_tab_class(:insights) %>">
+      <%= link_to repo_insights_path(params[:namespace], params[:repo_path]), class: repo_nav_tab_class(:insights) do %>
         <%= remix_icon(:insights) %>
         <%= t('repos.nav.insights') %>
-      </a>
+      <% end %>
     </li>
 
     <%# Settings (admin only) %>

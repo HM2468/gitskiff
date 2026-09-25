@@ -76,6 +76,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'commit_file',                      to: 'commits#file_content', as: :repo_commit_file
     get    'commits',                          to: 'commits#index',        as: :repo_commits
     get    'contributors',                     to: 'contributors#index',   as: :repo_contributors
+    get    'insights',                         to: 'insights#show',        as: :repo_insights
     get    'compare/*refs',                    to: 'diffs#compare',        as: :repo_compare,           format: false
     get    'diffs/file_content',               to: 'diffs#file_content',   as: :repo_diff_file_content
     get    'diffs/compare_commits',            to: 'diffs#compare_commits', as: :repo_compare_commits

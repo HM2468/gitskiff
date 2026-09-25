@@ -664,6 +664,30 @@ en:
         stale_content: The file has been modified since you started editing. Please
           refresh and try again.
         unsupported_action: 'Unsupported action: %{action}'
+    insights:
+      access_trend: Access trend
+      access_trend_hint: Daily distinct users per access type, last %{count} days
+      access_types:
+        download_zip: ZIP download
+        http_pull: HTTP pull
+        http_push: HTTP push
+        ssh_pull: SSH pull
+        ssh_push: SSH push
+        web_push: Web commit
+        web_view: Page visit
+      contribution_kinds:
+        issues: Issues created
+        prs_merged: PRs merged
+        prs_opened: PRs opened
+        pushes: Push days
+      contributions: Member contributions
+      kpis:
+        open_issues: Open issues
+        open_prs: Open pull requests
+        releases: Releases
+        visitors: Visitors
+      languages: Languages
+      last_days: Last %{count} days
     issues:
       empty: No issues yet.
       new_issue: New issue
