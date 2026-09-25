@@ -1676,13 +1676,14 @@ en:
         tickets_overdue: "%{total} total · %{count} overdue"
       mid_bar:
         assigned: Assigned to me
+        create: Create
         created: Created by me
         current_sprint: Current sprint
         my_prs: My open PRs
         my_work: My work
         no_sprint: No active or planned sprint.
         overdue: Overdue
-        quick_actions: Quick actions
+        shortcuts: Go to
         sprint_done: "%{done}/%{total} done"
         sprint_overdue: "%{count} days overdue"
         sprint_remaining: "%{count} days left"

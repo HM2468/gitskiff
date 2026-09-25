@@ -350,6 +350,16 @@ Rules:
 - **No magic numbers in pagination expressions** — the `default:` of `clamp_per_page` / `per_page_param` must be a `PAGE_SIZE_*` constant, never a bare number (`default: 15` ✗, `default: PAGE_SIZE_MD` ✓). Arithmetic like the fetch-one-extra-row has-more probe must keep the constant and the offset visibly separate: `.per(per_page + 1)` with `rows.count > per_page` — never pre-bake the offset into the size (`per = clamp_per_page(...) + 1` ✗).
 - To adjust a density app-wide, change it once in `PageSizes` — nothing else.
 
+### 11. Design for long translations — never size UI around Chinese text
+
+Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The same label in English is typically 2–3× wider, and German / Russian can be wider still (e.g. "Sprint planning" / "Планирование спринта" vs 迭代规划). Every UI text slot must survive the longest likely translation:
+
+- **Narrow containers** (mid bar `w-64`, sidebars, dropdown menus, table cells): never place more than **two** text-bearing boxes side by side; put action links, filter cards and nav items **one per row**, full width (icon + label + optional count/chevron).
+- **Labels must not silently truncate**: UI labels (buttons, nav items, headings, card titles) wrap (`min-w-0 flex-1 break-words`) rather than `truncate`. Reserve `truncate` for user-supplied data (names, titles, paths) and always add a `title=` tooltip there.
+- **Buttons and badges**: no fixed widths (`w-24` etc.) on anything that contains text; let them size to content (`.btn` padding) and allow the row to wrap (`flex-wrap`).
+- **Grids of text cards**: only use 3+ columns when the container is wide (main content area); in side panels use `grid-cols-1` or at most `grid-cols-2` with short numeric content.
+- When reviewing a layout, mentally substitute the English label and a ~40% longer Russian one; if either would clip or overflow, redesign.
+
 ---
 
 ## Global Concept Renames (historical, affects all code)
