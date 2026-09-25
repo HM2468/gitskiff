@@ -15,14 +15,17 @@
     </svg>
   <% end %>
   <h3 class="mb-1 text-base font-medium leading-6 text-gray-700"><%= local_assigns[:title] || t('shared.empty_state.default_title') %></h3>
-  <% if local_assigns[:description] %>
-    <p class="text-sm text-gray-500 mb-4"><%= description %></p>
-  <% end %>
-  <% if local_assigns[:code] %>
-    <div class="text-left inline-block">
-      <%= markup_s("```bash\n#{code}\n```", pipeline: :markdown).html_safe %>
-    </div>
-  <% end %>
+  <%# Shrink-wrap description + code so the code block spans the description width. %>
+  <div class="w-fit max-w-full">
+    <% if local_assigns[:description] %>
+      <p class="text-sm text-gray-500 mb-4"><%= description %></p>
+    <% end %>
+    <% if local_assigns[:code] %>
+      <div class="w-full text-left [&_pre]:w-full">
+        <%= markup_s("```bash\n#{code}\n```", pipeline: :markdown).html_safe %>
+      </div>
+    <% end %>
+  </div>
   <% if local_assigns[:action_text] && local_assigns[:action_path] %>
     <%= ui_button action_text, variant: :primary, href: action_path %>
   <% elsif local_assigns[:button] %>
