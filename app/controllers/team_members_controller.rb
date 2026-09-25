@@ -14,7 +14,7 @@ class TeamMembersController < ApplicationController
   before_action :protect_member!, only: %i[update_role block destroy]
 
   def index
-    service = Teams::MemberListService.new(@team, current_user, params.permit(:q, :role, :status, :page).to_h)
+    service = Teams::MemberListService.new(@team, current_user, params.permit(:q, :role, :status, :page).to_h.merge(per_page: PAGE_SIZE_ML))
     payload = service.call.payload
     @members          = payload[:members]
     @last_active      = payload[:last_active]
