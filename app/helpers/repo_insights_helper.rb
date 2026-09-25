@@ -38,20 +38,6 @@ module RepoInsightsHelper
     }
   end
 
-  def language_chart(languages)
-    {
-      type: 'pie',
-      data: {
-        labels: languages.pluck(:language),
-        datasets: [ {
-          data: languages.pluck(:percent),
-          backgroundColor: languages.map { |lang| lang[:color].presence || '#9ca3af' },
-          borderWidth: 2, borderColor: '#fff', hoverOffset: 6
-        } ]
-      }
-    }
-  end
-
   def contribution_chart(rows)
     {
       type: 'bar',
