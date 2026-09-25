@@ -658,16 +658,14 @@ zh-CN:
       search_placeholder: 搜索仓库...
       sort:
         name: 名称
+        placeholder: 排序
         pushed: 最近推送
         updated: 最近更新
       status:
-        active: 活跃
-        all: 全部状态
         archived: 已归档
       title: 仓库
       total: 共 %{count} 个
       visibility:
-        all: 全部可见性
         private: 私有
         public: 公开
     nav:

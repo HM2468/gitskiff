@@ -56,7 +56,6 @@ module Repos
 
     def filter_by_status(repos)
       case params[:status].to_s
-      when 'active'   then repos.unarchived
       when 'archived' then repos.archived
       else repos
       end

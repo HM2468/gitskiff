@@ -682,16 +682,14 @@ en:
       search_placeholder: Find a repository...
       sort:
         name: Name
+        placeholder: Sort
         pushed: Recently pushed
         updated: Recently updated
       status:
-        active: Active
-        all: All statuses
         archived: Archived
       title: Repositories
       total: "%{count} total"
       visibility:
-        all: All visibility
         private: Private
         public: Public
     nav:

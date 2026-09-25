@@ -1,19 +1,33 @@
 <%# Mid-bar namespace repo overview. locals: overview (Repos::OverviewService#call) %>
 <% counts    = overview[:counts]
    languages = overview[:languages]
-   lang_sum  = languages.sum { |l| l[:count] } %>
+   lang_sum  = languages.sum { |l| l[:count] }
+   # Each count card is a filter: it sets type/status on the repo list while
+   # keeping the search query and sort order.
+   keep_params = request.query_parameters.slice('q', 'sort')
+   current     = request.query_parameters.slice('type', 'status').compact_blank
+   card_filters = {
+     total:    {},
+     public:   { 'type' => 'public' },
+     private:  { 'type' => 'private' },
+     archived: { 'status' => 'archived' }
+   } %>
 
 <div class="space-y-6 text-sm">
   <section>
     <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('repos.overview.summary') %></h3>
     <div class="grid grid-cols-2 gap-2">
       <% [ [ :total, :repo ], [ :public, :globe ], [ :private, :lock ], [ :archived, :archive ] ].each do |key, icon| %>
-        <div class="rounded-lg border border-gray-200 px-3 py-2">
-          <div class="flex items-center gap-1 text-xs text-gray-500">
-            <%= remix_icon(icon, extra_class: 'text-gray-400') %><%= t("repos.overview.counts.#{key}") %>
+        <% query  = keep_params.merge(card_filters[key]).compact_blank
+           active = current == card_filters[key] %>
+        <%= link_to (query.empty? ? request.path : "#{request.path}?#{query.to_query}"),
+              class: "block rounded-lg border px-3 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
+              aria: { current: (active ? 'true' : nil) } do %>
+          <div class="flex items-center gap-1 text-xs <%= active ? 'text-sky-700' : 'text-gray-500' %>">
+            <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %><%= t("repos.overview.counts.#{key}") %>
           </div>
           <div class="mt-0.5 text-lg font-semibold text-gray-900"><%= counts[key] %></div>
-        </div>
+        <% end %>
       <% end %>
     </div>
   </section>

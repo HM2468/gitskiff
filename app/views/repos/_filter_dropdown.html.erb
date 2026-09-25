@@ -1,29 +1,19 @@
 <%#
   Link-based filter dropdown (same interaction as the team ticket filters).
   locals:
-    options    - Array of [value, label]
-    selected   - Current value ('' / nil when unset)
-    url_for    - Lambda(value) -> URL with that value applied
-    all_label  - Label for the unset state; when given, shows an "all" item and a clear button
+    options     - Array of [value, label]
+    selected    - Current value ('' / nil when unset)
+    url_for     - Lambda(value) -> URL with that value applied
+    placeholder - Trigger label while no value is selected
 %>
-<% all_label = local_assigns[:all_label]
-   current   = options.find { |value, _label| value.to_s == selected.to_s }
-   clearable = all_label && current %>
+<% current = options.find { |value, _label| value.to_s == selected.to_s } %>
 <div class="relative" data-controller="dropdown">
-  <button type="button" class="form-input form-input-borderless flex min-w-32 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if clearable %>"
+  <button type="button" class="form-input form-input-borderless flex min-w-32 items-center justify-between gap-2 cursor-pointer"
           data-action="click->dropdown#toggle">
-    <span class="truncate"><%= current&.last || all_label || options.first.last %></span>
-    <% unless clearable %><%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %><% end %>
+    <span class="truncate"><%= current&.last || placeholder %></span>
+    <%= remix_icon(:chevron_down, extra_class: 'text-gray-400 flex-shrink-0') %>
   </button>
-  <% if clearable %>
-    <%= link_to url_for.call(nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: all_label } do %>
-      <%= remix_icon(:close, extra_class: 'text-sm') %>
-    <% end %>
-  <% end %>
   <div data-dropdown-target="menu" class="dropdown-menu dropdown-menu-w-sm right-0 top-full mt-1 hidden">
-    <% if all_label %>
-      <%= link_to all_label, url_for.call(nil), class: "dropdown-item #{'selected' unless current}" %>
-    <% end %>
     <% options.each do |value, label| %>
       <%= link_to label, url_for.call(value), class: "dropdown-item #{'selected' if current&.first.to_s == value.to_s}" %>
     <% end %>

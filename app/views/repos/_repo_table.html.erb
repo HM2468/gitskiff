@@ -28,16 +28,8 @@
     <% end %>
 
     <%= render 'repos/filter_dropdown',
-          options: %w[public private].map { |v| [ v, t("repos.list.visibility.#{v}") ] },
-          selected: params[:type], all_label: t('repos.list.visibility.all'),
-          url_for: ->(v) { filter_url.call(type: v, page: nil) } %>
-    <%= render 'repos/filter_dropdown',
-          options: %w[active archived].map { |v| [ v, t("repos.list.status.#{v}") ] },
-          selected: params[:status], all_label: t('repos.list.status.all'),
-          url_for: ->(v) { filter_url.call(status: v, page: nil) } %>
-    <%= render 'repos/filter_dropdown',
           options: %w[updated pushed name].map { |v| [ v, t("repos.list.sort.#{v}") ] },
-          selected: params[:sort].presence || 'updated',
+          selected: params[:sort], placeholder: t('repos.list.sort.placeholder'),
           url_for: ->(v) { filter_url.call(sort: v, page: nil) } %>
     <% if local_assigns[:new_repo_url] %>
       <%= link_to new_repo_url, class: ui_button_class(:primary), target: '_blank', rel: 'noopener' do %>
