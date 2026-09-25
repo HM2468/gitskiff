@@ -668,7 +668,6 @@ en:
           refresh and try again.
         unsupported_action: 'Unsupported action: %{action}'
     list:
-      clear_filters: Clear filters
       clear_search: Clear search
       columns:
         activity: Activity
@@ -678,7 +677,6 @@ en:
         visibility: Visibility
       empty: No repositories yet.
       new: New
-      no_match: No repositories match the current filters.
       search_placeholder: Find a repository...
       sort:
         name: Name
