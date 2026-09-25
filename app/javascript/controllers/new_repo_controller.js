@@ -125,4 +125,13 @@ export default class extends Controller {
       .replace(/\s+/g, "-")
       .replace(/[^a-z0-9._-]/g, "")
   }
+
+  // The form is opened in a new tab, so cancel closes it. Browsers only allow
+  // closing tabs that were not navigated into; fall back to the link href.
+  cancel(e) {
+    e.preventDefault()
+    const fallback = e.currentTarget.href
+    window.close()
+    setTimeout(() => { if (!window.closed) window.location.href = fallback }, 100)
+  }
 }

@@ -79,7 +79,7 @@
         <% end %>
         <%= ui_dropdown(trigger_content: plus_trigger, align: :right,
                         trigger_class: 'btn btn-ghost bg-gray-200 hover:bg-gray-300 px-2 tooltip-wrap rounded-md') do %>
-          <%= link_to new_repo_path, class: dropdown_item_class do %>
+          <%= link_to new_repo_path, class: dropdown_item_class, target: '_blank', rel: 'noopener' do %>
             <%= remix_icon(:repo, extra_class: 'text-gray-400 text-lg') %>
             <%= t('layouts.header.create_menu.new_repository') %>
           <% end %>
