@@ -1,0 +1,79 @@
+<%# Mid-bar team member overview. locals: overview (Teams::MemberListService overview payload) %>
+<% # Status cards and role rows are filters on the member list; search is kept.
+   keep_params = request.query_parameters.slice('q')
+   current     = request.query_parameters.slice('role', 'status').compact_blank
+   filter_link = lambda do |filters|
+     query = keep_params.merge(filters).compact_blank
+     query.empty? ? request.path : "#{request.path}?#{query.to_query}"
+   end
+   status_cards = [
+     [ :total,   :people,       {} ],
+     [ :active,  :check_circle, { 'status' => 'active' } ],
+     [ :blocked, :user_blocked, { 'status' => 'blocked' } ]
+   ]
+   total = overview[:total] %>
+
+<div class="space-y-6 text-sm">
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.summary') %></h3>
+    <div class="grid grid-cols-3 gap-2">
+      <% status_cards.each do |key, icon, filters| %>
+        <% active = current == filters %>
+        <%= link_to filter_link.call(filters),
+              class: "block rounded-lg border px-2.5 py-2 transition-colors #{active ? 'border-sky-500 bg-sky-50' : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'}",
+              aria: { current: (active ? 'true' : nil) } do %>
+          <div class="flex items-center gap-1 text-xs <%= active ? 'text-sky-700' : 'text-gray-500' %>">
+            <%= remix_icon(icon, extra_class: active ? 'text-sky-600' : 'text-gray-400') %>
+            <span class="truncate"><%= t("teams.members.overview.#{key}") %></span>
+          </div>
+          <div class="mt-0.5 text-lg font-semibold <%= key == :blocked && overview[key].positive? ? 'text-red-600' : 'text-gray-900' %>"><%= overview[key] %></div>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.roles') %></h3>
+    <% if total.positive? %>
+      <div class="mb-3 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
+        <% overview[:roles].each do |row| %>
+          <% next if row[:count].zero? %>
+          <span class="h-full <%= team_role_dot_class(row[:role]) %>" style="width: <%= (row[:count] * 100.0 / total).round(2) %>%"
+                title="<%= row[:role].name %> · <%= row[:count] %>"></span>
+        <% end %>
+      </div>
+    <% end %>
+    <ul class="space-y-0.5">
+      <% overview[:roles].each do |row| %>
+        <% filters = { 'role' => row[:role].id.to_s }
+           active  = current == filters %>
+        <li>
+          <%= link_to filter_link.call(filters),
+                class: "flex items-center gap-2 rounded-md px-2 py-1.5 #{active ? 'bg-sky-50 text-sky-700' : 'text-gray-700 hover:bg-gray-50'}",
+                aria: { current: (active ? 'true' : nil) } do %>
+            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full <%= team_role_dot_class(row[:role]) %>"></span>
+            <span class="flex-1 truncate"><%= row[:role].name %></span>
+            <span class="text-xs <%= row[:count].zero? ? 'text-gray-300' : 'text-gray-500' %>"><%= row[:count] %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.members.overview.recent') %></h3>
+    <% if overview[:recent].any? %>
+      <ul class="space-y-2">
+        <% overview[:recent].each do |member| %>
+          <li class="flex items-center gap-2">
+            <%= render 'shared/avatar', subject: member.user, size: :sm %>
+            <span class="flex-1 truncate text-gray-700"><%= member.user&.name.presence || member.user&.username %></span>
+            <span class="text-xs text-gray-400"><%= time_ago_label(member.created_at) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-xs text-gray-400"><%= t('teams.members.empty') %></p>
+    <% end %>
+  </section>
+</div>

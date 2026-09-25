@@ -1,0 +1,117 @@
+<%# Team member directory. locals: team, members (Kaminari collection), last_active ({ user_id => time }),
+    permissions ({ add:, change_role:, setting:, destroy: }), assignable_roles %>
+<% team_path     = params[:namespace]
+   filter_params = request.query_parameters.slice('q', 'role', 'status')
+   role_options  = assignable_roles.map { |role| [ role.name, role.id ] }
+   can_manage    = permissions.values_at(:change_role, :setting, :destroy).any? %>
+
+<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden"
+         data-controller="team-member-dialog">
+  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+    <div class="flex items-baseline gap-2 mr-auto">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.title') %></h2>
+      <span class="text-xs text-gray-500"><%= t('teams.members.total', count: members.total_count) %></span>
+    </div>
+
+    <%= form_with url: request.path, method: :get, class: 'relative w-56', data: { controller: 'filter-search' } do |form| %>
+      <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
+      <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
+      <%= form.search_field :q, value: params[:q], class: 'form-input form-input-borderless w-full pl-9 pr-9',
+            placeholder: t('teams.members.search_placeholder'), aria: { label: t('teams.members.search_placeholder') },
+            data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
+      <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 <%= 'hidden' if params[:q].blank? %>"
+              aria-label="<%= t('repos.list.clear_search') %>" data-filter-search-target="clear" data-action="filter-search#clear">
+        <%= remix_icon(:close, extra_class: 'text-sm') %>
+      </button>
+    <% end %>
+
+    <% if permissions[:add] && role_options.any? %>
+      <%= render 'team_members/add_dialog', team_path:, role_options:,
+                 default_role_id: assignable_roles.find { |role| role.ident == TeamRole::DEVELOPER }&.id %>
+    <% end %>
+  </div>
+
+  <% if members.any? %>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 text-xs font-semibold text-gray-500">
+          <tr>
+            <th class="px-5 py-3 text-left"><%= t('teams.members.columns.member') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.members.columns.role') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.members.columns.status') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.members.columns.joined') %></th>
+            <th class="px-5 py-3 text-left"><%= t('teams.members.columns.last_active') %></th>
+            <% if can_manage %><th class="w-12 px-5 py-3"></th><% end %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% members.each do |member| %>
+            <% user      = member.user
+               name      = user&.name.presence || user&.username
+               is_owner  = member.user_id == team.owner_id
+               is_self   = member.user_id == current_user.id
+               protected = is_owner || is_self
+               active_at = last_active[member.user_id] %>
+            <tr class="hover:bg-gray-50 <%= 'bg-gray-50/60' unless member.active? %>">
+              <td class="px-5 py-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <%= render 'shared/avatar', subject: user, size: :md, extra_class: ('opacity-50 grayscale' unless member.active?) %>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <%= link_to name, (user ? user_profile_path(user, team_context: team.path) : '#'),
+                            target: '_blank', rel: 'noopener',
+                            class: 'truncate font-medium text-gray-900 hover:text-blue-600' %>
+                      <% if is_self %>
+                        <span class="rounded bg-sky-50 px-1.5 py-0.5 text-[11px] leading-none text-sky-700"><%= t('teams.members.you') %></span>
+                      <% end %>
+                    </div>
+                    <p class="truncate text-xs text-gray-500">
+                      @<%= user&.username %><% if member.remark.present? %> · <span title="<%= member.remark %>"><%= member.remark %></span><% end %>
+                    </p>
+                  </div>
+                </div>
+              </td>
+              <td class="px-5 py-3 whitespace-nowrap"><%= team_role_badge(member.team_role) %></td>
+              <td class="px-5 py-3 whitespace-nowrap">
+                <% if member.active? %>
+                  <span class="inline-flex items-center gap-1.5 text-xs text-gray-600">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span><%= t('teams.members.status.active') %>
+                  </span>
+                <% else %>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-600"
+                        title="<%= member.block_message %>">
+                    <%= remix_icon(:user_blocked) %><%= t('teams.members.status.blocked') %>
+                  </span>
+                <% end %>
+              </td>
+              <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500"><%= l(member.created_at.to_date) %></td>
+              <td class="px-5 py-3 whitespace-nowrap text-xs text-gray-500">
+                <% if active_at %>
+                  <span title="<%= l(active_at, format: :short) %>"><%= time_ago_label(active_at) %></span>
+                <% else %>
+                  <span class="text-gray-300"><%= t('teams.members.never_active') %></span>
+                <% end %>
+              </td>
+              <% if can_manage %>
+                <td class="px-5 py-3 text-right">
+                  <%= render 'team_members/row_actions', member:, name:, team_path:, permissions:, protected: %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render 'shared/empty_state', icon: :people, title: t('teams.members.empty') %>
+  <% end %>
+
+  <% if permissions[:change_role] && role_options.any? %>
+    <%= render 'team_members/role_dialog', role_options: %>
+  <% end %>
+  <% if permissions[:setting] %>
+    <%= render 'team_members/remark_dialog' %>
+  <% end %>
+</section>
+
+<%= render 'shared/pagination', collection: members, options: filter_params %>

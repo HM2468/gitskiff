@@ -47,12 +47,7 @@
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || 'all' %>
 
   <% elsif active_scope == 'members' %>
-    <% items = [
-      { sub: 'all',     label: t('teams.mid_bar.members.all'),     path: team_dashboard_members_path(team_path, sub: 'all') },
-      { sub: 'roles',   label: t('teams.mid_bar.members.roles'),   path: team_dashboard_members_path(team_path, sub: 'roles') },
-      { sub: 'pending', label: t('teams.mid_bar.members.pending'), path: team_dashboard_members_path(team_path, sub: 'pending') },
-    ] %>
-    <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'all' %>
+    <%= render 'team_members/overview', overview: @member_overview if @member_overview %>
 
   <% elsif active_scope == 'settings' %>
     <% items = [

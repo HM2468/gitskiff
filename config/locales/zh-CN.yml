@@ -1563,10 +1563,6 @@ zh-CN:
         open_prs: 待合并 Pull Request
         open_tickets: 未完成工单
         tickets_overdue: 共 %{total} 个 · %{count} 个逾期
-      members:
-        empty: 暂无成员。
-        inactive: 未激活
-        title: 成员
       mid_bar:
         assigned: 指派给我
         created: 我创建的
@@ -1631,6 +1627,65 @@ zh-CN:
     dropdown:
       errors:
         invalid_type: 无效的搜索类型，支持 user、repo、group。
+    members:
+      actions:
+        activate: 解除禁用
+        block: 禁用成员
+        change_role: 修改角色
+        edit_remark: 修改备注
+        menu: 成员操作
+        remove: 移出团队
+      add: 添加成员
+      add_dialog:
+        title: 添加团队成员
+        users: 用户
+      columns:
+        joined: 加入时间
+        last_active: 最近活跃
+        member: 成员
+        role: 角色
+        status: 状态
+      confirm_block_html: 确定禁用 <em><strong>%{name}</strong></em> 吗？解除禁用前，该成员将无法访问任何团队资源。
+      confirm_remove_html: 确定将 <em><strong>%{name}</strong></em> 移出团队吗？其个人命名空间下属于本团队的仓库将被删除。
+      empty: 没有找到成员
+      flash:
+        activated: "%{name} 已解除禁用。"
+        added:
+          one: 已添加 %{count} 名成员。
+          other: 已添加 %{count} 名成员。
+          zero: 没有新增成员。
+        blocked: "%{name} 已被禁用。"
+        failed: 操作失败，请重试。
+        invalid: 请选择有效的用户和角色。
+        protected: 不能在此修改团队所有者或你自己。
+        remark_updated: "%{name} 的备注已更新。"
+        removed: "%{name} 已被移出团队。"
+        role_changed: "%{name} 的角色已修改为 %{role}。"
+      never_active: 暂无活动
+      overview:
+        active: 正常
+        blocked: 已禁用
+        recent: 最近加入
+        roles: 角色分布
+        summary: 概况
+        total: 全部
+      remark_dialog:
+        hint: 所有团队成员可见，留空则清除备注。
+        label: 备注
+        placeholder: 关于该成员的备注
+        title: 修改备注
+      role_dialog:
+        description: 为以下成员选择新的团队角色：
+        title: 修改角色
+      search_placeholder: 搜索姓名、用户名或备注…
+      status:
+        active: 正常
+        blocked: 已禁用
+      title: 成员
+      total:
+        one: 共 %{count} 名成员
+        other: 共 %{count} 名成员
+      you: 我
     mid_bar:
       knowledge_base:
         all: 全部文档
@@ -1639,13 +1694,6 @@ zh-CN:
         recently_updated: 最近更新
         recycle_bin: 回收站
         title: Knowledge Base
-      members:
-        all: 全部成员
-        empty: 暂无成员。
-        inactive: 已停用
-        pending: 待审邀请
-        roles: 角色管理
-        title: 成员
       settings:
         danger_zone: 危险操作
         general: 基本设置

@@ -1674,10 +1674,6 @@ en:
         open_prs: Open pull requests
         open_tickets: Open tickets
         tickets_overdue: "%{total} total · %{count} overdue"
-      members:
-        empty: No members yet.
-        inactive: Inactive
-        title: Members
       mid_bar:
         assigned: Assigned to me
         created: Created by me
@@ -1744,6 +1740,68 @@ en:
     dropdown:
       errors:
         invalid_type: Invalid search type. Supported types are user, repo, and group.
+    members:
+      actions:
+        activate: Unblock member
+        block: Block member
+        change_role: Change role
+        edit_remark: Edit remark
+        menu: Member actions
+        remove: Remove from team
+      add: Add members
+      add_dialog:
+        title: Add team members
+        users: Users
+      columns:
+        joined: Joined
+        last_active: Last active
+        member: Member
+        role: Role
+        status: Status
+      confirm_block_html: Block <em><strong>%{name}</strong></em>? They will lose
+        access to all team resources until unblocked.
+      confirm_remove_html: Remove <em><strong>%{name}</strong></em> from the team?
+        Repositories in their personal namespace that belong to this team will be
+        deleted.
+      empty: No members found
+      flash:
+        activated: "%{name} has been unblocked."
+        added:
+          one: Added %{count} member.
+          other: Added %{count} members.
+          zero: No new members were added.
+        blocked: "%{name} has been blocked."
+        failed: Operation failed, please try again.
+        invalid: Please choose valid users and a role.
+        protected: The team owner and yourself cannot be changed here.
+        remark_updated: "%{name}'s remark updated."
+        removed: "%{name} has been removed from the team."
+        role_changed: "%{name}'s role changed to %{role}."
+      never_active: No activity
+      overview:
+        active: Active
+        blocked: Blocked
+        recent: Recently joined
+        roles: Roles
+        summary: Overview
+        total: All
+      remark_dialog:
+        hint: Visible to all team members. Leave empty to clear.
+        label: Remark
+        placeholder: A note about this member
+        title: Edit remark
+      role_dialog:
+        description: Choose a new team role for
+        title: Change role
+      search_placeholder: Search name, username or remark…
+      status:
+        active: Active
+        blocked: Blocked
+      title: Members
+      total:
+        one: "%{count} member"
+        other: "%{count} members"
+      you: You
     mid_bar:
       knowledge_base:
         all: All Documents
@@ -1752,13 +1810,6 @@ en:
         recently_updated: Recently Updated
         recycle_bin: Recycle Bin
         title: Knowledge Base
-      members:
-        all: All Members
-        empty: No members yet.
-        inactive: Inactive
-        pending: Pending Invitations
-        roles: Roles
-        title: Members
       settings:
         danger_zone: Danger Zone
         general: General

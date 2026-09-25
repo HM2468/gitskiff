@@ -1,0 +1,24 @@
+<%# Shared "edit remark" dialog, opened by team-member-dialog#open. %>
+<dialog id="team-member-remark-dialog" data-action="click->team-member-dialog#backdropClose"
+        class="mx-auto mt-24 mb-auto w-full max-w-md rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
+  <%= form_with url: '#', method: :patch, local: true do %>
+    <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.remark_dialog.title') %></h2>
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close">
+        <%= remix_icon(:close) %>
+      </button>
+    </div>
+    <div class="space-y-4 rounded-b-xl bg-white px-6 py-5">
+      <div>
+        <label class="form-label"><%= t('teams.members.remark_dialog.label') %> · <span data-member-name></span></label>
+        <%= text_field_tag :remark, nil, maxlength: 191, autocomplete: 'off', class: 'form-input',
+              placeholder: t('teams.members.remark_dialog.placeholder') %>
+        <p class="mt-1 text-xs text-gray-400"><%= t('teams.members.remark_dialog.hint') %></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="btn btn-secondary btn-md" data-action="team-member-dialog#close"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-primary btn-md"><%= t('common.save') %></button>
+      </div>
+    </div>
+  <% end %>
+</dialog>

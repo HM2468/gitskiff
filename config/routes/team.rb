@@ -56,7 +56,14 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     get 'knowledge_base', to: 'team_knowledge_bases#index',     as: :team_dashboard_knowledge_base
     get 'sprints',        to: 'team_sprints#index',             as: :team_dashboard_sprints
     get 'members',        to: 'team_members#index',             as: :team_dashboard_members
-    get 'settings',       to: 'team_settings#general',          as: :team_dashboard_settings
+    get    'members/candidates',   to: 'team_members#candidates',    as: :team_member_candidates
+    post   'members',              to: 'team_members#create',        as: :team_members_create
+    patch  'members/:id/role',     to: 'team_members#update_role',   as: :team_member_role,     constraints: { id: /\d+/ }
+    patch  'members/:id/remark',   to: 'team_members#update_remark', as: :team_member_remark,   constraints: { id: /\d+/ }
+    post   'members/:id/block',    to: 'team_members#block',         as: :team_member_block,    constraints: { id: /\d+/ }
+    post   'members/:id/activate', to: 'team_members#activate',      as: :team_member_activate, constraints: { id: /\d+/ }
+    delete 'members/:id',          to: 'team_members#destroy',       as: :team_member_destroy,  constraints: { id: /\d+/ }
+    get    'settings',       to: 'team_settings#general',          as: :team_dashboard_settings
   end
 
   # Team settings — /:team/settings/*

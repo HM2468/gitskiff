@@ -1,0 +1,25 @@
+<%# Shared "change role" dialog, opened by team-member-dialog#open. locals: role_options %>
+<dialog id="team-member-role-dialog" data-action="click->team-member-dialog#backdropClose"
+        class="mx-auto mt-24 mb-auto w-full max-w-md overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
+  <%= form_with url: '#', method: :patch, local: true do %>
+    <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.role_dialog.title') %></h2>
+      <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close">
+        <%= remix_icon(:close) %>
+      </button>
+    </div>
+    <div class="space-y-4 rounded-b-xl bg-white px-6 py-5">
+      <p class="text-sm text-gray-600">
+        <%= t('teams.members.role_dialog.description') %> <em><strong data-member-name></strong></em>
+      </p>
+      <div>
+        <label class="form-label"><%= t('teams.members.columns.role') %></label>
+        <%= ui_select_dropdown name: 'role_id', options: role_options, selected: role_options.first&.last %>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="btn btn-secondary btn-md" data-action="team-member-dialog#close"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-primary btn-md"><%= t('common.save') %></button>
+      </div>
+    </div>
+  <% end %>
+</dialog>

@@ -1,0 +1,49 @@
+<%# Per-member management menu. locals: member, name, team_path, permissions, protected (owner or self) %>
+<% show_role    = permissions[:change_role] && !protected
+   show_remark  = permissions[:setting]
+   show_block   = permissions[:setting] && !protected
+   show_destroy = permissions[:destroy] && !protected %>
+<% if show_role || show_remark || show_block || show_destroy %>
+  <div class="relative inline-block text-left" data-controller="dropdown">
+    <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle"
+            aria-label="<%= t('teams.members.actions.menu') %>">
+      <%= remix_icon(:more) %>
+    </button>
+    <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-44">
+      <% if show_role %>
+        <button type="button" class="dropdown-item w-full text-left"
+                data-action="team-member-dialog#open" data-team-member-dialog-dialog-param="team-member-role-dialog"
+                data-url="<%= team_member_role_path(team_path, member.id) %>" data-name="<%= name %>"
+                data-role-id="<%= member.role_id %>">
+          <%= remix_icon(:user_role, extra_class: 'mr-2 text-gray-400') %><%= t('teams.members.actions.change_role') %>
+        </button>
+      <% end %>
+      <% if show_remark %>
+        <button type="button" class="dropdown-item w-full text-left"
+                data-action="team-member-dialog#open" data-team-member-dialog-dialog-param="team-member-remark-dialog"
+                data-url="<%= team_member_remark_path(team_path, member.id) %>" data-name="<%= name %>"
+                data-remark="<%= member.remark %>">
+          <%= remix_icon(:edit, extra_class: 'mr-2 text-gray-400') %><%= t('teams.members.actions.edit_remark') %>
+        </button>
+      <% end %>
+      <% if show_block %>
+        <% if member.active? %>
+          <%= button_to team_member_block_path(team_path, member.id), method: :post, class: 'dropdown-item w-full text-left',
+                form: { data: { turbo_confirm: t('teams.members.confirm_block_html', name:) } } do %>
+            <%= remix_icon(:lock, extra_class: 'mr-2 text-gray-400') %><%= t('teams.members.actions.block') %>
+          <% end %>
+        <% else %>
+          <%= button_to team_member_activate_path(team_path, member.id), method: :post, class: 'dropdown-item w-full text-left' do %>
+            <%= remix_icon(:unlock, extra_class: 'mr-2 text-gray-400') %><%= t('teams.members.actions.activate') %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if show_destroy %>
+        <%= button_to team_member_destroy_path(team_path, member.id), method: :delete, class: 'dropdown-item w-full text-left text-red-600',
+              form: { data: { turbo_confirm: t('teams.members.confirm_remove_html', name:) } } do %>
+          <%= remix_icon(:user_remove, extra_class: 'mr-2') %><%= t('teams.members.actions.remove') %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

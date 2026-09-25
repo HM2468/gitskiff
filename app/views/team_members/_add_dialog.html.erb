@@ -1,0 +1,33 @@
+<%# "Add members" button + dialog. locals: team_path, role_options, default_role_id %>
+<div data-controller="modal">
+  <button type="button" class="<%= ui_button_class(:primary) %>" data-action="click->modal#open">
+    <%= remix_icon(:user_add) %><span><%= t('teams.members.add') %></span>
+  </button>
+
+  <dialog data-modal-target="dialog" data-action="click->modal#backdropClose"
+          class="mx-auto mt-24 mb-auto w-full max-w-lg overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
+    <%= form_with url: team_members_create_path(team_path), method: :post, local: true do %>
+      <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
+        <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.add_dialog.title') %></h2>
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close">
+          <%= remix_icon(:close) %>
+        </button>
+      </div>
+      <div class="space-y-4 rounded-b-xl bg-white px-6 py-5">
+        <div>
+          <label class="form-label"><%= t('teams.members.add_dialog.users') %> <span class="text-red-500">*</span></label>
+          <%= render 'shared/user_dropdown_list', remote_url: team_member_candidates_path(team_path),
+                     input_name: 'user_ids', mode: :multiple %>
+        </div>
+        <div>
+          <label class="form-label"><%= t('teams.members.columns.role') %> <span class="text-red-500">*</span></label>
+          <%= ui_select_dropdown name: 'role_id', options: role_options, selected: default_role_id %>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" class="btn btn-secondary btn-md" data-action="click->modal#close"><%= t('common.cancel') %></button>
+          <button type="submit" class="btn btn-primary btn-md"><%= t('teams.members.add') %></button>
+        </div>
+      </div>
+    <% end %>
+  </dialog>
+</div>
