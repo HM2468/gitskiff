@@ -1,0 +1,7 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.nav.issues')}" %>
+
+<div class="<%= 'pb-20' if @tickets.total_pages > 1 %>">
+  <%= render 'teams/ticket_table', tickets: @tickets, tree: @ticket_tree, filter_options: @ticket_filter_options %>
+  <%= render 'shared/pagination', collection: @tickets,
+        options: request.query_parameters.except('page') %>
+</div>

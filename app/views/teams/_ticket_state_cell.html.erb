@@ -2,10 +2,9 @@
     state dropdown (data-controller="dropdown ticket-state").
     locals:
       ticket    - the Ticket record
-      team_path - team namespace path
 %>
 <div class="relative" data-controller="dropdown ticket-state" data-dropdown-portal-value="true" data-dropdown-dir-value="6"
-     data-ticket-state-url-value="<%= team_ticket_update_path(team_path, ticket.id) %>">
+     data-ticket-state-url-value="<%= ticket_route(:update, ticket) %>">
   <button type="button"
           class="w-full flex items-center px-3 py-3 text-left group"
           data-action="click->dropdown#toggle">

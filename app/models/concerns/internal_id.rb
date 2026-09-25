@@ -14,7 +14,7 @@ module InternalId
   def set_iid
     return if self.repo.blank?
 
-    max_iid = self.repo.send(self.class.name.tableize).maximum(:iid)
+    max_iid = self.class.unscoped.where(repo_id:).maximum(:iid)
     self.iid = max_iid.to_i + 1
     nil
   end

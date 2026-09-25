@@ -183,14 +183,16 @@ Dispatch by `fields.value_type`:
 | `multi_enum` | `value_ints` (bigint[], option ids; GIN index, filter with `value_ints && ARRAY[...]`) |
 | `text`, `textarea`, `url` | `value_text` |
 
-| field_key | value_type | issue | bug | feature | question | chore |
-|-----------|-----------|-------|-----|---------|----------|-------|
-| `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
-| `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ |
-| `cf_plan_started_at` | datetime | ✓ | | ✓ | | |
-| `cf_story_point` | number | ✓ | | ✓ | | |
-| `cf_branch` | text | | ✓ | | | |
+| field_key | value_type | issue | bug | feature | question | chore | repo_issue |
+|-----------|-----------|-------|-----|---------|----------|-------|------------|
+| `cf_deadline` | datetime | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `cf_started_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
+| `cf_finished_at` | datetime | ✓ | ✓ | ✓ | | ✓ | |
+| `cf_plan_started_at` | datetime | ✓ | | ✓ | | | |
+| `cf_story_point` | number | ✓ | | ✓ | | | |
+| `cf_branch` | text | | ✓ | | | | ✓ |
+
+`repo_issue` is reserved for repo issues (`RepoIssuesController`, always with a `repo_id`); it is hidden from the team new-ticket form.
 
 Behavior-driven system fields only (deadline drives the overdue scope and
 schedule inheritance; started/finished/plan_started drive stats and export;

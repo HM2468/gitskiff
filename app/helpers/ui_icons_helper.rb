@@ -32,6 +32,7 @@ module UiIconsHelper
     type_feature:  'ri-bard-line',
     type_question: 'ri-question-answer-line',
     type_chore:    'ri-hammer-line',
+    type_repo_issue: 'ri-git-repository-line',
     teams:         'ri-group-fill',
     team:          'ri-team-fill',
     team_line:     'ri-team-line',

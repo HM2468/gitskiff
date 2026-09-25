@@ -42,6 +42,8 @@ class TicketType < ActiveRecord::Base
   TICKET_TYPE_REQUIREMENT = 'requirement'.freeze
   TICKET_TYPE_QUESTION    = 'question'.freeze
   TICKET_TYPE_CHORE       = 'chore'.freeze
+  # Reserved for repo issues (tickets bound to a repo); hidden from the team ticket form.
+  TICKET_TYPE_REPO_ISSUE  = 'repo_issue'.freeze
 
   # Short aliases kept for existing callers (e.g. tree search filters)
   ISSUE       = TICKET_TYPE_ISSUE

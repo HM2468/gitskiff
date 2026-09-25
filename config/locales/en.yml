@@ -664,6 +664,14 @@ en:
         stale_content: The file has been modified since you started editing. Please
           refresh and try again.
         unsupported_action: 'Unsupported action: %{action}'
+    issues:
+      empty: No issues yet.
+      new_issue: New issue
+      unavailable:
+        disabled: Issues are turned off for this repository. Enable them in repository
+          settings.
+        personal: Issues are only available for team repositories.
+        title: Issues are unavailable
     list:
       clear_search: Clear search
       columns:
@@ -2085,6 +2093,7 @@ en:
     feature: Feature
     issue: Issue
     question: Question
+    repo_issue: Repo Issue
   tickets:
     form:
       assignee: Assignee

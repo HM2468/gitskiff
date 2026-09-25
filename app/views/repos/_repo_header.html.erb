@@ -12,7 +12,8 @@
 
     <%# Issues / Tickets — always visible, readonly when disabled %>
     <li>
-      <a href="#" class="<%= repo_nav_tab_class(:issues) %> <%= 'opacity-60' unless @repo.issue_enabled? %>">
+      <%= link_to repo_issues_path(params[:namespace], params[:repo_path]),
+            class: "#{repo_nav_tab_class(:issues)} #{@repo.issue_enabled? ? '' : 'opacity-60'}" do %>
         <%= remix_icon(:issue) %>
         <%= t('repos.nav.issues') %>
         <% if @repo.issue_enabled? && @repo_open_tickets_count > 0 %>
@@ -20,7 +21,7 @@
             <%= @repo_open_tickets_count %>
           </span>
         <% end %>
-      </a>
+      <% end %>
     </li>
 
     <%# Pull requests — always visible, readonly when disabled %>

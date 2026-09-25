@@ -120,20 +120,23 @@ STATE_SEED_ROWS = [
 ].freeze
 
 # ---------------------------------------------------------------------------
-# TicketType — 5 system rows (id 1-5)
+# TicketType — 6 system rows (id 1-6)
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
+# repo_issue is reserved for repo issues (tickets bound to a repo_id) and is
+# never offered on the team new-ticket form.
 # ---------------------------------------------------------------------------
 TICKET_TYPE_SEED_ROWS = [
   { id: 1, type_name: 'issue',    ident_prefix: 'I', name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 2, type_name: 'bug',      ident_prefix: 'B', name_i18n_key: 'ticket_type.bug',      color: '#EC0019', icon: 'type_bug',      serial: 2, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 3, type_name: 'feature',  ident_prefix: 'F', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 4, type_name: 'question', ident_prefix: 'Q', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 5, type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 5, type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
+  { id: 6, type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 # ---------------------------------------------------------------------------
 # TicketField — system fields, one row per (ticket_field_set_id, field_key)
-# ticket_field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore
+# ticket_field_set_id: 1=issue, 2=bug, 3=feature, 4=question, 5=chore, 6=repo_issue
 # ---------------------------------------------------------------------------
 TICKET_FIELD_SEED_ROWS = [
   # title & description are field-backed system fields present on every type
@@ -173,7 +176,12 @@ TICKET_FIELD_SEED_ROWS = [
   { id: 25, ticket_field_set_id: 5, field_key: 'cf_description', value_type: 'textarea', name_i18n_key: 'fields.description', sort: 2 },
   { id: 26, ticket_field_set_id: 5, field_key: 'cf_deadline',    value_type: 'datetime', name_i18n_key: 'fields.deadline',    sort: 3 },
   { id: 27, ticket_field_set_id: 5, field_key: 'cf_started_at',  value_type: 'datetime', name_i18n_key: 'fields.started_at',  sort: 4 },
-  { id: 28, ticket_field_set_id: 5, field_key: 'cf_finished_at', value_type: 'datetime', name_i18n_key: 'fields.finished_at', sort: 5 }
+  { id: 28, ticket_field_set_id: 5, field_key: 'cf_finished_at', value_type: 'datetime', name_i18n_key: 'fields.finished_at', sort: 5 },
+  # Repo issue (ticket_field_set_id=6): cf_title, cf_description, cf_deadline, cf_branch
+  { id: 29, ticket_field_set_id: 6, field_key: 'cf_title',       value_type: 'text',     name_i18n_key: 'fields.title',       sort: 1 },
+  { id: 30, ticket_field_set_id: 6, field_key: 'cf_description', value_type: 'textarea', name_i18n_key: 'fields.description', sort: 2 },
+  { id: 31, ticket_field_set_id: 6, field_key: 'cf_deadline',    value_type: 'datetime', name_i18n_key: 'fields.deadline',    sort: 3 },
+  { id: 32, ticket_field_set_id: 6, field_key: 'cf_branch',      value_type: 'text',     name_i18n_key: 'fields.branch',      sort: 4 }
 ].freeze
 
 # ---------------------------------------------------------------------------

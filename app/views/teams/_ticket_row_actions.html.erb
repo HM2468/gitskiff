@@ -1,5 +1,6 @@
 <%# Per-row action menu for the tickets table.
     Active tickets:      New sub-ticket / Copy link / Move to recycle bin
+                         (repo issues: Delete, permanently — no recycle bin)
     Recycle bin tickets: Restore / Delete forever
     locals:
       ticket      - the Ticket record
@@ -16,7 +17,7 @@
 
   <div data-dropdown-target="menu" class="dropdown-menu hidden w-44 py-1">
     <% if in_recycle_bin %>
-      <%= button_to recover_team_ticket_path(params[:namespace], ticket.id),
+      <%= button_to ticket_route(:recover, ticket),
             method: :put,
             class: 'dropdown-item w-full text-left bg-transparent border-0 cursor-pointer' do %>
         <%= remix_icon(:restore, extra_class: 'text-base') %>
@@ -31,13 +32,13 @@
         <%= render 'shared/second_confirm',
               title:          t('teams.dashboard.tickets.delete_forever_title'),
               message:        t('teams.dashboard.tickets.delete_forever_confirm_html', title: ticket.title),
-              confirm_url:    team_ticket_path(params[:namespace], ticket.id),
+              confirm_url:    ticket_route(:destroy, ticket),
               confirm_method: :delete,
               confirm_label:  t('teams.dashboard.tickets.delete_forever') %>
       </div>
     <% else %>
       <% if ticket.depth < Ticket::MAX_DEPTH %>
-        <%= link_to new_team_tickets_path(params[:namespace], parent_id: ticket.id), class: 'dropdown-item' do %>
+        <%= link_to ticket_route(:new, parent_id: ticket.id), class: 'dropdown-item' do %>
           <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
           <%= t('teams.dashboard.tickets.new_sub_ticket') %>
         <% end %>
@@ -50,17 +51,31 @@
         </button>
       </span>
 
+      <%# Repo issues have no recycle bin: delete is permanent. %>
       <div data-controller="modal">
-        <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
-          <%= remix_icon(:recycle_bin, extra_class: 'text-base') %>
-          <%= t('teams.dashboard.tickets.move_to_trash') %>
-        </button>
-        <%= render 'shared/second_confirm',
-              title:          t('teams.dashboard.tickets.move_to_trash_title'),
-              message:        t('teams.dashboard.tickets.move_to_trash_confirm_html', title: ticket.title),
-              confirm_url:    team_ticket_recycle_bin_path(params[:namespace], ticket.id),
-              confirm_method: :delete,
-              confirm_label:  t('teams.dashboard.tickets.move_to_trash') %>
+        <% if repo_ticket_context? %>
+          <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+            <%= remix_icon(:delete, extra_class: 'text-base') %>
+            <%= t('common.delete') %>
+          </button>
+          <%= render 'shared/second_confirm',
+                title:          t('teams.dashboard.tickets.delete_forever_title'),
+                message:        t('teams.dashboard.tickets.delete_forever_confirm_html', title: ticket.title),
+                confirm_url:    ticket_route(:destroy, ticket),
+                confirm_method: :delete,
+                confirm_label:  t('common.delete') %>
+        <% else %>
+          <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+            <%= remix_icon(:recycle_bin, extra_class: 'text-base') %>
+            <%= t('teams.dashboard.tickets.move_to_trash') %>
+          </button>
+          <%= render 'shared/second_confirm',
+                title:          t('teams.dashboard.tickets.move_to_trash_title'),
+                message:        t('teams.dashboard.tickets.move_to_trash_confirm_html', title: ticket.title),
+                confirm_url:    ticket_route(:recycle_bin, ticket),
+                confirm_method: :delete,
+                confirm_label:  t('teams.dashboard.tickets.move_to_trash') %>
+        <% end %>
       </div>
     <% end %>
   </div>

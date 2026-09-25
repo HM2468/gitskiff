@@ -2,7 +2,7 @@
   <% filter_params = request.query_parameters.slice('sub', 'ticket_type_id', 'assignee_id', 'priority', 'state_id', 'q') %>
   <% filter_url = lambda do |changes|
        query = filter_params.merge(changes.stringify_keys).reject { |_key, value| value.blank? }
-       team_dashboard_tickets_path(params[:namespace], query)
+       ticket_route(:list, **query.symbolize_keys)
      end %>
   <% ticket_types = filter_options.fetch(:ticket_types) %>
   <% members = filter_options.fetch(:members) %>
@@ -17,7 +17,7 @@
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
       <span class="mr-1 text-sm font-semibold text-gray-700"><%= t('teams.dashboard.tickets.filter_by') %></span>
 
-      <%= form_with url: team_dashboard_tickets_path(params[:namespace]), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', testid: 'ticket-title-search' } do |form| %>
+      <%= form_with url: ticket_route(:list), method: :get, class: 'relative min-w-48 flex-1 sm:max-w-64', data: { controller: 'filter-search', testid: 'ticket-title-search' } do |form| %>
         <% filter_params.except('q').each do |key, value| %><%= hidden_field_tag key, value %><% end %>
         <%= remix_icon(:search, extra_class: 'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400') %>
         <%= form.search_field :q, value: params[:q], class: 'ticket-filter-search form-input form-input-borderless pl-9 pr-9', placeholder: t('teams.dashboard.tickets.search_placeholder'), aria: { label: t('teams.dashboard.tickets.search_placeholder') }, data: { filter_search_target: 'input', action: 'input->filter-search#sync' } %>
@@ -26,6 +26,8 @@
         </button>
       <% end %>
 
+      <%# Repo issues are a single ticket type, so the type filter is team-only. %>
+      <% unless repo_ticket_context? %>
       <div class="relative" data-controller="dropdown">
         <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:ticket_type_id].present? %>"
                 data-action="click->dropdown#toggle" data-testid="ticket-type-filter">
@@ -58,6 +60,8 @@
           <% end %>
         </div>
       </div>
+
+      <% end %>
 
       <div class="relative" data-controller="dropdown">
         <button type="button" class="form-input form-input-borderless flex min-w-36 items-center justify-between gap-2 cursor-pointer <%= 'pr-9' if params[:assignee_id].present? %>"
@@ -140,9 +144,9 @@
 
     </div>
 
-    <%= link_to new_team_tickets_path(params[:namespace]),
+    <%= link_to ticket_route(:new),
           class: 'btn btn-secondary inline-flex flex-shrink-0 items-center gap-1.5' do %>
-      <span><%= t('teams.dashboard.tickets.new_ticket') %></span>
+      <span><%= repo_ticket_context? ? t('repos.issues.new_issue') : t('teams.dashboard.tickets.new_ticket') %></span>
     <% end %>
   </div>
 
@@ -168,11 +172,11 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100" data-controller="ticket-tree">
-          <%= render 'teams/ticket_rows', tickets: tickets, team_path: params[:namespace], tree: local_assigns.fetch(:tree, true) %>
+          <%= render 'teams/ticket_rows', tickets: tickets, tree: local_assigns.fetch(:tree, true) %>
         </tbody>
       </table>
     </div>
   <% else %>
-    <div class="px-5 py-12 text-center text-sm text-gray-500"><%= t('teams.dashboard.tickets.empty') %></div>
+    <div class="px-5 py-12 text-center text-sm text-gray-500"><%= repo_ticket_context? ? t('repos.issues.empty') : t('teams.dashboard.tickets.empty') %></div>
   <% end %>
 </section>

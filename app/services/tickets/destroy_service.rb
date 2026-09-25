@@ -5,6 +5,8 @@ module Tickets
     # Default: soft delete (moves the ticket to the team recycle bin).
     # params[:hard] == true: permanently destroy, but only tickets already in
     # the recycle bin (hard-deleting an active ticket is RecycleBinService's job).
+    # params[:skip_recycle_bin] == true: hard delete even an active ticket
+    # (repo issues have no recycle bin).
     def call
       ticket = team.tickets.find(params[:id])
 
@@ -33,7 +35,7 @@ module Tickets
     private
 
     def hard_delete?(ticket)
-      params[:hard].to_s == 'true' && ticket.in_recycle_bin?
+      params[:hard].to_s == 'true' && (ticket.in_recycle_bin? || params[:skip_recycle_bin].to_s == 'true')
     end
 
     # Soft delete has no destroy callback to ride along on, so descendants

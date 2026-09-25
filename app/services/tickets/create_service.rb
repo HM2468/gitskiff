@@ -17,6 +17,9 @@ module Tickets
 
       field_set = find_field_set
       return error('Invalid ticket type', http_status: 422) unless field_set
+      if field_set.type_name == TicketType::TICKET_TYPE_REPO_ISSUE && ticket_params[:repo_id].to_i <= 0
+        return error('Repo issues must belong to a repository', http_status: 422)
+      end
 
       state_error = validate_state!(field_set)
       return state_error if state_error

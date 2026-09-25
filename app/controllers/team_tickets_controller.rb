@@ -44,7 +44,7 @@ class TeamTicketsController < ApplicationController
 
     children = Tickets::ChildrenListService.new(@team, current_user, { parent_id: parent.id }).call
 
-    render partial: 'teams/ticket_rows', locals: { tickets: children, team_path: }
+    render partial: 'teams/ticket_rows', locals: { tickets: children }
   rescue TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError
     render_403
   end

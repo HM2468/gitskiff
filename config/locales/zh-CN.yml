@@ -640,6 +640,13 @@ zh-CN:
         readonly_path: 只读路径不可修改：%{path}
         stale_content: 文件已被他人修改，请刷新后重试。
         unsupported_action: 不支持的操作：%{action}
+    issues:
+      empty: 暂无 Issue。
+      new_issue: 新建 Issue
+      unavailable:
+        disabled: 此仓库已关闭 Issue 功能，可在仓库设置中开启。
+        personal: Issue 仅支持团队仓库。
+        title: Issue 不可用
     list:
       clear_search: 清除搜索
       columns:
@@ -1961,6 +1968,7 @@ zh-CN:
     feature: 需求
     issue: 议题
     question: 问题
+    repo_issue: 仓库议题
   tickets:
     form:
       assignee: 负责人

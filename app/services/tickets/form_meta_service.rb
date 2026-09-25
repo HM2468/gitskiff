@@ -52,8 +52,13 @@ module Tickets
       path.exist? ? path.to_s : nil
     end
 
+    # params[:type_name] restricts the form to one ticket type (repo issues);
+    # otherwise every type except the repo-only repo_issue is offered.
     def selectable_types
-      TicketType.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
+      types = TicketType.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
+      return types.where(type_name: params[:type_name]) if params[:type_name].present?
+
+      types.where.not(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)
     end
 
     def resolve_selected(types, field_set_id)

@@ -2,11 +2,10 @@
     assignee dropdown (data-controller="ticket-members").
     locals:
       ticket    - the Ticket record
-      team_path - team namespace path
 %>
 <% can_edit_members = can?(current_user, :modify_ticket, ticket) %>
 <div data-controller="ticket-members"
-     data-ticket-members-assignee-url-value="<%= team_ticket_update_assignee_path(team_path, ticket.id) %>">
+     data-ticket-members-assignee-url-value="<%= ticket_route(:update_assignee, ticket) %>">
   <% if can_edit_members %>
     <div class="relative" data-controller="dropdown" data-dropdown-portal-value="true" data-dropdown-dir-value="4:30">
       <button type="button"

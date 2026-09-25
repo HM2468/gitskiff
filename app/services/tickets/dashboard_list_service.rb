@@ -103,7 +103,13 @@ module Tickets
       TeamPolicy::Scope.new(current_user, team).resolve_tickets
     end
 
+    # params[:repo_id] narrows the list to one repo's issues.
     def scoped_by_sub
+      scope = scoped_by_sub_filter
+      params[:repo_id].present? ? scope.where(repo_id: params[:repo_id]) : scope
+    end
+
+    def scoped_by_sub_filter
       case sub
       when 'recycle_bin' then team.tickets.deleted.order(deleted_at: :desc)
       when 'my_tickets'  then base_scope.cared(current_user).order(updated_at: :desc)

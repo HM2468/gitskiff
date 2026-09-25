@@ -5,7 +5,6 @@
     (0 for top-level tickets, parent depth + 1 for each level below).
     locals:
       ticket    - the Ticket record
-      team_path - team namespace path
       tree      - whether to show the expand arrow / indent, default true.
                   Only the "All Tickets" sub-filter renders a real tree
                   (DashboardListService only returns parent_id 0 there);
@@ -13,7 +12,7 @@
                   parent, so those render flat — no arrow, no indent.
 %>
 <% tree = local_assigns.fetch(:tree, true) %>
-<% ticket_href = team_ticket_show_path(team_path, ticket.id) %>
+<% ticket_href = ticket_route(:show, ticket) %>
 <tr class="hover:bg-gray-50" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= tree ? ticket.depth : 0 %>">
   <td class="p-0 whitespace-nowrap">
     <div class="flex items-center gap-0.5 pl-3 pr-3 py-3" style="padding-left: <%= tree ? 8 + ticket.depth * 16 : 8 %>px">
@@ -22,7 +21,7 @@
                 class="h-4 w-4 flex-shrink-0 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-transform"
                 data-action="click->ticket-tree#toggle"
                 data-ticket-tree-target="toggle"
-                data-ticket-children-url-value="<%= team_ticket_children_path(team_path, ticket.id) %>">
+                data-ticket-children-url-value="<%= ticket_route(:children, ticket) %>">
           <%= remix_icon(:tree_expand, extra_class: 'text-sm') %>
         </button>
       <% elsif tree %>
@@ -40,19 +39,19 @@
   <td class="p-0 max-w-0">
     <%= link_to ticket_href, class: 'block px-3 py-3' do %>
       <span class="block truncate font-medium text-gray-900 hover:text-blue-600"><%= ticket.title %></span>
-      <% if ticket.repo %>
+      <% if ticket.repo && !repo_ticket_context? %>
         <span class="block text-xs text-gray-500 truncate"><%= ticket.repo.path_with_namespace %></span>
       <% end %>
     <% end %>
   </td>
   <td class="p-0">
-    <%= render 'teams/ticket_priority_cell', ticket: ticket, team_path: team_path %>
+    <%= render 'teams/ticket_priority_cell', ticket: ticket %>
   </td>
   <td class="p-0">
-    <%= render 'teams/ticket_state_cell', ticket: ticket, team_path: team_path %>
+    <%= render 'teams/ticket_state_cell', ticket: ticket %>
   </td>
   <td class="p-0">
-    <%= render 'teams/ticket_assignee_cell', ticket: ticket, team_path: team_path %>
+    <%= render 'teams/ticket_assignee_cell', ticket: ticket %>
   </td>
   <td class="px-3 py-3 text-center whitespace-nowrap">
     <%= render 'teams/ticket_row_actions', ticket: ticket, ticket_href: ticket_href %>
