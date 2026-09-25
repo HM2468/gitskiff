@@ -9,9 +9,10 @@ class TeamSprintsController < ApplicationController
 
   def index
     @sub = Sprints::ListService::SUB_SCOPES.include?(params[:sub].to_s) ? params[:sub].to_s : 'all'
-    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_LG))
+    list_params = params.merge(per_page: per_page_param(default: PAGE_SIZE_MD, max: PAGE_SIZE_MD))
     render_service(Sprints::ListService.new(@team, current_user, list_params).call) do |payload|
       @sprints = payload[:sprints]
+      @phase_counts = payload[:phase_counts]
       @planned_sprints = payload[:planned_sprints]
       @new_sprint = payload[:new_sprint]
       @can_create = payload[:can_create]

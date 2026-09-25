@@ -10,8 +10,10 @@ module Sprints
       return error('You do not have permission to view sprints', http_status: 403) unless can?(current_user, :read_sprint, team)
 
       can_create = can?(current_user, :create_sprint, team)
+      sprints = filtered_sprints
       success(payload: {
-        sprints: filtered_sprints,
+        sprints:,
+        phase_counts: phase_counts(sprints),
         planned_sprints: team.sprints.planned.order(Arel.sql('start_date ASC NULLS LAST'), created_at: :asc),
         new_sprint: can_create ? Sprint.build_default(team) : nil,
         can_create:,
@@ -26,6 +28,15 @@ module Sprints
 
     def sub
       SUB_SCOPES.include?(params[:sub].to_s) ? params[:sub].to_s : 'all'
+    end
+
+    # { sprint_id => { phase => ticket count } } for the listed sprints, in one query.
+    def phase_counts(sprints)
+      rows = Ticket.active.where(sprint_id: sprints.map(&:id)).joins(:ticket_state)
+                   .group(:sprint_id, 'ticket_states.phase').count
+      rows.each_with_object({}) do |((sprint_id, phase), count), acc|
+        (acc[sprint_id] ||= {})[phase] = count
+      end
     end
 
     # Flat list: active first, then planned (soonest first), then completed

@@ -1550,6 +1550,14 @@ en:
       reopen: Reopen sprint
       save: Save changes
       start: Start sprint
+    card:
+      done: Done
+      duration:
+        one: "%{count} day"
+        other: "%{count} days"
+      in_progress: In progress
+      todo: To do
+      total: Total
     complete_dialog:
       message_html: Complete <em><strong>%{title}</strong></em>? Its data will be
         frozen afterwards.

@@ -1459,6 +1459,13 @@ zh-CN:
       reopen: 重新打开
       save: 保存修改
       start: 开始迭代
+    card:
+      done: 已完成
+      duration:
+        other: 共 %{count} 天
+      in_progress: 进行中
+      todo: 待处理
+      total: 总数
     complete_dialog:
       message_html: 确认完成 <em><strong>%{title}</strong></em>？完成后数据将被冻结。
       move_to_backlog: 将未完成工单移回待办列表

@@ -1,0 +1,117 @@
+<%# One card in the sprint grid.
+    Locals: sprint, team_path, phases ({ phase => ticket count }), planned_sprints, can_update, can_destroy %>
+<% total       = phases.values.sum
+   done        = phases['closed'].to_i
+   in_progress = phases['progressing'].to_i
+   todo        = phases['open'].to_i
+   rejected    = phases['rejected'].to_i
+   percent     = total.zero? ? 0 : (done * 100.0 / total).round
+   remaining   = sprint.remaining_days
+   duration    = (sprint.end_date - sprint.start_date).to_i + 1 if sprint.start_date && sprint.end_date
+   segments    = [ [ done, 'bg-emerald-500' ], [ in_progress, 'bg-sky-500' ], [ todo, 'bg-gray-300' ], [ rejected, 'bg-gray-200' ] ]
+   has_actions = can_update && !sprint.completed? %>
+
+<article class="flex flex-col rounded-xl border bg-white transition-shadow hover:shadow-md <%= sprint.active? ? 'border-sky-200 ring-1 ring-sky-100' : 'border-gray-200' %>">
+  <div class="flex-1 p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <%= link_to sprint.title, team_sprint_path(team_path, sprint),
+                class: 'truncate text-base font-semibold text-gray-900 hover:text-blue-600' %>
+          <%= sprint_status_badge(sprint) %>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+          <% if sprint_date_range(sprint).present? %>
+            <span class="inline-flex items-center gap-1"><%= remix_icon(:calendar) %><%= sprint_date_range(sprint) %></span>
+          <% end %>
+          <% if duration %>
+            <span><%= t('sprints.card.duration', count: duration) %></span>
+          <% end %>
+          <% if remaining %>
+            <% if remaining >= 0 %>
+              <span class="font-medium <%= remaining <= 2 ? 'text-amber-600' : 'text-gray-600' %>"><%= t('sprints.days_remaining', count: remaining) %></span>
+            <% else %>
+              <span class="font-medium text-red-600"><%= t('sprints.days_overdue', count: -remaining) %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <% if can_update || can_destroy %>
+        <div class="relative flex-shrink-0" data-controller="dropdown">
+          <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->dropdown#toggle">
+            <%= remix_icon(:more) %>
+          </button>
+          <div data-dropdown-target="menu" class="dropdown-menu right-0 hidden w-40">
+            <% if can_update && !sprint.completed? %>
+              <%= link_to t('sprints.actions.edit'), edit_team_sprint_path(team_path, sprint), class: 'dropdown-item' %>
+            <% end %>
+            <% if can_update && sprint.completed? %>
+              <%= button_to reopen_team_sprint_path(team_path, sprint), method: :post,
+                    class: 'dropdown-item w-full text-left',
+                    form: { data: { turbo_confirm: t('sprints.reopen_confirm_html', title: sprint.title) } } do %>
+                <%= t('sprints.actions.reopen') %>
+              <% end %>
+            <% end %>
+            <% if can_destroy %>
+              <%= button_to delete_team_sprint_path(team_path, sprint), method: :delete,
+                    class: 'dropdown-item w-full text-left text-red-600',
+                    form: { data: { turbo_confirm: t('sprints.delete_confirm_html', title: sprint.title) } } do %>
+                <%= t('common.delete') %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if sprint.description.present? %>
+      <p class="mt-3 line-clamp-2 text-sm text-gray-600" title="<%= sprint.description %>"><%= sprint.description %></p>
+    <% end %>
+
+    <div class="mt-4">
+      <div class="mb-1.5 flex items-baseline justify-between">
+        <span class="text-xs font-medium text-gray-500"><%= t('sprints.fields.progress') %></span>
+        <span class="text-sm font-semibold text-gray-900"><%= percent %>%</span>
+      </div>
+      <div class="flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
+        <% segments.each do |count, color| %>
+          <% next if count.zero? %>
+          <span class="h-full <%= color %>" style="width: <%= count * 100.0 / total %>%"></span>
+        <% end %>
+      </div>
+    </div>
+
+    <dl class="mt-4 grid grid-cols-4 gap-2 text-center">
+      <% [ [ :total, total, 'text-gray-900' ], [ :todo, todo, 'text-gray-600' ],
+           [ :in_progress, in_progress, 'text-sky-600' ], [ :done, done, 'text-emerald-600' ] ].each do |key, value, color| %>
+        <div class="rounded-lg bg-gray-50 px-2 py-2">
+          <dd class="text-lg font-semibold <%= color %>"><%= value %></dd>
+          <dt class="text-xs text-gray-500"><%= t("sprints.card.#{key}") %></dt>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+
+  <% if has_actions %>
+    <div class="flex items-center justify-end gap-2 border-t border-gray-100 px-5 py-3">
+      <% if sprint.planned? %>
+        <%= button_to start_team_sprint_path(team_path, sprint), method: :post,
+              class: 'btn btn-primary btn-sm',
+              form: { data: { turbo_confirm: t('sprints.start_confirm_html', title: sprint.title) } } do %>
+          <%= remix_icon(:sprint_start, extra_class: 'mr-1') %><span><%= t('sprints.actions.start') %></span>
+        <% end %>
+      <% elsif sprint.active? %>
+        <%= link_to t('sprints.planning.title'), team_sprints_planning_path(team_path, sprint_id: sprint.id),
+              class: 'btn btn-secondary btn-sm' %>
+        <div data-controller="modal">
+          <button type="button" class="btn btn-primary btn-sm" data-action="click->modal#open">
+            <%= remix_icon(:sprint_complete, extra_class: 'mr-1') %><span><%= t('sprints.actions.complete') %></span>
+          </button>
+          <%= render 'team_sprints/complete_dialog', sprint: sprint, team_path: team_path,
+                     planned_sprints: planned_sprints %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</article>

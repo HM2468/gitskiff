@@ -28,9 +28,10 @@
   </div>
 
   <% if @sprints.any? %>
-    <div class="divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <% @sprints.each do |sprint| %>
-        <%= render 'team_sprints/sprint_row', sprint: sprint, team_path: team_path,
+        <%= render 'team_sprints/sprint_card', sprint:, team_path:,
+              phases: @phase_counts.fetch(sprint.id, {}),
               planned_sprints: @planned_sprints,
               can_update: @can_update, can_destroy: @can_destroy %>
       <% end %>
