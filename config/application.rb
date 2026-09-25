@@ -21,7 +21,6 @@ require 'gitskiff/active_model'
 require 'gitskiff/backtrace_cleaner'
 require 'gitskiff/middleware/basic_health_check'
 require 'gitskiff/middleware/request_context'
-require 'gitskiff/middleware/minio_proxy'
 require 'gitskiff/runtime'
 require 'gitskiff/regex'
 
@@ -174,7 +173,6 @@ module Gitskiff
 
 
     config.middleware.insert 0, Rack::UTF8Sanitizer
-    config.middleware.insert_before Rack::ETag, Gitskiff::Middleware::MinioProxy
     config.middleware.delete Rack::ETag
     config.middleware.delete Rack::ConditionalGet
     config.exceptions_app = self.routes

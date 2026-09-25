@@ -86,7 +86,6 @@ module UiIconsHelper
     home_fill:     'ri-home-3-fill',
     dashboard:     'ri-dashboard-3-fill',
     hard_drive:    'ri-hard-drive-line',
-    object_storage: 'ri-cloud-line',
     queue:          'ri-stack-line',
     # misc
     markdown:      'ri-markdown-line',

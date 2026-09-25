@@ -14,12 +14,9 @@ zh-CN:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
   admin:
     home:
-      minio_desc: 浏览和管理对象存储 Bucket。
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
       title: 管理控制台
-    minio:
-      login_failed: 无法连接到 MinIO 控制台
     sidebar:
       infrastructure: 基础设施
     title: 管理后台

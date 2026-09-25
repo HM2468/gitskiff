@@ -68,7 +68,6 @@ development: &development
   minio:
     enabled: true
     endpoint: <%= ENV.fetch('MINIO_ENDPOINT', 'http://minio:9000') %>
-    console_url: <%= ENV.fetch('MINIO_CONSOLE_URL', 'http://localhost:9001') %>
     access_key: <%= ENV['MINIO_ACCESS_KEY'] %>
     secret_key: <%= ENV['MINIO_SECRET_KEY'] %>
     region: <%= ENV.fetch('MINIO_REGION', 'us-east-1') %>

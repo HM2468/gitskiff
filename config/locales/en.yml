@@ -15,12 +15,9 @@ en:
                 active in this team'
   admin:
     home:
-      minio_desc: Browse and manage object storage buckets.
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.
       title: Admin Dashboard
-    minio:
-      login_failed: Failed to connect to MinIO Console
     sidebar:
       infrastructure: Infrastructure
     title: Admin
