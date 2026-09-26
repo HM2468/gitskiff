@@ -1,0 +1,12 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.insights.nav.activity')}" %>
+
+<div class="space-y-6 pb-6">
+  <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.activity') %></h1>
+
+  <%= render 'team_dashboard/chart_card',
+        title: t('repos.insights.contributions'),
+        subtitle: t('repos.insights.last_days', count: Repos::InsightsService::CONTRIBUTION_DAYS),
+        config: contribution_chart(@contributions),
+        has_data: @contributions.any?,
+        height: @contributions.size > 8 ? 'h-[32rem]' : 'h-80' %>
+</div>

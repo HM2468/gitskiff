@@ -301,8 +301,13 @@ class Repository
     Stats.new(self, commit_id)
   end
 
-  def contributors(commit_id = nil)
+  # `ref` may be a branch / tag name or a commit id (Stats needs a commit id).
+  def contributors(ref = nil)
     return [] if empty?
+
+    commit_id = ref.presence && commit(ref)&.id
+    return [] if ref.present? && commit_id.blank?
+
     stats(commit_id).authors
   rescue GitObject::Repository::InvalidRef, ArgumentError
     []

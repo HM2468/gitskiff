@@ -1,0 +1,26 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.insights.nav.languages')}" %>
+
+<div class="space-y-6 pb-6">
+  <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.languages') %></h1>
+
+  <%# Horizontal percentage bars: a pie hides minor languages next to a dominant one. %>
+  <section class="max-w-3xl rounded-lg border border-gray-200 bg-white p-5">
+    <% if @languages.any? %>
+      <ul class="space-y-4">
+        <% @languages.each do |lang| %>
+          <li>
+            <div class="mb-1 flex items-baseline justify-between gap-3 text-sm">
+              <span class="min-w-0 truncate font-medium text-gray-700" title="<%= lang[:language] %>"><%= lang[:language] %></span>
+              <span class="flex-shrink-0 tabular-nums text-gray-500"><%= lang[:percent] %>%</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-gray-100">
+              <div class="h-full min-w-1 rounded-full" style="width: <%= lang[:percent] %>%; background-color: <%= lang[:color].presence || '#9ca3af' %>"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="flex h-40 items-center justify-center text-sm text-gray-400"><%= t('teams.dashboard.charts.no_data') %></div>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,48 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.insights.nav.contributors')}" %>
+
+<div class="space-y-6 pb-6">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h1 class="text-lg font-semibold text-gray-900">
+      <%= t('repos.insights.nav.contributors') %>
+      <span class="ml-1 text-sm font-normal text-gray-500"><%= @contributors_total %></span>
+    </h1>
+    <%= render 'shared/ref_selector',
+          branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
+          tags_url:       repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
+          current_ref:    @ref,
+          default_branch: @repo.default_branch,
+          url_template:   "#{repo_insights_contributors_path(params[:namespace], params[:repo_path])}?ref={ref}",
+          align:          :right %>
+  </div>
+
+  <% if @contributors.empty? %>
+    <%= render 'shared/empty_state', icon: :people,
+          title: t('repos.contributors.no_contributors'),
+          description: t('repos.contributors.no_contributors_desc') %>
+  <% else %>
+    <section class="rounded-lg border border-gray-200 bg-white p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+        <% @contributors.each do |c| %>
+          <% user = @commit_users_by_email[c[:email]] %>
+          <% display_name = user&.name.presence || c[:name] %>
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex-shrink-0">
+              <%= render 'shared/avatar', subject: user || OpenStruct.new(name: c[:name], avatar_url: nil), size: :lg %>
+            </div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-gray-900" title="<%= display_name %>">
+                <% if user %>
+                  <%= link_to display_name, user_profile_path(user), target: '_blank', class: 'hover:text-blue-600 hover:underline' %>
+                <% else %>
+                  <%= display_name %>
+                <% end %>
+              </p>
+              <p class="mt-0.5 text-xs text-gray-500"><%= t('repos.contributors.commits_count', count: c[:count]) %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+    <%= render 'shared/pagination', collection: @contributors, options: request.query_parameters.except('page') %>
+  <% end %>
+</div>

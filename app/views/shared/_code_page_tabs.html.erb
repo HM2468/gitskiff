@@ -4,7 +4,6 @@
     <% branches_active     = controller_name == 'branches' %>
     <% tags_active         = controller_name == 'tags' %>
     <% releases_active     = controller_name == 'releases' %>
-    <% contributors_active = controller_name == 'contributors' %>
     <% compare_active      = controller_name == 'diffs' %>
 
     <%= link_to repo_compare_path(params[:namespace], params[:repo_path], "#{@repo.default_branch}...#{@repo.default_branch}"),
@@ -35,12 +34,6 @@
           class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{releases_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
       <%= remix_icon(:release, extra_class: releases_active ? 'text-gray-900' : 'text-gray-500') %>
       <span><%= t('repos.show.releases') %></span>
-    <% end %>
-
-    <%= link_to repo_contributors_path(params[:namespace], params[:repo_path], ref: @repo.default_branch),
-          class: "flex items-center gap-1 hover:text-blue-600 hover:underline #{contributors_active ? 'text-gray-900 font-semibold' : 'text-gray-700'}" do %>
-      <%= remix_icon(:people, extra_class: contributors_active ? 'text-gray-900' : 'text-gray-500') %>
-      <span><%= t('repos.show.contributors') %></span>
     <% end %>
   </nav>
 

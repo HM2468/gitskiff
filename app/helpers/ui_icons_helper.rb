@@ -9,6 +9,7 @@ module UiIconsHelper
     wiki:          'ri-book-open-line',
     wiki_fill:     'ri-book-open-fill',
     insights:      'ri-bar-chart-line',
+    traffic:       'ri-line-chart-line',
     branch:        'ri-git-branch-line',
     compare:       'ri-contrast-fill',
     commit:        'ri-git-commit-line',

@@ -1,0 +1,11 @@
+<%# Insights mid-bar navigation %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+<% items = [
+  { sub: 'traffic',      icon: :traffic,  label: t('repos.insights.nav.traffic'),      path: repo_insights_path(ns, rp) },
+  { sub: 'contributors', icon: :people,   label: t('repos.insights.nav.contributors'), path: repo_insights_contributors_path(ns, rp) },
+  { sub: 'activity',     icon: :feed,     label: t('repos.insights.nav.activity'),     path: repo_insights_activity_path(ns, rp) },
+  { sub: 'languages',    icon: :code,     label: t('repos.insights.nav.languages'),    path: repo_insights_languages_path(ns, rp) }
+] %>
+<aside class="w-64 max-w-64 flex-shrink-0 border-r border-gray-200 bg-white overflow-y-auto px-4 py-6">
+  <%= render 'shared/team_mid_bar_nav', items:, active_sub: action_name %>
+</aside>

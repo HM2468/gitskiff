@@ -129,12 +129,6 @@
           <strong><%= @summary[:releases_count] %></strong>
           <span class="text-gray-500"><%= t('repos.show.releases') %></span>
         <% end %>
-        <%= link_to repo_contributors_path(params[:namespace], params[:repo_path], ref: @tree[:ref]),
-              class: 'flex items-center gap-1 text-gray-700 hover:text-blue-600 hover:underline' do %>
-          <%= remix_icon(:people, extra_class: 'text-gray-500') %>
-          <strong><%= @summary[:contributors_count] %></strong>
-          <span class="text-gray-500"><%= t('repos.show.contributors') %></span>
-        <% end %>
       </div>
 
       <%# Right-side action buttons %>

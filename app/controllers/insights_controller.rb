@@ -1,8 +1,37 @@
 # frozen_string_literal: true
 
+# Repo Insights: one page per topic, switched via the insights mid bar.
 class InsightsController < RepoResourceController
+  before_action :load_service
+
   # GET /:namespace/:repo_path/insights
-  def show
-    @insights = Repos::InsightsService.new(@repo, current_user).call
+  def traffic
+    @kpis = @service.traffic_kpis
+    @access_trend = @service.access_trend
+  end
+
+  # GET /:namespace/:repo_path/insights/contributors?ref=
+  def contributors
+    @ref = params[:ref].presence || @repo.default_branch
+    all = @service.contributors(@ref)
+    @contributors_total = all.size
+    @contributors = Kaminari.paginate_array(all).page(page_param).per(PAGE_SIZE_XL)
+    @commit_users_by_email = User.where(email: @contributors.pluck(:email).uniq).index_by(&:email)
+  end
+
+  # GET /:namespace/:repo_path/insights/activity
+  def activity
+    @contributions = @service.contributions
+  end
+
+  # GET /:namespace/:repo_path/insights/languages
+  def languages
+    @languages = @service.languages
+  end
+
+  private
+
+  def load_service
+    @service = Repos::InsightsService.new(@repo, current_user)
   end
 end

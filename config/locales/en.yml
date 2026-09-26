@@ -682,12 +682,16 @@ en:
         pushes: Push days
       contributions: Member contributions
       kpis:
-        open_issues: Open issues
-        open_prs: Open PRs
-        releases: Releases
+        pullers: Pullers
+        pushers: Pushers
         visitors: Visitors
       languages: Languages
       last_days: Last %{count} days
+      nav:
+        activity: Member activity
+        contributors: Contributors
+        languages: Languages
+        traffic: Traffic
     issues:
       empty: No issues yet.
       new_issue: New issue
@@ -1438,7 +1442,6 @@ en:
       clone: Clone
       commits: Commits
       compare: Compare
-      contributors: Contributors
       create_readme: Create one
       go_to_file: Go to file
       go_to_file_no_results: No files found

@@ -1,0 +1,22 @@
+<% content_for :title, "#{@repo.name} · #{t('repos.insights.nav.traffic')}" %>
+
+<% hint = t('repos.insights.last_days', count: Repos::InsightsService::ACCESS_DAYS) %>
+<div class="space-y-6 pb-6">
+  <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.traffic') %></h1>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <%= render 'teams/stat_card', icon: :people, tone: 'sky', label: t('repos.insights.kpis.visitors'),
+          value: @kpis[:visitors], hint:, href: nil %>
+    <%= render 'teams/stat_card', icon: :download, tone: 'emerald', label: t('repos.insights.kpis.pullers'),
+          value: @kpis[:pullers], hint:, href: nil %>
+    <%= render 'teams/stat_card', icon: :upload, tone: 'violet', label: t('repos.insights.kpis.pushers'),
+          value: @kpis[:pushers], hint:, href: nil %>
+  </div>
+
+  <%= render 'team_dashboard/chart_card',
+        title: t('repos.insights.access_trend'),
+        subtitle: t('repos.insights.access_trend_hint', count: Repos::InsightsService::ACCESS_DAYS),
+        config: access_trend_chart(@access_trend),
+        has_data: @access_trend[:series].any?,
+        height: 'h-80' %>
+</div>

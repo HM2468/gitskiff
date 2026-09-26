@@ -658,12 +658,16 @@ zh-CN:
         pushes: 推送天数
       contributions: 成员贡献
       kpis:
-        open_issues: 未完成议题
-        open_prs: 开放的合并请求
-        releases: 发行版
+        pullers: 拉取用户
+        pushers: 推送用户
         visitors: 访客
       languages: 编程语言
       last_days: 近 %{count} 天
+      nav:
+        activity: 成员活动
+        contributors: 贡献者
+        languages: 编程语言
+        traffic: 访问统计
     issues:
       empty: 暂无 Issue。
       new_issue: 新建 Issue
@@ -1362,7 +1366,6 @@ zh-CN:
       clone: 克隆
       commits: 提交
       compare: 对比
-      contributors: 贡献者
       create_readme: 新建一个
       go_to_file: 跳转到文件
       go_to_file_no_results: 未找到文件

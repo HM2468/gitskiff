@@ -1,33 +1,22 @@
 # frozen_string_literal: true
 
 module Repos
-  # Data for the repo Insights page: KPIs, daily access trend per access type
-  # (access_logs), language distribution and per-member contributions.
+  # Data for the repo Insights pages. Each page calls only the method it
+  # needs: traffic (access_logs), contributors, member activity, languages.
   class InsightsService < Service::RepoBase
     ACCESS_DAYS       = 30
     CONTRIBUTION_DAYS = 90
     # Cap on contributor bars so the chart stays readable.
     MAX_CONTRIBUTORS  = 20
 
-    def call
+    # Distinct users in the last ACCESS_DAYS days: page visitors, pullers
+    # (clone / fetch / ZIP) and pushers.
+    def traffic_kpis
+      scope = access_scope(ACCESS_DAYS)
       {
-        kpis:,
-        access_trend:,
-        languages:,
-        contributions:
-      }
-    end
-
-    private
-
-    def kpis
-      {
-        branches:   repository.branches.length,
-        tags:       repository.tags.length,
-        releases:   repo.releases_count,
-        open_prs:   repo.pull_requests.where(state_int: [ PullRequest::STATE_INT[:opened], PullRequest::STATE_INT[:reopened] ]).count,
-        open_issues: repo.issues.active.not_finished.count,
-        visitors:   access_scope(ACCESS_DAYS).where(access_type: 'web_view').distinct.count(:user_id)
+        visitors: scope.where(access_type: 'web_view').distinct.count(:user_id),
+        pullers:  scope.where(access_type: AccessLog::PULL_TYPES).distinct.count(:user_id),
+        pushers:  scope.where(access_type: AccessLog::PUSH_TYPES).distinct.count(:user_id)
       }
     end
 
@@ -69,6 +58,16 @@ module Repos
       rows.each { |row| row[:total] = row.values_at(:pushes, :prs_opened, :prs_merged, :issues).sum }
       rows.select { |row| row[:total].positive? }.sort_by { |row| -row[:total] }.first(MAX_CONTRIBUTORS)
     end
+
+    # Commit authors on `ref` (default branch when blank), most commits first:
+    # [{ name:, email:, count: }]
+    def contributors(ref = nil)
+      repository.contributors(ref.presence || repo.default_branch).map do |_key, contributor|
+        { name: contributor.name, email: contributor.email, count: contributor.count }
+      end
+    end
+
+    private
 
     def access_scope(days)
       AccessLog.where(repo_id: repo.id, created_at: window(days).first.beginning_of_day..)
