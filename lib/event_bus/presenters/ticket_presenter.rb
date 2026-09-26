@@ -16,7 +16,7 @@ module EventBus
         when 'ticket.collaborator_added'
           t('ticket.collaborator_added', actor: actor_name, type: type_name, ident:)
         else
-          subject['title'].to_s
+          super
         end
       end
 

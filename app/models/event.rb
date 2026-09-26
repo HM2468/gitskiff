@@ -371,8 +371,6 @@ class Event < ActiveRecord::Base
 
     if transaction_include_any_action?([ :create ])
       if push?
-        EventBus.publish('repo.push', actor: author, subject: self, team: repo&.team)
-
         event_key = tag? ? 'repo.push_tag' : 'repo.push_code'
         EventBus.publish(event_key, actor: author, subject: self, team: repo&.team)
       end

@@ -67,8 +67,9 @@ module PullRequestCallbacks
 
   def dispatch_post_commit_events
     if transaction_include_any_action?([ :create ])
+      # pull_request.created is published by CreateService / CreateJob once
+      # reviewers and refs are in place.
       PrInfo.find_or_create_by(pull_request_id: id)
-      EventBus.publish('pull_request.created', actor: updated_by, subject: self, team:)
     elsif transaction_include_any_action?([ :update ])
       dispatch_state_change_events
     end

@@ -107,7 +107,6 @@ module EventBus
     end
 
     define 'repo', subject_class: 'Event', serializer: 'RepoPushSerializer' do
-      event 'repo.push',            channels: %w[webhook],          resolver: 'RepoPush',            user_subscribable: true
       event 'repo.release_created', channels: %w[database webhook], resolver: 'RepoReleaseCreated',  user_subscribable: true,
             subject_class: 'Release', serializer: 'RepoReleaseSerializer'
 

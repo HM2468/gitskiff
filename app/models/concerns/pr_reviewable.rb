@@ -32,7 +32,7 @@ module PrReviewable
     !!pr_reviewers.find_by(user_id: user.id, role: PrReviewer::REVIEWER, result: 'pending')
   end
 
-  def add_reviewer(user_id, is_code_owner: false)
+  def add_reviewer(user_id, is_code_owner: false, notify: true)
     return if user_id.blank? || user_id == 0
     pr_reviewer = pr_reviewers.find_by(user_id:, role: PrReviewer::REVIEWER)
     return pr_reviewer if pr_reviewer.present?
@@ -41,7 +41,9 @@ module PrReviewable
     return self.errors.add(:base, ('User %{name} is not in the repository' % { name: user.username })) unless repo.can_assignee_user_ids.include?(user.id) || user.can?(:setting, self.repo)
 
     pr_reviewer = pr_reviewers.create(user_id:, role: PrReviewer::REVIEWER)
-    EventBus.publish('pull_request.review_requested', actor: User.find_by(id: updated_by_id), subject: self, team:, metadata: { target_user_id: user_id })
+    if notify
+      EventBus.publish('pull_request.review_requested', actor: User.find_by(id: updated_by_id), subject: self, team:, metadata: { target_user_id: user_id })
+    end
 
     unless is_code_owner
       OperateLogs::Writers.record(

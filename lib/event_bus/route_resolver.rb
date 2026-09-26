@@ -5,25 +5,13 @@ module EventBus
     def self.webhook_targets(event)
       scope = WebHook.active.for_event(event.event_key)
 
-      subject = event.subject
-      repo    = subject.respond_to?(:repo) ? subject.repo : nil
+      repo_id = event.repo_id
       team_id = event.team_id
+      return [] unless repo_id || team_id
+      return scope.where(team_id:, repo_id: nil).to_a unless repo_id
+      return scope.where(repo_id:).to_a unless team_id
 
-      result = if repo && team_id
-        scope.where(repo_id: repo.id)
-             .or(scope.where(repo_id: nil, team_id:))
-               elsif repo
-        scope.where(repo_id: repo.id)
-               elsif team_id
-        scope.where(team_id:, repo_id: nil)
-               else
-        WebHook.none
-               end
-
-      result.to_a
-    rescue => e
-      Gitskiff::AppLogger.error "RouteResolver#webhook_targets failed for #{event.event_key}: #{e.message}"
-      []
+      scope.where(repo_id:).or(scope.where(repo_id: nil, team_id:)).to_a
     end
 
     def self.integration_targets(event)

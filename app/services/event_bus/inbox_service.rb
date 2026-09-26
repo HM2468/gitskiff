@@ -2,7 +2,6 @@
 
 class EventBus::InboxService
   attr_accessor :current_user, :options
-  class NoSqlUpdateBlock < StandardError; end
 
   def initialize(current_user, options = {})
     @current_user = current_user
@@ -140,11 +139,6 @@ class EventBus::InboxService
     when 'participant'  then notices.inbox_direct_only
     else notices
     end
-  end
-
-  def es_mark_notices(query: {}, update: { read: 1 }, &sql_update)
-    raise NoSqlUpdateBlock unless block_given?
-    sql_update.call
   end
 
   def mark_scope_notices

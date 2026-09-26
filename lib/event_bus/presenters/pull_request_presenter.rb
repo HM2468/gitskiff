@@ -20,7 +20,7 @@ module EventBus
         when 'pull_request.assigned', 'pull_request.review_requested'
           t('pull_request.review_requested', actor: actor_name, iid: subject['iid'])
         else
-          subject['title'].to_s
+          super
         end
       end
 

@@ -2,15 +2,6 @@
 
 module Dispatcher
   class Mailer < ActionMailer::Base
-    include Emails::TicketMailer
-    include Emails::PullRequestMailer
-    include Emails::RepoMailer
-    include Emails::TeamMailer
-    include Emails::SystemMailer
-    include Emails::AccessTokenMailer
-    include Emails::UserMailer
-    include Emails::EmailMailer
-    include Emails::VulnerabilityMailer
     include ApplicationHelper
 
     include AbstractController::Callbacks
@@ -41,20 +32,6 @@ module Dispatcher
       @body_md      = @presentation['body_md']
       @url          = @presentation['url']
       mail(to: @recipient.email, subject: "[#{SITE_NAME}] #{@title}")
-    end
-
-    private
-
-    def get_user(user_id)
-      user_id.is_a?(Integer) ? User.find_by_id(user_id) : user_id
-    end
-
-    def subject(*extra)
-      result = SITE_NAME.dup
-      result << (@team ? " | #{@team.display_name}" : '')
-      result << (@repo && !@hidden_repo_name ? " | #{@repo.name_with_namespace}" : '')
-      result << ' | ' + extra.join(' | ') if extra.present?
-      result
     end
   end
 end

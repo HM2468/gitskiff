@@ -8,8 +8,10 @@ module Dispatcher
       end
 
       def deliver!
+        raise SkipDelivery, 'recipient has no email' if delivery.recipient.try(:email).blank?
+
         presentation = delivery.payload['presentation']
-        raise NotImplementedError, "No presentation for event: #{delivery.notify_event.event_key}" unless presentation
+        raise ArgumentError, "No presentation for event: #{delivery.notify_event.event_key}" unless presentation
 
         Dispatcher::Mailer
           .with(

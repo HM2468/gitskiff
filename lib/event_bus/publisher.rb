@@ -33,11 +33,13 @@ module EventBus
         actor:       @actor,
         subject:     @subject,
         team:        @team,
+        repo_id:     resolve_repo_id,
         sprint_id:   @sprint&.id,
         metadata:    @metadata,
         occurred_at: Time.current,
         status:      :pending
       )
+      capture_snapshot(event) if @subject.try(:destroyed?)
 
       EventBus::FanoutJob.perform_later(event.id)
 
@@ -48,6 +50,23 @@ module EventBus
     rescue => e
       Gitskiff::AppLogger.error "EventBus::Publisher failed for #{@event_key}: #{e.message}"
       raise
+    end
+
+    private
+
+    def resolve_repo_id
+      return @subject.id if @subject.is_a?(Repo)
+
+      # Legacy tables default repo_id to 0
+      id = @subject.try(:repo_id)
+      id.to_i.positive? ? id : nil
+    end
+
+    # Fanout runs after the row is gone, so serialize while the in-memory
+    # record (and its loaded associations) is still available.
+    def capture_snapshot(event)
+      serializer = Registry.fetch!(@event_key)[:serializer].constantize
+      event.update_column(:snapshot, serializer.new(event).call)
     end
   end
 end

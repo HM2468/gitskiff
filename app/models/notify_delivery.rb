@@ -57,7 +57,7 @@ class NotifyDelivery < ActiveRecord::Base
   scope :for_event,    ->(event) { where(notify_event_id: event.id) }
   scope :pending_send, -> { pending.where('scheduled_at IS NULL OR scheduled_at <= ?', Time.current) }
 
-  scope :database_inbox,          ->(user) { where(channel: 'database', recipient: user) }
+  scope :database_inbox,          ->(user) { delivered.where(channel: 'database', recipient: user) }
   scope :inbox_unread,            -> { where(inbox_read: false) }
   scope :inbox_mentions,          -> { where(inbox_mention: true) }
   scope :inbox_events,            -> { where(inbox_mention: false) }

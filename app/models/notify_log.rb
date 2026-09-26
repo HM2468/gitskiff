@@ -27,28 +27,5 @@ class NotifyLog < ActiveRecord::Base
 
   validates :notify_delivery_id, presence: true
 
-  scope :failed,  -> { where(status: :failed) }
-  scope :recent,  -> { order(created_at: :desc) }
-
-  def self.record_attempt(delivery)
-    result = yield
-    create!(
-      notify_delivery:  delivery,
-      status:           :success,
-      http_status:      result.dig(:response, :code),
-      response_body:    result.dig(:response, :body).to_s.first(5000),
-      request_headers:  {},
-      response_headers: {}
-    )
-    result
-  rescue => e
-    create!(
-      notify_delivery:  delivery,
-      status:           :failed,
-      error_message:    e.message.first(2000),
-      request_headers:  {},
-      response_headers: {}
-    )
-    raise
-  end
+  scope :recent, -> { order(created_at: :desc) }
 end

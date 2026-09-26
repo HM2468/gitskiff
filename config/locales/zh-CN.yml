@@ -133,6 +133,7 @@ zh-CN:
       ticket: 工单
     email:
       footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
+      footer_text: 由 %{site} 发送，可在个人设置中管理通知。
       view_detail: 查看详情
     events:
       comment:
@@ -154,7 +155,6 @@ zh-CN:
         ticket_updated: 关联工单变更
       repo:
         comment: 评论变更
-        push: 推送
         push_code: 分支推送
         push_tag: 标签推送
         release_created: 发布版本
@@ -195,8 +195,10 @@ zh-CN:
         assignee: 负责人
         state: 状态
         time: 时间
+      generic: "%{actor}：%{event}"
       note:
         comment_by: "%{actor} 写道："
+        commit: 一个提交
         created: "%{actor} 在 %{ref} 发表了评论"
       pr:
         branch: 分支
@@ -206,6 +208,17 @@ zh-CN:
         merged: "%{actor} 合并了 PR !%{iid}"
         reopened: "%{actor} 重新开启了 PR !%{iid}"
         review_requested: "%{actor} 请求你审查 PR !%{iid}"
+      push:
+        code:
+          other: "%{actor} 向 %{repo} 的 %{ref} 推送了 %{count} 个提交"
+        deleted: "%{actor} 删除了 %{repo} 的 %{ref}"
+        tag: "%{actor} 在 %{repo} 推送了标签 %{ref}"
+      release:
+        created: "%{actor} 在 %{repo} 发布了版本 %{tag}"
+      sprint:
+        created: "%{actor} 创建了迭代 %{title}"
+        finished: "%{actor} 完成了迭代 %{title}"
+        started: "%{actor} 开始了迭代 %{title}"
       system:
         access_token_created: 新建了访问令牌
         access_token_regenerated: 访问令牌已重新生成

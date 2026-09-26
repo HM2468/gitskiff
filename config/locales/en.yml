@@ -136,6 +136,7 @@ en:
       ticket: Tickets
     email:
       footer_html: Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>
+      footer_text: Sent by %{site}. Manage notifications in your settings.
       view_detail: View Details
     events:
       comment:
@@ -157,7 +158,6 @@ en:
         ticket_updated: Linked tickets updated
       repo:
         comment: Comment changed
-        push: Push
         push_code: Branch push
         push_tag: Tag push
         release_created: Release published
@@ -198,8 +198,10 @@ en:
         assignee: Assignee
         state: Status
         time: At
+      generic: "%{actor}: %{event}"
       note:
         comment_by: "%{actor} wrote:"
+        commit: a commit
         created: "%{actor} commented on %{ref}"
       pr:
         branch: Branch
@@ -209,6 +211,18 @@ en:
         merged: "%{actor} merged PR !%{iid}"
         reopened: "%{actor} reopened PR !%{iid}"
         review_requested: "%{actor} requested your review on PR !%{iid}"
+      push:
+        code:
+          one: "%{actor} pushed %{count} commit to %{ref} in %{repo}"
+          other: "%{actor} pushed %{count} commits to %{ref} in %{repo}"
+        deleted: "%{actor} deleted %{ref} in %{repo}"
+        tag: "%{actor} pushed tag %{ref} in %{repo}"
+      release:
+        created: "%{actor} published release %{tag} in %{repo}"
+      sprint:
+        created: "%{actor} created sprint %{title}"
+        finished: "%{actor} completed sprint %{title}"
+        started: "%{actor} started sprint %{title}"
       system:
         access_token_created: New access token created
         access_token_regenerated: Access token regenerated

@@ -113,6 +113,9 @@ class Ticket < ActiveRecord::Base
   alias_method :field_values, :ticket_field_values
 
   before_destroy :check_action_other_than_the_creator, prepend: true
+  # Runs before the dependent field-value cascade so title / description stay
+  # readable for the ticket.deleted payload published after commit.
+  before_destroy :stash_core_fields, prepend: true
 
   after_create :sync_core_field_values, prepend: true
   after_update :sync_core_field_values, prepend: true
@@ -826,6 +829,11 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
   # Callbacks — after_destroy
   # ---------------------------------------------------------------------------
+
+  def stash_core_fields
+    @title       = title
+    @description = description
+  end
 
   def on_ticket_after_destroy
     keys = count_cache_keys + [ "@ticket_assignee@:#{id}", "@ticket_milestone@:#{id}" ]

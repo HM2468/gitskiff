@@ -28,8 +28,6 @@ class Repository::TransferJob < ApplicationJob
 
     transfer_repository
     transfer_wiki
-
-    notification
   end
 
   private
@@ -61,12 +59,5 @@ class Repository::TransferJob < ApplicationJob
     info = @info.merge(error: e.message)
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info.to_json}"
     raise e
-  end
-
-
-  def notification
-    user = User.find_by(id: target_id)
-    EventBus::RepoNotifier.new(action: :transfer, actor: user, repo:, kind: action).call
-    user
   end
 end

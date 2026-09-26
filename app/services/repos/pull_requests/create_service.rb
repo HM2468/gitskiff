@@ -34,12 +34,13 @@ module Repos
           else
             pull_request.fetch_ref!    rescue nil
             pull_request.reload_code   rescue nil
-            after_create
           end
           pull_request.skip_labels = true
           setup_reviewers
           attach_code_owners
           attach_related_tickets
+          # Async creation publishes from CreateJob after the refs are fetched
+          after_create unless async
         end
         pull_request
       rescue ActiveRecord::RecordInvalid
@@ -76,7 +77,8 @@ module Repos
         reviewers_map = policy_review_members.index_by(&:user_id)
         reviewer_ids  = can_choose_reviewers? ? params[:reviewer_ids].to_s.split(',').map(&:to_i) : reviewers_map.keys
 
-        reviewer_ids.uniq.each { |uid| pull_request.add_reviewer(uid) }
+        # Initial reviewers are notified by pull_request.created
+        reviewer_ids.uniq.each { |uid| pull_request.add_reviewer(uid, notify: false) }
         pull_request.pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 

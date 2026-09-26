@@ -40,8 +40,39 @@ module EventBus
 
       def build_url = subject['url']
 
-      def build_title   = raise(NotImplementedError, "#{self.class}#build_title")
-      def build_body_md = raise(NotImplementedError, "#{self.class}#build_body_md")
+      # Generic fallbacks so every event renders; subclasses override per event.
+      def build_title
+        t('generic', actor: actor_name, event: event_label)
+      end
+
+      def build_body_md
+        lines = []
+        lines << "**[#{subject_label}](#{build_url})**" if subject_label.present? && build_url.present?
+        lines << '' if lines.any?
+        lines.concat(common_lines)
+        lines.join("\n")
+      end
+
+      def common_lines
+        lines = []
+        lines << "- **#{t('field.actor')}**: #{actor_url ? "[#{actor_name}](#{actor_url})" : actor_name}"
+        lines << "- **#{t('team.label')}**: #{team_url ? "[#{team_name}](#{team_url})" : team_name}" if team_name
+        lines << "- **#{t('field.time')}**: #{occurred_at}"
+        lines
+      end
+
+      def subject_label = subject['title'].presence || subject['name']
+
+      def event_label
+        Registry.fetch(event_key) ? Registry.label(event_key) : event_key.to_s
+      end
+
+      def repo_name = subject.dig('repo', 'name_with_namespace') || subject.dig('repo', 'name')
+
+      # Markdown blockquote of user text, capped to keep mails / IM cards short
+      def quote(text, limit: 500)
+        text.to_s.truncate(limit).lines.map { |l| "> #{l.chomp}" }.join("\n")
+      end
     end
   end
 end
