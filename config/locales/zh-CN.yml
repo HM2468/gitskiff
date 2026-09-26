@@ -330,11 +330,14 @@ zh-CN:
       title: 我的工作台
   inbox:
     actions:
+      close: 关闭
       mark_all_read: 全部标为已读
       mark_read: 标为已读
       mute: 静音此主题
+      open: 查看
       unmute: 取消静音
     by_repo: 仓库
+    detail_empty: 这条通知没有更多详情。
     empty:
       description: 与你相关的 @提及、指派、评审和回复都会显示在这里。
       title: 没有新消息

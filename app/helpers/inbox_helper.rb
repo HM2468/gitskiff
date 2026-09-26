@@ -56,6 +56,30 @@ module InboxHelper
       payload.dig('team', 'name').presence
   end
 
+  BODY_TAGS  = %w[p br strong em del s code pre blockquote ul ol li a h1 h2 h3 h4 table thead tbody tr th td].freeze
+  BODY_ATTRS = %w[href title].freeze
+
+  # Presenter markdown body (title link + fact list) as sanitized HTML
+  def inbox_body_html(delivery)
+    body = inbox_presentation(delivery)['body_md']
+    return if body.blank?
+
+    # Commonmarker 2 enables autolink / table / strikethrough by default
+    # (the app-wide sanitize allowlist is table-only, so pass markdown tags explicitly)
+    sanitize(Commonmarker.to_html(body, options: { render: { unsafe: false } }), tags: BODY_TAGS, attributes: BODY_ATTRS)
+  end
+
+  # Local path of the subject link; the stored host is never followed. nil when unusable.
+  def inbox_target_path(delivery)
+    url = inbox_presentation(delivery)['url'].presence
+    uri = url && URI.parse(url)
+    return unless uri&.path&.match?(%r{\A/(?!/)})
+
+    [ uri.path, (uri.query && "?#{uri.query}"), (uri.fragment && "##{uri.fragment}") ].join
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def inbox_badge_text(count)
     count > EventBus::InboxService::BADGE_CAP ? "#{EventBus::InboxService::BADGE_CAP}+" : count.to_s
   end

@@ -8,7 +8,8 @@
     <%= remix_icon(inbox_icon(delivery), extra_class: 'leading-none') %>
   </span>
 
-  <%= link_to user_inbox_item_path(current_user.username, delivery), class: 'group min-w-0 flex-1' do %>
+  <%= link_to user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
+        class: 'group min-w-0 flex-1', data: { turbo_frame: 'inbox_detail' } do %>
     <p class="truncate text-sm group-hover:text-blue-600 <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= label %>"><%= label %></p>
     <% action = inbox_action_label(delivery) %>
     <% if action != label %><p class="mt-0.5 break-words text-xs text-gray-500"><%= action %></p><% end %>

@@ -21,12 +21,18 @@ class InboxController < ApplicationController
     render layout: false
   end
 
-  # Opens a thread: marks it read and follows the subject link
+  # Opens a thread and marks it read. Inside the list page's detail dialog
+  # (turbo-frame request) it renders the notification; otherwise it follows the subject link.
   def show
-    delivery = inbox_service.find(params[:id])
-    inbox_service.mark_read!(ids: delivery.id)
-    EventBus::InboxBroadcaster.changed(current_user)
-    redirect_to inbox_target_path(delivery)
+    @delivery = inbox_service.find(params[:id])
+    unless @delivery.inbox_read?
+      inbox_service.mark_read!(ids: @delivery.id)
+      @delivery.inbox_read = true
+      EventBus::InboxBroadcaster.changed(current_user)
+    end
+    return render layout: false if turbo_frame_request?
+
+    redirect_to helpers.inbox_target_path(@delivery) || user_home_path(current_user.username)
   end
 
   # ids: mark those rows; otherwise every unread row under the current filters
@@ -52,16 +58,5 @@ class InboxController < ApplicationController
 
   def inbox_list_params
     params.permit(:filter, :unread, :repo, :page).to_h.symbolize_keys.compact_blank
-  end
-
-  # Only the path of the stored subject URL is followed, never its host.
-  def inbox_target_path(delivery)
-    url = helpers.inbox_presentation(delivery)['url'].presence
-    uri = url && URI.parse(url)
-    return user_home_path(current_user.username) unless uri&.path&.match?(%r{\A/(?!/)})
-
-    [ uri.path, (uri.query && "?#{uri.query}"), (uri.fragment && "##{uri.fragment}") ].join
-  rescue URI::InvalidURIError
-    user_home_path(current_user.username)
   end
 end

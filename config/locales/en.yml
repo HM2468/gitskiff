@@ -334,11 +334,14 @@ en:
       title: Dashboard
   inbox:
     actions:
+      close: Close
       mark_all_read: Mark all as read
       mark_read: Mark as read
       mute: Mute thread
+      open: Open
       unmute: Unmute thread
     by_repo: Repositories
+    detail_empty: No further details for this notification.
     empty:
       description: Mentions, assignments, reviews and replies that involve you show
         up here.
