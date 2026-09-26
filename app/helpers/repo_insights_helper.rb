@@ -38,11 +38,10 @@ module RepoInsightsHelper
     }
   end
 
-  # Legend labels carry the percentage too, so slices too small for an
-  # on-slice label are still readable.
+  # Legend labels carry the percentage (the ring is too thin for on-slice labels).
   def language_chart(languages)
     {
-      type: 'pie',
+      type: 'doughnut',
       data: {
         labels: languages.map { |lang| "#{lang[:language]} #{lang[:percent]}%" },
         datasets: [ {
@@ -51,7 +50,7 @@ module RepoInsightsHelper
           borderWidth: 2, borderColor: '#fff', hoverOffset: 6
         } ]
       },
-      options: { plugins: { sliceLabels: { display: true, suffix: '%' } } }
+      options: { cutout: '68%' }
     }
   end
 
