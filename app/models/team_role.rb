@@ -75,22 +75,12 @@ class TeamRole < ActiveRecord::Base
   }.freeze
 
   RESOURCE_NAMES = {
-    'git_lfs'           => 'Git LFS',
-    'hook'              => 'WebHooks CRUD',
-    'info'              => 'Team Info CRUD',
-    'key'               => 'Deploy Public Key CRUD',
-    'label_manage'      => 'Label CRUD',
-    'log'               => 'Operation log',
-    'member'            => 'Member Management',
-    'pull_request'      => 'Pull Request',
-    'repo'              => 'Repositories',
-    'repo_settings'     => 'Repo Settings',
-    'role'              => 'Role Settings',
-    'sprint'            => 'Sprint CRUD',
-    'statistic'         => 'Stats and Reports',
-    'ticket'            => 'Ticket CRUD',
-    'ticket_type'       => 'Ticket Type Settings',
-    'wiki'              => 'Wiki CRUD'
+    'member'       => 'Member Management',
+    'pull_request' => 'Pull Request',
+    'repo'         => 'Repositories',
+    'sprint'       => 'Sprint CRUD',
+    'ticket'       => 'Ticket CRUD',
+    'wiki'         => 'Wiki CRUD'
   }.freeze
 
   RESOURCE_RULE_NAMES = {
@@ -103,29 +93,19 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' }
     },
     'repo' => {
-      rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow to delete repositories created by me', 'setting' => 'Manage (members, basic settings of repositories)', 'pull' => 'Pull Code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'destroy' => 'Allow deleting any repository within team', 'setting' => 'Manage (members, basic settings of repositories)', 'pull' => 'Pull Code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request' }
+      rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New' },
+      global_rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow deleting any repository within team', 'create' => 'New' }
     },
-
     'wiki' => {
-      rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Permission settings', 'download' => 'Export' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Update', 'destroy' => 'Delete', 'setting' => 'Permission settings', 'download' => 'Export' }
+      rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Permission settings' },
+      global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Update', 'destroy' => 'Delete', 'setting' => 'Permission settings' }
     },
     'member' => {
       rules: { 'read' => 'View', 'add_member' => 'Add member', 'destroy' => 'Remove from team', 'setting' => 'Manage (modify remarks, block members, etc.)', 'change_role' => 'Change member role' }
     },
-    'statistic'         => { rules: { 'read' => 'View' } },
-    'log'               => { rules: { 'read' => 'View' } },
-    'git_lfs'           => { rules: { 'read' => 'View' } },
-    'hook'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'key'               => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'ticket_type'       => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'label_manage'      => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'info'              => { rules: { 'read' => 'View', 'setting' => 'Settings' } },
-    'role'              => { rules: { 'read' => 'View', 'setting' => 'Settings', 'export' => 'Export role permissions' } },
-    'sprint'            => {
-      rules:        { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Settings' },
-      global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Settings' }
+    'sprint' => {
+      rules:        { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete' },
+      global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete' }
     }
   }.freeze
 
@@ -198,11 +178,11 @@ class TeamRole < ActiveRecord::Base
     @team_unactive_rules = []
     RULES[:general_function][:resources].each do |resource, types|
       types[:general][:rules].each do |action, value|
-        @team_unactive_rules << "#{action}_#{resource}" if action =~ /^(read|destroy|pull)/
+        @team_unactive_rules << "#{action}_#{resource}" if action =~ /^(read|destroy)/
       end
 
       types[:global][:rules].each do |action, value|
-        @team_unactive_rules << "global_#{action}_#{resource}" if action =~ /^(read|destroy|pull)/
+        @team_unactive_rules << "global_#{action}_#{resource}" if action =~ /^(read|destroy)/
       end
     end
     @team_unactive_rules += %w[setting_repo global_setting_repo]
@@ -240,7 +220,7 @@ class TeamRole < ActiveRecord::Base
   resource_rules.each do |resource, rules|
     rules.each do |action, rule|
       define_method "#{action}_#{resource}?" do |show = false|
-        if show || resource == :team || (RULES[:admin_function][:resources].keys.exclude?(resource) && action == :read) || (action == :global_read && [ :member, :statistic ].include?(resource))
+        if show || resource == :team || (RULES[:admin_function][:resources].keys.exclude?(resource) && action == :read) || (action == :global_read && resource == :member)
           validate(resource, rule)
         elsif RULES[:general_function][:resources].keys.include?(resource)
           validate(resource, rule) && validate(resource, rules[:read])
@@ -461,13 +441,7 @@ class TeamRole < ActiveRecord::Base
   def apply_admin_params(resources, p1, p2)
     resources.each do |resource_data|
       resource = resource_data['key'].to_sym
-      # admin member ops use ADMIN_MEMBER_OFFSET, others use RESOURCE_OFFSETS
-      offset = if resource == :member
-                 TeamRoleRule::ADMIN_MEMBER_OFFSET
-               else
-                 TeamRoleRule.column_and_offset_for(resource).last
-               end
-      col, _ = TeamRoleRule.column_and_offset_for(resource)
+      col, offset = TeamRoleRule.column_and_offset_for(resource)
       current = (col == :permissions_1 ? p1 : p2)
 
       resource_data['rules'].each do |action_data|

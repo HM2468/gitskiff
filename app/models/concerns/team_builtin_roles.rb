@@ -52,31 +52,6 @@ module TeamBuiltinRoles
     [ p1, p2 ]
   end
 
-  # Special helper for the :member resource because resident read and admin ops
-  # occupy different sub-positions within permissions_2.
-  # member.read (resident) is at RESOURCE_OFFSETS[:member] = p2[13].
-  # Admin ops start at ADMIN_MEMBER_OFFSET = p2[14].
-  def apply_member_rule(p2, resident_actions: [], admin_actions: [])
-    _, resident_offset = TeamRoleRule.column_and_offset_for(:member)
-    admin_offset = TeamRoleRule::ADMIN_MEMBER_OFFSET
-
-    resident_val = 0
-    resident_ruleset = TeamRoleRule::RULES[:resident_function][:resources][:member][:rules]
-    resident_actions.each do |action|
-      resident_val |= resident_ruleset[action][:value] if resident_ruleset[action]
-    end
-
-    admin_val = 0
-    admin_ruleset = TeamRoleRule::RULES[:admin_function][:resources][:member][:rules]
-    admin_actions.each do |action|
-      admin_val |= admin_ruleset[action][:value] if admin_ruleset[action]
-    end
-
-    p2 |= (resident_val << resident_offset)
-    p2 |= (admin_val << admin_offset)
-    p2
-  end
-
   def builtin_roles
     roles = []
 
@@ -85,7 +60,7 @@ module TeamBuiltinRoles
     # -------------------------------------------------------------------------
     p1, p2 = 0, 0
     p1, p2 = apply_rule(:ticket,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
-    p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read, :pull ])
+    p1, p2 = apply_rule(:repo,         p1, p2, user_actions: [ :read ])
     p1, p2 = apply_rule(:wiki,         p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:pull_request, p1, p2, user_actions: [ :read ], global_actions: [ :read ])
     p1, p2 = apply_rule(:sprint,       p1, p2, user_actions: [ :read ], global_actions: [ :read ])
@@ -100,7 +75,7 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create ])
     p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :pull ],
+      user_actions: [ :read ],
       global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
@@ -111,8 +86,7 @@ module TeamBuiltinRoles
     p1, p2 = apply_rule(:sprint, p1, p2,
       user_actions: [ :read, :create ],
       global_actions: [ :read, :create ])
-    p2 = apply_member_rule(p2, resident_actions: [ :read ])
-    p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
+    p1, p2 = apply_rule(:member, p1, p2, user_actions: [ :read ])
     roles << { name: 'Member', description: 'Read/write access to documents and tickets. Read-only access to all repositories.',
                ident: TeamRole::MEMBER, system_default: true, permissions_1: p1, permissions_2: p2 }
 
@@ -124,7 +98,7 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
     p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :create, :setting, :pull, :push, :merge_pr ],
+      user_actions: [ :read, :push, :merge_pr, :setting, :create ],
       global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
@@ -133,86 +107,31 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :modify, :merge ],
       global_actions: [ :read, :create, :modify, :merge ])
     p1, p2 = apply_rule(:sprint, p1, p2,
-      user_actions:   [ :read, :create, :update, :destroy, :setting ],
-      global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p2 = apply_member_rule(p2, resident_actions: [ :read ])
-    p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
+      user_actions:   [ :read, :create, :update, :destroy ],
+      global_actions: [ :read, :create, :update, :destroy ])
+    p1, p2 = apply_rule(:member, p1, p2, user_actions: [ :read ])
     roles << { name: 'Developer', description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.',
                ident: TeamRole::DEVELOPER, system_default: true, permissions_1: p1, permissions_2: p2 }
 
     # -------------------------------------------------------------------------
-    # manager — full access, no change_role
+    # manager / owner — full access; only the owner may change member roles
     # -------------------------------------------------------------------------
-    p1, p2 = 0, 0
-    p1, p2 = apply_rule(:ticket, p1, p2,
-      user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
-      global_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ])
-    p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
-      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ])
-    p1, p2 = apply_rule(:wiki, p1, p2,
-      user_actions: [ :read, :create, :update, :destroy, :setting ],
-      global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p2 = apply_member_rule(p2,
-      resident_actions: [ :read ],
-      admin_actions: [ :add_member, :destroy, :setting ])
-    p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
-    p1, p2 = apply_rule(:log,           p1, p2, user_actions: [ :read ])
-
-    p1, p2 = apply_rule(:git_lfs,       p1, p2, user_actions: [ :read ])
-    p1, p2 = apply_rule(:hook,          p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:key,           p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:type_name, p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:info,          p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:role,          p1, p2, user_actions: [ :read ])
-    p1, p2 = apply_rule(:pull_request,  p1, p2,
-      user_actions:   [ :read, :create, :modify, :merge, :close ],
-      global_actions: [ :read, :create, :modify, :merge, :close ])
-    p1, p2 = apply_rule(:sprint, p1, p2,
-      user_actions:   [ :read, :create, :update, :destroy, :setting ],
-      global_actions: [ :read, :create, :update, :destroy, :setting ])
-
-    p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [ :admin ])
-    roles << { name: 'Manager', description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.',
-               ident: TeamRole::MANAGER, system_default: true, permissions_1: p1, permissions_2: p2 }
-
-    # -------------------------------------------------------------------------
-    # owner — all permissions
-    # -------------------------------------------------------------------------
-    p1, p2 = 0, 0
-    p1, p2 = apply_rule(:ticket, p1, p2,
-      user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
-      global_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ])
-    p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ],
-      global_actions: [ :read, :create, :setting, :pull, :push, :destroy, :merge_pr ])
-    p1, p2 = apply_rule(:wiki, p1, p2,
-      user_actions: [ :read, :create, :update, :destroy, :setting ],
-      global_actions: [ :read, :create, :update, :destroy, :setting ])
-    p2 = apply_member_rule(p2,
-      resident_actions: [ :read ],
-      admin_actions: [ :add_member, :destroy, :setting, :change_role ])
-    p1, p2 = apply_rule(:statistic, p1, p2, user_actions: [ :read ])
-    p1, p2 = apply_rule(:log,           p1, p2, user_actions: [ :read ])
-
-    p1, p2 = apply_rule(:git_lfs,       p1, p2, user_actions: [ :read ])
-    p1, p2 = apply_rule(:hook,          p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:key,           p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:type_name, p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:label_manage,  p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:info,          p1, p2, user_actions: [ :read, :setting ])
-    p1, p2 = apply_rule(:role,          p1, p2, user_actions: [ :read, :setting, :export ])
-    p1, p2 = apply_rule(:pull_request,  p1, p2,
-      user_actions:   [ :read, :create, :modify, :merge, :close ],
-      global_actions: [ :read, :create, :modify, :merge, :close ])
-    p1, p2 = apply_rule(:sprint, p1, p2,
-      user_actions:   [ :read, :create, :update, :destroy, :setting ],
-      global_actions: [ :read, :create, :update, :destroy, :setting ])
-
-    p1, p2 = apply_rule(:team,          p1, p2, hide_actions: [ :admin ])
-    roles << { name: 'Owner', description: 'Has all permissions within the team. There is only one Owner per team.',
-               ident: TeamRole::OWNER, system_default: true, permissions_1: p1, permissions_2: p2 }
+    [
+      [ TeamRole::MANAGER, 'Manager', 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.',
+        [ :read, :add_member, :destroy, :setting ] ],
+      [ TeamRole::OWNER, 'Owner', 'Has all permissions within the team. There is only one Owner per team.',
+        [ :read, :add_member, :destroy, :setting, :change_role ] ]
+    ].each do |ident, name, description, member_actions|
+      p1, p2 = 0, 0
+      TeamRoleRule::RULES[:general_function][:resources].each do |resource, types|
+        p1, p2 = apply_rule(resource, p1, p2,
+          user_actions:   types[:general][:rules].keys,
+          global_actions: types[:global][:rules].keys)
+      end
+      p1, p2 = apply_rule(:member, p1, p2, user_actions: member_actions)
+      p1, p2 = apply_rule(:team,   p1, p2, hide_actions: [ :admin ])
+      roles << { name:, description:, ident:, system_default: true, permissions_1: p1, permissions_2: p2 }
+    end
 
     roles
   end

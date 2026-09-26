@@ -38,13 +38,6 @@ class TeamPolicy < ApplicationPolicy
     block_given? ? yield : false
   end
 
-  def pull_repo!(visible = 'private')
-    member_active! unless visible == 'public'
-    return true if member && member_role.global_pull_repo?
-    return false unless member && member_role.pull_repo?
-    block_given? ? yield : false
-  end
-
   def push_repo!(visible = 'private')
     unless visible == 'public'
       team_active!
@@ -139,7 +132,6 @@ class TeamPolicy < ApplicationPolicy
   alias :update_ticket_main! :modify_main_ticket!
   alias :write_ticket!       :create_ticket!
 
-
   # ---------------------------------------------------------------------------
   # Other explicit methods
   # ---------------------------------------------------------------------------
@@ -150,14 +142,6 @@ class TeamPolicy < ApplicationPolicy
 
   def enter_repos_bulk_mode!
     member_role && member_role.can_enter_repos_bulk_mode
-  end
-
-  # @deprecated
-  def access!
-    member_active!
-    return false unless member_role.validate('access', 1)
-    return true if member.present?
-    false
   end
 
   # ---------------------------------------------------------------------------
@@ -173,43 +157,21 @@ class TeamPolicy < ApplicationPolicy
   #
   #   read_wiki!          create_wiki!        update_wiki!
   #   destroy_wiki!       setting_wiki!
-  #   read_member!
-  #   read_statistic!     read_access!
-  #   read_event!
-  #   read_log!           read_emergency_log! read_git_lfs!
-  #   read_hook!          setting_hook!
-  #   read_key!           setting_key!
-  #   read_ticket_type!      setting_ticket_type!
-  #   read_label_manage!  setting_label_manage!
-  #   read_info!          setting_info!
-  #   read_role!          setting_role!       export_role!
-  #   read_emergency!     setting_emergency!
-  #   read_security!      setting_security!
-  #   add_member_member!
-  #   destroy_member!     setting_member!     change_role_member!
-  #   admin_team!         merge_pr_repo!
+  #   read_sprint!        create_sprint!      update_sprint!      destroy_sprint!
+  #   read_member!        add_member_member!  destroy_member!
+  #   setting_member!     change_role_member!
+  #   merge_pr_repo!      admin_team!
   #
   # Global methods generated — all check team_active? +
   # member_active? then delegate to the bitmask predicate:
   #
-  #   global_read_wiki!   global_create_wiki! global_update_wiki!
-  #   global_destroy_wiki! global_setting_wiki!
-  #   global_read_member! global_read_statistic! global_read_access!
-  #   global_read_event! ...
-  #   global_read_log!    global_read_emergency_log!  global_read_git_lfs!
-  #   global_read_hook!   global_setting_hook! ...
-  #   (all admin_function resources)
-  #   global_admin_team!  global_merge_pr_repo!
-  #   global_read_repo!   global_create_repo!  global_destroy_repo!
-  #   global_setting_repo! global_pull_repo!   global_push_repo!
-  #   global_merge_pr_repo!
-  #   global_read_ticket! global_create_ticket! ...
-  #   global_read_pull_request! global_create_pull_request! ...
+  #   global_<action>_<resource>! for every rule above plus the explicit
+  #   repo / pull_request / ticket methods (e.g. global_setting_repo!,
+  #   global_read_ticket!, global_admin_team!)
   # ---------------------------------------------------------------------------
 
   SKIP_GENERATE = %w[
-    read_repo! create_repo! setting_repo! destroy_repo!
-    pull_repo! push_repo!
+    read_repo! create_repo! setting_repo! destroy_repo! push_repo!
     read_pull_request! create_pull_request! modify_pull_request!
     merge_pull_request! close_pull_request!
     read_ticket! create_ticket! modify_attr_ticket! modify_main_ticket! destroy_ticket!

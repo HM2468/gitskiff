@@ -60,7 +60,7 @@ class RepoPolicy < ApplicationPolicy
     return true if @repo.visibility_public?
 
 
-    team_gate!(:pull_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
+    team_gate!(:read_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
   end
 
   def manage!
