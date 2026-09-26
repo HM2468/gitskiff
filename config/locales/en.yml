@@ -685,7 +685,7 @@ en:
         pullers: Pullers
         pushers: Pushers
         visitors: Visitors
-      languages: Languages
+      languages: Programming languages
       last_days: Last %{count} days
       nav:
         activity: Member activity

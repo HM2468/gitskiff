@@ -38,6 +38,23 @@ module RepoInsightsHelper
     }
   end
 
+  # Legend labels carry the percentage too, so slices too small for an
+  # on-slice label are still readable.
+  def language_chart(languages)
+    {
+      type: 'pie',
+      data: {
+        labels: languages.map { |lang| "#{lang[:language]} #{lang[:percent]}%" },
+        datasets: [ {
+          data: languages.pluck(:percent),
+          backgroundColor: languages.map { |lang| lang[:color].presence || '#9ca3af' },
+          borderWidth: 2, borderColor: '#fff', hoverOffset: 6
+        } ]
+      },
+      options: { plugins: { sliceLabels: { display: true, suffix: '%' } } }
+    }
+  end
+
   def contribution_chart(rows)
     {
       type: 'bar',

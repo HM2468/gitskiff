@@ -661,7 +661,7 @@ zh-CN:
         pullers: 拉取用户
         pushers: 推送用户
         visitors: 访客
-      languages: 编程语言
+      languages: 编程语言占比
       last_days: 近 %{count} 天
       nav:
         activity: 成员活动
