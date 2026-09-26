@@ -2,7 +2,14 @@
 
 class RepoSettingsController < RepoResourceController
   before_action :authenticate_user!
-  before_action :authorize_admin_repo!
+  WEB_HOOK_ACTIONS   = %i[web_hooks edit_web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook].freeze
+  DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
+  LFS_ACTIONS        = %i[lfs_files].freeze
+
+  before_action :authorize_admin_repo!, except: WEB_HOOK_ACTIONS + DEPLOY_KEY_ACTIONS + LFS_ACTIONS
+  before_action -> { authorize_repo_setting!(:webhook) },    only: WEB_HOOK_ACTIONS
+  before_action -> { authorize_repo_setting!(:deploy_key) }, only: DEPLOY_KEY_ACTIONS
+  before_action -> { authorize_repo_setting!(:lfs) },        only: LFS_ACTIONS
 
   # GET /:namespace/:repo_path/settings
   def show
@@ -462,6 +469,10 @@ class RepoSettingsController < RepoResourceController
     # not just team members — repo members exist precisely to grant access
     # across team boundaries); existing members are excluded via exclude_ids.
     @repo_members = @repo.repo_members.includes(:user, :invited_by).order(access_level: :desc, created_at: :asc)
+  end
+
+  def authorize_repo_setting!(action)
+    render_403 unless can?(current_user, action, @repo)
   end
 
   def web_hook_params

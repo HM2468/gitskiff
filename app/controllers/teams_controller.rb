@@ -4,6 +4,7 @@ class TeamsController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team, only: %i[show]
   before_action :authorize_team_member!, only: %i[show]
+  before_action :authorize_team_creation!, only: %i[new create]
 
   def new
     @team = Team.new
@@ -80,6 +81,10 @@ class TeamsController < ApplicationController
     return if @team.member(current_user)&.active? || current_user&.super_admin?
 
     render_403
+  end
+
+  def authorize_team_creation!
+    render_403 unless Team.creatable_by?(current_user)
   end
 
   def team_dashboard_tab

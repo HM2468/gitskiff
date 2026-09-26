@@ -79,6 +79,7 @@ class TeamRole < ActiveRecord::Base
     'pull_request' => 'Pull Request',
     'repo'         => 'Repositories',
     'sprint'       => 'Sprint CRUD',
+    'team_setting' => 'Team Settings',
     'ticket'       => 'Ticket CRUD',
     'wiki'         => 'Wiki CRUD'
   }.freeze
@@ -93,8 +94,8 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'modify' => 'Modify', 'merge' => 'Merge', 'close' => 'Closed' }
     },
     'repo' => {
-      rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New' },
-      global_rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow deleting any repository within team', 'create' => 'New' }
+      rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow to delete repositories created by me', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' },
+      global_rules: { 'read' => 'View and pull code', 'push' => 'Push Code', 'merge_pr' => 'Merge Pull Request', 'setting' => 'Manage (members, basic settings of repositories)', 'destroy' => 'Allow deleting any repository within team', 'create' => 'New', 'webhook' => 'Manage web hooks', 'deploy_key' => 'Manage deploy keys', 'lfs' => 'Manage LFS files' }
     },
     'wiki' => {
       rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete', 'setting' => 'Permission settings' },
@@ -106,6 +107,10 @@ class TeamRole < ActiveRecord::Base
     'sprint' => {
       rules:        { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete' },
       global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete' }
+    },
+    'team_setting' => {
+      rules: { 'general' => 'Basic information (name, path, avatar)', 'initial_branch' => 'Initial branch', 'ticket_type' => 'Ticket types',
+               'ticket_state' => 'Ticket states', 'ticket_priority' => 'Ticket priorities', 'label' => 'Labels', 'role' => 'Roles' }
     }
   }.freeze
 
@@ -267,8 +272,8 @@ class TeamRole < ActiveRecord::Base
   def can_enter_repos_bulk_mode
     rules = TeamRole.resource_rules[:repo]
     mask = rules.slice(:destroy, :global_destroy, :setting, :global_setting).values.sum
-    _, offset = TeamRoleRule.column_and_offset_for(:repo)
-    (self.permissions_1.to_i >> offset) & mask > 0
+    col, offset = TeamRoleRule.column_and_offset_for(:repo)
+    (self.read_attribute(col).to_i >> offset) & mask > 0
   end
 
   def rules_json

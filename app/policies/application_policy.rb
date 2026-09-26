@@ -65,7 +65,7 @@ class ApplicationPolicy
   end
 
   def create_team!
-    true
+    Team.creatable_by?(@user)
   end
 
   def method_missing(method_name, *args)

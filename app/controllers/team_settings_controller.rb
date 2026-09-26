@@ -66,8 +66,17 @@ class TeamSettingsController < ApplicationController
     render_404 unless @team
   end
 
+  # initial_branch has its own bit; every other action edits basic info.
+  # The settings tab lands on #general, so a user without that bit is sent
+  # to the first settings scope they may manage instead of a 403.
   def authorize_team_admin!
-    render_403 unless @team.manageable_by?(current_user)
+    scope = action_name == 'initial_branch' ? :initial_branch : :general
+    return if @team.setting_scope_allowed?(current_user, scope)
+
+    # :role has no page of its own yet (it lands on #general), so skip it.
+    fallback = action_name == 'general' && (@team.setting_scopes_for(current_user) - %i[general role]).first
+    fallback_path = fallback && helpers.team_setting_scope_path(@team, fallback)
+    fallback_path ? redirect_to(fallback_path) : render_403
   end
 
   def team_params

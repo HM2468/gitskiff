@@ -20,6 +20,20 @@ module ReposHelper
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE
   end
 
+  # First repo settings page the user may open, or nil when none. #setting
+  # covers the general pages; webhook / deploy_key / lfs have their own bits.
+  def repo_settings_entry_path(repo, namespace, repo_path)
+    if can?(current_user, :setting, repo)
+      repo_settings_basic_path(namespace, repo_path)
+    elsif can?(current_user, :lfs, repo)
+      repo_settings_lfs_files_path(namespace, repo_path)
+    elsif can?(current_user, :deploy_key, repo)
+      repo_settings_deploy_keys_path(namespace, repo_path)
+    elsif can?(current_user, :webhook, repo)
+      repo_settings_web_hooks_path(namespace, repo_path)
+    end
+  end
+
   def settings_nav_item_class(section)
     active = case section
              when :basic         then action_name == 'basic'

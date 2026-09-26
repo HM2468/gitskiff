@@ -115,6 +115,26 @@ class RepoPolicy < ApplicationPolicy
   alias :admin_wiki!        :setting!
   alias :admin_team_member! :setting!
 
+  # Repo settings sub-pages with their own team bits (webhook_repo /
+  # deploy_key_repo / lfs_repo). Locally they follow the same maintainer /
+  # admin check as #setting!.
+  def webhook!
+    setting_page!(:webhook_repo!)
+  end
+
+  def deploy_key!
+    setting_page!(:deploy_key_repo!)
+  end
+
+  def lfs!
+    setting_page!(:lfs_repo!)
+  end
+
+  # Any settings page is reachable (shows the repo settings entry).
+  def any_setting!
+    setting! || webhook! || deploy_key! || lfs!
+  end
+
   def push_code!
     return false if @repo.archived?
     return true if @repo.visibility_public? && (repo_developer? || repo_admin?)
@@ -213,9 +233,13 @@ class RepoPolicy < ApplicationPolicy
   private
 
   def base_setting!
+    setting_page!(:setting_repo!)
+  end
+
+  def setting_page!(team_method)
     return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-    team_gate!(:setting_repo!) { repo_master? || repo_admin? }
+    team_gate!(team_method) { repo_master? || repo_admin? }
   end
 
 

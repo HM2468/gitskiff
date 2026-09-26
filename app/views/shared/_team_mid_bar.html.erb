@@ -50,17 +50,18 @@
     <%= render 'team_members/overview', overview: @member_overview if @member_overview %>
 
   <% elsif active_scope == 'settings' %>
+    <% scopes = team.setting_scopes_for(current_user) %>
     <% items = [
-      { sub: 'general',           label: t('teams.mid_bar.settings.general'),           path: team_settings_path(team_path) },
-      { sub: 'initial_branch',    label: t('teams.mid_bar.settings.initial_branch'),    path: team_initial_branch_settings_path(team_path) },
-      { sub: 'roles',             label: t('teams.mid_bar.settings.roles'),             path: team_settings_path(team_path) },
-      { sub: 'ticket_priorities', label: t('teams.mid_bar.settings.ticket_priorities'), path: team_ticket_priority_list_path(team_path) },
-      { sub: 'ticket_states',     label: t('teams.mid_bar.settings.ticket_states'),     path: team_ticket_state_list_path(team_path) },
-      { sub: 'ticket_types',      label: t('teams.mid_bar.settings.ticket_types'),      path: team_ticket_type_list_path(team_path) },
-      { sub: 'labels',            label: t('teams.mid_bar.settings.labels'),            path: team_labels_path(team_path) },
-      { sub: 'integrations',      label: t('teams.mid_bar.settings.integrations'),      path: team_settings_path(team_path) },
-      { sub: 'danger_zone',       label: t('teams.mid_bar.settings.danger_zone'),       path: team_settings_path(team_path) },
-    ] %>
+      ({ sub: 'general',           label: t('teams.mid_bar.settings.general'),           path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
+      ({ sub: 'initial_branch',    label: t('teams.mid_bar.settings.initial_branch'),    path: team_setting_scope_path(team, :initial_branch) }  if scopes.include?(:initial_branch)),
+      ({ sub: 'roles',             label: t('teams.mid_bar.settings.roles'),             path: team_setting_scope_path(team, :role) }            if scopes.include?(:role)),
+      ({ sub: 'ticket_priorities', label: t('teams.mid_bar.settings.ticket_priorities'), path: team_setting_scope_path(team, :ticket_priority) } if scopes.include?(:ticket_priority)),
+      ({ sub: 'ticket_states',     label: t('teams.mid_bar.settings.ticket_states'),     path: team_setting_scope_path(team, :ticket_state) }    if scopes.include?(:ticket_state)),
+      ({ sub: 'ticket_types',      label: t('teams.mid_bar.settings.ticket_types'),      path: team_setting_scope_path(team, :ticket_type) }     if scopes.include?(:ticket_type)),
+      ({ sub: 'labels',            label: t('teams.mid_bar.settings.labels'),            path: team_setting_scope_path(team, :label) }           if scopes.include?(:label)),
+      ({ sub: 'integrations',      label: t('teams.mid_bar.settings.integrations'),      path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
+      ({ sub: 'danger_zone',       label: t('teams.mid_bar.settings.danger_zone'),       path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
+    ].compact %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>
 
   <% end %>

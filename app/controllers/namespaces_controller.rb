@@ -87,15 +87,11 @@ class NamespacesController < ApplicationController
   def authorize_namespace_owner!
     return if current_user&.super_admin?
     return if @namespace.owner_id == current_user.id
-    return if @namespace.team? && team_admin?(@namespace.team)
+    return if @namespace.team? && @namespace.team.setting_scope_allowed?(current_user, :initial_branch)
 
     render_403
   end
 
-  def team_admin?(team)
-    member = team&.member(current_user)
-    member&.active? && TeamRole::ADMIN_IDENTS.include?(member.team_role&.ident)
-  end
 
   def namespace_params
     params.permit(:initial_branch)

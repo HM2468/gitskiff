@@ -51,7 +51,7 @@ class TeamLabelsController < ApplicationController
   end
 
   def authorize_team_admin!
-    render_403 unless @team.manageable_by?(current_user)
+    render_403 unless @team.setting_scope_allowed?(current_user, :label)
   end
 
   def team_path

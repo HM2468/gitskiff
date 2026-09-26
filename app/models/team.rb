@@ -217,13 +217,36 @@ class Team < ActiveRecord::Base
     all_members.find { |m| m.user_id == user_id }
   end
 
-  # Team settings access: active admin-role members and super admins.
+  # Team settings scopes, in mid-bar order. Each maps to one team_setting
+  # permission bit (TeamRoleRule), checked as `<scope>_team_setting`.
+  # Member management is not a settings scope: it lives on the members tab
+  # and is gated by the member admin bits.
+  SETTING_SCOPES = %i[general initial_branch role ticket_priority ticket_state ticket_type label].freeze
+
+  # Super admins may manage every scope; others need the team_setting bit.
+  def setting_scope_allowed?(user, scope)
+    return false unless user
+
+    user.super_admin? || user.can?(:"#{scope}_team_setting", self)
+  end
+
+  # Team settings scopes the user may manage.
+  def setting_scopes_for(user)
+    SETTING_SCOPES.select { |scope| setting_scope_allowed?(user, scope) }
+  end
+
+  # Team settings access: any team_setting permission grants the settings tab.
   def manageable_by?(user)
+    setting_scopes_for(user).any?
+  end
+
+  # Platform-level switch (gitskiff.team_creation): 'everyone' lets any
+  # signed-in user create teams, 'admin' restricts it to super admins.
+  def self.creatable_by?(user)
     return false unless user
     return true if user.super_admin?
 
-    m = member(user)
-    m&.active? && TeamRole::ADMIN_IDENTS.include?(m.team_role&.ident)
+    Settings.gitskiff['team_creation'].to_s != 'admin'
   end
 
   def team_repo_ids(public: nil)

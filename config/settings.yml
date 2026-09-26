@@ -9,6 +9,8 @@ development: &development
     site_name: "gitskiff"
     email_from: 'gitskiff <no-reply@gitskiff.com>'
     signup_enabled: true
+    # Who may create teams: 'everyone' (any signed-in user) or 'admin' (super admins only)
+    team_creation: <%= ENV.fetch('GITSKIFF_TEAM_CREATION', 'everyone') %>
     gitignore_path: <%= Rails.root.join('docker/gitignore') %>
 
     git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>

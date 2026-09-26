@@ -8,35 +8,45 @@ module TeamRoleRule
   #
   # Each general_function resource stores N local ("related to me") bits
   # followed by N global ("all team data") bits: local action i sits at
-  # offset + i, its global twin at offset + N + i.
+  # offset + i, its global twin at offset + N + i. repo reserves a wider
+  # block (16 + 16) so repo settings can grow without shifting other
+  # resources; team_setting likewise reserves 16 bits.
   #
-  # permissions_1 — team access (general_function)
-  #   [0–11]  repo          6 local + 6 global: read, push, merge_pr, setting,
-  #                         destroy, create. The first five follow the
-  #                         RepoMember ladder (reader → developer → maintainer
-  #                         → admin → owner); see TeamRole#repo_access_level
-  #   [12–21] ticket        5 + 5: read, create, modify_attr, modify_main, destroy
-  #   [22–31] pull_request  5 + 5: read, create, modify, merge, close
-  #   [32–41] wiki          5 + 5: read, create, update, destroy, setting
-  #   [42–49] sprint        4 + 4: read, create, update, destroy
-  #   [50–62] reserved
+  # permissions_1 — team content access (general_function)
+  #   [0–9]   ticket        5 + 5: read, create, modify_attr, modify_main, destroy
+  #   [10–19] pull_request  5 + 5: read, create, modify, merge, close
+  #   [20–29] wiki          5 + 5: read, create, update, destroy, setting
+  #   [30–37] sprint        4 + 4: read, create, update, destroy
+  #   [38–62] reserved
   #
-  # permissions_2 — team management
-  #   [0–4]   member        read (resident_function), then add_member,
-  #                         destroy, setting, change_role (admin_function)
-  #   [5]     team          admin (hide_function) — gates every admin_function bit
-  #   [6–62]  reserved
+  # permissions_2 — repo access + team management
+  #   [0–31]  repo          16 local + 16 global. Used: read, push, merge_pr,
+  #                         setting, destroy, create, webhook, deploy_key,
+  #                         lfs (local 0–8, global 16–24); 9–15 / 25–31
+  #                         reserved for new repo settings. The first five
+  #                         follow the RepoMember ladder (reader → developer
+  #                         → maintainer → admin → owner); see
+  #                         TeamRole#repo_access_level
+  #   [32–39] member        read (resident_function), then add_member,
+  #                         destroy, setting, change_role (admin_function);
+  #                         37–39 reserved
+  #   [40]    team          admin (hide_function) — gates every admin_function bit
+  #   [41–56] team_setting  one bit per team settings scope (admin_function):
+  #                         general, initial_branch, ticket_type, ticket_state,
+  #                         ticket_priority, label, role; 48–56 reserved
+  #   [57–62] reserved
   # ---------------------------------------------------------------------------
 
   RESOURCE_OFFSETS = {
-    repo:         { col: :permissions_1, offset: 0  },
-    ticket:       { col: :permissions_1, offset: 12 },
-    pull_request: { col: :permissions_1, offset: 22 },
-    wiki:         { col: :permissions_1, offset: 32 },
-    sprint:       { col: :permissions_1, offset: 42 },
+    ticket:       { col: :permissions_1, offset: 0  },
+    pull_request: { col: :permissions_1, offset: 10 },
+    wiki:         { col: :permissions_1, offset: 20 },
+    sprint:       { col: :permissions_1, offset: 30 },
 
-    member:       { col: :permissions_2, offset: 0 },
-    team:         { col: :permissions_2, offset: 5 }
+    repo:         { col: :permissions_2, offset: 0  },
+    member:       { col: :permissions_2, offset: 32 },
+    team:         { col: :permissions_2, offset: 40 },
+    team_setting: { col: :permissions_2, offset: 41 }
   }.freeze
 
   RULES = {
@@ -46,22 +56,30 @@ module TeamRoleRule
           switch: 'general.read',
           general: {
             rules: {
-              read:     { value: 0b000001 },
-              push:     { value: 0b000010 },
-              merge_pr: { value: 0b000100 },
-              setting:  { value: 0b001000 },
-              destroy:  { value: 0b010000, rely: :setting },
-              create:   { value: 0b100000 }
+              read:       { value: 1 << 0 },
+              push:       { value: 1 << 1 },
+              merge_pr:   { value: 1 << 2 },
+              setting:    { value: 1 << 3 },
+              destroy:    { value: 1 << 4, rely: :setting },
+              create:     { value: 1 << 5 },
+              webhook:    { value: 1 << 6 },
+              deploy_key: { value: 1 << 7 },
+              lfs:        { value: 1 << 8 }
+              # 1 << 9 .. 1 << 15 reserved
             }
           },
           global: {
             rules: {
-              read:     { value: 0b000001000000 },
-              push:     { value: 0b000010000000, rely: :read },
-              merge_pr: { value: 0b000100000000, rely: :read },
-              setting:  { value: 0b001000000000, rely: :read },
-              destroy:  { value: 0b010000000000, rely: [ :read, :setting ] },
-              create:   { value: 0b100000000000 }
+              read:       { value: 1 << 16 },
+              push:       { value: 1 << 17, rely: :read },
+              merge_pr:   { value: 1 << 18, rely: :read },
+              setting:    { value: 1 << 19, rely: :read },
+              destroy:    { value: 1 << 20, rely: [ :read, :setting ] },
+              create:     { value: 1 << 21 },
+              webhook:    { value: 1 << 22, rely: :read },
+              deploy_key: { value: 1 << 23, rely: :read },
+              lfs:        { value: 1 << 24, rely: :read }
+              # 1 << 25 .. 1 << 31 reserved
             }
           }
         },
@@ -162,6 +180,19 @@ module TeamRoleRule
             destroy:     { value: 0b00100 },
             setting:     { value: 0b01000 },
             change_role: { value: 0b10000 }
+            # 0b100000 .. 0b10000000 reserved
+          }
+        },
+        team_setting: {
+          rules: {
+            general:         { value: 0b0000001 },
+            initial_branch:  { value: 0b0000010 },
+            ticket_type:     { value: 0b0000100 },
+            ticket_state:    { value: 0b0001000 },
+            ticket_priority: { value: 0b0010000 },
+            label:           { value: 0b0100000 },
+            role:            { value: 0b1000000 }
+            # 0b10000000 .. 1 << 15 reserved
           }
         }
       }

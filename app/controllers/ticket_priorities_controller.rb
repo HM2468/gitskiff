@@ -64,7 +64,7 @@ class TicketPrioritiesController < ApplicationController
   end
 
   def authorize_team_admin!
-    render_403 unless @team.manageable_by?(current_user)
+    render_403 unless @team.setting_scope_allowed?(current_user, :ticket_priority)
   end
 
   def settings_service

@@ -98,7 +98,7 @@ module TeamBuiltinRoles
       user_actions: [ :read, :create, :modify_attr, :modify_main, :destroy ],
       global_actions: [ :read, :create, :modify_attr, :modify_main ])
     p1, p2 = apply_rule(:repo, p1, p2,
-      user_actions: [ :read, :push, :merge_pr, :setting, :create ],
+      user_actions: [ :read, :push, :merge_pr, :setting, :create, :webhook, :deploy_key, :lfs ],
       global_actions: [ :read ])
     p1, p2 = apply_rule(:wiki, p1, p2,
       user_actions: [ :read, :create, :update, :destroy, :setting ],
@@ -129,6 +129,8 @@ module TeamBuiltinRoles
           global_actions: types[:global][:rules].keys)
       end
       p1, p2 = apply_rule(:member, p1, p2, user_actions: member_actions)
+      p1, p2 = apply_rule(:team_setting, p1, p2,
+        user_actions: TeamRoleRule::RULES[:admin_function][:resources][:team_setting][:rules].keys)
       p1, p2 = apply_rule(:team,   p1, p2, hide_actions: [ :admin ])
       roles << { name:, description:, ident:, system_default: true, permissions_1: p1, permissions_2: p2 }
     end

@@ -55,10 +55,10 @@
       <% end %>
     </li>
 
-    <%# Settings (admin only) %>
-    <% if can?(current_user, :setting, @repo) %>
+    <%# Settings (any settings permission) %>
+    <% if (settings_entry_path = repo_settings_entry_path(@repo, params[:namespace], params[:repo_path])) %>
       <li>
-        <%= link_to repo_settings_basic_path(params[:namespace], params[:repo_path]),
+        <%= link_to settings_entry_path,
               class: repo_nav_tab_class(:settings) do %>
           <%= remix_icon(:settings) %>
           <%= t('repos.nav.settings') %>
