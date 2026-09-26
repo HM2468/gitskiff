@@ -59,7 +59,7 @@ module Repos
 
         def refresh_count(need_count: true)
           if need_count
-            counts = RepoPrStatistic.counts_by_pr_state(@pull_requests)
+            counts = PullRequest.counts_by_state(@pull_requests)
             @total_count  = counts[:total_count]
             @open_count   = counts[:opened_count]
             @merged_count = counts[:merged_count]

@@ -77,10 +77,6 @@ class AccessLog < ActiveRecord::Base
           true
         end
       end
-
-      if repo.team_scoped?
-        RepoStatistic.access_log_statistics_add(params[:access_type], repo.team_id, repo.id)
-      end
     end
   end
 end

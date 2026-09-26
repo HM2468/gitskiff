@@ -763,9 +763,6 @@ class Ticket < ActiveRecord::Base
   def on_ticket_after_create
     invalidate_count_caches
 
-    UserStatistic.ticket_statistics_add(self, :create)
-    TicketStatistics.add_statistics(self, "-#{ticket_state&.phase}")
-
     create_activity_event(Event::CREATED, nil, state_display_message)
   end
 
@@ -876,14 +873,7 @@ class Ticket < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   def handle_state_change
-    if is_closed?
-      close_open_children
-      UserStatistic.ticket_statistics_add(self, :closed)
-    end
-    prev_state_id = state_id_before_last_save
-    prev_phase = prev_state_id.present? ? TicketState.find_by(id: prev_state_id)&.phase : nil
-    UserStatistic.ticket_statistics_add(self, :reduce_closed) if prev_phase == 'closed'
-    TicketStatistics.add_statistics(self, "#{prev_phase}-#{ticket_state&.phase}")
+    close_open_children if is_closed?
   end
 
   def close_open_children

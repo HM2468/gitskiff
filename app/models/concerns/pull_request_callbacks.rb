@@ -11,7 +11,6 @@ module PullRequestCallbacks
     after_update :log_title_and_body_changes
     after_destroy :cleanup_after_destroy
     after_commit  :dispatch_post_commit_events
-    after_commit  :update_repo_pr_statistic
   end
 
   private
@@ -90,24 +89,6 @@ module PullRequestCallbacks
     if state == 'opened' && previous_changes['state'].first == 'closed'
       PullRequest::ManageJob.perform_later(:push, id, pusher_id: updated_by_id, branch_type: 'reopen')
       EventBus.publish('pull_request.reopened', actor: updated_by, subject: self, team:)
-    end
-  end
-
-  def update_repo_pr_statistic
-    return if destroyed_by_association.present?
-
-    pstat = RepoPrStatistic.find_or_create_by!(repo_id:)
-
-    if transaction_include_any_action?([ :create ])
-      pstat.increment!(:"#{state}_pr_count") if %w[opened merged closed].include?(state)
-    elsif transaction_include_any_action?([ :update ])
-      previous_state, current_state = previous_changes['state']
-      return if previous_state.blank? || current_state == previous_state
-
-      pstat.increment!(:"#{current_state}_pr_count") if %w[opened merged closed].include?(current_state)
-      pstat.decrement!(:"#{previous_state}_pr_count") if %w[opened merged closed].include?(previous_state) && pstat.send(:"#{previous_state}_pr_count").positive?
-    elsif transaction_include_any_action?([ :destroy ])
-      pstat.decrement!(:"#{state}_pr_count") if %w[opened merged closed].include?(state) && pstat.send(:"#{state}_pr_count").positive?
     end
   end
 

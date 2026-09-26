@@ -18,7 +18,6 @@ class Statistics::ContributionJob < ApplicationJob
     return if email_date_commits.blank?
 
     contribution_statistic!
-    code_line_statistic if code_line_statistic?
   end
 
   private
@@ -38,7 +37,7 @@ class Statistics::ContributionJob < ApplicationJob
         ::Gitskiff::AppLogger.info "#{self.class.name}##{__method__}  date_commits-step two: #{user} | #{commits} | #{contribution_row}"
         commit_count, contribution_row = handle_commits!(user, commits, contribution_row)
         ::Gitskiff::AppLogger.info "#{self.class.name}##{__method__}  date_commits-step three: #{commit_count} | #{contribution_row}"
-        update_contribution_statistic(user, date, commit_count, c, contribution_row) if commit_count > 0
+        update_contribution_statistic(date, c, contribution_row) if commit_count > 0
       end
     end
   end
@@ -72,7 +71,6 @@ class Statistics::ContributionJob < ApplicationJob
 
   def handle_commits!(user, commits, contribution_row)
     commit_count = 0
-    new_commits = []
     init_eid_str = ":eid:#{repo.team_id}&"
 
     commits.each do |commit|
@@ -82,9 +80,9 @@ class Statistics::ContributionJob < ApplicationJob
       match_commit = contribution_row.match(Gitskiff::Regex.contribution_statistic_team_regx(commit.id))
       if !match_commit
         contribution_row << ",pid:#{repo.id}:#{status}:action:#{Event::PUSHED}:commit:#{commit.id}:ref:#{ref}"
-        contribution_row << init_eid_str if code_line_statistic?
+        contribution_row << init_eid_str if repo.team_scoped?
       else
-        next unless code_line_statistic?
+        next unless repo.team_scoped?
 
         team_ids = match_commit[:eid]&.split('&') || []
         next if team_ids.include?(repo.team_id.to_s)
@@ -96,19 +94,12 @@ class Statistics::ContributionJob < ApplicationJob
 
       process_commit_messages(user, commit)
       commit_count += 1
-      next unless code_line_statistic?
-
-      commit.stats_lazy
-      new_commits << commit
     end
-
-    commits.replace(new_commits)
 
     [ commit_count, contribution_row ]
   end
 
-  def update_contribution_statistic(user, date, commit_count, c, contribution_row)
-    team_commit_statistic(user, date, commit_count)
+  def update_contribution_statistic(date, c, contribution_row)
     begin
       c.update(contribution: contribution_row)
       c.update_attribute(:created_at, Time.parse(date)) if c.created_at > Time.parse(date) + 1.day
@@ -116,12 +107,6 @@ class Statistics::ContributionJob < ApplicationJob
       info = { repo: repo.path_with_namespace, message: ex.message }
       Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{info}"
     end
-  end
-
-  def team_commit_statistic(user, date, commit_count)
-    return unless repo.team_scoped?
-    RepoStatistic.commit_statistics_add(repo.team_id, repo.id, date, commit_count)
-    UserStatistic.commit_statistics_add(repo.team_id, user.id, repo.id, date, commit_count)
   end
 
   def process_commit_messages(user, commit)
@@ -185,33 +170,5 @@ class Statistics::ContributionJob < ApplicationJob
 
   def status
     @status ||= repo.visibility
-  end
-
-  def code_line_statistic?
-    return @code_line_statistic unless @code_line_statistic.nil?
-    @code_line_statistic = repo.team_scoped?
-  end
-
-  def code_line_statistic
-    email_date_commits.each do |email, date_commits|
-      user = email_user.find_user(email)
-
-      date_commits.each do |date, commits|
-        loc_added_count, loc_deleted_count = 0, 0
-
-        commits.each do |commit|
-          loc_added_count  += commit.stats.additions
-          loc_deleted_count += commit.stats.deletions
-        end
-
-        next unless loc_added_count > 0 || loc_deleted_count > 0
-        update_code_line_statistic(user, date, loc_added_count, loc_deleted_count)
-      end
-    end
-  end
-
-  def update_code_line_statistic(user, date, loc_added_count, loc_deleted_count)
-    UserStatistic.code_line_statistics(repo.team_id, user.id, repo.id, date, loc_added_count, loc_deleted_count)
-    RepoStatistic.code_line_statistics(repo.team_id, repo.id, date, loc_added_count)
   end
 end

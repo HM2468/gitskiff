@@ -129,9 +129,7 @@ class Repo < ActiveRecord::Base
   has_many :releases, dependent: :destroy
   has_many :user_pinned_repos, dependent: :destroy
   has_many :events
-  has_many :repo_statistics, dependent: :destroy
   has_many :access_logs, dependent: :delete_all
-  has_many :user_statistics, dependent: :destroy
   has_many :pull_requests, dependent: :destroy
   has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'Ticket', foreign_key: :repo_id
@@ -155,7 +153,6 @@ class Repo < ActiveRecord::Base
   has_many :path_histories, class_name: 'ResourcePathHistories::RepoPathHistory'
   has_one :latest_release, -> { order(:release_type).order(id: :desc) },
           class_name: 'Release', foreign_key: :repo_id, dependent: :destroy
-  has_one :repo_pr_statistic, dependent: :destroy
   has_many :branches, dependent: :destroy
   has_one :push_config, class_name: 'RepoPushConfig', dependent: :destroy
   delegate :name, to: :owner, allow_nil: true, prefix: true
@@ -486,7 +483,6 @@ class Repo < ActiveRecord::Base
 
       if parent.present?
         Events::Factory.fork_repo(self, creator_id)
-        RepoStatistic.fork_statistics_add(root_repo.team_id, root_id)
         Rails.logger.info("#{owner&.name} forked repo \"#{parent.name_with_namespace}\"")
         return
       end

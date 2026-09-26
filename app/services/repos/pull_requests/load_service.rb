@@ -49,7 +49,7 @@ module Repos
 
       def group_of_state_count
         pull_requests = call
-        counts = RepoPrStatistic.counts_by_pr_state(pull_requests)
+        counts = PullRequest.counts_by_state(pull_requests)
 
         [ counts[:total_count], counts[:opened_count], counts[:merged_count], counts[:closed_count] ]
       end

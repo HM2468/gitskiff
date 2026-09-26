@@ -362,11 +362,6 @@ class Event < ActiveRecord::Base
     expire_cache
     update_last_push_event if push?
     Contribution.collect_by_event(self)
-
-    if author.present? && author.in_the_team?(team)
-      RepoStatistic.event_statistics_add(self, team_id, repo_id)
-      UserStatistic.event_statistics_add(self, team_id, repo_id, author.id)
-    end
   end
 
   def on_event_commit

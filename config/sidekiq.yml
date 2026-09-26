@@ -32,7 +32,6 @@
 - [ migrate_tickets, 2 ]
 - [ destroy_user, 2 ]
 - [ contribution_statistic, 2 ]
-- [ statistics, 2 ]
 - [ fetch_remote_repo, 2 ]
 - [ path_history, 2 ]
 - [ code_owner_check, 1 ]

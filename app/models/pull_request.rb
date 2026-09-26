@@ -289,6 +289,18 @@ class PullRequest < ActiveRecord::Base
   # ---------------------------------------------------------------------------
 
   class << self
+    # State tab counts for a PR relation (reopened counts as opened).
+    def counts_by_state(pull_requests)
+      group_count = pull_requests.reorder(nil).group(:state).count
+      counts = {
+        opened_count: group_count['opened'].to_i + group_count['reopened'].to_i,
+        merged_count: group_count['merged'].to_i,
+        closed_count: group_count['closed'].to_i
+      }
+      counts[:total_count] = counts.values.sum
+      counts
+    end
+
     def find_by_id(id)
       find_by(id: id.to_i)
     rescue RangeError => ex

@@ -56,7 +56,7 @@ class PullRequestsController < ApplicationController
     base   = Repos::PullRequests::ListService.new(
       current_user, index_params.to_h.merge(state: 'all')
     ).call(repo: @repo)
-    counts = RepoPrStatistic.counts_by_pr_state(base)
+    counts = PullRequest.counts_by_state(base)
 
     scope = case @state
             when 'closed' then base.closed
@@ -79,7 +79,7 @@ class PullRequestsController < ApplicationController
 
   def render_json
     scope = Repos::PullRequests::ListService.new(current_user, { scope: 'all' }).call(repo: @repo)
-    counts = RepoPrStatistic.counts_by_pr_state(scope)
+    counts = PullRequest.counts_by_state(scope)
 
     prs = scope.distinct
                .reorder('pull_requests.updated_at desc')
