@@ -65,11 +65,17 @@
 
     <% if user_signed_in? %>
       <div class="flex items-center gap-1 ml-auto">
-        <%# Dashboard home %>
-        <%= link_to user_dashboard_path(current_user.username),
-              class: 'btn btn-ghost h-8 w-8 p-0 tooltip-wrap rounded-md' do %>
+        <%# Inbox bell: unread badge + latest threads, live over Turbo Streams %>
+        <%= turbo_stream_from current_user, :inbox %>
+        <% bell_trigger = capture do %>
           <%= remix_icon(:notification, extra_class: 'text-base leading-none') %>
+          <%= render 'inbox/badge', user: current_user, count: EventBus::InboxService.unread_count(current_user) %>
           <span class="tooltip-tip tooltip-tip--below"><%= t('layouts.header.notifications') %></span>
+        <% end %>
+        <%= ui_dropdown(trigger_content: bell_trigger, align: :right, width: :lg,
+                        trigger_class: 'btn btn-ghost relative h-8 w-8 justify-center p-0 tooltip-wrap rounded-md',
+                        menu_class: 'p-0 overflow-hidden') do %>
+          <%= render 'inbox/recent_frame', user: current_user %>
         <% end %>
         <%# Create new dropdown %>
         <% plus_trigger = capture do %>

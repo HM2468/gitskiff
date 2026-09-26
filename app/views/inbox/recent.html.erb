@@ -1,0 +1,31 @@
+<%= turbo_frame_tag 'inbox_recent' do %>
+  <div class="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5">
+    <span class="min-w-0 flex-1 break-words text-sm font-semibold text-gray-900"><%= t('inbox.title') %></span>
+    <%= link_to t('inbox.view_all'), user_home_path(current_user.username),
+          class: 'text-xs text-blue-600 hover:underline', data: { turbo_frame: '_top' } %>
+  </div>
+  <% if @deliveries.any? %>
+    <ul class="divide-y divide-gray-100">
+      <% @deliveries.each do |delivery| %>
+        <li>
+          <%= link_to user_inbox_item_path(current_user.username, delivery),
+                class: 'flex items-start gap-2.5 px-4 py-2.5 hover:bg-gray-50',
+                data: { turbo_frame: '_top' } do %>
+            <%= remix_icon(inbox_icon(delivery), extra_class: 'mt-0.5 flex-shrink-0 text-base leading-none text-gray-400') %>
+            <span class="min-w-0 flex-1">
+              <% label = inbox_subject_label(delivery) %>
+              <span class="block truncate text-sm <%= delivery.inbox_read? ? 'text-gray-600' : 'font-medium text-gray-900' %>" title="<%= label %>"><%= label %></span>
+              <% action = inbox_action_label(delivery) %>
+              <% if action != label %><span class="block break-words text-xs text-gray-500"><%= action %></span><% end %>
+            </span>
+            <% unless delivery.inbox_read? %>
+              <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" aria-label="<%= t('inbox.unread') %>"></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="px-4 py-6 text-center text-xs text-gray-400"><%= t('inbox.empty.title') %></p>
+  <% end %>
+<% end %>

@@ -40,6 +40,12 @@ module UiIconsHelper
     feed:          'ri-pulse-line',
     notification:  'ri-notification-3-fill',
     inbox:         'ri-inbox-line',
+    inbox_mention:       'ri-at-line',
+    inbox_participating: 'ri-user-follow-line',
+    inbox_unread:        'ri-mail-unread-line',
+    mark_read:           'ri-check-double-line',
+    mute:                'ri-notification-off-line',
+    unmute:              'ri-notification-3-line',
     # user / account
     user:          'ri-user-line',
     user_received: 'ri-user-received-2-fill',

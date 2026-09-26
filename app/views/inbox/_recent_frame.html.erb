@@ -1,0 +1,4 @@
+<%# locals: user — lazy frame for the bell dropdown; re-broadcast on inbox changes so it reloads %>
+<%= turbo_frame_tag 'inbox_recent', src: user_inbox_recent_path(user.username), loading: :lazy do %>
+  <div class="px-4 py-6 text-center text-xs text-gray-400"><%= t('inbox.loading') %></div>
+<% end %>

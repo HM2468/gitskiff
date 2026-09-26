@@ -1,5 +1,9 @@
+# Development uses redis too: broadcasts come from Sidekiq, a separate
+# process, which the in-process async adapter cannot reach.
 development:
-  adapter: async
+  adapter: redis
+  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
+  channel_prefix: gitskiff_development
 
 test:
   adapter: test

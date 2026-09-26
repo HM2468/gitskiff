@@ -1,0 +1,23 @@
+<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+    <h2 class="text-base font-semibold text-gray-900"><%= t('home.dashboard.sidebar.teams') %></h2>
+    <span class="text-xs text-gray-500"><%= @teams.total_count %> total</span>
+  </div>
+
+  <% if @teams.any? %>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 p-5">
+      <% @teams.each do |team| %>
+        <%= link_to team_home_path(team.complete_path.presence || team.path),
+              class: 'border border-gray-200 rounded-lg p-4 hover:bg-gray-50 hover:border-blue-300 transition-colors flex items-center gap-3' do %>
+          <%= render 'shared/avatar', subject: team, size: :md %>
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-gray-900 truncate"><%= team.name %></p>
+            <p class="text-xs text-gray-500 truncate">/<%= team.path %></p>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="px-5 py-16 text-center text-sm text-gray-500"><%= t('home.dashboard.no_teams') %></div>
+  <% end %>
+</section>

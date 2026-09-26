@@ -55,7 +55,7 @@
         [ :tickets_assigned, t('teams.dashboard.mid_bar.assigned'), my_work[:assigned], team_home_tickets_path(team_path, sub: 'assigned'), false ],
         [ :error_warning, t('teams.dashboard.mid_bar.overdue'), my_work[:overdue], team_home_tickets_path(team_path, sub: 'assigned'), my_work[:overdue].positive? ],
         [ :tickets_created, t('teams.dashboard.mid_bar.created'), my_work[:created], team_home_tickets_path(team_path, sub: 'created'), false ],
-        [ :pr, t('teams.dashboard.mid_bar.my_prs'), my_work[:my_prs], user_dashboard_pull_requests_path(current_user.namespace&.complete_path), false ]
+        [ :pr, t('teams.dashboard.mid_bar.my_prs'), my_work[:my_prs], user_home_pull_requests_path(current_user.namespace&.complete_path), false ]
       ].each do |icon, label, count, href, alert| %>
         <li>
           <%= link_to href, class: 'flex items-center gap-2 rounded-md px-2 py-1.5 text-gray-700 hover:bg-gray-50' do %>

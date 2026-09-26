@@ -12,9 +12,18 @@ module Dispatcher
 
       def deliver!
         existing = thread_row
-        return unless existing
-        raise SkipDelivery, "muted thread ##{existing.id}" if existing.inbox_muted?
+        raise SkipDelivery, "muted thread ##{existing.id}" if existing&.inbox_muted?
 
+        merge_into(existing) if existing
+        EventBus::InboxBroadcaster.changed(delivery.recipient)
+        raise SkipDelivery, "merged into ##{existing.id}" if existing
+      end
+
+      private
+
+      attr_reader :delivery
+
+      def merge_into(existing)
         existing.update!(
           notify_event_id: delivery.notify_event_id,
           payload:         delivery.__getobj__.payload,
@@ -24,12 +33,7 @@ module Dispatcher
           repo_id:         delivery.repo_id,
           delivered_at:    Time.current
         )
-        raise SkipDelivery, "merged into ##{existing.id}"
       end
-
-      private
-
-      attr_reader :delivery
 
       def thread_row
         event = delivery.notify_event

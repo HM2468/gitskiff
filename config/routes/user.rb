@@ -1,14 +1,26 @@
 scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
-  # User dashboard routes — /:username/dashboard/*
-  scope 'dashboard' do
-    get '/',              to: 'user_dashboard#notifications', as: :user_dashboard
-    get 'notifications',  to: 'user_dashboard#notifications', as: :user_dashboard_notifications
-    get 'teams',          to: 'user_dashboard#teams',         as: :user_dashboard_teams
-    get 'repos',          to: 'user_dashboard#repos',         as: :user_dashboard_repos
-    get 'pull_requests',  to: 'user_dashboard#pull_requests', as: :user_dashboard_pull_requests
-    get 'tickets',        to: 'user_dashboard#tickets',       as: :user_dashboard_tickets
-    get 'settings',       to: 'user_dashboard#settings',      as: :user_dashboard_settings
+  # User home routes — /:username/home/*; the home root is the inbox
+  scope 'home' do
+    get   '/',              to: 'inbox#index',              as: :user_home
+    get   'teams',          to: 'user_home#teams',          as: :user_home_teams
+    get   'repos',          to: 'user_home#repos',          as: :user_home_repos
+    get   'pull_requests',  to: 'user_home#pull_requests',  as: :user_home_pull_requests
+    get   'tickets',        to: 'user_home#tickets',        as: :user_home_tickets
+    get   'settings',       to: 'user_home#settings',       as: :user_home_settings
+
+    scope 'inbox' do
+      get   'recent',       to: 'inbox#recent',             as: :user_inbox_recent
+      patch 'mark_read',    to: 'inbox#mark_read',          as: :user_inbox_mark_read
+      patch ':id/mute',     to: 'inbox#mute',               as: :user_inbox_mute
+      get   ':id',          to: 'inbox#show',               as: :user_inbox_item
+    end
   end
+
+  # Legacy /:username/dashboard/* links
+  get 'dashboard(/*rest)', to: redirect { |params, _|
+    rest = params[:rest].to_s.delete_prefix('notifications')
+    "/#{params[:namespace]}/home#{"/#{rest}" if rest.present?}"
+  }
 
   # Profile management under /:namespace/settings/*
   scope 'settings' do

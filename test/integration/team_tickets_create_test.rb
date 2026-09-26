@@ -34,7 +34,7 @@ class TeamTicketsCreateTest < ActionDispatch::IntegrationTest
   end
 
   test 'header hides new ticket in a user namespace' do
-    get "/#{user.username}/dashboard/tickets"
+    get "/#{user.username}/home/tickets"
     assert_response :success
 
     assert_select '#gs-header' do

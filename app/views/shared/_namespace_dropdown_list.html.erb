@@ -54,7 +54,7 @@
        else
          path
        end %>
-  <% dashboard = kind == 'team' ? team_home_path(path) : user_dashboard_path(path) %>
+  <% dashboard = kind == 'team' ? team_home_path(path) : user_home_path(path) %>
   <% selected = selected_path.present? && path.to_s == selected_path %>
   <% item_classes = "#{dropdown_item_class} w-full text-left#{' selected' if selected}" %>
 

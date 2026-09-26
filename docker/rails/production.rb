@@ -7,6 +7,10 @@ Gitskiff::Application.configure do
   config.consider_all_requests_local       = false
   config.action_controller.perform_caching = true
 
+  # ActionCable rejects cross-origin sockets; comma-separated full origins
+  config.action_cable.allowed_request_origins =
+    ENV.fetch('CABLE_ALLOWED_ORIGINS') { "https://#{ENV.fetch('APP_HOST', 'gitskiff.com')}" }.split(',').map(&:strip)
+
   config.cache_store = :redis_cache_store, {
     url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'),
     expires_in: 15.days

@@ -1,0 +1,40 @@
+<%# Inbox filters for the user mid bar; counts are unread threads %>
+<% base_params = inbox_list_params.slice(:unread) %>
+<% active_repo = params[:repo].presence %>
+
+<nav class="mid-bar-tabs" aria-label="<%= t('inbox.title') %>">
+  <% [ [ 'all', :inbox ], [ 'mentions', :inbox_mention ], [ 'participating', :inbox_participating ] ].each do |filter, icon| %>
+    <% active = active_repo.nil? && @inbox.filter == filter %>
+    <%= link_to user_home_path(current_user.username, **base_params, filter: (filter unless filter == 'all')),
+          class: "mid-bar-tab #{'selected-tab' if active}", aria: { current: (active ? 'page' : nil) } do %>
+      <%= remix_icon(icon, extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') %>
+      <span class="min-w-0 flex-1 break-words"><%= t("inbox.filters.#{filter}") %></span>
+      <% count = @filter_counts[filter] %>
+      <% if count.positive? %><span class="text-xs font-medium text-gray-500"><%= count %></span><% end %>
+    <% end %>
+  <% end %>
+</nav>
+
+<% if @repo_counts.any? %>
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('inbox.by_repo') %></h3>
+    <ul class="space-y-1">
+      <% @repo_counts.each do |repo, count| %>
+        <% key = repo ? repo.id.to_s : EventBus::InboxService::NO_REPO %>
+        <% name = repo ? repo.name_with_namespace : t('inbox.no_repo') %>
+        <li>
+          <%= link_to user_home_path(current_user.username, **base_params, repo: key),
+                class: "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-gray-50 #{active_repo == key ? 'bg-gray-100 font-medium text-gray-900' : 'text-gray-700'}" do %>
+            <%= remix_icon(repo ? :repo : :notification, extra_class: 'flex-shrink-0 text-gray-400') %>
+            <% if repo %>
+              <span class="min-w-0 flex-1 truncate" title="<%= name %>"><%= name %></span>
+            <% else %>
+              <span class="min-w-0 flex-1 break-words"><%= name %></span>
+            <% end %>
+            <span class="text-xs font-medium text-gray-500"><%= count %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

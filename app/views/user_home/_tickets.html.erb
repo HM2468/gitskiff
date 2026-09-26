@@ -1,0 +1,41 @@
+<section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
+  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+    <h2 class="text-base font-semibold text-gray-900"><%= t('home.dashboard.sidebar.tickets') %></h2>
+    <div class="flex items-center gap-3 text-xs text-gray-500">
+      <span><%= t('home.dashboard.tickets.open', count: @open_count) %></span>
+      <span><%= t('home.dashboard.tickets.closed', count: @closed_count) %></span>
+    </div>
+  </div>
+
+  <% if @tickets.any? %>
+    <div class="divide-y divide-gray-100">
+      <% @tickets.each do |ticket| %>
+        <%= link_to "/#{ticket.repo&.path_with_namespace}/issues/#{ticket.ident}", class: 'flex items-center gap-3 px-5 py-3 hover:bg-gray-50 transition-colors' do %>
+          <% fs = ticket.ticket_type %>
+          <span class="flex-shrink-0 text-lg leading-none" style="color: <%= fs&.color || '#8C92A4' %>">
+            <%= fs&.icon.present? ? remix_icon(fs.icon.to_sym) : remix_icon(:ticket) %>
+          </span>
+          <span class="flex-shrink-0 font-mono text-xs text-gray-400">#<%= ticket.ident %></span>
+          <span class="min-w-0 flex-1 truncate text-sm font-medium text-gray-900"><%= ticket.title %></span>
+          <% state = ticket.ticket_state %>
+          <% if state %>
+            <span class="hidden sm:inline-flex flex-shrink-0 items-center gap-1.5 rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600">
+              <span class="h-2 w-2 rounded-full" style="background-color: <%= state.color.presence || '#8C92A4' %>"></span>
+              <%= state.display_title %>
+            </span>
+          <% end %>
+          <% if ticket.assignee %>
+            <span class="hidden md:inline-flex flex-shrink-0 items-center gap-1.5 text-xs text-gray-600">
+              <%= render 'shared/avatar', subject: ticket.assignee, size: :sm, extra_class: 'w-5 h-5' %>
+              <%= ticket.assignee.name.presence || ticket.assignee.username %>
+            </span>
+          <% else %>
+            <span class="hidden md:inline-flex flex-shrink-0 text-gray-300"><%= remix_icon(:user, extra_class: 'text-base') %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="px-5 py-16 text-center text-sm text-gray-500"><%= t('home.dashboard.sidebar.no_tickets') %></div>
+  <% end %>
+</section>

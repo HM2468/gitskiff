@@ -309,8 +309,6 @@ zh-CN:
         teams_hint: 浏览你所属的团队。
         tickets_hint: 跟进与你相关的工单。
       no_teams: 您还未加入任何团队
-      notifications:
-        pending: 站内信通知页面正在建设中
       opened_by: "%{author} 创建"
       pr:
         closed: 已关闭 (%{count})
@@ -330,6 +328,37 @@ zh-CN:
         closed: 已关闭 (%{count})
         open: 开放中 (%{count})
       title: 我的工作台
+  inbox:
+    actions:
+      mark_all_read: 全部标为已读
+      mark_read: 标为已读
+      mute: 静音此主题
+      unmute: 取消静音
+    by_repo: 仓库
+    empty:
+      description: 与你相关的 @提及、指派、评审和回复都会显示在这里。
+      title: 没有新消息
+    filters:
+      all: 全部消息
+      mentions: "@我的"
+      participating: 我参与的
+    loading: 加载中…
+    muted: 已静音
+    no_repo: 其他
+    reasons:
+      account: 账号
+      assignee: 指派给我
+      author: 我创建的
+      collaborator: 协作者
+      member: 团队成员
+      mentioned: "@提及"
+      owner: 所有者
+      replied: 回复我
+      reviewer: 请求评审
+    title: 站内信
+    unread: 未读
+    unread_only: 只看未读
+    view_all: 查看全部
   knowledge_base:
     content:
       empty_doc: 这篇文档还是空的，点击编辑开始撰写。

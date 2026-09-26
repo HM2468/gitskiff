@@ -1,0 +1,48 @@
+<%# locals: delivery — one inbox thread row %>
+<% read  = delivery.inbox_read? %>
+<% label = inbox_subject_label(delivery) %>
+<% context = inbox_context_label(delivery) %>
+<% reason = inbox_reason_label(delivery) %>
+<div id="<%= dom_id(delivery) %>" class="flex items-start gap-3 px-5 py-3 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
+  <span class="mt-0.5 flex w-5 flex-shrink-0 justify-center text-lg leading-none <%= read ? 'text-gray-300' : 'text-sky-600' %>">
+    <%= remix_icon(inbox_icon(delivery), extra_class: 'leading-none') %>
+  </span>
+
+  <%= link_to user_inbox_item_path(current_user.username, delivery), class: 'group min-w-0 flex-1' do %>
+    <p class="truncate text-sm group-hover:text-blue-600 <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= label %>"><%= label %></p>
+    <% action = inbox_action_label(delivery) %>
+    <% if action != label %><p class="mt-0.5 break-words text-xs text-gray-500"><%= action %></p><% end %>
+    <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400">
+      <% if context %>
+        <span class="max-w-full truncate" title="<%= context %>"><%= context %></span>
+      <% end %>
+      <% if reason %>
+        <span class="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"><%= reason %></span>
+      <% end %>
+      <% if delivery.inbox_muted? %>
+        <span class="inline-flex items-center gap-1 text-gray-500"><%= remix_icon(:mute) %><%= t('inbox.muted') %></span>
+      <% end %>
+      <time datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
+        <%= time_ago_label(delivery.delivered_at) %>
+      </time>
+    </div>
+  <% end %>
+
+  <div class="flex flex-shrink-0 items-center gap-1">
+    <% unless read %>
+      <%= button_to user_inbox_mark_read_path(current_user.username),
+            method: :patch, params: inbox_list_params.merge(ids: delivery.id), form_class: 'contents',
+            class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap', aria: { label: t('inbox.actions.mark_read') } do %>
+        <%= remix_icon(:mark_read) %>
+        <span class="tooltip-tip tooltip-tip--below"><%= t('inbox.actions.mark_read') %></span>
+      <% end %>
+    <% end %>
+    <% muted = delivery.inbox_muted? %>
+    <%= button_to user_inbox_mute_path(current_user.username, delivery),
+          method: :patch, params: inbox_list_params.merge(muted: !muted), form_class: 'contents',
+          class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap', aria: { label: t(muted ? 'inbox.actions.unmute' : 'inbox.actions.mute') } do %>
+      <%= remix_icon(muted ? :unmute : :mute) %>
+      <span class="tooltip-tip tooltip-tip--below"><%= t(muted ? 'inbox.actions.unmute' : 'inbox.actions.mute') %></span>
+    <% end %>
+  </div>
+</div>

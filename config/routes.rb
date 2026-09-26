@@ -15,7 +15,7 @@ Gitskiff::Application.routes.draw do
 
   authenticated :user do
     root to: redirect(status: 302) { |_, request|
-      "/#{request.env['warden'].user(:user).username}/dashboard"
+      "/#{request.env['warden'].user(:user).username}/home"
     }, as: :authenticated_root
   end
 

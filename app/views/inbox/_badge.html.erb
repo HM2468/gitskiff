@@ -1,0 +1,8 @@
+<%# locals: user, count — replaced over Turbo Streams by EventBus::InboxBroadcaster %>
+<span id="inbox_badge" class="pointer-events-none absolute -right-1 -top-1">
+  <% if count.positive? %>
+    <span class="flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white">
+      <%= inbox_badge_text(count) %>
+    </span>
+  <% end %>
+</span>

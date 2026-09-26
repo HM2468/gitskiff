@@ -1,0 +1,7 @@
+<% title t('home.dashboard.title') %>
+<% content_for :sidebar_tab, 'repos' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <%= render 'repos/repo_table', repos: @repos, push_sparklines: @push_sparklines,
+        new_repo_url: new_repo_path(namespace_path: current_user.namespace&.complete_path) %>
+</main>

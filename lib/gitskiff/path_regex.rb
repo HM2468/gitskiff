@@ -65,7 +65,7 @@ module Gitskiff
     ].freeze
 
     # Reserved sub-paths under /:namespace/
-    GROUP_ROUTES = %w[- dashboard settings].freeze
+    GROUP_ROUTES = %w[- dashboard home settings].freeze
 
     ILLEGAL_REPO_PATH_WORDS    = REPO_WILDCARD_ROUTES
     ILLEGAL_REPO_PATH_SUFFIXES = %w[.git .wiki .code .team].freeze

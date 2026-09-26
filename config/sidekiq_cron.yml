@@ -2,3 +2,8 @@ clean_orphan_attach_files:
   cron: "0 3 * * *"
   class: "Files::CleanOrphansJob"
   queue: common
+
+clean_inbox:
+  cron: "30 3 * * *"
+  class: "EventBus::InboxCleanupJob"
+  queue: common

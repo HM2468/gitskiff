@@ -313,8 +313,6 @@ en:
         teams_hint: Browse teams you belong to.
         tickets_hint: Track tickets related to you.
       no_teams: You haven't joined any teams yet
-      notifications:
-        pending: Notifications are being built.
       opened_by: opened by %{author}
       pr:
         closed: Closed (%{count})
@@ -334,6 +332,38 @@ en:
         closed: Closed (%{count})
         open: Open (%{count})
       title: Dashboard
+  inbox:
+    actions:
+      mark_all_read: Mark all as read
+      mark_read: Mark as read
+      mute: Mute thread
+      unmute: Unmute thread
+    by_repo: Repositories
+    empty:
+      description: Mentions, assignments, reviews and replies that involve you show
+        up here.
+      title: You're all caught up
+    filters:
+      all: All notifications
+      mentions: Mentions
+      participating: Participating
+    loading: Loading…
+    muted: Muted
+    no_repo: Other
+    reasons:
+      account: Account
+      assignee: Assigned
+      author: Author
+      collaborator: Collaborator
+      member: Team member
+      mentioned: Mentioned
+      owner: Owner
+      replied: Reply
+      reviewer: Review requested
+    title: Inbox
+    unread: Unread
+    unread_only: Unread only
+    view_all: View all
   knowledge_base:
     content:
       empty_doc: This document is empty. Click Edit to add content.

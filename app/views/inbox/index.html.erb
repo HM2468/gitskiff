@@ -1,0 +1,39 @@
+<% title t('inbox.title') %>
+<% content_for :sidebar_tab, 'notifications' %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from current_user, :inbox_page %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <section class="w-full overflow-hidden rounded-lg border border-gray-200 bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
+      <h2 class="min-w-0 flex-1 break-words text-base font-semibold text-gray-900"><%= t("inbox.filters.#{@inbox.filter}") %></h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
+        <%= link_to user_home_path(current_user.username, **toggle_params),
+              class: ui_button_class(@inbox.unread? ? :primary : :secondary, size: :sm) do %>
+          <%= remix_icon(:inbox_unread) %>
+          <span><%= t('inbox.unread_only') %></span>
+        <% end %>
+        <% if @filter_counts['all'].positive? %>
+          <%= button_to user_inbox_mark_read_path(current_user.username),
+                method: :patch, params: inbox_list_params.except(:page), form_class: 'contents',
+                class: ui_button_class(:secondary, size: :sm) do %>
+            <%= remix_icon(:mark_read) %>
+            <span><%= t('inbox.actions.mark_all_read') %></span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @deliveries.any? %>
+      <div class="divide-y divide-gray-100">
+        <%= render partial: 'inbox/delivery', collection: @deliveries, as: :delivery %>
+      </div>
+    <% else %>
+      <%= render 'shared/empty_state', icon: :inbox,
+            title: t('inbox.empty.title'), description: t('inbox.empty.description') %>
+    <% end %>
+  </section>
+
+  <%= render 'shared/pagination', collection: @deliveries, options: inbox_list_params.except(:page) %>
+</main>
