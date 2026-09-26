@@ -1,0 +1,45 @@
+<%# One template row on the index page.
+    locals:
+      kind        - TeamTemplate kind
+      ticket_type - TicketType (kind = ticket only)
+      label       - row label
+      icon        - remix_icon key
+      note        - optional secondary text
+%>
+<% ticket_type = local_assigns[:ticket_type] %>
+<% record = @customized[[ kind, ticket_type&.id ]] %>
+<div class="flex items-center gap-4 px-5 py-3">
+  <%= remix_icon(icon, extra_class: 'flex-shrink-0 text-base text-gray-400') %>
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <%= link_to label, team_template_edit_target_path(@team_ns, kind, ticket_type),
+            class: 'text-sm font-medium text-gray-900 hover:text-blue-600 truncate', title: label %>
+      <% if record %>
+        <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+          <%= t('teams.settings.templates.custom_badge') %>
+        </span>
+      <% else %>
+        <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+          <%= t('teams.settings.templates.system_badge') %>
+        </span>
+      <% end %>
+      <% if local_assigns[:note].present? %>
+        <span class="text-xs text-gray-400"><%= note %></span>
+      <% end %>
+    </div>
+    <% if record %>
+      <p class="mt-0.5 text-xs text-gray-500">
+        <%= t('teams.settings.templates.updated_meta',
+              user: record.updated_by&.name.presence || record.updated_by&.username || '-',
+              time: time_ago_in_words(record.updated_at)) %>
+      </p>
+    <% end %>
+  </div>
+
+  <span class="tooltip-wrap inline-flex">
+    <%= link_to team_template_edit_target_path(@team_ns, kind, ticket_type), class: 'btn-icon btn-icon-md btn-icon-ghost' do %>
+      <%= remix_icon(:edit, extra_class: 'text-base') %>
+    <% end %>
+    <span class="tooltip-tip tooltip-tip--below"><%= t('common.edit') %></span>
+  </span>
+</div>

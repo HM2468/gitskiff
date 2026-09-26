@@ -53,6 +53,7 @@ class Team < ActiveRecord::Base
 
   # Custom roles only; system roles are shared rows (see #available_roles).
   has_many :team_roles,             dependent: :destroy
+  has_many :team_templates,         dependent: :delete_all
   has_many :all_team_members,       dependent: :destroy,
            foreign_key: 'team_id',  class_name: 'TeamMember'
   has_many :team_members,    foreign_key: 'team_id', class_name: 'TeamMember'
@@ -222,7 +223,7 @@ class Team < ActiveRecord::Base
   # permission bit (TeamRoleRule), checked as `<scope>_team_setting`.
   # Member management is not a settings scope: it lives on the members tab
   # and is gated by the member admin bits.
-  SETTING_SCOPES = %i[general role ticket_priority ticket_state ticket_type label].freeze
+  SETTING_SCOPES = %i[general role ticket_priority ticket_state ticket_type label template].freeze
 
   # Super admins may manage every scope; others need the team_setting bit.
   def setting_scope_allowed?(user, scope)

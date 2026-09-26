@@ -38,7 +38,12 @@ class WikisController < RepoResourceController
   def new_page
     @wiki_space      = @repo.wiki_space
     @initial_title   = @repo.wiki_space.nil? ? 'Home' : ''
-    @initial_content = @repo.wiki_space.nil? ? "Welcome to the #{@repo.name} wiki!\n" : ''
+    # The first page keeps its welcome line; later pages get the page template.
+    @initial_content = if @repo.wiki_space.nil?
+                         "Welcome to the #{@repo.name} wiki!\n"
+                       else
+                         TeamTemplates::Resolver.new(@repo.team).content(TeamTemplate::KIND_REPO_WIKI)
+                       end
   end
 
   # POST /:namespace/:repo_path/wiki/pages

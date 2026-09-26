@@ -26,7 +26,7 @@ module KnowledgeBases
       space, node = resolve_doc(wiki_entry)
 
       draft = read_draft(wiki_entry)
-      content = draft || node&.content.to_s
+      content = draft || (node ? node.content.to_s : TeamTemplates::Resolver.new(@team).content(TeamTemplate::KIND_KB_DOC))
       # No wiki node yet = the doc has never been saved; only then are drafts
       # offered (a saved doc's safety net is git history, not a draft).
       { entry: wiki_entry, space:, node:, content:, draft_restored: draft.present?, is_new: node.nil? }

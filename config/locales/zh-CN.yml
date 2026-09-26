@@ -1846,6 +1846,7 @@ zh-CN:
             general: 基本设置（名称、路径、头像、初始分支）
             label: 标签
             role: 角色权限
+            template: 模板
             ticket_priority: 工单优先级
             ticket_state: 工单状态
             ticket_type: 工单类型
@@ -1912,6 +1913,32 @@ zh-CN:
         updated: 角色已更新。
         view_role: 查看角色
       save: 保存
+      templates:
+        confirm_reset_html: 确定将 <em><strong>%{name}</strong></em> 恢复为系统默认模板吗？自定义内容将被删除。
+        custom_badge: 已自定义
+        custom_hint: 当前使用团队自定义模板。保存为与系统默认相同的内容时，将恢复为跟随系统默认模板。
+        groups:
+          docs: 文档
+          pull_request: 合并请求
+          ticket: 工单描述
+        kinds:
+          kb_doc: 知识库新文档
+          pull_request: 合并请求描述
+          repo_wiki: 仓库 Wiki 新页面
+          ticket: 工单模板 · %{name}
+        no_ticket_types: 暂无工单类型
+        repo_issue_note: 用于仓库 Issue
+        reset: 恢复默认
+        reset_done: 模板已恢复为系统默认
+        reset_hint: 删除自定义模板，重新使用系统默认模板。
+        saved: 模板已保存
+        subtitle: 新建工单、合并请求和文档时预填的默认内容。未编辑过的模板跟随系统默认模板。
+        system_badge: 系统默认
+        system_empty: "（空）"
+        system_hint: 当前使用系统默认模板，保存修改后将为团队创建自定义模板。
+        title: 模板
+        updated_meta: "%{user} 于 %{time}前修改"
+        view_system: 查看系统默认模板
       ticket_priority:
         add_priority: 添加优先级
         at_least_one: 至少添加一个自定义优先级。

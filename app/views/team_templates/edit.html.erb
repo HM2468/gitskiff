@@ -1,0 +1,54 @@
+<% title = team_template_title(@kind, @ticket_type) %>
+<% content_for :title, "#{@team.name} · #{title}" %>
+<% content_for :sidebar_tab, 'settings' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <%= link_to team_template_list_path(@team_ns), class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+      <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
+      <%= t('shared.back') %>
+    <% end %>
+    <h2 class="text-xl font-semibold text-gray-900 min-w-0 break-words"><%= title %></h2>
+    <% if @record %>
+      <span class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">
+        <%= t('teams.settings.templates.custom_badge') %>
+      </span>
+    <% else %>
+      <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+        <%= t('teams.settings.templates.system_badge') %>
+      </span>
+    <% end %>
+  </div>
+
+  <div class="space-y-6">
+    <%= render 'shared/info_banner',
+          message: @record ? t('teams.settings.templates.custom_hint') : t('teams.settings.templates.system_hint') %>
+
+    <%= form_with url: team_template_update_target_path(@team_ns, @kind, @ticket_type), method: :put, local: true,
+          class: 'space-y-4' do |f| %>
+      <%= render 'shared/markdown_editor', content: @content, input_name: 'content', min_height: '360px' %>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <%= link_to t('common.cancel'), team_template_list_path(@team_ns), class: 'btn btn-md btn-secondary' %>
+        <%= f.submit t('shared.save'), class: 'btn btn-md btn-primary' %>
+      </div>
+    <% end %>
+
+    <% if @record %>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+        <p class="min-w-0 flex-1 break-words text-sm text-gray-500"><%= t('teams.settings.templates.reset_hint') %></p>
+        <%= button_to team_template_reset_target_path(@team_ns, @kind, @ticket_type),
+              method: :delete, class: 'btn btn-md btn-danger-outline gap-1.5',
+              form: { data: { turbo_confirm: t('teams.settings.templates.confirm_reset_html', name: title) } } do %>
+          <%= remix_icon(:restore, extra_class: 'text-sm') %>
+          <%= t('teams.settings.templates.reset') %>
+        <% end %>
+      </div>
+
+      <details class="rounded-lg border border-gray-200">
+        <summary class="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700"><%= t('teams.settings.templates.view_system') %></summary>
+        <pre class="whitespace-pre-wrap break-words border-t border-gray-100 bg-gray-50 px-4 py-3 text-xs text-gray-700"><%= @system_content.presence || t('teams.settings.templates.system_empty') %></pre>
+      </details>
+    <% end %>
+  </div>
+</main>

@@ -11,6 +11,7 @@ module TeamSettingsHelper
     when :ticket_state    then team_ticket_state_list_path(team_path)
     when :ticket_type     then team_ticket_type_list_path(team_path)
     when :label           then team_labels_path(team_path)
+    when :template        then team_template_list_path(team_path)
     end
   end
 
@@ -25,5 +26,25 @@ module TeamSettingsHelper
     return role.description unless role.system_default
 
     t("teams.settings.roles.builtin.#{role.ident}.description", default: role.description.to_s)
+  end
+
+  # Team template settings: ticket templates are addressed by ticket type,
+  # the other kinds by name.
+  def team_template_edit_target_path(team_ns, kind, ticket_type = nil)
+    ticket_type ? team_ticket_template_edit_path(team_ns, ticket_type.id) : team_template_edit_path(team_ns, kind)
+  end
+
+  def team_template_update_target_path(team_ns, kind, ticket_type = nil)
+    ticket_type ? team_ticket_template_update_path(team_ns, ticket_type.id) : team_template_update_path(team_ns, kind)
+  end
+
+  def team_template_reset_target_path(team_ns, kind, ticket_type = nil)
+    ticket_type ? team_ticket_template_reset_path(team_ns, ticket_type.id) : team_template_reset_path(team_ns, kind)
+  end
+
+  def team_template_title(kind, ticket_type = nil)
+    return t('teams.settings.templates.kinds.ticket', name: ticket_type.display_name) if ticket_type
+
+    t("teams.settings.templates.kinds.#{kind}")
   end
 end

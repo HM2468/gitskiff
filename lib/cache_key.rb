@@ -72,11 +72,7 @@ module CacheKey
     "branch:name_limit:#{repo_id}"
   end
 
-  def ticket_template(locale)
-    "ticket:template:v2:#{locale}"
-  end
-
-  def pull_request_template(locale)
-    "pull_request:template:v1:#{locale}"
+  def system_template(base, locale)
+    "system_template:v1:#{base}:#{locale}"
   end
 end

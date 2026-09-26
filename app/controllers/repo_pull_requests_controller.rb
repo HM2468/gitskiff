@@ -147,15 +147,10 @@ class RepoPullRequestsController < RepoResourceController
 
   private
 
-  # Default body for the new-PR form, sourced from
-  # templates/PULL_REQUEST.<locale>.md (falls back to the default locale).
+  # Default body for the new-PR form: the team's custom template, else
+  # templates/PULL_REQUEST.<locale>.md (personal repos have no team).
   def pull_request_body_template
-    Rails.cache.fetch(CacheKey.pull_request_template(I18n.locale), expires_in: 1.day) do
-      path = [ I18n.locale, I18n.default_locale ].map { |l|
-        Rails.root.join('templates', "PULL_REQUEST.#{l}.md")
-      }.find(&:exist?)
-      path ? File.read(path) : ''
-    end
+    TeamTemplates::Resolver.new(@repo.team).content(TeamTemplate::KIND_PULL_REQUEST)
   end
 
   def load_pull_request
