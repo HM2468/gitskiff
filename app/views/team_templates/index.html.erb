@@ -16,7 +16,7 @@
         <div class="border border-gray-200 rounded-lg divide-y divide-gray-100">
           <% @ticket_types.each do |type| %>
             <%= render 'team_templates/row', kind: TeamTemplate::KIND_TICKET, ticket_type: type,
-                  label: type.display_name, icon: :ticket,
+                  label: type.display_name, icon: type.icon.present? ? type.icon.to_sym : :ticket,
                   note: (t('teams.settings.templates.repo_issue_note') if type.type_name == TicketType::TICKET_TYPE_REPO_ISSUE) %>
           <% end %>
         </div>

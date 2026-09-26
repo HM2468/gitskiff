@@ -47,7 +47,7 @@ module UiIconsHelper
     settings_fill: 'ri-settings-3-fill',
     setting_roles:      'ri-shield-user-line',
     setting_priorities: 'ri-flag-line',
-    setting_states:     'ri-progress-3-line',
+    setting_states:     'ri-flow-chart',
     setting_types:      'ri-shapes-line',
     setting_templates:  'ri-file-copy-2-line',
     sign_out:      'ri-logout-box-r-line',
