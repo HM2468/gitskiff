@@ -1,7 +1,5 @@
-# Seeds / backfills built-in TeamRole definitions for every existing team.
-#
-# id formula: (team_id - 1) * 5 + role_index
-#   owner=1, manager=2, developer=3, member=4, contractor=5
+# Seeds / backfills the five shared system TeamRoles (team_id IS NULL).
+# Every team uses these rows; only custom roles are team-owned.
 #
 # permissions_1 / permissions_2 are sourced from TeamBuiltinRoles#builtin_roles
 # and written here as literals so this seed has no runtime dependency on the
@@ -10,54 +8,45 @@
 # Usage:
 #   rails runner db/seeds/003_team_roles.rb
 
-puts "==> Seeding built-in TeamRoles for all teams..."
+puts "==> Seeding shared system TeamRoles..."
 
-# Canonical role definitions with fixed per-team id offsets.
-# id = (team_id - 1) * 5 + INDEX
 BUILTIN_ROLES = [
-  { index: 1, ident: 'owner',      name: 'Owner',
+  { ident: 'owner',      name: 'Owner',
     permissions_1: 274877906943,         permissions_2: 139771154203135,
     description: 'Has all permissions within the team. There is only one Owner per team.' },
-  { index: 2, ident: 'manager',    name: 'Manager',
+  { ident: 'manager',    name: 'Manager',
     permissions_1: 274877906943,         permissions_2: 139702434726399,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
-  { index: 3, ident: 'developer',  name: 'Developer',
+  { ident: 'developer',  name: 'Developer',
     permissions_1: 274877365759,         permissions_2: 4295033327,
     description: 'Read/write access to all repositories and documents. Cannot push to protected branches or perform team management operations.' },
-  { index: 4, ident: 'member',     name: 'Member',
+  { ident: 'member',     name: 'Member',
     permissions_1: 55028321407,          permissions_2: 4295032833,
     description: 'Read/write access to documents and tickets. Read-only access to all repositories.' },
-  { index: 5, ident: 'contractor', name: 'Contractor',
+  { ident: 'contractor', name: 'Contractor',
     permissions_1: 18288247841,          permissions_2: 1,
     description: 'Read-only access to repositories, documents and tickets.' }
 ].freeze
 
 conn = ActiveRecord::Base.connection
-upserted_count = 0
 
-Team.find_each do |team|
-  BUILTIN_ROLES.each do |role|
-    id = (team.id - 1) * 5 + role[:index]
-    conn.execute(<<~SQL)
-      INSERT INTO team_roles (id, team_id, ident, name, description, permissions_1, permissions_2, system_default, created_at, updated_at)
-      VALUES (
-        #{id}, #{team.id}, '#{role[:ident]}', '#{role[:name]}',
-        '#{conn.quote_string(role[:description])}',
-        #{role[:permissions_1]}, #{role[:permissions_2]},
-        TRUE, NOW(), NOW()
-      )
-      ON CONFLICT (id) DO UPDATE SET
-        name          = EXCLUDED.name,
-        description   = EXCLUDED.description,
-        permissions_1 = EXCLUDED.permissions_1,
-        permissions_2 = EXCLUDED.permissions_2,
-        system_default = TRUE,
-        updated_at    = NOW()
-    SQL
-
-    upserted_count += 1
-  end
+BUILTIN_ROLES.each do |role|
+  conn.execute(<<~SQL)
+    INSERT INTO team_roles (team_id, ident, name, description, permissions_1, permissions_2, system_default, created_at, updated_at)
+    VALUES (
+      NULL, #{conn.quote(role[:ident])}, #{conn.quote(role[:name])}, #{conn.quote(role[:description])},
+      #{role[:permissions_1]}, #{role[:permissions_2]},
+      TRUE, NOW(), NOW()
+    )
+    ON CONFLICT (ident) WHERE team_id IS NULL DO UPDATE SET
+      name           = EXCLUDED.name,
+      description    = EXCLUDED.description,
+      permissions_1  = EXCLUDED.permissions_1,
+      permissions_2  = EXCLUDED.permissions_2,
+      system_default = TRUE,
+      updated_at     = NOW()
+  SQL
 end
 
-puts "    upserted: #{upserted_count}"
+puts "    upserted: #{BUILTIN_ROLES.size}"
 puts "==> TeamRole seed complete."

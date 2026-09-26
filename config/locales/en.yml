@@ -14,6 +14,9 @@ en:
               one_active_per_team: 'cannot be activated: another sprint is already
                 active in this team'
         team_role:
+          attributes:
+            name:
+              taken_by_system_role: is already used by a system role
           system_role_readonly: System roles are read-only.
   admin:
     home:
@@ -1841,10 +1844,10 @@ en:
       settings:
         danger_zone: Danger Zone
         general: General
-        integrations: Integrations
-        labels: Labels
+        labels: PR labels
         roles: Roles
         select_section: Select a section from the left to get started.
+        templates: Templates
         ticket_priorities: Ticket Priorities
         ticket_states: Ticket States
         ticket_types: Ticket Types

@@ -40,11 +40,7 @@ module Teams
 
       def around_create_team(team, params, current_user)
         team.reload
-        team.team_roles.create(Team.builtin_roles)
-        default_role = team.team_roles.find_by_ident(TeamRole::MEMBER)
-        team.update!(
-          default_role_id: default_role&.id || 0
-        )
+        team.update!(default_role_id: TeamRole.system(TeamRole::MEMBER).id)
       end
 
       def check_user!(current_user, params)
@@ -75,12 +71,12 @@ module Teams
         ActiveRecord::Base.transaction do
           team.update(owner_id: user.id, email: user.email)
           m = TeamMember.find_by_user_id_and_team_id(user.id, team.id)
-          m.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).try(:id)) if m.present?
+          m.update(role_id: TeamRole.system(TeamRole::OWNER).id) if m.present?
           if remove_current_user.present?
             Teams::MemberService.move_user_outside_team(current_user, current_user, team)
           else
             current_member = TeamMember.find_by_user_id_and_team_id(current_user.id, team.id)
-            current_member.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).try(:id))
+            current_member.update(role_id: TeamRole.system(TeamRole::MANAGER).id)
           end
         end
       end
@@ -102,9 +98,9 @@ module Teams
             ActiveRecord::Base.transaction do
               team.update(owner_id: new_owner.id)
               being_new_owner = TeamMember.find_by_user_id_and_team_id(new_owner.id, team.id)
-              being_new_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id) if being_new_owner.present?
+              being_new_owner.update(role_id: TeamRole.system(TeamRole::OWNER).id) if being_new_owner.present?
               previous_owner = TeamMember.find_by_user_id_and_team_id(current_owner.id, team.id)
-              previous_owner.update(role_id: team.team_roles.find_by_ident(TeamRole::MANAGER).id)
+              previous_owner.update(role_id: TeamRole.system(TeamRole::MANAGER).id)
             end
             msg[:notice] = 'Successfully changed team owner'
 
@@ -120,7 +116,7 @@ module Teams
           team_id: team.id,
           user_id: user.id,
           active: true,
-          role_id: team.team_roles.find_by_ident(TeamRole::OWNER).id
+          role_id: TeamRole.system(TeamRole::OWNER).id
         }
         TeamMember.create!(owner_params)
       end

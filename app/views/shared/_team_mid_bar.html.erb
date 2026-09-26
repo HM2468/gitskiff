@@ -58,7 +58,7 @@
       ({ sub: 'ticket_states',     label: t('teams.mid_bar.settings.ticket_states'),     path: team_setting_scope_path(team, :ticket_state) }    if scopes.include?(:ticket_state)),
       ({ sub: 'ticket_types',      label: t('teams.mid_bar.settings.ticket_types'),      path: team_setting_scope_path(team, :ticket_type) }     if scopes.include?(:ticket_type)),
       ({ sub: 'labels',            label: t('teams.mid_bar.settings.labels'),            path: team_setting_scope_path(team, :label) }           if scopes.include?(:label)),
-      ({ sub: 'integrations',      label: t('teams.mid_bar.settings.integrations'),      path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
+      ({ sub: 'templates',         label: t('teams.mid_bar.settings.templates'),         path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
       ({ sub: 'danger_zone',       label: t('teams.mid_bar.settings.danger_zone'),       path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
     ].compact %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>

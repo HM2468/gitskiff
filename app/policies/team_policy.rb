@@ -286,7 +286,7 @@ class TeamPolicy < ApplicationPolicy
       @team = team
 
       @member_role = if user.super_admin?
-                       team.team_roles.find_by_ident(TeamRole::OWNER)
+                       TeamRole.system(TeamRole::OWNER)
                      else
                        valid_member_role!
                        user.team_member(team).team_role

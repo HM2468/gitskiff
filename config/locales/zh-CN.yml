@@ -13,6 +13,9 @@ zh-CN:
             status:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
         team_role:
+          attributes:
+            name:
+              taken_by_system_role: 与系统角色重名
           system_role_readonly: 系统角色不可编辑。
   admin:
     home:
@@ -1724,10 +1727,10 @@ zh-CN:
       settings:
         danger_zone: 危险操作
         general: 基本设置
-        integrations: 集成
-        labels: 标签配置
+        labels: PR 标签
         roles: 角色权限
         select_section: 从左侧选择一个设置项开始。
+        templates: 模板
         ticket_priorities: 优先级配置
         ticket_states: 状态配置
         ticket_types: 类型配置

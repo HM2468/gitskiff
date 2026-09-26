@@ -11,27 +11,29 @@
 #  system_default :boolean          default(FALSE)
 #  created_at     :datetime
 #  updated_at     :datetime
-#  team_id        :integer          default(0), not null
+#  team_id        :integer          NULL for the shared system roles
 #
 # Indexes
 #
-#  idx_team_roles_team_name  (team_id,name)
+#  idx_team_roles_system_ident  (ident) UNIQUE WHERE team_id IS NULL
+#  idx_team_roles_team_name     (team_id,name)
 #
 
+# System roles (owner / manager / developer / member / contractor) are five
+# shared, read-only rows with team_id NULL. Custom roles belong to one team.
 class TeamRole < ActiveRecord::Base
   extend TeamBuiltinRoles
 
   attr_accessor :operator
 
-  belongs_to :team
+  belongs_to :team, optional: true
   has_many :team_members, foreign_key: :role_id
   validates :name, presence: { message: 'Cannot be empty!' }, uniqueness: { scope: :team_id, message: 'Not allowed to duplicate!' }
+  validates :team_id, presence: true, unless: :system_default
+  validate  :name_not_taken_by_system_role, unless: :system_default
 
-  # Builtin roles are per-team copies made at team creation; they are
-  # read-only. Team deletion still cascades through them.
   before_update  :prevent_system_role_change
   before_destroy :prevent_system_role_destroy
-
 
   SYSTEM_IDENTS = %w[owner manager developer member contractor].freeze
 
@@ -44,24 +46,13 @@ class TeamRole < ActiveRecord::Base
 
   ADMIN_IDENTS = [ OWNER, MANAGER ].freeze
 
-  # Builtin role id formula: (team_id - 1) * 5 + ROLE_INDEX[ident]
-  ROLE_INDEX = {
-    OWNER      => 1,
-    MANAGER    => 2,
-    DEVELOPER  => 3,
-    MEMBER     => 4,
-    CONTRACTOR => 5
-  }.freeze
+  scope :system_roles, -> { where(team_id: nil) }
+  # Shared system roles plus the team's own custom roles.
+  scope :for_team, ->(team) { where(team_id: [ nil, team.id ]) }
 
-  def self.builtin_id(team_id, ident)
-    (team_id.to_i - 1) * 5 + ROLE_INDEX.fetch(ident)
+  def self.system(ident)
+    system_roles.find_by!(ident:)
   end
-
-  def self.owner_id(team_id)      = builtin_id(team_id, OWNER)
-  def self.manager_id(team_id)    = builtin_id(team_id, MANAGER)
-  def self.developer_id(team_id)  = builtin_id(team_id, DEVELOPER)
-  def self.member_id(team_id)     = builtin_id(team_id, MEMBER)
-  def self.contractor_id(team_id) = builtin_id(team_id, CONTRACTOR)
 
   DISPLAY_NAMES = {
     'owner'      => 'Owner',
@@ -534,6 +525,18 @@ class TeamRole < ActiveRecord::Base
 
   private
 
+  # Custom roles must not be confused with a system role in any locale.
+  def name_not_taken_by_system_role
+    return if name.blank?
+
+    reserved = DISPLAY_NAMES.values + SYSTEM_IDENTS.product(I18n.available_locales).map { |ident, locale|
+      I18n.t("teams.settings.roles.builtin.#{ident}.name", locale:, default: '')
+    }
+    return unless reserved.compact_blank.map(&:downcase).include?(name.strip.downcase)
+
+    errors.add(:name, :taken_by_system_role)
+  end
+
   def prevent_system_role_change
     return unless system_default_was
 
@@ -542,7 +545,7 @@ class TeamRole < ActiveRecord::Base
   end
 
   def prevent_system_role_destroy
-    return unless system_default && !destroyed_by_association
+    return unless system_default
 
     errors.add(:base, :system_role_readonly)
     throw :abort

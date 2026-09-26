@@ -121,10 +121,7 @@ class TeamMember < ActiveRecord::Base
   end
 
   def contractor?
-    @contractor_role_id ||= Rails.cache.fetch("@team_contractor_role_#{team_id}@") do
-      team.team_roles.find_by(ident: TeamRole::CONTRACTOR)&.id
-    end
-    self.role_id == @contractor_role_id.to_i
+    team_role&.ident == TeamRole::CONTRACTOR
   end
 
   def access_level_name
@@ -135,8 +132,11 @@ class TeamMember < ActiveRecord::Base
     self.team_role.global_admin_team?
   end
 
+  # System roles are shared (team_id NULL); custom roles must be this team's.
   def team_role_validate
-    errors.add(:role_id, 'Invalid team role') if self.team_role.blank?
+    return errors.add(:role_id, 'Invalid team role') if team_role.blank?
+
+    errors.add(:role_id, 'Invalid team role') unless team_role.team_id.nil? || team_role.team_id == team_id
   end
 
   def set_admin
@@ -156,6 +156,5 @@ class TeamMember < ActiveRecord::Base
         member.update(block_message: nil, block_status: nil)
       end
     end
-
   end
 end

@@ -62,7 +62,7 @@ class RepoSettingsController < RepoResourceController
     users = users.where.not(id: @repo.creator_id) if @repo.creator_id.present?
 
     if @repo.team_scoped?
-      covered_role_ids = @repo.team.team_roles.select { |role| role.repo_access_level >= level }.map(&:id)
+      covered_role_ids = @repo.team.available_roles.select { |role| role.repo_access_level >= level }.map(&:id)
       if covered_role_ids.any?
         users = users.where.not(id: TeamMember.where(team_id: @repo.team_id, role_id: covered_role_ids).select(:user_id))
       end

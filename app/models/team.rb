@@ -51,14 +51,11 @@ class Team < ActiveRecord::Base
           foreign_key: :entity_id, primary_key: :id,
           class_name: 'Namespace', dependent: :nullify
 
+  # Custom roles only; system roles are shared rows (see #available_roles).
   has_many :team_roles,             dependent: :destroy
   has_many :all_team_members,       dependent: :destroy,
            foreign_key: 'team_id',  class_name: 'TeamMember'
   has_many :team_members,    foreign_key: 'team_id', class_name: 'TeamMember'
-  has_many :contractor_members,
-           -> { where('team_roles.ident = ?', TeamRole::CONTRACTOR) },
-           source: :team_members, through: :team_roles,
-           foreign_key: 'team_id', class_name: 'TeamMember'
   has_many :users,      class_name: 'User', through: :team_members, source: :user
   has_many :all_users,  class_name: 'User', through: :all_team_members, source: :user
   has_many :repos,      foreign_key: 'team_id'
@@ -90,7 +87,6 @@ class Team < ActiveRecord::Base
   has_many :ticket_fields, through: :ticket_types
   has_many :oauth_applications, foreign_key: 'team_id'
 
-  extend TeamBuiltinRoles
   include Avatarizable
 
   validates :name,          presence: true, length: { within: 1..35 },
@@ -145,7 +141,12 @@ class Team < ActiveRecord::Base
   alias_method :admin_user, :owner
 
   def contractor_role
-    TeamRole.find_by(ident: TeamRole::CONTRACTOR, team_id: id, system_default: true)
+    TeamRole.system(TeamRole::CONTRACTOR)
+  end
+
+  # Roles assignable in this team: shared system roles + custom roles.
+  def available_roles
+    TeamRole.for_team(self)
   end
 
   def self.search(query)
@@ -286,7 +287,7 @@ class Team < ActiveRecord::Base
   end
 
   def default_team_role
-    @default_team_role ||= team_roles.find_by(id: default_role_id)
+    @default_team_role ||= available_roles.find_by(id: default_role_id)
   end
 
   def ssh_push_pull?   = true

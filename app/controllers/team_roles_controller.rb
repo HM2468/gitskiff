@@ -11,7 +11,7 @@ class TeamRolesController < ApplicationController
   before_action :reject_system_role!, only: %i[update destroy]
 
   def index
-    @roles         = @team.team_roles.order(system_default: :desc, id: :asc)
+    @roles         = @team.available_roles.order(system_default: :desc, id: :asc)
     @member_counts = @team.all_team_members.group(:role_id).count
   end
 
@@ -71,7 +71,7 @@ class TeamRolesController < ApplicationController
   end
 
   def find_role
-    @role = @team.team_roles.find_by(id: params[:id])
+    @role = @team.available_roles.find_by(id: params[:id])
     render_404 unless @role
   end
 
