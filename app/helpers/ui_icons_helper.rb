@@ -56,6 +56,7 @@ module UiIconsHelper
     add_large:     'ri-add-large-line',
     edit:          'ri-pencil-line',
     delete:        'ri-delete-bin-line',
+    view:          'ri-eye-line',
     search:        'ri-search-line',
     close:         'ri-close-line',
     check:         'ri-check-line',

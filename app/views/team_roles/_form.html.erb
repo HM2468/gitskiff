@@ -1,0 +1,27 @@
+<%# Shared create / edit form for custom team roles.
+    locals:
+      role - TeamRole (new or persisted custom role)
+      url  - form action
+      method - :post or :put
+%>
+<%= form_with url: url, method: method, local: true, class: 'space-y-8' do |f| %>
+  <section class="space-y-5 max-w-3xl">
+    <div>
+      <label class="form-label"><%= t('teams.settings.roles.name') %><span class="text-red-500 ml-0.5">*</span></label>
+      <%= f.text_field 'team_role[name]', value: role.name, placeholder: t('teams.settings.roles.name_placeholder'),
+            autocomplete: 'off', required: true, class: 'form-input' %>
+    </div>
+    <div>
+      <label class="form-label"><%= t('teams.settings.roles.description') %></label>
+      <%= f.text_area 'team_role[description]', value: role.description, rows: 3,
+            placeholder: t('teams.settings.roles.description_placeholder'), class: 'form-input' %>
+    </div>
+  </section>
+
+  <%= render 'team_roles/permission_matrix', role:, readonly: false %>
+
+  <div class="flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4">
+    <%= link_to t('common.cancel'), team_role_list_path(@team_ns), class: 'btn btn-md btn-secondary' %>
+    <%= f.submit role.persisted? ? t('shared.save') : t('shared.create'), class: 'btn btn-md btn-primary' %>
+  </div>
+<% end %>

@@ -13,6 +13,8 @@ en:
             status:
               one_active_per_team: 'cannot be activated: another sprint is already
                 active in this team'
+        team_role:
+          system_role_readonly: System roles are read-only.
   admin:
     home:
       sidekiq_desc: Monitor background job queues and workers.
@@ -1927,6 +1929,116 @@ en:
       new_path: New namespace
       path_updated: Team namespace updated.
       profile_details: Profile details
+      roles:
+        actions:
+          member:
+            add_member: Add members
+            change_role: Change member roles
+            destroy: Remove members
+            read: View members
+            setting: Manage members (remarks, blocking, etc.)
+          pull_request:
+            close: Close
+            create: Create
+            merge: Merge
+            modify: Edit
+            read: View
+          repo:
+            create: Create repositories
+            deploy_key: Manage deploy keys
+            destroy: Delete repositories
+            lfs: Manage LFS files
+            merge_pr: Merge pull requests
+            push: Push code
+            read: View and pull code
+            setting: Manage repository settings and members
+            webhook: Manage webhooks
+          sprint:
+            create: Create
+            destroy: Delete
+            read: View
+            update: Edit
+          team_setting:
+            general: General settings (name, path, avatar, initial branch)
+            label: Labels
+            role: Roles and permissions
+            ticket_priority: Ticket priorities
+            ticket_state: Ticket states
+            ticket_type: Ticket types
+          ticket:
+            create: Create
+            destroy: Delete
+            modify_attr: Edit attributes
+            modify_main: Edit title and description
+            read: View
+          wiki:
+            create: Create
+            destroy: Delete
+            read: View
+            setting: Manage permissions
+            update: Edit
+        admin_section: Team management
+        admin_section_hint: Granting any management permission gives the role access
+          to team management.
+        builtin:
+          contractor:
+            description: Read-only access to repositories, documents and tickets.
+            name: Contractor
+          developer:
+            description: Read/write access to all repositories and documents. Cannot
+              perform team management operations.
+            name: Developer
+          manager:
+            description: Full read/write access to all team resources and management.
+              Cannot promote members to Manager or Owner.
+            name: Manager
+          member:
+            description: Read/write access to documents and tickets. Read-only access
+              to all repositories.
+            name: Member
+          owner:
+            description: Has all permissions within the team. There is only one Owner
+              per team.
+            name: Owner
+        confirm_delete_html: Are you sure you want to delete the role <em><strong>%{name}</strong></em>?
+        content_section: Team content
+        content_section_hint: '"Related to me" covers data the member created, is
+          assigned to, or joined; "All team data" covers everything in the team. Granting
+          any action also grants the matching view permission.'
+        created: Role created.
+        default_badge: Default for new members
+        default_role_error: This role is the default role for new members and cannot
+          be deleted.
+        deleted: Role deleted.
+        description: Description
+        description_placeholder: What this role is for
+        edit_role: Edit role
+        in_use_error: This role is still assigned to members. Change their role before
+          deleting it.
+        member_count:
+          one: "%{count} member"
+          other: "%{count} members"
+        name: Role name
+        name_placeholder: e.g. QA engineer
+        new_role: New role
+        readonly_hint: This is a system role and cannot be edited or deleted. Create
+          a custom role if you need different permissions.
+        resources:
+          member: Members
+          pull_request: Pull requests
+          repo: Repositories
+          sprint: Sprints
+          team_setting: Team settings
+          ticket: Tickets
+          wiki: Wiki
+        scope_global: All team data
+        scope_local: Related to me
+        subtitle: System roles are read-only. Create custom roles to fine-tune what
+          members can do.
+        system_badge: System
+        title: Roles
+        updated: Role updated.
+        view_role: View role
       save: Save
       ticket_priority:
         add_priority: Add priority

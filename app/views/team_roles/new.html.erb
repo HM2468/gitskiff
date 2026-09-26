@@ -1,0 +1,14 @@
+<% content_for :title, "#{@team.name} · #{t('teams.settings.roles.new_role')}" %>
+<% content_for :sidebar_tab, 'settings' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <%= link_to team_role_list_path(@team_ns), class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+      <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
+      <%= t('shared.back') %>
+    <% end %>
+    <h2 class="text-xl font-semibold text-gray-900"><%= t('teams.settings.roles.new_role') %></h2>
+  </div>
+
+  <%= render 'team_roles/form', role: @role, url: team_role_create_path(@team_ns), method: :post %>
+</main>

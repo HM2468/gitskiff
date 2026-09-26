@@ -1,0 +1,26 @@
+<% readonly = @role.system_default %>
+<% heading  = readonly ? t('teams.settings.roles.view_role') : t('teams.settings.roles.edit_role') %>
+<% content_for :title, "#{@team.name} · #{heading}" %>
+<% content_for :sidebar_tab, 'settings' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <div class="mb-6 flex flex-wrap items-center gap-3">
+    <%= link_to team_role_list_path(@team_ns), class: 'btn btn-secondary btn-sm flex-shrink-0 gap-1.5' do %>
+      <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
+      <%= t('shared.back') %>
+    <% end %>
+    <h2 class="text-xl font-semibold text-gray-900 min-w-0 break-words"><%= heading %> · <%= team_role_display_name(@role) %></h2>
+  </div>
+
+  <% if readonly %>
+    <div class="space-y-8">
+      <%= render 'shared/info_banner', message: t('teams.settings.roles.readonly_hint') %>
+      <% if (desc = team_role_display_description(@role)).present? %>
+        <p class="max-w-3xl text-sm text-gray-600"><%= desc %></p>
+      <% end %>
+      <%= render 'team_roles/permission_matrix', role: @role, readonly: true %>
+    </div>
+  <% else %>
+    <%= render 'team_roles/form', role: @role, url: team_role_update_path(@team_ns, @role.id), method: :put %>
+  <% end %>
+</main>

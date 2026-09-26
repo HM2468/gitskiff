@@ -27,6 +27,11 @@ class TeamRole < ActiveRecord::Base
   has_many :team_members, foreign_key: :role_id
   validates :name, presence: { message: 'Cannot be empty!' }, uniqueness: { scope: :team_id, message: 'Not allowed to duplicate!' }
 
+  # Builtin roles are per-team copies made at team creation; they are
+  # read-only. Team deletion still cascades through them.
+  before_update  :prevent_system_role_change
+  before_destroy :prevent_system_role_destroy
+
 
   SYSTEM_IDENTS = %w[owner manager developer member contractor].freeze
 
@@ -466,6 +471,48 @@ class TeamRole < ActiveRecord::Base
     [ p1, p2 ]
   end
 
+  # Builds [permissions_1, permissions_2] from checked actions, e.g.
+  #   { 'general'  => { 'repo' => %w[read push] },
+  #     'global'   => { 'repo' => %w[read] },
+  #     'resident' => { 'member' => %w[read] },
+  #     'admin'    => { 'team_setting' => %w[general] } }
+  # Unknown resources / actions are ignored. Dependencies are filled in:
+  # any general_function action turns on the resource's local read switch,
+  # `rely` actions are added within their section, and any admin action
+  # turns on the team admin master switch.
+  def self.permissions_from_actions(checked)
+    checked = checked.to_h.transform_values { |v| v.to_h.transform_values { |a| Array(a).map(&:to_sym) } }
+    p1, p2 = 0, 0
+
+    RULES[:general_function][:resources].each do |resource, types|
+      local  = with_relied(types[:general][:rules], checked.dig('general', resource.to_s))
+      global = with_relied(types[:global][:rules],  checked.dig('global',  resource.to_s))
+      local |= [ :read ] if (local + global).any?
+      p1, p2 = apply_rule(resource, p1, p2, user_actions: local, global_actions: global)
+    end
+
+    RULES[:resident_function][:resources].each do |resource, types|
+      actions = Array(checked.dig('resident', resource.to_s)) & types[:rules].keys
+      p1, p2 = apply_rule(resource, p1, p2, user_actions: actions)
+    end
+
+    any_admin = false
+    RULES[:admin_function][:resources].each do |resource, types|
+      actions = Array(checked.dig('admin', resource.to_s)) & types[:rules].keys
+      any_admin ||= actions.any?
+      p1, p2 = apply_rule(resource, p1, p2, user_actions: actions)
+    end
+    p1, p2 = apply_rule(:team, p1, p2, hide_actions: [ :admin ]) if any_admin
+
+    [ p1, p2 ]
+  end
+
+  def self.with_relied(rules, actions)
+    actions = Array(actions) & rules.keys
+    actions.flat_map { |action| [ action, *Array(rules[action][:rely]) ] }.uniq & rules.keys
+  end
+  private_class_method :with_relied
+
   def can_add_to_team?(target_role)
     if self.system_default && target_role.system_default
       case ident
@@ -483,5 +530,21 @@ class TeamRole < ActiveRecord::Base
 
   def i18n_name
     to_text || name
+  end
+
+  private
+
+  def prevent_system_role_change
+    return unless system_default_was
+
+    errors.add(:base, :system_role_readonly)
+    throw :abort
+  end
+
+  def prevent_system_role_destroy
+    return unless system_default && !destroyed_by_association
+
+    errors.add(:base, :system_role_readonly)
+    throw :abort
   end
 end

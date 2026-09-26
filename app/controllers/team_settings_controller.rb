@@ -68,8 +68,7 @@ class TeamSettingsController < ApplicationController
   def authorize_team_admin!
     return if @team.setting_scope_allowed?(current_user, :general)
 
-    # :role has no page of its own yet (it lands on #general), so skip it.
-    fallback = action_name == 'general' && (@team.setting_scopes_for(current_user) - %i[general role]).first
+    fallback = action_name == 'general' && (@team.setting_scopes_for(current_user) - %i[general]).first
     fallback_path = fallback && helpers.team_setting_scope_path(@team, fallback)
     fallback_path ? redirect_to(fallback_path) : render_403
   end

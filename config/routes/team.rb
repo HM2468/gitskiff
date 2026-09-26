@@ -81,6 +81,12 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post    'ticket_type',                  to: 'ticket_types#create',          as: :team_ticket_type_create
     put     'ticket_type/:type_id',         to: 'ticket_types#update',          as: :team_ticket_type_update
     delete  'ticket_type/:type_id',         to: 'ticket_types#destroy',         as: :team_ticket_type_destroy
+    get     'roles',                        to: 'team_roles#index',             as: :team_role_list
+    get     'roles/new',                    to: 'team_roles#new',               as: :team_role_new
+    post    'roles',                        to: 'team_roles#create',            as: :team_role_create
+    get     'roles/:id',                    to: 'team_roles#edit',              as: :team_role_edit,    constraints: { id: /\d+/ }
+    put     'roles/:id',                    to: 'team_roles#update',            as: :team_role_update,  constraints: { id: /\d+/ }
+    delete  'roles/:id',                    to: 'team_roles#destroy',           as: :team_role_destroy, constraints: { id: /\d+/ }
     get     'labels',                       to: 'team_labels#index',            as: :team_labels
     post    'labels',                       to: 'team_labels#create',           as: :team_labels_create
     put     'labels/:id',                   to: 'team_labels#update',           as: :team_label_update,  constraints: { id: /\d+/ }

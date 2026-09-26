@@ -12,6 +12,8 @@ zh-CN:
           attributes:
             status:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
+        team_role:
+          system_role_readonly: 系统角色不可编辑。
   admin:
     home:
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
@@ -1808,6 +1810,104 @@ zh-CN:
       new_path: 新命名空间
       path_updated: 团队命名空间已更新。
       profile_details: 团队信息
+      roles:
+        actions:
+          member:
+            add_member: 添加成员
+            change_role: 修改成员角色
+            destroy: 移除成员
+            read: 查看成员
+            setting: 管理成员（备注、禁用等）
+          pull_request:
+            close: 关闭
+            create: 新建
+            merge: 合并
+            modify: 编辑
+            read: 查看
+          repo:
+            create: 新建仓库
+            deploy_key: 管理部署密钥
+            destroy: 删除仓库
+            lfs: 管理 LFS 文件
+            merge_pr: 合并合并请求
+            push: 推送代码
+            read: 查看和拉取代码
+            setting: 管理仓库设置与成员
+            webhook: 管理 Webhook
+          sprint:
+            create: 新建
+            destroy: 删除
+            read: 查看
+            update: 编辑
+          team_setting:
+            general: 基本设置（名称、路径、头像、初始分支）
+            label: 标签
+            role: 角色权限
+            ticket_priority: 工单优先级
+            ticket_state: 工单状态
+            ticket_type: 工单类型
+          ticket:
+            create: 新建
+            destroy: 删除
+            modify_attr: 修改属性
+            modify_main: 修改标题和描述
+            read: 查看
+          wiki:
+            create: 新建
+            destroy: 删除
+            read: 查看
+            setting: 权限设置
+            update: 编辑
+        admin_section: 团队管理
+        admin_section_hint: 勾选任一管理权限后，该角色即可进入团队管理。
+        builtin:
+          contractor:
+            description: 对仓库、文档和工单只读。
+            name: 外包
+          developer:
+            description: 可读写全部仓库和文档，不能进行团队管理操作。
+            name: 开发者
+          manager:
+            description: 可读写团队全部资源并进行团队管理，不能将成员提升为管理员或所有者。
+            name: 管理员
+          member:
+            description: 可读写文档和工单，对全部仓库只读。
+            name: 成员
+          owner:
+            description: 拥有团队内的全部权限，每个团队只有一位所有者。
+            name: 所有者
+        confirm_delete_html: 确定要删除角色 <em><strong>%{name}</strong></em> 吗？
+        content_section: 团队内容
+        content_section_hint: "“与我相关”指成员创建、被指派或参与的数据；“全部团队数据”指团队内的所有数据。勾选任一操作会同时授予对应的查看权限。"
+        created: 角色已创建。
+        default_badge: 新成员默认角色
+        default_role_error: 该角色是新成员的默认角色，不能删除。
+        deleted: 角色已删除。
+        description: 描述
+        description_placeholder: 这个角色的用途
+        edit_role: 编辑角色
+        in_use_error: 仍有成员使用该角色，请先修改这些成员的角色再删除。
+        member_count:
+          other: "%{count} 位成员"
+        name: 角色名称
+        name_placeholder: 例如：测试工程师
+        new_role: 新建角色
+        readonly_hint: 这是系统角色，不能编辑或删除。如需不同的权限，请新建自定义角色。
+        resources:
+          member: 成员
+          pull_request: 合并请求
+          repo: 仓库
+          sprint: 迭代
+          team_setting: 团队设置
+          ticket: 工单
+          wiki: Wiki
+        scope_global: 全部团队数据
+        scope_local: 与我相关
+        subtitle: 系统角色不可编辑，可新建自定义角色来细化成员权限。
+        system_badge: 系统
+        title: 角色权限
+        updated: 角色已更新。
+        view_role: 查看角色
       save: 保存
       ticket_priority:
         add_priority: 添加优先级
