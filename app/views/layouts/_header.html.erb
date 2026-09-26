@@ -47,7 +47,7 @@
     <% if local_assigns[:repo]&.persisted? && local_assigns[:repo].namespace.present? %>
       <div class="flex items-center gap-1 text-base min-w-0 mr-4">
         <% _ns = local_assigns[:repo].namespace
-           _ns_path = _ns.kind == 'team' ? team_dashboard_path(_ns.complete_path.presence || _ns.path)
+           _ns_path = _ns.kind == 'team' ? team_home_path(_ns.complete_path.presence || _ns.path)
                                          : user_profile_path(_ns) %>
         <% _ns_target = _ns.kind == 'team' ? nil : '_blank' %>
         <%= link_to _ns_path, target: _ns_target, class: "font-semibold text-gray-500 hover:text-blue-600 hover:underline flex-shrink-0" do %>

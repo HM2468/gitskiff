@@ -17,7 +17,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
   end
 
   test 'renders the sprint list and new form' do
-    get "/#{team.path}/dashboard/sprints"
+    get "/#{team.path}/home/sprints"
     assert_response :success
     assert_select "a[href='/#{team.path}/sprints/new']"
 
@@ -67,7 +67,7 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
       delete "/#{team.path}/sprints/#{sprint.id}"
     end
 
-    assert_redirected_to "/#{team.path}/dashboard/sprints"
+    assert_redirected_to "/#{team.path}/home/sprints"
     assert_nil ticket.reload.sprint_id
   end
 end

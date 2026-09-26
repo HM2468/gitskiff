@@ -7,7 +7,7 @@ class TeamTicketsController < ApplicationController
 
   before_action { @sidebar_tab = 'tickets' }
 
-  # GET /:namespace/dashboard/tickets
+  # GET /:namespace/home/tickets
   def index
     @sub = params[:sub].presence || 'all'
     list_service = Tickets::DashboardListService.new(@team, current_user, params)
@@ -187,9 +187,9 @@ class TeamTicketsController < ApplicationController
 
   def redirect_with_response(resp, sub:)
     if resp.success?
-      redirect_to team_dashboard_tickets_path(team_path, sub:), notice: resp.message
+      redirect_to team_home_tickets_path(team_path, sub:), notice: resp.message
     else
-      redirect_to team_dashboard_tickets_path(team_path, sub:), alert: resp.message
+      redirect_to team_home_tickets_path(team_path, sub:), alert: resp.message
     end
   end
 

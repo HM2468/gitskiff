@@ -3,7 +3,7 @@
 <div class="space-y-6 pb-6">
   <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.activity') %></h1>
 
-  <%= render 'team_dashboard/chart_card',
+  <%= render 'team_home/chart_card',
         title: t('repos.insights.contributions'),
         subtitle: t('repos.insights.last_days', count: Repos::InsightsService::CONTRIBUTION_DAYS),
         config: contribution_chart(@contributions),

@@ -49,7 +49,7 @@ class TeamSprintsController < ApplicationController
 
   def destroy
     response = Sprints::DestroyService.new(@team, current_user, id: params[:id]).call
-    redirect_to team_dashboard_sprints_path(team_path), response.success? ? { notice: response.message } : { alert: response.message }
+    redirect_to team_home_sprints_path(team_path), response.success? ? { notice: response.message } : { alert: response.message }
   end
 
   def planning
@@ -112,15 +112,15 @@ class TeamSprintsController < ApplicationController
     if response.success?
       redirect_to team_sprint_path(team_path, response.payload[:sprint]), notice: response.message
     else
-      redirect_back fallback_location: team_dashboard_sprints_path(team_path), alert: response.message
+      redirect_back fallback_location: team_home_sprints_path(team_path), alert: response.message
     end
   end
 
   def respond_with_transition(response)
     if response.success?
-      redirect_back fallback_location: team_dashboard_sprints_path(team_path), notice: response.message
+      redirect_back fallback_location: team_home_sprints_path(team_path), notice: response.message
     else
-      redirect_back fallback_location: team_dashboard_sprints_path(team_path), alert: response.message
+      redirect_back fallback_location: team_home_sprints_path(team_path), alert: response.message
     end
   end
 

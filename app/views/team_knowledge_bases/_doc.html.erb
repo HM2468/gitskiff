@@ -4,7 +4,7 @@
 <%= turbo_frame_tag 'kb_content' do %>
   <div class="mx-auto w-full max-w-6xl px-8 py-6">
     <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
-      <%= link_to t('teams.mid_bar.knowledge_base.all'), team_dashboard_knowledge_base_path(team_path),
+      <%= link_to t('teams.mid_bar.knowledge_base.all'), team_home_knowledge_base_path(team_path),
             class: 'hover:text-blue-600', data: { turbo_frame: '_top' } %>
       <% @breadcrumbs.each do |crumb| %>
         <%= remix_icon(:chevron_right_s, extra_class: 'text-gray-400') %>

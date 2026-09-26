@@ -1452,7 +1452,7 @@ zh-CN:
     loading: 加载中…
     namespace_sidebar:
       team:
-        dashboard: 概览
+        home: 首页
         knowledge_base: 知识库
         members: 成员
         repos: 仓库

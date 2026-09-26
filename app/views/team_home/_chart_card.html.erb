@@ -1,0 +1,13 @@
+<%# locals: title, subtitle, config (Chart.js config hash), has_data, height (Tailwind height class) %>
+<% height = local_assigns[:height] || 'h-64' %>
+<section class="min-w-0 rounded-lg border border-gray-200 bg-white p-5">
+  <div class="mb-4 flex items-baseline justify-between gap-3">
+    <h2 class="text-sm font-semibold text-gray-900"><%= title %></h2>
+    <span class="text-xs text-gray-400"><%= subtitle %></span>
+  </div>
+  <% if has_data %>
+    <%= tag.div class: "relative #{height}", data: { controller: 'chart', chart_config_value: config.to_json } %>
+  <% else %>
+    <div class="flex <%= height %> items-center justify-center text-sm text-gray-400"><%= t('teams.dashboard.charts.no_data') %></div>
+  <% end %>
+</section>

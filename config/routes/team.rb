@@ -47,15 +47,14 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   patch  'sprints/:id',     to: 'team_sprints#update',  as: :team_sprint_update, constraints: { id: /\d+/ }
   delete 'sprints/:id',     to: 'team_sprints#destroy', as: :delete_team_sprint, constraints: { id: /\d+/ }
 
-  # Team dashboard routes — /:team/dashboard/*
-  scope 'dashboard' do
-    get '/',              to: 'team_dashboard#overview',        as: :team_dashboard
-    get 'overview',       to: 'team_dashboard#overview',        as: :team_dashboard_overview
-    get 'repos',          to: 'team_repositories#index',        as: :team_dashboard_repos
-    get 'tickets',        to: 'team_tickets#index',             as: :team_dashboard_tickets
-    get 'knowledge_base', to: 'team_knowledge_bases#index',     as: :team_dashboard_knowledge_base
-    get 'sprints',        to: 'team_sprints#index',             as: :team_dashboard_sprints
-    get 'members',        to: 'team_members#index',             as: :team_dashboard_members
+  # Team home routes — /:team/home/*
+  scope 'home' do
+    get '/',              to: 'team_home#index',                as: :team_home
+    get 'repos',          to: 'team_repositories#index',        as: :team_home_repos
+    get 'tickets',        to: 'team_tickets#index',             as: :team_home_tickets
+    get 'knowledge_base', to: 'team_knowledge_bases#index',     as: :team_home_knowledge_base
+    get 'sprints',        to: 'team_sprints#index',             as: :team_home_sprints
+    get 'members',        to: 'team_members#index',             as: :team_home_members
     get    'members/candidates',   to: 'team_members#candidates',    as: :team_member_candidates
     post   'members',              to: 'team_members#create',        as: :team_members_create
     patch  'members/:id/role',     to: 'team_members#update_role',   as: :team_member_role,     constraints: { id: /\d+/ }
@@ -63,7 +62,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post   'members/:id/block',    to: 'team_members#block',         as: :team_member_block,    constraints: { id: /\d+/ }
     post   'members/:id/activate', to: 'team_members#activate',      as: :team_member_activate, constraints: { id: /\d+/ }
     delete 'members/:id',          to: 'team_members#destroy',       as: :team_member_destroy,  constraints: { id: /\d+/ }
-    get    'settings',       to: 'team_settings#general',          as: :team_dashboard_settings
+    get    'settings',       to: 'team_settings#general',          as: :team_home_settings
   end
 
   # Team settings — /:team/settings/*

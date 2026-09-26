@@ -7,13 +7,13 @@
 
 <% if namespace_kind == 'team' %>
   <% ns_items = [
-    { tab: 'overview',        icon: :dashboard, label: t('shared.namespace_sidebar.team.dashboard'),      url: team_dashboard_overview_path(namespace_path) },
-    { tab: 'repos',           icon: :repos,     label: t('shared.namespace_sidebar.team.repos'),          url: team_dashboard_repos_path(namespace_path) },
-    { tab: 'tickets',         icon: :ticket,    label: t('shared.namespace_sidebar.team.tickets'),        url: team_dashboard_tickets_path(namespace_path) },
-    { tab: 'sprints',         icon: :sprint_agile, label: t('shared.namespace_sidebar.team.sprints'),      url: team_dashboard_sprints_path(namespace_path) },
-    { tab: 'knowledge_base',  icon: :wiki_fill, label: t('shared.namespace_sidebar.team.knowledge_base'), url: team_dashboard_knowledge_base_path(namespace_path) },
-    { tab: 'members',         icon: :teams,     label: t('shared.namespace_sidebar.team.members'),        url: team_dashboard_members_path(namespace_path) },
-    ({ tab: 'settings',       icon: :settings_fill, label: t('shared.namespace_sidebar.team.settings'),   url: team_dashboard_settings_path(namespace_path) } if current_team&.manageable_by?(current_user)),
+    { tab: 'home',            icon: :home_fill, label: t('shared.namespace_sidebar.team.home'),          url: team_home_path(namespace_path) },
+    { tab: 'repos',           icon: :repos,     label: t('shared.namespace_sidebar.team.repos'),          url: team_home_repos_path(namespace_path) },
+    { tab: 'tickets',         icon: :ticket,    label: t('shared.namespace_sidebar.team.tickets'),        url: team_home_tickets_path(namespace_path) },
+    { tab: 'sprints',         icon: :sprint_agile, label: t('shared.namespace_sidebar.team.sprints'),      url: team_home_sprints_path(namespace_path) },
+    { tab: 'knowledge_base',  icon: :wiki_fill, label: t('shared.namespace_sidebar.team.knowledge_base'), url: team_home_knowledge_base_path(namespace_path) },
+    { tab: 'members',         icon: :teams,     label: t('shared.namespace_sidebar.team.members'),        url: team_home_members_path(namespace_path) },
+    ({ tab: 'settings',       icon: :settings_fill, label: t('shared.namespace_sidebar.team.settings'),   url: team_home_settings_path(namespace_path) } if current_team&.manageable_by?(current_user)),
   ].compact %>
 <% else %>
   <% ns_items = [

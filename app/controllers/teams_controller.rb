@@ -15,7 +15,7 @@ class TeamsController < ApplicationController
 
     begin
       team, = Teams::BaseService.create_team(current_user, { team: team_params.to_h.symbolize_keys })
-      redirect_to team_dashboard_path(team.complete_path), notice: t('teams.new.created')
+      redirect_to team_home_path(team.complete_path), notice: t('teams.new.created')
     rescue ActiveRecord::RecordInvalid => e
       @team = e.record.is_a?(Team) ? e.record : @team
       @team.errors.add(:base, e.record.errors.full_messages.to_sentence) unless e.record.is_a?(Team)

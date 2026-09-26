@@ -22,7 +22,7 @@
         <h2 class="text-sm font-semibold text-gray-700 mb-2"><%= t('users.profile.teams') %></h2>
         <div class="space-y-2">
           <% @teams.each do |team| %>
-            <a href="<%= team_dashboard_path(team.complete_path.presence || team.path) %>"
+            <a href="<%= team_home_path(team.complete_path.presence || team.path) %>"
                class="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 <%= 'bg-blue-50' if @context_team == team %>">
               <%= render 'shared/avatar', subject: team, size: :sm %>
               <span class="truncate"><%= team.name %></span>

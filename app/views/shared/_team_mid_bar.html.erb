@@ -1,5 +1,5 @@
 <% team_path = team.complete_path.presence || team.path %>
-<% active_scope = scope.to_s.presence || 'overview' %>
+<% active_scope = scope.to_s.presence || 'home' %>
 
 <aside class="w-64 max-w-64 flex-shrink-0 border-r border-gray-200 bg-white overflow-y-auto px-4 py-6 space-y-5">
   <div class="flex flex-col items-center text-center">
@@ -11,37 +11,37 @@
     <% end %>
   </div>
 
-  <% if active_scope == 'overview' %>
-    <%= render 'team_dashboard/mid_bar', team:, dashboard: @dashboard if @dashboard %>
+  <% if active_scope == 'home' %>
+    <%= render 'team_home/mid_bar', team:, dashboard: @dashboard if @dashboard %>
 
   <% elsif active_scope == 'repos' %>
     <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
 
   <% elsif active_scope == 'tickets' %>
     <% items = [
-      { sub: 'all',         icon: :tickets_all,      label: t('teams.mid_bar.tickets.all'),         path: team_dashboard_tickets_path(team_path, sub: 'all') },
-      { sub: 'my_tickets',  icon: :tickets_mine,     label: t('teams.mid_bar.tickets.my_tickets'),  path: team_dashboard_tickets_path(team_path, sub: 'my_tickets') },
-      { sub: 'assigned',    icon: :tickets_assigned, label: t('teams.mid_bar.tickets.assigned'),    path: team_dashboard_tickets_path(team_path, sub: 'assigned') },
-      { sub: 'created',     icon: :tickets_created,  label: t('teams.mid_bar.tickets.created'),     path: team_dashboard_tickets_path(team_path, sub: 'created') },
-      { sub: 'recycle_bin', icon: :recycle_bin,      label: t('teams.mid_bar.tickets.recycle_bin'), path: team_dashboard_tickets_path(team_path, sub: 'recycle_bin') },
+      { sub: 'all',         icon: :tickets_all,      label: t('teams.mid_bar.tickets.all'),         path: team_home_tickets_path(team_path, sub: 'all') },
+      { sub: 'my_tickets',  icon: :tickets_mine,     label: t('teams.mid_bar.tickets.my_tickets'),  path: team_home_tickets_path(team_path, sub: 'my_tickets') },
+      { sub: 'assigned',    icon: :tickets_assigned, label: t('teams.mid_bar.tickets.assigned'),    path: team_home_tickets_path(team_path, sub: 'assigned') },
+      { sub: 'created',     icon: :tickets_created,  label: t('teams.mid_bar.tickets.created'),     path: team_home_tickets_path(team_path, sub: 'created') },
+      { sub: 'recycle_bin', icon: :recycle_bin,      label: t('teams.mid_bar.tickets.recycle_bin'), path: team_home_tickets_path(team_path, sub: 'recycle_bin') },
     ] %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub %>
 
   <% elsif active_scope == 'knowledge_base' %>
     <% items = [
-      { sub: 'all',              icon: :kb_all,      label: t('teams.mid_bar.knowledge_base.all'),              path: team_dashboard_knowledge_base_path(team_path) },
-      { sub: 'recently_updated', icon: :time_line,   label: t('teams.mid_bar.knowledge_base.recently_updated'), path: team_dashboard_knowledge_base_path(team_path, sub: 'recently_updated') },
-      { sub: 'my_docs',          icon: :kb_draft,    label: t('teams.mid_bar.knowledge_base.my_docs'),          path: team_dashboard_knowledge_base_path(team_path, sub: 'my_docs') },
-      { sub: 'recycle_bin',      icon: :recycle_bin, label: t('teams.mid_bar.knowledge_base.recycle_bin'),      path: team_dashboard_knowledge_base_path(team_path, sub: 'recycle_bin') },
+      { sub: 'all',              icon: :kb_all,      label: t('teams.mid_bar.knowledge_base.all'),              path: team_home_knowledge_base_path(team_path) },
+      { sub: 'recently_updated', icon: :time_line,   label: t('teams.mid_bar.knowledge_base.recently_updated'), path: team_home_knowledge_base_path(team_path, sub: 'recently_updated') },
+      { sub: 'my_docs',          icon: :kb_draft,    label: t('teams.mid_bar.knowledge_base.my_docs'),          path: team_home_knowledge_base_path(team_path, sub: 'my_docs') },
+      { sub: 'recycle_bin',      icon: :recycle_bin, label: t('teams.mid_bar.knowledge_base.recycle_bin'),      path: team_home_knowledge_base_path(team_path, sub: 'recycle_bin') },
     ] %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'all' %>
 
   <% elsif active_scope == 'sprints' %>
     <% items = [
-      { sub: 'all',       icon: :list_ul,         label: t('teams.mid_bar.sprints.all'),      path: team_dashboard_sprints_path(team_path) },
-      { sub: 'active',    icon_asset: 'icons/sprint-active.svg', label: t('sprints.statuses.active'), path: team_dashboard_sprints_path(team_path, sub: 'active') },
-      { sub: 'planned',   icon: :sprint_planned,  label: t('sprints.statuses.planned'),       path: team_dashboard_sprints_path(team_path, sub: 'planned') },
-      { sub: 'completed', icon: :check_circle,    label: t('sprints.statuses.completed'),     path: team_dashboard_sprints_path(team_path, sub: 'completed') },
+      { sub: 'all',       icon: :list_ul,         label: t('teams.mid_bar.sprints.all'),      path: team_home_sprints_path(team_path) },
+      { sub: 'active',    icon_asset: 'icons/sprint-active.svg', label: t('sprints.statuses.active'), path: team_home_sprints_path(team_path, sub: 'active') },
+      { sub: 'planned',   icon: :sprint_planned,  label: t('sprints.statuses.planned'),       path: team_home_sprints_path(team_path, sub: 'planned') },
+      { sub: 'completed', icon: :check_circle,    label: t('sprints.statuses.completed'),     path: team_home_sprints_path(team_path, sub: 'completed') },
       { sub: 'planning',  icon: :sprint_planning, label: t('teams.mid_bar.sprints.planning'), path: team_sprints_planning_path(team_path) },
     ] %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || 'all' %>

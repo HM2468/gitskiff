@@ -86,7 +86,6 @@ module UiIconsHelper
     folder_fill:   'ri-folder-fill',
     home:          'ri-home-3-line',
     home_fill:     'ri-home-3-fill',
-    dashboard:     'ri-dashboard-3-fill',
     hard_drive:    'ri-hard-drive-line',
     queue:          'ri-stack-line',
     # misc

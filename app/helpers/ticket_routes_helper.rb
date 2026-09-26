@@ -5,7 +5,7 @@
 # for the current context: repo issues when @repo is set, team tickets otherwise.
 module TicketRoutesHelper
   TICKET_ROUTES = {
-    list:                 %i[team_dashboard_tickets repo_issues],
+    list:                 %i[team_home_tickets repo_issues],
     new:                  %i[new_team_tickets new_repo_issue],
     create:               %i[team_tickets repo_issues_create],
     show:                 %i[team_ticket_show repo_issue],

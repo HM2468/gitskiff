@@ -17,7 +17,7 @@ class TeamTicketsFilterTest < ActionDispatch::IntegrationTest
   end
 
   test 'renders ticket type assignee priority state and title filters' do
-    get "/#{team.path}/dashboard/tickets"
+    get "/#{team.path}/home/tickets"
 
     assert_response :success
     assert_select '[data-testid="ticket-filters"]'
@@ -38,7 +38,7 @@ class TeamTicketsFilterTest < ActionDispatch::IntegrationTest
     create_ticket!(team:, user:, field_set: type, title: 'Unrelated ticket')
     matching.update_columns(assignee_id: user.id, priority_id: priority.level, state_id: state.id, updated_by_id: user.id)
 
-    get "/#{team.path}/dashboard/tickets", params: {
+    get "/#{team.path}/home/tickets", params: {
       ticket_type_id: type.id,
       assignee_id: user.id,
       priority: "#{type.ticket_priority_set_id}:#{priority.level}",

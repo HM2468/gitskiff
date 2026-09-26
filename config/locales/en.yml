@@ -1544,7 +1544,7 @@ en:
     loading: Loading…
     namespace_sidebar:
       team:
-        dashboard: Dashboard
+        home: Home
         knowledge_base: Knowledge Base
         members: Members
         repos: Repositories

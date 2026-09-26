@@ -1,0 +1,88 @@
+<%# Team overview mid bar: current sprint, my work, create actions and shortcuts. locals: team, dashboard (Teams::DashboardService#call) %>
+<% team_path   = team.complete_path.presence || team.path
+   sprint_info = dashboard[:active_sprint]
+   my_work     = dashboard[:my_work]
+   create_actions = [
+     { icon: :add, label: t('teams.dashboard.actions.new_ticket'), href: new_team_tickets_path(team_path) },
+     ({ icon: :repo, label: t('teams.dashboard.actions.new_repo'), href: new_repo_path(namespace_path: team.namespace.complete_path), new_tab: true } if team.namespace && current_user.can?(:create_repo, team.namespace)),
+     { icon: :calendar, label: t('teams.dashboard.actions.new_sprint'), href: new_team_sprint_path(team_path) }
+   ].compact
+   shortcuts = [
+     { icon: :sprint_planning, label: t('teams.dashboard.actions.planning'), href: team_sprints_planning_path(team_path) },
+     { icon: :wiki, label: t('teams.dashboard.modules.knowledge_base'), href: team_home_knowledge_base_path(team_path) },
+     { icon: :people, label: t('teams.dashboard.actions.members'), href: team_home_members_path(team_path) }
+   ] %>
+
+<div class="space-y-6 text-sm">
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.dashboard.mid_bar.current_sprint') %></h3>
+    <% if sprint_info %>
+      <% sprint = sprint_info[:sprint]
+         percent = (sprint_info[:progress] * 100).round %>
+      <%= link_to team_sprint_path(team_path, sprint.id), class: 'block rounded-lg border border-gray-200 p-3 transition-colors hover:border-gray-300 hover:bg-gray-50' do %>
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate font-medium text-gray-900"><%= sprint.title %></span>
+          <span class="flex-shrink-0 rounded-full px-1.5 py-0.5 text-xs leading-none <%= sprint.active? ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600' %>">
+            <%= t("sprints.statuses.#{sprint.status}") %>
+          </span>
+        </div>
+        <% if sprint.start_date && sprint.end_date %>
+          <p class="mt-1 text-xs text-gray-500"><%= l(sprint.start_date, format: :short) %> – <%= l(sprint.end_date, format: :short) %></p>
+        <% end %>
+        <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
+          <div class="h-full rounded-full bg-emerald-500" style="width: <%= percent %>%"></div>
+        </div>
+        <div class="mt-1.5 flex items-center justify-between text-xs text-gray-500">
+          <span><%= t('teams.dashboard.mid_bar.sprint_done', done: sprint_info[:completed], total: sprint_info[:total]) %></span>
+          <% if sprint_info[:remaining_days] %>
+            <span class="<%= 'text-rose-600' if sprint_info[:remaining_days].negative? %>">
+              <%= sprint_info[:remaining_days].negative? ? t('teams.dashboard.mid_bar.sprint_overdue', count: -sprint_info[:remaining_days]) : t('teams.dashboard.mid_bar.sprint_remaining', count: sprint_info[:remaining_days]) %>
+            </span>
+          <% else %>
+            <span><%= percent %>%</span>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-xs text-gray-400"><%= t('teams.dashboard.mid_bar.no_sprint') %></p>
+    <% end %>
+  </section>
+
+  <section>
+    <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t('teams.dashboard.mid_bar.my_work') %></h3>
+    <ul class="space-y-1">
+      <% [
+        [ :tickets_assigned, t('teams.dashboard.mid_bar.assigned'), my_work[:assigned], team_home_tickets_path(team_path, sub: 'assigned'), false ],
+        [ :error_warning, t('teams.dashboard.mid_bar.overdue'), my_work[:overdue], team_home_tickets_path(team_path, sub: 'assigned'), my_work[:overdue].positive? ],
+        [ :tickets_created, t('teams.dashboard.mid_bar.created'), my_work[:created], team_home_tickets_path(team_path, sub: 'created'), false ],
+        [ :pr, t('teams.dashboard.mid_bar.my_prs'), my_work[:my_prs], user_dashboard_pull_requests_path(current_user.namespace&.complete_path), false ]
+      ].each do |icon, label, count, href, alert| %>
+        <li>
+          <%= link_to href, class: 'flex items-center gap-2 rounded-md px-2 py-1.5 text-gray-700 hover:bg-gray-50' do %>
+            <%= remix_icon(icon, extra_class: alert ? 'text-rose-500' : 'text-gray-400') %>
+            <span class="min-w-0 flex-1 break-words"><%= label %></span>
+            <span class="text-xs font-medium <%= alert ? 'text-rose-600' : 'text-gray-500' %>"><%= count %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% [ [ :create, create_actions ], [ :shortcuts, shortcuts ] ].each do |group, items| %>
+    <section>
+      <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= t("teams.dashboard.mid_bar.#{group}") %></h3>
+      <ul class="space-y-1">
+        <% items.each do |action| %>
+          <li>
+            <%= link_to action[:href], class: 'group flex items-center gap-2 rounded-md px-2 py-1.5 text-gray-700 hover:bg-gray-50 hover:text-sky-700',
+                  target: ('_blank' if action[:new_tab]), rel: ('noopener' if action[:new_tab]) do %>
+              <%= remix_icon(action[:icon], extra_class: 'flex-shrink-0 text-gray-400 group-hover:text-sky-600') %>
+              <span class="min-w-0 flex-1 break-words"><%= action[:label] %></span>
+              <%= remix_icon(:chevron_right_s, extra_class: 'flex-shrink-0 text-gray-300 opacity-0 group-hover:opacity-100') %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</div>

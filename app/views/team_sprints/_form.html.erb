@@ -39,7 +39,7 @@
     <% if in_dialog %>
       <button type="button" class="btn btn-secondary" data-action="click->modal#close"><%= t('shared.cancel') %></button>
     <% else %>
-      <%= link_to t('common.cancel'), sprint.persisted? ? team_sprint_path(team_path, sprint) : team_dashboard_sprints_path(team_path), class: 'btn btn-default' %>
+      <%= link_to t('common.cancel'), sprint.persisted? ? team_sprint_path(team_path, sprint) : team_home_sprints_path(team_path), class: 'btn btn-default' %>
     <% end %>
     <%= form.submit sprint.persisted? ? t('sprints.actions.save') : t('sprints.actions.create'), class: 'btn btn-primary cursor-pointer' %>
   </div>
