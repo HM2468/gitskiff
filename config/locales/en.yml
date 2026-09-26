@@ -1839,7 +1839,6 @@ en:
       settings:
         danger_zone: Danger Zone
         general: General
-        initial_branch: Initial branch
         integrations: Integrations
         labels: Labels
         roles: Roles
@@ -1901,6 +1900,11 @@ en:
       change_path_hint: Changing the team namespace may have unintended side effects.
       description: Description
       description_hint: A short description of this team.
+      initial_branch: Default initial branch
+      initial_branch_examples: 'Examples: main, master, trunk'
+      initial_branch_hint: This branch name will be used as the default branch when
+        you create new repositories in this team namespace.
+      initial_branch_label: Initial branch
       labels:
         color: Color
         confirm_delete_html: Are you sure you want to delete label <em><strong>%{name}</strong></em>?

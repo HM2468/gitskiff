@@ -68,7 +68,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   # Team settings — /:team/settings/*
   scope 'settings' do
     get     '/',                            to: 'team_settings#general',        as: :team_settings
-    get     'initial_branch',               to: 'team_settings#initial_branch', as: :team_initial_branch_settings
     get     'ticket_priority',              to: 'ticket_priorities#index',      as: :team_ticket_priority_list
     post    'ticket_priority',              to: 'ticket_priorities#create',     as: :team_ticket_priority_create
     put     'ticket_priority/:set_id',      to: 'ticket_priorities#update',     as: :team_ticket_priority_update

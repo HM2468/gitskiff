@@ -8,10 +8,6 @@ class TeamSettingsController < ApplicationController
 
   def general
     @sub = 'general'
-  end
-
-  def initial_branch
-    @sub = 'initial_branch'
     @namespace = @team.namespace
   end
 
@@ -66,12 +62,11 @@ class TeamSettingsController < ApplicationController
     render_404 unless @team
   end
 
-  # initial_branch has its own bit; every other action edits basic info.
-  # The settings tab lands on #general, so a user without that bit is sent
-  # to the first settings scope they may manage instead of a 403.
+  # Every action here edits basic info (the general scope). The settings
+  # tab lands on #general, so a user without that bit is sent to the first
+  # settings scope they may manage instead of a 403.
   def authorize_team_admin!
-    scope = action_name == 'initial_branch' ? :initial_branch : :general
-    return if @team.setting_scope_allowed?(current_user, scope)
+    return if @team.setting_scope_allowed?(current_user, :general)
 
     # :role has no page of its own yet (it lands on #general), so skip it.
     fallback = action_name == 'general' && (@team.setting_scopes_for(current_user) - %i[general role]).first

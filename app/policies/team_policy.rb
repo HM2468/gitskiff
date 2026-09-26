@@ -161,10 +161,10 @@ class TeamPolicy < ApplicationPolicy
   #   read_member!        add_member_member!  destroy_member!
   #   setting_member!     change_role_member!
   #   merge_pr_repo!      webhook_repo!       deploy_key_repo!    lfs_repo!
-  #   general_team_setting!         initial_branch_team_setting!
-  #   ticket_type_team_setting!     ticket_state_team_setting!
-  #   ticket_priority_team_setting! label_team_setting!
-  #   role_team_setting!            admin_team!
+  #   general_team_setting!         ticket_type_team_setting!
+  #   ticket_state_team_setting!    ticket_priority_team_setting!
+  #   label_team_setting!           role_team_setting!
+  #   admin_team!
   #
   # Global methods generated — all check team_active? +
   # member_active? then delegate to the bitmask predicate:

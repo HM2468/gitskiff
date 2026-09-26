@@ -53,7 +53,6 @@
     <% scopes = team.setting_scopes_for(current_user) %>
     <% items = [
       ({ sub: 'general',           label: t('teams.mid_bar.settings.general'),           path: team_setting_scope_path(team, :general) }         if scopes.include?(:general)),
-      ({ sub: 'initial_branch',    label: t('teams.mid_bar.settings.initial_branch'),    path: team_setting_scope_path(team, :initial_branch) }  if scopes.include?(:initial_branch)),
       ({ sub: 'roles',             label: t('teams.mid_bar.settings.roles'),             path: team_setting_scope_path(team, :role) }            if scopes.include?(:role)),
       ({ sub: 'ticket_priorities', label: t('teams.mid_bar.settings.ticket_priorities'), path: team_setting_scope_path(team, :ticket_priority) } if scopes.include?(:ticket_priority)),
       ({ sub: 'ticket_states',     label: t('teams.mid_bar.settings.ticket_states'),     path: team_setting_scope_path(team, :ticket_state) }    if scopes.include?(:ticket_state)),

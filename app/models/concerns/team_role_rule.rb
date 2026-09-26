@@ -32,8 +32,9 @@ module TeamRoleRule
   #                         37–39 reserved
   #   [40]    team          admin (hide_function) — gates every admin_function bit
   #   [41–56] team_setting  one bit per team settings scope (admin_function):
-  #                         general, initial_branch, ticket_type, ticket_state,
-  #                         ticket_priority, label, role; 48–56 reserved
+  #                         general (incl. initial branch), ticket_type,
+  #                         ticket_state, ticket_priority, label, role;
+  #                         47–56 reserved
   #   [57–62] reserved
   # ---------------------------------------------------------------------------
 
@@ -185,14 +186,13 @@ module TeamRoleRule
         },
         team_setting: {
           rules: {
-            general:         { value: 0b0000001 },
-            initial_branch:  { value: 0b0000010 },
-            ticket_type:     { value: 0b0000100 },
-            ticket_state:    { value: 0b0001000 },
-            ticket_priority: { value: 0b0010000 },
-            label:           { value: 0b0100000 },
-            role:            { value: 0b1000000 }
-            # 0b10000000 .. 1 << 15 reserved
+            general:         { value: 0b000001 },
+            ticket_type:     { value: 0b000010 },
+            ticket_state:    { value: 0b000100 },
+            ticket_priority: { value: 0b001000 },
+            label:           { value: 0b010000 },
+            role:            { value: 0b100000 }
+            # 0b1000000 .. 1 << 15 reserved
           }
         }
       }

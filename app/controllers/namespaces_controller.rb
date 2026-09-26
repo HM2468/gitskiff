@@ -87,7 +87,7 @@ class NamespacesController < ApplicationController
   def authorize_namespace_owner!
     return if current_user&.super_admin?
     return if @namespace.owner_id == current_user.id
-    return if @namespace.team? && @namespace.team.setting_scope_allowed?(current_user, :initial_branch)
+    return if @namespace.team? && @namespace.team.setting_scope_allowed?(current_user, :general)
 
     render_403
   end

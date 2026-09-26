@@ -1722,7 +1722,6 @@ zh-CN:
       settings:
         danger_zone: 危险操作
         general: 基本设置
-        initial_branch: Initial branch
         integrations: 集成
         labels: 标签配置
         roles: 角色权限
@@ -1784,6 +1783,10 @@ zh-CN:
       change_path_hint: 修改团队命名空间可能会带来意外的副作用。
       description: 简介
       description_hint: 一句话介绍这个团队。
+      initial_branch: 默认初始分支
+      initial_branch_examples: 例如：main、master、trunk
+      initial_branch_hint: 在此团队命名空间下创建新仓库时，将使用该分支名作为默认分支。
+      initial_branch_label: 初始分支
       labels:
         color: 颜色
         confirm_delete_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？该标签将从所有工单和合并请求中移除。

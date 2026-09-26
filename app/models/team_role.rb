@@ -109,7 +109,7 @@ class TeamRole < ActiveRecord::Base
       global_rules: { 'read' => 'View', 'create' => 'New', 'update' => 'Edit', 'destroy' => 'Delete' }
     },
     'team_setting' => {
-      rules: { 'general' => 'Basic information (name, path, avatar)', 'initial_branch' => 'Initial branch', 'ticket_type' => 'Ticket types',
+      rules: { 'general' => 'Basic information (name, path, avatar, initial branch)', 'ticket_type' => 'Ticket types',
                'ticket_state' => 'Ticket states', 'ticket_priority' => 'Ticket priorities', 'label' => 'Labels', 'role' => 'Roles' }
     }
   }.freeze
