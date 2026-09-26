@@ -27,7 +27,6 @@ class RepoPushConfig < ActiveRecord::Base
   belongs_to :repo
 
   validate :validate_file_size
-  validate :not_fork_repo
   # An enabled rule without its value is meaningless
   validates :commit_message_regex, presence: true, if: :restrict_commit_message
   validates :author_email_suffix, presence: true, if: :restrict_author_email_suffix
@@ -37,7 +36,7 @@ class RepoPushConfig < ActiveRecord::Base
   # @param [User] user
   def skip_manager?(current_repo, user)
     return false if current_repo.nil? || user.nil?
-    !current_repo.fork? && self.except_manager && user.can_admin_repo?(current_repo)
+    self.except_manager && user.can_admin_repo?(current_repo)
   end
 
   # @param [Repo] current_repo
@@ -93,10 +92,6 @@ class RepoPushConfig < ActiveRecord::Base
     if max_file_size < 0 || max_file_size > repo_file_size_limit
       errors.add(:max_file_size, :range_error, min: 1, max: repo_file_size_limit)
     end
-  end
-
-  def not_fork_repo
-    errors.add(:repo_id, :not_be_fork_repo) if repo.present? && repo.fork?
   end
 
   def repo_file_size_limit

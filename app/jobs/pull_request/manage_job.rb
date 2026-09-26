@@ -13,7 +13,7 @@ class PullRequest::ManageJob < ApplicationJob
   private
 
   def push(pull_request, options = {})
-    return unless pull_request.source && pull_request.opened?
+    return unless pull_request.opened?
 
     pull_request.fetch_ref!
     ::Repos::PullRequests::ReloadDiffsService.new(pull_request, options[:pusher_id]).call(is_force_push: options[:is_force_push] || false, branch_type: options[:branch_type] || 'source_branch_changed')

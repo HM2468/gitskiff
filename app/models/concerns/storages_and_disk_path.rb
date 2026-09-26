@@ -64,10 +64,8 @@ module StoragesAndDiskPath
 
     return unless info.present?
 
-    unless self.is_a?(PoolRepository)
-      info[:gl_repository] = gl_repository
-      info[:gl_repo_path] = self.path_with_namespace
-    end
+    info[:gl_repository] = gl_repository
+    info[:gl_repo_path] = self.path_with_namespace
 
     Gitskiff::StorageLogger.info(info)
   end

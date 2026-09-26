@@ -351,14 +351,6 @@ module GitalyClient
       GitalyClient.call(@storage, :repository_service, :search_files_by_name, request, timeout: GitalyClient.fast_timeout).flat_map(&:files)
     end
 
-    def disconnect_alternates
-      request = Gitaly::DisconnectGitAlternatesRequest.new(
-        repository: @gitaly_repo
-      )
-
-      GitalyClient.call(@storage, :object_pool_service, :disconnect_git_alternates, request, timeout: GitalyClient.long_timeout)
-    end
-
     def rename(relative_path)
       request = Gitaly::RenameRepositoryRequest.new(repository: @gitaly_repo, relative_path:)
 

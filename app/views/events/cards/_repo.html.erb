@@ -1,19 +1,7 @@
 <%# locals: (action:, event:) %>
 <% ev_action = event[:action] %>
 
-<% if ev_action == "forked" && action[:be_forked_repo] && action[:forked_repo] %>
-  <div class="flex items-center gap-1.5 text-sm flex-wrap">
-    <a href="<%= action[:be_forked_repo][:path] %>" class="text-blue-500 hover:underline">
-      <%= h(action[:be_forked_repo][:name_with_namespace]) %>
-    </a>
-    <%= remix_icon(:arrow_right, extra_class: 'text-gray-300') %>
-    <%= remix_icon(:repo, extra_class: 'text-gray-400') %>
-    <a href="<%= action[:forked_repo][:path] %>" class="text-blue-500 hover:underline">
-      <%= h(action[:forked_repo][:name_with_namespace]) %>
-    </a>
-  </div>
-
-<% elsif ev_action == "transfer" && action[:before_repo_path] && action[:after_repo_path] %>
+<% if ev_action == "transfer" && action[:before_repo_path] && action[:after_repo_path] %>
   <div class="flex items-center gap-1.5 text-sm flex-wrap">
     <span class="text-gray-500"><%= h(action[:before_repo_path]) %></span>
     <%= remix_icon(:arrow_right, extra_class: 'text-gray-300') %>

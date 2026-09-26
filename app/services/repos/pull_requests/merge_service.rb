@@ -147,7 +147,7 @@ module Repos
 
       def commit_message
         params[:message].presence ||
-          "Merge pull request !#{pull_request.iid} from #{pull_request.source&.namespace&.path}/#{pull_request.source_branch}\n"
+          "Merge pull request !#{pull_request.iid} from #{pull_request.repo&.namespace&.path}/#{pull_request.source_branch}\n"
       end
     end
   end

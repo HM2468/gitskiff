@@ -51,13 +51,6 @@ module GitObject
 
     attr_reader :storage, :gl_repository, :relative_path, :gl_repo_path
 
-    # This remote name has to be stable for all types of repositories that
-    # can join an object pool. If it's structure ever changes, a migration
-    # has to be performed on the object pools to update the remote names.
-    # Else the pool can't be updated anymore and is left in an inconsistent
-    # state.
-    alias_method :object_pool_remote_name, :gl_repository
-
     # Gitaly-ruby uses a different initializer.
     # gl_repository: repo-<id>, wiki_space-<id>
     # gl_repo_path: gitskiff/gitskiff
@@ -810,12 +803,6 @@ module GitObject
       end
     end
 
-    def compare_source_branch(target_branch_name, source_repository, source_branch_name, straight:)
-      CrossRepoComparer
-        .new(self, source_repository)
-        .compare(target_branch_name, source_branch_name, straight:)
-    end
-
     def write_ref(ref_path, ref, old_ref: nil)
       ref_path = "#{GitObject::BRANCH_REF_PREFIX}#{ref_path}" unless ref_path.start_with?('refs/') || ref_path == 'HEAD'
 
@@ -1038,12 +1025,6 @@ module GitObject
     def delete_config(*keys)
       wrapped_gitaly_errors do
         gitaly_repository_client.delete_config(keys)
-      end
-    end
-
-    def disconnect_alternates
-      wrapped_gitaly_errors do
-        gitaly_repository_client.disconnect_alternates
       end
     end
 

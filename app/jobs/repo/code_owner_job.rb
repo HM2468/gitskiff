@@ -9,7 +9,7 @@ class Repo::CodeOwnerJob < ApplicationJob
     return unless repo.present?
     return unless is_head_commit?(repo, commit_id, branch_name)
 
-    PullRequest.where(state: 'opened', source_repo: repo.id, source_branch: branch_name).find_in_batches(batch_size: 500) do |prs|
+    PullRequest.where(state: 'opened', repo_id: repo.id, source_branch: branch_name).find_in_batches(batch_size: 500) do |prs|
       update_pr_code_owners prs
     end
 

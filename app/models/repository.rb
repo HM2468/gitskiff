@@ -414,12 +414,11 @@ class Repository
     end
   end
 
-  # @param target_branch_name [String]
-  # @param source_repository [Repository]
-  # @param source_branch_name [String]
+  # @param base_ref [String]
+  # @param head_ref [String]
   # @param straight [Boolean]
-  def compare_source_branch(target_branch_name, source_repository, source_branch_name, straight:)
-    raw_repository.compare_source_branch(target_branch_name, source_repository.raw_repository, source_branch_name, straight:)
+  def compare_refs(base_ref, head_ref, straight:)
+    GitObject::Compare.new(raw_repository, base_ref, head_ref, straight:)
   end
 
   # @param source_repository [Repository]

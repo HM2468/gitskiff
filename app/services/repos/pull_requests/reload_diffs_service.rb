@@ -42,7 +42,7 @@ module Repos
       private
 
       def branches_exist?
-        @pull_request.source.present? && @pull_request.target_branch_exists?
+        @pull_request.target_branch_exists?
       end
 
       def close_if_branch_gone

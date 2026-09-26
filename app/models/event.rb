@@ -40,8 +40,6 @@ class Event < ActiveRecord::Base
   MERGED        = 7
   JOINED        = 8  # User joined repo
   LEFT          = 9  # User left repo
-  FORKED        = 11
-  BE_FORKED     = 12
   DESTROYED     = 14
   CLEARED       = 15
   CHANGED_STATE = 16
@@ -53,7 +51,7 @@ class Event < ActiveRecord::Base
   SYNCED        = 22
 
   EVENT_ACTION_ARRAY = [ PUSHED, TAG_PUSHED, CREATED, UPDATED, CLOSED, REOPENED, COMMENTED, MERGED,
-                        JOINED, LEFT, FORKED, BE_FORKED, DESTROYED, CLEARED,
+                        JOINED, LEFT, DESTROYED, CLEARED,
                         CHANGED_STATE, KICK_OUT, BE_LEFT, FOLLOWED, TRANSFER, SYNCED
                         ].freeze
   TAG_OR_PUSHED = [ PUSHED, TAG_PUSHED ].freeze
@@ -388,7 +386,7 @@ class Event < ActiveRecord::Base
   def already_has_pull_request?
     return false if repo.blank?
     PullRequest.where(
-      source_repo: repo.id,
+      repo_id: repo.id,
       source_branch: ref_name,
       state: [ 'opened', 'merged' ]
     ).where(
@@ -399,6 +397,6 @@ class Event < ActiveRecord::Base
 
   def show_last_push_widget?
     !merged_push? && last_push_to_non_root? && !rm_ref? && repo &&
-      (repo.parent.try(:pr_enabled) || repo.pr_enabled)
+      repo.pr_enabled
   end
 end

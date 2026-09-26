@@ -110,7 +110,7 @@ class Branch < ActiveRecord::Base
     return if deleted_at
     return if name != name.strip_emoji
     return if default_branch != default_branch.strip_emoji
-    repo.pull_requests.find_by(source_repo: repo_id, source_branch: name, target_branch: default_branch)
+    repo.pull_requests.find_by(source_branch: name, target_branch: default_branch)
   end
 
   def default_branch  = repo.default_branch

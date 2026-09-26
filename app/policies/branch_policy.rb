@@ -55,11 +55,11 @@ class BranchPolicy < ApplicationPolicy
   end
 
   def in_fetch
-    @in_fetch ||= (!@repo.import_url.blank? || @repo.fork?) && @repo.in_fetch || wait_fork
+    @in_fetch ||= @repo.import_url.present? && @repo.in_fetch || wait_fetch
   end
 
-  def wait_fork
-    @wait_fork ||= !@repo.repository.has_visible_content? && @repo.in_fetch
+  def wait_fetch
+    @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
   end
 
   def is_default

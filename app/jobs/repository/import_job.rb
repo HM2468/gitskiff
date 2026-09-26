@@ -14,7 +14,6 @@ class Repository::ImportJob < Repository::FetchJob
     fetch_repo(set_config)
     fetch_wiki
 
-    sync_default_branch if repo.can_sync_default_branch?
     Repos::Branches::SyncService.new(repo, user).call
   rescue => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} import #{logger_url})"

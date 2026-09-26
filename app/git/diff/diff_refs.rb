@@ -51,10 +51,7 @@ module Diff
       else
         straight = start_sha == base_sha
 
-        CompareService.new(repo, head_sha).call(repo,
-                                                start_sha,
-                                                base_sha:,
-                                                straight:)
+        Git::CompareService.new(repo).call(start_sha, head_sha, base_sha:, straight:)
       end
     end
   end

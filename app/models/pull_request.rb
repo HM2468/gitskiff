@@ -13,7 +13,6 @@
 #  merge_status     :string
 #  comment_count    :integer          default(0)
 #  source_branch    :string(255)      not null
-#  source_repo      :integer          not null
 #  state            :string
 #  state_int        :integer
 #  target_branch    :string(255)      not null
@@ -33,13 +32,13 @@
 #  idx_pr_repo_author                  (repo_id,author_id)
 #  idx_pr_repo_created                 (repo_id,created_at)
 #  idx_pr_repo_merge_commit_sha_state  (repo_id,merge_commit_sha,state_int)
+#  idx_pr_repo_src_branch              (repo_id,source_branch)
 #  idx_pr_repo_state_closed_at         (repo_id,state_int,closed_at)
 #  idx_pr_repo_state_created           (repo_id,state_int,created_at)
+#  idx_pr_repo_state_src_branch        (repo_id,state,source_branch)
 #  idx_pr_repo_state_tgt_branch        (repo_id,state,target_branch)
 #  idx_pr_repo_state_tgt_branch_id     (repo_id,state_int,target_branch,id)
 #  idx_pr_repo_updated                 (repo_id,updated_at)
-#  idx_pr_src_repo_src_branch          (source_repo,source_branch)
-#  idx_pr_src_repo_state_src_branch    (source_repo,state,source_branch)
 #  idx_pr_team_repo                    (team_id,repo_id)
 #  idx_pr_team_src_branch              (team_id,source_branch)
 #  idx_pr_team_state_created           (team_id,state_int,created_at)
@@ -111,10 +110,7 @@ class PullRequest < ActiveRecord::Base
   # Associations
   # ---------------------------------------------------------------------------
 
-  belongs_to :source, foreign_key: 'source_repo', class_name: 'Repo'
-
-  alias_method    :target_repo, :repo
-  alias_method    :source_repo, :source
+  alias_method :target_repo, :repo
 
   has_many :reviewer_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :pr_reviewers, source: :user
 
@@ -231,7 +227,6 @@ class PullRequest < ActiveRecord::Base
   # Validations
   # ---------------------------------------------------------------------------
 
-  validates :source_repo,   presence: true
   validates :source_branch, presence: true
   validates :target_branch, presence: true
   validate  :pr_feature_enabled,  on: :create
@@ -270,7 +265,7 @@ class PullRequest < ActiveRecord::Base
       .where('"pull_requests".team_id = ? OR repos.visibility = ?', 0, 'public')
   }
   scope :belongs_public_repo, -> {
-    joins(:repo).where("\"repos\".visibility = 'public' AND repos.parent_id > -1")
+    joins(:repo).where(repos: { visibility: 'public' })
   }
 
   # reviewer_id == 0 filters PRs with NO reviewer at all
@@ -340,8 +335,7 @@ class PullRequest < ActiveRecord::Base
     end
 
     def close_with_branch_and_repo_id(branch, repo_id, user)
-      prs  = PullRequest.where(state: 'opened', repo_id:, target_branch: branch)
-      prs |= PullRequest.where(state: 'opened', source_repo: repo_id, source_branch: branch)
+      prs = PullRequest.where(state: 'opened', repo_id:).where('target_branch = :branch OR source_branch = :branch', branch:)
       prs.each do |pr|
         pr.updated_by_id = user.try(:id)
         pr.close!
@@ -416,7 +410,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def fetch_ref!
-    target_repo.repository.fetch_source_branch!(source_repo.repository, source_branch, pull_head)
+    target_repo.repository.fetch_source_branch!(repo.repository, source_branch, pull_head)
   rescue GitObject::Repository::GitError => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}, #{id}, #{e.message}"
     if opened? && e.message.include?("couldn't find remote ref")
@@ -460,7 +454,7 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_protected_branch
-    @source_protected_branch ||= source_repo.fetch_protected_branch_by_name(source_branch)
+    @source_protected_branch ||= repo.fetch_protected_branch_by_name(source_branch)
   end
 
   def target_protected_branch
@@ -479,7 +473,7 @@ class PullRequest < ActiveRecord::Base
     @source_branch_protection_state ||= if source_protected_branch&.protection_source_manual?
                                           source_protected_branch.protection_state
                                         else
-                                          BranchProtectionPolicy.protection_state_for(source_repo, source_branch)
+                                          BranchProtectionPolicy.protection_state_for(repo, source_branch)
                                         end
   end
 
@@ -489,8 +483,8 @@ class PullRequest < ActiveRecord::Base
   end
 
   def source_branch_exists?
-    source_repo.repository.expire_branches_cache
-    source_repo.repository.branch_exists?(source_branch)
+    repo.repository.expire_branches_cache
+    repo.repository.branch_exists?(source_branch)
   end
 
   # ---------------------------------------------------------------------------
@@ -632,7 +626,6 @@ class PullRequest < ActiveRecord::Base
       state: :opened,
       repo_id:,
       target_branch:,
-      source_repo:,
       source_branch:
     )
   end

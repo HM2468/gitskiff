@@ -41,7 +41,7 @@ class PullRequestSerializer
   end
 
   attribute :source_branch do |o|
-    source_name = "#{o.source&.namespace&.display_name rescue nil}:#{o.source_branch}"
+    source_name = "#{o.repo&.namespace&.display_name rescue nil}:#{o.source_branch}"
     { name: source_name }
   end
 

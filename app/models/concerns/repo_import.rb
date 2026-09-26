@@ -146,11 +146,6 @@ module RepoImport
     del_fetch
   end
 
-  def can_sync_default_branch?
-    github_or_gitskiff = import_url.present? ? %w[github.com gitskiff.com].include?(URI(import_url).host) : false
-    github_or_gitskiff || parent.present?
-  end
-
   module ClassMethods
     def import_repo_limit
       3.gigabytes

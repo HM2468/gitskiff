@@ -86,7 +86,7 @@ module DiffJsonHelper
   end
 
   def diffs_data(diff_files, options = {})
-    source, source_branch = [ options[:pull_request].source, options[:pull_request].source_branch ] if options[:pull_request]
+    source, source_branch = [ options[:pull_request].repo, options[:pull_request].source_branch ] if options[:pull_request]
 
     if options[:pull_request]
       codeowner_matcher = begin

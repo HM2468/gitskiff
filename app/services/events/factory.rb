@@ -28,10 +28,6 @@ module Events
       build_event(repo, actor_id, Event::JOINED, attributes: { title: repo.namespace.display_name })
     end
 
-    def fork_repo(repo, actor_id)
-      build_record_event(repo, actor_id, Event::BE_FORKED, attributes: { repo_id: repo.parent_id, public: false })
-    end
-
     def transfer_repo(old_path, repo, actor_id)
       return if actor_id.blank?
 

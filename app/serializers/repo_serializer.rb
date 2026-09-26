@@ -3,13 +3,11 @@
 class RepoSerializer
   include Alba::Resource
 
-  attributes :id, :name, :description, :forks_count,
-             :created_at, :updated_at, :last_push_at
+  attributes :id, :name, :description, :created_at, :updated_at, :last_push_at
 
   attribute(:path)       { |o| o.path_with_namespace }
   attribute(:full_path)  { |o| "/#{o.path_with_namespace}" }
   attribute(:private)    { |o| o.visibility_private? }
-  attribute(:fork)       { |o| o.fork? }
 
   attribute :namespace do |o|
     ns = o.namespace

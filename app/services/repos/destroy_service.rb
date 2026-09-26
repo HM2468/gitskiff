@@ -13,16 +13,11 @@ module Repos
         return ServiceResponse.error(message: 'You do not have permission to delete this repository', http_status: 403)
       end
 
-      destroy_with_forks(@repo)
+      destroy_one(@repo)
       ServiceResponse.success
     end
 
     private
-
-    def destroy_with_forks(repo)
-      repo.descendants.each { |fork| destroy_one(fork) }
-      destroy_one(repo)
-    end
 
     def destroy_one(repo)
       repo.operator = @current_user

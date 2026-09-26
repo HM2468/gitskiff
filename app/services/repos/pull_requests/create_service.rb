@@ -21,7 +21,6 @@ module Repos
       def call(async: false)
         pull_request.author                = current_user
         pull_request.updated_by            = current_user
-        pull_request.source                = resolve_source_repo
         pull_request.can_be_created        = repos_and_branches_valid? && valid_for_create?
         pull_request.default_none_reviewer = !policy_review_members.exists?
         pull_request.squash_merge_choose   = params[:squash_merge_choose] if params.key?(:squash_merge_choose)
@@ -57,19 +56,8 @@ module Repos
         @pull_request    = repo.pull_requests.new(opts)
       end
 
-      def resolve_source_repo
-        if params[:source_repo].present?
-          Repo.find_by(id: params[:source_repo])
-        elsif (ns = params.delete(:source_repo_namespace)).present?
-          ns == repo.namespace.complete_path ? repo : Repo.find_forked_repo_from_namespace(repo, ns)
-        else
-          repo
-        end
-      end
-
       def valid_for_create?
         errors.add(:reviewer_ids, I18n.t('repos.pull_requests.errors.reviewers_required')) if pull_request.need_check? && params[:reviewer_ids].blank?
-        errors.add(:source_repo,   I18n.t('repos.pull_requests.errors.no_fork_relation')) unless source_repo.can_pull?(target_repo)
         errors.empty?
       end
 
@@ -79,7 +67,7 @@ module Repos
 
         errors.add(:base, I18n.t('repos.pull_requests.errors.no_diff',
           target: "(#{repo.path_with_name}:#{pull_request.target_branch})",
-          source: "(#{source_repo.path_with_name}:#{pull_request.source_branch})"
+          source: "(#{repo.path_with_name}:#{pull_request.source_branch})"
         ))
         false
       end

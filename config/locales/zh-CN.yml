@@ -175,7 +175,6 @@ zh-CN:
     dashboard:
       feed:
         action_verb:
-          be_forked: 被 Fork 了
           be_left: 离开了
           changed_state: 更改了状态
           cleared: 清空了
@@ -184,7 +183,6 @@ zh-CN:
           created: 创建了
           destroyed: 删除了
           followed: 关注了
-          forked: Fork 了
           joined: 加入了
           kick_out: 被移出了
           left: 离开了
@@ -790,18 +788,14 @@ zh-CN:
         merge_review_pending: 该 Pull Request 未通过所需审核。
         merge_type_disabled: 合并方式 '%{type}' 已禁用，可用方式：%{available}。
         no_diff: "%{target} 与 %{source} 之间没有差异。"
-        no_fork_relation: 来源仓库与目标仓库之间没有 fork 关系。
         no_push_permission: 您没有该仓库的推送权限。
         no_read_permission: 您没有该 Pull Request 的读取权限。
-        no_source_read_permission: 您没有权限读取来源仓库。
         no_write_permission: 您没有权限创建 Pull Request。
         not_closed: 该 Pull Request 未关闭，无法重新打开。
         pr_disabled: 该仓库未开启 Pull Request 功能。
         reviewers_required: 必须选择审核人。
         same_branch: 来源分支与目标分支不能相同。
         source_branch_missing: 来源分支 '%{branch}' 不存在。
-        source_repo_empty: 来源仓库为空仓库。
-        source_repo_missing: 来源仓库不存在。
         squash_conflict: 扁平合并发生冲突，请尝试默认合并方式。
         target_branch_missing: 目标分支 '%{branch}' 不存在。
         target_branch_readonly: 目标分支 '%{branch}' 为只读分支。
@@ -1206,8 +1200,6 @@ zh-CN:
       features:
         forbid_force_push: 禁止强制推送
         forbid_force_push_hint: 拒绝对该仓库所有分支的强制推送。
-        fork: Fork
-        fork_hint: 允许用户 Fork 该仓库。
         issue: Issue（议题）
         issue_hint: 启用该仓库的议题跟踪功能。
         pr_close_issue: PR 自动关闭 Issue

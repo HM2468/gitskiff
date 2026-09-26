@@ -14,8 +14,6 @@ class ApplicationPolicy
 
   # repo pundit error
   class Pundit::RepoMembersOverFlow < StandardError; end
-  class Pundit::ModifyPrivateForkPublicProperty < StandardError; end
-  class Pundit::ModifyEntForkRepoPublicProperty < StandardError; end
 
   def self.inherited(child)
     child.instance_variable_set(:@per_interrupt_rules, @per_interrupt_rules.dup) if @per_interrupt_rules.present?
@@ -75,7 +73,7 @@ class ApplicationPolicy
       force_method = method_name.to_s.sub(/\?$/, '!')
       begin
         !!self.send(force_method)
-      rescue Pundit::OutOfTeam, Pundit::NotDefinedError, Pundit::NotAuthorizedError, Pundit::UnActiveMemberError, Pundit::UnActiveTeamError, Pundit::Error, Pundit::UserBlockedError, Pundit::ModifyEntForkRepoPublicProperty, Pundit::ModifyPrivateForkPublicProperty, Pundit::RepoMembersOverFlow
+      rescue Pundit::OutOfTeam, Pundit::NotDefinedError, Pundit::NotAuthorizedError, Pundit::UnActiveMemberError, Pundit::UnActiveTeamError, Pundit::Error, Pundit::UserBlockedError, Pundit::RepoMembersOverFlow
         false
       rescue => ex
         Gitskiff::PoliciesLogger.info "###application_policy_method_missing_rescue: #{ex.message}, caller: #{caller[0..8]}"

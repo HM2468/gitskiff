@@ -13,36 +13,6 @@ module RepoGitRepository
     @repository = nil
   end
 
-  def git_objects_poolable?
-    storages == '192.168.3.50' &&
-      hashed_disk_path? && !fork? && visibility_public? && repository.exists?
-  end
-
-  def create_new_pool_repository
-    return unless git_objects_poolable?
-    return pool_repository if pool_repository
-
-    pool = PoolRepository.find_or_create_by!(storages:, source_repo: self)
-    update_column(:pool_repository_id, pool.id)
-
-    pool.schedule unless pool.scheduled?
-    pool
-  end
-
-  def join_pool_repository
-    return unless pool_repository
-
-    ObjectPool::JoinJob.perform_later(pool_repository.id, self.id)
-  end
-
-  def link_pool_repository
-    pool_repository&.link_repository(repository)
-  end
-
-  def leave_pool_repository
-    pool_repository&.mark_obsolete_if_last(repository)
-  end
-
   def close_repo
     @repository && @repository.close
   end

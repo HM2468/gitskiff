@@ -6,12 +6,11 @@
 #
 #  id                 :integer          not null, primary key
 #  archived           :boolean          default(FALSE), not null
-#  bits               :integer          default(831), not null
+#  bits               :integer          default(827), not null
 #  come_from          :string
 #  default_branch     :string
 #  description        :text
 #  disk_path          :string(540)
-#  forks_count        :integer          default(0)
 #  homepage           :string
 #  import_url         :string           default("")
 #  lang_stats         :text
@@ -33,26 +32,17 @@
 #  creator_id         :integer
 #  lang_id            :integer          default(0)
 #  namespace_id       :integer
-#  parent_id          :integer          default(0), not null
-#  pool_repository_id :bigint(8)
-#  root_id            :integer
 #  team_id            :integer          default(0), not null
 #
 # Indexes
 #
 #  idx_repos_bits                                    (bits)
-#  idx_repos_created_parent                          (created_at,parent_id)
 #  idx_repos_creator                                 (creator_id)
 #  idx_repos_disk_path                               (disk_path)
 #  idx_repos_import_url                              (import_url)
 #  idx_repos_ns                                      (namespace_id)
 #  idx_repos_ns_created                              (namespace_id,created_at)
-#  idx_repos_parent_created                          (parent_id,created_at)
-#  idx_repos_parent_visibility_lang_id_last_push_at  (parent_id,visibility,lang_id,last_push_at)
-#  idx_repos_parent_visibility_last_push_at          (parent_id,visibility,last_push_at)
 #  idx_repos_path_ns_ci                              (namespace_id, lower((path)::text))
-#  idx_repos_pool_repository_id                      (pool_repository_id)
-#  idx_repos_root_id_created                         (root_id,created_at)
 #  idx_repos_team                                    (team_id)
 #  idx_repos_type                                    (type)
 #  uq_repos_ns_name_new                              (namespace_id,name_new) UNIQUE
@@ -87,7 +77,6 @@ class Repo < ActiveRecord::Base
   # Functional concern modules
   include RepoGitRepository
   include RepoBranches
-  include RepoFork
   include RepoMembership
   include RepoImport
   include RepoSizeStats
@@ -100,7 +89,6 @@ class Repo < ActiveRecord::Base
 
   bitfield :bits, 2 ** 0 => :squash_enabled,
                   2 ** 1 => :rebase_enabled,
-                  2 ** 2 => :fork_enabled,
                   2 ** 3 => :pr_enabled,
                   2 ** 4 => :wiki_enabled,
                   2 ** 5 => :issue_enabled,
@@ -116,10 +104,7 @@ class Repo < ActiveRecord::Base
   # Relations
   belongs_to :creator, foreign_key: 'creator_id', class_name: 'User'
   belongs_to :namespace
-  belongs_to :parent, class_name: 'Repo'
-  belongs_to :root, class_name: 'Repo'
   belongs_to :team, class_name: 'Team', optional: true
-  belongs_to :pool_repository
 
   # service
   has_many :hooks,             class_name: 'WebHook',      dependent: :destroy
@@ -131,15 +116,12 @@ class Repo < ActiveRecord::Base
   has_many :events
   has_many :access_logs, dependent: :delete_all
   has_many :pull_requests, dependent: :destroy
-  has_many :pulled_requests, foreign_key: 'source_repo', class_name: 'PullRequest'
   has_many :issues, class_name: 'Ticket', foreign_key: :repo_id
   has_many :repo_members, dependent: :destroy
   has_many :branch_protection_policies,     dependent: :destroy
   has_many :branch_protection_targets,      through: :branch_protection_policies, source: :targets
   has_many :branch_protection_exceptions,   through: :branch_protection_policies, source: :exceptions
   has_many :branch_protection_policy_members, through: :branch_protection_policies, source: :members
-  has_many :children, foreign_key: 'parent_id', class_name: 'Repo'
-  has_many :descendants, foreign_key: 'root_id', class_name: 'Repo'
   has_many :repo_key_refs, dependent: :destroy
   has_many :deploy_keys, through: :repo_key_refs
   has_many :enabled_deploy_keys, -> { where('"repo_key_refs".enabled = 1') }, through: :repo_key_refs, source: :deploy_key
@@ -199,10 +181,6 @@ class Repo < ActiveRecord::Base
   scope :in_namespace, ->(namespace) { where(namespace_id: namespace) }
   scope :created_by, ->(user) { where(creator_id: user.id) }
   scope :joined_by, ->(user) { where(creator_id: user.is_a?(User) ? user.id : user) }
-  scope :not_fork, -> { where('repos.parent_id=0') }
-  scope :forked_but_parent_not_in, ->(team) { where('"repos".parent_id > 0 AND "repos".team_id = ?', team.id).joins("INNER JOIN \"repos\" parent ON (repos.parent_id = parent.id AND parent.team_id != #{team.id})") }
-  scope :forked, -> { where('repos.parent_id != 0') }
-  scope :fork_from, ->(id) { where('parent_id > 0 AND parent_id = ?', id) }
   scope :in_team, ->(team_id) { where(team_id:) }
   scope :archived, -> { where(archived: true) }
   scope :unarchived, -> { where(archived: false) }
@@ -215,7 +193,7 @@ class Repo < ActiveRecord::Base
   class << self
     def dropdown_filter
       repos = self
-      repos.order('CASE WHEN "repos".parent_id = 0 THEN 2 ELSE 3 END, "repos".name')
+      repos.order('"repos".name')
     end
 
     def search(query)
@@ -351,12 +329,11 @@ class Repo < ActiveRecord::Base
 
 
   def fetch_push_config
-    return root.fetch_push_config if root.present?
     push_config || create_push_config
   end
 
   def fetch_push_config_without_create
-    root.present? ? root.fetch_push_config_without_create : push_config
+    push_config
   end
 
   def invalidate_route_constraint_cache
@@ -402,13 +379,7 @@ class Repo < ActiveRecord::Base
 
   def on_repo_after_destroy
     dependent_destroy_issues_observer
-    repo_update_forks_count
 
-    Gitskiff::SafeRequestStore.store[:request_source] = :auto_trigger
-    PullRequest.where(source_repo: id, state: 'opened').each do |pr|
-      pr.updated_by_id = operator.id if operator.present?
-      pr.close
-    end
     repository.remove
     repo_delete_raw_cache_file
     repo_delete_cache
@@ -429,8 +400,6 @@ class Repo < ActiveRecord::Base
 
       repo_record_path_history
     elsif transaction_include_any_action?([ :destroy ])
-      leave_pool_repository
-
       Git::ApiJob.perform_later('delete_events_by_repo', id, Time.current.to_s)
     elsif transaction_include_any_action?([ :create ])
       repo_create_statistics
@@ -444,7 +413,6 @@ class Repo < ActiveRecord::Base
     repository.expire_default_branch_cache
     repository.expire_size_cache
     repository.expire_exists_cache
-    expire_fragment "#{parent_id}_forked_count" if fork?
 
     Events::Factory.clear_repo(self, operator.id)
   end
@@ -479,13 +447,6 @@ class Repo < ActiveRecord::Base
 
   def repo_create_statistics
     ActiveRecord::Base.transaction do
-      repo_update_forks_count
-
-      if parent.present?
-        Events::Factory.fork_repo(self, creator_id)
-        Rails.logger.info("#{owner&.name} forked repo \"#{parent.name_with_namespace}\"")
-        return
-      end
       Events::Factory.create_repo(self, creator_id)
 
       repo_delete_cache

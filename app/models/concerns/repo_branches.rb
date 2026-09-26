@@ -77,8 +77,8 @@ module RepoBranches
 
   def related_pull_request(branch)
     PullRequest.where(
-      '(source_repo=:repo_id AND source_branch=:branch) OR (repo_id=:repo_id AND target_branch=:branch)',
-      repo_id: self.id,
+      'repo_id = :repo_id AND (source_branch = :branch OR target_branch = :branch)',
+      repo_id: id,
       branch:
     )
   end

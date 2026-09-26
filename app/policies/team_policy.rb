@@ -57,18 +57,6 @@ class TeamPolicy < ApplicationPolicy
     block_given? ? yield : false
   end
 
-  def fork_repo!(visible = Repo::CLOSE_SOURCE)
-    unless visible == 'public'
-      member_active!
-      team_active!
-      return true if member && member_role.global_pull_repo?
-      return false unless member && member_role.pull_repo?
-    else
-      return true if member && member_role.global_pull_repo?
-    end
-    block_given? ? yield : false
-  end
-
   # ---------------------------------------------------------------------------
   # Pull Request
   # ---------------------------------------------------------------------------
@@ -221,7 +209,7 @@ class TeamPolicy < ApplicationPolicy
 
   SKIP_GENERATE = %w[
     read_repo! create_repo! setting_repo! destroy_repo!
-    pull_repo! push_repo! fork_repo!
+    pull_repo! push_repo!
     read_pull_request! create_pull_request! modify_pull_request!
     merge_pull_request! close_pull_request!
     read_ticket! create_ticket! modify_attr_ticket! modify_main_ticket! destroy_ticket!

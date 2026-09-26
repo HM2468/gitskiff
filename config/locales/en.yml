@@ -178,7 +178,6 @@ en:
     dashboard:
       feed:
         action_verb:
-          be_forked: was forked by
           be_left: left
           changed_state: changed state of
           cleared: cleared
@@ -187,7 +186,6 @@ en:
           created: created
           destroyed: deleted
           followed: followed
-          forked: forked
           joined: joined
           kick_out: was removed from
           left: left
@@ -819,18 +817,14 @@ en:
         merge_type_disabled: 'Merge type ''%{type}'' is disabled. Available types:
           %{available}.'
         no_diff: No differences between %{target} and %{source}.
-        no_fork_relation: The source and target repositories have no fork relationship.
         no_push_permission: You do not have push permission on this repository.
         no_read_permission: You do not have read permission on this pull request.
-        no_source_read_permission: You do not have permission to read the source repository.
         no_write_permission: You do not have permission to create a Pull Request.
         not_closed: This pull request is not closed and cannot be reopened.
         pr_disabled: Pull Request is not enabled for this repository.
         reviewers_required: Reviewers must be selected for this pull request.
         same_branch: Source branch and target branch must be different.
         source_branch_missing: Source branch '%{branch}' does not exist.
-        source_repo_empty: Source repository is empty.
-        source_repo_missing: Source repository does not exist.
         squash_conflict: Squash merge conflict. Please try the default merge method.
         target_branch_missing: Target branch '%{branch}' does not exist.
         target_branch_readonly: Target branch '%{branch}' is read-only.
@@ -1264,8 +1258,6 @@ en:
       features:
         forbid_force_push: Forbid Force Push
         forbid_force_push_hint: Reject force pushes to all branches in this repository.
-        fork: Fork
-        fork_hint: Allow users to fork this repository.
         issue: Issues
         issue_hint: Enable issue tracking for this repository.
         pr_close_issue: Auto-close Issues via PR

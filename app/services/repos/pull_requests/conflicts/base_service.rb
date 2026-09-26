@@ -18,7 +18,7 @@ module Repos
         delegate :t, to: :I18n
         delegate :encode!, :encode_binary, to: 'Gitskiff::EncodingHelper'
         delegate :target_repo, :target_branch,
-                 :source_repo, :source_branch,
+                 :source_branch,
                  :pull_head, :diff_refs, to: :pull_request
 
         def initialize(current_user, pull_request, **options)
@@ -51,17 +51,17 @@ module Repos
         end
 
         def validate_repos_present!
-          raise_error t('pull_request.conflict.non_reslove') if target_repo.nil? || source_repo.nil?
+          raise_error t('pull_request.conflict.non_reslove') if target_repo.nil?
         end
 
         def validate_push_permission!
-          raise_error t('repo.repository.branch_not_push') unless source_repo.allow_push?(current_user, source_branch)
+          raise_error t('repo.repository.branch_not_push') unless target_repo.allow_push?(current_user, source_branch)
         end
 
         def validate_no_readonly_conflicts!
-          return unless source_repo.paid_team_and_readonly_enabled?
+          return unless target_repo.paid_team_and_readonly_enabled?
 
-          readonly = source_repo.readonly_items_under_branch(source_branch)
+          readonly = target_repo.readonly_items_under_branch(source_branch)
           return if readonly.blank?
 
           conflicts.files.each do |file|
@@ -72,7 +72,7 @@ module Repos
         end
 
         def validate_branches_exist!
-          raise_error t('pull_request.conflict.source_branch_miss') unless source_repo.repository.branch_names.include?(source_branch)
+          raise_error t('pull_request.conflict.source_branch_miss') unless target_repo.repository.branch_names.include?(source_branch)
           raise_error t('pull_request.conflict.target_branch_miss') unless target_repo.repository.branch_names.include?(target_branch)
         end
 

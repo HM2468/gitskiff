@@ -14,8 +14,6 @@ module RepoSizeStats
   end
 
   def update_lang_stats
-    return if lang_stats.blank? && fork?
-
     Rails.cache.fetch(repo_lang_stats_key, expires_in: 1.day) do
       Repo::StatsJob.perform_later('lang_stats', id)
     end

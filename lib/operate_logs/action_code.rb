@@ -114,7 +114,6 @@ module OperateLogs
     # 3010-3019: feature toggles
     REPO_TOGGLE_SQUASH             = 3010
     REPO_TOGGLE_REBASE             = 3011
-    REPO_TOGGLE_FORK               = 3012
     REPO_TOGGLE_PR                 = 3013
     REPO_TOGGLE_WIKI               = 3014
     REPO_TOGGLE_ISSUE              = 3015

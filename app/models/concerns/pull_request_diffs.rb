@@ -37,11 +37,7 @@ module PullRequestDiffs
         pull_head,
         straight: false)
     elsif can_be_created
-      target_repo.repository.compare_source_branch(
-        target_branch,
-        source_repo.repository,
-        source_branch,
-        straight: false)
+      target_repo.repository.compare_refs(target_branch, source_branch, straight: false)
     end
   end
 
@@ -99,7 +95,7 @@ module PullRequestDiffs
     head_sha = diff_refs.head_sha if head_sha.nil?
     if head_sha.present? && commits.any? { |c| c.id.start_with?(head_sha) }
       base_sha = diff_options.delete(:base_sha) || diff_refs.base_sha
-      Git::CompareService.new(repo, head_sha).call(repo, base_sha, base_sha:).diffs(diff_options)
+      Git::CompareService.new(repo).call(base_sha, head_sha, base_sha:).diffs(diff_options)
     else
       Diff::FileCollection::PullRequest.new(self, diff_options:)
     end

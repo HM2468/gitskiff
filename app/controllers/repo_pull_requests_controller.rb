@@ -15,7 +15,6 @@ class RepoPullRequestsController < RepoResourceController
     @pull_request = Repos::PullRequests::BuildService.new(@repo, current_user, {
       source_branch: @compare_branch,
       target_branch: @base_branch,
-      source_repo:   @repo.id,
       title:         draft[:title].presence || @compare_branch.to_s.gsub(/[-_]/, ' ').capitalize
     }).call
 
@@ -254,9 +253,7 @@ class RepoPullRequestsController < RepoResourceController
     # title and options may arrive at the top level when form_with uses url: without model:
     top_level = params.permit(:title, :draft, :prune_branch, :close_related_ticket).to_h.symbolize_keys
 
-    p = top_level.merge(nested)
-    p[:source_repo] = @repo.id
-    p
+    top_level.merge(nested)
   end
 
   def draft_params
@@ -264,7 +261,7 @@ class RepoPullRequestsController < RepoResourceController
   end
 
   def load_compare_stats
-    compare = Git::CompareService.new(@repo, @compare_branch).call(@repo, @base_branch)
+    compare = Git::CompareService.new(@repo).call(@base_branch, @compare_branch)
     @commit_count    = compare.commit_count
     @diff_file_count = compare.diffs(expanded: false).diff_files.size
   rescue => e

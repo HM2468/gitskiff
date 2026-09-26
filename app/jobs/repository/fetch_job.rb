@@ -9,7 +9,7 @@ class Repository::FetchJob < ApplicationJob
 
   LFS_ACTION_UPLOAD = 'upload'
 
-  def perform(repo_id, authenticated_url, with_wiki, user_id, need_notify = true, prune = false)
+  def perform(repo_id, authenticated_url, with_wiki, user_id, prune = false)
     begin
       @repo = Repo.find(repo_id)
       @authenticated_url = authenticated_url.end_with?('.git') ? authenticated_url : "#{authenticated_url}.git"
@@ -17,11 +17,8 @@ class Repository::FetchJob < ApplicationJob
       refs_changed = fetch_repo(prune:)
       fetch_wiki if with_wiki
 
-      sync_default_branch if repo.can_sync_default_branch?
-
       user = User.find_by(id: user_id)
       Events::Factory.sync_repo(repo, user_id) if user.present? && repo.member?(user) && refs_changed
-      EventBus::RepoNotifier.new(action: :syn_fork, actor: user, repo:).call if need_notify
 
       Repos::Branches::SyncService.new(repo, user).call
     rescue => e
@@ -72,10 +69,5 @@ class Repository::FetchJob < ApplicationJob
     sync_wiki_nodes(repo)
   rescue => e
     Gitskiff::AppLogger.info "#{self.class.name}##{__method__}: #{e}. (#{repo&.path_with_namespace} fetch wiki #{logger_url})"
-  end
-
-  def sync_default_branch
-    branch_name = repo.parent.present? ? repo.parent.stored_default_branch : nil
-    repo.update_default_branch(branch_name) if branch_name && repo.stored_default_branch != branch_name
   end
 end

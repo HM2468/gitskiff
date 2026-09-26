@@ -12,7 +12,7 @@ module Repos
       attr_accessor :pull_request
 
       delegate :target_repo, :target_branch,
-               :source_repo, :source_branch,
+               :source_branch,
                :target_branch_exists?, :source_branch_exists?,
                :errors,
                to: :pull_request
@@ -44,19 +44,12 @@ module Repos
 
       def validate_repos!
         raise_error I18n.t('repos.pull_requests.errors.target_repo_missing')       if target_repo.nil?
-        raise_error I18n.t('repos.pull_requests.errors.source_repo_missing')       if source_repo.nil?
         raise_error I18n.t('repos.pull_requests.errors.target_repo_not_ready')     if target_repo.archived?
         raise_error I18n.t('repos.pull_requests.errors.target_repo_gc')            if target_repo.git_gc_locked?
         raise_error I18n.t('repos.pull_requests.errors.pr_disabled')               unless target_repo.pr_enabled?
         raise_error I18n.t('repos.pull_requests.errors.no_write_permission')       unless can?(current_user, :write_pull_request, target_repo)
 
-        unless can?(current_user, :download_code, source_repo)
-          pull_request.source_repo = nil
-          raise_error I18n.t('repos.pull_requests.errors.no_source_read_permission')
-        end
-
         raise_error I18n.t('repos.pull_requests.errors.target_repo_empty') if target_repo.empty_repo?
-        raise_error I18n.t('repos.pull_requests.errors.source_repo_empty') if source_repo.empty_repo?
       end
 
       def validate_branches!
@@ -68,8 +61,7 @@ module Repos
       end
 
       def branches_present?  = target_branch.present? && source_branch.present?
-      def same_repo?         = source_repo == target_repo
-      def same_source_and_target? = same_repo? && target_branch == source_branch
+      def same_source_and_target? = target_branch == source_branch
       def target_branch_readonly? = target_repo.protected_branch_isreadonly?(target_branch)
     end
   end

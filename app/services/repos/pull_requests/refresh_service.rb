@@ -68,7 +68,7 @@ module Repos
 
       # PRs where this repo/branch is the source (incoming push).
       def prs_with_source_branch
-        PullRequest.where(source_repo: repo.id, source_branch: @branch_name).opened
+        repo.pull_requests.where(source_branch: @branch_name).opened
       end
 
       # PRs where this repo/branch is the target (affects diffs).

@@ -136,11 +136,6 @@ class EventSerializer
   def serialize_repo_event(event)
     result = { type: 'repo', title: event.title }
 
-    if event.be_forked? || event.forked?
-      result[:forked_repo]    = repo_info(event.forked_repo)
-      result[:be_forked_repo] = repo_info(event.be_forked_repo)
-    end
-
     if event.transfer? && event.event_data_obj.try(:data).is_a?(Hash)
       data = event.event_data_obj.data
       result[:before_repo_path] = data[:before_repo_path]
@@ -244,7 +239,7 @@ class EventSerializer
       state:         pr.state,
       source_branch: {
         name: pr.source_branch,
-        link: repo_path ? "/#{pr.source&.path_with_namespace}/tree/#{pr.source_branch}" : nil
+        link: repo_path ? "/#{pr.repo&.path_with_namespace}/tree/#{pr.source_branch}" : nil
       },
       target_branch: {
         name: pr.target_branch,

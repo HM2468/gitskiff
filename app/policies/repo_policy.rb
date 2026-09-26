@@ -75,14 +75,6 @@ class RepoPolicy < ApplicationPolicy
     @repo.present? ? RepoPolicy.new(@user, @repo).manage! : false
   end
 
-  def fork_repo!
-    user_block?
-    return false unless @user.is_a?(User)
-    return true if @repo.visibility_public?
-
-    team_gate!(:fork_repo!, @repo.visibility) { repo_admin? || repo_developer? }
-  end
-
   def release_update!
     is_can_release = -> { repo_admin? || repo_developer? }
     return true if @repo.visibility_public? && is_can_release.call
@@ -136,10 +128,6 @@ class RepoPolicy < ApplicationPolicy
   # Visibility changes are reserved for the repo owner (and super admins via
   # per_interrupt) — no team role bit grants this anymore.
   def open_source!
-    if @repo.visibility_private? && @repo.root && !repo.root.visibility_public?
-      raise Pundit::ModifyPrivateForkPublicProperty.new('The source repository is private, the forked repository cannot be set as public!')
-    end
-
     repo_admin?
   end
 
@@ -189,11 +177,11 @@ class RepoPolicy < ApplicationPolicy
   end
 
   def in_fetch
-    @in_fetch ||= (!@repo.import_url.blank? || @repo.fork?) && @repo.in_fetch || wait_fork
+    @in_fetch ||= @repo.import_url.present? && @repo.in_fetch || wait_fetch
   end
 
-  def wait_fork
-    @wait_fork ||= !@repo.repository.has_visible_content? && @repo.in_fetch
+  def wait_fetch
+    @wait_fetch ||= !@repo.repository.has_visible_content? && @repo.in_fetch
   end
 
   def user_in_repo?

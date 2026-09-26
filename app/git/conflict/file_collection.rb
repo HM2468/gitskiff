@@ -6,7 +6,6 @@ module Conflict
 
     def initialize(pull_request, allow_tree_conflicts: false)
       @target_repo = pull_request.target_repo.repository.raw_repository
-      @source_repo = pull_request.source_repo.repository.raw_repository
       @our_commit_id = pull_request.diff_refs.head_sha
       @their_commit_id = pull_request.diff_refs.start_sha
       @pull_request = pull_request
@@ -28,7 +27,7 @@ module Conflict
         source_branch: pull_request.source_branch,
         target_branch: pull_request.target_branch
       }
-      resolver.resolve_conflicts(@source_repo, resolution, args)
+      resolver.resolve_conflicts(@target_repo, resolution, args)
     end
 
     def files

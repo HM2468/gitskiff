@@ -17,7 +17,6 @@ module Repos
         pull_request.prune_branch  = params[:prune_branch]
         pull_request.author        = current_user
         pull_request.repo          = resolve_target_repo
-        pull_request.source        = resolve_source_repo
         pull_request.target_branch = resolve_target_branch
         pull_request.source_branch = resolve_source_branch
         pull_request.can_be_created = repos_and_branches_valid?
@@ -29,18 +28,8 @@ module Repos
 
       def resolve_target_repo = repo
 
-      def resolve_source_repo
-        if params[:source_repo].present?
-          Repo.find_by(id: params[:source_repo])
-        elsif params[:source_user] != params[:target_user]
-          repo.user_fork(params[:source_user])
-        else
-          repo
-        end
-      end
-
       def resolve_target_branch = params[:target_branch].presence || repo.default_branch
-      def resolve_source_branch = params[:source_branch].presence || params[:branch].presence || resolve_source_repo&.default_branch
+      def resolve_source_branch = params[:source_branch].presence || params[:branch].presence || repo.default_branch
     end
   end
 end

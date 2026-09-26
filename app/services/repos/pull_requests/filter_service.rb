@@ -14,7 +14,6 @@ module Repos
         scope = repo.pull_requests
         scope = filter_by_state(scope)
         scope = filter_by_labels(scope)
-        scope = filter_by_source_repo(scope)
         scope = filter_by_source_branch(scope)
         scope = filter_by_target_branch(scope)
         sort(scope)
@@ -33,14 +32,6 @@ module Repos
 
       def filter_by_labels(scope)
         params[:label_names].present? ? scope.tagged_with_labels(params[:label_names]) : scope.includes(:labels)
-      end
-
-      def filter_by_source_repo(scope)
-        ns = params[:source_repo_namespace].to_s
-        return scope if ns.blank? || ns.downcase == repo.namespace.path.downcase
-
-        source = Repo.find_with_namespace("#{ns}/#{params[:repo]}")
-        scope.where(source_repo: source.try(:id).to_i)
       end
 
       def filter_by_source_branch(scope)

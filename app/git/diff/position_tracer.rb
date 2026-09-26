@@ -160,7 +160,7 @@ module Diff
       cache_key = [ self.class.name, repo.id, start_sha, head_sha, straight, paths ]
 
       Gitskiff::SafeRequestStore[cache_key] ||= begin
-        compare = CompareService.new(repo, head_sha).call(repo, start_sha, straight:)
+        compare = Git::CompareService.new(repo).call(start_sha, head_sha, straight:)
         compare.diffs(paths:, expanded: true)
       end
     end

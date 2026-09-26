@@ -31,7 +31,7 @@ module Repos
       private
 
       def source_branch_present?
-        repo.pull_requests.find_by(id: pull_request.id)&.source.present?
+        repo.pull_requests.exists?(id: pull_request.id)
       end
     end
   end

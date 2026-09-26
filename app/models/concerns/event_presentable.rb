@@ -22,8 +22,6 @@ module EventPresentable
   def left?          = action == Event::LEFT
   def kick_out?      = action == Event::KICK_OUT
   def be_left?       = action == Event::BE_LEFT
-  def forked?        = action == Event::FORKED
-  def be_forked?     = action == Event::BE_FORKED
   # Named destroyed_action? (not destroyed?) to avoid shadowing
   # ActiveRecord::Persistence#destroyed?, which silently blocks saves
   # when it returns true.
@@ -53,7 +51,7 @@ module EventPresentable
   end
 
   def membership_changed?
-    joined? || left? || kick_out? || be_left? || forked? || be_forked? || transfer?
+    joined? || left? || kick_out? || be_left? || transfer?
   end
 
   def valid_action?
@@ -76,8 +74,6 @@ module EventPresentable
     17 => 'kick_out',
     18 => 'be_left',
     6  => 'commented',
-    11 => 'forked',
-    12 => 'forked',
     22 => 'synced',
     21 => 'transfer',
     1  => 'created',
@@ -207,16 +203,6 @@ module EventPresentable
 
   def pull_request
     target if pull_request?
-  end
-
-  def forked_repo
-    return repo if forked?
-    target if be_forked?
-  end
-
-  def be_forked_repo
-    return repo.try(:parent) if forked?
-    repo if be_forked?
   end
 
   def target_title

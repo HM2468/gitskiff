@@ -85,7 +85,6 @@ class User < ActiveRecord::Base
   has_many :events,             dependent: :delete_all,   foreign_key: :author_id, class_name: 'Event'
   has_many :assigned_tickets,   foreign_key: :assignee_id, class_name: 'Ticket'
   has_many :repos,             class_name: 'Repo', foreign_key: :creator_id
-  has_many :forked_repos,      -> { where('repos.parent_id > 0') }, class_name: 'Repo', foreign_key: :creator_id
   has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo'
   has_many :user_pinned_repos, dependent: :destroy
   has_many :reactions,         dependent: :destroy
