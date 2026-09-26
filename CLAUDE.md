@@ -56,7 +56,7 @@ config/
     en.yml          # English translations
     zh-CN.yml       # Simplified Chinese translations
 db/
-  schema.rb         # 118 tables, version: 2026_06_08_000007
+  schema.rb         # 77 tables, version: 2026_09_26_000002
   migrate/
   seeds/
     001_repo_tag.rb
@@ -89,7 +89,7 @@ development:
   pool:     $DB_POOL          # default: 5
 ```
 
-Schema version: `2026_06_08_000007` — **118 tables**.
+Schema version: `2026_09_26_000002` — **77 tables**.
 
 ---
 
