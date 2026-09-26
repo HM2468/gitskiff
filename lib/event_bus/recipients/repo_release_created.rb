@@ -2,10 +2,6 @@
 
 module EventBus
   module Recipients
-    class RepoReleaseCreated < Base
-      def call
-        []
-      end
-    end
+    class RepoReleaseCreated < Base; end
   end
 end

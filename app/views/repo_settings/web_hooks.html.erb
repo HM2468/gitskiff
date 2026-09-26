@@ -71,15 +71,18 @@
               <% @grouped_events.each do |category, keys| %>
                 <div>
                   <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-                    <%= t("repos.settings.web_hooks.categories.#{category}", default: category.capitalize) %>
+                    <%= EventBus::Registry.category_label(category) %>
                   </p>
                   <div class="grid grid-cols-2 gap-x-6 gap-y-1.5">
                     <% keys.sort.each do |key| %>
-                      <label class="flex items-center gap-2 cursor-pointer">
+                      <label class="flex items-start gap-2 cursor-pointer" title="<%= key %>">
                         <input type="checkbox" name="web_hook[event_keys][]" value="<%= key %>"
                                <%= 'checked' if @web_hook&.event_keys&.include?(key) %>
-                               class="rounded border-gray-300 text-sky-600 focus:ring-sky-500 focus:ring-offset-0">
-                        <span class="text-xs text-gray-700 font-mono"><%= key %></span>
+                               class="mt-0.5 rounded border-gray-300 text-sky-600 focus:ring-sky-500 focus:ring-offset-0">
+                        <span class="min-w-0 flex-1 break-words">
+                          <span class="block text-xs text-gray-700"><%= EventBus::Registry.label(key) %></span>
+                          <span class="block text-[11px] text-gray-400 font-mono"><%= key %></span>
+                        </span>
                       </label>
                     <% end %>
                   </div>

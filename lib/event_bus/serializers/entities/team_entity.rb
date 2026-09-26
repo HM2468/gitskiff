@@ -13,7 +13,7 @@ module EventBus
             id:   team.id,
             name: team.name,
             path: team.path,
-            url:  user_url(team)
+            url:  team_home_url(team_param(team))
           }
         end
       end

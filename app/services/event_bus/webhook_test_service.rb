@@ -19,7 +19,7 @@ module EventBus
         channel:         'webhook',
         target:          @hook,
         idempotency_key: "test-#{@hook.id}-#{Time.current.to_i}",
-        payload:         {},
+        payload:         Registry.fetch!(event_key)[:serializer].constantize.new(event).call,
         status:          :pending
       )
       Dispatcher::DeliveryJob.perform_later(delivery.id)

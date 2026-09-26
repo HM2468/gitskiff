@@ -3,12 +3,10 @@
 module EventBus
   module Recipients
     class TicketCollaboratorAdded < Base
-      def call
-        collaborator_id = event.metadata['collaborator_id']
-        return [] unless collaborator_id
+      private
 
-        user = User.find_by(id: collaborator_id)
-        filter([ user ])
+      def collect
+        add(metadata_user('collaborator_id'), 'collaborator')
       end
     end
   end

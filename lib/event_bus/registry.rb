@@ -4,6 +4,9 @@ module EventBus
   class Registry
     UnknownEventError = Class.new(StandardError)
 
+    # Channels delivered to individual users; the rest target hooks or team integrations.
+    USER_CHANNELS = %w[database email].freeze
+
     # DSL
 
     @events = {}
@@ -12,8 +15,9 @@ module EventBus
     R = 'EventBus::Recipients'
     S = 'EventBus::Serializers'
 
-    def self.define(category, subject_class:, serializer:, configurable: true, &block)
-      ctx = Context.new(category, subject_class, serializer, configurable)
+    # locked: user channels recipients cannot switch off (e.g. security mail)
+    def self.define(category, subject_class:, serializer:, locked: [], &block)
+      ctx = Context.new(category, subject_class, serializer, locked)
       ctx.instance_eval(&block)
       @events.merge!(ctx.events)
     end
@@ -21,40 +25,45 @@ module EventBus
     class Context
       attr_reader :events
 
-      def initialize(category, subject_class, serializer, configurable)
+      def initialize(category, subject_class, serializer, locked)
         @category      = category
         @subject_class = subject_class
         @serializer    = serializer
-        @configurable  = configurable
+        @locked        = locked
         @events        = {}
       end
 
-      # event 'ticket.created', channels: %w[database email webhook], resolver: TicketCreated
-      def event(key, channels:, resolver:, subject_class: nil, serializer: nil, user_subscribable: false)
-        @events[key] = {
-          category:          @category,
-          subject_class:     subject_class || @subject_class,
-          resolver:          "#{R}::#{resolver}",
-          serializer:        "#{S}::#{serializer || @serializer}",
-          default_channels:  channels,
-          configurable:      @configurable,
-          user_subscribable:
-        }
+      # event 'ticket.created', channels: %w[database webhook], optional: %w[email], resolver: 'TicketCreated'
+      #   channels: enabled by default
+      #   optional: disabled by default, recipients may opt in
+      def event(key, channels:, resolver:, optional: [], subject_class: nil, serializer: nil, user_subscribable: false)
+        @events[key] = build(key, channels, optional, resolver, subject_class, serializer, user_subscribable)
       end
 
       # webhook 'ticket.unassigned', 'ticket.deleted', ...
-      def webhook(*keys, subject_class: nil, user_subscribable: false)
+      def webhook(*keys, subject_class: nil, serializer: nil, user_subscribable: false)
         keys.each do |key|
-          @events[key] = {
-            category:          @category,
-            subject_class:     subject_class || @subject_class,
-            resolver:          "#{R}::WebhookOnly",
-            serializer:        "#{S}::WebhookEvent",
-            default_channels:  %w[webhook],
-            configurable:      true,
-            user_subscribable:
-          }
+          @events[key] = build(key, %w[webhook], [], 'WebhookOnly', subject_class, serializer, user_subscribable)
         end
+      end
+
+      private
+
+      def build(key, channels, optional, resolver, subject_class, serializer, user_subscribable)
+        available = (channels | optional).freeze
+        locked    = (@locked & available).freeze
+        {
+          category:           @category,
+          i18n_key:           "event_bus.events.#{key}",
+          subject_class:      subject_class || @subject_class,
+          resolver:           "#{R}::#{resolver}",
+          serializer:         "#{S}::#{serializer || @serializer}",
+          default_channels:   channels.freeze,
+          available_channels: available,
+          locked_channels:    locked,
+          user_configurable:  ((available & USER_CHANNELS) - locked).any?,
+          user_subscribable:
+        }.freeze
       end
     end
 
@@ -64,7 +73,8 @@ module EventBus
       event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated',            user_subscribable: true
       event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned',           user_subscribable: true
       event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged',       user_subscribable: true
-      event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded',  user_subscribable: true
+      event 'ticket.collaborator_added', channels: %w[database webhook], optional: %w[email],
+            resolver: 'TicketCollaboratorAdded', user_subscribable: true
 
       webhook 'ticket.unassigned',            user_subscribable: true
       webhook 'ticket.collaborator_removed',  user_subscribable: true
@@ -84,7 +94,7 @@ module EventBus
       event 'pull_request.closed',            channels: %w[database email webhook], resolver: 'PullRequestClosed',           user_subscribable: true
       event 'pull_request.merged',            channels: %w[database email webhook], resolver: 'PullRequestMerged',           user_subscribable: true
       event 'pull_request.review_requested',  channels: %w[database email],         resolver: 'PullRequestReviewRequested'
-      event 'pull_request.recheck_requested', channels: %w[database],               resolver: 'PullRequestRecheckRequested'
+      event 'pull_request.recheck_requested', channels: %w[database], optional: %w[email], resolver: 'PullRequestRecheckRequested'
 
       webhook 'pull_request.review_passed',       user_subscribable: true
       webhook 'pull_request.push_code',           user_subscribable: true
@@ -103,10 +113,10 @@ module EventBus
 
       webhook 'repo.push_code',      user_subscribable: true
       webhook 'repo.push_tag',       user_subscribable: true
-      webhook 'repo.comment',        user_subscribable: true, subject_class: 'Comment'
+      webhook 'repo.comment',        user_subscribable: true, subject_class: 'Comment', serializer: 'CommentSerializer'
     end
 
-    define 'sprint', subject_class: 'Sprint', serializer: 'Base' do
+    define 'sprint', subject_class: 'Sprint', serializer: 'SprintSerializer' do
       webhook 'sprint.created', 'sprint.started', 'sprint.finished'
     end
 
@@ -117,17 +127,18 @@ module EventBus
       event 'team.member_role_changed', channels: %w[database email], resolver: 'TeamMemberRoleChanged'
     end
 
-    define 'system', subject_class: nil, serializer: 'SystemSerializer', configurable: false do
+    # Account and security notices: the email cannot be switched off.
+    define 'system', subject_class: nil, serializer: 'SystemSerializer', locked: %w[email] do
       event 'system.ssh_key_added',               channels: %w[email],    resolver: 'SystemSshKeyAdded'
       event 'system.namespace_path_changed',      channels: %w[email],    resolver: 'SystemNamespacePathChanged'
       event 'system.team_destroyed',              channels: %w[email],    resolver: 'SystemTeamDestroyed'
-      event 'system.team_created',               channels: %w[email],    resolver: 'SystemTeamCreated'
-      event 'system.email_binding',              channels: %w[email],    resolver: 'SystemEmailBinding'
-      event 'system.access_token_created',       channels: %w[email],    resolver: 'SystemAccessTokenCreated'
-      event 'system.access_token_regenerated',   channels: %w[email],    resolver: 'SystemAccessTokenRegenerated'
-      event 'system.access_token_scopes_changed', channels: %w[email],   resolver: 'SystemAccessTokenScopesChanged'
-      event 'system.user_password_reset',        channels: %w[email],    resolver: 'SystemUserPasswordReset'
-      event 'system.repo_moved',                 channels: %w[email],    resolver: 'SystemRepoMoved'
+      event 'system.team_created',                channels: %w[email],    resolver: 'SystemTeamCreated'
+      event 'system.email_binding',               channels: %w[email],    resolver: 'SystemEmailBinding'
+      event 'system.access_token_created',        channels: %w[email],    resolver: 'SystemAccessTokenCreated'
+      event 'system.access_token_regenerated',    channels: %w[email],    resolver: 'SystemAccessTokenRegenerated'
+      event 'system.access_token_scopes_changed', channels: %w[email],    resolver: 'SystemAccessTokenScopesChanged'
+      event 'system.user_password_reset',         channels: %w[email],    resolver: 'SystemUserPasswordReset'
+      event 'system.repo_moved',                  channels: %w[email],    resolver: 'SystemRepoMoved'
     end
 
     EVENTS = @events.freeze
@@ -146,12 +157,39 @@ module EventBus
       EVENTS.keys
     end
 
+    def self.categories
+      EVENTS.values.map { |v| v[:category] }.uniq
+    end
+
     def self.keys_for_category(category)
       EVENTS.filter_map { |k, v| k if v[:category] == category }
     end
 
     def self.default_channels_for(event_key)
       fetch!(event_key)[:default_channels]
+    end
+
+    # Human-readable event name in the current locale
+    def self.label(event_key)
+      I18n.t(fetch!(event_key)[:i18n_key])
+    end
+
+    def self.category_label(category)
+      I18n.t("event_bus.categories.#{category}")
+    end
+
+    def self.locked?(event_key, channel)
+      fetch!(event_key)[:locked_channels].include?(channel)
+    end
+
+    # User channels a recipient can see in notification settings for this event
+    def self.user_channels_for(event_key)
+      fetch!(event_key)[:available_channels] & USER_CHANNELS
+    end
+
+    # Event keys that appear in the personal notification settings
+    def self.user_configurable_keys
+      EVENTS.filter_map { |k, v| k if v[:user_configurable] }
     end
 
     # Returns event keys that custom hooks are allowed to subscribe to
@@ -161,13 +199,13 @@ module EventBus
 
     # Returns all event keys that include the webhook channel
     def self.all_webhook_keys
-      EVENTS.filter_map { |k, v| k if v[:default_channels]&.include?('webhook') }
+      EVENTS.filter_map { |k, v| k if v[:default_channels].include?('webhook') }
     end
 
     # Returns webhook event keys grouped by category, filtered by hook kind
     def self.grouped_for_ui(kind: :system)
       keys = kind == :custom ? user_subscribable_keys : all_webhook_keys
-      keys.group_by { |k| k.split('.').first }
+      keys.group_by { |k| fetch!(k)[:category] }
     end
   end
 end

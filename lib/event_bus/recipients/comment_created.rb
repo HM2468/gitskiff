@@ -5,30 +5,29 @@ module EventBus
     class CommentCreated < Base
       MENTION_PATTERN = /@([\w.\-]+)/
 
-      def call
+      private
+
+      def collect
         comment = subject
-        return [] unless comment
+        return unless comment
 
-        users = []
+        add(mentioned_users(comment), 'mentioned')
 
-        pull_request = comment.target
-        if pull_request
-          users << pull_request.author if pull_request.respond_to?(:author)
-          users += pull_request.reviewer_users.to_a if pull_request.respond_to?(:reviewer_users)
+        target = comment.target
+        if target
+          add(target.assignee, 'assignee') if target.respond_to?(:assignee)
+          add(target.reviewer_users.to_a, 'reviewer') if target.respond_to?(:reviewer_users)
+          add(target.author, 'author') if target.respond_to?(:author)
         end
 
-        # Reply-to: parent comment author
-        users << comment.parent.author if comment.parent_id.present? && comment.parent
+        add(comment.parent&.author, 'replied') if comment.parent_id.present?
+      end
 
-        # @mention users from comment body
-        if comment.body.present?
-          team = comment.repo&.team
-          comment.body.scan(MENTION_PATTERN).flatten.each do |username|
-            users << User.find_by_username_or_name(username, team)
-          end
-        end
+      def mentioned_users(comment)
+        return [] if comment.body.blank?
 
-        filter(users)
+        team = comment.repo&.team
+        comment.body.scan(MENTION_PATTERN).flatten.uniq.map { |username| User.find_by_username_or_name(username, team) }
       end
     end
   end

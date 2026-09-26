@@ -26,19 +26,27 @@ module EventBus
 
         private
 
+        # Commit comments have no loadable target (Commit is not an AR model)
         def target_iid(comment)
-          target = comment.target
-          target.respond_to?(:iid) ? target.iid : nil
+          return nil if comment.for_commit?
+
+          comment.target.try(:iid)
         end
 
         def target_title(comment)
-          comment.target&.try(:title)
+          return nil if comment.for_commit?
+
+          comment.target.try(:title)
         end
 
         def comment_url(comment)
-          repo_pull_request_url(comment.repo, comment.target, anchor: comment.anchor) if comment.repo
-        rescue
-          nil
+          if comment.for_ticket? && comment.target
+            ticket_url(comment.target, anchor: comment.anchor)
+          elsif comment.for_pull_request? && comment.target
+            pull_request_url(comment.target, anchor: comment.anchor)
+          elsif comment.for_commit? && comment.repo
+            repo_commit_url(*repo_params(comment.repo), comment.commit_id, anchor: comment.anchor)
+          end
         end
       end
     end

@@ -14,7 +14,7 @@ module EventBus
 
         {
           'type'        => 'Push',
-          'ref'         => push_event.try(:ref),
+          'ref'         => push_event.event_data[:ref],
           'before'      => push_event.try(:commit_from),
           'after'       => push_event.try(:commit_to),
           'created'     => push_event.try(:new_ref?),

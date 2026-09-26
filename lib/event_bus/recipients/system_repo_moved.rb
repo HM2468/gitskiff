@@ -3,9 +3,13 @@
 module EventBus
   module Recipients
     class SystemRepoMoved < Base
-      def call
-        [ User.find_by(id: event.metadata['user_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('user_id'), 'account')
       end
+
+      def exclude_actor? = false
     end
   end
 end

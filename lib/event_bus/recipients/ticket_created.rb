@@ -3,13 +3,12 @@
 module EventBus
   module Recipients
     class TicketCreated < Base
-      def call
-        ticket = subject
-        users = []
-        users << ticket.author
-        users << ticket.assignee if ticket.assignee
-        users += ticket.ticket_collaborators.map(&:user)
-        filter(users)
+      private
+
+      def collect
+        add(subject.assignee, 'assignee')
+        add(subject.author, 'author')
+        add(subject.ticket_collaborators.map(&:user), 'collaborator')
       end
     end
   end

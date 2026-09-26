@@ -39,9 +39,11 @@ class TicketCollaborator < ActiveRecord::Base
 
   def on_ticket_collaborator_commit
     if transaction_include_any_action?([ :create ])
-      EventBus.publish('ticket.collaborator_added', actor: User.find_by(id: current_user_id), subject: ticket, team: ticket.team)
+      EventBus.publish('ticket.collaborator_added', actor: User.find_by(id: current_user_id), subject: ticket, team: ticket.team,
+                                                     metadata: { 'collaborator_id' => user_id })
     elsif transaction_include_any_action?([ :destroy ])
-      EventBus.publish('ticket.collaborator_removed', actor: User.find_by(id: current_user_id), subject: ticket, team: ticket.team)
+      EventBus.publish('ticket.collaborator_removed', actor: User.find_by(id: current_user_id), subject: ticket, team: ticket.team,
+                                                       metadata: { 'collaborator_id' => user_id })
     end
   end
 

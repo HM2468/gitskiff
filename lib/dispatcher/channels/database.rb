@@ -15,8 +15,9 @@ module Dispatcher
           .where(
             channel:       'database',
             recipient:     delivery.recipient,
-            inbox_mention: payload.fetch('inbox_mention', false)
+            inbox_mention: delivery.inbox_mention
           )
+          .where.not(id: delivery.id)
           .joins(:notify_event)
           .where(
             notify_events: {
@@ -32,8 +33,9 @@ module Dispatcher
           notify_event_id: event.id,
           status:          :delivered,
           inbox_read:      false,
-          inbox_direct:    payload.fetch('inbox_direct', false),
-          inbox_mention:   payload.fetch('inbox_mention', false),
+          inbox_direct:    delivery.inbox_direct,
+          inbox_mention:   delivery.inbox_mention,
+          reason:          delivery.reason,
           repo_id:         payload['repo_id'],
           delivered_at:    Time.current
         )

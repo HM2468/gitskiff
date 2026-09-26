@@ -3,11 +3,10 @@
 module EventBus
   module Recipients
     class PullRequestCreated < Base
-      def call
-        pr = subject
-        users = []
-        users += pr.reviewer_users.to_a
-        filter(users)
+      private
+
+      def collect
+        add(subject.reviewer_users.to_a, 'reviewer')
       end
     end
   end

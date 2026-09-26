@@ -6,10 +6,6 @@ module EventBus
     # database/email channels is skipped entirely because default_channels
     # contains only "webhook".  This resolver must still return an empty array
     # so RouteResolver can drive the webhook target lookup independently.
-    class WebhookOnly < Base
-      def call
-        []
-      end
-    end
+    class WebhookOnly < Base; end
   end
 end

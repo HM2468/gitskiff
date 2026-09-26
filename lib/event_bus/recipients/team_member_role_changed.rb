@@ -3,12 +3,10 @@
 module EventBus
   module Recipients
     class TeamMemberRoleChanged < Base
-      def call
-        member_user_id = event.metadata['member_user_id']
-        return [] unless member_user_id
+      private
 
-        user = User.find_by(id: member_user_id)
-        filter([ user ])
+      def collect
+        add(metadata_user('member_user_id'), 'member')
       end
     end
   end

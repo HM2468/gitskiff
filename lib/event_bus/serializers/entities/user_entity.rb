@@ -17,7 +17,7 @@ module EventBus
             username:   user.username,
             email:      user.email,
             avatar_url: user.avatar_url,
-            url:        user_url(user),
+            url:        user_profile_url(user),
             remark:     member&.remark
           }.compact
         end

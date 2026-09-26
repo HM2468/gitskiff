@@ -16,56 +16,48 @@ module EventBus
 
       definition = Registry.fetch!(event.event_key)
 
-      recipients = resolve_recipients(event, definition)
-      webhook_targets = RouteResolver.webhook_targets(event)
-      integration_targets = RouteResolver.integration_targets(event)
-
       deliveries = []
 
       # User-channel deliveries (database + email)
-      recipients.each do |recipient|
-        definition[:default_channels].each do |channel|
-          next if %w[webhook feishu slack wechat_work dingtalk].include?(channel)
+      user_channels = definition[:available_channels] & Registry::USER_CHANNELS
+      if user_channels.any?
+        definition[:resolver].constantize.new(event).call.each do |recipient, reason|
+          user_channels.each do |channel|
+            next unless Preferences::Filter.enabled?(recipient, event, channel)
 
-          next unless Preferences::Filter.enabled?(recipient, event, channel)
-
-          payload = serialize(event, definition)
-          key = idempotency_key(event, channel, 'user', recipient.id)
-
-          deliveries << { channel:, recipient:, payload:, key: }
+            deliveries << {
+              channel:, recipient:, reason:,
+              key: idempotency_key(event, channel, 'user', recipient.id),
+              **inbox_flags(channel, reason)
+            }
+          end
         end
       end
 
       # Webhook channel deliveries
       if definition[:default_channels].include?('webhook')
-        webhook_targets.each do |hook|
-          payload = serialize(event, definition)
+        RouteResolver.webhook_targets(event).each do |hook|
           key = idempotency_key(event, 'webhook', 'webhook', hook.id)
-          deliveries << { channel: 'webhook', target: hook, payload:, key: }
+          deliveries << { channel: 'webhook', target: hook, key: }
         end
       end
 
       # IM integration deliveries
-      integration_targets.each do |route|
+      RouteResolver.integration_targets(event).each do |route|
         channel = route.notify_integration.provider
-        payload = serialize(event, definition)
         key = idempotency_key(event, channel, 'route', route.id)
-        deliveries << { channel:, target: route, payload:, key: }
+        deliveries << { channel:, target: route, key: }
       end
+
+      # Serialized once, and only when something will be delivered
+      payload = definition[:serializer].constantize.new(event).call if deliveries.any?
 
       created_ids = []
       deliveries.each do |d|
-        delivery = NotifyDelivery.find_or_initialize_by(idempotency_key: d[:key])
+        delivery = NotifyDelivery.find_or_initialize_by(idempotency_key: d.delete(:key))
         next if delivery.persisted?
 
-        delivery.assign_attributes(
-          notify_event: event,
-          channel:      d[:channel],
-          recipient:    d[:recipient],
-          target:       d[:target],
-          payload:      d[:payload],
-          status:       :pending
-        )
+        delivery.assign_attributes(notify_event: event, payload:, status: :pending, **d)
         delivery.save!
         created_ids << delivery.id
       end
@@ -81,18 +73,13 @@ module EventBus
 
     private
 
-    def resolve_recipients(event, definition)
-      resolver_class = definition[:resolver].constantize
-      resolver_class.new(event).call
-    rescue NameError
-      []
-    end
+    def inbox_flags(channel, reason)
+      return {} unless channel == 'database'
 
-    def serialize(event, definition)
-      serializer_class = definition[:serializer].constantize
-      serializer_class.new(event).call
-    rescue NameError
-      {}
+      {
+        inbox_mention: reason == 'mentioned',
+        inbox_direct:  Recipients::Base::DIRECT_REASONS.include?(reason)
+      }
     end
 
     def idempotency_key(event, channel, target_type, target_id)

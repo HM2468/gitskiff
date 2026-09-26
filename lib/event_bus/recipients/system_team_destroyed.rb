@@ -3,9 +3,13 @@
 module EventBus
   module Recipients
     class SystemTeamDestroyed < Base
-      def call
-        [ User.find_by(id: event.metadata['owner_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('owner_id'), 'owner')
       end
+
+      def exclude_actor? = false
     end
   end
 end

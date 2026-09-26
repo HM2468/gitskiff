@@ -6,9 +6,13 @@ module EventBus
     # not a specific User row.  Return the team owner so the delivery record
     # is created; the mailer reads Setting.get_value(Setting::NEW_TEAM) itself.
     class SystemTeamCreated < Base
-      def call
-        [ User.find_by(id: event.metadata['owner_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('owner_id'), 'owner')
       end
+
+      def exclude_actor? = false
     end
   end
 end

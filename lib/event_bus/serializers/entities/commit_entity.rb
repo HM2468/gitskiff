@@ -13,7 +13,7 @@ module EventBus
             id:        commit.id,
             message:   commit.message,
             timestamp: commit.committed_date&.iso8601,
-            url:       repo_commit_url(repo, commit),
+            url:       repo_commit_url(*repo_params(repo), commit.id),
             author:    {
               name:  commit.author_name,
               email: commit.author_email

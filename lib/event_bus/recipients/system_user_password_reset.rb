@@ -6,9 +6,13 @@ module EventBus
     # The actual to: list is in metadata["emails"]; we return the User so a
     # single delivery record is created and PreferenceFilter can run.
     class SystemUserPasswordReset < Base
-      def call
-        [ User.find_by(id: event.metadata['user_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('user_id'), 'account')
       end
+
+      def exclude_actor? = false
     end
   end
 end

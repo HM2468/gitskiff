@@ -123,9 +123,72 @@ zh-CN:
     invalid_permission: 无效的权限检查：%{user} 对 %{subject} 执行 '%{action}'
     not_found: 请求的资源不存在。
   event_bus:
+    categories:
+      comment: 评论
+      pull_request: 合并请求
+      repo: 仓库
+      sprint: 迭代
+      system: 账号与安全
+      team: 团队
+      ticket: 工单
     email:
       footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
       view_detail: 查看详情
+    events:
+      comment:
+        created: 新评论
+      pull_request:
+        closed: 关闭合并请求
+        created: 创建合并请求
+        draft_cancelled: 标记为可评审
+        draft_set: 标记为草稿
+        label_updated: 标签变更
+        merged: 合并请求已合并
+        push_code: 推送新提交
+        recheck_requested: 请求重新评审
+        reopened: 重新打开合并请求
+        review_passed: 评审通过
+        review_requested: 请求评审
+        reviewer_assigned: 添加评审人
+        reviewer_unassigned: 移除评审人
+        ticket_updated: 关联工单变更
+      repo:
+        comment: 评论变更
+        push: 推送
+        push_code: 分支推送
+        push_tag: 标签推送
+        release_created: 发布版本
+      sprint:
+        created: 创建迭代
+        finished: 完成迭代
+        started: 开始迭代
+      system:
+        access_token_created: 创建访问令牌
+        access_token_regenerated: 重新生成访问令牌
+        access_token_scopes_changed: 访问令牌权限变更
+        email_binding: 邮箱绑定
+        namespace_path_changed: 命名空间路径变更
+        repo_moved: 仓库转移
+        ssh_key_added: 添加 SSH 密钥
+        team_created: 团队创建
+        team_destroyed: 团队删除
+        user_password_reset: 密码重置
+      team:
+        member_added: 加入团队
+        member_changed: 成员信息变更
+        member_removed: 移出团队
+        member_role_changed: 团队角色变更
+      ticket:
+        assigned: 工单指派
+        collaborator_added: 添加协作者
+        collaborator_removed: 移除协作者
+        created: 工单创建
+        deleted: 工单删除
+        file_deleted: 删除附件
+        file_uploaded: 上传附件
+        state_changed: 工单状态变更
+        type_changed: 工单类型变更
+        unassigned: 取消指派
     presentation:
       field:
         actor: 操作者
@@ -1325,12 +1388,6 @@ zh-CN:
         auth_none: 无
         auth_token: Token（X-Gitskiff-Token 头）
         auth_type_label: 认证方式
-        categories:
-          ci: CI
-          note: 评论
-          pull_request: Pull Request
-          repo: 仓库
-          ticket: 工单
         delete_success: Web Hook 已删除。
         description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
         edit: 编辑 Web Hook

@@ -16,7 +16,7 @@ module EventBus
             title:         ticket.title,
             state:         ticket.ticket_state&.phase,
             state_name:    ticket.ticket_state&.display_title,
-            type_name:     ticket.ticket_field_set&.display_name,
+            type_name:     ticket.ticket_type&.display_name,
             author:        UserEntity.build(ticket.author),
             assignee:      ticket.assignee ? UserEntity.build(ticket.assignee, team: ticket.team) : nil,
             collaborators: ticket.collaborators.map { |u| UserEntity.build(u) },
@@ -27,15 +27,6 @@ module EventBus
             created_at:    ticket.created_at&.iso8601,
             updated_at:    ticket.updated_at&.iso8601
           }
-        end
-
-        private
-
-        def ticket_url(ticket)
-          return nil unless ticket.in_repo?
-          repo_ticket_url(ticket.repo, ticket)
-        rescue
-          nil
         end
       end
     end

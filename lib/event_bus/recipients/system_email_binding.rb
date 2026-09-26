@@ -7,9 +7,13 @@ module EventBus
     # a sentinel User (the account owner) so the delivery record is created,
     # and the mailer reads the real to/cc list from payload[:email_addresses].
     class SystemEmailBinding < Base
-      def call
-        [ User.find_by(id: event.metadata['user_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('user_id'), 'account')
       end
+
+      def exclude_actor? = false
     end
   end
 end

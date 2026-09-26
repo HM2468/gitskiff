@@ -3,9 +3,13 @@
 module EventBus
   module Recipients
     class SystemNamespacePathChanged < Base
-      def call
-        [ User.find_by(id: event.metadata['recipient_id']) ].compact
+      private
+
+      def collect
+        add(metadata_user('recipient_id'), 'account')
       end
+
+      def exclude_actor? = false
     end
   end
 end

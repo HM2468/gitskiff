@@ -3,12 +3,11 @@
 module EventBus
   module Recipients
     class TicketAssigned < Base
-      def call
-        ticket = subject
-        users = []
-        users << ticket.assignee
-        users << ticket.author
-        filter(users)
+      private
+
+      def collect
+        add(subject.assignee, 'assignee')
+        add(subject.author, 'author')
       end
     end
   end
