@@ -28,7 +28,7 @@
           class: 'space-y-4' do |f| %>
       <%= render 'shared/markdown_editor', content: @content, input_name: 'content', min_height: '360px' %>
 
-      <div class="flex flex-wrap justify-end gap-3">
+      <div class="flex flex-wrap gap-3">
         <%= link_to t('common.cancel'), team_template_list_path(@team_ns), class: 'btn btn-md btn-secondary' %>
         <%= f.submit t('shared.save'), class: 'btn btn-md btn-primary' %>
       </div>
