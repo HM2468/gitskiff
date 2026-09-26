@@ -9,6 +9,7 @@ module Sprints
 
       sprint = team.sprints.new(sprint_params)
       sprint.save!
+      EventBus.publish('sprint.created', actor: current_user, subject: sprint, team:, sprint:)
       success(payload: { sprint: }, message: I18n.t('sprints.messages.created'))
     rescue ActiveRecord::RecordInvalid => e
       error(e.record.errors.full_messages.to_sentence)

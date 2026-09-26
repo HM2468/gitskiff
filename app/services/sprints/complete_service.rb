@@ -19,6 +19,8 @@ module Sprints
       end
       return error(sprint.errors.full_messages.to_sentence) unless completed
 
+      EventBus.publish('sprint.finished', actor: current_user, subject: sprint, team:, sprint:)
+
       success(payload: { sprint: }, message: I18n.t('sprints.messages.completed'))
     rescue ActiveRecord::RecordNotFound
       error('Sprint not found', http_status: 404)

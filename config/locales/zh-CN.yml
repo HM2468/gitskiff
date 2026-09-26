@@ -149,7 +149,6 @@ zh-CN:
         access_token_scopes_changed: 访问令牌权限已变更
         email_binding: 邮箱绑定成功
         namespace_path_changed: 命名空间路径已变更
-        notice: 系统通知
         repo_moved: 仓库已迁移
         ssh_key_added: 新增 SSH Key：%{title}
         team_created: 团队 %{team} 已创建

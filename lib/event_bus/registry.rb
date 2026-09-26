@@ -42,7 +42,7 @@ module EventBus
         }
       end
 
-      # webhook 'ticket.imported', 'ticket.deleted', ...
+      # webhook 'ticket.unassigned', 'ticket.deleted', ...
       def webhook(*keys, subject_class: nil, user_subscribable: false)
         keys.each do |key|
           @events[key] = {
@@ -65,17 +65,11 @@ module EventBus
       event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned',           user_subscribable: true
       event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged',       user_subscribable: true
       event 'ticket.collaborator_added', channels: %w[database webhook],       resolver: 'TicketCollaboratorAdded',  user_subscribable: true
-      event 'ticket.bulk_updated',       channels: %w[database],               resolver: 'TicketBulkUpdated'
 
-      webhook 'ticket.commented',             user_subscribable: true
       webhook 'ticket.unassigned',            user_subscribable: true
       webhook 'ticket.collaborator_removed',  user_subscribable: true
       webhook 'ticket.type_changed',          user_subscribable: true
       webhook 'ticket.deleted',               user_subscribable: true
-      webhook 'ticket.overdue',               user_subscribable: true
-      webhook 'ticket.imported'
-      webhook 'ticket.plan_time_changed'
-      webhook 'ticket.duration_changed'
       webhook 'ticket.file_uploaded'
       webhook 'ticket.file_deleted'
     end
@@ -92,7 +86,6 @@ module EventBus
       event 'pull_request.review_requested',  channels: %w[database email],         resolver: 'PullRequestReviewRequested'
       event 'pull_request.recheck_requested', channels: %w[database],               resolver: 'PullRequestRecheckRequested'
 
-      webhook 'pull_request.commented',           user_subscribable: true
       webhook 'pull_request.review_passed',       user_subscribable: true
       webhook 'pull_request.push_code',           user_subscribable: true
       webhook 'pull_request.reviewer_assigned'
@@ -109,20 +102,12 @@ module EventBus
             subject_class: 'Release', serializer: 'RepoReleaseSerializer'
 
       webhook 'repo.push_code',      user_subscribable: true
-      webhook 'repo.push_branch',    user_subscribable: true
-      webhook 'repo.delete_branch',  user_subscribable: true
       webhook 'repo.push_tag',       user_subscribable: true
-      webhook 'repo.delete_tag',     user_subscribable: true
       webhook 'repo.comment',        user_subscribable: true, subject_class: 'Comment'
-      webhook 'repo.comment_commit', user_subscribable: true, subject_class: 'Comment'
     end
 
     define 'sprint', subject_class: 'Sprint', serializer: 'Base' do
       webhook 'sprint.created', 'sprint.started', 'sprint.finished'
-    end
-
-    define 'wiki', subject_class: 'WikiNode', serializer: 'WikiSerializer' do
-      event 'wiki.document_mentioned', channels: %w[database], resolver: 'WikiDocumentMentioned'
     end
 
     define 'team', subject_class: 'TeamMember', serializer: 'TeamMemberSerializer' do
@@ -132,14 +117,8 @@ module EventBus
       event 'team.member_role_changed', channels: %w[database email], resolver: 'TeamMemberRoleChanged'
     end
 
-    define 'ci', subject_class: 'CheckRun', serializer: 'CiPipelineSerializer' do
-      event 'ci.pipeline_succeeded', channels: %w[database webhook], resolver: 'CiPipelineSucceeded'
-      event 'ci.pipeline_failed',    channels: %w[database webhook], resolver: 'CiPipelineFailed'
-    end
-
     define 'system', subject_class: nil, serializer: 'SystemSerializer', configurable: false do
       event 'system.ssh_key_added',               channels: %w[email],    resolver: 'SystemSshKeyAdded'
-      event 'system.notice',                      channels: %w[database], resolver: 'SystemNotice'
       event 'system.namespace_path_changed',      channels: %w[email],    resolver: 'SystemNamespacePathChanged'
       event 'system.team_destroyed',              channels: %w[email],    resolver: 'SystemTeamDestroyed'
       event 'system.team_created',               channels: %w[email],    resolver: 'SystemTeamCreated'

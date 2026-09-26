@@ -152,7 +152,6 @@ en:
         access_token_scopes_changed: Access token permissions changed
         email_binding: Email address verified
         namespace_path_changed: Namespace path changed
-        notice: System Notice
         repo_moved: Repository was moved
         ssh_key_added: 'New SSH key added: %{title}'
         team_created: Team %{team} was created

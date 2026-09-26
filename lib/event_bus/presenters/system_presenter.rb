@@ -8,7 +8,6 @@ module EventBus
       def build_title
         case event_key
         when 'system.ssh_key_added'               then t('system.ssh_key_added', title: subject['title'])
-        when 'system.notice'                       then metadata['content'].to_s
         when 'system.namespace_path_changed'       then t('system.namespace_path_changed')
         when 'system.team_destroyed'               then t('system.team_destroyed', team: team_name)
         when 'system.team_created'                 then t('system.team_created', team: team_name)

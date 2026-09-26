@@ -228,6 +228,9 @@ class AttachFile < ActiveRecord::Base
 
     code = action == :upload ? OperateLogs::ActionCode::TICKET_UPLOAD_ATTACH : OperateLogs::ActionCode::TICKET_DELETE_ATTACH
     OperateLogs::Writers.record(resolved_attachable, user:, action: code, after: self)
+    EventBus.publish(action == :upload ? 'ticket.file_uploaded' : 'ticket.file_deleted',
+                     actor: user, subject: resolved_attachable, team: resolved_attachable.team,
+                     metadata: { 'attach_file_id' => id, 'file_name' => name })
   end
 
   private

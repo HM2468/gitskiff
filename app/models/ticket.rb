@@ -852,6 +852,10 @@ class Ticket < ActiveRecord::Base
         EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:) unless bulk_operate
       end
 
+      if previous_changes.has_key?('field_set_id')
+        EventBus.publish('ticket.type_changed', actor: updated_by, subject: self, team:) unless bulk_operate
+      end
+
       if previous_changes.has_key?('assignee_id')
         prev_id, curr_id = previous_changes[:assignee_id]
         unless bulk_operate

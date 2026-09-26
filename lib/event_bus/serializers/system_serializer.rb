@@ -12,9 +12,6 @@ module EventBus
           return nil unless key
           { 'type' => 'Key', 'id' => key.id, 'title' => key.try(:title) }
 
-        when 'system.notice'
-          nil
-
         when 'system.team_created', 'system.team_destroyed'
           nil
 
