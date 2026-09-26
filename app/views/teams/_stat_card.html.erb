@@ -19,6 +19,8 @@
   <span class="<%= icon_classes %>">
     <% if icon.to_sym == :ticket %>
       <%= svg_icon(:ticketfill, size: 18) %>
+    <% elsif icon.to_sym == :sprint_agile %>
+      <%= inline_svg_asset('icons/sprint-agile.svg', size: 28) %>
     <% else %>
       <%= remix_icon(icon, extra_class: 'text-xl') %>
     <% end %>

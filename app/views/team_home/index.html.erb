@@ -13,7 +13,7 @@
           href: team_home_tickets_path(team_path) %>
     <%= render 'teams/stat_card', icon: :pr, tone: 'blue', label: t('teams.dashboard.kpis.open_prs'),
           value: kpis[:open_prs], hint: t('teams.dashboard.kpis.merged_prs', count: kpis[:merged_prs]), href: nil %>
-    <%= render 'teams/stat_card', icon: :calendar, tone: 'violet', label: t('teams.dashboard.modules.sprints'),
+    <%= render 'teams/stat_card', icon: :sprint_agile, tone: 'violet', label: t('teams.dashboard.modules.sprints'),
           value: kpis[:sprints], hint: @dashboard[:active_sprint]&.dig(:sprint)&.title,
           href: team_home_sprints_path(team_path) %>
     <%= render 'teams/stat_card', icon: :teams, tone: 'rose', label: t('teams.dashboard.modules.members'),
