@@ -26,19 +26,14 @@ class PullRequestPolicy < ApplicationPolicy
 
   alias :write_comment! :read!
 
+  # Single edit permission for a PR: repo admin and above, or the PR author.
+  # Covers editing title/description, labels, reviewers, close/reopen and draft toggling.
   def update!
-    if @repo.present?
-      return true if @repo.visibility_public? && (pull_request_author? || pr_reviewer?)
+    return false if @repo.blank?
+    return true if pull_request_author?
 
-      RepoPolicy.new(@user, @repo).update_pull_request! do
-        return true if pull_request_author? || pr_reviewer?
-        block_given? ? yield : false
-      end
-    else
-      false
-    end
+    RepoPolicy.new(@user, @repo).update_pull_request!
   end
-  alias :modify_pull_request! :update!
 
   def merge!
     case @pull_request.target_branch_protection_state
@@ -52,26 +47,8 @@ class PullRequestPolicy < ApplicationPolicy
   end
   alias :accept_pr! :merge!
 
-  def close!
-    if @repo.present?
-      return true if @repo.visibility_public? && pull_request_author?
-
-      RepoPolicy.new(@user, @repo).close_pull_request! do
-        return true if pull_request_author?
-
-        block_given? ? yield : false
-      end
-    else
-      false
-    end
-  end
-
   protected
   def pull_request_author?
     @is_author ||= @user.present? && @pull_request.present? && @pull_request.author_id == @user.id
-  end
-
-  def pr_reviewer?
-    @is_reviewer ||= @user.present? && @pull_request.pr_reviewers.exists?(user_id: @user.id)
   end
 end

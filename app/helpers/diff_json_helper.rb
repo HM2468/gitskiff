@@ -44,6 +44,7 @@ module DiffJsonHelper
         outdated: diff_position.outdated?,
         diff_position_id: diff_position.id,
         resolved_state: diff_position.resolved_state,
+        can_resolve: current_user.present? && current_user.can?(:resolve, diff_position),
         created_at: diff_position.created_at.to_i,
         position: diff_position.attrs.merge(updated_at: diff_position.updated_at),
         item_kind: 'diff_position'

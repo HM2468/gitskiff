@@ -18,7 +18,7 @@ module Repos
         @pull_request = pull_request
 
         return error(I18n.t('errors.bad_request'))     unless params.is_a?(Hash)
-        return error(I18n.t('errors.forbidden'))       unless can?(current_user, :modify_pull_request, pull_request)
+        return error(I18n.t('errors.forbidden'))       unless can?(current_user, :update, pull_request)
 
         attrs = build_attrs
         state_event = attrs.delete(:state_event).presence
@@ -92,7 +92,6 @@ module Repos
 
         pull_request.remove_reviewers(delete_ids, force_remove_code_owner: true)
         create_ids.each { |uid| pull_request.add_reviewer(uid) }
-
       end
 
       def update_reviewers(pull_request)

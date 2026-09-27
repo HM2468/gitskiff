@@ -46,9 +46,8 @@ class RepoPullRequestsController < RepoResourceController
     load_pr_commits
     load_pr_diffs
 
-    @can_update = can?(current_user, :modify_pull_request, @pull_request)
+    @can_update = can?(current_user, :update, @pull_request)
     @can_merge  = can?(current_user, :accept_pr, @pull_request)
-    @can_close  = can?(current_user, :close, @pull_request)
     @can_review = @pull_request.can_review?(current_user)
     @diff_view  = params[:view].presence&.to_sym == :split ? :split : :unified
 
@@ -59,7 +58,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # PATCH /:namespace/:repo_path/pull/:iid
   def update
-    return render_403 unless can?(current_user, :modify_pull_request, @pull_request)
+    return render_403 unless can?(current_user, :update, @pull_request)
 
     result = Repos::PullRequests::UpdateService.new(
       @repo, current_user, update_params
@@ -87,7 +86,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:namespace/:repo_path/pull/:iid/close
   def close
-    return render_403 unless can?(current_user, :close, @pull_request)
+    return render_403 unless can?(current_user, :update, @pull_request)
 
     @pull_request.updated_by_id = current_user.id
     if @pull_request.may_close? && @pull_request.close!
@@ -99,7 +98,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:namespace/:repo_path/pull/:iid/reopen
   def reopen
-    return render_403 unless can?(current_user, :close, @pull_request)
+    return render_403 unless can?(current_user, :update, @pull_request)
 
     result = Repos::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
     if result.success?
@@ -111,7 +110,7 @@ class RepoPullRequestsController < RepoResourceController
 
   # POST /:namespace/:repo_path/pull/:iid/toggle_draft
   def toggle_draft
-    return render_403 unless can?(current_user, :modify_pull_request, @pull_request)
+    return render_403 unless can?(current_user, :update, @pull_request)
 
     Repos::PullRequests::ToggleDraftService
       .new(@repo, current_user, {}, @pull_request)

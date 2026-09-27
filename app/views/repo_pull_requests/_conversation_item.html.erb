@@ -14,7 +14,7 @@
     <span class="text-gray-400">&middot; <%= time_ago_label(Time.zone.at(item[:created_at])) %></span>
   </div>
 <% when 'diff_position' %>
-  <% can_resolve = logged_in? && can?(current_user, :modify_pull_request, pull_request) %>
+  <% can_resolve = item[:can_resolve] %>
   <% notes = Array(item[:comment]) %>
   <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
   <div class="border border-gray-200 rounded-lg overflow-hidden"

@@ -32,7 +32,7 @@ module PullRequests
     end
 
     def authorize_modify!
-      render_403 unless can?(current_user, :modify_pull_request, @diff_position.pull_request)
+      render_403 unless can?(current_user, :resolve, @diff_position)
     end
 
     def resolved_payload

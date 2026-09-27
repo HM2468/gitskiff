@@ -300,11 +300,11 @@ class User < ActiveRecord::Base
   end
 
   def can_change_pr_target_branch?(pull_request)
-    !pull_request.merged? && can?(:modify_pull_request, pull_request)
+    !pull_request.merged? && can?(:update, pull_request)
   end
 
   def can_change_pr_reviewer?(pull_request)
-    (pull_request.default_none_reviewer? || can?(:modify_pull_request, pull_request.repo)) && !pull_request.merged?
+    !pull_request.merged? && can?(:update, pull_request)
   end
 
   # Repos under the user's personal namespace. Ownership follows the namespace,
