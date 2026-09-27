@@ -1,8 +1,8 @@
 <nav style="width:220px;min-width:220px;flex-shrink:0;" class="space-y-0.5">
 
   <% [
-    ["Account",                     profile_account_path(namespace: current_user.username),       "ri-user-6-line"],
-    ["Notifications",               profile_notifications_path(namespace: current_user.username), "ri-notification-3-line"],
+    [t('profiles.nav.account'), profile_account_path(namespace: current_user.username),       "ri-user-6-line"],
+    [t('profiles.nav.notifications'), profile_notifications_path(namespace: current_user.username), "ri-notification-3-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,
@@ -13,9 +13,9 @@
   <% end %>
 
   <% [
-    ["Emails",                      profile_emails_path(namespace: current_user.username), "ri-mail-line"],
-    ["Password and authentication", profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
-    ["SSH and GPG keys",            profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
+    [t('profiles.nav.emails'), profile_emails_path(namespace: current_user.username), "ri-mail-line"],
+    [t('profiles.nav.password'), profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
+    [t('profiles.nav.keys'), profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,
@@ -26,8 +26,8 @@
   <% end %>
 
   <% [
-    ["Initial branch",              profile_initial_branch_path(namespace: current_user.username), "ri-git-branch-line"],
-    ["Applications",                "#",                               "ri-apps-2-line"],
+    [t('profiles.nav.initial_branch'), profile_initial_branch_path(namespace: current_user.username), "ri-git-branch-line"],
+    [t('profiles.nav.applications'), "#",                               "ri-apps-2-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,

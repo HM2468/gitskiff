@@ -471,6 +471,21 @@ en:
     manage: Manage all notification settings
     title: Unsubscribe from emails
   profiles:
+    nav:
+      account: Account
+      applications: Applications
+      emails: Emails
+      initial_branch: Initial branch
+      keys: SSH and GPG keys
+      notifications: Notifications
+      password: Password
+    password:
+      change: Change password
+      confirm: Confirm new password
+      current: Current password
+      new: New password
+      submit: Update password
+      title: Password
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.
       avatar_invalid_type: Only JPG, PNG, GIF, and WebP are supported.

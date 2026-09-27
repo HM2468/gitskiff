@@ -463,6 +463,21 @@ zh-CN:
     manage: 管理全部通知设置
     title: 退订邮件通知
   profiles:
+    nav:
+      account: 账号
+      applications: 应用
+      emails: 邮箱
+      initial_branch: 默认分支
+      keys: SSH 与 GPG 密钥
+      notifications: 通知
+      password: 密码
+    password:
+      change: 修改密码
+      confirm: 确认新密码
+      current: 当前密码
+      new: 新密码
+      submit: 更新密码
+      title: 密码
     show:
       avatar_hint: 上传头像，建议尺寸 200×200px。
       avatar_invalid_type: 仅支持 JPG、PNG、GIF、WebP 格式。
