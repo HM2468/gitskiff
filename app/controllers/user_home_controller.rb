@@ -55,12 +55,13 @@ class UserHomeController < ApplicationController
     redirect_to profile_account_path(namespace: current_user.username)
   end
 
-  # Interactive API v2 reference (Swagger UI), one OpenAPI tag per mid-bar tab
+  # API v2 docs: an overview tab (auth, errors, pagination) plus one
+  # Swagger UI tab per OpenAPI tag
   def api_docs
     doc = OpenapiDocument.fetch('v2')
     @api_tags = doc['tags'].map { |tag| tag['name'] }
-    @api_tag = @api_tags.find { |name| name.parameterize == params[:tag] } || @api_tags.first
-    @api_spec = api_spec_for_tag(doc, @api_tag)
+    @api_tag = @api_tags.find { |name| name.parameterize == params[:tag] }
+    @api_spec = api_spec_for_tag(doc, @api_tag) if @api_tag
   end
 
   private

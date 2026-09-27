@@ -583,3 +583,12 @@
   top: auto !important;
   bottom: calc(100% + 2px) !important;
 }
+
+/* API docs: inline code in the overview prose; the Swagger UI info block is
+   replaced by the overview tab, so only servers + Authorize stay visible */
+.api-docs-prose code {
+  @apply rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.8125rem] text-gray-800;
+}
+.api-docs-swagger .swagger-ui .information-container {
+  display: none;
+}

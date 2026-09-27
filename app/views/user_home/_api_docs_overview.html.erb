@@ -1,0 +1,33 @@
+<% pat_link = link_to t('home.api_docs.overview.pat_link'),
+                      profile_access_tokens_path(namespace: current_user.username),
+                      class: 'font-medium text-blue-600 underline hover:text-blue-700' %>
+<% sections = %i[authentication permissions errors pagination] %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-gray-900"><%= t('home.api_docs.overview.title') %></h1>
+    <p class="mt-1 text-sm text-gray-500"><%= t('home.api_docs.overview.subtitle') %></p>
+  </div>
+
+  <%= render 'shared/info_banner', message: t('home.api_docs.overview.token_hint_html', link: pat_link) %>
+
+  <div class="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+    <% sections.each do |section| %>
+      <section class="px-6 py-5">
+        <h2 class="text-base font-semibold text-gray-900"><%= t("home.api_docs.overview.#{section}.title") %></h2>
+        <p class="api-docs-prose mt-2 text-sm leading-relaxed text-gray-700">
+          <%= t("home.api_docs.overview.#{section}.body_html", link: pat_link) %>
+        </p>
+      </section>
+    <% end %>
+
+    <section class="px-6 py-5">
+      <h2 class="text-base font-semibold text-gray-900"><%= t('home.api_docs.overview.spec.title') %></h2>
+      <p class="api-docs-prose mt-2 text-sm leading-relaxed text-gray-700">
+        <%= t('home.api_docs.overview.spec.body_html',
+              link: link_to("#{request.base_url}#{api_v2_openapi_path}", api_v2_openapi_path,
+                            target: '_blank', rel: 'noopener', class: 'font-mono text-blue-600 hover:underline')) %>
+      </p>
+    </section>
+  </div>
+</div>

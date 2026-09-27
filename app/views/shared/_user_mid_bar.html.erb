@@ -64,11 +64,16 @@
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
-      <% items = @api_tags.map do |tag|
-           { sub: tag, label: t("users.mid_bar.api_docs.#{tag.parameterize.underscore}"),
-             path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
-         end %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag %>
+      <% tag_icons = { 'user' => :user, 'repositories' => :repos, 'pull_requests' => :pr, 'tickets' => :ticket, 'wiki' => :wiki } %>
+      <% items = [
+        { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
+        *@api_tags.map do |tag|
+          key = tag.parameterize.underscore
+          { sub: tag, icon: tag_icons.fetch(key, :file_code), label: t("users.mid_bar.api_docs.#{key}"),
+            path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
+        end,
+      ] %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag || 'overview' %>
 
     <% end %>
   <% end %>

@@ -281,6 +281,39 @@ en:
     title: Title
   home:
     api_docs:
+      overview:
+        authentication:
+          body_html: 'Send a personal access token in the <code>Authorization</code>
+            header: <code>Authorization: Bearer gsk_...</code>. Tokens are created
+            on the %{link} page. Cookie sessions and <code>?access_token=</code> are
+            not accepted.'
+          title: Authentication
+        errors:
+          body_html: 'Every error returns <code>{ "error": { "code", "message", "details"
+            } }</code>. Resources you cannot read answer <code>404</code> (their existence
+            is never leaked); readable resources you may not change answer <code>403</code>.'
+          title: Errors
+        pagination:
+          body_html: List endpoints take <code>page</code> / <code>per_page</code>
+            (max 100) and return a plain JSON array, with <code>Link</code> (RFC 8288),
+            <code>X-Total-Count</code> and <code>X-Total-Pages</code> headers.
+          title: Pagination
+        pat_link: Access tokens
+        permissions:
+          body_html: A request may do what the token scopes allow <em>and</em> what
+            the token owner may do in the Web UI. Each operation lists its scope in
+            <code>x-required-scope</code>; <code>write</code> implies <code>read</code>.
+          title: Permissions
+        spec:
+          body_html: 'The full OpenAPI 3.1 document for client generators and other
+            tools: %{link}'
+          title: OpenAPI document
+        subtitle: 'REST API for the resources you can access in Gitskiff: repositories,
+          pull requests, tickets and wikis.'
+        title: Gitskiff API v2
+        token_hint_html: Every API request needs a personal access token. Create one
+          on the %{link} page, then click <strong>Authorize</strong> on any resource
+          tab to try requests out.
       title: API Docs
     dashboard:
       feed:
@@ -2640,6 +2673,7 @@ en:
   users:
     mid_bar:
       api_docs:
+        overview: Overview
         pull_requests: Pull Requests
         repositories: Repositories
         tickets: Tickets

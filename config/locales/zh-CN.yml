@@ -277,6 +277,32 @@ zh-CN:
     title: 标题
   home:
     api_docs:
+      overview:
+        authentication:
+          body_html: '在 <code>Authorization</code> 请求头中携带个人访问令牌：<code>Authorization:
+            Bearer gsk_...</code>。令牌在%{link}页面创建。不接受 Cookie 会话和 <code>?access_token=</code>。'
+          title: 认证
+        errors:
+          body_html: '所有错误都返回 <code>{ "error": { "code", "message", "details" } }</code>。无权读取的资源返回
+            <code>404</code>（不泄露资源是否存在）；可读但无权修改的资源返回 <code>403</code>。'
+          title: 错误
+        pagination:
+          body_html: 列表接口接受 <code>page</code> / <code>per_page</code>（最大 100）参数，返回纯
+            JSON 数组，并带有 <code>Link</code>（RFC 8288）、<code>X-Total-Count</code> 和 <code>X-Total-Pages</code>
+            响应头。
+          title: 分页
+        pat_link: 访问令牌
+        permissions:
+          body_html: 请求能做的事同时受令牌权限范围<em>和</em>令牌所有者在 Web 界面中的权限限制。每个接口在 <code>x-required-scope</code>
+            中标明所需权限；<code>write</code> 包含 <code>read</code>。
+          title: 权限
+        spec:
+          body_html: 完整的 OpenAPI 3.1 文档，可用于客户端代码生成等工具：%{link}
+          title: OpenAPI 文档
+        subtitle: Gitskiff 中你可访问资源的 REST API：仓库、合并请求、工单和 Wiki。
+        title: Gitskiff API v2
+        token_hint_html: 调用任何 API 都需要个人访问令牌。请先在%{link}页面创建令牌，然后在各资源 tab 中点击 <strong>Authorize</strong>
+          即可在线试用接口。
       title: API 文档
     dashboard:
       feed:
@@ -2483,6 +2509,7 @@ zh-CN:
   users:
     mid_bar:
       api_docs:
+        overview: 概览
         pull_requests: 合并请求
         repositories: 仓库
         tickets: 工单
