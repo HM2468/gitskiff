@@ -63,6 +63,13 @@
       ] %>
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
+    <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
+      <% items = @api_tags.map do |tag|
+           { sub: tag, label: t("users.mid_bar.api_docs.#{tag.parameterize.underscore}"),
+             path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
+         end %>
+      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @api_tag %>
+
     <% end %>
   <% end %>
 </aside>

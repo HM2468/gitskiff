@@ -1,0 +1,6 @@
+<% title t('home.api_docs.title') %>
+<% content_for :sidebar_tab, 'api_docs' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
+  <div data-controller="api-docs" data-api-docs-spec-value="<%= @api_spec.to_json %>"></div>
+</main>

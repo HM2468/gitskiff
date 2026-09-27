@@ -280,6 +280,8 @@ en:
     story_point: Story points
     title: Title
   home:
+    api_docs:
+      title: API Docs
     dashboard:
       feed:
         action_verb:
@@ -1888,6 +1890,7 @@ en:
         sprints: Sprints
         tickets: Tickets
       user:
+        api_docs: API Docs
         notifications: Notifications
         pull_requests: Pull Requests
         repos: Repositories
@@ -2636,6 +2639,12 @@ en:
       short: "%b %-d, %H:%M"
   users:
     mid_bar:
+      api_docs:
+        pull_requests: Pull Requests
+        repositories: Repositories
+        tickets: Tickets
+        user: User
+        wiki: Wiki
       pull_requests:
         created: Created by Me
         open: Open

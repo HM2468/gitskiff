@@ -6,6 +6,7 @@ module UiIconsHelper
     prs:           'ri-git-pull-request-fill',
     pr:            'ri-git-pull-request-line',
     code:          'ri-code-s-slash-line',
+    api_docs:      'ri-code-box-line',
     wiki:          'ri-book-open-line',
     wiki_fill:     'ri-book-open-fill',
     insights:      'ri-bar-chart-line',

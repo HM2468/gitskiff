@@ -7,6 +7,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get   'pull_requests',  to: 'user_home#pull_requests',  as: :user_home_pull_requests
     get   'tickets',        to: 'user_home#tickets',        as: :user_home_tickets
     get   'settings',       to: 'user_home#settings',       as: :user_home_settings
+    get   'api_docs',       to: 'user_home#api_docs',       as: :user_home_api_docs
 
     scope 'inbox' do
       get   'recent',       to: 'inbox#recent',             as: :user_inbox_recent

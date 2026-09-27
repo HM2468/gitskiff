@@ -276,6 +276,8 @@ zh-CN:
     story_point: 故事点
     title: 标题
   home:
+    api_docs:
+      title: API 文档
     dashboard:
       feed:
         action_verb:
@@ -1781,6 +1783,7 @@ zh-CN:
         sprints: 迭代
         tickets: 工单
       user:
+        api_docs: API 文档
         notifications: 通知
         pull_requests: 合并请求
         repos: 仓库
@@ -2479,6 +2482,12 @@ zh-CN:
       short: "%-m月%-d日 %H:%M"
   users:
     mid_bar:
+      api_docs:
+        pull_requests: 合并请求
+        repositories: 仓库
+        tickets: 工单
+        user: 用户
+        wiki: Wiki
       pull_requests:
         created: 我创建的
         open: 开放中

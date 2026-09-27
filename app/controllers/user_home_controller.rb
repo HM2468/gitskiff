@@ -54,4 +54,25 @@ class UserHomeController < ApplicationController
   def settings
     redirect_to profile_account_path(namespace: current_user.username)
   end
+
+  # Interactive API v2 reference (Swagger UI), one OpenAPI tag per mid-bar tab
+  def api_docs
+    doc = OpenapiDocument.fetch('v2')
+    @api_tags = doc['tags'].map { |tag| tag['name'] }
+    @api_tag = @api_tags.find { |name| name.parameterize == params[:tag] } || @api_tags.first
+    @api_spec = api_spec_for_tag(doc, @api_tag)
+  end
+
+  private
+
+  # Keeps only the operations of one tag; components stay whole so every $ref resolves
+  def api_spec_for_tag(doc, tag)
+    paths = doc['paths'].filter_map do |path, item|
+      ops = item.select { |_, op| op.is_a?(Hash) && op['tags']&.include?(tag) }
+      [ path, item.slice('parameters').merge(ops) ] if ops.any?
+    end
+    doc.merge('paths' => paths.to_h,
+              'tags' => doc['tags'].select { |t| t['name'] == tag },
+              'servers' => [ { 'url' => "#{request.base_url}/api/v2" } ])
+  end
 end

@@ -4,9 +4,9 @@ class UserSerializer
   include Alba::Resource
 
   attributes :id, :username
-  attribute(:name)       { object.name }
-  attribute(:avatar_url) { object.avatar_url }
-  attribute(:href)       { "/#{object.username}" }
+  attribute(:name)       { |o| o.name }
+  attribute(:avatar_url) { |o| o.avatar_url }
+  attribute(:href)       { |o| "/#{o.username}" }
 
   # Fields only the user themselves may see (GET /user)
   trait :self do
