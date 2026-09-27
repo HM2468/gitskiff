@@ -463,6 +463,59 @@ zh-CN:
     manage: 管理全部通知设置
     title: 退订邮件通知
   profiles:
+    account:
+      change_namespace: 修改命名空间
+      change_namespace_hint: 命名空间是你的个人主页和个人仓库 URL 的一部分，修改后旧链接将失效。
+      namespace_updated: 命名空间修改成功。
+      new_namespace: 新命名空间
+      profile_details: 个人资料
+      title: 账号
+    emails:
+      add: 添加
+      add_label: 添加邮箱
+      addresses: 邮箱地址
+      confirm_remove_html: 确定要移除邮箱 <em><strong>%{email}</strong></em> 吗？
+      current: 当前
+      flash:
+        created: 验证邮件已发送，请完成验证后再使用该邮箱。
+        invalid_confirmation: 邮箱验证链接无效。
+        removed: 邮箱已移除。
+        resent: 验证邮件已重新发送。
+        role_update_failed: 邮箱设置更新失败。
+        role_updated: 邮箱设置已更新。
+        verified: 邮箱验证成功。
+        verify_failed: 邮箱验证失败。
+      limit_hint: 最多可添加 %{count} 个邮箱地址，每个地址可承担一个或多个用途。
+      limit_reached: 邮箱数量已达上限。
+      locked: 不可用
+      pending: 待验证
+      remove: 移除
+      resend: 重新发送
+      roles:
+        commit:
+          hint: 用于网页端 Git 提交
+          label: 提交邮箱
+        notification:
+          hint: 接收产品通知
+          label: 通知邮箱
+        primary:
+          hint: 账号默认邮箱
+          label: 主邮箱
+        security:
+          hint: 接收密码与安全相关消息
+          label: 安全邮箱
+      title: 邮箱
+      use: 使用
+      verified: 已验证
+      verify_hint: 请先验证此邮箱，才能为其分配账号用途。
+    initial_branch:
+      default_title: 默认初始分支
+      description: 在个人命名空间下新建仓库时，将使用此分支名作为默认分支。
+      hint: 例如：main、master、trunk
+      label: 初始分支
+      namespace_missing: 未找到个人命名空间。
+      title: 默认分支
+      updated: 默认分支已更新。
     nav:
       account: 账号
       applications: 应用
@@ -485,21 +538,17 @@ zh-CN:
       avatar_too_large: 图片不能超过 5MB。
       avatar_updated: 头像已更新。
       avatar_upload_failed: 头像上传失败，请稍后再试。
-      change_username: 修改用户名
       edit: 编辑
       email_settings: 邮箱设置
       motto: 座右铭
       motto_hint: 一句话介绍你自己。
       name: 姓名
       name_hint: 您的姓名可能会在 Gitskiff 上您参与或被提及的地方显示。
-      new_username: 新用户名
       profile_picture: 个人头像
       profile_updated: 资料更新成功。
       public_email: 公开邮箱
-      save: 保存
       select_email: 选择一个已验证的邮箱展示
       title: 公开资料
-      username_updated: 用户名修改成功。
     sshkeys:
       add_key: 添加密钥
       added: SSH 密钥添加成功

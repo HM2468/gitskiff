@@ -18,7 +18,7 @@ class ProfilesController < ApplicationController
   def update_username
     new_username = params[:username].to_s.strip
     if current_user.update(username: new_username)
-      flash[:notice] = t('profiles.show.username_updated')
+      flash[:notice] = t('profiles.account.namespace_updated')
       redirect_to profile_account_path(namespace: current_user.username)
     else
       flash[:alert] = current_user.errors.full_messages.to_sentence
@@ -84,7 +84,7 @@ class ProfilesController < ApplicationController
     email = current_user.emails.build(email: params[:email], state: :pending)
 
     if email.save
-      flash[:notice] = 'Verification email sent. Please verify it before using this address.'
+      flash[:notice] = t('profiles.emails.flash.created')
     else
       flash[:alert] = email.errors.full_messages.to_sentence
     end
@@ -94,9 +94,9 @@ class ProfilesController < ApplicationController
 
   def update_email_role
     if @email.public_send("open_#{email_role}")
-      flash[:notice] = 'Email settings updated.'
+      flash[:notice] = t('profiles.emails.flash.role_updated')
     else
-      flash[:alert] = @email.errors.full_messages.to_sentence.presence || 'Unable to update email settings.'
+      flash[:alert] = @email.errors.full_messages.to_sentence.presence || t('profiles.emails.flash.role_update_failed')
     end
 
     redirect_to profile_emails_path(namespace: current_user.username)
@@ -104,7 +104,7 @@ class ProfilesController < ApplicationController
 
   def resend_email
     if @email.resend_email
-      flash[:notice] = 'Verification email resent.'
+      flash[:notice] = t('profiles.emails.flash.resent')
     else
       flash[:alert] = @email.errors.full_messages.to_sentence
     end
@@ -114,12 +114,12 @@ class ProfilesController < ApplicationController
 
   def destroy_email
     if @email.destroy
-      flash[:notice] = 'Email removed.'
+      flash[:notice] = t('profiles.emails.flash.removed')
     else
       flash[:alert] = @email.errors.full_messages.to_sentence
     end
 
-    redirect_to profile_emails_path(namespace: current_user.username)
+    redirect_to profile_emails_path(namespace: current_user.username), status: :see_other
   end
 
   def password
@@ -133,11 +133,11 @@ class ProfilesController < ApplicationController
     email = current_user.emails.whole.find_by(confirmation_token: params[:confirmation_token])
 
     if email.blank?
-      flash[:alert] = 'Invalid email confirmation link.'
+      flash[:alert] = t('profiles.emails.flash.invalid_confirmation')
     elsif email.confirm!
-      flash[:notice] = 'Email verified.'
+      flash[:notice] = t('profiles.emails.flash.verified')
     else
-      flash[:alert] = email.errors.full_messages.to_sentence.presence || 'Unable to verify email.'
+      flash[:alert] = email.errors.full_messages.to_sentence.presence || t('profiles.emails.flash.verify_failed')
     end
 
     redirect_to profile_emails_path(namespace: current_user.username)

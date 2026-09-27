@@ -1,9 +1,9 @@
-<% title "Account" %>
-<h2 class="text-xl font-semibold text-gray-900 mb-6">Account</h2>
+<% title t('profiles.account.title') %>
+<h2 class="text-xl font-semibold text-gray-900 mb-6"><%= t('profiles.account.title') %></h2>
 
 <%# Profile details %>
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
-  <h3 class="text-base font-semibold text-gray-800 mb-4">Profile details</h3>
+  <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('profiles.account.profile_details') %></h3>
   <%= form_with url: profile_update_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-sm">
       <%= ui_input(:name, f: f, label: t('profiles.show.name'),
@@ -12,19 +12,19 @@
       <%= ui_input(:motto, f: f, label: t('profiles.show.motto'),
             value: current_user.motto,
             hint: t('profiles.show.motto_hint'), extra_class: "maxlength-100") %>
-      <%= ui_button t('profiles.show.save'), variant: :primary, type: :submit %>
+      <%= ui_button t('common.save'), variant: :primary, type: :submit %>
     </div>
   <% end %>
 </div>
 
-<%# Change username %>
+<%# Change namespace (the username in URLs) %>
 <div class="border border-gray-200 rounded-lg p-6 mb-6">
-  <h3 class="text-base font-semibold text-gray-800 mb-1">Change username</h3>
-  <p class="text-sm text-gray-500 mb-4">Changing your username may have unintended side effects.</p>
+  <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('profiles.account.change_namespace') %></h3>
+  <p class="text-sm text-gray-500 mb-4"><%= t('profiles.account.change_namespace_hint') %></p>
   <%= form_with url: profile_update_username_path(namespace: current_user.username), method: :put, data: { turbo: false } do |f| %>
     <div class="space-y-4 max-w-sm">
-      <%= ui_input(:username, label: t('profiles.show.new_username'), value: current_user.username) %>
-      <%= ui_button t('profiles.show.change_username'), variant: :primary, type: :submit %>
+      <%= ui_input(:username, label: t('profiles.account.new_namespace'), value: current_user.username) %>
+      <%= ui_button t('profiles.account.change_namespace'), variant: :primary, type: :submit %>
     </div>
   <% end %>
 </div>

@@ -471,6 +471,62 @@ en:
     manage: Manage all notification settings
     title: Unsubscribe from emails
   profiles:
+    account:
+      change_namespace: Change namespace
+      change_namespace_hint: Your namespace is part of the URLs for your profile and
+        personal repositories. After a change, old links stop working.
+      namespace_updated: Namespace updated successfully.
+      new_namespace: New namespace
+      profile_details: Profile details
+      title: Account
+    emails:
+      add: Add
+      add_label: Add email
+      addresses: Email addresses
+      confirm_remove_html: Are you sure you want to remove <em><strong>%{email}</strong></em>?
+      current: Current
+      flash:
+        created: Verification email sent. Please verify it before using this address.
+        invalid_confirmation: Invalid email confirmation link.
+        removed: Email removed.
+        resent: Verification email resent.
+        role_update_failed: Unable to update email settings.
+        role_updated: Email settings updated.
+        verified: Email verified.
+        verify_failed: Unable to verify email.
+      limit_hint: Add up to %{count} email addresses. Each address can be used for
+        one or more roles.
+      limit_reached: You have reached the email limit.
+      locked: Locked
+      pending: Pending
+      remove: Remove
+      resend: Resend
+      roles:
+        commit:
+          hint: Used for web Git commits
+          label: Commit
+        notification:
+          hint: Product notifications
+          label: Notification
+        primary:
+          hint: Default account email
+          label: Primary
+        security:
+          hint: Password and security messages
+          label: Security
+      title: Emails
+      use: Use
+      verified: Verified
+      verify_hint: Verify this email before assigning it to account roles.
+    initial_branch:
+      default_title: Default initial branch
+      description: This branch name will be used as the default branch when you create
+        new repositories in your personal namespace.
+      hint: 'Examples: main, master, trunk'
+      label: Initial branch
+      namespace_missing: Personal namespace not found.
+      title: Initial branch
+      updated: Initial branch updated.
     nav:
       account: Account
       applications: Applications
@@ -493,7 +549,6 @@ en:
       avatar_too_large: Image must be under 5MB.
       avatar_updated: Profile picture updated.
       avatar_upload_failed: Upload failed, please try again.
-      change_username: Change username
       edit: Edit
       email_settings: email settings
       motto: Motto
@@ -501,14 +556,11 @@ en:
       name: Name
       name_hint: Your name may appear around Gitskiff where you contribute or are
         mentioned.
-      new_username: New username
       profile_picture: Profile picture
       profile_updated: Profile updated successfully.
       public_email: Public email
-      save: Save
       select_email: Select a verified email to display
       title: Public profile
-      username_updated: Username updated successfully.
     sshkeys:
       add_key: Add key
       added: SSH key was successfully added.

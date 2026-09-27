@@ -57,7 +57,7 @@ class NamespacesController < ApplicationController
   # PUT /namespaces/:id/update
   def update
     if @namespace.update(namespace_params)
-      flash[:notice] = 'Initial branch updated.'
+      flash[:notice] = t('profiles.initial_branch.updated')
 
       respond_to do |format|
         format.html { redirect_back fallback_location: dashboard_path_for }
