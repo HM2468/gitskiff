@@ -398,6 +398,7 @@ en:
     loading: Loading…
     muted: Muted
     no_repo: Other
+    read: Read
     reasons:
       account: Account
       assignee: Assigned

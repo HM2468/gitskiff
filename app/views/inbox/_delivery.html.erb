@@ -5,7 +5,7 @@
 <div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-gray-50/80 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
   <%# Row-wide hit area opens the detail dialog; inner links sit above it (relative z-10) %>
   <%= link_to '', user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
-        class: 'absolute inset-0', data: { turbo_frame: 'inbox_detail' }, aria: { label: t('inbox.actions.view_detail') } %>
+        class: 'absolute inset-0', data: { turbo_frame: 'inbox_detail', turbo_prefetch: false }, aria: { label: t('inbox.actions.view_detail') } %>
 
   <div class="flex w-8 flex-shrink-0 justify-center pt-0.5">
     <%= inbox_actor_avatar(delivery) %>
@@ -33,13 +33,14 @@
   </div>
 
   <div class="relative z-10 flex flex-shrink-0 items-center gap-1">
-    <% unless read %>
-      <%= button_to user_inbox_mark_read_path(current_user.username),
-            method: :patch, params: inbox_list_params.merge(ids: delivery.id), form_class: 'contents',
-            class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap', aria: { label: t('inbox.actions.mark_read') } do %>
-        <%= remix_icon(:mark_read) %>
-        <span class="tooltip-tip tooltip-tip--below"><%= t('inbox.actions.mark_read') %></span>
-      <% end %>
+    <%# Always shown; greyed out once the row is read %>
+    <% mark_read_label = t(read ? 'inbox.read' : 'inbox.actions.mark_read') %>
+    <%= button_to user_inbox_mark_read_path(current_user.username),
+          method: :patch, params: inbox_list_params.merge(ids: delivery.id), form_class: 'contents', disabled: read,
+          class: "btn-icon btn-icon-md btn-icon-ghost tooltip-wrap #{'disabled:hover:bg-transparent disabled:hover:text-gray-400' if read}",
+          aria: { label: mark_read_label } do %>
+      <%= remix_icon(:mark_read) %>
+      <span class="tooltip-tip tooltip-tip--below"><%= mark_read_label %></span>
     <% end %>
     <%= button_to user_inbox_mute_path(current_user.username, delivery),
           method: :patch, params: inbox_list_params.merge(muted: !muted), form_class: 'contents',

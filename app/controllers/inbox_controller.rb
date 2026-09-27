@@ -23,9 +23,10 @@ class InboxController < ApplicationController
 
   # Opens a thread and marks it read. Inside the list page's detail dialog
   # (turbo-frame request) it renders the notification; otherwise it follows the subject link.
+  # Hover prefetches (Turbo InstantClick) never mark anything read.
   def show
     @delivery = inbox_service.find(params[:id])
-    unless @delivery.inbox_read?
+    unless @delivery.inbox_read? || prefetch_request?
       inbox_service.mark_read!(ids: @delivery.id)
       @delivery.inbox_read = true
       EventBus::InboxBroadcaster.changed(current_user)
@@ -49,6 +50,10 @@ class InboxController < ApplicationController
   end
 
   private
+
+  def prefetch_request?
+    request.headers['X-Sec-Purpose'] == 'prefetch' || request.headers['Sec-Purpose']&.include?('prefetch')
+  end
 
   def inbox_service
     @inbox_service ||= EventBus::InboxService.new(

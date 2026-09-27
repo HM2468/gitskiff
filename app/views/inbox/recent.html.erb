@@ -10,7 +10,7 @@
         <li>
           <%= link_to user_inbox_item_path(current_user.username, delivery),
                 class: 'flex items-start gap-2.5 px-4 py-2.5 hover:bg-gray-50',
-                data: { turbo_frame: '_top' } do %>
+                data: { turbo_frame: '_top', turbo_prefetch: false } do %>
             <span class="flex w-6 flex-shrink-0 justify-center"><%= inbox_actor_avatar(delivery, size: :sm, link: false) %></span>
             <span class="min-w-0 flex-1">
               <% sentence = inbox_sentence_text(delivery) %>
