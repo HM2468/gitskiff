@@ -101,6 +101,20 @@ module Tickets
       link_tickets.count
     end
 
+    # Tickets related to the user that they can still read: team tickets via
+    # the team ticket policy, plus issues of non-team repos that are public or
+    # that the user owns / collaborates on. Trashed tickets are excluded.
+    def user_tickets
+      readable = current_user.teams.map { |team| TeamPolicy::Scope.new(current_user, team).resolve_my_tickets }
+      readable << Ticket.active.where(team_id: 0)
+                        .joins('INNER JOIN repos ON repos.id = tickets.repo_id')
+                        .where('repos.visibility = :public OR repos.id IN (:repo_ids)',
+                               public: 'public', repo_ids: current_user.repos.select(:id))
+      tickets = readable.map { |r| Ticket.where(id: r.select(:id)) }.reduce { |acc, cond| acc.or(cond) }
+      tickets = tickets.joins(:repo).where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
+      filter(tickets, nil, 'community')
+    end
+
     def exclude_private_repos
       tickets = Ticket.not_internal_repo
       tickets = tickets.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?

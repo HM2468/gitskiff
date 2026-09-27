@@ -40,7 +40,7 @@ class UserHomeController < ApplicationController
     state = @sub == 'closed' ? 'closed' : 'open'
 
     base = ::Tickets::ListService.new(current_user, { scope: ticket_scope, state: })
-                                 .exclude_private_repos
+                                 .user_tickets
     state_counts = base.unscope(where: :state_id)
                        .unscope(:offset, :order)
                        .joins(:ticket_state)

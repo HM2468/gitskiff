@@ -609,3 +609,10 @@
 .api-docs-swagger .swagger-ui .information-container {
   display: none;
 }
+/* After "Execute" the actual response is shown; hide the documented list of
+   possible responses below it so mutually exclusive status codes don't
+   appear side by side as if all were returned */
+.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > .responses-table,
+.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > div > h4:last-child {
+  display: none;
+}

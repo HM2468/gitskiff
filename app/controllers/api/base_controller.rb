@@ -163,7 +163,8 @@ class Api::BaseController < ActionController::API
     links = []
     links << pagination_link(req_params, records.prev_page, :prev) if records.prev_page
     links << pagination_link(req_params, records.next_page, :next) if records.next_page
-    links << pagination_link(req_params, records.total_pages, :last) unless records.last_page?
+    # total_pages is 0 for an empty result; never link to page 0
+    links << pagination_link(req_params, records.total_pages, :last) if records.current_page < records.total_pages
     links << pagination_link(req_params, 1, :first) unless records.first_page?
     response.set_header('Link', links.join(', ')) if links.any?
     response.set_header('X-Total-Count', records.total_count.to_s)

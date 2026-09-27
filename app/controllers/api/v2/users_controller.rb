@@ -18,14 +18,18 @@ class Api::V2::UsersController < Api::V2::BaseController
 
   # GET /api/v2/user/repos
   def repos
-    if params[:type].present?
-      if params[:visibility].present? || params[:affiliation].present?
+    # `all` is a no-op for both filters, so it never counts toward the conflict
+    type       = params[:type].presence_in(%w[public private])
+    visibility = params[:visibility].presence_in(%w[public private])
+
+    if type
+      if visibility || params[:affiliation].present?
         return render_error('If you specify visibility or affiliation, you cannot specify type.', :unprocessable_entity)
       end
-      repos = filter_repos_by_type(params[:type])
+      repos = filter_repos_by_type(type)
     else
       repos = filter_repos_by_affiliation(params[:affiliation])
-      repos = filter_repos_by_visibility(repos, params[:visibility]) if params[:visibility].present?
+      repos = filter_repos_by_visibility(repos, visibility) if visibility
     end
 
     repos = repos.search(params[:q]) if params[:q].present?
@@ -34,11 +38,18 @@ class Api::V2::UsersController < Api::V2::BaseController
   end
 
   # GET /api/v2/user/tickets
-  def tickets
-    list_params = params.permit(:scope, :search, :state, :sort, :repo_type, :repo_id).to_h.symbolize_keys
+  # API `scope` values mapped onto Tickets::ListService scopes
+  TICKET_SCOPES = { 'involved' => 'cared-by-me', 'assigned' => 'assigned-to-me', 'created' => 'created-by-me' }.freeze
 
-    base_tickets = ::Tickets::ListService.new(current_user, list_params)
-                                         .exclude_private_repos
+  def tickets
+    scope = params[:scope].presence || 'involved'
+    unless TICKET_SCOPES.key?(scope)
+      return validation_failed("scope must be one of: #{TICKET_SCOPES.keys.join(', ')}", { scope: [ 'is invalid' ] })
+    end
+
+    list_params = params.permit(:search, :state, :sort, :repo_type, :repo_id).to_h.symbolize_keys
+    base_tickets = ::Tickets::ListService.new(current_user, list_params.merge(scope: TICKET_SCOPES[scope]))
+                                         .user_tickets
 
     if with_counts?
       counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order)
