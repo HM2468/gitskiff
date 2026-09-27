@@ -3,7 +3,6 @@
 module Repos
   class BlobService < Service::RepoBase
     include MarkupHelper
-    include CommitSerializer
 
     RENDERABLE_TEXT_LIMIT = 2.megabytes
 
@@ -48,7 +47,7 @@ module Repos
         is_markup:   blob.name.present? && gitskiff_markup?(blob.name),
         is_ipynb:    blob.name.present? && gitskiff_ipynb?(blob.name),
         mime_type:   blob.mime_type,
-        commit:      serialize_commit(last_commit),
+        commit:      CommitSerializer.hash_for(last_commit),
         content:     render_content(blob, is_lfs:),
         raw_content: (blob.data if blob.text? && !too_large?(blob)),
         language:    detect_language(blob)

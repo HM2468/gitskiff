@@ -4,7 +4,6 @@ module Repos
   class TreeService < Service::RepoBase
     include ExtractsPath
     include MarkupHelper
-    include CommitSerializer
 
     def initialize(repo, current_user, ref_and_path:)
       super(repo, current_user)
@@ -24,7 +23,7 @@ module Repos
         path:            @path,
         add_readme_tip:  !(tree.readme || tree.up_dir?),
         file_list_empty: tree.path.nil? && tree.entries.count.zero?,
-        recent_commit:   serialize_commit(recent_commit),
+        recent_commit:   CommitSerializer.hash_for(recent_commit),
         readme:          serialize_readme(tree.readme),
         up_dir:          tree.up_dir?,
         up_dir_path:     up_dir_path_for(tree),

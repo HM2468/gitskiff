@@ -79,12 +79,10 @@ class WikisController < RepoResourceController
       @title_results   = []
       @content_results = []
     else
-      base = wiki_space.wiki_nodes.node_file
-      @title_results   = base.where('name ILIKE ?', "%#{q}%").order(:name).limit(10)
-      title_ids        = @title_results.pluck(:id)
-      @content_results = base.where.not(id: title_ids)
-                             .where('git_path ILIKE ?', "%#{q}%")
-                             .order(:name).limit(10)
+      reader           = Repos::Wikis::ReadService.new(nil, current_user, wiki_space)
+      @title_results   = reader.title_matches(q).order(:name).limit(PAGE_SIZE_MD)
+      @content_results = reader.path_matches(q).where.not(id: @title_results.pluck(:id))
+                               .order(:name).limit(PAGE_SIZE_MD)
     end
     @q = q
     render partial: 'wikis/search_results', locals: {

@@ -3,7 +3,6 @@
 module Repos
   class LogsTreeService < Service::RepoBase
     include ExtractsPath
-    include CommitSerializer
 
     LIMIT = 25
     MAX_ENTRIES   = 200
@@ -40,7 +39,7 @@ module Repos
 
         lfs_info = lfs_map[file_path] || {}
         result[entry.flat_path] = {
-          commit:     serialize_commit(file_commit),
+          commit:     CommitSerializer.hash_for(file_commit),
           lfs:        !!lfs_info[:lfs],
           human_size: lfs_info[:human_size]
         }

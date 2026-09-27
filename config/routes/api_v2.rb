@@ -1,34 +1,72 @@
 namespace :api do
-  namespace :v2 do
-    get  'ticket_priority_presets', to: 'ticket_preset_meta#priority_presets'
-    get  'ticket_state_presets',    to: 'ticket_preset_meta#state_presets'
+  # format: false — repo names and refs may contain dots
+  namespace :v2, defaults: { format: :json }, format: false do
+    # OpenAPI document (no authentication)
+    get 'openapi.json', to: 'openapi#show', as: 'openapi'
 
-    # Read-only: team configuration (priorities, states, presets) is managed in
-    # the Web team settings and is not exposed through the API
-    resources :teams, only: [] do
-      get 'ticket_priorities', to: 'ticket_priorities#index'
-      get 'ticket_states',     to: 'ticket_states#index'
-    end
+    get 'ticket_priority_presets', to: 'ticket_preset_meta#priority_presets'
+    get 'ticket_state_presets',    to: 'ticket_preset_meta#state_presets'
 
     resource :user, only: [] do
-      get '/',            to: 'users#show',         on: :collection, as: ''
-      get 'teams',        to: 'users#teams'
-      get 'repos',        to: 'users#repos'
-      get 'tickets',      to: 'users#tickets'
+      get '/',             to: 'users#show', on: :collection, as: ''
+      get 'teams',         to: 'users#teams'
+      get 'repos',         to: 'users#repos'
+      get 'tickets',       to: 'users#tickets'
       get 'pull_requests', to: 'users#pull_requests'
-      get 'events',       to: 'users#events'
+      get 'events',        to: 'users#events'
     end
 
-    scope '/repos/*repo_path' do
+    # Team content. Team configuration (types, fields, states, priorities,
+    # labels) is managed in the Web team settings and exposed read-only here.
+    scope 'teams/:team', constraints: { team: %r{[^/]+} }, as: 'team' do
+      get 'tickets',                 to: 'teams/tickets#index',    as: 'tickets'
+      get 'tickets/:ident',          to: 'teams/tickets#show',     as: 'ticket'
+      get 'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
+
+      get 'ticket_types',      to: 'teams/ticket_meta#ticket_types',      as: 'ticket_types'
+      get 'ticket_states',     to: 'teams/ticket_meta#ticket_states',     as: 'ticket_states'
+      get 'ticket_priorities', to: 'teams/ticket_meta#ticket_priorities', as: 'ticket_priorities'
+      get 'labels',            to: 'teams/ticket_meta#labels',            as: 'labels'
+    end
+
+    # Repo content: /repos/{namespace}/{repo}/... Branch / tag names and
+    # file paths go in the query string (or URL-encoded), never as extra segments.
+    scope 'repos/:namespace/:repo', constraints: { namespace: %r{[^/]+}, repo: %r{[^/]+} }, as: 'repo' do
+      get '/',            to: 'repos#show',         as: ''
+      get 'tree',         to: 'repos#tree',         as: 'tree'
+      get 'contents',     to: 'repos#contents',     as: 'contents'
+      get 'files/search', to: 'repos#files_search', as: 'files_search'
+      get 'refs',         to: 'repos#refs',         as: 'refs'
+      get 'logs_tree',    to: 'repos#logs_tree',    as: 'logs_tree'
+
+      get 'branches',     to: 'repos/branches#index', as: 'branches'
+      get 'tags',         to: 'repos/tags#index',     as: 'tags'
+      get 'commits',      to: 'repos/commits#index',  as: 'commits'
+      get 'commits/:sha', to: 'repos/commits#show',   as: 'commit'
+      get 'compare',      to: 'repos/compare#show',   as: 'compare'
+      get 'releases',     to: 'repos/releases#index', as: 'releases'
+      get 'releases/:id', to: 'repos/releases#show',  as: 'release'
       # Read-only: member management is a repo-settings surface
-      get 'members', to: 'repo_members#index', as: 'repo_members'
+      get 'members',      to: 'repos/members#index',  as: 'members'
 
-      get  'summary',                 to: 'repos#summary',   as: 'repo_summary'
-      get  'tree/*ref_and_path',      to: 'repos#tree',      as: 'repo_tree'
-      get  'logs_tree/*ref_and_path', to: 'repos#logs_tree', as: 'repo_logs_tree'
+      post   'attachments',     to: 'repos/attachments#create',  as: 'attachments'
+      delete 'attachments/:id', to: 'repos/attachments#destroy', as: 'attachment'
 
-      post   'attach_files/upload_image',   to: 'attach_files#upload_image',  as: 'repo_attach_files_upload_image'
-      delete 'attach_files/:id',            to: 'attach_files#destroy',       as: 'repo_attach_file'
+      get 'pulls',               to: 'pull_requests#index',          as: 'pulls'
+      get 'pulls/:iid',          to: 'pull_requests#show',           as: 'pull'
+      get 'pulls/:iid/commits',  to: 'pull_requests#commits',        as: 'pull_commits'
+      get 'pulls/:iid/files',    to: 'pull_requests#files',          as: 'pull_files'
+      get 'pulls/:iid/comments', to: 'pull_requests/comments#index', as: 'pull_comments'
+      get 'pulls/:iid/reviews',  to: 'pull_requests/reviews#index',  as: 'pull_reviews'
+
+      get 'issues',        to: 'repos/issues#index', as: 'issues'
+      get 'issues/:ident', to: 'repos/issues#show',  as: 'issue'
+
+      get 'wiki/pages',                       to: 'repos/wiki_pages#index',   as: 'wiki_pages'
+      get 'wiki/pages/:sort_id',              to: 'repos/wiki_pages#show',    as: 'wiki_page'
+      get 'wiki/pages/:sort_id/history',      to: 'repos/wiki_pages#history', as: 'wiki_page_history'
+      get 'wiki/pages/:sort_id/history/:sha', to: 'repos/wiki_pages#version', as: 'wiki_page_version'
+      get 'wiki/search',                      to: 'repos/wiki_pages#search',  as: 'wiki_search'
     end
   end
 end

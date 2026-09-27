@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+# Loads @pull_request from /repos/:namespace/:repo/pulls/:iid (after
+# Api::V2::RepoScoped has loaded @repo). Unknown iids and pull requests the
+# user cannot read answer 404, same read rule as the Web PR page.
+module Api::V2::PullRequests::Scoped
+  extend ActiveSupport::Concern
+
+  private
+
+  def load_pull_request
+    iid = params[:iid].to_s
+    @pull_request = @repo.pull_requests.find_by(iid:) if iid.match?(/\A\d+\z/)
+    not_found unless @pull_request && can?(current_user, :read, @pull_request)
+  end
+end

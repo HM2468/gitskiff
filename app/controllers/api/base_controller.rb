@@ -10,7 +10,11 @@ class Api::BaseController < ActionController::API
   # action name ('*' = every action) => [resource, access]
   class_attribute :scope_requirements, instance_writer: false, default: {}
 
+  # Registered first so the specific handlers below take precedence
+  rescue_from StandardError, with: :internal_error
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
+  rescue_from ActionController::ParameterMissing, with: :parameter_missing
+  rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
   # Declares the PAT scope an action needs, e.g.
   #   requires_scope 'repo:read'
@@ -55,15 +59,13 @@ class Api::BaseController < ActionController::API
 
   def oauth_token_user(token)
     oauth_access = OauthAccessToken.find_active_by_token(token)
-    render_unauthorized('Access token does not exist') and return unless oauth_access
-    render_unauthorized('Access token is expired') and return if oauth_access.expired?
-    render_unauthorized('Access token is wrong type') and return unless oauth_access.application.oauth_user?
+    return unless oauth_access && !oauth_access.expired? && oauth_access.application.oauth_user?
+
     oauth_access.user
   end
 
   def authenticate_token!
-    render json: { message: 'Login expired, no permission to access the resource', code: 40001 },
-           status: :unauthorized unless current_user.present?
+    render_unauthorized('A valid access token is required') unless current_user.present?
   end
 
   def enforce_scope!
@@ -73,8 +75,9 @@ class Api::BaseController < ActionController::API
     resource, access = scope_requirements[action_name] || scope_requirements['*']
     return if resource && pat.allows?(resource, access)
 
-    message = resource ? "token requires #{resource}:#{access} scope" : 'endpoint is not available to personal access tokens'
-    render json: { message: "403 Forbidden: #{message}", code: 40301 }, status: :forbidden
+    message = resource ? "Token requires #{resource}:#{access} scope" : 'Endpoint is not available to personal access tokens'
+    render_api_error(code: 'insufficient_scope', status: :forbidden, message:,
+                     details: resource ? { required_scope: "#{resource}:#{access}" } : {})
   end
 
   def paginate(records)
@@ -85,16 +88,47 @@ class Api::BaseController < ActionController::API
     records
   end
 
-  def not_found
-    render json: { message: '404 Not Found' }, status: :not_found
+  # Error body shared by every API version:
+  #   { "error": { "code": "not_found", "message": "...", "details": {} } }
+  def render_api_error(code:, status:, message:, details: {})
+    render json: { error: { code:, message:, details: } }, status:
   end
 
-  def render_unauthorized(msg)
-    render json: { message: "401 Unauthorized: #{msg}" }, status: :unauthorized
+  def not_found(_exception = nil)
+    render_api_error(code: 'not_found', status: :not_found, message: 'Resource not found')
   end
+
+  def forbidden(_exception = nil)
+    render_api_error(code: 'forbidden', status: :forbidden, message: 'You do not have permission to perform this action')
+  end
+
+  def render_unauthorized(message)
+    render_api_error(code: 'unauthorized', status: :unauthorized, message:)
+  end
+
+  def validation_failed(message, details = {})
+    render_api_error(code: 'validation_failed', status: :unprocessable_entity, message:, details:)
+  end
+
+  ERROR_CODES = {
+    400 => 'bad_request', 401 => 'unauthorized', 403 => 'forbidden', 404 => 'not_found',
+    409 => 'conflict', 422 => 'validation_failed', 429 => 'rate_limited'
+  }.freeze
 
   def render_error(message, status)
-    render json: { message: }, status:
+    render_api_error(code: ERROR_CODES.fetch(Rack::Utils.status_code(status), 'error'), status:, message:)
+  end
+
+  def parameter_missing(exception)
+    validation_failed(exception.message, { exception.param => [ 'is missing' ] })
+  end
+
+  # Never echoes the exception text; development keeps the Rails error page
+  def internal_error(exception)
+    raise exception if Rails.application.config.consider_all_requests_local
+
+    Rails.logger.error("#{exception.class}: #{exception.message}\n#{Array(exception.backtrace).first(20).join("\n")}")
+    render_api_error(code: 'internal_error', status: :internal_server_error, message: 'Internal server error')
   end
 
   # Headers only: a ?access_token= query parameter would end up in proxy
@@ -125,18 +159,19 @@ class Api::BaseController < ActionController::API
   end
 
   def set_pagination_headers(records)
-    req_params = request.query_parameters.except('access_token')
+    req_params = request.query_parameters
     links = []
     links << pagination_link(req_params, records.prev_page, :prev) if records.prev_page
     links << pagination_link(req_params, records.next_page, :next) if records.next_page
     links << pagination_link(req_params, records.total_pages, :last) unless records.last_page?
     links << pagination_link(req_params, 1, :first) unless records.first_page?
     response.set_header('Link', links.join(', ')) if links.any?
-    response.set_header('total_count', records.total_count.to_s)
-    response.set_header('total_page', records.total_pages.to_s)
+    response.set_header('X-Total-Count', records.total_count.to_s)
+    response.set_header('X-Total-Pages', records.total_pages.to_s)
   end
 
+  # RFC 8288: rel values are double-quoted
   def pagination_link(req_params, page, rel)
-    "<#{request.base_url}#{request.path}?#{req_params.merge(page:).to_query}>; rel='#{rel}'"
+    %(<#{request.base_url}#{request.path}?#{req_params.merge('page' => page).to_query}>; rel="#{rel}")
   end
 end

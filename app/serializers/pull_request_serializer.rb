@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
+# Pull request summary, shared by the Web list, /user/pull_requests and the
+# repo pulls API. The `detail` trait adds the description, merge state, branch
+# SHAs, reviewers and labels; callers should preload pr_info, labels,
+# pr_reviewers: :user and merged_log: :user.
 class PullRequestSerializer
   include Alba::Resource
+  include SerializerHelpers
 
   attributes :id, :iid, :created_at, :updated_at
   attribute(:title)       { |o| o.title }
@@ -47,5 +52,31 @@ class PullRequestSerializer
 
   attribute :target_branch do |o|
     { name: "#{o.repo.namespace.display_name}:#{o.target_branch}" }
+  end
+
+  trait :detail do
+    attribute(:body)            { |o| o.body }
+    attribute(:merge_status)    { |o| o.merge_status }
+    attribute(:mergeable) do |o|
+      if o.can_be_merged? then true
+      elsif o.cannot_be_merged? then false
+      end
+    end
+    attribute(:review_required) { |o| !o.check_state_check_off? }
+    attribute(:review_approved) { |o| o.check_state_check_approved? }
+    attribute(:head)            { |o| { ref: o.source_branch, sha: o.head_sha } }
+    attribute(:base)            { |o| { ref: o.target_branch, sha: o.diff_refs&.base_sha } }
+    attribute(:merge_commit_sha) { |o| o.merged? ? o.merge_commit_sha.presence : nil }
+    attribute(:merged_at)       { |o| o.merged? ? o.merged_log&.created_at : nil }
+    attribute(:merged_by)       { |o| o.merged? ? UserSerializer.represent(o.merged_log&.user) : nil }
+    attribute(:closed_at)       { |o| o.closed_at }
+    attribute(:commits_count)   { |o| o.commits_count }
+    attribute(:additions)       { |o| o.pr_info&.additions }
+    attribute(:deletions)       { |o| o.pr_info&.deletions }
+    attribute(:labels) do |o|
+      o.labels.map { |l| { id: l.id, name: l.name, color: l.color, description: l.description } }
+    end
+    attribute(:reviewers) { |o| ReviewSerializer.new(o.pr_reviewers.select(&:reviewer?)).to_h }
+    attribute(:html_url)  { |o| repo_html_url(o.repo, "/pull/#{o.iid}") }
   end
 end

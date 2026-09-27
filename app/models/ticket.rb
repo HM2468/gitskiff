@@ -537,7 +537,11 @@ class Ticket < ActiveRecord::Base
 
   def field_id_for(field_key)
     @field_ids_by_key ||= {}
-    @field_ids_by_key[field_key] ||= ticket_type&.fields&.find_by(field_key:)&.id
+    @field_ids_by_key[field_key] ||= begin
+      fields = ticket_type&.fields
+      # Preloaded lists (includes ticket_type: :ticket_fields) resolve in memory
+      fields&.loaded? ? fields.find { |f| f.field_key == field_key }&.id : fields&.find_by(field_key:)&.id
+    end
   end
 
   # Persists stashed title/description into their field-value rows. Runs
