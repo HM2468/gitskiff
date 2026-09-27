@@ -122,9 +122,6 @@ class ProfilesController < ApplicationController
     redirect_to profile_emails_path(namespace: current_user.username)
   end
 
-  def notifications
-  end
-
   def password
   end
 

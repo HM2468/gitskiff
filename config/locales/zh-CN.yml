@@ -134,6 +134,8 @@ zh-CN:
     email:
       footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
       footer_text: 由 %{site} 发送，可在个人设置中管理通知。
+      settings: 通知设置
+      unsubscribe: 退订此类邮件
       view_detail: 查看详情
     events:
       comment:
@@ -433,6 +435,33 @@ zh-CN:
     missing_file: 未提供文件。
     too_large: 文件大小超过 %{max} 上限。
     upload_failed: 上传失败,请重试。
+  notification_settings:
+    channels:
+      database: 站内信
+      email: 邮件
+    description: 选择每类事件通过哪些渠道通知你，设置对你所在的全部团队和仓库生效。
+    event: 事件
+    locked: 必须接收，涉及账号安全
+    master:
+      hint_database: 通知会出现在站内信和铃铛中。
+      hint_email: 通知会发送到你的主邮箱。
+      title: 通知渠道
+    master_off: 已关闭
+    master_off_hint: 先在上方打开该渠道，再按事件调整。
+    not_available: 该事件不支持此渠道
+    reset: 恢复默认
+    reset_confirm: 确认将全部通知设置恢复为默认？
+    reset_done: 已恢复默认通知设置。
+    title: 通知设置
+  notification_unsubscribes:
+    account: 账号：%{name}
+    button: 退订
+    confirm_html: 不再通过邮件通知你 <em><strong>%{event}</strong></em>？
+    done_html: 你将不再收到 <em><strong>%{event}</strong></em> 的邮件通知。
+    invalid_description: 链接可能不完整或已失效。
+    invalid_title: 退订链接无效
+    manage: 管理全部通知设置
+    title: 退订邮件通知
   profiles:
     show:
       avatar_hint: 上传头像，建议尺寸 200×200px。

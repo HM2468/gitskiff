@@ -9,6 +9,7 @@
     <%= stylesheet_link_tag 'tailwind', 'data-turbo-track': 'reload' %>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css" rel="stylesheet">
     <%= javascript_importmap_tags %>
+    <%= yield :head %>
   </head>
   <body>
     <%= render 'layouts/header', full_width: true %>

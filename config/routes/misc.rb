@@ -15,6 +15,10 @@
   get  '/images/*filepath',       to: 'images#download',  format: false
   get  '/login/account-confirm',  to: 'profiles#account_confirm'
 
+  # One-click email unsubscribe (signed token, no login required)
+  get  '/-/unsubscribe/:token',   to: 'notification_unsubscribes#show',   as: :notification_unsubscribe
+  post '/-/unsubscribe/:token',   to: 'notification_unsubscribes#create'
+
   post 'preview/markdown'        => 'preview#markdown',     as: :markdown_preview
   post 'preview/editor'          => 'preview#editor',       as: :editor_preview
 

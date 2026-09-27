@@ -31,7 +31,10 @@
           <td style="padding:12px 24px;font-size:12px;color:#6e7781;border-top:1px solid #e1e4e8;">
             <%= t('event_bus.email.footer_html',
                   site:         Dispatcher::Mailer::SITE_NAME,
-                  settings_url: notifications_url).html_safe %>
+                  settings_url: @settings_url).html_safe %>
+            <% if @unsubscribe_url %>
+              · <a href="<%= @unsubscribe_url %>" style="color:#6e7781;"><%= t('event_bus.email.unsubscribe') %></a>
+            <% end %>
           </td>
         </tr>
 

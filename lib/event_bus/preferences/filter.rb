@@ -4,8 +4,8 @@ module EventBus
   module Preferences
     # Decides whether a user channel is on for one recipient of one event:
     #   1. locked channel                 -> always on
-    #   2. preference for this event key  -> its value (most specific scope wins)
-    #   3. wildcard ('*') preference off  -> off (master switch can only mute)
+    #   2. wildcard ('*') preference off  -> off (channel master switch)
+    #   3. preference for this event key  -> its value (most specific scope wins)
     #   4. otherwise                      -> on when the channel is a default channel
     class Filter
       def self.enabled?(user, event, channel)
@@ -23,26 +23,26 @@ module EventBus
         return false unless @definition[:available_channels].include?(@channel)
         return true if @definition[:locked_channels].include?(@channel)
 
-        default = @definition[:default_channels].include?(@channel)
-        pref    = find_preference
-        return default unless pref
-        return pref.enabled unless pref.event_key == NotifyPreference::WILDCARD_KEY
+        prefs  = preferences
+        master = most_specific(prefs, NotifyPreference::WILDCARD_KEY)
+        return false if master && !master.enabled
 
-        pref.enabled && default
+        pref = most_specific(prefs, @event.event_key)
+        pref ? pref.enabled : @definition[:default_channels].include?(@channel)
       end
 
       private
 
-      def find_preference
+      def preferences
         scoped_preferences
           .where(user: @user, channel: @channel, event_key: [ @event.event_key, NotifyPreference::WILDCARD_KEY ])
-          .order(
-            Arel.sql(
-              "CASE WHEN scope_type != '#{NotifyPreference::GLOBAL_SCOPE}' THEN 0 ELSE 1 END, " \
-              "CASE WHEN event_key != '#{NotifyPreference::WILDCARD_KEY}' THEN 0 ELSE 1 END"
-            )
-          )
-          .first
+          .to_a
+      end
+
+      # Team / Sprint scoped rows override global ones
+      def most_specific(prefs, event_key)
+        prefs.select { |p| p.event_key == event_key }
+             .min_by { |p| p.scope_type == NotifyPreference::GLOBAL_SCOPE ? 1 : 0 }
       end
 
       def scoped_preferences

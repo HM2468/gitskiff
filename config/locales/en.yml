@@ -137,6 +137,8 @@ en:
     email:
       footer_html: Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>
       footer_text: Sent by %{site}. Manage notifications in your settings.
+      settings: Notification settings
+      unsubscribe: Unsubscribe from these emails
       view_detail: View Details
     events:
       comment:
@@ -440,6 +442,34 @@ en:
     missing_file: No file was provided.
     too_large: File exceeds the maximum size of %{max}.
     upload_failed: Upload failed. Please try again.
+  notification_settings:
+    channels:
+      database: In-app inbox
+      email: Email
+    description: Choose how you are notified about each kind of event. These settings
+      apply to all your teams and repositories.
+    event: Event
+    locked: Always sent — required for account security
+    master:
+      hint_database: Notifications appear in your inbox and on the bell.
+      hint_email: Notifications are sent to your primary email address.
+      title: Channels
+    master_off: Turned off
+    master_off_hint: Turn this channel on above to change it per event.
+    not_available: Not available for this event
+    reset: Restore defaults
+    reset_confirm: Restore all notification settings to their defaults?
+    reset_done: Notification settings restored to defaults.
+    title: Notifications
+  notification_unsubscribes:
+    account: 'Account: %{name}'
+    button: Unsubscribe
+    confirm_html: Stop sending you emails about <em><strong>%{event}</strong></em>?
+    done_html: You will no longer receive emails about <em><strong>%{event}</strong></em>.
+    invalid_description: The link may be incomplete or no longer valid.
+    invalid_title: This unsubscribe link is invalid
+    manage: Manage all notification settings
+    title: Unsubscribe from emails
   profiles:
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.

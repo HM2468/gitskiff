@@ -33,7 +33,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     post    'upload_avatar',       to: 'profiles#upload_avatar',       as: :profile_upload_avatar
     put     'update',              to: 'profiles#update',              as: :profile_update
     put     'update_username',     to: 'profiles#update_username',     as: :profile_update_username
-    get     'notifications',       to: 'profiles#notifications',       as: :profile_notifications
+    get     'notifications',       to: 'notification_settings#show',   as: :profile_notifications
+    patch   'notifications',       to: 'notification_settings#update', as: :profile_update_notifications
+    delete  'notifications',       to: 'notification_settings#reset',  as: :profile_reset_notifications
     get     'password',            to: 'profiles#password',            as: :profile_password
     get     'keys',                to: 'keys#index',                   as: :profile_keys
     get     'initial_branch',      to: 'profiles#initial_branch',      as: :profile_initial_branch

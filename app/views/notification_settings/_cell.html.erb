@@ -1,0 +1,21 @@
+<%# locals: cell (UserSettings::Cell or nil), update_path, master_enabled %>
+<% checkbox_class = 'rounded border-gray-300 text-sky-600 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50' %>
+<% if cell.nil? %>
+  <span class="text-gray-300" title="<%= t('notification_settings.not_available') %>">—</span>
+<% elsif cell.locked %>
+  <span class="tooltip-wrap inline-flex">
+    <%= check_box_tag nil, '1', true, id: nil, disabled: true, class: checkbox_class,
+          aria: { label: t('notification_settings.locked') } %>
+    <span class="tooltip-tip tooltip-tip--below"><%= t('notification_settings.locked') %></span>
+  </span>
+<% else %>
+  <%= form_with url: update_path, method: :patch, data: { controller: 'auto-submit' }, class: 'inline-flex' do %>
+    <%= hidden_field_tag :event_key, cell.event_key, id: nil %>
+    <%= hidden_field_tag :channel, cell.channel, id: nil %>
+    <%= hidden_field_tag :enabled, '0', id: nil %>
+    <%= check_box_tag :enabled, '1', cell.enabled, id: nil, disabled: !master_enabled, class: checkbox_class,
+          title: (t('notification_settings.master_off_hint') unless master_enabled),
+          data: { action: 'auto-submit#submit' },
+          aria: { label: "#{EventBus::Registry.label(cell.event_key)} · #{t("notification_settings.channels.#{cell.channel}")}" } %>
+  <% end %>
+<% end %>

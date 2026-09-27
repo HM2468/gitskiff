@@ -1,0 +1,76 @@
+<% title t('notification_settings.title') %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% update_path = profile_update_notifications_path(current_user.username) %>
+
+<h2 class="mb-2 text-xl font-semibold text-gray-900"><%= t('notification_settings.title') %></h2>
+<p class="mb-6 text-sm text-gray-500"><%= t('notification_settings.description') %></p>
+
+<%# Channel master switches %>
+<section class="mb-6 overflow-hidden rounded-lg border border-gray-200">
+  <h3 class="border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-900"><%= t('notification_settings.master.title') %></h3>
+  <div class="divide-y divide-gray-100">
+    <% @settings.channels.each do |channel| %>
+      <div class="flex items-center justify-between gap-4 px-4 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="break-words text-sm font-medium text-gray-900"><%= t("notification_settings.channels.#{channel}") %></p>
+          <p class="mt-0.5 break-words text-xs text-gray-500"><%= t("notification_settings.master.hint_#{channel}") %></p>
+        </div>
+        <%= form_with url: update_path, method: :patch, data: { controller: 'auto-submit' }, class: 'flex-shrink-0' do %>
+          <%= hidden_field_tag :event_key, NotifyPreference::WILDCARD_KEY, id: nil %>
+          <%= hidden_field_tag :channel, channel, id: nil %>
+          <%= hidden_field_tag :enabled, '0', id: nil %>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <%= check_box_tag :enabled, '1', @settings.master_enabled?(channel), id: nil, class: 'peer sr-only',
+                  data: { action: 'auto-submit#submit' }, aria: { label: t("notification_settings.channels.#{channel}") } %>
+            <span class="h-6 w-10 rounded-full bg-gray-200 transition-colors duration-200 after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 after:content-[''] peer-checked:bg-sky-600 peer-checked:after:translate-x-4"></span>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<%# Event x channel matrix %>
+<section class="mb-6 overflow-x-auto rounded-lg border border-gray-200">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-left">
+      <tr class="border-b border-gray-200">
+        <th class="px-4 py-2.5 font-semibold text-gray-900"><%= t('notification_settings.event') %></th>
+        <% @settings.channels.each do |channel| %>
+          <th class="px-4 py-2.5 text-center font-semibold text-gray-900">
+            <span class="block break-words"><%= t("notification_settings.channels.#{channel}") %></span>
+            <% unless @settings.master_enabled?(channel) %>
+              <span class="block text-xs font-normal text-amber-600"><%= t('notification_settings.master_off') %></span>
+            <% end %>
+          </th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @settings.matrix.each do |category, events| %>
+        <tr class="border-b border-gray-100 bg-gray-50/60">
+          <td colspan="<%= @settings.channels.size + 1 %>" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <%= EventBus::Registry.category_label(category) %>
+          </td>
+        </tr>
+        <% events.each do |event_key, cells| %>
+          <tr class="border-b border-gray-100 last:border-b-0">
+            <td class="px-4 py-2.5 break-words text-gray-800"><%= EventBus::Registry.label(event_key) %></td>
+            <% @settings.channels.each do |channel| %>
+              <td class="w-28 px-4 py-2.5 text-center">
+                <%= render 'notification_settings/cell', cell: cells[channel], update_path:,
+                      master_enabled: @settings.master_enabled?(channel) %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<%= button_to profile_reset_notifications_path(current_user.username), method: :delete,
+      class: ui_button_class(:secondary),
+      form: { data: { turbo_confirm: t('notification_settings.reset_confirm') } } do %>
+  <%= t('notification_settings.reset') %>
+<% end %>

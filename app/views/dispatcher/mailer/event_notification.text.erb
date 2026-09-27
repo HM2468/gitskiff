@@ -10,3 +10,7 @@
 
 ---
 <%= t('event_bus.email.footer_text', site: Dispatcher::Mailer::SITE_NAME) %>
+<%= t('event_bus.email.settings') %>: <%= @settings_url %>
+<% if @unsubscribe_url %>
+<%= t('event_bus.email.unsubscribe') %>: <%= @unsubscribe_url %>
+<% end %>

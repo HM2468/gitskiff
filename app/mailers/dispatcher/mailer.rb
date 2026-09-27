@@ -31,7 +31,21 @@ module Dispatcher
       @title        = @presentation['title']
       @body_md      = @presentation['body_md']
       @url          = @presentation['url']
+      @settings_url = profile_notifications_url(@recipient.username)
+      set_unsubscribe_link
       mail(to: @recipient.email, subject: "[#{SITE_NAME}] #{@title}")
+    end
+
+    private
+
+    # RFC 8058 one-click unsubscribe; locked (must-send) events get no link
+    def set_unsubscribe_link
+      return unless EventBus::Preferences::UnsubscribeToken.available?(@event_key)
+
+      token = EventBus::Preferences::UnsubscribeToken.generate(@recipient, @event_key)
+      @unsubscribe_url = notification_unsubscribe_url(token)
+      headers['List-Unsubscribe']      = "<#{@unsubscribe_url}>"
+      headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
     end
   end
 end

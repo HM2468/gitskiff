@@ -43,6 +43,7 @@ module UiIconsHelper
     inbox_mention:       'ri-at-line',
     inbox_participating: 'ri-user-follow-line',
     inbox_unread:        'ri-mail-unread-line',
+    unsubscribe:         'ri-mail-forbid-line',
     mark_read:           'ri-check-double-line',
     mute:                'ri-notification-off-line',
     unmute:              'ri-notification-3-line',
