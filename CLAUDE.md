@@ -97,27 +97,45 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 | Namespace | Description |
 |-----------|-------------|
-| `GET/POST /api/v2/*` | Current REST API (Rails controllers + Alba serializers) |
-| `/internal/v1/*` | Gitaly internal API |
-
-Base class: `Api::BaseController < ActionController::API` — JWT/token/OAuth2 auth, Pundit, pagination.
-
-**Current v2 endpoints** (`app/controllers/api/v2/`):
-- `GET /api/v2/user` — current user info
-- `GET /api/v2/user/teams` — teams (paginated)
-- `GET /api/v2/user/repos` — repos (type/visibility/affiliation filters)
-- `GET /api/v2/user/tickets` — tickets (with state counts)
-- `GET /api/v2/user/pull_requests` — PRs (with state counts)
-- `GET /api/v2/user/events` — activity events
-- `GET /api/v2/ticket_preset_meta` — ticket category/state/field preset metadata
-- `GET /api/v2/ticket_priorities` — priority definitions
-- `GET /api/v2/ticket_states` — state definitions
+| `/api/v2/*` | Public REST API (routes: `config/routes/api_v2.rb`) |
+| `/internal/v1/*` | Gitaly internal API (HMAC, never accepts PATs) |
 
 **Grape API is gone**: all legacy Grape endpoints (`app/api/`, grape gem) fully removed, including the old `doc/api-old/` archive.
 
-**Alba rules**:
-- Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed.
-- Block attributes: `attribute(:x) { |o| o.x }` or `attributes :x` for plain delegation.
+### API v2 — implementation rules
+
+- **Scope**: resource content is exposed for read/write — the current user, repos (content, branches, tags, commits, releases), pull requests, tickets, wiki, and team-level resources (knowledge bases, sprints, ...); team members and repo members are exposed read-only (see below). Configuration surfaces are **not** writable: team settings (ticket types / fields / states / priorities / labels are read-only), repo settings and profile settings stay Web-only.
+- **Members are read-only**: team members and repo members can only be listed via the API, and every member row must include the member's role (team: the `team_roles` role; repo: `access_level`). Adding / removing / blocking members is **Web UI only** — never expose those as API endpoints.
+- **PAT resources**: each new resource family needs a PAT scope — add it to `PersonalAccessToken::RESOURCES` (+ `profiles.access_tokens.resources.*` / `resource_hints.*` locales) before declaring `requires_scope` for it. Team-level resources (knowledge bases, sprints, team members, ...) share one `team` scope (`team:read` / `team:write`); repo members fall under `repo`.
+- **Controllers**: `app/controllers/api/v2/**`, inheriting `Api::V2::BaseController` (serializer lookup + `render_resource` / `render_collection` / `render_page`) → `Api::BaseController` (token auth, scopes, errors, pagination headers).
+- **Reuse, don't re-implement**: an endpoint must call the same service / policy / scope the Web controller uses (e.g. `Tickets::ListService#user_tickets`, `TeamPolicy::Scope`) and only reshape the response body. If the Web logic is wrong, fix it in the shared service so both sides benefit.
+- **Auth**: token only (PAT `gsk_...` via `Authorization: Bearer`, OAuth2, JWT). No cookie sessions, no `?access_token=`.
+- **Scopes**: every action must be declared with `requires_scope 'resource:read|write', only: ...` — undeclared actions are denied to PATs. `write` implies `read`.
+- **Permissions**: token scope AND the owner's Web permissions. Unreadable resources → `404` (never leak existence); readable but not writable → `403`.
+- **Errors**: always `{ error: { code, message, details } }` via `render_error` / `validation_failed` / `not_found` / `forbidden` — never render ad-hoc error JSON. Invalid enum params → `422 validation_failed` (don't silently ignore them).
+- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (§10).
+- **Serializers**: flat in `app/serializers/`, shared by Web and all API versions (no `app/serializers/api/v2/`). Summary vs detail via Alba traits (`with_traits: :detail`); only a breaking change gets a `V3::XxxSerializer` override (resolved by `serializer_for`). Times are ISO 8601 (`Alba.backend = :active_support`, `config/initializers/alba.rb`).
+- Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed. Block attributes: `attribute(:x) { |o| o.x }` or `attributes :x` for plain delegation.
+
+### API v2 — OpenAPI document rules
+
+The spec is **hand-written (AI-assisted), spec-and-code in the same change** — no generator gem. Source of truth: `doc/openapi/v2/` (OpenAPI 3.1), bundled at runtime by `OpenapiDocument` (`app/lib/openapi_document.rb`, mtime-cached) and served at `GET /api/v2/openapi.json`; rendered with Swagger UI on the user home "API docs" page.
+
+```
+doc/openapi/v2/
+  openapi.yaml                 # info, security, tags, shared headers
+  components/parameters.yaml   # name => parameter
+  components/responses.yaml    # Unauthorized / Forbidden / NotFound / ValidationFailed ...
+  components/schemas/*.yaml    # one file per resource area
+  paths/*.yaml                 # one file per tag (user, repos, pulls, tickets, wiki)
+```
+
+- Any API change (route, param, response field, error, scope) **must update the YAML in the same change**.
+- Each operation: one `tags` entry (drives the docs mid bar), `x-required-scope` equal to the controller's `requires_scope`, all params with enum / default, and every error the action can return (`$ref` the shared responses).
+- `$ref` only document-internal (`#/components/...`); keys must be unique across files (bundling raises on duplicates).
+- Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.
+- **After editing API routes/controllers or the spec, run** `bin/rails api:docs:check` — it fails on undocumented/unrouted operations, `x-required-scope` mismatches and unresolved `$ref`s. `bin/rails api:docs:bundle` writes the bundled JSON to `tmp/openapi/v2.json`.
+- Verify behavior by calling the endpoint (GET-only smoke scripts with a PAT from `$GITSKIFF_TOKEN`, never hardcoded), not just by reading the spec.
 
 ---
 
