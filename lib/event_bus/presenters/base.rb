@@ -27,7 +27,14 @@ module EventBus
       def actor_name
         payload.dig('actor', 'name').presence ||
           payload.dig('actor', 'username').presence ||
-          'Someone'
+          t('someone')
+      end
+
+      # Readable local time instead of the raw ISO-8601 string
+      def occurred_label
+        Time.zone.parse(occurred_at.to_s)&.strftime('%Y-%m-%d %H:%M') || occurred_at
+      rescue ArgumentError
+        occurred_at
       end
 
       def actor_url = payload.dig('actor', 'url')
@@ -57,7 +64,7 @@ module EventBus
         lines = []
         lines << "- **#{t('field.actor')}**: #{actor_url ? "[#{actor_name}](#{actor_url})" : actor_name}"
         lines << "- **#{t('team.label')}**: #{team_url ? "[#{team_name}](#{team_url})" : team_name}" if team_name
-        lines << "- **#{t('field.time')}**: #{occurred_at}"
+        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines
       end
 

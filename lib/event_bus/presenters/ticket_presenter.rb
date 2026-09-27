@@ -12,7 +12,7 @@ module EventBus
         when 'ticket.assigned'
           t('ticket.assigned', actor: actor_name, type: type_name, ident:)
         when 'ticket.state_changed'
-          t('ticket.state_changed', type: type_name, ident:, state: subject['state_name'])
+          t('ticket.state_changed', actor: actor_name, type: type_name, ident:, state: subject['state_name'])
         when 'ticket.collaborator_added'
           t('ticket.collaborator_added', actor: actor_name, type: type_name, ident:)
         else
@@ -26,7 +26,7 @@ module EventBus
         lines << ''
         lines << "- **#{t('field.state')}**: #{subject['state_name']}"
         lines << "- **#{t('field.actor')}**: [#{actor_name}](#{actor_url})"
-        lines << "- **#{t('field.time')}**: #{occurred_at}"
+        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines << "- **#{t('field.assignee')}**: #{subject.dig('assignee', 'name')}" if subject['assignee']
         lines.join("\n")
       end

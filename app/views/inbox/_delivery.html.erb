@@ -1,35 +1,38 @@
-<%# locals: delivery — one inbox thread row %>
-<% read  = delivery.inbox_read? %>
-<% label = inbox_subject_label(delivery) %>
-<% context = inbox_context_label(delivery) %>
+<%# locals: delivery — one inbox thread row, activity style: avatar, "who did what", card %>
+<% read   = delivery.inbox_read? %>
 <% reason = inbox_reason_label(delivery) %>
-<div id="<%= dom_id(delivery) %>" class="flex items-start gap-3 px-5 py-3 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
-  <span class="mt-0.5 flex w-5 flex-shrink-0 justify-center text-lg leading-none <%= read ? 'text-gray-300' : 'text-sky-600' %>">
-    <%= remix_icon(inbox_icon(delivery), extra_class: 'leading-none') %>
-  </span>
+<% muted  = delivery.inbox_muted? %>
+<div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-gray-50/80 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
+  <%# Row-wide hit area opens the detail dialog; inner links sit above it (relative z-10) %>
+  <%= link_to '', user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
+        class: 'absolute inset-0', data: { turbo_frame: 'inbox_detail' }, aria: { label: t('inbox.actions.view_detail') } %>
 
-  <%= link_to user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
-        class: 'group min-w-0 flex-1', data: { turbo_frame: 'inbox_detail' } do %>
-    <p class="truncate text-sm group-hover:text-blue-600 <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= label %>"><%= label %></p>
-    <% action = inbox_action_label(delivery) %>
-    <% if action != label %><p class="mt-0.5 break-words text-xs text-gray-500"><%= action %></p><% end %>
-    <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400">
-      <% if context %>
-        <span class="max-w-full truncate" title="<%= context %>"><%= context %></span>
-      <% end %>
-      <% if reason %>
-        <span class="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"><%= reason %></span>
-      <% end %>
-      <% if delivery.inbox_muted? %>
-        <span class="inline-flex items-center gap-1 text-gray-500"><%= remix_icon(:mute) %><%= t('inbox.muted') %></span>
-      <% end %>
-      <time datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
+  <div class="flex w-8 flex-shrink-0 justify-center pt-0.5">
+    <%= inbox_actor_avatar(delivery) %>
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <p class="break-words text-sm leading-relaxed <%= read ? 'text-gray-600' : 'text-gray-800' %>">
+      <% unless read %><span class="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500 align-middle" aria-label="<%= t('inbox.unread') %>"></span><% end %>
+      <%= inbox_sentence_html(delivery) %>
+      <time class="ml-1 whitespace-nowrap text-xs text-gray-400" datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
         <%= time_ago_label(delivery.delivered_at) %>
       </time>
-    </div>
-  <% end %>
+    </p>
+    <% if reason || muted %>
+      <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <% if reason %>
+          <span class="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"><%= reason %></span>
+        <% end %>
+        <% if muted %>
+          <span class="inline-flex items-center gap-1 text-gray-500"><%= remix_icon(:mute) %><%= t('inbox.muted') %></span>
+        <% end %>
+      </div>
+    <% end %>
+    <%= render 'inbox/entry_card', delivery:, full: false %>
+  </div>
 
-  <div class="flex flex-shrink-0 items-center gap-1">
+  <div class="relative z-10 flex flex-shrink-0 items-center gap-1">
     <% unless read %>
       <%= button_to user_inbox_mark_read_path(current_user.username),
             method: :patch, params: inbox_list_params.merge(ids: delivery.id), form_class: 'contents',
@@ -38,7 +41,6 @@
         <span class="tooltip-tip tooltip-tip--below"><%= t('inbox.actions.mark_read') %></span>
       <% end %>
     <% end %>
-    <% muted = delivery.inbox_muted? %>
     <%= button_to user_inbox_mute_path(current_user.username, delivery),
           method: :patch, params: inbox_list_params.merge(muted: !muted), form_class: 'contents',
           class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap', aria: { label: t(muted ? 'inbox.actions.unmute' : 'inbox.actions.mute') } do %>

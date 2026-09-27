@@ -11,12 +11,14 @@
           <%= link_to user_inbox_item_path(current_user.username, delivery),
                 class: 'flex items-start gap-2.5 px-4 py-2.5 hover:bg-gray-50',
                 data: { turbo_frame: '_top' } do %>
-            <%= remix_icon(inbox_icon(delivery), extra_class: 'mt-0.5 flex-shrink-0 text-base leading-none text-gray-400') %>
+            <span class="flex w-6 flex-shrink-0 justify-center"><%= inbox_actor_avatar(delivery, size: :sm, link: false) %></span>
             <span class="min-w-0 flex-1">
-              <% label = inbox_subject_label(delivery) %>
-              <span class="block truncate text-sm <%= delivery.inbox_read? ? 'text-gray-600' : 'font-medium text-gray-900' %>" title="<%= label %>"><%= label %></span>
-              <% action = inbox_action_label(delivery) %>
-              <% if action != label %><span class="block break-words text-xs text-gray-500"><%= action %></span><% end %>
+              <% sentence = inbox_sentence_text(delivery) %>
+              <span class="block break-words text-sm <%= delivery.inbox_read? ? 'text-gray-600' : 'font-medium text-gray-900' %>"><%= sentence %></span>
+              <% subject = inbox_entry(delivery).title unless inbox_entry(delivery).blank? %>
+              <% if subject %>
+                <span class="block truncate text-xs text-gray-500" title="<%= subject.label %>"><%= subject.label %></span>
+              <% end %>
             </span>
             <% unless delivery.inbox_read? %>
               <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" aria-label="<%= t('inbox.unread') %>"></span>

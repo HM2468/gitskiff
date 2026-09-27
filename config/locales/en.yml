@@ -204,13 +204,21 @@ en:
       note:
         comment_by: "%{actor} wrote:"
         commit: a commit
+        commit_ref: commit %{sha}
         created: "%{actor} commented on %{ref}"
+        ticket: a ticket
       pr:
         branch: Branch
+      pr_state:
+        closed: Closed
+        merged: Merged
+        opened: Open
+        reopened: Open
       pull_request:
         closed: "%{actor} closed PR !%{iid}"
         created: "%{actor} opened PR !%{iid}: %{title}"
         merged: "%{actor} merged PR !%{iid}"
+        recheck_requested: "%{actor} requested a re-review of PR !%{iid}"
         reopened: "%{actor} reopened PR !%{iid}"
         review_requested: "%{actor} requested your review on PR !%{iid}"
       push:
@@ -221,6 +229,7 @@ en:
         tag: "%{actor} pushed tag %{ref} in %{repo}"
       release:
         created: "%{actor} published release %{tag} in %{repo}"
+      someone: Someone
       sprint:
         created: "%{actor} created sprint %{title}"
         finished: "%{actor} completed sprint %{title}"
@@ -247,7 +256,7 @@ en:
         assigned: "%{actor} assigned %{type} #%{ident} to you"
         collaborator_added: "%{actor} invited you to collaborate on %{type} #%{ident}"
         created: "%{actor} created %{type} #%{ident}: %{title}"
-        state_changed: "%{type} #%{ident} status changed to %{state}"
+        state_changed: "%{actor} changed %{type} #%{ident} to %{state}"
   fields:
     branch: Branch
     deadline: Due Date
@@ -342,12 +351,46 @@ en:
       mute: Mute thread
       open: Open
       unmute: Unmute thread
+      view_detail: View details
     by_repo: Repositories
     detail_empty: No further details for this notification.
     empty:
       description: Mentions, assignments, reviews and replies that involve you show
         up here.
       title: You're all caught up
+    entry:
+      comment:
+        created_html: "%{actor} commented on %{target}"
+      commit_ref: commit %{sha}
+      generic_html: "%{actor} · %{event}"
+      pull_request:
+        closed_html: "%{actor} closed %{target}"
+        created_html: "%{actor} opened %{target}"
+        merged_html: "%{actor} merged %{target}"
+        recheck_requested_html: "%{actor} requested a re-review of %{target}"
+        reopened_html: "%{actor} reopened %{target}"
+        review_requested_html: "%{actor} requested your review on %{target}"
+      repo:
+        release_created_html: "%{actor} published release %{target}"
+      someone: Someone
+      sprint:
+        created_html: "%{actor} created sprint %{target}"
+        finished_html: "%{actor} completed sprint %{target}"
+        started_html: "%{actor} started sprint %{target}"
+      team:
+        member_added_html: "%{actor} added %{member} to team %{team}"
+        member_added_you_html: "%{actor} added you to team %{team}"
+        member_changed_html: "%{actor} updated %{member}'s membership in team %{team}"
+        member_changed_you_html: "%{actor} updated your membership in team %{team}"
+        member_removed_html: "%{actor} removed %{member} from team %{team}"
+        member_removed_you_html: "%{actor} removed you from team %{team}"
+        member_role_changed_html: "%{actor} changed %{member}'s role in team %{team}"
+        member_role_changed_you_html: "%{actor} changed your role in team %{team}"
+      ticket:
+        assigned_html: "%{actor} assigned %{target} to you"
+        collaborator_added_html: "%{actor} added you as a collaborator on %{target}"
+        created_html: "%{actor} created %{target}"
+        state_changed_html: "%{actor} changed the status of %{target} to %{state}"
     filters:
       all: All notifications
       mentions: Mentions

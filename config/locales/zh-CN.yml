@@ -201,13 +201,21 @@ zh-CN:
       note:
         comment_by: "%{actor} 写道："
         commit: 一个提交
+        commit_ref: 提交 %{sha}
         created: "%{actor} 在 %{ref} 发表了评论"
+        ticket: 一个工单
       pr:
         branch: 分支
+      pr_state:
+        closed: 已关闭
+        merged: 已合并
+        opened: 开启中
+        reopened: 开启中
       pull_request:
         closed: "%{actor} 关闭了 PR !%{iid}"
         created: "%{actor} 新建了 PR !%{iid}：%{title}"
         merged: "%{actor} 合并了 PR !%{iid}"
+        recheck_requested: "%{actor} 请求重新评审 PR !%{iid}"
         reopened: "%{actor} 重新开启了 PR !%{iid}"
         review_requested: "%{actor} 请求你审查 PR !%{iid}"
       push:
@@ -217,6 +225,7 @@ zh-CN:
         tag: "%{actor} 在 %{repo} 推送了标签 %{ref}"
       release:
         created: "%{actor} 在 %{repo} 发布了版本 %{tag}"
+      someone: 有人
       sprint:
         created: "%{actor} 创建了迭代 %{title}"
         finished: "%{actor} 完成了迭代 %{title}"
@@ -243,7 +252,7 @@ zh-CN:
         assigned: "%{actor} 将 %{type} #%{ident} 分配给你"
         collaborator_added: "%{actor} 邀请你协作 %{type} #%{ident}"
         created: "%{actor} 新建了 %{type} #%{ident}：%{title}"
-        state_changed: "%{type} #%{ident} 状态变更为 %{state}"
+        state_changed: "%{actor} 将 %{type} #%{ident} 的状态变更为 %{state}"
   fields:
     branch: 关联分支
     deadline: 截止日期
@@ -338,11 +347,45 @@ zh-CN:
       mute: 静音此主题
       open: 查看
       unmute: 取消静音
+      view_detail: 查看详情
     by_repo: 仓库
     detail_empty: 这条通知没有更多详情。
     empty:
       description: 与你相关的 @提及、指派、评审和回复都会显示在这里。
       title: 没有新消息
+    entry:
+      comment:
+        created_html: "%{actor} 评论了 %{target}"
+      commit_ref: 提交 %{sha}
+      generic_html: "%{actor} · %{event}"
+      pull_request:
+        closed_html: "%{actor} 关闭了 %{target}"
+        created_html: "%{actor} 新建了 %{target}"
+        merged_html: "%{actor} 合并了 %{target}"
+        recheck_requested_html: "%{actor} 请求重新评审 %{target}"
+        reopened_html: "%{actor} 重新开启了 %{target}"
+        review_requested_html: "%{actor} 请求你评审 %{target}"
+      repo:
+        release_created_html: "%{actor} 发布了版本 %{target}"
+      someone: 有人
+      sprint:
+        created_html: "%{actor} 创建了迭代 %{target}"
+        finished_html: "%{actor} 完成了迭代 %{target}"
+        started_html: "%{actor} 开始了迭代 %{target}"
+      team:
+        member_added_html: "%{actor} 将 %{member} 加入了团队 %{team}"
+        member_added_you_html: "%{actor} 将你加入了团队 %{team}"
+        member_changed_html: "%{actor} 更新了 %{member} 在团队 %{team} 的成员信息"
+        member_changed_you_html: "%{actor} 更新了你在团队 %{team} 的成员信息"
+        member_removed_html: "%{actor} 将 %{member} 移出了团队 %{team}"
+        member_removed_you_html: "%{actor} 将你移出了团队 %{team}"
+        member_role_changed_html: "%{actor} 调整了 %{member} 在团队 %{team} 的角色"
+        member_role_changed_you_html: "%{actor} 调整了你在团队 %{team} 的角色"
+      ticket:
+        assigned_html: "%{actor} 将 %{target} 分配给了你"
+        collaborator_added_html: "%{actor} 邀请你协作 %{target}"
+        created_html: "%{actor} 新建了 %{target}"
+        state_changed_html: "%{actor} 将 %{target} 的状态变更为 %{state}"
     filters:
       all: 全部消息
       mentions: "@我的"

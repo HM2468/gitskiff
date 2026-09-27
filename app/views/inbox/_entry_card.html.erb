@@ -1,0 +1,46 @@
+<%# locals: delivery, full — activity-style card: context, subject title, excerpt; full = detail dialog %>
+<% entry = inbox_entry(delivery) %>
+<%# Team events say everything in the sentence (actor, member, team) %>
+<% show  = !entry.blank? && entry.category != 'team' %>
+<% context, subject, excerpt = entry.context, entry.title, entry.excerpt if show %>
+<% if context || subject || excerpt %>
+  <div class="mt-2 rounded border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm">
+    <% if context %>
+      <div class="mb-1 flex min-w-0 items-center gap-1 text-xs text-gray-400">
+        <%= remix_icon(context == entry.team ? :team_line : :repo, extra_class: 'flex-shrink-0') %>
+        <span class="min-w-0 truncate" title="<%= context.label %>">
+          <%= inbox_link(context, fallback: context.label.to_s, extra_class: 'text-blue-500') %>
+        </span>
+      </div>
+    <% end %>
+
+    <% if subject %>
+      <div class="flex min-w-0 items-start gap-1.5">
+        <%= remix_icon(inbox_icon(delivery), extra_class: 'mt-0.5 flex-shrink-0 text-gray-400') %>
+        <span class="min-w-0 <%= full ? 'break-words' : 'truncate' %> font-medium text-gray-800" title="<%= subject.label %>">
+          <%= inbox_link(subject, fallback: subject.label) %>
+        </span>
+      </div>
+    <% end %>
+
+    <% case excerpt&.kind %>
+    <% when :quote %>
+      <% if full %>
+        <div class="prose prose-sm mt-2 max-w-none break-words border-l-2 border-gray-200 pl-3 text-sm"><%= inbox_markdown_html(excerpt.text) %></div>
+      <% else %>
+        <p class="mt-1.5 line-clamp-2 break-words border-l-2 border-gray-200 pl-2 text-xs text-gray-500"><%= inbox_markdown_preview(excerpt.text) %></p>
+      <% end %>
+    <% when :branches %>
+      <div class="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-xs text-gray-500">
+        <%= remix_icon(:branch, extra_class: 'text-gray-400') %>
+        <code class="max-w-full truncate rounded bg-white px-1 text-gray-700" title="<%= excerpt.source %>"><%= excerpt.source %></code>
+        <%= remix_icon(:arrow_right, extra_class: 'text-gray-400') %>
+        <code class="max-w-full truncate rounded bg-white px-1 text-gray-700" title="<%= excerpt.target %>"><%= excerpt.target %></code>
+      </div>
+    <% when :state %>
+      <div class="mt-1.5 text-xs text-gray-500">
+        <span class="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-gray-600"><%= excerpt.text %></span>
+      </div>
+    <% end %>
+  </div>
+<% end %>

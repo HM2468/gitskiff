@@ -24,7 +24,7 @@ module EventBus
         lines << ''
         lines << "- **#{t('field.actor')}**: #{actor_name}"
         lines << "- **#{t('team.member')}**: #{member_name}"
-        lines << "- **#{t('field.time')}**: #{occurred_at}"
+        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines.join("\n")
       end
 

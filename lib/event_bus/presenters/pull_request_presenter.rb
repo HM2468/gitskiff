@@ -19,6 +19,8 @@ module EventBus
         # merged into review_requested
         when 'pull_request.assigned', 'pull_request.review_requested'
           t('pull_request.review_requested', actor: actor_name, iid: subject['iid'])
+        when 'pull_request.recheck_requested'
+          t('pull_request.recheck_requested', actor: actor_name, iid: subject['iid'])
         else
           super
         end
@@ -28,10 +30,10 @@ module EventBus
         lines = []
         lines << "**PR [!#{subject['iid']}: #{subject['title']}](#{subject['url']})**"
         lines << ''
-        lines << "- **#{t('field.state')}**: #{subject['state']}"
+        lines << "- **#{t('field.state')}**: #{t("pr_state.#{subject['state']}", default: subject['state'].to_s)}"
         lines << "- **#{t('field.actor')}**: [#{actor_name}](#{actor_url})"
         lines << "- **#{t('pr.branch')}**: `#{subject['source_branch']}` → `#{subject['target_branch']}`"
-        lines << "- **#{t('field.time')}**: #{occurred_at}"
+        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines.join("\n")
       end
     end

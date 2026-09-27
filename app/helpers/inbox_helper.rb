@@ -10,12 +10,12 @@ module InboxHelper
     'team'         => :team_line
   }.freeze
 
-  # Presenter output ({title, body_md, url}) rendered in the current locale,
-  # so history follows the reader's language switch.
-  def inbox_presentation(delivery)
-    @inbox_presentations ||= {}
-    @inbox_presentations[delivery.id] ||=
-      (delivery.payload['event'].present? && Dispatcher::Router.build_presentation(delivery.payload)) || {}
+  LINK_CLASS = 'relative z-10 hover:underline'
+
+  def inbox_entry(delivery)
+    @inbox_entries ||= {}
+    @inbox_entries[delivery.id] ||=
+      EventBus::InboxEntry.new(delivery.payload, event_key: inbox_event_key(delivery), recipient_id: delivery.recipient_id)
   end
 
   # Rows written before payloads were fixed carry an empty payload
@@ -24,19 +24,7 @@ module InboxHelper
   end
 
   def inbox_icon(delivery)
-    category = EventBus::Registry.fetch(inbox_event_key(delivery))&.dig(:category)
-    CATEGORY_ICONS.fetch(category, :notification)
-  end
-
-  # Subject title (ticket / PR / release name); falls back to the event sentence
-  def inbox_subject_label(delivery)
-    subject = delivery.payload['subject'] || {}
-    subject['title'].presence || subject['name'].presence || inbox_action_label(delivery)
-  end
-
-  # Presenter sentence ("Alice assigned you …"), else the event name
-  def inbox_action_label(delivery)
-    inbox_presentation(delivery)['title'].presence || inbox_event_label(delivery)
+    CATEGORY_ICONS.fetch(inbox_entry(delivery).category, :notification)
   end
 
   def inbox_event_label(delivery)
@@ -48,36 +36,71 @@ module InboxHelper
     t("inbox.reasons.#{delivery.reason}", default: nil) if delivery.reason.present?
   end
 
-  # Where the thread lives: repo when present, else team
-  def inbox_context_label(delivery)
-    payload = delivery.payload
-    payload.dig('subject', 'repo', 'name_with_namespace').presence ||
-      payload.dig('subject', 'repo', 'name').presence ||
-      payload.dig('team', 'name').presence
+  # "<actor> assigned <Bug #C9XG5A> to you" with actor / object / member / team linked;
+  # legacy rows fall back to the event name
+  def inbox_sentence_html(delivery)
+    entry = inbox_entry(delivery)
+    event = inbox_event_label(delivery)
+    return event if entry.blank?
+
+    vars = {
+      actor:  inbox_link(entry.actor && EventBus::InboxEntry::Link.new(label: entry.actor.name, path: entry.actor.path),
+                         fallback: t('inbox.entry.someone'), extra_class: 'font-semibold text-gray-900'),
+      target: inbox_link(entry.object, fallback: event, extra_class: 'font-medium text-blue-600'),
+      member: inbox_link(entry.member, fallback: t('inbox.entry.someone'), extra_class: 'font-medium text-gray-900'),
+      team:   inbox_link(entry.team, fallback: '', extra_class: 'font-medium text-gray-900'),
+      event:
+    }.merge(entry.sentence_vars)
+    key = "inbox.entry.#{entry.sentence_key}_html"
+    t(I18n.exists?(key) ? key : 'inbox.entry.generic_html', **vars)
+  end
+
+  # Plain-text sentence for places that are themselves one big link
+  def inbox_sentence_text(delivery)
+    strip_tags(inbox_sentence_html(delivery).to_s)
+  end
+
+  def inbox_link(link, fallback:, extra_class: nil)
+    label = link&.label.presence || fallback
+    return label if link&.path.blank?
+
+    link_to label, link.path, class: [ LINK_CLASS, extra_class ].compact.join(' '), data: { turbo_frame: '_top' }
+  end
+
+  def inbox_actor_avatar(delivery, size: :md, link: true)
+    actor = inbox_entry(delivery).actor
+    return remix_icon(inbox_icon(delivery), extra_class: 'text-lg leading-none text-gray-400') if actor.nil?
+
+    avatar = if actor.avatar_url.present? && !actor.avatar_url.include?('no_avatar')
+               image_tag actor.avatar_url, alt: actor.name, class: "#{size == :sm ? 'w-6 h-6' : 'w-8 h-8'} rounded-full object-cover"
+             else
+               ui_avatar(actor.name.presence || '?', size:)
+             end
+    return avatar if !link || actor.path.blank?
+
+    link_to avatar, actor.path, class: 'relative z-10 block', data: { turbo_frame: '_top' }, title: actor.name
   end
 
   BODY_TAGS  = %w[p br strong em del s code pre blockquote ul ol li a h1 h2 h3 h4 table thead tbody tr th td].freeze
   BODY_ATTRS = %w[href title].freeze
 
-  # Presenter markdown body (title link + fact list) as sanitized HTML
-  def inbox_body_html(delivery)
-    body = inbox_presentation(delivery)['body_md']
-    return if body.blank?
+  # User markdown (comment / release body) as sanitized HTML
+  def inbox_markdown_html(text)
+    return if text.blank?
 
     # Commonmarker 2 enables autolink / table / strikethrough by default
     # (the app-wide sanitize allowlist is table-only, so pass markdown tags explicitly)
-    sanitize(Commonmarker.to_html(body, options: { render: { unsafe: false } }), tags: BODY_TAGS, attributes: BODY_ATTRS)
+    sanitize(Commonmarker.to_html(text, options: { render: { unsafe: false } }), tags: BODY_TAGS, attributes: BODY_ATTRS)
   end
 
-  # Local path of the subject link; the stored host is never followed. nil when unusable.
-  def inbox_target_path(delivery)
-    url = inbox_presentation(delivery)['url'].presence
-    uri = url && URI.parse(url)
-    return unless uri&.path&.match?(%r{\A/(?!/)})
+  # Plain one-line preview of user markdown
+  def inbox_markdown_preview(text, limit: 200)
+    text.to_s.strip_markdown.squish.truncate(limit)
+  end
 
-    [ uri.path, (uri.query && "?#{uri.query}"), (uri.fragment && "##{uri.fragment}") ].join
-  rescue URI::InvalidURIError
-    nil
+  # Local path for "Open"; nil when the payload has nothing linkable
+  def inbox_target_path(delivery)
+    inbox_entry(delivery).target_path
   end
 
   def inbox_badge_text(count)
