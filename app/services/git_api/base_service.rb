@@ -118,14 +118,17 @@ module GitApi
       !ssh? && @username.blank? && @passwd.blank?
     end
 
-    # git-over-HTTP Basic Auth accepts either the user's personal access
-    # token or their real account password in the password field.
+    # git-over-HTTP Basic Auth accepts either one of the user's personal access
+    # tokens (repo/wiki scope: read to pull, write to push) or their real
+    # account password in the password field.
     def passwd_auth?(user, password)
       return false if password.blank?
-      return true if ActiveSupport::SecurityUtils.secure_compare(user.authentication_token.to_s, password.to_s) && user.authentication_token.present?
 
-      user.valid_password?(password)
+      PersonalAccessToken.git_auth?(user, password, write: push?, wiki: wiki?) || user.valid_password?(password)
     end
+
+    # Overridden by services that can tell pull from push
+    def push? = false
 
     def from_browser?
       @from_browser ||= Gitskiff::UserAgent.from_browser?(@params[:client_user_agent])

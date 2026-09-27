@@ -6,7 +6,6 @@
 #
 #  id                     :integer          not null, primary key
 #  admin                  :boolean          default(FALSE), not null
-#  authentication_token   :string(64)
 #  avatar                 :string
 #  confirmation_sent_at   :datetime
 #  confirmation_token     :string(64)
@@ -31,7 +30,6 @@
 # Indexes
 #
 #  idx_users_admin                 (admin)
-#  idx_users_authentication_token  (authentication_token)
 #  idx_users_name                  (name)
 #  idx_users_username              (username)
 #  uq_users_confirmation_token     (confirmation_token) UNIQUE
@@ -78,6 +76,7 @@ class User < ActiveRecord::Base
   has_many :keys,             -> { where('"keys".type IS NULL') }, dependent: :destroy
   has_many :deploy_keys,      -> { where("\"keys\".type = 'DeployKey'") }, dependent: :destroy
   has_many :gpg_keys,         dependent: :destroy
+  has_many :personal_access_tokens, dependent: :destroy
   has_many :tickets,            dependent: :destroy,      foreign_key: :author_id
   has_many :releases,           dependent: :destroy,      foreign_key: :author_id
   has_many :comment,              dependent: :destroy,      foreign_key: :author_id
@@ -119,15 +118,12 @@ class User < ActiveRecord::Base
 
   before_validation :generate_password,        on: :create
   before_save       :set_name_from_username
-  before_save       :ensure_authentication_token
   after_create      :create_primary_email_record,  unless: :virtual_email?
   after_save        :sync_namespace
   after_update      :confirm_on_password_change
   after_update      :confirm_primary_email_record, if: :saved_change_to_confirmed_at?, unless: :virtual_email?
   after_destroy     :cleanup_namespace
   after_commit      :process_commit_hooks
-
-  alias_attribute :private_token, :authentication_token
 
   delegate :path, to: :namespace, allow_nil: true, prefix: true
 
@@ -153,7 +149,7 @@ class User < ActiveRecord::Base
   scope :active,         -> { where(state: 'active') }
 
   def as_json(options = nil)
-    super(options).except('authentication_token', 'admin')
+    super(options).except('admin')
   end
 
   def team_admin? = role & ADMINS[:TEAM_ADMIN] == ADMINS[:TEAM_ADMIN]
@@ -608,18 +604,6 @@ class User < ActiveRecord::Base
   end
 
   private
-
-  # Replaces the now-removed devise-token_authenticatable gem (unmaintained,
-  # incompatible with Devise 5.0): generates the private API token once, the
-  # same way that gem did, retrying on the rare collision.
-  def ensure_authentication_token
-    return if authentication_token.present?
-
-    self.authentication_token = loop do
-      token = Devise.friendly_token
-      break token unless self.class.exists?(authentication_token: token)
-    end
-  end
 
   def namespace_without_cache
     @namespace_without_cache ||= Namespace.find_by(entity_id: id, kind: 'user')

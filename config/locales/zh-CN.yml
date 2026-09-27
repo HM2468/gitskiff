@@ -2,6 +2,10 @@
 zh-CN:
   activerecord:
     attributes:
+      personal_access_token:
+        expires_at: 有效期
+        name: 令牌名称
+        scopes: 权限
       repo_push_config:
         author_email_suffix: 邮箱后缀
         commit_message_regex: 正则表达式
@@ -13,6 +17,10 @@ zh-CN:
         custom_headers: 自定义请求头
     errors:
       models:
+        personal_access_token:
+          attributes:
+            base:
+              too_many_tokens: 最多只能有 %{count} 个有效令牌
         sprint:
           attributes:
             status:
@@ -512,6 +520,57 @@ zh-CN:
     manage: 管理全部通知设置
     title: 退订邮件通知
   profiles:
+    access_tokens:
+      access:
+        none: 无权限
+        read: 只读
+        write: 读写
+      confirm_revoke_html: 确定吊销令牌 <em><strong>%{name}</strong></em> 吗？使用该令牌的程序将立即失效。
+      copied: 已复制
+      copy: 复制
+      copy_now: 请立即复制新令牌，离开此页面后将无法再次查看。
+      created: 令牌已生成
+      created_on: 创建于 %{date}
+      empty_description: 生成令牌后即可调用 API v2 或通过 HTTPS 推拉 git。
+      empty_title: 还没有访问令牌
+      expired_on: 已于 %{date} 过期
+      expires_on: "%{date} 过期"
+      expiry: 有效期
+      expiry_options:
+        '30': 30 天
+        '365': 1 年
+        '90': 90 天
+        never: 永不过期
+      generate: 生成令牌
+      name: 令牌名称
+      name_placeholder: 例如：CI 部署、本地 CLI
+      never_expires: 永不过期
+      new_token: 生成新令牌
+      not_found: 令牌不存在
+      page_subtitle: 令牌可让脚本、工具和 AI Agent 以你的身份调用 API v2 或通过 HTTPS 推拉 git。
+      page_title: 个人访问令牌
+      resource_hints:
+        pull_request: Pull Request 及其评审
+        repo: 仓库内容；读用于 clone / pull，写用于 push 和上传
+        ticket: Ticket 及其评论
+        user: 个人资料、所在团队与动态
+        wiki: Wiki 页面；写权限同时允许 push Wiki 仓库
+      resources:
+        pull_request: Pull Request
+        repo: 仓库
+        ticket: Ticket
+        user: 个人资料
+        wiki: Wiki
+      revoke: 吊销
+      revoked: 令牌已吊销
+      revoked_on: 已于 %{date} 吊销
+      scopes: 权限
+      scopes_hint: 写权限包含读权限。团队管理与各类设置不对令牌开放。
+      status:
+        expired: 已过期
+        revoked: 已吊销
+      subtitle: 只授予令牌所需的最小权限，不再使用的令牌请及时吊销。
+      title: 令牌
     account:
       change_namespace: 修改命名空间
       change_namespace_hint: 命名空间是你的个人主页和个人仓库 URL 的一部分，修改后旧链接将失效。
@@ -566,6 +625,7 @@ zh-CN:
       title: 默认分支
       updated: 默认分支已更新。
     nav:
+      access_tokens: 访问令牌
       account: 账号
       applications: 应用
       emails: 邮箱

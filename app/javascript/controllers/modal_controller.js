@@ -2,6 +2,13 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   static targets = ["dialog"]
+  static values  = { open: Boolean }
+
+  // data-modal-open-value="true" reopens the dialog on render (e.g. after a
+  // failed form submission)
+  connect() {
+    if (this.openValue) this.dialogTarget.showModal()
+  }
 
   open() {
     this.dialogTarget.showModal()

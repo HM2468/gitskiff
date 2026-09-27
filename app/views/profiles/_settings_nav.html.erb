@@ -16,6 +16,7 @@
     [t('profiles.nav.emails'), profile_emails_path(namespace: current_user.username), "ri-mail-line"],
     [t('profiles.nav.password'), profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
     [t('profiles.nav.keys'), profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
+    [t('profiles.nav.access_tokens'), profile_access_tokens_path(namespace: current_user.username), "ri-key-line"],
   ].each do |label, path, icon| %>
     <% active = request.path == path %>
     <%= link_to path,

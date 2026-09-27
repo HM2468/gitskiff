@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Api::V2::UsersController < Api::BaseController
+  requires_scope 'user:read', only: %i[show teams events]
+  requires_scope 'repo:read', only: :repos
+  requires_scope 'ticket:read', only: :tickets
+  requires_scope 'pull_request:read', only: :pull_requests
+
   # GET /api/v2/user
   def show
     render json: UserSerializer.new(current_user).as_json

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Api::V2::ReposController < Api::BaseController
+  requires_scope 'repo:read'
+
   before_action :load_repo
 
   # GET /api/v2/repos/*repo_path/summary

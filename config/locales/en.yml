@@ -2,6 +2,10 @@
 en:
   activerecord:
     attributes:
+      personal_access_token:
+        expires_at: Expiration
+        name: Token name
+        scopes: Permissions
       repo_push_config:
         author_email_suffix: Email suffix
         commit_message_regex: Regex pattern
@@ -13,6 +17,10 @@ en:
         custom_headers: Custom headers
     errors:
       models:
+        personal_access_token:
+          attributes:
+            base:
+              too_many_tokens: You can have at most %{count} active tokens
         sprint:
           attributes:
             status:
@@ -520,6 +528,61 @@ en:
     manage: Manage all notification settings
     title: Unsubscribe from emails
   profiles:
+    access_tokens:
+      access:
+        none: No access
+        read: Read
+        write: Read and write
+      confirm_revoke_html: Revoke token <em><strong>%{name}</strong></em>? Anything
+        using it will stop working immediately.
+      copied: Copied
+      copy: Copy
+      copy_now: Copy your new token now. You won't be able to see it again.
+      created: Token generated
+      created_on: Created %{date}
+      empty_description: Generate a token to call the API v2 or use git over HTTPS.
+      empty_title: No access tokens yet
+      expired_on: Expired %{date}
+      expires_on: Expires %{date}
+      expiry: Expiration
+      expiry_options:
+        '30': 30 days
+        '365': 1 year
+        '90': 90 days
+        never: No expiration
+      generate: Generate token
+      name: Token name
+      name_placeholder: e.g. CI deploy, local CLI
+      never_expires: Never expires
+      new_token: Generate new token
+      not_found: Token not found
+      page_subtitle: Tokens let scripts, tools and AI agents call the API v2 or use
+        git over HTTPS on your behalf.
+      page_title: Personal access tokens
+      resource_hints:
+        pull_request: Pull requests and their reviews
+        repo: Repository content; read to clone and pull, write to push and upload
+        ticket: Tickets and their comments
+        user: Your profile, teams and activity
+        wiki: Wiki pages; write also allows pushing to wiki repositories
+      resources:
+        pull_request: Pull requests
+        repo: Repositories
+        ticket: Tickets
+        user: Profile
+        wiki: Wiki
+      revoke: Revoke
+      revoked: Token revoked
+      revoked_on: Revoked %{date}
+      scopes: Permissions
+      scopes_hint: Write access includes read access. Team management and settings
+        are never available to tokens.
+      status:
+        expired: Expired
+        revoked: Revoked
+      subtitle: Grant each token only the permissions it needs. Revoke any token you
+        no longer use.
+      title: Tokens
     account:
       change_namespace: Change namespace
       change_namespace_hint: Your namespace is part of the URLs for your profile and
@@ -577,6 +640,7 @@ en:
       title: Initial branch
       updated: Initial branch updated.
     nav:
+      access_tokens: Access tokens
       account: Account
       applications: Applications
       emails: Emails
