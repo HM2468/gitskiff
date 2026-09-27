@@ -9,8 +9,7 @@ class TagsController < RepoResourceController
     @page    = (params[:page] || 1).to_i
     per_page = PAGE_SIZE_LG
 
-    all_tags = @repo.repository.tags
-    all_tags = all_tags.select { |t| t.name.include?(@search) } if @search.present?
+    all_tags = Repos::Tags::ListService.new(@repo, current_user, search: @search).call.payload[:tags]
 
     paginated  = Kaminari.paginate_array(all_tags).page(@page).per(per_page)
     @tags       = paginated

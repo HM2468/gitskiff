@@ -1,12 +1,9 @@
 # frozen_string_literal: true
 
+# Latest commit per directory entry (Repos::LogsTreeService payload), used by
+# the Web tree view and the API.
 class RepoLogsTreeSerializer
-  def initialize(data)
-    @data = data
-  end
+  include Alba::Resource
 
-  def as_json
-    @data.slice(:path, :commit_count, :has_more, :limit, :logs_tree)
-         .transform_keys(&:to_s)
-  end
+  attributes :path, :commit_count, :has_more, :limit, :logs_tree
 end

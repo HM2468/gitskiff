@@ -10,5 +10,9 @@ class TicketFieldValueSerializer
   attribute(:field_key)  { |o| o.ticket_field.field_key }
   attribute(:name)       { |o| o.ticket_field.display_name }
   attribute(:value_type) { |o| o.ticket_field.value_type }
-  attribute(:value)      { |o| o.typed_value }
+  # value_num is a BigDecimal, which Rails would encode as a JSON string
+  attribute(:value) do |o|
+    value = o.typed_value
+    value.is_a?(BigDecimal) ? (value.frac.zero? ? value.to_i : value.to_f) : value
+  end
 end

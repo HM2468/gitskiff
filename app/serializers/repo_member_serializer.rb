@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class RepoMemberSerializer
   include Alba::Resource
 
@@ -5,4 +7,5 @@ class RepoMemberSerializer
 
   attribute(:username) { |o| o.user.username }
   attribute(:name) { |o| o.user.name }
+  attribute(:avatar_url) { |o| o.user.avatar_url }
 end

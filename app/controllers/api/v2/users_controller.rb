@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Api::V2::UsersController < Api::BaseController
+class Api::V2::UsersController < Api::V2::BaseController
   requires_scope 'user:read', only: %i[show teams events]
   requires_scope 'repo:read', only: :repos
   requires_scope 'ticket:read', only: :tickets
@@ -8,13 +8,12 @@ class Api::V2::UsersController < Api::BaseController
 
   # GET /api/v2/user
   def show
-    render json: UserSerializer.new(current_user).as_json
+    render_resource(current_user, as: :user, with_traits: :self)
   end
 
   # GET /api/v2/user/teams
   def teams
-    teams = paginate(current_user.teams)
-    render json: TeamSerializer.new(teams).as_json
+    render_collection(current_user.teams, as: :team)
   end
 
   # GET /api/v2/user/repos
@@ -31,9 +30,7 @@ class Api::V2::UsersController < Api::BaseController
 
     repos = repos.search(params[:q]) if params[:q].present?
     repos = sort_repos(repos)
-    repos = paginate(repos.includes(namespace: [ :team, :user ]))
-
-    render json: RepoSerializer.new(repos).as_json
+    render_collection(repos.includes(namespace: [ :team, :user ]), as: :repo)
   end
 
   # GET /api/v2/user/tickets
@@ -43,16 +40,13 @@ class Api::V2::UsersController < Api::BaseController
     base_tickets = ::Tickets::ListService.new(current_user, list_params)
                                          .exclude_private_repos
 
-    state_counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order).group(:state).count
-    paginated    = paginate(base_tickets.includes(:author, :ticket_state, :assignee))
+    if with_counts?
+      counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order)
+                           .joins(:ticket_state).group('ticket_states.phase').count
+      set_count_headers(TicketAttributes::STATE_PHASES.index_with { |phase| counts[phase] })
+    end
 
-    render json: {
-      open_count:        state_counts['open'].to_i,
-      progressing_count: state_counts['progressing'].to_i,
-      closed_count:      state_counts['closed'].to_i,
-      rejected_count:    state_counts['rejected'].to_i,
-      items:             TicketSerializer.new(paginated).as_json
-    }
+    render_collection(base_tickets.includes(:author, :ticket_state, :assignee), as: :ticket)
   end
 
   # GET /api/v2/user/pull_requests
@@ -71,17 +65,14 @@ class Api::V2::UsersController < Api::BaseController
     filter_params = params.permit(:scope, :search, :status, :sort, :repo_id).to_h.symbolize_keys
 
     service = Gitskiff::FilterService.new(pull_requests, filter_params, 'pull_request')
-    service.need_count = true
+    service.need_count = with_counts?
     pull_requests = service.call.distinct
 
-    paginated = paginate(pull_requests)
+    if with_counts?
+      set_count_headers(open: service.open_count, merged: service.merged_count, closed: service.close_count)
+    end
 
-    render json: {
-      open_count:   service.open_count.to_i,
-      merged_count: service.merged_count.to_i,
-      closed_count: service.close_count.to_i,
-      items:        PullRequestSerializer.new(paginated).as_json
-    }
+    render_collection(pull_requests, as: :pull_request)
   end
 
   # GET /api/v2/user/events
@@ -113,10 +104,19 @@ class Api::V2::UsersController < Api::BaseController
       ticket: :type_name
     )
 
-    render json: EventSerializer.new(events, params: { current_user: }).as_json
+    render_resource(events, as: :event)
   end
 
   private
+
+  def with_counts?
+    ActiveModel::Type::Boolean.new.cast(params[:with_counts]) || false
+  end
+
+  # X-Count-Open: 3, X-Count-Closed: 5, ...
+  def set_count_headers(counts)
+    counts.each { |state, count| response.headers["X-Count-#{state.to_s.camelize}"] = count.to_i.to_s }
+  end
 
   SORT_DIRECTIONS = %w[asc desc].freeze
 

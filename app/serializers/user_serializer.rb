@@ -8,6 +8,11 @@ class UserSerializer
   attribute(:avatar_url) { object.avatar_url }
   attribute(:href)       { "/#{object.username}" }
 
+  # Fields only the user themselves may see (GET /user)
+  trait :self do
+    attributes :email, :created_at
+  end
+
   # Hash representation for callers that embed user data into larger
   # payloads (conversation timeline, reactions, diff positions).
   def self.represent(user)

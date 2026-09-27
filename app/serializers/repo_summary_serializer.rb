@@ -1,21 +1,27 @@
 # frozen_string_literal: true
 
-# Thin wrapper so the API layer stays uniform (all endpoints call .new(x).as_json).
-# Service already builds the exact shape; we just forward it.
-class RepoSummarySerializer
-  def initialize(data)
-    @data = data
+# Repo detail: the RepoSerializer fields plus the Repos::SummaryService payload
+# (default branch, counters, languages, clone URLs, capabilities).
+#
+#   RepoSummarySerializer.new(RepoSummarySerializer::Detail.new(repo, summary))
+class RepoSummarySerializer < RepoSerializer
+  # A repo that also answers #summary (the SummaryService hash)
+  class Detail < SimpleDelegator
+    attr_reader :summary
+
+    def initialize(repo, summary)
+      super(repo)
+      @summary = summary
+    end
   end
 
-  def as_json
-    @data.slice(
-      :ref, :default_branch,
-      :commits_count, :branches_count, :tags_count,
-      :releases_count, :contributors_count,
-      :languages,
-      :https_url, :ssh_url,
-      :can_admin_file, :can_create_ticket, :can_download_zip,
-      :web_edit_enabled
-    ).transform_keys(&:to_s)
+  SUMMARY_KEYS = %i[
+    ref default_branch commits_count branches_count tags_count releases_count
+    contributors_count languages https_url ssh_url can_admin_file
+    can_create_ticket can_download_zip web_edit_enabled
+  ].freeze
+
+  SUMMARY_KEYS.each do |key|
+    attribute(key) { |o| o.summary[key] }
   end
 end

@@ -45,22 +45,12 @@ class CommitsController < RepoResourceController
     @since      = params[:since].presence
     @until      = params[:until].presence
 
-    after_time  = @since.present? ? (Time.zone.parse(@since) rescue nil) : nil
-    before_time = @until.present? ? (Time.zone.parse(@until).end_of_day rescue nil) : nil
-
-    filter_opts = {
-      limit:  per_page,
-      offset: (@page - 1) * per_page,
-      author: @author,
-      after:  after_time,
-      before: before_time
-    }.compact
-
-    @commits = @repo.repository.commits(@ref, **filter_opts) || []
-
-    count_opts     = { ref: @ref, author: @author, after: after_time, before: before_time }.compact
-    filtered_count = @repo.repository.raw_repository.count_commits(count_opts)
-    @total_pages   = [ (filtered_count.to_f / per_page).ceil, 1 ].max
+    result = Repos::Commits::ListService.new(
+      @repo, current_user,
+      ref: @ref, author: @author, since: @since, until: @until, page: @page, per_page:
+    ).call
+    @commits     = result.payload[:commits]
+    @total_pages = [ (result.payload[:total_count].to_f / per_page).ceil, 1 ].max
     @commits_total = @repo.repository.raw_repository.count_commits(ref: @ref)
 
     @contributors = @repo.repository.commits(@ref, limit: 200)
