@@ -7,8 +7,10 @@ zh-CN:
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
       web_hook:
+        auth_config: HMAC 设置
         auth_header: 请求头名称
         auth_secret: 请求头值
+        custom_headers: 自定义请求头
     errors:
       models:
         sprint:
@@ -1570,11 +1572,17 @@ zh-CN:
         active_label: 启用
         add: 添加 Web Hook
         auth_hmac: HMAC-SHA256 签名
-        auth_hmac_hint: 请求头的值为 sha256=<hex>，即以密钥对原始请求体计算的 HMAC-SHA256。
         auth_none: 无
         auth_token: Token
         auth_token_hint: '填写的值会原样放入请求头，例如 Authorization: Bearer <token>。'
         auth_type_label: 认证方式
+        custom_header_name_placeholder: 请求头名称
+        custom_header_value_label: 请求头值
+        custom_header_value_placeholder: 值，可使用 {timestamp} / {delivery_id} / {event}
+        custom_headers_add: 添加请求头
+        custom_headers_hint: 每次投递都会携带。值中可使用 {timestamp}、{delivery_id}、{event}；投递日志中不显示其值。
+        custom_headers_label: 自定义请求头
+        custom_headers_remove: 删除请求头
         delete_success: Web Hook 已删除。
         description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
         edit: 编辑 Web Hook
@@ -1583,6 +1591,16 @@ zh-CN:
         events_label: 触发事件
         header_label: 请求头名称
         header_placeholder: 例如 Authorization
+        hmac_algorithm_label: 算法
+        hmac_encoding_base64: Base64
+        hmac_encoding_hex: Hex
+        hmac_encoding_label: 签名编码
+        hmac_example_github: GitHub：{body} → sha256={signature}
+        hmac_example_slack: Slack：v0:{timestamp}:{body} → v0={signature}
+        hmac_example_stripe: Stripe：{timestamp}.{body} → t={timestamp},v1={signature}
+        hmac_hint: 签名内容必须包含 {body}，请求头值格式必须包含 {signature}，两者都可使用 {timestamp}、{delivery_id}、{event}。示例：
+        hmac_sign_template_label: 签名内容
+        hmac_value_template_label: 请求头值格式
         last_delivery: 最近投递
         no_deliveries: 暂无投递记录。
         save: 保存

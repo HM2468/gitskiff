@@ -7,8 +7,10 @@ en:
         commit_message_regex: Regex pattern
         max_file_size: File size limit
       web_hook:
+        auth_config: HMAC settings
         auth_header: Header name
         auth_secret: Header value
+        custom_headers: Custom headers
     errors:
       models:
         sprint:
@@ -1651,13 +1653,20 @@ en:
         active_label: Active
         add: Add Web Hook
         auth_hmac: HMAC-SHA256 signature
-        auth_hmac_hint: The header carries sha256=<hex>, the HMAC-SHA256 of the raw
-          request body keyed with the secret.
         auth_none: None
         auth_token: Token
         auth_token_hint: 'The value is sent as-is in the header, e.g. Authorization:
           Bearer <token>.'
         auth_type_label: Authentication
+        custom_header_name_placeholder: Header name
+        custom_header_value_label: Header value
+        custom_header_value_placeholder: Value, may use {timestamp} / {delivery_id}
+          / {event}
+        custom_headers_add: Add header
+        custom_headers_hint: Sent with every delivery. Values may use {timestamp},
+          {delivery_id} and {event}; values are hidden in delivery logs.
+        custom_headers_label: Custom headers
+        custom_headers_remove: Remove header
         delete_success: Web hook deleted.
         description: Web hooks send HTTP POST requests to your configured URL when
           events occur in this repository.
@@ -1667,6 +1676,18 @@ en:
         events_label: Events
         header_label: Header name
         header_placeholder: e.g. Authorization
+        hmac_algorithm_label: Algorithm
+        hmac_encoding_base64: Base64
+        hmac_encoding_hex: Hex
+        hmac_encoding_label: Signature encoding
+        hmac_example_github: 'GitHub: {body} → sha256={signature}'
+        hmac_example_slack: 'Slack: v0:{timestamp}:{body} → v0={signature}'
+        hmac_example_stripe: 'Stripe: {timestamp}.{body} → t={timestamp},v1={signature}'
+        hmac_hint: 'The signed content must contain {body}; the header value must
+          contain {signature}. Both may also use {timestamp}, {delivery_id} and {event}.
+          Examples:'
+        hmac_sign_template_label: Signed content
+        hmac_value_template_label: Header value format
         last_delivery: Last delivery
         no_deliveries: No deliveries yet.
         save: Save

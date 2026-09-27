@@ -41,9 +41,10 @@
                    class="form-input form-input-borderless">
           </div>
 
-          <%# Auth: type, then header name + value for the receiving endpoint %>
+          <%# Auth: type, header name + value, and (HMAC) signing options %>
           <% auth_type = @web_hook&.auth_type || 'none' %>
           <% keep_secret = @web_hook&.persisted? && @web_hook.auth_secret.present? %>
+          <% hmac = @web_hook&.hmac_config || WebHook::HMAC_DEFAULTS %>
           <div class="mb-4" data-controller="web-hook-auth">
             <div class="grid grid-cols-2 gap-4">
               <div>
@@ -57,7 +58,8 @@
               </div>
             </div>
 
-            <div data-web-hook-auth-target="fields" class="mt-4 <%= 'hidden' if auth_type == 'none' %>">
+            <div data-web-hook-auth-target="section" data-types="token hmac"
+                 class="mt-4 <%= 'hidden' if auth_type == 'none' %>">
               <div class="grid grid-cols-2 gap-4">
                 <div>
                   <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.header_label') %></label>
@@ -74,13 +76,68 @@
                          class="form-input form-input-borderless">
                 </div>
               </div>
-              <% %w[token hmac].each do |type| %>
-                <p data-web-hook-auth-target="hint" data-type="<%= type %>"
-                   class="mt-2 text-xs text-gray-400 break-words <%= 'hidden' unless auth_type == type %>">
-                  <%= t("repos.settings.web_hooks.auth_#{type}_hint") %>
-                </p>
+              <p data-web-hook-auth-target="section" data-types="token"
+                 class="mt-2 text-xs text-gray-400 break-words <%= 'hidden' unless auth_type == 'token' %>">
+                <%= t('repos.settings.web_hooks.auth_token_hint') %>
+              </p>
+            </div>
+
+            <%# HMAC signing options; defaults are GitHub-compatible %>
+            <div data-web-hook-auth-target="section" data-types="hmac"
+                 class="mt-4 <%= 'hidden' unless auth_type == 'hmac' %>">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_algorithm_label') %></label>
+                  <%= ui_select_dropdown name: 'web_hook[auth_config][algorithm]',
+                                         options: WebHook::HMAC_ALGORITHMS.map { |v| [v.upcase, v] },
+                                         selected: hmac['algorithm'], width: :full, borderless: true %>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_encoding_label') %></label>
+                  <%= ui_select_dropdown name: 'web_hook[auth_config][encoding]',
+                                         options: WebHook::HMAC_ENCODINGS.map { |v| [t("repos.settings.web_hooks.hmac_encoding_#{v}"), v] },
+                                         selected: hmac['encoding'], width: :full, borderless: true %>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_sign_template_label') %></label>
+                  <input type="text" name="web_hook[auth_config][sign_template]"
+                         value="<%= hmac['sign_template'] %>" autocomplete="off" spellcheck="false"
+                         placeholder="<%= WebHook::HMAC_DEFAULTS['sign_template'] %>"
+                         class="form-input form-input-borderless font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_value_template_label') %></label>
+                  <input type="text" name="web_hook[auth_config][value_template]"
+                         value="<%= hmac['value_template'] %>" autocomplete="off" spellcheck="false"
+                         placeholder="<%= WebHook::HMAC_DEFAULTS['value_template'] %>"
+                         class="form-input form-input-borderless font-mono">
+                </div>
+              </div>
+              <p class="mt-2 text-xs text-gray-400 break-words"><%= t('repos.settings.web_hooks.hmac_hint') %></p>
+              <ul class="mt-1 text-xs text-gray-400 font-mono break-words">
+                <% %w[github stripe slack].each do |preset| %>
+                  <li><%= t("repos.settings.web_hooks.hmac_example_#{preset}") %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+
+          <%# Custom headers, sent with every delivery regardless of auth type %>
+          <div class="mb-4" data-controller="web-hook-headers">
+            <p class="text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.custom_headers_label') %></p>
+            <p class="text-xs text-gray-400 mb-2 break-words"><%= t('repos.settings.web_hooks.custom_headers_hint') %></p>
+            <div data-web-hook-headers-target="list" class="space-y-2">
+              <% @web_hook&.custom_headers.to_a.each do |header| %>
+                <%= render 'repo_settings/web_hook_header_row', header: %>
               <% end %>
             </div>
+            <template data-web-hook-headers-target="template">
+              <%= render 'repo_settings/web_hook_header_row', header: {} %>
+            </template>
+            <button type="button" class="btn btn-sm btn-ghost mt-2" data-action="click->web-hook-headers#add">
+              <%= remix_icon(:add) %>
+              <span><%= t('repos.settings.web_hooks.custom_headers_add') %></span>
+            </button>
           </div>
 
           <%# Events %>

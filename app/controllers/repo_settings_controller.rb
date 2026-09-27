@@ -481,8 +481,11 @@ class RepoSettingsController < RepoResourceController
   def web_hook_params
     p = params.require(:web_hook).permit(
       :url, :auth_type, :auth_header, :auth_secret, :description, :active,
-      event_keys: [], event_filter: {}
+      event_keys: [], event_filter: {},
+      auth_config: WebHook::HMAC_DEFAULTS.keys, custom_headers: %i[name value]
     )
+    # No rows submitted means every custom header was removed
+    p[:custom_headers] ||= []
     # Treat unchecked active as false
     p[:active] = ActiveModel::Type::Boolean.new.cast(p[:active]) if p.key?(:active)
     p
