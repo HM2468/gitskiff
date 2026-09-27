@@ -28,11 +28,13 @@ class PullRequestPolicy < ApplicationPolicy
 
   # Single edit permission for a PR: repo admin and above, or the PR author.
   # Covers editing title/description, labels, reviewers, close/reopen and draft toggling.
+  # Uses the repo access level directly (repo membership + team role level), not the
+  # team-wide global_modify_pull_request rule, which would let any team developer edit.
   def update!
-    return false if @repo.blank?
-    return true if pull_request_author?
+    return false if @repo.blank? || @user.blank?
+    return false unless @user.can_read_repo?(@repo) # lost access to the repo: no edits at all
 
-    RepoPolicy.new(@user, @repo).update_pull_request!
+    pull_request_author? || @user.can_admin_repo?(@repo)
   end
 
   def merge!
@@ -45,9 +47,11 @@ class PullRequestPolicy < ApplicationPolicy
       @repo.present? && RepoPolicy.new(@user, @repo).merge_pull_request!
     end
   end
+
   alias :accept_pr! :merge!
 
   protected
+
   def pull_request_author?
     @is_author ||= @user.present? && @pull_request.present? && @pull_request.author_id == @user.id
   end
