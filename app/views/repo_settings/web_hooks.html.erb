@@ -41,25 +41,45 @@
                    class="form-input form-input-borderless">
           </div>
 
-          <%# Auth type + secret %>
-          <div class="mb-4 grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.auth_type_label') %></label>
-              <select name="web_hook[auth_type]"
-                      class="form-input form-input-borderless"
-                      onchange="document.getElementById('wh-secret-row').classList.toggle('hidden', this.value==='none')">
-                <% [['none', t('repos.settings.web_hooks.auth_none')],
-                    ['token', t('repos.settings.web_hooks.auth_token')],
-                    ['hmac',  t('repos.settings.web_hooks.auth_hmac')]].each do |val, label| %>
-                  <option value="<%= val %>" <%= 'selected' if @web_hook&.auth_type == val %>><%= label %></option>
-                <% end %>
-              </select>
+          <%# Auth: type, then header name + value for the receiving endpoint %>
+          <% auth_type = @web_hook&.auth_type || 'none' %>
+          <% keep_secret = @web_hook&.persisted? && @web_hook.auth_secret.present? %>
+          <div class="mb-4" data-controller="web-hook-auth">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.auth_type_label') %></label>
+                <%= ui_select_dropdown name: 'web_hook[auth_type]',
+                                       options: %w[none token hmac].map { |v| [t("repos.settings.web_hooks.auth_#{v}"), v] },
+                                       selected: auth_type,
+                                       width: :full,
+                                       borderless: true,
+                                       input_data: { action: 'change->web-hook-auth#toggle' } %>
+              </div>
             </div>
-            <div id="wh-secret-row" class="<%= @web_hook&.auth_type == 'none' || @web_hook.nil? ? 'hidden' : '' %>">
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.secret_label') %></label>
-              <input type="password" name="web_hook[auth_secret]"
-                     placeholder="<%= t('repos.settings.web_hooks.secret_placeholder') %>"
-                     class="form-input form-input-borderless">
+
+            <div data-web-hook-auth-target="fields" class="mt-4 <%= 'hidden' if auth_type == 'none' %>">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.header_label') %></label>
+                  <input type="text" name="web_hook[auth_header]"
+                         value="<%= @web_hook&.auth_header %>"
+                         maxlength="128" autocomplete="off" spellcheck="false"
+                         placeholder="<%= t('repos.settings.web_hooks.header_placeholder') %>"
+                         class="form-input form-input-borderless font-mono">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.secret_label') %></label>
+                  <input type="password" name="web_hook[auth_secret]" autocomplete="new-password"
+                         placeholder="<%= t(keep_secret ? 'repos.settings.web_hooks.secret_keep_placeholder' : 'repos.settings.web_hooks.secret_placeholder') %>"
+                         class="form-input form-input-borderless">
+                </div>
+              </div>
+              <% %w[token hmac].each do |type| %>
+                <p data-web-hook-auth-target="hint" data-type="<%= type %>"
+                   class="mt-2 text-xs text-gray-400 break-words <%= 'hidden' unless auth_type == type %>">
+                  <%= t("repos.settings.web_hooks.auth_#{type}_hint") %>
+                </p>
+              <% end %>
             </div>
           </div>
 

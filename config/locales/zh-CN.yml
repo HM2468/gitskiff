@@ -6,6 +6,9 @@ zh-CN:
         author_email_suffix: 邮箱后缀
         commit_message_regex: 正则表达式
         max_file_size: 文件大小限制
+      web_hook:
+        auth_header: 请求头名称
+        auth_secret: 请求头值
     errors:
       models:
         sprint:
@@ -1566,9 +1569,11 @@ zh-CN:
       web_hooks:
         active_label: 启用
         add: 添加 Web Hook
-        auth_hmac: HMAC-SHA256（X-Gitskiff-Signature 头）
+        auth_hmac: HMAC-SHA256 签名
+        auth_hmac_hint: 请求头的值为 sha256=<hex>，即以密钥对原始请求体计算的 HMAC-SHA256。
         auth_none: 无
-        auth_token: Token（X-Gitskiff-Token 头）
+        auth_token: Token
+        auth_token_hint: '填写的值会原样放入请求头，例如 Authorization: Bearer <token>。'
         auth_type_label: 认证方式
         delete_success: Web Hook 已删除。
         description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
@@ -1576,12 +1581,15 @@ zh-CN:
         empty: 暂未配置 Web Hook。
         events_hint: 选择触发该 Hook 的事件。
         events_label: 触发事件
+        header_label: 请求头名称
+        header_placeholder: 例如 Authorization
         last_delivery: 最近投递
         no_deliveries: 暂无投递记录。
         save: 保存
         save_success: Web Hook 已保存。
-        secret_label: 密钥
-        secret_placeholder: 留空则不签名
+        secret_keep_placeholder: 留空则保持不变
+        secret_label: 请求头值 / 密钥
+        secret_placeholder: 例如 Bearer <token>
         status_delivered: 成功
         status_failed: 失败
         status_pending: 等待中

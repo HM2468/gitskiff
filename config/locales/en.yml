@@ -6,6 +6,9 @@ en:
         author_email_suffix: Email suffix
         commit_message_regex: Regex pattern
         max_file_size: File size limit
+      web_hook:
+        auth_header: Header name
+        auth_secret: Header value
     errors:
       models:
         sprint:
@@ -1647,9 +1650,13 @@ en:
       web_hooks:
         active_label: Active
         add: Add Web Hook
-        auth_hmac: HMAC-SHA256 (X-Gitskiff-Signature header)
+        auth_hmac: HMAC-SHA256 signature
+        auth_hmac_hint: The header carries sha256=<hex>, the HMAC-SHA256 of the raw
+          request body keyed with the secret.
         auth_none: None
-        auth_token: Token (X-Gitskiff-Token header)
+        auth_token: Token
+        auth_token_hint: 'The value is sent as-is in the header, e.g. Authorization:
+          Bearer <token>.'
         auth_type_label: Authentication
         delete_success: Web hook deleted.
         description: Web hooks send HTTP POST requests to your configured URL when
@@ -1658,12 +1665,15 @@ en:
         empty: No web hooks configured.
         events_hint: Select the events that will trigger this hook.
         events_label: Events
+        header_label: Header name
+        header_placeholder: e.g. Authorization
         last_delivery: Last delivery
         no_deliveries: No deliveries yet.
         save: Save
         save_success: Web hook saved.
-        secret_label: Secret
-        secret_placeholder: Leave blank to disable signing
+        secret_keep_placeholder: Leave blank to keep the current value
+        secret_label: Header value / secret
+        secret_placeholder: e.g. Bearer <token>
         status_delivered: Delivered
         status_failed: Failed
         status_pending: Pending

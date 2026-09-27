@@ -11,13 +11,14 @@ module Dispatcher
 
     module_function
 
-    def post!(delivery, url:, body:, headers: {})
+    # redact: header names whose values must not be written to notify_logs
+    def post!(delivery, url:, body:, headers: {}, redact: [])
       raise SkipDelivery, 'missing url' if url.blank?
       raise SkipDelivery, "blocked url: #{url}" if blocked?(url)
 
       headers = { 'Content-Type' => 'application/json' }.merge(headers)
       result  = Gitskiff::HttpRequest.execute(method: :post, url:, payload: body, headers:, timeout: TIMEOUT)
-      record!(delivery, result, headers)
+      record!(delivery, result, headers, redact)
 
       return if result[:status] && (200..299).cover?(result[:response].code)
 
@@ -28,7 +29,7 @@ module Dispatcher
       Gitskiff::UrlBlocker.blocked_url?(url, schemes: SCHEMES, allow_localhost: false, allow_local_network: false)
     end
 
-    def record!(delivery, result, request_headers)
+    def record!(delivery, result, request_headers, redact = [])
       response = result[:response]
       success  = result[:status] && (200..299).cover?(response.code)
 
@@ -38,7 +39,7 @@ module Dispatcher
         http_status:        response.code.to_i.positive? ? response.code : nil,
         response_body:      response.body.to_s.first(BODY_LIMIT),
         error_message:      (response.body.to_s.first(BODY_LIMIT) unless success),
-        request_headers:    request_headers.except('X-Gitskiff-Token'),
+        request_headers:    request_headers.to_h { |k, v| [ k, redact.include?(k) ? '[FILTERED]' : v ] },
         response_headers:   response.headers.to_h
       )
     end

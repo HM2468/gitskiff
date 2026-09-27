@@ -314,6 +314,7 @@
   .dropdown-menu-w-sm  { @apply w-48; }
   .dropdown-menu-w-md  { @apply w-64; }
   .dropdown-menu-w-lg  { @apply w-80; }
+  .dropdown-menu-w-full { @apply w-full; } /* matches the trigger width */
 
   /* Single item row inside the panel */
   .dropdown-item {

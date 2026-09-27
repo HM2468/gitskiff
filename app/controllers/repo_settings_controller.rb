@@ -207,7 +207,10 @@ class RepoSettingsController < RepoResourceController
   # PATCH /:namespace/:repo_path/settings/web_hooks/:id
   def update_web_hook
     @web_hook = @repo.hooks.find(params[:id])
-    if @web_hook.update(web_hook_params)
+    attrs = web_hook_params
+    # The stored secret is never echoed back to the form; blank means keep it
+    attrs.delete(:auth_secret) if attrs[:auth_secret].blank?
+    if @web_hook.update(attrs)
       flash[:notice] = t('repos.settings.web_hooks.save_success')
       redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
     else
@@ -477,7 +480,7 @@ class RepoSettingsController < RepoResourceController
 
   def web_hook_params
     p = params.require(:web_hook).permit(
-      :url, :auth_type, :auth_secret, :description, :active,
+      :url, :auth_type, :auth_header, :auth_secret, :description, :active,
       event_keys: [], event_filter: {}
     )
     # Treat unchecked active as false

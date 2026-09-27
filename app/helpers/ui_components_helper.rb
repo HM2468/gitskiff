@@ -41,7 +41,7 @@ module UiComponentsHelper
                   menu_class: nil, wrapper_class: nil,
                   wrapper_data: {}, menu_data: {}, &block)
     align_class = align.to_sym == :right ? 'right-0' : 'left-0'
-    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
+    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg', full: 'dropdown-menu-w-full' }.fetch(width.to_sym, 'dropdown-menu-w-md')
 
     btn_classes = [ (trigger_content ? 'inline-flex items-center gap-1.5' : 'btn btn-md dropdown-trigger'), ('active' if active), trigger_class ].compact.join(' ')
     trigger = tag.button(type: 'button', class: btn_classes,
@@ -82,7 +82,7 @@ module UiComponentsHelper
   # input_data: data attrs for the hidden input (targets/actions on value change)
   def ui_select_dropdown(name:, options:, selected: nil, id: nil, width: :md, input_data: {}, borderless: false, trigger_extra_class: nil)
     selected_pair = options.find { |_l, v| v.to_s == selected.to_s } || options.first
-    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg' }.fetch(width.to_sym, 'dropdown-menu-w-md')
+    width_class = { sm: 'dropdown-menu-w-sm', lg: 'dropdown-menu-w-lg', full: 'dropdown-menu-w-full' }.fetch(width.to_sym, 'dropdown-menu-w-md')
     trigger_class = [ 'form-input', ('form-input-borderless' if borderless),
                       'flex items-center justify-between gap-2 text-left w-full', trigger_extra_class ].compact.join(' ')
 

@@ -13,7 +13,8 @@ module Dispatcher
         raise SkipDelivery, 'hook inactive' unless @hook&.active?
 
         body = @delivery.payload.except('presentation').to_json
-        HttpDelivery.post!(@delivery, url: @hook.url, body:, headers: base_headers.merge(@hook.sign_header(body)))
+        HttpDelivery.post!(@delivery, url: @hook.url, body:, headers: base_headers.merge(@hook.sign_header(body)),
+                                      redact: [ @hook.auth_header ].compact)
       end
 
       private
