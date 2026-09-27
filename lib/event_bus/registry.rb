@@ -69,23 +69,20 @@ module EventBus
 
     # Event definitions
 
+    # Ticket and comment events stay published (payloads feed IM integrations) but
+    # are not user_subscribable, so repo webhooks don't offer them.
     define 'ticket', subject_class: 'Ticket', serializer: 'TicketSerializer' do
-      event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated',            user_subscribable: true
-      event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned',           user_subscribable: true
-      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged',       user_subscribable: true
-      event 'ticket.collaborator_added', channels: %w[database webhook], optional: %w[email],
-            resolver: 'TicketCollaboratorAdded', user_subscribable: true
+      event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated'
+      event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned'
+      event 'ticket.state_changed',      channels: %w[database email webhook], resolver: 'TicketStateChanged'
+      event 'ticket.collaborator_added', channels: %w[database webhook], optional: %w[email], resolver: 'TicketCollaboratorAdded'
 
-      webhook 'ticket.unassigned',            user_subscribable: true
-      webhook 'ticket.collaborator_removed',  user_subscribable: true
-      webhook 'ticket.type_changed',          user_subscribable: true
-      webhook 'ticket.deleted',               user_subscribable: true
-      webhook 'ticket.file_uploaded'
-      webhook 'ticket.file_deleted'
+      webhook 'ticket.unassigned', 'ticket.collaborator_removed', 'ticket.type_changed', 'ticket.deleted'
+      webhook 'ticket.file_uploaded', 'ticket.file_deleted'
     end
 
     define 'comment', subject_class: 'Comment', serializer: 'CommentSerializer' do
-      event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated', user_subscribable: true
+      event 'comment.created', channels: %w[database email webhook], resolver: 'CommentCreated'
     end
 
     define 'pull_request', subject_class: 'PullRequest', serializer: 'PullRequestSerializer' do
