@@ -28,7 +28,7 @@ module Gitskiff
     #   image_link: false (default) — remove image URLs
     def strip_markdown(options = {})
       opts = { link: true, image_link: false }.merge(options)
-      html = Commonmarker.to_html(self, options: %i[UNSAFE], extensions: %i[table strikethrough autolink])
+      html = Commonmarker.to_html(self, options: { render: { unsafe: true } })
       doc = Nokogiri::HTML.fragment(html)
       doc.search('a').each do |node|
         opts[:link] ? node.replace(node.text) : node.remove
