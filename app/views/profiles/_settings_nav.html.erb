@@ -1,41 +1,12 @@
-<nav style="width:220px;min-width:220px;flex-shrink:0;" class="space-y-0.5">
-
-  <% [
-    [t('profiles.nav.account'), profile_account_path(namespace: current_user.username),       "ri-user-6-line"],
-    [t('profiles.nav.notifications'), profile_notifications_path(namespace: current_user.username), "ri-notification-3-line"],
-  ].each do |label, path, icon| %>
-    <% active = request.path == path %>
-    <%= link_to path,
-          class: "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm #{active ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}" do %>
-      <i class="<%= icon %> text-gray-400" style="font-size:16px;width:18px;text-align:center;flex-shrink:0;"></i>
-      <%= label %>
-    <% end %>
-  <% end %>
-
-  <% [
-    [t('profiles.nav.emails'), profile_emails_path(namespace: current_user.username), "ri-mail-line"],
-    [t('profiles.nav.password'), profile_password_path(namespace: current_user.username), "ri-lock-password-line"],
-    [t('profiles.nav.keys'), profile_keys_path(namespace: current_user.username), "ri-key-2-line"],
-    [t('profiles.nav.access_tokens'), profile_access_tokens_path(namespace: current_user.username), "ri-key-line"],
-  ].each do |label, path, icon| %>
-    <% active = request.path == path %>
-    <%= link_to path,
-          class: "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm #{active ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}" do %>
-      <i class="<%= icon %> text-gray-400" style="font-size:16px;width:18px;text-align:center;flex-shrink:0;"></i>
-      <%= label %>
-    <% end %>
-  <% end %>
-
-  <% [
-    [t('profiles.nav.initial_branch'), profile_initial_branch_path(namespace: current_user.username), "ri-git-branch-line"],
-    [t('profiles.nav.applications'), "#",                               "ri-apps-2-line"],
-  ].each do |label, path, icon| %>
-    <% active = request.path == path %>
-    <%= link_to path,
-          class: "flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sm #{active ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'}" do %>
-      <i class="<%= icon %> text-gray-400" style="font-size:16px;width:18px;text-align:center;flex-shrink:0;"></i>
-      <%= label %>
-    <% end %>
-  <% end %>
-
-</nav>
+<% ns = current_user.username %>
+<% items = [
+  { icon: :account,           label: t('profiles.nav.account'),        path: profile_account_path(namespace: ns) },
+  { icon: :notification_line, label: t('profiles.nav.notifications'),  path: profile_notifications_path(namespace: ns) },
+  { icon: :email,             label: t('profiles.nav.emails'),         path: profile_emails_path(namespace: ns) },
+  { icon: :password,          label: t('profiles.nav.password'),       path: profile_password_path(namespace: ns) },
+  { icon: :ssh_key,           label: t('profiles.nav.keys'),           path: profile_keys_path(namespace: ns) },
+  { icon: :key,               label: t('profiles.nav.access_tokens'),  path: profile_access_tokens_path(namespace: ns) },
+  { icon: :branch,            label: t('profiles.nav.initial_branch'), path: profile_initial_branch_path(namespace: ns) },
+  { icon: :apps,              label: t('profiles.nav.applications'),   path: '#' },
+].map { |item| item.merge(sub: item[:path]) } %>
+<%= render 'shared/team_mid_bar_nav', items: items, active_sub: request.path %>

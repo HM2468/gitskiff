@@ -62,6 +62,12 @@ module UiIconsHelper
     lock:          'ri-lock-line',
     globe:         'ri-global-line',
     key:           'ri-key-line',
+    ssh_key:       'ri-key-2-line',
+    account:       'ri-user-6-line',
+    notification_line: 'ri-notification-3-line',
+    email:         'ri-mail-line',
+    password:      'ri-lock-password-line',
+    apps:          'ri-apps-2-line',
     translate:     'ri-translate-2',
     language:      'ri-earth-line',
     # ui controls
