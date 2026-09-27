@@ -24,6 +24,12 @@ export default class extends Controller {
     clearTimeout(this._timer)
   }
 
+  // Leaves time for feedback shown inside the element (e.g. a "Copied" tip)
+  dismissLater() {
+    clearTimeout(this._timer)
+    this._timer = setTimeout(() => this.dismiss(), 1500)
+  }
+
   dismiss() {
     this.element.style.transform = "translateY(-1rem)"
     this.element.style.opacity = "0"

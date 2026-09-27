@@ -9,16 +9,25 @@
   </div>
 
   <% if @raw_token.present? %>
-    <div class="rounded-lg border border-green-200 bg-green-50 px-5 py-4">
+    <div class="rounded-lg border border-green-200 bg-green-50 px-5 py-4"
+         data-controller="flash"
+         data-flash-duration-value="0"
+         data-action="clipboard:copied->flash#dismissLater">
       <p class="text-sm font-medium text-green-800"><%= t('profiles.access_tokens.copy_now') %></p>
-      <div class="mt-3 flex items-center gap-2" data-controller="clipboard" data-clipboard-success-text-value="<%= t('profiles.access_tokens.copied') %>">
-        <input type="text" readonly value="<%= @raw_token %>"
-               data-clipboard-target="source"
-               class="form-input min-w-0 flex-1 bg-white font-mono">
-        <button type="button" class="btn btn-secondary btn-md shrink-0" data-action="click->clipboard#copy">
-          <%= remix_icon(:copy) %>
-          <span data-clipboard-target="label"><%= t('profiles.access_tokens.copy') %></span>
-        </button>
+      <div class="mt-3 flex items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= @raw_token %>">
+        <input type="text" readonly value="<%= @raw_token %>" class="form-input min-w-0 flex-1 bg-white font-mono">
+        <span class="relative shrink-0">
+          <button type="button" class="btn btn-secondary btn-md" data-action="click->clipboard#copy">
+            <%= remix_icon(:copy) %>
+            <%= t('profiles.access_tokens.copy') %>
+          </button>
+          <span data-clipboard-target="label"
+                class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2
+                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                       opacity-0 transition-opacity duration-150">
+            <%= t('profiles.access_tokens.copied') %>
+          </span>
+        </span>
       </div>
     </div>
   <% end %>

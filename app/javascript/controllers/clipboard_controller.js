@@ -53,6 +53,7 @@ export default class extends Controller {
   }
 
   _showFeedback() {
+    this.dispatch("copied")
     const btn = this.element.querySelector(".tooltip-wrap") || this.element
     btn.classList.add("tooltip-suppressed")
 

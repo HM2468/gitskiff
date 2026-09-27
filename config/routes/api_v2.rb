@@ -3,18 +3,11 @@ namespace :api do
     get  'ticket_priority_presets', to: 'ticket_preset_meta#priority_presets'
     get  'ticket_state_presets',    to: 'ticket_preset_meta#state_presets'
 
+    # Read-only: team configuration (priorities, states, presets) is managed in
+    # the Web team settings and is not exposed through the API
     resources :teams, only: [] do
-      get    'ticket_priorities',         to: 'ticket_priorities#index'
-      put    'priority_preset',           to: 'ticket_priorities#update_preset'
-      post   'ticket_priorities',         to: 'ticket_priorities#create'
-      put    'ticket_priorities/:level',  to: 'ticket_priorities#update',  as: 'ticket_priority'
-      delete 'ticket_priorities/:level',  to: 'ticket_priorities#destroy'
-
-      get    'ticket_states',             to: 'ticket_states#index'
-      put    'state_preset',              to: 'ticket_states#update_preset'
-      post   'ticket_states',             to: 'ticket_states#create'
-      put    'ticket_states/:id',         to: 'ticket_states#update',      as: 'ticket_state'
-      delete 'ticket_states/:id',         to: 'ticket_states#destroy'
+      get 'ticket_priorities', to: 'ticket_priorities#index'
+      get 'ticket_states',     to: 'ticket_states#index'
     end
 
     resource :user, only: [] do
@@ -27,10 +20,8 @@ namespace :api do
     end
 
     scope '/repos/*repo_path' do
-      get    'members',     to: 'repo_members#index',   as: 'repo_members'
-      post   'members',     to: 'repo_members#create'
-      patch  'members/:id', to: 'repo_members#update',  as: 'repo_member', constraints: { id: /\d+/ }
-      delete 'members/:id', to: 'repo_members#destroy', constraints: { id: /\d+/ }
+      # Read-only: member management is a repo-settings surface
+      get 'members', to: 'repo_members#index', as: 'repo_members'
 
       get  'summary',                 to: 'repos#summary',   as: 'repo_summary'
       get  'tree/*ref_and_path',      to: 'repos#tree',      as: 'repo_tree'

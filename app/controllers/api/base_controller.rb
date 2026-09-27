@@ -2,6 +2,7 @@
 
 class Api::BaseController < ActionController::API
   include PunditCan
+  include PageSizes
 
   before_action :authenticate_token!
   before_action :enforce_scope!
@@ -33,12 +34,9 @@ class Api::BaseController < ActionController::API
     @current_user ||= begin
       token = access_token
       user = jwt_user(token) if token&.count('.') == 2
-      user ||= if token
-                 personal_token_user(token) || oauth_token_user(token)
-               elsif request.env['warden']&.authenticate?
-                 @except_cookie_user = false
-                 request.env['warden'].user
-               end
+      # Token only: no cookie-session fallback, since ActionController::API has
+      # no CSRF protection
+      user ||= personal_token_user(token) || oauth_token_user(token) if token
       user
     end
   end
@@ -52,7 +50,6 @@ class Api::BaseController < ActionController::API
 
     pat.touch_last_used!
     @current_personal_access_token = pat
-    @except_cookie_user = true
     pat.user
   end
 
@@ -61,7 +58,6 @@ class Api::BaseController < ActionController::API
     render_unauthorized('Access token does not exist') and return unless oauth_access
     render_unauthorized('Access token is expired') and return if oauth_access.expired?
     render_unauthorized('Access token is wrong type') and return unless oauth_access.application.oauth_user?
-    @except_cookie_user = true
     oauth_access.user
   end
 
@@ -83,9 +79,8 @@ class Api::BaseController < ActionController::API
 
   def paginate(records)
     records = Kaminari.paginate_array(records) if records.is_a?(Array)
-    page     = (params[:page]     || 1).to_i
-    per_page = (params[:per_page] || 20).to_i
-    records  = records.page(page).per(per_page)
+    page    = [ params[:page].to_i, DEFAULT_PAGE ].max
+    records = records.page(page).per(clamp_per_page(params[:per_page], default: PAGE_SIZE_LG))
     set_pagination_headers(records)
     records
   end
@@ -102,9 +97,10 @@ class Api::BaseController < ActionController::API
     render json: { message: }, status:
   end
 
+  # Headers only: a ?access_token= query parameter would end up in proxy
+  # access logs and Referer headers
   def access_token
     header = request.headers['Authorization']
-    @access_token ||= params[:access_token]
     @access_token ||= from_basic_authorization(header)
     @access_token ||= from_bearer_authorization(header, /^token /i)
     @access_token ||= from_bearer_authorization(header, /^Bearer /i)

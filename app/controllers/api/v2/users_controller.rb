@@ -86,7 +86,7 @@ class Api::V2::UsersController < Api::BaseController
 
   # GET /api/v2/user/events
   def events
-    limit    = [ params[:limit].to_i, 1 ].max.then { |n| n > 0 ? n : 20 }
+    limit    = clamp_per_page(params[:limit], default: PAGE_SIZE_LG)
     prev_id  = params[:prev_id].to_s
     end_time = params[:end_time]
     scope    = params[:scope]
@@ -118,22 +118,27 @@ class Api::V2::UsersController < Api::BaseController
 
   private
 
+  SORT_DIRECTIONS = %w[asc desc].freeze
+
   def sort_repos(repos)
     sort = case params[:sort]
            when 'created'   then 'created_at'
            when 'updated'   then 'updated_at'
            when 'pushed'    then 'last_push_at'
-           when 'full_name' then 'full_name'
            else 'full_name'
            end
 
     if sort == 'full_name'
-      direction = params[:direction] || 'asc'
+      direction = sort_direction('asc')
       repos.joins(:namespace).readonly(false).reorder("namespaces.path #{direction}, repos.name #{direction}")
     else
-      direction = params[:direction] || 'desc'
-      repos.reorder("#{sort} #{direction}")
+      repos.reorder(sort => sort_direction('desc'))
     end
+  end
+
+  # Whitelisted: anything else falls back to the default instead of reaching SQL
+  def sort_direction(default)
+    SORT_DIRECTIONS.include?(params[:direction].to_s.downcase) ? params[:direction].to_s.downcase : default
   end
 
   def filter_repos_by_affiliation(affiliation)
