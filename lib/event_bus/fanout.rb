@@ -52,19 +52,20 @@ module EventBus
       # Serialized once, and only when something will be delivered
       payload = (event.snapshot.presence || definition[:serializer].constantize.new(event).call) if deliveries.any?
 
-      created_ids = []
+      pending_ids = []
       deliveries.each do |d|
         delivery = NotifyDelivery.find_or_initialize_by(idempotency_key: d.delete(:key))
-        next if delivery.persisted?
-
-        delivery.assign_attributes(notify_event: event, payload:, repo_id: event.repo_id, status: :pending, **d)
-        delivery.save!
-        created_ids << delivery.id
+        unless delivery.persisted?
+          delivery.assign_attributes(notify_event: event, payload:, repo_id: event.repo_id, status: :pending, **d)
+          delivery.save!
+        end
+        # Rows left pending by an earlier failed run are dispatched again on retry
+        pending_ids << delivery.id if delivery.pending?
       end
 
-      event.completed!
+      ActiveJob.perform_all_later(pending_ids.map { |id| Dispatcher::DeliveryJob.new(id) })
 
-      Dispatcher::DeliveryJob.perform_all_later(created_ids.map { |id| Dispatcher::DeliveryJob.new(id) })
+      event.completed!
     rescue => e
       event&.failed!
       Gitskiff::AppLogger.error "EventBus::Fanout failed for event #{@event_id}: #{e.message}"

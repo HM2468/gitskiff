@@ -107,11 +107,14 @@ class PrReviewer < ActiveRecord::Base
 
   def on_reviewer_commit
     return unless reviewer?
-    if transaction_include_any_action?([ :create ])
-      EventBus.publish('pull_request.reviewer_assigned', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
-    elsif transaction_include_any_action?([ :destroy ])
-      EventBus.publish('pull_request.reviewer_unassigned', actor: User.find_by(id: user_id), subject: pull_request, team: pull_request.team)
-    end
+    # The operator is whoever last touched the PR; the reviewer goes in metadata
+    event_key = if transaction_include_any_action?([ :create ]) then 'pull_request.reviewer_assigned'
+                elsif transaction_include_any_action?([ :destroy ]) then 'pull_request.reviewer_unassigned'
+                end
+    return unless event_key
+
+    EventBus.publish(event_key, actor: User.find_by(id: pull_request.updated_by_id), subject: pull_request,
+                                team: pull_request.team, metadata: { target_user_id: user_id })
   end
 
   def touch_pr_if_needed

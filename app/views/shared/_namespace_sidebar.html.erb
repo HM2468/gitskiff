@@ -18,10 +18,10 @@
 <% else %>
   <% ns_items = [
     { tab: 'notifications',  icon: :notification,  label: t('shared.namespace_sidebar.user.notifications'),   url: user_home_path(namespace_path) },
-    { tab: 'teams',          icon: :team,           label: t('shared.namespace_sidebar.user.teams'),          url: user_home_teams_path(namespace_path) },
     { tab: 'repos',          icon: :repos,          label: t('shared.namespace_sidebar.user.repos'),          url: user_home_repos_path(namespace_path) },
     { tab: 'pull_requests',  icon: :pr,             label: t('shared.namespace_sidebar.user.pull_requests'),  url: user_home_pull_requests_path(namespace_path) },
     { tab: 'tickets',        icon: :ticket,         label: t('shared.namespace_sidebar.user.tickets'),        url: user_home_tickets_path(namespace_path) },
+    { tab: 'teams',          icon: :team,           label: t('shared.namespace_sidebar.user.teams'),          url: user_home_teams_path(namespace_path) },
     { tab: 'settings',       icon: :settings,       label: t('shared.namespace_sidebar.user.settings'),       url: user_home_settings_path(namespace_path) },
   ] %>
 <% end %>
