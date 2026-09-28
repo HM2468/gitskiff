@@ -2512,10 +2512,11 @@ zh-CN:
         namespaces: 命名空间
         overview: 概览
         pull_requests: 合并请求
+        repo_issues: 仓库 Issue
+        repo_wiki: 仓库 Wiki
         repositories: 仓库
         tickets: 工单
         user: 用户
-        wiki: Wiki
       pull_requests:
         created: 我创建的
         open: 开放中

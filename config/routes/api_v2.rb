@@ -66,14 +66,25 @@ namespace :api do
       get 'pulls/:iid/comments', to: 'pull_requests/comments#index', as: 'pull_comments'
       get 'pulls/:iid/reviews',  to: 'pull_requests/reviews#index',  as: 'pull_reviews'
 
-      get 'issues',        to: 'repos/issues#index', as: 'issues'
-      get 'issues/:ident', to: 'repos/issues#show',  as: 'issue'
+      get    'issues',                     to: 'repos/issues#index',          as: 'issues'
+      post   'issues',                     to: 'repos/issues#create'
+      get    'issues/:ident',              to: 'repos/issues#show',           as: 'issue'
+      patch  'issues/:ident',              to: 'repos/issues#update'
+      delete 'issues/:ident',              to: 'repos/issues#destroy'
+      get    'issues/:ident/children',     to: 'repos/issues#children',       as: 'issue_children'
+      get    'issues/:ident/comments',     to: 'repos/issue_comments#index',  as: 'issue_comments'
+      post   'issues/:ident/comments',     to: 'repos/issue_comments#create'
+      patch  'issues/:ident/comments/:id', to: 'repos/issue_comments#update', as: 'issue_comment'
+      delete 'issues/:ident/comments/:id', to: 'repos/issue_comments#destroy'
 
-      get 'wiki/pages',                       to: 'repos/wiki_pages#index',   as: 'wiki_pages'
-      get 'wiki/pages/:sort_id',              to: 'repos/wiki_pages#show',    as: 'wiki_page'
-      get 'wiki/pages/:sort_id/history',      to: 'repos/wiki_pages#history', as: 'wiki_page_history'
-      get 'wiki/pages/:sort_id/history/:sha', to: 'repos/wiki_pages#version', as: 'wiki_page_version'
-      get 'wiki/search',                      to: 'repos/wiki_pages#search',  as: 'wiki_search'
+      get    'wiki/pages',                       to: 'repos/wiki_pages#index',   as: 'wiki_pages'
+      post   'wiki/pages',                       to: 'repos/wiki_pages#create'
+      get    'wiki/pages/:sort_id',              to: 'repos/wiki_pages#show',    as: 'wiki_page'
+      patch  'wiki/pages/:sort_id',              to: 'repos/wiki_pages#update'
+      delete 'wiki/pages/:sort_id',              to: 'repos/wiki_pages#destroy'
+      get    'wiki/pages/:sort_id/history',      to: 'repos/wiki_pages#history', as: 'wiki_page_history'
+      get    'wiki/pages/:sort_id/history/:sha', to: 'repos/wiki_pages#version', as: 'wiki_page_version'
+      get    'wiki/search',                      to: 'repos/wiki_pages#search',  as: 'wiki_search'
     end
 
     # Keep last: unknown paths answer the JSON not_found error

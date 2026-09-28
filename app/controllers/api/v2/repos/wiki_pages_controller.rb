@@ -1,14 +1,23 @@
 # frozen_string_literal: true
 
-# Read-only repo wiki. Same read rule as the Web wiki (WikiSpace#can?(:read));
-# a wiki the user cannot read answers 404.
+# Repo wiki. Same rules and services as the Web WikisController: reading
+# needs WikiSpace#can?(:read) (404 otherwise), writing needs the wiki feature
+# and write access (403). The first page created initializes the wiki. A repo
+# wiki is a flat list of pages (no folders).
 class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   include Api::V2::RepoScoped
 
   requires_scope 'wiki:read'
+  requires_scope 'wiki:write', only: %i[create update destroy]
+
+  # Error classes live in Repos::Wikis::BaseService's file (not autoloadable by name)
+  rescue_from 'Repos::Wikis::ValidationError', 'Repos::Wikis::RepoActionError', 'Gitskiff::Wiki::CouldNotCreateWikiError',
+              with: ->(e) { validation_failed(e.message) }
+  rescue_from 'Repos::Wikis::ConflictError', with: ->(e) { render_error(e.message, :conflict) }
 
   before_action :load_wiki_space
-  before_action :load_node, only: %i[show history version]
+  before_action :load_node, only: %i[show history version update destroy]
+  before_action :authorize_write!, only: %i[create update destroy]
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages
   def index
@@ -20,6 +29,45 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id
   def show
     render_resource(@node, as: :wiki_page, with_traits: :detail)
+  end
+
+  # POST /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages
+  def create
+    return validation_failed('title is required', { title: [ 'is missing' ] }) if params[:title].blank?
+
+    unless @wiki_space
+      @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
+      return validation_failed(error) if error
+    end
+
+    node, = wiki_service(title: params[:title].to_s, content: params[:content].to_s,
+                         wiki: { message: params[:message] }).create
+    render_created(node, as: :wiki_page, with_traits: :detail,
+                         location: api_v2_repo_wiki_page_url(params[:namespace_path], params[:repo_path], node.id))
+  end
+
+  # PATCH /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id
+  # Omitted title / content keep their current value. With last_updated_at
+  # (from a previous read) a page changed since then answers 409.
+  def update
+    return validation_failed('Only pages can be updated', { sort_id: [ 'is a folder' ] }) unless @node.file?
+
+    wiki = {
+      sort_id: @node.id,
+      new_title: params.key?(:title) ? params[:title].to_s : @node.name,
+      content: params.key?(:content) ? params[:content].to_s : @node.content,
+      message: params[:message],
+      last_edit_time: params[:last_updated_at],
+      force: params[:last_updated_at].present? ? 0 : 1
+    }
+    node = wiki_service(wiki:).update
+    render_resource(node.reload, as: :wiki_page, with_traits: :detail)
+  end
+
+  # DELETE /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id
+  def destroy
+    wiki_service(sort_id: @node.id).delete
+    head :no_content
   end
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id/history
@@ -63,6 +111,17 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   def load_node
     @node = @wiki_space && reader.find_node(params[:sort_id])
     not_found unless @node
+  end
+
+  # Readable but not writable (or wiki disabled): 403
+  def authorize_write!
+    allowed = @repo.wiki_enabled? &&
+              (@wiki_space ? @wiki_space.can?(:write, current_user) : RepoPolicy.new(current_user, @repo).write_wiki?)
+    forbidden unless allowed
+  end
+
+  def wiki_service(service_params)
+    Repos::Wikis::WikiService.new(nil, current_user, @wiki_space, service_params)
   end
 
   def reader

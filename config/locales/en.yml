@@ -2675,10 +2675,11 @@ en:
         namespaces: Namespaces
         overview: Overview
         pull_requests: Pull Requests
+        repo_issues: Repo Issues
+        repo_wiki: Repo Wiki
         repositories: Repositories
         tickets: Tickets
         user: User
-        wiki: Wiki
       pull_requests:
         created: Created by Me
         open: Open

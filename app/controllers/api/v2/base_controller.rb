@@ -25,6 +25,18 @@ class Api::V2::BaseController < Api::BaseController
     render json: serialize(object, as:, **opts).serialize, status:
   end
 
+  # 201 with the new resource's API URL in the Location header
+  def render_created(object, as:, location:, **opts)
+    response.headers['Location'] = location
+    render_resource(object, as:, status: :created, **opts)
+  end
+
+  # Maps a failed ServiceResponse onto the API error body
+  def render_service_error(resp)
+    status = Rack::Utils.status_code(resp.http_status || :unprocessable_entity)
+    status == 422 ? validation_failed(resp.message) : render_error(resp.message, status)
+  end
+
   # Paginates, sets Link / X-Total-Count / X-Total-Pages and renders a plain array
   def render_collection(records, as:, **opts)
     render json: serialize(paginate(records), as:, **opts).serialize

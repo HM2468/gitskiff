@@ -127,7 +127,7 @@ doc/openapi/v2/
   components/parameters.yaml   # name => parameter
   components/responses.yaml    # Unauthorized / Forbidden / NotFound / ValidationFailed ...
   components/schemas/*.yaml    # one file per resource area
-  paths/*.yaml                 # one file per tag (user, repos, pulls, tickets, wiki)
+  paths/*.yaml                 # one file per tag (user, namespaces, repos, pulls, repo_issues, repo_wiki, tickets)
 ```
 
 - Any API change (route, param, response field, error, scope) **must update the YAML in the same change**.
