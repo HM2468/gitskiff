@@ -135,7 +135,17 @@ doc/openapi/v2/
 - `$ref` only document-internal (`#/components/...`); keys must be unique across files (bundling raises on duplicates).
 - Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.
 - **After editing API routes/controllers or the spec, run** `bin/rails api:docs:check` — it fails on undocumented/unrouted operations, `x-required-scope` mismatches and unresolved `$ref`s. `bin/rails api:docs:bundle` writes the bundled JSON to `tmp/openapi/v2.json`.
-- Verify behavior by calling the endpoint (GET-only smoke scripts with a PAT from `$GITSKIFF_TOKEN`, never hardcoded), not just by reading the spec.
+- Verify behavior by calling the endpoint (e2e tests below), not just by reading the spec.
+
+### API v2 — e2e tests
+
+- Location: `test/e2e/api/v2/*_test.rb`, one file per tag, each `require_relative 'e2e_helper'` and subclassing `ApiE2E::TestCase`.
+- Run: `bin/rails api:e2e` (single file: `TEST=test/e2e/api/v2/namespaces_test.rb bin/rails api:e2e`). Needs a running server. **Never** run `bin/rails test` for these.
+- Plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN`, both read from the gitignored `.env`. Never commit a token; `.env.example` holds placeholders only. Rails and the test DB are never loaded; without `API_E2E=1` (set by the rake task) every test is skipped.
+- GET-only by default: `post`/`patch`/`put`/`delete` skip unless `API_E2E_ALLOW_WRITE=1`. Write tests must create and clean up their own data.
+- Don't hardcode local data. Discover it via `me` / `my_namespaces` / `my_teams`; optional fixtures come from env (`API_E2E_OTHER_USER`, `API_E2E_FOREIGN_TEAM`) and `skip` when unset.
+- Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the served `/api/v2/openapi.json` (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
+- New or changed endpoints ship with their e2e tests in the same change.
 
 ---
 

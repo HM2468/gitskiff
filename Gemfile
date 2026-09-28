@@ -84,4 +84,6 @@ group :development, :test do
   gem 'dotenv-rails'
   gem 'byebug'
   gem 'pry-rails'
+  # API v2 e2e tests: validate responses against the OpenAPI 3.1 document
+  gem 'json_schemer', require: false
 end
