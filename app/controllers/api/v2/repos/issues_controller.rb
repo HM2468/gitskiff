@@ -15,14 +15,14 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
 
   before_action :load_issue_team
 
-  # GET /api/v2/repos/:namespace/:repo/issues
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/issues
   def index
     list_params = params.permit(*LIST_FILTERS).to_h.merge(repo_id: @repo.id)
     tickets = Tickets::DashboardListService.new(@team, current_user, list_params).call
     render_collection(tickets.includes(*Api::V2::Teams::TicketsController::LIST_INCLUDES), as: :ticket)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/issues/:ident
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/issues/:ident
   def show
     ticket = @repo.issues.active.includes(*Api::V2::Teams::TicketsController::DETAIL_INCLUDES)
                   .find_by(ident: params[:ident])

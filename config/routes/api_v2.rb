@@ -34,9 +34,11 @@ namespace :api do
       get 'labels',            to: 'teams/ticket_meta#labels',            as: 'labels'
     end
 
-    # Repo content: /repos/{namespace}/{repo}/... Branch / tag names and
-    # file paths go in the query string (or URL-encoded), never as extra segments.
-    scope 'repos/:namespace/:repo', constraints: { namespace: %r{[^/]+}, repo: %r{[^/]+} }, as: 'repo' do
+    # Repo content: /namespaces/{namespace_path}/repos/{repo_path}/... Branch /
+    # tag names and file paths go in the query string (or URL-encoded), never
+    # as extra segments.
+    scope 'namespaces/:namespace_path/repos/:repo_path',
+          constraints: { namespace_path: %r{[^/]+}, repo_path: %r{[^/]+} }, as: 'repo' do
       get '/',            to: 'repos#show',         as: ''
       get 'tree',         to: 'repos#tree',         as: 'tree'
       get 'contents',     to: 'repos#contents',     as: 'contents'
@@ -73,5 +75,8 @@ namespace :api do
       get 'wiki/pages/:sort_id/history/:sha', to: 'repos/wiki_pages#version', as: 'wiki_page_version'
       get 'wiki/search',                      to: 'repos/wiki_pages#search',  as: 'wiki_search'
     end
+
+    # Keep last: unknown paths answer the JSON not_found error
+    match '*unmatched', to: 'routing_errors#show', via: :all, as: 'unmatched'
   end
 end

@@ -200,8 +200,10 @@ bin/rails api:docs:bundle   # write tmp/openapi/v2.json
    API_E2E_TOKEN=gsk_...
    API_E2E_USER=devuser        # token owner
    API_E2E_TEAM=openai           # a team they own, with repos / tickets / a PR
+   API_E2E_REPO=openai/test-lang-id  # a repo with branches / tags / releases / a PR
    API_E2E_OTHER_USER=           # optional: another user
    API_E2E_FOREIGN_TEAM=         # optional: a team the owner is not in
+   API_E2E_EMPTY_REPO=           # optional: a readable repo without commits
    ```
 3. Run:
    ```bash

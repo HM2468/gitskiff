@@ -71,7 +71,7 @@ module GitObject
     end
 
     def up_dir?
-      path && path != ''
+      path.present?
     end
 
     def tree?

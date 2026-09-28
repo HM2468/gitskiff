@@ -13,7 +13,7 @@ module Repos
 
     def call
       query = params[:q].to_s.strip
-      return success(payload: { files: [] }) if query.blank?
+      return success(payload: { files: [] }) if query.blank? || repo.empty_repo?
 
       ref     = params[:ref].presence || repo.default_branch
       pattern = Regexp.new(Regexp.escape(query), Regexp::IGNORECASE)

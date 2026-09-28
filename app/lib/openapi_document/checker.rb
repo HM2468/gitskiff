@@ -8,6 +8,8 @@
 class OpenapiDocument
   class Checker
     HTTP_METHODS = %w[get post put patch delete].freeze
+    # The spec itself and the JSON 404 catch-all are not API operations
+    UNDOCUMENTED_CONTROLLERS = %w[openapi routing_errors].freeze
 
     attr_reader :version, :doc, :errors
 
@@ -39,7 +41,8 @@ class OpenapiDocument
     def routes
       @routes ||= Rails.application.routes.routes.filter_map do |route|
         controller = route.defaults[:controller]
-        next unless controller&.start_with?("api/#{version}/") && controller != "api/#{version}/openapi"
+        next unless controller&.start_with?("api/#{version}/")
+        next if UNDOCUMENTED_CONTROLLERS.include?(controller.delete_prefix("api/#{version}/"))
 
         path = route.path.spec.to_s.delete_prefix("/api/#{version}")
                     .sub('(.:format)', '').gsub(/:(\w+)/, '{\1}')

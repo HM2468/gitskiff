@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Loads @repo from /repos/:namespace/:repo. Repos the user cannot read answer
+# Loads @repo from /namespaces/:namespace_path/repos/:repo_path. Repos the user cannot read answer
 # 404, so private repo existence is never leaked.
 module Api::V2::RepoScoped
   extend ActiveSupport::Concern
@@ -12,7 +12,7 @@ module Api::V2::RepoScoped
   private
 
   def load_repo
-    @repo = Repo.find_with_namespace("#{params[:namespace]}/#{params[:repo]}")
+    @repo = Repo.find_with_namespace("#{params[:namespace_path]}/#{params[:repo_path]}")
     not_found unless @repo && can?(current_user, :read, @repo)
   end
 

@@ -11,6 +11,8 @@ module Repos
     end
 
     def call
+      return error('Branch or tag does not exist', http_status: 404) if repo.empty_repo?
+
       commit = repository.commit(@ref)
       return error('Branch or tag does not exist', http_status: 404) unless commit
 
@@ -37,7 +39,10 @@ module Repos
 
     private
 
+    # Blank for an empty repo (no default branch); call answers 404 then
     def extract_ref_and_path(raw)
+      return [ '', '' ] if raw.blank?
+
       @repo = repo
       ref, path = extract_ref(raw)
       ref.strip!

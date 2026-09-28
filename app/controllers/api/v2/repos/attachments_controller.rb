@@ -6,7 +6,7 @@ class Api::V2::Repos::AttachmentsController < Api::V2::BaseController
 
   requires_scope 'repo:write'
 
-  # POST /api/v2/repos/:namespace/:repo/attachments (multipart, field `file`)
+  # POST /api/v2/namespaces/:namespace_path/repos/:repo_path/attachments (multipart, field `file`)
   def create
     return unless authorize_repo!(:push_code)
 
@@ -16,7 +16,7 @@ class Api::V2::Repos::AttachmentsController < Api::V2::BaseController
     render json: result.payload, status: :created
   end
 
-  # DELETE /api/v2/repos/:namespace/:repo/attachments/:id
+  # DELETE /api/v2/namespaces/:namespace_path/repos/:repo_path/attachments/:id
   def destroy
     attach_file = @repo.attach_files.find(params[:id])
     return forbidden unless attach_file.user_id == current_user.id || can?(current_user, :push_code, @repo)

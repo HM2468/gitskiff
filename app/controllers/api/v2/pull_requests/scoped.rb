@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Loads @pull_request from /repos/:namespace/:repo/pulls/:iid (after
+# Loads @pull_request from /namespaces/:namespace_path/repos/:repo_path/pulls/:iid (after
 # Api::V2::RepoScoped has loaded @repo). Unknown iids and pull requests the
 # user cannot read answer 404, same read rule as the Web PR page.
 module Api::V2::PullRequests::Scoped

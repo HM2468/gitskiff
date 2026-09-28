@@ -5,7 +5,7 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
 
   requires_scope 'repo:read'
 
-  # GET /api/v2/repos/:namespace/:repo/commits?ref=&path=&author=&since=&until=
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/commits?ref=&path=&author=&since=&until=
   def index
     page     = [ params[:page].to_i, DEFAULT_PAGE ].max
     per_page = clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
@@ -20,7 +20,7 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
     render_resource(commits, as: :commit)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/commits/:sha
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/commits/:sha
   def show
     commit = @repo.repository.commit(params[:sha])
     return not_found unless commit

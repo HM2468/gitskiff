@@ -5,7 +5,7 @@ class Api::V2::Repos::CompareController < Api::V2::BaseController
 
   requires_scope 'repo:read'
 
-  # GET /api/v2/repos/:namespace/:repo/compare?base=&head=&straight=
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/compare?base=&head=&straight=
   def show
     base = params.require(:base)
     head = params.require(:head)

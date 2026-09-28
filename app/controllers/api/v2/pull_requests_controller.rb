@@ -13,7 +13,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   before_action :load_pull_request, except: :index
 
-  # GET /api/v2/repos/:namespace/:repo/pulls
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls
   def index
     errors = list_param_errors
     return validation_failed('Invalid parameters', errors) if errors.any?
@@ -22,7 +22,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
     render_collection(pull_requests.includes(:author, :labels, repo: :namespace), as: :pull_request)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/pulls/:iid
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid
   def show
     @pull_request.check_mergeability
     ActiveRecord::Associations::Preloader.new(
@@ -32,12 +32,12 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
     render_resource(@pull_request, as: :pull_request, with_traits: :detail)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/pulls/:iid/commits
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid/commits
   def commits
     render_collection(@pull_request.commits.to_a, as: :commit)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/pulls/:iid/files
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid/files
   def files
     return render_page([]) unless @pull_request.valid_diffs?
 

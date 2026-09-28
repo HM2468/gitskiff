@@ -10,19 +10,19 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   before_action :load_wiki_space
   before_action :load_node, only: %i[show history version]
 
-  # GET /api/v2/repos/:namespace/:repo/wiki/pages
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages
   def index
     return render json: [] unless @wiki_space
 
     render_resource(reader.nodes, as: :wiki_page)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/wiki/pages/:sort_id
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id
   def show
     render_resource(@node, as: :wiki_page, with_traits: :detail)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/wiki/pages/:sort_id/history
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id/history
   def history
     page     = [ params[:page].to_i, DEFAULT_PAGE ].max
     per_page = clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
@@ -34,7 +34,7 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
     render_resource(commits, as: :commit)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/wiki/pages/:sort_id/history/:sha
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/pages/:sort_id/history/:sha
   def version
     content, commit = reader.version(@node, params[:sha])
     return not_found if content.nil?
@@ -43,7 +43,7 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
     render_resource(version, as: :wiki_version)
   end
 
-  # GET /api/v2/repos/:namespace/:repo/wiki/search?q=
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/wiki/search?q=
   def search
     query = params[:q].to_s.strip
     return validation_failed('q is required', { q: [ 'is missing' ] }) if query.blank?

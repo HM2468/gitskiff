@@ -9,7 +9,7 @@ class Api::V2::PullRequests::CommentsController < Api::V2::BaseController
 
   before_action :load_pull_request
 
-  # GET /api/v2/repos/:namespace/:repo/pulls/:iid/comments
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid/comments
   def index
     comments = ::Repos::PullRequests::CommentListService.new(@pull_request, current_user).call
     render_collection(comments, as: :comment)

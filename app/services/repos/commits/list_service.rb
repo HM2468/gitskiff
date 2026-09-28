@@ -15,7 +15,9 @@ module Repos
       include Pageable
 
       def call
-        ref     = params[:ref].presence || repo.default_branch
+        ref = params[:ref].presence || repo.default_branch
+        return success(payload: { ref:, commits: [], total_count: 0 }) if repo.empty_repo?
+
         filters = {
           path:   params[:path].presence,
           author: params[:author].presence,

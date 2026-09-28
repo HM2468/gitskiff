@@ -7,7 +7,7 @@ class Api::V2::Repos::MembersController < Api::V2::BaseController
 
   requires_scope 'repo:read'
 
-  # GET /api/v2/repos/:namespace/:repo/members
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/members
   def index
     return unless authorize_repo!(:setting)
 
