@@ -38,6 +38,7 @@ module UiIconsHelper
     teams:         'ri-group-fill',
     team:          'ri-team-fill',
     team_line:     'ri-team-line',
+    namespace:     'ri-organization-chart',
     feed:          'ri-pulse-line',
     notification:  'ri-notification-3-fill',
     inbox:         'ri-inbox-line',
