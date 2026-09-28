@@ -178,16 +178,40 @@ All legacy Grape API (v2/v3/v4/v5/teams under `app/api/`) has been **fully remov
 | `/api/v2/*` | Current REST API — Rails controllers, Alba 3.x serializers |
 | `/internal/v1/*` | Gitaly internal API |
 
-### Current v2 endpoints (`app/controllers/api/v2/`)
+### API v2
 
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/v2/user` | Current user info |
-| `GET /api/v2/user/teams` | Teams the user belongs to (paginated) |
-| `GET /api/v2/user/repos` | User repositories (filterable by type/visibility/affiliation) |
-| `GET /api/v2/user/tickets` | User tickets (with status counts) |
-| `GET /api/v2/user/pull_requests` | User pull requests (with status counts) |
-| `GET /api/v2/user/events` | User activity events |
+Controllers live in `app/controllers/api/v2/`, routes in `config/routes/api_v2.rb`. Everything is organised by namespace (`/api/v2/namespaces/{namespace_path}/...`) plus `/api/v2/user/*` for the token owner. Auth is a personal access token (`Authorization: Bearer gsk_...`).
+
+The hand-written OpenAPI 3.1 spec in `doc/openapi/v2/` is the endpoint reference. It is served at `GET /api/v2/openapi.json` and rendered on the user home "API docs" page.
+
+```bash
+bin/rails api:docs:check    # spec vs routes, scopes and $refs
+bin/rails api:docs:bundle   # write tmp/openapi/v2.json
+```
+
+### API v2 e2e tests
+
+`test/e2e/api/v2/*_test.rb` call a **running** server over HTTP and validate every response against `/api/v2/openapi.json`. They don't load Rails and never touch the test database.
+
+1. Create a PAT (Settings → Access tokens) with the read scopes.
+2. Put it in `.env` (gitignored). See `.env.example`:
+   ```bash
+   API_E2E_BASE_URL=http://gitskiff.com
+   API_E2E_TOKEN=gsk_...
+   API_E2E_USER=devuser        # token owner
+   API_E2E_TEAM=openai           # a team they own, with repos / tickets / a PR
+   API_E2E_OTHER_USER=           # optional: another user
+   API_E2E_FOREIGN_TEAM=         # optional: a team the owner is not in
+   ```
+3. Run:
+   ```bash
+   bin/rails api:e2e                                             # all
+   TEST=test/e2e/api/v2/users_test.rb bin/rails api:e2e          # one file
+   bin/rails api:e2e TESTOPTS=-v                                 # per-test names and timing
+   bin/rails api:e2e TESTOPTS="--name=/events/"                  # tests matching a pattern
+   ```
+
+Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1`. Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
 
 ---
 

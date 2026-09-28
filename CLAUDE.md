@@ -143,7 +143,7 @@ doc/openapi/v2/
 - Run: `bin/rails api:e2e` (single file: `TEST=test/e2e/api/v2/namespaces_test.rb bin/rails api:e2e`). Needs a running server. **Never** run `bin/rails test` for these.
 - Plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN`, both read from the gitignored `.env`. Never commit a token; `.env.example` holds placeholders only. Rails and the test DB are never loaded; without `API_E2E=1` (set by the rake task) every test is skipped.
 - GET-only by default: `post`/`patch`/`put`/`delete` skip unless `API_E2E_ALLOW_WRITE=1`. Write tests must create and clean up their own data.
-- Don't hardcode local data. Discover it via `me` / `my_namespaces` / `my_teams`; optional fixtures come from env (`API_E2E_OTHER_USER`, `API_E2E_FOREIGN_TEAM`) and `skip` when unset.
+- Fixtures: `user_path` (token owner, `API_E2E_USER`, default `devuser`) and `team_path` (a team they own with repos / tickets / a PR, `API_E2E_TEAM`, default `openai`). Don't hardcode other local data (ids, titles, counts) — derive it from earlier responses. Optional fixtures (`API_E2E_OTHER_USER`, `API_E2E_FOREIGN_TEAM`) `skip` when unset.
 - Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the served `/api/v2/openapi.json` (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
 - New or changed endpoints ship with their e2e tests in the same change.
 

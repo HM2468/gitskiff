@@ -38,10 +38,14 @@ class Api::V2::UsersController < Api::V2::BaseController
   end
 
   # GET /api/v2/user/pull_requests
+  PULL_REQUEST_SCOPES = %w[cared created-by-me review-by-me].freeze
+
   def pull_requests
+    scope = params[:scope].presence || 'cared'
+    return invalid_enum(:scope, PULL_REQUEST_SCOPES) if PULL_REQUEST_SCOPES.exclude?(scope)
     return unless load_filter_namespace
 
-    pull_requests = case params[:scope]
+    pull_requests = case scope
                     when 'review-by-me'
                       PullRequest.not_internal_repo.review_by(current_user)
                     when 'created-by-me'
@@ -91,8 +95,7 @@ class Api::V2::UsersController < Api::V2::BaseController
 
     events = Event.preload_data(
       events,
-      [ :target, :team, :event_data_obj, :author, repo: :namespace ],
-      ticket: :type_name
+      [ :target, :team, :event_data_obj, :author, repo: :namespace ]
     )
 
     render_resource(events, as: :event)
