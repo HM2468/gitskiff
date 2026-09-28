@@ -2672,6 +2672,7 @@ en:
   users:
     mid_bar:
       api_docs:
+        namespaces: Namespaces
         overview: Overview
         pull_requests: Pull Requests
         repositories: Repositories

@@ -64,7 +64,7 @@
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
-      <% tag_icons = { 'user' => :user, 'repositories' => :repos, 'pull_requests' => :pr, 'tickets' => :ticket, 'wiki' => :wiki } %>
+      <% tag_icons = { 'user' => :user, 'namespaces' => :team_line, 'repositories' => :repos, 'pull_requests' => :pr, 'tickets' => :ticket, 'wiki' => :wiki } %>
       <% items = [
         { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
         *@api_tags.map do |tag|

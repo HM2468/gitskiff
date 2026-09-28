@@ -26,7 +26,7 @@
     }
   TXT
   { key: :pagination, icon: :list_ol, example: <<~TXT },
-    GET #{base}/user/repos?page=2&per_page=20
+    GET #{base}/namespaces/#{current_user.username}/repos?page=2&per_page=20
 
     Link: <...?page=3&per_page=20>; rel="next",
           <...?page=1&per_page=20>; rel="first"

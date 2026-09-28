@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 class Api::V2::UsersController < Api::V2::BaseController
-  requires_scope 'user:read', only: %i[show teams events]
-  requires_scope 'repo:read', only: :repos
+  include Api::V2::NamespaceScoped
+
+  skip_before_action :load_namespace
+
+  requires_scope 'user:read', only: %i[show events]
   requires_scope 'ticket:read', only: :tickets
   requires_scope 'pull_request:read', only: :pull_requests
 
@@ -11,45 +14,19 @@ class Api::V2::UsersController < Api::V2::BaseController
     render_resource(current_user, as: :user, with_traits: :self)
   end
 
-  # GET /api/v2/user/teams
-  def teams
-    render_collection(current_user.teams, as: :team)
-  end
-
-  # GET /api/v2/user/repos
-  def repos
-    # `all` is a no-op for both filters, so it never counts toward the conflict
-    type       = params[:type].presence_in(%w[public private])
-    visibility = params[:visibility].presence_in(%w[public private])
-
-    if type
-      if visibility || params[:affiliation].present?
-        return render_error('If you specify visibility or affiliation, you cannot specify type.', :unprocessable_entity)
-      end
-      repos = filter_repos_by_type(type)
-    else
-      repos = filter_repos_by_affiliation(params[:affiliation])
-      repos = filter_repos_by_visibility(repos, visibility) if visibility
-    end
-
-    repos = repos.search(params[:q]) if params[:q].present?
-    repos = sort_repos(repos)
-    render_collection(repos.includes(namespace: [ :team, :user ]), as: :repo)
-  end
-
   # GET /api/v2/user/tickets
   # API `scope` values mapped onto Tickets::ListService scopes
   TICKET_SCOPES = { 'involved' => 'cared-by-me', 'assigned' => 'assigned-to-me', 'created' => 'created-by-me' }.freeze
 
   def tickets
     scope = params[:scope].presence || 'involved'
-    unless TICKET_SCOPES.key?(scope)
-      return validation_failed("scope must be one of: #{TICKET_SCOPES.keys.join(', ')}", { scope: [ 'is invalid' ] })
-    end
+    return invalid_enum(:scope, TICKET_SCOPES.keys) unless TICKET_SCOPES.key?(scope)
+    return unless load_filter_namespace
 
     list_params = params.permit(:search, :state, :sort, :repo_type, :repo_id).to_h.symbolize_keys
     base_tickets = ::Tickets::ListService.new(current_user, list_params.merge(scope: TICKET_SCOPES[scope]))
                                          .user_tickets
+    base_tickets = base_tickets.where(tickets: namespace_ticket_condition) if @namespace
 
     if with_counts?
       counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order)
@@ -62,6 +39,8 @@ class Api::V2::UsersController < Api::V2::BaseController
 
   # GET /api/v2/user/pull_requests
   def pull_requests
+    return unless load_filter_namespace
+
     pull_requests = case params[:scope]
                     when 'review-by-me'
                       PullRequest.not_internal_repo.review_by(current_user)
@@ -72,6 +51,7 @@ class Api::V2::UsersController < Api::V2::BaseController
                     end
 
     pull_requests = pull_requests.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
+    pull_requests = pull_requests.where(repo_id: Repo.in_namespace(@namespace).select(:id)) if @namespace
 
     filter_params = params.permit(:scope, :search, :status, :sort, :repo_id).to_h.symbolize_keys
 
@@ -129,64 +109,23 @@ class Api::V2::UsersController < Api::V2::BaseController
     counts.each { |state, count| response.headers["X-Count-#{state.to_s.camelize}"] = count.to_i.to_s }
   end
 
-  SORT_DIRECTIONS = %w[asc desc].freeze
+  # Optional ?namespace_path= filter; an unknown or hidden namespace is a 422
+  def load_filter_namespace
+    return true if params[:namespace_path].blank?
 
-  def sort_repos(repos)
-    sort = case params[:sort]
-           when 'created'   then 'created_at'
-           when 'updated'   then 'updated_at'
-           when 'pushed'    then 'last_push_at'
-           else 'full_name'
-           end
+    @namespace = find_visible_namespace(params[:namespace_path])
+    return true if @namespace
 
-    if sort == 'full_name'
-      direction = sort_direction('asc')
-      repos.joins(:namespace).readonly(false).reorder("namespaces.path #{direction}, repos.name #{direction}")
+    validation_failed('namespace_path not found', { namespace_path: [ 'is invalid' ] })
+    false
+  end
+
+  # Team tickets by team; repo issues of a user namespace by its repos
+  def namespace_ticket_condition
+    if @namespace.team?
+      { team_id: @namespace.team.id }
     else
-      repos.reorder(sort => sort_direction('desc'))
-    end
-  end
-
-  # Whitelisted: anything else falls back to the default instead of reaching SQL
-  def sort_direction(default)
-    SORT_DIRECTIONS.include?(params[:direction].to_s.downcase) ? params[:direction].to_s.downcase : default
-  end
-
-  def filter_repos_by_affiliation(affiliation)
-    return current_user.personal_repos if affiliation.blank?
-
-    ids = []
-    parts = affiliation.split(',').map(&:strip)
-    ids << current_user.personal_repos.pluck(:id)  if parts.include?('owner')
-    ids << current_user.repos.pluck(:id)            if parts.include?('collaborator')
-    ids << team_member_repo_ids                     if parts.include?('team_member')
-    ids << current_user.all_admin_repos.pluck(:id)  if parts.include?('admin')
-    Repo.where(id: ids.flatten.uniq)
-  end
-
-  # Repos the user can read under the namespaces of the teams they belong to.
-  def team_member_repo_ids
-    current_user.teams.flat_map do |team|
-      Repos::ListService.new(current_user, team).base_scope.pluck(:id)
-    rescue TeamPolicy::Scope::ScopeError
-      []
-    end
-  end
-
-  def filter_repos_by_visibility(repos, visibility)
-    case visibility
-    when 'public'   then repos.visibility_public
-    when 'private'  then repos.visibility_private
-    else repos
-    end
-  end
-
-  def filter_repos_by_type(type)
-    user = current_user
-    case type
-    when 'public'  then user.personal_repos.visibility_public
-    when 'private' then user.personal_repos.visibility_private
-    else user.personal_repos
+      { repo_id: Repo.in_namespace(@namespace).select(:id) }
     end
   end
 end

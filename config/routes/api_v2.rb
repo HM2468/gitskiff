@@ -9,11 +9,16 @@ namespace :api do
 
     resource :user, only: [] do
       get '/',             to: 'users#show', on: :collection, as: ''
-      get 'teams',         to: 'users#teams'
-      get 'repos',         to: 'users#repos'
       get 'tickets',       to: 'users#tickets'
       get 'pull_requests', to: 'users#pull_requests'
       get 'events',        to: 'users#events'
+    end
+
+    # Namespaces (the user's own + their teams) own repos and team resources
+    get 'namespaces', to: 'namespaces#index', as: 'namespaces'
+    scope 'namespaces/:namespace_path', constraints: { namespace_path: %r{[^/]+} }, as: 'namespace' do
+      get '/',     to: 'namespaces#show',  as: ''
+      get 'repos', to: 'namespaces#repos', as: 'repos'
     end
 
     # Team content. Team configuration (types, fields, states, priorities,

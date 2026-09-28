@@ -15,6 +15,6 @@ class RepoSerializer
     ns = o.namespace
     next nil unless ns
 
-    { id: ns.id, name: ns.display_name, path: ns.path }
+    { id: ns.id, kind: ns.kind, name: ns.display_name, path: ns.path }
   end
 end

@@ -7,8 +7,9 @@ class Api::V2::BaseController < Api::BaseController
   private
 
   # serialize(pr, as: :pull_request, with_traits: :detail)
-  def serialize(object, as:, **opts)
-    serializer_for(as).new(object, params: serializer_params, **opts)
+  # `context` is merged into the serializer params (e.g. preloaded lookups)
+  def serialize(object, as:, context: {}, **opts)
+    serializer_for(as).new(object, params: serializer_params.merge(context), **opts)
   end
 
   # Later versions override this to look up e.g. V3::UserSerializer first
@@ -27,6 +28,11 @@ class Api::V2::BaseController < Api::BaseController
   # Paginates, sets Link / X-Total-Count / X-Total-Pages and renders a plain array
   def render_collection(records, as:, **opts)
     render json: serialize(paginate(records), as:, **opts).serialize
+  end
+
+  # 422 for a query param outside its documented enum
+  def invalid_enum(name, values)
+    validation_failed("#{name} must be one of: #{values.join(', ')}", { name => [ 'is invalid' ] })
   end
 
   # Plain-array body for data that is already fully built (e.g. git objects)

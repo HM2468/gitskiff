@@ -2509,6 +2509,7 @@ zh-CN:
   users:
     mid_bar:
       api_docs:
+        namespaces: 命名空间
         overview: 概览
         pull_requests: 合并请求
         repositories: 仓库
