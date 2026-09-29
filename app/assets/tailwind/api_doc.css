@@ -125,7 +125,7 @@
 .api-docs-swagger .swagger-ui .scheme-container .schemes {
   @apply flex flex-wrap items-center justify-between gap-3 px-4;
 }
-.api-docs-swagger .swagger-ui .scheme-container .schemes > div:has(> .servers-title) {
+.api-docs-swagger .swagger-ui .scheme-container .schemes-server-container > div:has(> .servers-title) {
   @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers-title {
@@ -141,10 +141,15 @@
   @apply m-0 min-w-0;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers select {
-  @apply m-0 min-w-0 max-w-full truncate border-0 bg-none p-0 font-mono text-sm font-normal text-gray-900 shadow-none;
+  @apply m-0 min-w-0 max-w-full truncate border-0 bg-transparent bg-none p-0 font-mono text-sm font-normal text-gray-900 shadow-none;
   appearance: none;
   height: auto;
   pointer-events: none;
+}
+/* Base URL copy button (injected by api_docs_controller): Swagger positions
+   .copy-to-clipboard absolutely for the curl block; keep this one inline */
+.api-docs-swagger .swagger-ui .scheme-container .copy-to-clipboard {
+  position: static;
 }
 .api-docs-swagger .swagger-ui .auth-wrapper {
   @apply m-0 flex items-end;

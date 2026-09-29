@@ -23,7 +23,7 @@ function loadSwaggerUI(scriptUrl, styleUrl) {
 }
 
 export default class extends Controller {
-  static values = { spec: Object, copiedText: String, scriptUrl: String, styleUrl: String }
+  static values = { spec: Object, copyText: String, copiedText: String, scriptUrl: String, styleUrl: String }
 
   async connect() {
     this.element.addEventListener("click", this.showCopied, true)
@@ -41,10 +41,43 @@ export default class extends Controller {
       // until "Try it out" is clicked
       tryItOutEnabled: true
     })
+    // The servers bar renders after onComplete and may re-render later
+    this.addBaseUrlCopy()
+    this.observer = new MutationObserver(() => this.addBaseUrlCopy())
+    this.observer.observe(this.element, { childList: true, subtree: true })
+  }
+
+  // Copy button after the base URL, shaped like Swagger's own copy buttons so
+  // it shares their styling and the "Copied" tip; the app clipboard controller
+  // does the copying
+  addBaseUrlCopy() {
+    const select = this.element.querySelector(".scheme-container .servers select")
+    const row = this.element.querySelector(".scheme-container .servers-title")?.parentElement
+    if (!select || !row) return
+
+    const existing = row.querySelector(":scope > .copy-to-clipboard")
+    if (existing) {
+      existing.dataset.clipboardTextValue = select.value
+      return
+    }
+
+    const wrap = document.createElement("div")
+    wrap.className = "copy-to-clipboard"
+    wrap.dataset.controller = "clipboard"
+    wrap.dataset.clipboardTextValue = select.value
+
+    const button = document.createElement("button")
+    button.type = "button"
+    button.title = this.copyTextValue
+    button.setAttribute("aria-label", this.copyTextValue)
+    button.dataset.action = "clipboard#copy"
+    wrap.appendChild(button)
+    row.appendChild(wrap)
   }
 
   disconnect() {
     this.element.removeEventListener("click", this.showCopied, true)
+    this.observer?.disconnect()
     this.copiedTip?.remove()
     this.element.innerHTML = ""
   }
