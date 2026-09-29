@@ -5,6 +5,8 @@ module Tickets
   # state values come from every set bound to a ticket type currently used by
   # this team, rather than from one team-level default set.
   class DashboardFilterOptionsService < Service::TeamBase
+    include PersonalRepoSupport
+
     def call
       types = relevant_ticket_types
 
@@ -19,16 +21,13 @@ module Tickets
     private
 
     def relevant_ticket_types
-      ids = team.ticket_types.pluck(:id)
-      ids.concat(team.tickets.where.not(field_set_id: nil).distinct.pluck(:field_set_id))
+      ids = personal_repo? ? ticket_type_scope.pluck(:id) : team.ticket_types.pluck(:id)
+      ids.concat(ticket_scope.where.not(field_set_id: nil).distinct.pluck(:field_set_id))
       TicketType.where(id: ids.uniq)
     end
 
     def member_options
-      team.team_members.includes(:user).select(&:active?).filter_map do |member|
-        user = member.user
-        next unless user
-
+      member_users.map do |user|
         { id: user.id, user:, label: user.name.presence || user.username }
       end.sort_by { |item| item[:label].downcase }
     end

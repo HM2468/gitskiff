@@ -6,6 +6,8 @@ module Tickets
   # Reuses the same permission scope so a child never leaks past what the
   # user could already see in the flat list.
   class ChildrenListService < Service::TeamBase
+    include PersonalRepoSupport
+
     INCLUDES = Tickets::DashboardListService::INCLUDES
 
     # params[:parent_id] - required, the ticket whose direct children to list
@@ -16,7 +18,9 @@ module Tickets
     private
 
     def base_scope
-      TeamPolicy::Scope.new(current_user, team).resolve_tickets
+      return TeamPolicy::Scope.new(current_user, team).resolve_tickets unless personal_repo?
+
+      can?(current_user, :read_ticket, personal_repo) ? ticket_scope.active : Ticket.none
     end
   end
 end

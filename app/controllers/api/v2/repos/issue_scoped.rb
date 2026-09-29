@@ -2,8 +2,10 @@
 
 # Loads @team and @issue for /namespaces/:namespace_path/repos/:repo_path/issues[/:ident]
 # (after Api::V2::RepoScoped has loaded @repo). Same rules as the Web
-# RepoIssuesController: issues need a team repo with issues enabled (404
-# otherwise); unknown, deleted or unreadable issues answer 404.
+# RepoIssuesController: issues need the repo's issue feature enabled (404
+# otherwise); unknown, deleted or unreadable issues answer 404. Personal
+# repos run the ticket services for NullTeam + the repo
+# (Tickets::PersonalRepoSupport, via #ticket_service_params).
 module Api::V2::Repos::IssueScoped
   extend ActiveSupport::Concern
 
@@ -15,8 +17,22 @@ module Api::V2::Repos::IssueScoped
   private
 
   def load_issue_team
-    @team = @repo.team if @repo.team_scoped? && @repo.issue_enabled?
-    not_found unless @team
+    return not_found unless @repo.issue_enabled?
+
+    @team = @repo.team_scoped? ? @repo.team : NullTeam::INSTANCE
+  end
+
+  def ticket_service_params(extra = {})
+    extra.merge(repo: @repo)
+  end
+
+  # Team repos use the team's `issue` type, personal repos the global repo_issue type
+  def issue_type
+    @issue_type ||= if @repo.team_scoped?
+                      TicketType.for_team(@team).find_by(type_name: TicketType::TICKET_TYPE_ISSUE)
+                    else
+                      TicketType.personal_repo_issue.first
+                    end
   end
 
   def load_issue

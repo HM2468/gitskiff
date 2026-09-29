@@ -90,7 +90,6 @@ namespace :api do
       get    'issues/:ident',              to: 'repos/issues#show',           as: 'issue'
       patch  'issues/:ident',              to: 'repos/issues#update'
       delete 'issues/:ident',              to: 'repos/issues#destroy'
-      get    'issues/:ident/children',     to: 'repos/issues#children',       as: 'issue_children'
       get    'issues/:ident/comments',     to: 'repos/issue_comments#index',  as: 'issue_comments'
       post   'issues/:ident/comments',     to: 'repos/issue_comments#create'
       patch  'issues/:ident/comments/:id', to: 'repos/issue_comments#update', as: 'issue_comment'

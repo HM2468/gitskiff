@@ -1,8 +1,11 @@
 <%# Full-page new-ticket form using the same main-content + details-sidebar
     information architecture as team_tickets/show.
     locals: form_url, cancel_url, parent_id (optional), ticket (optional).
+    @ticket_type_locked (set by the controller, e.g. repo issues): the type is
+    fixed server-side, so the type dropdown is not rendered.
 %>
 <% ticket = local_assigns[:ticket] %>
+<% type_locked = @ticket_type_locked %>
 <%= form_with url: form_url,
       method: :post,
       data: { ticket_form_target: 'form', action: 'submit->ticket-form#submit' },
@@ -44,6 +47,7 @@
     <%# Details sidebar mirrors ticket show's right-hand information card. %>
     <aside class="w-full space-y-6 lg:w-80 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-0">
       <div class="rounded-lg border border-gray-200 bg-white p-5">
+        <% unless type_locked %>
         <div>
           <label class="form-label"><%= t('tickets.form.type') %></label>
           <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
@@ -60,8 +64,9 @@
                  class="dropdown-menu left-0 hidden max-h-60 w-full overflow-y-auto"></div>
           </div>
         </div>
+        <% end %>
 
-        <div class="mt-4">
+        <div class="<%= 'mt-4' unless type_locked %>">
           <label class="form-label"><%= t('tickets.form.priority') %></label>
           <div class="relative" data-controller="dropdown" data-dropdown-dir-value="7:30">
             <button type="button"
@@ -78,15 +83,18 @@
           </div>
         </div>
 
-        <div class="mt-4">
-          <label class="form-label"><%= t('tickets.form.sprint') %></label>
-          <%= render 'shared/sprints_select_list',
-                sprints: @selectable_sprints || [],
-                borderless: true, placeholder: t('tickets.form.no_sprint'),
-                allow_clear: true,
-                input_name: 'ticket[sprint_id]',
-                wrapper_data: { dropdown_dir_value: '7:30' } %>
-        </div>
+        <%# Personal-repo issues have no sprints (@selectable_sprints is nil) %>
+        <% unless @selectable_sprints.nil? %>
+          <div class="mt-4">
+            <label class="form-label"><%= t('tickets.form.sprint') %></label>
+            <%= render 'shared/sprints_select_list',
+                  sprints: @selectable_sprints,
+                  borderless: true, placeholder: t('tickets.form.no_sprint'),
+                  allow_clear: true,
+                  input_name: 'ticket[sprint_id]',
+                  wrapper_data: { dropdown_dir_value: '7:30' } %>
+          </div>
+        <% end %>
 
         <div class="mt-4">
           <label class="form-label"><%= t('tickets.form.assignee') %></label>

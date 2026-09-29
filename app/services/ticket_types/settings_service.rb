@@ -103,7 +103,9 @@ module TicketTypes
     # templates for teams that do not own copies yet.
     def selectable_types
       scope = team.ticket_types.where(is_system: true)
-      scope = TicketType.where(team_id: nil, is_system: true) if scope.none?
+      if scope.none?
+        scope = TicketType.where(team_id: nil, is_system: true).where.not(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)
+      end
       scope.includes(:ticket_fields, :ticket_state_set).order(:serial)
     end
 

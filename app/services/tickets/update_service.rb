@@ -2,6 +2,8 @@
 
 module Tickets
   class UpdateService < Service::TeamBase
+    include PersonalRepoSupport
+
     # Main content changes require the stronger :update_main permission;
     # plain attribute changes only need :update.
     MAIN_ATTRS  = %i[title description state_id field_set_id].freeze
@@ -48,7 +50,7 @@ module Tickets
     private
 
     def find_ticket!
-      team.tickets.active.find(params[:id])
+      ticket_scope.active.find(params[:id])
     end
 
     def can_update?(ticket, attrs)
@@ -69,7 +71,7 @@ module Tickets
     def valid_sprint?(sprint_id)
       return true if sprint_id.nil?
 
-      team.sprints.where.not(status: 'completed').exists?(id: sprint_id.to_i)
+      sprint_scope.where.not(status: 'completed').exists?(id: sprint_id.to_i)
     end
 
     def validate_field_values!(ticket)

@@ -29,13 +29,15 @@ module Teams
         TicketPrioritySet.find_by!(name_i18n_key: TicketPrioritySet::URGENCY_I18N_KEY, team_id: nil).id
     end
 
-    # Give the team its own copy of the 6 system ticket types (with their
-    # fields), bound to the team's effective state/priority sets. Idempotent:
-    # teams that already own system copies are left untouched.
+    # Give the team its own copy of the system ticket types (with their
+    # fields), bound to the team's effective state/priority sets. The
+    # personal-repo issue type is not copied. Idempotent: teams that already
+    # own system copies are left untouched.
     def copy_system_ticket_types!
       return if @team.ticket_types.where(is_system: true).exists?
 
-      TicketType.where(team_id: nil, is_system: true).includes(:ticket_fields).find_each do |template|
+      TicketType.where(team_id: nil, is_system: true).where.not(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)
+                .includes(:ticket_fields).find_each do |template|
         copy = @team.ticket_types.create!(
           type_name: template.type_name,
           name: template.name,

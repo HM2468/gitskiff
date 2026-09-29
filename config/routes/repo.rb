@@ -102,7 +102,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     delete 'wiki/pages/:sort_id',              to: 'wikis#delete_page',    as: :repo_wiki_delete_page
     get    'wiki/search',                      to: 'wikis#search',         as: :repo_wiki_search
 
-    # Repo issues: team tickets of the `repo_issue` type bound to this repo.
+    # Repo issues: flat tickets bound to this repo (no sub-issues).
     get    'issues',                    to: 'repo_issues#index',                as: :repo_issues
     get    'issues/new',                to: 'repo_issues#new',                  as: :new_repo_issue
     post   'issues',                    to: 'repo_issues#create',               as: :repo_issues_create
@@ -110,7 +110,6 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     put    'issues/:id',                to: 'repo_issues#update',               as: :repo_issue_update,               constraints: { id: /\d+/ }
     put    'issues/:id/assignee',       to: 'repo_issues#update_assignee',      as: :repo_issue_update_assignee,      constraints: { id: /\d+/ }
     put    'issues/:id/collaborators',  to: 'repo_issues#update_collaborators', as: :repo_issue_update_collaborators, constraints: { id: /\d+/ }
-    get    'issues/:id/children',       to: 'repo_issues#children',             as: :repo_issue_children,             constraints: { id: /\d+/ }
     delete 'issues/:id',                to: 'repo_issues#destroy',              as: :repo_issue_destroy,              constraints: { id: /\d+/ }
 
     get    'pulls',       to: 'pull_requests#index',            as: :repo_pull_requests

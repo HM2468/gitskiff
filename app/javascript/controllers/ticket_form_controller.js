@@ -68,8 +68,9 @@ export default class extends Controller {
     const type = this.meta?.types?.find((t) => String(t.id) === String(typeId)) || this.meta?.types?.[0]
     if (!type) return
 
-    this.typeLabelTarget.textContent = type.name
-    this.typeIconTarget.innerHTML = this.typeBadgeMarkup(type)
+    // The type dropdown is absent when the server locks the type
+    if (this.hasTypeLabelTarget) this.typeLabelTarget.textContent = type.name
+    if (this.hasTypeIconTarget) this.typeIconTarget.innerHTML = this.typeBadgeMarkup(type)
     this.fieldSetIdTarget.value = type.id
 
     if (this.fieldsCache[type.id]) {
@@ -99,6 +100,8 @@ export default class extends Controller {
   }
 
   renderTypeMenu() {
+    if (!this.hasTypeMenuTarget) return
+
     this.typeMenuTarget.replaceChildren()
     ;(this.meta?.types || []).forEach((type) => {
       const btn = document.createElement("button")

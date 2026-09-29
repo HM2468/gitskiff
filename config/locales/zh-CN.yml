@@ -1018,7 +1018,6 @@ zh-CN:
       new_issue: 新建 Issue
       unavailable:
         disabled: 此仓库已关闭 Issue 功能，可在仓库设置中开启。
-        personal: Issue 仅支持团队仓库。
         title: Issue 不可用
     list:
       clear_search: 清除搜索
@@ -2279,13 +2278,13 @@ zh-CN:
           docs: 文档
           pull_request: 合并请求
           ticket: 工单描述
+        issue_note: 同时用于仓库 Issue
         kinds:
           kb_doc: 知识库新文档
           pull_request: 合并请求描述
           repo_wiki: 仓库 Wiki 新页面
           ticket: 工单模板 · %{name}
         no_ticket_types: 暂无工单类型
-        repo_issue_note: 用于仓库 Issue
         reset: 恢复默认
         reset_done: 模板已恢复为系统默认
         reset_hint: 删除自定义模板，重新使用系统默认模板。

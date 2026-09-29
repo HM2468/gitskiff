@@ -1,26 +1,25 @@
 # Idempotent seed for all ticket system data.
 #
-# Every run resets the *global* system rows (team_id: nil, is_system: true)
-# for each table to exactly match this file's SEED_ROWS: existing global rows
-# are deleted and the current SEED_ROWS are re-inserted with their fixed ids.
+# Every run makes the *global* system rows (team_id: nil, is_system: true)
+# for each table match this file's SEED_ROWS: rows in SEED_ROWS are upserted
+# by their fixed ids (inserted when missing, updated in place otherwise), and
+# global rows no longer listed here are deleted.
 # This never touches:
 #   - team-owned custom rows (is_system: false), or
 #   - per-team system copies (team_id present, is_system: true)
 # Both are created by application code via ActiveRecord (auto-increment ids),
 # never by this script.
 #
-# delete_all / insert_all issue raw SQL and bypass AR callbacks, so the
-# `guard_system` before_destroy hooks that protect system rows from being
-# edited/destroyed by application code do not get in the way of this script
-# resetting the system rows themselves.
+# delete_all / upsert_all issue raw SQL and bypass AR callbacks, so the
+# `guard_system` hooks that protect system rows from being edited/destroyed
+# by application code do not get in the way of this script.
 #
-# Safety: before deleting a table's global rows, this script checks whether
-# any of them are still referenced by live data (tickets.priority_id /
-# tickets.state_id / ticket_field_values.field_id are NOT enforced by a
-# database foreign key, so Postgres will not stop a delete that orphans
-# them). If a reference is found, the whole run aborts with an error instead
-# of silently corrupting data — that situation means there is leftover data
-# that needs a real migration, not something a seed script should paper over.
+# Safety: before deleting a stale global row, this script checks whether it
+# is still referenced by live data (tickets.priority_id / tickets.state_id /
+# ticket_field_values.field_id are NOT enforced by a database foreign key,
+# so Postgres will not stop a delete that orphans them). If a reference is
+# found, the whole run aborts with an error instead of silently corrupting
+# data — that situation needs a real migration, not a seed script.
 #
 # Usage:
 #   rails runner db/seeds/002_ticket_data.rb
@@ -41,14 +40,11 @@ def delete_global_system_rows!(model, ids)
   model.where(id: ids).delete_all
 end
 
-def seed_global_system_rows!(model, seed_rows, now, extra_attrs: {})
-  model.insert_all(
-    seed_rows.map { |row| row.merge(extra_attrs).merge(created_at: now, updated_at: now) }
-  )
-  puts "==> #{model.name}: inserted #{seed_rows.size} system rows"
+# upsert_all fills created_at on insert only and refreshes updated_at.
+def seed_global_system_rows!(model, seed_rows, extra_attrs: {})
+  model.upsert_all(seed_rows.map { |row| row.merge(extra_attrs) }, unique_by: :id)
+  puts "==> #{model.name}: upserted #{seed_rows.size} system rows"
 end
-
-now = Time.current
 
 # ---------------------------------------------------------------------------
 # TicketPrioritySet — 3 system sets
@@ -122,8 +118,9 @@ STATE_SEED_ROWS = [
 # ---------------------------------------------------------------------------
 # TicketType — 6 system rows (id 1-6)
 # All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
-# repo_issue is reserved for repo issues (tickets bound to a repo_id) and is
-# never offered on the team new-ticket form.
+# repo_issue backs personal-repo issues only (team repos use the team's
+# `issue` type): invisible, never copied to teams, never editable in team
+# settings, looked up by type_name (TicketType.personal_repo_issue).
 # ---------------------------------------------------------------------------
 TICKET_TYPE_SEED_ROWS = [
   { id: 1, type_name: 'issue',    ident_prefix: 'I', name_i18n_key: 'ticket_type.issue',    color: '#4B9CF5', icon: 'type_issue',    serial: 1, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
@@ -131,7 +128,7 @@ TICKET_TYPE_SEED_ROWS = [
   { id: 3, type_name: 'feature',  ident_prefix: 'F', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 4, type_name: 'question', ident_prefix: 'Q', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 5, type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 6, type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 6, type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
 ].freeze
 
 # ---------------------------------------------------------------------------
@@ -185,56 +182,70 @@ TICKET_FIELD_SEED_ROWS = [
 ].freeze
 
 # ---------------------------------------------------------------------------
-# Snapshot the global system rows that currently exist for each table. These
-# ids (not necessarily identical to the SEED_ROWS ids above, e.g. right
-# after removing a row from SEED_ROWS) are what gets deleted below.
+# Global system rows that exist now but are no longer in SEED_ROWS (stale):
+# these, and only these, get deleted below. Rows still in SEED_ROWS are
+# upserted in place, so tickets referencing them (e.g. personal-repo issues
+# on the global repo_issue type) never block a re-run.
 # ---------------------------------------------------------------------------
-priority_set_ids = TicketPrioritySet.where(team_id: nil, is_system: true).pluck(:id)
-priority_ids     = TicketPriority.where(ticket_priority_set_id: priority_set_ids, is_system: true).pluck(:id)
-state_set_ids    = TicketStateSet.where(team_id: nil, is_system: true).pluck(:id)
-state_ids        = TicketState.where(ticket_state_set_id: state_set_ids, is_system: true).pluck(:id)
-type_ids         = TicketType.where(team_id: nil, is_system: true).pluck(:id)
-field_ids        = TicketField.where(ticket_field_set_id: type_ids, is_system: true).pluck(:id)
+def stale_ids(scope, seed_rows)
+  scope.where.not(id: seed_rows.map { |row| row[:id] }).pluck(:id)
+end
+
+stale_priority_set_ids = stale_ids(TicketPrioritySet.where(team_id: nil, is_system: true), PRIORITY_SET_SEED_ROWS)
+stale_priority_ids     = stale_ids(TicketPriority.where(
+  ticket_priority_set_id: TicketPrioritySet.where(team_id: nil, is_system: true).select(:id), is_system: true
+), PRIORITY_SEED_ROWS)
+stale_state_set_ids    = stale_ids(TicketStateSet.where(team_id: nil, is_system: true), STATE_SET_SEED_ROWS)
+stale_state_ids        = stale_ids(TicketState.where(
+  ticket_state_set_id: TicketStateSet.where(team_id: nil, is_system: true).select(:id), is_system: true
+), STATE_SEED_ROWS)
+stale_type_ids         = stale_ids(TicketType.where(team_id: nil, is_system: true), TICKET_TYPE_SEED_ROWS)
+stale_field_ids        = stale_ids(TicketField.where(
+  ticket_field_set_id: TicketType.where(team_id: nil, is_system: true).select(:id), is_system: true
+), TICKET_FIELD_SEED_ROWS)
 
 # ---------------------------------------------------------------------------
-# Abort instead of corrupting data if a global row about to be deleted is
-# still referenced by live rows. tickets.field_set_id, teams.ticket_*_set_id
-# are also protected by a real DB foreign key (Postgres would refuse the
-# delete on its own); tickets.priority_id, tickets.state_id and
-# ticket_field_values.field_id are NOT foreign-key-enforced, so these checks
-# are the only thing standing between this script and orphaned data.
+# Abort instead of corrupting data if a stale row is still referenced by
+# live rows. tickets.field_set_id, teams.ticket_*_set_id are also protected
+# by a real DB foreign key; tickets.priority_id (a TicketPriority#level
+# within the type's priority set), tickets.state_id and
+# ticket_field_values.field_id are NOT, so these checks are the only thing
+# standing between this script and orphaned data.
 # ---------------------------------------------------------------------------
-assert_no_live_references!(TicketPrioritySet, priority_set_ids, 'teams rows (ticket_priority_set_id)',
+assert_no_live_references!(TicketPrioritySet, stale_priority_set_ids, 'teams rows (ticket_priority_set_id)',
                             'SELECT COUNT(*) FROM teams WHERE ticket_priority_set_id IN (?)')
-assert_no_live_references!(TicketPriority, priority_ids, 'tickets rows (priority_id)',
-                            'SELECT COUNT(*) FROM tickets WHERE priority_id IN (?)')
-assert_no_live_references!(TicketStateSet, state_set_ids, 'teams rows (ticket_state_set_id)',
+assert_no_live_references!(TicketPriority, stale_priority_ids, 'tickets rows (priority_id level)', <<~SQL)
+  SELECT COUNT(*) FROM tickets t
+  JOIN ticket_types tt ON tt.id = t.field_set_id
+  JOIN ticket_priorities p ON p.ticket_priority_set_id = tt.ticket_priority_set_id AND p.level = t.priority_id
+  WHERE p.id IN (?)
+SQL
+assert_no_live_references!(TicketStateSet, stale_state_set_ids, 'teams rows (ticket_state_set_id)',
                             'SELECT COUNT(*) FROM teams WHERE ticket_state_set_id IN (?)')
-assert_no_live_references!(TicketState, state_ids, 'tickets rows (state_id)',
+assert_no_live_references!(TicketState, stale_state_ids, 'tickets rows (state_id)',
                             'SELECT COUNT(*) FROM tickets WHERE state_id IN (?)')
-assert_no_live_references!(TicketType, type_ids, 'tickets rows (field_set_id)',
+assert_no_live_references!(TicketType, stale_type_ids, 'tickets rows (field_set_id)',
                             'SELECT COUNT(*) FROM tickets WHERE field_set_id IN (?)')
-assert_no_live_references!(TicketField, field_ids, 'ticket_field_values rows (field_id)',
+assert_no_live_references!(TicketField, stale_field_ids, 'ticket_field_values rows (field_id)',
                             'SELECT COUNT(*) FROM ticket_field_values WHERE field_id IN (?)')
 
 ActiveRecord::Base.transaction do
-  # Delete children before parents (ticket_fields -> ticket_types,
-  # ticket_priorities -> ticket_priority_sets, ticket_states -> ticket_state_sets)
-  # so foreign keys never point at a row that no longer exists mid-run.
-  delete_global_system_rows!(TicketField, field_ids)
-  delete_global_system_rows!(TicketType, type_ids)
-  delete_global_system_rows!(TicketPriority, priority_ids)
-  delete_global_system_rows!(TicketPrioritySet, priority_set_ids)
-  delete_global_system_rows!(TicketState, state_ids)
-  delete_global_system_rows!(TicketStateSet, state_set_ids)
+  # Delete stale children before parents so foreign keys never point at a
+  # row that no longer exists mid-run.
+  delete_global_system_rows!(TicketField, stale_field_ids)
+  delete_global_system_rows!(TicketType, stale_type_ids)
+  delete_global_system_rows!(TicketPriority, stale_priority_ids)
+  delete_global_system_rows!(TicketPrioritySet, stale_priority_set_ids)
+  delete_global_system_rows!(TicketState, stale_state_ids)
+  delete_global_system_rows!(TicketStateSet, stale_state_set_ids)
 
-  # Re-insert parents before children, in the current SEED_ROWS shape.
-  seed_global_system_rows!(TicketPrioritySet, PRIORITY_SET_SEED_ROWS, now)
-  seed_global_system_rows!(TicketPriority, PRIORITY_SEED_ROWS, now, extra_attrs: { is_system: true })
-  seed_global_system_rows!(TicketStateSet, STATE_SET_SEED_ROWS, now)
-  seed_global_system_rows!(TicketState, STATE_SEED_ROWS, now, extra_attrs: { is_system: true, title: nil })
-  seed_global_system_rows!(TicketType, TICKET_TYPE_SEED_ROWS, now, extra_attrs: { is_system: true, team_id: nil, name: nil })
-  seed_global_system_rows!(TicketField, TICKET_FIELD_SEED_ROWS, now, extra_attrs: {
+  # Upsert parents before children, in the current SEED_ROWS shape.
+  seed_global_system_rows!(TicketPrioritySet, PRIORITY_SET_SEED_ROWS)
+  seed_global_system_rows!(TicketPriority, PRIORITY_SEED_ROWS, extra_attrs: { is_system: true })
+  seed_global_system_rows!(TicketStateSet, STATE_SET_SEED_ROWS)
+  seed_global_system_rows!(TicketState, STATE_SEED_ROWS, extra_attrs: { is_system: true, title: nil })
+  seed_global_system_rows!(TicketType, TICKET_TYPE_SEED_ROWS, extra_attrs: { is_system: true, team_id: nil, name: nil })
+  seed_global_system_rows!(TicketField, TICKET_FIELD_SEED_ROWS, extra_attrs: {
     is_system:     true,
     is_hidden:     false,
     is_required:   false,

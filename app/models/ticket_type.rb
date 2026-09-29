@@ -42,7 +42,8 @@ class TicketType < ActiveRecord::Base
   TICKET_TYPE_REQUIREMENT = 'requirement'.freeze
   TICKET_TYPE_QUESTION    = 'question'.freeze
   TICKET_TYPE_CHORE       = 'chore'.freeze
-  # Reserved for repo issues (tickets bound to a repo); hidden from the team ticket form.
+  # Global type behind personal-repo issues only (team repos use the team's
+  # `issue` type); never offered to, copied to or edited by teams.
   TICKET_TYPE_REPO_ISSUE  = 'repo_issue'.freeze
 
   # Short aliases kept for existing callers (e.g. tree search filters)
@@ -98,7 +99,8 @@ class TicketType < ActiveRecord::Base
   before_destroy :guard_system
 
   # Team-owned types (system copies + custom), plus the global system
-  # templates as a fallback for teams that do not own copies yet.
+  # templates as a fallback for teams that do not own copies yet. The
+  # personal-repo issue type is never part of it.
   scope :for_team, ->(team) {
     where(team_id: team.id)
       .or(
@@ -106,8 +108,12 @@ class TicketType < ActiveRecord::Base
           type_name: where(team_id: team.id, is_system: true).select(:type_name)
         )
       )
+      .where.not(type_name: TICKET_TYPE_REPO_ISSUE)
       .order(:serial)
   }
+
+  # The single type every personal-repo issue uses (seeded, invisible)
+  scope :personal_repo_issue, -> { where(team_id: nil, type_name: TICKET_TYPE_REPO_ISSUE) }
 
   def display_name(locale = I18n.locale)
     return name if name.present?

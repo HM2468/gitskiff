@@ -99,15 +99,18 @@
           <% end %>
         </nav>
 
-        <label class="form-label"><%= t('tickets.form.sprint') %></label>
-        <%= render 'shared/sprints_select_list',
-              sprints: @selectable_sprints, selected_sprint: @ticket.sprint,
-              borderless: true, placeholder: t('tickets.form.no_sprint'),
-              allow_clear: true,
-              wrapper_class: 'mb-4',
-              extra_controllers: 'ticket-sprint',
-              wrapper_data: { ticket_sprint_url_value: ticket_route(:update, @ticket),
-                              action: 'sprints-select:change->ticket-sprint#select' } %>
+        <%# Personal-repo issues have no sprints (@selectable_sprints is nil) %>
+        <% unless @selectable_sprints.nil? %>
+          <label class="form-label"><%= t('tickets.form.sprint') %></label>
+          <%= render 'shared/sprints_select_list',
+                sprints: @selectable_sprints, selected_sprint: @ticket.sprint,
+                borderless: true, placeholder: t('tickets.form.no_sprint'),
+                allow_clear: true,
+                wrapper_class: 'mb-4',
+                extra_controllers: 'ticket-sprint',
+                wrapper_data: { ticket_sprint_url_value: ticket_route(:update, @ticket),
+                                action: 'sprints-select:change->ticket-sprint#select' } %>
+        <% end %>
 
         <label class="form-label"><%= t('tickets.form.priority') %></label>
         <% ticket_priorities = @ticket.ticket_type&.ticket_priorities&.order(:level) || [] %>

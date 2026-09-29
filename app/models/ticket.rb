@@ -618,7 +618,8 @@ class Ticket < ActiveRecord::Base
     return unless parent_id_changed?
 
     errors.add(:parent_id, :self_is_parent) if parent_id == id
-    return self.parent_id = 0 unless team_scoped?
+    # Repo issues are flat: never nested, never a parent
+    return self.parent_id = 0 if in_repo? || parent&.in_repo? || !team_scoped?
 
     self.parent_id = 0 unless parent.present? && updated_by.can?(:read_ticket, parent)
     errors.add(:parent_id, :is_descendant_relation) if descendant_ids.include?(parent_id)

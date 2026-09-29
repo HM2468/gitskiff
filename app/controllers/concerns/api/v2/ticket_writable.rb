@@ -2,7 +2,9 @@
 
 # Body parsing and API write rules shared by the team ticket and repo issue
 # endpoints. The including controller defines `ticket_parent_scope` (tickets a
-# new ticket may hang under). On top of the Web permissions checked by the
+# new ticket may hang under; nil when sub-tickets are not supported) and
+# `ticket_service_params` (extra ticket service params, e.g. the personal
+# repo). On top of the Web permissions checked by the
 # ticket services, the API only lets the author update or delete a ticket, and
 # a delete (always permanent) is refused while a descendant has another author.
 module Api::V2::TicketWritable
@@ -40,7 +42,8 @@ module Api::V2::TicketWritable
       return render_error('The ticket has sub-tickets created by other users', :forbidden)
     end
 
-    resp = Tickets::DestroyService.new(@team, current_user, { id: ticket.id, hard: true, skip_recycle_bin: true }).call
+    resp = Tickets::DestroyService.new(@team, current_user,
+                                       ticket_service_params(id: ticket.id, hard: true, skip_recycle_bin: true)).call
     return render_service_error(resp) unless resp.success?
 
     head :no_content
@@ -66,7 +69,7 @@ module Api::V2::TicketWritable
     end
 
     # Sub-tickets may only hang under a readable ticket of ticket_parent_scope (create only)
-    if action_name == 'create' && params[:parent_ident].present?
+    if action_name == 'create' && params[:parent_ident].present? && ticket_parent_scope
       parent = ticket_parent_scope.find_by(ident: params[:parent_ident])
       if parent && can?(current_user, :read_ticket, parent)
         attrs['parent_id'] = parent.id

@@ -37,7 +37,8 @@
               confirm_label:  t('teams.dashboard.tickets.delete_forever') %>
       </div>
     <% else %>
-      <% if ticket.depth < Ticket::MAX_DEPTH %>
+      <%# Repo issues are flat: no sub-issues %>
+      <% if ticket.depth < Ticket::MAX_DEPTH && !repo_ticket_context? %>
         <%= link_to ticket_route(:new, parent_id: ticket.id), class: 'dropdown-item' do %>
           <%= remix_icon(:sub_ticket, extra_class: 'text-base') %>
           <%= t('teams.dashboard.tickets.new_sub_ticket') %>

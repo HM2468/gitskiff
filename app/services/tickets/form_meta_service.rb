@@ -5,6 +5,8 @@ module Tickets
   # selectable types, the selected type's field definitions and the team
   # members for assignee / collaborator / user-field pickers.
   class FormMetaService < Service::TeamBase
+    include PersonalRepoSupport
+
     def call(field_set_id = nil)
       types = selectable_types
       selected = resolve_selected(types, field_set_id)
@@ -26,17 +28,17 @@ module Tickets
     # for the current locale. The `general` entry is the client-side fallback
     # for a type missing from the map.
     def description_templates(types)
-      TeamTemplates::Resolver.new(team).ticket_contents(types)
+      TeamTemplates::Resolver.new(personal_repo? ? nil : team).ticket_contents(types)
                              .merge('general' => SystemTemplates.fetch(TeamTemplate::KIND_TICKET))
     end
 
-    # params[:type_name] restricts the form to one ticket type (repo issues);
-    # otherwise every type except the repo-only repo_issue is offered.
+    # params[:type_name] restricts the form to one ticket type (team repo
+    # issues); personal repos only have the (invisible) repo_issue type.
     def selectable_types
-      types = TicketType.for_team(team).where(visible: true).includes(:ticket_fields).order(:serial)
-      return types.where(type_name: params[:type_name]) if params[:type_name].present?
+      return ticket_type_scope.includes(:ticket_fields) if personal_repo?
 
-      types.where.not(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)
+      types = ticket_type_scope.where(visible: true).includes(:ticket_fields).order(:serial)
+      params[:type_name].present? ? types.where(type_name: params[:type_name]) : types
     end
 
     def resolve_selected(types, field_set_id)
@@ -100,10 +102,7 @@ module Tickets
     end
 
     def member_payload
-      team.team_members.includes(:user).select(&:active?).filter_map do |member|
-        user = member.user
-        next unless user
-
+      member_users.map do |user|
         name = user.name.presence || user.username
         initial = name.to_s[0]&.upcase
 

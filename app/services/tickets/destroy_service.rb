@@ -2,13 +2,15 @@
 
 module Tickets
   class DestroyService < Service::TeamBase
+    include PersonalRepoSupport
+
     # Default: soft delete (moves the ticket to the team recycle bin).
     # params[:hard] == true: permanently destroy, but only tickets already in
     # the recycle bin (hard-deleting an active ticket is RecycleBinService's job).
     # params[:skip_recycle_bin] == true: hard delete even an active ticket
     # (repo issues have no recycle bin).
     def call
-      ticket = team.tickets.find(params[:id])
+      ticket = ticket_scope.find(params[:id])
 
       unless can?(current_user, :destroy, ticket)
         return error('You do not have permission to delete this ticket', http_status: 403)

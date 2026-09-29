@@ -108,8 +108,11 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
     @team.tickets.active.includes(*DETAIL_INCLUDES).find_by(ident:)
   end
 
+  # Team tickets need no extra ticket service params (see Api::V2::TicketWritable)
+  def ticket_service_params(extra = {}) = extra
+
   # Sub-tickets hang under a team ticket that is not a repo issue
   def ticket_parent_scope
-    @team.tickets.active.joins(:ticket_type).where.not(ticket_types: { type_name: TicketType::TICKET_TYPE_REPO_ISSUE })
+    @team.tickets.active.where(repo_id: 0)
   end
 end

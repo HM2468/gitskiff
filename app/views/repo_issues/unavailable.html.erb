@@ -2,4 +2,4 @@
 
 <%= render 'shared/empty_state', icon: :issue,
       title: t('repos.issues.unavailable.title'),
-      description: @repo.team_scoped? ? t('repos.issues.unavailable.disabled') : t('repos.issues.unavailable.personal') %>
+      description: t('repos.issues.unavailable.disabled') %>

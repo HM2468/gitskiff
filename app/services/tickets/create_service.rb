@@ -2,6 +2,8 @@
 
 module Tickets
   class CreateService < Service::TeamBase
+    include PersonalRepoSupport
+
     TICKET_ATTRS = %i[
       title description field_set_id state_id priority_id assignee_id
       parent_id repo_id label_ids collaborator_ids sprint_id
@@ -40,7 +42,7 @@ module Tickets
 
       ticket = nil
       ActiveRecord::Base.transaction do
-        ticket = team.tickets.new(ticket_params)
+        ticket = ticket_scope.new(ticket_params)
         ticket.author = current_user
         ticket.updated_by = current_user
         # tickets.state_id has a DB default of 1 (a global template row);
@@ -76,13 +78,13 @@ module Tickets
       sprint_id = ticket_params[:sprint_id].presence
       return unless sprint_id
 
-      unless team.sprints.where.not(status: 'completed').exists?(id: sprint_id.to_i)
+      unless sprint_scope.where.not(status: 'completed').exists?(id: sprint_id.to_i)
         error('Invalid sprint', http_status: 422)
       end
     end
 
     def can_create?
-      can?(current_user, :create_ticket, team)
+      can?(current_user, :create_ticket, personal_repo? ? personal_repo : team)
     end
 
     # Returns a ServiceResponse when parent_id points at a ticket already at
@@ -93,7 +95,7 @@ module Tickets
       parent_id = ticket_params[:parent_id].to_i
       return if parent_id <= 0
 
-      parent = team.tickets.find_by(id: parent_id)
+      parent = ticket_scope.find_by(id: parent_id)
       return error('Parent ticket not found', http_status: 422) if parent.blank?
       error('Maximum ticket nesting depth reached', http_status: 422) if parent.depth >= Ticket::MAX_DEPTH
     end
@@ -102,7 +104,7 @@ module Tickets
       id = ticket_params[:field_set_id].presence&.to_i
       return if id.blank?
 
-      TicketType.for_team(team).find_by(id:)
+      ticket_type_scope.find_by(id:)
     end
 
     # Fields with a configured default_value that the caller did not provide.
@@ -123,7 +125,7 @@ module Tickets
       parent_id = ticket_params[:parent_id].to_i
       return [] if parent_id <= 0
 
-      parent = team.tickets.active.find_by(id: parent_id)
+      parent = ticket_scope.active.find_by(id: parent_id)
       return [] if parent.blank?
 
       fields = field_set.ticket_fields.index_by(&:field_key)

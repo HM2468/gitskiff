@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-# Repo issues: team tickets of the dedicated `repo_issue` type bound to one repo. Reuses the
-# team Tickets::* services (scoped to the repo's team) and the team ticket
-# views; this controller only pins the ticket type and repo_id and makes sure
-# every ticket it touches belongs to @repo.
+# Repo issues: tickets bound to one repo. Team repos use the team's `issue`
+# type; personal repos the global `repo_issue` type (Tickets::PersonalRepoSupport).
+# Reuses the team Tickets::* services and the team ticket views; this
+# controller only pins the ticket type and repo_id and makes sure every
+# ticket it touches belongs to @repo.
 class RepoIssuesController < RepoResourceController
   before_action :authenticate_user!
-  before_action :load_issue_team
+  before_action :ensure_issue_enabled
   before_action :find_issue, except: %i[index new create]
 
   rescue_from TeamPolicy::Scope::ScopeError, Pundit::OutOfTeam, Pundit::UnActiveMemberError, with: :render_403
@@ -15,26 +16,25 @@ class RepoIssuesController < RepoResourceController
 
   # GET /:namespace/:repo_path/issues
   def index
-    return render :unavailable unless @team
-
-    list_service = Tickets::DashboardListService.new(@team, current_user,
-                                                     params.permit(*LIST_FILTERS).to_h.merge(repo_id: @repo.id))
+    list_service = Tickets::DashboardListService.new(issue_team, current_user,
+                                                     service_params(params.permit(*LIST_FILTERS).to_h.merge(repo_id: @repo.id)))
     @tickets = list_service.call
-    @ticket_tree = list_service.tree?
-    @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(@team, current_user).call
+    # Repo issues are flat (no sub-issues)
+    @ticket_tree = false
+    @ticket_filter_options = Tickets::DashboardFilterOptionsService.new(issue_team, current_user, service_params).call
   end
 
   # GET /:namespace/:repo_path/issues/new
   def new
-    return render_404 unless @team
-
     respond_to do |format|
       format.html do
         @selectable_sprints = selectable_sprints
+        # The issue type is pinned server-side (create ignores the choice)
+        @ticket_type_locked = true
         render 'team_tickets/new'
       end
       format.json do
-        render json: Tickets::FormMetaService.new(@team, current_user, { type_name: TicketType::TICKET_TYPE_REPO_ISSUE })
+        render json: Tickets::FormMetaService.new(issue_team, current_user, service_params(type_name: issue_type&.type_name))
                                              .call(issue_type&.id)
       end
     end
@@ -42,19 +42,15 @@ class RepoIssuesController < RepoResourceController
 
   # POST /:namespace/:repo_path/issues
   def create
-    return render_404 unless @team
-
+    # Repo issues are always root-level: no parent_id
     ticket_params = params[:ticket]&.permit(:title, :description, :state_id, :priority_id, :assignee_id,
-                                            :parent_id, :sprint_id, collaborator_ids: []).to_h || {}
-    # Sub-issues may only hang under an issue of the same repo.
-    ticket_params.delete('parent_id') unless ticket_params['parent_id'].to_i.positive? &&
-                                             @repo.issues.exists?(id: ticket_params['parent_id'])
+                                            :sprint_id, collaborator_ids: []).to_h || {}
 
-    resp = Tickets::CreateService.new(@team, current_user, {
+    resp = Tickets::CreateService.new(issue_team, current_user, service_params(
       ticket: ticket_params.merge(field_set_id: issue_type&.id, repo_id: @repo.id),
       ticket_field_values: field_value_params,
       validate_values: true
-    }).call
+    )).call
 
     respond_to do |format|
       if resp.success?
@@ -68,8 +64,7 @@ class RepoIssuesController < RepoResourceController
       else
         format.json { render json: { error: resp.message }, status: resp.http_status || 422 }
         format.html do
-          redirect_to new_repo_issue_path(params[:namespace], params[:repo_path], parent_id: ticket_params['parent_id']),
-                      alert: resp.message
+          redirect_to new_repo_issue_path(params[:namespace], params[:repo_path]), alert: resp.message
         end
       end
     end
@@ -79,7 +74,7 @@ class RepoIssuesController < RepoResourceController
   def show
     return render_403 unless can?(current_user, :read_ticket, @ticket)
 
-    @ancestors = ticket_ancestors(@ticket)
+    @ancestors = []
     @custom_fields = TicketField.for_field_set(@ticket.field_set_id)
                                 .where.not(field_key: [ Ticket::TITLE_FIELD_KEY, Ticket::DESCRIPTION_FIELD_KEY ])
     @can_edit = can?(current_user, :modify_ticket_main, @ticket)
@@ -89,21 +84,13 @@ class RepoIssuesController < RepoResourceController
     render 'team_tickets/show'
   end
 
-  # GET /:namespace/:repo_path/issues/:id/children
-  def children
-    return render_403 unless can?(current_user, :read_ticket, @ticket)
-
-    children = Tickets::ChildrenListService.new(@team, current_user, { parent_id: @ticket.id }).call
-    render partial: 'teams/ticket_rows', locals: { tickets: children.where(repo_id: @repo.id) }
-  end
-
   # PUT /:namespace/:repo_path/issues/:id
   def update
-    resp = Tickets::UpdateService.new(@team, current_user, {
+    resp = Tickets::UpdateService.new(issue_team, current_user, service_params(
       id: @ticket.id,
       ticket: params[:ticket]&.permit(:title, :description, :state_id, :priority_id, :sprint_id) || {},
       ticket_field_values: field_value_params
-    }).call
+    )).call
 
     respond_to do |format|
       format.json do
@@ -120,38 +107,48 @@ class RepoIssuesController < RepoResourceController
 
   # PUT /:namespace/:repo_path/issues/:id/assignee
   def update_assignee
-    resp = Tickets::UpdateService.new(@team, current_user, {
+    resp = Tickets::UpdateService.new(issue_team, current_user, service_params(
       id: @ticket.id,
       ticket: { assignee_id: params.dig(:ticket, :assignee_id).presence || 0 }
-    }).call
+    )).call
     render_membership_response(resp)
   end
 
   # PUT /:namespace/:repo_path/issues/:id/collaborators
   def update_collaborators
-    resp = Tickets::UpdateService.new(@team, current_user, {
+    resp = Tickets::UpdateService.new(issue_team, current_user, service_params(
       id: @ticket.id,
       ticket: { collaborator_ids: Array(params.dig(:ticket, :collaborator_ids)) }
-    }).call
+    )).call
     render_membership_response(resp)
   end
 
   # DELETE /:namespace/:repo_path/issues/:id
-  # Repo issues have no recycle bin: delete is permanent (sub-issues cascade).
+  # Repo issues have no recycle bin: delete is permanent.
   def destroy
-    resp = Tickets::DestroyService.new(@team, current_user, { id: @ticket.id, hard: true, skip_recycle_bin: true }).call
+    resp = Tickets::DestroyService.new(issue_team, current_user,
+                                       service_params(id: @ticket.id, hard: true, skip_recycle_bin: true)).call
     redirect_with_response(resp)
   end
 
   private
 
-  # Ticket services are team-scoped, so issues need a team repo with the
-  # issue feature enabled. Personal repos get the "unavailable" page.
-  def load_issue_team
-    @team = @repo.team if @repo.team_scoped? && @repo.issue_enabled?
-    return if @team || action_name == 'index'
+  # Repos with the issue feature disabled get the "unavailable" page.
+  def ensure_issue_enabled
+    @team = @repo.team if @repo.team_scoped?
+    return if @repo.issue_enabled?
 
-    render_404
+    action_name == 'index' ? render(:unavailable) : render_404
+  end
+
+  # The ticket services run for the repo's team, or NullTeam + the repo
+  # (service_params) for a personal repo.
+  def issue_team
+    @team || NullTeam::INSTANCE
+  end
+
+  def service_params(extra = {})
+    extra.merge(repo: @repo)
   end
 
   # The ticket services look tickets up by team; this pins them to @repo.
@@ -162,10 +159,17 @@ class RepoIssuesController < RepoResourceController
   end
 
   def issue_type
-    @issue_type ||= TicketType.for_team(@team).find_by(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)
+    @issue_type ||= if @team
+                      TicketType.for_team(@team).find_by(type_name: TicketType::TICKET_TYPE_ISSUE)
+                    else
+                      TicketType.personal_repo_issue.first
+                    end
   end
 
+  # nil for personal repos, which have no sprints (the views hide the picker)
   def selectable_sprints
+    return unless @team
+
     @team.sprints.where.not(status: 'completed')
          .order(Arel.sql("status = 'active' DESC"), Arel.sql('start_date ASC NULLS LAST'))
   end
@@ -188,15 +192,6 @@ class RepoIssuesController < RepoResourceController
     redirect_to repo_issues_path(params[:namespace], params[:repo_path]), flash_key => resp.message
   end
 
-  def ticket_ancestors(ticket)
-    ancestors = []
-    node = ticket.parent
-    while node.present?
-      ancestors.unshift(node)
-      node = node.parent
-    end
-    ancestors
-  end
 
   def field_value_params
     raw = params[:ticket_field_values]
