@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+# Team knowledge base entry (folder / doc / attachment). The doc trait adds
+# the Markdown body, read by the caller (params[:content]).
+class KbEntrySerializer
+  include Alba::Resource
+
+  TYPES = { 'Folder' => 'folder', 'WikiSpace' => 'doc', 'AttachFile' => 'attachment' }.freeze
+
+  attributes :id, :name
+  attribute(:type) { |o| TYPES[o.entry_type] }
+  attributes :parent_id, :is_top
+
+  attribute(:creator) do |o|
+    creator = o.creator
+    next unless creator
+
+    {
+      id: creator.id,
+      username: creator.username,
+      name: creator.name,
+      avatar_url: creator.avatar_url,
+      href: "/#{creator.username}"
+    }
+  end
+
+  attributes :created_at, :updated_at
+
+  trait :doc do
+    attribute(:content) { |_o| params[:content] }
+  end
+end

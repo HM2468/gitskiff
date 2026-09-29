@@ -64,12 +64,14 @@
       <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
-      <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket } %>
+      <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket, 'knowledge_bases' => :kb_all } %>
+      <%# Same SVG as the team sidebar's sprints entry %>
+      <% tag_icon_assets = { 'sprints' => 'icons/sprint-agile.svg' } %>
       <% items = [
         { sub: 'overview', icon: :info, label: t('users.mid_bar.api_docs.overview'), path: user_home_api_docs_path(user.username) },
         *@api_tags.map do |tag|
           key = tag.parameterize.underscore
-          { sub: tag, icon: tag_icons.fetch(key, :file_code), label: t("users.mid_bar.api_docs.#{key}"),
+          { sub: tag, icon: tag_icons.fetch(key, :file_code), icon_asset: tag_icon_assets[key], label: t("users.mid_bar.api_docs.#{key}"),
             path: user_home_api_docs_path(user.username, tag: tag.parameterize) }
         end,
       ] %>

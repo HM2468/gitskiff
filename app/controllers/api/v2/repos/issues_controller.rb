@@ -5,7 +5,8 @@
 # repo must belong to a team with issues enabled (404 otherwise), the list
 # needs team ticket access (403) and each issue can?(:read_ticket) (404).
 # Writes reuse Tickets::CreateService / UpdateService / DestroyService; delete
-# is permanent (repo issues have no recycle bin).
+# is permanent (repo issues have no recycle bin). On top of the Web
+# permissions, the API only lets the author update or delete an issue.
 class Api::V2::Repos::IssuesController < Api::V2::BaseController
   include Api::V2::RepoScoped
   include Api::V2::Repos::IssueScoped
@@ -31,6 +32,7 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
 
   before_action :load_issue_team
   before_action :load_issue, only: %i[show update destroy children]
+  before_action :authorize_author!, only: %i[update destroy]
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/issues
   def index
@@ -85,8 +87,13 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
   end
 
   # DELETE /api/v2/namespaces/:namespace_path/repos/:repo_path/issues/:ident
-  # Permanent, sub-issues included (same as the Web delete)
+  # Permanent, sub-issues included (same as the Web delete); refused while a
+  # sub-issue at any depth has another author
   def destroy
+    if Ticket.where(id: @issue.descendant_ids).where.not(author_id: current_user.id).exists?
+      return render_error('The issue has sub-issues created by other users', :forbidden)
+    end
+
     resp = Tickets::DestroyService.new(@team, current_user, { id: @issue.id, hard: true, skip_recycle_bin: true }).call
     return render_service_error(resp) unless resp.success?
 
@@ -94,6 +101,10 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
   end
 
   private
+
+  def authorize_author!
+    render_error('Only the author can modify this issue', :forbidden) unless @issue.author_id == current_user.id
+  end
 
   def issue_type
     @issue_type ||= TicketType.for_team(@team).find_by(type_name: TicketType::TICKET_TYPE_REPO_ISSUE)

@@ -21,6 +21,13 @@ module KnowledgeBases
       { entry: wiki_entry, space:, node:, rendered: }
     end
 
+    # Raw Markdown of the document ('' until it is first saved)
+    def source(wiki_entry)
+      ensure_read!(wiki_entry)
+      _space, node = resolve_doc(wiki_entry)
+      node&.content.to_s
+    end
+
     def edit(wiki_entry)
       ensure_write!(wiki_entry)
       space, node = resolve_doc(wiki_entry)
@@ -92,13 +99,13 @@ module KnowledgeBases
 
     def ensure_read!(wiki_entry)
       unless wiki_entry.can_read?(current_user)
-        raise DocFileError, 'You do not have permission to read this document'
+        raise PermissionError, 'You do not have permission to read this document'
       end
     end
 
     def ensure_write!(wiki_entry)
       unless wiki_entry.can_write?(current_user)
-        raise DocFileError, 'You do not have permission to write to the document'
+        raise PermissionError, 'You do not have permission to write to the document'
       end
     end
   end

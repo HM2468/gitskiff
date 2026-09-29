@@ -29,6 +29,24 @@ namespace :api do
       get 'ticket_states',     to: 'teams/ticket_meta#ticket_states',     as: 'ticket_states'
       get 'ticket_priorities', to: 'teams/ticket_meta#ticket_priorities', as: 'ticket_priorities'
       get 'labels',            to: 'teams/ticket_meta#labels',            as: 'labels'
+
+      get    'sprints',     to: 'teams/sprints#index',  as: 'sprints'
+      post   'sprints',     to: 'teams/sprints#create'
+      get    'sprints/:id', to: 'teams/sprints#show',   as: 'sprint'
+      patch  'sprints/:id', to: 'teams/sprints#update'
+      delete 'sprints/:id', to: 'teams/sprints#destroy'
+
+      scope 'kb', as: 'kb' do
+        get    'entries',     to: 'teams/kb_entries#index',  as: 'entries'
+        get    'search',      to: 'teams/kb_entries#search', as: 'search'
+        post   'folders',     to: 'teams/kb_folders#create', as: 'folders'
+        patch  'folders/:id', to: 'teams/kb_folders#update', as: 'folder'
+        delete 'folders/:id', to: 'teams/kb_folders#destroy'
+        post   'docs',        to: 'teams/kb_docs#create',    as: 'docs'
+        get    'docs/:id',    to: 'teams/kb_docs#show',      as: 'doc'
+        patch  'docs/:id',    to: 'teams/kb_docs#update'
+        delete 'docs/:id',    to: 'teams/kb_docs#destroy'
+      end
     end
 
     # Repo content: /namespaces/{namespace_path}/repos/{repo_path}/... Branch /

@@ -65,9 +65,13 @@ module KnowledgeBases
     end
 
     def update_entry(wiki_entry)
+      unless wiki_entry.can_write?(current_user)
+        raise PermissionError, 'You do not have permission to write to the document'
+      end
       if wiki_entry.attach_file? && params[:attach_file].present?
         return update_attach_file(wiki_entry)
       end
+      raise DocFileError, 'Name cannot be blank' if params[:name].blank?
 
       if !wiki_entry.attach_file? && @team.wiki_entries
            .where(name: params[:name], entry_type: wiki_entry.entry_type, parent_id: wiki_entry.parent_id)
@@ -102,6 +106,27 @@ module KnowledgeBases
       wiki_entry.destroy
     end
 
+    # Permanent delete (API). Only the entry's creator may delete it, whatever
+    # their team role. Folders must have no live children. A document drops
+    # its space; the space callbacks remove the entry and its nodes.
+    def hard_destroy!(wiki_entry)
+      unless wiki_entry.creator_id == current_user.id
+        raise PermissionError, 'Only the creator can delete this entry'
+      end
+
+      case wiki_entry.entry_type
+      when 'Folder'
+        if @team.wiki_entries.without_deleted.where(parent_id: wiki_entry.id).exists?
+          raise DocFileError, 'Folder is not empty'
+        end
+        wiki_entry.destroy!
+      when 'WikiSpace'
+        wiki_entry.target ? wiki_entry.target.destroy! : wiki_entry.destroy!
+      else
+        raise DocFileError, 'Attachments cannot be deleted here'
+      end
+    end
+
     def create_folder(name:, parent_id:)
       parent_id = parent_id.to_i
       ensure_write_on_parent!(parent_id)
@@ -122,7 +147,7 @@ module KnowledgeBases
 
     def move_entry(wiki_entry, target_parent_id:)
       target_parent_id = target_parent_id.to_i
-      raise DocFileError, 'You do not have permission to move this entry' unless can?(current_user, :destroy, wiki_entry)
+      raise PermissionError, 'You do not have permission to move this entry' unless can?(current_user, :destroy, wiki_entry)
       return wiki_entry if wiki_entry.parent_id == target_parent_id
 
       ensure_write_on_parent!(target_parent_id)
@@ -206,22 +231,6 @@ module KnowledgeBases
 
     private
 
-    def ensure_write_on_parent!(parent_id)
-      if parent_id.zero?
-        unless can?(current_user, :global_create_wiki, @team)
-          raise DocFileError, 'You do not have permission to write to the document'
-        end
-        return
-      end
-
-      # Only folders can hold children; documents are leaves.
-      parent = @team.wiki_entries.without_deleted.folders.find_by(id: parent_id)
-      raise DocFileError, 'Target folder not found' if parent.blank?
-      unless parent.can_write?(current_user)
-        raise DocFileError, 'You do not have permission to write to the document'
-      end
-    end
-
     # A node must never be moved into itself or any of its descendants.
     def validate_move_target!(wiki_entry, target_parent_id)
       raise DocFileError, 'Cannot move an entry into itself' if wiki_entry.id == target_parent_id
@@ -273,7 +282,7 @@ module KnowledgeBases
       else
         case params[:scope]
         when 'root', 'recycle'
-          entries = entries.order("wiki_entries.is_top DESC, CASE WHEN wiki_entries.entry_type = 'Folder' THEN 0 WHEN wiki_entries.entry_type = 'WikiSpace' THEN 1 ELSE 2 END, wiki_entries.name ASC, wiki_entries.updated_at DESC")
+          entries = entries.order(Arel.sql("wiki_entries.is_top DESC, CASE WHEN wiki_entries.entry_type = 'Folder' THEN 0 WHEN wiki_entries.entry_type = 'WikiSpace' THEN 1 ELSE 2 END, wiki_entries.name ASC, wiki_entries.updated_at DESC"))
         else
           entries = entries.order('wiki_entries.is_top DESC, wiki_entries.updated_at DESC')
         end

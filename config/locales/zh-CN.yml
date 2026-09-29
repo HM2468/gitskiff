@@ -278,6 +278,8 @@ zh-CN:
   home:
     api_docs:
       base_url: 基础 URL
+      no_operations: 该分组暂无接口
+      no_operations_hint: 该分组的接口正在规划中，开放后会在这里列出。
       overview:
         authentication:
           body_html: 在 <code>Authorization</code> 请求头中以 Bearer 方式携带个人访问令牌。令牌在%{link}页面创建。不接受
@@ -581,12 +583,14 @@ zh-CN:
       resource_hints:
         pull_request: Pull Request 及其评审
         repo: 仓库内容；读用于 clone / pull，写用于 push 和上传
+        team: 迭代、知识库等团队级资源
         ticket: Ticket 及其评论
         user: 个人资料、所在团队与动态
         wiki: Wiki 页面；写权限同时允许 push Wiki 仓库
       resources:
         pull_request: Pull Request
         repo: 仓库
+        team: 团队资源
         ticket: Ticket
         user: 个人资料
         wiki: Wiki
@@ -2510,12 +2514,14 @@ zh-CN:
   users:
     mid_bar:
       api_docs:
+        knowledge_bases: 知识库
         namespaces: 命名空间
         overview: 概览
         pull_requests: 合并请求
         repo_issues: 仓库 Issue
         repo_wiki: 仓库 Wiki
         repositories: 仓库
+        sprints: 迭代
         tickets: 工单
         user: 用户
       pull_requests:

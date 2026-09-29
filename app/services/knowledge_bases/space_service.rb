@@ -10,42 +10,44 @@ module KnowledgeBases
       doc = params[:doc]
       return error 'Parameter error, please refresh the page and try again' if doc.blank?
 
-      unless can?(current_user, :global_create_wiki, @team)
-        directory_id = doc[:directory_id].to_i
-        unless directory_id.zero?
-          parent_entry = @team.wiki_entries.find_by(id: directory_id)
-          unless parent_entry.present? && parent_entry.can_write?(current_user)
-            return error 'You do not have permission to write to the document'
-          end
-        end
-      end
+      wiki_space = create_space!(name: doc[:name], parent_id: doc[:directory_id])
+      { code: 200, msg: 'Document created successfully', data: wiki_space }
+    rescue => ex
+      error(ex.message)
+    end
 
-      path     = WikiEntry.generate_path(doc[:name], @team)
-      creator  = current_user
+    # Creates a document under parent_id (0 = root) => WikiSpace. Raises
+    # PermissionError / DocFileError.
+    def create_space!(name:, parent_id:)
+      parent_id = parent_id.to_i
+      ensure_write_on_parent!(parent_id)
+      raise DocFileError, 'Document name cannot be blank' if name.blank?
+
+      if @team.wiki_entries.without_deleted.spaces.where(name:, parent_id:).exists?
+        raise DocFileError, 'A file with the same name already exists in this directory'
+      end
 
       wiki_space = nil
       ActiveRecord::Base.transaction do
         wiki_space = WikiSpace.init_for_team_kb(
-          @team,
-          name:      doc[:name],
-          path:,
-          creator:,
-          parent_id: doc[:directory_id].to_i
+          @team, name:, path: WikiEntry.generate_path(name, @team),
+          creator: current_user, parent_id:
         )
         raise ActiveRecord::Rollback, 'Space creation failed' if wiki_space.nil?
       end
+      raise DocFileError, 'Space creation failed' if wiki_space.nil?
 
       begin
         wiki_space.create_doc
       rescue => ex
         wiki_space.destroy
-        Gitskiff::AppLogger.info "KnowledgeBases::SpaceService#create_space init repo fail: #{ex.message}"
-        return error 'Document initialization failed'
+        Gitskiff::AppLogger.info "KnowledgeBases::SpaceService#create_space! init repo fail: #{ex.message}"
+        raise DocFileError, 'Document initialization failed'
       end
 
-      { code: 200, msg: 'Document created successfully', data: wiki_space }
-    rescue => ex
-      error(ex.message)
+      wiki_space
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      raise DocFileError, 'A file with the same name already exists in this directory'
     end
 
     def delete_space(wiki_space)

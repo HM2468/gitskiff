@@ -282,6 +282,9 @@ en:
   home:
     api_docs:
       base_url: Base URL
+      no_operations: No endpoints in this group yet
+      no_operations_hint: Endpoints for this group are planned and will be documented
+        here once available.
       overview:
         authentication:
           body_html: Send a personal access token in the <code>Authorization</code>
@@ -597,12 +600,14 @@ en:
       resource_hints:
         pull_request: Pull requests and their reviews
         repo: Repository content; read to clone and pull, write to push and upload
+        team: Team resources such as sprints and knowledge bases
         ticket: Tickets and their comments
         user: Your profile, teams and activity
         wiki: Wiki pages; write also allows pushing to wiki repositories
       resources:
         pull_request: Pull requests
         repo: Repositories
+        team: Team resources
         ticket: Tickets
         user: Profile
         wiki: Wiki
@@ -2673,12 +2678,14 @@ en:
   users:
     mid_bar:
       api_docs:
+        knowledge_bases: Knowledge Bases
         namespaces: Namespaces
         overview: Overview
         pull_requests: Pull Requests
         repo_issues: Repo Issues
         repo_wiki: Repo Wiki
         repositories: Repositories
+        sprints: Sprints
         tickets: Tickets
         user: User
       pull_requests:
