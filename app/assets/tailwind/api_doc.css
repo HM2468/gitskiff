@@ -115,21 +115,21 @@
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize:hover {
   background-color: var(--color-primary-hover);
 }
-/* Servers bar: flat bordered card instead of the shadowed full-width strip.
+/* Servers bar: plain row (no card border / background) instead of the shadowed strip.
    The spec has a single server, so Swagger's select is shown as plain
    text next to an i18n "Base URL" label (passed in --api-docs-base-url-label,
    replacing Swagger's hardcoded "Servers"), all on one row with Authorize. */
 .api-docs-swagger .swagger-ui .scheme-container {
-  @apply mb-4 rounded-lg border border-gray-200 bg-white px-0 py-3 shadow-none;
+  @apply mb-4 border-0 bg-transparent p-0 shadow-none;
 }
 .api-docs-swagger .swagger-ui .scheme-container .schemes {
-  @apply flex flex-wrap items-center justify-between gap-3 px-4;
+  @apply flex flex-wrap items-center justify-between gap-3;
 }
 .api-docs-swagger .swagger-ui .scheme-container .schemes-server-container > div:has(> .servers-title) {
   @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers-title {
-  @apply m-0 text-sm font-medium text-gray-500;
+  @apply m-0 text-sm font-semibold text-gray-900;
   font-size: 0;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers-title::before {
