@@ -19,12 +19,12 @@
     </div>
 
     <div id="gs-layout-body" class="flex h-[calc(100vh-56px)] overflow-hidden border-t border-gray-100">
-      <%# Sidebar — sticks directly below header, unaffected by repo_header %>
+      <%# Sidebar — sticks directly below header, unaffected by repo_header; every repo page belongs to the Repositories tab %>
       <% if current_namespace_kind.present? %>
         <%= render 'shared/namespace_sidebar',
               namespace_kind: current_namespace_kind,
               namespace_path: current_namespace_path,
-              active_tab: nil %>
+              active_tab: 'repos' %>
       <% end %>
 
       <%# Repository navigation spans the settings mid-bar and main content. %>
