@@ -41,7 +41,7 @@ module Api::V2::KbScoped
   # Write access to it is checked by the services.
   def target_parent_id
     parent_id = Integer(params[:parent_id].presence || 0, exception: false)
-    raise InvalidParam, 'parent_id' unless parent_id&.nonnegative?
+    raise InvalidParam, 'parent_id' if parent_id.nil? || parent_id.negative?
 
     readable_entry!(parent_id, 'Folder') if parent_id.positive?
     parent_id

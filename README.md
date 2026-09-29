@@ -205,6 +205,7 @@ bin/rails api:docs:bundle   # write tmp/openapi/v2.json
    API_E2E_FOREIGN_TEAM=         # optional: a team the owner is not in
    API_E2E_EMPTY_REPO=           # optional: a readable repo without commits
    API_E2E_SANDBOX_REPO=         # optional: write-test repo, default <API_E2E_TEAM>/e2e-sandbox
+   API_E2E_PERSONAL_SANDBOX_REPO= # optional: personal write-test repo, default <API_E2E_USER>/e2e-sandbox
    ```
 3. Run:
    ```bash
