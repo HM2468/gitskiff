@@ -1,0 +1,44 @@
+<%# locals: ticket — one row of the cross-team tickets list %>
+<% type  = ticket.ticket_type %>
+<% state = ticket.ticket_state %>
+<% where = ticket.in_repo? ? ticket.repo&.path_with_namespace : ticket.team&.name %>
+<li class="flex items-start gap-3 px-5 py-3 hover:bg-gray-50">
+  <span class="mt-0.5 flex-shrink-0 text-lg leading-none" style="color: <%= type&.color.presence || '#8C92A4' %>"
+        title="<%= type&.display_name %>">
+    <%= remix_icon(type&.icon.present? ? type.icon.to_sym : :ticket) %>
+  </span>
+
+  <div class="min-w-0 flex-1">
+    <%= link_to ticket.title, ticket_page_path(ticket),
+          class: 'block truncate text-sm font-medium text-gray-900 hover:text-blue-600', title: ticket.title %>
+    <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
+      <span class="font-mono">#<%= ticket.ident %></span>
+      <% if where.present? %>
+        <span class="inline-flex min-w-0 items-center gap-1 text-gray-400">
+          <%= remix_icon(ticket.in_repo? ? :repo : :team, extra_class: 'text-xs') %>
+          <span class="truncate" title="<%= where %>"><%= where %></span>
+        </span>
+        <span class="text-gray-300">&middot;</span>
+      <% end %>
+      <span><%= t('home.dashboard.opened_by', author: ticket.author&.name.to_s) %></span>
+      <span class="text-gray-300">&middot;</span>
+      <span title="<%= l(ticket.updated_at, format: :short) %>"><%= t('home.dashboard.tickets.updated', time: time_ago_label(ticket.updated_at)) %></span>
+    </div>
+  </div>
+
+  <div class="flex flex-shrink-0 items-center gap-3">
+    <% if state %>
+      <span class="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600">
+        <span class="h-2 w-2 rounded-full" style="background-color: <%= state.color.presence || '#8C92A4' %>"></span>
+        <%= state.display_title %>
+      </span>
+    <% end %>
+    <% if ticket.assignee %>
+      <span title="<%= ticket.assignee.name.presence || ticket.assignee.username %>">
+        <%= render 'shared/avatar', subject: ticket.assignee, size: :sm, extra_class: 'w-5 h-5' %>
+      </span>
+    <% else %>
+      <span class="text-gray-300" title="<%= t('home.dashboard.tickets.unassigned') %>"><%= remix_icon(:user, extra_class: 'text-base') %></span>
+    <% end %>
+  </div>
+</li>

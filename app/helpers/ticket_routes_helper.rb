@@ -30,4 +30,14 @@ module TicketRoutesHelper
   def repo_ticket_context?
     @repo.present?
   end
+
+  # Page of a ticket outside any list context (cross-team lists): the repo
+  # issue page when it is bound to a repo, the team ticket page otherwise
+  def ticket_page_path(ticket)
+    if ticket.in_repo? && ticket.repo
+      repo_issue_path(ticket.repo.namespace.path, ticket.repo.path, ticket.id)
+    else
+      team_ticket_show_path(ticket.team.complete_path.presence || ticket.team.path, ticket.id)
+    end
+  end
 end

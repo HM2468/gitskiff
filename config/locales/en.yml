@@ -377,9 +377,11 @@ en:
       no_teams: You haven't joined any teams yet
       opened_by: opened by %{author}
       pr:
-        closed: Closed (%{count})
-        merged: Merged (%{count})
-        open: Open (%{count})
+        sort:
+          default: Default order
+          newest: Newest
+          oldest: Oldest
+          recently_updated: Recently updated
       sidebar:
         load_error: Failed to load, please refresh
         no_pull_requests: No pull requests
@@ -391,8 +393,14 @@ en:
         tickets: Tickets
         view_all: View all
       tickets:
-        closed: Closed (%{count})
-        open: Open (%{count})
+        sort:
+          default: Default order
+          high_priority: Highest priority
+          newest: Newest
+          oldest: Oldest
+          recently_updated: Recently updated
+        unassigned: Unassigned
+        updated: updated %{time}
       title: Dashboard
   inbox:
     actions:
@@ -2651,7 +2659,6 @@ en:
       assignee: Assignee
       boolean_hint: Check to enable
       collaborators: Collaborators
-      create: Create ticket
       created: Ticket created.
       description: Description
       edit_title: Edit ticket
@@ -2659,7 +2666,6 @@ en:
       new_title: New ticket
       no_sprint: No sprint
       priority: Priority
-      save: Save
       sprint: Sprint
       title: Title
       title_placeholder: Briefly describe this ticket
@@ -2693,18 +2699,31 @@ en:
         tickets: Tickets
         user: User
       pull_requests:
-        created: Created by Me
-        open: Open
-        reviewed: Reviewed by Me
+        scopes:
+          created_by_me: Created by Me
+          review_by_me: Review Requested
+        search_placeholder: Search pull requests
+        statuses:
+          all: All
+          closed: Closed
+          merged: Merged
+          open: Open
+      sections:
+        scope: Scope
+        status: Status
       teams:
         all: All Teams
         member: Member
         owner: Owner
       tickets:
-        assigned: Assigned to Me
-        closed: Closed
-        created: Created by Me
-        open: Open
+        scopes:
+          collaborating: Collaborating
+          created: Created by Me
+        search_placeholder: Search tickets
+        statuses:
+          all: All
+          finished: Done
+          unfinished: Open
     profile:
       activity: Activity
       contribution_less: Less

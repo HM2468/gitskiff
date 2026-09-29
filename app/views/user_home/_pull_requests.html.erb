@@ -1,27 +1,23 @@
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
-  <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
-    <h2 class="text-base font-semibold text-gray-900"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
-    <div class="flex items-center gap-3 text-xs text-gray-500">
-      <span><%= t('home.dashboard.pr.open', count: @open_count) %></span>
-      <span><%= t('home.dashboard.pr.merged', count: @merged_count) %></span>
-      <span><%= t('home.dashboard.pr.closed', count: @closed_count) %></span>
-    </div>
+  <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+    <h2 class="mr-auto text-base font-semibold text-gray-900"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
+    <%= render 'repos/filter_dropdown',
+          options: [ [ '', t('home.dashboard.pr.sort.default') ], [ 'updated_at desc', t('home.dashboard.pr.sort.recently_updated') ],
+                     [ 'created_at desc', t('home.dashboard.pr.sort.newest') ], [ 'created_at asc', t('home.dashboard.pr.sort.oldest') ] ],
+          selected: @filters[:sort], placeholder: t('home.dashboard.pr.sort.default'),
+          url_for: ->(value) { home_list_path(sort: value) } %>
   </div>
 
   <% if @pull_requests.any? %>
-    <div class="divide-y divide-gray-100">
+    <ul class="divide-y divide-gray-100">
       <% @pull_requests.each do |pr| %>
-        <%= link_to "/#{pr.repo&.path_with_namespace}/pulls/#{pr.iid}", class: 'flex items-start gap-3 px-5 py-3 hover:bg-gray-50 transition-colors' do %>
-          <% icon_color = pr.merged? ? 'text-purple-500' : pr.opened? ? 'text-green-500' : 'text-red-500' %>
-          <span class="w-8 h-8 rounded-md bg-gray-50 flex items-center justify-center flex-shrink-0 mt-0.5"><%= remix_icon(:pr, extra_class: icon_color) %></span>
-          <span class="min-w-0">
-            <span class="block text-sm font-medium text-gray-900 truncate"><%= pr.title %></span>
-            <span class="block text-xs text-gray-500 truncate"><%= pr.repo&.path_with_namespace %> · #<%= pr.iid %></span>
-          </span>
-        <% end %>
+        <%= render 'pull_requests/pr_row', pr:, show_repo: true %>
       <% end %>
-    </div>
+    </ul>
+    <% if @pull_requests.total_pages > 1 %>
+      <div class="flex items-center justify-center px-4 py-3 border-t border-gray-100"><%= paginate @pull_requests %></div>
+    <% end %>
   <% else %>
-    <div class="px-5 py-16 text-center text-sm text-gray-500"><%= t('home.dashboard.sidebar.no_pull_requests') %></div>
+    <%= render 'shared/empty_state', icon: :pr, title: t('home.dashboard.sidebar.no_pull_requests') %>
   <% end %>
 </section>

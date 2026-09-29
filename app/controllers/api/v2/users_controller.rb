@@ -14,60 +14,27 @@ class Api::V2::UsersController < Api::V2::BaseController
     render_resource(current_user, as: :user, with_traits: :self)
   end
 
-  # GET /api/v2/user/tickets
-  # API `scope` values mapped onto Tickets::ListService scopes
-  TICKET_SCOPES = { 'involved' => 'cared-by-me', 'assigned' => 'assigned-to-me', 'created' => 'created-by-me' }.freeze
-
+  # GET /api/v2/user/tickets — same list as the user home tickets page
   def tickets
-    scope = params[:scope].presence || 'involved'
-    return invalid_enum(:scope, TICKET_SCOPES.keys) unless TICKET_SCOPES.key?(scope)
+    service = ::Users::TicketsService.new(current_user, list_params(:scope, *::Users::TicketsService::FILTER_KEYS))
+    return invalid_enum(:scope, ::Users::TicketsService::SCOPES.keys) unless service.valid_scope?
     return unless load_filter_namespace
 
-    list_params = params.permit(:search, :state, :sort, :repo_type, :repo_id).to_h.symbolize_keys
-    base_tickets = ::Tickets::ListService.new(current_user, list_params.merge(scope: TICKET_SCOPES[scope]))
-                                         .user_tickets
-    base_tickets = base_tickets.where(tickets: namespace_ticket_condition) if @namespace
-
-    if with_counts?
-      counts = base_tickets.unscope(where: :state_id).unscope(:offset, :order)
-                           .joins(:ticket_state).group('ticket_states.phase').count
-      set_count_headers(TicketAttributes::STATE_PHASES.index_with { |phase| counts[phase] })
-    end
-
-    render_collection(base_tickets.includes(:author, :ticket_state, :assignee), as: :ticket)
+    tickets = service.call(with_counts: with_counts?, namespace: @namespace)
+    set_count_headers(service.counts) if with_counts?
+    render_collection(tickets.includes(:author, :ticket_state, :assignee), as: :ticket)
   end
 
-  # GET /api/v2/user/pull_requests
-  # Only PRs I created or am asked to review; browsing every readable PR is
-  # the repo pulls endpoint's job. readable_by still hides PRs of repos the
-  # user can no longer read.
-  PULL_REQUEST_SCOPES = %w[created-by-me review-by-me].freeze
-  PULL_REQUEST_STATUSES = %w[open merged closed all].freeze
-
+  # GET /api/v2/user/pull_requests — same list as the user home pull requests page
   def pull_requests
-    scope = params[:scope].presence || 'created-by-me'
-    return invalid_enum(:scope, PULL_REQUEST_SCOPES) if PULL_REQUEST_SCOPES.exclude?(scope)
-    if params[:status].present? && PULL_REQUEST_STATUSES.exclude?(params[:status])
-      return invalid_enum(:status, PULL_REQUEST_STATUSES)
-    end
+    service = ::Users::PullRequestsService.new(current_user,
+                                               list_params(:scope, :status, :repo_type, *::Users::PullRequestsService::FILTER_KEYS))
+    return invalid_enum(:scope, ::Users::PullRequestsService::SCOPES) unless service.valid_scope?
+    return invalid_enum(:status, ::Users::PullRequestsService::STATUSES) unless service.valid_status?
     return unless load_filter_namespace
 
-    pull_requests = PullRequest.readable_by(current_user)
-    pull_requests = scope == 'review-by-me' ? pull_requests.review_by(current_user) : pull_requests.authored(current_user)
-
-    pull_requests = pull_requests.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
-    pull_requests = pull_requests.where(repo_id: Repo.in_namespace(@namespace).select(:id)) if @namespace
-
-    filter_params = params.permit(:scope, :search, :status, :sort, :repo_id).to_h.symbolize_keys
-
-    service = Gitskiff::FilterService.new(pull_requests, filter_params, 'pull_request')
-    service.need_count = with_counts?
-    pull_requests = service.call.distinct
-
-    if with_counts?
-      set_count_headers(open: service.open_count, merged: service.merged_count, closed: service.close_count)
-    end
-
+    pull_requests = service.call(with_counts: with_counts?, namespace: @namespace)
+    set_count_headers(service.counts) if with_counts?
     render_collection(pull_requests, as: :pull_request)
   end
 
@@ -104,6 +71,8 @@ class Api::V2::UsersController < Api::V2::BaseController
 
   private
 
+  def list_params(*keys) = params.permit(*keys).to_h.symbolize_keys
+
   def with_counts?
     ActiveModel::Type::Boolean.new.cast(params[:with_counts]) || false
   end
@@ -122,14 +91,5 @@ class Api::V2::UsersController < Api::V2::BaseController
 
     validation_failed('namespace_path not found', { namespace_path: [ 'is invalid' ] })
     false
-  end
-
-  # Team tickets by team; repo issues of a user namespace by its repos
-  def namespace_ticket_condition
-    if @namespace.team?
-      { team_id: @namespace.team.id }
-    else
-      { repo_id: Repo.in_namespace(@namespace).select(:id) }
-    end
   end
 end

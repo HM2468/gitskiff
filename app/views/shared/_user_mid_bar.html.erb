@@ -46,22 +46,32 @@
     <% elsif mid_bar_scope == 'repos' %>
       <%= render 'repos/overview', overview: @repo_overview if @repo_overview %>
 
-    <% elsif mid_bar_scope == 'pull_requests' %>
-      <% items = [
-        { sub: 'open',     label: t('users.mid_bar.pull_requests.open'),     path: user_home_pull_requests_path(user.username, sub: 'open') },
-        { sub: 'created',  label: t('users.mid_bar.pull_requests.created'),  path: user_home_pull_requests_path(user.username, sub: 'created') },
-        { sub: 'reviewed', label: t('users.mid_bar.pull_requests.reviewed'), path: user_home_pull_requests_path(user.username, sub: 'reviewed') },
-      ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
+    <% elsif mid_bar_scope == 'pull_requests' && @filters %>
+      <%= render 'user_home/list_mid_bar', placeholder: t('users.mid_bar.pull_requests.search_placeholder'), groups: [
+            { title: t('users.mid_bar.sections.scope'), active: @scope,
+              items: [ [ 'created-by-me', :tickets_created ], [ 'review-by-me', :view ] ].map { |scope, icon|
+                { sub: scope, icon:, label: t("users.mid_bar.pull_requests.scopes.#{scope.underscore}"),
+                  path: home_list_path(scope:, status: nil) }
+              } },
+            { title: t('users.mid_bar.sections.status'), active: @status,
+              items: [ [ 'open', :pr ], [ 'merged', :prs ], [ 'closed', :close ], [ 'all', :list_ul ] ].map { |status, icon|
+                { sub: status, icon:, label: t("users.mid_bar.pull_requests.statuses.#{status}"),
+                  count: status == 'all' ? @counts.values.sum : @counts[status.to_sym], path: home_list_path(status:) }
+              } }
+          ] %>
 
-    <% elsif mid_bar_scope == 'tickets' %>
-      <% items = [
-        { sub: 'open',     label: t('users.mid_bar.tickets.open'),     path: user_home_tickets_path(user.username, sub: 'open') },
-        { sub: 'assigned', label: t('users.mid_bar.tickets.assigned'), path: user_home_tickets_path(user.username, sub: 'assigned') },
-        { sub: 'created',  label: t('users.mid_bar.tickets.created'),  path: user_home_tickets_path(user.username, sub: 'created') },
-        { sub: 'closed',   label: t('users.mid_bar.tickets.closed'),   path: user_home_tickets_path(user.username, sub: 'closed') },
-      ] %>
-      <%= render 'shared/team_mid_bar_nav', items: items, active_sub: params[:sub].presence || 'open' %>
+    <% elsif mid_bar_scope == 'tickets' && @filters %>
+      <%= render 'user_home/list_mid_bar', placeholder: t('users.mid_bar.tickets.search_placeholder'), groups: [
+            { title: t('users.mid_bar.sections.scope'), active: @scope,
+              items: [ [ 'created', :tickets_created ], [ 'collaborating', :people ] ].map { |scope, icon|
+                { sub: scope, icon:, label: t("users.mid_bar.tickets.scopes.#{scope}"), path: home_list_path(scope:, status: nil) }
+              } },
+            { title: t('users.mid_bar.sections.status'), active: @status,
+              items: [ [ 'unfinished', :ticket ], [ 'finished', :ticket_done ], [ 'all', :tickets_all ] ].map { |status, icon|
+                { sub: status, icon:, label: t("users.mid_bar.tickets.statuses.#{status}"),
+                  count: @status_counts[status], path: home_list_path(status:) }
+              } }
+          ] %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
       <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket, 'knowledge_bases' => :kb_all } %>

@@ -271,6 +271,10 @@ module Tickets
         tickets.authored(current_user)
       when 'collaborators-by-me'
         tickets.joins(:collaborators).where(users: { id: current_user.id })
+      when 'collaborating-with-me'
+        tickets.collaborating(current_user)
+      when 'involving-me'
+        tickets.involving(current_user)
       when 'cared-by-me'
         tickets.cared(current_user)
       when 'my-tickets'

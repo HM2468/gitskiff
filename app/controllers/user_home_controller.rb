@@ -4,6 +4,7 @@ class UserHomeController < ApplicationController
   include UserHomeNamespace
 
   before_action { @sidebar_tab = action_name }
+  helper_method :home_list_path
 
   def teams
     @sub = params[:sub].presence || 'all'
@@ -22,33 +23,38 @@ class UserHomeController < ApplicationController
     @repo_overview = Repos::OverviewService.new(service.base_scope).call
   end
 
+  # PRs I created / am asked to review — same list as GET /api/v2/user/pull_requests
   def pull_requests
-    @sub = params[:sub].presence || 'open'
-    pr_base = current_user.cared_pull_requests.readable_by(current_user)
-    service = Gitskiff::FilterService.new(pr_base, { scope: 'all' }, 'pull_request')
-    service.need_count = true
-    @pull_requests = service.call.distinct.page(page_param).per(per_page_param)
-    @open_count   = service.open_count.to_i
-    @merged_count = service.merged_count.to_i
-    @closed_count = service.close_count.to_i
+    @filters = home_list_params(:scope, :status, :search, :sort)
+    service = ::Users::PullRequestsService.new(current_user, @filters)
+    return render_404 unless service.valid_scope? && service.valid_status?
+
+    @scope, @status = service.scope, service.status
+    @pull_requests = service.call(with_counts: true)
+                            .includes(:author, :labels, :reviewer_users, repo: :namespace)
+                            .page(page_param).per(per_page_param)
+    @counts = service.counts
   end
 
-  def tickets
-    @sub = params[:sub].presence || 'open'
-    scope_map = { 'assigned' => 'assigned-to-me', 'created' => 'created-by-me' }
-    ticket_scope = scope_map[@sub] || 'cared-by-me'
-    state = @sub == 'closed' ? 'closed' : 'open'
+  # Tickets I created / collaborate on (assignee or collaborator), across all
+  # teams and repos — same list as GET /api/v2/user/tickets
+  TICKET_SCOPES   = %w[created collaborating].freeze
+  # status tab => state phases
+  TICKET_STATUSES = { 'unfinished' => %w[open progressing], 'finished' => %w[closed rejected], 'all' => [] }.freeze
 
-    base = ::Tickets::ListService.new(current_user, { scope: ticket_scope, state: })
-                                 .user_tickets
-    state_counts = base.unscope(where: :state_id)
-                       .unscope(:offset, :order)
-                       .joins(:ticket_state)
-                       .group('ticket_states.phase')
-                       .count
-    @tickets      = base.includes(:author, :ticket_state, :assignee, :ticket_type).page(page_param).per(per_page_param)
-    @open_count   = state_counts['open'].to_i
-    @closed_count = state_counts['closed'].to_i
+  def tickets
+    @filters = home_list_params(:scope, :status, :search, :sort)
+    @scope  = @filters[:scope].presence || TICKET_SCOPES.first
+    @status = @filters[:status].presence || TICKET_STATUSES.keys.first
+    return render_404 unless TICKET_SCOPES.include?(@scope) && TICKET_STATUSES.key?(@status)
+
+    service = ::Users::TicketsService.new(current_user, @filters.merge(scope: @scope, state: TICKET_STATUSES[@status].join(',')))
+    @tickets = service.call(with_counts: true)
+                      .includes(:author, :assignee, :ticket_state, :ticket_type, :team, repo: :namespace)
+                      .page(page_param).per(per_page_param)
+    @status_counts = TICKET_STATUSES.transform_values do |phases|
+      phases.empty? ? service.counts.values.sum : service.counts.values_at(*phases).sum
+    end
   end
 
   def settings
@@ -65,6 +71,14 @@ class UserHomeController < ApplicationController
   end
 
   private
+
+  def home_list_params(*keys) = params.permit(*keys).to_h.symbolize_keys
+
+  # Current list URL with some filters changed (nil drops one); the page resets
+  def home_list_path(**changes)
+    query = @filters.merge(changes).compact_blank
+    query.empty? ? request.path : "#{request.path}?#{query.to_query}"
+  end
 
   # Keeps only the operations of one tag; components stay whole so every $ref resolves
   def api_spec_for_tag(doc, tag)

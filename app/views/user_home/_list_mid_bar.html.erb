@@ -1,0 +1,16 @@
+<%#
+  Filters of the user home lists (pull requests / tickets): title search plus
+  link groups. The list itself only sorts.
+  locals:
+    placeholder - Search placeholder
+    groups      - Array of { title:, items: (team_mid_bar_nav items), active: }
+%>
+<div class="space-y-5">
+  <%= render 'user_home/list_search', filters: @filters, placeholder: %>
+  <% groups.each do |group| %>
+    <section>
+      <h3 class="mb-1 px-3.5 text-xs font-semibold uppercase tracking-wide text-gray-400"><%= group[:title] %></h3>
+      <%= render 'shared/team_mid_bar_nav', items: group[:items], active_sub: group[:active] %>
+    </section>
+  <% end %>
+</div>

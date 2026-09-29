@@ -138,6 +138,12 @@ class Ticket < ActiveRecord::Base
 
   scope :cared,               ->(user) { where('tickets.assignee_id = :user OR tickets.author_id = :user', user: user.id) }
   scope :assigned,            ->(user) { where(assignee_id: user) }
+  COLLABORATING_SQL = 'tickets.assignee_id = :user OR tickets.id IN ' \
+                      '(SELECT ticket_id FROM ticket_collaborators WHERE user_id = :user)'
+  # Assigned to the user or listed as a collaborator
+  scope :collaborating,       ->(user) { where(COLLABORATING_SQL, user: user.id) }
+  # Created by the user or collaborating
+  scope :involving,           ->(user) { where("tickets.author_id = :user OR #{COLLABORATING_SQL}", user: user.id) }
   scope :authored,            ->(user) { where(author_id: user) }
   scope :recent,              -> { order('tickets.created_at DESC') }
   scope :no_assigned,         -> { where(assignee_id: 0) }

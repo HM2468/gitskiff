@@ -222,8 +222,8 @@ zh-CN:
       pr_state:
         closed: 已关闭
         merged: 已合并
-        opened: 开启中
-        reopened: 开启中
+        opened: 开启
+        reopened: 开启
       pull_request:
         closed: "%{actor} 关闭了 PR !%{iid}"
         created: "%{actor} 新建了 PR !%{iid}：%{title}"
@@ -366,9 +366,11 @@ zh-CN:
       no_teams: 您还未加入任何团队
       opened_by: "%{author} 创建"
       pr:
-        closed: 已关闭 (%{count})
-        merged: 已合并 (%{count})
-        open: 开放中 (%{count})
+        sort:
+          default: 默认排序
+          newest: 最新创建
+          oldest: 最早创建
+          recently_updated: 最近更新
       sidebar:
         load_error: 加载失败，请刷新重试
         no_pull_requests: 暂无合并请求
@@ -380,8 +382,14 @@ zh-CN:
         tickets: 工单
         view_all: 查看全部
       tickets:
-        closed: 已关闭 (%{count})
-        open: 开放中 (%{count})
+        sort:
+          default: 默认排序
+          high_priority: 优先级最高
+          newest: 最新创建
+          oldest: 最早创建
+          recently_updated: 最近更新
+        unassigned: 未指派
+        updated: 更新于 %{time}
       title: 我的工作台
   inbox:
     actions:
@@ -1331,7 +1339,7 @@ zh-CN:
           closed: 已关闭
           draft: 草稿
           merged: 已合并
-          open: 开启中
+          open: 开启
         tabs:
           commits: 提交
           conversation: 会话
@@ -2487,7 +2495,6 @@ zh-CN:
       assignee: 负责人
       boolean_hint: 勾选启用
       collaborators: 协作者
-      create: 创建工单
       created: 工单已创建。
       description: 描述
       edit_title: 编辑工单
@@ -2495,7 +2502,6 @@ zh-CN:
       new_title: 新建工单
       no_sprint: 无迭代
       priority: 优先级
-      save: 保存
       sprint: 迭代
       title: 标题
       title_placeholder: 简要描述这个工单
@@ -2529,18 +2535,31 @@ zh-CN:
         tickets: 工单
         user: 用户
       pull_requests:
-        created: 我创建的
-        open: 开放中
-        reviewed: 我审查的
+        scopes:
+          created_by_me: 我创建的
+          review_by_me: 待我评审
+        search_placeholder: 搜索合并请求
+        statuses:
+          all: 全部
+          closed: 已关闭
+          merged: 已合并
+          open: 开启
+      sections:
+        scope: 范围
+        status: 状态
       teams:
         all: 全部团队
         member: 我加入的
         owner: 我创建的
       tickets:
-        assigned: 指派给我的
-        closed: 已关闭
-        created: 我创建的
-        open: 开放中
+        scopes:
+          collaborating: 我协作的
+          created: 我创建的
+        search_placeholder: 搜索工单
+        statuses:
+          all: 全部
+          finished: 已完成
+          unfinished: 未完成
     profile:
       activity: 动态
       contribution_less: 少

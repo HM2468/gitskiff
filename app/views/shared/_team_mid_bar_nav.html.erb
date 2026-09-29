@@ -1,6 +1,6 @@
 <%#
   locals:
-    items        - Array of { sub:, label:, path:, icon: (optional) }
+    items        - Array of { sub:, label:, path:, icon: (optional), count: (optional) }
     active_sub   - Currently active sub value
 
   The section label (e.g. "TICKETS") is rendered once, in the header next to
@@ -21,7 +21,10 @@
         <% elsif item[:icon] %>
           <%= remix_icon(item[:icon], extra_class: 'w-5 flex-shrink-0 text-center text-lg leading-none text-gray-400') %>
         <% end %>
-        <span><%= item[:label] %></span>
+        <span class="min-w-0 flex-1 break-words"><%= item[:label] %></span>
+        <% if item.key?(:count) %>
+          <span class="flex-shrink-0 text-xs tabular-nums text-gray-400"><%= item[:count] %></span>
+        <% end %>
       <% end %>
     <% end %>
   </nav>
