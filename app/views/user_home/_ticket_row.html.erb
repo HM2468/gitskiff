@@ -10,7 +10,8 @@
 
   <div class="min-w-0 flex-1">
     <%= link_to ticket.title, ticket_page_path(ticket),
-          class: 'block truncate text-sm font-medium text-gray-900 hover:text-blue-600', title: ticket.title %>
+          class: 'block truncate text-sm font-medium text-gray-900 hover:text-blue-600', title: ticket.title,
+          target: '_blank', rel: 'noopener' %>
     <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-gray-500">
       <span class="font-mono">#<%= ticket.ident %></span>
       <% if where.present? %>

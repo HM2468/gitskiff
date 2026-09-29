@@ -1,4 +1,5 @@
-<%# locals: pr, show_repo (true outside a repo: adds the repo path to the meta line) %>
+<%# locals: pr, show_repo (true outside a repo: adds the repo path to the meta line),
+    new_tab (optional: open the PR in a new tab) %>
 <li class="flex items-start gap-3 px-4 py-3 hover:bg-gray-50">
 
   <%# State icon %>
@@ -19,7 +20,8 @@
     <div class="flex flex-wrap items-center gap-2">
       <%= link_to pr.title,
             repo_pull_request_path(pr.repo.namespace.path, pr.repo.path, iid: pr.iid),
-            class: 'font-medium text-gray-900 text-sm hover:text-blue-600' %>
+            class: 'font-medium text-gray-900 text-sm hover:text-blue-600',
+            **(local_assigns[:new_tab] ? { target: '_blank', rel: 'noopener' } : {}) %>
 
       <% if pr.draft? %>
         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">

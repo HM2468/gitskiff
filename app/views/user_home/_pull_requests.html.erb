@@ -11,7 +11,7 @@
   <% if @pull_requests.any? %>
     <ul class="divide-y divide-gray-100">
       <% @pull_requests.each do |pr| %>
-        <%= render 'pull_requests/pr_row', pr:, show_repo: true %>
+        <%= render 'pull_requests/pr_row', pr:, show_repo: true, new_tab: true %>
       <% end %>
     </ul>
     <% if @pull_requests.total_pages > 1 %>
