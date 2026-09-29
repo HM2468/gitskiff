@@ -264,6 +264,13 @@ class PullRequest < ActiveRecord::Base
     joins('INNER JOIN repos ON repos.id = "pull_requests".repo_id')
       .where('"pull_requests".team_id = ? OR repos.visibility = ?', 0, 'public')
   }
+  # PRs of non-team repos, plus PRs of team repos the user can read through
+  # the team repo policy (private team repos included, unlike not_internal_repo)
+  scope :readable_by, ->(user) {
+    team_repo_ids = user.teams.map { |team| TeamPolicy::Scope.new(user, team).resolve_repos.select(:id) }
+    readable = team_repo_ids.reduce(where(team_id: 0)) { |acc, ids| acc.or(where(repo_id: ids)) }
+    joins('INNER JOIN repos ON repos.id = "pull_requests".repo_id').merge(readable)
+  }
   scope :belongs_public_repo, -> {
     joins(:repo).where(repos: { visibility: 'public' })
   }

@@ -38,21 +38,22 @@ class Api::V2::UsersController < Api::V2::BaseController
   end
 
   # GET /api/v2/user/pull_requests
-  PULL_REQUEST_SCOPES = %w[cared created-by-me review-by-me].freeze
+  # Only PRs I created or am asked to review; browsing every readable PR is
+  # the repo pulls endpoint's job. readable_by still hides PRs of repos the
+  # user can no longer read.
+  PULL_REQUEST_SCOPES = %w[created-by-me review-by-me].freeze
+  PULL_REQUEST_STATUSES = %w[open merged closed all].freeze
 
   def pull_requests
-    scope = params[:scope].presence || 'cared'
+    scope = params[:scope].presence || 'created-by-me'
     return invalid_enum(:scope, PULL_REQUEST_SCOPES) if PULL_REQUEST_SCOPES.exclude?(scope)
+    if params[:status].present? && PULL_REQUEST_STATUSES.exclude?(params[:status])
+      return invalid_enum(:status, PULL_REQUEST_STATUSES)
+    end
     return unless load_filter_namespace
 
-    pull_requests = case scope
-                    when 'review-by-me'
-                      PullRequest.not_internal_repo.review_by(current_user)
-                    when 'created-by-me'
-                      PullRequest.not_internal_repo.authored(current_user)
-                    else
-                      current_user.cared_pull_requests.not_internal_repo
-                    end
+    pull_requests = PullRequest.readable_by(current_user)
+    pull_requests = scope == 'review-by-me' ? pull_requests.review_by(current_user) : pull_requests.authored(current_user)
 
     pull_requests = pull_requests.where(repos: { public: params[:repo_type] }) if params[:repo_type].present?
     pull_requests = pull_requests.where(repo_id: Repo.in_namespace(@namespace).select(:id)) if @namespace
