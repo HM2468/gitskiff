@@ -115,33 +115,36 @@
 .api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize:hover {
   background-color: var(--color-primary-hover);
 }
-/* Servers bar: flat bordered card instead of the shadowed full-width strip;
-   server select and Authorize button share the app control height */
+/* Servers bar: flat bordered card instead of the shadowed full-width strip.
+   The spec has a single server, so Swagger's select is shown as plain
+   text next to an i18n "Base URL" label (passed in --api-docs-base-url-label,
+   replacing Swagger's hardcoded "Servers"), all on one row with Authorize. */
 .api-docs-swagger .swagger-ui .scheme-container {
   @apply mb-4 rounded-lg border border-gray-200 bg-white px-0 py-3 shadow-none;
 }
 .api-docs-swagger .swagger-ui .scheme-container .schemes {
-  @apply flex flex-wrap items-end justify-between gap-3 px-4;
+  @apply flex flex-wrap items-center justify-between gap-3 px-4;
+}
+.api-docs-swagger .swagger-ui .scheme-container .schemes > div:has(> .servers-title) {
+  @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers-title {
-  @apply mb-1 block text-xs font-medium text-gray-500;
+  @apply m-0 text-sm font-medium text-gray-500;
+  font-size: 0;
 }
+.api-docs-swagger .swagger-ui .scheme-container .servers-title::before {
+  @apply text-sm;
+  content: var(--api-docs-base-url-label, "Base URL");
+}
+.api-docs-swagger .swagger-ui .scheme-container .servers,
 .api-docs-swagger .swagger-ui .scheme-container .servers > label {
-  @apply m-0;
+  @apply m-0 min-w-0;
 }
 .api-docs-swagger .swagger-ui .scheme-container .servers select {
-  @apply m-0 rounded-md bg-white font-mono text-sm font-normal text-gray-900 shadow-none;
-  height: var(--control-height);
-  min-width: 16rem;
-  padding: 0 2rem 0 0.75rem;
-  border: 1px solid var(--border-default);
-  background-position: right 0.625rem center;
-  background-size: 14px;
-}
-.api-docs-swagger .swagger-ui .scheme-container .servers select:focus {
-  outline: none;
-  border-color: var(--input-focus-border);
-  box-shadow: 0 0 0 3px var(--input-focus-ring);
+  @apply m-0 min-w-0 max-w-full truncate border-0 bg-none p-0 font-mono text-sm font-normal text-gray-900 shadow-none;
+  appearance: none;
+  height: auto;
+  pointer-events: none;
 }
 .api-docs-swagger .swagger-ui .auth-wrapper {
   @apply m-0 flex items-end;

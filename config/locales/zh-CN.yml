@@ -277,6 +277,7 @@ zh-CN:
     title: 标题
   home:
     api_docs:
+      base_url: 基础 URL
       overview:
         authentication:
           body_html: 在 <code>Authorization</code> 请求头中以 Bearer 方式携带个人访问令牌。令牌在%{link}页面创建。不接受

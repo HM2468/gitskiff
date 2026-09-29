@@ -281,6 +281,7 @@ en:
     title: Title
   home:
     api_docs:
+      base_url: Base URL
       overview:
         authentication:
           body_html: Send a personal access token in the <code>Authorization</code>
