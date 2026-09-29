@@ -3,7 +3,7 @@
 module Repos
   module Settings
     class UpdateBasicService < Service::RepoBase
-      PERMITTED = %i[name description default_branch].freeze
+      PERMITTED = %i[name path description default_branch].freeze
 
       def call
         attrs = params.slice(*PERMITTED).reject { |_, v| v.nil? }
@@ -30,6 +30,7 @@ module Repos
 
       FIELD_CODE_MAP = {
         name:           AC::REPO_CHANGE_NAME,
+        path:           AC::REPO_CHANGE_PATH,
         description:    AC::REPO_CHANGE_DESCRIPTION,
         default_branch: AC::REPO_CHANGE_DEFAULT_BRANCH
       }.freeze

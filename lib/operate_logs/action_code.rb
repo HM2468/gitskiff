@@ -110,6 +110,7 @@ module OperateLogs
     REPO_CHANGE_VISIBILITY         = 3003
     REPO_ARCHIVE                   = 3004
     REPO_UNARCHIVE                 = 3005
+    REPO_CHANGE_PATH               = 3006
 
     # 3010-3019: feature toggles
     REPO_TOGGLE_SQUASH             = 3010

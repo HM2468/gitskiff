@@ -24,7 +24,7 @@ class RepoSettingsController < RepoResourceController
     result = Repos::Settings::UpdateBasicService.new(@repo, current_user, basic_params.to_h.symbolize_keys).call
     if result.success?
       flash[:notice] = t('repos.settings.basic.save_success')
-      redirect_to repo_settings_basic_path(params[:namespace], params[:repo_path])
+      redirect_to repo_settings_basic_path(params[:namespace], @repo.path)
     else
       flash.now[:alert] = result.message
       render :basic, status: :unprocessable_entity
@@ -451,7 +451,7 @@ class RepoSettingsController < RepoResourceController
   private
 
   def basic_params
-    params.require(:repo).permit(:name, :description, :default_branch)
+    params.require(:repo).permit(:name, :path, :description, :default_branch)
   end
 
   def features_params
