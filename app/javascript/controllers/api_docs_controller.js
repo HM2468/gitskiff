@@ -1,21 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Renders an API v2 OpenAPI document (one tag, filtered server-side) with
-// Swagger UI loaded from CDN once
-const SWAGGER_UI_BASE = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5"
-
+// Renders an API v2 OpenAPI document (one tag, filtered server-side) with the
+// vendored Swagger UI (vendor/javascript/swagger-ui, pinned version), loaded
+// once on first use
 let loader = null
 
-function loadSwaggerUI() {
+function loadSwaggerUI(scriptUrl, styleUrl) {
   if (window.SwaggerUIBundle) return Promise.resolve()
   loader ||= new Promise((resolve, reject) => {
     const css = document.createElement("link")
     css.rel = "stylesheet"
-    css.href = `${SWAGGER_UI_BASE}/swagger-ui.css`
+    css.href = styleUrl
     document.head.appendChild(css)
 
     const script = document.createElement("script")
-    script.src = `${SWAGGER_UI_BASE}/swagger-ui-bundle.js`
+    script.src = scriptUrl
     script.onload = resolve
     script.onerror = () => { loader = null; reject() }
     document.head.appendChild(script)
@@ -24,10 +23,11 @@ function loadSwaggerUI() {
 }
 
 export default class extends Controller {
-  static values = { spec: Object }
+  static values = { spec: Object, copiedText: String, scriptUrl: String, styleUrl: String }
 
   async connect() {
-    await loadSwaggerUI()
+    this.element.addEventListener("click", this.showCopied, true)
+    await loadSwaggerUI(this.scriptUrlValue, this.styleUrlValue)
     if (!this.element.isConnected) return
 
     window.SwaggerUIBundle({
@@ -44,6 +44,37 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener("click", this.showCopied, true)
+    this.copiedTip?.remove()
     this.element.innerHTML = ""
+  }
+
+  // Swagger UI copies silently and stops the click from bubbling, so this
+  // listens in the capture phase and flashes the app's "Copied" tooltip. The
+  // tip lives on <body> with fixed positioning: Swagger's own CSS (loaded
+  // last, forcing position: static on the path button) can't displace it.
+  showCopied = (event) => {
+    const button = event.target.closest(".copy-to-clipboard")
+    if (!button) return
+
+    this.copiedTip?.remove()
+    clearTimeout(this.copiedTimer)
+
+    const rect = button.getBoundingClientRect()
+    const tip = document.createElement("span")
+    tip.className = "tooltip-tip tooltip-tip--visible"
+    tip.textContent = this.copiedTextValue
+    Object.assign(tip.style, {
+      position: "fixed",
+      left: `${rect.left + rect.width / 2}px`,
+      top: `${rect.top - 6}px`,
+      bottom: "auto",
+      margin: "0",
+      translate: "-50% -100%"
+    })
+    document.body.appendChild(tip)
+
+    this.copiedTip = tip
+    this.copiedTimer = setTimeout(() => tip.remove(), 2000)
   }
 }

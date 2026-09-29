@@ -179,3 +179,33 @@
   @apply h-4 w-4;
   fill: currentColor;
 }
+
+/* Copy buttons (operation path, curl): the app's copy icon (remix
+   ri-file-copy-line, as remix_icon(:copy)) in the btn-icon-ghost style
+   instead of Swagger's dark square with its background-image glyph */
+.api-docs-swagger .swagger-ui .copy-to-clipboard {
+  @apply m-0 inline-flex items-center justify-center rounded-md border-0 bg-transparent p-0 text-gray-400 shadow-none transition-colors hover:bg-gray-100 hover:text-gray-700;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+}
+.api-docs-swagger .swagger-ui .copy-to-clipboard button {
+  @apply m-0 flex h-full w-full items-center justify-center border-0 bg-none p-0;
+  color: inherit;
+}
+.api-docs-swagger .swagger-ui .copy-to-clipboard button::before {
+  font-family: remixicon;
+  font-size: 1rem;
+  line-height: 1;
+  content: "\ecd5";
+}
+/* Swagger grows the path copy button on row hover (width 0 -> 24px, margin
+   0 -> 5px, transition: all .5s), which slides it left; pin its box and only
+   animate colors. The .opblock/.view-line-link chain outranks both of
+   Swagger's rules, including the :hover one. */
+.api-docs-swagger .swagger-ui .opblock .opblock-summary .view-line-link.copy-to-clipboard {
+  @apply transition-colors;
+  top: 0;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  margin: 0 0 0 0.25rem;
+}
