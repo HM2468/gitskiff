@@ -204,6 +204,7 @@ bin/rails api:docs:bundle   # write tmp/openapi/v2.json
    API_E2E_OTHER_USER=           # optional: another user
    API_E2E_FOREIGN_TEAM=         # optional: a team the owner is not in
    API_E2E_EMPTY_REPO=           # optional: a readable repo without commits
+   API_E2E_SANDBOX_REPO=         # optional: write-test repo, default <API_E2E_TEAM>/e2e-sandbox
    ```
 3. Run:
    ```bash
@@ -213,7 +214,7 @@ bin/rails api:docs:bundle   # write tmp/openapi/v2.json
    bin/rails api:e2e TESTOPTS="--name=/events/"                  # tests matching a pattern
    ```
 
-Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1`. Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
+Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
 
 ---
 

@@ -14,16 +14,20 @@ namespace :api do
     # Namespaces (the user's own + their teams) own repos and team resources
     get 'namespaces', to: 'namespaces#index', as: 'namespaces'
     scope 'namespaces/:namespace_path', constraints: { namespace_path: %r{[^/]+} }, as: 'namespace' do
-      get '/',     to: 'namespaces#show',  as: ''
-      get 'repos', to: 'namespaces#repos', as: 'repos'
+      get  '/',     to: 'namespaces#show',  as: ''
+      get  'repos', to: 'namespaces#repos', as: 'repos'
+      post 'repos', to: 'namespaces#create_repo'
     end
 
     # Team content. Team configuration (types, fields, states, priorities,
     # labels) is managed in the Web team settings and exposed read-only here.
     scope 'teams/:team_namespace', constraints: { team_namespace: %r{[^/]+} }, as: 'team' do
-      get 'tickets',                 to: 'teams/tickets#index',    as: 'tickets'
-      get 'tickets/:ident',          to: 'teams/tickets#show',     as: 'ticket'
-      get 'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
+      get    'tickets',                 to: 'teams/tickets#index',    as: 'tickets'
+      post   'tickets',                 to: 'teams/tickets#create'
+      get    'tickets/:ident',          to: 'teams/tickets#show',     as: 'ticket'
+      patch  'tickets/:ident',          to: 'teams/tickets#update'
+      delete 'tickets/:ident',          to: 'teams/tickets#destroy'
+      get    'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
 
       get 'ticket_types',      to: 'teams/ticket_meta#ticket_types',      as: 'ticket_types'
       get 'ticket_states',     to: 'teams/ticket_meta#ticket_states',     as: 'ticket_states'

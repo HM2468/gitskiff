@@ -10,12 +10,14 @@ class Api::V2::NamespacesController < Api::V2::BaseController
 
   requires_scope 'user:read', only: %i[index show]
   requires_scope 'repo:read', only: :repos
+  requires_scope 'repo:write', only: :create_repo
 
   KINDS           = %w[user team].freeze
   VISIBILITIES    = %w[all public private].freeze
   REPO_SORTS      = { 'name' => 'repos.name', 'created' => 'repos.created_at',
                       'updated' => 'repos.updated_at', 'pushed' => 'repos.last_push_at' }.freeze
   SORT_DIRECTIONS = %w[asc desc].freeze
+  REPO_VISIBILITIES = %w[private public].freeze
 
   # GET /api/v2/namespaces
   def index
@@ -57,7 +59,34 @@ class Api::V2::NamespacesController < Api::V2::BaseController
     render_collection(repos.includes(namespace: [ :team, :user ]), as: :repo)
   end
 
+  # POST /api/v2/namespaces/:namespace_path/repos
+  # Same service and permission as the Web "new repository" form
+  def create_repo
+    return forbidden unless current_user.can?(:create_repo, @namespace)
+
+    path = params[:path].to_s.strip
+    return validation_failed('path is required', { path: [ 'is missing' ] }) if path.blank?
+
+    visibility = params[:visibility].presence || 'private'
+    return invalid_enum(:visibility, REPO_VISIBILITIES) if REPO_VISIBILITIES.exclude?(visibility)
+
+    repo = ::Repos::CreateService.new(current_user, {
+      repo:     { path:, name: params[:name].presence || path, description: params[:description],
+                  visibility:, namespace_path: @namespace.complete_path },
+      readme:   ActiveModel::Type::Boolean.new.cast(params[:readme]) ? '1' : nil,
+      getlocal: I18n.locale.to_s
+    }).create
+    return repo_validation_failed(repo) unless repo.persisted?
+
+    render_created(repo, as: :repo, location: api_v2_repo_url(namespace_path: repo.namespace.complete_path, repo_path: repo.path))
+  end
+
   private
+
+  def repo_validation_failed(repo)
+    details = repo.errors.to_hash.transform_keys { |k| k == :base ? :repo : k }
+    validation_failed(repo.errors.full_messages.first || 'Repository could not be created', details)
+  end
 
   # Repos under @namespace the current user can read, using the same scopes as
   # the Web namespace pages
