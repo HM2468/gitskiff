@@ -25,7 +25,7 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
 
   before_action :load_ticket, only: %i[show children]
 
-  # GET /api/v2/teams/:team/tickets
+  # GET /api/v2/teams/:team_namespace/tickets
   def index
     return invalid_enum(:sub, SUBS) if params[:sub].present? && SUBS.exclude?(params[:sub])
 
@@ -33,12 +33,12 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
     render_collection(tickets.includes(*LIST_INCLUDES), as: :ticket)
   end
 
-  # GET /api/v2/teams/:team/tickets/:ident
+  # GET /api/v2/teams/:team_namespace/tickets/:ident
   def show
     render_resource(@ticket, as: :ticket, with_traits: :detail)
   end
 
-  # GET /api/v2/teams/:team/tickets/:ident/children
+  # GET /api/v2/teams/:team_namespace/tickets/:ident/children
   def children
     tickets = Tickets::ChildrenListService.new(@team, current_user, { parent_id: @ticket.id }).call
     render_collection(tickets.includes(*LIST_INCLUDES), as: :ticket)

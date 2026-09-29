@@ -4,9 +4,6 @@ namespace :api do
     # OpenAPI document (no authentication)
     get 'openapi.json', to: 'openapi#show', as: 'openapi'
 
-    get 'ticket_priority_presets', to: 'ticket_preset_meta#priority_presets'
-    get 'ticket_state_presets',    to: 'ticket_preset_meta#state_presets'
-
     resource :user, only: [] do
       get '/',             to: 'users#show', on: :collection, as: ''
       get 'tickets',       to: 'users#tickets'
@@ -23,7 +20,7 @@ namespace :api do
 
     # Team content. Team configuration (types, fields, states, priorities,
     # labels) is managed in the Web team settings and exposed read-only here.
-    scope 'teams/:team', constraints: { team: %r{[^/]+} }, as: 'team' do
+    scope 'teams/:team_namespace', constraints: { team_namespace: %r{[^/]+} }, as: 'team' do
       get 'tickets',                 to: 'teams/tickets#index',    as: 'tickets'
       get 'tickets/:ident',          to: 'teams/tickets#show',     as: 'ticket'
       get 'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
