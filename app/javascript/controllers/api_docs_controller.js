@@ -36,7 +36,10 @@ export default class extends Controller {
       deepLinking: true,
       // Components are shared across tags; hide the full schema list
       defaultModelsExpandDepth: -1,
-      persistAuthorization: true
+      persistAuthorization: true,
+      // Parameter inputs are editable right away instead of greyed out
+      // until "Try it out" is clicked
+      tryItOutEnabled: true
     })
   }
 

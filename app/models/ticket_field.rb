@@ -62,6 +62,12 @@ class TicketField < ActiveRecord::Base
     is_system? && name_i18n_key.present? ? I18n.t(name_i18n_key, locale:) : name
   end
 
+  # Key of the field in API field_values maps: the stable field_key of system
+  # fields, "field_<id>" for custom fields (which have no field_key)
+  def api_key
+    field_key || "field_#{id}"
+  end
+
   def option_field?
     %w[enum multi_enum].include?(value_type)
   end

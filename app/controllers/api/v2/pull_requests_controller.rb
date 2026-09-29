@@ -15,8 +15,7 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls
   def index
-    errors = list_param_errors
-    return validation_failed('Invalid parameters', errors) if errors.any?
+    return unless valid_list_params?
 
     pull_requests = ::Repos::PullRequests::ListService.new(current_user, list_params).call(repo: @repo)
     render_collection(pull_requests.includes(:author, :labels, repo: :namespace), as: :pull_request)
@@ -46,12 +45,15 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   private
 
-  def list_param_errors
-    errors = {}
-    errors[:state]     = "must be one of #{STATES.join(', ')}" if params[:state].present? && STATES.exclude?(params[:state])
-    errors[:sort]      = "must be one of #{SORTS.keys.join(', ')}" if params[:sort].present? && !SORTS.key?(params[:sort])
-    errors[:direction] = "must be one of #{DIRECTIONS.join(', ')}" if params[:direction].present? && DIRECTIONS.exclude?(params[:direction])
-    errors
+  # Renders 422 for the first invalid enum param
+  def valid_list_params?
+    { state: STATES, sort: SORTS.keys, direction: DIRECTIONS }.each do |name, values|
+      next if params[name].blank? || values.include?(params[name])
+
+      invalid_enum(name, values)
+      return false
+    end
+    true
   end
 
   # Maps API query params onto ListService's filter options. Unknown author /

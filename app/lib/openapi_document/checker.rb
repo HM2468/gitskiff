@@ -4,6 +4,8 @@
 #   - every api/<version> route has a documented operation, and vice versa
 #   - each operation's x-required-scope matches the controller's requires_scope
 #   - every $ref resolves inside the document
+#   - path parameters are declared on each operation (never on the path item,
+#     which Swagger UI's try-it-out does not fill in) and cover every {template}
 # Run via `bin/rails api:docs:check`.
 class OpenapiDocument
   class Checker
@@ -23,6 +25,7 @@ class OpenapiDocument
       check_routes
       check_unrouted_operations
       check_refs
+      check_path_parameters
       self
     end
 
@@ -79,6 +82,24 @@ class OpenapiDocument
       refs.uniq.each do |ref|
         errors << "unresolved $ref #{ref}" unless ref.start_with?('#/') && doc.dig(*ref.delete_prefix('#/').split('/'))
       end
+    end
+
+    def check_path_parameters
+      doc['paths'].each do |path, item|
+        errors << "path-level parameters on #{path}: move them into each operation" if item.key?('parameters')
+
+        templates = path.scan(/\{(\w+)\}/).flatten
+        item.slice(*HTTP_METHODS).each do |verb, op|
+          declared = (op['parameters'] || []).map { |param| resolve(param) }
+                                             .filter_map { |param| param['name'] if param['in'] == 'path' }
+          (templates - declared).each { |name| errors << "undeclared path parameter {#{name}} on #{verb.upcase} #{path}" }
+        end
+      end
+    end
+
+    def resolve(node)
+      ref = node['$ref']
+      ref ? doc.dig(*ref.delete_prefix('#/').split('/')) || {} : node
     end
 
     def collect_refs(node, refs)

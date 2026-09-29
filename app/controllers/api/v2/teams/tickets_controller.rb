@@ -27,6 +27,8 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
 
   # GET /api/v2/teams/:team/tickets
   def index
+    return invalid_enum(:sub, SUBS) if params[:sub].present? && SUBS.exclude?(params[:sub])
+
     tickets = Tickets::DashboardListService.new(@team, current_user, list_params).call
     render_collection(tickets.includes(*LIST_INCLUDES), as: :ticket)
   end
@@ -45,8 +47,7 @@ class Api::V2::Teams::TicketsController < Api::V2::BaseController
   private
 
   def list_params
-    permitted = params.permit(*LIST_FILTERS).to_h
-    permitted.merge(sub: SUBS.include?(params[:sub].to_s) ? params[:sub].to_s : 'all')
+    params.permit(*LIST_FILTERS).to_h.merge(sub: params[:sub].presence || 'all')
   end
 
   def load_ticket

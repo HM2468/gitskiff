@@ -7,7 +7,7 @@ class TicketFieldSerializer
 
   OPTION_TYPES = %w[enum multi_enum].freeze
 
-  attributes :id, :field_key, :value_type, :is_system, :is_required, :is_hidden,
+  attributes :id, :field_key, :api_key, :value_type, :is_system, :is_required, :is_hidden,
              :searchable, :sortable, :sort, :placeholder, :default_value
   attribute(:name) { |o| o.display_name }
   attribute(:options) do |o|

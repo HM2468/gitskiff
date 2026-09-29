@@ -132,6 +132,7 @@ doc/openapi/v2/
 
 - Any API change (route, param, response field, error, scope) **must update the YAML in the same change**.
 - Each operation: one `tags` entry (drives the docs mid bar), `x-required-scope` equal to the controller's `requires_scope`, all params with enum / default, and every error the action can return (`$ref` the shared responses).
+- Path parameters are declared on **each operation**, never in a path-item-level `parameters:` block (Swagger UI try-it-out leaves those unfilled and sends the raw `{template}`); reusable ones live in `components/parameters.yaml` (`NamespacePath`, `RepoPath`, `PullIid`, `IssueIdent`, `CommentId`, ...).
 - `$ref` only document-internal (`#/components/...`); keys must be unique across files (bundling raises on duplicates).
 - Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.
 - **After editing API routes/controllers or the spec, run** `bin/rails api:docs:check` — it fails on undocumented/unrouted operations, `x-required-scope` mismatches and unresolved `$ref`s. `bin/rails api:docs:bundle` writes the bundled JSON to `tmp/openapi/v2.json`.

@@ -70,7 +70,7 @@ class UserHomeController < ApplicationController
   def api_spec_for_tag(doc, tag)
     paths = doc['paths'].filter_map do |path, item|
       ops = item.select { |_, op| op.is_a?(Hash) && op['tags']&.include?(tag) }
-      [ path, item.slice('parameters').merge(ops) ] if ops.any?
+      [ path, ops ] if ops.any?
     end
     doc.merge('paths' => paths.to_h,
               'tags' => doc['tags'].select { |t| t['name'] == tag },

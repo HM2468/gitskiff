@@ -129,7 +129,7 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
     attrs.symbolize_keys
   end
 
-  # field_values: { "<field_key>": value } => [{ field_id:, value: }]. Each value
+  # field_values: { "<api_key>": value } => [{ field_id:, value: }]. Each value
   # is checked on its own first (TicketFields::ValidateService) so errors are
   # keyed by field; null clears a value.
   def field_value_params(type)
@@ -137,7 +137,7 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
     return [] if raw.nil?
     raise InvalidParams, { field_values: [ 'must be an object' ] } unless raw.respond_to?(:to_unsafe_h)
 
-    fields = type ? type.ticket_fields.where.not(field_key: CORE_FIELD_KEYS).index_by(&:field_key) : {}
+    fields = type ? type.ticket_fields.where.not(field_key: CORE_FIELD_KEYS).index_by(&:api_key) : {}
     errors = {}
     values = raw.to_unsafe_h.filter_map do |key, value|
       field = fields[key]
@@ -157,6 +157,6 @@ class Api::V2::Repos::IssuesController < Api::V2::BaseController
     TicketFields::ValidateService.new(field_set_id: field.ticket_field_set_id, ticket_field_values: [ fv ],
                                       validate_values: true).validate!
   rescue TicketFields::FieldCommonError => e
-    errors["field_values.#{field.field_key}"] = [ e.message ]
+    errors["field_values.#{field.api_key}"] = [ e.message ]
   end
 end

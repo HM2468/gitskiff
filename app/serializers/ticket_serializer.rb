@@ -88,7 +88,7 @@ class TicketSerializer
         field = fv.ticket_field
         next if field.nil? || core_keys.include?(field.field_key)
 
-        h[field.field_key] = TicketFieldValueSerializer.new(fv).to_h
+        h[field.api_key] = TicketFieldValueSerializer.new(fv).to_h
       end
     end
   end

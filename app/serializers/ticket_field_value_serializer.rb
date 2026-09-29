@@ -8,6 +8,7 @@ class TicketFieldValueSerializer
 
   attributes :field_id
   attribute(:field_key)  { |o| o.ticket_field.field_key }
+  attribute(:api_key)    { |o| o.ticket_field.api_key }
   attribute(:name)       { |o| o.ticket_field.display_name }
   attribute(:value_type) { |o| o.ticket_field.value_type }
   # value_num is a BigDecimal, which Rails would encode as a JSON string
