@@ -2455,20 +2455,25 @@ zh-CN:
   ticket_priority_presets:
     custom: 自定义
     p_level: P 级别
+    repo_issue: 仓库 Issue
     severity: 严重程度
     urgency: 紧急程度
   ticket_state_presets:
     custom: 自定义
     kanban: 看板
     linear: 线性
+    repo_issue: 仓库 Issue
     scrum: Scrum
   ticket_states:
     backlog: 待排期
     canceled: 已取消
+    closed: 已关闭
     done: 已完成
     in_progress: 进行中
     in_review: 审核中
     in_sprint: 冲刺中
+    not_planned: 不计划处理
+    open: 开启
     todo: 待处理
   ticket_type:
     bug: 缺陷

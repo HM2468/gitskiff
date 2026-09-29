@@ -80,7 +80,7 @@ module TicketPriorities
     end
 
     def find_selectable_set!(set_id)
-      TicketPrioritySet.where(team_id: nil).or(TicketPrioritySet.where(team_id: team.id)).find(set_id)
+      TicketPrioritySet.presets.or(TicketPrioritySet.where(team_id: team.id)).find(set_id)
     rescue ActiveRecord::RecordNotFound
       raise ArgumentError, I18n.t('teams.settings.ticket_priority.invalid_preset')
     end

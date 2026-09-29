@@ -20,8 +20,11 @@ class TicketStateSet < ActiveRecord::Base
   KANBAN_I18N_KEY = 'ticket_state_presets.kanban'
   SCRUM_I18N_KEY  = 'ticket_state_presets.scrum'
   LINEAR_I18N_KEY = 'ticket_state_presets.linear'
+  # Hidden set of the global repo_issue type (personal-repo issues): never a
+  # team preset, never copied or editable
+  REPO_ISSUE_I18N_KEY = 'ticket_state_presets.repo_issue'
 
-  SYSTEM_I18N_KEYS = [ KANBAN_I18N_KEY, SCRUM_I18N_KEY, LINEAR_I18N_KEY ].freeze
+  SYSTEM_I18N_KEYS = [ KANBAN_I18N_KEY, SCRUM_I18N_KEY, LINEAR_I18N_KEY, REPO_ISSUE_I18N_KEY ].freeze
 
   belongs_to :team, optional: true
   has_many :ticket_states, -> { order(:serial) }, dependent: :destroy
@@ -37,7 +40,8 @@ class TicketStateSet < ActiveRecord::Base
   # Global template rows (team_id IS NULL) — the copy source for new teams and
   # the data source for presentational APIs that describe presets in the
   # abstract, not tied to any one team.
-  scope :system, -> { where(team_id: nil, is_system: true).order(:id) }
+  # Excludes the hidden repo_issue set.
+  scope :system, -> { where(team_id: nil, is_system: true).where.not(name_i18n_key: REPO_ISSUE_I18N_KEY).order(:id) }
   # Chain off a team's own `ticket_state_sets` association to get just its
   # system-preset copies, each independently enabled/disabled.
   scope :system_copies, -> { where(is_system: true).order(:id) }

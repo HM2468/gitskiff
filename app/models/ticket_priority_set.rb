@@ -23,8 +23,12 @@ class TicketPrioritySet < ActiveRecord::Base
     ticket_priority_presets.severity
     ticket_priority_presets.p_level
     ticket_priority_presets.urgency
+    ticket_priority_presets.repo_issue
   ].freeze
   URGENCY_I18N_KEY = 'ticket_priority_presets.urgency'
+  # Hidden set of the global repo_issue type (personal-repo issues): never a
+  # team preset, never selectable or editable
+  REPO_ISSUE_I18N_KEY = 'ticket_priority_presets.repo_issue'
 
   belongs_to :team, optional: true
   has_many :ticket_priorities, -> { order(:level) }, dependent: :destroy
@@ -35,7 +39,9 @@ class TicketPrioritySet < ActiveRecord::Base
   validates :name, uniqueness: { scope: :team_id }, if: -> { team_id.present? }
   validates :name_i18n_key, uniqueness: true, if: -> { team_id.blank? && is_system? }
 
-  scope :system, -> { where(team_id: nil, is_system: true).order(:id) }
+  # Team-selectable presets: excludes the hidden repo_issue set
+  scope :presets, -> { where(team_id: nil).where.not(name_i18n_key: REPO_ISSUE_I18N_KEY) }
+  scope :system, -> { presets.where(is_system: true).order(:id) }
   scope :custom, -> { where(is_system: false).where.not(team_id: nil).order(:id) }
 
   before_destroy :guard_system

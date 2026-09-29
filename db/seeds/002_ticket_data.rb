@@ -47,18 +47,20 @@ def seed_global_system_rows!(model, seed_rows, extra_attrs: {})
 end
 
 # ---------------------------------------------------------------------------
-# TicketPrioritySet — 3 system sets
-# 1 = Severity, 2 = P-Level, 3 = Urgency
+# TicketPrioritySet — 4 system sets
+# 1 = Severity, 2 = P-Level, 3 = Urgency (team presets),
+# 4 = repo_issue (hidden: only the global repo_issue type uses it)
 # ---------------------------------------------------------------------------
 PRIORITY_SET_SEED_ROWS = [
   { id: 1, name: nil, name_i18n_key: 'ticket_priority_presets.severity', is_system: true, team_id: nil },
   { id: 2, name: nil, name_i18n_key: 'ticket_priority_presets.p_level',  is_system: true, team_id: nil },
-  { id: 3, name: nil, name_i18n_key: 'ticket_priority_presets.urgency',  is_system: true, team_id: nil }
+  { id: 3, name: nil, name_i18n_key: 'ticket_priority_presets.urgency',  is_system: true, team_id: nil },
+  { id: 4, name: nil, name_i18n_key: 'ticket_priority_presets.repo_issue', is_system: true, team_id: nil }
 ].freeze
 
 # ---------------------------------------------------------------------------
-# TicketPriority — 3 sets × 5 levels = 15 rows (id 1-15)
-# ticket_priority_set_id 1 = Severity, 2 = P-Level, 3 = Urgency
+# TicketPriority — 4 sets × 5 levels = 20 rows (id 1-20)
+# ticket_priority_set_id 1 = Severity, 2 = P-Level, 3 = Urgency, 4 = repo_issue
 # ---------------------------------------------------------------------------
 PRIORITY_SEED_ROWS = [
   # Severity
@@ -78,22 +80,30 @@ PRIORITY_SEED_ROWS = [
   { id: 12, ticket_priority_set_id: 3, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', serial: 1 },
   { id: 13, ticket_priority_set_id: 3, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', serial: 2 },
   { id: 14, ticket_priority_set_id: 3, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', serial: 3 },
-  { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', serial: 4 }
+  { id: 15, ticket_priority_set_id: 3, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', serial: 4 },
+  # repo_issue (set_id=4)
+  { id: 16, ticket_priority_set_id: 4, level: 0, name_i18n_key: 'ticket_priorities.none',   color: '#8C92A4', serial: 0 },
+  { id: 17, ticket_priority_set_id: 4, level: 1, name_i18n_key: 'ticket_priorities.low',    color: '#4BAF50', serial: 1 },
+  { id: 18, ticket_priority_set_id: 4, level: 2, name_i18n_key: 'ticket_priorities.medium', color: '#FEBC08', serial: 2 },
+  { id: 19, ticket_priority_set_id: 4, level: 3, name_i18n_key: 'ticket_priorities.high',   color: '#FE7300', serial: 3 },
+  { id: 20, ticket_priority_set_id: 4, level: 4, name_i18n_key: 'ticket_priorities.urgent', color: '#EC0019', serial: 4 }
 ].freeze
 
 # ---------------------------------------------------------------------------
-# TicketStateSet — 3 system presets
-# 1 = Kanban, 2 = Scrum, 3 = Linear
+# TicketStateSet — 3 system presets + 1 hidden set
+# 1 = Kanban, 2 = Scrum, 3 = Linear (team presets),
+# 4 = repo_issue (hidden: only the global repo_issue type uses it)
 # ---------------------------------------------------------------------------
 STATE_SET_SEED_ROWS = [
   { id: 1, name_i18n_key: 'ticket_state_presets.kanban', is_system: true, team_id: nil },
   { id: 2, name_i18n_key: 'ticket_state_presets.scrum',  is_system: true, team_id: nil },
-  { id: 3, name_i18n_key: 'ticket_state_presets.linear', is_system: true, team_id: nil }
+  { id: 3, name_i18n_key: 'ticket_state_presets.linear', is_system: true, team_id: nil },
+  { id: 4, name_i18n_key: 'ticket_state_presets.repo_issue', is_system: true, team_id: nil }
 ].freeze
 
 # ---------------------------------------------------------------------------
-# TicketState — 3 sets × varying states = 14 rows (id 1-14)
-# ticket_state_set_id 1 = Kanban, 2 = Scrum, 3 = Linear
+# TicketState — 4 sets × varying states = 18 rows (id 1-18)
+# ticket_state_set_id 1 = Kanban, 2 = Scrum, 3 = Linear, 4 = repo_issue
 # ---------------------------------------------------------------------------
 STATE_SEED_ROWS = [
   # Kanban (set_id=1)
@@ -112,13 +122,18 @@ STATE_SEED_ROWS = [
   { id: 11, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
   { id: 12, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.in_review',   phase: 'progressing', color: '#FEBC08', icon: 'state-review',   serial: 3, state_to_any: true  },
   { id: 13, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.done',        phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 4, state_to_any: false },
-  { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false }
+  { id: 14, ticket_state_set_id: 3, title_i18n_key: 'ticket_states.canceled',    phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 5, state_to_any: false },
+  # repo_issue (set_id=4)
+  { id: 15, ticket_state_set_id: 4, title_i18n_key: 'ticket_states.open',        phase: 'open',        color: '#8C92A4', icon: 'state-todo',     serial: 1, state_to_any: true  },
+  { id: 16, ticket_state_set_id: 4, title_i18n_key: 'ticket_states.in_progress', phase: 'progressing', color: '#4B9CF5', icon: 'state-progress', serial: 2, state_to_any: true  },
+  { id: 17, ticket_state_set_id: 4, title_i18n_key: 'ticket_states.closed',      phase: 'closed',      color: '#4BAF50', icon: 'state-done',     serial: 3, state_to_any: false },
+  { id: 18, ticket_state_set_id: 4, title_i18n_key: 'ticket_states.not_planned', phase: 'rejected',    color: '#EC0019', icon: 'state-canceled', serial: 4, state_to_any: false }
 ].freeze
 
 # ---------------------------------------------------------------------------
 # TicketType — 6 system rows (id 1-6)
-# All default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity)
-# repo_issue backs personal-repo issues only (team repos use the team's
+# Team types default to state_set_id=1 (Kanban) and priority_set_id=1 (Severity).
+# repo_issue is pinned to the hidden sets 4 / 4 and backs personal-repo issues only (team repos use the team's
 # `issue` type): invisible, never copied to teams, never editable in team
 # settings, looked up by type_name (TicketType.personal_repo_issue).
 # ---------------------------------------------------------------------------
@@ -128,7 +143,7 @@ TICKET_TYPE_SEED_ROWS = [
   { id: 3, type_name: 'feature',  ident_prefix: 'F', name_i18n_key: 'ticket_type.feature',  color: '#4BAF50', icon: 'type_feature',  serial: 3, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 4, type_name: 'question', ident_prefix: 'Q', name_i18n_key: 'ticket_type.question', color: '#FEBC08', icon: 'type_question', serial: 4, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
   { id: 5, type_name: 'chore',    ident_prefix: 'C', name_i18n_key: 'ticket_type.chore',    color: '#8C92A4', icon: 'type_chore',    serial: 5, visible: true, ticket_state_set_id: 1, ticket_priority_set_id: 1 },
-  { id: 6, type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: false, ticket_state_set_id: 1, ticket_priority_set_id: 1 }
+  { id: 6, type_name: 'repo_issue', ident_prefix: 'R', name_i18n_key: 'ticket_type.repo_issue', color: '#6E56CF', icon: 'type_repo_issue', serial: 6, visible: false, ticket_state_set_id: 4, ticket_priority_set_id: 4 }
 ].freeze
 
 # ---------------------------------------------------------------------------

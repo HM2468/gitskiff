@@ -2619,20 +2619,25 @@ en:
   ticket_priority_presets:
     custom: Custom
     p_level: P Level
+    repo_issue: Repository issue
     severity: Severity
     urgency: Urgency
   ticket_state_presets:
     custom: Custom
     kanban: Kanban
     linear: Linear
+    repo_issue: Repository issue
     scrum: Scrum
   ticket_states:
     backlog: Backlog
     canceled: Canceled
+    closed: Closed
     done: Done
     in_progress: In Progress
     in_review: In Review
     in_sprint: In Sprint
+    not_planned: Not Planned
+    open: Open
     todo: Todo
   ticket_type:
     bug: Bug
