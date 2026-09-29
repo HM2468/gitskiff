@@ -7,6 +7,7 @@
 @source not "../../../.claude";
 @import "./repo.css";
 @import "./diff.css";
+@import "./api_doc.css";
 
 /*  Markdown / Prose */
 .prose {
@@ -582,37 +583,4 @@
 .flatpickr-calendar.static {
   top: auto !important;
   bottom: calc(100% + 2px) !important;
-}
-
-/* API docs overview: GitHub-style inline code, light example blocks. The
-   Swagger UI info block is replaced by the overview tab, so only servers +
-   Authorize stay visible on resource tabs. */
-.api-docs-mono,
-.api-docs-prose code,
-.api-docs-example {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-}
-.api-docs-prose code {
-  font-size: 0.85em;
-  padding: 0.15em 0.4em;
-  border-radius: 6px;
-  background-color: rgba(175, 184, 193, 0.2);
-  color: #24292f;
-  white-space: nowrap;
-}
-.api-docs-mono {
-  font-size: 0.8125rem;
-}
-.api-docs-example {
-  @apply m-0 min-w-0 overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700;
-}
-.api-docs-swagger .swagger-ui .information-container {
-  display: none;
-}
-/* After "Execute" the actual response is shown; hide the documented list of
-   possible responses below it so mutually exclusive status codes don't
-   appear side by side as if all were returned */
-.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > .responses-table,
-.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > div > h4:last-child {
-  display: none;
 }

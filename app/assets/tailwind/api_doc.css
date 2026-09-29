@@ -1,0 +1,181 @@
+/* API docs overview: GitHub-style inline code, light example blocks. The
+   Swagger UI info block is replaced by the overview tab, so only servers +
+   Authorize stay visible on resource tabs. */
+.api-docs-mono,
+.api-docs-prose code,
+.api-docs-example {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+.api-docs-prose code {
+  font-size: 0.85em;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background-color: rgba(175, 184, 193, 0.2);
+  color: #24292f;
+  white-space: nowrap;
+}
+.api-docs-mono {
+  font-size: 0.8125rem;
+}
+.api-docs-example {
+  @apply m-0 min-w-0 overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-xs leading-5 text-gray-700;
+}
+.api-docs-swagger .swagger-ui .information-container {
+  display: none;
+}
+/* After "Execute" the actual response is shown; hide the documented list of
+   possible responses below it so mutually exclusive status codes don't
+   appear side by side as if all were returned */
+.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > .responses-table,
+.api-docs-swagger .swagger-ui .responses-inner:has(.live-responses-table) > div > h4:last-child {
+  display: none;
+}
+/* "Authorize" dialog: match the in-app <dialog> look (rounded-xl card, dim
+   backdrop), stack label over a full-width token input, right-align actions */
+.api-docs-swagger .swagger-ui .dialog-ux .backdrop-ux {
+  background: rgb(0 0 0 / 0.4);
+}
+.api-docs-swagger .swagger-ui .dialog-ux .modal-ux {
+  @apply rounded-xl border border-gray-200 shadow-xl;
+  width: min(560px, calc(100vw - 2rem));
+  max-width: none;
+}
+.api-docs-swagger .swagger-ui .dialog-ux .modal-ux-header {
+  @apply border-b border-gray-200 px-5 py-3;
+}
+.api-docs-swagger .swagger-ui .dialog-ux .modal-ux-header h3 {
+  @apply text-base font-semibold text-gray-900;
+}
+.api-docs-swagger .swagger-ui .dialog-ux .modal-ux-content {
+  @apply px-5 py-4;
+  max-height: calc(100vh - 8rem);
+}
+.api-docs-swagger .swagger-ui .dialog-ux .modal-ux-content .auth-container {
+  @apply border-0 p-0;
+}
+.api-docs-swagger .swagger-ui .auth-container h4 {
+  @apply mb-1 flex items-center gap-1 text-sm font-semibold text-gray-900;
+}
+.api-docs-swagger .swagger-ui .auth-container h4 code {
+  @apply text-sm;
+}
+.api-docs-swagger .swagger-ui .auth-container h6 {
+  @apply mb-2 text-xs font-medium text-green-600;
+}
+.api-docs-swagger .swagger-ui .auth-container .wrapper {
+  @apply flex flex-col gap-1.5 p-0;
+  margin: 0 0 0.75rem;
+  max-width: none;
+}
+.api-docs-swagger .swagger-ui .auth-container .wrapper .markdown p {
+  @apply m-0 text-xs leading-5 text-gray-500;
+}
+.api-docs-swagger .swagger-ui .auth-container .wrapper .markdown code {
+  @apply rounded bg-gray-100 px-1 py-0.5 font-normal text-gray-700;
+  font-size: 0.75rem;
+}
+.api-docs-swagger .swagger-ui .auth-container label {
+  @apply text-xs font-medium text-gray-700;
+}
+.api-docs-swagger .swagger-ui .auth-container .wrapper > section,
+.api-docs-swagger .swagger-ui .auth-container .wrapper > code {
+  @apply w-full;
+}
+.api-docs-swagger .swagger-ui .auth-container input[type="text"],
+.api-docs-swagger .swagger-ui .auth-container input[type="password"] {
+  @apply m-0 w-full rounded-md bg-white px-3 font-mono text-sm text-gray-900;
+  min-width: 0;
+  height: var(--control-height);
+  border: 1px solid var(--border-default);
+  box-shadow: none;
+}
+.api-docs-swagger .swagger-ui .auth-container input:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+.api-docs-swagger .swagger-ui .auth-btn-wrapper {
+  @apply flex justify-end gap-2 border-t border-gray-100 px-0 pb-0 pt-3;
+}
+.api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn {
+  @apply m-0 inline-flex min-w-0 items-center justify-center rounded-md border px-4 text-sm font-medium shadow-none;
+  height: var(--control-height);
+  background: #fff;
+  border-color: var(--border-default);
+  color: var(--color-gray-700);
+}
+.api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn:hover {
+  @apply bg-gray-50;
+}
+.api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.api-docs-swagger .swagger-ui .auth-btn-wrapper .btn.modal-btn.authorize:hover {
+  background-color: var(--color-primary-hover);
+}
+/* Servers bar: flat bordered card instead of the shadowed full-width strip;
+   server select and Authorize button share the app control height */
+.api-docs-swagger .swagger-ui .scheme-container {
+  @apply mb-4 rounded-lg border border-gray-200 bg-white px-0 py-3 shadow-none;
+}
+.api-docs-swagger .swagger-ui .scheme-container .schemes {
+  @apply flex flex-wrap items-end justify-between gap-3 px-4;
+}
+.api-docs-swagger .swagger-ui .scheme-container .servers-title {
+  @apply mb-1 block text-xs font-medium text-gray-500;
+}
+.api-docs-swagger .swagger-ui .scheme-container .servers > label {
+  @apply m-0;
+}
+.api-docs-swagger .swagger-ui .scheme-container .servers select {
+  @apply m-0 rounded-md bg-white font-mono text-sm font-normal text-gray-900 shadow-none;
+  height: var(--control-height);
+  min-width: 16rem;
+  padding: 0 2rem 0 0.75rem;
+  border: 1px solid var(--border-default);
+  background-position: right 0.625rem center;
+  background-size: 14px;
+}
+.api-docs-swagger .swagger-ui .scheme-container .servers select:focus {
+  outline: none;
+  border-color: var(--input-focus-border);
+  box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+.api-docs-swagger .swagger-ui .auth-wrapper {
+  @apply m-0 flex items-end;
+}
+/* Keeps Swagger's green; only size and shape follow the app controls */
+.api-docs-swagger .swagger-ui .btn.authorize {
+  @apply m-0 inline-flex items-center gap-1.5 rounded-md border px-3 text-sm font-medium shadow-none transition-colors;
+  height: var(--control-height);
+}
+.api-docs-swagger .swagger-ui .btn.authorize span {
+  @apply float-none p-0;
+}
+.api-docs-swagger .swagger-ui .btn.authorize svg {
+  @apply m-0 h-3.5 w-3.5;
+  fill: currentColor;
+}
+
+/* Tag section headers: app heading scale, muted description, light divider */
+.api-docs-swagger .swagger-ui .opblock-tag {
+  @apply flex items-center gap-2 border-b border-gray-200 px-1 py-2.5 text-lg font-semibold text-gray-900;
+}
+.api-docs-swagger .swagger-ui .opblock-tag:hover {
+  @apply bg-transparent;
+}
+.api-docs-swagger .swagger-ui .opblock-tag > a.nostyle span {
+  @apply text-gray-900;
+}
+.api-docs-swagger .swagger-ui .opblock-tag small {
+  @apply min-w-0 flex-1 px-0 text-sm font-normal text-gray-500;
+}
+.api-docs-swagger .swagger-ui .opblock-tag .expand-operation {
+  @apply rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700;
+}
+.api-docs-swagger .swagger-ui .opblock-tag .expand-operation svg {
+  @apply h-4 w-4;
+  fill: currentColor;
+}
