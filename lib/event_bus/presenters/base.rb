@@ -20,7 +20,6 @@ module EventBus
       attr_reader :payload
 
       def event_key   = payload['event']
-      def occurred_at = payload['occurred_at']
       def subject     = payload['subject'] || {}
       def metadata    = payload['metadata'] || {}
 
@@ -28,13 +27,6 @@ module EventBus
         payload.dig('actor', 'name').presence ||
           payload.dig('actor', 'username').presence ||
           t('someone')
-      end
-
-      # Readable local time instead of the raw ISO-8601 string
-      def occurred_label
-        Time.zone.parse(occurred_at.to_s)&.strftime('%Y-%m-%d %H:%M') || occurred_at
-      rescue ArgumentError
-        occurred_at
       end
 
       def actor_url = payload.dig('actor', 'url')
@@ -64,7 +56,6 @@ module EventBus
         lines = []
         lines << "- **#{t('field.actor')}**: #{actor_url ? "[#{actor_name}](#{actor_url})" : actor_name}"
         lines << "- **#{t('team.label')}**: #{team_url ? "[#{team_name}](#{team_url})" : team_name}" if team_name
-        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines
       end
 
@@ -75,6 +66,11 @@ module EventBus
       end
 
       def repo_name = subject.dig('repo', 'name_with_namespace') || subject.dig('repo', 'name')
+
+      # "!9 (openai/gitaly)" — compact PR reference for list rows and mail subjects
+      def pr_ref(iid)
+        [ "!#{iid}", ("(#{repo_name})" if repo_name.present?) ].compact.join(' ')
+      end
 
       # Markdown blockquote of user text, capped to keep mails / IM cards short
       def quote(text, limit: 500)

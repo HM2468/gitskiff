@@ -212,10 +212,8 @@ en:
         actor: By
         assignee: Assignee
         state: Status
-        time: At
       generic: "%{actor}: %{event}"
       note:
-        comment_by: "%{actor} wrote:"
         commit: a commit
         commit_ref: commit %{sha}
         created: "%{actor} commented on %{ref}"
@@ -228,12 +226,12 @@ en:
         opened: Open
         reopened: Open
       pull_request:
-        closed: "%{actor} closed PR !%{iid}"
-        created: "%{actor} opened PR !%{iid}: %{title}"
-        merged: "%{actor} merged PR !%{iid}"
-        recheck_requested: "%{actor} requested a re-review of PR !%{iid}"
-        reopened: "%{actor} reopened PR !%{iid}"
-        review_requested: "%{actor} requested your review on PR !%{iid}"
+        closed: "%{actor} closed PR %{ref}"
+        created: "%{actor} opened PR %{ref}"
+        merged: "%{actor} merged PR %{ref}"
+        recheck_requested: "%{actor} requested a re-review of PR %{ref}"
+        reopened: "%{actor} reopened PR %{ref}"
+        review_requested: "%{actor} requested your review on PR %{ref}"
       push:
         code:
           one: "%{actor} pushed %{count} commit to %{ref} in %{repo}"
@@ -408,7 +406,6 @@ en:
       mark_all_read: Mark all as read
       mark_read: Mark as read
       mute: Mute thread
-      open: Open
       unmute: Unmute thread
       view_detail: View details
     by_repo: Repositories
@@ -458,16 +455,6 @@ en:
     muted: Muted
     no_repo: Other
     read: Read
-    reasons:
-      account: Account
-      assignee: Assigned
-      author: Author
-      collaborator: Collaborator
-      member: Team member
-      mentioned: Mentioned
-      owner: Owner
-      replied: Reply
-      reviewer: Review requested
     title: Inbox
     unread: Unread
     unread_only: Unread only

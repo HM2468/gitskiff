@@ -26,7 +26,7 @@ module EventBus
             next unless Preferences::Filter.enabled?(recipient, event, channel)
 
             deliveries << {
-              channel:, recipient:, reason:,
+              channel:, recipient:,
               key: idempotency_key(event, channel, 'user', recipient.id),
               **inbox_flags(channel, reason)
             }

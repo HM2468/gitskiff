@@ -15,7 +15,6 @@
 #  inbox_read      :boolean          default(FALSE), not null
 #  last_error      :text
 #  payload         :jsonb            not null
-#  reason          :string
 #  recipient_type  :string
 #  scheduled_at    :datetime
 #  status          :integer          default("pending"), not null

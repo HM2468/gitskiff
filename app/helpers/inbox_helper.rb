@@ -18,6 +18,25 @@ module InboxHelper
       EventBus::InboxEntry.new(delivery.payload, event_key: inbox_event_key(delivery), recipient_id: delivery.recipient_id)
   end
 
+  # Mail presentation (title / body_md / url) in the viewer's locale, so the
+  # detail dialog shows exactly the notification mail content; nil for empty payloads
+  def inbox_presentation(delivery)
+    @inbox_presentations ||= {}
+    return @inbox_presentations[delivery.id] if @inbox_presentations.key?(delivery.id)
+
+    @inbox_presentations[delivery.id] =
+      (Dispatcher::Router.build_presentation(delivery.payload) if delivery.payload['event'].present?)
+  end
+
+  # Mail-list row: the mail subject (without the site prefix) and a one-line body preview
+  def inbox_title(delivery)
+    inbox_presentation(delivery)&.dig('title').presence || inbox_sentence_text(delivery)
+  end
+
+  def inbox_preview(delivery, limit: 200)
+    inbox_markdown_preview(inbox_presentation(delivery)&.dig('body_md'), limit:)
+  end
+
   # Rows written before payloads were fixed carry an empty payload
   def inbox_event_key(delivery)
     delivery.payload['event'].presence || delivery.notify_event&.event_key
@@ -30,10 +49,6 @@ module InboxHelper
   def inbox_event_label(delivery)
     key = inbox_event_key(delivery)
     EventBus::Registry.fetch(key) ? EventBus::Registry.label(key) : key
-  end
-
-  def inbox_reason_label(delivery)
-    t("inbox.reasons.#{delivery.reason}", default: nil) if delivery.reason.present?
   end
 
   # "<actor> assigned <Bug #C9XG5A> to you" with actor / object / member / team linked;

@@ -1,0 +1,4 @@
+<%# locals: body_md — the event's presentation body; shared by the notification mail and the inbox detail %>
+<div style="font-size:14px;line-height:1.6;color:#24292e;">
+  <%= Commonmarker.to_html(body_md.to_s, options: { render: { unsafe: false } }).html_safe %>
+</div>

@@ -26,7 +26,6 @@ module EventBus
         lines << ''
         lines << "- **#{t('field.state')}**: #{subject['state_name']}"
         lines << "- **#{t('field.actor')}**: [#{actor_name}](#{actor_url})"
-        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines << "- **#{t('field.assignee')}**: #{subject.dig('assignee', 'name')}" if subject['assignee']
         lines.join("\n")
       end

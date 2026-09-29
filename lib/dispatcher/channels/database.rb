@@ -29,7 +29,6 @@ module Dispatcher
           payload:         delivery.__getobj__.payload,
           inbox_read:      false,
           inbox_direct:    existing.inbox_direct || delivery.inbox_direct,
-          reason:          delivery.reason,
           repo_id:         delivery.repo_id,
           delivered_at:    Time.current
         )

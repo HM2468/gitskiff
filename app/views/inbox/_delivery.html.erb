@@ -1,6 +1,5 @@
-<%# locals: delivery — one inbox thread row, activity style: avatar, "who did what", card %>
+<%# locals: delivery — one inbox thread row, mail-list style: avatar, subject, body preview %>
 <% read   = delivery.inbox_read? %>
-<% reason = inbox_reason_label(delivery) %>
 <% muted  = delivery.inbox_muted? %>
 <div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-gray-50/80 <%= read ? 'bg-white' : 'bg-sky-50/50' %>">
   <%# Row-wide hit area opens the detail dialog; inner links sit above it (relative z-10) %>
@@ -12,24 +11,23 @@
   </div>
 
   <div class="min-w-0 flex-1">
-    <p class="break-words text-sm leading-relaxed <%= read ? 'text-gray-600' : 'text-gray-800' %>">
-      <% unless read %><span class="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500 align-middle" aria-label="<%= t('inbox.unread') %>"></span><% end %>
-      <%= inbox_sentence_html(delivery) %>
-      <time class="ml-1 whitespace-nowrap text-xs text-gray-400" datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
+    <% title = inbox_title(delivery) %>
+    <div class="flex min-w-0 items-baseline gap-2">
+      <% unless read %><span class="inline-block h-2 w-2 flex-shrink-0 self-center rounded-full bg-blue-500" aria-label="<%= t('inbox.unread') %>"></span><% end %>
+      <span class="min-w-0 flex-1 truncate text-sm <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= title %>"><%= title %></span>
+      <time class="flex-shrink-0 whitespace-nowrap text-xs text-gray-400" datetime="<%= delivery.delivered_at&.iso8601 %>" title="<%= delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %>">
         <%= time_ago_label(delivery.delivered_at) %>
       </time>
-    </p>
-    <% if reason || muted %>
-      <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <% if reason %>
-          <span class="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"><%= reason %></span>
-        <% end %>
-        <% if muted %>
-          <span class="inline-flex items-center gap-1 text-gray-500"><%= remix_icon(:mute) %><%= t('inbox.muted') %></span>
-        <% end %>
-      </div>
-    <% end %>
-    <%= render 'inbox/entry_card', delivery:, full: false %>
+    </div>
+    <% preview = inbox_preview(delivery) %>
+    <div class="mt-1 flex min-w-0 items-center gap-2 text-xs">
+      <% if muted %>
+        <span class="inline-flex flex-shrink-0 items-center gap-1 text-gray-500"><%= remix_icon(:mute) %><%= t('inbox.muted') %></span>
+      <% end %>
+      <% if preview.present? %>
+        <span class="min-w-0 flex-1 truncate text-gray-500" title="<%= preview %>"><%= preview %></span>
+      <% end %>
+    </div>
   </div>
 
   <div class="relative z-10 flex flex-shrink-0 items-center gap-1">

@@ -23,7 +23,6 @@ module EventBus
 
       def build_body_md
         lines = [ "**#{build_title}**", '' ]
-        lines << "- **#{t('field.time')}**: #{occurred_label}"
         lines << "- **#{t('field.actor')}**: #{actor_name}" if payload['actor']
         extra = metadata['content']
         lines << '' << extra if extra.present?

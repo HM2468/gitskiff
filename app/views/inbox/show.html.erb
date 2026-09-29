@@ -1,7 +1,11 @@
 <%# Notification detail, loaded into the list page's dialog frame %>
-<% target = inbox_target_path(@delivery) %>
-<% reason = inbox_reason_label(@delivery) %>
-<% card   = render('inbox/entry_card', delivery: @delivery, full: true) %>
+<% body_md = inbox_presentation(@delivery)&.dig('body_md') %>
+<%# Same content as the notification mail; the activity card is the fallback for empty payloads %>
+<% card = if body_md.present?
+            tag.div(render('dispatcher/mailer/content', body_md:), class: 'prose prose-sm max-w-none break-words')
+          else
+            render('inbox/entry_card', delivery: @delivery, full: true)
+          end %>
 <%= turbo_frame_tag 'inbox_detail' do %>
   <%# Refresh the row in place so it shows as read without waiting for the page broadcast %>
   <%= turbo_stream.replace dom_id(@delivery), partial: 'inbox/delivery', locals: { delivery: @delivery } %>
@@ -9,12 +13,9 @@
   <div class="flex items-start gap-3 border-b border-gray-200 px-6 py-4">
     <div class="flex w-8 flex-shrink-0 justify-center pt-0.5"><%= inbox_actor_avatar(@delivery) %></div>
     <div class="min-w-0 flex-1">
-      <h2 class="break-words text-sm leading-relaxed font-normal text-gray-800"><%= inbox_sentence_html(@delivery) %></h2>
+      <h2 class="break-words text-sm font-semibold leading-relaxed text-gray-900"><%= inbox_title(@delivery) %></h2>
       <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-400">
         <span class="inline-flex items-center gap-1"><%= remix_icon(inbox_icon(@delivery)) %><%= inbox_event_label(@delivery) %></span>
-        <% if reason %>
-          <span class="rounded bg-gray-100 px-1.5 py-0.5 text-gray-600"><%= reason %></span>
-        <% end %>
         <time datetime="<%= @delivery.delivered_at&.iso8601 %>"><%= @delivery.delivered_at&.strftime('%Y-%m-%d %H:%M') %></time>
       </div>
     </div>
@@ -34,11 +35,5 @@
 
   <div class="flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-3">
     <button type="button" class="btn btn-md btn-secondary" data-action="inbox-detail#close"><%= t('inbox.actions.close') %></button>
-    <% if target %>
-      <%= link_to target, class: 'btn btn-md btn-primary', data: { turbo_frame: '_top' } do %>
-        <span><%= t('inbox.actions.open') %></span>
-        <%= remix_icon(:arrow_right) %>
-      <% end %>
-    <% end %>
   </div>
 <% end %>

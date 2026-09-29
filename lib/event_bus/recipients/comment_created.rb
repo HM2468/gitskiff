@@ -9,7 +9,9 @@ module EventBus
 
       def collect
         comment = subject
-        return unless comment
+        # Only discussions on PRs and tickets (including replies there) notify users;
+        # commit comments stay webhook / IM only
+        return unless comment && (comment.for_pull_request? || comment.for_ticket?)
 
         add(mentioned_users(comment), 'mentioned')
 

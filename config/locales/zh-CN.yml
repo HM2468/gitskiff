@@ -209,10 +209,8 @@ zh-CN:
         actor: 操作者
         assignee: 负责人
         state: 状态
-        time: 时间
       generic: "%{actor}：%{event}"
       note:
-        comment_by: "%{actor} 写道："
         commit: 一个提交
         commit_ref: 提交 %{sha}
         created: "%{actor} 在 %{ref} 发表了评论"
@@ -225,12 +223,12 @@ zh-CN:
         opened: 开启
         reopened: 开启
       pull_request:
-        closed: "%{actor} 关闭了 PR !%{iid}"
-        created: "%{actor} 新建了 PR !%{iid}：%{title}"
-        merged: "%{actor} 合并了 PR !%{iid}"
-        recheck_requested: "%{actor} 请求重新评审 PR !%{iid}"
-        reopened: "%{actor} 重新开启了 PR !%{iid}"
-        review_requested: "%{actor} 请求你审查 PR !%{iid}"
+        closed: "%{actor} 关闭了 PR %{ref}"
+        created: "%{actor} 新建了 PR %{ref}"
+        merged: "%{actor} 合并了 PR %{ref}"
+        recheck_requested: "%{actor} 请求重新评审 PR %{ref}"
+        reopened: "%{actor} 重新开启了 PR %{ref}"
+        review_requested: "%{actor} 请求你审查 PR %{ref}"
       push:
         code:
           other: "%{actor} 向 %{repo} 的 %{ref} 推送了 %{count} 个提交"
@@ -397,7 +395,6 @@ zh-CN:
       mark_all_read: 全部标为已读
       mark_read: 标为已读
       mute: 静音此主题
-      open: 查看
       unmute: 取消静音
       view_detail: 查看详情
     by_repo: 仓库
@@ -446,16 +443,6 @@ zh-CN:
     muted: 已静音
     no_repo: 其他
     read: 已读
-    reasons:
-      account: 账号
-      assignee: 指派给我
-      author: 我创建的
-      collaborator: 协作者
-      member: 团队成员
-      mentioned: "@提及"
-      owner: 所有者
-      replied: 回复我
-      reviewer: 请求评审
     title: 站内信
     unread: 未读
     unread_only: 只看未读

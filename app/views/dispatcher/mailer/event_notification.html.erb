@@ -12,7 +12,7 @@
 
         <tr>
           <td style="padding:20px 24px;font-size:14px;line-height:1.6;color:#24292e;">
-            <%= Commonmarker.to_html(@body_md, options: { render: { unsafe: false } }).html_safe %>
+            <%= render 'dispatcher/mailer/content', body_md: @body_md %>
           </td>
         </tr>
 
