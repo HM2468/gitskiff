@@ -12,7 +12,7 @@
           data-deploy-keys-toggle-prefix-value="<%= repo_settings_toggle_deploy_key_path(params[:namespace], params[:repo_path], 0).sub('/0', '') %>">
 
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.deploy_keys.title') %></h2>
+        <h2 class="page-title"><%= t('repos.settings.deploy_keys.title') %></h2>
         <% if @deploy_keys.any? %>
           <button type="button"
                   data-action="click->collapse#toggle"

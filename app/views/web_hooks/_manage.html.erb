@@ -4,7 +4,7 @@
 <div data-controller="collapse">
   <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
     <div class="min-w-0 flex-1">
-      <h2 class="text-xl font-semibold text-gray-900 break-words"><%= title %></h2>
+      <h2 class="page-title break-words"><%= title %></h2>
     </div>
     <% if !@web_hook&.persisted? && @web_hooks.any? %>
       <button type="button"
@@ -19,7 +19,7 @@
   <div id="wh-form" data-collapse-target="panel"
        class="<%= @web_hook&.persisted? ? '' : 'hidden' %> bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
     <% editing = @web_hook&.persisted? %>
-    <h3 class="text-base font-semibold text-gray-900 mb-4">
+    <h3 class="section-title mb-4">
       <%= editing ? t('repos.settings.web_hooks.edit') : t('repos.settings.web_hooks.add') %>
     </h3>
 

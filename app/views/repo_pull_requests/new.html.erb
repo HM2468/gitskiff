@@ -8,7 +8,7 @@
 
   <%# Header %>
   <div class="mb-5">
-    <h2 class="text-xl font-semibold text-gray-900 mb-1"><%= t('repos.pull_requests.new.title') %></h2>
+    <h2 class="page-title mb-1"><%= t('repos.pull_requests.new.title') %></h2>
     <p class="text-sm text-gray-500"><%= t('repos.pull_requests.new.subtitle') %></p>
     <% unless @pull_request.can_be_created %>
       <p class="text-sm text-red-600 mt-1">

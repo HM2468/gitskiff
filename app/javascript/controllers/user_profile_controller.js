@@ -137,20 +137,20 @@ export default class extends Controller {
     const labels = weeks.map((_, wi) => {
       if (!monthLabels[wi]) return ""
       const x = wi * (CELL + GAP)
-      return `<text x="${x}" y="13" style="font-size:10px;fill:#6b7280;">${monthLabels[wi]}</text>`
+      return `<text x="${x}" y="13" class="text-2xs" style="fill:#6b7280;">${monthLabels[wi]}</text>`
     }).join("")
 
     const DOW = ["","Mon","","Wed","","Fri",""]
     const dowLabels = DOW.map((label, i) => {
       if (!label) return ""
       const y = i * (CELL + GAP) + 20 + CELL / 2 + 3
-      return `<text x="-22" y="${y}" style="font-size:9px;fill:#9ca3af;">${label}</text>`
+      return `<text x="-22" y="${y}" class="text-2xs" style="fill:#9ca3af;">${label}</text>`
     }).join("")
 
     const totalW = svgW + 28
     this.heatmapTarget.style.position = "relative"
     this.heatmapTarget.innerHTML = `
-      <div id="heatmap-tip" style="display:none;position:fixed;z-index:100;background:#1f2937;color:#fff;font-size:11px;padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap;"></div>
+      <div id="heatmap-tip" class="text-xs" style="display:none;position:fixed;z-index:100;background:#1f2937;color:#fff;padding:4px 8px;border-radius:4px;pointer-events:none;white-space:nowrap;"></div>
       <svg viewBox="0 0 ${totalW} ${svgH}" width="100%" style="display:block;overflow:visible">
         <g transform="translate(26,0)">
           ${labels}

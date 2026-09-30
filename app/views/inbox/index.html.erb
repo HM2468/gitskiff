@@ -6,7 +6,7 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <section class="w-full overflow-hidden rounded-lg border border-gray-200 bg-white">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-5 py-3">
-      <h2 class="min-w-0 flex-1 break-words text-base font-semibold text-gray-900"><%= t("inbox.filters.#{@inbox.filter}") %></h2>
+      <h2 class="min-w-0 flex-1 break-words section-title"><%= t("inbox.filters.#{@inbox.filter}") %></h2>
       <div class="flex flex-wrap items-center gap-2">
         <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
         <%= link_to user_home_path(current_user.username, **toggle_params),

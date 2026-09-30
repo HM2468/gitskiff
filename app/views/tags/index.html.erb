@@ -94,7 +94,7 @@
                   <%= form_with url: repo_update_tag_message_path(params[:namespace], params[:repo_path], tag.name),
                                 method: :patch, local: true do |f| %>
                     <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
-                      <h2 class="text-base font-semibold text-gray-900">
+                      <h2 class="section-title">
                         <%= t('repos.tags.edit_modal.title', name: tag.name) %>
                       </h2>
                       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close">

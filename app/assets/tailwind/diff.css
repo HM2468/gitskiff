@@ -7,8 +7,8 @@
   margin-bottom: 1rem;
 }
 .commit-sha-chip {
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: #0969da;
   background: #f6f8fa;
   border: 1px solid #d0d7de;
@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: #1a7f37;
   background: #dafbe1;
@@ -35,7 +35,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 .commit-stats-bar .sq {
   display: inline-block;
@@ -70,7 +70,7 @@
   padding: 0 0.75rem;
   border-bottom: 1px solid #d0d7de;
   background: #f6f8fa;
-  font-size: 0.8125rem;
+  font-size: var(--text-code);
   font-weight: 600;
   color: #24292f;
 }
@@ -84,7 +84,7 @@
 }
 .diff-file-tree-search input {
   flex: 1;
-  font-size: 0.8125rem;
+  font-size: var(--text-code);
   border: none;
   outline: none;
   background: transparent;
@@ -100,7 +100,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.25rem 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--text-code);
   color: #24292f;
   cursor: pointer;
   text-decoration: none;
@@ -110,7 +110,7 @@
 .diff-tree-item:hover { background: #f6f8fa; }
 .diff-tree-item .diff-tree-filename { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .diff-tree-badge {
-  font-size: 0.7rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   padding: 0 0.3em;
   border-radius: 3px;
@@ -135,11 +135,11 @@
   border-radius: 6px;
   padding: 0.375rem 0.75rem;
   background: #fff;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: #6e7781;
 }
 .diff-toolbar-search input {
-  flex: 1; border: none; outline: none; font-size: 0.875rem; background: transparent;
+  flex: 1; border: none; outline: none; font-size: var(--text-sm); background: transparent;
 }
 
 /*  Diff file block */
@@ -159,8 +159,8 @@
   overflow: visible;
   background: #f6f8fa;
   border-bottom: 1px solid #d0d7de;
-  font-size: 0.8125rem;
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: var(--text-code);
+  font-family: var(--font-mono);
 }
 .diff-file-header .diff-file-path {
   overflow: hidden;
@@ -207,7 +207,7 @@
   flex-shrink: 0;
 }
 .diff-file-stats {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -219,8 +219,8 @@
 .diff-hunk-header th {
   background: #ddf4ff !important;
   color: #0550ae;
-  font-size: 0.8rem;
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: var(--text-code);
+  font-family: var(--font-mono);
   padding: 0.2rem 0.75rem;
   user-select: none;
 }
@@ -229,8 +229,8 @@
 .diff-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: var(--text-code);
+  font-family: var(--font-mono);
   line-height: 1.5;
   tab-size: 4;
 }
@@ -311,8 +311,8 @@
 .diff-table-split {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: var(--text-code);
+  font-family: var(--font-mono);
   line-height: 1.5;
   tab-size: 4;
   table-layout: fixed;
@@ -357,8 +357,8 @@
 .diff-hunk-header-split td {
   background: #ddf4ff !important;
   color: #0550ae;
-  font-size: 0.8rem;
-  font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace;
+  font-size: var(--text-code);
+  font-family: var(--font-mono);
   padding: 0.2rem 0.75rem;
   user-select: none;
 }
@@ -366,7 +366,7 @@
 /*  Binary / empty file messages */
 .diff-notice {
   padding: 0.75rem 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-code);
   color: #6e7781;
   text-align: center;
 }
@@ -385,7 +385,7 @@
   padding: 0.5rem 0;
 }
 .diff-settings-section-label {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: #57606a;
   padding: 0.5rem 1rem 0.25rem;
@@ -395,7 +395,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 1rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   color: #24292f;
   cursor: pointer;
   user-select: none;
@@ -442,7 +442,7 @@ body.compare-fullscreen #compare-sticky-bar {
   border-radius: 4px;
   background: #0969da;
   color: #fff;
-  font-size: 13px;
+  font-size: var(--text-code);
   line-height: 1;
   display: flex;
   align-items: center;

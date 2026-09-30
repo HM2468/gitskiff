@@ -251,21 +251,40 @@ Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The s
 - **Grids of text cards**: only use 3+ columns when the container is wide (main content area); in side panels use `grid-cols-1` or at most `grid-cols-2` with short numeric content.
 - When reviewing a layout, mentally substitute the English label and a ~40% longer Russian one; if either would clip or overflow, redesign.
 
-### 12. Font sizes — one scale, form text via shared classes
+### 12. Typography — every font size and family lives in `application.css`
 
-| Text | Size / class |
-|------|--------------|
-| Page title (`h2` at the top of a page) | `text-xl font-semibold text-gray-900` |
-| Section / card / dialog title | `text-base font-semibold text-gray-900` |
-| Body text, table cells, list rows, option / checkbox labels | `text-sm` |
-| Form field label | `.form-label` (`text-sm font-medium`) — never hand-roll `text-xs font-medium` labels |
-| Help text under a field | `.form-hint` (`text-xs text-gray-400`); errors `.form-error-msg` |
-| Metadata, badges, timestamps, small group captions | `text-xs` |
+All font sizes and families are defined once in `app/assets/tailwind/application.css`; everything else (views, helpers, JS templates, `repo.css` / `diff.css` / `api_doc.css`) only references them:
+
+- **Tokens** — the `@theme` block: `--font-mono`, plus custom sizes on top of the default Tailwind scale (`text-xs` 12px, `text-sm` 14px, `text-base` 16px, `text-xl` 20px …):
+
+  | Token → utility | Size | Use for |
+  |-----------------|------|---------|
+  | `text-2xs` | 10px | glyphs inside tiny fixed-size shapes only: counter badges, avatar initials, 16px help circles, chart axis labels |
+  | `text-code` | 13px | code: diffs, blame, file views, code tables |
+  | `text-inline-code` | 0.85em | inline code / code blocks relative to surrounding text |
+  | `text-prose` | 15px | Markdown body (`.prose`) |
+  | `text-display` / `text-display-lg` | 40px / 88px | brand wordmark (auth / landing page), error codes |
+
+- **Text roles** — component classes; use them instead of repeating the utilities:
+
+  | Text | Class |
+  |------|-------|
+  | Page title (top `h2` of a page) | `.page-title` |
+  | Section / card / dialog title | `.section-title` |
+  | Auth page heading (sign in / sign up / password) | `.auth-title` |
+  | Error page status code | `.error-code` |
+  | Form field label | `.form-label` |
+  | Help text under a field / field error | `.form-hint` / `.form-error-msg` |
+  | Body text, table cells, list rows, option / checkbox labels | `text-sm` |
+  | Metadata, badges, timestamps, small group captions | `text-xs` |
 
 Rules:
-- `text-xs` is for secondary information only — never for labels, primary content or anything the user must read to fill a form.
-- No arbitrary sizes (`text-[11px]`, `text-[13px]`) in views.
+- **Never** use arbitrary sizes (`text-[11px]`, `text-[0.8rem]`) or inline `style="font-size: …"` / `font-family` in views, helpers or JS templates — use a utility, token or role class. A size that doesn't fit the scale gets a new token in `@theme` first.
+- CSS files other than `application.css` use `var(--text-*)` / `var(--font-mono)`, never literal `px` / `rem` sizes or font stacks. Relative `em` sizing is only allowed through `--text-inline-code`.
+- `text-xs` is for secondary information only — never for labels, primary content or anything the user must read to fill a form; `text-2xs` never for readable text.
 - Control text sizes come from the control classes (`.btn-*`, `.form-input`), see §8.
+- Exempt: mailer views (`app/views/dispatcher/mailer/`, `layouts/*mailer*`) — email clients need inline styles; SVG illustration attributes (`<text font-size=…>` in error-page artwork); icon-font declarations (`font-family: remixicon`).
+- To retune typography app-wide, change the tokens / role classes in `application.css` — nothing else.
 
 ---
 

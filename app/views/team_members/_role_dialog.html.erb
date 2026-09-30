@@ -3,7 +3,7 @@
         class="mx-auto mt-24 mb-auto w-full max-w-md overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
   <%= form_with url: '#', method: :patch, local: true do %>
     <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
-      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.role_dialog.title') %></h2>
+      <h2 class="section-title"><%= t('teams.members.role_dialog.title') %></h2>
       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close">
         <%= remix_icon(:close) %>
       </button>

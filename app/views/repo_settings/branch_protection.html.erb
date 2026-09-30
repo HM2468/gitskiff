@@ -9,7 +9,7 @@
 
     <main class="flex-1 min-w-0" data-controller="collapse">
       <div class="flex items-center justify-between gap-4 mb-6">
-        <h2 class="text-xl font-semibold text-gray-900">
+        <h2 class="page-title">
           <%= t('repos.settings.branch_protection.title') %>
         </h2>
         <% if @branch_protection_policy.persisted? %>
@@ -49,7 +49,7 @@
                       <% if policy.targets.any? %>
                         <% policy.targets.each do |target| %>
                           <span class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5">
-                            <span class="text-[10px] font-semibold uppercase tracking-wide text-gray-500"><%= t("repos.settings.branch_protection.target_types.#{target.target_type}") %></span>
+                            <span class="text-xs font-semibold uppercase tracking-wide text-gray-500"><%= t("repos.settings.branch_protection.target_types.#{target.target_type}") %></span>
                             <code class="font-medium text-gray-900"><%= target.pattern %></code>
                           </span>
                         <% end %>

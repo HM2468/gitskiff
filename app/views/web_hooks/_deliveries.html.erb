@@ -7,7 +7,7 @@
     <%= remix_icon(:arrow_left) %>
     <span><%= back_label %></span>
   <% end %>
-  <h2 class="text-xl font-semibold text-gray-900 break-words"><%= t('repos.settings.web_hooks.deliveries_title') %></h2>
+  <h2 class="page-title break-words"><%= t('repos.settings.web_hooks.deliveries_title') %></h2>
   <p class="text-sm font-mono text-gray-500 truncate mt-1" title="<%= @hook.url %>"><%= @hook.url %></p>
   <% if @hook.auto_disabled? %>
     <%= render 'shared/info_banner', extra_class: 'mt-3',

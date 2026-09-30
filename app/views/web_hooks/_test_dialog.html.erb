@@ -12,7 +12,7 @@
     <%= form_with url: web_hook_path_for(:test, hook),
                   method: :post, data: { turbo: false } do %>
       <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
-        <h2 class="text-base font-semibold text-gray-900"><%= t('repos.settings.web_hooks.test_title') %></h2>
+        <h2 class="section-title"><%= t('repos.settings.web_hooks.test_title') %></h2>
         <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close"
                 aria-label="<%= t('common.cancel') %>">
           <%= remix_icon(:close) %>

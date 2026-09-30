@@ -7,7 +7,7 @@
       <%= remix_icon(:arrow_left, extra_class: 'text-sm') %>
       <%= t('shared.back') %>
     <% end %>
-    <h2 class="text-xl font-semibold text-gray-900"><%= t('teams.settings.roles.new_role') %></h2>
+    <h2 class="page-title"><%= t('teams.settings.roles.new_role') %></h2>
   </div>
 
   <%= render 'team_roles/form', role: @role, url: team_role_create_path(@team_ns), method: :post %>

@@ -9,7 +9,7 @@
          data-controller="team-member-dialog">
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
-      <h2 class="text-base font-semibold text-gray-900"><%= t('teams.members.title') %></h2>
+      <h2 class="section-title"><%= t('teams.members.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('teams.members.total', count: members.total_count) %></span>
     </div>
 
@@ -62,7 +62,7 @@
                             target: '_blank', rel: 'noopener',
                             class: 'truncate font-medium text-gray-900 hover:text-blue-600' %>
                       <% if is_self %>
-                        <span class="rounded bg-sky-50 px-1.5 py-0.5 text-[11px] leading-none text-sky-700"><%= t('teams.members.you') %></span>
+                        <span class="rounded bg-sky-50 px-1.5 py-0.5 text-xs leading-none text-sky-700"><%= t('teams.members.you') %></span>
                       <% end %>
                     </div>
                     <p class="truncate text-xs text-gray-500">

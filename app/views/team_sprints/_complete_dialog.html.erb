@@ -7,7 +7,7 @@
         class="m-auto w-full max-w-md rounded-2xl border border-gray-200 p-0 text-left shadow-xl backdrop:bg-black/40">
   <%= form_with url: complete_team_sprint_path(team_path, sprint), method: :post, local: true do |f| %>
     <div class="px-6 pt-6 pb-2">
-      <h3 class="mb-3 text-base font-semibold text-gray-900"><%= t('sprints.complete_dialog.title') %></h3>
+      <h3 class="mb-3 section-title"><%= t('sprints.complete_dialog.title') %></h3>
       <p class="text-sm text-gray-700">
         <%= t('sprints.complete_dialog.message_html', title: sprint.title) %>
       </p>

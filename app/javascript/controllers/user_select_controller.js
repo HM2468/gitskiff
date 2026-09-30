@@ -197,7 +197,7 @@ export default class extends Controller {
       removeBtn.dataset.userId = id
       removeBtn.dataset.action = "click->user-select#remove"
       removeBtn.className = "user-chip-remove absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-transparent text-red-500 hover:text-red-700"
-      removeBtn.innerHTML = '<i class="ri-close-circle-fill" style="font-size:14px;line-height:1"></i>'
+      removeBtn.innerHTML = '<i class="ri-close-circle-fill text-sm leading-none"></i>'
       chip.appendChild(removeBtn)
 
       const tip = document.createElement("span")

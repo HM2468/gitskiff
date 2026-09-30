@@ -8,7 +8,7 @@
       data-team-ticket-type-url-template-value="<%= team_ticket_type_update_path(team_path, ':id') %>">
   <div class="mb-6 flex items-start justify-between gap-4">
     <div>
-      <h2 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_type.system_types_title') %></h2>
+      <h2 class="page-title mb-2"><%= t('teams.settings.ticket_type.system_types_title') %></h2>
       <p class="text-sm text-gray-500"><%= t('teams.settings.ticket_type.system_types_hint') %></p>
     </div>
     <%= ui_button t('teams.settings.ticket_type.new_ticket_type'),
@@ -96,7 +96,7 @@
 
   <% if @custom_type_options.present? %>
     <div class="mt-8">
-      <h3 class="text-xl font-semibold text-gray-900 mb-2"><%= t('teams.settings.ticket_type.custom_types_title') %></h3>
+      <h3 class="page-title mb-2"><%= t('teams.settings.ticket_type.custom_types_title') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.ticket_type.custom_types_hint') %></p>
 
       <div class="grid grid-cols-1 gap-4">

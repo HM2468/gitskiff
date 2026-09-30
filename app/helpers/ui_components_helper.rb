@@ -208,7 +208,7 @@ module UiComponentsHelper
                                            when :sm  then [ 'w-6 h-6',   'text-xs',  nil ]
                                            when :lg  then [ 'w-12 h-12', 'text-xl',  nil ]
                                            when :xl  then [ 'w-24 h-24', 'text-4xl', nil ]
-                                           when :xxl then [ nil,         nil,        'width:144px;height:144px;font-size:3rem;' ]
+                                           when :xxl then [ nil,         'text-5xl', 'width:144px;height:144px;' ]
                                            else           [ 'w-8 h-8',   'text-sm',  nil ]
                                            end
 

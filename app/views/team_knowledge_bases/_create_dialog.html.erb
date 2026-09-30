@@ -4,7 +4,7 @@
         data-action="click->kb-tree#dialogBackdropClose"
         class="mx-auto mt-32 mb-auto w-full max-w-sm overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
   <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-5 py-3.5">
-    <h2 class="text-base font-semibold text-gray-900" data-kb-tree-target="createDialogTitle"></h2>
+    <h2 class="section-title" data-kb-tree-target="createDialogTitle"></h2>
     <button type="button" class="text-gray-400 transition-colors hover:text-gray-600" data-action="kb-tree#closeCreateDialog">
       <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
     </button>
@@ -31,7 +31,7 @@
         data-action="click->kb-tree#dialogBackdropClose"
         class="m-auto w-full max-w-sm rounded-2xl border border-gray-200 p-0 text-left shadow-xl backdrop:bg-black/40">
   <div class="px-6 pt-6 pb-2">
-    <h3 class="mb-3 text-base font-semibold text-gray-900"><%= t('common.delete') %></h3>
+    <h3 class="mb-3 section-title"><%= t('common.delete') %></h3>
     <p class="text-sm text-gray-700" data-kb-tree-target="confirmDialogMessage"></p>
   </div>
   <div class="flex justify-end gap-3 px-6 py-4">

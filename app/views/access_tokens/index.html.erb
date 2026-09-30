@@ -49,7 +49,7 @@
             url: profile_create_access_token_path(namespace: current_user.username),
             method: :post, data: { turbo: false } do |f| %>
         <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
-          <h2 class="text-base font-semibold text-gray-900"><%= t('profiles.access_tokens.new_token') %></h2>
+          <h2 class="section-title"><%= t('profiles.access_tokens.new_token') %></h2>
           <button type="button" class="btn-icon btn-icon-md btn-icon-ghost" data-action="click->modal#close">
             <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
           </button>

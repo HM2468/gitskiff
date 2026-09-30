@@ -17,7 +17,7 @@
           data-readonly-files-cancel-label-value="<%= t('common.cancel') %>">
 
       <div class="flex items-center justify-between mb-6">
-        <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.readonly_files.title') %></h2>
+        <h2 class="page-title"><%= t('repos.settings.readonly_files.title') %></h2>
         <% if @readonly_items.any? %>
           <button type="button"
                   data-action="click->collapse#toggle"

@@ -430,7 +430,7 @@ export default class extends Controller {
     if (rc) {
       const avatar = rc.author?.avatar_url
         ? `<img src="${this._esc(rc.author.avatar_url)}" class="w-5 h-5 rounded-full">`
-        : `<span class="w-5 h-5 rounded-full bg-gray-400 flex items-center justify-center text-[9px] text-white font-bold">${this._esc((rc.author?.name||"").charAt(0).toUpperCase())}</span>`
+        : `<span class="w-5 h-5 rounded-full bg-gray-400 flex items-center justify-center text-2xs text-white font-bold">${this._esc((rc.author?.name||"").charAt(0).toUpperCase())}</span>`
       rows.push(`
         <div class="grid items-center px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-xs"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">

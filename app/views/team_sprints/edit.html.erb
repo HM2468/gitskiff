@@ -1,3 +1,3 @@
 <% content_for :title, "#{@team.name} · #{t('sprints.actions.edit')}" %>
 <% content_for :sidebar_tab, 'sprints' %>
-<main class="mx-auto w-full max-w-3xl px-6 py-6 lg:px-8"><div class="rounded-lg border border-gray-200 bg-white p-6"><h1 class="mb-6 text-xl font-semibold text-gray-900"><%= t('sprints.actions.edit') %></h1><%= render 'form', sprint: @sprint %></div></main>
+<main class="mx-auto w-full max-w-3xl px-6 py-6 lg:px-8"><div class="rounded-lg border border-gray-200 bg-white p-6"><h1 class="mb-6 page-title"><%= t('sprints.actions.edit') %></h1><%= render 'form', sprint: @sprint %></div></main>

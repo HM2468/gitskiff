@@ -4,7 +4,7 @@
   align-items: center;
   gap: 0.375rem;
   padding: 0.5rem 0.75rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 500;
   color: #4b5563;
   border-bottom: 2px solid transparent;
@@ -36,7 +36,7 @@
   min-height: 2.75rem;
   padding: 0.625rem 0.875rem;
   border-radius: 0.375rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
   position: relative;
@@ -92,13 +92,13 @@
   margin: 0;
   padding: 1em;
   overflow-x: auto;
-  font-size: 0.85em;
+  font-size: var(--text-inline-code);
   line-height: 1.45;
 }
 
 /*  Blob code view: line numbers */
 .blob-code-view .highlight {
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 20px;
   background: #f6f8fa;
   display: flex;
@@ -119,7 +119,7 @@
   line-height: 20px;
   padding: 0 10px;
   color: #8c959f;
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-family: var(--font-mono);
   text-decoration: none;
 }
 .blob-code-view .line-numbers a:hover { color: #24292f; }
@@ -131,7 +131,7 @@
 .blob-code-view pre {
   margin: 0;
   padding: 4px 0;
-  font-size: 13px;
+  font-size: var(--text-code);
   line-height: 20px;
 }
 .blob-code-view .line {

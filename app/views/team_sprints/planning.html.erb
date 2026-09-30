@@ -13,7 +13,7 @@
     <%# --- LEFT: backlog --- %>
     <section class="flex min-w-0 flex-col">
       <div class="mb-4 flex items-center gap-4">
-        <h2 class="flex-shrink-0 text-xl font-semibold text-gray-900"><%= t('sprints.planning.backlog_title') %></h2>
+        <h2 class="flex-shrink-0 page-title"><%= t('sprints.planning.backlog_title') %></h2>
         <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_backlog'), compact: true %>
       </div>
       <%= turbo_frame_tag 'planning_backlog', class: 'flex flex-1 flex-col' do %>
@@ -26,7 +26,7 @@
     <%# --- RIGHT: sprints --- %>
     <section class="flex min-w-0 flex-col">
       <div class="mb-4 flex items-center gap-4">
-        <h2 class="flex-shrink-0 text-xl font-semibold text-gray-900"><%= t('sprints.planning.sprints_title') %></h2>
+        <h2 class="flex-shrink-0 page-title"><%= t('sprints.planning.sprints_title') %></h2>
         <%= render 'shared/info_banner', message: t('sprints.planning.drag_hint_sprints'), compact: true %>
       </div>
       <%# One sprint at a time: the selector (with an in-panel search) plus a

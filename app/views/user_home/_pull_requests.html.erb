@@ -1,6 +1,6 @@
 <section class="w-full border border-gray-200 rounded-lg bg-white overflow-hidden">
   <div class="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
-    <h2 class="mr-auto text-base font-semibold text-gray-900"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
+    <h2 class="mr-auto section-title"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
     <%= render 'repos/filter_dropdown',
           options: [ [ '', t('home.dashboard.pr.sort.default') ], [ 'updated_at desc', t('home.dashboard.pr.sort.recently_updated') ],
                      [ 'created_at desc', t('home.dashboard.pr.sort.newest') ], [ 'created_at asc', t('home.dashboard.pr.sort.oldest') ] ],

@@ -9,7 +9,7 @@
 
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h2 class="text-xl font-semibold text-gray-900"><%= t('repos.settings.lfs_files.title') %></h2>
+          <h2 class="page-title"><%= t('repos.settings.lfs_files.title') %></h2>
         </div>
         <% if @lfs_data['total'].to_i.positive? %>
           <div class="text-right flex-shrink-0">
@@ -38,7 +38,7 @@
                 <% paths = @paths_by_oid[object['oid']] || {} %>
                 <div class="group grid min-h-20 grid-cols-[minmax(28rem,36rem)_minmax(13rem,1fr)_8rem_10rem_3.5rem] items-center transition-colors hover:bg-gray-50/70">
                   <div class="min-w-0 px-5 py-3.5">
-                    <div class="w-[64ch] max-w-full font-mono text-[11px]">
+                    <div class="w-[64ch] max-w-full font-mono text-xs">
                       <% if paths.any? %>
                         <% paths.each do |path, _branches| %>
                           <div class="truncate font-sans text-sm font-medium leading-5 text-gray-800" title="<%= path %>"><%= path %></div>
@@ -58,15 +58,15 @@
                       <% visible = @visible_branches.include?(branch) %>
                       <% color_classes = branch == @repo.default_branch ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500' %>
                       <%= content_tag :span,
-                            class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px]', color_classes, ('!hidden' unless visible) ],
+                            class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs', color_classes, ('!hidden' unless visible) ],
                             data: ({ lfs_branch_badges_target: 'extra' } unless visible) do %>
-                        <%= remix_icon(:branch, extra_class: 'text-[10px]') %>
+                        <%= remix_icon(:branch, extra_class: 'text-xs') %>
                         <span class="max-w-40 truncate" title="<%= branch %>"><%= branch %></span>
                       <% end %>
                     <% end %>
                     <% if hidden_count.positive? %>
                       <button type="button"
-                              class="text-[11px] text-gray-400 hover:text-gray-600 underline underline-offset-2"
+                              class="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2"
                               data-lfs-branch-badges-target="toggle"
                               data-action="lfs-branch-badges#toggle">
                         <%= t('repos.settings.lfs_files.show_more_branches', count: hidden_count) %>
