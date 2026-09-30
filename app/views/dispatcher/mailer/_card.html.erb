@@ -1,0 +1,39 @@
+<%# locals: cta — button label (nil hides the button); tone — :default or :warning (security notices) %>
+<% cta  = local_assigns[:cta] %>
+<% warn = local_assigns[:tone] == :warning %>
+<table width="100%" cellpadding="0" cellspacing="0">
+  <tr>
+    <% if warn %>
+      <td style="padding:16px 24px;border-bottom:1px solid #f0d78a;border-left:4px solid #d4a72c;background:#fff8c5;border-radius:6px 6px 0 0;">
+    <% else %>
+      <td style="padding:16px 24px;border-bottom:1px solid #e1e4e8;background:#f6f8fa;border-radius:6px 6px 0 0;">
+    <% end %>
+      <strong style="font-size:14px;color:#24292e;"><%= @title %></strong>
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:20px 24px;">
+      <%= render 'dispatcher/mailer/content', body_md: @body_md %>
+    </td>
+  </tr>
+
+  <% if warn %>
+  <tr>
+    <td style="padding:0 24px 20px;font-size:13px;line-height:1.6;color:#7d4e00;">
+      <%= t('event_bus.email.security_notice') %>
+    </td>
+  </tr>
+  <% end %>
+
+  <% if cta && @url.present? %>
+  <tr>
+    <td style="padding:0 24px 20px;">
+      <a href="<%= @url %>"
+         style="display:inline-block;padding:8px 16px;background:#0969da;color:#fff;text-decoration:none;border-radius:6px;font-size:14px;">
+        <%= cta %>
+      </a>
+    </td>
+  </tr>
+  <% end %>
+</table>

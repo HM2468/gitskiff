@@ -1,0 +1,13 @@
+<%# locals: cta — link label (nil hides the link); tone — :default or :warning (security notices) %>
+<%= @title %>
+<%= '=' * [@title.to_s.length, 60].min %>
+
+<%= @body_md %>
+<% if local_assigns[:tone] == :warning %>
+
+<%= t('event_bus.email.security_notice') %>
+<% end %>
+<% if local_assigns[:cta] && @url.present? %>
+
+<%= local_assigns[:cta] %>: <%= @url %>
+<% end %>

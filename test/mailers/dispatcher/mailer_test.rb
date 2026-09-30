@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+module Dispatcher
+  class MailerTest < ActionMailer::TestCase
+    setup do
+      @recipient = User.new(id: 42, username: 'mailer-test', name: 'Mailer Test', email: 'mailer-test@example.com')
+    end
+
+    test 'uses the event template when one exists, with both parts' do
+      mail = build_mail('ticket.assigned')
+
+      assert_equal %w[text/html text/plain], mail.parts.map(&:mime_type).sort
+      assert_includes html(mail), I18n.t('event_bus.email.cta.view_ticket')
+      assert_includes text(mail), I18n.t('event_bus.email.cta.view_ticket')
+      assert_includes html(mail), ApplicationMailer::SITE_NAME
+    end
+
+    test 'falls back to the generic template' do
+      mail = build_mail('ticket.state_changed')
+
+      assert_includes html(mail), I18n.t('event_bus.email.view_detail')
+    end
+
+    test 'system events use the category template: warning, no CTA, no unsubscribe' do
+      mail = build_mail('system.ssh_key_added')
+
+      assert_includes html(mail), ERB::Util.html_escape(I18n.t('event_bus.email.security_notice'))
+      assert_not_includes html(mail), I18n.t('event_bus.email.view_detail')
+      assert_not_includes html(mail), 'https://example.test/detail'
+      assert_nil mail['List-Unsubscribe']
+    end
+
+    test 'optional events carry one-click unsubscribe headers' do
+      mail = build_mail('ticket.assigned')
+
+      assert_match %r{\A<.+/-/unsubscribe/.+>\z}, mail['List-Unsubscribe'].value
+      assert_equal 'List-Unsubscribe=One-Click', mail['List-Unsubscribe-Post'].value
+    end
+
+    test 'pull_request.assigned alias renders the review_requested template' do
+      mail = build_mail('pull_request.assigned')
+
+      assert_includes html(mail), I18n.t('event_bus.email.cta.review_pr')
+    end
+
+    test 'subject is prefixed with the site name' do
+      mail = build_mail('ticket.assigned')
+
+      assert_equal "[#{ApplicationMailer::SITE_NAME}] Mail title", mail.subject
+      assert_equal [ 'mailer-test@example.com' ], mail.to
+    end
+
+    private
+
+    def build_mail(event_key)
+      presentation = { 'title' => 'Mail title', 'body_md' => 'Mail **body**', 'url' => 'https://example.test/detail' }
+      Dispatcher::Mailer.with(recipient: @recipient, presentation:, event_key:).event_notification.tap(&:deliver_now)
+    end
+
+    def html(mail) = mail.html_part.body.decoded
+
+    def text(mail) = mail.text_part.body.decoded
+  end
+end

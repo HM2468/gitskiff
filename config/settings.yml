@@ -42,6 +42,8 @@ development: &development
       address: <%= ENV.fetch('SMTP_ADDRESS', 'mailpit') %>
       port: <%= ENV.fetch('SMTP_PORT', '1025') %>
       domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.com') %>
+      user_name: <%= ENV['SMTP_USER'] %>
+      password: <%= ENV['SMTP_PASSWORD'] %>
       authentication: 'none'
       enable_starttls_auto: false
       openssl_verify_mode: 'none'

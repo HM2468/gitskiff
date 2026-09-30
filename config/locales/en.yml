@@ -148,8 +148,16 @@ en:
       team: Team
       ticket: Tickets
     email:
+      cta:
+        open_team: Open team
+        reply: View and reply
+        review_pr: Review pull request
+        view_pr: View pull request
+        view_ticket: View ticket
       footer_html: Sent by %{site} · <a href='%{settings_url}'>Notification Settings</a>
       footer_text: Sent by %{site}. Manage notifications in your settings.
+      security_notice: If this wasn't you, change your password and review your access
+        tokens right away.
       settings: Notification settings
       unsubscribe: Unsubscribe from these emails
       view_detail: View Details

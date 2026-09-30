@@ -1,28 +1,17 @@
 # frozen_string_literal: true
 
 module Dispatcher
-  class Mailer < ActionMailer::Base
-    include ApplicationHelper
-
+  class Mailer < ApplicationMailer
     include AbstractController::Callbacks
 
-    helper ApplicationHelper
-    helper MarkupHelper
     helper TicketsHelper
 
-    default_url_options[:host]        = Settings.gitskiff.host
-    default_url_options[:protocol]    = Settings.gitskiff.protocol
-    default_url_options[:port]        = Settings.gitskiff.port if Settings.gitskiff_on_non_standard_port?
-    default_url_options[:script_name] = Settings.gitskiff.relative_url_root
+    layout 'notification_mailer'
 
-    SITE_NAME = Settings.gitskiff.site_name
+    TEMPLATE_PATH = 'dispatcher/mailer'
 
-    default from: Settings.mailer.from
-
-    smtp_cfg = Settings.mailer.smtp.to_h.transform_keys(&:to_sym).compact
-    smtp_cfg.delete(:openssl_verify_mode) if smtp_cfg[:openssl_verify_mode] == 'none'
-    self.delivery_method = :smtp
-    self.smtp_settings   = smtp_cfg
+    # Historical event keys that share another event's template
+    TEMPLATE_ALIASES = { 'pull_request.assigned' => 'pull_request.review_requested' }.freeze
 
     def event_notification
       @recipient    = params[:recipient]
@@ -33,10 +22,29 @@ module Dispatcher
       @url          = @presentation['url']
       @settings_url = profile_notifications_url(@recipient.username)
       set_unsubscribe_link
-      mail(to: @recipient.email, subject: "[#{SITE_NAME}] #{@title}")
+      mail(
+        to:            @recipient.email,
+        subject:       "[#{SITE_NAME}] #{@title}",
+        template_path: TEMPLATE_PATH,
+        template_name: resolve_template
+      )
     end
 
     private
+
+    # events/<category>/<action> → events/<category>/default → generic event_notification
+    def resolve_template
+      category, action = TEMPLATE_ALIASES.fetch(@event_key, @event_key).to_s.split('.', 2)
+      [ "events/#{category}/#{action}", "events/#{category}/default" ]
+        .find { |name| template_pair?(name) } || 'event_notification'
+    end
+
+    # Both parts must exist, otherwise a half-added template would silently drop one
+    def template_pair?(name)
+      %i[html text].all? do |format|
+        lookup_context.exists?(name, [ TEMPLATE_PATH ], false, [], formats: [ format ])
+      end
+    end
 
     # RFC 8058 one-click unsubscribe; locked (must-send) events get no link
     def set_unsubscribe_link

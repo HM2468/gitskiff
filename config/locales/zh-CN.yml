@@ -145,8 +145,15 @@ zh-CN:
       team: 团队
       ticket: 工单
     email:
+      cta:
+        open_team: 进入团队
+        reply: 查看并回复
+        review_pr: 评审合并请求
+        view_pr: 查看合并请求
+        view_ticket: 查看工单
       footer_html: 来自 %{site} · <a href='%{settings_url}'>通知设置</a>
       footer_text: 由 %{site} 发送，可在个人设置中管理通知。
+      security_notice: 如果这不是你本人的操作，请立即修改密码并检查访问令牌。
       settings: 通知设置
       unsubscribe: 退订此类邮件
       view_detail: 查看详情
