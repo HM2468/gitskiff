@@ -246,12 +246,15 @@
                     web_hook_path_for(:edit, hook),
                     class: 'btn-icon btn-icon-sm btn-icon-ghost',
                     title: t('repos.settings.web_hooks.edit') %>
-              <%= button_to remix_icon(:delete),
-                    web_hook_path_for(:destroy, hook),
+              <%# Block form: without load_defaults, button_to(name, ...) renders an
+                  <input type="submit"> whose value would show the icon markup as text %>
+              <%= button_to web_hook_path_for(:destroy, hook),
                     method: :delete,
                     class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent cursor-pointer',
                     title: t('repos.settings.web_hooks.delete'),
-                    form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.url) } } %>
+                    form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.url) } } do %>
+                <%= remix_icon(:delete) %>
+              <% end %>
             </div>
           </div>
         </div>
