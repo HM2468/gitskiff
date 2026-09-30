@@ -68,7 +68,6 @@ gem 'tailwindcss-rails'
 group :development do
   gem 'rubocop-rails-omakase'
   gem 'foreman'
-  gem 'letter_opener'
   gem 'email_spec'
   gem 'better_errors'
   gem 'binding_of_caller'

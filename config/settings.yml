@@ -44,7 +44,8 @@ development: &development
       domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.com') %>
       user_name: <%= ENV['SMTP_USER'] %>
       password: <%= ENV['SMTP_PASSWORD'] %>
-      authentication: 'none'
+      # 'none' (Mailpit / local relay) or plain / login / cram_md5; user_name and password only apply to the latter
+      authentication: <%= ENV.fetch('SMTP_AUTHENTICATION', 'none') %>
       enable_starttls_auto: false
       openssl_verify_mode: 'none'
 

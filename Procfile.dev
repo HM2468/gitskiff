@@ -33,6 +33,11 @@ lfs:     envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/con
 # bound to host loopback only (127.0.0.1:9001); the API on 9000 must stay
 # reachable by git clients for pre-signed LFS URLs to work.
 minio:  docker rm -f minio >/dev/null 2>&1 || true; docker run --rm --name minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_DATA_PATH}:/data -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data --console-address ":9001"
+# Mailpit catches all dev mail (Rails and Sidekiq deliver via SMTP to
+# localhost:1025, see SMTP_* in .env). Web UI and message API on
+# http://localhost:8025. Both ports bound to host loopback only; mail is
+# kept in memory and lost on restart. Same idempotent "docker rm -f" pattern.
+mailpit: docker rm -f mailpit >/dev/null 2>&1 || true; docker run --rm --name mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:latest
 # nginx reverse proxy: :80 web + git HTTP, :22/:2222 git SSH (stream
 # module) — all forwarded to host services via host.docker.internal.
 # --add-host maps that name to host-gateway on Linux/WSL2 (macOS Docker
