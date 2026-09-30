@@ -2456,8 +2456,7 @@ zh-CN:
       title: 团队设置
       updated: 团队信息已更新。
       web_hooks:
-        description: 当团队发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
-        subtitle: 团队 Web Hook 接收团队的工单、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
+        notice: 团队 Web Hook 接收团队的工单、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
         title: Web Hook
   ticket_field_value_types:
     boolean: 布尔值

@@ -1,11 +1,10 @@
 <%# Webhook list + new / edit form, shared by repo and team settings (WebHookSettings).
-    locals: title, empty_description, subtitle (optional)
+    locals: title, empty_description (optional), notice (optional, info banner in the empty state)
     assigns: @web_hooks, @web_hook (edit), @grouped_events %>
 <div data-controller="collapse">
   <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
     <div class="min-w-0 flex-1">
       <h2 class="text-xl font-semibold text-gray-900 break-words"><%= title %></h2>
-      <% if local_assigns[:subtitle] %><p class="mt-1 text-sm text-gray-500 break-words"><%= subtitle %></p><% end %>
     </div>
     <% if !@web_hook&.persisted? && @web_hooks.any? %>
       <button type="button"
@@ -194,7 +193,8 @@
     <%= render 'shared/empty_state',
           icon: :webhook,
           title: t('repos.settings.web_hooks.empty'),
-          description: empty_description,
+          description: local_assigns[:empty_description],
+          notice: local_assigns[:notice],
           data: { collapse_target: 'placeholder' },
           button: ui_button(t('repos.settings.web_hooks.add'),
                     variant: :primary,

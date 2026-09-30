@@ -2627,9 +2627,7 @@ en:
       title: Team Settings
       updated: Team info updated.
       web_hooks:
-        description: Webhooks send HTTP POST requests to your configured URL when
-          events occur in this team.
-        subtitle: Team webhooks receive the team's ticket, comment and sprint events.
+        notice: Team webhooks receive the team's ticket, comment and sprint events.
           Pull request and repository events are configured in each repository's webhook
           settings.
         title: Webhooks
