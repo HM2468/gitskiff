@@ -98,7 +98,7 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 | Namespace | Description |
 |-----------|-------------|
 | `/api/v2/*` | Public REST API (routes: `config/routes/api_v2.rb`) |
-| `/internal/v1/*` | Gitaly internal API (HMAC, never accepts PATs) |
+| `/api/internal/*` | Internal API for git-gate / git-hook / Gitaly (routes: `config/routes/api_internal.rb`; HMAC, never accepts PATs) |
 
 **Grape API is gone**: all legacy Grape endpoints (`app/api/`, grape gem) fully removed, including the old `doc/api-old/` archive.
 
@@ -282,6 +282,8 @@ After any change to locale files under `config/locales/`, always run:
 ```bash
 RBENV_VERSION=4.0.2 rbenv exec bundle exec i18n-tasks normalize
 ```
+
+Also check for gaps and leftovers: `bundle exec i18n-tasks missing` (keys missing in either locale) and `bundle exec i18n-tasks unused` (keys no longer referenced).
 
 ### 3. Icons — `remix_icon` helper only
 Never hardcode `<i class="ri-*">` in views. Always:
