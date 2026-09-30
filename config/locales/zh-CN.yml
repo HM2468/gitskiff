@@ -1709,6 +1709,7 @@ zh-CN:
         more_events: "+%{count} 个"
         no_deliveries: 暂无投递记录。
         no_response: 无响应
+        notice: 仓库 Web Hook 接收本仓库的 Pull Request 和仓库事件。工单、评论、迭代事件请在团队设置的 Web Hook 中配置。
         redeliver: 重新投递
         redeliver_success: 已加入重新投递队列。
         request_body: 请求体

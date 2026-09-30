@@ -34,7 +34,7 @@
         <p class="text-xs text-gray-400 mb-4"><%= t('repos.settings.readonly_files.note') %></p>
         <div class="flex gap-3 items-start">
           <div class="w-56 flex-shrink-0">
-            <label class="block text-xs font-medium text-gray-600 mb-1">
+            <label class="form-label">
               <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
             </label>
             <%= render 'shared/ref_selector',
@@ -48,7 +48,7 @@
                   trigger_class:  'form-input form-input-borderless flex w-full items-center gap-1.5 text-sm text-gray-800' %>
           </div>
           <div class="flex-1">
-            <label class="block text-xs font-medium text-gray-600 mb-1">
+            <label class="form-label">
               <%= t('repos.settings.readonly_files.path_label') %> <span class="text-red-500">*</span>
             </label>
             <input type="text"

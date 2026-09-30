@@ -27,7 +27,7 @@
         <%= form_with url: repo_settings_create_member_path(params[:namespace], params[:repo_path]), method: :post, local: true do %>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">
+              <label class="form-label">
                 <%= t('repos.settings.members.users_label') %> <span class="text-red-500">*</span>
               </label>
               <%= render 'shared/user_dropdown_list',
@@ -38,7 +38,7 @@
                     refresh_param: 'access_level' %>
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">
+              <label class="form-label">
                 <%= t('repos.settings.members.access_level_label') %> <span class="text-red-500">*</span>
               </label>
               <%= ui_select_dropdown name: 'repo_member[access_level]',

@@ -1812,6 +1812,9 @@ en:
         more_events: "+%{count} more"
         no_deliveries: No deliveries yet.
         no_response: No response
+        notice: Repository webhooks receive this repository's pull request and repository
+          events. Ticket, comment and sprint events are configured in the team's webhook
+          settings.
         redeliver: Redeliver
         redeliver_success: Redelivery queued.
         request_body: Request body

@@ -19,7 +19,7 @@
   <div id="wh-form" data-collapse-target="panel"
        class="<%= @web_hook&.persisted? ? '' : 'hidden' %> bg-gray-50 border border-gray-200 rounded-lg p-5 mb-6">
     <% editing = @web_hook&.persisted? %>
-    <h3 class="text-sm font-semibold text-gray-700 mb-4">
+    <h3 class="text-base font-semibold text-gray-900 mb-4">
       <%= editing ? t('repos.settings.web_hooks.edit') : t('repos.settings.web_hooks.add') %>
     </h3>
 
@@ -28,15 +28,18 @@
                   data: { turbo: false } do |f| %>
 
       <%# URL %>
-      <div class="mb-4">
-        <label class="block text-xs font-medium text-gray-600 mb-1">
-          <%= t('repos.settings.web_hooks.url_label') %> <span class="text-red-500">*</span>
-        </label>
-        <input type="url" name="web_hook[url]"
-               value="<%= @web_hook&.url %>"
-               placeholder="<%= t('repos.settings.web_hooks.url_placeholder') %>"
-               required
-               class="form-input form-input-borderless">
+      <%# Same grid as the auth row so the input matches the auth dropdown width %>
+      <div class="mb-4 grid grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">
+            <%= t('repos.settings.web_hooks.url_label') %> <span class="text-red-500">*</span>
+          </label>
+          <input type="url" name="web_hook[url]"
+                 value="<%= @web_hook&.url %>"
+                 placeholder="<%= t('repos.settings.web_hooks.url_placeholder') %>"
+                 required
+                 class="form-input form-input-borderless">
+        </div>
       </div>
 
       <%# Auth: type, header name + value, and (HMAC) signing options %>
@@ -46,7 +49,7 @@
       <div class="mb-4" data-controller="web-hook-auth">
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.auth_type_label') %></label>
+            <label class="form-label"><%= t('repos.settings.web_hooks.auth_type_label') %></label>
             <%= ui_select_dropdown name: 'web_hook[auth_type]',
                                    options: %w[none token hmac].map { |v| [t("repos.settings.web_hooks.auth_#{v}"), v] },
                                    selected: auth_type,
@@ -60,7 +63,7 @@
              class="mt-4 <%= 'hidden' if auth_type == 'none' %>">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.header_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.header_label') %></label>
               <input type="text" name="web_hook[auth_header]"
                      value="<%= @web_hook&.auth_header %>"
                      maxlength="128" autocomplete="off" spellcheck="false"
@@ -68,7 +71,7 @@
                      class="form-input form-input-borderless font-mono">
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.secret_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.secret_label') %></label>
               <input type="password" name="web_hook[auth_secret]" autocomplete="new-password"
                      placeholder="<%= t(keep_secret ? 'repos.settings.web_hooks.secret_keep_placeholder' : 'repos.settings.web_hooks.secret_placeholder') %>"
                      class="form-input form-input-borderless">
@@ -85,26 +88,26 @@
              class="mt-4 <%= 'hidden' unless auth_type == 'hmac' %>">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_algorithm_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.hmac_algorithm_label') %></label>
               <%= ui_select_dropdown name: 'web_hook[auth_config][algorithm]',
                                      options: WebHook::HMAC_ALGORITHMS.map { |v| [v.upcase, v] },
                                      selected: hmac['algorithm'], width: :full, borderless: true %>
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_encoding_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.hmac_encoding_label') %></label>
               <%= ui_select_dropdown name: 'web_hook[auth_config][encoding]',
                                      options: WebHook::HMAC_ENCODINGS.map { |v| [t("repos.settings.web_hooks.hmac_encoding_#{v}"), v] },
                                      selected: hmac['encoding'], width: :full, borderless: true %>
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_sign_template_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.hmac_sign_template_label') %></label>
               <input type="text" name="web_hook[auth_config][sign_template]"
                      value="<%= hmac['sign_template'] %>" autocomplete="off" spellcheck="false"
                      placeholder="<%= WebHook::HMAC_DEFAULTS['sign_template'] %>"
                      class="form-input form-input-borderless font-mono">
             </div>
             <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.hmac_value_template_label') %></label>
+              <label class="form-label"><%= t('repos.settings.web_hooks.hmac_value_template_label') %></label>
               <input type="text" name="web_hook[auth_config][value_template]"
                      value="<%= hmac['value_template'] %>" autocomplete="off" spellcheck="false"
                      placeholder="<%= WebHook::HMAC_DEFAULTS['value_template'] %>"
@@ -122,7 +125,7 @@
 
       <%# Custom headers, sent with every delivery regardless of auth type %>
       <div class="mb-4" data-controller="web-hook-headers">
-        <p class="text-xs font-medium text-gray-600 mb-1"><%= t('repos.settings.web_hooks.custom_headers_label') %></p>
+        <p class="form-label"><%= t('repos.settings.web_hooks.custom_headers_label') %></p>
         <p class="text-xs text-gray-400 mb-2 break-words"><%= t('repos.settings.web_hooks.custom_headers_hint') %></p>
         <div data-web-hook-headers-target="list" class="space-y-2">
           <% @web_hook&.custom_headers.to_a.each do |header| %>
@@ -140,7 +143,7 @@
 
       <%# Events %>
       <div class="mb-4">
-        <p class="text-xs font-medium text-gray-600 mb-2"><%= t('repos.settings.web_hooks.events_label') %></p>
+        <p class="form-label"><%= t('repos.settings.web_hooks.events_label') %></p>
         <p class="text-xs text-gray-400 mb-3"><%= t('repos.settings.web_hooks.events_hint') %></p>
         <div class="grid grid-cols-1 gap-4">
           <% @grouped_events.each do |category, keys| %>
@@ -149,15 +152,14 @@
                 <%= EventBus::Registry.category_label(category) %>
               </p>
               <div class="grid grid-cols-2 gap-x-6 gap-y-1.5">
-                <% keys.sort.each do |key| %>
+                <%# Users pick by event name; the key is the submitted value and the tooltip.
+                    A new hook starts with every event selected. %>
+                <% keys.sort_by { |key| EventBus::Registry.label(key) }.each do |key| %>
                   <label class="flex items-start gap-2 cursor-pointer" title="<%= key %>">
                     <input type="checkbox" name="web_hook[event_keys][]" value="<%= key %>"
-                           <%= 'checked' if @web_hook&.event_keys&.include?(key) %>
+                           <%= 'checked' if !@web_hook&.persisted? || @web_hook.event_keys&.include?(key) %>
                            class="mt-0.5 rounded border-gray-300 text-sky-600 focus:ring-sky-500 focus:ring-offset-0">
-                    <span class="min-w-0 flex-1 break-words">
-                      <span class="block text-xs text-gray-700"><%= EventBus::Registry.label(key) %></span>
-                      <span class="block text-[11px] text-gray-400 font-mono"><%= key %></span>
-                    </span>
+                    <span class="min-w-0 flex-1 break-words text-sm text-gray-700"><%= EventBus::Registry.label(key) %></span>
                   </label>
                 <% end %>
               </div>

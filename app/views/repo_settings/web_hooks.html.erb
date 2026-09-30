@@ -7,7 +7,8 @@
 
     <main class="flex-1 min-w-0">
       <%= render 'web_hooks/manage', title: t('repos.settings.web_hooks.title'),
-                                     empty_description: t('repos.settings.web_hooks.description') %>
+                                     empty_description: t('repos.settings.web_hooks.description'),
+                                     notice: (t('repos.settings.web_hooks.notice') if @repo.team) %>
     </main>
   </div>
 </div>

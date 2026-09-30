@@ -251,6 +251,22 @@ Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The s
 - **Grids of text cards**: only use 3+ columns when the container is wide (main content area); in side panels use `grid-cols-1` or at most `grid-cols-2` with short numeric content.
 - When reviewing a layout, mentally substitute the English label and a ~40% longer Russian one; if either would clip or overflow, redesign.
 
+### 12. Font sizes — one scale, form text via shared classes
+
+| Text | Size / class |
+|------|--------------|
+| Page title (`h2` at the top of a page) | `text-xl font-semibold text-gray-900` |
+| Section / card / dialog title | `text-base font-semibold text-gray-900` |
+| Body text, table cells, list rows, option / checkbox labels | `text-sm` |
+| Form field label | `.form-label` (`text-sm font-medium`) — never hand-roll `text-xs font-medium` labels |
+| Help text under a field | `.form-hint` (`text-xs text-gray-400`); errors `.form-error-msg` |
+| Metadata, badges, timestamps, small group captions | `text-xs` |
+
+Rules:
+- `text-xs` is for secondary information only — never for labels, primary content or anything the user must read to fill a form.
+- No arbitrary sizes (`text-[11px]`, `text-[13px]`) in views.
+- Control text sizes come from the control classes (`.btn-*`, `.form-input`), see §8.
+
 ---
 
 ## Global Concept Renames (historical, affects all code)
