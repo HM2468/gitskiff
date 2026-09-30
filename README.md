@@ -112,6 +112,7 @@ Full setup (prerequisites, configuration files, processes): [docs/development.md
 | Local development | [docs/development.md](docs/development.md) |
 | API design (v2 public, internal) | [docs/api_design.md](docs/api_design.md) |
 | Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |
+| Webhook payload v1 (receiver contract) | [docs/webhooks.md](docs/webhooks.md) |
 | Testing (unit, API v2 e2e, mail e2e) | [docs/testing.md](docs/testing.md) |
 | Ticket system (dynamic fields) | [docs/ticket-system.md](docs/ticket-system.md) |
 | Repo permissions | [docs/repo-permissions.md](docs/repo-permissions.md) |

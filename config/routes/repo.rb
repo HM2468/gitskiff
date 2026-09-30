@@ -32,6 +32,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       patch  'web_hooks/:id',          to: 'repo_settings#update_web_hook',       as: :repo_settings_update_web_hook,   constraints: { id: /\d+/ }
       delete 'web_hooks/:id',          to: 'repo_settings#destroy_web_hook',      as: :repo_settings_destroy_web_hook,  constraints: { id: /\d+/ }
       post   'web_hooks/:id/test',     to: 'repo_settings#test_web_hook',         as: :repo_settings_test_web_hook,     constraints: { id: /\d+/ }
+      get    'web_hooks/:id/deliveries', to: 'repo_settings#web_hook_deliveries', as: :repo_settings_web_hook_deliveries, constraints: { id: /\d+/ }
+      post   'web_hooks/:id/deliveries/:delivery_id/redeliver', to: 'repo_settings#redeliver_web_hook',
+                                        as: :repo_settings_redeliver_web_hook, constraints: { id: /\d+/, delivery_id: /\d+/ }
       get    'deploy_keys',            to: 'repo_settings#deploy_keys',           as: :repo_settings_deploy_keys
       post   'deploy_keys',            to: 'repo_settings#create_deploy_key',     as: :repo_settings_create_deploy_key
       delete 'deploy_keys/:id',        to: 'repo_settings#destroy_deploy_key',    as: :repo_settings_destroy_deploy_key, constraints: { id: /\d+/ }

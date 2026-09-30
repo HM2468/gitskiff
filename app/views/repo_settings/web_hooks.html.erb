@@ -208,14 +208,20 @@
                 <div class="flex-1 min-w-0 mr-4">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="inline-block w-2 h-2 rounded-full flex-shrink-0 <%= hook.active? ? 'bg-green-500' : 'bg-gray-300' %>"></span>
-                    <span class="text-sm font-mono text-gray-800 truncate"><%= hook.url %></span>
+                    <span class="text-sm font-mono text-gray-800 truncate" title="<%= hook.url %>"><%= hook.url %></span>
+                    <% if hook.auto_disabled? %>
+                      <span class="flex-shrink-0 text-xs bg-red-50 text-red-600 border border-red-200 rounded px-1.5 py-0.5"
+                            title="<%= t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD, time: hook.disabled_at.strftime('%Y-%m-%d %H:%M')) %>">
+                        <%= t('repos.settings.web_hooks.auto_disabled') %>
+                      </span>
+                    <% end %>
                   </div>
                   <div class="flex flex-wrap gap-1 mt-1.5">
                     <% hook.event_keys.first(5).each do |key| %>
                       <span class="text-xs bg-sky-50 text-sky-700 border border-sky-200 rounded px-1.5 py-0.5 font-mono"><%= key %></span>
                     <% end %>
                     <% if hook.event_keys.size > 5 %>
-                      <span class="text-xs text-gray-400">+<%= hook.event_keys.size - 5 %> more</span>
+                      <span class="text-xs text-gray-400"><%= t('repos.settings.web_hooks.more_events', count: hook.event_keys.size - 5) %></span>
                     <% end %>
                   </div>
                   <%# Last delivery status %>
@@ -223,21 +229,18 @@
                   <% if last %>
                     <p class="text-xs text-gray-400 mt-1.5">
                       <%= t('repos.settings.web_hooks.last_delivery') %>:
-                      <span class="<%= last.delivered? ? 'text-green-600' : last.failed? ? 'text-red-500' : 'text-gray-500' %>">
-                        <%= t("repos.settings.web_hooks.status_#{last.status}") %>
-                      </span>
+                      <%= render 'repo_settings/web_hook_delivery_status', delivery: last %>
                       · <%= last.created_at.strftime('%Y-%m-%d %H:%M') %>
                     </p>
                   <% end %>
                 </div>
-                <div class="flex items-center gap-1 flex-shrink-0">
-                  <button type="button"
-                          class="btn btn-sm btn-secondary"
-                          data-hook-id="<%= hook.id %>"
-                          data-test-url="<%= repo_settings_test_web_hook_path(params[:namespace], params[:repo_path], hook) %>"
-                          onclick="testHook(this)">
-                    <%= t('repos.settings.web_hooks.test') %>
-                  </button>
+                <div class="flex flex-wrap items-center justify-end gap-1 flex-shrink-0">
+                  <%= render 'repo_settings/web_hook_test_dialog', hook: %>
+                  <%= link_to repo_settings_web_hook_deliveries_path(params[:namespace], params[:repo_path], hook),
+                        class: 'btn btn-sm btn-secondary' do %>
+                    <%= remix_icon(:history) %>
+                    <span><%= t('repos.settings.web_hooks.deliveries') %></span>
+                  <% end %>
                   <%= link_to remix_icon(:edit),
                         repo_settings_edit_web_hook_path(params[:namespace], params[:repo_path], hook),
                         class: 'btn-icon btn-icon-sm btn-icon-ghost',
@@ -246,8 +249,8 @@
                         repo_settings_destroy_web_hook_path(params[:namespace], params[:repo_path], hook),
                         method: :delete,
                         class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent cursor-pointer',
-                        title: t('repos.settings.web_hooks.delete_success'),
-                        data: { confirm: "#{t('repos.settings.web_hooks.delete_success')}?" } %>
+                        title: t('repos.settings.web_hooks.delete'),
+                        form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.url) } } %>
                 </div>
               </div>
             </div>
@@ -259,25 +262,3 @@
   </div>
 </div>
 
-<script>
-async function testHook(btn) {
-  const url = btn.dataset.testUrl
-  btn.disabled = true
-  btn.textContent = '...'
-  try {
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-        'Accept': 'application/json'
-      }
-    })
-    const data = await resp.json()
-    btn.textContent = resp.ok ? '✓' : '✗'
-    setTimeout(() => { btn.textContent = '<%= t("repos.settings.web_hooks.test") %>'; btn.disabled = false }, 2000)
-  } catch {
-    btn.textContent = '✗'
-    setTimeout(() => { btn.textContent = '<%= t("repos.settings.web_hooks.test") %>'; btn.disabled = false }, 2000)
-  }
-}
-</script>

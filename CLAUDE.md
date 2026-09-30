@@ -123,6 +123,7 @@ Rules that always apply:
 - Every event key is declared in `EventBus::Registry` and has a publish call; add `event_bus.events.<key>` to both locales.
 - Message content comes from the Presenter (`lib/event_bus/presenters/`) — change it there, not in mail / inbox views.
 - Recipient reasons are internal to Fanout; never persist or display them.
+- Webhook bodies are the public v1 contract: change them only in `app/serializers/webhooks/v1/`, together with [docs/webhooks.md](docs/webhooks.md) and its payload test; never send account emails.
 
 ---
 

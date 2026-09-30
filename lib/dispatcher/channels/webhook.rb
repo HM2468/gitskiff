@@ -12,7 +12,7 @@ module Dispatcher
       def deliver!
         raise SkipDelivery, 'hook inactive' unless @hook&.active?
 
-        body    = @delivery.payload.except('presentation').to_json
+        body    = Webhooks::V1::Payload.build(@delivery.payload, delivery_id: @delivery.id).to_json
         context = { timestamp: Time.current.to_i, delivery_id: @delivery.id, event: @event.event_key }
         headers = base_headers(context).merge(@hook.request_headers(body, context))
         HttpDelivery.post!(@delivery, url: @hook.url, body:, headers:, redact: @hook.sensitive_headers)
@@ -22,9 +22,10 @@ module Dispatcher
 
       def base_headers(context)
         {
-          'X-Gitskiff-Event'     => context[:event],
-          'X-Gitskiff-Delivery'  => context[:delivery_id].to_s,
-          'X-Gitskiff-Timestamp' => context[:timestamp].to_s
+          'X-Gitskiff-Event'           => context[:event],
+          'X-Gitskiff-Delivery'        => context[:delivery_id].to_s,
+          'X-Gitskiff-Timestamp'       => context[:timestamp].to_s,
+          'X-Gitskiff-Webhook-Version' => Webhooks::V1::Payload::VERSION
         }
       end
     end

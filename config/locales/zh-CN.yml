@@ -1666,11 +1666,15 @@ zh-CN:
       web_hooks:
         active_label: 启用
         add: 添加 Web Hook
+        attempts:
+          other: 尝试 %{count} 次
         auth_hmac: HMAC-SHA256 签名
         auth_none: 无
         auth_token: Token
         auth_token_hint: '填写的值会原样放入请求头，例如 Authorization: Bearer <token>。'
         auth_type_label: 认证方式
+        auto_disabled: 已自动停用
+        auto_disabled_hint: 连续 %{count} 次投递在重试后仍失败，已于 %{time} 自动停用。请修复接收端后，在编辑页重新启用。
         custom_header_name_placeholder: 请求头名称
         custom_header_value_label: 请求头值
         custom_header_value_placeholder: 值，可使用 {timestamp} / {delivery_id} / {event}
@@ -1678,7 +1682,12 @@ zh-CN:
         custom_headers_hint: 每次投递都会携带。值中可使用 {timestamp}、{delivery_id}、{event}；投递日志中不显示其值。
         custom_headers_label: 自定义请求头
         custom_headers_remove: 删除请求头
+        delete: 删除 Web Hook
+        delete_confirm_html: 确定要删除 Web Hook <em><strong>%{url}</strong></em> 吗？
         delete_success: Web Hook 已删除。
+        deliveries: 投递记录
+        deliveries_hint: 这里按时间倒序列出该 Hook 的每次投递，以及请求和响应详情。
+        deliveries_title: 最近投递
         description: 当仓库发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
         edit: 编辑 Web Hook
         empty: 暂未配置 Web Hook。
@@ -1697,7 +1706,15 @@ zh-CN:
         hmac_sign_template_label: 签名内容
         hmac_value_template_label: 请求头值格式
         last_delivery: 最近投递
+        more_events: "+%{count} 个"
         no_deliveries: 暂无投递记录。
+        no_response: 无响应
+        redeliver: 重新投递
+        redeliver_success: 已加入重新投递队列。
+        request_body: 请求体
+        request_headers: 请求头
+        response_body: 响应体
+        response_headers: 响应头
         save: 保存
         save_success: Web Hook 已保存。
         secret_keep_placeholder: 留空则保持不变
@@ -1706,8 +1723,15 @@ zh-CN:
         status_delivered: 成功
         status_failed: 失败
         status_pending: 等待中
+        status_processing: 发送中
+        status_skipped: 已跳过
         test: 测试
-        test_success: 测试请求已入队。
+        test_badge: 测试
+        test_event_label: 事件
+        test_hint: '发送本仓库中该类型最近一次真实事件的 payload，并标记 "test": true；还没有此类事件时 object 为空。'
+        test_send: 发送测试
+        test_success: 测试投递已加入队列，几秒后结果会显示在下方。
+        test_title: 发送测试投递
         title: Web Hooks
         url_label: 回调地址
         url_placeholder: https://example.com/hooks

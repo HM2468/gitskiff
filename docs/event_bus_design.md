@@ -17,6 +17,7 @@ The event bus is GitSkiff's single notification pipeline: business code publishe
 - **One delivery row per recipient × channel (or per target).** Each row has a deterministic `idempotency_key`, so re-running a fan-out never duplicates deliveries, and each row is retried independently.
 - **Serialize once, present per channel.** The payload is built once per event (from the live subject, or from a snapshot if the subject was destroyed). Each channel renders it through the same Presenter into `{title, body_md, url}` in the recipient's locale — the inbox, email and IM show the same content.
 - **The activity stream is a separate system.** The `events` table (repo activity feed, contributions) is not part of this pipeline. The only bridge is `Event#on_event_commit`, which publishes `repo.push_code` / `repo.push_tag` for push events.
+- **Webhooks get a versioned projection, not the internal payload.** `Webhooks::V1::Payload` whitelists the internal payload into the public v1 body at send time, so Presenters / inbox / snapshots can keep evolving without breaking receivers. Webhook auth stays user-configurable (token / HMAC templates) instead of one fixed signature header.
 - **Recipient "reason" is internal only.** Recipient resolvers tag each user with a reason (mentioned, assignee, ...), but it is only used inside Fanout to compute the inbox flags; it is not stored (the `notify_deliveries.reason` column was dropped in `20260930000001`) and never shown to users.
 
 ---
@@ -200,7 +201,9 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 { "event": "...", "event_id": 1, "occurred_at": "...", "actor": {}, "team": {}, "metadata": {}, "subject": {} }
 ```
 
-`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `lib/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is still an internal format — see the Webhook v1 TODO.
+`subject` comes from the category serializer (`TicketSerializer`, `PullRequestSerializer`, `CommentSerializer`, `RepoPushSerializer`, `RepoReleaseSerializer`, `SprintSerializer`, `TeamMemberSerializer`, `SystemSerializer`), composed from entities in `lib/event_bus/serializers/entities/` (User, Team, Repo, Ticket, PullRequest, Comment, Commit, Label, Sprint). This is an **internal** format (Presenters, inbox, snapshots) and may change; webhooks never send it directly — `Webhooks::V1::Payload` projects it onto the public v1 body ([webhooks.md](webhooks.md)).
+
+`metadata['changes']` (`{field => {from, to}}`) is written by `Ticket#on_ticket_commit` for `state_changed` / `type_changed` / `assigned` / `unassigned` and surfaces as `changes` in the v1 body.
 
 ### Presenters
 
@@ -214,7 +217,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 |---------|-------|----------|
 | Inbox | `Dispatcher::Channels::Database` | Thread merge / mute (see `notify_deliveries`), then `InboxBroadcaster.changed(user)` |
 | Email | `Dispatcher::Channels::Email` → `Dispatcher::Mailer#event_notification` | Skipped when the recipient has no email |
-| Webhook | `Dispatcher::Channels::Webhook` | Token or HMAC auth, `X-Gitskiff-*` headers, custom headers; skipped when the hook is inactive or the URL blocked |
+| Webhook | `Dispatcher::Channels::Webhook` | v1 body (`Webhooks::V1::Payload`), `X-Gitskiff-*` headers incl. `X-Gitskiff-Webhook-Version: 1`, token or HMAC auth, custom headers; skipped when the hook is inactive or the URL blocked |
 | Feishu / Slack / WeCom / DingTalk | `Dispatcher::Channels::{Feishu, Slack, WechatWork, DingTalk}` < `ImBase` | Provider-specific `build_body`, plain-text title; skipped when route / integration is disabled |
 
 ### Email
@@ -252,7 +255,15 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 ## Webhooks
 
-Configured in repo / team settings (event picker from `Registry.grouped_for_ui`, i18n labels). `EventBus::WebhookTestService` sends a real-shaped sample payload. Deliveries retry 5 times with a `notify_logs` row per attempt.
+Public contract (body, headers, auth, replay protection, retries): **[webhooks.md](webhooks.md)**.
+
+- Configured in repo settings (event picker from `Registry.grouped_for_ui(kind: :custom)`, i18n labels); team-level hooks (`repo_id` nil) have no UI yet.
+- Body: `Webhooks::V1::Payload.build(delivery.payload, delivery_id:)` at send time — the stored delivery payload stays internal, so redeliveries of old rows are also sent as v1. Projections are whitelists in `Webhooks::V1::Entities` (no account email / remark).
+- Auth stays configurable (none / token / HMAC templates with `{timestamp}` `{delivery_id}` `{event}`); there is no fixed signature header — replay protection is a sign template such as `{timestamp}.{body}`.
+- Retries: `DeliveryJob::RETRIES` (5) → `MAX_ATTEMPTS` 6; `attempts_count` counts failed + successful attempts, one `notify_logs` row each.
+- Auto-disable: when a delivery fails its last attempt `WebHook#delivery_failed!` increments `web_hooks.consecutive_failures`; at `AUTO_DISABLE_THRESHOLD` (10) the hook gets `active: false` + `disabled_at`. `delivery_succeeded!` resets the counter; saving the hook with `active: true` clears both.
+- Deliveries page (`GET …/settings/web_hooks/:id/deliveries`, `PAGE_SIZE_LG`): status, attempts, rendered v1 body, per-attempt logs. Redeliver (`POST …/deliveries/:delivery_id/redeliver`, `EventBus::WebhookRedeliverService`) copies the payload into a new delivery row (`redeliver-<id>-<hex>` key).
+- Test (`POST …/web_hooks/:id/test`, `event_key` param, `EventBus::WebhookTestService`): creates a `NotifyEvent` with `metadata.test = true` and reuses the payload of the latest real event with that key in the hook's repo (team for team hooks), else the serializer output with no subject.
 
 ---
 
@@ -271,7 +282,7 @@ Configured in repo / team settings (event picker from `Registry.grouped_for_ui`,
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
 | Settings | `app/controllers/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
-| Webhooks | `app/models/web_hook.rb`, `app/services/event_bus/webhook_test_service.rb` |
+| Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/views/repo_settings/web_hook*`, `test/serializers/webhooks/v1/payload_test.rb` |
 | Models | `app/models/notify_{event,delivery,log,preference,integration,route}.rb` |
 | Activity bridge | `Event#on_event_commit` (`app/models/event.rb`) |
 | Config | `config/settings.yml` (`gitskiff.inbox.*`, `mailer.*`), `config/sidekiq_cron.yml`, `config/cable.yml` |
@@ -286,14 +297,12 @@ Configured in repo / team settings (event picker from `Registry.grouped_for_ui`,
 - [ ] Dedicated templates for the events still on the generic template (ticket created / state_changed, PR created / closed / reopened, team member removed / changed / role_changed) — only when needed; add an `events/<category>/<action>.{html,text}.erb` pair.
 - [ ] Re-run `test/mailers` once the test database is migrated.
 
-**Webhook Payload v1** (breaking switch, no legacy format kept)
-- [ ] Headers: `X-Gitskiff-Event`, `X-Gitskiff-Delivery`, `X-Gitskiff-Webhook-Version: 1`, `X-Gitskiff-Timestamp`, `X-Gitskiff-Signature: sha256=HMAC(secret, "<timestamp>.<body>")`.
-- [ ] Envelope `{event, action, delivery_id, occurred_at, sender, team, repository, object_type, object, changes}`; `changes` from `saved_changes` via `metadata['changes']`.
-- [ ] Alba entities in `app/serializers/webhooks/v1/*_entity.rb` (User without email, Team, Repository, Ticket, PullRequest, Comment, Push, Release, Label, Sprint); drop `lib/event_bus/serializers/entities/*` and share them with inbox / email.
-- [ ] Auto-disable a hook after N consecutive failures.
-- [ ] Hook edit page: recent deliveries (from `notify_logs`) + redeliver; "Test" picks an event and sends its sample payload.
-- [ ] `docs/webhooks.md` (English).
-- [ ] Split branch / tag create / delete into dedicated keys (decide together with v1).
+**Webhooks**
+- [ ] Run migration `20260930000002_add_failure_tracking_to_web_hooks` (the webhook settings page reads `disabled_at`).
+- [ ] Split branch / tag create / delete into dedicated keys (today: `repo.push_code` / `push_tag` with `created` / `deleted`).
+- [ ] `changes` for pull request events (label / ticket updates) — currently `{}`.
+- [ ] Team-level webhook settings UI (model and routing already support `repo_id` nil).
+- [ ] Prune old webhook deliveries / `notify_logs` (no retention job yet).
 
 **IM integrations**
 - [ ] Team settings "Integrations" page (new team_setting permission bit `integration`, permissions_2 bit 48): CRUD of provider, name, webhook URL, signing secret, enabled, repo filter; event picker writing `notify_routes` (`*` allowed); "send test message".

@@ -113,6 +113,8 @@ module UiIconsHelper
     markdown:      'ri-markdown-line',
     link:          'ri-link',
     webhook:       'ri-webhook-line',
+    history:       'ri-history-line',
+    redeliver:     'ri-refresh-line',
     feature:       'ri-function-line',
     image:         'ri-image-line',
     list_ul:       'ri-list-unordered',

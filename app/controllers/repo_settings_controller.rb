@@ -2,7 +2,8 @@
 
 class RepoSettingsController < RepoResourceController
   before_action :authenticate_user!
-  WEB_HOOK_ACTIONS   = %i[web_hooks edit_web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook].freeze
+  WEB_HOOK_ACTIONS   = %i[web_hooks edit_web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook
+                          web_hook_deliveries redeliver_web_hook].freeze
   DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
   LFS_ACTIONS        = %i[lfs_files].freeze
 
@@ -231,10 +232,24 @@ class RepoSettingsController < RepoResourceController
   # POST /:namespace/:repo_path/settings/web_hooks/:id/test
   def test_web_hook
     hook = @repo.hooks.find(params[:id])
-    EventBus::WebhookTestService.new(hook).call
-    render json: { ok: true, message: t('repos.settings.web_hooks.test_success') }
-  rescue => e
-    render json: { ok: false, error: e.message }, status: :unprocessable_entity
+    EventBus::WebhookTestService.new(hook, event_key: params[:event_key]).call
+    redirect_to repo_settings_web_hook_deliveries_path(params[:namespace], params[:repo_path], hook),
+                notice: t('repos.settings.web_hooks.test_success')
+  end
+
+  # GET /:namespace/:repo_path/settings/web_hooks/:id/deliveries
+  def web_hook_deliveries
+    @hook = @repo.hooks.find(params[:id])
+    @deliveries = @hook.deliveries.includes(:notify_event, :notify_logs).order(id: :desc)
+                       .page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
+  end
+
+  # POST /:namespace/:repo_path/settings/web_hooks/:id/deliveries/:delivery_id/redeliver
+  def redeliver_web_hook
+    hook = @repo.hooks.find(params[:id])
+    EventBus::WebhookRedeliverService.new(hook.deliveries.find(params[:delivery_id])).call
+    redirect_to repo_settings_web_hook_deliveries_path(params[:namespace], params[:repo_path], hook),
+                notice: t('repos.settings.web_hooks.redeliver_success')
   end
 
   # GET /:namespace/:repo_path/settings/deploy_keys

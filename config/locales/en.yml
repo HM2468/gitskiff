@@ -1759,12 +1759,19 @@ en:
       web_hooks:
         active_label: Active
         add: Add Web Hook
+        attempts:
+          one: "%{count} attempt"
+          other: "%{count} attempts"
         auth_hmac: HMAC-SHA256 signature
         auth_none: None
         auth_token: Token
         auth_token_hint: 'The value is sent as-is in the header, e.g. Authorization:
           Bearer <token>.'
         auth_type_label: Authentication
+        auto_disabled: Auto-disabled
+        auto_disabled_hint: Disabled automatically at %{time} after %{count} consecutive
+          deliveries failed all retries. Fix the endpoint, then re-enable the hook
+          in its settings.
         custom_header_name_placeholder: Header name
         custom_header_value_label: Header value
         custom_header_value_placeholder: Value, may use {timestamp} / {delivery_id}
@@ -1774,7 +1781,13 @@ en:
           {delivery_id} and {event}; values are hidden in delivery logs.
         custom_headers_label: Custom headers
         custom_headers_remove: Remove header
+        delete: Delete web hook
+        delete_confirm_html: Are you sure you want to delete the web hook <em><strong>%{url}</strong></em>?
         delete_success: Web hook deleted.
+        deliveries: Deliveries
+        deliveries_hint: Every delivery of this hook is listed here with its request
+          and response, newest first.
+        deliveries_title: Recent deliveries
         description: Web hooks send HTTP POST requests to your configured URL when
           events occur in this repository.
         edit: Edit Web Hook
@@ -1796,7 +1809,15 @@ en:
         hmac_sign_template_label: Signed content
         hmac_value_template_label: Header value format
         last_delivery: Last delivery
+        more_events: "+%{count} more"
         no_deliveries: No deliveries yet.
+        no_response: No response
+        redeliver: Redeliver
+        redeliver_success: Redelivery queued.
+        request_body: Request body
+        request_headers: Request headers
+        response_body: Response body
+        response_headers: Response headers
         save: Save
         save_success: Web hook saved.
         secret_keep_placeholder: Leave blank to keep the current value
@@ -1805,8 +1826,17 @@ en:
         status_delivered: Delivered
         status_failed: Failed
         status_pending: Pending
+        status_processing: Sending
+        status_skipped: Skipped
         test: Test
-        test_success: Test delivery queued.
+        test_badge: Test
+        test_event_label: Event
+        test_hint: 'Sends the payload of the latest real event of this type in this
+          repository, flagged "test": true. If there is none yet, the object is empty.'
+        test_send: Send test
+        test_success: Test delivery queued. Its result appears below within a few
+          seconds.
+        test_title: Send a test delivery
         title: Web Hooks
         url_label: Payload URL
         url_placeholder: https://example.com/hooks

@@ -44,9 +44,11 @@ class WebHook < ActiveRecord::Base
   # Set by the dispatcher itself; configured headers must not override them
   RESERVED_HEADERS = %w[
     content-type content-length host connection transfer-encoding
-    x-gitskiff-event x-gitskiff-delivery x-gitskiff-timestamp
+    x-gitskiff-event x-gitskiff-delivery x-gitskiff-timestamp x-gitskiff-webhook-version
   ].freeze
   MAX_CUSTOM_HEADERS = 10
+  # Deliveries that failed all retries in a row before the hook is switched off
+  AUTO_DISABLE_THRESHOLD = 10
 
   HMAC_ALGORITHMS = %w[sha1 sha256 sha512].freeze
   HMAC_ENCODINGS  = %w[hex base64].freeze
@@ -90,6 +92,7 @@ class WebHook < ActiveRecord::Base
 
   before_validation :clear_auth, if: :auth_none?
   before_validation :normalize_hmac_config
+  before_save :reset_failures, if: -> { will_save_change_to_active?(to: true) }
 
   has_many :deliveries, -> { where(channel: 'webhook', target_type: 'WebHook') },
            class_name:  'NotifyDelivery',
@@ -116,6 +119,22 @@ class WebHook < ActiveRecord::Base
   # Header names whose values must not be logged
   def sensitive_headers = [ auth_header, *custom_headers.to_a.pluck('name') ].compact
 
+  def auto_disabled? = !active? && disabled_at.present?
+
+  # Called by Dispatcher::DeliveryJob once a delivery succeeded
+  def delivery_succeeded!
+    update_columns(consecutive_failures: 0) if consecutive_failures.positive?
+  end
+
+  # Called by Dispatcher::DeliveryJob once a delivery failed its last retry
+  def delivery_failed!
+    self.class.where(id:).update_all('consecutive_failures = consecutive_failures + 1')
+    reload
+    return unless active? && consecutive_failures >= AUTO_DISABLE_THRESHOLD
+
+    update_columns(active: false, disabled_at: Time.current)
+  end
+
   private
 
   # token: the secret is sent verbatim as the header value (e.g. "Bearer xxx")
@@ -140,6 +159,11 @@ class WebHook < ActiveRecord::Base
     template.to_s.gsub(/\{(\w+)\}/) { vars.fetch(Regexp.last_match(1), Regexp.last_match(0)) }
   end
 
+
+  def reset_failures
+    self.consecutive_failures = 0
+    self.disabled_at = nil
+  end
 
   def clear_auth
     self.auth_header = nil

@@ -868,20 +868,23 @@ class Ticket < ActiveRecord::Base
 
     elsif transaction_include_any_action?([ :update ])
       if previous_changes.has_key?('state_id')
-        EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:) unless bulk_operate
+        EventBus.publish('ticket.state_changed', actor: updated_by, subject: self, team:,
+                         metadata: event_changes('state', TicketState, :display_title)) unless bulk_operate
       end
 
       if previous_changes.has_key?('field_set_id')
-        EventBus.publish('ticket.type_changed', actor: updated_by, subject: self, team:) unless bulk_operate
+        EventBus.publish('ticket.type_changed', actor: updated_by, subject: self, team:,
+                         metadata: event_changes('field_set', TicketType, :display_name, as: 'type')) unless bulk_operate
       end
 
       if previous_changes.has_key?('assignee_id')
         prev_id, curr_id = previous_changes[:assignee_id]
         unless bulk_operate
+          metadata = event_changes('assignee', User, :name)
           if curr_id.to_i.zero?
-            EventBus.publish('ticket.unassigned', actor: updated_by, subject: self, team:)
+            EventBus.publish('ticket.unassigned', actor: updated_by, subject: self, team:, metadata:)
           else
-            EventBus.publish('ticket.assigned', actor: updated_by, subject: self, team:)
+            EventBus.publish('ticket.assigned', actor: updated_by, subject: self, team:, metadata:)
           end
         end
       end
@@ -889,6 +892,14 @@ class Ticket < ActiveRecord::Base
     else
       EventBus.publish('ticket.deleted', actor: updated_by, subject: self, team:)
     end
+  end
+
+  # metadata['changes'] for the webhook payload: { as => { from: {id, name}, to: {id, name} } }
+  def event_changes(attr, klass, name_method, as: attr)
+    ids     = previous_changes["#{attr}_id"].map { |v| v.to_i.zero? ? nil : v }
+    records = klass.where(id: ids.compact).index_by(&:id)
+    from, to = ids.map { |id| id && { 'id' => id, 'name' => records[id]&.public_send(name_method) } }
+    { 'changes' => { as => { 'from' => from, 'to' => to } } }
   end
 
   # ---------------------------------------------------------------------------
