@@ -1772,6 +1772,12 @@ en:
         auto_disabled_hint: Disabled automatically at %{time} after %{count} consecutive
           deliveries failed all retries. Fix the endpoint, then re-enable the hook
           in its settings.
+        columns:
+          attempts: Attempts
+          delivery: Delivery
+          event: Event
+          status: Status
+          time: Time
         custom_header_name_placeholder: Header name
         custom_header_value_label: Header value
         custom_header_value_placeholder: Value, may use {timestamp} / {delivery_id}

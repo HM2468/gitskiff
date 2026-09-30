@@ -1675,6 +1675,12 @@ zh-CN:
         auth_type_label: 认证方式
         auto_disabled: 已自动停用
         auto_disabled_hint: 连续 %{count} 次投递在重试后仍失败，已于 %{time} 自动停用。请修复接收端后，在编辑页重新启用。
+        columns:
+          attempts: 尝试次数
+          delivery: 投递 ID
+          event: 事件
+          status: 状态
+          time: 时间
         custom_header_name_placeholder: 请求头名称
         custom_header_value_label: 请求头值
         custom_header_value_placeholder: 值，可使用 {timestamp} / {delivery_id} / {event}

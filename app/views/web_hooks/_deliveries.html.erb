@@ -1,6 +1,9 @@
 <%# Delivery history of one hook, shared by repo and team settings (WebHookSettings).
     locals: back_label
-    assigns: @hook, @deliveries %>
+    assigns: @hook, @deliveries
+    Status changes arrive as morph refreshes (NotifyDelivery#broadcast_web_hook_deliveries). %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @hook, :deliveries %>
 <div class="mb-6">
   <%= link_to web_hook_path_for(:index),
         class: 'inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-2' do %>
@@ -21,18 +24,30 @@
         title: t('repos.settings.web_hooks.no_deliveries'),
         description: t('repos.settings.web_hooks.deliveries_hint') %>
 <% else %>
+  <%# One column template for the header and every row, so all columns line up.
+      Fixed widths fit the longest translated status / header; the event column takes the rest. %>
+  <% cols = 'md:grid md:grid-cols-[8rem_minmax(0,1fr)_6rem_6rem_11rem] md:gap-x-4' %>
+  <div class="hidden <%= cols %> px-4 pb-2 text-xs font-medium text-gray-500">
+    <span class="break-words"><%= t('repos.settings.web_hooks.columns.status') %></span>
+    <span class="break-words"><%= t('repos.settings.web_hooks.columns.event') %></span>
+    <span class="break-words"><%= t('repos.settings.web_hooks.columns.delivery') %></span>
+    <span class="break-words"><%= t('repos.settings.web_hooks.columns.attempts') %></span>
+    <span class="break-words"><%= t('repos.settings.web_hooks.columns.time') %></span>
+  </div>
   <div class="space-y-2">
     <% @deliveries.each do |delivery| %>
-      <details class="group border border-gray-200 rounded-lg bg-white">
-        <summary class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 cursor-pointer list-none">
+      <details id="<%= dom_id(delivery) %>" class="group border border-gray-200 rounded-lg bg-white">
+        <summary class="flex flex-wrap items-center gap-x-4 gap-y-1 <%= cols %> px-4 py-3 cursor-pointer list-none">
           <span class="text-sm"><%= render 'web_hooks/delivery_status', delivery: %></span>
-          <span class="text-sm font-mono text-gray-800"><%= delivery.notify_event&.event_key %></span>
-          <% if delivery.notify_event&.metadata.to_h['test'] %>
-            <span class="text-xs bg-gray-100 text-gray-600 rounded px-1.5 py-0.5"><%= t('repos.settings.web_hooks.test_badge') %></span>
-          <% end %>
+          <span class="flex min-w-0 items-center gap-2">
+            <span class="truncate text-sm font-mono text-gray-800" title="<%= delivery.notify_event&.event_key %>"><%= delivery.notify_event&.event_key %></span>
+            <% if delivery.notify_event&.metadata.to_h['test'] %>
+              <span class="flex-shrink-0 text-xs bg-gray-100 text-gray-600 rounded px-1.5 py-0.5"><%= t('repos.settings.web_hooks.test_badge') %></span>
+            <% end %>
+          </span>
           <span class="text-xs text-gray-400">#<%= delivery.id %></span>
           <span class="text-xs text-gray-400"><%= t('repos.settings.web_hooks.attempts', count: delivery.attempts_count) %></span>
-          <span class="ml-auto text-xs text-gray-400"><%= delivery.created_at.strftime('%Y-%m-%d %H:%M:%S') %></span>
+          <span class="text-xs text-gray-400 whitespace-nowrap"><%= delivery.created_at.strftime('%Y-%m-%d %H:%M:%S') %></span>
         </summary>
 
         <div class="border-t border-gray-100 px-4 py-4 space-y-4">

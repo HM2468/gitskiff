@@ -19,6 +19,12 @@ function reservePaginationSpace() {
 document.addEventListener("turbo:load",   reservePaginationSpace)
 document.addEventListener("turbo:render", reservePaginationSpace)
 
+// Morph refreshes (turbo_refreshes_with :morph) must not collapse a <details>
+// the user expanded: the server HTML never carries the "open" attribute.
+document.addEventListener("turbo:before-morph-attribute", (event) => {
+  if (event.target.tagName === "DETAILS" && event.detail.attributeName === "open") event.preventDefault()
+})
+
 // Custom confirm dialog — replaces native window.confirm so buttons respect the page locale.
 // message may be a plain string or a JSON string: { title, body } where body may contain HTML.
 Turbo.config.forms.confirm = (message) => {

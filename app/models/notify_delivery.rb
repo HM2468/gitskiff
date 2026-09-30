@@ -47,6 +47,9 @@ class NotifyDelivery < ActiveRecord::Base
 
   enum :status, { pending: 0, processing: 1, delivered: 2, failed: 3, skipped: 4 }
 
+  # Open webhook delivery pages morph-refresh when a delivery is added or changes status
+  after_commit :broadcast_web_hook_deliveries, on: %i[create update], if: :web_hook_status_changed?
+
   CHANNELS = %w[database email webhook feishu slack wechat_work dingtalk].freeze
 
   validates :channel,          presence: true, inclusion: { in: CHANNELS }
@@ -77,5 +80,16 @@ class NotifyDelivery < ActiveRecord::Base
       last_error: error.message.first(2000),
       attempts_count: attempts_count + 1
     )
+  end
+
+  private
+
+  def web_hook_status_changed?
+    target_type == 'WebHook' && saved_change_to_status?
+  end
+
+  # Debounced, so the pending → processing → delivered burst costs one refresh
+  def broadcast_web_hook_deliveries
+    Turbo::StreamsChannel.broadcast_refresh_later_to([ target, :deliveries ])
   end
 end
