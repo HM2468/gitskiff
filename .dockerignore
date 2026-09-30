@@ -31,8 +31,6 @@ junit_rspec.xml
 
 # Docker build context (no need to copy docker configs into the image)
 docker/
-# Exception: gitignore templates are copied into the image for Gitaly
-!docker/gitignore
 # Exception: rails config overlays needed temporarily during assets:precompile
 !docker/rails
 

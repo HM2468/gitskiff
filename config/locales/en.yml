@@ -217,6 +217,7 @@ en:
         commit: a commit
         commit_ref: commit %{sha}
         created: "%{actor} commented on %{ref}"
+        pr_title_label: 'PR title:'
         ticket: a ticket
       pr:
         branch: Branch

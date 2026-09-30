@@ -11,12 +11,24 @@ module EventBus
 
       def build_body_md
         lines = []
-        lines << "**[#{target_ref}](#{build_url})**" if build_url.present?
+        lines << body_ref_line if build_url.present?
         lines << ''
         # The title already names the actor, so the quote needs no "X wrote:" lead-in
         lines << quote(subject['body'])
         lines.join("\n")
       end
+
+      # PR: "PR title:" stays plain text, only the title (or its fallback) is linked.
+      # Ticket / commit: the whole ref stays linked, e.g. "[Bug #C9XG5A: Title](url)".
+      def body_ref_line
+        if subject['target_type'] == 'PullRequest'
+          "**#{t('note.pr_title_label')}** [#{pr_body_title}](#{build_url})"
+        else
+          "**[#{target_ref}](#{build_url})**"
+        end
+      end
+
+      def pr_body_title = subject['target_title'].presence || pr_ref(subject['target_iid'])
 
       # "PR Title" (compact: "PR !4 (team/repo)") / "Bug #C9XG5A: Title" / "commit 1a2b3c4d"
       def target_ref(compact: false)

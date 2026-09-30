@@ -15,7 +15,7 @@ development: &development
       unread_retention_days: 180
     # Who may create teams: 'everyone' (any signed-in user) or 'admin' (super admins only)
     team_creation: <%= ENV.fetch('GITSKIFF_TEAM_CREATION', 'everyone') %>
-    gitignore_path: <%= Rails.root.join('docker/gitignore') %>
+    gitignore_path: <%= Rails.root.join('vendor/gitignore') %>
 
     git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>
     git_remote_fetch_queue: 500

@@ -40,7 +40,7 @@ WORKDIR /home/git/gitskiff
 # Install gems first (layer cached unless Gemfile changes)
 COPY --chown=git:git Gemfile Gemfile.lock ./
 COPY --chown=git:git vendor/gems/gitaly vendor/gems/gitaly
-COPY --chown=git:git docker/gitignore /home/git/gitignore
+COPY --chown=git:git vendor/gitignore /home/git/gitignore
 
 RUN git init vendor/gems/gitaly && \
     git -C vendor/gems/gitaly add -A && \
