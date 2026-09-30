@@ -107,7 +107,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     delete  'labels/:id',                   to: 'team_labels#destroy',          as: :team_label_destroy, constraints: { id: /\d+/ }
     get     'web_hooks',                    to: 'team_web_hooks#web_hooks',          as: :team_settings_web_hooks
     post    'web_hooks',                    to: 'team_web_hooks#create_web_hook',    as: :team_settings_create_web_hook
-    get     'web_hooks/:id/edit',           to: 'team_web_hooks#edit_web_hook',      as: :team_settings_edit_web_hook,       constraints: { id: /\d+/ }
+    get     'web_hooks/:id',                to: 'team_web_hooks#web_hook',           as: :team_settings_web_hook,            constraints: { id: /\d+/ }
     patch   'web_hooks/:id',                to: 'team_web_hooks#update_web_hook',    as: :team_settings_update_web_hook,     constraints: { id: /\d+/ }
     delete  'web_hooks/:id',                to: 'team_web_hooks#destroy_web_hook',   as: :team_settings_destroy_web_hook,    constraints: { id: /\d+/ }
     post    'web_hooks/:id/test',           to: 'team_web_hooks#test_web_hook',      as: :team_settings_test_web_hook,       constraints: { id: /\d+/ }

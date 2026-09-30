@@ -2,7 +2,8 @@
 
 # Webhook settings shared by repo settings (repo hooks) and team settings
 # (team hooks, repo_id nil): CRUD, test sends, delivery history, redeliver.
-# Views live in app/views/web_hooks/.
+# Views live in app/views/web_hooks/. A hook is edited in place on its show page:
+# each section PATCHes only its own fields and gets JSON back.
 #
 # The including controller authorizes the actions and implements:
 #   web_hook_scope        relation of the hooks it manages (also builds new ones;
@@ -13,14 +14,14 @@
 module WebHookSettings
   extend ActiveSupport::Concern
 
-  WEB_HOOK_ACTIONS = %i[web_hooks edit_web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook
+  WEB_HOOK_ACTIONS = %i[web_hooks web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook
                         web_hook_deliveries redeliver_web_hook].freeze
 
   # web_hook_path_for key → route name suffix, identical for every prefix
   WEB_HOOK_ROUTES = {
     index:      'web_hooks',
     create:     'create_web_hook',
-    edit:       'edit_web_hook',
+    show:       'web_hook',
     update:     'update_web_hook',
     destroy:    'destroy_web_hook',
     test:       'test_web_hook',
@@ -37,11 +38,11 @@ module WebHookSettings
     load_web_hook_list
   end
 
-  # GET …/settings/web_hooks/:id/edit
-  def edit_web_hook
+  # GET …/settings/web_hooks/:id
+  def web_hook
     @web_hook = web_hook_scope.find(params[:id])
-    load_web_hook_list
-    render :web_hooks
+    @grouped_events = grouped_web_hook_events
+    @last_delivery = @web_hook.deliveries.order(created_at: :desc).first
   end
 
   # POST …/settings/web_hooks
@@ -50,26 +51,29 @@ module WebHookSettings
     @web_hook.creator   = current_user
     @web_hook.hook_type = 'custom'
     if @web_hook.save
-      flash[:notice] = t('repos.settings.web_hooks.save_success')
+      redirect_to web_hook_path_for(:show, @web_hook), notice: t('repos.settings.web_hooks.save_success')
     else
-      flash[:alert] = @web_hook.errors.full_messages.first
+      redirect_to web_hook_path_for(:index), alert: @web_hook.errors.full_messages.first
     end
-    redirect_to web_hook_path_for(:index)
   end
 
-  # PATCH …/settings/web_hooks/:id
+  # PATCH …/settings/web_hooks/:id — JSON from the show page's inline editors
   def update_web_hook
     @web_hook = web_hook_scope.find(params[:id])
     attrs = web_hook_params
     # The stored secret is never echoed back to the form; blank means keep it
     attrs.delete(:auth_secret) if attrs[:auth_secret].blank?
-    if @web_hook.update(attrs)
-      flash[:notice] = t('repos.settings.web_hooks.save_success')
-      redirect_to web_hook_path_for(:index)
-    else
-      flash.now[:alert] = @web_hook.errors.full_messages.first
-      load_web_hook_list
-      render :web_hooks, status: :unprocessable_entity
+    saved = @web_hook.update(attrs)
+    message = saved ? t('repos.settings.web_hooks.save_success') : @web_hook.errors.full_messages.first
+    respond_to do |format|
+      format.json do
+        if saved
+          render json: { message:, active: @web_hook.active }
+        else
+          render json: { error: message }, status: :unprocessable_entity
+        end
+      end
+      format.html { redirect_to web_hook_path_for(:show, @web_hook), (saved ? :notice : :alert) => message }
     end
   end
 
@@ -109,19 +113,24 @@ module WebHookSettings
 
   def load_web_hook_list
     @web_hooks = web_hook_scope.order(created_at: :desc)
-    # An unsaved hook of the scope carries its repo_id, hence its level; where(nil)
-    # keeps it out of the association's loaded target
-    @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom, level: web_hook_scope.where(nil).new.level)
+    @grouped_events = grouped_web_hook_events
+  end
+
+  # An unsaved hook of the scope carries its repo_id, hence its level; where(nil)
+  # keeps it out of the association's loaded target
+  def grouped_web_hook_events
+    EventBus::Registry.grouped_for_ui(kind: :custom, level: web_hook_scope.where(nil).new.level)
   end
 
   def web_hook_params
     p = params.require(:web_hook).permit(
-      :url, :auth_type, :auth_header, :auth_secret, :description, :active,
+      :title, :url, :auth_type, :auth_header, :auth_secret, :description, :active,
       event_keys: [], event_filter: {},
       auth_config: WebHook::HMAC_DEFAULTS.keys, custom_headers: %i[name value]
     )
-    # No rows submitted means every custom header was removed
-    p[:custom_headers] ||= []
+    # Forms that edit these lists always submit a blank entry, so a PATCH of other
+    # fields leaves them alone while unchecking / removing everything still clears them
+    p[:event_keys] = p[:event_keys].compact_blank if p.key?(:event_keys)
     # Treat unchecked active as false
     p[:active] = ActiveModel::Type::Boolean.new.cast(p[:active]) if p.key?(:active)
     p

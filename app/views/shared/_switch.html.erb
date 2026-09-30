@@ -1,0 +1,10 @@
+<%# On/off switch for a boolean field; submits "1" / "0" (hidden fallback), so an
+    unchecked switch still sends its value.
+    locals: name, checked, label (accessible name), data (optional, on the checkbox) %>
+<label class="relative inline-flex flex-shrink-0 cursor-pointer items-center" title="<%= label %>">
+  <input type="hidden" name="<%= name %>" value="0">
+  <%= check_box_tag name, '1', checked, id: nil, class: 'peer sr-only', aria: { label: label },
+                    data: local_assigns[:data] || {} %>
+  <span class="h-6 w-10 rounded-full bg-gray-200 transition-colors duration-200 peer-checked:bg-sky-600 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500 peer-focus-visible:ring-offset-1
+               after:absolute after:left-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 after:content-[''] peer-checked:after:translate-x-4"></span>
+</label>

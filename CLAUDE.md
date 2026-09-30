@@ -186,6 +186,7 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | User select (single/multiple, searchable, avatar chips) | `render 'shared/user_dropdown_list', input_name:, mode:` + either `users:` (lean `[{id:, name:, avatar_url:}]` array, local filter) or `remote_url:` (JSON endpoint with q/page, infinite scroll). Submits comma-separated user ids |
 | Informational banner (system usage notes) | `render 'shared/info_banner', message:, extra_class:` — capped at `max-w-3xl`, sky style |
 | Empty state | `render 'shared/empty_state', icon:, title:, description:` |
+| On/off switch (boolean field) | `render 'shared/switch', name:, checked:, label:, data:` — submits `1`/`0` (hidden fallback). Older pages still inline the same peer-checkbox markup |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
 | Avatar | `render 'shared/avatar', subject:, size:, link:` |
 | Any button (`<button>`, `button_to`, or a `link_to` styled as a button) | `.btn`/`.btn-{sm,md,lg}`/`.btn-{primary,secondary,danger,danger-outline,ghost,black}` or the `ui_button` / `ui_button_class` helper (`app/helpers/ui_components_helper.rb`). Never hand-roll `border` + `px-*` + `py-*` + `rounded-*` on a button — that's how button heights drift out of sync across pages. `.btn` always reserves a 1px transparent border, so bordered and borderless variants render at the same height. |

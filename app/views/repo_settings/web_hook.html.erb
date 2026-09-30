@@ -1,0 +1,7 @@
+<%# app/views/repo_settings/web_hook.html.erb %>
+<% content_for :title, @web_hook.display_title %>
+<% content_for :full_width_main, "1" %>
+
+<div class="mx-auto w-full max-w-7xl px-6 pt-6 pb-20 lg:px-8">
+  <%= render 'web_hooks/show', back_label: t('repos.settings.web_hooks.title') %>
+</div>

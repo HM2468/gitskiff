@@ -11,6 +11,7 @@
 #  auth_secret  :text
 #  auth_type    :string(32)       default("none"), not null
 #  description  :text
+#  title        :string(128)
 #  event_filter :jsonb            not null
 #  event_keys   :text             default([]), not null, is an Array
 #  hook_type    :string(16)       default("system"), not null
@@ -80,6 +81,9 @@ class WebHook < ActiveRecord::Base
     end
   }
 
+  normalizes :title, with: ->(v) { v.strip.presence }
+
+  validates :title, length: { maximum: 128 }
   validates :url, presence: true, length: { maximum: 512 },
                   format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
   validates :auth_secret, :auth_header, presence: true, if: :auth_enabled?
@@ -101,6 +105,13 @@ class WebHook < ActiveRecord::Base
 
   scope :active,    -> { where(active: true) }
   scope :for_event, ->(key) { active.where('event_keys @> ARRAY[?]::text[]', key) }
+
+  # Title, or the URL host for hooks that were never named
+  def display_title
+    title.presence || URI.parse(url.to_s).host.presence || url
+  rescue URI::InvalidURIError
+    url
+  end
 
   def repo_level? = repo_id.present?
 

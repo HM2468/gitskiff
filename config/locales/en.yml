@@ -15,6 +15,7 @@ en:
         auth_header: Header name
         auth_secret: Header value
         custom_headers: Custom headers
+        title: Title
     errors:
       models:
         personal_access_token:
@@ -1778,6 +1779,8 @@ en:
           event: Event
           status: Status
           time: Time
+        created_at: Created
+        created_by: Created by
         custom_header_name_placeholder: Header name
         custom_header_value_label: Header value
         custom_header_value_placeholder: Value, may use {timestamp} / {delivery_id}
@@ -1794,10 +1797,13 @@ en:
         deliveries_hint: Every delivery of this hook is listed here with its request
           and response, newest first.
         deliveries_title: Recent deliveries
+        delivery_settings: Delivery
         description: Web hooks send HTTP POST requests to your configured URL when
           events occur in this repository.
-        edit: Edit Web Hook
         empty: No web hooks configured.
+        events_count:
+          one: "%{count} event"
+          other: "%{count} events"
         events_hint: Select the events that will trigger this hook.
         events_label: Events
         header_label: Header name
@@ -1815,7 +1821,6 @@ en:
         hmac_sign_template_label: Signed content
         hmac_value_template_label: Header value format
         last_delivery: Last delivery
-        more_events: "+%{count} more"
         no_deliveries: No deliveries yet.
         no_response: No response
         notice: Repository webhooks receive this repository's pull request and repository
@@ -1828,6 +1833,7 @@ en:
         response_body: Response body
         response_headers: Response headers
         save: Save
+        save_failed: Failed to save the web hook.
         save_success: Web hook saved.
         secret_keep_placeholder: Leave blank to keep the current value
         secret_label: Header value / secret
@@ -1847,6 +1853,8 @@ en:
           seconds.
         test_title: Send a test delivery
         title: Web Hooks
+        title_label: Title
+        title_placeholder: e.g. Deploy notifier
         url_label: Payload URL
         url_placeholder: https://example.com/hooks
     show:
