@@ -115,6 +115,17 @@ Rules that always apply:
 
 ---
 
+## Event Bus — Notifications
+
+All notifications (inbox, email, webhooks, IM) go through `EventBus.publish(key, actor:, subject:, ...)`; never call mailers, hooks or IM clients directly. **Read [docs/event_bus_design.md](docs/event_bus_design.md) before adding events or touching `lib/event_bus/`, `lib/dispatcher/` or the `notify_*` tables** — pipeline, tables, registry DSL, event catalog, channels, TODO list.
+
+Rules that always apply:
+- Every event key is declared in `EventBus::Registry` and has a publish call; add `event_bus.events.<key>` to both locales.
+- Message content comes from the Presenter (`lib/event_bus/presenters/`) — change it there, not in mail / inbox views.
+- Recipient reasons are internal to Fanout; never persist or display them.
+
+---
+
 ## Coding Conventions
 
 ### 1. Comments — English only
