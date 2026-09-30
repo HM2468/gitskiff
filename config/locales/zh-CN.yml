@@ -1682,8 +1682,6 @@ zh-CN:
           event: 事件
           status: 状态
           time: 时间
-        created_at: 创建时间
-        created_by: 创建人
         custom_header_name_placeholder: 请求头名称
         custom_header_value_label: 请求头值
         custom_header_value_placeholder: 值，可使用 {timestamp} / {delivery_id} / {event}

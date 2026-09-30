@@ -1,7 +1,8 @@
-<%# One hook, edited in place (layout follows the ticket show page). Each section
-    saves on its own: the title via ticket-edit, the rest via web-hook-save.
+<%# One hook, edited in place. Each section saves on its own: the title via
+    ticket-edit, the rest via web-hook-save. Status, toggle, test and delete live
+    on the list rows (web_hooks/_manage).
     locals: back_label
-    assigns: @web_hook, @grouped_events, @last_delivery %>
+    assigns: @web_hook, @grouped_events %>
 <% hook = @web_hook %>
 <% update_url = web_hook_path_for(:update, hook) %>
 <% save_failed = t('repos.settings.web_hooks.save_failed') %>
@@ -12,102 +13,48 @@
   <span><%= back_label %></span>
 <% end %>
 
-<div class="flex flex-col gap-6 lg:flex-row">
-  <section class="min-w-0 flex-1 space-y-6">
-    <%# Title: click to edit, click outside to save, Esc to cancel %>
-    <div data-controller="ticket-edit" data-ticket-edit-url-value="<%= update_url %>"
-         data-ticket-edit-param-value="web_hook" data-ticket-edit-method-value="patch">
-      <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
-           class="-mx-3 cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
-        <h1 class="page-title break-words <%= 'text-gray-400' if hook.title.blank? %>"><%= hook.display_title %></h1>
-      </div>
-      <div data-ticket-edit-target="titleEdit" class="hidden">
-        <input type="text" name="web_hook[title]" value="<%= hook.title %>" maxlength="128"
-               placeholder="<%= t('repos.settings.web_hooks.title_placeholder') %>"
-               aria-label="<%= t('repos.settings.web_hooks.title_label') %>"
-               data-action="keydown.esc->ticket-edit#cancelTitle"
-               class="form-input form-input-borderless -mx-3 w-[calc(100%+1.5rem)] text-xl font-semibold">
-      </div>
-      <p class="mt-1 truncate font-mono text-sm text-gray-500" title="<%= hook.url %>"><%= hook.url %></p>
+<div class="space-y-6">
+  <%# Title: click to edit, click outside to save, Esc to cancel. Spans the full
+      width like the cards below; the URL shares its padding so the text lines up. %>
+  <div data-controller="ticket-edit" data-ticket-edit-url-value="<%= update_url %>"
+       data-ticket-edit-param-value="web_hook" data-ticket-edit-method-value="patch">
+    <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
+         class="cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
+      <h1 class="page-title break-words <%= 'text-gray-400' if hook.title.blank? %>"><%= hook.display_title %></h1>
     </div>
+    <div data-ticket-edit-target="titleEdit" class="hidden">
+      <input type="text" name="web_hook[title]" value="<%= hook.title %>" maxlength="128"
+             placeholder="<%= t('repos.settings.web_hooks.title_placeholder') %>"
+             aria-label="<%= t('repos.settings.web_hooks.title_label') %>"
+             data-action="keydown.esc->ticket-edit#cancelTitle"
+             class="form-input form-input-borderless text-xl font-semibold">
+    </div>
+    <p class="mt-1 truncate border-x border-transparent px-3 font-mono text-sm text-gray-500" title="<%= hook.url %>"><%= hook.url %></p>
+  </div>
 
-    <% if hook.auto_disabled? %>
-      <%= render 'shared/info_banner',
-            message: t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD,
-                       time: hook.disabled_at.strftime('%Y-%m-%d %H:%M')) %>
+  <% if hook.auto_disabled? %>
+    <%= render 'shared/info_banner',
+          message: t('repos.settings.web_hooks.auto_disabled_hint', count: WebHook::AUTO_DISABLE_THRESHOLD,
+                     time: hook.disabled_at.strftime('%Y-%m-%d %H:%M')) %>
+  <% end %>
+
+  <%# Delivery: several dependent fields, so an explicit Save %>
+  <div class="rounded-lg border border-gray-200 bg-white p-5">
+    <h2 class="section-title mb-4"><%= t('repos.settings.web_hooks.delivery_settings') %></h2>
+    <%= form_with url: update_url, method: :patch,
+                  data: { controller: 'web-hook-save', action: 'submit->web-hook-save#submit', error_message: save_failed } do %>
+      <%= render 'web_hooks/delivery_fields', hook: %>
+      <button type="submit" class="btn btn-primary btn-sm px-5"><%= t('repos.settings.web_hooks.save') %></button>
     <% end %>
+  </div>
 
-    <%# Delivery: several dependent fields, so an explicit Save %>
-    <div class="rounded-lg border border-gray-200 bg-white p-5">
-      <h2 class="section-title mb-4"><%= t('repos.settings.web_hooks.delivery_settings') %></h2>
-      <%= form_with url: update_url, method: :patch,
-                    data: { controller: 'web-hook-save', action: 'submit->web-hook-save#submit', error_message: save_failed } do %>
-        <%= render 'web_hooks/delivery_fields', hook: %>
-        <button type="submit" class="btn btn-primary btn-sm px-5"><%= t('repos.settings.web_hooks.save') %></button>
-      <% end %>
-    </div>
-
-    <%# Events: every checkbox saves the whole list right away %>
-    <div class="rounded-lg border border-gray-200 bg-white p-5">
-      <h2 class="section-title"><%= t('repos.settings.web_hooks.events_label') %></h2>
-      <p class="mb-4 mt-1 text-xs text-gray-400"><%= t('repos.settings.web_hooks.events_hint') %></p>
-      <%= form_with url: update_url, method: :patch,
-                    data: { controller: 'web-hook-save', action: 'change->web-hook-save#autosave', error_message: save_failed } do %>
-        <%= render 'web_hooks/event_fields', hook:, grouped_events: @grouped_events %>
-      <% end %>
-    </div>
-  </section>
-
-  <aside class="w-full space-y-6 lg:sticky lg:top-0 lg:w-80 lg:flex-shrink-0 lg:self-start">
-    <div class="rounded-lg border border-gray-200 bg-white p-5">
-      <%= form_with url: update_url, method: :patch,
-                    data: { controller: 'web-hook-save', error_message: save_failed },
-                    class: 'flex items-center justify-between gap-3' do %>
-        <span class="min-w-0 flex-1 break-words text-sm font-medium text-gray-700"><%= t('repos.settings.web_hooks.active_label') %></span>
-        <%= render 'shared/switch', name: 'web_hook[active]', checked: hook.active,
-                                    label: t('repos.settings.web_hooks.active_label'),
-                                    data: { action: 'change->web-hook-save#autosave' } %>
-      <% end %>
-
-      <dl class="mt-5 space-y-3 border-t border-gray-100 pt-5 text-sm">
-        <div class="flex items-start gap-3">
-          <dt class="w-24 flex-shrink-0 break-words text-gray-500"><%= t('repos.settings.web_hooks.last_delivery') %></dt>
-          <dd class="min-w-0 flex-1 break-words text-gray-900">
-            <% if @last_delivery %>
-              <%= render 'web_hooks/delivery_status', delivery: @last_delivery %>
-              <span class="block text-xs text-gray-400"><%= @last_delivery.created_at.strftime('%Y-%m-%d %H:%M') %></span>
-            <% else %>
-              <span class="text-gray-400"><%= t('repos.settings.web_hooks.no_deliveries') %></span>
-            <% end %>
-          </dd>
-        </div>
-        <% if hook.creator %>
-          <div class="flex items-start gap-3">
-            <dt class="w-24 flex-shrink-0 break-words text-gray-500"><%= t('repos.settings.web_hooks.created_by') %></dt>
-            <dd class="min-w-0 flex-1 truncate text-gray-900" title="<%= hook.creator.name %>"><%= hook.creator.name %></dd>
-          </div>
-        <% end %>
-        <div class="flex items-start gap-3">
-          <dt class="w-24 flex-shrink-0 break-words text-gray-500"><%= t('repos.settings.web_hooks.created_at') %></dt>
-          <dd class="min-w-0 flex-1 text-gray-900"><%= hook.created_at.strftime('%Y-%m-%d %H:%M') %></dd>
-        </div>
-      </dl>
-
-      <div class="mt-5 flex flex-wrap gap-2 border-t border-gray-100 pt-5">
-        <%= render 'web_hooks/test_dialog', hook: %>
-        <%= link_to web_hook_path_for(:deliveries, hook), class: 'btn btn-sm btn-secondary' do %>
-          <%= remix_icon(:history) %>
-          <span><%= t('repos.settings.web_hooks.deliveries') %></span>
-        <% end %>
-        <%# Block form: without load_defaults, button_to(name, ...) renders an
-            <input type="submit"> whose value would show the icon markup as text %>
-        <%= button_to web_hook_path_for(:destroy, hook), method: :delete,
-              class: 'btn btn-sm btn-danger-outline',
-              form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.display_title) } } do %>
-          <%= remix_icon(:delete) %>
-          <span><%= t('repos.settings.web_hooks.delete') %></span>
-        <% end %>
-      </div>
-    </div>
-  </aside>
+  <%# Events: every checkbox saves the whole list right away %>
+  <div class="rounded-lg border border-gray-200 bg-white p-5">
+    <h2 class="section-title"><%= t('repos.settings.web_hooks.events_label') %></h2>
+    <p class="mb-4 mt-1 text-xs text-gray-400"><%= t('repos.settings.web_hooks.events_hint') %></p>
+    <%= form_with url: update_url, method: :patch,
+                  data: { controller: 'web-hook-save', action: 'change->web-hook-save#autosave', error_message: save_failed } do %>
+      <%= render 'web_hooks/event_fields', hook:, grouped_events: @grouped_events %>
+    <% end %>
+  </div>
 </div>

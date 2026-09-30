@@ -42,7 +42,6 @@ module WebHookSettings
   def web_hook
     @web_hook = web_hook_scope.find(params[:id])
     @grouped_events = grouped_web_hook_events
-    @last_delivery = @web_hook.deliveries.order(created_at: :desc).first
   end
 
   # POST …/settings/web_hooks

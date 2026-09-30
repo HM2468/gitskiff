@@ -92,10 +92,19 @@
                 <% end %>
               </p>
             </div>
-            <div class="flex flex-shrink-0 items-center gap-3">
+            <div class="flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
+              <%= render 'web_hooks/test_dialog', hook: %>
               <%= link_to web_hook_path_for(:deliveries, hook), class: 'btn btn-sm btn-secondary' do %>
                 <%= remix_icon(:history) %>
                 <span><%= t('repos.settings.web_hooks.deliveries') %></span>
+              <% end %>
+              <%# Block form: without load_defaults, button_to(name, ...) renders an
+                  <input type="submit"> whose value would show the icon markup as text %>
+              <%= button_to web_hook_path_for(:destroy, hook), method: :delete,
+                    class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent cursor-pointer',
+                    title: t('repos.settings.web_hooks.delete'),
+                    form: { data: { turbo_confirm: t('repos.settings.web_hooks.delete_confirm_html', url: hook.display_title) } } do %>
+                <%= remix_icon(:delete) %>
               <% end %>
               <%= form_with url: web_hook_path_for(:update, hook), method: :patch,
                             data: { controller: 'web-hook-save', error_message: t('repos.settings.web_hooks.save_failed') } do %>

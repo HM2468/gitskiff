@@ -1779,8 +1779,6 @@ en:
           event: Event
           status: Status
           time: Time
-        created_at: Created
-        created_by: Created by
         custom_header_name_placeholder: Header name
         custom_header_value_label: Header value
         custom_header_value_placeholder: Value, may use {timestamp} / {delivery_id}
