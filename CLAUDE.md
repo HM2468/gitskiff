@@ -95,45 +95,11 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 ## API
 
-| Namespace | Description |
-|-----------|-------------|
-| `/api/v2/*` | Public REST API (routes: `config/routes/api_v2.rb`) |
-| `/api/internal/*` | Internal API for git-gate / git-hook / Gitaly (routes: `config/routes/api_internal.rb`; HMAC, never accepts PATs) |
+`/api/v2/*` is the public REST API, `/api/internal/*` the HMAC-signed API for git-gate / git-hook / Gitaly (never accepts PATs).
 
-**Grape API is gone**: all legacy Grape endpoints (`app/api/`, grape gem) fully removed, including the old `doc/api-old/` archive.
-
-**Before adding or changing any API v2 endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture (layering, auth, scopes, errors, pagination, internal API signing) and the implementation rules every endpoint must follow ("Implementation rules" section).
-
-### API v2 — OpenAPI document rules
-
-The spec is **hand-written (AI-assisted), spec-and-code in the same change** — no generator gem. Source of truth: `docs/api_v2/` (OpenAPI 3.1), bundled at runtime by `OpenapiDocument` (`app/lib/openapi_document.rb`, mtime-cached) and served at `GET /api/v2/openapi.json`; rendered with Swagger UI on the user home "API docs" page.
-
-```
-docs/api_v2/
-  openapi.yaml                 # info, security, tags, shared headers
-  components/parameters.yaml   # name => parameter
-  components/responses.yaml    # Unauthorized / Forbidden / NotFound / ValidationFailed ...
-  components/schemas/*.yaml    # one file per resource area
-  paths/*.yaml                 # one file per tag (user, namespaces, repos, pulls, repo_issues, repo_wiki, tickets)
-```
-
-- Any API change (route, param, response field, error, scope) **must update the YAML in the same change**.
-- Each operation: one `tags` entry (drives the docs mid bar), `x-required-scope` equal to the controller's `requires_scope`, all params with enum / default, and every error the action can return (`$ref` the shared responses).
-- Path parameters are declared on **each operation**, never in a path-item-level `parameters:` block (Swagger UI try-it-out leaves those unfilled and sends the raw `{template}`); reusable ones live in `components/parameters.yaml` (`NamespacePath`, `RepoPath`, `PullIid`, `IssueIdent`, `CommentId`, ...).
-- `$ref` only document-internal (`#/components/...`); keys must be unique across files (bundling raises on duplicates).
-- Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.
-- **After editing API routes/controllers or the spec, run** `bin/rails api:docs:check` — it fails on undocumented/unrouted operations, `x-required-scope` mismatches and unresolved `$ref`s. `bin/rails api:docs:bundle` writes the bundled JSON to `tmp/openapi/v2.json`.
-- Verify behavior by calling the endpoint (e2e tests below), not just by reading the spec.
-
-### API v2 — e2e tests
-
-- Location: `test/e2e/api/v2/*_test.rb`, one file per tag, each `require_relative 'e2e_helper'` and subclassing `ApiE2E::TestCase`.
-- Run: `bin/rails api:e2e` (single file: `TEST=test/e2e/api/v2/namespaces_test.rb bin/rails api:e2e`). Needs a running server. **Never** run `bin/rails test` for these.
-- Plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN`, both read from the gitignored `.env`. Never commit a token; `.env.example` holds placeholders only. Rails and the test DB are never loaded; without `API_E2E=1` (set by the rake task) every test is skipped.
-- GET-only by default: `post`/`patch`/`put`/`delete` skip unless `API_E2E_ALLOW_WRITE=1`. Write tests must create and clean up their own data.
-- Fixtures: `user_path` (token owner, `API_E2E_USER`, default `devuser`) and `team_path` (a team they own with repos / tickets / a PR, `API_E2E_TEAM`, default `openai`), plus `repo_full_path` (`API_E2E_REPO`, default `openai/test-lang-id`: branches / tags / releases / a PR). Don't hardcode other local data (ids, titles, counts) — derive it from earlier responses. Optional fixtures (`API_E2E_OTHER_USER`, `API_E2E_FOREIGN_TEAM`, `API_E2E_EMPTY_REPO`) `skip` when unset.
-- Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the served `/api/v2/openapi.json` (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
-- New or changed endpoints ship with their e2e tests in the same change.
+**Before adding or changing any API endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture, implementation rules, OpenAPI authoring rules and e2e test rules. Every API v2 change must, in the same change:
+- update the OpenAPI spec in `docs/api_v2/`, then run `bin/rails api:docs:check`;
+- add or update its e2e tests in `test/e2e/api/v2/` (run with `bin/rails api:e2e`, never `bin/rails test`).
 
 ---
 
