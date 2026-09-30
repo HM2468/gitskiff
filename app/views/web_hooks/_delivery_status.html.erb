@@ -1,0 +1,3 @@
+<%# locals: delivery (NotifyDelivery) %>
+<% color = { 'delivered' => 'text-green-600', 'failed' => 'text-red-500' }.fetch(delivery.status, 'text-gray-500') %>
+<span class="<%= color %>"><%= t("repos.settings.web_hooks.status_#{delivery.status}") %></span>

@@ -1,0 +1,18 @@
+<%# One custom header row (name + value); also used as the JS template for new rows %>
+<div class="flex items-center gap-2" data-web-hook-headers-target="row">
+  <input type="text" name="web_hook[custom_headers][][name]" value="<%= header['name'] %>"
+         maxlength="128" autocomplete="off" spellcheck="false"
+         placeholder="<%= t('repos.settings.web_hooks.custom_header_name_placeholder') %>"
+         aria-label="<%= t('repos.settings.web_hooks.header_label') %>"
+         class="form-input form-input-borderless font-mono min-w-0 flex-1">
+  <input type="text" name="web_hook[custom_headers][][value]" value="<%= header['value'] %>"
+         maxlength="1024" autocomplete="off" spellcheck="false"
+         placeholder="<%= t('repos.settings.web_hooks.custom_header_value_placeholder') %>"
+         aria-label="<%= t('repos.settings.web_hooks.custom_header_value_label') %>"
+         class="form-input form-input-borderless font-mono min-w-0 flex-1">
+  <button type="button" class="btn-icon btn-icon-md btn-icon-danger flex-shrink-0"
+          data-action="click->web-hook-headers#remove"
+          aria-label="<%= t('repos.settings.web_hooks.custom_headers_remove') %>">
+    <%= remix_icon(:delete) %>
+  </button>
+</div>

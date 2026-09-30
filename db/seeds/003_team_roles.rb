@@ -12,10 +12,10 @@ puts "==> Seeding shared system TeamRoles..."
 
 BUILTIN_ROLES = [
   { ident: 'owner',      name: 'Owner',
-    permissions_1: 274877906943,         permissions_2: 280508642558463,
+    permissions_1: 274877906943,         permissions_2: 561983619269119,
     description: 'Has all permissions within the team. There is only one Owner per team.' },
   { ident: 'manager',    name: 'Manager',
-    permissions_1: 274877906943,         permissions_2: 280439923081727,
+    permissions_1: 274877906943,         permissions_2: 561914899792383,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
   { ident: 'developer',  name: 'Developer',
     permissions_1: 274877365759,         permissions_2: 4295033327,

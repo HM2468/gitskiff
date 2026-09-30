@@ -104,7 +104,7 @@ Repo webhooks can subscribe to:
 | `repo.comment` | `comment` | commit comments |
 | `repo.release_created` | `release` | |
 
-System hooks (`hook_type: system`, no settings UI yet) may also subscribe to ticket, comment, sprint and the remaining pull request events; a hook with `repo_id` nil receives the team's events:
+Team webhooks (team settings → Webhooks, `repo_id` nil) subscribe to the ticket, comment and sprint events below; pull request and repository events are configured per repository. System hooks (`hook_type: system`, no settings UI yet) may subscribe to all of them, including the remaining pull request events:
 
 | Event | `object_type` | `changes` / `details` |
 |-------|---------------|-----------------------|

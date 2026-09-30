@@ -69,8 +69,8 @@ module EventBus
 
     # Event definitions
 
-    # Ticket and comment events stay published (payloads feed IM integrations) but
-    # are not user_subscribable, so repo webhooks don't offer them.
+    # Ticket and comment events are not user_subscribable: repo webhooks don't
+    # offer them, team webhooks (see .subscribable_keys) and IM routes do.
     define 'ticket', subject_class: 'Ticket', serializer: 'TicketSerializer' do
       event 'ticket.created',            channels: %w[database email webhook], resolver: 'TicketCreated'
       event 'ticket.assigned',           channels: %w[database email webhook], resolver: 'TicketAssigned'
@@ -198,9 +198,21 @@ module EventBus
       EVENTS.filter_map { |k, v| k if v[:default_channels].include?('webhook') }
     end
 
-    # Returns webhook event keys grouped by category, filtered by hook kind
-    def self.grouped_for_ui(kind: :system)
-      keys = kind == :custom ? user_subscribable_keys : all_webhook_keys
+    # Categories owned by repo webhooks; team webhooks don't offer them
+    REPO_HOOK_CATEGORIES = %w[pull_request repo].freeze
+
+    # Event keys a custom hook may subscribe to, by WebHook#level: repo hooks get
+    # the user_subscribable events, team hooks (repo_id nil) the webhook events
+    # outside REPO_HOOK_CATEGORIES (tickets, comments, sprints)
+    def self.subscribable_keys(level)
+      return user_subscribable_keys unless level.to_sym == :team
+
+      all_webhook_keys.reject { |k| REPO_HOOK_CATEGORIES.include?(fetch!(k)[:category]) }
+    end
+
+    # Returns webhook event keys grouped by category, filtered by hook kind and level
+    def self.grouped_for_ui(kind: :system, level: :repo)
+      keys = kind == :custom ? subscribable_keys(level) : all_webhook_keys
       keys.group_by { |k| fetch!(k)[:category] }
     end
   end

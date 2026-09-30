@@ -1,0 +1,6 @@
+<% content_for :title, "#{@team.name} · #{t('repos.settings.web_hooks.deliveries_title')}" %>
+<% content_for :sidebar_tab, 'settings' %>
+
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 pt-6 pb-20">
+  <%= render 'web_hooks/deliveries', back_label: t('teams.settings.web_hooks.title') %>
+</main>

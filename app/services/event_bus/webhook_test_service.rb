@@ -37,7 +37,7 @@ module EventBus
 
     def allowed_keys
       @allowed_keys ||= @hook.event_keys.presence ||
-                        (@hook.custom? ? Registry.user_subscribable_keys : Registry.all_webhook_keys)
+                        (@hook.custom? ? Registry.subscribable_keys(@hook.level) : Registry.all_webhook_keys)
     end
 
     def sample_payload(event)

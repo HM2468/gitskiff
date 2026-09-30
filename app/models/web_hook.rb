@@ -104,6 +104,9 @@ class WebHook < ActiveRecord::Base
 
   def repo_level? = repo_id.present?
 
+  # :repo or :team; decides which events the hook may subscribe to
+  def level = repo_level? ? :repo : :team
+
   def auth_enabled? = auth_token? || auth_hmac?
 
   def hmac_config = HMAC_DEFAULTS.merge(auth_config.to_h.slice(*HMAC_DEFAULTS.keys).compact_blank)
@@ -199,7 +202,7 @@ class WebHook < ActiveRecord::Base
   end
 
   def event_keys_within_allowed_scope
-    allowed = EventBus::Registry.user_subscribable_keys
+    allowed = EventBus::Registry.subscribable_keys(level)
     blocked = event_keys - allowed
     errors.add(:event_keys, "contains non-subscribable events: #{blocked.join(', ')}") if blocked.any?
   end

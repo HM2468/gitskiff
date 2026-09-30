@@ -12,6 +12,7 @@ module TeamSettingsHelper
     when :ticket_type     then team_ticket_type_list_path(team_path)
     when :label           then team_labels_path(team_path)
     when :template        then team_template_list_path(team_path)
+    when :webhook         then team_settings_web_hooks_path(team_path)
     end
   end
 

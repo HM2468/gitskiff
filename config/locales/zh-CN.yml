@@ -2118,6 +2118,7 @@ zh-CN:
         ticket_priorities: 优先级配置
         ticket_states: 状态配置
         ticket_types: 类型配置
+        web_hooks: Web Hook
       sprints:
         all: 全部迭代
         desc: 规划并跟踪团队的迭代。
@@ -2234,6 +2235,7 @@ zh-CN:
             ticket_priority: 工单优先级
             ticket_state: 工单状态
             ticket_type: 工单类型
+            webhook: Web Hook
           ticket:
             create: 新建
             destroy: 删除
@@ -2453,6 +2455,10 @@ zh-CN:
         view_fields: 查看字段
       title: 团队设置
       updated: 团队信息已更新。
+      web_hooks:
+        description: 当团队发生事件时，Web Hook 会向配置的 URL 发送 HTTP POST 请求。
+        subtitle: 团队 Web Hook 接收团队的工单、评论、迭代事件。Pull Request 和仓库事件请在各仓库的 Web Hook 设置中配置。
+        title: Web Hook
   ticket_field_value_types:
     boolean: 布尔值
     date: 日期

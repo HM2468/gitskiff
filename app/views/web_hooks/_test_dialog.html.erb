@@ -1,0 +1,36 @@
+<%# Test trigger + dialog: pick one of the hook's events and send a sample delivery.
+    locals: hook (WebHook) %>
+<% keys = hook.event_keys.presence || EventBus::Registry.subscribable_keys(hook.level) %>
+<div data-controller="modal">
+  <button type="button" class="btn btn-sm btn-secondary" data-action="click->modal#open">
+    <%= t('repos.settings.web_hooks.test') %>
+  </button>
+
+  <dialog data-modal-target="dialog"
+          data-action="click->modal#backdropClose"
+          class="mx-auto mt-24 mb-auto rounded-xl shadow-xl border border-gray-200 p-0 w-full max-w-lg overflow-visible backdrop:bg-black/40">
+    <%= form_with url: web_hook_path_for(:test, hook),
+                  method: :post, data: { turbo: false } do %>
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-xl bg-white">
+        <h2 class="text-base font-semibold text-gray-900"><%= t('repos.settings.web_hooks.test_title') %></h2>
+        <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="click->modal#close"
+                aria-label="<%= t('common.cancel') %>">
+          <%= remix_icon(:close) %>
+        </button>
+      </div>
+
+      <div class="px-6 py-5 space-y-3 bg-white">
+        <label class="block text-xs font-medium text-gray-600"><%= t('repos.settings.web_hooks.test_event_label') %></label>
+        <%= ui_select_dropdown name: 'event_key',
+                               options: keys.sort.map { |k| [ "#{EventBus::Registry.label(k)} (#{k})", k ] },
+                               selected: keys.first, width: :full %>
+        <p class="text-xs text-gray-400 break-words"><%= t('repos.settings.web_hooks.test_hint') %></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-white rounded-b-xl">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="click->modal#close"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-primary btn-sm"><%= t('repos.settings.web_hooks.test_send') %></button>
+      </div>
+    <% end %>
+  </dialog>
+</div>

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class RepoSettingsController < RepoResourceController
+  include WebHookSettings
+
   before_action :authenticate_user!
-  WEB_HOOK_ACTIONS   = %i[web_hooks edit_web_hook create_web_hook update_web_hook destroy_web_hook test_web_hook
-                          web_hook_deliveries redeliver_web_hook].freeze
   DEPLOY_KEY_ACTIONS = %i[deploy_keys create_deploy_key destroy_deploy_key toggle_deploy_key].freeze
   LFS_ACTIONS        = %i[lfs_files].freeze
 
@@ -175,81 +175,6 @@ class RepoSettingsController < RepoResourceController
     find_branch_protection_policy.destroy!
     flash[:notice] = t('repos.settings.branch_protection.delete_success')
     redirect_to repo_settings_branch_protection_path(params[:namespace], params[:repo_path])
-  end
-
-  # GET /:namespace/:repo_path/settings/web_hooks
-  def web_hooks
-    @web_hooks = @repo.hooks.order(created_at: :desc)
-    @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
-  end
-
-  # GET /:namespace/:repo_path/settings/web_hooks/:id/edit
-  def edit_web_hook
-    @web_hook = @repo.hooks.find(params[:id])
-    @web_hooks = @repo.hooks.order(created_at: :desc)
-    @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
-    render :web_hooks
-  end
-
-  # POST /:namespace/:repo_path/settings/web_hooks
-  def create_web_hook
-    @web_hook = @repo.hooks.build(web_hook_params)
-    @web_hook.team_id  = @repo.team_id.to_i
-    @web_hook.creator  = current_user
-    @web_hook.hook_type = 'custom'
-    if @web_hook.save
-      flash[:notice] = t('repos.settings.web_hooks.save_success')
-    else
-      flash[:alert] = @web_hook.errors.full_messages.first
-    end
-    redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
-  end
-
-  # PATCH /:namespace/:repo_path/settings/web_hooks/:id
-  def update_web_hook
-    @web_hook = @repo.hooks.find(params[:id])
-    attrs = web_hook_params
-    # The stored secret is never echoed back to the form; blank means keep it
-    attrs.delete(:auth_secret) if attrs[:auth_secret].blank?
-    if @web_hook.update(attrs)
-      flash[:notice] = t('repos.settings.web_hooks.save_success')
-      redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
-    else
-      flash.now[:alert] = @web_hook.errors.full_messages.first
-      @web_hooks = @repo.hooks.order(created_at: :desc)
-      @grouped_events = EventBus::Registry.grouped_for_ui(kind: :custom)
-      render :web_hooks, status: :unprocessable_entity
-    end
-  end
-
-  # DELETE /:namespace/:repo_path/settings/web_hooks/:id
-  def destroy_web_hook
-    @repo.hooks.find(params[:id]).destroy!
-    flash[:notice] = t('repos.settings.web_hooks.delete_success')
-    redirect_to repo_settings_web_hooks_path(params[:namespace], params[:repo_path])
-  end
-
-  # POST /:namespace/:repo_path/settings/web_hooks/:id/test
-  def test_web_hook
-    hook = @repo.hooks.find(params[:id])
-    EventBus::WebhookTestService.new(hook, event_key: params[:event_key]).call
-    redirect_to repo_settings_web_hook_deliveries_path(params[:namespace], params[:repo_path], hook),
-                notice: t('repos.settings.web_hooks.test_success')
-  end
-
-  # GET /:namespace/:repo_path/settings/web_hooks/:id/deliveries
-  def web_hook_deliveries
-    @hook = @repo.hooks.find(params[:id])
-    @deliveries = @hook.deliveries.includes(:notify_event, :notify_logs).order(id: :desc)
-                       .page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
-  end
-
-  # POST /:namespace/:repo_path/settings/web_hooks/:id/deliveries/:delivery_id/redeliver
-  def redeliver_web_hook
-    hook = @repo.hooks.find(params[:id])
-    EventBus::WebhookRedeliverService.new(hook.deliveries.find(params[:delivery_id])).call
-    redirect_to repo_settings_web_hook_deliveries_path(params[:namespace], params[:repo_path], hook),
-                notice: t('repos.settings.web_hooks.redeliver_success')
   end
 
   # GET /:namespace/:repo_path/settings/deploy_keys
@@ -493,18 +418,11 @@ class RepoSettingsController < RepoResourceController
     render_403 unless can?(current_user, action, @repo)
   end
 
-  def web_hook_params
-    p = params.require(:web_hook).permit(
-      :url, :auth_type, :auth_header, :auth_secret, :description, :active,
-      event_keys: [], event_filter: {},
-      auth_config: WebHook::HMAC_DEFAULTS.keys, custom_headers: %i[name value]
-    )
-    # No rows submitted means every custom header was removed
-    p[:custom_headers] ||= []
-    # Treat unchecked active as false
-    p[:active] = ActiveModel::Type::Boolean.new.cast(p[:active]) if p.key?(:active)
-    p
-  end
+  # WebHookSettings: repo hooks; the team is copied from the repo
+  def web_hook_scope        = @repo.hooks
+  def web_hook_owner_attrs  = { team_id: @repo.team_id.to_i }
+  def web_hook_route_prefix = 'repo_settings'
+  def web_hook_route_args   = [ params[:namespace], params[:repo_path] ]
 
   def deploy_key_json(ref)
     dk = ref.deploy_key

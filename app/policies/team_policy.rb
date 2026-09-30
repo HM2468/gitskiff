@@ -164,6 +164,7 @@ class TeamPolicy < ApplicationPolicy
   #   general_team_setting!         ticket_type_team_setting!
   #   ticket_state_team_setting!    ticket_priority_team_setting!
   #   label_team_setting!           role_team_setting!
+  #   template_team_setting!        webhook_team_setting!
   #   admin_team!
   #
   # Global methods generated — all check team_active? +

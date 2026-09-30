@@ -96,7 +96,7 @@ Only values that **differ from the registry default** are stored — setting a c
 
 ### `web_hooks`
 
-Repo-level (`repo_id` set) or team-level (`repo_id` nil) hooks: `url`, `event_keys` (text[], GIN), `event_filter`, `active`, auth (`auth_type` none / token / HMAC, `auth_header`, `auth_secret`, `auth_config`), `custom_headers`, `hook_type` (`system` / `custom`). Custom hooks may only subscribe to `Registry.user_subscribable_keys` (`WebHook#event_keys_within_allowed_scope`).
+Repo-level (`repo_id` set) or team-level (`repo_id` nil) hooks: `url`, `event_keys` (text[], GIN), `event_filter`, `active`, auth (`auth_type` none / token / HMAC, `auth_header`, `auth_secret`, `auth_config`), `custom_headers`, `hook_type` (`system` / `custom`). Custom hooks may only subscribe to `Registry.subscribable_keys(hook.level)` (`WebHook#event_keys_within_allowed_scope`): repo hooks (`repo_id` set) the `user_subscribable` events, team hooks (`repo_id` nil) the webhook events outside `Registry::REPO_HOOK_CATEGORIES` (ticket, comment, sprint).
 
 ---
 
@@ -257,7 +257,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 
 Public contract (body, headers, auth, replay protection, retries): **[webhooks.md](webhooks.md)**.
 
-- Configured in repo settings (event picker from `Registry.grouped_for_ui(kind: :custom)`, i18n labels); team-level hooks (`repo_id` nil) have no UI yet.
+- Configured in repo settings (`…/settings/web_hooks`, repo `webhook` permission) and team settings (`/:team/settings/web_hooks`, team_setting scope `webhook`, permissions_2 bit 48). Both controllers include `WebHookSettings` (`app/controllers/concerns/web_hook_settings.rb`) and render `app/views/web_hooks/`; the event picker comes from `Registry.grouped_for_ui(kind: :custom, level:)`. Pull request and repo events are left to repo hooks.
 - Body: `Webhooks::V1::Payload.build(delivery.payload, delivery_id:)` at send time — the stored delivery payload stays internal, so redeliveries of old rows are also sent as v1. Projections are whitelists in `Webhooks::V1::Entities` (no account email / remark).
 - Auth stays configurable (none / token / HMAC templates with `{timestamp}` `{delivery_id}` `{event}`); there is no fixed signature header — replay protection is a sign template such as `{timestamp}.{body}`.
 - Retries: `DeliveryJob::RETRIES` (5) → `MAX_ATTEMPTS` 6; `attempts_count` counts failed + successful attempts, one `notify_logs` row each.
@@ -282,7 +282,7 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
 | Settings | `app/controllers/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
-| Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/views/repo_settings/web_hook*`, `test/serializers/webhooks/v1/payload_test.rb` |
+| Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/controllers/concerns/web_hook_settings.rb`, `app/controllers/team_web_hooks_controller.rb`, `app/views/web_hooks/`, `test/serializers/webhooks/v1/payload_test.rb` |
 | Models | `app/models/notify_{event,delivery,log,preference,integration,route}.rb` |
 | Activity bridge | `Event#on_event_commit` (`app/models/event.rb`) |
 | Config | `config/settings.yml` (`gitskiff.inbox.*`, `mailer.*`), `config/sidekiq_cron.yml`, `config/cable.yml` |
@@ -301,11 +301,10 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 - [ ] Run migration `20260930000002_add_failure_tracking_to_web_hooks` (the webhook settings page reads `disabled_at`).
 - [ ] Split branch / tag create / delete into dedicated keys (today: `repo.push_code` / `push_tag` with `created` / `deleted`).
 - [ ] `changes` for pull request events (label / ticket updates) — currently `{}`.
-- [ ] Team-level webhook settings UI (model and routing already support `repo_id` nil).
 - [ ] Prune old webhook deliveries / `notify_logs` (no retention job yet).
 
 **IM integrations**
-- [ ] Team settings "Integrations" page (new team_setting permission bit `integration`, permissions_2 bit 48): CRUD of provider, name, webhook URL, signing secret, enabled, repo filter; event picker writing `notify_routes` (`*` allowed); "send test message".
+- [ ] Team settings "Integrations" page (new team_setting permission bit `integration`, permissions_2 bit 49): CRUD of provider, name, webhook URL, signing secret, enabled, repo filter; event picker writing `notify_routes` (`*` allowed); "send test message".
 - [ ] Store secrets with `encrypts`; validate URLs with `UrlBlocker` on save (already checked on send).
 - [ ] Signing: Feishu / Lark HMAC-SHA256 `sign` in body; DingTalk `timestamp` + `sign` in query.
 - [ ] Rich formats from the Presenter output: Feishu / Lark interactive card, Slack Block Kit, WeCom / DingTalk markdown.

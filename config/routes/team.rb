@@ -105,6 +105,15 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     post    'labels',                       to: 'team_labels#create',           as: :team_labels_create
     put     'labels/:id',                   to: 'team_labels#update',           as: :team_label_update,  constraints: { id: /\d+/ }
     delete  'labels/:id',                   to: 'team_labels#destroy',          as: :team_label_destroy, constraints: { id: /\d+/ }
+    get     'web_hooks',                    to: 'team_web_hooks#web_hooks',          as: :team_settings_web_hooks
+    post    'web_hooks',                    to: 'team_web_hooks#create_web_hook',    as: :team_settings_create_web_hook
+    get     'web_hooks/:id/edit',           to: 'team_web_hooks#edit_web_hook',      as: :team_settings_edit_web_hook,       constraints: { id: /\d+/ }
+    patch   'web_hooks/:id',                to: 'team_web_hooks#update_web_hook',    as: :team_settings_update_web_hook,     constraints: { id: /\d+/ }
+    delete  'web_hooks/:id',                to: 'team_web_hooks#destroy_web_hook',   as: :team_settings_destroy_web_hook,    constraints: { id: /\d+/ }
+    post    'web_hooks/:id/test',           to: 'team_web_hooks#test_web_hook',      as: :team_settings_test_web_hook,       constraints: { id: /\d+/ }
+    get     'web_hooks/:id/deliveries',     to: 'team_web_hooks#web_hook_deliveries', as: :team_settings_web_hook_deliveries, constraints: { id: /\d+/ }
+    post    'web_hooks/:id/deliveries/:delivery_id/redeliver', to: 'team_web_hooks#redeliver_web_hook',
+            as: :team_settings_redeliver_web_hook, constraints: { id: /\d+/, delivery_id: /\d+/ }
     put     'update',                       to: 'team_settings#update',         as: :team_settings_update
     put     'update_path',                  to: 'team_settings#update_path',    as: :team_settings_update_path
     post    'upload_avatar',                to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar

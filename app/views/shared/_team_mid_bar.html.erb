@@ -59,6 +59,7 @@
       ({ sub: 'ticket_types',      icon: :setting_types,      label: t('teams.mid_bar.settings.ticket_types'),      path: team_setting_scope_path(team, :ticket_type) } if scopes.include?(:ticket_type)),
       ({ sub: 'labels',            icon: :tag,                label: t('teams.mid_bar.settings.labels'),            path: team_setting_scope_path(team, :label) }       if scopes.include?(:label)),
       ({ sub: 'templates',         icon: :setting_templates,  label: t('teams.mid_bar.settings.templates'),         path: team_setting_scope_path(team, :template) }    if scopes.include?(:template)),
+      ({ sub: 'web_hooks',         icon: :webhook,            label: t('teams.mid_bar.settings.web_hooks'),         path: team_setting_scope_path(team, :webhook) }     if scopes.include?(:webhook)),
       ({ sub: 'danger_zone',       icon: :error_warning,      label: t('teams.mid_bar.settings.danger_zone'),       path: team_setting_scope_path(team, :general) }     if scopes.include?(:general)),
     ].compact %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>
