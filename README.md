@@ -112,6 +112,7 @@ Full setup (prerequisites, configuration files, processes): [docs/development.md
 | Local development | [docs/development.md](docs/development.md) |
 | API (v2 public, internal) | [docs/api.md](docs/api.md) |
 | Testing (unit, API v2 e2e, mail e2e) | [docs/testing.md](docs/testing.md) |
+| Ticket system (dynamic fields) | [docs/ticket-system.md](docs/ticket-system.md) |
 | Repo permissions | [docs/repo-permissions.md](docs/repo-permissions.md) |
 | Docker deployment | [docker/readme.md](docker/readme.md) |
 | Coding conventions | [CLAUDE.md](CLAUDE.md) |
