@@ -1,0 +1,79 @@
+User:
+  type: object
+  description: A user; `email` / `created_at` are present only for the authenticated
+    user
+  required:
+  - id
+  - username
+  - name
+  properties:
+    id:
+      type: integer
+    username:
+      type: string
+    name:
+      type: string
+    avatar_url:
+      type:
+      - string
+      - 'null'
+    href:
+      type: string
+      description: Site-relative profile path
+    email:
+      type: string
+      description: Only on GET /user
+    created_at:
+      type: string
+      format: date-time
+      description: Only on GET /user
+Event:
+  type: object
+  description: An activity feed entry
+  required:
+  - id
+  - created_at
+  - action
+  properties:
+    id:
+      type: integer
+    created_at:
+      type: string
+      format: date-time
+    ident:
+      type:
+      - string
+      - 'null'
+    action:
+      type: string
+    is_proper:
+      type: boolean
+    author:
+      oneOf:
+      - "$ref": "#/components/schemas/UserSummary"
+      - type: 'null'
+    event_repo:
+      type:
+      - object
+      - 'null'
+      properties:
+        name_with_namespace:
+          type: string
+        path:
+          type: string
+    team:
+      type:
+      - object
+      - 'null'
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+    event_action:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+      description: 'Type-specific details (`type`: push / comment / ticket / pull_request
+        / repo) plus a rendered `action_text` HTML fragment'

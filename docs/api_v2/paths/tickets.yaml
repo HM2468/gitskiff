@@ -1,0 +1,351 @@
+/teams/{team_namespace}/tickets:
+  get:
+    operationId: listTeamTickets
+    tags: [Tickets]
+    summary: List team tickets
+    description: >-
+      Tickets of the team the user may read (same rules as the Web ticket list), most
+      recently updated first. With `sub=all` and no filter only top-level tickets are
+      returned (`parent_id` = 0); fetch sub-tickets from the children endpoint. Any
+      filter or another `sub` returns a flat list of every matching ticket. Deleted
+      tickets are never listed. Non-members get 404.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - name: sub
+        in: query
+        description: 'Sub-list: all tickets, tickets I created or am assigned to, assigned to me, or created by me'
+        schema:
+          type: string
+          enum: [all, my_tickets, assigned, created]
+          default: all
+      - name: ticket_type_id
+        in: query
+        description: Ticket type id
+        schema:
+          type: integer
+      - name: assignee_id
+        in: query
+        description: Assignee user id, or `unassigned`
+        schema:
+          type: string
+      - name: priority
+        in: query
+        description: 'Priority as `<ticket_priority_set_id>:<level>`, e.g. `2:3`'
+        schema:
+          type: string
+      - name: state_id
+        in: query
+        description: Ticket state id
+        schema:
+          type: integer
+      - name: q
+        in: query
+        description: Case-insensitive title search
+        schema:
+          type: string
+      - name: repo_id
+        in: query
+        description: Only tickets of this repository id
+        schema:
+          type: integer
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Tickets
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Ticket'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  post:
+    operationId: createTeamTicket
+    tags: [Tickets]
+    summary: Create a team ticket
+    description: >-
+      Creates a ticket of `ticket_type_id` (a visible type of the team; repository issues
+      are created through the repository issue endpoint). Field defaults and required
+      fields of the type apply; a sub-ticket without its own schedule inherits the
+      parent's deadline. Needs ticket create permission in the team.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TicketCreate'
+    responses:
+      '201':
+        description: The created ticket
+        headers:
+          Location:
+            description: API URL of the new ticket
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/tickets/{ident}:
+  get:
+    operationId: getTeamTicket
+    tags: [Tickets]
+    summary: Get a team ticket
+    description: >-
+      Ticket detail with description, priority, type, labels, collaborators, sprint and
+      dynamic field values. Unknown, deleted or unreadable tickets return 404.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+    responses:
+      '200':
+        description: The ticket
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  patch:
+    operationId: updateTeamTicket
+    tags: [Tickets]
+    summary: Update a team ticket
+    description: >-
+      Changes only the keys sent; the ticket type cannot change. Only the ticket author may
+      change it, and only with the Web permission to; otherwise 403.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TicketUpdate'
+    responses:
+      '200':
+        description: The updated ticket
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteTeamTicket
+    tags: [Tickets]
+    summary: Delete a team ticket
+    description: >-
+      Permanently deletes the ticket and its sub-tickets (it does not go to the recycle
+      bin, unlike the Web delete). Only the ticket author may delete it, and only while
+      every sub-ticket (at any depth) is theirs too; otherwise 403.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+/teams/{team_namespace}/tickets/{ident}/children:
+  get:
+    operationId: listTeamTicketChildren
+    tags: [Tickets]
+    summary: List sub-tickets
+    description: >-
+      Direct children of a ticket the user may read, in manual sort order. Children
+      hidden from the user are left out.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Sub-tickets
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Ticket'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+/teams/{team_namespace}/ticket_types:
+  get:
+    operationId: listTeamTicketTypes
+    tags: [Tickets]
+    summary: List ticket types
+    description: >-
+      Visible ticket types of the team with their dynamic field definitions. Types are
+      configured in the Web team settings. Not paginated.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    responses:
+      '200':
+        description: Ticket types
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TicketTypeWithFields'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+/teams/{team_namespace}/ticket_states:
+  get:
+    operationId: listTeamTicketStates
+    tags: [Tickets]
+    summary: List ticket states
+    description: >-
+      Every ticket type binds its own state set (a team copy of a system preset or a
+      custom set), so a ticket's `state_id` resolves within the set of its type
+      (`ticket_state_set_id` in TicketType). Returns the states of all sets used by the
+      team's ticket types plus its active sets, grouped by `ticket_state_set_id` and in
+      workflow order within a set; pass `ticket_type_id` to get only that type's states.
+      Not paginated.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - name: ticket_type_id
+        in: query
+        description: Only the states of this ticket type's state set
+        schema:
+          type: integer
+    responses:
+      '200':
+        description: Ticket states
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TicketState'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/ticket_priorities:
+  get:
+    operationId: listTeamTicketPriorities
+    tags: [Tickets]
+    summary: List ticket priorities
+    description: >-
+      Priorities of the team's priority set (a system preset or a custom set, chosen in
+      the Web team settings), by level. Not paginated.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    responses:
+      '200':
+        description: Ticket priorities
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TicketPriority'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+/teams/{team_namespace}/labels:
+  get:
+    operationId: listTeamLabels
+    tags: [Tickets]
+    summary: List team labels
+    description: Labels defined for the team and used on its tickets.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Labels
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/TicketLabel'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'

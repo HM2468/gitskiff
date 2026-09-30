@@ -1,0 +1,67 @@
+openapi: 3.1.0
+info:
+  title: Gitskiff API
+  version: '2.0'
+  description: |
+    REST API for the resources you can access in Gitskiff: repositories, pull
+    requests, tickets, wikis and team resources such as sprints.
+
+    **Authentication** — send a personal access token in the `Authorization`
+    header (`Authorization: Bearer gsk_...`). Create tokens under
+    *Settings → Access tokens*. Cookie sessions and `?access_token=` are not
+    accepted.
+
+    **Permissions** — a request may do what the token scopes allow *and* what
+    the token owner may do in the Web UI. Each operation lists its scope in
+    `x-required-scope`; `write` implies `read`.
+
+    **Errors** — every error uses the `Error` body. Resources you cannot read
+    answer `404` (existence is never leaked); readable resources you may not
+    change answer `403`.
+
+    **Pagination** — list endpoints take `page` / `per_page` (max 100) and
+    return a plain JSON array with `Link` (RFC 8288), `X-Total-Count` and
+    `X-Total-Pages` headers.
+# servers is filled in at request time with the site base URL
+security:
+  - bearerAuth: []
+tags:
+  - name: User
+    description: The authenticated user and their cross-namespace lists
+  - name: Namespaces
+    description: User and team namespaces — the owners of repositories and team resources
+  - name: Repositories
+    description: Repository creation, content, branches, tags, commits, releases and members
+  - name: Pull requests
+    description: Pull requests, their commits, changes, comments and reviews
+  - name: Repo issues
+    description: Issues of a repository (team or personal) and their comments
+  - name: Repo wiki
+    description: Repository wiki pages
+  - name: Tickets
+    description: Team tickets and read-only ticket metadata
+  - name: Sprints
+    description: Team sprints (iterations); starting and completing a sprint stay in the Web UI
+  - name: Knowledge bases
+    description: >-
+      Team knowledge base folders and Markdown documents; permissions, attachments and
+      the recycle bin stay in the Web UI
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: 'Personal access token (`gsk_...`). `Authorization: token <token>` and the `Private-Token` header are also accepted.'
+  headers:
+    Link:
+      description: 'Pagination links (RFC 8288), rel = "first" / "prev" / "next" / "last"'
+      schema:
+        type: string
+    X-Total-Count:
+      description: Total number of items
+      schema:
+        type: integer
+    X-Total-Pages:
+      description: Total number of pages
+      schema:
+        type: integer

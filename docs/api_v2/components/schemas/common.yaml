@@ -1,0 +1,107 @@
+Error:
+  type: object
+  required: [error]
+  properties:
+    error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [bad_request, unauthorized, token_expired, insufficient_scope, forbidden, not_found, validation_failed, conflict, rate_limited, internal_error, error]
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+UserSummary:
+  type: object
+  description: Public user fields embedded in other resources
+  required: [id, username, name]
+  properties:
+    id:
+      type: integer
+    username:
+      type: string
+    name:
+      type: string
+    avatar_url:
+      type: [string, 'null']
+    href:
+      type: string
+      description: Site-relative profile path
+Commit:
+  type: object
+  required: [id, short_id, title, message, authored_date, committed_date, author]
+  properties:
+    id:
+      type: string
+      description: Full SHA
+    short_id:
+      type: string
+    title:
+      type: string
+    message:
+      type: string
+    authored_date:
+      type: string
+      format: date-time
+    committed_date:
+      type: string
+      format: date-time
+    parent_ids:
+      type:
+      - array
+      - 'null'
+      description: "`null` on branch heads (branch lists load a light commit)"
+      items:
+        type: string
+    author:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        username:
+          type: [string, 'null']
+          description: Matching Gitskiff user, if any
+        avatar_url:
+          type: [string, 'null']
+    committer:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+    html_url:
+      type: [string, 'null']
+DiffFile:
+  type: object
+  required: [old_path, new_path, status, additions, deletions]
+  properties:
+    old_path:
+      type: string
+    new_path:
+      type: string
+    a_mode:
+      type: [string, 'null']
+    b_mode:
+      type: [string, 'null']
+    status:
+      type: string
+      enum: [added, deleted, renamed, modified]
+    additions:
+      type: integer
+    deletions:
+      type: integer
+    binary:
+      type: boolean
+    too_large:
+      type: boolean
+    collapsed:
+      type: boolean
+    patch:
+      type: [string, 'null']
+      description: Unified diff; null when the file is too large or collapsed

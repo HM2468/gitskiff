@@ -1,0 +1,77 @@
+Sprint:
+  type: object
+  required: [id, title, status, created_at, updated_at]
+  properties:
+    id:
+      type: integer
+    title:
+      type: string
+      description: Unique within the team
+    description:
+      type: [string, 'null']
+    status:
+      type: string
+      enum: [planned, active, completed]
+      description: At most one sprint per team is `active`
+    start_date:
+      type: [string, 'null']
+      format: date
+    end_date:
+      type: [string, 'null']
+      format: date
+      description: Not before `start_date`
+    started_at:
+      type: [string, 'null']
+      format: date-time
+    completed_at:
+      type: [string, 'null']
+      format: date-time
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+SprintDetail:
+  allOf:
+    - $ref: '#/components/schemas/Sprint'
+    - type: object
+      required: [ticket_count, completed_ticket_count]
+      properties:
+        ticket_count:
+          type: integer
+          description: Non-deleted tickets in the sprint
+        completed_ticket_count:
+          type: integer
+          description: Of those, tickets in a closed state
+SprintCreate:
+  type: object
+  required: [title]
+  properties:
+    title:
+      type: string
+    description:
+      type: [string, 'null']
+    start_date:
+      type: [string, 'null']
+      format: date
+      description: YYYY-MM-DD
+    end_date:
+      type: [string, 'null']
+      format: date
+      description: YYYY-MM-DD, not before `start_date`
+SprintUpdate:
+  type: object
+  description: Only the keys sent are changed; `null` clears description and dates
+  properties:
+    title:
+      type: string
+      description: Cannot be blank
+    description:
+      type: [string, 'null']
+    start_date:
+      type: [string, 'null']
+      format: date
+    end_date:
+      type: [string, 'null']
+      format: date

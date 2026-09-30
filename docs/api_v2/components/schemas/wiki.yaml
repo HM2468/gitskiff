@@ -1,0 +1,103 @@
+WikiPage:
+  type: object
+  description: A wiki page (file) or folder (directory) in the repo wiki
+  required: [id, parent_id, name, type, path, sort_order]
+  properties:
+    id:
+      type: integer
+      description: Page id (`sort_id`) used in page URLs
+    parent_id:
+      type: integer
+      description: Id of the parent folder; 0 for top-level nodes
+    name:
+      type: string
+    type:
+      type: string
+      enum: [file, directory]
+    path:
+      type: string
+      description: Path inside the wiki git repository, including the extension
+    extname:
+      type: [string, 'null']
+      description: File extension (e.g. `.md`); null for folders
+    sort_order:
+      type: integer
+    last_updated_at:
+      type: [string, 'null']
+      format: date-time
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    html_url:
+      type: [string, 'null']
+WikiPageDetail:
+  allOf:
+    - $ref: '#/components/schemas/WikiPage'
+    - type: object
+      properties:
+        content:
+          type: [string, 'null']
+          description: Markdown source at the wiki head; null for folders
+        creator:
+          oneOf:
+            - $ref: '#/components/schemas/UserSummary'
+            - type: 'null'
+        editor:
+          description: Last editor
+          oneOf:
+            - $ref: '#/components/schemas/UserSummary'
+            - type: 'null'
+WikiVersion:
+  type: object
+  description: A wiki page at a given commit
+  required: [sha, content, page, commit]
+  properties:
+    sha:
+      type: string
+      description: The commit SHA as requested
+    content:
+      type: string
+      description: Markdown source at this commit
+    page:
+      $ref: '#/components/schemas/WikiPage'
+    commit:
+      $ref: '#/components/schemas/Commit'
+
+WikiPageCreate:
+  type: object
+  required: [title]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: Page name; must not contain `/`
+    content:
+      type: string
+      description: Markdown
+    message:
+      type: string
+      description: Commit message
+
+WikiPageUpdate:
+  type: object
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 255
+      description: New page name (renames the page); omitted keeps the current name
+    content:
+      type: string
+      description: New Markdown source; omitted keeps the current content
+    message:
+      type: string
+      description: Commit message
+    last_updated_at:
+      type: string
+      format: date-time
+      description: '`last_updated_at` from a previous read. When given, a page changed
+        by someone else since then answers 409 instead of being overwritten.'

@@ -1,0 +1,601 @@
+Repo:
+  type: object
+  required:
+  - id
+  - name
+  - path
+  - private
+  properties:
+    id:
+      type: integer
+    name:
+      type: string
+    description:
+      type:
+      - string
+      - 'null'
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    last_push_at:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    path:
+      type: string
+      description: "`namespace/repo`"
+    full_path:
+      type: string
+      description: Site-relative path
+    private:
+      type: boolean
+    html_url:
+      type: string
+    namespace:
+      type:
+      - object
+      - 'null'
+      description: Owner namespace (user or team)
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum:
+          - user
+          - team
+        name:
+          type: string
+        path:
+          type: string
+RepoSummary:
+  allOf:
+  - "$ref": "#/components/schemas/Repo"
+  - type: object
+    required:
+    - ref
+    - default_branch
+    properties:
+      ref:
+        type: string
+        description: Ref the counters refer to
+      default_branch:
+        type:
+        - string
+        - 'null'
+      commits_count:
+        type: integer
+      branches_count:
+        type: integer
+      tags_count:
+        type: integer
+      releases_count:
+        type: integer
+      contributors_count:
+        type: integer
+      languages:
+        type: array
+        items:
+          type: object
+          properties:
+            language:
+              type: string
+            color:
+              type:
+              - string
+              - 'null'
+            percent:
+              type: number
+      https_url:
+        type: string
+      ssh_url:
+        type: string
+      can_admin_file:
+        type: boolean
+        description: The user may push
+      can_create_ticket:
+        type: boolean
+      can_download_zip:
+        type: boolean
+      web_edit_enabled:
+        type: boolean
+Tree:
+  type: object
+  description: One directory level
+  required:
+  - ref
+  - path
+  - tree
+  properties:
+    ref:
+      type: string
+    path:
+      type: string
+    add_readme_tip:
+      type: boolean
+    file_list_empty:
+      type: boolean
+    recent_commit:
+      oneOf:
+      - "$ref": "#/components/schemas/TreeCommit"
+      - type: 'null'
+    readme:
+      type:
+      - object
+      - 'null'
+      properties:
+        name:
+          type: string
+        is_text:
+          type: boolean
+        data:
+          type:
+          - string
+          - 'null'
+          description: Rendered README HTML
+    up_dir:
+      type: boolean
+    up_dir_path:
+      type:
+      - string
+      - 'null'
+    tree:
+      type: object
+      required:
+      - folders
+      - files
+      - submodules
+      properties:
+        folders:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TreeFolder"
+        files:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TreeFile"
+        submodules:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TreeSubmodule"
+TreeCommit:
+  type: object
+  description: Commit summary embedded in tree listings
+  required:
+  - id
+  properties:
+    id:
+      type: string
+    short_id:
+      type: string
+    title:
+      type: string
+    message:
+      type: string
+    authored_date:
+      type: string
+      format: date-time
+    committed_date:
+      type: string
+      format: date-time
+    author:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        username:
+          type:
+          - string
+          - 'null'
+        avatar_url:
+          type:
+          - string
+          - 'null'
+TreeFolder:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+    raw_path:
+      type: string
+    is_readonly:
+      type: boolean
+TreeFile:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+    raw_path:
+      type: string
+    blob_id:
+      type: string
+    is_symlink:
+      type: boolean
+    is_readonly:
+      type: boolean
+TreeSubmodule:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+    short_id:
+      type: string
+    tree_url:
+      type:
+      - string
+      - 'null'
+    commit_url:
+      type:
+      - string
+      - 'null'
+LogsTree:
+  type: object
+  required:
+  - path
+  - commit_count
+  - has_more
+  - limit
+  - logs_tree
+  properties:
+    path:
+      type: string
+    commit_count:
+      type: integer
+    has_more:
+      type: boolean
+    limit:
+      type: integer
+    logs_tree:
+      type: object
+      description: Keyed by entry path
+      additionalProperties:
+        "$ref": "#/components/schemas/LogsTreeEntry"
+LogsTreeEntry:
+  type: object
+  properties:
+    commit:
+      oneOf:
+      - "$ref": "#/components/schemas/TreeCommit"
+      - type: 'null'
+    lfs:
+      type: boolean
+    human_size:
+      type:
+      - string
+      - 'null'
+Blob:
+  type: object
+  description: A file at a ref
+  required:
+  - name
+  - path
+  - size
+  - sha
+  - encoding
+  - content
+  properties:
+    name:
+      type: string
+    path:
+      type: string
+    size:
+      type: integer
+      description: Full size in bytes
+    mode:
+      type: string
+    commit_id:
+      type: string
+    sha:
+      type: string
+      description: Blob SHA
+    binary:
+      type: boolean
+    truncated:
+      type: boolean
+      description: Content was cut at 10 MB; fetch raw bytes for the rest
+    encoding:
+      type: string
+      enum:
+      - text
+      - base64
+    content:
+      type: string
+    lfs:
+      type:
+      - object
+      - 'null'
+      description: Set when the file is a Git LFS pointer
+      properties:
+        oid:
+          type: string
+        size:
+          type: integer
+    html_url:
+      type:
+      - string
+      - 'null'
+FileSearchResult:
+  type: object
+  required:
+  - path
+  - type
+  properties:
+    path:
+      type: string
+    blob_id:
+      type: string
+    type:
+      type: string
+      enum:
+      - blob
+      - tree
+      - commit
+Refs:
+  type: object
+  required:
+  - type
+  - refs
+  properties:
+    type:
+      type: string
+      enum:
+      - branches
+      - tags
+    default_branch:
+      type:
+      - string
+      - 'null'
+    refs:
+      type: array
+      items:
+        type: object
+        required:
+        - name
+        properties:
+          name:
+            type: string
+          committed_date:
+            type:
+            - string
+            - 'null'
+            format: date-time
+          message:
+            type:
+            - string
+            - 'null'
+            description: First line of the commit message
+Branch:
+  type: object
+  required:
+  - name
+  - default
+  - protected
+  properties:
+    name:
+      type: string
+    state:
+      type: string
+      enum:
+      - active
+      - stale
+    default:
+      type: boolean
+    protected:
+      type: boolean
+    commit:
+      oneOf:
+      - "$ref": "#/components/schemas/Commit"
+      - type: 'null'
+    html_url:
+      type: string
+Tag:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+    message:
+      type:
+      - string
+      - 'null'
+      description: Annotated tag message
+    commit:
+      oneOf:
+      - "$ref": "#/components/schemas/Commit"
+      - type: 'null'
+    html_url:
+      type: string
+Release:
+  type: object
+  required:
+  - id
+  - title
+  - tag_version
+  properties:
+    id:
+      type: integer
+    title:
+      type: string
+    tag_version:
+      type: string
+    ref:
+      type: string
+      description: Branch or commit the tag was created from
+    prerelease:
+      type: boolean
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    author:
+      oneOf:
+      - "$ref": "#/components/schemas/UserSummary"
+      - type: 'null'
+    html_url:
+      type: string
+ReleaseDetail:
+  allOf:
+  - "$ref": "#/components/schemas/Release"
+  - type: object
+    required:
+    - description
+    properties:
+      description:
+        type: string
+        description: Release notes (Markdown)
+      zip_url:
+        type:
+        - string
+        - 'null'
+      tar_gz_url:
+        type:
+        - string
+        - 'null'
+      attachments:
+        type: array
+        items:
+          type: object
+          required:
+          - id
+          - name
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            size:
+              type:
+              - integer
+              - 'null'
+            download_url:
+              type:
+              - string
+              - 'null'
+CommitDetail:
+  allOf:
+  - "$ref": "#/components/schemas/Commit"
+  - type: object
+    required:
+    - files
+    properties:
+      files:
+        type: array
+        items:
+          "$ref": "#/components/schemas/DiffFile"
+Compare:
+  type: object
+  required:
+  - base_sha
+  - head_sha
+  - total_commits
+  - commits
+  - total_files
+  - files
+  properties:
+    base_sha:
+      type: string
+    head_sha:
+      type: string
+    merge_base_sha:
+      type:
+      - string
+      - 'null'
+    total_commits:
+      type: integer
+    commits:
+      type: array
+      items:
+        "$ref": "#/components/schemas/Commit"
+      description: First 100 commits
+    total_files:
+      type: integer
+    files:
+      type: array
+      items:
+        "$ref": "#/components/schemas/DiffFile"
+      description: First 100 changed files
+RepoMember:
+  type: object
+  required:
+  - id
+  - user_id
+  - access_level
+  properties:
+    id:
+      type: integer
+    repo_id:
+      type: integer
+    user_id:
+      type: integer
+    access_level:
+      type: string
+      enum:
+      - reader
+      - developer
+      - maintainer
+      - admin
+      - owner
+    invited_by_id:
+      type:
+      - integer
+      - 'null'
+    created_at:
+      type: string
+      format: date-time
+    username:
+      type: string
+    name:
+      type: string
+    avatar_url:
+      type:
+      - string
+      - 'null'
+Attachment:
+  type: object
+  required:
+  - url
+  properties:
+    url:
+      type: string
+      description: Public URL for Markdown embedding
+    name:
+      type: string
+    size:
+      type: integer
+RepoCreate:
+  type: object
+  required: [path]
+  properties:
+    path:
+      type: string
+      minLength: 1
+      description: URL path, unique within the namespace; 2–191 letters, digits, `-`, `_` or `.` (not starting with `-` / `_`, not ending with `.git` / `.wiki`)
+    name:
+      type: string
+      description: Display name; defaults to `path`
+    description:
+      type: string
+    visibility:
+      type: string
+      enum: [private, public]
+      default: private
+      description: '`public` in a team namespace needs the team''s open-source permission'
+    readme:
+      type: boolean
+      default: false
+      description: Create an initial commit with a `README.md`; otherwise the repository is empty

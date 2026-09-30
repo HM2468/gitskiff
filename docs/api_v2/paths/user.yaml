@@ -1,0 +1,267 @@
+"/user":
+  get:
+    operationId: getCurrentUser
+    tags:
+    - User
+    summary: Get the authenticated user
+    description: The token owner, including private fields such as `email`.
+    x-required-scope: user:read
+    parameters: []
+    responses:
+      '200':
+        description: The authenticated user
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/User"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+"/user/tickets":
+  get:
+    operationId: listUserTickets
+    tags:
+    - User
+    summary: List tickets related to me
+    description: Tickets related to the authenticated user across all their teams and
+      repositories (the same list as the user home tickets page) that they can still read — team tickets by team ticket permissions, plus issues of
+      public repositories or repositories they have access to; trashed tickets are
+      excluded. With `with_counts=true` the per-state totals (ignoring the `state` filter) are
+      sent as `X-Count-Open`, `X-Count-Progressing`, `X-Count-Closed` and `X-Count-Rejected`
+      headers.
+    x-required-scope: ticket:read
+    parameters:
+    - name: scope
+      in: query
+      description: Relation to the user — `involved` (created or collaborating), `created`,
+        `assigned`, or `collaborating` (assignee or listed as a collaborator)
+      schema:
+        type: string
+        enum:
+        - involved
+        - created
+        - assigned
+        - collaborating
+        default: involved
+    - name: state
+      in: query
+      description: State filter
+      schema:
+        type: string
+    - name: search
+      in: query
+      description: Search by title
+      schema:
+        type: string
+    - name: sort
+      in: query
+      description: Sort order
+      schema:
+        type: string
+    - name: repo_type
+      in: query
+      description: Repository visibility filter
+      schema:
+        type: string
+    - name: repo_id
+      in: query
+      description: Limit to one repository
+      schema:
+        type: integer
+    - name: namespace_path
+      in: query
+      description: Limit to one namespace (its `path` from GET /namespaces) — a team namespace keeps that team's tickets, a user namespace keeps issues of its repositories. An
+        unknown or inaccessible namespace answers 422.
+      schema:
+        type: string
+    - name: with_counts
+      in: query
+      description: When true, per-state totals are returned in `X-Count-<State>` headers
+      schema:
+        type: boolean
+        default: false
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Tickets
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+          X-Count-Open:
+            description: Number of matching items in state `open` (only with `with_counts=true`)
+            schema:
+              type: integer
+          X-Count-Progressing:
+            description: Number of matching items in state `progressing` (only with
+              `with_counts=true`)
+            schema:
+              type: integer
+          X-Count-Closed:
+            description: Number of matching items in state `closed` (only with `with_counts=true`)
+            schema:
+              type: integer
+          X-Count-Rejected:
+            description: Number of matching items in state `rejected` (only with `with_counts=true`)
+            schema:
+              type: integer
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Ticket"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/user/pull_requests":
+  get:
+    operationId: listUserPullRequests
+    tags:
+    - User
+    summary: List pull requests related to me
+    description: Pull requests I created (`scope=created-by-me`, default) or am asked to
+      review (`scope=review-by-me`) across every repository I can read — the same list
+      as the user home pull requests page. To browse every pull request of a repository use
+      the repository pulls endpoint. With `with_counts=true` the per-state totals are sent
+      as `X-Count-Open`, `X-Count-Merged` and `X-Count-Closed` headers.
+    x-required-scope: pull_request:read
+    parameters:
+    - name: scope
+      in: query
+      description: Relation to the user
+      schema:
+        type: string
+        enum:
+        - created-by-me
+        - review-by-me
+        default: created-by-me
+    - name: status
+      in: query
+      description: State filter
+      schema:
+        type: string
+        enum: [open, merged, closed, all]
+        default: open
+    - name: search
+      in: query
+      description: Search by title
+      schema:
+        type: string
+    - name: sort
+      in: query
+      description: Sort order
+      schema:
+        type: string
+    - name: repo_type
+      in: query
+      description: Repository visibility filter
+      schema:
+        type: string
+    - name: repo_id
+      in: query
+      description: Limit to one repository
+      schema:
+        type: integer
+    - name: namespace_path
+      in: query
+      description: Limit to one namespace (its `path` from GET /namespaces) — pull requests of repositories owned by it. An
+        unknown or inaccessible namespace answers 422.
+      schema:
+        type: string
+    - name: with_counts
+      in: query
+      description: When true, per-state totals are returned in `X-Count-<State>` headers
+      schema:
+        type: boolean
+        default: false
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Pull requests
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+          X-Count-Open:
+            description: Number of matching items in state `open` (only with `with_counts=true`)
+            schema:
+              type: integer
+          X-Count-Merged:
+            description: Number of matching items in state `merged` (only with `with_counts=true`)
+            schema:
+              type: integer
+          X-Count-Closed:
+            description: Number of matching items in state `closed` (only with `with_counts=true`)
+            schema:
+              type: integer
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/PullRequest"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/user/events":
+  get:
+    operationId: listUserEvents
+    tags:
+    - User
+    summary: List activity events
+    description: 'Activity feed, newest first, paged by cursor: pass the last `id`
+      as `prev_id` to get older events. Not page-numbered.'
+    x-required-scope: user:read
+    parameters:
+    - name: scope
+      in: query
+      description: "`all` (default), `my`, or a team id"
+      schema:
+        type: string
+    - name: prev_id
+      in: query
+      description: Return events older than this id
+      schema:
+        type: integer
+    - name: limit
+      in: query
+      description: Maximum events (clamped to 1..100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: end_time
+      in: query
+      description: Only events before this time (scope `my` / team)
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Events
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Event"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"

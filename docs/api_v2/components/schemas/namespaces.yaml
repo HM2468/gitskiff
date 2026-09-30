@@ -1,0 +1,64 @@
+Namespace:
+  type: object
+  description: A user or team namespace. Repositories belong to a namespace;
+    team resources (tickets, sprints, knowledge base, members) only to team
+    namespaces.
+  required:
+  - id
+  - kind
+  - path
+  - name
+  properties:
+    id:
+      type: integer
+    kind:
+      type: string
+      enum:
+      - user
+      - team
+    path:
+      type: string
+      description: Namespace path — the `{namespace_path}` URL segment
+    name:
+      type: string
+    avatar_url:
+      type:
+      - string
+      - 'null'
+    web_url:
+      type: string
+      description: Absolute Web URL of the namespace
+    role:
+      description: The authenticated user's role in the team; `null` for user
+        namespaces
+      oneOf:
+      - "$ref": "#/components/schemas/TeamRole"
+      - type: 'null'
+NamespaceDetail:
+  allOf:
+  - "$ref": "#/components/schemas/Namespace"
+  - type: object
+    properties:
+      description:
+        type:
+        - string
+        - 'null'
+        description: Team description; `null` for user namespaces
+      members_count:
+        type:
+        - integer
+        - 'null'
+        description: Active team members; `null` for user namespaces
+TeamRole:
+  type: object
+  required:
+  - ident
+  - name
+  properties:
+    ident:
+      type: string
+      description: System roles are `owner`, `manager`, `developer`, `member`
+        and `contractor`; custom team roles use `custom_role`
+    name:
+      type: string
+      description: Display name

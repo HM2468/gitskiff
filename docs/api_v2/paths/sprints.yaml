@@ -1,0 +1,156 @@
+/teams/{team_namespace}/sprints:
+  get:
+    operationId: listSprints
+    tags: [Sprints]
+    summary: List team sprints
+    description: >-
+      The team's sprints: the active sprint first, then planned sprints (soonest start
+      first), then completed sprints (most recently completed first). Members without
+      sprint access get 403 `forbidden`.
+    x-required-scope: team:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - name: status
+        in: query
+        description: Only sprints in this status
+        schema:
+          type: string
+          enum: [all, active, planned, completed]
+          default: all
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Sprints
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Sprint'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  post:
+    operationId: createSprint
+    tags: [Sprints]
+    summary: Create a sprint
+    description: >-
+      Creates a `planned` sprint. The title must be unique within the team. Needs sprint
+      create permission in the team.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SprintCreate'
+    responses:
+      '201':
+        description: The created sprint
+        headers:
+          Location:
+            description: API URL of the new sprint
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/sprints/{id}:
+  get:
+    operationId: getSprint
+    tags: [Sprints]
+    summary: Get a sprint
+    description: Sprint detail with its ticket counts.
+    x-required-scope: team:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/SprintId'
+    responses:
+      '200':
+        description: The sprint
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  patch:
+    operationId: updateSprint
+    tags: [Sprints]
+    summary: Update a sprint
+    description: >-
+      Changes only the keys sent (title, description, dates); the status changes through
+      start / complete in the Web UI. Needs sprint update permission.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/SprintId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SprintUpdate'
+    responses:
+      '200':
+        description: The updated sprint
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteSprint
+    tags: [Sprints]
+    summary: Delete a sprint
+    description: >-
+      Deletes the sprint in any status; its tickets move back to the backlog. Needs sprint
+      delete permission.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/SprintId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'

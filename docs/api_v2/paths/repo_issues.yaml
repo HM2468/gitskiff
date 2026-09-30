@@ -1,0 +1,307 @@
+/namespaces/{namespace_path}/repos/{repo_path}/issues:
+  get:
+    operationId: listRepoIssues
+    tags: [Repo issues]
+    summary: List repository issues
+    description: >-
+      Issues of a repository, most recently updated first, with the same top-level /
+      flat behaviour as the team ticket list. Team repositories use the team's `issue`
+      ticket type, personal repositories the built-in `repo_issue` type. Repositories
+      with issues disabled return 404; users who can read a team repository but not
+      its team tickets get 403 `forbidden`.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - name: assignee_id
+        in: query
+        description: Assignee user id, or `unassigned`
+        schema:
+          type: string
+      - name: priority
+        in: query
+        description: Priority as `<ticket_priority_set_id>:<level>`, e.g. `2:3`
+        schema:
+          type: string
+      - name: state_id
+        in: query
+        description: Ticket state id
+        schema:
+          type: integer
+      - name: q
+        in: query
+        description: Case-insensitive title search
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Issues
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Ticket'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  post:
+    operationId: createRepoIssue
+    tags: [Repo issues]
+    summary: Create a repository issue
+    description: >-
+      Creates an issue bound to this repository: a ticket of the team's `issue` type in a
+      team repository, of the built-in `repo_issue` type in a personal repository. Field
+      defaults and required fields of the type apply. Repository issues are flat: there
+      are no sub-issues. Needs ticket create permission on the
+      repository (and in the team for team repositories).
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RepoIssueCreate'
+    responses:
+      '201':
+        description: The created issue
+        headers:
+          Location:
+            description: API URL of the new issue
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/namespaces/{namespace_path}/repos/{repo_path}/issues/{ident}:
+  get:
+    operationId: getRepoIssue
+    tags: [Repo issues]
+    summary: Get a repository issue
+    description: Issue detail (same body as a team ticket). Idents of tickets outside
+      this repository, deleted or unreadable issues return 404.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+    responses:
+      '200':
+        description: The issue
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  patch:
+    operationId: updateRepoIssue
+    tags: [Repo issues]
+    summary: Update a repository issue
+    description: Changes only the keys sent. Only the issue author may change it, and
+      only with the Web permission to; readable issues the user may not change answer 403.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RepoIssueUpdate'
+    responses:
+      '200':
+        description: The updated issue
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteRepoIssue
+    tags: [Repo issues]
+    summary: Delete a repository issue
+    description: Permanently deletes the issue (repository issues have no recycle
+      bin). Only the issue author may delete it; otherwise 403.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+/namespaces/{namespace_path}/repos/{repo_path}/issues/{ident}/comments:
+  get:
+    operationId: listRepoIssueComments
+    tags: [Repo issues]
+    summary: List issue comments
+    description: Comments and replies, oldest first. `thread` is always null.
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Comments
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  post:
+    operationId: createRepoIssueComment
+    tags: [Repo issues]
+    summary: Comment on an issue
+    description: Anyone who can read the issue may comment. `#IDENT` references to other
+      issues of the repository are linked both ways.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/IssueCommentInput'
+    responses:
+      '201':
+        description: The created comment
+        headers:
+          Location:
+            description: API URL of the new comment
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/namespaces/{namespace_path}/repos/{repo_path}/issues/{ident}/comments/{id}:
+  patch:
+    operationId: updateRepoIssueComment
+    tags: [Repo issues]
+    summary: Edit an issue comment
+    description: Only the comment author may edit it (403 otherwise).
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+      - $ref: '#/components/parameters/CommentId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [body]
+            properties:
+              body:
+                type: string
+                minLength: 1
+    responses:
+      '200':
+        description: The updated comment
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteRepoIssueComment
+    tags: [Repo issues]
+    summary: Delete an issue comment
+    description: The comment author, or a user who may delete the issue, can delete a
+      comment; its replies are deleted with it.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/IssueIdent'
+      - $ref: '#/components/parameters/CommentId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'

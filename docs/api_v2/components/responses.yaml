@@ -1,0 +1,68 @@
+Unauthorized:
+  description: Missing, invalid, expired or revoked token
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: unauthorized
+          message: A valid access token is required
+          details: {}
+Forbidden:
+  description: The token lacks the required scope (`insufficient_scope`), or the user may read but not perform the action (`forbidden`)
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      examples:
+        insufficient_scope:
+          summary: Token lacks the required scope
+          value:
+            error:
+              code: insufficient_scope
+              message: Token requires repo:write scope
+              details:
+                required_scope: repo:write
+        forbidden:
+          summary: The user may not perform the action
+          value:
+            error:
+              code: forbidden
+              message: You do not have permission to perform this action
+              details: {}
+NotFound:
+  description: The resource does not exist or is not visible to the user
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: not_found
+          message: Resource not found
+          details: {}
+ValidationFailed:
+  description: Invalid parameters; `details` maps field names to messages
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: validation_failed
+          message: param is missing or the value is empty
+          details:
+            title:
+              - is missing
+Conflict:
+  description: The resource changed since it was read; re-read it and retry
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: conflict
+          message: There was a conflict in the document during commit
+          details: {}

@@ -1,0 +1,253 @@
+/namespaces/{namespace_path}/repos/{repo_path}/pulls:
+  get:
+    tags: [Pull requests]
+    operationId: listPullRequests
+    summary: List pull requests
+    description: Pull requests of the repository, newest first by default.
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - name: state
+        in: query
+        description: Filter by state
+        schema:
+          type: string
+          enum: [open, closed, merged, all]
+          default: open
+      - name: author
+        in: query
+        description: Username of the author
+        schema:
+          type: string
+      - name: reviewer
+        in: query
+        description: Username of an assigned reviewer
+        schema:
+          type: string
+      - name: label
+        in: query
+        description: Label name
+        schema:
+          type: string
+      - name: search
+        in: query
+        description: Substring match on the title (case-sensitive)
+        schema:
+          type: string
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum: [created, updated]
+          default: created
+      - name: direction
+        in: query
+        schema:
+          type: string
+          enum: [asc, desc]
+          default: desc
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Pull requests
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/PullRequest'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}:
+  get:
+    tags: [Pull requests]
+    operationId: getPullRequest
+    summary: Get a pull request
+    description: |
+      Pull request detail with description, merge state, head / base SHAs,
+      reviewers and labels. Mergeability of an open pull request is
+      (re)checked on read when it is unknown.
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+    responses:
+      '200':
+        description: Pull request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PullRequestDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/commits:
+  get:
+    tags: [Pull requests]
+    operationId: listPullRequestCommits
+    summary: List pull request commits
+    description: Commits the pull request adds to the target branch, newest first.
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Commits
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Commit'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/files:
+  get:
+    tags: [Pull requests]
+    operationId: listPullRequestFiles
+    summary: List pull request changed files
+    description: |
+      Files changed between the merge base and the head of the pull request,
+      with their unified diff. Empty when the diff cannot be computed (e.g.
+      the source branch is gone).
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Changed files
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/DiffFile'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/comments:
+  get:
+    tags: [Pull requests]
+    operationId: listPullRequestComments
+    summary: List pull request comments
+    description: |
+      Conversation comments, inline diff comments and replies, oldest first.
+      Inline comments embed their diff `thread` (file, lines, resolved state).
+      Other users' draft review comments are not returned.
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Comments
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/reviews:
+  get:
+    tags: [Pull requests]
+    operationId: listPullRequestReviews
+    summary: List pull request reviews
+    description: Verdict of each assigned reviewer, in the order reviewers were added.
+    x-required-scope: pull_request:read
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Reviews
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Review'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'

@@ -2,7 +2,7 @@
 
 require 'test_helper'
 
-# Keeps doc/openapi/v2 in sync with the routes and controller scope
+# Keeps docs/api_v2 in sync with the routes and controller scope
 # declarations: every API v2 route is documented with the same
 # x-required-scope the controller enforces, and every $ref resolves.
 class Api::V2::OpenapiSpecTest < ActiveSupport::TestCase

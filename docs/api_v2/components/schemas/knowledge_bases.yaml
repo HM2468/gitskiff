@@ -1,0 +1,89 @@
+KbEntry:
+  type: object
+  description: A node of the team knowledge base tree
+  required: [id, name, type, parent_id, is_top, created_at, updated_at]
+  properties:
+    id:
+      type: integer
+    name:
+      type: string
+      description: Unique among the entries of the same type in a folder
+    type:
+      type: string
+      enum: [folder, doc, attachment]
+    parent_id:
+      type: integer
+      description: Id of the containing folder; 0 at the root
+    is_top:
+      type: [boolean, 'null']
+      description: Pinned to the top of its folder
+    creator:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+KbDoc:
+  description: A knowledge base document with its Markdown body
+  allOf:
+    - $ref: '#/components/schemas/KbEntry'
+    - type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          description: Markdown; empty until the document is first saved
+KbFolderCreate:
+  type: object
+  required: [name]
+  properties:
+    name:
+      type: string
+    parent_id:
+      type: integer
+      minimum: 0
+      default: 0
+      description: Folder to create in; 0 = root (needs the team-wide create permission)
+KbFolderUpdate:
+  type: object
+  description: Only the keys sent change
+  properties:
+    name:
+      type: string
+      description: Rename
+    parent_id:
+      type: integer
+      minimum: 0
+      description: Move into this folder (0 = root); not into the folder itself or its subtree
+KbDocCreate:
+  type: object
+  required: [name]
+  properties:
+    name:
+      type: string
+    parent_id:
+      type: integer
+      minimum: 0
+      default: 0
+      description: Folder to create in; 0 = root (needs the team-wide create permission)
+    content:
+      type: string
+      description: Initial Markdown body
+KbDocUpdate:
+  type: object
+  description: Only the keys sent change; a failed content save leaves name and folder unchanged
+  properties:
+    name:
+      type: string
+      description: Rename
+    parent_id:
+      type: integer
+      minimum: 0
+      description: Move into this folder (0 = root)
+    content:
+      type: string
+      description: New Markdown body (replaces the current one)

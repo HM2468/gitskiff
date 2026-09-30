@@ -1,0 +1,246 @@
+PullRequest:
+  type: object
+  description: Pull request summary as returned by list endpoints
+  required: [id, iid, title, state, is_opened, is_merged, is_closed, is_draft, created_at, updated_at]
+  properties:
+    id:
+      type: integer
+    iid:
+      type: integer
+      description: Number within the repository
+    title:
+      type: string
+    state:
+      type: string
+      enum: [opened, reopened, closed, merged]
+    is_opened:
+      type: boolean
+    is_merged:
+      type: boolean
+    is_closed:
+      type: boolean
+    is_draft:
+      type: boolean
+    is_review:
+      type: boolean
+      description: At least one review has been submitted
+    can_merge:
+      type: boolean
+      description: Open, not a draft, mergeable and review requirements met
+    conflicted:
+      type: boolean
+      description: Open and has merge conflicts with the target branch
+    comment_count:
+      type: integer
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    author:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    repo:
+      type: [object, 'null']
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        path:
+          type: string
+          description: namespace/repo
+        full_path:
+          type: string
+          description: Site-relative repository path
+    source_branch:
+      $ref: '#/components/schemas/PullRequestBranchName'
+    target_branch:
+      $ref: '#/components/schemas/PullRequestBranchName'
+
+PullRequestBranchName:
+  type: object
+  properties:
+    name:
+      type: string
+      description: '`namespace:branch`'
+
+PullRequestRef:
+  type: object
+  properties:
+    ref:
+      type: string
+      description: Branch name
+    sha:
+      type: [string, 'null']
+
+PullRequestDetail:
+  allOf:
+    - $ref: '#/components/schemas/PullRequest'
+    - type: object
+      properties:
+        body:
+          type: [string, 'null']
+          description: Markdown description
+        merge_status:
+          type: string
+          enum: [unchecked, can_be_merged, cannot_be_merged, can_be_resolve, resolving, resolved_timeout]
+        mergeable:
+          type: [boolean, 'null']
+          description: Whether the branches merge cleanly; null while unknown
+        review_required:
+          type: boolean
+          description: The target branch requires approving reviews
+        review_approved:
+          type: boolean
+          description: The review requirement is met
+        head:
+          $ref: '#/components/schemas/PullRequestRef'
+        base:
+          $ref: '#/components/schemas/PullRequestRef'
+        merge_commit_sha:
+          type: [string, 'null']
+          description: Commit created by the merge; null unless merged
+        merged_at:
+          type: [string, 'null']
+          format: date-time
+        merged_by:
+          oneOf:
+            - $ref: '#/components/schemas/UserSummary'
+            - type: 'null'
+        closed_at:
+          type: [string, 'null']
+          format: date-time
+          description: When the pull request was closed or merged
+        commits_count:
+          type: [integer, 'null']
+        additions:
+          type: [integer, 'null']
+        deletions:
+          type: [integer, 'null']
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        reviewers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        html_url:
+          type: string
+
+Label:
+  type: object
+  required: [id, name, color]
+  properties:
+    id:
+      type: integer
+    name:
+      type: string
+    color:
+      type: string
+      description: Hex color, e.g. `#428bca`
+    description:
+      type: [string, 'null']
+
+Review:
+  type: object
+  description: An assigned reviewer's verdict
+  required: [id, result, user]
+  properties:
+    id:
+      type: integer
+    result:
+      type: string
+      enum: [pending, approved, rejected, abstained]
+    submitted_at:
+      type: [string, 'null']
+      format: date-time
+      description: When the verdict was given; null while pending
+    created_at:
+      type: string
+      format: date-time
+      description: When the reviewer was assigned
+    user:
+      $ref: '#/components/schemas/UserSummary'
+
+Comment:
+  type: object
+  required: [id, body, created_at, author]
+  properties:
+    id:
+      type: integer
+    body:
+      type: string
+      description: Markdown
+    parent_id:
+      type: [integer, 'null']
+      description: Comment replied to; null for thread roots
+    root_id:
+      type: [integer, 'null']
+      description: Thread root comment; null for thread roots
+    commit_id:
+      type: [string, 'null']
+    thread_id:
+      type: [integer, 'null']
+      description: Diff thread of an inline comment; null for conversation comments
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    author:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    thread:
+      oneOf:
+        - $ref: '#/components/schemas/DiffThread'
+        - type: 'null'
+
+DiffThread:
+  type: object
+  description: Inline review thread anchored to a diff line
+  required: [id, old_path, new_path, resolved, outdated]
+  properties:
+    id:
+      type: integer
+    old_path:
+      type: string
+    new_path:
+      type: string
+    old_line:
+      type: [integer, 'null']
+      description: Line in the old file; null for added lines
+    new_line:
+      type: [integer, 'null']
+      description: Line in the new file; null for removed lines
+    start_old_line:
+      type: [integer, 'null']
+      description: First old-file line of a multi-line selection
+    start_new_line:
+      type: [integer, 'null']
+      description: First new-file line of a multi-line selection
+    base_sha:
+      type: string
+    start_sha:
+      type: string
+    head_sha:
+      type: string
+    diff_hunk:
+      type: [string, 'null']
+    resolved:
+      type: boolean
+    resolved_at:
+      type: [string, 'null']
+      format: date-time
+    resolved_by:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    outdated:
+      type: boolean
+      description: The thread was made on an earlier version of the diff

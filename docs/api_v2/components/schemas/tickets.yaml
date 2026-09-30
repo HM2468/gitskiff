@@ -1,0 +1,440 @@
+Ticket:
+  type: object
+  description: >-
+    Ticket summary. `title` and `description` are system fields (`cf_title` /
+    `cf_description`) exposed as top-level attributes.
+  required: [id, ident, title, ticket_type_id, state_id, parent_id, priority_level, created_at, updated_at]
+  properties:
+    id:
+      type: integer
+    ident:
+      type: string
+      description: Stable ticket identifier used in API URLs (e.g. `FOKTMW`)
+    title:
+      type: [string, 'null']
+    ticket_type_id:
+      type: integer
+      description: Id of the ticket type (`TicketType`)
+    state_id:
+      type: integer
+      description: Id of the current `TicketState`
+    state:
+      type: [string, 'null']
+      description: Localized title of the current state
+    state_icon:
+      type: [string, 'null']
+    state_color:
+      type: [string, 'null']
+    priority_level:
+      type: integer
+      description: Level within the ticket type's priority set (see `TicketPriority.level`); 0 = none
+    parent_id:
+      type: integer
+      description: Parent ticket id; 0 for top-level tickets (always 0 for repository issues)
+    comment_count:
+      type: integer
+    author:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    assignee:
+      oneOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: 'null'
+    repo:
+      description: Repository the ticket belongs to; null for team-level tickets
+      oneOf:
+        - type: object
+          required: [id, name, path]
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            path:
+              type: string
+              description: '`namespace/repo`'
+            full_path:
+              type: string
+              description: Site-relative repository path
+        - type: 'null'
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+TicketDetail:
+  allOf:
+    - $ref: '#/components/schemas/Ticket'
+    - type: object
+      required: [team_id, html_url, ticket_type, labels, collaborators, field_values]
+      properties:
+        team_id:
+          type: integer
+        root_id:
+          type: [integer, 'null']
+          description: Top-level ancestor id; 0 for top-level tickets
+        depth:
+          type: [integer, 'null']
+        source:
+          type: [string, 'null']
+        description:
+          type: [string, 'null']
+          description: Markdown description
+        html_url:
+          type: string
+          description: Web page of the ticket
+        priority:
+          description: Resolved priority; null when the level is not in the type's priority set
+          oneOf:
+            - type: object
+              required: [level, name]
+              properties:
+                level:
+                  type: integer
+                name:
+                  type: string
+                color:
+                  type: [string, 'null']
+            - type: 'null'
+        ticket_type:
+          $ref: '#/components/schemas/TicketType'
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLabel'
+        collaborators:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserSummary'
+        sprint:
+          oneOf:
+            - type: object
+              required: [id, title, status]
+              properties:
+                id:
+                  type: integer
+                title:
+                  type: string
+                status:
+                  type: string
+            - type: 'null'
+        field_values:
+          type: object
+          description: >-
+            Dynamic field values keyed by `api_key` (`cf_deadline` for system
+            fields, `field_<id>` for custom fields).
+            Fields without a value are omitted; `cf_title` / `cf_description`
+            are the top-level `title` / `description`.
+          additionalProperties:
+            $ref: '#/components/schemas/TicketFieldValue'
+TicketFieldValue:
+  type: object
+  required: [field_id, field_key, api_key, value_type, value]
+  properties:
+    field_id:
+      type: integer
+    field_key:
+      type: [string, 'null']
+      description: Key of system fields; null for custom fields
+    api_key:
+      type: string
+      description: Key of this value in `TicketDetail.field_values`
+    name:
+      type: string
+      description: Localized field name
+    value_type:
+      type: string
+      enum: [text, textarea, url, number, date, datetime, boolean, user, enum, multi_enum, relation]
+    value:
+      description: >-
+        Typed by `value_type`: number → number; date / datetime → date-time
+        string; boolean → boolean; user / enum / relation → integer id (user
+        id, option id or ticket id); multi_enum → array of option ids; text /
+        textarea / url → string.
+      type: [string, number, integer, boolean, array, 'null']
+      items:
+        type: integer
+TicketType:
+  type: object
+  description: A ticket type of the team; its dynamic fields are listed in `fields` on the ticket types endpoint
+  required: [id, type_name, name, is_system]
+  properties:
+    id:
+      type: integer
+    type_name:
+      type: string
+      description: Type key, e.g. `issue`, `bug`, `feature`, `question`, `chore`, `repo_issue`
+    name:
+      type: string
+      description: Localized display name
+    icon:
+      type: [string, 'null']
+      description: Remix icon CSS class (e.g. `ri-bug-line`)
+    color:
+      type: [string, 'null']
+    is_system:
+      type: boolean
+    visible:
+      type: boolean
+    serial:
+      type: [integer, 'null']
+    ident_prefix:
+      type: [string, 'null']
+    ticket_state_set_id:
+      type: [integer, 'null']
+    ticket_priority_set_id:
+      type: [integer, 'null']
+TicketTypeWithFields:
+  allOf:
+    - $ref: '#/components/schemas/TicketType'
+    - type: object
+      required: [fields]
+      properties:
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketField'
+TicketField:
+  type: object
+  description: Dynamic field definition of a ticket type
+  required: [id, field_key, api_key, name, value_type, is_system]
+  properties:
+    id:
+      type: integer
+    field_key:
+      type: [string, 'null']
+      description: Stable key of system fields; null for custom fields
+    api_key:
+      type: string
+      description: >-
+        Key used in `TicketDetail.field_values` and write `field_values`:
+        `field_key` for system fields, `field_<id>` for custom fields
+    name:
+      type: string
+      description: Localized field name
+    value_type:
+      type: string
+      enum: [text, textarea, url, number, date, datetime, boolean, user, enum, multi_enum, relation]
+    is_system:
+      type: boolean
+    is_required:
+      type: [boolean, 'null']
+    is_hidden:
+      type: [boolean, 'null']
+    searchable:
+      type: [boolean, 'null']
+    sortable:
+      type: [boolean, 'null']
+    sort:
+      type: [integer, 'null']
+    placeholder:
+      type: [string, 'null']
+    default_value:
+      type: [string, 'null']
+    options:
+      description: Selectable options for enum / multi_enum fields; null for other types
+      oneOf:
+        - type: array
+          items:
+            type: object
+            required: [id, value]
+            properties:
+              id:
+                type: integer
+                description: Option id stored in the field value
+              value:
+                type: string
+        - type: 'null'
+TicketState:
+  type: object
+  required: [id, ticket_state_set_id, title, phase]
+  properties:
+    id:
+      type: integer
+    ticket_state_set_id:
+      type: integer
+    title:
+      type: string
+      description: Localized state title
+    phase:
+      type: string
+      description: Lifecycle phase, e.g. `open`, `progressing`, `closed`, `rejected`
+    color:
+      type: [string, 'null']
+    icon:
+      type: [string, 'null']
+    serial:
+      type: [integer, 'null']
+    is_system:
+      type: boolean
+    set_name:
+      type: [string, 'null']
+      description: Localized name of the state set
+TicketPriority:
+  type: object
+  required: [id, ticket_priority_set_id, level, name]
+  properties:
+    id:
+      type: integer
+    ticket_priority_set_id:
+      type: integer
+    level:
+      type: integer
+      description: Value stored on tickets as `priority_level`
+    name:
+      type: string
+      description: Localized priority name
+    color:
+      type: [string, 'null']
+    serial:
+      type: [integer, 'null']
+    is_system:
+      type: boolean
+    set_name:
+      type: [string, 'null']
+      description: Localized name of the priority set
+TicketLabel:
+  type: object
+  required: [id, name]
+  properties:
+    id:
+      type: integer
+    name:
+      type: string
+    color:
+      type: [string, 'null']
+      description: Hex color, with or without a leading `#`
+    description:
+      type: [string, 'null']
+    serial:
+      type: [integer, 'null']
+
+TicketCreate:
+  type: object
+  required: [title, ticket_type_id]
+  properties:
+    title:
+      type: string
+      minLength: 1
+    ticket_type_id:
+      type: integer
+      description: A visible ticket type of the team other than `repo_issue` (see ticket_types)
+    description:
+      type: string
+      description: Markdown
+    state_id:
+      type: integer
+      description: A state of the type's state set; defaults to its first open state
+    priority_level:
+      type: integer
+      description: '`level` of one of the type''s priorities (see `priority` in TicketDetail)'
+    assignee_id:
+      type: [integer, 'null']
+      description: Assignee user id
+    collaborator_ids:
+      type: array
+      items:
+        type: integer
+    sprint_id:
+      type: [integer, 'null']
+      description: A non-completed sprint of the team
+    parent_ident:
+      type: string
+      description: Create as a sub-ticket of this team ticket (not a repository issue)
+    field_values:
+      $ref: '#/components/schemas/TicketFieldValuesInput'
+
+TicketUpdate:
+  description: Only the keys sent are changed. Title, description, state and field
+    values need edit permission on the ticket; assignee, collaborators, priority and
+    sprint need the lighter update permission.
+  allOf:
+    - $ref: '#/components/schemas/RepoIssueUpdate'
+
+RepoIssueCreate:
+  type: object
+  required: [title]
+  properties:
+    title:
+      type: string
+      minLength: 1
+    description:
+      type: string
+      description: Markdown
+    state_id:
+      type: integer
+      description: A state of the issue type's state set; defaults to its first open state
+    priority_level:
+      type: integer
+      description: '`level` of one of the type''s priorities (see `priority` in TicketDetail)'
+    assignee_id:
+      type: [integer, 'null']
+      description: Assignee user id
+    collaborator_ids:
+      type: array
+      items:
+        type: integer
+    sprint_id:
+      type: [integer, 'null']
+      description: A non-completed sprint of the team (team repositories only; personal
+        repositories have no sprints and answer 422)
+    field_values:
+      $ref: '#/components/schemas/TicketFieldValuesInput'
+
+RepoIssueUpdate:
+  type: object
+  minProperties: 1
+  description: Only the keys sent are changed. Title, description, state and field
+    values need edit permission on the issue; assignee, collaborators, priority and
+    sprint need the lighter update permission.
+  properties:
+    title:
+      type: string
+      minLength: 1
+    description:
+      type: string
+    state_id:
+      type: integer
+    priority_level:
+      type: [integer, 'null']
+    assignee_id:
+      type: [integer, 'null']
+      description: null unassigns
+    collaborator_ids:
+      type: [array, 'null']
+      description: Replaces the collaborators; null or [] clears them
+      items:
+        type: integer
+    sprint_id:
+      type: [integer, 'null']
+      description: null removes the issue from its sprint (team repositories only)
+    field_values:
+      $ref: '#/components/schemas/TicketFieldValuesInput'
+
+TicketFieldValuesInput:
+  type: object
+  description: >-
+    Dynamic field values keyed by `api_key` (see `fields` of the ticket type:
+    `cf_deadline` for system fields, `field_<id>` for custom fields).
+    Value by `value_type`: `date` / `datetime` as `YYYY-MM-DD`; `number` as a number;
+    `boolean` as true / false; `user` a user id; `enum` / `relation` an option id;
+    `multi_enum` an array of option ids; text types a string. null clears a value.
+    Errors are reported in `details` under `field_values.<api_key>`.
+  additionalProperties: true
+  example:
+    cf_deadline: '2026-10-31'
+    cf_branch: fix/login
+
+IssueCommentInput:
+  type: object
+  required: [body]
+  properties:
+    body:
+      type: string
+      minLength: 1
+      description: Markdown
+    reply_to_id:
+      type: integer
+      description: Comment of the same issue to reply to (replies are one level deep)

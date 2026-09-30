@@ -119,10 +119,10 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 ### API v2 — OpenAPI document rules
 
-The spec is **hand-written (AI-assisted), spec-and-code in the same change** — no generator gem. Source of truth: `doc/openapi/v2/` (OpenAPI 3.1), bundled at runtime by `OpenapiDocument` (`app/lib/openapi_document.rb`, mtime-cached) and served at `GET /api/v2/openapi.json`; rendered with Swagger UI on the user home "API docs" page.
+The spec is **hand-written (AI-assisted), spec-and-code in the same change** — no generator gem. Source of truth: `docs/api_v2/` (OpenAPI 3.1), bundled at runtime by `OpenapiDocument` (`app/lib/openapi_document.rb`, mtime-cached) and served at `GET /api/v2/openapi.json`; rendered with Swagger UI on the user home "API docs" page.
 
 ```
-doc/openapi/v2/
+docs/api_v2/
   openapi.yaml                 # info, security, tags, shared headers
   components/parameters.yaml   # name => parameter
   components/responses.yaml    # Unauthorized / Forbidden / NotFound / ValidationFailed ...

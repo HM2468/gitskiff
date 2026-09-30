@@ -1,0 +1,613 @@
+"/namespaces/{namespace_path}/repos/{repo_path}":
+  get:
+    operationId: getRepo
+    tags:
+    - Repositories
+    summary: Get a repository
+    description: 'Repository detail plus summary for `ref` (default branch when omitted):
+      counters, languages, clone URLs and what the user may do.'
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    responses:
+      '200':
+        description: The repository
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/RepoSummary"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/tree":
+  get:
+    operationId: getRepoTree
+    tags:
+    - Repositories
+    summary: List a directory
+    description: 'One directory level at `ref` / `path` (repository root when `path`
+      is omitted): folders, files, submodules, the latest commit and the README.'
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - "$ref": "#/components/parameters/Path"
+    responses:
+      '200':
+        description: Directory listing
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Tree"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/contents":
+  get:
+    operationId: getRepoContents
+    tags:
+    - Repositories
+    summary: Get a file
+    description: 'File at `ref` / `path`. JSON by default: text files have `encoding:
+      text`, others `encoding: base64`; content is capped at 10 MB (`truncated`).
+      Send `Accept: application/octet-stream` for the complete raw bytes. Directories
+      answer 404 (use `/tree`).'
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - name: path
+      in: query
+      required: true
+      description: File path inside the repository, without a leading slash
+      schema:
+        type: string
+    responses:
+      '200':
+        description: The file
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Blob"
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/files/search":
+  get:
+    operationId: searchRepoFiles
+    tags:
+    - Repositories
+    summary: Search files by path
+    description: Case-insensitive substring match on file and directory paths at `ref`.
+      Exact file names rank first. Returns at most 50 entries, not paginated.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - name: q
+      in: query
+      description: Text to find in paths
+      schema:
+        type: string
+      required: true
+    responses:
+      '200':
+        description: Matching entries
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/FileSearchResult"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/refs":
+  get:
+    operationId: listRepoRefs
+    tags:
+    - Repositories
+    summary: List branch or tag names
+    description: Lightweight branch (default) or tag list for ref pickers, each with
+      its latest commit date and title. Branches are capped at 100.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: type
+      in: query
+      description: Which refs to list
+      schema:
+        type: string
+        enum:
+        - branches
+        - tags
+        default: branches
+    - name: q
+      in: query
+      description: Name filter (substring)
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Refs
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Refs"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/logs_tree":
+  get:
+    operationId: getRepoLogsTree
+    tags:
+    - Repositories
+    summary: Latest commit per directory entry
+    description: For the entries of the directory at `ref` / `path`, the last commit
+      that touched each one, 25 entries at a time. Use `offset` to load more while
+      `has_more` is true.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - "$ref": "#/components/parameters/Path"
+    - name: offset
+      in: query
+      description: Entry offset
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    responses:
+      '200':
+        description: Latest commits
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/LogsTree"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/branches":
+  get:
+    operationId: listRepoBranches
+    tags:
+    - Repositories
+    summary: List branches
+    description: Branches with their head commit, protection and activity state. The
+      default branch comes first in scope `all`.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: scope
+      in: query
+      description: Activity filter
+      schema:
+        type: string
+        enum:
+        - all
+        - active
+        - stale
+        default: all
+    - name: q
+      in: query
+      description: Name filter (substring)
+      schema:
+        type: string
+    - name: sort
+      in: query
+      description: Sort order; the default branch is always listed first
+      schema:
+        type: string
+        enum:
+        - updated_desc
+        - updated_asc
+        - name_asc
+        - name_desc
+        default: updated_desc
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Branches
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Branch"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/tags":
+  get:
+    operationId: listRepoTags
+    tags:
+    - Repositories
+    summary: List tags
+    description: Tags, most recently updated first, with the commit each points to.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: q
+      in: query
+      description: Name filter (substring, case-sensitive)
+      schema:
+        type: string
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Tags
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Tag"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/commits":
+  get:
+    operationId: listRepoCommits
+    tags:
+    - Repositories
+    summary: List commits
+    description: Commit history of `ref`, newest first, optionally limited to a path,
+      an author and a date range.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - name: path
+      in: query
+      description: Only commits touching this path
+      schema:
+        type: string
+    - name: author
+      in: query
+      description: Author name or email
+      schema:
+        type: string
+    - name: since
+      in: query
+      description: Only commits after this date/time
+      schema:
+        type: string
+        format: date-time
+    - name: until
+      in: query
+      description: Only commits up to the end of this day
+      schema:
+        type: string
+        format: date
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Commits
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Commit"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/commits/{sha}":
+  get:
+    operationId: getRepoCommit
+    tags:
+    - Repositories
+    summary: Get a commit
+    description: A single commit with its changed files and patches.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: sha
+      in: path
+      required: true
+      description: Commit SHA (full or abbreviated) or ref
+      schema:
+        type: string
+    responses:
+      '200':
+        description: The commit
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CommitDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/compare":
+  get:
+    operationId: compareRepoRefs
+    tags:
+    - Repositories
+    summary: Compare two refs
+    description: Commits in `head` that are not in `base` and the diff from their
+      merge base (or straight from `base` with `straight=true`). Lists are capped
+      at 100; compare `total_*` to detect truncation. Unknown refs answer 404.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: base
+      in: query
+      description: Base branch, tag or SHA
+      schema:
+        type: string
+      required: true
+    - name: head
+      in: query
+      description: Head branch, tag or SHA
+      schema:
+        type: string
+      required: true
+    - name: straight
+      in: query
+      description: Diff base..head directly instead of from the merge base
+      schema:
+        type: boolean
+        default: false
+    responses:
+      '200':
+        description: The comparison
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Compare"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/releases":
+  get:
+    operationId: listRepoReleases
+    tags:
+    - Repositories
+    summary: List releases
+    description: Releases, newest first.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Releases
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Release"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/releases/{id}":
+  get:
+    operationId: getRepoRelease
+    tags:
+    - Repositories
+    summary: Get a release
+    description: A release with its notes, archives and attachments.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: id
+      in: path
+      required: true
+      description: Release id
+      schema:
+        type: integer
+    responses:
+      '200':
+        description: The release
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReleaseDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/members":
+  get:
+    operationId: listRepoMembers
+    tags:
+    - Repositories
+    summary: List repository members
+    description: Direct repository members, highest access level first. Requires the
+      permission to open the repository settings (403 otherwise). Read-only; manage
+      members in the Web settings.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Members
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/RepoMember"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos/{repo_path}/attachments":
+  post:
+    operationId: uploadRepoAttachment
+    tags:
+    - Repositories
+    summary: Upload a Markdown attachment
+    description: Uploads an image or video (png, jpg, jpeg, gif, webp, svg, mp4, mov,
+      webm; max 25 MB) and returns a public URL to embed in Markdown. Requires push
+      permission.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    responses:
+      '201':
+        description: Uploaded
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Attachment"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required:
+            - file
+            properties:
+              file:
+                type: string
+                format: binary
+"/namespaces/{namespace_path}/repos/{repo_path}/attachments/{id}":
+  delete:
+    operationId: deleteRepoAttachment
+    tags:
+    - Repositories
+    summary: Delete an attachment
+    description: Deletes a repository attachment record. Allowed for its uploader
+      or users with push permission.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: id
+      in: path
+      required: true
+      description: Attachment id
+      schema:
+        type: integer
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"

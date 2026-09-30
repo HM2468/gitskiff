@@ -3,7 +3,7 @@
 | Suite | Location | Command | Needs |
 |-------|----------|---------|-------|
 | Unit / integration | `test/models`, `test/services`, `test/integration`, `test/mailers` | `bin/rails test` | test database |
-| API v2 spec check | `doc/openapi/v2/` | `bin/rails api:docs:check` | nothing |
+| API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` | nothing |
 | API v2 e2e | `test/e2e/api/v2/` | `bin/rails api:e2e` | running server + PAT |
 | Notification mail e2e | `test/e2e/mail/` | `bin/rails mail:e2e` | running server + Sidekiq + Mailpit + PAT |
 

@@ -35,7 +35,9 @@ docker/
 !docker/rails
 
 # Docs and scripts not needed at runtime
-doc/
+docs/
+# Exception: OpenAPI sources, bundled at runtime for GET /api/v2/openapi.json
+!docs/api_v*
 scripts/
 README.md
 CLAUDE.md

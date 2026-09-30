@@ -1,0 +1,107 @@
+NamespacePath:
+  name: namespace_path
+  in: path
+  required: true
+  description: Namespace `path` from GET /namespaces (user name or team path),
+    case-insensitive
+  schema:
+    type: string
+RepoPath:
+  name: repo_path
+  in: path
+  required: true
+  description: Repository `path` within the namespace (the part after `/` in the repo's full path)
+  schema:
+    type: string
+TeamNamespace:
+  name: team_namespace
+  in: path
+  required: true
+  description: Team `path` from GET /namespaces (namespaces with `kind` team)
+  schema:
+    type: string
+SprintId:
+  name: id
+  in: path
+  required: true
+  description: Sprint id (`id` in Sprint)
+  schema:
+    type: integer
+KbFolderId:
+  name: id
+  in: path
+  required: true
+  description: Folder id (`id` of a `folder` KbEntry)
+  schema:
+    type: integer
+KbDocId:
+  name: id
+  in: path
+  required: true
+  description: Document id (`id` of a `doc` KbEntry)
+  schema:
+    type: integer
+Page:
+  name: page
+  in: query
+  description: Page number, starting at 1
+  schema:
+    type: integer
+    minimum: 1
+    default: 1
+PerPage:
+  name: per_page
+  in: query
+  description: Items per page (clamped to 1..100)
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 20
+Ref:
+  name: ref
+  in: query
+  description: Branch, tag or commit SHA. Defaults to the default branch.
+  schema:
+    type: string
+Path:
+  name: path
+  in: query
+  description: File or directory path inside the repository, without a leading slash
+  schema:
+    type: string
+TicketIdent:
+  name: ident
+  in: path
+  required: true
+  description: Ticket ident (`ident` in Ticket)
+  schema:
+    type: string
+IssueIdent:
+  name: ident
+  in: path
+  required: true
+  description: Issue ident (`ident` in Ticket)
+  schema:
+    type: string
+WikiSortId:
+  name: sort_id
+  in: path
+  required: true
+  description: Wiki page id (`id` in WikiPage)
+  schema:
+    type: integer
+PullIid:
+  name: iid
+  in: path
+  required: true
+  description: Pull request number within the repository
+  schema:
+    type: integer
+CommentId:
+  name: id
+  in: path
+  required: true
+  description: Comment id
+  schema:
+    type: integer

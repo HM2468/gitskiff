@@ -1,0 +1,295 @@
+/teams/{team_namespace}/kb/entries:
+  get:
+    operationId: listKbEntries
+    tags: [Knowledge bases]
+    summary: List a knowledge base folder
+    description: >-
+      The entries directly inside a folder (or the root) that the user can read: pinned
+      entries first, then folders, documents and attachments, each by name. An unknown or
+      unreadable folder answers 404.
+    x-required-scope: team:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - name: parent_id
+        in: query
+        description: Folder to list; 0 = root
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: type
+        in: query
+        description: Only entries of this type
+        schema:
+          type: string
+          enum: [folder, doc, attachment]
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Entries
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/KbEntry'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/kb/search:
+  get:
+    operationId: searchKbEntries
+    tags: [Knowledge bases]
+    summary: Search the knowledge base by name
+    description: >-
+      Readable entries of any folder whose name contains `q` (case-insensitive), by name;
+      at most 50.
+    x-required-scope: team:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - name: q
+        in: query
+        required: true
+        description: Part of the entry name
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Matching entries
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/KbEntry'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/kb/folders:
+  post:
+    operationId: createKbFolder
+    tags: [Knowledge bases]
+    summary: Create a folder
+    description: >-
+      Creates a folder in `parent_id`. Needs write access to that folder, or the team-wide
+      create permission at the root. The name must be unique among the folders there.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KbFolderCreate'
+    responses:
+      '201':
+        description: The created folder
+        headers:
+          Location:
+            description: API URL of the new folder
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbEntry'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/kb/folders/{id}:
+  patch:
+    operationId: updateKbFolder
+    tags: [Knowledge bases]
+    summary: Rename or move a folder
+    description: >-
+      Renames (`name`) and / or moves (`parent_id`) the folder. Only its creator may change
+      it (403 for anyone else, whatever their role); moving also needs write access to the
+      target.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/KbFolderId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KbFolderUpdate'
+    responses:
+      '200':
+        description: The updated folder
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbEntry'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteKbFolder
+    tags: [Knowledge bases]
+    summary: Delete a folder
+    description: >-
+      Deletes the folder permanently (it does not go to the recycle bin). Only its creator
+      may delete it (403 for anyone else, whatever their role), and it must be empty (422).
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/KbFolderId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/kb/docs:
+  post:
+    operationId: createKbDoc
+    tags: [Knowledge bases]
+    summary: Create a document
+    description: >-
+      Creates a Markdown document in `parent_id`, optionally with its body. Needs write
+      access to that folder, or the team-wide create permission at the root.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KbDocCreate'
+    responses:
+      '201':
+        description: The created document
+        headers:
+          Location:
+            description: API URL of the new document
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbDoc'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/kb/docs/{id}:
+  get:
+    operationId: getKbDoc
+    tags: [Knowledge bases]
+    summary: Get a document
+    description: >-
+      The document with its Markdown body. Documents the user cannot read answer 404.
+    x-required-scope: team:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/KbDocId'
+    responses:
+      '200':
+        description: The document
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbDoc'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  patch:
+    operationId: updateKbDoc
+    tags: [Knowledge bases]
+    summary: Update a document
+    description: >-
+      Renames (`name`), moves (`parent_id`) and / or replaces the body (`content`). Only its
+      creator may change it (403 for anyone else, whatever their role); moving also needs
+      write access to the target folder.
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/KbDocId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/KbDocUpdate'
+    responses:
+      '200':
+        description: The updated document
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbDoc'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteKbDoc
+    tags: [Knowledge bases]
+    summary: Delete a document
+    description: >-
+      Deletes the document permanently (it does not go to the recycle bin). Only its
+      creator may delete it (403 for anyone else, whatever their role).
+    x-required-scope: team:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/KbDocId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'

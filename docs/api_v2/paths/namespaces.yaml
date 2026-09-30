@@ -1,0 +1,174 @@
+"/namespaces":
+  get:
+    operationId: listNamespaces
+    tags:
+    - Namespaces
+    summary: List my namespaces
+    description: The authenticated user's own namespace first, then every team
+      namespace they belong to, ordered by path.
+    x-required-scope: user:read
+    parameters:
+    - name: kind
+      in: query
+      description: Only user or only team namespaces
+      schema:
+        type: string
+        enum:
+        - user
+        - team
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Namespaces
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Namespace"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}":
+  get:
+    operationId: getNamespace
+    tags:
+    - Namespaces
+    summary: Get a namespace
+    description: Any user namespace, or a team namespace the user is a member of.
+      Unknown namespaces and teams the user does not belong to answer 404.
+    x-required-scope: user:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    responses:
+      '200':
+        description: The namespace
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/NamespaceDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+"/namespaces/{namespace_path}/repos":
+  get:
+    operationId: listNamespaceRepos
+    tags:
+    - Namespaces
+    summary: List repositories of a namespace
+    description: Repositories owned by the namespace that the user can read —
+      for a team, the repositories the member may see; for the user's own
+      namespace, all of them; for another user, public repositories and those
+      the user collaborates on.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - name: visibility
+      in: query
+      schema:
+        type: string
+        enum:
+        - all
+        - public
+        - private
+        default: all
+    - name: search
+      in: query
+      description: Match repository name or path
+      schema:
+        type: string
+    - name: sort
+      in: query
+      schema:
+        type: string
+        enum:
+        - name
+        - created
+        - updated
+        - pushed
+        default: name
+    - name: direction
+      in: query
+      description: Defaults to `asc` for `name`, `desc` otherwise
+      schema:
+        type: string
+        enum:
+        - asc
+        - desc
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Repositories
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Repo"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  post:
+    operationId: createNamespaceRepo
+    tags:
+    - Repositories
+    summary: Create a repository
+    description: Creates a repository owned by the namespace — the user's own
+      namespace, or a team in which the user may create repositories (`403`
+      otherwise). Repositories cannot be deleted through the API.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/RepoCreate"
+    responses:
+      '201':
+        description: The created repository
+        headers:
+          Location:
+            description: API URL of the new repository
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Repo"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
