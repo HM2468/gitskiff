@@ -1,0 +1,212 @@
+# API Design
+
+GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith:
+
+| API | Path | Routes | Callers | Auth |
+|-----|------|--------|---------|------|
+| Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 / JWT (token only) |
+| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/git-lfs`, Gitaly | HMAC request signature |
+
+## Design decisions
+
+- **Plain Rails controllers, not Grape.** The API lives under `app/controllers/api/` as namespaced controllers on `ActionController::API`. Grape would add a second stack next to Rails — its own routing DSL, params validation, auth helpers, error handling and entity layer — which the Web controllers could not share, and which has to be kept compatible across every Rails upgrade. With Rails controllers the API reuses the same routes file conventions, models, services, Pundit policies, `PageSizes` pagination and test tooling as the Web UI, and an endpoint is only a thin reshaping of what the Web already does.
+- **Alba 3.x serializers**, shared by Web and API: small, dependency-light, a plain DSL, traits for summary vs detail.
+- **Hand-written OpenAPI spec**, not generated. Generators such as rswag derive the spec from RSpec request specs (the project uses Minitest); a hand-written spec plus `api:docs:check` and e2e schema validation keeps it accurate without that coupling.
+
+Considered and not adopted:
+
+| Option | Reason |
+|--------|--------|
+| Grape | Separate routing / auth / error stack beside Rails, no sharing with Web controllers, Rails-upgrade risk |
+| rswag / spec generators | Tied to RSpec; hand-written spec + `api:docs:check` + e2e schema validation covers it |
+| Blueprinter | No gain over Alba |
+| Panko | Performance-oriented; no measured bottleneck |
+| jsonapi-serializer | Not JSON:API-first; format too heavy |
+| committee-rails | e2e tests already validate responses against the spec |
+
+---
+
+## Public API v2
+
+### Layering
+
+```
+ActionController::API
+└── Api::BaseController          # version-independent: token auth, PAT scopes,
+    │                            #   error body, pagination headers, rescue_from
+    └── Api::V2::BaseController  # version layer: serializer lookup, render helpers
+        ├── Api::V2::UsersController, NamespacesController, ReposController, PullRequestsController
+        ├── Api::V2::Repos::*          # branches, tags, commits, compare, releases, members,
+        │                              #   issues, issue comments, wiki pages, attachments
+        ├── Api::V2::PullRequests::*   # comments, reviews
+        └── Api::V2::Teams::*          # tickets, ticket meta, sprints, knowledge base
+```
+
+- `app/controllers/api/base_controller.rb` — anything a future v3 inherits unchanged.
+- `app/controllers/api/v2/base_controller.rb` — `serialize`, `serializer_for`, `render_resource`, `render_created`, `render_collection`, `render_page`, `render_service_error`, `invalid_enum`.
+- `app/controllers/concerns/api/v2/` — resource loaders shared by controllers: `NamespaceScoped`, `RepoScoped`, `TeamScoped`, `KbScoped`, `TicketWritable`.
+
+### URL structure
+
+Everything hangs off a namespace (a user or a team path), plus the token owner:
+
+```
+/api/v2/user[/tickets|/pull_requests|/events]           token owner
+/api/v2/namespaces[/{namespace_path}[/repos]]           user + team namespaces
+/api/v2/namespaces/{namespace_path}/repos/{repo_path}/  repo content: tree, contents, refs,
+    branches, tags, commits, compare, releases, members, pulls, issues, wiki, attachments
+/api/v2/teams/{team_namespace}/                         team content: tickets, ticket meta,
+    sprints, kb
+/api/v2/openapi.json                                    spec (public)
+```
+
+- `format: false` — repo names and refs may contain dots; branch / tag names and file paths go in the **query string**, never as extra path segments.
+- Unknown paths hit `routing_errors#show` (last route) and get the JSON `not_found` body.
+
+### Scope of the API
+
+- **Exposed read/write**: resource content — repos (content, branches, tags, commits, releases), pull requests, tickets, repo issues and comments, wiki, team knowledge bases, sprints.
+- **Read-only**: team configuration (ticket types, fields, states, priorities, labels), team members and repo members (each row carries its role).
+- **Web only**: team settings, repo settings, profile settings, member management (add / remove / block), repo deletion.
+- Ticket / KB `PATCH` and `DELETE` are author-only, and deletes are hard deletes.
+
+### Authentication
+
+Token only — no cookie session (`ActionController::API` has no CSRF protection) and no `?access_token=` query parameter (it would leak into proxy logs and `Referer`).
+
+Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>`, `Authorization: Basic` (token as password), `Private-Token`. The token is tried in order as:
+
+1. **JWT** (three dot-separated parts) — `Gitskiff::Auth::JwtAuthenticator`
+2. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
+3. **OAuth2 access token** — Doorkeeper, for applications flagged `oauth_user?`
+
+Missing / invalid token → `401 unauthorized`.
+
+### PAT scopes
+
+Scopes are `resource:access` with `PersonalAccessToken::RESOURCES` = `user repo pull_request ticket wiki team` and access `read` < `write` (`write` implies `read`). Team-level resources (knowledge bases, sprints, team members) share `team`; repo members fall under `repo`.
+
+```ruby
+requires_scope 'ticket:read'
+requires_scope 'ticket:write', only: %i[create update destroy]
+```
+
+- Enforced only for PAT requests (`enforce_scope!`). An action **without** a declaration is denied to PATs, so new endpoints are closed by default.
+- Failure → `403 insufficient_scope` with `details.required_scope`.
+- A new resource family needs a new entry in `RESOURCES` (+ `profiles.access_tokens.*` locales).
+
+### Authorization
+
+A request needs the token scope **and** the owner's normal Web permissions (Pundit policies, `can?`):
+
+- Resource the user cannot read → `404` (existence is never leaked). The scoping concerns load the parent (`@namespace`, `@repo`, `@team`) and answer 404 for hidden ones.
+- Readable but action not allowed → `403 forbidden` (e.g. `authorize_repo!(:update)`).
+
+### Reuse of Web logic
+
+Endpoints call the same services, policies and scopes as the Web controllers and only reshape the response — e.g. `Tickets::DashboardListService`, `Tickets::CreateService` / `UpdateService` / `DestroyService`, `TeamPolicy::Scope`. If Web logic is wrong, fix the shared service. Failed `ServiceResponse`s map onto the API error body through `render_service_error`.
+
+### Responses
+
+- **Single resource**: the serialized object, no envelope. `201 Created` responses set `Location` to the new resource's API URL.
+- **Collections**: a plain JSON array; pagination metadata goes in headers.
+- **Times**: ISO 8601 (`Alba.backend = :active_support`).
+
+### Pagination
+
+`paginate` (Kaminari) reads `page` (≥ 1) and `per_page`, clamped by `PageSizes.clamp_per_page` into `[1, PAGE_SIZE_MAX]` (100), default `PAGE_SIZE_LG` (20). Headers:
+
+```
+Link: <...?page=3>; rel="next", <...?page=9>; rel="last", <...?page=1>; rel="first"
+X-Total-Count: 173
+X-Total-Pages: 9
+```
+
+### Errors
+
+One body for every error, every version:
+
+```json
+{ "error": { "code": "not_found", "message": "Resource not found", "details": {} } }
+```
+
+| Status | `code` | Raised by |
+|--------|--------|-----------|
+| 400 | `bad_request` | `render_error` |
+| 401 | `unauthorized` | missing / invalid token |
+| 403 | `forbidden` / `insufficient_scope` | Pundit, `forbidden`, scope check |
+| 404 | `not_found` | `RecordNotFound`, hidden resources, unknown routes |
+| 409 | `conflict` | `render_error` |
+| 422 | `validation_failed` | `validation_failed`, `ParameterMissing`, `invalid_enum` (enum params are never silently ignored) |
+| 500 | `internal_error` | any other exception; message never echoed (development re-raises) |
+
+### Serializers
+
+- Flat in `app/serializers/` (`{Name}Serializer`, `include Alba::Resource`), shared by Web and all API versions.
+- Summary vs detail via Alba traits: `render_resource(ticket, as: :ticket, with_traits: :detail)`.
+- Serializer params always carry `current_user` and `base_url`; controllers add preloaded lookups through `context:`.
+- No queries in serializers — controllers preload (`includes(*LIST_INCLUDES)`).
+- Versioning: `serializer_for(name)` resolves `"#{Name}Serializer"`; a future v3 overrides it to look up `V3::XxxSerializer` first, so only breaking changes need a new class.
+
+### OpenAPI document
+
+```
+docs/api_v2/
+  openapi.yaml                 info, security, tags, shared headers
+  components/parameters.yaml   name => parameter
+  components/responses.yaml    Unauthorized / Forbidden / NotFound / ValidationFailed ...
+  components/schemas/*.yaml    one file per resource area
+  paths/*.yaml                 one file per tag
+```
+
+- `OpenapiDocument` (`app/lib/openapi_document.rb`) merges the files into one OpenAPI 3.1 document, cached per version by source mtime. All `$ref`s are document-internal, so bundling is a plain merge; duplicate keys raise.
+- `GET /api/v2/openapi.json` serves it without authentication (ETag, `servers` set to the request host). The user home "API docs" page renders it with Swagger UI.
+- `OpenapiDocument::Checker` (`bin/rails api:docs:check`) fails on undocumented or unrouted operations, `x-required-scope` ≠ `requires_scope`, unresolved `$ref`s and path-parameter mistakes. `bin/rails api:docs:bundle` writes `tmp/openapi/v2.json`.
+- The spec is updated in the same change as the code; schemas describe what the serializer emits.
+
+### Tests
+
+- `test/integration/api/v2/openapi_spec_test.rb` keeps spec, routes and scopes in sync.
+- `test/e2e/api/v2/` calls a running server and validates every response body against the served spec. See [testing.md](testing.md#api-v2-e2e-tests).
+
+### Implementation rules
+
+Checklist for every new or changed v2 endpoint (the sections above explain the mechanisms):
+
+- **Scope**: resource content is exposed for read/write — the current user, repos (content, branches, tags, commits, releases), pull requests, tickets, wiki, and team-level resources (knowledge bases, sprints, ...); team members and repo members are exposed read-only (see below). Configuration surfaces are **not** writable: team settings (ticket types / fields / states / priorities / labels are read-only), repo settings and profile settings stay Web-only.
+- **Members are read-only**: team members and repo members can only be listed via the API, and every member row must include the member's role (team: the `team_roles` role; repo: `access_level`). Adding / removing / blocking members is **Web UI only** — never expose those as API endpoints.
+- **PAT resources**: each new resource family needs a PAT scope — add it to `PersonalAccessToken::RESOURCES` (+ `profiles.access_tokens.resources.*` / `resource_hints.*` locales) before declaring `requires_scope` for it. Team-level resources (knowledge bases, sprints, team members, ...) share one `team` scope (`team:read` / `team:write`); repo members fall under `repo`.
+- **Controllers**: `app/controllers/api/v2/**`, inheriting `Api::V2::BaseController` (serializer lookup + `render_resource` / `render_collection` / `render_page`) → `Api::BaseController` (token auth, scopes, errors, pagination headers).
+- **Reuse, don't re-implement**: an endpoint must call the same service / policy / scope the Web controller uses (e.g. `Tickets::ListService#user_tickets`, `TeamPolicy::Scope`) and only reshape the response body. If the Web logic is wrong, fix it in the shared service so both sides benefit.
+- **Auth**: token only (PAT `gsk_...` via `Authorization: Bearer`, OAuth2, JWT). No cookie sessions, no `?access_token=`.
+- **Scopes**: every action must be declared with `requires_scope 'resource:read|write', only: ...` — undeclared actions are denied to PATs. `write` implies `read`.
+- **Permissions**: token scope AND the owner's Web permissions. Unreadable resources → `404` (never leak existence); readable but not writable → `403`.
+- **Errors**: always `{ error: { code, message, details } }` via `render_error` / `validation_failed` / `not_found` / `forbidden` — never render ad-hoc error JSON. Invalid enum params → `422 validation_failed` (don't silently ignore them).
+- **Lists**: plain JSON array + `Link` / `X-Total-Count` / `X-Total-Pages` headers; `page` / `per_page` clamped by `PageSizes` (CLAUDE.md §10).
+- **Serializers**: flat in `app/serializers/`, shared by Web and all API versions (no `app/serializers/api/v2/`). Summary vs detail via Alba traits (`with_traits: :detail`); only a breaking change gets a `V3::XxxSerializer` override (resolved by `serializer_for`). Times are ISO 8601 (`Alba.backend = :active_support`, `config/initializers/alba.rb`).
+- Alba 3 auto-detects AR relations/arrays as collections — no `.to_a` needed. Block attributes: `attribute(:x) { |o| o.x }` or `attributes :x` for plain delegation.
+
+---
+
+## Internal API
+
+Machine-to-machine endpoints for the Go components and Gitaly. They never accept PATs, OAuth or sessions.
+
+| Area | Endpoints | Used by |
+|------|-----------|---------|
+| Git access checks | `authorize/access`, `authorize/raw`, `authorize/lfs` | git-gate (SSH / HTTP) |
+| LFS | `lfs/authorize` | LFS server (`golang/git-lfs`) |
+| Push hooks | `allowed`, `pre_receive`, `post_receive` | Gitaly hook manager (real pushes and Web operations such as merge / revert / online edit) |
+| Hook policies | `authorize/hook`, `authorize/hkupdate` | git-hook |
+| SSH keys | `authorized_keys`, `discover` | ssh-gate |
+| Health | `check` | gates |
+
+Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`, `repos/:repo_id/keys[/:key_id]`.
+
+`Api::InternalBaseController` requires on every request:
+
+- `X-Internal-Timestamp` within ±5 minutes (`CLOCK_SKEW`),
+- `X-Internal-Nonce` not seen before (claimed in Redis via `Rails.cache` `unless_exist`, TTL 2 × skew),
+- `X-Internal-Signature` = HMAC-SHA256 over method + path + timestamp + nonce + body with `Settings.gitskiff.internal_token` (`Gitskiff::Auth::InternalSigner`; the Go side signs with the shared `golang/auth` package).
+
+Any failure → `403`. Errors are `{ "message": "..." }`; `GitApi::*` service results (`{ result:, message:, ... }`, `result == 0` = success) render through `render_git_api_result`. Locale is forced to `en`. The internal API is not part of the OpenAPI document.
