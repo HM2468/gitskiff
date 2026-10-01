@@ -1,12 +1,21 @@
 # Local Development
 
+This guide rebuilds a complete development environment from a fresh clone: web, git over HTTP / SSH, LFS, mail and webhooks, served at `http://gitskiff.com`.
+
+Secrets are never written here. Each one names its source: a generator command, a committed dev default, or "pick any value".
+
 ## Prerequisites
 
 ### macOS
 
 ```shell
-brew install gcc cmake zstd openssl postgresql@14 libsodium re2 icu4c shared-mime-info
+brew install gcc cmake zstd openssl postgresql@14 redis libsodium re2 icu4c shared-mime-info gettext go
+brew services start postgresql@14
+brew services start redis
 ```
+
+- `gettext` provides `envsubst`, which renders the Go service configs at startup.
+- `go` must be 1.26+.
 
 ### Ubuntu 22.04
 
@@ -14,23 +23,142 @@ brew install gcc cmake zstd openssl postgresql@14 libsodium re2 icu4c shared-mim
 apt-get install -y --no-install-recommends \
   build-essential libjemalloc-dev libre2-dev cmake \
   libsodium-dev libpq-dev libssl-dev libvips-dev \
-  python3-docutils procps logrotate
+  python3-docutils procps logrotate gettext-base \
+  postgresql-14 redis-server
 ```
 
-Docker is needed for the MinIO, Mailpit and nginx processes started by `bin/dev`.
+Install Go 1.26+ from https://go.dev/dl/.
+
+### Both
+
+- **Ruby 4.0.2** through RVM: `rvm install 4.0.2 && rvm use 4.0.2`.
+- **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
+- **Host ports** that must be free: 80, 22 and 2222 (nginx), 3000–3002 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
+  - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:2222` from `Procfile.dev`.
 
 ## Setup
 
+### 1. Gems
+
 ```shell
-rvm install 4.0.2 && rvm use 4.0.2
 bundle install
-
-cp .env.example .env                                              # then fill in local paths and secrets
-cp config/environments/development.rb.example config/environments/development.rb
-
-bin/rails db:create db:schema:load
-bin/rails runner db/seeds/002_ticket_data.rb                       # ticket system presets
 ```
+
+### 2. Config files
+
+Copy these gitignored templates. They are per machine and never committed:
+
+```shell
+cp .env.example .env
+cp config/environments/development.rb.example config/environments/development.rb
+cp config/environments/test.rb.example        config/environments/test.rb
+```
+
+| File | Committed? | Notes |
+|------|------------|-------|
+| `.env` (from `.env.example`) | no | Every machine-specific value and secret, see [step 3](#3-fill-in-env) |
+| `config/environments/development.rb` (from `.example`) | no | Use it as is. It already allows `gitskiff.com` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb)) |
+| `config/environments/test.rb` (from `.example`) | no | Use it as is |
+| `config/database.yml` | yes | Reads `DB_*` from `.env` |
+| `config/settings.yml` | yes | Main app config under `gitskiff:`. Secrets come from ENV |
+| `config/secrets.yml` | yes | `secret_key_base` for development / test holds committed dev-only values. Nothing to do |
+| `config/access_secret_key.yml` | yes | RSA key slots, filled from the `ASK_*` variables in `.env` |
+
+`bin/dev` loads `.env` through foreman. A plain `bin/rails …` loads it through dotenv. Restart `bin/dev` after editing `.env`.
+
+### 3. Fill in `.env`
+
+`.env.example` documents every variable inline. What each group needs:
+
+| Group | Variables | What to set |
+|-------|-----------|-------------|
+| Database | `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`, `DB_NAME_TEST` | Your local PostgreSQL role. A Homebrew install's superuser is usually your macOS username with an empty password. `DB_PASSWORD` is also rendered into `gitaly.toml` |
+| Redis | `REDIS_URL` | `redis://localhost:6379`. Rails, Sidekiq, the post-receive hook and lfsd share it |
+| Puma | `PORT`, `WEB_CONCURRENCY`, `RAILS_MAX_THREADS`, `PIDFILE`, `PUMA_STATE` | Keep the defaults |
+| Paths | `GITSKIFF_REPOS_PATH`, `GITALY_STORAGE_PATH` | **The same absolute directory** for both, e.g. `~/work/data/repositories` written out in full |
+| | `MINIO_DATA_PATH` | Any absolute directory, the MinIO data volume |
+| | `GITALY_BIN_DIR` | `<repo>/golang/gitaly/_build/bin` |
+| | `GITALY_LOG_DIR` | `<repo>/golang/gitaly/logs` |
+| | `GITSKIFF_HOOK_DIR` | `<repo>/golang/git-hook/_build` |
+| | `GITALY_GIT_BIN_PATH` | Output of `which git` |
+| Host | `GITSKIFF_HOST` | `gitskiff.com`, see [Local hostname](#local-hostname-httpgitskiffcom) |
+| Gitaly | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL` | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`) |
+| Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/internal/*` |
+| Git password | `GITSKIFF_GIT_PASSWORD` | Required (`RepoToken` raises without it). Any value |
+| LFS | `GITSKIFF_LFS_URL` | `http://127.0.0.1:3356` |
+| SMTP | `SMTP_*` | Keep the defaults: `localhost:1025`, which is Mailpit, no auth |
+| MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |
+| Record encryption | `ACTIVE_RECORD_ENCRYPTION_*` | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted |
+| RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
+| OAuth | `OAUTH_BUILTIN_APP_UIDS`, `OAUTH_APP_<UID>_SECRET` | Leave empty unless you test pre-installed OAuth apps |
+| Misc | `GITSKIFF_TEAM_CREATION`, `REPO_CONCURRENCY_QUOTA` | Keep the defaults |
+| e2e | `API_E2E_*`, `MAIL_E2E_*`, `MAILPIT_URL` | Only for the e2e suites. The tokens are personal access tokens you create in the UI after setup, see [testing.md](testing.md) |
+
+RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
+
+```shell
+bin/rails runner 'k = OpenSSL::PKey::RSA.generate(2048); puts "PRIVATE=#{Base64.strict_encode64(k.to_pem)}"; puts "PUBLIC=#{Base64.strict_encode64(k.public_key.to_pem)}"'
+```
+
+### 4. Local directories
+
+```shell
+source .env   # or substitute the paths by hand
+mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
+```
+
+### 5. Go services
+
+Build all four once, and again after pulling Go changes. Each one writes into its own `_build/`:
+
+```shell
+(cd golang/gitaly   && make)                     # gitaly + helpers  -> _build/bin
+(cd golang/git-gate && make build)               # http-gate, ssh-gate -> _build/bin
+(cd golang/git-lfs  && make build)               # lfsd -> _build/bin
+(cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
+```
+
+- **git-hook** fetches and builds libgit2 (cmake) on first build.
+- **`make hookd`** creates the `<hook>.d/<hook>` symlinks that Gitaly's `custom_hooks_dir` expects.
+- **Rendered configs** (`gitaly.toml`, `http-gate.yml`, `ssh-gate.yml`, `lfsd.ini`, `git-hook/_build/config/*.yml`) are generated from the `*.tmpl` files by `bin/render-dev-configs` and `Procfile.dev` on every start. They are gitignored. Edit the templates, never the outputs.
+- **ssh-gate's dev host key** is committed, so clients see the same host key on every dev machine.
+
+### 6. Host machine
+
+Add the hostname to `/etc/hosts` (details in [Local hostname](#1-host-machine-etchosts)):
+
+```
+127.0.0.1       gitskiff.com
+```
+
+### 7. Database and seed data
+
+```shell
+bin/rails db:create db:schema:load
+bin/rails db:seed
+```
+
+`db:seed` loads every file in `db/seeds/` in order. All of them are idempotent:
+
+| Seed | Creates |
+|------|---------|
+| `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields |
+| `003_team_roles.rb` | The five shared system team roles |
+| `004_admin_user.rb` | The super-admin account `administrator` (email `admin@gitskiff.com`, or `EMAIL=…`). The initial password is in the seed file. Change it after the first login |
+| `005_oauth_application.rb` | The default system OAuth application (owner: user id 1) |
+
+### 8. First start
+
+```shell
+bin/dev
+bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creates the MinIO buckets and their policies
+```
+
+Open http://gitskiff.com, sign in as `administrator` and register your own user.
+
+Next steps you can take from the UI:
+- add an SSH key to push over SSH;
+- create a personal access token (Settings → Access tokens) for HTTP git and the API.
 
 ## Run
 
@@ -38,9 +166,22 @@ bin/rails runner db/seeds/002_ticket_data.rb                       # ticket syst
 bin/dev
 ```
 
-`bin/dev` starts everything in `Procfile.dev` with foreman: Rails, Tailwind watcher, Sidekiq, Gitaly, the git gates, the LFS server, MinIO, Mailpit (dev mail UI at http://localhost:8025) and nginx. If one process exits, foreman stops all of them — restart `bin/dev`.
+`bin/dev` installs foreman if it is missing, then starts everything in `Procfile.dev`:
 
-Sidekiq queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default`.
+| Process | Port | What |
+|---------|------|------|
+| `web` | 3000 | Rails (puma), bound to `0.0.0.0` |
+| `css` | – | Tailwind watcher |
+| `worker` | – | Sidekiq. Queues: `post_receive`, `mailer`, `system_hook`, `repo_web_hook`, `common`, `default` |
+| `gitaly` | 9999 | Git storage (gRPC). Renders its config and the hook configs first |
+| `http-gate` | 3001 | Git smart HTTP |
+| `ssh-gate` | 3002 | Git SSH |
+| `lfs` | 3356 | LFS server |
+| `minio` | 9000, console 127.0.0.1:9001 | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin` |
+| `mailpit` | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only |
+| `nginx` | 80, 22, 2222 | Entry point for `http://gitskiff.com` and git SSH |
+
+If one process exits, foreman stops all of them. The fix is to restart `bin/dev`.
 
 ## Local hostname: http://gitskiff.com
 
@@ -203,17 +344,6 @@ Change all of these together, then restart `bin/dev`:
 | 502 Bad Gateway | Rails / gate on the host not up yet, or not bound to `0.0.0.0` |
 | Pages load but nothing updates live | ActionCable origin rejected (`allowed_request_origins`) or the `/cable` location missing |
 | Links in mail / webhooks point at `localhost` | `GITSKIFF_HOST` not set in `.env` |
-
-## Configuration files
-
-| File | Purpose |
-|------|---------|
-| `.env` (from `.env.example`) | All environment-specific values: database, Redis, host, SMTP, MinIO, Gitaly, e2e settings |
-| `config/settings.yml` | Main app config under `gitskiff:`; sensitive values are read from ENV |
-| `config/database.yml` | PostgreSQL connection (env-driven) |
-| `config/access_secret_key.yml` | API auth keys |
-| `config/secrets.yml` | Rails `secret_key_base` |
-| `config/environments/*.rb` (from `*.rb.example`) | Per-environment Rails config, gitignored |
 
 ## Frontend
 
