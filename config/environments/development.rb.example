@@ -6,13 +6,14 @@ Gitskiff::Application.configure do
   # since you don't have to restart the web server when you make code changes.
   config.eager_load = false
 
-  # Allow requests from the custom dev hostname. Rails 8 blocks requests to
-  # unlisted hosts (ActionController::InvalidAuthenticityToken-style
-  # "Blocked hosts" error), e.g. when browsing http://gitskiff.com:3000
-  # directly. Ports are stripped before matching, so one entry covers all
-  # local ports. Map the host in /etc/hosts (127.0.0.1 gitskiff.com) — nginx
-  # traffic on :80 is unaffected (it proxies to the gates, not to Rails).
+  # Allow requests for the custom dev hostname (see docs/development.md,
+  # "Local hostname"). Rails 8 rejects unlisted Host headers ("Blocked hosts"),
+  # and the dev nginx on :80 forwards Host: gitskiff.com to Rails unchanged.
+  # Ports are stripped before matching, so this also covers
+  # http://gitskiff.com:3000. Map the host in /etc/hosts (127.0.0.1 gitskiff.com).
   config.hosts << "gitskiff.com"
+  # ActionCable (Turbo Streams) checks the page origin on WebSocket upgrade
+  config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.com)(:\d+)?\z} ]
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
