@@ -13,8 +13,14 @@ module Repos
     #   :start_branch     — branch in start_repo to branch from (defaults to branch_name)
     #   :force            — skip the "branch already exists" check
     class CreateService < Service::RepoBase
-      # Raised by subclasses via #raise_validation_error for expected validation failures.
-      ValidationError = Class.new(Service::ValidationError)
+      # Raised by subclasses via #raise_validation_error for expected validation
+      # failures; http_status tells API callers what kind of failure it was.
+      class ValidationError < Service::ValidationError
+        def initialize(message = nil, http_status: 422)
+          super(message)
+          @http_status = http_status
+        end
+      end
       # Raised by #commit_change when the Gitaly operation fails in an expected way.
       ChangeError     = Class.new(Service::Error)
 
@@ -30,9 +36,12 @@ module Repos
       def call
         validate!
         success(payload: { result: create_commit! })
-      rescue ValidationError, ChangeError,
+      rescue ValidationError => ex
+        error(ex.message, http_status: ex.http_status)
+      rescue ChangeError,
              GitObject::Index::IndexError,
              GitObject::CommitError,
+             GitObject::PreReceiveError,
              Repos::PushConfigs::Errors::BaseError => ex
         error(ex.message)
       rescue => ex
@@ -54,8 +63,8 @@ module Repos
       end
 
       # Convenience wrapper so subclasses can raise ValidationError with a message.
-      def raise_validation_error(message)
-        raise ValidationError, message
+      def raise_validation_error(message, http_status: 422)
+        raise ValidationError.new(message, http_status:)
       end
 
       def cross_branch?
@@ -74,7 +83,7 @@ module Repos
       end
 
       def validate_permissions!
-        raise_validation_error I18n.t('repos.commits.errors.no_push_permission') unless pushable?
+        raise_validation_error I18n.t('repos.commits.errors.no_push_permission'), http_status: 403 unless pushable?
       end
 
       def pushable?
@@ -83,13 +92,13 @@ module Repos
 
       def validate_on_branch!
         if !@start_repo.empty_repo? && !@start_repo.repository.branch_exists?(@start_branch)
-          raise_validation_error I18n.t('repos.commits.errors.not_on_branch')
+          raise_validation_error I18n.t('repos.commits.errors.not_on_branch'), http_status: 404
         end
       end
 
       def validate_branch_existence!
         if !repo.empty_repo? && cross_branch? && repository.branch_exists?(@branch_name) && !force?
-          raise_validation_error I18n.t('repos.commits.errors.branch_already_exists', branch: @branch_name)
+          raise_validation_error I18n.t('repos.commits.errors.branch_already_exists', branch: @branch_name), http_status: 409
         end
       end
 

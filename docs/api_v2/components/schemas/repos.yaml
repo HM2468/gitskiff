@@ -672,3 +672,70 @@ ReleaseCreateInput:
     - description
 ReleaseUpdateInput:
   "$ref": "#/components/schemas/ReleaseWriteFields"
+CommitCreateInput:
+  type: object
+  required:
+  - branch
+  - message
+  - actions
+  properties:
+    branch:
+      type: string
+      description: Branch to commit to. With `start_branch` it is created and must not
+        exist yet.
+    start_branch:
+      type: string
+      description: Existing branch to create `branch` from
+    message:
+      type: string
+      description: Commit message
+    actions:
+      type: array
+      minItems: 1
+      maxItems: 100
+      description: File changes, applied in order in a single commit
+      items:
+        "$ref": "#/components/schemas/CommitAction"
+CommitAction:
+  type: object
+  required:
+  - action
+  - file_path
+  properties:
+    action:
+      type: string
+      enum:
+      - create
+      - update
+      - move
+      - delete
+      - chmod
+      description: |
+        - `create` — add a new file (`content` required)
+        - `update` — replace a file's content (`content` required)
+        - `move` — move `previous_path` to `file_path`, optionally with new `content`
+        - `delete` — remove the file
+        - `chmod` — set or clear the executable bit (`execute_filemode` required)
+    file_path:
+      type: string
+      description: Path of the file in the repository
+    previous_path:
+      type: string
+      description: Source path of a `move`
+    content:
+      type: string
+      description: New file content
+    encoding:
+      type: string
+      enum:
+      - text
+      - base64
+      default: text
+      description: Encoding of `content`; use `base64` for binary files
+    last_commit_id:
+      type: string
+      description: SHA of the last commit you saw for the file (`previous_path` for a
+        move). If the file changed since, the request answers 409.
+    execute_filemode:
+      type: boolean
+      description: Executable bit for `chmod`

@@ -4,7 +4,8 @@ module Repos
   module Filex
     # Commits multiple file actions (create/update/move/delete/chmod) in one transaction.
     #
-    # Used by the suggestion-apply flow and the web IDE to batch file changes.
+    # Used by the Web upload flow and the API (POST .../commits) to batch file
+    # changes.
     #
     # Usage:
     #   Repos::Filex::MultiService.new(repo, current_user, params).call
@@ -18,7 +19,7 @@ module Repos
 
       def create_commit!
         actions = mark_infer_content(params[:actions])
-        commit_actions!(actions, validate_push_config: params[:validate_push_config])
+        commit_actions!(actions, validate_push_config: validate_push_config?)
       end
 
       # When content is nil on a move action, Gitaly infers it from the source file.
@@ -60,16 +61,14 @@ module Repos
       end
 
       def validate_not_readonly!(action)
-        if readonly?(action[:file_path], action[:previous_path])
-          raise_validation_error I18n.t('repos.filex.errors.readonly_path', path: action[:file_path])
-        end
+        raise_readonly_error(action[:file_path]) if readonly?(action[:file_path], action[:previous_path])
       end
 
       def validate_not_stale!(action)
         return unless MUTABLE_ACTIONS.include?(action[:action].to_s)
 
         path = action[:previous_path] || action[:file_path]
-        raise_validation_error I18n.t('repos.filex.errors.stale_content')           if stale?(path, action[:last_commit_id])
+        raise_stale_error if stale?(path, action[:last_commit_id])
       end
     end
   end

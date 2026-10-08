@@ -18,7 +18,7 @@ module Repos
           author_name:          @author_name,
           start_repo:           @start_repo,
           start_branch_name:    @start_branch,
-          validate_push_config: params[:validate_push_config],
+          validate_push_config: validate_push_config?,
           remote_ip:            params[:remote_ip]
         )
       end
@@ -26,7 +26,7 @@ module Repos
       def validate!
         validate_file_path!
         super
-        raise_validation_error I18n.t('repos.filex.errors.readonly_path', path: @file_path)           if readonly?(@file_path)
+        raise_readonly_error(@file_path) if readonly?(@file_path)
       end
     end
   end

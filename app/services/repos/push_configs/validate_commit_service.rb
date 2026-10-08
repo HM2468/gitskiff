@@ -1,10 +1,6 @@
-require 'objspace'
-
 module Repos
   module PushConfigs
     class ValidateCommitService
-      include ObjectSpace
-
       attr_reader :repo, :user
 
       def initialize(user, repo, commit_options)
@@ -50,15 +46,22 @@ module Repos
         return unless @options[:actions]
 
         @options[:actions].each do |action|
-          file_size = memsize_of(action[:content])
+          file_size = content_size(action)
           unless push_config.check_file_size(file_size)
-            display_size = '%.1f' % (file_size.to_f / 1024 * 1024)
+            display_size = '%.1f MB' % (file_size.to_f / (1024 * 1024))
             raise(
               Repos::PushConfigs::Errors::FileSizeLimit,
-              ('The file `%{file}` (%{file_size}) is larger than %{limit} MB.' % { file: action[:file_path].try('[]', (1..)), file_size: display_size, limit: push_config.max_file_size })
+              ('The file `%{file}` (%{file_size}) is larger than %{limit} MB.' % { file: action[:file_path], file_size: display_size, limit: push_config.max_file_size })
             )
           end
         end
+      end
+
+      # Byte size of the committed content (base64 content is decoded)
+      def content_size(action)
+        content = action[:content].to_s
+        content = Base64.decode64(content) if action[:encoding] == 'base64'
+        content.bytesize
       end
 
       def push_config

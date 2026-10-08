@@ -76,6 +76,7 @@ namespace :api do
       get 'files/search', to: 'repos#files_search',   as: 'files_search'
       get 'logs_tree',    to: 'repos#logs_tree',      as: 'logs_tree'
       get 'commits',      to: 'repos/commits#index',  as: 'commits'
+      post 'commits',     to: 'repos/commits#create'
       get 'commits/:sha', to: 'repos/commits#show',   as: 'commit'
       get 'compare',      to: 'repos/compare#show',   as: 'compare'
       # Read-only: member management is a repo-settings surface

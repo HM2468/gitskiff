@@ -6,6 +6,8 @@ module Repos
     #
     # Extends Repos::Commits::CreateService with file-specific helpers:
     # author info extraction, readonly-path checking, and stale-commit detection.
+    # Shared by the Web editor / uploads and the API (POST .../commits), so both
+    # enforce the same branch protection, read-only paths and push rules.
     class BaseService < Repos::Commits::CreateService
       def initialize(*args)
         super
@@ -38,6 +40,18 @@ module Repos
            repo.path_readonly?(@branch_name, previous_path))
       end
 
+      # Web / API commits skip the git update hook's push-rule checks (it only
+      # runs for git client pushes), so the repo push rules are checked here
+      def validate_push_config? = true
+
+      def raise_readonly_error(path)
+        raise_validation_error I18n.t('repos.filex.errors.readonly_path', path:), http_status: 403
+      end
+
+      def raise_stale_error
+        raise_validation_error I18n.t('repos.filex.errors.stale_content'), http_status: 409
+      end
+
       def validate_file_path!
         raise_validation_error I18n.t('repos.filex.errors.empty_file_path') if @file_path.blank?
       end
@@ -45,7 +59,7 @@ module Repos
       private
 
       def validate!
-        raise_validation_error I18n.t('repos.files.errors.online_edit_disabled') unless repo.web_edit_enabled
+        raise_validation_error I18n.t('repos.files.errors.online_edit_disabled'), http_status: 403 unless repo.web_edit_enabled
         raise_validation_error I18n.t('repos.files.errors.gc_in_progress')       if repo.git_gc_locked?
         super
       end
