@@ -19,8 +19,8 @@ namespace :api do
       post 'repos', to: 'namespaces#create_repo'
     end
 
-    # Attachments of releases, team tickets, repo issues, repo wiki pages and
-    # knowledge base docs, addressed by ?attachable_type=&attachable_id=
+    # Attachments of repo releases, repo issues, team tickets and team wiki
+    # (knowledge base) docs, addressed by ?attachable_type=&attachable_id=
     get    'attachments',     to: 'attachments#index',   as: 'attachments'
     post   'attachments',     to: 'attachments#create'
     get    'attachments/:id', to: 'attachments#show',    as: 'attachment'

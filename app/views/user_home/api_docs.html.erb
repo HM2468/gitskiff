@@ -7,6 +7,7 @@
   <% elsif @api_spec %>
     <%# The API description lives on the overview tab; Swagger UI keeps only servers + Authorize %>
     <div class="api-docs-swagger" style="--api-docs-base-url-label: <%= t('home.api_docs.base_url').to_json %>" data-controller="api-docs" data-api-docs-spec-value="<%= @api_spec.to_json %>" data-api-docs-copy-text-value="<%= t('shared.copy') %>" data-api-docs-copied-text-value="<%= t('shared.copied') %>"
+         data-api-docs-choose-file-text-value="<%= t('home.api_docs.choose_file') %>" data-api-docs-no-file-text-value="<%= t('home.api_docs.no_file_chosen') %>"
          data-api-docs-script-url-value="<%= asset_path('swagger-ui/swagger-ui-bundle.js') %>"
          data-api-docs-style-url-value="<%= asset_path('swagger-ui/swagger-ui.css') %>"></div>
   <% else %>

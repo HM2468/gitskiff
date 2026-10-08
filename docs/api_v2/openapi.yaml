@@ -50,8 +50,8 @@ tags:
       Attachments); permissions, file entries and the recycle bin stay in the Web UI
   - name: Attachments
     description: >-
-      Files attached to releases, team tickets, repo issues, repo wiki pages and
-      knowledge base docs
+      Files attached to repo releases, repo issues, team tickets and team wiki
+      (knowledge base) docs
 components:
   securitySchemes:
     bearerAuth:

@@ -285,6 +285,8 @@ zh-CN:
   home:
     api_docs:
       base_url: 基础 URL
+      choose_file: Choose file
+      no_file_chosen: No file chosen
       no_operations: 该分组暂无接口
       no_operations_hint: 该分组的接口正在规划中，开放后会在这里列出。
       overview:
@@ -585,7 +587,7 @@ zh-CN:
       page_subtitle: 令牌可让脚本、工具和 AI Agent 以你的身份调用 API v2 或通过 HTTPS 推拉 git。
       page_title: 个人访问令牌
       resource_hints:
-        attachment: Release、工单、Issue、Wiki 页面和知识库文档的附件
+        attachment: 仓库 Release、仓库 Issue、团队工单和团队知识库文档的附件
         pull_request: Pull Request 及其评审
         repo: 仓库内容；读用于 clone / pull，写用于 push 和上传
         team: 迭代、知识库等团队级资源

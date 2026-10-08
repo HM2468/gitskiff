@@ -290,6 +290,8 @@ en:
   home:
     api_docs:
       base_url: Base URL
+      choose_file: Choose file
+      no_file_chosen: No file chosen
       no_operations: No endpoints in this group yet
       no_operations_hint: Endpoints for this group are planned and will be documented
         here once available.
@@ -603,8 +605,8 @@ en:
         git over HTTPS on your behalf.
       page_title: Personal access tokens
       resource_hints:
-        attachment: Attachments of releases, tickets, issues, wiki pages and knowledge
-          base docs
+        attachment: Attachments of repo releases, repo issues, team tickets and team
+          wiki docs
         pull_request: Pull requests and their reviews
         repo: Repository content; read to clone and pull, write to push and upload
         team: Team resources such as sprints and knowledge bases

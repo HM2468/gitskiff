@@ -4,8 +4,8 @@
     tags:
     - Attachments
     summary: List attachments
-    description: Attachments of one release, team ticket, repo issue, repo wiki page
-      or knowledge base doc, oldest first. The attachable must be readable. A release's
+    description: Attachments of one repo release, repo issue, team ticket or team
+      wiki (knowledge base) doc, oldest first. The attachable must be readable. A release's
       generated source archives are not listed (see `zip_url` / `tar_gz_url` on the
       release).
     x-required-scope: attachment:read
@@ -44,8 +44,8 @@
     - Attachments
     summary: Upload an attachment
     description: Uploads a file (max 1 GB) and attaches it to the attachable. Needs
-      write access to it — push permission for a release, edit permission for a ticket
-      or issue, write access for a wiki page or knowledge base doc. Personal repositories
+      write access to it — push permission for a release, edit permission for an issue
+      or ticket, write access for a team wiki doc. Personal repositories
       can only attach files to releases.
     x-required-scope: attachment:write
     requestBody:

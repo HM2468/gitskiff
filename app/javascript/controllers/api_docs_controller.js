@@ -23,7 +23,10 @@ function loadSwaggerUI(scriptUrl, styleUrl) {
 }
 
 export default class extends Controller {
-  static values = { spec: Object, copyText: String, copiedText: String, scriptUrl: String, styleUrl: String }
+  static values = {
+    spec: Object, copyText: String, copiedText: String, chooseFileText: String, noFileText: String,
+    scriptUrl: String, styleUrl: String
+  }
 
   async connect() {
     this.element.addEventListener("click", this.showCopied, true)
@@ -43,7 +46,11 @@ export default class extends Controller {
     })
     // The servers bar renders after onComplete and may re-render later
     this.addBaseUrlCopy()
-    this.observer = new MutationObserver(() => this.addBaseUrlCopy())
+    this.enhanceFileInputs()
+    this.observer = new MutationObserver(() => {
+      this.addBaseUrlCopy()
+      this.enhanceFileInputs()
+    })
     this.observer.observe(this.element, { childList: true, subtree: true })
   }
 
@@ -73,6 +80,38 @@ export default class extends Controller {
     button.dataset.action = "clipboard#copy"
     wrap.appendChild(button)
     row.appendChild(wrap)
+  }
+
+  // A native file input labels itself in the browser's language ("选择文件");
+  // keep the docs in English by hiding it behind an app button + file name.
+  // The picker is a sibling of the React-owned input, so pickers whose input
+  // was re-rendered away are dropped and new inputs get a fresh one.
+  enhanceFileInputs() {
+    this.element.querySelectorAll(".api-docs-file-picker").forEach((picker) => {
+      if (!picker.previousElementSibling?.matches("input[type=file]")) picker.remove()
+    })
+    this.element.querySelectorAll("input[type=file]:not(.api-docs-file-input)").forEach((input) => {
+      input.classList.add("api-docs-file-input")
+
+      const picker = document.createElement("div")
+      picker.className = "api-docs-file-picker"
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "btn btn-secondary btn-sm"
+      button.textContent = this.chooseFileTextValue
+      button.addEventListener("click", () => input.click())
+      const name = document.createElement("span")
+      name.className = "api-docs-file-name"
+      const showName = () => {
+        name.textContent = input.files?.[0]?.name || this.noFileTextValue
+        name.title = name.textContent
+      }
+      input.addEventListener("change", showName)
+      showName()
+
+      picker.append(button, name)
+      input.after(picker)
+    })
   }
 
   disconnect() {

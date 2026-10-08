@@ -1,7 +1,7 @@
 FileAttachment:
   type: object
-  description: A file attached to a release, team ticket, repo issue, repo wiki page
-    or knowledge base doc
+  description: A file attached to a repo release, repo issue, team ticket or team
+    wiki (knowledge base) doc
   required:
   - id
   - name
@@ -39,17 +39,15 @@ AttachableType:
   type: string
   description: |
     What the attachment belongs to, and which id `attachable_id` is:
-    - `release` — release `id`
-    - `ticket` — team ticket `id` (not its `ident`)
-    - `issue` — repo issue `id` (not its `ident`)
-    - `wiki_page` — repo wiki page `id` (its `sort_id`)
-    - `kb_doc` — knowledge base doc `id`
+    - `repo_release` — repo release `id`
+    - `repo_issue` — repo issue `id` (not its `ident`)
+    - `team_ticket` — team ticket `id` (not its `ident`)
+    - `team_wiki` — team wiki (knowledge base) doc `id`
   enum:
-  - release
-  - ticket
-  - issue
-  - wiki_page
-  - kb_doc
+  - repo_release
+  - repo_issue
+  - team_ticket
+  - team_wiki
 FileAttachmentCreateInput:
   type: object
   required:
