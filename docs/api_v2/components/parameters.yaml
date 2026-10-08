@@ -126,3 +126,24 @@ ReleaseId:
   description: Release id
   schema:
     type: integer
+AttachmentId:
+  name: id
+  in: path
+  required: true
+  description: Attachment id
+  schema:
+    type: integer
+AttachableType:
+  name: attachable_type
+  in: query
+  required: true
+  description: What the attachments belong to
+  schema:
+    "$ref": "#/components/schemas/AttachableType"
+AttachableId:
+  name: attachable_id
+  in: query
+  required: true
+  description: Id of the attachable (see `attachable_type`)
+  schema:
+    type: integer

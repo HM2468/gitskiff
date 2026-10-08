@@ -1,0 +1,76 @@
+FileAttachment:
+  type: object
+  description: A file attached to a release, team ticket, repo issue, repo wiki page
+    or knowledge base doc
+  required:
+  - id
+  - name
+  - size
+  - attachable_type
+  - attachable_id
+  properties:
+    id:
+      type: integer
+    name:
+      type: string
+      description: File name, also used when downloading
+    size:
+      type: integer
+      description: Size in bytes
+    attachable_type:
+      "$ref": "#/components/schemas/AttachableType"
+    attachable_id:
+      type: integer
+      description: Id of the attachable (see `attachable_type`)
+    uploader:
+      oneOf:
+      - "$ref": "#/components/schemas/UserSummary"
+      - type: 'null'
+    created_at:
+      type: string
+      format: date-time
+    updated_at:
+      type: string
+      format: date-time
+    download_url:
+      type: string
+      description: Signed download URL, valid for 5 minutes
+AttachableType:
+  type: string
+  description: |
+    What the attachment belongs to, and which id `attachable_id` is:
+    - `release` — release `id`
+    - `ticket` — team ticket `id` (not its `ident`)
+    - `issue` — repo issue `id` (not its `ident`)
+    - `wiki_page` — repo wiki page `id` (its `sort_id`)
+    - `kb_doc` — knowledge base doc `id`
+  enum:
+  - release
+  - ticket
+  - issue
+  - wiki_page
+  - kb_doc
+FileAttachmentCreateInput:
+  type: object
+  required:
+  - attachable_type
+  - attachable_id
+  - file
+  properties:
+    attachable_type:
+      "$ref": "#/components/schemas/AttachableType"
+    attachable_id:
+      type: integer
+    file:
+      type: string
+      format: binary
+      description: The file; its name must be unique within the attachable
+FileAttachmentUpdateInput:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+      maxLength: 180
+      description: New file name, unique within the attachable

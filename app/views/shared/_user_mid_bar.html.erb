@@ -74,7 +74,7 @@
           ] %>
 
     <% elsif mid_bar_scope == 'api_docs' && @api_tags %>
-      <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket, 'knowledge_bases' => :kb_all } %>
+      <% tag_icons = { 'user' => :user, 'namespaces' => :namespace, 'repositories' => :repos, 'refs' => :branch, 'pull_requests' => :pr, 'repo_issues' => :issue, 'repo_wiki' => :wiki, 'tickets' => :ticket, 'knowledge_bases' => :kb_all, 'attachments' => :attachment } %>
       <%# Same SVG as the team sidebar's sprints entry %>
       <% tag_icon_assets = { 'sprints' => 'icons/sprint-agile.svg' } %>
       <% items = [

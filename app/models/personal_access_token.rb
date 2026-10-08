@@ -35,7 +35,7 @@ class PersonalAccessToken < ActiveRecord::Base
 
   # Scope model: each resource gets at most one access level; a higher level
   # implies every lower one (write => read).
-  RESOURCES     = %w[user repo pull_request ticket wiki team].freeze
+  RESOURCES     = %w[user repo pull_request ticket wiki team attachment].freeze
   ACCESS_LEVELS = { 'read' => 1, 'write' => 2 }.freeze
   SCOPE_FORMAT  = /\A(#{RESOURCES.join('|')}):(#{ACCESS_LEVELS.keys.join('|')})\z/
   # Expiry choices offered by the UI (nil = never)

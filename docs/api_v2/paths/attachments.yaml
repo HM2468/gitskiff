@@ -1,0 +1,154 @@
+"/attachments":
+  get:
+    operationId: listAttachments
+    tags:
+    - Attachments
+    summary: List attachments
+    description: Attachments of one release, team ticket, repo issue, repo wiki page
+      or knowledge base doc, oldest first. The attachable must be readable. A release's
+      generated source archives are not listed (see `zip_url` / `tar_gz_url` on the
+      release).
+    x-required-scope: attachment:read
+    parameters:
+    - "$ref": "#/components/parameters/AttachableType"
+    - "$ref": "#/components/parameters/AttachableId"
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Attachments
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/FileAttachment"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  post:
+    operationId: createAttachment
+    tags:
+    - Attachments
+    summary: Upload an attachment
+    description: Uploads a file (max 1 GB) and attaches it to the attachable. Needs
+      write access to it — push permission for a release, edit permission for a ticket
+      or issue, write access for a wiki page or knowledge base doc. Personal repositories
+      can only attach files to releases.
+    x-required-scope: attachment:write
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            "$ref": "#/components/schemas/FileAttachmentCreateInput"
+    responses:
+      '201':
+        description: Uploaded
+        headers:
+          Location:
+            description: API URL of the new attachment
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FileAttachment"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '409':
+        "$ref": "#/components/responses/AttachmentNameTaken"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/attachments/{id}":
+  get:
+    operationId: getAttachment
+    tags:
+    - Attachments
+    summary: Get an attachment
+    description: One attachment with a fresh download URL. Its attachable must be
+      readable.
+    x-required-scope: attachment:read
+    parameters:
+    - "$ref": "#/components/parameters/AttachmentId"
+    responses:
+      '200':
+        description: Attachment
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FileAttachment"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+  patch:
+    operationId: updateAttachment
+    tags:
+    - Attachments
+    summary: Rename an attachment
+    description: Renames the attachment (the download file name). Only its uploader,
+      who must still have write access to the attachable.
+    x-required-scope: attachment:write
+    parameters:
+    - "$ref": "#/components/parameters/AttachmentId"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/FileAttachmentUpdateInput"
+    responses:
+      '200':
+        description: Renamed
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FileAttachment"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '409':
+        "$ref": "#/components/responses/AttachmentNameTaken"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  delete:
+    operationId: deleteAttachment
+    tags:
+    - Attachments
+    summary: Delete an attachment
+    description: Permanently deletes the attachment and its stored file. Only its
+      uploader, who must still have write access to the attachable.
+    x-required-scope: attachment:write
+    parameters:
+    - "$ref": "#/components/parameters/AttachmentId"
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"

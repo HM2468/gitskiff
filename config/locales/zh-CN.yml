@@ -585,6 +585,7 @@ zh-CN:
       page_subtitle: 令牌可让脚本、工具和 AI Agent 以你的身份调用 API v2 或通过 HTTPS 推拉 git。
       page_title: 个人访问令牌
       resource_hints:
+        attachment: Release、工单、Issue、Wiki 页面和知识库文档的附件
         pull_request: Pull Request 及其评审
         repo: 仓库内容；读用于 clone / pull，写用于 push 和上传
         team: 迭代、知识库等团队级资源
@@ -592,6 +593,7 @@ zh-CN:
         user: 个人资料、所在团队与动态
         wiki: Wiki 页面；写权限同时允许 push Wiki 仓库
       resources:
+        attachment: 附件
         pull_request: Pull Request
         repo: 仓库
         team: 团队资源
@@ -2561,6 +2563,7 @@ zh-CN:
   users:
     mid_bar:
       api_docs:
+        attachments: 附件
         knowledge_bases: 知识库
         namespaces: 命名空间
         overview: 概览

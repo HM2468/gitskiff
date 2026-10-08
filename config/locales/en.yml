@@ -603,6 +603,8 @@ en:
         git over HTTPS on your behalf.
       page_title: Personal access tokens
       resource_hints:
+        attachment: Attachments of releases, tickets, issues, wiki pages and knowledge
+          base docs
         pull_request: Pull requests and their reviews
         repo: Repository content; read to clone and pull, write to push and upload
         team: Team resources such as sprints and knowledge bases
@@ -610,6 +612,7 @@ en:
         user: Your profile, teams and activity
         wiki: Wiki pages; write also allows pushing to wiki repositories
       resources:
+        attachment: Attachments
         pull_request: Pull requests
         repo: Repositories
         team: Team resources
@@ -2736,6 +2739,7 @@ en:
   users:
     mid_bar:
       api_docs:
+        attachments: Attachments
         knowledge_bases: Knowledge Bases
         namespaces: Namespaces
         overview: Overview

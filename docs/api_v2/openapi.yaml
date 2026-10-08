@@ -46,8 +46,12 @@ tags:
     description: Team sprints (iterations); starting and completing a sprint stay in the Web UI
   - name: Knowledge bases
     description: >-
-      Team knowledge base folders and Markdown documents; permissions, attachments and
-      the recycle bin stay in the Web UI
+      Team knowledge base folders and Markdown documents (doc attachments are under
+      Attachments); permissions, file entries and the recycle bin stay in the Web UI
+  - name: Attachments
+    description: >-
+      Files attached to releases, team tickets, repo issues, repo wiki pages and
+      knowledge base docs
 components:
   securitySchemes:
     bearerAuth:

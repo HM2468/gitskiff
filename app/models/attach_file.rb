@@ -108,7 +108,7 @@ class AttachFile < ActiveRecord::Base
         options[:repo_id] = namespace.id
         options[:team_id] = namespace.team_id
       else
-        options[:team_id] = namespace.entity_id
+        options[:team_id] = namespace.id
       end
 
       options.merge!(

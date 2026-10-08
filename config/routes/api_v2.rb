@@ -19,6 +19,14 @@ namespace :api do
       post 'repos', to: 'namespaces#create_repo'
     end
 
+    # Attachments of releases, team tickets, repo issues, repo wiki pages and
+    # knowledge base docs, addressed by ?attachable_type=&attachable_id=
+    get    'attachments',     to: 'attachments#index',   as: 'attachments'
+    post   'attachments',     to: 'attachments#create'
+    get    'attachments/:id', to: 'attachments#show',    as: 'attachment'
+    patch  'attachments/:id', to: 'attachments#update'
+    delete 'attachments/:id', to: 'attachments#destroy'
+
     # Team content. Team configuration (types, fields, states, priorities,
     # labels) is managed in the Web team settings and exposed read-only here.
     scope 'teams/:team_namespace', constraints: { team_namespace: %r{[^/]+} }, as: 'team' do
