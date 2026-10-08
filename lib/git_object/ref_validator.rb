@@ -12,7 +12,8 @@ module GitObject
       return false if ref_name.start_with?(*not_allowed_prefixes)
       return false if ref_name == 'HEAD'
 
-      Gitskiff::Regex.git_reference_regex.match?(ref_name)
+      # The regex is unanchored; the whole name must match, not a substring
+      ref_name.match?(/\A#{Gitskiff::Regex.git_reference_regex}\z/)
     end
   end
 end

@@ -183,6 +183,6 @@ class Branch < ActiveRecord::Base
   end
 
   def expire_protection_cache
-    Rails.cache.delete(CacheKey.repo_protected_branches(repo_id)) if protection_previously_changed?
+    Rails.cache.delete(CacheKey.repo_protected_branches(repo_id)) if protection_state_previously_changed?
   end
 end

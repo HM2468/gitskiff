@@ -58,22 +58,33 @@ namespace :api do
     # as extra segments.
     scope 'namespaces/:namespace_path/repos/:repo_path',
           constraints: { namespace_path: %r{[^/]+}, repo_path: %r{[^/]+} }, as: 'repo' do
-      get '/',            to: 'repos#show',         as: ''
-      get 'tree',         to: 'repos#tree',         as: 'tree'
-      get 'contents',     to: 'repos#contents',     as: 'contents'
-      get 'files/search', to: 'repos#files_search', as: 'files_search'
-      get 'refs',         to: 'repos#refs',         as: 'refs'
-      get 'logs_tree',    to: 'repos#logs_tree',    as: 'logs_tree'
-
-      get 'branches',     to: 'repos/branches#index', as: 'branches'
-      get 'tags',         to: 'repos/tags#index',     as: 'tags'
+      get '/',            to: 'repos#show',           as: ''
+      get 'tree',         to: 'repos#tree',           as: 'tree'
+      get 'contents',     to: 'repos#contents',       as: 'contents'
+      get 'files/search', to: 'repos#files_search',   as: 'files_search'
+      get 'logs_tree',    to: 'repos#logs_tree',      as: 'logs_tree'
       get 'commits',      to: 'repos/commits#index',  as: 'commits'
       get 'commits/:sha', to: 'repos/commits#show',   as: 'commit'
       get 'compare',      to: 'repos/compare#show',   as: 'compare'
-      get 'releases',     to: 'repos/releases#index', as: 'releases'
-      get 'releases/:id', to: 'repos/releases#show',  as: 'release'
       # Read-only: member management is a repo-settings surface
       get 'members',      to: 'repos/members#index',  as: 'members'
+
+      # Refs. One branch / tag is addressed by ?name= (names may contain
+      # slashes); deleting tags and releases stays Web-only.
+      get    'refs',         to: 'repos#refs',              as: 'refs'
+      get    'branches',     to: 'repos/branches#index',    as: 'branches'
+      post   'branches',     to: 'repos/branches#create'
+      get    'branch',       to: 'repos/branches#show',     as: 'branch'
+      patch  'branch',       to: 'repos/branches#update'
+      delete 'branch',       to: 'repos/branches#destroy'
+      get    'tags',         to: 'repos/tags#index',        as: 'tags'
+      post   'tags',         to: 'repos/tags#create'
+      get    'tag',          to: 'repos/tags#show',         as: 'tag'
+      patch  'tag',          to: 'repos/tags#update'
+      get    'releases',     to: 'repos/releases#index',    as: 'releases'
+      post   'releases',     to: 'repos/releases#create'
+      get    'releases/:id', to: 'repos/releases#show',     as: 'release'
+      patch  'releases/:id', to: 'repos/releases#update'
 
       post   'attachments',     to: 'repos/attachments#create',  as: 'attachments'
       delete 'attachments/:id', to: 'repos/attachments#destroy', as: 'attachment'

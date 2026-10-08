@@ -2740,6 +2740,7 @@ en:
         namespaces: Namespaces
         overview: Overview
         pull_requests: Pull Requests
+        refs: Refs
         repo_issues: Repo Issues
         repo_wiki: Repo Wiki
         repositories: Repositories

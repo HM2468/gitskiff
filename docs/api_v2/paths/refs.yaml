@@ -1,0 +1,521 @@
+"/namespaces/{namespace_path}/repos/{repo_path}/refs":
+  get:
+    operationId: listRepoRefs
+    tags:
+    - Refs
+    summary: List branch or tag names
+    description: Lightweight branch (default) or tag list for ref pickers, each with
+      its latest commit date and title. Branches are capped at 100.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: type
+      in: query
+      description: Which refs to list
+      schema:
+        type: string
+        enum:
+        - branches
+        - tags
+        default: branches
+    - name: q
+      in: query
+      description: Name filter (substring)
+      schema:
+        type: string
+    responses:
+      '200':
+        description: Refs
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Refs"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/branches":
+  get:
+    operationId: listRepoBranches
+    tags:
+    - Refs
+    summary: List branches
+    description: Branches with their head commit, protection and activity state. The
+      default branch comes first in scope `all`.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: scope
+      in: query
+      description: Activity filter
+      schema:
+        type: string
+        enum:
+        - all
+        - active
+        - stale
+        default: all
+    - name: q
+      in: query
+      description: Name filter (substring)
+      schema:
+        type: string
+    - name: sort
+      in: query
+      description: Sort order; the default branch is always listed first
+      schema:
+        type: string
+        enum:
+        - updated_desc
+        - updated_asc
+        - name_asc
+        - name_desc
+        default: updated_desc
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Branches
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Branch"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  post:
+    operationId: createRepoBranch
+    tags:
+    - Refs
+    summary: Create a branch
+    description: |
+      Creates `name` at `ref` (a branch, tag or commit SHA; defaults to the
+      default branch). Needs push access to the repository (403 otherwise).
+      Fails with 404 when `ref` does not exist, 409 when the branch already
+      exists and 422 when the name is not a valid git ref name or clashes with
+      an existing branch path (e.g. `a` vs `a/b`).
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/BranchCreateInput"
+    responses:
+      '201':
+        description: The created branch
+        headers:
+          Location:
+            description: API URL of the new branch
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Branch"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '409':
+        "$ref": "#/components/responses/RefExists"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/branch":
+  get:
+    operationId: getRepoBranch
+    tags:
+    - Refs
+    summary: Get a branch
+    description: One branch with its head commit, protection and activity state.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/BranchName"
+    responses:
+      '200':
+        description: Branch
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Branch"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  patch:
+    operationId: renameRepoBranch
+    tags:
+    - Refs
+    summary: Rename a branch
+    description: |
+      Renames the branch to `new_name`, keeping its head commit. Needs push
+      access to the repository (403 otherwise). Protected and read-only
+      branches cannot be renamed (422); 409 when `new_name` already exists.
+      Pull requests from the old branch are closed. Protection rules are
+      managed in the Web repo settings.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/BranchName"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/BranchUpdateInput"
+    responses:
+      '200':
+        description: The renamed branch
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Branch"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '409':
+        "$ref": "#/components/responses/RefExists"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  delete:
+    operationId: deleteRepoBranch
+    tags:
+    - Refs
+    summary: Delete a branch
+    description: |
+      Deletes the branch. Needs push access to the repository (403
+      otherwise). The default branch and protected branches cannot be
+      deleted (422).
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/BranchName"
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/tags":
+  get:
+    operationId: listRepoTags
+    tags:
+    - Refs
+    summary: List tags
+    description: Tags, most recently updated first, with the commit each points to.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - name: q
+      in: query
+      description: Name filter (substring, case-sensitive)
+      schema:
+        type: string
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Tags
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Tag"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+  post:
+    operationId: createRepoTag
+    tags:
+    - Refs
+    summary: Create a tag
+    description: |
+      Creates tag `name` at `ref` (a branch, tag or commit SHA; defaults to
+      the default branch). With `message` the tag is annotated, otherwise
+      lightweight. Needs push access to the repository (403 otherwise). Fails
+      with 404 when `ref` does not exist, 409 when the tag already exists and
+      422 when the name is not a valid git ref name. Deleting tags is Web-only.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/TagCreateInput"
+    responses:
+      '201':
+        description: The created tag
+        headers:
+          Location:
+            description: API URL of the new tag
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Tag"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '409':
+        "$ref": "#/components/responses/RefExists"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/tag":
+  get:
+    operationId: getRepoTag
+    tags:
+    - Refs
+    summary: Get a tag
+    description: One tag with its message and the commit it points to.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/TagName"
+    responses:
+      '200':
+        description: Tag
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Tag"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+  patch:
+    operationId: updateRepoTag
+    tags:
+    - Refs
+    summary: Update a tag message
+    description: |
+      Replaces the tag message; the tag keeps pointing at the same commit. An
+      empty `message` makes it a lightweight tag. Needs push access to the
+      repository (403 otherwise).
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/TagName"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/TagUpdateInput"
+    responses:
+      '200':
+        description: The updated tag
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Tag"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/releases":
+  get:
+    operationId: listRepoReleases
+    tags:
+    - Refs
+    summary: List releases
+    description: Releases, newest first.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Page"
+    - "$ref": "#/components/parameters/PerPage"
+    responses:
+      '200':
+        description: Releases
+        headers:
+          Link:
+            "$ref": "#/components/headers/Link"
+          X-Total-Count:
+            "$ref": "#/components/headers/X-Total-Count"
+          X-Total-Pages:
+            "$ref": "#/components/headers/X-Total-Pages"
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                "$ref": "#/components/schemas/Release"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+  post:
+    operationId: createRepoRelease
+    tags:
+    - Refs
+    summary: Create a release
+    description: |
+      Publishes a release for tag `tag_version`. When the tag does not exist
+      yet it is created at `ref` (a branch, tag or commit SHA; defaults to the
+      default branch). Needs push access to the repository (403 otherwise).
+      Fails with 422 when the tag already has a release or a field is
+      invalid. Deleting releases is Web-only.
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ReleaseCreateInput"
+    responses:
+      '201':
+        description: The created release
+        headers:
+          Location:
+            description: API URL of the new release
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReleaseDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/releases/{id}":
+  get:
+    operationId: getRepoRelease
+    tags:
+    - Refs
+    summary: Get a release
+    description: A release with its notes, archives and attachments.
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/ReleaseId"
+    responses:
+      '200':
+        description: The release
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReleaseDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+  patch:
+    operationId: updateRepoRelease
+    tags:
+    - Refs
+    summary: Update a release
+    description: |
+      Changes only the fields that are sent. Moving the release to another
+      `tag_version` creates that tag at `ref` when it does not exist (422 if
+      the tag already has a release). Needs push access to the repository
+      (403 otherwise).
+    x-required-scope: repo:write
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/ReleaseId"
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/ReleaseUpdateInput"
+    responses:
+      '200':
+        description: The updated release
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReleaseDetail"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"

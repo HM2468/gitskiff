@@ -66,3 +66,14 @@ Conflict:
           code: conflict
           message: There was a conflict in the document during commit
           details: {}
+RefExists:
+  description: A branch or tag with this name already exists
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/Error'
+      example:
+        error:
+          code: conflict
+          message: Branch name already exists.
+          details: {}

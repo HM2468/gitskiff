@@ -400,6 +400,25 @@ Branch:
       - type: 'null'
     html_url:
       type: string
+BranchCreateInput:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+      description: New branch name
+    ref:
+      type: string
+      description: Branch, tag or commit SHA to start from. Defaults to the default branch
+BranchUpdateInput:
+  type: object
+  required:
+  - new_name
+  properties:
+    new_name:
+      type: string
+      description: New branch name
 Tag:
   type: object
   required:
@@ -418,6 +437,28 @@ Tag:
       - type: 'null'
     html_url:
       type: string
+TagCreateInput:
+  type: object
+  required:
+  - name
+  properties:
+    name:
+      type: string
+      description: New tag name
+    ref:
+      type: string
+      description: Branch, tag or commit SHA to tag. Defaults to the default branch
+    message:
+      type: string
+      description: Annotation message; omit for a lightweight tag
+TagUpdateInput:
+  type: object
+  required:
+  - message
+  properties:
+    message:
+      type: string
+      description: New annotation message; empty makes it a lightweight tag
 Release:
   type: object
   required:
@@ -599,3 +640,35 @@ RepoCreate:
       type: boolean
       default: false
       description: Create an initial commit with a `README.md`; otherwise the repository is empty
+ReleaseWriteFields:
+  type: object
+  properties:
+    tag_version:
+      type: string
+      minLength: 1
+      maxLength: 191
+      description: Tag of the release; created at `ref` when it does not exist
+    ref:
+      type: string
+      description: Branch, tag or commit SHA a new tag is created at. Defaults to the default branch on create
+    title:
+      type: string
+      minLength: 1
+      maxLength: 191
+    description:
+      type: string
+      minLength: 1
+      description: Release notes (Markdown)
+    prerelease:
+      type: boolean
+      description: Mark as pre-release. Default false
+ReleaseCreateInput:
+  allOf:
+  - "$ref": "#/components/schemas/ReleaseWriteFields"
+  - type: object
+    required:
+    - tag_version
+    - title
+    - description
+ReleaseUpdateInput:
+  "$ref": "#/components/schemas/ReleaseWriteFields"

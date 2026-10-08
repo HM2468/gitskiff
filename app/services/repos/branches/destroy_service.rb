@@ -9,7 +9,6 @@ module Repos
     #   - Soft-deletes the Branch database row
     #   - Closes open pull requests targeting this branch
     #   - Clears readonly items under the branch
-    #   - Cleans branch–ticket refs
     #   - Updates the repo's default branch if needed
     #   - Fires a ref-removal event
     #
@@ -85,7 +84,6 @@ module Repos
       def cascade_cleanup
         close_pull_requests
         clean_readonly_items
-        repo.clean_branch_ticket_refs(@branch_name)
       end
 
       def close_pull_requests

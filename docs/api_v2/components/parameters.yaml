@@ -105,3 +105,24 @@ CommentId:
   description: Comment id
   schema:
     type: integer
+BranchName:
+  name: name
+  in: query
+  required: true
+  description: Branch name (may contain slashes)
+  schema:
+    type: string
+TagName:
+  name: name
+  in: query
+  required: true
+  description: Tag name (may contain slashes)
+  schema:
+    type: string
+ReleaseId:
+  name: id
+  in: path
+  required: true
+  description: Release id
+  schema:
+    type: integer

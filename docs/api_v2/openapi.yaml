@@ -31,7 +31,9 @@ tags:
   - name: Namespaces
     description: User and team namespaces — the owners of repositories and team resources
   - name: Repositories
-    description: Repository creation, content, branches, tags, commits, releases and members
+    description: Repository creation, summary, files, commits, comparisons, members and attachments
+  - name: Refs
+    description: Branches, tags and releases; branch protection and deleting tags / releases stay in the Web UI
   - name: Pull requests
     description: Pull requests, their commits, changes, comments and reviews
   - name: Repo issues

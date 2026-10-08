@@ -52,25 +52,14 @@ class TagsController < RepoResourceController
   # PATCH /:namespace/:repo_path/tags/:tag_name/message
   def update_message
     tag_name = params[:tag_name].to_s.strip
-    message  = params[:message].to_s.strip
+    result   = Repos::Tags::UpdateService.new(@repo, current_user).call(tag_name:, message: params[:message])
 
-    tag = @repo.repository.find_tag(tag_name)
-    return redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
-                        alert: t('repos.tags.not_found') unless tag
-
-    commit = tag.dereferenced_target
-    return redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
-                        alert: t('repos.tags.not_found') unless commit
-
-    @repo.repository.rm_tag(tag_name, current_user)
-    new_tag = @repo.repository.add_tag(tag_name, current_user, commit.id, message.presence)
-
-    if new_tag
+    if result[:status] == :success
       redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
                   notice: t('repos.tags.update_success', name: tag_name)
     else
       redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
-                  alert: t('repos.tags.update_failed')
+                  alert: result[:message]
     end
   end
 
