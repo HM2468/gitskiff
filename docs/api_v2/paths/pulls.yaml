@@ -73,6 +73,47 @@
         $ref: '#/components/responses/NotFound'
       '422':
         $ref: '#/components/responses/ValidationFailed'
+  post:
+    tags: [Pull requests]
+    operationId: createPullRequest
+    summary: Create a pull request
+    description: |
+      Opens a pull request from `source_branch` into `target_branch` of the
+      same repository. Needs write access to pull requests of the repository
+      (403 otherwise, also when pull requests are disabled). Fails with 422
+      when a branch is missing, the branches have no difference, an open pull
+      request for the same branches exists, or the target branch requires
+      reviewers and none are given.
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PullRequestCreateInput'
+    responses:
+      '201':
+        description: The created pull request
+        headers:
+          Location:
+            description: API URL of the new pull request
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PullRequestDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
 
 /namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}:
   get:
@@ -101,6 +142,43 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+  patch:
+    tags: [Pull requests]
+    operationId: updatePullRequest
+    summary: Update a pull request
+    description: |
+      Changes only the fields that are sent. The pull request author and repo
+      admins may edit it (403 otherwise). `state` closes an open pull request
+      or reopens a closed one (422 if the source branch is gone or a duplicate
+      is open). A merged pull request only takes `title`, `body` and
+      `label_ids`; `draft` can only change while it is open. Merging is
+      Web-only.
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PullRequestUpdateInput'
+    responses:
+      '200':
+        description: The updated pull request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PullRequestDetail'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
 
 /namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/commits:
   get:
@@ -215,6 +293,105 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+  post:
+    tags: [Pull requests]
+    operationId: createPullRequestComment
+    summary: Comment on a pull request
+    description: |
+      Anyone who can read the pull request may comment. Without `path` the
+      comment goes to the conversation; with `path` and a line it starts an
+      inline thread on that line of the current diff (422 if the line is not
+      part of the diff). `reply_to_id` replies to an existing comment.
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PullRequestCommentInput'
+    responses:
+      '201':
+        description: The created comment
+        headers:
+          Location:
+            description: API URL of the new comment
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+
+/namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/comments/{id}:
+  patch:
+    tags: [Pull requests]
+    operationId: updatePullRequestComment
+    summary: Edit a pull request comment
+    description: Only the comment author may edit it (403 otherwise).
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/CommentId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [body]
+            properties:
+              body:
+                type: string
+                minLength: 1
+    responses:
+      '200':
+        description: The updated comment
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    tags: [Pull requests]
+    operationId: deletePullRequestComment
+    summary: Delete a pull request comment
+    description: Only the comment author may delete it (403 otherwise); its replies are deleted with it.
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+      - $ref: '#/components/parameters/CommentId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
 
 /namespaces/{namespace_path}/repos/{repo_path}/pulls/{iid}/reviews:
   get:
@@ -251,3 +428,39 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+  post:
+    tags: [Pull requests]
+    operationId: submitPullRequestReview
+    summary: Submit a review
+    description: |
+      Same as the Web "Finish your review": `approve` or `request_changes`
+      sets the current user's verdict, `comment` only posts `body`. Only an
+      assigned reviewer other than the author may review an open pull request
+      (403 otherwise); a verdict that was already given cannot be changed
+      (422).
+    x-required-scope: pull_request:write
+    parameters:
+      - $ref: '#/components/parameters/NamespacePath'
+      - $ref: '#/components/parameters/RepoPath'
+      - $ref: '#/components/parameters/PullIid'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReviewInput'
+    responses:
+      '200':
+        description: The current user's review with its verdict
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'

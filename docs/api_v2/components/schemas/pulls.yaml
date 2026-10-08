@@ -244,3 +244,94 @@ DiffThread:
     outdated:
       type: boolean
       description: The thread was made on an earlier version of the diff
+
+PullRequestWriteFields:
+  type: object
+  properties:
+    title:
+      type: string
+      minLength: 1
+    body:
+      type: [string, 'null']
+      description: Markdown description
+    target_branch:
+      type: string
+      description: Branch to merge into. Defaults to the repository's default branch on create
+    draft:
+      type: boolean
+    prune_branch:
+      type: boolean
+      description: Delete the source branch after merging
+    close_related_ticket:
+      type: boolean
+      description: Close the linked tickets after merging
+    reviewer_ids:
+      type: array
+      items:
+        type: integer
+      description: |
+        User ids of the reviewers, from the users the repository can assign
+        (team members or repo members). Ignored when the target branch has a
+        protection policy with review members; those are assigned instead. On
+        update the list replaces the current reviewers (code owners stay).
+    label_ids:
+      type: array
+      items:
+        type: integer
+      description: Ids of the team's labels. Personal repositories have no pull request labels. On update the list replaces the current labels
+
+PullRequestCreateInput:
+  allOf:
+    - $ref: '#/components/schemas/PullRequestWriteFields'
+    - type: object
+      required: [title, source_branch]
+      properties:
+        source_branch:
+          type: string
+          description: Branch with the changes, in the same repository
+
+PullRequestUpdateInput:
+  allOf:
+    - $ref: '#/components/schemas/PullRequestWriteFields'
+    - type: object
+      properties:
+        state:
+          type: string
+          enum: [open, closed]
+          description: Close the pull request, or reopen a closed one
+
+PullRequestCommentInput:
+  type: object
+  required: [body]
+  properties:
+    body:
+      type: string
+      minLength: 1
+      description: Markdown
+    reply_to_id:
+      type: integer
+      description: Comment of the same pull request to reply to (replies are one level deep)
+    path:
+      type: string
+      description: |
+        File path (new or old) in the pull request's current diff; makes this an
+        inline comment. Requires `new_line` and/or `old_line`, cannot be combined
+        with `reply_to_id`.
+    new_line:
+      type: integer
+      description: Line in the new file (added or unchanged line)
+    old_line:
+      type: integer
+      description: Line in the old file (removed or unchanged line)
+
+ReviewInput:
+  type: object
+  required: [event]
+  properties:
+    event:
+      type: string
+      enum: [comment, approve, request_changes]
+      description: '`comment` leaves the verdict unchanged and requires a `body`'
+    body:
+      type: string
+      description: Optional review comment (Markdown), posted as a conversation comment

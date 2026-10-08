@@ -42,6 +42,7 @@ Notification mail previews (every event template, rendered through the real pres
    API_E2E_EMPTY_REPO=           # optional: a readable repo without commits
    API_E2E_SANDBOX_REPO=         # optional: write-test repo, default <API_E2E_TEAM>/e2e-sandbox
    API_E2E_PERSONAL_SANDBOX_REPO= # optional: personal write-test repo, default <API_E2E_USER>/e2e-sandbox
+   API_E2E_PR_SOURCE_BRANCH=     # optional: sandbox branch the PR write tests open PRs from, default e2e-pr-source
    ```
 3. Run:
    ```bash
@@ -52,7 +53,7 @@ Notification mail previews (every event template, rendered through the real pres
    API_E2E_ALLOW_WRITE=1 bin/rails api:e2e                       # also run the write tests
    ```
 
-Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
+Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists). Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
 
 ## Notification mail e2e tests
 

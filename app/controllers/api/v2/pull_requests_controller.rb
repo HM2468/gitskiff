@@ -1,17 +1,26 @@
 # frozen_string_literal: true
 
-# Read-only repo pull requests: list, detail, commits and changed files.
+# Repo pull requests: list, detail, commits and changed files, plus create
+# and update. Writes reuse the Web services (CreateService / UpdateService /
+# ToggleDraftService / ReopenService) and the same permission rules: opening
+# a PR needs write_pull_request on the repo, editing needs can?(:update) (PR
+# author or repo admin). Merging stays Web-only.
 class Api::V2::PullRequestsController < Api::V2::BaseController
   include Api::V2::RepoScoped
   include Api::V2::PullRequests::Scoped
 
   requires_scope 'pull_request:read'
+  requires_scope 'pull_request:write', only: %i[create update]
 
   STATES = %w[open closed merged all].freeze
   SORTS  = { 'created' => nil, 'updated' => 'latest_updated' }.freeze
   DIRECTIONS = %w[asc desc].freeze
+  # Values PATCH accepts for `state`: close or reopen the pull request
+  WRITE_STATES = %w[open closed].freeze
+  WRITE_FIELDS = %i[title body target_branch].freeze
+  WRITE_FLAGS  = %i[draft prune_branch close_related_ticket].freeze
 
-  before_action :load_pull_request, except: :index
+  before_action :load_pull_request, except: %i[index create]
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls
   def index
@@ -23,12 +32,50 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid
   def show
-    @pull_request.check_mergeability
-    ActiveRecord::Associations::Preloader.new(
-      records: [ @pull_request ],
-      associations: [ :pr_info, :labels, { pr_reviewers: :user, merged_log: :user } ]
-    ).call
-    render_resource(@pull_request, as: :pull_request, with_traits: :detail)
+    render_detail
+  end
+
+  # POST /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls
+  def create
+    return render_error(I18n.t('repos.feature_disabled.pull_requests'), :forbidden) unless @repo.pr_enabled?
+    return unless authorize_repo!(:write_pull_request)
+    return validation_failed('title is required', { title: [ 'is missing' ] }) if params[:title].blank?
+    if params[:source_branch].blank?
+      return validation_failed('source_branch is required', { source_branch: [ 'is missing' ] })
+    end
+    return unless (attrs = write_attrs)
+
+    attrs[:source_branch] = params[:source_branch].to_s
+    attrs[:target_branch] = attrs[:target_branch].presence || @repo.default_branch
+    @pull_request = ::Repos::PullRequests::CreateService.new(@repo, current_user, attrs).call
+    return validation_failed(plain_message(@pull_request.errors.full_messages.to_sentence)) unless @pull_request.persisted?
+
+    render_detail(location: api_v2_repo_pull_url(params[:namespace_path], params[:repo_path], @pull_request.iid))
+  end
+
+  # PATCH /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid
+  # Merged pull requests only take title / body / label changes (UpdateService)
+  def update
+    return forbidden unless can?(current_user, :update, @pull_request)
+    return validation_failed('title cannot be blank', { title: [ 'is blank' ] }) if params.key?(:title) && params[:title].blank?
+    return invalid_enum(:state, WRITE_STATES) if params.key?(:state) && !WRITE_STATES.include?(params[:state])
+    return unless (attrs = write_attrs)
+
+    draft = attrs.delete(:draft)
+    if !draft.nil? && draft != @pull_request.draft? && !@pull_request.opened?
+      return validation_failed('draft can only be changed on an open pull request', { draft: [ 'is invalid' ] })
+    end
+
+    resp = ::Repos::PullRequests::UpdateService.new(@repo, current_user, attrs).call(@pull_request)
+    return render_service_error(resp) unless resp.success?
+
+    if !draft.nil? && draft != @pull_request.draft?
+      ::Repos::PullRequests::ToggleDraftService.new(@repo, current_user, {}, @pull_request).call(draft:)
+    end
+    return unless change_state(params[:state])
+
+    @pull_request.reload
+    render_detail
   end
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/pulls/:iid/commits
@@ -44,6 +91,18 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
   end
 
   private
+
+  # Detail body for show / create (201 + Location) / update
+  def render_detail(location: nil)
+    @pull_request.check_mergeability
+    ActiveRecord::Associations::Preloader.new(
+      records: [ @pull_request ],
+      associations: [ :pr_info, :labels, { pr_reviewers: :user, merged_log: :user } ]
+    ).call
+    return render_resource(@pull_request, as: :pull_request, with_traits: :detail) unless location
+
+    render_created(@pull_request, as: :pull_request, with_traits: :detail, location:)
+  end
 
   # Renders 422 for the first invalid enum param
   def valid_list_params?
@@ -73,5 +132,78 @@ class Api::V2::PullRequestsController < Api::V2::BaseController
 
   def user_id_for(username)
     User.find_by(username:)&.id || 0
+  end
+
+  # Create / update attributes in the shape the PR services take (reviewer
+  # ids comma-separated). Reviewers must be users the repo can assign, labels
+  # must belong to the repo's team (personal repos have no PR labels). Renders
+  # 422 and returns nil for invalid input.
+  def write_attrs
+    attrs = params.permit(*WRITE_FIELDS).to_h.symbolize_keys
+    WRITE_FLAGS.each { |flag| attrs[flag] = ActiveModel::Type::Boolean.new.cast(params[flag]) if params.key?(flag) }
+
+    reviewer_ids = id_list_param(:reviewer_ids)
+    unless reviewer_ids.nil?
+      return invalid_ids(:reviewer_ids) if reviewer_ids == :invalid || (reviewer_ids - @repo.can_assignee_users.map(&:id)).any?
+
+      attrs[:reviewer_ids] = reviewer_ids.join(',')
+    end
+
+    label_ids = id_list_param(:label_ids)
+    unless label_ids.nil?
+      return invalid_ids(:label_ids) if label_ids == :invalid || label_ids.size != team_label_count(label_ids)
+
+      attrs[:label_ids] = label_ids
+    end
+    attrs
+  end
+
+  # Integer id array from the body: nil when absent, :invalid when malformed
+  def id_list_param(name)
+    return unless params.key?(name)
+
+    values = params[name].nil? ? [] : params[name]
+    return :invalid unless values.is_a?(Array) && values.all? { |v| v.to_s.match?(/\A\d+\z/) }
+
+    values.map(&:to_i).uniq
+  end
+
+  def team_label_count(ids)
+    return 0 if ids.empty? || !@repo.team_scoped?
+
+    @repo.team.labels.where(id: ids).count
+  end
+
+  def invalid_ids(name)
+    validation_failed("#{name} contains unknown ids", { name => [ 'is invalid' ] })
+    nil
+  end
+
+  # Closes / reopens like the Web close and reopen actions; false after rendering 422
+  def change_state(state)
+    case state
+    when 'closed'
+      return true if @pull_request.closed?
+
+      @pull_request.updated_by_id = current_user.id
+      return true if @pull_request.may_close? && @pull_request.close!
+
+      validation_failed(I18n.t('repos.pull_requests.errors.merge_already_done'), { state: [ 'is invalid' ] })
+    when 'open'
+      return true if @pull_request.opened?
+
+      resp = ::Repos::PullRequests::ReopenService.new(@repo, current_user, {}, @pull_request).call
+      return true if resp.success?
+
+      validation_failed(plain_message(resp.message), { state: [ 'is invalid' ] })
+    else
+      return true
+    end
+    false
+  end
+
+  # Service messages may embed Web links (e.g. the duplicate-PR error)
+  def plain_message(message)
+    ActionController::Base.helpers.strip_tags(message.to_s)
   end
 end
