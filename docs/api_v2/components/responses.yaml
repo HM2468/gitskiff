@@ -78,7 +78,7 @@ RefExists:
           message: Branch name already exists.
           details: {}
 AttachmentNameTaken:
-  description: The attachable already has an attachment with this name
+  description: The resource already has an attachment with this name
   content:
     application/json:
       schema:

@@ -6,8 +6,6 @@ FileAttachment:
   - id
   - name
   - size
-  - attachable_type
-  - attachable_id
   properties:
     id:
       type: integer
@@ -17,11 +15,6 @@ FileAttachment:
     size:
       type: integer
       description: Size in bytes
-    attachable_type:
-      "$ref": "#/components/schemas/AttachableType"
-    attachable_id:
-      type: integer
-      description: Id of the attachable (see `attachable_type`)
     uploader:
       oneOf:
       - "$ref": "#/components/schemas/UserSummary"
@@ -35,34 +28,15 @@ FileAttachment:
     download_url:
       type: string
       description: Signed download URL, valid for 5 minutes
-AttachableType:
-  type: string
-  description: |
-    What the attachment belongs to, and which id `attachable_id` is:
-    - `repo_release` — repo release `id`
-    - `repo_issue` — repo issue `id` (not its `ident`)
-    - `team_ticket` — team ticket `id` (not its `ident`)
-    - `team_wiki` — team wiki (knowledge base) doc `id`
-  enum:
-  - repo_release
-  - repo_issue
-  - team_ticket
-  - team_wiki
 FileAttachmentCreateInput:
   type: object
   required:
-  - attachable_type
-  - attachable_id
   - file
   properties:
-    attachable_type:
-      "$ref": "#/components/schemas/AttachableType"
-    attachable_id:
-      type: integer
     file:
       type: string
       format: binary
-      description: The file; its name must be unique within the attachable
+      description: The file; its name must be unique within the resource
 FileAttachmentUpdateInput:
   type: object
   required:
@@ -71,4 +45,4 @@ FileAttachmentUpdateInput:
     name:
       type: string
       maxLength: 180
-      description: New file name, unique within the attachable
+      description: New file name, unique within the resource

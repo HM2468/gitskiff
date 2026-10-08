@@ -19,14 +19,6 @@ namespace :api do
       post 'repos', to: 'namespaces#create_repo'
     end
 
-    # Attachments of repo releases, repo issues, team tickets and team wiki
-    # (knowledge base) docs, addressed by ?attachable_type=&attachable_id=
-    get    'attachments',     to: 'attachments#index',   as: 'attachments'
-    post   'attachments',     to: 'attachments#create'
-    get    'attachments/:id', to: 'attachments#show',    as: 'attachment'
-    patch  'attachments/:id', to: 'attachments#update'
-    delete 'attachments/:id', to: 'attachments#destroy'
-
     # Team content. Team configuration (types, fields, states, priorities,
     # labels) is managed in the Web team settings and exposed read-only here.
     scope 'teams/:team_namespace', constraints: { team_namespace: %r{[^/]+} }, as: 'team' do
@@ -36,6 +28,12 @@ namespace :api do
       patch  'tickets/:ident',          to: 'teams/tickets#update'
       delete 'tickets/:ident',          to: 'teams/tickets#destroy'
       get    'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
+
+      get    'tickets/:ident/attachments',                to: 'teams/ticket_attachments#index',   as: 'ticket_attachments'
+      post   'tickets/:ident/attachments',                to: 'teams/ticket_attachments#create'
+      get    'tickets/:ident/attachments/:attachment_id', to: 'teams/ticket_attachments#show',    as: 'ticket_attachment'
+      patch  'tickets/:ident/attachments/:attachment_id', to: 'teams/ticket_attachments#update'
+      delete 'tickets/:ident/attachments/:attachment_id', to: 'teams/ticket_attachments#destroy'
 
       get 'ticket_types',      to: 'teams/ticket_meta#ticket_types',      as: 'ticket_types'
       get 'ticket_states',     to: 'teams/ticket_meta#ticket_states',     as: 'ticket_states'
@@ -58,6 +56,12 @@ namespace :api do
         get    'docs/:id',    to: 'teams/kb_docs#show',      as: 'doc'
         patch  'docs/:id',    to: 'teams/kb_docs#update'
         delete 'docs/:id',    to: 'teams/kb_docs#destroy'
+
+        get    'docs/:id/attachments',                to: 'teams/kb_doc_attachments#index',   as: 'doc_attachments'
+        post   'docs/:id/attachments',                to: 'teams/kb_doc_attachments#create'
+        get    'docs/:id/attachments/:attachment_id', to: 'teams/kb_doc_attachments#show',    as: 'doc_attachment'
+        patch  'docs/:id/attachments/:attachment_id', to: 'teams/kb_doc_attachments#update'
+        delete 'docs/:id/attachments/:attachment_id', to: 'teams/kb_doc_attachments#destroy'
       end
     end
 
@@ -93,6 +97,19 @@ namespace :api do
       post   'releases',     to: 'repos/releases#create'
       get    'releases/:id', to: 'repos/releases#show',     as: 'release'
       patch  'releases/:id', to: 'repos/releases#update'
+
+      # Files attached to a release / issue (the generic attachments below are
+      # Markdown media)
+      get    'releases/:id/attachments',                to: 'repos/release_attachments#index',   as: 'release_attachments'
+      post   'releases/:id/attachments',                to: 'repos/release_attachments#create'
+      get    'releases/:id/attachments/:attachment_id', to: 'repos/release_attachments#show',    as: 'release_attachment'
+      patch  'releases/:id/attachments/:attachment_id', to: 'repos/release_attachments#update'
+      delete 'releases/:id/attachments/:attachment_id', to: 'repos/release_attachments#destroy'
+      get    'issues/:ident/attachments',                to: 'repos/issue_attachments#index',   as: 'issue_attachments'
+      post   'issues/:ident/attachments',                to: 'repos/issue_attachments#create'
+      get    'issues/:ident/attachments/:attachment_id', to: 'repos/issue_attachments#show',    as: 'issue_attachment'
+      patch  'issues/:ident/attachments/:attachment_id', to: 'repos/issue_attachments#update'
+      delete 'issues/:ident/attachments/:attachment_id', to: 'repos/issue_attachments#destroy'
 
       post   'attachments',     to: 'repos/attachments#create',  as: 'attachments'
       delete 'attachments/:id', to: 'repos/attachments#destroy', as: 'attachment'
