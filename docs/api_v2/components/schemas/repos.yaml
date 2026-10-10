@@ -681,14 +681,14 @@ CommitCreateInput:
   properties:
     branch:
       type: string
-      description: Branch to commit to. With `start_branch` it is created and must not
-        exist yet.
-    start_branch:
-      type: string
-      description: Existing branch to create `branch` from
+      description: Existing branch to commit to; unknown branches answer 404. Create
+        a new branch first with `POST .../branches`.
+      example: main
     message:
       type: string
-      description: Commit message
+      description: Commit message; must match the repository push rules (commit message
+        format) when they are enabled
+      example: Update README
     actions:
       type: array
       minItems: 1
@@ -718,24 +718,34 @@ CommitAction:
         - `chmod` — set or clear the executable bit (`execute_filemode` required)
     file_path:
       type: string
-      description: Path of the file in the repository
+      description: Path of the file in the repository, relative to the root (target
+        path for a `move`)
+      example: docs/README.md
     previous_path:
       type: string
-      description: Source path of a `move`
+      description: Source path of the file; required for `move`, ignored otherwise
     content:
       type: string
-      description: New file content
+      description: New file content, encoded as `encoding`. Required for `create` and
+        `update`; optional for `move` (keeps the content when omitted); ignored for
+        `delete` and `chmod`.
     encoding:
       type: string
       enum:
       - text
       - base64
       default: text
-      description: Encoding of `content`; use `base64` for binary files
+      description: Encoding of `content` — `text` for UTF-8 text, `base64` for binary
+        files
     last_commit_id:
       type: string
-      description: SHA of the last commit you saw for the file (`previous_path` for a
-        move). If the file changed since, the request answers 409.
+      description: |-
+        Optional. Optimistic lock against overwriting someone else's change: the SHA
+        of the commit at which you last read the file (`previous_path` for a `move`).
+        If the file has been changed on `branch` by a later commit, the request
+        answers 409 and nothing is committed. Omit it to apply the change
+        unconditionally. Not used by `create`.
     execute_filemode:
       type: boolean
-      description: Executable bit for `chmod`
+      description: Executable bit to set (`true`) or clear (`false`); required for
+        `chmod`, ignored otherwise

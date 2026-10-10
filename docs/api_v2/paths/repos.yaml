@@ -227,8 +227,7 @@
     - Repositories
     summary: Create a commit
     description: >-
-      Commits one or more file changes to `branch` (or to a new `branch` created from
-      `start_branch`). Same rules as committing in the Web editor: online editing must
+      Commits one or more file changes to an existing `branch`. Same rules as committing in the Web editor: online editing must
       be enabled for the repository, branch protection must allow you to push, paths
       marked read-only cannot be changed (403), a `last_commit_id` that is no longer
       the file's last commit answers 409, and the repository push rules (commit

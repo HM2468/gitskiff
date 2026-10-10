@@ -45,9 +45,11 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
   end
 
   # POST /api/v2/namespaces/:namespace_path/repos/:repo_path/commits
-  #   { branch, start_branch, message, actions: [{ action, file_path, previous_path,
-  #     content, encoding, last_commit_id, execute_filemode }] }
-  # start_branch: create `branch` from it (the branch must not exist yet)
+  #   { branch, message, actions: [{ action, file_path, previous_path, content,
+  #     encoding, last_commit_id, execute_filemode }] }
+  # branch:  existing branch to commit to (create branches with POST /branches)
+  # message: commit message
+  # actions: file changes applied in order in one commit, see #commit_action
   def create
     return unless authorize_repo!(:push_code)
 
@@ -56,7 +58,6 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
 
     result = Repos::Filex::MultiService.new(@repo, current_user, {
       branch_name:    params[:branch].to_s.strip,
-      start_branch:   params[:start_branch].presence&.to_s&.strip,
       commit_message: params[:message].to_s,
       actions:        commit_actions,
       remote_ip:      request.remote_ip
@@ -79,6 +80,17 @@ class Api::V2::Repos::CommitsController < Api::V2::BaseController
     list.each_with_index.map { |raw, i| commit_action(raw, "actions[#{i}]") }
   end
 
+  # One action entry, validated into a MultiService action:
+  #   action           create / update / move / delete / chmod
+  #   file_path        path of the file in the repository (required)
+  #   previous_path    source path of a move (required for move)
+  #   content          new file content (required for create / update, optional
+  #                    for move)
+  #   encoding         encoding of content: text (default) or base64 (binary files)
+  #   last_commit_id   optional optimistic lock: sha of the commit the caller last
+  #                    saw the file at; when the file changed since, the commit
+  #                    is rejected with 409. Omit it to overwrite unconditionally
+  #   execute_filemode executable bit (required for chmod)
   def commit_action(raw, key)
     raise InvalidAction, key unless raw.is_a?(ActionController::Parameters)
 
