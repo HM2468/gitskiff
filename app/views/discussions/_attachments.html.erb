@@ -14,7 +14,7 @@
     <% if permissions.attachable? %>
       <%= form_with url: discussion_path(subject, :attachments), method: :post, multipart: true,
                     class: 'mb-4', data: { controller: 'auto-submit' } do %>
-        <label class="<%= ui_button_class(:secondary, size: :sm) %> cursor-pointer">
+        <label class="<%= ui_button_class(:secondary, size: :sm) %> relative cursor-pointer">
           <%= remix_icon(:upload) %>
           <span><%= t('discussions.attachments.upload') %></span>
           <input type="file" name="files[]" multiple class="sr-only" data-action="change->auto-submit#submit">

@@ -182,7 +182,6 @@ zh-CN:
       blank: 评论内容不能为空
       confirm_delete: 确定要删除这条评论吗？
       edited: "（已编辑）"
-      empty: 暂无评论
       submit: 评论
     errors:
       forbidden: 你没有权限执行此操作

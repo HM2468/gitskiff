@@ -32,7 +32,7 @@ module Discussions
     end
 
     def per_page
-      clamp_per_page(params[:per_page], default: PAGE_SIZE_XL)
+      clamp_per_page(params[:per_page], default: PAGE_SIZE_LG)
     end
 
     def before_id
