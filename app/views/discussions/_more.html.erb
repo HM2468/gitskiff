@@ -1,0 +1,9 @@
+<%# Next-page frame: the link loads the following rows into this frame,
+    whose response holds the next _more frame in turn.
+    locals: (subject:, kind:, cursor:) %>
+<% if cursor %>
+  <%= turbo_frame_tag "discussion_#{kind}_page_#{cursor}", class: 'block' do %>
+    <%= render 'shared/load_more', text: t('discussions.load_more'), extra_class: 'mt-3',
+               href: discussion_path(subject, kind, before_id: cursor) %>
+  <% end %>
+<% end %>

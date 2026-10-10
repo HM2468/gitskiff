@@ -1,0 +1,28 @@
+<%# locals: (subject:, permissions:, records:, next_cursor:, before_id: nil) %>
+<% rows = capture do %>
+  <% records.each do |comment| %>
+    <%= render 'discussions/comment', subject:, permissions:, comment: %>
+  <% end %>
+  <%= render 'discussions/more', subject:, kind: 'comments', cursor: next_cursor %>
+<% end %>
+
+<% if before_id %>
+  <%= turbo_frame_tag "discussion_comments_page_#{before_id}", class: 'block' do %><%= rows %><% end %>
+<% else %>
+  <%= turbo_frame_tag 'discussion_comments', class: 'block' do %>
+    <div id="discussion_comments_error"></div>
+    <% if permissions.commentable? %>
+      <%= form_with url: discussion_path(subject, :comments), method: :post, class: 'mb-4' do %>
+        <%= render 'shared/markdown_editor', content: '', input_name: 'body', min_height: '120px' %>
+        <div class="mt-3 flex justify-end">
+          <%= ui_button t('discussions.comments.submit'), variant: :primary, size: :sm, type: :submit %>
+        </div>
+      <% end %>
+    <% end %>
+    <% if records.empty? %>
+      <%= render 'shared/empty_state', icon: :comment, title: t('discussions.comments.empty') %>
+    <% else %>
+      <div class="border-t border-gray-100"><%= rows %></div>
+    <% end %>
+  <% end %>
+<% end %>

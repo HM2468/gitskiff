@@ -117,6 +117,86 @@ en:
         sign_up_link: Sign up
         submit: Sign in
         title: Sign in
+  discussions:
+    activities:
+      actions:
+        kb_doc_create_html: created this document
+        kb_doc_delete_attach_html: deleted attachment <strong>%{after}</strong>
+        kb_doc_move_html: moved this document from <strong>%{before}</strong> to <strong>%{after}</strong>
+        kb_doc_move_to_trash_html: moved this document to the recycle bin
+        kb_doc_rename_html: renamed this document from <strong>%{before}</strong>
+          to <strong>%{after}</strong>
+        kb_doc_restore_html: restored this document from the recycle bin
+        kb_doc_update_content_html: updated the content
+        kb_doc_upload_attach_html: uploaded attachment <strong>%{after}</strong>
+        ticket_add_collaborator_html: added collaborator <strong>%{after}</strong>
+        ticket_add_custom_option_html: added <strong>%{after}</strong> to %{attr}
+        ticket_add_label_html: added label <strong>%{after}</strong>
+        ticket_change_custom_multiline_html: updated %{attr}
+        ticket_change_description_html: updated the description
+        ticket_change_link_ticket_html: changed the link to ticket <strong>%{after}</strong>
+        ticket_copied_html: copied this ticket to <strong>%{after}</strong>
+        ticket_copy_html: created this ticket as a copy of <strong>%{after}</strong>
+        ticket_create_html: created this ticket
+        ticket_delete_attach_html: deleted attachment <strong>%{after}</strong>
+        ticket_link_commit_html: linked commit <strong>%{after}</strong>
+        ticket_link_pr_html: linked pull request <strong>!%{after}</strong>
+        ticket_link_ticket_html: linked ticket <strong>%{after}</strong>
+        ticket_link_wiki_html: linked document <strong>%{after}</strong>
+        ticket_move_to_trash_html: moved this ticket to the recycle bin
+        ticket_recover_html: restored this ticket from the recycle bin
+        ticket_remove_collaborator_html: removed collaborator <strong>%{after}</strong>
+        ticket_remove_custom_option_html: removed <strong>%{after}</strong> from %{attr}
+        ticket_remove_label_html: removed label <strong>%{after}</strong>
+        ticket_unlink_pr_html: unlinked pull request <strong>!%{after}</strong>
+        ticket_unlink_ticket_html: unlinked ticket <strong>%{after}</strong>
+        ticket_unlink_wiki_html: unlinked document <strong>%{after}</strong>
+        ticket_upload_attach_html: uploaded attachment <strong>%{after}</strong>
+      attrs:
+        assignee: assignee
+        branch: branch
+        deadline: deadline
+        finished_at: finish time
+        parent: parent ticket
+        plan_started_at: planned start date
+        priority: priority
+        repo: repository
+        sprint: sprint
+        started_at: start time
+        state: state
+        title: title
+        top_level: top level
+        type: type
+      empty: No activity yet
+      generic:
+        change_html: changed %{attr} from <strong>%{before}</strong> to <strong>%{after}</strong>
+        clear_html: cleared %{attr}
+        set_html: set %{attr} to <strong>%{after}</strong>
+      kb_root: Root
+      system: System
+      unknown: made a change
+    attachments:
+      confirm_delete_html: Are you sure you want to delete attachment <em><strong>%{name}</strong></em>?
+      download: Download
+      empty: No attachments yet
+      no_file: Please choose a file to upload
+      upload: Upload files
+    comments:
+      blank: Comment cannot be empty
+      confirm_delete: Are you sure you want to delete this comment?
+      edited: "(edited)"
+      empty: No comments yet
+      submit: Comment
+    errors:
+      forbidden: You do not have permission to perform this action
+      not_found: The record does not exist or has been deleted
+    load_more: Load more
+    loading: Loading…
+    tabs:
+      activities: Activities
+      attachments: Attachments
+      comments: Comments
+      label: Discussion
   errors:
     '400':
       description: The request could not be understood by the server.
@@ -2189,8 +2269,6 @@ en:
         restored: Ticket has been restored.
         search_placeholder: Search ticket title
         show:
-          activity: Activity
-          activity_placeholder: Comments and activity will show up here.
           description: Description
           details: Details
           no_description: No description provided.

@@ -72,10 +72,7 @@
         </div>
       <% end %>
 
-      <div class="border border-gray-200 rounded-lg bg-white p-5">
-        <h2 class="text-sm font-semibold text-gray-700 mb-3"><%= t('teams.dashboard.tickets.show.activity') %></h2>
-        <p class="text-sm text-gray-400"><%= t('teams.dashboard.tickets.show.activity_placeholder') %></p>
-      </div>
+      <%= render 'discussions/panel', subject: @ticket %>
     </section>
 
     <%# ===== RIGHT: state switcher + custom fields ===== %>

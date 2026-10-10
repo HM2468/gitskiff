@@ -18,6 +18,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   put    'tickets/:id/collaborators',  to: 'team_tickets#update_collaborators', as: :team_ticket_update_collaborators, constraints: { id: /\d+/ }
   get    'tickets/:id',                to: 'team_tickets#show',                 as: :team_ticket_show, constraints: { id: /\d+/ }
   get    'tickets/:id/children',       to: 'team_tickets#children',             as: :team_ticket_children, constraints: { id: /\d+/ }
+  scope 'tickets/:id', controller: :team_ticket_discussions, as: :team_ticket, constraints: { id: /\d+/ } do
+    concerns :discussable
+  end
 
   # Team knowledge base — /:team/kb/*
   scope 'kb' do
@@ -32,6 +35,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     get    'docs/:id',             to: 'team_knowledge_bases#show_doc',      as: :team_kb_doc,            constraints: { id: /\d+/ }
     get    'docs/:id/edit',        to: 'team_knowledge_bases#edit_doc',      as: :edit_team_kb_doc,       constraints: { id: /\d+/ }
     put    'docs/:id',             to: 'team_knowledge_bases#update_doc',    constraints: { id: /\d+/ }
+    scope 'docs/:id', controller: :team_kb_doc_discussions, as: :team_kb_doc, constraints: { id: /\d+/ } do
+      concerns :discussable
+    end
   end
 
   # Team sprints

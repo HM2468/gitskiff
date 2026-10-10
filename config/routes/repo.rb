@@ -114,6 +114,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     put    'issues/:id/assignee',       to: 'repo_issues#update_assignee',      as: :repo_issue_update_assignee,      constraints: { id: /\d+/ }
     put    'issues/:id/collaborators',  to: 'repo_issues#update_collaborators', as: :repo_issue_update_collaborators, constraints: { id: /\d+/ }
     delete 'issues/:id',                to: 'repo_issues#destroy',              as: :repo_issue_destroy,              constraints: { id: /\d+/ }
+    scope 'issues/:id', controller: :repo_issue_discussions, as: :repo_issue, constraints: { id: /\d+/ } do
+      concerns :discussable
+    end
 
     get    'pulls',       to: 'pull_requests#index',            as: :repo_pull_requests
     get    'pull/new',    to: 'repo_pull_requests#new',         as: :repo_new_pull_request

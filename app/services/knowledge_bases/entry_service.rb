@@ -79,8 +79,13 @@ module KnowledgeBases
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
+      old_name = wiki_entry.name
       unless wiki_entry.update(name: params[:name])
         raise DocFileError, 'A file with the same name already exists in this directory'
+      end
+      if wiki_entry.saved_change_to_name?
+        record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RENAME,
+                        before_change_value: old_name, after_change_value: wiki_entry.name)
       end
 
       wiki_entry
@@ -99,6 +104,7 @@ module KnowledgeBases
       raise DocFileError, 'You do not have permission to write to the document' unless can?(current_user, :destroy, wiki_entry)
 
       Doc::FileJob.perform_later('del', { wiki_space_id: wiki_space.id, user_id: current_user.id })
+      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
     end
 
     def delete_folder(wiki_entry)
@@ -159,7 +165,10 @@ module KnowledgeBases
         raise DocFileError, 'A file with the same name already exists in this directory'
       end
 
+      before_folder = folder_label(wiki_entry.parent_id)
       wiki_entry.update!(parent_id: target_parent_id)
+      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE,
+                      before_change_value: before_folder, after_change_value: folder_label(target_parent_id))
       wiki_entry
     end
 
@@ -170,6 +179,7 @@ module KnowledgeBases
       parent_alive = wiki_entry.parent_id.zero? ||
                      @team.wiki_entries.without_deleted.exists?(id: wiki_entry.parent_id)
       wiki_entry.update!(deleted_at: nil, parent_id: parent_alive ? wiki_entry.parent_id : 0)
+      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_RESTORE)
       wiki_entry
     end
 

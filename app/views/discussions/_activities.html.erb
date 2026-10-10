@@ -1,0 +1,28 @@
+<%# locals: (subject:, permissions:, records:, next_cursor:, fields:, before_id: nil) %>
+<% rows = capture do %>
+  <% records.each do |log| %>
+    <div class="flex items-start gap-3 py-2 text-sm">
+      <%= render 'shared/avatar', subject: log.user, size: :xs if log.user %>
+      <div class="min-w-0 flex-1 break-words text-gray-700">
+        <span class="font-medium text-gray-900"><%= log.user&.name.presence || log.user&.username || t('discussions.activities.system') %></span>
+        <%= discussion_activity_html(log, fields) %>
+      </div>
+      <time class="flex-shrink-0 text-xs text-gray-400" datetime="<%= log.created_at&.iso8601 %>" title="<%= l(log.created_at, format: :long) if log.created_at %>">
+        <%= time_ago_label(log.created_at) %>
+      </time>
+    </div>
+  <% end %>
+  <%= render 'discussions/more', subject:, kind: 'activities', cursor: next_cursor %>
+<% end %>
+
+<% if before_id %>
+  <%= turbo_frame_tag "discussion_activities_page_#{before_id}", class: 'block' do %><%= rows %><% end %>
+<% else %>
+  <%= turbo_frame_tag 'discussion_activities', class: 'block' do %>
+    <% if records.empty? %>
+      <%= render 'shared/empty_state', icon: :history, title: t('discussions.activities.empty') %>
+    <% else %>
+      <%= rows %>
+    <% end %>
+  <% end %>
+<% end %>

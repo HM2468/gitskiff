@@ -64,12 +64,12 @@ class AttachFile < ActiveRecord::Base
   scope :recent,              -> { order(created_at: :desc) }
 
   after_save   :expire_count_cache, :sync_to_wiki_entry
-  after_create { create_ticket_operate_log(:upload) }
+  after_create { create_attachable_operate_log(:upload) }
 
   after_commit on: :destroy do |attach_file|
     MinioClient.new.delete(attach_file.remote_file_name) if attach_file.remote_file_name.present?
     Rails.cache.delete_multi([ "#{attach_file.repo_id}_attach_files_count" ])
-    attach_file.create_ticket_operate_log(:delete)
+    attach_file.create_attachable_operate_log(:delete)
   end
 
   # Class methods
@@ -208,6 +208,7 @@ class AttachFile < ActiveRecord::Base
 
   def authorize_download_file?(user, team = nil)
     return true if attachable.is_a?(Ticket) && can?(user, :read_ticket, attachable)
+    return attachable.can_read?(user) if attachable.is_a?(WikiEntry)
 
     if repo.present? && repo.team_scoped?(team)
       return true if repo.visibility_public?
@@ -221,15 +222,28 @@ class AttachFile < ActiveRecord::Base
     false
   end
 
+  # Activity log for attachments bound to a ticket or a KB doc. The actor is
+  # updated_by when set (the deleter), the uploader otherwise.
   # @param action [:upload, :delete]
-  def create_ticket_operate_log(action)
-    resolved_attachable = attachable.presence || (attachable_type == 'Ticket' ? Ticket.find_by_id(attachable_id) : nil)
-    return unless attachable_type == 'Ticket' && resolved_attachable
+  def create_attachable_operate_log(action)
+    return unless attachable_type.in?(%w[Ticket WikiEntry])
+    # The owner is being destroyed together with its attachments
+    return if destroyed_by_association.present?
+
+    resolved_attachable = attachable.presence || attachable_type.constantize.find_by(id: attachable_id)
+    return if resolved_attachable.blank?
+
+    actor = updated_by || user
+    if resolved_attachable.is_a?(WikiEntry)
+      code = action == :upload ? OperateLogs::ActionCode::KB_DOC_UPLOAD_ATTACH : OperateLogs::ActionCode::KB_DOC_DELETE_ATTACH
+      OperateLogs::Writers.record(resolved_attachable, user: actor, action: code, after: self)
+      return
+    end
 
     code = action == :upload ? OperateLogs::ActionCode::TICKET_UPLOAD_ATTACH : OperateLogs::ActionCode::TICKET_DELETE_ATTACH
-    OperateLogs::Writers.record(resolved_attachable, user:, action: code, after: self)
+    OperateLogs::Writers.record(resolved_attachable, user: actor, action: code, after: self)
     EventBus.publish(action == :upload ? 'ticket.file_uploaded' : 'ticket.file_deleted',
-                     actor: user, subject: resolved_attachable, team: resolved_attachable.team,
+                     actor:, subject: resolved_attachable, team: resolved_attachable.team,
                      metadata: { 'attach_file_id' => id, 'file_name' => name })
   end
 

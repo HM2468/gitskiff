@@ -18,6 +18,22 @@ module KnowledgeBases
 
     private
 
+    # Activity log of a KB doc (shown in its discussion panel); folders and
+    # attachments keep none.
+    def record_activity(wiki_entry, code, **opts)
+      return unless wiki_entry&.wiki_space?
+
+      OperateLogs::Writers.record(wiki_entry, user: current_user, action: code, **opts)
+    end
+
+    # Name of a parent folder for the move log; nil is the KB root (the
+    # presenter renders it in the viewer's locale)
+    def folder_label(parent_id)
+      return if parent_id.to_i.zero?
+
+      @team.wiki_entries.find_by(id: parent_id)&.name
+    end
+
     # Root entries need the team-wide create permission; otherwise the parent
     # must be a live, writable folder (documents are leaves).
     def ensure_write_on_parent!(parent_id)

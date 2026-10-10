@@ -42,5 +42,9 @@
         <p class="py-8 text-center text-sm text-gray-400"><%= t('knowledge_base.content.empty_doc') %></p>
       <% end %>
     </div>
+
+    <div class="mt-6">
+      <%= render 'discussions/panel', subject: @entry %>
+    </div>
   </div>
 <% end %>

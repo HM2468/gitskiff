@@ -115,6 +115,85 @@ zh-CN:
         sign_up_link: 立即注册
         submit: 登录
         title: 登录
+  discussions:
+    activities:
+      actions:
+        kb_doc_create_html: 创建了文档
+        kb_doc_delete_attach_html: 删除了附件 <strong>%{after}</strong>
+        kb_doc_move_html: 将文档从 <strong>%{before}</strong> 移动到 <strong>%{after}</strong>
+        kb_doc_move_to_trash_html: 将文档移入回收站
+        kb_doc_rename_html: 将文档从 <strong>%{before}</strong> 重命名为 <strong>%{after}</strong>
+        kb_doc_restore_html: 从回收站恢复了文档
+        kb_doc_update_content_html: 更新了文档内容
+        kb_doc_upload_attach_html: 上传了附件 <strong>%{after}</strong>
+        ticket_add_collaborator_html: 添加了协作者 <strong>%{after}</strong>
+        ticket_add_custom_option_html: 为 %{attr} 添加了 <strong>%{after}</strong>
+        ticket_add_label_html: 添加了标签 <strong>%{after}</strong>
+        ticket_change_custom_multiline_html: 更新了 %{attr}
+        ticket_change_description_html: 更新了描述
+        ticket_change_link_ticket_html: 修改了与工单 <strong>%{after}</strong> 的关联
+        ticket_copied_html: 将工单复制为 <strong>%{after}</strong>
+        ticket_copy_html: 从 <strong>%{after}</strong> 复制创建了工单
+        ticket_create_html: 创建了工单
+        ticket_delete_attach_html: 删除了附件 <strong>%{after}</strong>
+        ticket_link_commit_html: 关联了提交 <strong>%{after}</strong>
+        ticket_link_pr_html: 关联了合并请求 <strong>!%{after}</strong>
+        ticket_link_ticket_html: 关联了工单 <strong>%{after}</strong>
+        ticket_link_wiki_html: 关联了文档 <strong>%{after}</strong>
+        ticket_move_to_trash_html: 将工单移入回收站
+        ticket_recover_html: 从回收站恢复了工单
+        ticket_remove_collaborator_html: 移除了协作者 <strong>%{after}</strong>
+        ticket_remove_custom_option_html: 从 %{attr} 中移除了 <strong>%{after}</strong>
+        ticket_remove_label_html: 移除了标签 <strong>%{after}</strong>
+        ticket_unlink_pr_html: 取消关联合并请求 <strong>!%{after}</strong>
+        ticket_unlink_ticket_html: 取消关联工单 <strong>%{after}</strong>
+        ticket_unlink_wiki_html: 取消关联文档 <strong>%{after}</strong>
+        ticket_upload_attach_html: 上传了附件 <strong>%{after}</strong>
+      attrs:
+        assignee: 负责人
+        branch: 分支
+        deadline: 截止日期
+        finished_at: 完成时间
+        parent: 父工单
+        plan_started_at: 计划开始日期
+        priority: 优先级
+        repo: 仓库
+        sprint: 迭代
+        started_at: 开始时间
+        state: 状态
+        title: 标题
+        top_level: 置顶
+        type: 类型
+      empty: 暂无动态
+      generic:
+        change_html: 将 %{attr} 从 <strong>%{before}</strong> 修改为 <strong>%{after}</strong>
+        clear_html: 清空了 %{attr}
+        set_html: 将 %{attr} 设置为 <strong>%{after}</strong>
+      kb_root: 根目录
+      system: 系统
+      unknown: 进行了修改
+    attachments:
+      confirm_delete_html: 确定要删除附件 <em><strong>%{name}</strong></em> 吗？
+      download: 下载
+      empty: 暂无附件
+      no_file: 请选择要上传的文件
+      upload: 上传文件
+    comments:
+      blank: 评论内容不能为空
+      confirm_delete: 确定要删除这条评论吗？
+      edited: "（已编辑）"
+      empty: 暂无评论
+      submit: 评论
+    errors:
+      forbidden: 你没有权限执行此操作
+      not_found: 记录不存在或已被删除
+    load_more: 加载更多
+    loading: 加载中…
+    tabs:
+      activities: 动态
+      attachments: 附件
+      comments: 评论
+      label: 讨论
   errors:
     '400':
       description: 请求格式有误，服务器无法理解。
@@ -2043,8 +2122,6 @@ zh-CN:
         restored: 工单已恢复。
         search_placeholder: 搜索工单标题
         show:
-          activity: 动态
-          activity_placeholder: 评论和动态将在这里显示。
           description: 描述
           details: 详情
           no_description: 暂无描述。

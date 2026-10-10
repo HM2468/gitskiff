@@ -1,0 +1,24 @@
+<%# locals: (subject:, permissions:, attach_file:) %>
+<div id="<%= dom_id(attach_file) %>" class="flex items-center gap-3 py-2 text-sm">
+  <%= remix_icon(:attachment, extra_class: 'flex-shrink-0 text-gray-400') %>
+  <div class="min-w-0 flex-1">
+    <%= link_to attach_file.name, attach_file.download_url, class: 'block truncate text-gray-900 hover:text-blue-600',
+                title: attach_file.name, target: '_blank', rel: 'noopener', data: { turbo: false } %>
+    <p class="text-xs text-gray-400">
+      <%= number_to_human_size(attach_file.size) %> ·
+      <%= attach_file.user&.name.presence || attach_file.user&.username %> ·
+      <time datetime="<%= attach_file.created_at&.iso8601 %>"><%= time_ago_label(attach_file.created_at) %></time>
+    </p>
+  </div>
+  <div class="flex flex-shrink-0 items-center gap-1">
+    <%= link_to remix_icon(:download), attach_file.download_url, class: 'btn-icon btn-icon-sm btn-icon-ghost',
+                title: t('discussions.attachments.download'), aria: { label: t('discussions.attachments.download') },
+                data: { turbo: false } %>
+    <% if permissions.attachment_deletable?(attach_file) %>
+      <%= button_to remix_icon(:delete), discussion_path(subject, :attachment, attach_file.id),
+                    method: :delete, class: 'btn-icon btn-icon-sm btn-icon-danger',
+                    title: t('common.delete'), aria: { label: t('common.delete') },
+                    form: { data: { turbo_confirm: t('discussions.attachments.confirm_delete_html', name: attach_file.name) } } %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,36 @@
+<%# Activities / comments / attachments tabs of a ticket, repo issue or KB doc.
+    Each tab lazy-loads its own turbo frame (DiscussionActions). Every tab
+    keeps .tab-inactive; tabs_controller only toggles the overriding .tab-active.
+    locals: (subject:) %>
+<% counts = Discussions::BaseService.counts(subject) %>
+<% tabs = [
+     [ 'activities',  t('discussions.tabs.activities'),  nil ],
+     [ 'comments',    t('discussions.tabs.comments'),    counts[:comments] ],
+     [ 'attachments', t('discussions.tabs.attachments'), counts[:attachments] ]
+   ] %>
+<div class="border border-gray-200 rounded-lg bg-white" data-controller="tabs" data-tabs-active-value="activities">
+  <div class="border-b border-gray-200 px-5">
+    <nav class="-mb-px flex flex-wrap gap-x-6" aria-label="<%= t('discussions.tabs.label') %>">
+      <% tabs.each do |tab, label, count| %>
+        <button type="button"
+                data-tabs-target="tab"
+                data-tab="<%= tab %>"
+                data-action="tabs#switch"
+                class="tab-inactive border-b-2 px-1 py-3 text-sm font-medium transition-colors hover:border-gray-300 hover:text-gray-700 <%= 'tab-active' if tab == 'activities' %>">
+          <%= label %>
+          <% unless count.nil? %>
+            <span id="discussion_<%= tab %>_count" class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500"><%= count %></span>
+          <% end %>
+        </button>
+      <% end %>
+    </nav>
+  </div>
+
+  <% tabs.each do |tab, _label, _count| %>
+    <section data-tabs-target="panel" data-tab="<%= tab %>" class="p-5 <%= 'hidden' unless tab == 'activities' %>">
+      <%= turbo_frame_tag "discussion_#{tab}", src: discussion_path(subject, tab), loading: :lazy, class: 'block' do %>
+        <p class="text-sm text-gray-400"><%= t('discussions.loading') %></p>
+      <% end %>
+    </section>
+  <% end %>
+</div>

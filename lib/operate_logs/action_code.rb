@@ -123,6 +123,17 @@ module OperateLogs
     REPO_TOGGLE_WEB_EDIT           = 3018
     REPO_TOGGLE_PR_CLOSE_ISSUE     = 3019
 
+    # KB doc (WikiEntry) action codes (4000-4099)
+
+    KB_DOC_CREATE                  = 4000
+    KB_DOC_UPDATE_CONTENT          = 4001
+    KB_DOC_RENAME                  = 4002
+    KB_DOC_MOVE                    = 4003
+    KB_DOC_MOVE_TO_TRASH           = 4004
+    KB_DOC_RESTORE                 = 4005
+    KB_DOC_UPLOAD_ATTACH           = 4006
+    KB_DOC_DELETE_ATTACH           = 4007
+
     # Reverse lookup: integer code → lowercased constant name
     NAME_MAP = constants(false)
       .reject { |c| c == :NAME_MAP }

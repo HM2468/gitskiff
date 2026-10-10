@@ -1,0 +1,33 @@
+<%# locals: (subject:, permissions:, comment:, before_id: nil) %>
+<%= turbo_frame_tag dom_id(comment), class: 'block' do %>
+  <article class="flex items-start gap-3 py-3">
+    <%= render 'shared/avatar', subject: comment.author, size: :sm %>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span class="text-sm font-medium text-gray-900"><%= comment.author&.name.presence || comment.author&.username %></span>
+        <time class="text-xs text-gray-400" datetime="<%= comment.created_at&.iso8601 %>" title="<%= l(comment.created_at, format: :long) if comment.created_at %>">
+          <%= time_ago_label(comment.created_at) %>
+        </time>
+        <% if comment.updated_by_id.present? && comment.updated_at != comment.created_at %>
+          <span class="text-xs text-gray-400"><%= t('discussions.comments.edited') %></span>
+        <% end %>
+        <div class="ml-auto flex items-center gap-1">
+          <% if permissions.comment_editable?(comment) %>
+            <%= link_to remix_icon(:edit), discussion_path(subject, :edit_comment, comment.id),
+                        class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('common.edit'),
+                        aria: { label: t('common.edit') } %>
+          <% end %>
+          <% if permissions.comment_deletable?(comment) %>
+            <%= button_to remix_icon(:delete), discussion_path(subject, :comment, comment.id),
+                          method: :delete, class: 'btn-icon btn-icon-sm btn-icon-danger',
+                          title: t('common.delete'), aria: { label: t('common.delete') },
+                          form: { data: { turbo_confirm: t('discussions.comments.confirm_delete') } } %>
+          <% end %>
+        </div>
+      </div>
+      <div class="prose max-w-none mt-1 text-sm">
+        <%= markup_s(comment.body, pipeline: :markdown).html_safe %>
+      </div>
+    </div>
+  </article>
+<% end %>

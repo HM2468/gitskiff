@@ -33,6 +33,7 @@ class Comment < ActiveRecord::Base
   def for_ticket?       = target_type == 'Ticket'
   def for_pull_request? = target_type == 'PullRequest'
   def for_commit?       = target_type == 'Commit'
+  def for_wiki_entry?   = target_type == 'WikiEntry'
 
   attr_accessor :updated_through_object, :preload_descendants
 
@@ -172,6 +173,8 @@ class Comment < ActiveRecord::Base
     return if body.include?('_submitter changed state to')
     return if target_type.blank?
     return if for_pr_review?
+    # KB doc comments stay out of the repo / team activity feed
+    return if for_wiki_entry?
 
     Events::Factory.create_activity(self, Event.determine_action(self))
   end
@@ -188,6 +191,9 @@ class Comment < ActiveRecord::Base
   end
 
   def on_comment_commit
+    # No EventBus events are registered for KB doc comments yet
+    return if for_wiki_entry?
+
     if transaction_include_any_action?([ :create ])
       EventBus.publish('comment.created', actor: author, subject: self, team:)
       EventBus.publish('repo.comment', actor: author, subject: self, team:)

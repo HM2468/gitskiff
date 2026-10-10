@@ -45,6 +45,7 @@ module KnowledgeBases
         raise DocFileError, 'Document initialization failed'
       end
 
+      record_activity(wiki_space.reload.wiki_entry, OperateLogs::ActionCode::KB_DOC_CREATE)
       wiki_space
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
       raise DocFileError, 'A file with the same name already exists in this directory'
@@ -59,6 +60,7 @@ module KnowledgeBases
       raise ValidationError, 'You do not have permission to delete this document' if wiki_entry.blank?
 
       wiki_entry.move_to_recycle
+      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_MOVE_TO_TRASH)
     end
 
     def create_from_import

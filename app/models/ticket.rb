@@ -947,7 +947,7 @@ class Ticket < ActiveRecord::Base
     id_list      = ids.split(',')
     attach_files = AttachFile.where(id: id_list, attachable_type: 'Ticket', user_id: updated_by_id)
     attach_files.update_all(attachable_id: id) if attach_files.exists?
-    attach_files.each { |f| f.create_ticket_operate_log(:upload) }
+    attach_files.each { |f| f.create_attachable_operate_log(:upload) }
   end
 
   def persist_cannot_modify_attrs

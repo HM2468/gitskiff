@@ -1,12 +1,13 @@
 module OperateLogs
   module Queries
+    # Also the base of WikiEntryQuery: both read the target's own operate_logs.
     class TicketQuery
       ALLOWED_SORTS = %w[id created_at].freeze
       DEFAULT_LIMIT = 50
       MAX_LIMIT     = 100
 
       def initialize(ticket:, current_user:)
-        @ticket       = ticket
+        @target       = ticket
         @current_user = current_user
       end
 
@@ -21,7 +22,7 @@ module OperateLogs
       private
 
       def base_scope
-        @ticket.operate_logs
+        @target.operate_logs
                .includes(:user, :before_change, :after_change, :through)
                .select(
                  :id, :state_type, :user_id, :change_type,

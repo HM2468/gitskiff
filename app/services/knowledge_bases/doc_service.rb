@@ -54,6 +54,7 @@ module KnowledgeBases
 
       clear_draft(wiki_entry)
       wiki_entry.touch
+      record_activity(wiki_entry, OperateLogs::ActionCode::KB_DOC_UPDATE_CONTENT)
       wiki_entry
     end
 

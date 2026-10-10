@@ -80,6 +80,11 @@ class WikiEntry < ActiveRecord::Base
   has_many :wiki_entry_permissions, foreign_key: :entry_id, dependent: :destroy
   has_many :wiki_entry_ticket_refs, foreign_key: :entry_id, dependent: :destroy
 
+  # Doc discussion panel: comments, attachments and the activity log
+  has_many :comments,     as: :target,     dependent: :destroy
+  has_many :attach_files, as: :attachable, dependent: :destroy
+  has_many :operate_logs, as: :target,     dependent: :delete_all, inverse_of: :target
+
   # scopes
 
   scope :folders,        -> { where(entry_type: 'Folder') }
