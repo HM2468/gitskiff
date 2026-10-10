@@ -18,10 +18,12 @@
                         aria: { label: t('common.edit') } %>
           <% end %>
           <% if permissions.comment_deletable?(comment) %>
-            <%= button_to remix_icon(:delete), discussion_path(subject, :comment, comment.id),
+            <%= button_to discussion_path(subject, :comment, comment.id),
                           method: :delete, class: 'btn-icon btn-icon-sm btn-icon-danger',
                           title: t('common.delete'), aria: { label: t('common.delete') },
-                          form: { data: { turbo_confirm: t('discussions.comments.confirm_delete') } } %>
+                          form: { data: { turbo_confirm: t('discussions.comments.confirm_delete') } } do %>
+              <%= remix_icon(:delete) %>
+            <% end %>
           <% end %>
         </div>
       </div>

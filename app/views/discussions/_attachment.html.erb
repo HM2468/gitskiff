@@ -15,10 +15,12 @@
                 title: t('discussions.attachments.download'), aria: { label: t('discussions.attachments.download') },
                 data: { turbo: false } %>
     <% if permissions.attachment_deletable?(attach_file) %>
-      <%= button_to remix_icon(:delete), discussion_path(subject, :attachment, attach_file.id),
+      <%= button_to discussion_path(subject, :attachment, attach_file.id),
                     method: :delete, class: 'btn-icon btn-icon-sm btn-icon-danger',
                     title: t('common.delete'), aria: { label: t('common.delete') },
-                    form: { data: { turbo_confirm: t('discussions.attachments.confirm_delete_html', name: attach_file.name) } } %>
+                    form: { data: { turbo_confirm: t('discussions.attachments.confirm_delete_html', name: attach_file.name) } } do %>
+        <%= remix_icon(:delete) %>
+      <% end %>
     <% end %>
   </div>
 </div>
