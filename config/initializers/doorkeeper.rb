@@ -64,11 +64,29 @@ Doorkeeper.configure do
   enforce_configured_scopes
 
   # HTTPS redirect URIs, except loopback ones used by local agents / CLIs
-  force_ssl_in_redirect_uri { |uri| !%w[localhost 127.0.0.1 [::1]].include?(uri.host) }
+  force_ssl_in_redirect_uri { |uri| !OauthApplication::LOOPBACK_HOSTS.include?(uri.host) }
+
+  # RFC 8707: the `resource` authorization parameter is stored on the grant
+  # and copied onto its tokens (and their refreshed successors)
+  custom_access_token_attributes [ :resource ]
 
   # Resource servers (the MCP service) validate tokens through the internal
   # HMAC API, not the public introspection endpoint
   allow_token_introspection false
 
   realm 'Gitskiff'
+end
+
+# RFC 8707: an authorization request for a resource Gitskiff does not serve
+# fails with invalid_target (redirected back to the client like other errors)
+Doorkeeper::Errors::InvalidTarget = Class.new(Doorkeeper::Errors::BaseResponseError)
+
+Doorkeeper::OAuth::PreAuthorization.class_eval do
+  validate :resource, error: Doorkeeper::Errors::InvalidTarget
+
+  private
+
+  def validate_resource
+    OauthResources.known?(custom_access_token_attributes['resource'])
+  end
 end

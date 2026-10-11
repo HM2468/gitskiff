@@ -7,6 +7,7 @@
 #  code_challenge_method :string
 #  expires_in            :integer          not null
 #  redirect_uri          :text             not null
+#  resource              :string
 #  revoked_at            :datetime
 #  scopes                :string
 #  token                 :string           not null

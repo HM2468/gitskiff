@@ -7,3 +7,8 @@ clean_inbox:
   cron: "30 3 * * *"
   class: "EventBus::InboxCleanupJob"
   queue: common
+
+clean_oauth_dynamic_clients:
+  cron: "0 4 * * *"
+  class: "Oauth::DynamicClientCleanupJob"
+  queue: common

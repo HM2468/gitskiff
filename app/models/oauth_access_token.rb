@@ -11,6 +11,7 @@
 #  previous_refresh_token :string           default(""), not null
 #  provider_account       :string
 #  refresh_token          :string
+#  resource               :string
 #  revoked_at             :datetime
 #  scopes                 :string
 #  token                  :string           not null
@@ -70,6 +71,9 @@ class OauthAccessToken < Doorkeeper::AccessToken
   end
 
   def granted_scopes = scopes.to_a
+
+  # Issued for the API / git over HTTP rather than the MCP service (RFC 8707)
+  def for_api? = OauthResources.api?(resource)
 
   private
 

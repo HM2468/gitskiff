@@ -55,7 +55,7 @@ class Api::BaseController < ActionController::API
 
   def oauth_token_user(token)
     oauth_access = OauthAccessToken.authenticate(token)
-    scoped_token_user(oauth_access) if oauth_access&.application&.oauth_user?
+    scoped_token_user(oauth_access) if oauth_access&.application&.oauth_user? && oauth_access.for_api?
   end
 
   def scoped_token_user(scoped_token)
@@ -104,7 +104,9 @@ class Api::BaseController < ActionController::API
     render_api_error(code: 'forbidden', status: :forbidden, message: 'You do not have permission to perform this action')
   end
 
+  # RFC 9728: points OAuth clients (AI agents) at the API's resource metadata
   def render_unauthorized(message)
+    response.set_header('WWW-Authenticate', %(Bearer realm="Gitskiff", resource_metadata="#{OauthResources.api_metadata_url}"))
     render_api_error(code: 'unauthorized', status: :unauthorized, message:)
   end
 

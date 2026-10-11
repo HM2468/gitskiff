@@ -112,6 +112,10 @@ module Gitskiff
                  credentials: false,
                  headers: :any,
                  methods: :any
+        # OAuth discovery / registration / revocation for browser-based agents
+        %w[/.well-known/oauth-* /oauth/register /oauth/revoke].each do |path|
+          resource path, credentials: false, headers: :any, methods: %i[get post options]
+        end
       end
 
 

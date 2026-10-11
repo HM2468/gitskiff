@@ -78,9 +78,21 @@ Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>
 
 1. **JWT** (three dot-separated parts) — `Gitskiff::Auth::JwtAuthenticator`
 2. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
-3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`
+3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service.
 
-Missing / invalid token → `401 unauthorized`.
+Missing / invalid token → `401 unauthorized` with `WWW-Authenticate: Bearer realm="Gitskiff", resource_metadata="<url>/.well-known/oauth-protected-resource/api/v2"`.
+
+### OAuth discovery (AI agents)
+
+An agent configured with only the server URL connects without a pre-registered client:
+
+| Endpoint | Spec | Controller |
+|----------|------|------------|
+| `GET /.well-known/oauth-protected-resource/api/v2` | RFC 9728 protected resource metadata of the API | `OauthMetadataController#protected_resource` |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414 authorization server metadata | `OauthMetadataController#authorization_server` |
+| `POST /oauth/register` | RFC 7591 dynamic client registration | `OauthRegistrationsController#create` |
+
+Registration only creates public clients (`token_endpoint_auth_method: none`, `dynamically_registered`, no owner); redirect URIs must be https, http on a loopback host, or a native app scheme; the client name is reduced to letters, digits and a few separators (it shows on the consent page and in the authorization email); 20 registrations per IP and hour. The consent page flags these clients as unverified, and `Oauth::DynamicClientCleanupJob` removes them once unused for `gitskiff.oauth.dynamic_client_retention_days`. An authorization request for an unknown `resource` fails with `invalid_target`.
 
 ### Token scopes
 

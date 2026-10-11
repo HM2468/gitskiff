@@ -2,6 +2,8 @@
 <% hidden = { client_id: @pre_auth.client.uid, redirect_uri: @pre_auth.redirect_uri, state: @pre_auth.state,
               response_type: @pre_auth.response_type, response_mode: @pre_auth.response_mode, scope: @pre_auth.scope,
               code_challenge: @pre_auth.code_challenge, code_challenge_method: @pre_auth.code_challenge_method } %>
+<% resource = @pre_auth.custom_access_token_attributes['resource'] %>
+<% hidden[:resource] = resource if resource.present? %>
 
 <div class="w-full max-w-lg">
   <div class="rounded-3xl bg-white px-8 py-8 sm:px-10">
@@ -29,6 +31,13 @@
     <p class="form-hint mt-4">
       <%= t('oauth.authorize.redirect_hint_html', host: oauth_redirect_host(@pre_auth.redirect_uri)) %>
     </p>
+
+    <% if @pre_auth.client.application.dynamically_registered? %>
+      <p class="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <%= remix_icon(:error_warning, extra_class: 'shrink-0 pt-0.5') %>
+        <span class="min-w-0 flex-1 break-words"><%= t('oauth.authorize.unverified_hint') %></span>
+      </p>
+    <% end %>
 
     <div class="mt-6 flex flex-wrap justify-end gap-2">
       <%= form_tag oauth_authorization_path, method: :delete, data: { turbo: false } do %>

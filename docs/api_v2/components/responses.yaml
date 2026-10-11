@@ -1,5 +1,11 @@
 Unauthorized:
   description: Missing, invalid, expired or revoked token
+  headers:
+    WWW-Authenticate:
+      description: OAuth protected resource metadata of the API (RFC 9728), used by OAuth clients to discover the authorization server
+      schema:
+        type: string
+        example: Bearer realm="Gitskiff", resource_metadata="https://gitskiff.example.com/.well-known/oauth-protected-resource/api/v2"
   content:
     application/json:
       schema:

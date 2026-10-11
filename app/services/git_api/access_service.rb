@@ -165,9 +165,9 @@ module GitApi
       return users if users.present?
 
       # OAuth access token as the password: needs repo (wiki for *.wiki
-      # repositories) scope, read to pull and write to push
+      # repositories) scope, read to pull and write to push; MCP tokens don't count
       oauth_access = OauthAccessToken.authenticate(@passwd)
-      raise_error!(OAUTH_TOKEN_INCORRECT, STATUS_UNAUTHORIZED) if oauth_access.blank?
+      raise_error!(OAUTH_TOKEN_INCORRECT, STATUS_UNAUTHORIZED) unless oauth_access&.for_api?
       raise_error!(OAUTH_TOKEN_MISSING_SCOPE) unless oauth_access.allows?(wiki? ? 'wiki' : 'repo', push? ? 'write' : 'read')
 
       user = oauth_access.user

@@ -197,6 +197,11 @@ en:
       attachments: Attachments
       comments: Comments
       label: Discussion
+  doorkeeper:
+    errors:
+      messages:
+        invalid_target: The requested resource is not served by this authorization
+          server.
   errors:
     '400':
       description: The request could not be understood by the server.
@@ -663,6 +668,9 @@ en:
         <strong>%{user}</strong>."
       redirect_hint_html: After you decide, you will be redirected to <code>%{host}</code>.
       title: Authorize %{app}
+      unverified_hint: This application registered itself with Gitskiff and has not
+        been reviewed. Only authorize it if you started this connection from a tool
+        you trust.
   profiles:
     access_tokens:
       access:

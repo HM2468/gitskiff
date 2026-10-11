@@ -4,23 +4,24 @@
 #
 # Table name: oauth_applications(OAuth applications)
 #
-#  id            :integer          not null, primary key
-#  access_limit  :integer          default(10000)
-#  confidential  :boolean          default(TRUE), not null
-#  description   :text             not null
-#  logo          :string
-#  name          :string           not null
-#  oauth_type    :string           default("User")
-#  provider_type :string
-#  redirect_uri  :text             not null
-#  scopes        :string           default(""), not null
-#  secret        :string           not null
-#  site_url      :string           not null
-#  uid           :string           not null
-#  created_at    :datetime
-#  updated_at    :datetime
-#  team_id       :integer          default(0)
-#  user_id       :integer          not null
+#  id                     :integer          not null, primary key
+#  access_limit           :integer          default(10000)
+#  confidential           :boolean          default(TRUE), not null
+#  description            :text             not null
+#  dynamically_registered :boolean          default(FALSE), not null
+#  logo                   :string
+#  name                   :string           not null
+#  oauth_type             :string           default("User")
+#  provider_type          :string
+#  redirect_uri           :text             not null
+#  scopes                 :string           default(""), not null
+#  secret                 :string           not null
+#  site_url               :string           not null
+#  uid                    :string           not null
+#  created_at             :datetime
+#  updated_at             :datetime
+#  team_id                :integer          default(0)
+#  user_id                :integer
 #
 # Indexes
 #
@@ -30,16 +31,21 @@
 
 class OauthApplication < Doorkeeper::Application
   LOGO_ALLOWED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
+  # Plain-http redirect URIs are only accepted for these (local agents / CLIs)
+  LOOPBACK_HOSTS = %w[localhost 127.0.0.1 [::1]].freeze
 
   # access_tokens / authorized_tokens / access_grants come from Doorkeeper
   # (config access_token_class / access_grant_class)
-  belongs_to :user, class_name: 'User'
+  # Dynamically registered clients (RFC 7591, POST /oauth/register) have no owner
+  belongs_to :user, class_name: 'User', optional: true
   belongs_to :team, optional: true
 
-  validates :logo, presence: true, on: :create, if: -> { user_id != 0 }
+  validates :user, presence: true, unless: :dynamically_registered?
+  validates :logo, presence: true, on: :create, unless: -> { dynamically_registered? || user_id == 0 }
 
   scope :with_team_type, -> { where(oauth_type: 'Team') }
   scope :with_user_type, -> { where(oauth_type: 'User') }
+  scope :dynamically_registered, -> { where(dynamically_registered: true) }
 
   # Logo
 

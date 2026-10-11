@@ -194,6 +194,10 @@ zh-CN:
       attachments: 附件
       comments: 评论
       label: 讨论
+  doorkeeper:
+    errors:
+      messages:
+        invalid_target: 请求的资源不由本授权服务器提供。
   errors:
     '400':
       description: 请求格式有误，服务器无法理解。
@@ -644,6 +648,7 @@ zh-CN:
       prompt_html: "<strong>%{app}</strong> 请求访问你的 Gitskiff 账号 <strong>%{user}</strong>。"
       redirect_hint_html: 做出选择后将跳转到 <code>%{host}</code>。
       title: 授权 %{app}
+      unverified_hint: 此应用由客户端自行注册，未经 Gitskiff 审核。仅当这次连接是你在信任的工具中主动发起时才授权。
   profiles:
     access_tokens:
       access:
