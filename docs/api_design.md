@@ -5,7 +5,7 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 | API | Path | Routes | Callers | Auth |
 |-----|------|--------|---------|------|
 | Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 / JWT (token only) |
-| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/git-lfs`, Gitaly | HMAC request signature |
+| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/git-lfs`, `golang/mcp`, Gitaly | HMAC request signature |
 
 ## Design decisions
 
@@ -222,7 +222,7 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 
 ## Internal API
 
-Machine-to-machine endpoints for the Go components and Gitaly. They never accept PATs, OAuth or sessions.
+Machine-to-machine endpoints for the Go components and Gitaly. They never accept PATs, OAuth or sessions as credentials (OAuth introspection receives a token only as the value to check).
 
 | Area | Endpoints | Used by |
 |------|-----------|---------|
@@ -232,6 +232,7 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 | Hook policies | `authorize/hook`, `authorize/hkupdate` | git-hook |
 | SSH keys | `authorized_keys`, `discover` | ssh-gate |
 | Health | `check` | gates |
+| OAuth introspection | `oauth/introspect` | MCP service (`golang/mcp`) |
 
 Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`, `repos/:repo_id/keys[/:key_id]`.
 
@@ -240,5 +241,7 @@ Also routed but with no caller in `golang/` today: `authorize/subversion`, `auth
 - `X-Internal-Timestamp` within ±5 minutes (`CLOCK_SKEW`),
 - `X-Internal-Nonce` not seen before (claimed in Redis via `Rails.cache` `unless_exist`, TTL 2 × skew),
 - `X-Internal-Signature` = HMAC-SHA256 over method + path + timestamp + nonce + body with `Settings.gitskiff.internal_token` (`Gitskiff::Auth::InternalSigner`; the Go side signs with the shared `golang/auth` package).
+
+`POST oauth/introspect` (`Api::Internal::OauthController`) takes `{ token, resource? }` and answers in RFC 7662 form: `{ active: true, token_type, sub, user_id, username, scope, client_id, aud, iat, exp }` (`aud` is the token's `resource`, `<url>/api/v2` when unset; `scope` space-separated), or `{ active: false }` with `200` for an unknown, expired or revoked token, an inactive user, a non-user application, or — when `resource` is given — a different audience. It touches `last_used_at`, so MCP use keeps dynamic clients from being cleaned up.
 
 Any failure → `403`. Errors are `{ "message": "..." }`; `GitApi::*` service results (`{ result:, message:, ... }`, `result == 0` = success) render through `render_git_api_result`. Locale is forced to `en`. The internal API is not part of the OpenAPI document.
