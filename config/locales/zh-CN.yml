@@ -266,10 +266,9 @@ zh-CN:
         started: 开始迭代
       system:
         access_token_created: 创建访问令牌
-        access_token_regenerated: 重新生成访问令牌
-        access_token_scopes_changed: 访问令牌权限变更
         email_binding: 邮箱绑定
         namespace_path_changed: 命名空间路径变更
+        oauth_app_authorized: 授权第三方应用
         repo_moved: 仓库转移
         ssh_key_added: 添加 SSH 密钥
         team_created: 团队创建
@@ -331,10 +330,9 @@ zh-CN:
         started: "%{actor} 开始了迭代 %{title}"
       system:
         access_token_created: 新建了访问令牌
-        access_token_regenerated: 访问令牌已重新生成
-        access_token_scopes_changed: 访问令牌权限已变更
         email_binding: 邮箱绑定成功
         namespace_path_changed: 命名空间路径已变更
+        oauth_app_authorized: 已授权应用访问你的账号：%{app}
         repo_moved: 仓库已迁移
         ssh_key_added: 新增 SSH Key：%{title}
         team_created: 团队 %{team} 已创建
@@ -635,6 +633,17 @@ zh-CN:
     invalid_title: 退订链接无效
     manage: 管理全部通知设置
     title: 退订邮件通知
+  oauth:
+    authorize:
+      authorize: 授权
+      back_home: 返回首页
+      deny: 拒绝
+      error_description: 应用发起的授权请求无效，请联系应用开发者或重新发起连接。
+      error_title: 授权失败
+      permissions: 该应用将获得以下权限
+      prompt_html: "<strong>%{app}</strong> 请求访问你的 Gitskiff 账号 <strong>%{user}</strong>。"
+      redirect_hint_html: 做出选择后将跳转到 <code>%{host}</code>。
+      title: 授权 %{app}
   profiles:
     access_tokens:
       access:
@@ -698,6 +707,16 @@ zh-CN:
       new_namespace: 新命名空间
       profile_details: 个人资料
       title: 账号
+    authorized_applications:
+      authorized_on: 授权于 %{date}
+      confirm_revoke_html: 确定撤销 <em><strong>%{name}</strong></em> 的访问权限吗？该应用需要重新授权才能继续使用。
+      empty_description: 通过 OAuth 授权的应用和 AI agent 会显示在这里。
+      empty_title: 暂无已授权应用
+      not_found: 应用不存在
+      page_subtitle: 你允许访问账号的应用，不再使用的请及时撤销。
+      page_title: 已授权应用
+      revoke: 撤销
+      revoked: 已撤销 %{name} 的访问权限
     emails:
       add: 添加
       add_label: 添加邮箱
@@ -747,7 +766,7 @@ zh-CN:
     nav:
       access_tokens: 访问令牌
       account: 账号
-      applications: 应用
+      applications: 已授权应用
       emails: 邮箱
       initial_branch: 默认分支
       keys: SSH 与 GPG 密钥

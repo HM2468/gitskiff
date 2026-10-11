@@ -41,7 +41,8 @@ class PersonalAccessToken < ActiveRecord::Base
   # Expiry choices offered by the UI (nil = never)
   EXPIRY_OPTIONS = { '30' => 30.days, '90' => 90.days, '365' => 1.year, 'never' => nil }.freeze
   DEFAULT_EXPIRY = '30'
-  LAST_USED_THROTTLE = 1.minute
+
+  include ScopedToken
 
   belongs_to :user
 
@@ -107,26 +108,7 @@ class PersonalAccessToken < ActiveRecord::Base
     update!(revoked_at: Time.current) unless revoked?
   end
 
-  # Access level granted for a resource ('read' / 'write'), or nil
-  def access_for(resource)
-    scopes.each do |scope|
-      res, access = scope.split(':', 2)
-      return access if res == resource.to_s
-    end
-    nil
-  end
-
-  def allows?(resource, access)
-    granted = ACCESS_LEVELS[access_for(resource)]
-    granted.present? && granted >= ACCESS_LEVELS.fetch(access.to_s)
-  end
-
-  # Throttled so a burst of API calls costs at most one write per minute
-  def touch_last_used!
-    return if last_used_at.present? && last_used_at > LAST_USED_THROTTLE.ago
-
-    update_column(:last_used_at, Time.current)
-  end
+  def granted_scopes = scopes
 
   private
 

@@ -145,7 +145,6 @@ bin/rails db:seed
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields |
 | `003_team_roles.rb` | The five shared system team roles |
 | `004_admin_user.rb` | The super-admin account `administrator` (email `admin@gitskiff.com`, or `EMAIL=…`). The initial password is in the seed file. Change it after the first login |
-| `005_oauth_application.rb` | The default system OAuth application (owner: user id 1) |
 
 ### 8. First start
 

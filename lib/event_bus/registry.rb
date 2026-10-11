@@ -131,8 +131,7 @@ module EventBus
       event 'system.team_created',                channels: %w[email],    resolver: 'SystemTeamCreated'
       event 'system.email_binding',               channels: %w[email],    resolver: 'SystemEmailBinding'
       event 'system.access_token_created',        channels: %w[email],    resolver: 'SystemAccessTokenCreated'
-      event 'system.access_token_regenerated',    channels: %w[email],    resolver: 'SystemAccessTokenRegenerated'
-      event 'system.access_token_scopes_changed', channels: %w[email],    resolver: 'SystemAccessTokenScopesChanged'
+      event 'system.oauth_app_authorized',        channels: %w[email],    resolver: 'SystemOauthAppAuthorized'
       event 'system.user_password_reset',         channels: %w[email],    resolver: 'SystemUserPasswordReset'
       event 'system.repo_moved',                  channels: %w[email],    resolver: 'SystemRepoMoved'
     end

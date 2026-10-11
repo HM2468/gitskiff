@@ -164,21 +164,20 @@ module GitApi
       users = find_by_login
       return users if users.present?
 
-      # for oauth_token
-      oauth_access = OauthAccessToken.find_active_by_token(@passwd)
+      # OAuth access token as the password: needs repo (wiki for *.wiki
+      # repositories) scope, read to pull and write to push
+      oauth_access = OauthAccessToken.authenticate(@passwd)
       raise_error!(OAUTH_TOKEN_INCORRECT, STATUS_UNAUTHORIZED) if oauth_access.blank?
-      raise_error!(OAUTH_TOKEN_EXPIRE) if oauth_access.expired?
+      raise_error!(OAUTH_TOKEN_MISSING_SCOPE) unless oauth_access.allows?(wiki? ? 'wiki' : 'repo', push? ? 'write' : 'read')
 
-      raise_error!(OAUTH_TOKEN_MISSING_REPOS) unless oauth_access.include_repos?
-
-      oauth_access.application.add_access_count
       user = oauth_access.user
       if user.username != @username && user.email != @username &&
         @username != 'oauth2' && @username != 'gitskiff.com'
         raise_error!(MSG_INVALID_USERNAME)
       end
 
-[ user ]
+      oauth_access.touch_last_used!
+      [ user ]
     end
 
     def authorize_team_wiki(users = [])

@@ -46,5 +46,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::USER do
     get     'access_tokens',       to: 'access_tokens#index',          as: :profile_access_tokens
     post    'access_tokens',       to: 'access_tokens#create',         as: :profile_create_access_token
     delete  'access_tokens/:id',   to: 'access_tokens#destroy',        as: :profile_revoke_access_token
+    get     'applications',        to: 'authorized_applications#index',   as: :profile_authorized_applications
+    delete  'applications/:id',    to: 'authorized_applications#destroy', as: :profile_revoke_authorized_application
   end
 end

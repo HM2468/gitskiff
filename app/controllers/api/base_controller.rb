@@ -16,12 +16,12 @@ class Api::BaseController < ActionController::API
   rescue_from ActionController::ParameterMissing, with: :parameter_missing
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
-  # Declares the PAT scope an action needs, e.g.
+  # Declares the token scope an action needs, e.g.
   #   requires_scope 'repo:read'
   #   requires_scope 'repo:write', only: %i[create destroy]
-  # Only enforced for requests authenticated with a personal access token; for
-  # those, actions without a declaration are denied (management endpoints stay
-  # out of reach of tokens by default).
+  # Enforced for personal access tokens and OAuth tokens; for those, actions
+  # without a declaration are denied (management endpoints stay out of reach
+  # of tokens by default).
   def self.requires_scope(scope, only: nil)
     resource, access = scope.to_s.split(':', 2)
     unless PersonalAccessToken::RESOURCES.include?(resource) && PersonalAccessToken::ACCESS_LEVELS.key?(access)
@@ -45,23 +45,25 @@ class Api::BaseController < ActionController::API
     end
   end
 
-  # Set when the request authenticated with a personal access token
-  attr_reader :current_personal_access_token
+  # The PersonalAccessToken / OauthAccessToken (ScopedToken) the request
+  # authenticated with; nil for JWT
+  attr_reader :current_scoped_token
 
   def personal_token_user(token)
-    pat = PersonalAccessToken.authenticate(token)
-    return unless pat&.user&.active?
-
-    pat.touch_last_used!
-    @current_personal_access_token = pat
-    pat.user
+    scoped_token_user(PersonalAccessToken.authenticate(token))
   end
 
   def oauth_token_user(token)
-    oauth_access = OauthAccessToken.find_active_by_token(token)
-    return unless oauth_access && !oauth_access.expired? && oauth_access.application.oauth_user?
+    oauth_access = OauthAccessToken.authenticate(token)
+    scoped_token_user(oauth_access) if oauth_access&.application&.oauth_user?
+  end
 
-    oauth_access.user
+  def scoped_token_user(scoped_token)
+    return unless scoped_token&.user&.active?
+
+    scoped_token.touch_last_used!
+    @current_scoped_token = scoped_token
+    scoped_token.user
   end
 
   def authenticate_token!
@@ -69,13 +71,13 @@ class Api::BaseController < ActionController::API
   end
 
   def enforce_scope!
-    pat = current_personal_access_token
-    return if pat.nil?
+    scoped_token = current_scoped_token
+    return if scoped_token.nil?
 
     resource, access = scope_requirements[action_name] || scope_requirements['*']
-    return if resource && pat.allows?(resource, access)
+    return if resource && scoped_token.allows?(resource, access)
 
-    message = resource ? "Token requires #{resource}:#{access} scope" : 'Endpoint is not available to personal access tokens'
+    message = resource ? "Token requires #{resource}:#{access} scope" : 'Endpoint is not available to access tokens'
     render_api_error(code: 'insufficient_scope', status: :forbidden, message:,
                      details: resource ? { required_scope: "#{resource}:#{access}" } : {})
   end

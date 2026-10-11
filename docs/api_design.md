@@ -78,20 +78,20 @@ Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>
 
 1. **JWT** (three dot-separated parts) — `Gitskiff::Auth::JwtAuthenticator`
 2. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
-3. **OAuth2 access token** — Doorkeeper, for applications flagged `oauth_user?`
+3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`
 
 Missing / invalid token → `401 unauthorized`.
 
-### PAT scopes
+### Token scopes
 
-Scopes are `resource:access` with `PersonalAccessToken::RESOURCES` = `user repo pull_request ticket wiki team` and access `read` < `write` (`write` implies `read`). Team-level resources (knowledge bases, sprints, team members) share `team`; repo members fall under `repo`.
+PATs and OAuth tokens share one scope vocabulary (`ScopedToken`; the Doorkeeper scope list in `config/initializers/doorkeeper.rb` mirrors it). Scopes are `resource:access` with `PersonalAccessToken::RESOURCES` = `user repo pull_request ticket wiki team` and access `read` < `write` (`write` implies `read`). Team-level resources (knowledge bases, sprints, team members) share `team`; repo members fall under `repo`.
 
 ```ruby
 requires_scope 'ticket:read'
 requires_scope 'ticket:write', only: %i[create update destroy]
 ```
 
-- Enforced only for PAT requests (`enforce_scope!`). An action **without** a declaration is denied to PATs, so new endpoints are closed by default.
+- Enforced for PAT and OAuth requests (`enforce_scope!`; JWT is exempt). An action **without** a declaration is denied to tokens, so new endpoints are closed by default.
 - Failure → `403 insufficient_scope` with `details.required_scope`.
 - A new resource family needs a new entry in `RESOURCES` (+ `profiles.access_tokens.*` locales).
 

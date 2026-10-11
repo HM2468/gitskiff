@@ -1,156 +1,74 @@
+# frozen_string_literal: true
+
+# OAuth 2.1 authorization server for third-party tools and AI agents:
+# authorization code + PKCE (S256) only, short-lived access tokens with
+# rotating refresh tokens, secrets stored hashed. Scopes share the PAT
+# vocabulary (`resource:access`, see PersonalAccessToken::RESOURCES).
 Doorkeeper.configure do
-  # Change the ORM that doorkeeper will use.
-  # Currently supported options are :active_record, :mongoid2, :mongoid3,
-  # :mongoid4, :mongo_mapper
   orm :active_record
 
-  # This block will be called to check whether the resource owner is authenticated or not.
-  resource_owner_authenticator do
-    # fail "Please configure doorkeeper resource_owner_authenticator block located in #{__FILE__}"
-    # Put your resource owner authentication logic here.
-    # Example implementation:
-    request_url = request.url.gsub(/git.gitskiff.net/, Gitskiff.config.gitskiff.host)
-    current_user || redirect_to(new_user_session_path(redirect_to_url: request_url))
-  end
+  access_token_class 'OauthAccessToken'
+  access_grant_class 'OauthAccessGrant'
+  application_class  'OauthApplication'
 
-  resource_owner_from_credentials do |routes|
-    if params[:open_id].present? && params[:open_type].present? && server.client.application.try('provider_type') == 'third_party'
-      login_bind =  case
-                    when params[:open_type] === 'wechat_openid'
-                      LoginBind.wechat.where(account: params[:open_id]).last
-                    when params[:open_type] === 'wechat_unionid'
-                      LoginBind.wechat.where(parent_id: params[:open_id]).last
-                    end
-      login_bind.try('user')
-    else
-      user = User.find_for_database_authentication(email: params[:username])
-      if user && user.valid_for_authentication? { user.valid_password?(params[:password]) }
-        user
-      end
+  # Authorization pages render inside the regular web app (session, locale)
+  base_controller 'ApplicationController'
+
+  # Back to the authorization request after sign-in (Devise stored location)
+  resource_owner_authenticator do
+    current_user || begin
+      store_location_for(:user, request.fullpath) if request.get?
+      redirect_to(new_user_session_path)
     end
   end
 
-  # If you want to restrict access to the web interface for adding oauth authorized applications, you need to declare the block below.
-  # admin_authenticator do
-  #   # Put your admin authentication logic here.
-  #   # Example implementation:
-  #   Admin.find_by_id(session[:admin_id]) || redirect_to(new_admin_session_url)
-  # end
+  # Security notice when the user approves an application on the consent page
+  # (create); silent re-authorizations of an already granted app don't notify.
+  # The token endpoint runs this hook too, so skip it there.
+  after_successful_authorization do |controller, _context|
+    next unless controller.is_a?(Doorkeeper::AuthorizationsController) && controller.action_name == 'create'
 
-  # Authorization Code expiration time (default 10 minutes).
-  authorization_code_expires_in 10.minutes
-
-  # Access token expiration time (default 2 hours).
-  # If you want to disable expiration, set this to nil.
-  access_token_expires_in nil
-
-  custom_access_token_expires_in do |app|
-    never_expire = Gitskiff.config.gitskiff.never_expired_app_ids.include?(app.id) if app.present?
-    never_expire ? nil : 24.hours.to_i
+    user = controller.send(:current_user)
+    application = controller.send(:pre_auth).client.application
+    metadata = { 'user_id' => user.id, 'app_name' => application.name, 'locale' => I18n.locale.to_s }
+    EventBus.publish('system.oauth_app_authorized', actor: nil, subject: nil, metadata:)
   end
 
-  # Assign a custom TTL for implicit grants.
-  # custom_access_token_expires_in do |oauth_client|
-  #  oauth_client.application.additional_settings.implicit_oauth_expiration
-  # end
+  grant_flows %w[authorization_code]
+  force_pkce
+  pkce_code_challenge_methods %w[S256]
 
-  # Use a custom class for generating the access token.
-  # https://github.com/doorkeeper-gem/doorkeeper#custom-access-token-generator
-  access_token_generator 'OauthAccessToken'
+  authorization_code_expires_in 10.minutes
+  access_token_expires_in 1.hour
 
-  # Reuse access token for the same resource owner within an application (disabled by default)
-  # Rationale: https://github.com/doorkeeper-gem/doorkeeper/tickets/383
-  # reuse_access_token
-
-  # Ticket access tokens with refresh token (disabled by default)
+  # Refresh tokens rotate: the previous one is revoked once the new access
+  # token is used (needs oauth_access_tokens.previous_refresh_token)
   use_refresh_token
 
-  # Provide support for an owner to be assigned to each registered application (disabled by default)
-  # Optional parameter :confirmation => true (default false) if you want to enforce ownership of
-  # a registered application
-  # Note: you must also run the rails g doorkeeper:application_owner generator to provide the necessary support
-  # enable_application_owner :confirmation => false
+  access_token_generator 'OauthAccessToken'
 
-  # Define access token scopes for your provider
-  # For more information go to
-  # https://github.com/doorkeeper-gem/doorkeeper/wiki/Using-Scopes
+  # Rows written before hashing was enabled still match as plain text
+  hash_token_secrets fallback: :plain
+  hash_application_secrets fallback: :plain
 
-  default_scopes  :user_info
-  optional_scopes :repos, :pull_requests, :tickets, :comment, :keys, :hook, :groups, :gists, :teams, :emails,
-                  :team_info, :members, :user_detail, :statistics, :attach_files, :wiki_entries
+  # Must list every PersonalAccessToken::RESOURCES x ACCESS_LEVELS pair (app
+  # constants cannot be autoloaded from an initializer; a model test checks it)
+  default_scopes 'user:read'
+  optional_scopes 'user:write',
+                  'repo:read', 'repo:write',
+                  'pull_request:read', 'pull_request:write',
+                  'ticket:read', 'ticket:write',
+                  'wiki:read', 'wiki:write',
+                  'team:read', 'team:write',
+                  'attachment:read', 'attachment:write'
+  enforce_configured_scopes
 
-  # Change the way client credentials are retrieved from the request object.
-  # By default it retrieves first from the `HTTP_AUTHORIZATION` header, then
-  # falls back to the `:client_id` and `:client_secret` params from the `params` object.
-  # Check out the wiki for more information on customization
-  # client_credentials :from_basic, :from_params
+  # HTTPS redirect URIs, except loopback ones used by local agents / CLIs
+  force_ssl_in_redirect_uri { |uri| !%w[localhost 127.0.0.1 [::1]].include?(uri.host) }
 
-  # Change the way access token is authenticated from the request object.
-  # By default it retrieves first from the `HTTP_AUTHORIZATION` header, then
-  # falls back to the `:access_token` or `:bearer_token` params from the `params` object.
-  # Check out the wiki for more information on customization
-  # access_token_methods :from_bearer_authorization, :from_access_token_param, :from_bearer_param
+  # Resource servers (the MCP service) validate tokens through the internal
+  # HMAC API, not the public introspection endpoint
+  allow_token_introspection false
 
-  # Change the native redirect uri for client apps
-  # When clients register with the following redirect uri, they won't be redirected to any server and the authorization code will be displayed within the provider
-  # The value can be any string. Use nil to disable this feature. When disabled, clients must provide a valid URL
-  # (Similar behaviour: https://developers.google.com/accounts/docs/OAuth2InstalledApp#choosingredirecturi)
-  #
-  # native_redirect_uri 'urn:ietf:wg:oauth:2.0:oob'
-
-  # Forces the usage of the HTTPS protocol in non-native redirect uris (enabled
-  # by default in non-development environments). OAuth2 delegates security in
-  # communication to the HTTPS protocol so it is wise to keep this enabled.
-  #
-  # force_ssl_in_redirect_uri !Rails.env.development?
-
-  force_ssl_in_redirect_uri false
-  # Specify what grant flows are enabled in array of Strings. The valid
-  # strings and the flows they enable are:
-  #
-  # "authorization_code" => Authorization Code Grant Flow
-  # "implicit"           => Implicit Grant Flow
-  # "password"           => Resource Owner Password Credentials Grant Flow
-  # "client_credentials" => Client Credentials Grant Flow
-  #
-  # If not specified, Doorkeeper enables authorization_code and
-  # client_credentials.
-  #
-  # implicit and password grant flows have risks that you should understand
-  # before enabling:
-  #   http://tools.ietf.org/html/rfc6819#section-4.4.2
-  #   http://tools.ietf.org/html/rfc6819#section-4.4.3
-  #
-  grant_flows %w[authorization_code client_credentials password]
-
-  # Under some circumstances you might want to have applications auto-approved,
-  # so that the user skips the authorization step.
-  # For example if dealing with a trusted application.
-  # skip_authorization do |resource_owner, client|
-  #   client.superapp? or resource_owner.super_admin?
-  # end
-
-  # WWW-Authenticate Realm (default "Doorkeeper").
-  # realm "Doorkeeper"
-end
-
-# patcher
-module Doorkeeper
-  module OAuth
-    class PasswordAccessTokenRequest
-      def validate_client
-        credentials && client
-      end
-    end
-  end
-
-  module Helpers
-    module Controller
-      def get_safe_scopes(scopes)
-        scopes = scopes.to_s.split unless scopes.is_a?(Array)
-
-        scopes
-      end
-    end
-  end
+  realm 'Gitskiff'
 end

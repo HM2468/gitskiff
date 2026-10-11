@@ -13,8 +13,7 @@ module EventBus
         when 'system.team_created'                 then t('system.team_created', team: team_name)
         when 'system.email_binding'                then t('system.email_binding')
         when 'system.access_token_created'         then t('system.access_token_created')
-        when 'system.access_token_regenerated'     then t('system.access_token_regenerated')
-        when 'system.access_token_scopes_changed'  then t('system.access_token_scopes_changed')
+        when 'system.oauth_app_authorized'         then t('system.oauth_app_authorized', app: metadata['app_name'])
         when 'system.user_password_reset'          then t('system.user_password_reset')
         when 'system.repo_moved'                   then t('system.repo_moved')
         else event_key

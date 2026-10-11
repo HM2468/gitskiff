@@ -1,0 +1,44 @@
+<% title t('oauth.authorize.title', app: @pre_auth.client.name) %>
+<% hidden = { client_id: @pre_auth.client.uid, redirect_uri: @pre_auth.redirect_uri, state: @pre_auth.state,
+              response_type: @pre_auth.response_type, response_mode: @pre_auth.response_mode, scope: @pre_auth.scope,
+              code_challenge: @pre_auth.code_challenge, code_challenge_method: @pre_auth.code_challenge_method } %>
+
+<div class="w-full max-w-lg">
+  <div class="rounded-3xl bg-white px-8 py-8 sm:px-10">
+    <div class="mb-6 flex items-center gap-3">
+      <%= remix_icon(:apps, extra_class: 'shrink-0 text-3xl text-gray-500') %>
+      <h1 class="auth-title min-w-0 break-words"><%= t('oauth.authorize.title', app: @pre_auth.client.name) %></h1>
+    </div>
+
+    <p class="text-sm text-gray-700">
+      <%= t('oauth.authorize.prompt_html', app: @pre_auth.client.name, user: current_user.username) %>
+    </p>
+
+    <div class="mt-5">
+      <p class="form-label"><%= t('oauth.authorize.permissions') %></p>
+      <ul class="divide-y divide-gray-100 rounded-lg border border-gray-200">
+        <% oauth_scope_levels(@pre_auth.scopes).each do |resource, access| %>
+          <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
+            <span class="min-w-0 flex-1 break-words text-gray-900"><%= t("profiles.access_tokens.resources.#{resource}") %></span>
+            <span class="<%= access == 'write' ? 'text-amber-700' : 'text-gray-600' %>"><%= t("profiles.access_tokens.access.#{access}") %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+
+    <p class="form-hint mt-4">
+      <%= t('oauth.authorize.redirect_hint_html', host: oauth_redirect_host(@pre_auth.redirect_uri)) %>
+    </p>
+
+    <div class="mt-6 flex flex-wrap justify-end gap-2">
+      <%= form_tag oauth_authorization_path, method: :delete, data: { turbo: false } do %>
+        <% hidden.each { |name, value| concat hidden_field_tag(name, value, id: nil) } %>
+        <%= ui_button t('oauth.authorize.deny'), variant: :secondary, type: :submit %>
+      <% end %>
+      <%= form_tag oauth_authorization_path, method: :post, data: { turbo: false } do %>
+        <% hidden.each { |name, value| concat hidden_field_tag(name, value, id: nil) } %>
+        <%= ui_button t('oauth.authorize.authorize'), variant: :primary, type: :submit %>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -75,10 +75,7 @@ module GitApi
     MSG_RIME_NOT_ACTIVE = 'Rime is not active'
     MSG_RIME_FLIPPED_REJECT_PUSH = 'Rime is flipped, reject push'
 
-    OAUTH_TOKEN_NOT_AVAILABLE = 'The Token is not available'
-    OAUTH_TOKEN_MISSING_REPOS = 'The scopes you authorize do not include "repos" scope'
-    OAUTH_TOKEN_MISSING_PULL_CODE = 'The scopes you authorize do not include "pull_code" scope'
-    OAUTH_TOKEN_EXPIRE = 'Oauth: Access token is expired'
+    OAUTH_TOKEN_MISSING_SCOPE = 'The access token does not grant the repo (wiki) scope this operation needs'
     OAUTH_TOKEN_INCORRECT = 'Incorrect username or password (access token)'
 
     def initialize(pwn, params = {})

@@ -27,8 +27,6 @@ development: &development
     # REPOS_PATH MUST NOT BE A SYMLINK!!!
     repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
     raw_cache_path: /data/rawfiles
-    never_expired_app_ids: [ 9, 10 ]
-    system_oauth_application_id: 1
     lfs_url: <%= ENV.fetch('GITSKIFF_LFS_URL') %>
 
     # Multi-replica read/write routing (rime). Not deployed — GitApi::AccessService
