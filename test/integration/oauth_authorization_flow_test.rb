@@ -14,6 +14,8 @@ class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
   # Literal paths: route helpers are not defined before the first request
   AUTHORIZE_PATH = '/oauth/authorize'
   TOKEN_PATH     = '/oauth/token'
+  # Password TicketCrudFixtures#fixture_user is created with
+  FIXTURE_PASSWORD = 'Passw0rd!'
 
   def user = @user ||= fixture_user
 
@@ -34,18 +36,32 @@ class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
       state: 'xyz', code_challenge: @challenge, code_challenge_method: 'S256' }.merge(extra)
   end
 
+  # Query of the redirect back to the client's redirect URI
+  def redirect_query
+    assert response.location.to_s.start_with?(REDIRECT_URI), "redirected to #{response.location}"
+    Rack::Utils.parse_query(URI.parse(response.location).query)
+  end
+
   def obtain_code
     sign_in user
     post AUTHORIZE_PATH, params: authorize_params
-    location = URI.parse(response.location)
-    assert location.to_s.start_with?(REDIRECT_URI), "redirected to #{location}"
-    Rack::Utils.parse_query(location.query).fetch('code')
+    redirect_query.fetch('code')
   end
 
   def exchange(code, verifier: @verifier)
     post TOKEN_PATH, params: { grant_type: 'authorization_code', code:, client_id: @client_app.uid,
                                      redirect_uri: REDIRECT_URI, code_verifier: verifier }
     response.parsed_body
+  end
+
+  def api_status(path, token)
+    get path, headers: { 'Authorization' => "Bearer #{token}" }
+    response.status
+  end
+
+  # Git over HTTP authorization with the token as the Basic Auth password
+  def git_access(token, action)
+    GitApi::AccessService.new("#{user.username}/none.git", username: user.username, passwd: token, action:).call
   end
 
   test 'redirects anonymous users to sign in and back' do
@@ -122,5 +138,62 @@ class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
     delete "/#{user.username}/settings/applications/#{@client_app.id}"
     assert_redirected_to "/#{user.username}/settings/applications"
     assert_nil OauthAccessToken.authenticate(body['access_token'])
+  end
+
+  # The manual verification steps as one scenario: sign-in round trip, deny,
+  # consent with security notice, token exchange, scoped API and git access,
+  # refresh rotation, revocation from settings
+  test 'walks through the whole authorization lifecycle' do
+    skip 'fixture user password differs' unless user.valid_password?(FIXTURE_PASSWORD)
+    @client_app.update!(scopes: 'user:read ticket:read repo:read')
+    params = authorize_params(scope: 'user:read repo:read')
+
+    get(AUTHORIZE_PATH, params:)
+    assert_redirected_to '/login'
+    post '/login', params: { user: { email: user.email, password: FIXTURE_PASSWORD } }
+    assert_includes response.location, AUTHORIZE_PATH
+    follow_redirect!
+    assert_response :success
+    assert_select 'h1', text: /Test Agent/
+
+    delete(AUTHORIZE_PATH, params:)
+    assert_equal 'access_denied', redirect_query['error']
+
+    assert_difference -> { NotifyEvent.where(event_key: 'system.oauth_app_authorized').count }, 1 do
+      post AUTHORIZE_PATH, params:
+    end
+    query = redirect_query
+    assert_equal 'xyz', query['state']
+
+    body = exchange(query.fetch('code'))
+    token = body['access_token']
+    assert token.start_with?(OauthAccessToken::TOKEN_PREFIX)
+    assert_equal 3600, body['expires_in']
+    sign_out user
+
+    assert_equal 200, api_status('/api/v2/user', token)
+    assert_equal 403, api_status('/api/v2/user/tickets', token)
+
+    # Pull passes the token checks (then fails on the missing repo), push needs repo:write
+    assert_not_includes [ GitApi::BaseService::OAUTH_TOKEN_MISSING_SCOPE, GitApi::BaseService::OAUTH_TOKEN_INCORRECT ],
+                        git_access(token, :download_code)&.dig(:message)
+    assert_equal GitApi::BaseService::OAUTH_TOKEN_MISSING_SCOPE, git_access(token, :push_code)[:message]
+    assert_equal GitApi::BaseService::OAUTH_TOKEN_INCORRECT, git_access("#{token}x", :download_code)[:message]
+
+    post TOKEN_PATH, params: { grant_type: 'refresh_token', refresh_token: body['refresh_token'], client_id: @client_app.uid }
+    assert_response :success
+    refreshed = response.parsed_body['access_token']
+    assert_not_equal token, refreshed
+    assert_equal 200, api_status('/api/v2/user', refreshed)
+
+    sign_in user
+    get "/#{user.username}/settings/applications"
+    assert_select 'p', text: 'Test Agent'
+    delete "/#{user.username}/settings/applications/#{@client_app.id}"
+    follow_redirect!
+    assert_select 'p', text: 'Test Agent', count: 0
+    sign_out user
+
+    assert_equal 401, api_status('/api/v2/user', refreshed)
   end
 end
