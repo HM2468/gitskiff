@@ -12,12 +12,19 @@
   <%= turbo_frame_tag 'discussion_attachments', class: 'block' do %>
     <div id="discussion_attachments_error"></div>
     <% if permissions.attachable? %>
+      <%# aria-busy is set by Turbo while the upload is in flight %>
       <%= form_with url: discussion_path(subject, :attachments), method: :post, multipart: true,
-                    class: 'mb-4', data: { controller: 'auto-submit' } do %>
-        <label class="<%= ui_button_class(:secondary, size: :sm) %> relative cursor-pointer">
-          <%= remix_icon(:upload) %>
-          <span><%= t('discussions.attachments.upload') %></span>
-          <input type="file" name="files[]" multiple class="sr-only" data-action="change->auto-submit#submit">
+                    class: 'group mb-4',
+                    data: { controller: 'attachment-drop',
+                            attachment_drop_over_class: 'border-blue-400 bg-blue-50',
+                            action: 'dragover->attachment-drop#over dragleave->attachment-drop#leave drop->attachment-drop#drop' } do %>
+        <label data-attachment-drop-target="zone"
+               class="relative flex cursor-pointer flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-dashed border-gray-300 px-4 py-4 text-center text-sm text-gray-500 transition-colors hover:border-blue-400 hover:bg-blue-50/50 group-aria-busy:pointer-events-none group-aria-busy:opacity-60">
+          <%= remix_icon(:upload, extra_class: 'text-base text-gray-400') %>
+          <span class="group-aria-busy:hidden"><%= t('discussions.attachments.drop_hint_html') %></span>
+          <span class="hidden group-aria-busy:inline"><%= t('discussions.attachments.uploading') %></span>
+          <input type="file" name="files[]" multiple class="sr-only"
+                 data-attachment-drop-target="input" data-action="change->attachment-drop#submit">
         </label>
       <% end %>
     <% end %>

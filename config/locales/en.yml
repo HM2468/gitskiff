@@ -178,9 +178,10 @@ en:
     attachments:
       confirm_delete_html: Are you sure you want to delete attachment <em><strong>%{name}</strong></em>?
       download: Download
+      drop_hint_html: Drag files here, or <span class="text-blue-600">browse</span>
       empty: No attachments yet
       no_file: Please choose a file to upload
-      upload: Upload files
+      uploading: Uploading…
     comments:
       blank: Comment cannot be empty
       confirm_delete: Are you sure you want to delete this comment?
