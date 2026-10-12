@@ -53,9 +53,7 @@ gem 'bitfields'
 gem 'pundit'
 gem 'gemoji'
 gem 'retryable'
-gem 'roo'
 gem 'rexml'
-gem 'caxlsx'
 
 
 # frontend

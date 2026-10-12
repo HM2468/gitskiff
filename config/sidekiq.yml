@@ -22,7 +22,6 @@
 - [ doc_file, 3 ]
 - [ doc_version, 2 ]
 - [ doc_backup, 2 ]
-- [ file_export, 3 ]
 - [ git_api, 3 ]
 - [ git_gc_user_trigger, 2 ]
 - [ releases_sync, 3 ]
