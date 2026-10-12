@@ -10,7 +10,7 @@ module GitObject
   # See
   # for more information.
   #
-  # This class is thread-safe via RequestStore.
+  # This class is thread-safe via Gitskiff::SafeRequestStore.
   class HookEnv
     WHITELISTED_VARIABLES = %w[
       GIT_OBJECT_DIRECTORY_RELATIVE

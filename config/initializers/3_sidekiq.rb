@@ -50,23 +50,28 @@ Sidekiq.configure_server do |config|
   end
 end
 
-module RequestStore
-  module Sidekiq
-    class ServerMiddleware
-      def call(worker, job, queue)
-        ::RequestStore.begin!
+module Gitskiff
+  module SidekiqMiddleware
+    # Opens Gitskiff::SafeRequestStore for the duration of each job
+    class RequestStore
+      def call(_worker, _job, _queue)
+        Gitskiff::SafeRequestStore.begin!
         yield
       ensure
-        ::RequestStore.end!
-        ::RequestStore.clear!
-      end
-
-      if Rails.env.test?
-        ::Sidekiq.testing!(:fake)
-        ::Sidekiq::Testing.server_middleware.add(self)
+        Gitskiff::SafeRequestStore.end!
+        Gitskiff::SafeRequestStore.clear!
       end
     end
   end
+end
+
+Sidekiq.configure_server do |config|
+  config.server_middleware { |chain| chain.add Gitskiff::SidekiqMiddleware::RequestStore }
+end
+
+if Rails.env.test?
+  Sidekiq.testing!(:fake)
+  Sidekiq::Testing.server_middleware.add(Gitskiff::SidekiqMiddleware::RequestStore)
 end
 
 # Symbol args are used throughout the codebase for action dispatch in workers.

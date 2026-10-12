@@ -319,7 +319,7 @@ module GitalyClient
       # return true if Feature::Gitaly.enabled?('enforce_requests_limits')
 
       # The n+1 guard targets web request-response cycles only. Sidekiq also
-      # runs with an active RequestStore (request_store-sidekiq), but jobs
+      # runs with an active SafeRequestStore, but jobs
       # legitimately fan out over many refs/PRs per push, so a fixed per-job
       # cap would abort them mid-way.
       return false if Gitskiff::Runtime.sidekiq?

@@ -3,7 +3,7 @@
 # Used by Gitskiff::SafeRequestStore
 module Gitskiff
   # The methods `begin!`, `clear!`, and `end!` are not defined because they
-  # should only be called directly on "RequestStore".
+  # are only called on Gitskiff::SafeRequestStore itself.
   class NullRequestStore
     def store
       {}

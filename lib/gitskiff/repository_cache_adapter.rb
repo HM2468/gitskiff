@@ -75,7 +75,7 @@ module Gitskiff
       end
 
       # Caches truthy values from the method. All values are strongly memoized,
-      # and cached in RequestStore.
+      # and cached in SafeRequestStore.
       #
       # Currently only used to cache `exists?` since stale false values are
       # particularly troublesome. This can occur, for example, when an NFS mount
@@ -124,7 +124,7 @@ module Gitskiff
       end
     end
 
-    # RequestStore-backed RepositoryCache to be used. Should be overridden by
+    # SafeRequestStore-backed RepositoryCache to be used. Should be overridden by
     # the including class
     def request_store_cache
       raise NotImplementedError
@@ -174,7 +174,7 @@ module Gitskiff
     end
 
     # Caches truthy values from the supplied block. All values are strongly
-    # memoized, and cached in RequestStore.
+    # memoized, and cached in SafeRequestStore.
     #
     # Currently only used to cache `exists?` since stale false values are
     # particularly troublesome. This can occur, for example, when an NFS mount
