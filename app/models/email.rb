@@ -38,8 +38,6 @@ class Email < ActiveRecord::Base
   VIRTUAL       = '@noreply.gitskiff.com'.freeze
   ACTIVE_STATES = [ states[:active], states[:imported] ].freeze
 
-  default_value_for :state, :pending
-
   before_validation :normalize_email, on: :create
 
   validates :user_id, presence: true, uniqueness: { scope: :email }, on: :create

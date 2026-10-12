@@ -6,10 +6,8 @@ gem 'puma'
 gem 'rack'
 gem 'nokogiri'
 gem 'activerecord-import'
-gem 'default_value_for'
 gem 'pg'
 gem 'rails-i18n'
-gem 'ancestry'
 gem 'jwt'
 gem 'devise'
 gem 'doorkeeper'
@@ -40,20 +38,12 @@ gem 'redis'
 gem 'lru_redux'
 gem 'settingslogic'
 gem 'rubyzip'
+gem 'ostruct'
 gem 'exception_notification'
-gem 'timezone'
 gem 'rack-cors'
-
-gem 'amoeba'
-gem 'netaddr'
-gem 'ruby-progressbar'
 gem 'bitfields'
 gem 'pundit'
 gem 'gemoji'
-gem 'retryable'
-gem 'rexml'
-
-
 # frontend
 gem 'turbo-rails'
 gem 'stimulus-rails'
@@ -64,11 +54,9 @@ gem 'tailwindcss-rails'
 group :development do
   gem 'rubocop-rails-omakase'
   gem 'foreman'
-  gem 'email_spec'
   gem 'better_errors'
   gem 'binding_of_caller'
   gem 'bullet'
-  gem 'active_record_query_trace'
   gem 'annotaterb'
   gem 'rubocop'
   gem 'i18n-tasks'
@@ -77,7 +65,6 @@ end
 
 group :development, :test do
   gem 'dotenv-rails'
-  gem 'byebug'
   gem 'pry-rails'
   # API v2 e2e tests: validate responses against the OpenAPI 3.1 document
   gem 'json_schemer', require: false

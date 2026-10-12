@@ -43,13 +43,14 @@ module Routable
     parent_ids_set.sort { |a, b| a.first <=> b.first }.map(&:last)
   end
 
+  # parent_ids may be stale (a parent was just deleted); retry once
   def parents
-    res               = []
-    reload_parent_ids = proc { |_| parent_ids }
-    Retryable.retryable(exception_cb: reload_parent_ids, on: [ ::ActiveRecord::RecordNotFound ]) do
-      res = Namespace.find(parent_ids).sort { |a, b| a.id <=> b.id }
+    tries = 0
+    begin
+      Namespace.find(parent_ids).sort { |a, b| a.id <=> b.id }
+    rescue ::ActiveRecord::RecordNotFound
+      (tries += 1) < 2 ? retry : raise
     end
-    res
   end
 
   def names

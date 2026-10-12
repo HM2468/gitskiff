@@ -19,9 +19,12 @@ module Gitskiff
       ids = Rails.cache.fetch(key, expires_in:) { yield }
       return blank_data if ids.blank?
 
-      exception_cb = proc { |_| Rails.cache.delete(key) }
-      Retryable.retryable(tries:, exception_cb:, on: [ ::ActiveRecord::RecordNotFound ]) do
+      attempt = 0
+      begin
         model.find(ids)
+      rescue ::ActiveRecord::RecordNotFound
+        Rails.cache.delete(key)
+        (attempt += 1) < tries ? retry : raise
       end
     rescue ::ActiveRecord::RecordNotFound => e
       msg = "#{self.class.name}.#{__method__}: #{e.message}, key: #{key}"

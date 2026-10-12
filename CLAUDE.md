@@ -21,7 +21,7 @@ Git hosting platform (deep fork of early GitLab open-source), providing reposito
 | Frontend | Rails Views + Turbo + Stimulus + Tailwind CSS (Propshaft) |
 | Asset JS | Importmap (`config/importmap.rb`) |
 
-**Notable gems**: `ancestry` (tree hierarchy), `aasm` (state machines), `kaminari` (pagination), `batch-loader` (N+1 prevention), `enumerize`, `activerecord-import`, `commonmarker` + `sanitize` (Markdown), `aws-sdk-s3`, `github-linguist`.
+**Notable gems**: `aasm` (state machines), `kaminari` (pagination), `batch-loader` (N+1 prevention), `activerecord-import`, `commonmarker` + `sanitize` (Markdown), `aws-sdk-s3`, `github-linguist`.
 
 ---
 
