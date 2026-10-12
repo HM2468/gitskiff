@@ -121,3 +121,6 @@ English only, like the rest of the repository.
 - `internal/tools`: input → request mapping, scope logic, catalog
   consistency.
 - `internal/config`: the example file and the rendered dev template parse.
+- `test/e2e/mcp/` (repository root, Ruby): the real stack through nginx,
+  `bin/rails mcp:e2e`. Extend it when a change affects the OAuth flow,
+  sessions or how tools reach Rails.

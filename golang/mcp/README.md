@@ -20,7 +20,7 @@ agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ─�
 
 ```bash
 make build                                    # -> _build/bin/gitskiff-mcp
-make test
+make test                                     # Go unit tests
 cp config/mcp.yml.example config/mcp.yml      # edit, then:
 _build/bin/gitskiff-mcp -c config/mcp.yml
 _build/bin/gitskiff-mcp -v                    # version info
@@ -38,6 +38,10 @@ claude mcp add --transport http gitskiff http://gitskiff.com/mcp
 
 The agent discovers the authorization server from the 401 challenge,
 registers itself (dynamic client registration) and opens the consent page.
+
+End-to-end tests against the running stack (OAuth flow, sessions, tools):
+`bin/rails mcp:e2e` from the repository root, see
+[docs/testing.md](../../docs/testing.md#mcp-server-e2e-tests).
 
 ## Endpoints
 

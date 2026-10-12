@@ -6,6 +6,7 @@
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` | nothing |
 | API v2 e2e | `test/e2e/api/v2/` | `bin/rails api:e2e` | running server + PAT |
 | Notification mail e2e | `test/e2e/mail/` | `bin/rails mail:e2e` | running server + Sidekiq + Mailpit + PAT |
+| MCP server e2e | `test/e2e/mcp/` | `bin/rails mcp:e2e` | running server + gitskiff-mcp + account login |
 
 The e2e suites are plain HTTP clients: they never load Rails or the test database. `bin/rails test` picks their files up too, but every e2e test skips itself unless started through its own rake task.
 
@@ -54,6 +55,29 @@ Notification mail previews (every event template, rendered through the real pres
    ```
 
 Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists). Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
+
+## MCP server e2e tests
+
+`test/e2e/mcp/*_test.rb` act as an AI agent against the **running** stack (nginx → `gitskiff-mcp` → Rails): discovery from the 401 challenge, dynamic client registration, sign-in, consent and the code + PKCE exchange for MCP tokens, then MCP sessions, the tool catalog and tool calls. They also check that MCP tokens are rejected by `/api/v2` directly and that tools outside the token's scopes fail. Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
+
+1. Build and start the MCP server (`make -C golang/mcp build`, then `bin/dev`).
+2. Put the sign-in account in `.env` (see `.env.example`):
+   ```bash
+   MCP_E2E_LOGIN=devuser       # username or email
+   MCP_E2E_PASSWORD=...
+   MCP_E2E_TEAM=                 # optional, default API_E2E_TEAM / openai
+   MCP_E2E_REPO=                 # optional, default API_E2E_REPO / openai/test-lang-id
+   MCP_E2E_SANDBOX_REPO=         # optional: write-test repo, default <MCP_E2E_TEAM>/e2e-sandbox
+   ```
+   With `API_E2E_TOKEN` set, a PAT is also checked to be rejected by the MCP server.
+3. Run:
+   ```bash
+   bin/rails mcp:e2e                          # read-only tools
+   bin/rails mcp:e2e TESTOPTS=-v              # per-test names and timing
+   MCP_E2E_ALLOW_WRITE=1 bin/rails mcp:e2e    # also create an issue + comment in the sandbox repo
+   ```
+
+Each run registers one OAuth client and authorizes it a few times; the registrations show up under the account's Settings → Applications (unused dynamic clients are cleaned up by `Oauth::DynamicClientCleanupJob`). Registration is rate limited to 20 per hour per IP.
 
 ## Notification mail e2e tests
 
