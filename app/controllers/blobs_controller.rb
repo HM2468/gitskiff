@@ -188,12 +188,12 @@ class BlobsController < RepoResourceController
     return head :bad_request unless oid.match?(/\A[0-9a-f]{64}\z/)
 
     response = Repos::LfsObjectsService.new(@repo).download(oid)
-    if response.code.in?(300..399) && response.headers[:location].present?
-      redirect_to response.headers[:location], allow_other_host: true
+    if response.redirect? && response.headers['location'].present?
+      redirect_to response.headers['location'], allow_other_host: true
     elsif response.code == 200
       send_data response.body,
                 filename: File.basename(params[:filename].presence || oid),
-                type: response.headers[:content_type] || 'application/octet-stream',
+                type: response.headers['content-type'] || 'application/octet-stream',
                 disposition: 'attachment'
     else
       head response.code

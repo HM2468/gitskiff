@@ -21,12 +21,11 @@ module Repos
     def list(page: 1, per_page: 25)
       query = { limit: per_page, offset: [ (page.to_i - 1) * per_page, 0 ].max }
       path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects"
-      response = RestClient::Request.execute(
-        method: :get,
-        url: "#{admin_url}#{path}?#{query.to_query}",
-        headers: signed_headers(method: :get, path:),
-        timeout: 5
+      response = Gitskiff::HttpRequest.request(
+        :get, "#{admin_url}#{path}?#{query.to_query}", headers: signed_headers(method: :get, path:), timeout: 5
       )
+      raise LfsServerUnavailable, "HTTP #{response.code}" unless response.success?
+
       JSON.parse(response.body)
     rescue StandardError => e
       raise LfsServerUnavailable, e.message
@@ -37,13 +36,7 @@ module Repos
     # the object body directly.
     def download(oid)
       path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects/#{oid}"
-      RestClient::Request.execute(
-        method: :get,
-        url: "#{admin_url}#{path}",
-        headers: signed_headers(method: :get, path:),
-        max_redirects: 0,
-        timeout: 30
-      ) { |response, _request, _result| response }
+      Gitskiff::HttpRequest.request(:get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 30)
     end
 
     # LFS oid -> { file path -> [branch names] } covering every scanned

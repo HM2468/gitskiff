@@ -39,16 +39,16 @@ module Repos
             allow_local_network: false,
             allow_internal: false
           )
-          response = RestClient::Request.execute(
-            method: :get,
-            timeout: 10,
-            max_redirects: 0,
-            verify_ssl: true,
-            url:,
-            user: params[:user_sync_code],
-            password: params[:password_sync_code]
+          response = Gitskiff::HttpRequest.request(
+            :get, url, timeout: 10, user: params[:user_sync_code].presence, password: params[:password_sync_code]
           )
-          unless response.code.to_s.start_with?('2')
+          case response.code
+          when 401, 403
+            return private_repo_response
+          when 404
+            return ServiceResponse.error(message: 'Repository not found', http_status: 400)
+          end
+          unless response.success?
             message = 'This repository can not import'
             return ServiceResponse.error(message:, http_status: 403)
           end
@@ -61,17 +61,10 @@ module Repos
           message = ('You are trying to import a repository from %{site}, and there may be slow import tickets due to network reasons.' % { site: $1 || 'Third-party Git' })
         end
         ServiceResponse.success(message:, payload: { result: 'success', message: })
-      rescue RestClient::Unauthorized, RestClient::Forbidden
-        message = params[:user_sync_code].present? && params[:password_sync_code].present? ?
-                    'Account or password incorrect' : 'The repository you need to import may be a private repository that you do not have access to. You can provide an account and password (or personal token) that has access to this repository. This information is only used for this code synchronization and will not be recorded.'
-        ServiceResponse.success(message:, payload: { result: 'private', message: })
-      rescue RestClient::Exceptions::OpenTimeout
+      rescue Gitskiff::HttpRequest::TimeoutError
         message = 'Verification of import address timed out, please try again later'
         ServiceResponse.error(message:, http_status: 400)
-      rescue RestClient::NotFound
-        message = 'Repository not found'
-        ServiceResponse.error(message:, http_status: 400)
-      rescue OpenSSL::SSL::SSLError, RestClient::SSLCertificateNotVerified
+      rescue OpenSSL::SSL::SSLError
         message = 'The currently imported Git repository uses an untrusted SSL certificate, which causes the system unable to import it correctly. Please replace it with a trusted SSL certificate or import it manually.'
         ServiceResponse.error(message:, http_status: 400)
       rescue Gitskiff::UrlBlocker::BlockedUrlError => e
@@ -81,6 +74,14 @@ module Repos
         message = 'Cannot import'
         ServiceResponse.error(message:, http_status: 400)
       end
+    end
+
+    private
+
+    def private_repo_response
+      message = params[:user_sync_code].present? && params[:password_sync_code].present? ?
+                  'Account or password incorrect' : 'The repository you need to import may be a private repository that you do not have access to. You can provide an account and password (or personal token) that has access to this repository. This information is only used for this code synchronization and will not be recorded.'
+      ServiceResponse.success(message:, payload: { result: 'private', message: })
     end
   end
 end

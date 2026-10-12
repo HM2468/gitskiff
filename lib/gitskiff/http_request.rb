@@ -1,35 +1,45 @@
-# encoding: utf-8
+# frozen_string_literal: true
 
-require 'rest-client'
-require 'singleton'
+require 'net/http'
 
+# Small HTTP client on Net::HTTP. TLS certificates are always verified and
+# redirects are never followed: callers decide what a 3xx means.
+#
+#   res = Gitskiff::HttpRequest.request(:get, url, headers: {}, timeout: 10)
+#   res.code    # => 200
+#   res.headers # => { 'content-type' => 'application/json', ... }
+#
+# Timeouts raise TimeoutError; other transport failures (SocketError,
+# OpenSSL::SSL::SSLError, Errno::*) propagate unchanged.
 class Gitskiff::HttpRequest
-  include Singleton
+  SCHEMES = %w[http https].freeze
+  TIMEOUT_ERRORS = [ Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout ].freeze
 
-  SCHEMES = %w[http https]
-  USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/62.0.3202.89 Safari/537.36'.freeze
+  class TimeoutError < StandardError; end
+
+  Response = Struct.new(:code, :body, :headers, keyword_init: true) do
+    def success? = (200..299).cover?(code)
+    def redirect? = (300..399).cover?(code)
+    def to_s = body.to_s
+  end
 
   class << self
-    delegate :execute, :execute_with_duration, :execute_with_user_agent, to: :instance
+    def request(method, url, body: nil, headers: {}, timeout: 10, user: nil, password: nil)
+      uri = URI(url)
+      raise ArgumentError, "unsupported scheme: #{uri.scheme.inspect}" unless SCHEMES.include?(uri.scheme)
 
-    def delete(url, headers: {}, timeout: 10)
-      RestClient::Request.execute(method: :delete, url:, headers:, timeout:, verify_ssl: OpenSSL::SSL::VERIFY_NONE)
-    end
+      req = Net::HTTP.const_get(method.to_s.capitalize).new(uri)
+      headers.each { |k, v| req[k.to_s] = v.to_s }
+      req.basic_auth(user, password.to_s) if user.present?
+      req.body = body unless body.nil?
 
-    def get(url, headers: {}, timeout: 10)
-      RestClient::Request.execute(method: :get, url:, headers:, timeout:, verify_ssl: OpenSSL::SSL::VERIFY_NONE)
-    end
-
-    def patch(url, payload, headers: {}, timeout: 10)
-      RestClient::Request.execute(method: :patch, url:, payload:, headers:, timeout:, verify_ssl: OpenSSL::SSL::VERIFY_NONE)
-    end
-
-    def post(url, payload, headers: {}, timeout: 10)
-      RestClient::Request.execute(method: :post, url:, payload:, headers:, timeout:, verify_ssl: OpenSSL::SSL::VERIFY_NONE)
-    end
-
-    def put(url, payload, headers: {}, timeout: 10)
-      RestClient::Request.execute(method: :put, url:, payload:, headers:, timeout:, verify_ssl: OpenSSL::SSL::VERIFY_NONE)
+      res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https',
+                            open_timeout: timeout, read_timeout: timeout, write_timeout: timeout) do |http|
+        http.request(req)
+      end
+      Response.new(code: res.code.to_i, body: res.body.to_s, headers: res.each_header.to_h)
+    rescue *TIMEOUT_ERRORS => e
+      raise TimeoutError, e.message
     end
 
     def format_url(url, username, password)
@@ -42,51 +52,5 @@ class Gitskiff::HttpRequest
       uri.password = password
       uri.normalize.to_s
     end
-  end
-
-  class InternalResponse
-    attr_reader :headers, :body, :code
-
-    INTERNAL_ERROR  = -1
-    REQUEST_TIMEOUT = -2
-
-    def initialize(options = {})
-      @headers = options.fetch(:headers, {})
-      @body    = options.fetch(:body, 'Internal Error')
-      @code    = options.fetch(:code, INTERNAL_ERROR)
-    end
-
-    def self.build(type = nil, message: nil)
-      if :request_timeout == type
-        self.new(code: REQUEST_TIMEOUT, body: 'Request Timeout')
-      else
-        self.new(body: message.presence || 'Internal Error')
-      end
-    end
-
-    def to_s
-      @body
-    end
-  end
-
-  def execute(options = {})
-    response = RestClient::Request.execute({ timeout: 10, verify_ssl: OpenSSL::SSL::VERIFY_NONE }.deep_merge(options))
-    { status: true, response:, request_args: options }
-  rescue RestClient::RequestTimeout => e
-    { status: false, response: InternalResponse.build(:request_timeout), request_args: options }
-  rescue RestClient::ExceptionWithResponse => e
-    { status: false, response: e.response, request_args: options }
-  rescue => e
-    Gitskiff::AppLogger.info "#{self.class.name}##{__method__}(#{options[:method]} #{options[:url]}) raise #{e}"
-    { status: false, response: InternalResponse.build(message: e.message), request_args: options }
-  end
-
-  def execute_with_duration(options = {})
-    start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    execute(options).merge(duration: Process.clock_gettime(Process::CLOCK_MONOTONIC) - start_time)
-  end
-
-  def execute_with_user_agent(options = {})
-    execute({ headers: { user_agent: USER_AGENT } }.deep_merge(options))
   end
 end

@@ -63,16 +63,13 @@ module Gitskiff
 
     # Internal: Lookup mime type for extension.
     #
-    # Returns a MIME::Type
+    # Returns a mime type String, nil when the extension is unknown
     # rubocop:disable Gitskiff/ModuleWithInstanceVariables
     def _mime_type
-      if defined? @_mime_type
-        @_mime_type
-      else
-        guesses = ::MIME::Types.type_for(extname.to_s)
+      return @_mime_type if defined? @_mime_type
 
-        @_mime_type = guesses.first
-      end
+      type = Marcel::MimeType.for(extension: extname.to_s)
+      @_mime_type = type == Marcel::MimeType::BINARY ? nil : type
     end
     # rubocop:enable Gitskiff/ModuleWithInstanceVariables
 
@@ -85,11 +82,7 @@ module Gitskiff
     #
     # Returns a mime type String.
     def mime_type
-      _mime_type ? _mime_type.to_s : 'text/plain'
-    end
-
-    def binary_mime_type?
-      _mime_type ? _mime_type.binary? : false
+      _mime_type || 'text/plain'
     end
 
     def lines
