@@ -122,3 +122,7 @@ ENABLE_GITALY
 /golang/git-lfs/config.ini
 /golang/git-lfs/config/lfsd.ini
 /golang/git-lfs/_build
+
+# golang/mcp
+/golang/mcp/_build
+/golang/mcp/config/mcp.yml

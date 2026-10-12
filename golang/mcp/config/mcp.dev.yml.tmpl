@@ -1,0 +1,42 @@
+# Development config for gitskiff-mcp, rendered by the Procfile.dev "mcp"
+# entry at startup: envsubst < this template > mcp.yml, then the binary
+# starts with -c mcp.yml. Variables come from .env and are re-rendered on
+# every bin/dev start.
+#
+# Editing note: envsubst runs unfiltered here, so it substitutes EVERY
+# dollar-prefixed variable it encounters — including inside comments. Keep
+# comments dollar-sign-free.
+
+app:
+  # Bind all interfaces so nginx (docker) reaches it through
+  # host.docker.internal on Linux/WSL2 too; see http-gate.dev.yml.tmpl.
+  address: "0.0.0.0:3005"
+  # Must equal gitskiff.oauth.mcp_url in Rails, which defaults to the
+  # Gitskiff URL plus /mcp (plain http on port 80 in development). Update
+  # this line if GITSKIFF_MCP_URL is set in .env.
+  public_url: "http://${GITSKIFF_HOST}/mcp"
+  authorization_server: "http://${GITSKIFF_HOST}"
+  # Rails directly, not through nginx
+  rails_url: "${GITSKIFF_RAILS_URL}"
+  # Must equal GITSKIFF_INTERNAL_TOKEN in .env
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  session_timeout: 1800
+  request_timeout: 30
+  # Docker Desktop may deliver nginx's connection over host loopback while
+  # the Host header is the public name, which the SDK's DNS rebinding
+  # guard would answer with 403. Every request still needs a bearer token.
+  disable_localhost_protection: true
+  max_result_bytes: 1048576
+
+introspection:
+  cache_ttl: 60
+  inactive_cache_ttl: 10
+
+# Empty mode disables the Redis cache in development: every request
+# introspects against Rails, so revocation is visible immediately.
+cache:
+  mode: ""
+
+log:
+  level: "debug"
+  format: "text"

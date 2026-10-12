@@ -75,6 +75,10 @@ class OauthAccessToken < Doorkeeper::AccessToken
   # Issued for the API / git over HTTP rather than the MCP service (RFC 8707)
   def for_api? = OauthResources.api?(resource)
 
+  # Issued for the MCP service; the API accepts it only when the MCP service
+  # forwards it on a signed request
+  def for_mcp? = resource.present? && resource == OauthResources.mcp
+
   private
 
   def resource_owner_is_valid

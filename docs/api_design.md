@@ -78,7 +78,7 @@ Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>
 
 1. **JWT** (three dot-separated parts) — `Gitskiff::Auth::JwtAuthenticator`
 2. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
-3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service.
+3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service. MCP tokens (`OauthAccessToken#for_mcp?`) are accepted only on requests that also carry a valid internal signature (`InternalSignature`, see Internal API): that is how the MCP service calls the API on the user's behalf, while a leaked MCP token stays useless against the API directly. Scopes are enforced the same way for both.
 
 Missing / invalid token → `401 unauthorized` with `WWW-Authenticate: Bearer realm="Gitskiff", resource_metadata="<url>/.well-known/oauth-protected-resource/api/v2"`.
 
@@ -236,7 +236,7 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 
 Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`, `repos/:repo_id/keys[/:key_id]`.
 
-`Api::InternalBaseController` requires on every request:
+`Api::InternalBaseController` requires on every request (checks in the `InternalSignature` concern, which `Api::BaseController` also uses for MCP tokens):
 
 - `X-Internal-Timestamp` within ±5 minutes (`CLOCK_SKEW`),
 - `X-Internal-Nonce` not seen before (claimed in Redis via `Rails.cache` `unless_exist`, TTL 2 × skew),

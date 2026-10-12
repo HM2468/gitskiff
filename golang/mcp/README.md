@@ -1,0 +1,117 @@
+# gitskiff-mcp
+
+The Gitskiff [MCP](https://modelcontextprotocol.io) server. AI agents
+(Claude Code, Cursor, ...) connect to it over Streamable HTTP, sign in with
+OAuth, and call tools that read and write repositories, pull requests,
+tickets and knowledge bases on the user's behalf.
+
+It is an OAuth **resource server** only. Rails issues the tokens, and every
+tool call ends up as a Rails `/api/v2` request, so permissions are enforced
+in one place. The design and its rationale are in
+[docs/mcp_server.md](../../docs/mcp_server.md).
+
+```
+agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ──signed /api/v2──▶ Rails
+                                                   │
+                                                   └─ introspect token (cached) ─▶ Rails /api/internal/oauth/introspect
+```
+
+## Build and run
+
+```bash
+make build                                    # -> _build/bin/gitskiff-mcp
+make test
+cp config/mcp.yml.example config/mcp.yml      # edit, then:
+_build/bin/gitskiff-mcp -c config/mcp.yml
+_build/bin/gitskiff-mcp -v                    # version info
+```
+
+In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`), rendering
+`config/mcp.dev.yml.tmpl` from `.env` on every start. nginx forwards `/mcp`
+and `/.well-known/oauth-protected-resource/mcp` to it.
+
+Connect an agent, e.g. Claude Code:
+
+```bash
+claude mcp add --transport http gitskiff http://gitskiff.com/mcp
+```
+
+The agent discovers the authorization server from the 401 challenge,
+registers itself (dynamic client registration) and opens the consent page.
+
+## Endpoints
+
+| Path | What |
+|------|------|
+| `/mcp` (path of `app.public_url`) | MCP Streamable HTTP endpoint: POST, GET (SSE), DELETE. Bearer token required |
+| `/.well-known/oauth-protected-resource/mcp` | RFC 9728 protected resource metadata, public |
+| `/healthz` | Liveness probe, public |
+
+## Configuration
+
+`config/mcp.yml.example` documents every key. The ones that must match
+Rails:
+
+| Key | Must equal |
+|-----|------------|
+| `app.public_url` | `gitskiff.oauth.mcp_url` (default `<gitskiff url>/mcp`). Tokens are bound to it |
+| `app.authorization_server` | the Gitskiff base URL (OAuth issuer) |
+| `app.internal_token` | `GITSKIFF_INTERNAL_TOKEN` |
+
+`cache.mode: ""` disables the Redis introspection cache; `normal`,
+`sentinel` and `cluster` follow `gitskiff.dev/common/redis`.
+
+## Authentication
+
+1. `auth.RequireBearerToken` (go-sdk) takes the bearer token and calls the
+   verifier. Missing or invalid tokens get a 401 whose `WWW-Authenticate`
+   points at the resource metadata.
+2. The verifier introspects the token: `POST /api/internal/oauth/introspect
+   {token, resource}`, HMAC-signed with `gitskiff.dev/internalauth`. It
+   accepts only active tokens whose `aud` is `app.public_url`.
+3. Results are cached in Redis under `mcp:introspect:<sha256(token)>` for
+   `introspection.cache_ttl` seconds, never past the token's `exp`. A
+   revoked token keeps working for at most that long. Redis errors fall back
+   to introspecting every request.
+4. Tools call `/api/v2` with the user's token **and** the internal
+   signature. Rails accepts MCP-audience tokens only on signed requests, so a
+   leaked MCP token cannot be used against the API directly.
+
+## Tools
+
+Defined in `internal/tools/catalog.go`. Each tool maps to exactly one API
+endpoint and needs that endpoint's scope; write scopes imply read.
+
+| Area | Tools | Scope |
+|------|-------|-------|
+| User | `get_me`, `list_namespaces` | `user:read` |
+| | `list_my_tickets` | `ticket:read` |
+| | `list_my_pull_requests` | `pull_request:read` |
+| Repositories | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs` | `repo:read` |
+| Pull requests | `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments` | `pull_request:read` |
+| | `create_pull_request`, `comment_on_pull_request`, `review_pull_request` | `pull_request:write` |
+| Team tickets | `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities` | `ticket:read` |
+| | `create_team_ticket`, `update_team_ticket` | `ticket:write` |
+| Repository issues | `list_repo_issues`, `get_repo_issue`, `list_issue_comments` | `ticket:read` |
+| | `create_repo_issue`, `comment_on_issue` | `ticket:write` |
+| Knowledge base | `list_kb_entries`, `search_kb`, `get_kb_doc` | `team:read` |
+
+There are no delete tools on purpose.
+
+Results are the API's JSON. Paginated lists come back as
+`{"items": [...], "pagination": {"page", "total_count", "total_pages", "has_next"}}`.
+Results larger than `app.max_result_bytes` are truncated with a note.
+API errors become tool errors (`isError: true`) carrying the API's status,
+code and message, so the model can correct itself.
+
+## Layout
+
+```
+cmd/gitskiff-mcp/   main: flags, config, logger, wiring, graceful shutdown
+internal/config/    YAML config, defaults, validation
+internal/oauth/     token verifier: signed introspection + Redis cache
+internal/gitskiff/  /api/v2 client: signing, token forwarding, errors, pagination
+internal/tools/     tool catalog and the input -> request mapping
+internal/server/    http.Handler: MCP endpoint, bearer middleware, metadata, /healthz
+config/             mcp.yml.example (production), mcp.dev.yml.tmpl (bin/dev)
+```

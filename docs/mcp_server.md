@@ -214,7 +214,7 @@ flowchart LR
 3. The user signs in and approves the agent on the Rails consent page.
 4. For each MCP request the Go service looks up the token in the Redis cache.
 5. On a cache miss it calls the Rails introspection endpoint (HMAC signed with `golang/auth`) with `resource=<mcp_url>`, so Rails already rejects tokens issued for another audience, and then checks `active`, `aud` and the tool's scope itself.
-6. Tools fetch and change data only through `/api/v2`, so Rails applies the user's permissions. How that call authenticates is open item 1 below.
+6. Tools fetch and change data only through `/api/v2`, so Rails applies the user's permissions. Go forwards the user's MCP token on a request it signs with the internal secret; see "Calling the API" below.
 
 Go never connects to PostgreSQL or Gitaly.
 
@@ -235,20 +235,43 @@ Go never connects to PostgreSQL or Gitaly.
 - **Tool errors**: Rails `401` / `403` / `404` / `422` map to MCP tool errors with the Rails message; nothing is retried automatically.
 - **No delete tools.**
 
+### Calling the API (signed proxy)
+
+MCP tokens are bound to the MCP resource, so `/api/v2` rejects them on their own. Go sends each API call with the user's `Authorization` header **and** the `golang/auth` HMAC signature (`X-Internal-Timestamp` / `-Nonce` / `-Signature`); `Api::BaseController#oauth_token_user` accepts a token that is `for_mcp?` only when `InternalSignature#internal_signature_error` is nil. Scopes and permissions are then enforced exactly as for any other OAuth token. A leaked MCP token is useless against the API directly, and no second token kind is needed (token exchange, RFC 8693, was the rejected alternative).
+
+What the signature covers is the existing internal scheme: method, path, timestamp, nonce and body digest. The nonce makes every signature single-use, so a captured request cannot be replayed. The query string and the `Authorization` header are not covered; tampering with them requires a man in the middle on the internal network between Go and Rails, the same exposure the other internal callers already accept. Because Rails verifies the raw request path, Go only puts RFC 3986 unreserved characters into path segments (`gitskiff.ValidSegment`); free-form values (file paths, refs, search text) go into the query.
+
 ### Rails side (done)
 
 - `POST /api/internal/oauth/introspect` — `Api::Internal::OauthController`, see [api_design.md](api_design.md#internal-api). Accepts `token` and an optional `resource` (when given, the token must have been issued for it). Returns `active`, `token_type`, `sub`, `user_id`, `username`, `scope`, `client_id`, `aud`, `iat`, `exp` (`null` when the token does not expire), and touches `last_used_at`. Unknown, expired or revoked tokens, inactive users and non-user applications all yield `{ "active": false }` with `200`.
 - `gitskiff.oauth.mcp_url` (`GITSKIFF_MCP_URL`, default `<url>/mcp`) is accepted as an RFC 8707 `resource`.
+- MCP-audience tokens on signed `/api/v2` requests: `InternalSignature` concern (shared with `Api::InternalBaseController`), `OauthAccessToken#for_mcp?`; covered by `test/integration/api/v2/mcp_signed_requests_test.rb`.
 - Rails serves its own API resource metadata at `/.well-known/oauth-protected-resource/api/v2`. The nginx location for MCP metadata must therefore be an exact match on `/.well-known/oauth-protected-resource/mcp`, never a prefix match on `/.well-known/oauth-protected-resource`.
+
+---
+
+### Go side (done)
+
+`golang/mcp` (module `gitskiff.dev/mcp`, binary `gitskiff-mcp`); see its [README](../golang/mcp/README.md) for configuration and [CLAUDE.md](../golang/mcp/CLAUDE.md) for conventions. In development it runs from `Procfile.dev` on port 3005 behind the dev nginx.
+
+Tools and their scopes (each tool maps to one `/api/v2` endpoint and needs that endpoint's `requires_scope`):
+
+| Scope | Tools |
+|-------|-------|
+| `user:read` | `get_me`, `list_namespaces` |
+| `repo:read` | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs` |
+| `pull_request:read` | `list_my_pull_requests`, `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments` |
+| `pull_request:write` | `create_pull_request`, `comment_on_pull_request`, `review_pull_request` |
+| `ticket:read` | `list_my_tickets`, `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities`, `list_repo_issues`, `get_repo_issue`, `list_issue_comments` |
+| `ticket:write` | `create_team_ticket`, `update_team_ticket`, `create_repo_issue`, `comment_on_issue` |
+| `team:read` | `list_kb_entries`, `search_kb`, `get_kb_doc` (knowledge bases share the `team` scope, as in the API) |
+
+Comments need nothing beyond `ticket:write` / `pull_request:write`. Team tickets have no comment endpoint in the API yet, so there is no tool for them.
 
 ---
 
 ## Open items
 
-1. **How Go calls `/api/v2` on behalf of the user.** MCP tokens are bound to the MCP resource, so `/api/v2` rejects them today (by design). Options:
-   - **Signed proxy (preferred)**: Go forwards the user's MCP token together with an HMAC signature (`golang/auth`); `Api::BaseController` accepts MCP-audience tokens only on correctly signed requests. Today the audience check is `OauthAccessToken#for_api?`; that is the place to relax for signed requests. The signature must cover the method, path, query, body and `Authorization` header, so it cannot be replayed onto another request. Small Rails change, no new tokens, and a leaked MCP token remains useless against the API directly.
-   - **Token exchange (RFC 8693)**: Go exchanges the MCP token for a short-lived API token. A new grant type and token kind; more moving parts.
-2. **Session storage across Go replicas.** One replica keeps sessions in memory. Several replicas need sticky routing in nginx (by `Mcp-Session-Id`) or a shared store; decide when scaling beyond one.
-3. **Deployment**: build the binary in the `Dockerfile.golang` environment, add a dedicated `docker/compose.yml` service (not started from the Rails `entrypoint.sh`), nginx locations for `/mcp` (no buffering, long read timeout) and `= /.well-known/oauth-protected-resource/mcp`, configuration (Rails base URL, internal token, Redis, MCP public URL).
-4. **Tool → scope mapping.** List the scope each tool requires. Undecided: knowledge base reads (`wiki:read`, or a new `kb` resource in `PersonalAccessToken::RESOURCES`), and whether ticket / PR comments need anything beyond `ticket:write` / `pull_request:write`.
-5. **Client compatibility checks**: Claude Code, Cursor and VS Code against the deployed service (discovery, registration, consent, tool calls, refresh).
+1. **Session storage across Go replicas.** One replica keeps sessions in memory. Several replicas need sticky routing in nginx (by `Mcp-Session-Id`) or a shared store; decide when scaling beyond one.
+2. **Production deployment** (dev wiring is done): build the binary in the `Dockerfile.golang` environment, add a dedicated `docker/compose.yml` service (not started from the Rails `entrypoint.sh`), nginx locations for `/mcp` (no buffering, long read timeout) and `= /.well-known/oauth-protected-resource/mcp`, configuration (Rails base URL, internal token, Redis, MCP public URL).
+3. **Client compatibility checks**: Claude Code, Cursor and VS Code against the deployed service (discovery, registration, consent, tool calls, refresh).

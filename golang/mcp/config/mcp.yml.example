@@ -1,0 +1,49 @@
+app:
+  # Listen address. nginx proxies /mcp and
+  # /.well-known/oauth-protected-resource/mcp here.
+  address: "0.0.0.0:3005"
+  # Public MCP endpoint URL. Must equal gitskiff.oauth.mcp_url in Rails:
+  # tokens are bound to it (RFC 8707) and it is the advertised resource
+  # (RFC 9728). Its path is the MCP endpoint path.
+  public_url: "https://gitskiff.example.com/mcp"
+  # OAuth authorization server (issuer) = the Gitskiff base URL
+  authorization_server: "https://gitskiff.example.com"
+  # Rails base URL used for introspection and /api/v2 calls; an internal
+  # address is preferred (skips nginx and TLS)
+  rails_url: "http://127.0.0.1:3000"
+  # Shared internal-API secret, same value as GITSKIFF_INTERNAL_TOKEN
+  internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
+  # Seconds; idle MCP sessions are closed after this long (0 = never)
+  session_timeout: 1800
+  # Seconds; timeout of a single call to Rails
+  request_timeout: 30
+  # Set true when a proxy on the same host connects over loopback with the
+  # public Host header; otherwise the SDK's DNS rebinding guard answers 403
+  disable_localhost_protection: false
+  # Tool results above this many bytes are truncated
+  max_result_bytes: 1048576
+
+introspection:
+  # Seconds an active introspection result is cached; never beyond the
+  # token's own expiry. Revocation takes effect within this window.
+  cache_ttl: 60
+  # Seconds an inactive result is cached
+  inactive_cache_ttl: 10
+
+# Redis introspection cache, same shape as git-gate's auth_cache.
+# mode: "" (disabled), normal, sentinel or cluster.
+cache:
+  mode: "normal"
+  address: "127.0.0.1:6379"
+  addresses: []
+  master_name: ""
+  client_name: ""
+  password: ""
+  db: 0
+  pool_size: 10
+
+log:
+  # debug, info, warn or error
+  level: "info"
+  # text or json
+  format: "json"

@@ -33,7 +33,7 @@ Install Go 1.26+ from https://go.dev/dl/.
 
 - **Ruby 4.0.2** through RVM: `rvm install 4.0.2 && rvm use 4.0.2`.
 - **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
-- **Host ports** that must be free: 80, 22 and 2222 (nginx), 3000–3002 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
+- **Host ports** that must be free: 80, 22 and 2222 (nginx), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
   - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:2222` from `Procfile.dev`.
 
 ## Setup
@@ -109,18 +109,19 @@ mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
 
 ### 5. Go services
 
-Build all four once, and again after pulling Go changes. Each one writes into its own `_build/`:
+Build all five once, and again after pulling Go changes. Each one writes into its own `_build/`:
 
 ```shell
 (cd golang/gitaly   && make)                     # gitaly + helpers  -> _build/bin
 (cd golang/git-gate && make build)               # http-gate, ssh-gate -> _build/bin
 (cd golang/git-lfs  && make build)               # lfsd -> _build/bin
+(cd golang/mcp      && make build)               # gitskiff-mcp -> _build/bin
 (cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
 ```
 
 - **git-hook** fetches and builds libgit2 (cmake) on first build.
 - **`make hookd`** creates the `<hook>.d/<hook>` symlinks that Gitaly's `custom_hooks_dir` expects.
-- **Rendered configs** (`gitaly.toml`, `http-gate.yml`, `ssh-gate.yml`, `lfsd.ini`, `git-hook/_build/config/*.yml`) are generated from the `*.tmpl` files by `bin/render-dev-configs` and `Procfile.dev` on every start. They are gitignored. Edit the templates, never the outputs.
+- **Rendered configs** (`gitaly.toml`, `http-gate.yml`, `ssh-gate.yml`, `lfsd.ini`, `mcp.yml`, `git-hook/_build/config/*.yml`) are generated from the `*.tmpl` files by `bin/render-dev-configs` and `Procfile.dev` on every start. They are gitignored. Edit the templates, never the outputs.
 - **ssh-gate's dev host key** is committed, so clients see the same host key on every dev machine.
 
 ### 6. Host machine
@@ -176,6 +177,7 @@ bin/dev
 | `http-gate` | 3001 | Git smart HTTP |
 | `ssh-gate` | 3002 | Git SSH |
 | `lfs` | 3356 | LFS server |
+| `mcp` | 3005 | MCP server for AI agents |
 | `minio` | 9000, console 127.0.0.1:9001 | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin` |
 | `mailpit` | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only |
 | `nginx` | 80, 22, 2222 | Entry point for `http://gitskiff.com` and git SSH |
@@ -198,6 +200,8 @@ gitskiff-nginx container               (Procfile.dev "nginx", config in docker/n
   ├─ /<owner>/<repo>/info/lfs/…        → host.docker.internal:3356  lfsd
   ├─ /<owner>/<repo>/info/refs,
   │  git-upload-pack, git-receive-pack → host.docker.internal:3001  http-gate
+  ├─ /mcp, /.well-known/oauth-
+  │  protected-resource/mcp            → host.docker.internal:3005  gitskiff-mcp
   ├─ /cable (WebSocket upgrade)        → host.docker.internal:3000  Rails / ActionCable
   ├─ /  (everything else)              → host.docker.internal:3000  Rails (puma)
   └─ stream :2222 (host :22 and :2222) → host.docker.internal:3002  ssh-gate
@@ -246,7 +250,7 @@ docker run --rm --name gitskiff-nginx \
 - **`--add-host`**: maps `host.docker.internal` to the host. Linux / WSL2 needs this; Docker Desktop and OrbStack provide the name natively, and the flag is harmless there.
 - **Volumes**: the config is mounted read-only, so an edit only needs a restart of `bin/dev` (or `docker restart gitskiff-nginx`).
 
-The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` (:3002), `lfs` (:3356).
+The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` (:3002), `lfs` (:3356), `mcp` (:3005).
 
 ### 3. nginx config: `docker/nginx/dev/`
 
@@ -266,6 +270,7 @@ The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` 
   |----------|----------|
   | `~ ^/[^/]+/[^/]+/info/lfs/` | `host.docker.internal:3356` (lfsd); body size unlimited, request buffering off, 600s timeout |
   | `~ …/info/refs$`, `~ …/git-upload-pack$`, `~ …/git-receive-pack$` | `host.docker.internal:3001` (http-gate); 300s timeout. These paths don't exist in Rails routes |
+  | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `host.docker.internal:3005` (gitskiff-mcp); 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails |
   | `= /cable` | `host.docker.internal:3000`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes) |
   | `/` | `host.docker.internal:3000` (Rails); 120s timeout |
 

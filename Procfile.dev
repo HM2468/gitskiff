@@ -26,6 +26,9 @@ http-gate: envsubst < golang/git-gate/config/http-gate.dev.yml.tmpl > golang/git
 ssh-gate: envsubst < golang/git-gate/config/ssh-gate.dev.yml.tmpl > golang/git-gate/config/ssh-gate.yml && exec golang/git-gate/_build/bin/ssh-gate -c golang/git-gate/config/ssh-gate.yml --stdlog
 # LFS server (nginx /info/lfs/ routes here). Same render-then-exec pattern.
 lfs:     envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
+# MCP server for AI agents (nginx /mcp routes here). Same render-then-exec
+# pattern; build it first with make -C golang/mcp.
+mcp:     envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
 
 # MinIO object storage for LFS objects. "docker rm -f ... || true" first so
 # bin/dev is idempotent: a leftover container from a previous run (fixed
