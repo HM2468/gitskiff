@@ -408,7 +408,7 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 
 | Client | Setting |
 |--------|---------|
-| Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp` |
+| Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp` |
 | git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.com/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
 | MCP e2e (`bin/rails mcp:e2e`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
 | Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
