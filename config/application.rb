@@ -106,76 +106,18 @@ module Gitskiff
       Devise::Mailer.layout 'mailer'
     end
 
+    # Cross-origin access is only needed by browser-based OAuth / MCP clients;
+    # the web UI is same-origin
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         origins '*'
-        resource '/oauth/token',
-                 credentials: false,
-                 headers: :any,
-                 methods: :any
-        # OAuth discovery / registration / revocation for browser-based agents
+        resource '/oauth/token', credentials: false, headers: :any, methods: %i[post options]
+        # OAuth discovery / registration / revocation
         %w[/.well-known/oauth-* /oauth/register /oauth/revoke].each do |path|
           resource path, credentials: false, headers: :any, methods: %i[get post options]
         end
       end
-
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/teams/*',
-                 credentials: true,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page Api-Version]
-      end
-
-      allow do
-        origins '*'
-        resource '/teams/*',
-                 credentials: false,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page Api-Version]
-      end
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/m/markdown_preview',
-                 credentials: true,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag]
-      end
-
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/activities/*',
-                 credentials: true,
-                 headers: :any,
-                 methods: :any,
-                 expose: %w[Etag total_count total_page]
-      end
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/*',
-                 credentials: false,
-                 headers: :any,
-                 methods: :any
-      end
-
-      allow do
-        origins Settings.gitskiff.hosts
-        resource '/notifications/notices',
-                 headers: :any,
-                 methods: :get
-        resource '/notifications/unread_count',
-                 headers: :any,
-                 methods: :get
-      end
     end
-
 
     config.middleware.insert 0, Rack::UTF8Sanitizer
     config.middleware.delete Rack::ETag
