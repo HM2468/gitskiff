@@ -4,7 +4,7 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 
 | API | Path | Routes | Callers | Auth |
 |-----|------|--------|---------|------|
-| Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 / JWT (token only) |
+| Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 (token only) |
 | Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/git-lfs`, `golang/mcp`, Gitaly | HMAC request signature |
 
 ## Design decisions
@@ -76,9 +76,8 @@ Token only — no cookie session (`ActionController::API` has no CSRF protection
 
 Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>`, `Authorization: Basic` (token as password), `Private-Token`. The token is tried in order as:
 
-1. **JWT** (three dot-separated parts) — `Gitskiff::Auth::JwtAuthenticator`
-2. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
-3. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service. MCP tokens (`OauthAccessToken#for_mcp?`) are accepted only on requests that also carry a valid internal signature (`InternalSignature`, see Internal API): that is how the MCP service calls the API on the user's behalf, while a leaked MCP token stays useless against the API directly. Scopes are enforced the same way for both.
+1. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
+2. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service. MCP tokens (`OauthAccessToken#for_mcp?`) are accepted only on requests that also carry a valid internal signature (`InternalSignature`, see Internal API): that is how the MCP service calls the API on the user's behalf, while a leaked MCP token stays useless against the API directly. Scopes are enforced the same way for both.
 
 Missing / invalid token → `401 unauthorized` with `WWW-Authenticate: Bearer realm="Gitskiff", resource_metadata="<url>/.well-known/oauth-protected-resource/api/v2"`.
 
@@ -103,7 +102,7 @@ requires_scope 'ticket:read'
 requires_scope 'ticket:write', only: %i[create update destroy]
 ```
 
-- Enforced for PAT and OAuth requests (`enforce_scope!`; JWT is exempt). An action **without** a declaration is denied to tokens, so new endpoints are closed by default.
+- Enforced for PAT and OAuth requests (`enforce_scope!`). An action **without** a declaration is denied to tokens, so new endpoints are closed by default.
 - Failure → `403 insufficient_scope` with `details.required_scope`.
 - A new resource family needs a new entry in `RESOURCES` (+ `profiles.access_tokens.*` locales).
 
@@ -210,7 +209,7 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 - **PAT resources**: each new resource family needs a PAT scope — add it to `PersonalAccessToken::RESOURCES` (+ `profiles.access_tokens.resources.*` / `resource_hints.*` locales) before declaring `requires_scope` for it. Team-level resources (knowledge bases, sprints, team members, ...) share one `team` scope (`team:read` / `team:write`); repo members fall under `repo`.
 - **Controllers**: `app/controllers/api/v2/**`, inheriting `Api::V2::BaseController` (serializer lookup + `render_resource` / `render_collection` / `render_page`) → `Api::BaseController` (token auth, scopes, errors, pagination headers).
 - **Reuse, don't re-implement**: an endpoint must call the same service / policy / scope the Web controller uses (e.g. `Tickets::ListService#user_tickets`, `TeamPolicy::Scope`) and only reshape the response body. If the Web logic is wrong, fix it in the shared service so both sides benefit.
-- **Auth**: token only (PAT `gsk_...` via `Authorization: Bearer`, OAuth2, JWT). No cookie sessions, no `?access_token=`.
+- **Auth**: token only (PAT `gsk_...` via `Authorization: Bearer`, OAuth2). No cookie sessions, no `?access_token=`.
 - **Scopes**: every action must be declared with `requires_scope 'resource:read|write', only: ...` — undeclared actions are denied to PATs. `write` implies `read`.
 - **Permissions**: token scope AND the owner's Web permissions. Unreadable resources → `404` (never leak existence); readable but not writable → `403`.
 - **Errors**: always `{ error: { code, message, details } }` via `render_error` / `validation_failed` / `not_found` / `forbidden` — never render ad-hoc error JSON. Invalid enum params → `422 validation_failed` (don't silently ignore them).

@@ -39,16 +39,14 @@ class Api::BaseController < ActionController::API
   def current_user
     @current_user ||= begin
       token = access_token
-      user = jwt_user(token) if token&.count('.') == 2
       # Token only: no cookie-session fallback, since ActionController::API has
       # no CSRF protection
-      user ||= personal_token_user(token) || oauth_token_user(token) if token
-      user
+      personal_token_user(token) || oauth_token_user(token) if token
     end
   end
 
   # The PersonalAccessToken / OauthAccessToken (ScopedToken) the request
-  # authenticated with; nil for JWT
+  # authenticated with
   attr_reader :current_scoped_token
 
   def personal_token_user(token)
@@ -147,11 +145,6 @@ class Api::BaseController < ActionController::API
     @access_token ||= from_bearer_authorization(header, /^token /i)
     @access_token ||= from_bearer_authorization(header, /^Bearer /i)
     @access_token ||= request.headers['Private-Token'] || request.headers['PRIVATE-TOKEN']
-  end
-
-  def jwt_user(token)
-    jwt = Gitskiff::Auth::JwtAuthenticator.new(token)
-    jwt.user
   end
 
   def from_basic_authorization(header)

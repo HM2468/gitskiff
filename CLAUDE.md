@@ -16,7 +16,7 @@ Git hosting platform (deep fork of early GitLab open-source), providing reposito
 | Database | PostgreSQL 14 |
 | Cache / Queue | Redis + Sidekiq + sidekiq-cron |
 | Git backend | Gitaly (vendored at `vendor/gems/gitaly`, gRPC) |
-| Auth | Devise + Doorkeeper (OAuth2) + JWT + Pundit |
+| Auth | Devise + Doorkeeper (OAuth2) + Pundit |
 | Serialization | Alba 3.x |
 | Frontend | Rails Views + Turbo + Stimulus + Tailwind CSS (Propshaft) |
 | Asset JS | Importmap (`config/importmap.rb`) |
