@@ -21,6 +21,7 @@ agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ─�
 ```bash
 make build                                    # -> _build/bin/gitskiff-mcp
 make test                                     # Go unit tests
+make lint                                     # golangci-lint v2 (installed into _build/tools)
 cp config/mcp.yml.example config/mcp.yml      # edit, then:
 _build/bin/gitskiff-mcp -c config/mcp.yml
 _build/bin/gitskiff-mcp -v                    # version info

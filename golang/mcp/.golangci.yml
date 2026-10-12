@@ -1,0 +1,27 @@
+# golangci-lint v2 config for this module (make lint, ../lint.sh mcp).
+# Same linters as the shared v1 config at ../.golangci.yml, in v2 format:
+# v1 cannot analyse Go 1.26 code.
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - staticcheck
+    - unconvert
+    - unused
+
+formatters:
+  enable:
+    - gofmt
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

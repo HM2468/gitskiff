@@ -67,7 +67,14 @@ for name in "${MODULES[@]}"; do
     FAILED=1
   fi
 
-  if [ -n "$GOLANGCI_BIN" ]; then
+  # A module that pins its own golangci-lint (make lint installs it into
+  # _build/tools) is linted with that binary and its own config.
+  MODULE_GOLANGCI="$GOLANGCI_BIN"
+  if [ -x "$dir/_build/tools/golangci-lint" ]; then
+    MODULE_GOLANGCI="$dir/_build/tools/golangci-lint"
+  fi
+
+  if [ -n "$MODULE_GOLANGCI" ]; then
     echo "==> [${name}] golangci-lint"
     # Modules without their own .golangci.yml fall back to the shared style
     # config managed at the golang/ root.
@@ -76,11 +83,11 @@ for name in "${MODULES[@]}"; do
       CONFIG_OPT=(--config "$ROOT_DIR/.golangci.yml")
     fi
     if [ "$FIX" -eq 1 ]; then
-      if ! (cd "$dir" && "$GOLANGCI_BIN" run --fix "${CONFIG_OPT[@]+"${CONFIG_OPT[@]}"}" ./... 2>&1); then
+      if ! (cd "$dir" && "$MODULE_GOLANGCI" run --fix "${CONFIG_OPT[@]+"${CONFIG_OPT[@]}"}" ./... 2>&1); then
         FAILED=1
       fi
     else
-      if ! (cd "$dir" && "$GOLANGCI_BIN" run "${CONFIG_OPT[@]+"${CONFIG_OPT[@]}"}" ./... 2>&1); then
+      if ! (cd "$dir" && "$MODULE_GOLANGCI" run "${CONFIG_OPT[@]+"${CONFIG_OPT[@]}"}" ./... 2>&1); then
         FAILED=1
       fi
     fi

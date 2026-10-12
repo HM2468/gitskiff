@@ -16,6 +16,11 @@ ROOT_DIR     := $(shell pwd)
 SOURCE_DIR   := $(abspath $(dir $(lastword ${MAKEFILE_LIST})))
 BUILD_BIN    := $(ROOT_DIR)/_build/bin
 PREFIX       ?= /opt/gitskiff-mcp
+TOOLS_DIR    := $(ROOT_DIR)/_build/tools
+
+# golangci-lint v2 (v1 cannot analyse Go 1.26 code); config: .golangci.yml
+GOLANGCI_LINT_VERSION := v2.14.0
+GOLANGCI_LINT         := $(TOOLS_DIR)/golangci-lint
 
 # color
 Esc         := \033
@@ -40,6 +45,19 @@ build:
 .PHONY: test
 test:
 	go test ./... -v
+
+.PHONY: lint
+lint: $(GOLANGCI_LINT)
+	$(GOLANGCI_LINT) run ./...
+
+# Reinstalled whenever GOLANGCI_LINT_VERSION changes
+$(GOLANGCI_LINT): $(TOOLS_DIR)/golangci-lint.$(GOLANGCI_LINT_VERSION)
+$(TOOLS_DIR)/golangci-lint.$(GOLANGCI_LINT_VERSION):
+	@printf "$(Blue)==== Installing golangci-lint $(GOLANGCI_LINT_VERSION) ====\n$(ColourReset)"
+	mkdir -p $(TOOLS_DIR)
+	rm -f $(TOOLS_DIR)/golangci-lint.*
+	GOBIN=$(TOOLS_DIR) go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+	touch $@
 
 .PHONY: install
 install: build
