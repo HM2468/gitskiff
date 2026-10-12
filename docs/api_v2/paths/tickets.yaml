@@ -227,6 +227,130 @@
         $ref: '#/components/responses/Forbidden'
       '404':
         $ref: '#/components/responses/NotFound'
+/teams/{team_namespace}/tickets/{ident}/comments:
+  get:
+    operationId: listTeamTicketComments
+    tags: [Tickets]
+    summary: List ticket comments
+    description: >-
+      Comments of a team ticket, oldest first. Team ticket threads are flat:
+      `parent_id`, `root_id` and `thread` are always null. Repo issues answer 404
+      (use the repo issue comments).
+    x-required-scope: ticket:read
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PerPage'
+    responses:
+      '200':
+        description: Comments
+        headers:
+          Link:
+            $ref: '#/components/headers/Link'
+          X-Total-Count:
+            $ref: '#/components/headers/X-Total-Count'
+          X-Total-Pages:
+            $ref: '#/components/headers/X-Total-Pages'
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+  post:
+    operationId: createTeamTicketComment
+    tags: [Tickets]
+    summary: Comment on a ticket
+    description: Anyone who can read the ticket may comment.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TicketCommentInput'
+    responses:
+      '201':
+        description: The created comment
+        headers:
+          Location:
+            description: API URL of the new comment
+            schema:
+              type: string
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+/teams/{team_namespace}/tickets/{ident}/comments/{id}:
+  patch:
+    operationId: updateTeamTicketComment
+    tags: [Tickets]
+    summary: Edit a ticket comment
+    description: Only the comment author may edit it (403 otherwise).
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+      - $ref: '#/components/parameters/CommentId'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TicketCommentInput'
+    responses:
+      '200':
+        description: The updated comment
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+      '422':
+        $ref: '#/components/responses/ValidationFailed'
+  delete:
+    operationId: deleteTeamTicketComment
+    tags: [Tickets]
+    summary: Delete a ticket comment
+    description: The comment author, or a user who may delete the ticket, can delete a
+      comment. The deletion is permanent.
+    x-required-scope: ticket:write
+    parameters:
+      - $ref: '#/components/parameters/TeamNamespace'
+      - $ref: '#/components/parameters/TicketIdent'
+      - $ref: '#/components/parameters/CommentId'
+    responses:
+      '204':
+        description: Deleted
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
 /teams/{team_namespace}/ticket_types:
   get:
     operationId: listTeamTicketTypes

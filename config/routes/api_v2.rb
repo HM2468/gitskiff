@@ -29,6 +29,11 @@ namespace :api do
       delete 'tickets/:ident',          to: 'teams/tickets#destroy'
       get    'tickets/:ident/children', to: 'teams/tickets#children', as: 'ticket_children'
 
+      get    'tickets/:ident/comments',     to: 'teams/ticket_comments#index',   as: 'ticket_comments'
+      post   'tickets/:ident/comments',     to: 'teams/ticket_comments#create'
+      patch  'tickets/:ident/comments/:id', to: 'teams/ticket_comments#update',  as: 'ticket_comment'
+      delete 'tickets/:ident/comments/:id', to: 'teams/ticket_comments#destroy'
+
       get    'tickets/:ident/attachments',                to: 'teams/ticket_attachments#index',   as: 'ticket_attachments'
       post   'tickets/:ident/attachments',                to: 'teams/ticket_attachments#create'
       get    'tickets/:ident/attachments/:attachment_id', to: 'teams/ticket_attachments#show',    as: 'ticket_attachment'
