@@ -9,7 +9,7 @@ module Setting
 
   class << self
     # Generic config lookup: returns the value at Gitskiff.config.<key>.
-    # Settingslogic objects are returned as-is (they inherit from Hash so
+    # Nested sections are returned as ActiveSupport::OrderedOptions (a Hash, so
     # callers can still use ['key'] bracket access). Returns nil when the
     # key doesn't exist.
     def value_to_json(key)

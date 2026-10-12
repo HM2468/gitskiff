@@ -10,7 +10,7 @@ class ApplicationMailer < ActionMailer::Base
 
   default_url_options[:host]        = Settings.gitskiff.host
   default_url_options[:protocol]    = Settings.gitskiff.protocol
-  default_url_options[:port]        = Settings.gitskiff.port if Settings.gitskiff_on_non_standard_port?
+  default_url_options[:port]        = Settings.gitskiff.port if Settings.gitskiff.non_standard_port
   default_url_options[:script_name] = Settings.gitskiff.relative_url_root
 
   SITE_NAME = Settings.gitskiff.site_name
