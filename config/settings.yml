@@ -57,14 +57,6 @@ development: &development
       enable_starttls_auto: false
       openssl_verify_mode: 'none'
 
-  exception_smtp:
-    address: <%= ENV.fetch('SMTP_ADDRESS', 'mailpit') %>
-    port: <%= ENV.fetch('SMTP_PORT', '1025') %>
-    domain: <%= ENV.fetch('SMTP_DOMAIN', 'gitskiff.com') %>
-    authentication: 'none'
-    enable_starttls_auto: false
-    openssl_verify_mode: 'none'
-
   redis:
     bin_path: /usr/local/bin/redis-cli
 
