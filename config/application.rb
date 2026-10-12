@@ -1,7 +1,6 @@
 require File.expand_path('../boot', __FILE__)
 require File.expand_path('../../lib/gitskiff/string', __FILE__)
 require 'rails/all'
-require 'uri'
 
 # Compatibility shim: re-implements the old DescriptorPool#build DSL removed
 # in google-protobuf 4.x, required by the vendored gitaly _pb.rb files.
@@ -11,24 +10,16 @@ require_relative 'protobuf_compat'
 # Zeitwerk autoloading completes (Rails 8 no longer adds lib/ to $LOAD_PATH).
 $LOAD_PATH.unshift File.expand_path('../../lib', __FILE__)
 
-# Eagerly require the core lib modules that initializers depend on, since
-# Zeitwerk autoloading hasn't run yet when initializers execute.
-require 'gitskiff/null_request_store'
-require 'gitskiff/safe_request_store'
-require 'gitskiff/logger'
-require 'gitskiff/app_logger'
+# ActiveRecord patches; ignored by Zeitwerk, so required explicitly
 require 'gitskiff/active_model'
-require 'gitskiff/backtrace_cleaner'
-require 'gitskiff/middleware/basic_health_check'
+# Middleware classes referenced by config/initializers/request_context.rb,
+# which runs before lib/ can be autoloaded
 require 'gitskiff/middleware/request_store'
 require 'gitskiff/middleware/request_context'
-require 'gitskiff/runtime'
-require 'gitskiff/regex'
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
-require 'html/pipeline'
 
 module Gitskiff
   class Application < Rails::Application
