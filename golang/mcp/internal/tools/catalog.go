@@ -260,12 +260,264 @@ type GetKBDocInput struct {
 	ID int `json:"id" in:"path" jsonschema:"knowledge base document id"`
 }
 
+type NamespaceRef struct {
+	Namespace string `json:"namespace" in:"path" jsonschema:"path of the user or team"`
+}
+
+type ListMyEventsInput struct {
+	Scope   string `json:"scope,omitempty" jsonschema:"all (default), my, or a team id"`
+	PrevID  int    `json:"prev_id,omitempty" jsonschema:"only events older than this event id, for the next page"`
+	Limit   int    `json:"limit,omitempty" jsonschema:"maximum events, default 20, at most 100"`
+	EndTime string `json:"end_time,omitempty" jsonschema:"only events before this ISO 8601 time (scope my or a team)"`
+}
+
+type CreateRepoInput struct {
+	NamespaceRef
+	Path        string `json:"path" jsonschema:"URL path, unique within the namespace: 2-191 letters, digits, '-', '_' or '.'"`
+	Name        string `json:"name,omitempty" jsonschema:"display name; defaults to path"`
+	Description string `json:"description,omitempty" jsonschema:"repository description"`
+	Visibility  string `json:"visibility,omitempty" jsonschema:"private or public"`
+	Readme      bool   `json:"readme,omitempty" jsonschema:"create an initial commit with a README.md; otherwise the repository is empty"`
+}
+
+type RepoPageInput struct {
+	RepoRef
+	Paging
+}
+
+type ListRefNamesInput struct {
+	RepoRef
+	Type string `json:"type,omitempty" jsonschema:"branches (default) or tags"`
+	Q    string `json:"q,omitempty" jsonschema:"name filter (substring)"`
+}
+
+type RefNameInput struct {
+	RepoRef
+	Name string `json:"name" jsonschema:"branch or tag name, may contain slashes"`
+}
+
+type GetTreeCommitsInput struct {
+	RepoRef
+	Ref    string `json:"ref,omitempty" jsonschema:"branch, tag or commit; defaults to the default branch"`
+	Path   string `json:"path,omitempty" jsonschema:"directory path without a leading slash; omit for the repository root"`
+	Offset int    `json:"offset,omitempty" jsonschema:"entry offset, for large directories"`
+}
+
+type CreateBranchInput struct {
+	RepoRef
+	Name string `json:"name" jsonschema:"new branch name"`
+	Ref  string `json:"ref,omitempty" jsonschema:"branch, tag or commit to start from; defaults to the default branch"`
+}
+
+type RenameBranchInput struct {
+	RepoRef
+	Name    string `json:"name" in:"query" jsonschema:"current branch name"`
+	NewName string `json:"new_name" jsonschema:"new branch name"`
+}
+
+type CreateTagInput struct {
+	RepoRef
+	Name    string `json:"name" jsonschema:"new tag name"`
+	Ref     string `json:"ref,omitempty" jsonschema:"branch, tag or commit to tag; defaults to the default branch"`
+	Message string `json:"message,omitempty" jsonschema:"annotation message; omit for a lightweight tag"`
+}
+
+type UpdateTagInput struct {
+	RepoRef
+	Name    string `json:"name" in:"query" jsonschema:"tag name"`
+	Message string `json:"message" jsonschema:"new annotation message; empty makes it a lightweight tag"`
+}
+
+type CommitAction struct {
+	Action          string `json:"action" jsonschema:"create, update, move, delete or chmod"`
+	FilePath        string `json:"file_path" jsonschema:"file path relative to the repository root (the target path for move)"`
+	PreviousPath    string `json:"previous_path,omitempty" jsonschema:"source path; required for move"`
+	Content         string `json:"content,omitempty" jsonschema:"new file content in the given encoding; required for create and update"`
+	Encoding        string `json:"encoding,omitempty" jsonschema:"text (default, UTF-8) or base64 for binary files"`
+	LastCommitID    string `json:"last_commit_id,omitempty" jsonschema:"SHA of the commit at which the file was last read; the commit fails if the file changed since"`
+	ExecuteFilemode *bool  `json:"execute_filemode,omitempty" jsonschema:"set (true) or clear (false) the executable bit; required for chmod"`
+}
+
+type CreateCommitInput struct {
+	RepoRef
+	Branch  string         `json:"branch" jsonschema:"existing branch to commit to; create it first with create_branch"`
+	Message string         `json:"message" jsonschema:"commit message"`
+	Actions []CommitAction `json:"actions" jsonschema:"file changes, applied in order in a single commit"`
+}
+
+type ReleaseRef struct {
+	RepoRef
+	ID int `json:"id" in:"path" jsonschema:"release id"`
+}
+
+// ReleaseFields are the writable release attributes shared by create and
+// update.
+type ReleaseFields struct {
+	Ref        string `json:"ref,omitempty" jsonschema:"branch, tag or commit a new tag is created at; defaults to the default branch"`
+	Prerelease *bool  `json:"prerelease,omitempty" jsonschema:"mark as pre-release"`
+}
+
+type CreateReleaseInput struct {
+	RepoRef
+	TagVersion  string `json:"tag_version" jsonschema:"tag of the release; created at ref when it does not exist"`
+	Title       string `json:"title" jsonschema:"release title"`
+	Description string `json:"description" jsonschema:"release notes in Markdown"`
+	ReleaseFields
+}
+
+type UpdateReleaseInput struct {
+	ReleaseRef
+	TagVersion  *string `json:"tag_version,omitempty" jsonschema:"new tag; created at ref when it does not exist"`
+	Title       *string `json:"title,omitempty" jsonschema:"new title"`
+	Description *string `json:"description,omitempty" jsonschema:"new release notes in Markdown"`
+	ReleaseFields
+}
+
+type UpdatePullRequestInput struct {
+	PullRef
+	Title              *string `json:"title,omitempty" jsonschema:"new title"`
+	Body               *string `json:"body,omitempty" jsonschema:"new description in Markdown"`
+	TargetBranch       *string `json:"target_branch,omitempty" jsonschema:"branch to merge into"`
+	State              *string `json:"state,omitempty" jsonschema:"closed closes the pull request, open reopens a closed one"`
+	Draft              *bool   `json:"draft,omitempty" jsonschema:"mark as draft or ready for review"`
+	PruneBranch        *bool   `json:"prune_branch,omitempty" jsonschema:"delete the source branch after merging"`
+	CloseRelatedTicket *bool   `json:"close_related_ticket,omitempty" jsonschema:"close linked tickets after merging"`
+	ReviewerIDs        []int   `json:"reviewer_ids,omitempty" jsonschema:"user ids of requested reviewers; replaces the current list"`
+	LabelIDs           []int   `json:"label_ids,omitempty" jsonschema:"label ids; replaces the current labels"`
+}
+
+type EditCommentInput struct {
+	Body string `json:"body" jsonschema:"new comment text in Markdown"`
+}
+
+type EditPullRequestCommentInput struct {
+	PullRef
+	ID int `json:"id" in:"path" jsonschema:"comment id"`
+	EditCommentInput
+}
+
+type UpdateRepoIssueInput struct {
+	IssueRef
+	Title *string `json:"title,omitempty" jsonschema:"new title"`
+	TicketFields
+}
+
+type EditIssueCommentInput struct {
+	IssueRef
+	ID int `json:"id" in:"path" jsonschema:"comment id"`
+	EditCommentInput
+}
+
+type TicketPageInput struct {
+	TicketRef
+	Paging
+}
+
+type TeamPageInput struct {
+	TeamRef
+	Paging
+}
+
+type WikiPageRef struct {
+	RepoRef
+	ID int `json:"id" in:"path" jsonschema:"wiki page id (id in list_wiki_pages)"`
+}
+
+type WikiPageHistoryInput struct {
+	WikiPageRef
+	Paging
+}
+
+type GetWikiPageVersionInput struct {
+	WikiPageRef
+	SHA string `json:"sha" in:"path" jsonschema:"commit SHA from list_wiki_page_history"`
+}
+
+type SearchWikiInput struct {
+	RepoRef
+	Q string `json:"q" jsonschema:"search keyword"`
+	Paging
+}
+
+type CreateWikiPageInput struct {
+	RepoRef
+	Title   string `json:"title" jsonschema:"page name; must not contain '/'"`
+	Content string `json:"content,omitempty" jsonschema:"page content in Markdown"`
+	Message string `json:"message,omitempty" jsonschema:"commit message"`
+}
+
+type UpdateWikiPageInput struct {
+	WikiPageRef
+	Title         *string `json:"title,omitempty" jsonschema:"new page name (renames the page)"`
+	Content       *string `json:"content,omitempty" jsonschema:"new content in Markdown; replaces the current one"`
+	Message       string  `json:"message,omitempty" jsonschema:"commit message"`
+	LastUpdatedAt string  `json:"last_updated_at,omitempty" jsonschema:"last_updated_at from the last read; the update fails with 409 if the page changed since"`
+}
+
+type ListSprintsInput struct {
+	TeamRef
+	Status string `json:"status,omitempty" jsonschema:"all (default), active, planned or completed"`
+	Paging
+}
+
+type SprintRef struct {
+	TeamRef
+	ID int `json:"id" in:"path" jsonschema:"sprint id"`
+}
+
+// SprintFields are the writable sprint attributes shared by create and
+// update.
+type SprintFields struct {
+	Description *string `json:"description,omitempty" jsonschema:"sprint goal or description"`
+	StartDate   *string `json:"start_date,omitempty" jsonschema:"start date, YYYY-MM-DD"`
+	EndDate     *string `json:"end_date,omitempty" jsonschema:"end date, YYYY-MM-DD, not before start_date"`
+}
+
+type CreateSprintInput struct {
+	TeamRef
+	Title string `json:"title" jsonschema:"sprint title"`
+	SprintFields
+}
+
+type UpdateSprintInput struct {
+	SprintRef
+	Title *string `json:"title,omitempty" jsonschema:"new title, not blank"`
+	SprintFields
+}
+
+type CreateKBFolderInput struct {
+	TeamRef
+	Name     string `json:"name" jsonschema:"folder name"`
+	ParentID int    `json:"parent_id,omitempty" jsonschema:"folder to create in; omit for the top level"`
+}
+
+type KBEntryUpdate struct {
+	TeamRef
+	ID       int     `json:"id" in:"path" jsonschema:"folder or document id (id in list_kb_entries)"`
+	Name     *string `json:"name,omitempty" jsonschema:"new name"`
+	ParentID *int    `json:"parent_id,omitempty" jsonschema:"move into this folder id; 0 is the top level"`
+}
+
+type CreateKBDocInput struct {
+	TeamRef
+	Name     string `json:"name" jsonschema:"document name"`
+	ParentID int    `json:"parent_id,omitempty" jsonschema:"folder to create in; omit for the top level"`
+	Content  string `json:"content,omitempty" jsonschema:"initial content in Markdown"`
+}
+
+type UpdateKBDocInput struct {
+	KBEntryUpdate
+	Content *string `json:"content,omitempty" jsonschema:"new content in Markdown; replaces the current one"`
+}
+
 const (
 	repoBase   = "/namespaces/{namespace}/repos/{repo}"
 	pullBase   = repoBase + "/pulls/{iid}"
 	issueBase  = repoBase + "/issues/{ident}"
 	teamBase   = "/teams/{team}"
 	ticketBase = teamBase + "/tickets/{ident}"
+	wikiBase   = repoBase + "/wiki/pages/{id}"
+	sprintBase = teamBase + "/sprints/{id}"
 
 	get   = http.MethodGet
 	post  = http.MethodPost
@@ -285,6 +537,10 @@ func catalog() []entry {
 			Description: "Lists pull requests the current user created or is asked to review, across all repositories."}),
 		tool[ListNamespacesInput](Spec{Name: "list_namespaces", Title: "List namespaces", Method: get, Path: "/namespaces", Scope: "user:read",
 			Description: "Lists the user and team namespaces the current user can access. Namespace paths are the first segment of repository paths."}),
+		tool[NamespaceRef](Spec{Name: "get_namespace", Title: "Get namespace", Method: get, Path: "/namespaces/{namespace}", Scope: "user:read",
+			Description: "Returns a user or team namespace."}),
+		tool[ListMyEventsInput](Spec{Name: "list_my_events", Title: "List activity events", Method: get, Path: "/user/events", Scope: "user:read",
+			Description: "Lists recent activity (pushes, pull requests, tickets, comments) visible to the current user, newest first. Page with prev_id."}),
 
 		// Repositories
 		tool[ListReposInput](Spec{Name: "list_repos", Title: "List repositories", Method: get, Path: "/namespaces/{namespace}/repos", Scope: "repo:read",
@@ -307,6 +563,36 @@ func catalog() []entry {
 			Description: "Returns a commit with its changed files and diff."}),
 		tool[CompareRefsInput](Spec{Name: "compare_refs", Title: "Compare refs", Method: get, Path: repoBase + "/compare", Scope: "repo:read",
 			Description: "Compares two branches, tags or commits and returns the commits and diff between them."}),
+		tool[GetTreeCommitsInput](Spec{Name: "get_tree_commits", Title: "Latest commits per entry", Method: get, Path: repoBase + "/logs_tree", Scope: "repo:read",
+			Description: "Returns the latest commit of each file and directory at a path."}),
+		tool[ListRefNamesInput](Spec{Name: "list_ref_names", Title: "List ref names", Method: get, Path: repoBase + "/refs", Scope: "repo:read",
+			Description: "Lists branch or tag names only; lighter than list_branches / list_tags."}),
+		tool[RefNameInput](Spec{Name: "get_branch", Title: "Get branch", Method: get, Path: repoBase + "/branch", Scope: "repo:read",
+			Description: "Returns a branch with its latest commit."}),
+		tool[RefNameInput](Spec{Name: "get_tag", Title: "Get tag", Method: get, Path: repoBase + "/tag", Scope: "repo:read",
+			Description: "Returns a tag with its commit and annotation."}),
+		tool[RepoPageInput](Spec{Name: "list_repo_members", Title: "List repository members", Method: get, Path: repoBase + "/members", Scope: "repo:read",
+			Description: "Lists the members of a repository with their roles; their ids can be used as assignees and reviewers."}),
+		tool[RepoPageInput](Spec{Name: "list_releases", Title: "List releases", Method: get, Path: repoBase + "/releases", Scope: "repo:read",
+			Description: "Lists releases of the repository, newest first."}),
+		tool[ReleaseRef](Spec{Name: "get_release", Title: "Get release", Method: get, Path: repoBase + "/releases/{id}", Scope: "repo:read",
+			Description: "Returns a release with its notes."}),
+		tool[CreateRepoInput](Spec{Name: "create_repo", Title: "Create repository", Method: post, Path: "/namespaces/{namespace}/repos", Scope: "repo:write",
+			Description: "Creates a repository in a user or team namespace."}),
+		tool[CreateBranchInput](Spec{Name: "create_branch", Title: "Create branch", Method: post, Path: repoBase + "/branches", Scope: "repo:write",
+			Description: "Creates a branch from a branch, tag or commit."}),
+		tool[RenameBranchInput](Spec{Name: "rename_branch", Title: "Rename branch", Method: patch, Path: repoBase + "/branch", Scope: "repo:write",
+			Description: "Renames a branch."}),
+		tool[CreateTagInput](Spec{Name: "create_tag", Title: "Create tag", Method: post, Path: repoBase + "/tags", Scope: "repo:write",
+			Description: "Creates a lightweight or annotated tag."}),
+		tool[UpdateTagInput](Spec{Name: "update_tag", Title: "Update tag message", Method: patch, Path: repoBase + "/tag", Scope: "repo:write",
+			Description: "Changes the annotation message of a tag."}),
+		tool[CreateCommitInput](Spec{Name: "create_commit", Title: "Commit files", Method: post, Path: repoBase + "/commits", Scope: "repo:write", Destructive: true,
+			Description: "Creates one commit on an existing branch that creates, updates, moves, deletes or chmods files. To propose changes, commit to a new branch (create_branch) and open a pull request."}),
+		tool[CreateReleaseInput](Spec{Name: "create_release", Title: "Create release", Method: post, Path: repoBase + "/releases", Scope: "repo:write",
+			Description: "Creates a release, and its tag when it does not exist yet."}),
+		tool[UpdateReleaseInput](Spec{Name: "update_release", Title: "Update release", Method: patch, Path: repoBase + "/releases/{id}", Scope: "repo:write",
+			Description: "Updates a release; only the given fields change."}),
 
 		// Pull requests
 		tool[ListPullRequestsInput](Spec{Name: "list_pull_requests", Title: "List pull requests", Method: get, Path: repoBase + "/pulls", Scope: "pull_request:read",
@@ -319,12 +605,18 @@ func catalog() []entry {
 			Description: "Lists the commits of a pull request."}),
 		tool[PullPageInput](Spec{Name: "list_pull_request_comments", Title: "List pull request comments", Method: get, Path: pullBase + "/comments", Scope: "pull_request:read",
 			Description: "Lists the comments of a pull request, including inline diff comments."}),
+		tool[PullPageInput](Spec{Name: "list_pull_request_reviews", Title: "List pull request reviews", Method: get, Path: pullBase + "/reviews", Scope: "pull_request:read",
+			Description: "Lists the reviews of a pull request: approvals, change requests and review comments."}),
 		tool[CreatePullRequestInput](Spec{Name: "create_pull_request", Title: "Create pull request", Method: post, Path: repoBase + "/pulls", Scope: "pull_request:write",
 			Description: "Opens a pull request from an existing branch."}),
 		tool[CommentOnPullRequestInput](Spec{Name: "comment_on_pull_request", Title: "Comment on pull request", Method: post, Path: pullBase + "/comments", Scope: "pull_request:write",
 			Description: "Adds a comment to a pull request: a general comment, a reply, or an inline comment on a diff line (path plus new_line or old_line)."}),
 		tool[ReviewPullRequestInput](Spec{Name: "review_pull_request", Title: "Review pull request", Method: post, Path: pullBase + "/reviews", Scope: "pull_request:write",
 			Description: "Submits a review on a pull request: comment, approve or request changes."}),
+		tool[UpdatePullRequestInput](Spec{Name: "update_pull_request", Title: "Update pull request", Method: patch, Path: pullBase, Scope: "pull_request:write",
+			Description: "Updates a pull request (title, description, target branch, reviewers, labels, draft) or closes / reopens it; only the given fields change."}),
+		tool[EditPullRequestCommentInput](Spec{Name: "edit_pull_request_comment", Title: "Edit pull request comment", Method: patch, Path: pullBase + "/comments/{id}", Scope: "pull_request:write",
+			Description: "Replaces the text of one of the current user's pull request comments."}),
 
 		// Team tickets
 		tool[ListTeamTicketsInput](Spec{Name: "list_team_tickets", Title: "List team tickets", Method: get, Path: teamBase + "/tickets", Scope: "ticket:read",
@@ -337,6 +629,10 @@ func catalog() []entry {
 			Description: "Lists the ticket states of a team."}),
 		tool[TeamRef](Spec{Name: "list_ticket_priorities", Title: "List ticket priorities", Method: get, Path: teamBase + "/ticket_priorities", Scope: "ticket:read",
 			Description: "Lists the ticket priority levels of a team."}),
+		tool[TicketPageInput](Spec{Name: "list_ticket_children", Title: "List sub-tickets", Method: get, Path: ticketBase + "/children", Scope: "ticket:read",
+			Description: "Lists the sub-tickets of a team ticket."}),
+		tool[TeamPageInput](Spec{Name: "list_team_labels", Title: "List team labels", Method: get, Path: teamBase + "/labels", Scope: "ticket:read",
+			Description: "Lists the labels of a team; their ids are used for pull request labels."}),
 		tool[CreateTeamTicketInput](Spec{Name: "create_team_ticket", Title: "Create team ticket", Method: post, Path: teamBase + "/tickets", Scope: "ticket:write",
 			Description: "Creates a ticket in a team. Look up ticket_type_id with list_ticket_types first."}),
 		tool[UpdateTeamTicketInput](Spec{Name: "update_team_ticket", Title: "Update team ticket", Method: patch, Path: ticketBase, Scope: "ticket:write",
@@ -353,6 +649,36 @@ func catalog() []entry {
 			Description: "Creates an issue in a repository."}),
 		tool[CommentOnIssueInput](Spec{Name: "comment_on_issue", Title: "Comment on issue", Method: post, Path: issueBase + "/comments", Scope: "ticket:write",
 			Description: "Adds a comment to a repository issue."}),
+		tool[UpdateRepoIssueInput](Spec{Name: "update_repo_issue", Title: "Update repository issue", Method: patch, Path: issueBase, Scope: "ticket:write",
+			Description: "Updates a repository issue; only the given fields change."}),
+		tool[EditIssueCommentInput](Spec{Name: "edit_issue_comment", Title: "Edit issue comment", Method: patch, Path: issueBase + "/comments/{id}", Scope: "ticket:write",
+			Description: "Replaces the text of one of the current user's issue comments."}),
+
+		// Repository wiki
+		tool[RepoRef](Spec{Name: "list_wiki_pages", Title: "List wiki pages", Method: get, Path: repoBase + "/wiki/pages", Scope: "wiki:read",
+			Description: "Returns the page tree of the repository wiki."}),
+		tool[WikiPageRef](Spec{Name: "get_wiki_page", Title: "Read wiki page", Method: get, Path: wikiBase, Scope: "wiki:read",
+			Description: "Returns a wiki page with its Markdown content."}),
+		tool[SearchWikiInput](Spec{Name: "search_wiki", Title: "Search wiki", Method: get, Path: repoBase + "/wiki/search", Scope: "wiki:read",
+			Description: "Searches the pages of the repository wiki."}),
+		tool[WikiPageHistoryInput](Spec{Name: "list_wiki_page_history", Title: "List wiki page versions", Method: get, Path: wikiBase + "/history", Scope: "wiki:read",
+			Description: "Lists the versions of a wiki page, newest first."}),
+		tool[GetWikiPageVersionInput](Spec{Name: "get_wiki_page_version", Title: "Read wiki page version", Method: get, Path: wikiBase + "/history/{sha}", Scope: "wiki:read",
+			Description: "Returns a wiki page as it was at a version from list_wiki_page_history."}),
+		tool[CreateWikiPageInput](Spec{Name: "create_wiki_page", Title: "Create wiki page", Method: post, Path: repoBase + "/wiki/pages", Scope: "wiki:write",
+			Description: "Creates a page in the repository wiki."}),
+		tool[UpdateWikiPageInput](Spec{Name: "update_wiki_page", Title: "Update wiki page", Method: patch, Path: wikiBase, Scope: "wiki:write",
+			Description: "Renames a wiki page or replaces its content. Pass last_updated_at from get_wiki_page to avoid overwriting someone else's change."}),
+
+		// Team sprints
+		tool[ListSprintsInput](Spec{Name: "list_sprints", Title: "List sprints", Method: get, Path: teamBase + "/sprints", Scope: "team:read",
+			Description: "Lists the sprints of a team."}),
+		tool[SprintRef](Spec{Name: "get_sprint", Title: "Get sprint", Method: get, Path: sprintBase, Scope: "team:read",
+			Description: "Returns a sprint with its dates and progress."}),
+		tool[CreateSprintInput](Spec{Name: "create_sprint", Title: "Create sprint", Method: post, Path: teamBase + "/sprints", Scope: "team:write",
+			Description: "Creates a sprint in a team. Assign tickets to it with update_team_ticket (sprint_id)."}),
+		tool[UpdateSprintInput](Spec{Name: "update_sprint", Title: "Update sprint", Method: patch, Path: sprintBase, Scope: "team:write",
+			Description: "Updates a sprint; only the given fields change."}),
 
 		// Team knowledge base
 		tool[ListKBEntriesInput](Spec{Name: "list_kb_entries", Title: "List knowledge base entries", Method: get, Path: teamBase + "/kb/entries", Scope: "team:read",
@@ -361,5 +687,13 @@ func catalog() []entry {
 			Description: "Searches the documents of a team knowledge base."}),
 		tool[GetKBDocInput](Spec{Name: "get_kb_doc", Title: "Read knowledge base document", Method: get, Path: teamBase + "/kb/docs/{id}", Scope: "team:read",
 			Description: "Returns a knowledge base document with its Markdown content."}),
+		tool[CreateKBFolderInput](Spec{Name: "create_kb_folder", Title: "Create knowledge base folder", Method: post, Path: teamBase + "/kb/folders", Scope: "team:write",
+			Description: "Creates a folder in a team knowledge base."}),
+		tool[KBEntryUpdate](Spec{Name: "update_kb_folder", Title: "Rename or move knowledge base folder", Method: patch, Path: teamBase + "/kb/folders/{id}", Scope: "team:write",
+			Description: "Renames a knowledge base folder or moves it into another folder."}),
+		tool[CreateKBDocInput](Spec{Name: "create_kb_doc", Title: "Create knowledge base document", Method: post, Path: teamBase + "/kb/docs", Scope: "team:write",
+			Description: "Creates a Markdown document in a team knowledge base."}),
+		tool[UpdateKBDocInput](Spec{Name: "update_kb_doc", Title: "Update knowledge base document", Method: patch, Path: teamBase + "/kb/docs/{id}", Scope: "team:write",
+			Description: "Renames, moves or replaces the content of a knowledge base document; only the given fields change."}),
 	}
 }

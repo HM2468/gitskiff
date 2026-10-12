@@ -65,6 +65,44 @@ func TestBuildRequestArrays(t *testing.T) {
 	}
 }
 
+func TestBuildRequestQueryFieldOnPatch(t *testing.T) {
+	spec := Spec{Name: "rename_branch", Method: http.MethodPatch, Path: repoBase + "/branch"}
+	r, err := buildRequest(spec, RenameBranchInput{
+		RepoRef: RepoRef{Namespace: "acme", Repo: "widget"}, Name: "feature/x", NewName: "feature/y",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Query.Encode(); got != "name=feature%2Fx" {
+		t.Errorf("query %q", got)
+	}
+	body, _ := json.Marshal(r.Body)
+	if string(body) != `{"new_name":"feature/y"}` {
+		t.Errorf("body %s", body)
+	}
+}
+
+func TestBuildRequestNestedObjects(t *testing.T) {
+	off := false
+	spec := Spec{Name: "create_commit", Method: http.MethodPost, Path: repoBase + "/commits"}
+	r, err := buildRequest(spec, CreateCommitInput{
+		RepoRef: RepoRef{Namespace: "acme", Repo: "widget"}, Branch: "main", Message: "m",
+		Actions: []CommitAction{
+			{Action: "create", FilePath: "a.txt", Content: "hi"},
+			{Action: "chmod", FilePath: "run.sh", ExecuteFilemode: &off},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(r.Body)
+	want := `{"actions":[{"action":"create","file_path":"a.txt","content":"hi"},` +
+		`{"action":"chmod","file_path":"run.sh","execute_filemode":false}],"branch":"main","message":"m"}`
+	if string(body) != want {
+		t.Errorf("body %s", body)
+	}
+}
+
 func TestBuildRequestRejectsUnsafeSegments(t *testing.T) {
 	spec := Spec{Name: "get_repo", Method: http.MethodGet, Path: repoBase}
 	for _, ns := range []string{"", ".", "..", "a/b", "a%2Fb", "a b", "a?x", "名"} {

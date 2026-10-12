@@ -95,19 +95,26 @@ endpoint and needs that endpoint's scope; write scopes imply read.
 
 | Area | Tools | Scope |
 |------|-------|-------|
-| User | `get_me`, `list_namespaces` | `user:read` |
+| User | `get_me`, `list_namespaces`, `get_namespace`, `list_my_events` | `user:read` |
 | | `list_my_tickets` | `ticket:read` |
 | | `list_my_pull_requests` | `pull_request:read` |
-| Repositories | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs` | `repo:read` |
-| Pull requests | `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments` | `pull_request:read` |
-| | `create_pull_request`, `comment_on_pull_request`, `review_pull_request` | `pull_request:write` |
-| Team tickets | `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities` | `ticket:read` |
+| Repositories | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs`, `get_tree_commits`, `list_ref_names`, `get_branch`, `get_tag`, `list_repo_members`, `list_releases`, `get_release` | `repo:read` |
+| | `create_repo`, `create_branch`, `rename_branch`, `create_tag`, `update_tag`, `create_commit`, `create_release`, `update_release` | `repo:write` |
+| Pull requests | `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments`, `list_pull_request_reviews` | `pull_request:read` |
+| | `create_pull_request`, `comment_on_pull_request`, `review_pull_request`, `update_pull_request`, `edit_pull_request_comment` | `pull_request:write` |
+| Team tickets | `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities`, `list_ticket_children`, `list_team_labels` | `ticket:read` |
 | | `create_team_ticket`, `update_team_ticket` | `ticket:write` |
 | Repository issues | `list_repo_issues`, `get_repo_issue`, `list_issue_comments` | `ticket:read` |
-| | `create_repo_issue`, `comment_on_issue` | `ticket:write` |
+| | `create_repo_issue`, `comment_on_issue`, `update_repo_issue`, `edit_issue_comment` | `ticket:write` |
+| Wiki | `list_wiki_pages`, `get_wiki_page`, `search_wiki`, `list_wiki_page_history`, `get_wiki_page_version` | `wiki:read` |
+| | `create_wiki_page`, `update_wiki_page` | `wiki:write` |
+| Sprints | `list_sprints`, `get_sprint` | `team:read` |
+| | `create_sprint`, `update_sprint` | `team:write` |
 | Knowledge base | `list_kb_entries`, `search_kb`, `get_kb_doc` | `team:read` |
+| | `create_kb_folder`, `update_kb_folder`, `create_kb_doc`, `update_kb_doc` | `team:write` |
 
-There are no delete tools on purpose.
+There are no delete tools on purpose. `create_commit` is annotated destructive:
+its `delete` / `move` actions remove files from the branch head.
 
 Results are the API's JSON. Paginated lists come back as
 `{"items": [...], "pagination": {"page", "total_count", "total_pages", "has_next"}}`.

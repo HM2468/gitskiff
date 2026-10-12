@@ -14,6 +14,7 @@ Planned tools:
 
 - **Batch 1 (read)**: search repos, read files / directory trees, commit and pull request diffs, list and read tickets, read knowledge base documents.
 - **Batch 2 (write)**: create / update tickets, post comments, create pull requests (each needs the matching `write` scope).
+- **Batch 3 (done)**: edit pull requests, issues and comments; branches, tags, releases and commits; repository wiki; sprints; knowledge base folders and documents. Attachment upload and download stay out (binary / multipart bodies).
 - **Never**: any delete operation (consistent with the API, which does not delete repos).
 
 Two candidates were evaluated: a Go service next to `git-gate` / `git-hook` / `git-lfs`, or an endpoint mounted inside the Rails monolith.
@@ -176,7 +177,7 @@ flowchart LR
     subgraph mcp["golang/mcp (Go)"]
         mcp_meta["Protected resource metadata"]
         mcp_auth["Bearer middleware<br/>401 + WWW-Authenticate"]
-        mcp_tools["Tools<br/>read: repos, files, diffs, tickets, KB<br/>write: tickets, comments, PRs"]
+        mcp_tools["Tools<br/>read: repos, files, diffs, tickets, wiki, sprints, KB<br/>write: tickets, comments, PRs, commits, releases, wiki, sprints, KB"]
     end
 
     subgraph rails["Rails (Puma)"]
@@ -258,15 +259,21 @@ Tools and their scopes (each tool maps to one `/api/v2` endpoint and needs that 
 
 | Scope | Tools |
 |-------|-------|
-| `user:read` | `get_me`, `list_namespaces` |
-| `repo:read` | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs` |
-| `pull_request:read` | `list_my_pull_requests`, `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments` |
-| `pull_request:write` | `create_pull_request`, `comment_on_pull_request`, `review_pull_request` |
-| `ticket:read` | `list_my_tickets`, `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities`, `list_repo_issues`, `get_repo_issue`, `list_issue_comments` |
-| `ticket:write` | `create_team_ticket`, `update_team_ticket`, `create_repo_issue`, `comment_on_issue` |
-| `team:read` | `list_kb_entries`, `search_kb`, `get_kb_doc` (knowledge bases share the `team` scope, as in the API) |
+| `user:read` | `get_me`, `list_namespaces`, `get_namespace`, `list_my_events` |
+| `repo:read` | `list_repos`, `get_repo`, `get_tree`, `get_file_contents`, `search_files`, `list_branches`, `list_tags`, `list_commits`, `get_commit`, `compare_refs`, `get_tree_commits`, `list_ref_names`, `get_branch`, `get_tag`, `list_repo_members`, `list_releases`, `get_release` |
+| `repo:write` | `create_repo`, `create_branch`, `rename_branch`, `create_tag`, `update_tag`, `create_commit`, `create_release`, `update_release` |
+| `pull_request:read` | `list_my_pull_requests`, `list_pull_requests`, `get_pull_request`, `get_pull_request_files`, `list_pull_request_commits`, `list_pull_request_comments`, `list_pull_request_reviews` |
+| `pull_request:write` | `create_pull_request`, `comment_on_pull_request`, `review_pull_request`, `update_pull_request`, `edit_pull_request_comment` |
+| `ticket:read` | `list_my_tickets`, `list_team_tickets`, `get_team_ticket`, `list_ticket_types`, `list_ticket_states`, `list_ticket_priorities`, `list_ticket_children`, `list_team_labels`, `list_repo_issues`, `get_repo_issue`, `list_issue_comments` |
+| `ticket:write` | `create_team_ticket`, `update_team_ticket`, `create_repo_issue`, `comment_on_issue`, `update_repo_issue`, `edit_issue_comment` |
+| `wiki:read` | `list_wiki_pages`, `get_wiki_page`, `search_wiki`, `list_wiki_page_history`, `get_wiki_page_version` |
+| `wiki:write` | `create_wiki_page`, `update_wiki_page` |
+| `team:read` | `list_sprints`, `get_sprint`, `list_kb_entries`, `search_kb`, `get_kb_doc` (sprints and knowledge bases share the `team` scope, as in the API) |
+| `team:write` | `create_sprint`, `update_sprint`, `create_kb_folder`, `update_kb_folder`, `create_kb_doc`, `update_kb_doc` |
 
 Comments need nothing beyond `ticket:write` / `pull_request:write`. Team tickets have no comment endpoint in the API yet, so there is no tool for them.
+
+`create_commit` is the one POST tool annotated `destructiveHint: true`: its `delete` / `move` actions remove files from the branch head (the history keeps them, so it is still not a delete tool). Clients that request scopes from `scopes_supported` (Claude Code) now also ask for `repo:write`, `wiki:read`, `wiki:write` and `team:write`; existing connections must sign in again to get them.
 
 ---
 

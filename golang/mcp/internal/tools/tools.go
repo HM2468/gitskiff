@@ -40,6 +40,9 @@ type Spec struct {
 	Path string
 	// Token scope the endpoint requires, e.g. "repo:read"
 	Scope string
+	// Destructive marks a POST that can overwrite or remove data (e.g. a
+	// commit that deletes files); PATCH tools are always destructive
+	Destructive bool
 }
 
 // entry pairs a Spec with the registration function of its input type.
@@ -87,7 +90,7 @@ func addTool[In any](s *mcp.Server, d *Deps, spec Spec) {
 	annotations := &mcp.ToolAnnotations{Title: spec.Title, ReadOnlyHint: readOnly, OpenWorldHint: ptr(false)}
 	if !readOnly {
 		// Creating is additive; updating overwrites existing values
-		annotations.DestructiveHint = ptr(spec.Method != http.MethodPost)
+		annotations.DestructiveHint = ptr(spec.Method != http.MethodPost || spec.Destructive)
 		annotations.IdempotentHint = spec.Method == http.MethodPatch
 	}
 	t := &mcp.Tool{
