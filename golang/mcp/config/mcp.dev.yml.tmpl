@@ -12,10 +12,10 @@ app:
   # host.docker.internal on Linux/WSL2 too; see http-gate.dev.yml.tmpl.
   address: "0.0.0.0:3005"
   # Must equal gitskiff.oauth.mcp_url in Rails, which defaults to the
-  # Gitskiff URL plus /mcp (plain http on port 80 in development). Update
-  # this line if GITSKIFF_MCP_URL is set in .env.
-  public_url: "http://${GITSKIFF_HOST}/mcp"
-  authorization_server: "http://${GITSKIFF_HOST}"
+  # Gitskiff URL plus /mcp. Update this line if GITSKIFF_MCP_URL is set in
+  # .env.
+  public_url: "${GITSKIFF_PROTOCOL}://${GITSKIFF_HOST}/mcp"
+  authorization_server: "${GITSKIFF_PROTOCOL}://${GITSKIFF_HOST}"
   # Rails directly, not through nginx
   rails_url: "${GITSKIFF_RAILS_URL}"
   # Must equal GITSKIFF_INTERNAL_TOKEN in .env

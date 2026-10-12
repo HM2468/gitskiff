@@ -123,6 +123,9 @@ ENABLE_GITALY
 /golang/git-lfs/config/lfsd.ini
 /golang/git-lfs/_build
 
+# Dev TLS certificate and key (mkcert, see docs/development.md)
+/docker/nginx/dev/certs/
+
 # golang/mcp
 /golang/mcp/_build
 /golang/mcp/config/mcp.yml

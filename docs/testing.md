@@ -63,6 +63,8 @@ Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the 
 1. Build and start the MCP server (`make -C golang/mcp build`, then `bin/dev`).
 2. Put the sign-in account in `.env` (see `.env.example`):
    ```bash
+   MCP_E2E_BASE_URL=https://gitskiff.com
+   MCP_E2E_CA_FILE=...           # mkcert root CA, see development.md "Local HTTPS"
    MCP_E2E_LOGIN=devuser       # username or email
    MCP_E2E_PASSWORD=...
    MCP_E2E_TEAM=                 # optional, default API_E2E_TEAM / openai
