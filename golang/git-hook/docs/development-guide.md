@@ -1,38 +1,38 @@
-# 构建说明
+# Build Instructions
 
-pushguard使用go开发，通过静态编译的形式引入libgit2
+pushguard is developed in go, and brings in libgit2 via static compilation
 
-通过--tags标识，支持两种编译模式`生产`和`debug`。`debug`模式会将大量debug信息输出到客户端，除此之外没有其他差别
+Via the `--tags` flag, two build modes are supported: `production` and `debug`. The `debug` mode outputs a large amount of debug information to the client; otherwise there is no difference.
 
-# 基础依赖
-|序号|名称|版本|
+# Base dependencies
+|No.|Name|Version|
 |:-:|:-|:-|
-|1|go|1.18及以上|
-|2|gcc|9及以上|
+|1|go|1.18 or above|
+|2|gcc|9 or above|
 |3|make|~|
 |4|cmake|~|
 |5|pkg-config|~|
 
-# 编译（生产模式）
+# Build (production mode)
 ```shell
 # clone
 git clone <REPO_URL>
 
-# 切换目录
+# switch directory
 cd git-hook
 
-# 编译
+# build
 make
 ```
-# 编译（debug模式）
+# Build (debug mode)
 ```shell
 # clone
 git clone <REPO_URL>
 
-# 切换目录
+# switch directory
 cd git-hook
 
-# 编译
+# build
 make debug
 ```
 

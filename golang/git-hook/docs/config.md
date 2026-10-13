@@ -1,20 +1,20 @@
-# 配置说明
+# Configuration Guide
 
-pushguard使用yaml格式的配置文件，放在`config`目录下
+pushguard uses yaml-format configuration files, located under the `config` directory
 
 # pre-receive.yml
 ```yaml
 app:
   auth_server: "http://localhost"
-  # 鉴权超时时间
+  # Authorization timeout
   auth_timeout: 10s
-  # 鉴权服务token，需同'gitlab.yml'中的'gitlab.internal_token'一致
+  # Authorization service token, must match GITSKIFF_INTERNAL_TOKEN ('gitskiff.internal_token' in Rails config/settings.yml)
   internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
 
 log:
-  # access日志文件地址
+  # Access log file path
   access: "${APPDIR}/logs/hook-access.log"
-  # error日志
+  # Error log
   error: "${APPDIR}/logs/hook-error.log"
 ```
 
@@ -22,47 +22,47 @@ log:
 ```yaml
 app:
   auth_server: "http://localhost"
-  # 鉴权超时时间
+  # Authorization timeout
   auth_timeout: 10s
-  # 鉴权服务token，需同'gitlab.yml'中的'gitlab.internal_token'一致
+  # Authorization service token, must match GITSKIFF_INTERNAL_TOKEN ('gitskiff.internal_token' in Rails config/settings.yml)
   internal_token: "CHANGE_ME_GENERATE_A_RANDOM_SECRET"
 
 log:
-  # access日志文件地址
+  # Access log file path
   access: "${APPDIR}/logs/hook-access.log"
-  # error日志文件地址
+  # Error log file path
   error: "${APPDIR}/logs/hook-error.log"
 ```
 
 # post-receive.yml
 ```yaml
 app:
-  # 推送事件的数量限制
+  # Limit on the number of push events
   branch_limit: 100
 
 log:
-  # access日志文件地址
+  # Access log file path
   access: "${APPDIR}/logs/hook-access.log"
-  # error日志文件地址
+  # Error log file path
   error: "${APPDIR}/logs/hook-error.log"
 
-# sidekiq redis相关配置
+# sidekiq redis related config
 sidekiq_redis:
-  # redis模式，目前支持单点模式（normal）和哨兵模式（sentinel）
+  # Redis mode, currently supports single-node mode (normal) and sentinel mode (sentinel)
   mode: "normal"
-  # master_name，仅在哨兵模式下生效
+  # master_name, only effective in sentinel mode
   master_name: "master_name"
-  # redis地址，ip+:+端口，仅在单点模式下生效
+  # Redis address, ip + : + port, only effective in single-node mode
   address: "127.0.0.1:6379"
-  # redis地址列表，仅在哨兵模式下生效
+  # List of redis addresses, only effective in sentinel mode
   addresses: ["127.0.0.1:6379"]
-  # redis的database，默认0
+  # Redis database, defaults to 0
   db: 0
-  # redis密码
+  # Redis password
   password: ""
 ```
 
-# 补充说明
-1. `pre-receive`和`update`中的`app.internal_token`需要使用Gitskiff配置文件`gitlab.yml`中的`gitlab.internal_token`
+# Additional notes
+1. The `app.internal_token` used in `pre-receive` and `update` must match `GITSKIFF_INTERNAL_TOKEN` (`gitskiff.internal_token` in Rails `config/settings.yml`)
 
-2. 所有钩子都会输出日志，由于使用了统一的日志格式，且日志中都带有钩子名称信息，所有钩子的access和error日志可以分别输入到同一个文件中
+2. All hooks emit logs; since a unified log format is used and each log entry includes the hook name, the access and error logs of all hooks can each be written to the same shared file

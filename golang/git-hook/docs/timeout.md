@@ -1,9 +1,9 @@
-# 超时处理的陷阱
+# Pitfalls of Timeout Handling
 
-借助golang的goroutine和channel机制，可以很方便的为任意代码实现超时机制
+Using Go's goroutine and channel mechanisms, it's easy to add a timeout mechanism to any piece of code
 
-## 示例
-比如为`handle`函数追加超时机制，最终通过调用`handleWithTimeout`函数即可
+## Example
+For example, to add a timeout mechanism to the `handle` function, you ultimately just call the `handleWithTimeout` function
 
 ```go
 func handle() error {
@@ -24,7 +24,7 @@ func handleWithTimeout(tumeout time.Duration) error {
 }
 ```
 
-## 说明
-注意`handleWithTimeout`的第一行，这一行创建了一个带有缓冲区的channel来接收`handle`函数的返回值（`ch := make(chan error, 1)`）
+## Explanation
+Note the first line of `handleWithTimeout` — this line creates a buffered channel to receive the return value of the `handle` function (`ch := make(chan error, 1)`)
 
-这个缓冲区非常重要，如果没有缓冲区，`handleWithTimeout`超时结束之后，通过`go`命令创建的goroutine将会卡住，gc或其他机制都无法清理这些goroutine，导致内存暴涨（10万次超时，会占用`372860 kB`内存）
+This buffer is crucial. Without it, once `handleWithTimeout` times out, the goroutine created by the `go` statement will be left blocked, and neither GC nor any other mechanism can clean it up, causing memory usage to spike (100,000 timeouts will consume `372860 kB` of memory)
