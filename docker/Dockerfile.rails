@@ -85,6 +85,10 @@ COPY --chown=git:git docker/rails/production.rb config/environments/production.r
 COPY --chmod=755 docker/rails/entrypoint.sh /usr/local/bin/entrypoint.sh
 # Production Puma config, outside the source tree (config/puma.rb is for development)
 COPY --chown=git:git docker/rails/puma.rb /home/git/puma.rb
+# Generated secrets for variables left empty (see the file); RUBYOPT reaches
+# every Ruby process, including `docker compose exec` consoles
+COPY --chown=git:git docker/rails/secrets.rb /home/git/secrets.rb
+ENV RUBYOPT="-r/home/git/secrets.rb"
 # log/ and tmp/ are not in git (.dockerignore); initializers open log/grpc.log
 # at boot and Puma writes tmp/pids
 RUN mkdir -p log tmp/pids tmp/cache

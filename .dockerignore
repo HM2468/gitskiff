@@ -35,6 +35,7 @@ docker/
 !docker/rails/entrypoint.sh
 !docker/rails/production.rb
 !docker/rails/puma.rb
+!docker/rails/secrets.rb
 
 # Go projects (sources and build output); built into their own images
 golang/

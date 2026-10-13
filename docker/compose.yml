@@ -13,6 +13,12 @@ networks:
         - subnet: 172.23.0.0/24
 
 x-anchors:
+  # Generated secrets (init-secrets), read-only for every consumer
+  secrets_vol: &secrets_vol ${DATA_DIR:-../data}/secrets:/run/gitskiff/secrets:ro
+  secrets_ready: &secrets_ready
+    init-secrets:
+      condition: service_completed_successfully
+
   gateway_vols: &gateway_vols
     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     - ./nginx/conf.d:/etc/nginx/conf.d:ro
@@ -31,6 +37,7 @@ x-anchors:
     - assets_public:/home/git/gitskiff/public/assets
     # The bind-mounted source hides the image's production.rb (not in git); mount it back
     - ./rails/production.rb:/home/git/gitskiff/config/environments/production.rb:ro
+    - *secrets_vol
 
   logging: &logging
     driver: json-file
@@ -59,6 +66,21 @@ services:
       timeout: 3s
       retries: 5
       start_period: 5s
+
+  # ---------------------------------------------------------
+  # init-secrets: one-shot, creates the internal HMAC token and
+  # secret_key_base under ${DATA_DIR}/secrets on first start and keeps them
+  # afterwards. Values set in compose.override.yml take precedence.
+  # ---------------------------------------------------------
+  init-secrets:
+    image: alpine:3
+    container_name: init-secrets
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ${DATA_DIR:-../data}/secrets:/secrets
+      - ./secrets/init.sh:/init.sh:ro
+    entrypoint: ["/bin/sh", "/init.sh"]
 
   # ---------------------------------------------------------
   # Redis
@@ -115,6 +137,7 @@ services:
     # Above puma's worker_shutdown_timeout (docker/rails/puma.rb)
     stop_grace_period: 30s
     depends_on:
+      <<: *secrets_ready
       redis:
         condition: service_healthy
       postgres14:
@@ -138,7 +161,9 @@ services:
     cgroup: host
     volumes:
       - ${DATA_DIR:-../data}/repositories:/home/git/repositories
+      - *secrets_vol
     depends_on:
+      <<: *secrets_ready
       redis:
         condition: service_healthy
     healthcheck:
@@ -161,7 +186,9 @@ services:
       # SSH host key, generated on first start; keep it or clients see a host
       # key change. A named volume, so it starts out owned by the git user
       - gate_keys:/opt/gitskiff/gate/keys
+      - *secrets_vol
     depends_on:
+      <<: *secrets_ready
       gitaly-1:
         condition: service_healthy
     logging: *logging
@@ -174,7 +201,10 @@ services:
     container_name: lfsd
     restart: unless-stopped
     networks: [gitskiff-dev]
+    volumes:
+      - *secrets_vol
     depends_on:
+      <<: *secrets_ready
       postgres14:
         condition: service_healthy
       redis:
@@ -189,7 +219,10 @@ services:
     container_name: mcp
     restart: unless-stopped
     networks: [gitskiff-dev]
+    volumes:
+      - *secrets_vol
     depends_on:
+      <<: *secrets_ready
       redis:
         condition: service_healthy
     logging: *logging
