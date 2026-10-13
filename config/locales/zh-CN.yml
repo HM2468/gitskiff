@@ -854,12 +854,6 @@ zh-CN:
       stale_list: 冲突列表已过期，请刷新后重试。
       still_conflict: 仍有未解决的冲突。
       target_branch_miss: 目标分支已不存在。
-  reactions:
-    errors:
-      operation_failed: 操作失败。
-    success:
-      created: 已添加表情。
-      destroyed: 已取消表情。
   repo:
     repository:
       branch_not_push: 您没有权限推送到该分支。

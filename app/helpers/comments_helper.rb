@@ -50,7 +50,6 @@ module CommentsHelper
       root_node: comment.root?,
       root_id: comment.root? ? nil : comment.root_comment_id,
       author: UserSerializer.represent(comment.author),
-      reactions: build_reactions_with_user(comment),
       repo_role: comment.repo.try('human_brief_role', comment.author),
       operating: {
         can_modify: can?(current_user, :modify_comment_main, comment),
@@ -94,26 +93,6 @@ module CommentsHelper
     )
 
     result
-  end
-
-  def build_reactions_with_user(comment)
-    ori_reactions = []
-
-    comment.reactions.each do |reaction|
-      comment_reaction = {
-        id: reaction.id,
-        target_id: reaction.target_id,
-        target_type: reaction.target_type,
-        user_id: reaction.user_id,
-        user: UserSerializer.represent(reaction.user),
-        text: reaction.text
-      }
-      comment_reaction[:user][:remark] = @team&.member(reaction.user.id)&.remark
-
-      ori_reactions << comment_reaction
-    end
-
-    ori_reactions
   end
 
   def comment_create_response(comment)

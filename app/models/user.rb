@@ -86,7 +86,6 @@ class User < ActiveRecord::Base
   has_many :repos,             class_name: 'Repo', foreign_key: :creator_id
   has_many :own_repos,         foreign_key: :creator_id, class_name: 'Repo'
   has_many :user_pinned_repos, dependent: :destroy
-  has_many :reactions,         dependent: :destroy
   has_many :attach_files,      foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_applications, foreign_key: 'user_id', dependent: :destroy
   has_many :oauth_access_grants, foreign_key: 'resource_owner_id', dependent: :destroy

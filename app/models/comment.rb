@@ -22,7 +22,6 @@
 #
 
 class Comment < ActiveRecord::Base
-  include Reactionable
   include Gitskiff::Routes.url_helpers
   include PrCommentConversable
   include DiffPositionRootCommentCache

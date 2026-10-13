@@ -893,12 +893,6 @@ en:
       stale_list: The conflict list is out of date. Please refresh and try again.
       still_conflict: Conflicts remain unresolved.
       target_branch_miss: The target branch no longer exists.
-  reactions:
-    errors:
-      operation_failed: Operation failed.
-    success:
-      created: Reaction added.
-      destroyed: Reaction removed.
   repo:
     repository:
       branch_not_push: You do not have permission to push to this branch.

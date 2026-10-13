@@ -56,7 +56,6 @@ class Ticket < ActiveRecord::Base
   include InternalId
   include Ident
 
-  include Reactionable
   include Gitskiff::Routes.url_helpers
   include PunditCan
   include TicketTree

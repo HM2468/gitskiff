@@ -34,7 +34,6 @@ gem 'ostruct'
 gem 'rack-cors'
 gem 'bitfields'
 gem 'pundit'
-gem 'gemoji'
 # frontend
 gem 'turbo-rails'
 gem 'stimulus-rails'
@@ -63,8 +62,6 @@ end
 # - bitfields 0.14.0 (2020-01): bit flags on Email / Repo / PullRequest; could
 #   become a small concern if only the basic accessors are used
 # - kaminari 1.2.2 (2021-12): stable and used app-wide; keep
-# - gemoji 4.1.0 (2023-03): emoji data for Banzai EmojiFilter; keep, misses newer
-#   emoji. EmojiFilter scans Emoji.all per match, use Emoji.find_by_alias instead
 # - sshkey 3.0.0 (2023-08): SSH public key parsing in Key; small scope, keep
 # Near 2 years, fine for now: charlock_holmes (2024-07), pry-rails (2024-06),
 # stimulus-rails (2024-08)

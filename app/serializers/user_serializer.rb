@@ -14,7 +14,7 @@ class UserSerializer
   end
 
   # Hash representation for callers that embed user data into larger
-  # payloads (conversation timeline, reactions, diff positions).
+  # payloads (conversation timeline, diff positions).
   def self.represent(user)
     return nil if user.blank?
 

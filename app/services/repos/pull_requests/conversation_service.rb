@@ -135,7 +135,7 @@ module Repos
       def preload_comments(ids)
         return {} if ids.blank?
 
-        includes = [ :author, :repo, :diff_position, :pr_review, { reactions: :user } ]
+        includes = [ :author, :repo, :diff_position, :pr_review ]
         roots = @pull_request.comments.where(id: ids).includes(*includes).index_by(&:id)
         replies = Comment.where(target: @pull_request, root_id: ids).includes(*includes).group_by(&:root_id)
 
@@ -151,7 +151,7 @@ module Repos
         return {} if ids.blank?
 
         @pull_request.diff_positions.where(id: ids)
-                     .includes(comments: [ :author, :repo, :diff_position, :pr_review, { reactions: :user } ])
+                     .includes(comments: [ :author, :repo, :diff_position, :pr_review ])
                      .index_by(&:id)
       end
 
