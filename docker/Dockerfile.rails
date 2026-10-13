@@ -3,7 +3,33 @@
 # Stage 1: extract git binary from official image
 FROM bitnami/git:latest AS gitbuilder
 
-# Stage 2: final image
+# Stage 2: compile gems; build tools and -dev packages stay in this stage
+FROM ruby:4.0-slim-bookworm AS gembuilder
+
+ENV BUNDLE_PATH=/home/git/gems \
+    BUNDLE_JOBS=4 \
+    BUNDLE_RETRY=3 \
+    BUNDLE_WITHOUT="development test"
+
+# build-essential + pkg-config: native extensions; libicu-dev + zlib1g-dev:
+# charlock_holmes;
+# libssl-dev: puma TLS support; bzip2: gpgme unpacks its vendored libraries;
+# git: the vendored gitaly gemspec lists its files with `git ls-files`
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential pkg-config libicu-dev zlib1g-dev libssl-dev bzip2 git && \
+  rm -rf /var/lib/apt/lists/*
+
+WORKDIR /home/git/gitskiff
+COPY Gemfile Gemfile.lock ./
+COPY vendor/gems/gitaly vendor/gems/gitaly
+
+RUN git init -q vendor/gems/gitaly && \
+    git -C vendor/gems/gitaly add -A && \
+    bundle install && \
+    rm -rf "${BUNDLE_PATH}"/ruby/*/cache
+
+# Stage 3: final image, runtime libraries only
 FROM ruby:4.0-slim-bookworm
 
 ARG TARGETARCH
@@ -11,16 +37,14 @@ ARG TARGETARCH
 # Production mode; exclude development/test gems
 ENV RAILS_ENV=production \
     BUNDLE_PATH=/home/git/gems \
-    BUNDLE_JOBS=4 \
-    BUNDLE_RETRY=3 \
     BUNDLE_WITHOUT="development test" \
     LANG=C.UTF-8
 
+# libicu72: charlock_holmes; libcurl4: git HTTP transport;
+# gettext-base: envsubst in entrypoint.sh
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    build-essential libjemalloc-dev libre2-dev cmake \
-    fonts-wqy-zenhei libsodium-dev libvips-dev \
-    libpq-dev libssl-dev libyaml-dev libidn-dev unzip && \
+    libicu72 libcurl4 gettext-base && \
   rm -rf /var/lib/apt/lists/*
 
 # Copy git binaries from builder stage
@@ -37,15 +61,11 @@ RUN set -eux; \
 USER git
 WORKDIR /home/git/gitskiff
 
-# Install gems first (layer cached unless Gemfile changes)
-COPY --chown=git:git Gemfile Gemfile.lock ./
-COPY --chown=git:git vendor/gems/gitaly vendor/gems/gitaly
+# Installed gems, plus the vendored gitaly gem with its git index
+# (layer cached unless Gemfile changes)
+COPY --from=gembuilder --chown=git:git /home/git/gems /home/git/gems
+COPY --from=gembuilder --chown=git:git /home/git/gitskiff/vendor/gems/gitaly vendor/gems/gitaly
 COPY --chown=git:git vendor/gitignore /home/git/gitignore
-
-RUN git init vendor/gems/gitaly && \
-    git -C vendor/gems/gitaly add -A && \
-    bundle config set --local without "development test" && \
-    bundle install --jobs ${BUNDLE_JOBS} --retry ${BUNDLE_RETRY}
 
 # Copy application code
 COPY --chown=git:git . .
