@@ -41,7 +41,14 @@ gem 'turbo-rails'
 gem 'stimulus-rails'
 gem 'importmap-rails'
 gem 'propshaft'
-gem 'tailwindcss-rails'
+
+# CSS build (bin/rails tailwindcss:watch, and tailwindcss:build hooked into
+# assets:precompile). Production never loads it: the rails image precompiles
+# with RAILS_GROUPS=assets in a build stage and ships only the output, without
+# the gem and its ~110 MB compiler binary.
+group :development, :assets do
+  gem 'tailwindcss-rails'
+end
 
 group :development do
   gem 'rubocop-rails-omakase'

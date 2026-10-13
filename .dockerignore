@@ -16,9 +16,28 @@
 # Development tooling / local config
 .bundle
 .byebug_history
+.env
+.env.*
 .envrc
 .foreman
+.annotaterb.yml
+.rubocop.yml
 Procfile.dev
+AGENTS.md
+# Development / test scripts (bin/rails, bin/rake, bin/bundle, bin/importmap stay)
+bin/dev
+bin/render-dev-configs
+bin/rspec
+bin/setup
+bin/spring
+bin/test.sh
+bin/webpack
+script/
+# Development data: sample dump (mounted into postgres by compose), sync
+# script, development fixtures
+db/sample.sql
+db/sync_db.sh
+db/fixtures/development/
 
 # Logs and temp files (tmp/ can be 200MB+)
 log/
@@ -56,15 +75,14 @@ keys/
 config/access_secret_key.yml
 config/watchdog.yml
 
-# Asset build artifacts — compiled fresh during docker build
+# Asset build artifacts — compiled fresh during docker build (the Tailwind
+# output in app/assets/builds too)
 public/assets
 public/webpack
 public/webpacks
 public/uploads
 public/sitemaps
-# Exception: tailwind.css is a pre-built static file, not generated at build time
 app/assets/builds/
-!app/assets/builds/tailwind.css
 
 # Node (not used, but guard against accidental installs)
 node_modules/

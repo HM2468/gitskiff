@@ -1,8 +1,8 @@
 # One container per service, see readme.md "Production topology".
 # Service environment (Rails and Go settings, HMAC token, credentials) lives in
 # compose.override.yml (template: compose.override.example.yml), which docker
-# compose merges in automatically. Host paths default to the repo checkout
-# (source = .., data = ../data) and are overridden there too. Build the images
+# compose merges in automatically. Data paths default to ../data (next to the
+# checkout) and are overridden there too. Build the images
 # first: docker buildx bake -f docker/docker-bake.hcl --load
 networks:
   gitskiff-dev:
@@ -30,13 +30,9 @@ x-anchors:
     - assets_public:/var/www/gitskiff/public/assets:ro
 
   rails_vols: &rails_vols
-    # bind mount source code for live editing during development
-    - ${CODE_DIR:-..}:/home/git/gitskiff
-    # assets_public is mounted at the public/assets sub-path, taking precedence over the
-    # parent bind mount for that directory. Docker initializes it from the image on first create.
-    - assets_public:/home/git/gitskiff/public/assets
-    # The bind-mounted source hides the image's production.rb (not in git); mount it back
-    - ./rails/production.rb:/home/git/gitskiff/config/environments/production.rb:ro
+    # The code and the compiled assets come from the image; entrypoint.sh
+    # copies the assets into this volume on every start for nginx
+    - assets_public:/home/git/public-assets
     - *secrets_vol
 
   logging: &logging
@@ -133,7 +129,6 @@ services:
     ports:
       - "3000:3000"
     volumes: *rails_vols
-    working_dir: /home/git/gitskiff
     # Above puma's worker_shutdown_timeout (docker/rails/puma.rb)
     stop_grace_period: 30s
     depends_on:
@@ -265,9 +260,8 @@ services:
       - ${DATA_DIR:-../data}/mailpit:/data
 
 volumes:
-  # Named volume for compiled assets. Shared between rails (write) and nginx (read).
-  # Docker initializes it from the image's public/assets on first create.
-  # To refresh after rebuilding the image: docker volume rm <project>_assets_public
+  # Compiled assets: rails (entrypoint.sh) refreshes it from its image on
+  # every start, nginx serves it read-only
   assets_public:
   # ssh-gate host keys (git-gate)
   gate_keys:

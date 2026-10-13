@@ -94,7 +94,7 @@ test:
     storages:
       "127.0.0.1":
         gitaly_address: "tcp://127.0.0.1:<%= ENV.fetch('GITALY_PORT', '9999') %>"
-        path: <%= ENV.fetch('GITALY_STORAGE_PATH') %>
+        path: <%= ENV.fetch('GITALY_STORAGE_PATH', 'tmp/repositories') %>
 
 production:
   <<: *development

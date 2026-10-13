@@ -1,5 +1,11 @@
 # file: Dockerfile.rails
 
+# The image is self-contained: the application code needed at runtime, its
+# gems and the precompiled assets; compose mounts no source. Build-only inputs
+# stay in the build stages: tailwindcss-rails (Gemfile :assets group, ~110 MB
+# compiler binary), the Tailwind CSS sources, and the C toolchain. What the
+# build context leaves out is listed in .dockerignore.
+#
 # No git in the runtime image: Rails reaches repositories only through gitaly
 # gRPC, and the revision comes from GITSKIFF_REVISION.
 
@@ -7,7 +13,7 @@
 # every other GitSkiff image. Pinned to the patch release because the Gemfile
 # requires ruby '4.0.2' exactly; bump both together.
 
-# Stage 1: compile gems; build tools and -dev packages stay in this stage
+# Stage 1: compile gems; build tools and -dev packages stay in the build stages
 FROM ruby:4.0.2-slim-trixie AS gembuilder
 
 ENV BUNDLE_PATH=/home/git/gems \
@@ -27,18 +33,44 @@ WORKDIR /home/git/gitskiff
 COPY Gemfile Gemfile.lock ./
 COPY vendor/gems/gitaly vendor/gems/gitaly
 
+# Production gems plus the :assets group (tailwindcss-rails), which only the
+# asset build below needs
 RUN bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache
 
-# Stage 2: final image, runtime libraries only
+# Stage 2: the gems the image ships: the :assets group removed again
+FROM gembuilder AS gems
+RUN BUNDLE_WITHOUT="development test assets" bundle clean --force
+
+# Stage 3: the application tree: source and compiled assets. Settings without
+# a default get placeholders for this build-time boot only.
+FROM gembuilder AS app
+ENV RAILS_ENV=production
+COPY . .
+COPY docker/rails/production.rb config/environments/production.rb
+# log/ and tmp/ are not in the context: initializers open log/grpc.log at
+# boot and Puma writes tmp/pids. app/assets/builds must exist before the boot:
+# Rails takes the asset paths from app/assets/* then, and tailwindcss:build
+# writes tailwind.css there. Once compiled, the Tailwind sources and output
+# and the build-only files of the context are dropped; public/assets is what
+# is served.
+RUN mkdir -p log tmp/pids app/assets/builds && \
+    RAILS_GROUPS=assets SECRET_KEY_BASE_DUMMY=1 AWS_EC2_METADATA_DISABLED=true \
+    GITSKIFF_LFS_URL=http://localhost \
+      bundle exec rails assets:precompile && \
+    grep -q '"tailwind.css"' public/assets/.manifest.json && \
+    rm -rf app/assets/tailwind app/assets/builds tmp/cache log/* \
+      docker .dockerignore .gitignore
+
+# Stage 4: final image, runtime libraries only
 FROM ruby:4.0.2-slim-trixie
 
 ARG TARGETARCH
 
-# Production mode; exclude development/test gems
+# Production mode; exclude development/test gems and the asset build tools
 ENV RAILS_ENV=production \
     BUNDLE_PATH=/home/git/gems \
-    BUNDLE_WITHOUT="development test" \
+    BUNDLE_WITHOUT="development test assets" \
     LANG=C.UTF-8
 
 # libicu76: charlock_holmes; gpg + gpg-agent: the engine gpgme drives for
@@ -48,24 +80,24 @@ RUN apt-get update && \
     libicu76 gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
 
-# Create git user, working directory, and runtime dirs owned by git
+# git user, and the runtime dirs it writes: Puma's socket/pid dir and the
+# assets export dir (entrypoint.sh copies public/assets there for nginx; a
+# named volume mounted on it starts out owned by git)
 RUN set -eux; \
-  groupadd -g 1000 git || true; \
-  useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -M git || true; \
-  mkdir -p /home/git/gitskiff /run/gitskiff/puma; \
+  groupadd -g 1000 git; \
+  useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -M git; \
+  mkdir -p /home/git/gitskiff /home/git/public-assets /run/gitskiff/puma; \
   chown -R git:git /home/git /run/gitskiff
 
 USER git
 WORKDIR /home/git/gitskiff
 
-# Installed gems (layer cached unless Gemfile changes)
-COPY --from=gembuilder --chown=git:git /home/git/gems /home/git/gems
+# Gems first: their layer is reused while only the application changes.
+# bootsnap fills tmp/cache on the first boot (precompiling it here would add
+# ~60 MB to the image)
+COPY --from=gems --chown=git:git /home/git/gems /home/git/gems
+COPY --from=app --chown=git:git /home/git/gitskiff /home/git/gitskiff
 COPY --chown=git:git vendor/gitignore /home/git/gitignore
-
-# Copy application code; config/environments/production.rb is not in git,
-# the docker one is installed instead
-COPY --chown=git:git . .
-COPY --chown=git:git docker/rails/production.rb config/environments/production.rb
 COPY --chmod=755 docker/rails/entrypoint.sh /usr/local/bin/entrypoint.sh
 # Production Puma config, outside the source tree (config/puma.rb is for development)
 COPY --chown=git:git docker/rails/puma.rb /home/git/puma.rb
@@ -73,16 +105,6 @@ COPY --chown=git:git docker/rails/puma.rb /home/git/puma.rb
 # every Ruby process, including `docker compose exec` consoles
 COPY --chown=git:git docker/rails/secrets.rb /home/git/secrets.rb
 ENV RUBYOPT="-r/home/git/secrets.rb"
-# log/ and tmp/ are not in git (.dockerignore); initializers open log/grpc.log
-# at boot and Puma writes tmp/pids
-RUN mkdir -p log tmp/pids tmp/cache
-
-# Precompile assets (Importmap — no Node required); entrypoint.sh copies the
-# cache into the public/assets volume on first start. Settings without a
-# default get placeholders for this build-time boot only.
-RUN SECRET_KEY_BASE_DUMMY=1 GITSKIFF_LFS_URL=http://localhost GITALY_STORAGE_PATH=/tmp \
-    bundle exec rails assets:precompile && \
-    cp -r public/assets /home/git/assets-cache
 
 # Commit the image is built from (.git is not copied); read as Gitskiff::REVISION.
 # Declared last so a new commit doesn't invalidate earlier layers.

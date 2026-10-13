@@ -16,7 +16,7 @@ DB_PORT="${DB_PORT:-5432}"
 REDIS_HOST="${REDIS_HOST:-redis}"
 REDIS_PORT="${REDIS_PORT:-6379}"
 
-# Keep concurrency low by default to reduce memory usage in local dev
+# Low default to save memory; compose.override.yml sets the real value
 SIDEKIQ_CONCURRENCY="${SIDEKIQ_CONCURRENCY:-2}"
 
 # Simple TCP readiness probe for dependency services
@@ -52,19 +52,17 @@ trap cleanup SIGINT SIGTERM
 
 echo "[entrypoint] ===== boot sequence start ====="
 
-# 0. Verify source code is mounted
-if [ ! -f /home/git/gitskiff/config/application.rb ]; then
-  echo "[entrypoint][FATAL] config/application.rb not found — is the source directory mounted?"
-  exit 1
-fi
-
 cd /home/git/gitskiff
 
 # 1. Wait for dependencies: PostgreSQL / Redis
 wait_for_tcp "$DB_HOST" "$DB_PORT" "postgres"
 wait_for_tcp "$REDIS_HOST" "$REDIS_PORT" "redis"
 
-# 2. Start Sidekiq in background. Queue list comes from config/sidekiq.yml
+# 2. Run database migrations (idempotent; safe to run on every startup)
+echo "[entrypoint] running db:migrate..."
+bundle exec rails db:migrate
+
+# 3. Start Sidekiq in background, after the migrations so jobs see the current schema. Queue list comes from config/sidekiq.yml
 # (the single source of truth) — do not duplicate queue names here.
 if [ "$START_SIDEKIQ" = "true" ]; then
   echo "[entrypoint] starting sidekiq (concurrency=$SIDEKIQ_CONCURRENCY)..."
@@ -74,36 +72,14 @@ else
   echo "[entrypoint] START_SIDEKIQ=false -> skip sidekiq"
 fi
 
-# 3. Run database migrations (idempotent; safe to run on every startup)
-echo "[entrypoint] running db:migrate..."
-bundle exec rails db:migrate
-
-# 4. Frontend assets
-# assets_public volume is mounted at public/assets (sub-path mount).
-# Docker does NOT auto-initialize sub-path named volumes from image content.
-# Instead, the image stores compiled assets in /home/git/assets-cache at build time.
-# On first start (or after volume reset), copy the cache into the volume.
-# Also recompile if the manifest is missing or tailwind.css is not referenced in it
-# (handles stale volumes after adding/changing CSS).
-_needs_assets=false
-if [ -z "$(ls -A public/assets 2>/dev/null)" ]; then
-  _needs_assets=true
-elif [ ! -f public/assets/.manifest.json ] || ! grep -q '"tailwind.css"' public/assets/.manifest.json 2>/dev/null; then
-  echo "[entrypoint] public/assets is stale (tailwind.css missing from manifest), recompiling..."
-  _needs_assets=true
-fi
-
-if [ "$_needs_assets" = "true" ]; then
-  if [ -d /home/git/assets-cache ] && [ -n "$(ls -A /home/git/assets-cache 2>/dev/null)" ] && \
-     grep -q '"tailwind.css"' /home/git/assets-cache/.manifest.json 2>/dev/null; then
-    echo "[entrypoint] populating public/assets from image cache..."
-    cp -r /home/git/assets-cache/. public/assets/
-  else
-    echo "[entrypoint] precompiling assets..."
-    SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile
-  fi
-else
-  echo "[entrypoint] public/assets already populated, skipping."
+# 4. Publish the image's precompiled assets to nginx: the assets_public
+# volume (mounted at ASSETS_EXPORT_DIR, read-only in the gateway) gets this
+# image's files on every start, so a new image needs no volume reset. Files
+# are fingerprinted: older ones stay, for pages still open in browsers.
+ASSETS_EXPORT_DIR="${ASSETS_EXPORT_DIR:-/home/git/public-assets}"
+if [ -d "$ASSETS_EXPORT_DIR" ] && [ -w "$ASSETS_EXPORT_DIR" ]; then
+  echo "[entrypoint] publishing assets to $ASSETS_EXPORT_DIR..."
+  cp -a public/assets/. "$ASSETS_EXPORT_DIR"/
 fi
 
 # 5. Start Puma in the foreground as PID 1
