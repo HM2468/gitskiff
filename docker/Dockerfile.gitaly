@@ -3,7 +3,7 @@
 # which git receive-pack runs as gitaly's custom hooks. Both projects are
 # built here because they need git (and git-hook a static libgit2).
 #
-#   /opt/gitskiff/gitaly/bin       gitaly, gitaly-hooks, gitaly-ssh, ... (bin_dir)
+#   /opt/gitskiff/gitaly/bin       gitaly, praefect, gitaly-hooks, ... (bin_dir)
 #   /opt/gitskiff/gitaly/logs      gitaly logs
 #   /opt/gitskiff/git-hook         bin/, <hook>.d/ symlinks, config/, templates/, logs/
 #   /home/git/repositories         storage path (mount a volume)
@@ -15,16 +15,25 @@
 # git comes from Debian trixie (2.47.x): gitaly needs at least 2.47.0
 # (golang/gitaly/internal/git/version.go), bookworm only has 2.39.
 
-# Stage: shared toolchain (ships git); Debian trixie like the runtime below
-FROM golang:1.26-trixie AS base
+# Stage: shared toolchain on plain Debian trixie (same glibc as the runtime);
+# only what the two builds need is installed, Go from the official tarball
+FROM debian:trixie-slim AS base
 
-# cmake + pkg-config: git-hook builds a static libgit2 from source
-RUN apt-get update && \
+ARG TARGETARCH
+ARG GO_VERSION=1.26.2
+
+# build-essential: cgo (git2go); cmake + pkg-config: git-hook builds a static
+# libgit2 from source; git: fetches that source (build stage only);
+# curl + ca-certificates: Go tarball and Go module downloads
+RUN set -eux; \
+  apt-get update; \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    cmake pkg-config && \
-  rm -rf /var/lib/apt/lists/*
+    build-essential cmake pkg-config git curl ca-certificates; \
+  rm -rf /var/lib/apt/lists/*; \
+  curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" | tar -xzC /usr/local
 
-ENV GOCACHE=/root/.cache/go-build \
+ENV PATH=/usr/local/go/bin:/root/go/bin:$PATH \
+    GOCACHE=/root/.cache/go-build \
     GOMODCACHE=/root/go/pkg/mod
 
 # Both projects pull the shared modules in through relative replace directives
@@ -37,10 +46,15 @@ COPY golang/common common
 FROM base AS build-gitaly
 ARG GITSKIFF_REVISION=unknown
 COPY golang/gitaly gitaly
+# Only the executables the server runs: gitaly and praefect, plus the helpers
+# gitaly spawns from bin_dir (gitaly-hooks: git hooks, gitaly-ssh: fetches
+# between storages, gitaly-gpg: commit signing, gitaly-lfs-smudge: archives).
+# gitaly-backup / -blackbox / -debug / -wrapper are operator tools, not built.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     set -eux; \
-    make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION}; \
+    make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION} \
+      GITALY_EXECUTABLES="gitaly praefect gitaly-hooks gitaly-ssh gitaly-gpg gitaly-lfs-smudge"; \
     mkdir -p /out/bin; \
     find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install {} /out/bin/ \; ; \
     cp gitaly/gitaly.toml.tmpl /out/
