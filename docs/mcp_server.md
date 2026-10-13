@@ -135,7 +135,7 @@ Batches 1 and 2 would work in stateless mode. But a later feature needing any of
 
 - `golang/auth` already provides the HMAC request signing used by every Go component to call `/api/internal/*`.
 - `golang/common/redis` provides the Redis client used for the introspection cache.
-- `docker/Dockerfile.golang` is the shared `golang:1.26-bookworm` build environment (source mounted, `go build` run manually, static binaries); MCP is one more binary built there.
+- `docker/Dockerfile.golang` is the shared Go build environment (on `gitskiff/go-base`, `docker/Dockerfile.go-base`) (source mounted, `go build` run manually, static binaries); MCP is one more binary built there.
 
 ### 5. Independent operation
 

@@ -1,0 +1,35 @@
+# file: Dockerfile.go-base
+# Shared Go toolchain for Dockerfile.golang and Dockerfile.gitaly: plain
+# debian:trixie-slim (the runtime base of every Go image, so build and run
+# share one glibc) + make + Go from the official tarball. Images that need
+# more (gitaly: git, a C toolchain, cmake) install it on top. No sources here,
+# so it only rebuilds when GO_VERSION or the Debian packages change.
+#
+# docker-bake.hcl builds it first and feeds it to the other targets; for a
+# standalone `docker buildx build`, build it once:
+#   docker buildx build -f docker/Dockerfile.go-base -t gitskiff/go-base --load .
+
+# Stage: download only, so curl stays out of the toolchain image
+FROM debian:trixie-slim AS fetch
+ARG TARGETARCH
+ARG GO_VERSION=1.26.2
+RUN set -eux; \
+  apt-get update; \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    curl ca-certificates; \
+  curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" | tar -xzC /usr/local
+
+FROM debian:trixie-slim
+
+# make: every project builds through its Makefile; ca-certificates: Go module
+# downloads (proxy.golang.org)
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    make ca-certificates && \
+  rm -rf /var/lib/apt/lists/*
+
+COPY --from=fetch /usr/local/go /usr/local/go
+
+ENV PATH=/usr/local/go/bin:/root/go/bin:$PATH \
+    GOCACHE=/root/.cache/go-build \
+    GOMODCACHE=/root/go/pkg/mod

@@ -11,16 +11,15 @@
 # the config file is mounted.
 #
 # All binaries are static (CGO_ENABLED=0). Build every image in parallel with
-# `docker buildx bake go` (docker-bake.hcl), or one target at a time:
+# `docker buildx bake go` (docker-bake.hcl), or one target at a time once
+# gitskiff/go-base is built (Dockerfile.go-base):
 #   docker buildx build -f docker/Dockerfile.golang --target git-gate \
 #     -t gitskiff/git-gate --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
 
-# Stage: shared toolchain
-FROM golang:1.26-bookworm AS base
+# Stage: shared toolchain (Dockerfile.go-base)
+FROM gitskiff/go-base AS base
 
-ENV CGO_ENABLED=0 \
-    GOCACHE=/root/.cache/go-build \
-    GOMODCACHE=/root/go/pkg/mod
+ENV CGO_ENABLED=0
 
 # Every project pulls the shared modules in through relative replace directives
 WORKDIR /src
@@ -63,7 +62,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
 
 # Stage: shared runtime base; ca-certificates for HTTPS (S3, OAuth issuer),
 # gettext-base for envsubst in the entrypoints
-FROM debian:bookworm-slim AS runtime
+FROM debian:trixie-slim AS runtime
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates gettext-base && \

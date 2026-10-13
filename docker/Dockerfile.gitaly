@@ -9,32 +9,22 @@
 #   /home/git/repositories         storage path (mount a volume)
 #
 # Build from the repo root, or with `docker buildx bake gitaly`:
+# (standalone builds need gitskiff/go-base first, see Dockerfile.go-base):
 #   docker buildx build -f docker/Dockerfile.gitaly -t gitskiff/gitaly \
 #     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
 
 # git comes from Debian trixie (2.47.x): gitaly needs at least 2.47.0
 # (golang/gitaly/internal/git/version.go), bookworm only has 2.39.
 
-# Stage: shared toolchain on plain Debian trixie (same glibc as the runtime);
-# only what the two builds need is installed, Go from the official tarball
-FROM debian:trixie-slim AS base
-
-ARG TARGETARCH
-ARG GO_VERSION=1.26.2
-
+# Stage: shared Go toolchain (Dockerfile.go-base) + what these two builds add:
 # build-essential: cgo (git2go); cmake + pkg-config: git-hook builds a static
-# libgit2 from source; git: fetches that source (build stage only);
-# curl + ca-certificates: Go tarball and Go module downloads
-RUN set -eux; \
-  apt-get update; \
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    build-essential cmake pkg-config git curl ca-certificates; \
-  rm -rf /var/lib/apt/lists/*; \
-  curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" | tar -xzC /usr/local
+# libgit2 from source; git: fetches that source (build stage only)
+FROM gitskiff/go-base AS base
 
-ENV PATH=/usr/local/go/bin:/root/go/bin:$PATH \
-    GOCACHE=/root/.cache/go-build \
-    GOMODCACHE=/root/go/pkg/mod
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential cmake pkg-config git && \
+  rm -rf /var/lib/apt/lists/*
 
 # Both projects pull the shared modules in through relative replace directives
 WORKDIR /src
