@@ -58,7 +58,8 @@ components. The provenance of these parts is documented explicitly:
 | Component | Origin | GitSkiff work |
 |---|---|---|
 | Rails application | Modernized from an early open-source GitLab codebase | Ruby 4/Rails 8 migration, removal of the legacy Grape APIs, new Rails API v2, Turbo/Stimulus UI rewrite, and continued product development |
-| `golang/gitaly` | Reused from [GitLab Gitaly](https://gitlab.com/gitlab-org/gitaly) | GitSkiff module/install integration, configuration and targeted operational customizations |
+| `golang/gitaly` | Forked from [GitLab Gitaly](https://gitlab.com/gitlab-org/gitaly) 15.x (MIT, © GitLab B.V.) | GitSkiff module/install integration, configuration and targeted operational customizations |
+| `golang/git-lfs` | Forked from [git-lfs-server](https://github.com/unknwon/git-lfs-server) by Joe Chen, commit `a05d57b` (MIT, © 2026 Joe Chen) | GitSkiff forge authorization via the Rails internal API, SSH `git-lfs-authenticate` shared tokens, admin object-list API, storage/config rework |
 | `golang/git-gate` | Adapted with reference to [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell) and GitLab's Git access flow | Separate SSH and Smart HTTP gateways, GitSkiff authorization integration, Gitaly streaming, LFS authentication and deployment simplification |
 | `golang/git-hook` | Inspired by GitLab/Gitaly's server-side hook architecture | GitSkiff-specific push authorization, protected/read-only policies, commit and path validation, large-object checks and Sidekiq event delivery |
 
@@ -70,7 +71,9 @@ to Gitaly's HookService and GitLab's internal authorization flow. GitSkiff's
 and events—it is not presented as the upstream GitLab hook implementation.
 
 Each upstream component remains subject to its respective license and copyright
-notices. See the component directories and repository history for details.
+notices, kept in the component's `LICENSE` file (`golang/gitaly/LICENSE`,
+`golang/git-lfs/LICENSE`). See the component READMEs and repository history for
+the upstream versions and GitSkiff changes.
 
 ---
 
@@ -84,6 +87,7 @@ notices. See the component directories and repository history for details.
 | Cache / Queue | Redis + Sidekiq |
 | Git backend | GitLab Gitaly (reused in `golang/gitaly`) |
 | Git access gateway | Go (`golang/git-gate`), adapted with reference to GitLab Shell |
+| Git LFS server | Go (`golang/git-lfs`, `lfsd`), forked from Joe Chen's git-lfs-server |
 | Server-side hooks | Go (`golang/git-hook`), inspired by GitLab/Gitaly's hook flow |
 | Auth | Devise + Doorkeeper (OAuth2) |
 | API serialization | Alba 3.x (v2 API) |
