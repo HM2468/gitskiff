@@ -48,10 +48,11 @@ ENV RAILS_ENV=production \
     LANG=C.UTF-8
 
 # libicu72: charlock_holmes; libcurl4: git HTTP transport;
-# gettext-base: envsubst in entrypoint.sh
+# gettext-base: envsubst in entrypoint.sh; gpg + gpg-agent: the engine gpgme
+# drives for GPG key import and commit signature verification
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    libicu72 libcurl4 gettext-base && \
+    libicu72 libcurl4 gettext-base gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
 
 # Copy git binaries from builder stage
@@ -83,3 +84,8 @@ COPY --chown=git:git . .
 RUN SECRET_KEY_BASE_DUMMY=1 GITSKIFF_LFS_URL=http://localhost GITALY_STORAGE_PATH=/tmp \
     bundle exec rails assets:precompile && \
     cp -r public/assets /home/git/assets-cache
+
+# Commit the image is built from (.git is not copied); read as Gitskiff::REVISION.
+# Declared last so a new commit doesn't invalidate earlier layers.
+ARG GITSKIFF_REVISION
+ENV GITSKIFF_REVISION=${GITSKIFF_REVISION}
