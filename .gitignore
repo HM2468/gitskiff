@@ -51,8 +51,10 @@ ENABLE_GITALY
 .env
 .env.local
 .env.*.local
-# compose service environment with secrets (template: docker/config.example.yml)
-/docker/config.yml
+# compose local settings with secrets (template: docker/compose.override.example.yml)
+/docker/compose.override.yml
+# compose data directory (docker/compose.yml mounts ../data)
+/data/
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

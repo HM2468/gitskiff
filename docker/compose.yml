@@ -1,8 +1,9 @@
 # One container per service, see readme.md "Production topology".
 # Service environment (Rails and Go settings, HMAC token, credentials) lives in
-# config.yml (template: config.example.yml), merged in through COMPOSE_FILE in
-# .env; .env itself only holds host paths and ports. Build the images first:
-# docker buildx bake -f docker/docker-bake.hcl --load
+# compose.override.yml (template: compose.override.example.yml), which docker
+# compose merges in automatically. Host paths default to the repo checkout
+# (source = .., data = ../data) and are overridden there too. Build the images
+# first: docker buildx bake -f docker/docker-bake.hcl --load
 networks:
   gitskiff-dev:
     name: gitskiff-dev
@@ -22,7 +23,7 @@ x-anchors:
 
   rails_vols: &rails_vols
     # bind mount source code for live editing during development
-    - ${CODE_DIR}:/home/git/gitskiff
+    - ${CODE_DIR:-..}:/home/git/gitskiff
     # assets_public is mounted at the public/assets sub-path, taking precedence over the
     # parent bind mount for that directory. Docker initializes it from the image on first create.
     - assets_public:/home/git/gitskiff/public/assets
@@ -66,7 +67,7 @@ services:
     restart: unless-stopped
     networks: [gitskiff-dev]
     volumes:
-      - ${DATA_DIR}/redis:/data
+      - ${DATA_DIR:-../data}/redis:/data
     command: ["redis-server", "--appendonly", "yes"]
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -h 127.0.0.1 ping | grep -q PONG"]
@@ -86,9 +87,9 @@ services:
     ports:
       - "3001:5432"
     volumes:
-      - ${DATA_DIR}/postgres14:/var/lib/postgresql/data
+      - ${DATA_DIR:-../data}/postgres14:/var/lib/postgresql/data
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
-      - ${SQL_DIR}:/docker-entrypoint-initdb.d/sample.sql:ro
+      - ${SQL_DIR:-../db/sample.sql}:/docker-entrypoint-initdb.d/sample.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -133,7 +134,7 @@ services:
     # cgroup v2 host (Ubuntu 24.04+); harmless while [cgroups] is disabled.
     cgroup: host
     volumes:
-      - ${DATA_DIR}/repositories:/home/git/repositories
+      - ${DATA_DIR:-../data}/repositories:/home/git/repositories
     depends_on:
       redis:
         condition: service_healthy
@@ -202,7 +203,7 @@ services:
       - "9000:9000"
       - "9001:9001"
     volumes:
-      - ${DATA_DIR}/minio:/data
+      - ${DATA_DIR:-../data}/minio:/data
     command: server /data --console-address ":9001"
     healthcheck:
       test: ["CMD-SHELL", "mc ready local 2>/dev/null || curl -f http://localhost:9000/minio/health/live"]
@@ -225,7 +226,7 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_MAX_MESSAGES: "0"
     volumes:
-      - ${DATA_DIR}/mailpit:/data
+      - ${DATA_DIR:-../data}/mailpit:/data
 
 volumes:
   # Named volume for compiled assets. Shared between rails (write) and nginx (read).
