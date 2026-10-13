@@ -9,7 +9,7 @@ Gitskiff::Application.configure do
 
   # ActionCable rejects cross-origin sockets; comma-separated full origins
   config.action_cable.allowed_request_origins =
-    ENV.fetch('CABLE_ALLOWED_ORIGINS') { "https://#{ENV.fetch('APP_HOST', 'gitskiff.com')}" }.split(',').map(&:strip)
+    ENV.fetch('CABLE_ALLOWED_ORIGINS') { "#{ENV.fetch('GITSKIFF_PROTOCOL', 'http')}://#{ENV.fetch('GITSKIFF_HOST', 'gitskiff.com')}" }.split(',').map(&:strip)
 
   config.cache_store = :redis_cache_store, {
     url: ENV.fetch('REDIS_URL', 'redis://redis:6379/0'),
@@ -24,8 +24,10 @@ Gitskiff::Application.configure do
   config.action_mailer.perform_deliveries    = true
   # SMTP settings come from settings.yml `mailer.smtp` (config/initializers/action_mailer.rb)
   config.action_mailer.delivery_method       = :smtp
+  # Links in mails: same host / protocol as settings.yml gitskiff.host
   config.action_mailer.default_url_options = {
-    host: ENV.fetch('APP_HOST', 'gitskiff.com')
+    host:     ENV.fetch('GITSKIFF_HOST', 'gitskiff.com'),
+    protocol: ENV.fetch('GITSKIFF_PROTOCOL', 'http')
   }
 
   config.log_level = :info

@@ -51,12 +51,11 @@ ENV RAILS_ENV=production \
     BUNDLE_WITHOUT="development test" \
     LANG=C.UTF-8
 
-# libicu72: charlock_holmes; libcurl4: git HTTP transport;
-# gettext-base: envsubst in entrypoint.sh; gpg + gpg-agent: the engine gpgme
-# drives for GPG key import and commit signature verification
+# libicu72: charlock_holmes; libcurl4: git HTTP transport; gpg + gpg-agent:
+# the engine gpgme drives for GPG key import and commit signature verification
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    libicu72 libcurl4 gettext-base gpg gpg-agent && \
+    libicu72 libcurl4 gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
 
 # Copy git binaries from builder stage
@@ -79,8 +78,16 @@ COPY --from=gembuilder --chown=git:git /home/git/gems /home/git/gems
 COPY --from=gembuilder --chown=git:git /home/git/gitskiff/vendor/gems/gitaly vendor/gems/gitaly
 COPY --chown=git:git vendor/gitignore /home/git/gitignore
 
-# Copy application code
+# Copy application code; config/environments/production.rb is not in git,
+# the docker one is installed instead
 COPY --chown=git:git . .
+COPY --chown=git:git docker/rails/production.rb config/environments/production.rb
+COPY --chmod=755 docker/rails/entrypoint.sh /usr/local/bin/entrypoint.sh
+# Production Puma config, outside the source tree (config/puma.rb is for development)
+COPY --chown=git:git docker/rails/puma.rb /home/git/puma.rb
+# log/ and tmp/ are not in git (.dockerignore); initializers open log/grpc.log
+# at boot and Puma writes tmp/pids
+RUN mkdir -p log tmp/pids tmp/cache
 
 # Precompile assets (Importmap — no Node required); entrypoint.sh copies the
 # cache into the public/assets volume on first start. Settings without a
@@ -93,3 +100,6 @@ RUN SECRET_KEY_BASE_DUMMY=1 GITSKIFF_LFS_URL=http://localhost GITALY_STORAGE_PAT
 # Declared last so a new commit doesn't invalidate earlier layers.
 ARG GITSKIFF_REVISION
 ENV GITSKIFF_REVISION=${GITSKIFF_REVISION}
+
+EXPOSE 3000
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

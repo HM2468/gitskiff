@@ -1,13 +1,19 @@
-# config/puma.rb (local dev friendly)
+# Puma config for local development (bin/dev, rails s). Production uses
+# docker/rails/puma.rb, installed in the rails image.
 port ENV.fetch('PORT', 3000)
-environment ENV.fetch('RAILS_ENV', 'production')
-threads_count = Integer(ENV.fetch('RAILS_MAX_THREADS', 2))
-threads threads_count, threads_count
-workers Integer(ENV.fetch('WEB_CONCURRENCY', 1))
-preload_app! if ENV.fetch('WEB_CONCURRENCY', '1').to_i > 1
+environment ENV.fetch('RAILS_ENV', 'development')
 
+threads_count = Integer(ENV.fetch('RAILS_MAX_THREADS', 5))
+threads threads_count, threads_count
+
+# 0 = single mode: one process, so code reloading and debuggers just work
+workers Integer(ENV.fetch('WEB_CONCURRENCY', 0))
+
+# Long enough to sit on a debugger breakpoint in cluster mode
 worker_timeout 180
+
+# touch tmp/restart.txt restarts the server
 plugin :tmp_restart
 
 pidfile ENV.fetch('PIDFILE', 'tmp/pids/server.pid')
-state_path ENV.fetch('PUMA_STATE', 'tmp/pids/server.state')
+state_path ENV.fetch('PUMA_STATE', 'tmp/pids/puma.state')

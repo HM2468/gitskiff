@@ -53,8 +53,8 @@ trap cleanup SIGINT SIGTERM
 echo "[entrypoint] ===== boot sequence start ====="
 
 # 0. Verify source code is mounted
-if [ ! -f /home/git/gitskiff/config/puma.rb ]; then
-  echo "[entrypoint][FATAL] config/puma.rb not found — is the source directory mounted?"
+if [ ! -f /home/git/gitskiff/config/application.rb ]; then
+  echo "[entrypoint][FATAL] config/application.rb not found — is the source directory mounted?"
   exit 1
 fi
 
@@ -108,4 +108,4 @@ fi
 
 # 5. Start Puma in the foreground as PID 1
 echo "[entrypoint] starting puma..."
-exec bundle exec puma -C /home/git/gitskiff/config/puma.rb -e "$RAILS_ENV"
+exec bundle exec puma -C /home/git/puma.rb

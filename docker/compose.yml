@@ -27,7 +27,7 @@ x-anchors:
     # assets_public is mounted at the public/assets sub-path, taking precedence over the
     # parent bind mount for that directory. Docker initializes it from the image on first create.
     - assets_public:/home/git/gitskiff/public/assets
-    - ./rails/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
+    # The bind-mounted source hides the image's production.rb (not in git); mount it back
     - ./rails/production.rb:/home/git/gitskiff/config/environments/production.rb:ro
 
   logging: &logging
@@ -110,13 +110,14 @@ services:
       - "3000:3000"
     volumes: *rails_vols
     working_dir: /home/git/gitskiff
+    # Above puma's worker_shutdown_timeout (docker/rails/puma.rb)
+    stop_grace_period: 30s
     depends_on:
       redis:
         condition: service_healthy
       postgres14:
         condition: service_healthy
     logging: *logging
-    entrypoint: ["bash", "/usr/local/bin/entrypoint.sh"]
 
   # ---------------------------------------------------------
   # Gitaly storage node 1 (gitaly + git + git-hook). Service name, hostname

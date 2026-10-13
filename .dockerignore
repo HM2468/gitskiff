@@ -29,10 +29,14 @@ coverage/
 rspec_html_reports
 junit_rspec.xml
 
-# Docker build context (no need to copy docker configs into the image)
+# Docker build context (no need to copy docker configs into the image),
+# except the Rails entrypoint and production configs Dockerfile.rails installs
 docker/
+!docker/rails/entrypoint.sh
+!docker/rails/production.rb
+!docker/rails/puma.rb
 
-# Go projects (sources and build output); compose mounts them at /run/golang
+# Go projects (sources and build output); built into their own images
 golang/
 
 # Tests are not run inside the image
