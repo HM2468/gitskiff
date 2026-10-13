@@ -6,14 +6,19 @@
 #
 # Database names come from the same values rails and lfsd use (x-config in
 # compose.override.yml):
-#   DB_NAME       Rails production database (rails db:migrate creates the tables)
-#   LFS_DB_NAME   git-lfs database (lfsd creates its own tables, AutoMigrate)
-# Only the empty databases: tables and initial data come from the Rails
-# migrations. Praefect's database is not created: Praefect is not deployed yet.
+#   DB_NAME            Rails production database (rails db:migrate creates the tables)
+#   LFS_DB_NAME        git-lfs database (lfsd creates its own tables, AutoMigrate)
+#   PRAEFECT_DB_NAME   Praefect (gitaly HA) database, see docs/gitaly_ha.md;
+#                      `praefect sql-migrate` creates its tables. Created even
+#                      while Praefect is not deployed: an empty database costs
+#                      nothing and enabling HA needs no database step.
+# Only the empty databases: tables and initial data come from each component's
+# own migrations.
 set -euo pipefail
 
 : "${DB_NAME:?DB_NAME (Rails database) is not set}"
 : "${LFS_DB_NAME:?LFS_DB_NAME (git-lfs database) is not set}"
+: "${PRAEFECT_DB_NAME:?PRAEFECT_DB_NAME (Praefect database) is not set}"
 PGUSER_NAME="${POSTGRES_USER:-postgres}"
 
 # create_db <name>: creates the database, owned by POSTGRES_USER (default
@@ -30,3 +35,4 @@ create_db() {
 
 create_db "$DB_NAME"
 create_db "$LFS_DB_NAME"
+create_db "$PRAEFECT_DB_NAME"
