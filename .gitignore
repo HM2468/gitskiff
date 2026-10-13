@@ -51,6 +51,8 @@ ENABLE_GITALY
 .env
 .env.local
 .env.*.local
+# compose service environment with secrets (template: docker/config.example.yml)
+/docker/config.yml
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
