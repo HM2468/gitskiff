@@ -4,6 +4,38 @@
   [**Roadmap**][roadmap] |
   [Want to Contribute?](#contributing) |
 
+## GitSkiff fork
+
+**Gitaly is a GitLab project.** It is developed and owned by GitLab B.V.
+([gitlab.com/gitlab-org/gitaly](https://gitlab.com/gitlab-org/gitaly)) and
+licensed under the MIT License; the original copyright notice is kept in
+[LICENSE](LICENSE). GitSkiff does not claim ownership of Gitaly; the name,
+design and the vast majority of the code belong to GitLab and its contributors.
+
+This directory is a direct fork of that repository, imported into GitSkiff on
+2026-09-03, with GitSkiff-specific customizations made on top of the version
+below. These changes are maintained by GitSkiff only — they are not part of
+upstream Gitaly, and GitLab does not support them. Report problems with this
+fork to GitSkiff, not to the upstream project.
+
+| | Version |
+|---|---|
+| Upstream base | GitLab Gitaly **15.x** (module `gitlab.com/gitlab-org/gitaly/v15`) |
+| This fork | **15.202504.1** (see `VERSION`), module `gitskiff.dev/gitaly/v15` |
+
+GitSkiff customizations on top of the upstream base:
+
+- gitaly-ruby removed entirely; all git work goes through the git CLI
+- `gate_max_read` / `gate_max_write` limiters for git-gate (not in upstream)
+- Install path `/opt/gitskiff/gitaly`; archive cache enabled by default
+- Bundled Git upgraded to 2.47 / 2.50; minimum supported git raised from
+  2.38.0 to 2.47.0
+
+Internal code style stays close to upstream so upstream fixes can still be
+merged. See [CLAUDE.md](CLAUDE.md) for the full list of GitSkiff-specific
+changes. The rest of this README is the upstream text, except the version
+requirements under [Installation](#installation).
+
 Gitaly is a Git [RPC](https://en.wikipedia.org/wiki/Remote_procedure_call)
 service for handling all the Git calls made by GitLab.
 
@@ -28,10 +60,13 @@ We are building features according to our [roadmap][roadmap].
 
 Most users won't install Gitaly on its own. It is already included in [your GitLab installation](https://about.gitlab.com/install/).
 
-Gitaly requires Go 1.22. Run `make` to compile the executables
-required by Gitaly.
+Gitaly requires Go 1.26 (the minimum for all GitSkiff `golang/` projects).
+Run `make` to compile the executables required by Gitaly.
 
-Gitaly uses `git`. Versions `2.46.0` and newer are supported.
+Gitaly uses `git`. The bundled Git built by the Makefile is `v2.50.0` by default
+(`GIT_VERSION_2_50`; `v2.47.2` is also available as `GIT_VERSION_2_47`).
+Versions `2.47.0` and newer are supported; Gitaly refuses to start with an
+older git (`minimumVersion` in `internal/git/version.go`).
 
 ## Configuration
 

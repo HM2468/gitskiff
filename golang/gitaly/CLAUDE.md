@@ -163,7 +163,7 @@ make proto          # Regenerate Go stubs from .proto files
 make clean          # Remove _build/
 ```
 
-Build injects version via ldflags. Bundled Git versions: 2.47.2 and 2.50.0 (default).
+Build injects version via ldflags. Bundled Git versions: 2.47.2 and 2.50.0 (default). Minimum supported git is 2.47.0 (`minimumVersion` in `internal/git/version.go`; upstream 15.x required 2.38.0).
 
 Tests use real `git` binaries. Feature flags in tests: set `GITALY_TESTING_ENABLE_ALL_FEATURE_FLAGS=true` to enable all, or use `ContextWithExplicitFeatureFlags` to enforce explicit flag setting.
 

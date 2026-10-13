@@ -14,9 +14,9 @@ import (
 // - https://gitlab.com/gitlab-org/gitlab-foss/blob/master/.gitlab-ci.yml
 // - https://gitlab.com/gitlab-org/gitlab-foss/blob/master/lib/system_check/app/git_version_check.rb
 var minimumVersion = Version{
-	versionString: "2.38.0",
+	versionString: "2.47.0",
 	major:         2,
-	minor:         38,
+	minor:         47,
 	patch:         0,
 	rc:            false,
 
