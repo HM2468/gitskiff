@@ -7,6 +7,36 @@ presigned redirects. Authorization is delegated to the gitskiff Rails app
 through its internal API. gitaly is not involved: LFS objects never enter the
 git repositories, which only hold pointer files.
 
+## Upstream and license
+
+**lfsd is a fork of an open-source project by Joe Chen.** The original project is
+[git-lfs-server](https://github.com/unknwon/git-lfs-server) (module
+`unknwon.dev/git-lfs-server`), copyright (c) 2026 Joe Chen and licensed under
+the MIT License; the original copyright notice is kept in [LICENSE](LICENSE).
+GitSkiff does not claim ownership of the upstream code.
+
+This directory was imported into GitSkiff on 2026-09-05 and then customized
+for GitSkiff. These changes are maintained by GitSkiff only — they are not part
+of the upstream project, and its author does not support them. Report problems
+with this fork to GitSkiff, not upstream.
+
+| | Version |
+|---|---|
+| Upstream base | commit [`a05d57b`](https://github.com/unknwon/git-lfs-server/commit/a05d57b7dea4918045f3612beefb8e40222b32ce) (2026-05-17; upstream publishes no release tags) |
+| This fork | module `gitskiff.dev/lfsd`, binary `lfsd` |
+
+GitSkiff customizations on top of the upstream base:
+
+- GitHub / GitLab forge backends replaced by a single GitSkiff forge:
+  authorization goes through the Rails internal API (PAT / password, or a
+  short-lived shared token from the SSH `git-lfs-authenticate` flow)
+- HMAC-signed admin API for listing LFS objects (Rails admin pages)
+- Database, janitor and storage backends (filesystem / S3 presign) adjusted
+  for GitSkiff
+- Config reworked (`config/lfsd.dev.ini.tmpl`, new defaults in
+  `internal/embed/config.ini`); Makefile build added; Go 1.26
+- Upstream CI workflows, moon config and integration tests removed
+
 ## Architecture
 
 ```
