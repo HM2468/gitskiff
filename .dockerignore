@@ -35,7 +35,6 @@ bin/webpack
 script/
 # Development data: sample dump (mounted into postgres by compose), sync
 # script, development fixtures
-db/sample.sql
 db/sync_db.sh
 db/fixtures/development/
 

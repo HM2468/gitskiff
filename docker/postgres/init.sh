@@ -1,25 +1,32 @@
 #!/usr/bin/env bash
-# Executed automatically by the postgres image only when the data directory is empty (first init)
-set -e
+# Creates the GitSkiff databases. The postgres image runs it automatically
+# only on an empty data directory (first init); it is idempotent, so it can
+# also be re-run by hand on an existing one:
+#   docker exec postgres14 /docker-entrypoint-initdb.d/init.sh
+#
+# Database names come from the same values rails and lfsd use (x-config in
+# compose.override.yml):
+#   DB_NAME       Rails production database (rails db:migrate creates the tables)
+#   LFS_DB_NAME   git-lfs database (lfsd creates its own tables, AutoMigrate)
+# Only the empty databases: tables and initial data come from the Rails
+# migrations. Praefect's database is not created: Praefect is not deployed yet.
+set -euo pipefail
 
-echo "[init] creating database gitskiff_local..."
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
-  SELECT 'CREATE DATABASE gitskiff_local'
-  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gitskiff_local')\gexec
-EOSQL
+: "${DB_NAME:?DB_NAME (Rails database) is not set}"
+: "${LFS_DB_NAME:?LFS_DB_NAME (git-lfs database) is not set}"
+PGUSER_NAME="${POSTGRES_USER:-postgres}"
 
-# lfsd creates its own tables (AutoMigrate) but needs the database to exist
-echo "[init] creating database gitskiff_lfs..."
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
-  SELECT 'CREATE DATABASE gitskiff_lfs'
-  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gitskiff_lfs')\gexec
-EOSQL
+# create_db <name>: creates the database, owned by POSTGRES_USER (default
+# postgres, as in the image), unless it exists. The name is passed as a psql
+# variable and quoted by format(%I).
+create_db() {
+  echo "[init] database $1..."
+  psql -v ON_ERROR_STOP=1 --username "$PGUSER_NAME" --dbname postgres \
+    -v name="$1" <<-'EOSQL'
+	SELECT format('CREATE DATABASE %I', :'name')
+	WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'name')\gexec
+	EOSQL
+}
 
-if [ -f /docker-entrypoint-initdb.d/sample.sql ]; then
-  echo "[init] importing sample.sql into gitskiff_local..."
-  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname gitskiff_local \
-    < /docker-entrypoint-initdb.d/sample.sql
-  echo "[init] import done."
-else
-  echo "[init] no sql dump found, skipping import."
-fi
+create_db "$DB_NAME"
+create_db "$LFS_DB_NAME"
