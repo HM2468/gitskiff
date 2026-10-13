@@ -1,6 +1,6 @@
 # Gitskiff
 
-Git hosting platform (deep fork of early GitLab open-source), providing repository management, Ticket tracking, Pull Requests, team management, and CI/CD.
+Git hosting platform, independently developed by its author, providing repository management, Ticket tracking, Pull Requests, team management, and CI/CD. Gitaly and a few Git-layer modules (`lib/git_object/`, `lib/gitaly_client/`, `app/git/`, `lib/banzai/`) are derived from GitLab CE — see README "Origins and Attribution".
 
 **Version**: 5.3.3 | **Main branch**: main
 

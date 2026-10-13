@@ -1,0 +1,36 @@
+GitSkiff
+Copyright (c) 2026 Huang Miao
+
+GitSkiff is licensed under the PolyForm Shield License 1.0.0 (see LICENSE),
+except for the third-party components listed below. Those components keep
+their original licenses; the PolyForm Shield License applies only to the
+GitSkiff-authored code and to GitSkiff modifications of them.
+
+--------------------------------------------------------------------------------
+1. Gitaly — golang/gitaly
+
+   Used as: forked Git RPC server (GitLab Gitaly 15.x) with GitSkiff
+   customizations.
+   Upstream: https://gitlab.com/gitlab-org/gitaly
+   License: MIT, Copyright (c) 2016-2017 GitLab B.V.
+   Full text: golang/gitaly/LICENSE
+   Bundled third-party notices: golang/gitaly/NOTICE
+
+--------------------------------------------------------------------------------
+2. git-lfs-server — golang/git-lfs
+
+   Used as: forked Git LFS server (lfsd), based on upstream commit a05d57b,
+   with GitSkiff customizations.
+   Upstream: https://github.com/unknwon/git-lfs-server
+   License: MIT, Copyright (c) 2026 Joe Chen
+   Full text: golang/git-lfs/LICENSE
+
+--------------------------------------------------------------------------------
+3. Other vendored files, each under its own license:
+
+   - vendor/gems/gitaly — Gitaly Ruby client (MIT, GitLab)
+   - vendor/javascript/swagger-ui — Swagger UI (Apache-2.0, see its LICENSE)
+   - vendor/gitignore — github/gitignore templates (CC0-1.0, see its LICENSE)
+
+All other dependencies (Ruby gems, Go modules, JavaScript packages) are fetched
+at build time and remain under their own licenses.
