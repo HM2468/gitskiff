@@ -1,6 +1,8 @@
 # Gitaly HA with Praefect
 
-Status: **investigated, not deployed.** No code changes are needed in Rails,
+Status: **investigated, not deployed, and not needed for the single-host
+docker compose stack** (see [When to use Praefect](#when-to-use-praefect)).
+No code changes are needed in Rails,
 git-gate or the hooks; what is missing is deployment: a Praefect config
 template and entrypoint mode, compose services, and a migration path for
 existing repositories (see [What is still to build](#what-is-still-to-build)).
@@ -12,6 +14,53 @@ storage*). It replicates every repository to the nodes of the group, routes
 mutators to the repository's primary (with transaction voting across the
 replicas) and accessors to an up-to-date replica, and fails over per
 repository. See also the Praefect section in `golang/gitaly/CLAUDE.md`.
+
+## When to use Praefect
+
+Praefect protects against the failure of **one server**. It is only worth
+running when the gitaly nodes are on separate servers, in the same data
+center.
+
+| Deployment | Recommendation |
+|---|---|
+| Single server | One gitaly, RAID for the disks, regular backups. No Praefect |
+| Several servers in one data center | Praefect, 3 gitaly nodes on 3 servers: automatic failover, rolling upgrades without downtime |
+| Several data centers | Asynchronous backups or mirrors to the other site (disaster recovery). Do not stretch Praefect across sites |
+
+**Single server.** Replicas on one machine buy almost nothing:
+
+| Failure | Several replicas on one server | Simpler answer |
+|---|---|---|
+| One disk fails | Helps only if the replicas are on different disks | RAID 1/10, invisible to the application |
+| The server goes down | No: every replica goes down with it | None |
+| Accidental deletion or force-push | No: replicated to every replica | Backups |
+
+The cost stays the same: a PostgreSQL database to run, a vote on every push,
+three times the disk space and more moving parts.
+
+**Several data centers.** Praefect writes are synchronous. A push completes
+only when a quorum of nodes has voted, so nodes in another data center add
+the cross-site round trip to every write. A flaky link between the sites
+stalls or fails pushes. Disaster recovery across sites is done
+asynchronously instead, so the primary site never waits for the other one:
+
+- `gitaly-backup` to object storage in the other site (MinIO / S3 is already
+  part of the stack);
+- or a read-only mirror there, synced on a schedule.
+
+(GitLab uses a separate product, Geo, for this, not Praefect.)
+
+These combine: Praefect for high availability in the primary data center,
+plus asynchronous backups to another site.
+
+**The docker compose stack in this repository** runs every service on one
+host (`docker/compose.yml`), which is the single-server case. Praefect brings
+it no real protection, so **do not set it up there**. Keep one gitaly, put
+`${DATA_DIR}/repositories` on RAID and back it up. If more space is needed,
+add independent shards, `gitaly-2` and up (see the Scaling gitaly section in
+`docker/readme.md`). Revisit Praefect only when gitaly moves to several
+servers. That needs orchestration across hosts (one compose stack per host,
+Swarm or Kubernetes) anyway.
 
 ## How replicas stay consistent
 
