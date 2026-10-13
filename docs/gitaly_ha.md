@@ -13,6 +13,52 @@ mutators to the repository's primary (with transaction voting across the
 replicas) and accessors to an up-to-date replica, and fails over per
 repository. See also the Praefect section in `golang/gitaly/CLAUDE.md`.
 
+## How replicas stay consistent
+
+All of it is done by the `praefect` binary (`cmd/praefect`,
+`internal/praefect/`); a gitaly node knows nothing about the other nodes.
+Writes are kept in sync across replicas; eventual consistency is the fallback
+for replicas that fall behind. Paths below are relative to `golang/gitaly/`.
+
+1. **Writes: transaction voting** (`internal/praefect/coordinator.go`,
+   `internal/praefect/transactions/`). Praefect sends a mutator RPC (push,
+   branch creation, merge, ...) to the primary and every up-to-date secondary
+   at the same time. Before git updates the refs on a node, the
+   `reference-transaction` hook (`gitaly-hooks`) sends a hash of the planned
+   ref changes back to Praefect over the backchannel as its vote. The update
+   is committed only when a quorum (the primary plus a majority) votes the
+   same; nodes that disagree are aborted. After a successful push the
+   replicas have the same refs.
+2. **Bookkeeping: generations**
+   (`internal/praefect/datastore/repository_store.go`). PostgreSQL keeps one
+   `(repository, storage, generation)` row per replica. A successful write
+   increments the generation of the nodes that took part in it. A node that
+   missed the write keeps its old generation and is *outdated*. This is why
+   Praefect needs the database.
+3. **Reads.** Accessors go only to replicas on the latest generation
+   (`router_per_repository.go`), so clients never read stale data.
+4. **Catch-up: replication jobs** (`internal/praefect/replicator.go`,
+   `datastore/queue.go`, or `datastore/redis.go` with `[redis_queue]`). An
+   outdated replica gets a replication job. The target gitaly runs
+   `ReplicateRepository`, fetching from the source node with the address and
+   token in the `gitaly-servers` metadata. Its generation is then set to the
+   latest. This is the eventual-consistency step.
+5. **Background repair:**
+
+   | Component | Job |
+   |---|---|
+   | `reconciler/` | Every `[reconciliation]` interval (default 5 minutes), finds replicas behind the latest generation and schedules replication jobs for them, so a lost job does not leave a replica outdated forever |
+   | `verifier.go` | Checks that the replicas recorded in the database exist on disk, and corrects the records if they don't |
+   | `repocleaner/` | Finds repositories on disk the database does not know (orphans) |
+   | `nodes/`, `health_checker.go` | Health checks, and per-repository failover: a new primary is elected from the up-to-date replicas |
+
+Limit: if the primary accepts a write and loses its disk before any replica
+has the new generation, no up-to-date replica is left. Praefect then marks
+the repository unavailable rather than silently serving an older version.
+Recovery means restoring from backup, or accepting the loss by hand
+(`praefect dataloss` lists such repositories, `praefect accept-dataloss`
+promotes an older replica). Praefect does not replace backups.
+
 ## How clients find a storage
 
 Rails and git-gate only know storage **names**; the address is derived from
@@ -82,7 +128,8 @@ Notes:
   The repository store still needs the database, so it does not remove the
   `[database]` requirement. Default: disabled.
 - `[reconciliation]` schedules repairs of outdated replicas; the default
-  interval is 5 minutes.
+  interval is 5 minutes (see
+  [How replicas stay consistent](#how-replicas-stay-consistent)).
 - **Migrations are not run by `praefect serve`.** Run
   `praefect -config <file> sql-migrate` before the first start and after every
   upgrade. It is idempotent, so the entrypoint can run it on every start.
