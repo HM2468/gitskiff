@@ -1,7 +1,11 @@
 # file: Dockerfile.rails
 
+# Same git image as Dockerfile.golang; override GIT_IMAGE in both builds
+# (e.g. with a digest) to pin it
+ARG GIT_IMAGE=bitnami/git:latest
+
 # Stage 1: extract git binary from official image
-FROM bitnami/git:latest AS gitbuilder
+FROM ${GIT_IMAGE} AS gitbuilder
 
 # The image ships each git-core builtin as a full copy of the same binary
 # (~750MB in total); replace duplicates with symlinks within the directory

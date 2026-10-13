@@ -55,7 +55,8 @@ ENABLE_GITALY
 /app/assets/builds/*
 !/app/assets/builds/.keep
 
-/docker/golang/gitaly-bin/gitaly
+# Dockerfile.golang build output (binaries, runtime configs, logs)
+/docker/golang/
 /golang/logs/
 
 # golang/gitaly (merged from golang/gitaly/.gitignore)

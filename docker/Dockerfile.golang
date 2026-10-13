@@ -1,20 +1,111 @@
 # file: Dockerfile.golang
-# Build environment for Go projects (gitaly, gitgate, gitkiff-hook).
-# Mount source into /home/git/source, then run `go build` manually.
-# Binaries are statically linked (CGO_ENABLED=0) so they run on rails:base.
-FROM golang:1.26-bookworm
+# Builds every Go project under golang/ and exports the /run/golang layout
+# that docker/compose.yml mounts into the rails container (./golang) and
+# docker/rails/entrypoint.sh starts from:
+#
+#   gitaly-bin/          gitaly, gitaly-hooks, gitaly-ssh, ... (gitaly bin_dir)
+#   gitaly.toml.tmpl     rendered by entrypoint.sh with envsubst
+#   gate/                http-gate, ssh-gate (+ config/*.example, logs/)
+#   git-hook/            pushguard bin/, <hook>.d/ symlinks, config/, logs/
+#   lfsd/                bin/lfsd (+ config/)
+#   mcp/                 bin/gitskiff-mcp (+ config/)
+#   logs/                gitaly stdout / stderr
+#
+# Build from the repo root (docker/Dockerfile.golang.dockerignore limits the
+# context to golang/):
+#   docker buildx build -f docker/Dockerfile.golang \
+#     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) \
+#     --output type=local,dest=docker/golang .
 
-ENV CGO_ENABLED=0 \
-    GOPATH=/home/git/go \
-    PATH=/usr/local/go/bin:$PATH
+# Same git as Dockerfile.rails: gitaly runs the git CLI from the rails image,
+# so build tooling uses that exact git too. Override GIT_IMAGE in both builds
+# (e.g. with a digest) to pin it.
+ARG GIT_IMAGE=bitnami/git:latest
 
-RUN set -eux; \
-    groupadd -g 1000 git || true; \
-    useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -M git || true; \
-    mkdir -p /home/git/go /home/git/source; \
-    chown -R git:git /home/git
+# Stage: git binaries
+FROM ${GIT_IMAGE} AS gitbuilder
 
-USER git
-WORKDIR /home/git/source
+# Stage: shared toolchain. Debian bookworm, the same base as the rails
+# runtime, so the cgo binaries (git-hook links libgit2) run there unchanged
+FROM golang:1.26-bookworm AS base
 
-CMD ["bash"]
+# cmake + pkg-config: git-hook builds a static libgit2 from source
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    cmake pkg-config && \
+  rm -rf /var/lib/apt/lists/*
+
+COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
+ENV PATH="/opt/bitnami/git/bin:${PATH}" \
+    GOCACHE=/root/.cache/go-build \
+    GOMODCACHE=/root/go/pkg/mod
+
+# Every project pulls the shared modules in through relative replace directives
+WORKDIR /src
+COPY golang/auth auth
+COPY golang/common common
+
+# One stage per project below: they only depend on base, so BuildKit builds
+# them in parallel, and each copies only its own sources so a change in one
+# project does not rebuild the others. The context has no .git directory, so
+# the commit is passed to every Makefile.
+
+FROM base AS gitaly
+ARG GITSKIFF_REVISION=unknown
+COPY golang/gitaly gitaly
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION}; \
+    mkdir -p /out/gitaly-bin /out/logs; \
+    find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install {} /out/gitaly-bin/ \; ; \
+    cp gitaly/gitaly.toml.tmpl /out/
+
+# git-gate imports the gitaly proto/client packages (replace => ../gitaly)
+FROM base AS git-gate
+ARG GITSKIFF_REVISION=unknown
+COPY golang/gitaly gitaly
+COPY golang/git-gate git-gate
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C git-gate build BUILD_COMMIT=${GITSKIFF_REVISION}; \
+    mkdir -p /out/gate/config /out/gate/logs; \
+    install git-gate/_build/bin/http-gate git-gate/_build/bin/ssh-gate /out/gate/; \
+    cp git-gate/config/*.yml.example /out/gate/config/
+
+# install = build + bin/ + config/*.example + logs/ + <hook>.d/ symlinks
+FROM base AS git-hook
+ARG GITSKIFF_REVISION=unknown
+COPY golang/git-hook git-hook
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out/git-hook
+
+FROM base AS git-lfs
+ARG GITSKIFF_REVISION=unknown
+COPY golang/git-lfs git-lfs
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C git-lfs build COMMIT=${GITSKIFF_REVISION}; \
+    mkdir -p /out/lfsd/bin /out/lfsd/config; \
+    install git-lfs/_build/bin/lfsd /out/lfsd/bin/; \
+    cp git-lfs/config/lfsd.dev.ini.tmpl /out/lfsd/config/
+
+FROM base AS mcp
+ARG GITSKIFF_REVISION=unknown
+COPY golang/mcp mcp
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C mcp install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out/mcp
+
+# Final stage: artifacts only, exported with --output type=local
+FROM scratch
+COPY --from=gitaly   /out/ /
+COPY --from=git-gate /out/ /
+COPY --from=git-hook /out/ /
+COPY --from=git-lfs  /out/ /
+COPY --from=mcp      /out/ /
