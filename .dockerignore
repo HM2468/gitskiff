@@ -31,8 +31,12 @@ junit_rspec.xml
 
 # Docker build context (no need to copy docker configs into the image)
 docker/
-# Exception: rails config overlays needed temporarily during assets:precompile
-!docker/rails
+
+# Go projects (sources and build output); compose mounts them at /run/golang
+golang/
+
+# Tests are not run inside the image
+test/
 
 # Docs and scripts not needed at runtime
 docs/

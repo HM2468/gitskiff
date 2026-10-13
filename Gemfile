@@ -3,6 +3,8 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '4.0.2'
 gem 'rails', '~> 8.1.0'
 gem 'puma'
+# Boot-time cache, required by config/boot.rb in every environment
+gem 'bootsnap', require: false
 gem 'rack'
 gem 'nokogiri'
 gem 'pg'
@@ -48,7 +50,6 @@ group :development do
   gem 'annotaterb'
   gem 'rubocop'
   gem 'i18n-tasks'
-  gem 'bootsnap', require: false
 end
 
 group :development, :test do

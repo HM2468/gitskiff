@@ -3,6 +3,13 @@
 # Stage 1: extract git binary from official image
 FROM bitnami/git:latest AS gitbuilder
 
+# The image ships each git-core builtin as a full copy of the same binary
+# (~750MB in total); replace duplicates with symlinks within the directory
+RUN cd /opt/bitnami/git/libexec/git-core && \
+    md5sum git git-* | sort -s -k1,1 | \
+    awk 'seen[$1] { print seen[$1], $2; next } { seen[$1] = $2 }' | \
+    while read -r target dup; do ln -sf "$target" "$dup"; done
+
 # Stage 2: compile gems; build tools and -dev packages stay in this stage
 FROM ruby:4.0-slim-bookworm AS gembuilder
 
@@ -70,12 +77,9 @@ COPY --chown=git:git vendor/gitignore /home/git/gitignore
 # Copy application code
 COPY --chown=git:git . .
 
-# Precompile assets (Importmap — no Node required)
-# docker/rails configs are bind-mounted at runtime; copy them in temporarily
-# for the build-time Rails boot, then remove so runtime mounts take over.
-RUN cp docker/rails/gitskiff.yml      config/gitskiff.yml && \
-    cp docker/rails/database.yml      config/database.yml && \
-    cp docker/rails/redis.sidekiq.yml config/redis.sidekiq.yml && \
-    SECRET_KEY_BASE_DUMMY=1 bundle exec rails assets:precompile && \
-    rm config/gitskiff.yml config/database.yml config/redis.sidekiq.yml && \
+# Precompile assets (Importmap — no Node required); entrypoint.sh copies the
+# cache into the public/assets volume on first start. Settings without a
+# default get placeholders for this build-time boot only.
+RUN SECRET_KEY_BASE_DUMMY=1 GITSKIFF_LFS_URL=http://localhost GITALY_STORAGE_PATH=/tmp \
+    bundle exec rails assets:precompile && \
     cp -r public/assets /home/git/assets-cache
