@@ -101,20 +101,21 @@ module TicketViews
         c_params, d_ids = exists_con ? analysis_conditions_params(conditions_params, sv) : [ [], [] ]
         all_delete_ids += d_ids
         c_params.each do |con|
-          all_new_conditions << sv.conditions.new(
-            logic:      TicketViewCondition::AND,
-            property:   con[:property],
-            value:      con[:value],
-            field_id:   con[:field_id].to_i,
-            field_type: con[:field_type].to_s,
-            comparator: con[:comparator]
-          )
+          all_new_conditions << {
+            ticket_view_id: sv.id,
+            logic:          TicketViewCondition::AND,
+            property:       con[:property],
+            value:          con[:value],
+            field_id:       con[:field_id].to_i,
+            field_type:     con[:field_type].to_s,
+            comparator:     con[:comparator]
+          }
         end
       end
 
       sync_views.update_all(view_params.compact) if view_params.present?
       TicketViewCondition.where(ticket_view_id: sync_views.ids, id: all_delete_ids).delete_all if all_delete_ids.present?
-      TicketViewCondition.import(all_new_conditions) if all_new_conditions.present?
+      TicketViewCondition.insert_all!(all_new_conditions) if all_new_conditions.present?
     rescue => ex
       # use sentry here
     end

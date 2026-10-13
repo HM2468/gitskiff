@@ -179,12 +179,27 @@ class OperateLog < ActiveRecord::Base
         logs = log_params.map do |log|
           log = log.select { |k, _| k.in?(log_keys) }
           Rails.cache.delete(CacheKey.ticket_collaborators(log[:target_id])) if log[:target_type] == 'Ticket'
-          OperateLog.new(log)
+          log
         end
-        OperateLog.import logs
+        insert_rows(logs)
       rescue StandardError => e
         Gitskiff::AppLogger.error("OperateLog.batch_insert error: #{e.message}")
       end
+    end
+
+    # Single multi-row INSERT, skipping validations and callbacks. Rows may carry
+    # different keys: each is expanded to the full column set, since insert_all!
+    # needs uniform keys; missing timestamps default to now.
+    def insert_rows(rows)
+      return if rows.blank?
+
+      now = Time.current
+      insert_all!(rows.map do |row|
+        attrs = new(row).attributes.except('id')
+        attrs['created_at'] ||= now
+        attrs['updated_at'] ||= now
+        attrs
+      end)
     end
   end
 

@@ -18,7 +18,7 @@ module OperateLogs
 
       def self.bulk_write(rows)
         return if rows.blank?
-        OperateLog.import(rows.map { |r| OperateLog.new(r) }, validate: false)
+        OperateLog.insert_rows(rows)
       end
 
       private
