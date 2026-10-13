@@ -1,16 +1,19 @@
 # file: docker-bake.hcl
-# Builds every GitSkiff image in parallel from the repo root:
-#   GITSKIFF_REVISION=$(git rev-parse --short HEAD) docker buildx bake -f docker/docker-bake.hcl
+# Builds every GitSkiff image in parallel from the repo root, on main:
+#   GITSKIFF_REVISION=$(git rev-parse --short=7 main) docker buildx bake -f docker/docker-bake.hcl --load
 # Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake rails`.
 # go-base (the shared Go toolchain) is built on demand and passed to the Go
 # targets as a named context, so it is never pulled from a registry.
 
+# The commit the images are built from: the first 7 hex digits of the last
+# commit on main. It is the only tag of every image (no `latest`), so a tag
+# always names exactly one build, and compose.yml selects it the same way.
 variable "GITSKIFF_REVISION" {
-  default = "unknown"
-}
-
-variable "TAG" {
-  default = "latest"
+  default = ""
+  validation {
+    condition     = can(regex("^[0-9a-f]{7}$", GITSKIFF_REVISION))
+    error_message = "Set GITSKIFF_REVISION=$(git rev-parse --short=7 main)."
+  }
 }
 
 group "default" {
@@ -31,14 +34,13 @@ target "_common" {
 target "rails" {
   inherits   = ["_common"]
   dockerfile = "docker/Dockerfile.rails"
-  # gitskiff:base is the tag compose.yml uses today
-  tags       = ["gitskiff/rails:${TAG}", "gitskiff:base"]
+  tags       = ["gitskiff/rails:${GITSKIFF_REVISION}"]
 }
 
 target "go-base" {
   context    = "."
   dockerfile = "docker/Dockerfile.go-base"
-  tags       = ["gitskiff/go-base:${TAG}"]
+  tags       = ["gitskiff/go-base:${GITSKIFF_REVISION}"]
 }
 
 # Go targets resolve `FROM gitskiff/go-base` to the go-base target
@@ -52,7 +54,7 @@ target "_go" {
 target "gitaly" {
   inherits   = ["_go"]
   dockerfile = "docker/Dockerfile.gitaly"
-  tags       = ["gitskiff/gitaly:${TAG}"]
+  tags       = ["gitskiff/gitaly:${GITSKIFF_REVISION}"]
 }
 
 target "go" {
@@ -61,5 +63,5 @@ target "go" {
   inherits   = ["_go"]
   dockerfile = "docker/Dockerfile.golang"
   target     = svc
-  tags       = ["gitskiff/${svc}:${TAG}"]
+  tags       = ["gitskiff/${svc}:${GITSKIFF_REVISION}"]
 }

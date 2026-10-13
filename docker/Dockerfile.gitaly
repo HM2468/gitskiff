@@ -9,9 +9,11 @@
 #   /home/git/repositories         storage path (mount a volume)
 #
 # Build from the repo root, or with `docker buildx bake gitaly`:
-# (standalone builds need gitskiff/go-base first, see Dockerfile.go-base):
-#   docker buildx build -f docker/Dockerfile.gitaly -t gitskiff/gitaly \
-#     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
+# (standalone builds need gitskiff/go-base:$GITSKIFF_REVISION first, see
+# Dockerfile.go-base):
+#   docker buildx build -f docker/Dockerfile.gitaly \
+#     --build-context gitskiff/go-base=docker-image://gitskiff/go-base:$GITSKIFF_REVISION \
+#     -t gitskiff/gitaly:$GITSKIFF_REVISION --build-arg GITSKIFF_REVISION .
 
 # git comes from Debian trixie (2.47.x): gitaly needs at least 2.47.0
 # (golang/gitaly/internal/git/version.go), bookworm only has 2.39.

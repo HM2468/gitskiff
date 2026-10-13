@@ -12,9 +12,10 @@
 #
 # All binaries are static (CGO_ENABLED=0). Build every image in parallel with
 # `docker buildx bake go` (docker-bake.hcl), or one target at a time once
-# gitskiff/go-base is built (Dockerfile.go-base):
+# gitskiff/go-base:$GITSKIFF_REVISION is built (Dockerfile.go-base):
 #   docker buildx build -f docker/Dockerfile.golang --target git-gate \
-#     -t gitskiff/git-gate --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
+#     --build-context gitskiff/go-base=docker-image://gitskiff/go-base:$GITSKIFF_REVISION \
+#     -t gitskiff/git-gate:$GITSKIFF_REVISION --build-arg GITSKIFF_REVISION .
 
 # Stage: shared toolchain (Dockerfile.go-base)
 FROM gitskiff/go-base AS base

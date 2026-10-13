@@ -2,8 +2,12 @@
 # Service environment (Rails and Go settings, HMAC token, credentials) lives in
 # compose.override.yml (template: compose.override.example.yml), which docker
 # compose merges in automatically. Data paths default to ../data (next to the
-# checkout) and are overridden there too. Build the images
-# first: docker buildx bake -f docker/docker-bake.hcl --load
+# checkout) and are overridden there too.
+#
+# GitSkiff images are tagged with the 7-digit commit they are built from
+# (docker-bake.hcl); GITSKIFF_REVISION selects the one to run. Set it in
+# docker/.env (git-ignored, read by compose for interpolation):
+#   GITSKIFF_REVISION=1a2b3c4
 networks:
   gitskiff-dev:
     name: gitskiff-dev
@@ -122,7 +126,7 @@ services:
   # gRPC, so it mounts no repositories volume.
   # ---------------------------------------------------------
   rails:
-    image: gitskiff/rails:${TAG:-latest}
+    image: gitskiff/rails:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     container_name: rails
     restart: unless-stopped
     networks: [gitskiff-dev]
@@ -145,7 +149,7 @@ services:
   # Add gitaly-2, ... with their own repositories volume to scale out.
   # ---------------------------------------------------------
   gitaly-1:
-    image: gitskiff/gitaly:${TAG:-latest}
+    image: gitskiff/gitaly:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     container_name: gitaly-1
     hostname: gitaly-1
     restart: unless-stopped
@@ -173,7 +177,7 @@ services:
   # git-gate: http-gate :8806 + ssh-gate :2222, both behind nginx
   # ---------------------------------------------------------
   git-gate:
-    image: gitskiff/git-gate:${TAG:-latest}
+    image: gitskiff/git-gate:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     container_name: git-gate
     restart: unless-stopped
     networks: [gitskiff-dev]
@@ -192,7 +196,7 @@ services:
   # lfsd: Git LFS server, objects in MinIO (s3-presign)
   # ---------------------------------------------------------
   lfsd:
-    image: gitskiff/lfsd:${TAG:-latest}
+    image: gitskiff/lfsd:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     container_name: lfsd
     restart: unless-stopped
     networks: [gitskiff-dev]
@@ -210,7 +214,7 @@ services:
   # mcp: MCP server (OAuth resource server in front of /api/v2)
   # ---------------------------------------------------------
   mcp:
-    image: gitskiff/mcp:${TAG:-latest}
+    image: gitskiff/mcp:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
     container_name: mcp
     restart: unless-stopped
     networks: [gitskiff-dev]

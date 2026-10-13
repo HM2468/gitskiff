@@ -7,7 +7,7 @@
 #
 # docker-bake.hcl builds it first and feeds it to the other targets; for a
 # standalone `docker buildx build`, build it once:
-#   docker buildx build -f docker/Dockerfile.go-base -t gitskiff/go-base --load .
+#   docker buildx build -f docker/Dockerfile.go-base -t gitskiff/go-base:$GITSKIFF_REVISION --load .
 
 # Stage: download only, so curl stays out of the toolchain image
 FROM debian:trixie-slim AS fetch
