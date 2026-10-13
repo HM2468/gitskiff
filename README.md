@@ -104,15 +104,15 @@ to `http-gate`, Git LFS to `lfsd`, `/mcp` to the MCP server and everything else
 (web UI, API v2, Action Cable) to Rails. The SSH port is a TCP stream proxied
 to `ssh-gate`.
 
-| Component | Source | Role |
-|---|---|---|
-| Rails application | app root | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/internal/*` (HMAC-signed) to the Go services |
-| Sidekiq | app root | Asynchronous jobs: post-receive processing, event bus delivery (mail, webhooks), maintenance |
+| Component                | Source            | Role                                                                                                                                                                                                     |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rails application        | app root          | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/internal/*` (HMAC-signed) to the Go services                    |
+| Sidekiq                  | app root          | Asynchronous jobs: post-receive processing, event bus delivery (mail, webhooks), maintenance                                                                                                             |
 | `http-gate` / `ssh-gate` | `golang/git-gate` | Git protocol gateways: authenticate and authorize each request through Rails, then stream `upload-pack` / `receive-pack` to Gitaly over gRPC; `ssh-gate` also issues LFS tokens (`git-lfs-authenticate`) |
-| Gitaly | `golang/gitaly` | Git RPC server; the only component that touches repositories on disk, by running the git CLI |
-| pushguard hooks | `golang/git-hook` | Server-side hooks run by `git receive-pack`: check push policies with Rails, then enqueue post-receive events for Sidekiq |
-| `lfsd` | `golang/git-lfs` | Git LFS batch / transfer API; metadata in PostgreSQL, objects on the filesystem or S3; authorizes through Rails |
-| `gitskiff-mcp` | `golang/mcp` | MCP server for AI agents; an OAuth resource server; every tool call becomes a Rails `/api/v2` request on the user's behalf |
+| Gitaly                   | `golang/gitaly`   | Git RPC server; the only component that touches repositories on disk, by running the git CLI                                                                                                             |
+| pushguard hooks          | `golang/git-hook` | Server-side hooks run by `git receive-pack`: check push policies with Rails, then enqueue post-receive events for Sidekiq                                                                                |
+| `lfsd`                   | `golang/git-lfs`  | Git LFS batch / transfer API; metadata in PostgreSQL, objects on the filesystem or S3; authorizes through Rails                                                                                          |
+| `gitskiff-mcp`           | `golang/mcp`      | MCP server for AI agents; an OAuth resource server; every tool call becomes a Rails `/api/v2` request on the user's behalf                                                                               |
 
 In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 `rails` container (ports above are the defaults; in development SSH listens on
@@ -125,13 +125,13 @@ In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 GitSkiff combines original work, substantial adaptations and reused upstream
 components. The provenance of these parts is documented explicitly:
 
-| Component | Origin | GitSkiff work |
-|---|---|---|
-| Rails application | Original GitSkiff development by the author | Product design, data model and application code: repos and pull requests, ticket system with dynamic fields, sprints, knowledge base, teams and repo permissions, event bus notifications, API v2 with OpenAPI, OAuth 2.1, admin panel and the Turbo/Stimulus UI. A few Git-layer modules are derived from GitLab CE, listed below |
-| `golang/gitaly` | Forked from [GitLab Gitaly](https://gitlab.com/gitlab-org/gitaly) 15.x (MIT, © GitLab B.V.) | GitSkiff module/install integration, configuration and targeted operational customizations |
-| `golang/git-lfs` | Forked from [git-lfs-server](https://github.com/unknwon/git-lfs-server) by Joe Chen, commit `a05d57b` (MIT, © 2026 Joe Chen) | GitSkiff forge authorization via the Rails internal API, SSH `git-lfs-authenticate` shared tokens, admin object-list API, storage/config rework |
-| `golang/git-gate` | Adapted with reference to [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell) and GitLab's Git access flow | Separate SSH and Smart HTTP gateways, GitSkiff authorization integration, Gitaly streaming, LFS authentication and deployment simplification |
-| `golang/git-hook` | Inspired by GitLab/Gitaly's server-side hook architecture | GitSkiff-specific push authorization, protected/read-only policies, commit and path validation, large-object checks and Sidekiq event delivery |
+| Component         | Origin                                                                                                                       | GitSkiff work                                                                                                                                                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rails application | Original GitSkiff development by the author                                                                                  | Product design, data model and application code: repos and pull requests, ticket system with dynamic fields, sprints, knowledge base, teams and repo permissions, event bus notifications, API v2 with OpenAPI, OAuth 2.1, admin panel and the Turbo/Stimulus UI. A few Git-layer modules are derived from GitLab CE, listed below |
+| `golang/gitaly`   | Forked from [GitLab Gitaly](https://gitlab.com/gitlab-org/gitaly) 15.x (MIT, © GitLab B.V.)                                  | GitSkiff module/install integration, configuration and targeted operational customizations                                                                                                                                                                                                                                         |
+| `golang/git-lfs`  | Forked from [git-lfs-server](https://github.com/unknwon/git-lfs-server) by Joe Chen, commit `a05d57b` (MIT, © 2026 Joe Chen) | GitSkiff forge authorization via the Rails internal API, SSH `git-lfs-authenticate` shared tokens, admin object-list API, storage/config rework                                                                                                                                                                                    |
+| `golang/git-gate` | Adapted with reference to [GitLab Shell](https://gitlab.com/gitlab-org/gitlab-shell) and GitLab's Git access flow            | Separate SSH and Smart HTTP gateways, GitSkiff authorization integration, Gitaly streaming, LFS authentication and deployment simplification                                                                                                                                                                                       |
+| `golang/git-hook` | Inspired by GitLab/Gitaly's server-side hook architecture                                                                    | GitSkiff-specific push authorization, protected/read-only policies, commit and path validation, large-object checks and Sidekiq event delivery                                                                                                                                                                                     |
 
 GitLab does provide its own server-side hook implementation. In modern GitLab,
 Gitaly's `gitaly-hooks` binary is the Git hook entry point for `pre-receive`,
@@ -147,14 +147,14 @@ The following parts of the Rails application are derived from the open-source
 © GitLab Inc.), renamed and adapted to GitSkiff. They cover the Git-facing
 layer; the rest of the application is GitSkiff's own code.
 
-| Path | Derived from | Purpose |
-|---|---|---|
-| `lib/git_object/` | GitLab `lib/gitlab/git/` | Git object wrappers over Gitaly (repository, commit, blob, tree, diff, conflict, blame) |
-| `lib/gitaly_client/` | GitLab `lib/gitlab/gitaly_client/` | Gitaly gRPC client services |
-| `app/git/diff/`, `app/git/conflict/` | GitLab `lib/gitlab/diff/`, `lib/gitlab/conflict/` | Diff parsing, highlighting, positions and conflict files |
-| `lib/banzai/` | GitLab Banzai | Markdown rendering filter pipelines |
-| `lib/rouge/formatters/`, `lib/extracts_path.rb` | GitLab | Syntax-highlight formatters, ref/path extraction from URLs |
-| Some helpers in `lib/gitskiff/` (e.g. encoding, GPG, URL blocker, path regex, repository cache) | GitLab `lib/gitlab/` | Shared Git and request utilities |
+| Path                                                                                            | Derived from                                      | Purpose                                                                                 |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `lib/git_object/`                                                                               | GitLab `lib/gitlab/git/`                          | Git object wrappers over Gitaly (repository, commit, blob, tree, diff, conflict, blame) |
+| `lib/gitaly_client/`                                                                            | GitLab `lib/gitlab/gitaly_client/`                | Gitaly gRPC client services                                                             |
+| `app/git/diff/`, `app/git/conflict/`                                                            | GitLab `lib/gitlab/diff/`, `lib/gitlab/conflict/` | Diff parsing, highlighting, positions and conflict files                                |
+| `lib/banzai/`                                                                                   | GitLab Banzai                                     | Markdown rendering filter pipelines                                                     |
+| `lib/rouge/formatters/`, `lib/extracts_path.rb`                                                 | GitLab                                            | Syntax-highlight formatters, ref/path extraction from URLs                              |
+| Some helpers in `lib/gitskiff/` (e.g. encoding, GPG, URL blocker, path regex, repository cache) | GitLab `lib/gitlab/`                              | Shared Git and request utilities                                                        |
 
 Each upstream component remains subject to its respective license and copyright
 notices, kept in the component's `LICENSE` file (`golang/gitaly/LICENSE`,
@@ -165,19 +165,19 @@ the upstream versions and GitSkiff changes.
 
 ## Stack
 
-| Item | Specification |
-|---|---|
-| Language | Ruby **4.0.2** (RVM) |
-| Framework | Rails **8.1.3** |
-| Database | PostgreSQL 14 |
-| Cache / Queue | Redis + Sidekiq |
-| Git backend | GitLab Gitaly (reused in `golang/gitaly`) |
-| Git access gateway | Go (`golang/git-gate`), adapted with reference to GitLab Shell |
-| Git LFS server | Go (`golang/git-lfs`, `lfsd`), forked from Joe Chen's git-lfs-server |
-| Server-side hooks | Go (`golang/git-hook`), inspired by GitLab/Gitaly's hook flow |
-| Auth | Devise + Doorkeeper (OAuth2) |
-| API serialization | Alba 3.x (v2 API) |
-| Frontend | Rails Views + Turbo + Stimulus (rewrite in progress) |
+| Item               | Specification                                                        |
+| ------------------ | -------------------------------------------------------------------- |
+| Language           | Ruby **4.0.2** (RVM)                                                 |
+| Framework          | Rails **8.1.3**                                                      |
+| Database           | PostgreSQL 14                                                        |
+| Cache / Queue      | Redis + Sidekiq                                                      |
+| Git backend        | GitLab Gitaly (reused in `golang/gitaly`)                            |
+| Git access gateway | Go (`golang/git-gate`), adapted with reference to GitLab Shell       |
+| Git LFS server     | Go (`golang/git-lfs`, `lfsd`), forked from Joe Chen's git-lfs-server |
+| Server-side hooks  | Go (`golang/git-hook`), inspired by GitLab/Gitaly's hook flow        |
+| Auth               | Devise + Doorkeeper (OAuth2)                                         |
+| API serialization  | Alba 3.x (v2 API)                                                    |
+| Frontend           | Rails Views + Turbo + Stimulus                                       |
 
 ---
 
@@ -197,17 +197,17 @@ Full setup (prerequisites, configuration files, processes): [docs/development.md
 
 ## Documentation
 
-| Topic | Document |
-|---|---|
-| Local development | [docs/development.md](docs/development.md) |
-| API design (v2 public, internal) | [docs/api_design.md](docs/api_design.md) |
+| Topic                                                 | Document                                             |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| Local development                                     | [docs/development.md](docs/development.md)           |
+| API design (v2 public, internal)                      | [docs/api_design.md](docs/api_design.md)             |
 | Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |
-| Webhook payload v1 (receiver contract) | [docs/webhooks.md](docs/webhooks.md) |
-| Testing (unit, API v2 e2e, mail e2e) | [docs/testing.md](docs/testing.md) |
-| Ticket system (dynamic fields) | [docs/ticket-system.md](docs/ticket-system.md) |
-| Repo permissions | [docs/repo-permissions.md](docs/repo-permissions.md) |
-| Docker deployment | [docker/readme.md](docker/readme.md) |
-| Coding conventions | [CLAUDE.md](CLAUDE.md) |
+| Webhook payload v1 (receiver contract)                | [docs/webhooks.md](docs/webhooks.md)                 |
+| Testing (unit, API v2 e2e, mail e2e)                  | [docs/testing.md](docs/testing.md)                   |
+| Ticket system (dynamic fields)                        | [docs/ticket-system.md](docs/ticket-system.md)       |
+| Repo permissions                                      | [docs/repo-permissions.md](docs/repo-permissions.md) |
+| Docker deployment                                     | [docker/readme.md](docker/readme.md)                 |
+| Coding conventions                                    | [CLAUDE.md](CLAUDE.md)                               |
 
 ---
 
@@ -218,13 +218,13 @@ GitSkiff is **source-available** under the
 OSI-approved open-source license: you may not use GitSkiff to build a product
 or service that competes with it.
 
-| Use | Allowed |
-|---|---|
-| Self-host GitSkiff for yourself, your team or your company, free of charge | Yes |
-| Use it internally to develop your own (even commercial) products | Yes |
-| Modify the code and share it, including public forks | Yes |
-| Sell GitSkiff or a modified version, or bundle it into a paid product | No |
-| Offer GitSkiff or a modified version as a hosted service, paid or free | No |
+| Use                                                                        | Allowed |
+| -------------------------------------------------------------------------- | ------- |
+| Self-host GitSkiff for yourself, your team or your company, free of charge | Yes     |
+| Use it internally to develop your own (even commercial) products           | Yes     |
+| Modify the code and share it, including public forks                       | Yes     |
+| Sell GitSkiff or a modified version, or bundle it into a paid product      | No      |
+| Offer GitSkiff or a modified version as a hosted service, paid or free     | No      |
 
 For commercial licensing beyond these terms, contact the author.
 
