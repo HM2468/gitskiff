@@ -3,8 +3,12 @@
 # No git in the runtime image: Rails reaches repositories only through gitaly
 # gRPC, and the revision comes from GITSKIFF_REVISION.
 
+# Base: the official Ruby image on Debian trixie, the same Debian release as
+# every other GitSkiff image. Pinned to the patch release because the Gemfile
+# requires ruby '4.0.2' exactly; bump both together.
+
 # Stage 1: compile gems; build tools and -dev packages stay in this stage
-FROM ruby:4.0-slim-bookworm AS gembuilder
+FROM ruby:4.0.2-slim-trixie AS gembuilder
 
 ENV BUNDLE_PATH=/home/git/gems \
     BUNDLE_JOBS=4 \
@@ -27,7 +31,7 @@ RUN bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache
 
 # Stage 2: final image, runtime libraries only
-FROM ruby:4.0-slim-bookworm
+FROM ruby:4.0.2-slim-trixie
 
 ARG TARGETARCH
 
@@ -37,11 +41,11 @@ ENV RAILS_ENV=production \
     BUNDLE_WITHOUT="development test" \
     LANG=C.UTF-8
 
-# libicu72: charlock_holmes; gpg + gpg-agent: the engine gpgme drives for
+# libicu76: charlock_holmes; gpg + gpg-agent: the engine gpgme drives for
 # GPG key import and commit signature verification
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    libicu72 gpg gpg-agent && \
+    libicu76 gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
 
 # Create git user, working directory, and runtime dirs owned by git
