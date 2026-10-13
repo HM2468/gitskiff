@@ -14,7 +14,9 @@ Gem::Specification.new do |spec|
   spec.homepage      = "https://gitkiff.com/gitlab/gitaly"
   spec.license       = "MIT"
 
-  spec.files         = `git ls-files -z #{prefix}`.split("\x0").reject { |f| f.match(%r{^#{prefix}/(test|spec|features)/}) }
+  # Bundler evaluates this on every boot; a glob instead of `git ls-files`
+  # keeps git out of the rails image
+  spec.files         = Dir.chdir(__dir__) { Dir.glob('**/*.rb') }
   spec.require_paths = [prefix]
 
   spec.add_dependency "grpc", "~> 1.0"

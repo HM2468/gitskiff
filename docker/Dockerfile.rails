@@ -1,20 +1,9 @@
 # file: Dockerfile.rails
 
-# Same git image as Dockerfile.gitaly; override GIT_IMAGE in both builds
-# (e.g. with a digest, see docker-bake.hcl) to pin it
-ARG GIT_IMAGE=bitnami/git:latest
+# No git in the runtime image: Rails reaches repositories only through gitaly
+# gRPC, and the revision comes from GITSKIFF_REVISION.
 
-# Stage 1: extract git binary from official image
-FROM ${GIT_IMAGE} AS gitbuilder
-
-# The image ships each git-core builtin as a full copy of the same binary
-# (~750MB in total); replace duplicates with symlinks within the directory
-RUN cd /opt/bitnami/git/libexec/git-core && \
-    md5sum git git-* | sort -s -k1,1 | \
-    awk 'seen[$1] { print seen[$1], $2; next } { seen[$1] = $2 }' | \
-    while read -r target dup; do ln -sf "$target" "$dup"; done
-
-# Stage 2: compile gems; build tools and -dev packages stay in this stage
+# Stage 1: compile gems; build tools and -dev packages stay in this stage
 FROM ruby:4.0-slim-bookworm AS gembuilder
 
 ENV BUNDLE_PATH=/home/git/gems \
@@ -24,23 +13,20 @@ ENV BUNDLE_PATH=/home/git/gems \
 
 # build-essential + pkg-config: native extensions; libicu-dev + zlib1g-dev:
 # charlock_holmes;
-# libssl-dev: puma TLS support; bzip2: gpgme unpacks its vendored libraries;
-# git: the vendored gitaly gemspec lists its files with `git ls-files`
+# libssl-dev: puma TLS support; bzip2: gpgme unpacks its vendored libraries
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    build-essential pkg-config libicu-dev zlib1g-dev libssl-dev bzip2 git && \
+    build-essential pkg-config libicu-dev zlib1g-dev libssl-dev bzip2 && \
   rm -rf /var/lib/apt/lists/*
 
 WORKDIR /home/git/gitskiff
 COPY Gemfile Gemfile.lock ./
 COPY vendor/gems/gitaly vendor/gems/gitaly
 
-RUN git init -q vendor/gems/gitaly && \
-    git -C vendor/gems/gitaly add -A && \
-    bundle install && \
+RUN bundle install && \
     rm -rf "${BUNDLE_PATH}"/ruby/*/cache
 
-# Stage 3: final image, runtime libraries only
+# Stage 2: final image, runtime libraries only
 FROM ruby:4.0-slim-bookworm
 
 ARG TARGETARCH
@@ -51,16 +37,12 @@ ENV RAILS_ENV=production \
     BUNDLE_WITHOUT="development test" \
     LANG=C.UTF-8
 
-# libicu72: charlock_holmes; libcurl4: git HTTP transport; gpg + gpg-agent:
-# the engine gpgme drives for GPG key import and commit signature verification
+# libicu72: charlock_holmes; gpg + gpg-agent: the engine gpgme drives for
+# GPG key import and commit signature verification
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    libicu72 libcurl4 gpg gpg-agent && \
+    libicu72 gpg gpg-agent && \
   rm -rf /var/lib/apt/lists/*
-
-# Copy git binaries from builder stage
-COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
-ENV PATH="/opt/bitnami/git/bin:${PATH}"
 
 # Create git user, working directory, and runtime dirs owned by git
 RUN set -eux; \
@@ -72,10 +54,8 @@ RUN set -eux; \
 USER git
 WORKDIR /home/git/gitskiff
 
-# Installed gems, plus the vendored gitaly gem with its git index
-# (layer cached unless Gemfile changes)
+# Installed gems (layer cached unless Gemfile changes)
 COPY --from=gembuilder --chown=git:git /home/git/gems /home/git/gems
-COPY --from=gembuilder --chown=git:git /home/git/gitskiff/vendor/gems/gitaly vendor/gems/gitaly
 COPY --chown=git:git vendor/gitignore /home/git/gitignore
 
 # Copy application code; config/environments/production.rb is not in git,

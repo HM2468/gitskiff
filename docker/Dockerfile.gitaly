@@ -12,22 +12,11 @@
 #   docker buildx build -f docker/Dockerfile.gitaly -t gitskiff/gitaly \
 #     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
 
-# Same git as Dockerfile.rails; override GIT_IMAGE in both builds (e.g. with
-# a digest) to pin it — docker-bake.hcl does that for you
-ARG GIT_IMAGE=bitnami/git:latest
+# git comes from Debian trixie (2.47.x): gitaly needs at least 2.47.0
+# (golang/gitaly/internal/git/version.go), bookworm only has 2.39.
 
-# Stage: git binaries
-FROM ${GIT_IMAGE} AS gitbuilder
-
-# The image ships each git-core builtin as a full copy of the same binary
-# (~750MB in total); replace duplicates with symlinks within the directory
-RUN cd /opt/bitnami/git/libexec/git-core && \
-    md5sum git git-* | sort -s -k1,1 | \
-    awk 'seen[$1] { print seen[$1], $2; next } { seen[$1] = $2 }' | \
-    while read -r target dup; do ln -sf "$target" "$dup"; done
-
-# Stage: shared toolchain; Debian bookworm like the runtime below
-FROM golang:1.26-bookworm AS base
+# Stage: shared toolchain (ships git); Debian trixie like the runtime below
+FROM golang:1.26-trixie AS base
 
 # cmake + pkg-config: git-hook builds a static libgit2 from source
 RUN apt-get update && \
@@ -35,9 +24,7 @@ RUN apt-get update && \
     cmake pkg-config && \
   rm -rf /var/lib/apt/lists/*
 
-COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
-ENV PATH="/opt/bitnami/git/bin:${PATH}" \
-    GOCACHE=/root/.cache/go-build \
+ENV GOCACHE=/root/.cache/go-build \
     GOMODCACHE=/root/go/pkg/mod
 
 # Both projects pull the shared modules in through relative replace directives
@@ -67,17 +54,15 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out
 
 # Stage: runtime
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
-# libcurl4: git HTTP transport (remote mirrors, imports); ca-certificates:
-# HTTPS remotes; gettext-base: envsubst in entrypoint.sh
+# git: the CLI gitaly drives (security updates through Debian);
+# ca-certificates: HTTPS remotes (mirrors, imports); gettext-base: envsubst
+# in entrypoint.sh
 RUN apt-get update && \
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    ca-certificates libcurl4 gettext-base && \
+    git ca-certificates gettext-base && \
   rm -rf /var/lib/apt/lists/*
-
-COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
-ENV PATH="/opt/bitnami/git/bin:${PATH}"
 
 RUN set -eux; \
   groupadd -g 1000 git; \
@@ -95,7 +80,7 @@ COPY --chmod=755 docker/gitaly/entrypoint.sh /usr/local/bin/entrypoint.sh
 # GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN (also the gRPC auth secret),
 # SIDEKIQ_REDIS_ADDRESS (+ SIDEKIQ_REDIS_PASSWORD) for the post-receive hook.
 ENV GITALY_BIN_DIR=/opt/gitskiff/gitaly/bin \
-    GITALY_GIT_BIN_PATH=/opt/bitnami/git/bin/git \
+    GITALY_GIT_BIN_PATH=/usr/bin/git \
     GITALY_LISTEN_ADDR=0.0.0.0:9999 \
     GITALY_STORAGE_PATH=/home/git/repositories \
     GITALY_LOG_DIR=/opt/gitskiff/gitaly/logs \
