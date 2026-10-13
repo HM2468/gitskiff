@@ -50,13 +50,6 @@ module ReposHelper
     active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
   end
 
-  def lang_dot_color(lang)
-    return '#94a3b8' unless lang
-    require 'linguist'
-    linguist_lang = Linguist::Language[lang.name.to_s] || Linguist::Language[lang.ident.to_s]
-    linguist_lang&.color || '#94a3b8'
-  end
-
   # Renders a smooth SVG sparkline for an array of daily push counts.
   # Shows a flat baseline when all counts are zero.
   def repo_push_sparkline(counts)
