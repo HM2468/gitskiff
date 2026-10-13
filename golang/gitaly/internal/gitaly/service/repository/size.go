@@ -58,7 +58,7 @@ func (s *server) GetObjectDirectorySize(ctx context.Context, in *gitalypb.GetObj
 }
 
 func (s *server) getPathSize(ctx context.Context, path string) int64 {
-	// 忽略 git 临时文件，但后台查看仓库大小时可能失真
+	// Skip git temp packs; sizes read during background work may be off
 	cmd, err := command.New(ctx, s.logger,
 		[]string{"du", "-sk", "--exclude=tmp_pack_*", path},
 		command.WithSetupStdout(),

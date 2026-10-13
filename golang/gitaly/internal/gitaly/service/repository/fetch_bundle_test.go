@@ -124,7 +124,7 @@ func TestServer_FetchBundle_transaction(t *testing.T) {
 	_, err = stream.CloseAndRecv()
 	require.NoError(t, err)
 
-	// FIXME 禁用了 gitaly hook
+	// FIXME: gitaly hooks are disabled
 	// require.Equal(t, []gitalyhook.ReferenceTransactionState{
 	// 	gitalyhook.ReferenceTransactionPrepared,
 	// 	gitalyhook.ReferenceTransactionCommitted,

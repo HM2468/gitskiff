@@ -1,110 +1,110 @@
 # GitGate
 
-GitGate 是一个 **Git 接入网关**：位于 git 客户端与 Git 存储后端（Gitaly）之间，负责协议接入、权限校验和流量转发的中间层。
+GitGate is a **Git access gateway**: the layer between git clients and the Git storage backend (Gitaly) that handles protocol access, authorization and traffic forwarding.
 
 ```mermaid
 flowchart LR
-    C[git 客户端] -- "HTTP smart protocol" --> H[http-gate]
+    C[git client] -- "HTTP smart protocol" --> H[http-gate]
     C -- "SSH" --> S[ssh-gate]
-    H -- 授权/路由 --> A[(Auth Server)]
-    S -- 授权/路由 --> A
-    H -- "gRPC（git 数据流）" --> G[(Gitaly<br/>git 存储服务)]
-    S -- "gRPC（git 数据流）" --> G
-    H -. 可选缓存 .-> R[(Redis)]
+    H -- authorize / route --> A[(Auth Server)]
+    S -- authorize / route --> A
+    H -- "gRPC (git data stream)" --> G[(Gitaly<br/>git storage service)]
+    S -- "gRPC (git data stream)" --> G
+    H -. optional cache .-> R[(Redis)]
 ```
 
-项目参考 gitlab-shell 实现，面向**私有化部署**：模块名 `gitgate`，纯本地模块，不依赖任何远程仓库。
+Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is named `gitgate`, a purely local module with no dependency on any remote repository.
 
-## 功能
+## Features
 
-- **http-gate**：HTTP Git smart protocol 代理
-  - clone / fetch（`git-upload-pack`）、push（`git-receive-pack`）
-  - ref 广告（`/info/refs`）、归档下载（`/repository/archive/...`，Basic 认证）
-  - 原始文件下载（`/raw/...`），支持 ETag/304、公开仓库独立域名重定向、LFS 指针签名重定向
-- **ssh-gate**：SSH Git 代理
+- **http-gate**: HTTP Git smart protocol proxy
+  - clone / fetch (`git-upload-pack`), push (`git-receive-pack`)
+  - ref advertisement (`/info/refs`), archive download (`/repository/archive/...`, Basic auth)
+  - raw file download (`/raw/...`) with ETag/304, redirect of public repos to a dedicated domain, and signed redirects for LFS pointers
+- **ssh-gate**: SSH Git proxy
   - `git-upload-pack` / `git-receive-pack` / `git-upload-archive`
-  - `git-lfs-authenticate`（LFS 令牌签发）
-  - SSH 公钥认证（对接 auth server 的 authorized_keys 查询）
-- **鉴权与路由**：每个请求先经 auth server 授权，返回存储节点与仓库路径，再转发到对应 Gitaly；支持可选的 Redis 鉴权结果缓存
-- **安全**：对返回给客户端的错误消息做脱敏（屏蔽仓库绝对路径与后端 IP）；hidden refs 控制内部引用可见性；非快进推送可按仓库禁用
+  - `git-lfs-authenticate` (issues LFS tokens)
+  - SSH public key authentication (backed by the auth server's authorized_keys lookup)
+- **Authorization and routing**: every request is first authorized by the auth server, which returns the storage node and repo path; the request is then forwarded to that Gitaly. Authorization results can optionally be cached in Redis
+- **Security**: error messages returned to clients are sanitized (absolute repo paths and backend IPs are masked); hidden refs control the visibility of internal refs; non-fast-forward pushes can be disabled per repo
 
-## 构建
+## Build
 
-依赖 Go 1.21+。
+Requires Go 1.26+.
 
 ```bash
-# 构建全部（产物在 _build/bin/ 下）
+# Build everything (output in _build/bin/)
 make
 
-# 单独构建
+# Build individually
 make build-http     # → _build/bin/http-gate
 make build-ssh      # → _build/bin/ssh-gate
 
-# 运行测试
+# Run tests
 make test
 
-# 安装到 /opt/gitgate（可用 PREFIX= 覆盖）
+# Install to /opt/gitgate (override with PREFIX=)
 make install PREFIX=/usr/local
 ```
 
-`CGO_ENABLED=0` 默认开启，Linux 下产出全静态二进制。
+`CGO_ENABLED=0` is on by default, producing fully static binaries on Linux.
 
-## 配置
+## Configuration
 
-两个服务均使用 YAML 配置，模板见 [`config/`](config/)：
+Both services use YAML config; templates are in [`config/`](config/):
 
 - `http-gate.yml.example`
 - `ssh-gate.yml.example`
 
-默认从二进制所在目录的 `config/` 下读取，可用 `-c` 指定路径。配置中的 `$APPDIR` 会展开为二进制所在目录。
+By default the config is read from `config/` in the binary's directory; use `-c` to give a path. `$APPDIR` in the config expands to the binary's directory.
 
-关键配置项：
+Key settings:
 
-| 配置 | 说明 |
+| Setting | Description |
 |------|------|
-| `app.address` | 监听地址（必填；模板示例 http-gate 为 `0.0.0.0:8806`，ssh-gate 为 `0.0.0.0:22`） |
-| `app.auth_server` | 鉴权服务地址（必填） |
-| `app.internal_token` | 调用鉴权服务内部 API 的令牌 |
+| `app.address` | Listen address (required; the templates use `0.0.0.0:8806` for http-gate and `0.0.0.0:22` for ssh-gate) |
+| `app.auth_server` | Auth server URL (required) |
+| `app.internal_token` | Secret for calling the auth server's internal API |
 | `grpc.port` | Gitaly gRPC port; gRPC auth signs with `app.internal_token` (= gitaly `[auth] token`) |
-| `auth_cache.mode` | Redis 鉴权缓存：`""`（关闭）/ `normal` / `sentinel` / `cluster` |
-| `host_keys` | ssh-gate 的主机密钥列表 |
+| `auth_cache.mode` | Redis authorization cache: `""` (off) / `normal` / `sentinel` / `cluster` |
+| `host_keys` | ssh-gate host key list |
 
-## 运行
+## Running
 
 ```bash
 ./http-gate -c /path/to/http-gate.yml
 ./ssh-gate  -c /path/to/ssh-gate.yml
 
-# 常用参数
-#   -d | --daemon   后台运行
-#   -s stop         停止（经 pid 文件发 SIGTERM）
-#   -s restart      平滑重启（SIGUSR1）
-#   --stdlog        日志输出到 stdout（daemon 模式下无效）
+# Common flags
+#   -d | --daemon   run in the background
+#   -s stop         stop (SIGTERM via the pid file)
+#   -s restart      graceful restart (SIGUSR1)
+#   --stdlog        log to stdout (ignored in daemon mode)
 ```
 
-## 上游依赖
+## Upstream dependencies
 
-| 依赖 | 用途 |
+| Dependency | Purpose |
 |------|------|
-| [Gitaly](https://gitlab.com/gitlab-org/gitaly) | Git 存储后端（gRPC），git 数据的实际读写方 |
-| Auth Server | 你自己的鉴权服务：授权 git 操作、解析公钥、签发 LFS 令牌（内部 API 约定见 [CLAUDE.md](CLAUDE.md)） |
+| [Gitaly](https://gitlab.com/gitlab-org/gitaly) | Git storage backend (gRPC); the component that actually reads and writes git data |
+| Auth Server | Your own auth service: authorizes git operations, resolves public keys, issues LFS tokens (internal API contract in [CLAUDE.md](CLAUDE.md)) |
 
-`internal/gitaly/` 下的客户端代码（含 protobuf 生成文件与 praefect 用的 backchannel 多路复用）来自 Gitaly，作为 vendored 代码**不做修改**。
+The Gitaly client code (protobuf stubs, client pool / dial, streamio) is imported from the local gitaly module (`gitskiff.dev/gitaly/v15`, `replace => ../gitaly` in `go.mod`); `internal/gitalyssh/` holds the SSH session proxying on top of it.
 
-## 目录结构
+## Layout
 
 ```
 gitgate/
 ├── server/
-│   ├── http-gate/        # HTTP Git 代理（routes.go 路由层 / gitaly.go 转发层 / raw.go / archive.go）
-│   └── ssh-gate/         # SSH Git 代理（session.go 会话分发 / gitaly.go 转发层）
+│   ├── http-gate/        # HTTP Git proxy (routes.go routing / gitaly.go forwarding / raw.go / archive.go)
+│   └── ssh-gate/         # SSH Git proxy (session.go session dispatch / gitaly.go forwarding)
 ├── internal/
-│   ├── gate/             # 基础工具（字符串拼接、路径处理、会话 ID）
-│   ├── proxy/            # 两服务共享代码（流拷贝、hidden-refs 配置、gRPC 地址、公共配置类型）
-│   ├── auth/             # 鉴权服务客户端（HTTP/SSH 解码、授权、Redis 缓存、错误脱敏）
-│   ├── logging/          # 访问/错误日志
-│   ├── cli/              # 命令行参数解析
-│   ├── appctl/           # 进程生命周期（PID 文件、graceful shutdown、守护化）
-│   └── gitaly/           # Gitaly gRPC 客户端（vendored，勿改）
-└── config/               # 配置模板
+│   ├── gate/             # Basic utilities (string concatenation, path handling, session IDs)
+│   ├── proxy/            # Code shared by both servers (stream copy, hidden-refs config, gRPC address, shared config types)
+│   ├── auth/             # Auth server client (HTTP/SSH decoding, authorization, Redis cache, error sanitization)
+│   ├── logging/          # Access / error logs
+│   ├── cli/              # Command-line flag parsing
+│   ├── appctl/           # Process lifecycle (PID file, graceful shutdown, daemonization)
+│   └── gitalyssh/        # SSH session proxying to Gitaly
+└── config/               # Config templates
 ```

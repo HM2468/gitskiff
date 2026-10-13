@@ -344,7 +344,7 @@ func (cfg *Cfg) setDefaults() error {
 		cfg.Cgroups.Repositories.MaxCgroupsPerRepo = 1
 	}
 
-	// 兼容旧配置
+	// Backward compatibility with the old [gpg] config
 	if len(cfg.Git.SigningKey) == 0 {
 		cfg.Git.SigningKey = cfg.Gpg.SecretKeyPath
 	}

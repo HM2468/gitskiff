@@ -1,47 +1,47 @@
 # CLAUDE.md
 
-Git 服务端钩子(Git Hook,项目名 pushguard),为 Gitskiff 代码托管平台提供推送校验与推送事件分发。
+Git server-side hooks (Git Hook, project name pushguard), providing push validation and push event dispatch for the Gitskiff code hosting platform.
 
-## 构建与验证
+## Build & Verify
 
 ```shell
-# 完整构建(会先从 github 拉取并静态编译 libgit2 v1.3.0,需要 cmake/gcc/pkg-config)
+# Full build (first pulls libgit2 v1.3.0 from github and compiles it statically; requires cmake/gcc/pkg-config)
 make
 
-# debug 构建(向客户端输出大量调试信息)
+# Debug build (outputs a large amount of debug information to the client)
 make debug
 
-# 网络受限时可用镜像:
+# Mirror available when network access is restricted:
 make libgit2 LIBGIT2_REPO_URL=https://ghproxy.net/https://github.com/libgit2/libgit2.git
 
-# 仅做编译检查(需先具备 libgit2,PKG_CONFIG_PATH 指向其 pkgconfig)
+# Compile check only (requires libgit2 to already be present, with PKG_CONFIG_PATH pointing at its pkgconfig)
 export PKG_CONFIG_PATH=$(pwd)/_build/deps/libgit2/install./op/lib/pkgconfig
 GOPROXY=https://goproxy.cn,direct go build -tags "static,system_libgit2" ./...
 GOPROXY=https://goproxy.cn,direct go vet -tags "static,system_libgit2" ./...
 ```
 
-- 模块名为本地路径 `pushguard`(无域名),import 直接写 `pushguard/internal/...`
-- git2go(v33, cgo)必须带 `-tags "static,system_libgit2"` 编译;产物在 `_build/bin/`
-- macOS 兼容性已由 Makefile 自动处理:Darwin 下 libgit2 改用系统 zlib(内置 zlib 与新 clang/macOS SDK 不兼容)并跳过 GNU build-id 二次注入(Apple 链接器 `-B` 限 16 位);Linux 生产构建仍用内置 zlib 全静态链接
+- The module name is the local path `pushguard` (no domain); imports are written directly as `pushguard/internal/...`
+- git2go (v33, cgo) must be compiled with `-tags "static,system_libgit2"`; artifacts land in `_build/bin/`
+- macOS compatibility is handled automatically by the Makefile: on Darwin, libgit2 uses the system zlib instead (the bundled zlib is incompatible with newer clang/macOS SDKs), and the secondary GNU build-id injection is skipped (the Apple linker's `-B` is limited to 16 bits); Linux production builds still use the bundled zlib with full static linking
 
-## 架构
+## Architecture
 
 ```
-cmd/<hook>/          # 三个 git 钩子,入口+业务逻辑同目录:pre-receive / update / post-receive
+cmd/<hook>/          # The three git hooks, entry point + business logic in the same directory: pre-receive / update / post-receive
 internal/
-  hookbase/          # 共享骨架:-v/-h 参数、横幅、yaml 配置加载、${APPDIR} 展开、统一 run 日志包装
-  hookcontext/       # 从环境变量(GL_ID/GL_PWN/APP_SESSION/存储名/隔离区路径等)和 stdin 构建 hook 上下文
-  auth/              # 调用鉴权服务(/api/v3/internal/*),解析推送策略
-  debug/             # build tag(DEBUG)门控的诊断输出,含 ANSI 颜色
-  log/               # 统一格式 access/error 日志、AppDir()(安装目录推导与 ${APPDIR} 展开)
-config/              # 各钩子的 yaml 配置示例,安装后从 .example 生成
+  hookbase/          # Shared skeleton: -v/-h args, banner, yaml config loading, ${APPDIR} expansion, unified run log wrapper
+  hookcontext/       # Builds the hook context from environment variables (GL_ID/GL_PWN/APP_SESSION/storage name/quarantine path, etc.) and stdin
+  auth/              # Calls the authorization service (/api/v3/internal/*), parses push policy
+  debug/             # Build-tag (DEBUG) gated diagnostic output, with ANSI colors
+  log/               # Unified-format access/error logging, AppDir() (install directory derivation and ${APPDIR} expansion)
+config/              # Example yaml config for each hook, generated from .example after install
 ```
 
-## 关键约定
+## Key conventions
 
-- **运行时环境变量**:钩子由 git 服务端(receive-pack)以 `key-<id>`/`user-<id>`(GL_ID)、GL_PWN、APP_SESSION、ENABLE_PUSH_CHECKS 等环境变量驱动,测试时需手动注入。存储名读 `APP_STORAGE_NAME`(gitaly 注入,回退旧名 `GIT_STORAGE_NAME`);隔离区定位优先 `GIT_OBJECT_DIRECTORY`(gitaly 布局,绝对路径),回退 `GIT_QUARANTINE_PATH`(git 原生 quarantine,位于 `<repo>/objects/<dir>`)
-- **APPDIR 机制**:配置与日志路径通过 `${APPDIR}` 展开,`utils.AppDir()` 取可执行文件所在目录(在 bin/ 下则取其上级),容器部署时保持 `<prefix>/bin` + `<prefix>/config` 布局
-- **协议字段是跨系统契约**:鉴权请求/响应 JSON 字段、sidekiq 事件 payload 字段改名会影响服务端,需与服务端同步
+- **Runtime environment variables**: hooks are driven by the git server (receive-pack) via environment variables such as `key-<id>`/`user-<id>` (GL_ID), GL_PWN, APP_SESSION, ENABLE_PUSH_CHECKS, etc.; these must be injected manually when testing. The storage name is read from `APP_STORAGE_NAME` (injected by gitaly, falling back to the legacy name `GIT_STORAGE_NAME`); the quarantine location is resolved from `GIT_OBJECT_DIRECTORY` first (gitaly layout, absolute path), falling back to `GIT_QUARANTINE_PATH` (native git quarantine, located at `<repo>/objects/<dir>`)
+- **APPDIR mechanism**: config and log paths are expanded via `${APPDIR}`; `utils.AppDir()` takes the directory containing the executable (or its parent if under bin/), preserving the `<prefix>/bin` + `<prefix>/config` layout in container deployments
+- **Protocol fields are a cross-system contract**: renaming fields in the authorization request/response JSON or the sidekiq event payload affects the server side and must be kept in sync with it
 
-## 已移除的特性(不要再引入)
+## Removed features (do not reintroduce)
 

@@ -199,7 +199,7 @@ func TestReplicateRepositoryTransactional(t *testing.T) {
 		Source:     sourceRepo,
 	})
 	require.NoError(t, err)
-	// FIXME 禁用了 gitaly hook
+	// FIXME: gitaly hooks are disabled
 	require.Equal(t, []string{
 		hex.EncodeToString(gitconfigVote[:]),
 		hex.EncodeToString(gitconfigVote[:]),
