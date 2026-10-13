@@ -1,0 +1,106 @@
+# file: Dockerfile.gitaly
+# Gitaly runtime image: gitaly + the git CLI it drives + git-hook (pushguard),
+# which git receive-pack runs as gitaly's custom hooks. Both projects are
+# built here because they need git (and git-hook a static libgit2).
+#
+#   /opt/gitskiff/gitaly/bin       gitaly, gitaly-hooks, gitaly-ssh, ... (bin_dir)
+#   /opt/gitskiff/gitaly/logs      gitaly logs
+#   /opt/gitskiff/git-hook         bin/, <hook>.d/ symlinks, config/, logs/
+#   /home/git/repositories         storage path (mount a volume)
+#
+# Build from the repo root, or with `docker buildx bake gitaly`:
+#   docker buildx build -f docker/Dockerfile.gitaly -t gitskiff/gitaly \
+#     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
+
+# Same git as Dockerfile.rails; override GIT_IMAGE in both builds (e.g. with
+# a digest) to pin it — docker-bake.hcl does that for you
+ARG GIT_IMAGE=bitnami/git:latest
+
+# Stage: git binaries
+FROM ${GIT_IMAGE} AS gitbuilder
+
+# The image ships each git-core builtin as a full copy of the same binary
+# (~750MB in total); replace duplicates with symlinks within the directory
+RUN cd /opt/bitnami/git/libexec/git-core && \
+    md5sum git git-* | sort -s -k1,1 | \
+    awk 'seen[$1] { print seen[$1], $2; next } { seen[$1] = $2 }' | \
+    while read -r target dup; do ln -sf "$target" "$dup"; done
+
+# Stage: shared toolchain; Debian bookworm like the runtime below
+FROM golang:1.26-bookworm AS base
+
+# cmake + pkg-config: git-hook builds a static libgit2 from source
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    cmake pkg-config && \
+  rm -rf /var/lib/apt/lists/*
+
+COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
+ENV PATH="/opt/bitnami/git/bin:${PATH}" \
+    GOCACHE=/root/.cache/go-build \
+    GOMODCACHE=/root/go/pkg/mod
+
+# Both projects pull the shared modules in through relative replace directives
+WORKDIR /src
+COPY golang/auth auth
+COPY golang/common common
+
+# gitaly and git-hook only depend on base, so BuildKit builds them in
+# parallel. The context has no .git directory; the commit is passed in.
+FROM base AS build-gitaly
+ARG GITSKIFF_REVISION=unknown
+COPY golang/gitaly gitaly
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    set -eux; \
+    make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION}; \
+    mkdir -p /out/bin; \
+    find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install {} /out/bin/ \; ; \
+    cp gitaly/gitaly.toml.tmpl /out/
+
+# install = build + bin/ + config/*.example + logs/ + <hook>.d/ symlinks
+FROM base AS build-git-hook
+ARG GITSKIFF_REVISION=unknown
+COPY golang/git-hook git-hook
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    --mount=type=cache,target=/root/go/pkg/mod \
+    make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out
+
+# Stage: runtime
+FROM debian:bookworm-slim
+
+# libcurl4: git HTTP transport (remote mirrors, imports); ca-certificates:
+# HTTPS remotes; gettext-base: envsubst in entrypoint.sh
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    ca-certificates libcurl4 gettext-base && \
+  rm -rf /var/lib/apt/lists/*
+
+COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
+ENV PATH="/opt/bitnami/git/bin:${PATH}"
+
+RUN set -eux; \
+  groupadd -g 1000 git; \
+  useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -m git; \
+  mkdir -p /home/git/repositories /opt/gitskiff/gitaly/logs; \
+  chown -R git:git /home/git /opt/gitskiff
+
+COPY --from=build-gitaly --chown=git:git /out/ /opt/gitskiff/gitaly/
+COPY --from=build-git-hook --chown=git:git /out/ /opt/gitskiff/git-hook/
+COPY --chmod=755 docker/gitaly/entrypoint.sh /usr/local/bin/entrypoint.sh
+
+# Fixed paths inside the image, consumed by gitaly.toml.tmpl. Set per
+# deployment: GITALY_STORAGE_NAME (= this container's hostname),
+# GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN, GITALY_AUTH_TOKEN.
+ENV GITALY_BIN_DIR=/opt/gitskiff/gitaly/bin \
+    GITALY_GIT_BIN_PATH=/opt/bitnami/git/bin/git \
+    GITALY_LISTEN_ADDR=0.0.0.0:9999 \
+    GITALY_STORAGE_PATH=/home/git/repositories \
+    GITALY_LOG_DIR=/opt/gitskiff/gitaly/logs \
+    GITSKIFF_HOOK_DIR=/opt/gitskiff/git-hook
+
+USER git
+WORKDIR /home/git
+EXPOSE 9999
+VOLUME ["/home/git/repositories"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

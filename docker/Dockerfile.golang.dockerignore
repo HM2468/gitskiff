@@ -1,8 +1,14 @@
-# Build context for Dockerfile.golang: only the Go sources under golang/
+# Build context for Dockerfile.golang: the Go sources and the gate entrypoint
 *
-!golang/
+!golang/auth
+!golang/common
+!golang/gitaly
+!golang/git-gate
+!golang/git-lfs
+!golang/mcp
+!docker/git-gate
 
-# Local build output, caches and rendered dev configs
+# Local build output, logs and rendered dev configs
 golang/*/_build
 golang/*/logs
 golang/gitaly/gitaly.toml

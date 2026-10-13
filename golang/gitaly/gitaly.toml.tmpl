@@ -28,6 +28,12 @@ listen_addr = "${GITALY_LISTEN_ADDR}"
 gate_max_write = 120
 gate_max_read = 40
 
+[auth]
+# Shared gRPC token; Rails (repositories.storages token) and the gates
+# (grpc.token) must send the same value. Empty disables auth — fine on a
+# single host, required once gitaly runs in its own container.
+token = "${GITALY_AUTH_TOKEN}"
+
 [git]
 bin_path = "${GITALY_GIT_BIN_PATH}"
 # Max number of concurrent git cat-file --batch processes in the catfile

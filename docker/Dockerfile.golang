@@ -1,42 +1,20 @@
 # file: Dockerfile.golang
-# Builds every Go project under golang/ and exports the /run/golang layout
-# that docker/compose.yml mounts into the rails container (./golang) and
-# docker/rails/entrypoint.sh starts from:
+# Runtime images for the Go services that need no git: git-gate, lfsd and
+# mcp (gitaly and git-hook are in Dockerfile.gitaly). One target per image:
 #
-#   gitaly-bin/          gitaly, gitaly-hooks, gitaly-ssh, ... (gitaly bin_dir)
-#   gitaly.toml.tmpl     rendered by entrypoint.sh with envsubst
-#   gate/                http-gate, ssh-gate (+ config/*.example, logs/)
-#   git-hook/            pushguard bin/, <hook>.d/ symlinks, config/, logs/
-#   lfsd/                bin/lfsd (+ config/)
-#   mcp/                 bin/gitskiff-mcp (+ config/)
-#   logs/                gitaly stdout / stderr
+#   git-gate  /opt/gitskiff/gate        http-gate, ssh-gate, config/, logs/
+#   lfsd      /opt/gitskiff/lfsd        bin/lfsd, config/
+#   mcp       /opt/gitskiff/mcp         bin/gitskiff-mcp, config/
 #
-# Build from the repo root (docker/Dockerfile.golang.dockerignore limits the
-# context to golang/):
-#   docker buildx build -f docker/Dockerfile.golang \
-#     --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) \
-#     --output type=local,dest=docker/golang .
+# All binaries are static (CGO_ENABLED=0). Build every image in parallel with
+# `docker buildx bake go` (docker-bake.hcl), or one target at a time:
+#   docker buildx build -f docker/Dockerfile.golang --target git-gate \
+#     -t gitskiff/git-gate --build-arg GITSKIFF_REVISION=$(git rev-parse --short HEAD) .
 
-# Same git as Dockerfile.rails: gitaly runs the git CLI from the rails image,
-# so build tooling uses that exact git too. Override GIT_IMAGE in both builds
-# (e.g. with a digest) to pin it.
-ARG GIT_IMAGE=bitnami/git:latest
-
-# Stage: git binaries
-FROM ${GIT_IMAGE} AS gitbuilder
-
-# Stage: shared toolchain. Debian bookworm, the same base as the rails
-# runtime, so the cgo binaries (git-hook links libgit2) run there unchanged
+# Stage: shared toolchain
 FROM golang:1.26-bookworm AS base
 
-# cmake + pkg-config: git-hook builds a static libgit2 from source
-RUN apt-get update && \
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    cmake pkg-config && \
-  rm -rf /var/lib/apt/lists/*
-
-COPY --from=gitbuilder /opt/bitnami/git /opt/bitnami/git
-ENV PATH="/opt/bitnami/git/bin:${PATH}" \
+ENV CGO_ENABLED=0 \
     GOCACHE=/root/.cache/go-build \
     GOMODCACHE=/root/go/pkg/mod
 
@@ -45,24 +23,13 @@ WORKDIR /src
 COPY golang/auth auth
 COPY golang/common common
 
-# One stage per project below: they only depend on base, so BuildKit builds
+# One build stage per project: they only depend on base, so BuildKit builds
 # them in parallel, and each copies only its own sources so a change in one
 # project does not rebuild the others. The context has no .git directory, so
 # the commit is passed to every Makefile.
 
-FROM base AS gitaly
-ARG GITSKIFF_REVISION=unknown
-COPY golang/gitaly gitaly
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    --mount=type=cache,target=/root/go/pkg/mod \
-    set -eux; \
-    make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION}; \
-    mkdir -p /out/gitaly-bin /out/logs; \
-    find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install {} /out/gitaly-bin/ \; ; \
-    cp gitaly/gitaly.toml.tmpl /out/
-
 # git-gate imports the gitaly proto/client packages (replace => ../gitaly)
-FROM base AS git-gate
+FROM base AS build-git-gate
 ARG GITSKIFF_REVISION=unknown
 COPY golang/gitaly gitaly
 COPY golang/git-gate git-gate
@@ -70,42 +37,61 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     set -eux; \
     make -C git-gate build BUILD_COMMIT=${GITSKIFF_REVISION}; \
-    mkdir -p /out/gate/config /out/gate/logs; \
-    install git-gate/_build/bin/http-gate git-gate/_build/bin/ssh-gate /out/gate/; \
-    cp git-gate/config/*.yml.example /out/gate/config/
+    mkdir -p /out/config /out/logs; \
+    install git-gate/_build/bin/http-gate git-gate/_build/bin/ssh-gate /out/; \
+    cp git-gate/config/*.yml.example /out/config/
 
-# install = build + bin/ + config/*.example + logs/ + <hook>.d/ symlinks
-FROM base AS git-hook
-ARG GITSKIFF_REVISION=unknown
-COPY golang/git-hook git-hook
-RUN --mount=type=cache,target=/root/.cache/go-build \
-    --mount=type=cache,target=/root/go/pkg/mod \
-    set -eux; \
-    make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out/git-hook
-
-FROM base AS git-lfs
+FROM base AS build-lfsd
 ARG GITSKIFF_REVISION=unknown
 COPY golang/git-lfs git-lfs
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     set -eux; \
     make -C git-lfs build COMMIT=${GITSKIFF_REVISION}; \
-    mkdir -p /out/lfsd/bin /out/lfsd/config; \
-    install git-lfs/_build/bin/lfsd /out/lfsd/bin/; \
-    cp git-lfs/config/lfsd.dev.ini.tmpl /out/lfsd/config/
+    mkdir -p /out/bin /out/config; \
+    install git-lfs/_build/bin/lfsd /out/bin/; \
+    cp git-lfs/config/lfsd.dev.ini.tmpl /out/config/
 
-FROM base AS mcp
+FROM base AS build-mcp
 ARG GITSKIFF_REVISION=unknown
 COPY golang/mcp mcp
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
-    set -eux; \
-    make -C mcp install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out/mcp
+    make -C mcp install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out
 
-# Final stage: artifacts only, exported with --output type=local
-FROM scratch
-COPY --from=gitaly   /out/ /
-COPY --from=git-gate /out/ /
-COPY --from=git-hook /out/ /
-COPY --from=git-lfs  /out/ /
-COPY --from=mcp      /out/ /
+# Stage: shared runtime base; ca-certificates for HTTPS (S3, OAuth issuer)
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    ca-certificates && \
+  rm -rf /var/lib/apt/lists/* && \
+  groupadd -g 1000 git && \
+  useradd -u 1000 -g 1000 -d /home/git -s /bin/bash -c "Gitskiff git user" -m git
+
+# http-gate and ssh-gate read config/<name>.yml next to the binary; mount
+# config/ (and the ssh host keys) per deployment
+FROM runtime AS git-gate
+COPY --from=build-git-gate --chown=git:git /out/ /opt/gitskiff/gate/
+COPY --chmod=755 docker/git-gate/entrypoint.sh /usr/local/bin/entrypoint.sh
+USER git
+WORKDIR /opt/gitskiff/gate
+EXPOSE 8806 22
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+# Mount the INI override at LFSD_CONFIG_PATH
+FROM runtime AS lfsd
+COPY --from=build-lfsd --chown=git:git /out/ /opt/gitskiff/lfsd/
+ENV LFSD_CONFIG_PATH=/opt/gitskiff/lfsd/config/lfsd.ini \
+    FLAMEGO_ENV=production
+USER git
+WORKDIR /opt/gitskiff/lfsd
+EXPOSE 3356
+ENTRYPOINT ["/opt/gitskiff/lfsd/bin/lfsd"]
+
+# Reads config/mcp.yml relative to the working directory; mount it
+FROM runtime AS mcp
+COPY --from=build-mcp --chown=git:git /out/ /opt/gitskiff/mcp/
+USER git
+WORKDIR /opt/gitskiff/mcp
+EXPOSE 3005
+ENTRYPOINT ["/opt/gitskiff/mcp/bin/gitskiff-mcp"]

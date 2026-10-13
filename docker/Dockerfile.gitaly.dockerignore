@@ -1,0 +1,14 @@
+# Build context for Dockerfile.gitaly: gitaly, git-hook, their shared
+# modules and the entrypoint
+*
+!golang/auth
+!golang/common
+!golang/gitaly
+!golang/git-hook
+!docker/gitaly
+
+# Local build output, logs and rendered dev configs
+golang/*/_build
+golang/*/logs
+golang/gitaly/gitaly.toml
+**/.DS_Store

@@ -55,7 +55,7 @@ ENABLE_GITALY
 /app/assets/builds/*
 !/app/assets/builds/.keep
 
-# Dockerfile.golang build output (binaries, runtime configs, logs)
+# Legacy single-container layout: Go binaries and configs bind-mounted by compose.yml
 /docker/golang/
 /golang/logs/
 

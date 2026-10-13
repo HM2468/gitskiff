@@ -1,7 +1,7 @@
 # file: Dockerfile.rails
 
-# Same git image as Dockerfile.golang; override GIT_IMAGE in both builds
-# (e.g. with a digest) to pin it
+# Same git image as Dockerfile.gitaly; override GIT_IMAGE in both builds
+# (e.g. with a digest, see docker-bake.hcl) to pin it
 ARG GIT_IMAGE=bitnami/git:latest
 
 # Stage 1: extract git binary from official image
