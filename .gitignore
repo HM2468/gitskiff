@@ -130,6 +130,9 @@ ENABLE_GITALY
 
 # Dev TLS certificate and key (mkcert, see docs/development.md)
 /docker/nginx/dev/certs/
+# Production gateway TLS (see docker/nginx/prod/tls.conf.example)
+/docker/nginx/prod/tls.conf
+/docker/nginx/prod/certs/
 
 # golang/mcp
 /golang/mcp/_build

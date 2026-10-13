@@ -35,7 +35,7 @@ Install Go 1.26+ from https://go.dev/dl/, and mkcert from https://github.com/Fil
 - **Ruby 4.0.2** through RVM: `rvm install 4.0.2 && rvm use 4.0.2`.
 - **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
 - **Host ports** that must be free: 80, 443, 22 and 2222 (nginx), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
-  - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:2222` from `Procfile.dev`.
+  - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:22` from `Procfile.dev`.
 
 ## Setup
 
@@ -209,7 +209,7 @@ browser / git client
   ▼
 :443 / :80 / :22 / :2222 on the host   (Docker / OrbStack port publish)
   ▼
-gitskiff-nginx container               (Procfile.dev "nginx", config in docker/nginx/dev/)
+gitskiff-nginx container               (Procfile.dev "nginx", docker/nginx/ + env dir dev/)
   ├─ /<owner>/<repo>/info/lfs/…        → host.docker.internal:3356  lfsd
   ├─ /<owner>/<repo>/info/refs,
   │  git-upload-pack, git-receive-pack → host.docker.internal:3001  http-gate
@@ -217,7 +217,7 @@ gitskiff-nginx container               (Procfile.dev "nginx", config in docker/n
   │  protected-resource/mcp            → host.docker.internal:3005  gitskiff-mcp
   ├─ /cable (WebSocket upgrade)        → host.docker.internal:3000  Rails / ActionCable
   ├─ /  (everything else)              → host.docker.internal:3000  Rails (puma)
-  └─ stream :2222 (host :22 and :2222) → host.docker.internal:3002  ssh-gate
+  └─ stream :22 (host :22 and :2222)   → host.docker.internal:3002  ssh-gate
 ```
 
 The setup lives in four places: the host's `/etc/hosts`, `Procfile.dev`, the dev nginx config, and `config/environments/development.rb`.
@@ -250,57 +250,61 @@ Add `api.gitskiff.com` to the same line if you call the API by that name; nginx 
 docker rm -f gitskiff-nginx || true      # idempotent: drop a leftover container
 docker run --rm --name gitskiff-nginx \
   --add-host=host.docker.internal:host-gateway \
-  -p 80:80 -p 443:443 -p 22:2222 -p 2222:2222 \
-  -v $PWD/docker/nginx/dev/nginx.conf:/etc/nginx/nginx.conf:ro \
-  -v $PWD/docker/nginx/dev/conf.d:/etc/nginx/conf.d:ro \
-  -v $PWD/docker/nginx/dev/stream.d:/etc/nginx/stream.d:ro \
-  -v $PWD/docker/nginx/dev/dev_proxy_params:/etc/nginx/dev_proxy_params:ro \
-  -v $PWD/docker/nginx/dev/certs:/etc/nginx/certs:ro \
+  -p 80:80 -p 443:443 -p 22:22 -p 2222:22 \
+  -v $PWD/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro \
+  -v $PWD/docker/nginx/proxy_params:/etc/nginx/proxy_params:ro \
+  -v $PWD/docker/nginx/conf.d:/etc/nginx/conf.d:ro \
+  -v $PWD/docker/nginx/stream.d:/etc/nginx/stream.d:ro \
+  -v $PWD/docker/nginx/dev:/etc/nginx/env:ro \
   nginx:alpine
 ```
 
 - **`-p 80:80` / `-p 443:443`**: web and git HTTP, plain and TLS.
-- **`-p 22:2222` / `-p 2222:2222`**: git SSH on both ports.
+- **`-p 22:22` / `-p 2222:22`**: git SSH on both host ports.
 - **`--add-host`**: maps `host.docker.internal` to the host. Linux / WSL2 needs this; Docker Desktop and OrbStack provide the name natively, and the flag is harmless there.
 - **Volumes**: the config is mounted read-only, so an edit only needs a restart of `bin/dev` (or `docker restart gitskiff-nginx`).
 
 The upstream processes come from the same file: `http-gate` (:3001), `ssh-gate` (:3002), `lfs` (:3356), `mcp` (:3005).
 
-### 3. nginx config: `docker/nginx/dev/`
+### 3. nginx config: `docker/nginx/`
+
+Development runs the same nginx config as the production `gateway` service. Only the env directory mounted at `/etc/nginx/env` differs: `docker/nginx/dev/` here, `docker/nginx/prod/` in compose.
 
 | File | Role |
 |------|------|
-| `nginx.conf` | Top level: logs to stdout/stderr, `client_max_body_size 0`, includes `conf.d/*.conf` in `http {}` and `stream.d/*.conf` in `stream {}` |
-| `conf.d/gitskiff.conf` | The web vhost |
-| `stream.d/ssh.conf` | TCP proxy for git SSH: `listen 2222` → `host.docker.internal:3002` (ssh-gate) |
-| `dev_proxy_params` | Proxy headers and buffering shared by every location |
-| `certs/` | The mkcert certificate and key, gitignored ([Local HTTPS](#local-https)) |
+| `nginx.conf` | Top level (shared): logs to stdout/stderr, `client_max_body_size 100m`, gzip; includes `env/upstreams.conf` + `conf.d/*.conf` in `http {}` and `env/ssh_upstream.conf` + `stream.d/*.conf` in `stream {}` |
+| `conf.d/gitskiff.conf` | The web vhost (shared) |
+| `stream.d/ssh.conf` | TCP proxy for git SSH (shared): `listen 22` → upstream `gitskiff_ssh` |
+| `proxy_params` | Proxy headers and buffer sizes shared by every location |
+| `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3356` (lfsd), `:3005` (mcp), `:3002` (ssh-gate) |
+| `dev/tls.conf` | The 443 listener with the mkcert certificate |
+| `dev/certs/` | The mkcert certificate and key, gitignored ([Local HTTPS](#local-https)) |
 
-**`conf.d/gitskiff.conf`**: `listen 80 default_server; listen 443 ssl default_server; server_name gitskiff.com api.gitskiff.com;`
+**`conf.d/gitskiff.conf`**: `listen 80 default_server;` plus `include env/tls*.conf` (the 443 listener), `server_name _;`
 
 - Both listeners serve the same locations; nothing redirects http to https.
-
-- `default_server` makes it the catch-all, so `http://127.0.0.1` works too.
+- `default_server` + `server_name _` make it the catch-all, so `http://127.0.0.1` and any hostname work.
 - Locations, most specific first:
 
   | Location | Upstream |
   |----------|----------|
-  | `~ ^/[^/]+/[^/]+/info/lfs/` | `host.docker.internal:3356` (lfsd); body size unlimited, request buffering off, 600s timeout |
-  | `~ …/info/refs$`, `~ …/git-upload-pack$`, `~ …/git-receive-pack$` | `host.docker.internal:3001` (http-gate); 300s timeout. These paths don't exist in Rails routes |
-  | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `host.docker.internal:3005` (gitskiff-mcp); 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails |
-  | `= /cable` | `host.docker.internal:3000`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes) |
-  | `/` | `host.docker.internal:3000` (Rails); 120s timeout |
+  | `^~ /assets/` | Files from the `assets_public` volume (production only); falls through to Rails when the file is missing, which is always the case in development |
+  | `~ ^/[^/]+/[^/]+/info/lfs/` | `gitskiff_lfsd`; body size unlimited, request buffering off, 600s timeout |
+  | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$` | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes |
+  | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails |
+  | `= /cable` | `gitskiff_rails`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes) |
+  | `/` | `gitskiff_rails`; 120s timeout |
 
   Regex locations win over the `/` prefix, so normal web traffic is unaffected.
-- Upstreams are static and resolved once at load through `--add-host`. Don't switch them to variables plus `resolver`: the default bridge network has no DNS at 127.0.0.11.
+- Dev upstreams are static and resolved once at load through `--add-host`. Don't switch them to `resolve`: the default bridge network has no DNS at 127.0.0.11 (production uses `resolve` on the compose network).
 
-**`dev_proxy_params`**
+**`proxy_params`**
 
 - **`Host $host`**: Rails receives `Host: gitskiff.com` unchanged, which is why `config.hosts` (below) is needed.
 - **`X-Forwarded-Proto $scheme`**: tells Rails whether the request came in over https.
 - **`X-Real-IP`, `X-Forwarded-For`, `X-Request-Id`**: the TCP peer Rails logs is the Docker gateway (e.g. `192.168.215.1`), not your browser.
-- **`proxy_http_version 1.1`, `proxy_buffering off`**: stream git packs straight through.
-- **Larger `proxy_buffer_size` / `proxy_buffers`**: dev responses carry big headers, and the 4k default causes "upstream sent too big header" 502s.
+- **`proxy_http_version 1.1`**: needed for WebSocket upgrades and chunked git streams.
+- **Larger `proxy_buffer_size` / `proxy_buffers`**: Rails responses can carry big headers, and the 4k default causes "upstream sent too big header" 502s.
 
 ### 4. `config/environments/development.rb`
 
@@ -353,7 +357,6 @@ Change all of these together, then restart `bin/dev`:
 | Where | What |
 |-------|------|
 | `/etc/hosts` | the mapped name |
-| `docker/nginx/dev/conf.d/gitskiff.conf` | `server_name` |
 | `config/environments/development.rb` (+ `.example`) | `config.hosts`, `allowed_request_origins` |
 | `.env` | `GITSKIFF_HOST` |
 | `config/settings.yml` | `hosts` |

@@ -18,6 +18,8 @@ x-anchors:
     - ./nginx/conf.d:/etc/nginx/conf.d:ro
     - ./nginx/proxy_params:/etc/nginx/proxy_params:ro
     - ./nginx/stream.d:/etc/nginx/stream.d:ro
+    # Production upstreams (+ optional tls.conf / certs), see nginx/nginx.conf
+    - ./nginx/prod:/etc/nginx/env:ro
     # assets_public is mounted at public/assets only, so nginx serves compiled assets directly
     - assets_public:/var/www/gitskiff/public/assets:ro
 

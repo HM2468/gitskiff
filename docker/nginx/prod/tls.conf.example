@@ -1,0 +1,11 @@
+# HTTPS on the gateway itself. Copy to tls.conf (git-ignored), put the
+# certificate chain and key in prod/certs/ (git-ignored) and restart the
+# gateway. Skip this when TLS terminates in front of the host (load balancer,
+# CDN); nginx then serves plain http on 80 only.
+listen 443 ssl default_server;
+http2 on;
+ssl_certificate     /etc/nginx/env/certs/fullchain.pem;
+ssl_certificate_key /etc/nginx/env/certs/privkey.pem;
+ssl_protocols       TLSv1.2 TLSv1.3;
+ssl_session_cache   shared:SSL:10m;
+ssl_session_timeout 1d;

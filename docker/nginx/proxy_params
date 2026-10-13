@@ -1,6 +1,14 @@
+# Included by every proxied location in conf.d/gitskiff.conf
+proxy_http_version 1.1;
+
 proxy_set_header Host              $host;
 proxy_set_header X-Real-IP         $remote_addr;
 proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
 proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header X-Request-Id      $request_id;
-proxy_set_header Accept-Encoding   "";
+
+# Rails responses can carry large headers (session cookie, CSP); the 4k
+# default triggers "upstream sent too big header" 502s
+proxy_buffer_size        32k;
+proxy_buffers            8 32k;
+proxy_busy_buffers_size  64k;

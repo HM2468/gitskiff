@@ -45,6 +45,7 @@ mailpit: docker rm -f mailpit >/dev/null 2>&1 || true; docker run --rm --name ma
 # module) — all forwarded to host services via host.docker.internal.
 # --add-host maps that name to host-gateway on Linux/WSL2 (macOS Docker
 # Desktop provides it natively; the flag is harmless there). Same
-# idempotent "docker rm -f" pattern as minio. Config trees are mounted
-# read-only from docker/nginx/dev/; certs/ holds the mkcert certificate.
-nginx:  docker rm -f gitskiff-nginx >/dev/null 2>&1 || true; docker run --rm --name gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 443:443 -p 22:2222 -p 2222:2222 -v ${PWD}/docker/nginx/dev/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/dev/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/dev/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev/dev_proxy_params:/etc/nginx/dev_proxy_params:ro -v ${PWD}/docker/nginx/dev/certs:/etc/nginx/certs:ro nginx:alpine
+# idempotent "docker rm -f" pattern as minio. Same config as the production
+# gateway (docker/nginx/), with docker/nginx/dev/ as the env directory:
+# host upstreams, the mkcert TLS listener and certs/.
+nginx:  docker rm -f gitskiff-nginx >/dev/null 2>&1 || true; docker run --rm --name gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 443:443 -p 22:22 -p 2222:22 -v ${PWD}/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/proxy_params:/etc/nginx/proxy_params:ro -v ${PWD}/docker/nginx/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev:/etc/nginx/env:ro nginx:alpine
