@@ -5,7 +5,7 @@
 #
 #   /opt/gitskiff/gitaly/bin       gitaly, gitaly-hooks, gitaly-ssh, ... (bin_dir)
 #   /opt/gitskiff/gitaly/logs      gitaly logs
-#   /opt/gitskiff/git-hook         bin/, <hook>.d/ symlinks, config/, logs/
+#   /opt/gitskiff/git-hook         bin/, <hook>.d/ symlinks, config/, templates/, logs/
 #   /home/git/repositories         storage path (mount a volume)
 #
 # Build from the repo root, or with `docker buildx bake gitaly`:
@@ -87,11 +87,13 @@ RUN set -eux; \
 
 COPY --from=build-gitaly --chown=git:git /out/ /opt/gitskiff/gitaly/
 COPY --from=build-git-hook --chown=git:git /out/ /opt/gitskiff/git-hook/
+COPY --chown=git:git docker/gitaly/hooks/ /opt/gitskiff/git-hook/templates/
 COPY --chmod=755 docker/gitaly/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # Fixed paths inside the image, consumed by gitaly.toml.tmpl. Set per
 # deployment: GITALY_STORAGE_NAME (= this container's hostname),
-# GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN (also the gRPC auth secret).
+# GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN (also the gRPC auth secret),
+# SIDEKIQ_REDIS_ADDRESS (+ SIDEKIQ_REDIS_PASSWORD) for the post-receive hook.
 ENV GITALY_BIN_DIR=/opt/gitskiff/gitaly/bin \
     GITALY_GIT_BIN_PATH=/opt/bitnami/git/bin/git \
     GITALY_LISTEN_ADDR=0.0.0.0:9999 \

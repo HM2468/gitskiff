@@ -8,6 +8,13 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
   WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gitskiff_local')\gexec
 EOSQL
 
+# lfsd creates its own tables (AutoMigrate) but needs the database to exist
+echo "[init] creating database gitskiff_lfs..."
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<-EOSQL
+  SELECT 'CREATE DATABASE gitskiff_lfs'
+  WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gitskiff_lfs')\gexec
+EOSQL
+
 if [ -f /docker-entrypoint-initdb.d/sample.sql ]; then
   echo "[init] importing sample.sql into gitskiff_local..."
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname gitskiff_local \

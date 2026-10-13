@@ -1,0 +1,46 @@
+# http-gate config for the git-gate image, rendered by entrypoint.sh with
+# envsubst (only the variables listed there are substituted). Mount your own
+# config/http-gate.yml to skip rendering.
+
+app:
+  # nginx proxies git smart HTTP (info/refs, git-upload-pack,
+  # git-receive-pack) to this port
+  address: "0.0.0.0:8806"
+  idle_timeout: 120
+  read_timeout: 480
+  write_timeout: 480
+  # Rails internal API (/api/internal/authorize/*)
+  auth_server: "${GITSKIFF_RAILS_URL}"
+  # Signs internal API requests and gitaly gRPC calls
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  basic_realm: 'Basic realm="gitskiff"'
+
+auth_cache:
+  mode: ""
+
+grpc:
+  # Rails returns the gitaly storage name (= its hostname) as the address;
+  # the gate dials <storage-name>:<port>
+  port: 9999
+  # Unit: second
+  timeout: 900
+  # GITALY_STORAGE_PATH in the gitaly image, plus the trailing slash
+  repo_prefix: "/home/git/repositories/"
+  praefect:
+    enabled: false
+    host: []
+
+# Unused: entrypoint.sh starts the gate with --stdlog (logs go to stdout)
+log:
+  access: "/tmp/http-gate-access.log"
+  error: "/tmp/http-gate-error.log"
+  pid: "/tmp/http-gate.pid"
+  format: "text"
+
+lfs:
+  host: ""
+  token: ""
+
+raw:
+  scheme: ""
+  host: ""

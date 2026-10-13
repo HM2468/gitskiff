@@ -1,16 +1,30 @@
 #!/usr/bin/env bash
 # file: entrypoint.sh (git-gate image)
-# Runs http-gate and ssh-gate side by side; when either exits, stop the other
-# and exit so the container restart policy brings both back.
+# Renders the gate configs (unless mounted), creates the SSH host key on first
+# start, then runs http-gate and ssh-gate side by side; when either exits,
+# stop the other and exit so the container restart policy brings both back.
 set -Eeu -o pipefail
+
+: "${GITSKIFF_RAILS_URL:?Rails base URL for the internal API, e.g. http://rails:3000}"
+: "${GITSKIFF_INTERNAL_TOKEN:?shared internal-API secret}"
+: "${GITSKIFF_URL:?public URL of the app, e.g. https://gitskiff.com}"
+export SSH_GATE_STATUS_TOKEN="${SSH_GATE_STATUS_TOKEN:-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
 
 cd /opt/gitskiff/gate
 for name in http-gate ssh-gate; do
-  [ -f "config/$name.yml" ] || { echo "[entrypoint][FATAL] config/$name.yml missing"; exit 1; }
+  if [ ! -f "config/$name.yml" ]; then
+    envsubst '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN $GITSKIFF_URL $SSH_GATE_STATUS_TOKEN' \
+      < "templates/$name.yml.tmpl" > "config/$name.yml"
+  fi
 done
 
-./http-gate & http_pid=$!
-./ssh-gate & ssh_pid=$!
+if [ ! -f keys/ssh_host_ed25519_key ]; then
+  echo "[entrypoint] generating SSH host key keys/ssh_host_ed25519_key"
+  ssh-keygen -q -t ed25519 -N '' -C gitskiff -f keys/ssh_host_ed25519_key
+fi
+
+./http-gate --stdlog & http_pid=$!
+./ssh-gate --stdlog & ssh_pid=$!
 trap 'kill -TERM "$http_pid" "$ssh_pid" 2>/dev/null || true' SIGINT SIGTERM
 
 status=0

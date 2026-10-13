@@ -1,5 +1,5 @@
 # Build context for Dockerfile.gitaly: gitaly, git-hook, their shared
-# modules and the entrypoint
+# modules, the entrypoint and the hook config templates
 *
 !golang/auth
 !golang/common

@@ -70,9 +70,10 @@ development: &development
   resque_backend:
   - - 'sto1(127.0.0.1)'
     - '127.0.0.1'
-  # New namespace routing IPs
+  # Storage names (= gitaly hostnames) new namespaces are placed on; editable
+  # at runtime (Setting.new_namespace_list, kept in Redis)
   new_namespace_list:
-  - '127.0.0.1'
+  - <%= ENV.fetch('GITALY_STORAGE_NAME', '127.0.0.1') %>
 
   minio:
     enabled: true

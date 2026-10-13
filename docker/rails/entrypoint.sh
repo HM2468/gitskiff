@@ -6,14 +6,13 @@
 set -Ee -o pipefail
 
 ### ---- feature toggles (all overridable via env) ----
-START_GITALY="${START_GITALY:-true}"
-START_GITGATE="${START_GITGATE:-true}"
+# gitaly, git-gate, lfsd and mcp run in their own containers (compose.yml);
+# this container runs Puma and, unless disabled, Sidekiq.
 START_SIDEKIQ="${START_SIDEKIQ:-true}"
 
 RAILS_ENV="${RAILS_ENV:-production}"
-REDIS_URL="${REDIS_URL:-redis://redis:6379/0}"
-PG_HOST="${PG_HOST:-postgres14}"
-PG_PORT="${PG_PORT:-5432}"
+DB_HOST="${DB_HOST:-postgres14}"
+DB_PORT="${DB_PORT:-5432}"
 REDIS_HOST="${REDIS_HOST:-redis}"
 REDIS_PORT="${REDIS_PORT:-6379}"
 
@@ -62,48 +61,10 @@ fi
 cd /home/git/gitskiff
 
 # 1. Wait for dependencies: PostgreSQL / Redis
-wait_for_tcp "$PG_HOST" "$PG_PORT" "postgres14"
+wait_for_tcp "$DB_HOST" "$DB_PORT" "postgres"
 wait_for_tcp "$REDIS_HOST" "$REDIS_PORT" "redis"
 
-# 2. Start gitaly / gate (Go binaries) if enabled
-if [ "$START_GITALY" = "true" ]; then
-  if [ -x /run/golang/gitaly-bin/gitaly ] && [ -f /run/golang/gitaly.toml.tmpl ]; then
-    echo "[entrypoint] generating gitaly.toml from template..."
-    # Rails runs in the same container, so the internal API is on localhost.
-    export GITSKIFF_RAILS_URL="${GITSKIFF_RAILS_URL:-http://localhost:3000}"
-    # pushguard install prefix with the <hook>.d/ symlink layout (make install hookd)
-    export GITSKIFF_HOOK_DIR="${GITSKIFF_HOOK_DIR:-/run/golang/git-hook}"
-    envsubst < /run/golang/gitaly.toml.tmpl > /run/golang/gitaly.toml
-    echo "[entrypoint] starting gitaly..."
-    /run/golang/gitaly-bin/gitaly /run/golang/gitaly.toml \
-      >>/run/golang/logs/gitaly.out 2>>/run/golang/logs/gitaly.err &
-    PIDS+=($!)
-  else
-    echo "[entrypoint] skip gitaly (binary or config template missing)"
-  fi
-else
-  echo "[entrypoint] START_GITALY=false -> skip gitaly"
-fi
-
-if [ "$START_GITGATE" = "true" ]; then
-  if [ -x /run/golang/gate/http-gate ]; then
-    echo "[entrypoint] starting http-gate..."
-    start_bg /run/golang/gate/http-gate
-  else
-    echo "[entrypoint] skip http-gate (not found)"
-  fi
-
-  if [ -x /run/golang/gate/ssh-gate ]; then
-    echo "[entrypoint] starting ssh-gate..."
-    start_bg /run/golang/gate/ssh-gate
-  else
-    echo "[entrypoint] skip ssh-gate (not found)"
-  fi
-else
-  echo "[entrypoint] START_GITGATE=false -> skip gates"
-fi
-
-# 3. Start Sidekiq in background. Queue list comes from config/sidekiq.yml
+# 2. Start Sidekiq in background. Queue list comes from config/sidekiq.yml
 # (the single source of truth) — do not duplicate queue names here.
 if [ "$START_SIDEKIQ" = "true" ]; then
   echo "[entrypoint] starting sidekiq (concurrency=$SIDEKIQ_CONCURRENCY)..."
@@ -113,11 +74,11 @@ else
   echo "[entrypoint] START_SIDEKIQ=false -> skip sidekiq"
 fi
 
-# 4. Run database migrations (idempotent; safe to run on every startup)
+# 3. Run database migrations (idempotent; safe to run on every startup)
 echo "[entrypoint] running db:migrate..."
 bundle exec rails db:migrate
 
-# 5. Frontend assets
+# 4. Frontend assets
 # assets_public volume is mounted at public/assets (sub-path mount).
 # Docker does NOT auto-initialize sub-path named volumes from image content.
 # Instead, the image stores compiled assets in /home/git/assets-cache at build time.
@@ -145,6 +106,6 @@ else
   echo "[entrypoint] public/assets already populated, skipping."
 fi
 
-# 6. Start Puma in the foreground as PID 1
+# 5. Start Puma in the foreground as PID 1
 echo "[entrypoint] starting puma..."
 exec bundle exec puma -C /home/git/gitskiff/config/puma.rb -e "$RAILS_ENV"

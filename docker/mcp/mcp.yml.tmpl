@@ -1,0 +1,37 @@
+# gitskiff-mcp config for the mcp image, rendered by entrypoint.sh with
+# envsubst (only the variables listed there are substituted). Mount your own
+# config/mcp.yml to skip rendering.
+
+app:
+  address: "0.0.0.0:3005"
+  # Resource identifier clients see (RFC 9728); nginx routes /mcp here
+  public_url: "${GITSKIFF_URL}/mcp"
+  # OAuth issuer (Rails)
+  authorization_server: "${GITSKIFF_URL}"
+  # Rails API v2 and token introspection, over the internal network
+  rails_url: "${GITSKIFF_RAILS_URL}"
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  session_timeout: 1800
+  request_timeout: 30
+  # nginx connects over the docker network, not loopback
+  disable_localhost_protection: false
+  max_result_bytes: 1048576
+
+introspection:
+  cache_ttl: 60
+  inactive_cache_ttl: 10
+
+# Token introspection cache, shared across mcp replicas
+cache:
+  mode: "normal"
+  address: "${MCP_REDIS_ADDRESS}"
+  addresses: []
+  master_name: ""
+  client_name: ""
+  password: ""
+  db: 0
+  pool_size: 10
+
+log:
+  level: "info"
+  format: "json"

@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 # file: entrypoint.sh (gitaly image)
-# Renders gitaly.toml from the template and runs gitaly in the foreground.
+# Renders gitaly.toml and the git-hook configs (unless mounted) and runs
+# gitaly in the foreground.
 set -Eeu -o pipefail
 
 : "${GITALY_STORAGE_NAME:?must equal the hostname of this container (git-gate dials <storage-name>:9999)}"
 : "${GITSKIFF_RAILS_URL:?Rails base URL for the internal API, e.g. http://rails:3000}"
 : "${GITSKIFF_INTERNAL_TOKEN:?shared internal-API secret}"
+: "${SIDEKIQ_REDIS_ADDRESS:?host:port of the Sidekiq Redis, e.g. redis:6379}"
+export SIDEKIQ_REDIS_PASSWORD="${SIDEKIQ_REDIS_PASSWORD:-}"
 
-# git-hook reads <hook>.yml from its config dir; mount it with real values
+# Explicit variable list: the APPDIR placeholders must survive for the hook
+# binaries to expand at runtime
 for hook in pre-receive update post-receive; do
-  [ -f "$GITSKIFF_HOOK_DIR/config/$hook.yml" ] || \
-    echo "[entrypoint][WARN] $GITSKIFF_HOOK_DIR/config/$hook.yml missing; pushes will fail"
+  conf="$GITSKIFF_HOOK_DIR/config/$hook.yml"
+  [ -f "$conf" ] || envsubst \
+    '$GITSKIFF_RAILS_URL $GITSKIFF_INTERNAL_TOKEN $SIDEKIQ_REDIS_ADDRESS $SIDEKIQ_REDIS_PASSWORD' \
+    < "$GITSKIFF_HOOK_DIR/templates/$hook.yml.tmpl" > "$conf"
 done
 
 mkdir -p "$GITSKIFF_HOOK_DIR/logs"

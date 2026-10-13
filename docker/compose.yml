@@ -1,3 +1,6 @@
+# One container per service, see readme.md "Production topology".
+# Variables come from docker/.env (template: .env.example). Build the images
+# first: docker buildx bake -f docker/docker-bake.hcl --load
 networks:
   gitskiff-dev:
     name: gitskiff-dev
@@ -21,14 +24,23 @@ x-anchors:
     # assets_public is mounted at the public/assets sub-path, taking precedence over the
     # parent bind mount for that directory. Docker initializes it from the image on first create.
     - assets_public:/home/git/gitskiff/public/assets
-    - ${DATA_DIR}/repositories:/home/git/repositories
-    - ./golang:/run/golang
     - ./rails/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     - ./rails/production.rb:/home/git/gitskiff/config/environments/production.rb:ro
 
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+  # Shared by every service that calls the Rails internal API or gitaly: the
+  # internal API HMAC secret, also gitaly's gRPC auth secret
+  internal_env: &internal_env
+    GITSKIFF_RAILS_URL: http://rails:3000
+    GITSKIFF_INTERNAL_TOKEN: ${GITSKIFF_INTERNAL_TOKEN:?set GITSKIFF_INTERNAL_TOKEN in docker/.env}
+
 services:
   # ---------------------------------------------------------
-  # Nginx Gateway
+  # Nginx Gateway: web -> rails, git HTTP -> git-gate, LFS -> lfsd,
+  # /mcp -> mcp, SSH (stream) -> git-gate
   # ---------------------------------------------------------
   gateway:
     image: nginx:alpine
@@ -40,6 +52,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      - "${SSH_PORT:-2222}:22"
     healthcheck:
       test: ["CMD-SHELL", "nginx -t >/dev/null 2>&1 && [ -s /var/run/nginx.pid ] && kill -0 $(cat /var/run/nginx.pid) 2>/dev/null"]
       interval: 10s
@@ -66,7 +79,7 @@ services:
       start_period: 5s
 
   # ---------------------------------------------------------
-  # PostgreSQL 14
+  # PostgreSQL 14 (gitskiff_local + gitskiff_lfs, see postgres/init.sh)
   # ---------------------------------------------------------
   postgres14:
     image: postgres:14-alpine
@@ -77,7 +90,7 @@ services:
       - "3001:5432"
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
     volumes:
       - ${DATA_DIR}/postgres14:/var/lib/postgresql/data
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
@@ -90,18 +103,14 @@ services:
       start_period: 10s
 
   # ---------------------------------------------------------
-  # Rails App
+  # Rails App (Puma + Sidekiq). Reaches repositories only through gitaly
+  # gRPC, so it mounts no repositories volume.
   # ---------------------------------------------------------
   rails:
-    image: gitskiff:base
+    image: gitskiff/rails:${TAG:-latest}
     container_name: rails
     restart: unless-stopped
     networks: [gitskiff-dev]
-    # Use the host's cgroup namespace so gitaly can create per-repository
-    # cgroups (cgroup v2) when [cgroups] is enabled in gitaly.toml.
-    # Requires Docker Engine 20.10+ / docker compose v2 on a cgroup v2 host
-    # (Ubuntu 24.04+). Remove if [cgroups] stays disabled.
-    cgroup: host
     ports:
       - "3000:3000"
     volumes: *rails_vols
@@ -112,24 +121,142 @@ services:
       postgres14:
         condition: service_healthy
     environment:
+      <<: *internal_env
       RAILS_ENV: production
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?set SECRET_KEY_BASE in docker/.env}
+      APP_HOST: ${GITSKIFF_HOST:-gitskiff.com}
+      GITSKIFF_HOST: ${GITSKIFF_HOST:-gitskiff.com}
+      GITSKIFF_PROTOCOL: ${GITSKIFF_PROTOCOL:-http}
+      CABLE_ALLOWED_ORIGINS: ${GITSKIFF_URL:-http://gitskiff.com}
+      GITSKIFF_LFS_URL: http://lfsd:3356
+      GITSKIFF_MCP_URL: ${GITSKIFF_URL:-http://gitskiff.com}/mcp
+      # Storage new namespaces are placed on; = the gitaly service hostname
+      GITALY_STORAGE_NAME: gitaly-1
+      DB_HOST: postgres14
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-gitskiff_local}
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
       REDIS_URL: redis://redis:6379/0
-      PG_HOST: postgres14
-      PG_PORT: "5432"
       REDIS_HOST: redis
       REDIS_PORT: "6379"
-      START_GITALY: "true"
-      START_GITGATE: "true"
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      SMTP_ADDRESS: ${SMTP_ADDRESS:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTHENTICATION: ${SMTP_AUTHENTICATION:-none}
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:-}
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:-}
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:-}
       START_SIDEKIQ: "true"
       WEB_CONCURRENCY: "1"      # puma workers
       RAILS_MAX_THREADS: "2"    # puma threads
       SIDEKIQ_CONCURRENCY: "2"
       MALLOC_ARENA_MAX: "2"
-      SECRET_KEY_BASE: d9ece9ed353ed685839d587f26b39f341accde3cbaad8012acac81b87daa917fc68918460895a18aa15358c9bb4d203ee046e0d92437fd46fc10a9077492ccb0
-    logging:
-      driver: json-file
-      options: { max-size: "10m", max-file: "3" }
+    logging: *logging
     entrypoint: ["bash", "/usr/local/bin/entrypoint.sh"]
+
+  # ---------------------------------------------------------
+  # Gitaly storage node 1 (gitaly + git + git-hook). Service name, hostname
+  # and storage name must match: Rails and git-gate dial <storage>:9999.
+  # Add gitaly-2, ... with their own repositories volume to scale out.
+  # ---------------------------------------------------------
+  gitaly-1:
+    image: gitskiff/gitaly:${TAG:-latest}
+    container_name: gitaly-1
+    hostname: gitaly-1
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    # Host cgroup namespace, so gitaly can create per-repository cgroups
+    # (cgroup v2) when [cgroups] is enabled in gitaly.toml. Requires a
+    # cgroup v2 host (Ubuntu 24.04+); harmless while [cgroups] is disabled.
+    cgroup: host
+    volumes:
+      - ${DATA_DIR}/repositories:/home/git/repositories
+    environment:
+      <<: *internal_env
+      GITALY_STORAGE_NAME: gitaly-1
+      SIDEKIQ_REDIS_ADDRESS: redis:6379
+      SIDEKIQ_REDIS_PASSWORD: ""
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9999'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    logging: *logging
+
+  # ---------------------------------------------------------
+  # git-gate: http-gate :8806 + ssh-gate :2222, both behind nginx
+  # ---------------------------------------------------------
+  git-gate:
+    image: gitskiff/git-gate:${TAG:-latest}
+    container_name: git-gate
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    volumes:
+      # SSH host key, generated on first start; keep it or clients see a host
+      # key change. A named volume, so it starts out owned by the git user
+      - gate_keys:/opt/gitskiff/gate/keys
+    environment:
+      <<: *internal_env
+      GITSKIFF_URL: ${GITSKIFF_URL:-http://gitskiff.com}
+    depends_on:
+      gitaly-1:
+        condition: service_healthy
+    logging: *logging
+
+  # ---------------------------------------------------------
+  # lfsd: Git LFS server, objects in MinIO (s3-presign)
+  # ---------------------------------------------------------
+  lfsd:
+    image: gitskiff/lfsd:${TAG:-latest}
+    container_name: lfsd
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    environment:
+      <<: *internal_env
+      GITSKIFF_URL: ${GITSKIFF_URL:-http://gitskiff.com}
+      DB_HOST: postgres14
+      DB_PORT: "5432"
+      LFS_DB_NAME: gitskiff_lfs
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      REDIS_URL: redis://redis:6379/1
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      # Presigned URLs are opened by git-lfs clients, so this must be the
+      # MinIO address as seen from the client, not http://minio:9000
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+    depends_on:
+      postgres14:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *logging
+
+  # ---------------------------------------------------------
+  # mcp: MCP server (OAuth resource server in front of /api/v2)
+  # ---------------------------------------------------------
+  mcp:
+    image: gitskiff/mcp:${TAG:-latest}
+    container_name: mcp
+    restart: unless-stopped
+    networks: [gitskiff-dev]
+    environment:
+      <<: *internal_env
+      GITSKIFF_URL: ${GITSKIFF_URL:-http://gitskiff.com}
+      MCP_REDIS_ADDRESS: redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    logging: *logging
 
   # ---------------------------------------------------------
   # MinIO
@@ -143,8 +270,8 @@ services:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
     volumes:
       - ${DATA_DIR}/minio:/data
     command: server /data --console-address ":9001"
@@ -156,7 +283,7 @@ services:
       start_period: 10s
 
   # ---------------------------------------------------------
-  # Mailpit
+  # Mailpit (development mail catcher; production uses a real SMTP relay)
   # ---------------------------------------------------------
   mailpit:
     image: axllent/mailpit:latest
@@ -176,3 +303,5 @@ volumes:
   # Docker initializes it from the image's public/assets on first create.
   # To refresh after rebuilding the image: docker volume rm <project>_assets_public
   assets_public:
+  # ssh-gate host keys (git-gate)
+  gate_keys:

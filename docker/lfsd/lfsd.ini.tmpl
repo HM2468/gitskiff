@@ -1,0 +1,39 @@
+; lfsd config for the lfsd image, rendered by entrypoint.sh with envsubst
+; (only the variables listed there are substituted). Mount your own file at
+; LFSD_CONFIG_PATH to skip rendering.
+
+[server]
+LISTEN_ADDRESS = 0.0.0.0:3356
+; Public origin in the hrefs handed to git-lfs clients
+EXTERNAL_URL = ${GITSKIFF_URL}
+MAX_OBJECT_SIZE = 5368709120
+
+[database]
+HOST = ${DB_HOST}
+PORT = ${DB_PORT}
+NAME = ${LFS_DB_NAME}
+USER = ${DB_USERNAME}
+PASSWORD = ${DB_PASSWORD}
+SSL_MODE = disable
+
+[auth]
+AUTH_SERVER = ${GITSKIFF_RAILS_URL}
+INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
+
+[redis]
+URL = ${REDIS_URL}
+
+[storage]
+; s3-presign: object data goes straight between the client and S3, so
+; ENDPOINT must be reachable by git clients, not only by lfsd
+TYPE = s3-presign
+SCHEME = s3://
+BUCKET = gitskiff-lfs
+ACCESS_KEY_ID = ${S3_ACCESS_KEY}
+SECRET_ACCESS_KEY = ${S3_SECRET_KEY}
+ENDPOINT = ${S3_PUBLIC_ENDPOINT}
+REGION = auto
+PATH_STYLE = true
+
+[log]
+LEVEL = info

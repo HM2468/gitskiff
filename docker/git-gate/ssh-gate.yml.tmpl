@@ -1,0 +1,46 @@
+# ssh-gate config for the git-gate image, rendered by entrypoint.sh with
+# envsubst (only the variables listed there are substituted). Mount your own
+# config/ssh-gate.yml to skip rendering.
+
+app:
+  logo: "Gitskiff"
+  # Unprivileged port inside the container; nginx (stream) forwards SSH here
+  address: "0.0.0.0:2222"
+  user: "git"
+  # Rails internal API (authorize, authorized_keys, discover)
+  auth_server: "${GITSKIFF_RAILS_URL}"
+  # Signs internal API requests and gitaly gRPC calls
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+  # Token accepted by the `status <token>` SSH health-check command
+  status_token: "${SSH_GATE_STATUS_TOKEN}"
+  check_ip_enabled: false
+  # Unit: second
+  deadline: 3600
+  idle_timeout: 120
+
+# Generated on first start by entrypoint.sh; keys/ is a volume so the host
+# key survives container re-creation
+host_keys:
+  - "/opt/gitskiff/gate/keys/ssh_host_ed25519_key"
+
+grpc:
+  port: 9999
+  # Unit: second
+  timeout: 900
+  repo_prefix: "/home/git/repositories/"
+  praefect:
+    enabled: false
+    host: []
+
+# Unused: entrypoint.sh starts the gate with --stdlog (logs go to stdout)
+log:
+  access: "/tmp/ssh-gate-access.log"
+  error: "/tmp/ssh-gate-error.log"
+  pid: "/tmp/ssh-gate.pid"
+  format: "text"
+
+lfs:
+  auth_server: "${GITSKIFF_RAILS_URL}"
+  # Public origin returned to git-lfs clients; /<repo>/info/lfs/ on it routes
+  # through nginx to lfsd
+  base_url: "${GITSKIFF_URL}"

@@ -1,0 +1,11 @@
+# update hook config for the gitaly image, rendered by entrypoint.sh
+# (only the listed variables are substituted, APPDIR is expanded by the hook)
+app:
+  # Rails internal API for per-ref push rules
+  auth_server: "${GITSKIFF_RAILS_URL}"
+  auth_timeout: 10s
+  internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
+
+log:
+  access: "${APPDIR}/logs/hook-access.log"
+  error: "${APPDIR}/logs/hook-error.log"
