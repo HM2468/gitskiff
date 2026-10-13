@@ -65,7 +65,7 @@ make install PREFIX=/usr/local
 | `app.address` | 监听地址（必填；模板示例 http-gate 为 `0.0.0.0:8806`，ssh-gate 为 `0.0.0.0:22`） |
 | `app.auth_server` | 鉴权服务地址（必填） |
 | `app.internal_token` | 调用鉴权服务内部 API 的令牌 |
-| `grpc.port` / `grpc.token` | Gitaly gRPC 端口与令牌 |
+| `grpc.port` | Gitaly gRPC port; gRPC auth signs with `app.internal_token` (= gitaly `[auth] token`) |
 | `auth_cache.mode` | Redis 鉴权缓存：`""`（关闭）/ `normal` / `sentinel` / `cluster` |
 | `host_keys` | ssh-gate 的主机密钥列表 |
 

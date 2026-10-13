@@ -59,7 +59,7 @@ func (tc *TransportContext) gitConfigOptions() []string {
 func (app *App) streamUploadPack(sess *Session, tc *TransportContext) (int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), config.GRPC.Timeout)
 	defer cancel()
-	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.GRPC.Token)
+	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.App.InternalToken)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Get grpc conn error: %s", err.Error())
 	}
@@ -85,7 +85,7 @@ func (app *App) streamUploadPack(sess *Session, tc *TransportContext) (int, erro
 func (app *App) streamReceivePack(sess *Session, tc *TransportContext) (int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), config.GRPC.Timeout)
 	defer cancel()
-	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.GRPC.Token)
+	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.App.InternalToken)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Get grpc conn error: %s", err.Error())
 	}
@@ -117,7 +117,7 @@ func (app *App) streamReceivePack(sess *Session, tc *TransportContext) (int, err
 func (app *App) streamUploadArchive(sess *Session, tc *TransportContext) (int, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.GRPC.Token)
+	conn, err := app.grpcPool.Dial(ctx, tc.Address, config.App.InternalToken)
 	if err != nil {
 		return statusNotice, fmt.Errorf("Get grpc conn error: %s", err.Error())
 	}

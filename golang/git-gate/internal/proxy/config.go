@@ -19,7 +19,6 @@ type LogVars struct {
 // GRPCVars is the shared gitaly gRPC section of both servers' config.
 type GRPCVars struct {
 	Port       int           `yaml:"port"`
-	Token      string        `yaml:"token"`
 	Timeout    time.Duration `yaml:"-"`
 	RawTimeout int           `yaml:"timeout"`
 	RepoPrefix string        `yaml:"repo_prefix"`

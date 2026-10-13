@@ -78,7 +78,7 @@ func (tp *TransportContext) gitConfigOptions() []string {
 // dialGRPC opens a gitaly connection from the pool with the shared
 // request timeout.
 func (app *App) dialGRPC(ctx context.Context, transport *TransportContext) (*grpc.ClientConn, error) {
-	return app.grpcPool.Dial(ctx, transport.Address, config.GRPC.Token)
+	return app.grpcPool.Dial(ctx, transport.Address, config.App.InternalToken)
 }
 
 // failRequest logs a failed gitaly exchange and renders a sanitized

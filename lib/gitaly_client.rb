@@ -276,12 +276,10 @@ module GitalyClient
       Gitskiff::SafeRequestStore[:gitaly_session_id] ||= SecureRandom.uuid
     end
 
-    def self.token(storage)
-      ''
-      # params = Gitskiff.config.repositories.storages[storage]
-      # raise "storage not found: #{storage.inspect}" if params.nil?
-
-      # params['gitaly_token'].presence || Gitskiff.config.gitaly['token']
+    # gitaly's [auth] token is GITSKIFF_INTERNAL_TOKEN (see
+    # golang/gitaly/gitaly.toml.tmpl), shared by every storage node.
+    def self.token(_storage)
+      Settings.gitskiff.internal_token
     end
 
     # Ensures that Gitaly is not being abuse through n+1 misuse etc

@@ -29,10 +29,11 @@ gate_max_write = 120
 gate_max_read = 40
 
 [auth]
-# Shared gRPC token; Rails (repositories.storages token) and the gates
-# (grpc.token) must send the same value. Empty disables auth — fine on a
-# single host, required once gitaly runs in its own container.
-token = "${GITALY_AUTH_TOKEN}"
+# HMAC secret for gRPC auth: clients send a v2 token (HMAC-SHA256 over a
+# timestamp, valid for 30 seconds), the secret itself is never sent. Reuses
+# GITSKIFF_INTERNAL_TOKEN, which Rails (GitalyClient) and the gates
+# (app.internal_token) already sign with, so there is no separate gitaly token.
+token = "${GITSKIFF_INTERNAL_TOKEN}"
 
 [git]
 bin_path = "${GITALY_GIT_BIN_PATH}"

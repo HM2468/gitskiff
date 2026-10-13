@@ -47,7 +47,6 @@ grpc:
   # gate dials tcp://<storage-name>:<this port> — so this MUST equal the
   # port in GITALY_LISTEN_ADDR (see golang/gitaly/gitaly.toml.tmpl).
   port: 9999
-  token: ""
   # Unit: second. Long enough for slow pushes to complete.
   timeout: 900
   # Prefix stripped from the absolute repo paths returned by the authorize

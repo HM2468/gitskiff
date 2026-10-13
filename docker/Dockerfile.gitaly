@@ -91,7 +91,7 @@ COPY --chmod=755 docker/gitaly/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # Fixed paths inside the image, consumed by gitaly.toml.tmpl. Set per
 # deployment: GITALY_STORAGE_NAME (= this container's hostname),
-# GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN, GITALY_AUTH_TOKEN.
+# GITSKIFF_RAILS_URL, GITSKIFF_INTERNAL_TOKEN (also the gRPC auth secret).
 ENV GITALY_BIN_DIR=/opt/gitskiff/gitaly/bin \
     GITALY_GIT_BIN_PATH=/opt/bitnami/git/bin/git \
     GITALY_LISTEN_ADDR=0.0.0.0:9999 \

@@ -21,7 +21,6 @@ auth_cache:
 
 grpc:
   port: 9999
-  token: ""
   # Unit: second
   #  Notice: client will heng up after grpc timeout, We cannot effectively notify the client
   timeout: 900
