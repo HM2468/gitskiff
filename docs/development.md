@@ -440,4 +440,4 @@ Rails 8 Turbo + Stimulus + Tailwind CSS (Propshaft, Importmap).
 
 ## Permissions
 
-Controllers and the API use [Pundit](https://github.com/varvet/pundit) policies (`app/policies/`). See also [repo-permissions.md](repo-permissions.md).
+Controllers and the API use [Pundit](https://github.com/varvet/pundit) policies (`app/policies/`). See also [repo_permissions.md](repo_permissions.md).

@@ -246,7 +246,7 @@ class TeamRole < ActiveRecord::Base
   # result the builtin developer role (local merge bit only) maps to
   # DEVELOPER: merging PRs / pushing protected branches on a specific repo
   # requires an explicit repo_members promotion to maintainer.
-  # Full mapping table: docs/repo-permissions.md
+  # Full mapping table: docs/repo_permissions.md
   def repo_access_level
     return RepoMember::ADMIN      if global_setting_repo?
     return RepoMember::MAINTAINER if global_merge_pr_repo?

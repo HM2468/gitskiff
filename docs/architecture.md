@@ -1,0 +1,117 @@
+# Architecture
+
+GitSkiff splits the forge along one line: Rails owns the product (users, teams,
+repos, permissions and every collaboration workflow), Go services own the Git
+and AI-facing protocols, and Gitaly is the only component that touches
+repositories on disk.
+
+```mermaid
+flowchart LR
+    subgraph clients["Clients"]
+        browser["Browser / API v2 clients"]
+        githttp["git over HTTP"]
+        gitssh["git over SSH"]
+        lfsclient["git-lfs client"]
+        ai["AI agents (MCP)"]
+    end
+
+    subgraph nginx["nginx"]
+        http["HTTP :80 / :443"]
+        stream["SSH stream :22"]
+    end
+
+    subgraph rails_app["Rails application"]
+        puma["Rails / Puma :3000<br/>Web UI, API v2, OAuth 2.1,<br/>/api/internal (HMAC)"]
+        sidekiq["Sidekiq jobs"]
+    end
+
+    subgraph go["Go services (golang/)"]
+        httpgate["http-gate :3001<br/>(git-gate)"]
+        sshgate["ssh-gate<br/>(git-gate)"]
+        lfsd["lfsd :3356<br/>(git-lfs)"]
+        mcp["gitskiff-mcp :3005<br/>(mcp)"]
+        gitaly["Gitaly gRPC<br/>(gitaly)"]
+        hook["pushguard hooks<br/>(git-hook)"]
+    end
+
+    pg[("PostgreSQL")]
+    redis[("Redis")]
+    repos[("Git repositories<br/>git CLI")]
+    objects[("LFS objects<br/>filesystem / S3")]
+
+    browser --> http
+    githttp --> http
+    lfsclient --> http
+    ai --> http
+    gitssh --> stream
+
+    http -- "/, /assets, /cable" --> puma
+    http -- "info/refs, git-upload-pack,<br/>git-receive-pack" --> httpgate
+    http -- "/owner/repo.git/info/lfs/" --> lfsd
+    http -- "/mcp" --> mcp
+    stream --> sshgate
+
+    httpgate -- "authorize" --> puma
+    sshgate -- "authorize, keys,<br/>LFS token" --> puma
+    lfsd -- "/api/internal/lfs/authorize" --> puma
+    mcp -- "signed /api/v2,<br/>token introspect" --> puma
+
+    httpgate -- "gRPC stream" --> gitaly
+    sshgate -- "gRPC stream" --> gitaly
+    puma -- "gRPC" --> gitaly
+    gitaly --> repos
+    repos -- "receive-pack runs" --> hook
+    hook -- "push policies" --> puma
+    hook -- "post-receive events" --> redis
+
+    puma --> pg
+    puma --> redis
+    sidekiq --> redis
+    sidekiq --> pg
+    sidekiq -- "gRPC" --> gitaly
+    lfsd --> pg
+    lfsd --> objects
+```
+
+nginx is the only public entry point and routes by path: Git smart HTTP goes
+to `http-gate`, Git LFS to `lfsd`, `/mcp` to the MCP server and everything else
+(web UI, API v2, Action Cable) to Rails. The SSH port is a TCP stream proxied
+to `ssh-gate`.
+
+## Components
+
+| Component                | Source            | Role                                                                                                                                                                                                     |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rails application        | app root          | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/internal/*` (HMAC-signed) to the Go services                    |
+| Sidekiq                  | app root          | Asynchronous jobs: post-receive processing, event bus delivery (mail, webhooks), maintenance                                                                                                             |
+| `http-gate` / `ssh-gate` | `golang/git-gate` | Git protocol gateways: authenticate and authorize each request through Rails, then stream `upload-pack` / `receive-pack` to Gitaly over gRPC; `ssh-gate` also issues LFS tokens (`git-lfs-authenticate`) |
+| Gitaly                   | `golang/gitaly`   | Git RPC server; the only component that touches repositories on disk, by running the git CLI                                                                                                             |
+| pushguard hooks          | `golang/git-hook` | Server-side hooks run by `git receive-pack`: check push policies with Rails, then enqueue post-receive events for Sidekiq                                                                                |
+| `lfsd`                   | `golang/git-lfs`  | Git LFS batch / transfer API; metadata in PostgreSQL, objects on the filesystem or S3; authorizes through Rails                                                                                          |
+| `gitskiff-mcp`           | `golang/mcp`      | MCP server for AI agents; an OAuth resource server; every tool call becomes a Rails `/api/v2` request on the user's behalf                                                                               |
+
+In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
+`rails` container (ports above are the defaults; in development SSH listens on
+`:2222` and `ssh-gate` on `:3002`). See [docker/readme.md](../docker/readme.md).
+
+Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
+[Gitaly HA with Praefect](gitaly_ha.md), [MCP server](mcp_server.md),
+[API design](api_design.md).
+
+## Stack
+
+| Item               | Specification                                                        |
+| ------------------ | -------------------------------------------------------------------- |
+| Language           | Ruby **4.0.2**, Go **1.26**+                                         |
+| Framework          | Rails **8.1.3**                                                      |
+| Database           | PostgreSQL 14                                                        |
+| Cache / Queue      | Redis + Sidekiq                                                      |
+| Git backend        | GitLab Gitaly (reused in `golang/gitaly`)                            |
+| Git access gateway | Go (`golang/git-gate`), adapted with reference to GitLab Shell       |
+| Git LFS server     | Go (`golang/git-lfs`, `lfsd`), forked from Joe Chen's git-lfs-server |
+| Server-side hooks  | Go (`golang/git-hook`), inspired by GitLab/Gitaly's hook flow        |
+| Auth               | Devise + Doorkeeper (OAuth 2.1) + Pundit                             |
+| API serialization  | Alba 3.x (v2 API)                                                    |
+| Frontend           | Rails Views + Turbo + Stimulus + Tailwind CSS                        |
+
+The provenance of each component is listed in [attribution.md](attribution.md).
