@@ -6,8 +6,6 @@ on Rails and Go and independently developed by its author. It uses GitLab's
 Gitaly as its repository backend and reuses a few Git-layer modules from GitLab
 CE (see [Origins and Attribution](#origins-and-attribution)).
 
-**Version**: 5.3.3
-
 GitSkiff is under active development. It should not yet be considered a
 drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
 
