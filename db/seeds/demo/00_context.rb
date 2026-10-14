@@ -12,7 +12,7 @@
 # records whose callbacks notify are written with skip_notify /
 # update_columns instead.
 #
-# Run by the SeedDemoData migration on a fresh install, or by hand:
+# Run once on a new database by `seeder:install` (after db:migrate), or by hand:
 #   bin/rails seeder:demo
 
 unless defined?(DemoSeed)

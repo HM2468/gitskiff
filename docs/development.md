@@ -167,9 +167,11 @@ knowledge-base documents in folders. The content explains the features it
 uses and is ordinary data, small enough to edit or delete. Nothing it creates
 publishes events or sends notifications.
 
-- New installs get it once from the `SeedDemoData` migration, which also loads
-  the seeds above (the docker entrypoint runs `db:migrate`). It skips
-  databases that already have a team, and `db:schema:load` never runs it.
+- New databases get it once: `db:migrate` ends with `seeder:install`
+  (`lib/tasks/seeder/install.rake`), which also loads the seeds above. A
+  marker in `ar_internal_metadata` keeps it from running again; databases
+  that already have a team are only marked. Not hooked in the test
+  environment, and `db:schema:load` alone never runs it.
 - By hand: `bin/rails seeder:demo` (idempotent; needs the seeds above). The
   knowledge-base documents are written by `Team::DemoKnowledgeBaseJob`, so
   Sidekiq and Gitaly must be running.
