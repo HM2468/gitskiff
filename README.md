@@ -138,6 +138,7 @@ from GitLab CE. The per-component list is in
 | Hardware requirements                                 | [docs/hardware.md](docs/hardware.md)                 |
 | Local development                                     | [docs/development.md](docs/development.md)           |
 | Docker deployment                                     | [docker/readme.md](docker/readme.md)                 |
+| Frontend (Hotwire, layouts, editor, assets, icons)    | [docs/frontend.md](docs/frontend.md)                 |
 | API design (v2 public, internal)                      | [docs/api_design.md](docs/api_design.md)             |
 | MCP server                                            | [docs/mcp_server.md](docs/mcp_server.md)             |
 | Event bus (notifications: inbox, email, webhooks, IM) | [docs/event_bus_design.md](docs/event_bus_design.md) |

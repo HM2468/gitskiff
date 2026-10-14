@@ -1,0 +1,282 @@
+# Frontend
+
+Server-rendered ERB with Hotwire. There is no Node toolchain and no bundler:
+Propshaft serves fingerprinted files, tailwindcss-rails compiles the CSS with
+the standalone Tailwind binary, and JavaScript modules load through importmap.
+
+| Concern | Technology |
+|---------|-----------|
+| Templates | ERB (`app/views/`) |
+| Navigation, partial updates | Turbo Drive, Turbo Frames, Turbo Streams, morph refreshes over Action Cable |
+| Behavior | Stimulus (`app/javascript/controllers/`) |
+| CSS | Tailwind CSS v4 (tailwindcss-rails, standalone binary) |
+| JS modules | importmap-rails; third-party packages from esm.sh |
+| Asset pipeline | Propshaft (digests only, no transpiling) |
+| Icons | Remix Icon webfont + inline SVG helpers |
+| Markdown | CodeMirror 6 editor; rendered on the server by Banzai |
+| Code highlighting | Rouge, on the server |
+
+The conventions every view must follow — i18n, icons, shared components,
+control heights, typography, pagination, confirm dialogs, long translations —
+are the numbered rules in [CLAUDE.md](../CLAUDE.md) "Coding Conventions". This
+document describes how the frontend is put together; it does not repeat them.
+
+## Page shell
+
+### Layouts
+
+| Layout | Used by | Structure |
+|--------|---------|-----------|
+| `application` | default: dashboards, team / user pages, inbox | header; three-column namespace shell when the URL is inside a namespace, otherwise a centered `<main>` |
+| `repo` | `RepoResourceController` and its subclasses; `PullRequestsController` when scoped to a repo | header, namespace sidebar, repo header + code tabs, optional mid bar, `<main>` |
+| `profile_settings` | profile, SSH keys, access tokens, authorized applications, notification settings | header, namespace sidebar, settings mid bar |
+| `admin` | `Admin::BaseController` | header, admin sidebar |
+| `devise` | sign in / sign up / password, unsubscribe landing | centered card, no header |
+| `error` | error pages | standalone |
+| `mailer`, `notification_mailer` | mail | inline styles (exempt from the CSS rules) |
+
+Layout partials live next to them: `_header` (top bar, inbox badge, avatar
+menu), `_flash` (rendered into a fixed toast container), `_header_avatar`,
+`_header_namespace_avatar`.
+
+### The namespace shell
+
+Team and user pages share one three-column frame:
+
+```
+┌──────────────────────────── header ─────────────────────────────┐
+├─────────┬──────────────┬────────────────────────────────────────┤
+│ sidebar │   mid bar    │  main                                  │
+│ (tabs)  │ (per-tab nav │  (yield)                               │
+│         │  and filters)│                                        │
+└─────────┴──────────────┴────────────────────────────────────────┘
+```
+
+- `Gitskiff::NamespaceRouteConstraint` resolves the namespace in the URL and
+  stores its kind in `request.env['gitskiff.namespace_kind']`
+  (`current_namespace_kind`: `'team'` / `'user'` / nil).
+- `shared/namespace_sidebar` renders the tab column; the page selects its tab
+  with `content_for :sidebar_tab`.
+- `shared/namespace_mid_bar` dispatches to `shared/team_mid_bar` or
+  `shared/user_mid_bar`, which render the navigation of the active tab.
+- Repo pages keep the sidebar (tab "Repositories") and replace the mid bar with
+  the repo header and code tabs (`content_for :code_page_tabs_bar`). Repo
+  settings, wiki and insights render their own mid bar in the same position.
+- Pages that need the full width set `content_for :full_width_main`; otherwise
+  `<main>` gets the standard `.gs-page-container`.
+
+Personal and team repos use the same views; only the namespace in the shell
+differs.
+
+### View directories
+
+Views are grouped by controller (`team_tickets/`, `repo_pull_requests/`,
+`wikis/`, …). Partials used by more than one module go to `app/views/shared/`;
+the catalog of shared components is CLAUDE.md §7. Diff rendering shared by
+commits, compare and pull requests lives in `shared/diffs/`.
+
+## Turbo
+
+- **Drive** is on everywhere. Opt out with `data: { turbo: false }` for
+  downloads and redirects that leave the app (OAuth).
+- **Frames** isolate in-page navigation (tabs, filters, inline edit) and lazy
+  panels (`turbo_frame_tag ..., src:, loading: :lazy`) for slow queries.
+- **Streams** are rendered inline from controllers (`render turbo_stream: [...]`)
+  where a form updates several regions; there are no `.turbo_stream.erb`
+  templates.
+- **Live updates** use morph refreshes rather than hand-written stream
+  actions. A page declares `turbo_refreshes_with method: :morph, scroll:
+  :preserve` and subscribes with `turbo_stream_from`; the server broadcasts a
+  refresh and Turbo re-fetches and morphs the page. Used by the inbox, the
+  header inbox badge and the webhook delivery log; Action Cable runs on Redis
+  (`config/cable.yml`). Pages whose own forms redirect back to them
+  (notification settings) declare morph without subscribing, so a save keeps
+  scroll position and open sections.
+- `application.js` keeps a `<details>` the user opened from being collapsed by
+  a morph, and reserves bottom padding for a fixed pagination bar.
+
+### Confirm dialogs
+
+`application.js` replaces `Turbo.config.forms.confirm` with an in-page dialog.
+`data-turbo-confirm` takes a string or a JSON `{ title, body }` whose body may
+contain HTML (the `_html` locale keys of CLAUDE.md §6); button labels come
+from `<meta name="confirm-labels">`, so they follow the page locale. Native
+`window.confirm` / `alert` / `prompt` are never used (CLAUDE.md §9).
+
+## Stimulus
+
+- One controller per file, `foo_bar_controller.js` → `data-controller="foo-bar"`;
+  `controllers/index.js` eager-loads everything under `controllers/`.
+- Controllers own their lifecycle: anything created in `connect()` (editors,
+  charts, listeners, observers) is destroyed in `disconnect()`, so Turbo
+  navigations, frame swaps and morphs never leak instances.
+- Server data is passed in as Stimulus values (`data-*-value`), URLs included
+  — controllers do not hard-code routes.
+- Generic building blocks: `dropdown`, `select_dropdown`, `modal`, `tabs`,
+  `collapse`, `clipboard`, `confirm`, `auto_submit`, `infinite_scroll`,
+  `filter_search`, `user_select`, `datepicker`, `uploader`, `flash`.
+  Feature controllers are named after their feature (`pr_review`,
+  `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
+
+## Styling
+
+`app/assets/tailwind/application.css` is the single entry and the single owner
+of design decisions:
+
+- `@theme` holds the tokens: font sizes (`text-2xs`, `text-code`, `text-prose`,
+  …), `--font-mono`, and the control heights `--control-height{-sm,,-lg}`.
+- `@layer components` holds the semantic classes views use instead of long
+  utility chains: `.btn*`, `.btn-icon*`, `.form-input*`, `.form-label`,
+  `.form-hint`, `.search-box`, `.dropdown-*`, `.page-title`, `.section-title`,
+  `.mid-bar-tab*`, `.pagination-btn*`, `.tooltip-*`, `.markdown-editor*`, and
+  `.prose` for rendered Markdown (a local rule set, not the typography plugin).
+- `repo.css` (code views), `diff.css` and `api_doc.css` are imported by it and
+  only reference its tokens.
+
+Layout utilities (`flex`, `gap-*`, `min-w-0`, …) are written in views
+directly; anything that defines a control's size or a text role goes through
+the classes above (CLAUDE.md §8, §12).
+
+## Markdown
+
+### Editor
+
+`shared/markdown_editor` (locals `content`, `input_name`, optional
+`min_height`) with `markdown_editor_controller.js`:
+
+- CodeMirror 6 (`basicSetup`, Markdown language, line wrapping, a local
+  highlight style) mounted over a hidden `<textarea>`, which stays the form
+  field: every change is copied back and an `input` event fired, so plain
+  form submission and other controllers keep working.
+- Write / Preview tabs. Preview posts the text to `POST /preview/markdown`
+  (`PreviewController#markdown`), which renders it with the same Banzai
+  pipeline as saved content — the preview is exactly what will be displayed.
+- Toolbar actions (headings, link, image, bold, italic, code, lists, task
+  list, rule) edit the CodeMirror selection.
+- Pasting or dropping images and videos uploads them to
+  `POST /markdown_assets` (25 MB, image and video extensions the renderer can
+  display) and replaces an "Uploading…" placeholder with the returned URL; a
+  failed upload removes the placeholder.
+
+Used for pull request descriptions, comments and reviews, ticket
+descriptions, wiki pages, releases, team templates and knowledge base docs.
+
+### File editor
+
+Blob new / edit pages use `code_editor_controller.js`: CodeMirror 6 with
+`@codemirror/legacy-modes` language modes, imported on demand from esm.sh by
+file extension. Its preview posts to `POST /preview/editor`, which highlights
+the content with Rouge.
+
+### Rendering
+
+All Markdown is rendered on the server by Banzai (`lib/banzai/`) through
+`MarkupHelper#markup` / `#markup_s`: CommonMark, `@user` / `#ticket` / `!pr` /
+`commit:sha` references, relative repo links, syntax highlighting (Rouge), front matter,
+media links (`<img src="*.mp4">` becomes a player), copy-code buttons, and
+sanitization last. Code views and diffs are highlighted by
+`Gitskiff::Highlight` (Rouge) — no client-side highlighter.
+
+## i18n
+
+Every user-facing string is `t(...)` with keys in both `en.yml` and
+`zh-CN.yml` (CLAUDE.md §2). The locale is a per-user setting
+(`ApplicationController#set_locale`); `locale_controller.js` switches it and
+reloads. JavaScript gets translated text from the server — through values,
+meta tags or rendered markup — never from string literals in JS.
+
+## Assets
+
+### Files
+
+```
+app/assets/
+├── tailwind/             # application.css (entry), repo.css, diff.css, api_doc.css
+├── images/
+│   ├── favicon.ico
+│   ├── logo-transparent.png
+│   └── icons/            # custom SVG icons, inlined by inline_svg_asset
+└── builds/               # tailwind.css output, git-ignored
+app/javascript/
+├── application.js        # Turbo setup, confirm dialog
+├── flash.js
+└── controllers/          # Stimulus controllers
+vendor/javascript/
+└── swagger-ui/           # Swagger UI bundle + CSS, with its LICENSE / NOTICE
+```
+
+- Development: `bin/rails tailwindcss:watch` runs from `Procfile.dev` and
+  rewrites `app/assets/builds/tailwind.css`; layouts load it with
+  `stylesheet_link_tag 'tailwind'`.
+- Reference images through Propshaft (`image_tag`, `asset_path`,
+  `favicon_link_tag`) so URLs carry the digest; never hard-code `/assets/...`.
+- Avatars have no default image: `shared/avatar` falls back to a generated
+  initials avatar (`ui_avatar`) when there is no upload or it fails to load.
+
+### JavaScript packages
+
+`config/importmap.rb`:
+
+| Pin | Source | Used by |
+|-----|--------|---------|
+| `application`, `flash`, `controllers/*` | `app/javascript/` | |
+| `@hotwired/turbo-rails`, `@hotwired/stimulus`, `@hotwired/stimulus-loading` | turbo-rails / stimulus-rails gems | |
+| `flatpickr` | esm.sh | `shared/date_picker`, `shared/date_range_picker` |
+| `sortablejs` | esm.sh | sprint planning drag and drop |
+| `codemirror`, `@codemirror/*`, `@lezer/highlight` | esm.sh | Markdown and file editors |
+| `chart.js/auto` | esm.sh | team dashboard and insights charts |
+
+Add a package with a `pin` to an esm.sh URL carrying an exact version.
+Swagger UI is too large for every page, so it is vendored: the API docs page
+passes its `asset_path` URLs to `api_docs_controller.js`, which loads them on
+demand.
+
+### Icons
+
+Three helpers in `app/helpers/ui_icons_helper.rb`, by preference:
+
+| Helper | Renders | Use for |
+|--------|---------|---------|
+| `remix_icon(:key, extra_class:, **attrs)` | `<i class="ri-…">` from the Remix Icon webfont | almost every icon |
+| `svg_icon(:key, size:, extra_class:)` | inline `<svg>` from path data in `SVG_ICONS` | single glyphs Remix Icon lacks |
+| `inline_svg_asset('icons/name.svg', size:, extra_class:)` | an SVG file from `app/assets/images/icons/`, inlined | custom multi-path artwork |
+
+All three follow the surrounding text color (inline SVGs use `currentColor`,
+which an `<img>` could not).
+
+- Views never write `<i class="ri-*">`: every icon has a semantic key in
+  `REMIX_ICONS` (`ticket:`, `branch:`, `merge:`, …); reuse a close key before
+  adding one. Size and color come from text utilities in `extra_class:`.
+- `SVG_ICONS` entries hold `d:` and optional `view_box:`, `transform:`,
+  `fill_rule:`.
+- SVG files in `icons/` must have a `viewBox` and `fill="currentColor"`, and
+  no fixed `width` / `height`, `<title>` or `id`s; `inline_svg_asset` sets
+  size, class and `aria-hidden`.
+
+### Production
+
+`docker/Dockerfile.rails` runs `assets:precompile` (which includes
+`tailwindcss:build`) with the `:assets` gem group, then drops the gem and the
+Tailwind sources from the image. On each start `docker/rails/entrypoint.sh`
+copies `public/assets` to the volume nginx serves `/assets` from; older
+fingerprinted files are kept, so pages open during a deploy keep working.
+
+### External CDNs
+
+Browsers load from public CDNs:
+
+- `cdn.jsdelivr.net` — the Remix Icon webfont (`remixicon@4.9.1`, in each
+  layout) and the flatpickr stylesheet;
+- `esm.sh` — every third-party JS pin and the CodeMirror legacy modes.
+
+An offline installation has to vendor them: download the modules into
+`vendor/javascript/` and pin them locally, and serve the webfont and
+stylesheet through Propshaft.
+
+## Known gaps
+
+- Mermaid: Banzai wraps ` ```mermaid ` blocks in a `<mermaid-render>` element,
+  but no client renderer is loaded (and `.hide-mermaid` has no rule), so
+  diagrams show as their source code.
+- `config/importmap.rb` still has `pin_all_from 'app/javascript/events'`; the
+  directory no longer exists.
