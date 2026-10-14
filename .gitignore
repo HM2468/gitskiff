@@ -51,9 +51,10 @@ ENABLE_GITALY
 .env
 .env.local
 .env.*.local
-# compose local settings with secrets (template: docker/compose.override.example.yml)
-/docker/compose.override.yml
-# compose data directory (docker/compose.yml mounts ../data)
+# compose: docker/.env (passwords) is covered by .env above; docker/config.yml
+# (operator settings); a data directory inside the checkout, if DATA_DIR
+# points there
+/docker/config.yml
 /data/
 
 /app/assets/builds/*

@@ -2,7 +2,7 @@
 # /home/git/puma.rb (outside the source tree, so a bind-mounted source does
 # not hide it) and started by entrypoint.sh. Local development uses
 # config/puma.rb. Sizing comes from the service environment, see
-# compose.override.example.yml.
+# docker/config.example.yml.
 environment ENV.fetch('RAILS_ENV', 'production')
 bind "tcp://0.0.0.0:#{ENV.fetch('PORT', 3000)}"
 

@@ -5,14 +5,15 @@
 # stop the other and exit so the container restart policy brings both back.
 set -Eeu -o pipefail
 
-# Secrets left empty in compose.override.yml come from the files the
-# init-secrets service generated (docker/secrets/init.sh)
+# Unset secrets come from the files the init-secrets service generated
+# (docker/secrets/init.sh); compose passes none of them
 secret() { [ -n "${!1:-}" ] || [ ! -r "/run/gitskiff/secrets/$2" ] || export "$1=$(< "/run/gitskiff/secrets/$2")"; }
 secret GITSKIFF_INTERNAL_TOKEN internal_token
+secret SSH_GATE_STATUS_TOKEN ssh_gate_status_token
 
 : "${GITSKIFF_RAILS_URL:?Rails base URL for the internal API, e.g. http://rails:3000}"
 : "${GITSKIFF_INTERNAL_TOKEN:?shared internal-API secret}"
-: "${GITSKIFF_URL:?public URL of the app, e.g. https://gitskiff.com}"
+export GITSKIFF_URL="${GITSKIFF_PROTOCOL:-http}://${GITSKIFF_HOST:?public host of the app, e.g. gitskiff.com}"
 export SSH_GATE_STATUS_TOKEN="${SSH_GATE_STATUS_TOKEN:-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')}"
 
 cd /opt/gitskiff/gate

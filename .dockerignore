@@ -18,6 +18,9 @@
 .byebug_history
 .env
 .env.*
+# compose local settings (only the root .env matches above)
+docker/.env
+docker/config.yml
 .envrc
 .foreman
 .annotaterb.yml

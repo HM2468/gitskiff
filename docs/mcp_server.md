@@ -109,7 +109,7 @@ Streamable HTTP keeps HTTP connections open in three cases:
 | `subscriptions/listen` stream | resource change subscriptions, with a keepalive frame every 15 s |
 | POST answered as an SSE stream | progress notifications while a tool runs |
 
-With the Ruby SDK's Streamable HTTP transport (a plain Rack response, unlike ActionCable's hijacked `/cable` sockets), Puma serves each open stream with one thread for its whole lifetime. Production runs `RAILS_MAX_THREADS=5` per worker with `WEB_CONCURRENCY=4` workers by default (`docker/rails/puma.rb`, sized in `docker/compose.override.example.yml`), so a handful of connected agents holding a GET stream can occupy every thread of a worker and block the Web UI and the API. Raising the thread count only moves the limit: the cost is still one thread per connected agent, shared with Web traffic.
+With the Ruby SDK's Streamable HTTP transport (a plain Rack response, unlike ActionCable's hijacked `/cable` sockets), Puma serves each open stream with one thread for its whole lifetime. Production runs `RAILS_MAX_THREADS=5` per worker with `WEB_CONCURRENCY=4` workers by default (`docker/rails/puma.rb`, sized in `docker/config.example.yml`), so a handful of connected agents holding a GET stream can occupy every thread of a worker and block the Web UI and the API. Raising the thread count only moves the limit: the cost is still one thread per connected agent, shared with Web traffic.
 
 Go serves each connection with a goroutine. Thousands of idle SSE streams are cheap, and they are isolated from Web traffic.
 

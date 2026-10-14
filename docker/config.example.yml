@@ -1,0 +1,167 @@
+# GitSkiff settings of the compose stack, maintained by the operator:
+#
+#   cp config.example.yml config.yml   # git-ignored, next to compose.yml
+#
+# Every setting is listed once under x-config, grouped by topic; edit the
+# values there only. The services: part below hands them to the containers
+# (each service in compose.yml extends its entry here) and stays as it is.
+#
+# Not here:
+# - passwords: docker/.env (DB_PASSWORD, REDIS_PASSWORD, S3_SECRET_KEY,
+#   SMTP_PASSWORD), together with the compose-level settings (image version,
+#   DATA_DIR, bundled services);
+# - internal secrets (internal API token, secret_key_base, encryption keys):
+#   generated into ${DATA_DIR}/secrets on first start, never configured;
+# - service wiring (rails:3000, gitaly-1, lfsd:3356, ...): fixed in
+#   compose.yml.
+#
+# Quote numbers ("5432"): container environment values are strings.
+# Check the result with: docker compose config
+
+x-config:
+  site:
+    # Public host, as typed in the browser and in git remotes; the public URL
+    # is <protocol>://<host>
+    host: &host gitskiff.com
+    # https once nginx terminates TLS (see nginx/nginx.conf)
+    protocol: &protocol http
+    # Who may create teams: everyone (any signed-in user) or admin
+    team_creation: &team_creation everyone
+
+  ports:
+    # Host ports of the gateway (nginx): web, TLS, SSH (git over ssh)
+    http: &http_port "80"
+    https: &https_port "443"
+    ssh: &ssh_port "2222"
+
+  database:
+    # Bundled PostgreSQL (the "postgres" profile in .env): host postgres14,
+    # user and password take effect on its first start (initdb) only.
+    # Your own PostgreSQL (14+): its address and user here, the password in
+    # .env; create the two databases first, owned by the user
+    # (postgres/init.sh shows how). The containers must reach the host.
+    host: &db_host postgres14
+    port: &db_port "5432"
+    username: &db_username postgres
+    # libpq sslmode: disable / require / verify-full; managed databases
+    # usually need require
+    sslmode: &db_sslmode disable
+    # Rails and git-lfs databases; Praefect (gitaly HA, not deployed) uses
+    # the third. The tables come from each component's own migrations
+    name: &db_name gitskiff_rails
+    lfs_name: &lfs_db_name gitskiff_lfs
+    praefect_name: &praefect_db_name gitskiff_praefect
+
+  redis:
+    # Bundled Redis (the "redis" profile in .env): host redis. Rails uses
+    # database 0, lfsd database 1. Password (optional): REDIS_PASSWORD in .env
+    host: &redis_host redis
+    port: &redis_port "6379"
+
+  object_storage:
+    # S3-compatible storage. Bundled MinIO (the "minio" profile in .env):
+    # access_key is its root user, set on its first start only
+    endpoint: &s3_endpoint http://minio:9000
+    # Address as seen by git-lfs clients: they open the presigned LFS URLs,
+    # so not http://minio:9000
+    public_endpoint: &s3_public_endpoint http://localhost:9000
+    region: &s3_region us-east-1
+    access_key: &s3_access_key minioadmin
+
+  mail:
+    from: &mailer_from gitskiff <no-reply@gitskiff.com>
+    # Defaults: the bundled mailpit (development mail catcher, the "mailpit"
+    # profile in .env). For a real relay set the address and port, and
+    # authentication plain / login / cram_md5 with user (+ SMTP_PASSWORD
+    # in .env)
+    address: &smtp_address mailpit
+    port: &smtp_port "1025"
+    domain: &smtp_domain gitskiff.com
+    authentication: &smtp_authentication none
+    user: &smtp_user ""
+
+  sizing:
+    # Puma workers (~ CPU cores, ~400 MB each) x threads; Sidekiq is a
+    # separate process with its own thread count. Defaults suit a
+    # 4-core / 8 GB host; use 1 / 2 / 2 on a laptop
+    web_concurrency: &web_concurrency "4"
+    rails_max_threads: &rails_max_threads "5"
+    sidekiq_concurrency: &sidekiq_concurrency "10"
+    # Per-process DB pool: must cover rails_max_threads (+ ActionCable
+    # workers) and sidekiq_concurrency. Total connections stay below postgres
+    # max_connections (100): 4 x 5 + 10 + lfsd
+    db_pool: &db_pool "15"
+
+# --- Mapping to the containers: no need to edit below ---------------------
+
+x-db: &db_env
+  DB_HOST: *db_host
+  DB_PORT: *db_port
+  DB_USERNAME: *db_username
+  DB_SSLMODE: *db_sslmode
+
+x-redis: &redis_env
+  REDIS_HOST: *redis_host
+  REDIS_PORT: *redis_port
+
+x-site: &site_env
+  GITSKIFF_HOST: *host
+  GITSKIFF_PROTOCOL: *protocol
+
+services:
+  gateway:
+    ports:
+      - { target: 80, published: *http_port }
+      - { target: 443, published: *https_port }
+      - { target: 22, published: *ssh_port }
+
+  postgres14:
+    environment:
+      POSTGRES_USER: *db_username
+      # Read by postgres/init.sh
+      DB_NAME: *db_name
+      LFS_DB_NAME: *lfs_db_name
+      PRAEFECT_DB_NAME: *praefect_db_name
+
+  minio:
+    environment:
+      MINIO_ROOT_USER: *s3_access_key
+
+  rails:
+    environment:
+      <<: [*site_env, *db_env, *redis_env]
+      GITSKIFF_TEAM_CREATION: *team_creation
+      DB_NAME: *db_name
+      DB_POOL: *db_pool
+      MINIO_ENDPOINT: *s3_endpoint
+      MINIO_REGION: *s3_region
+      MINIO_ACCESS_KEY: *s3_access_key
+      MAILER_FROM: *mailer_from
+      SMTP_ADDRESS: *smtp_address
+      SMTP_PORT: *smtp_port
+      SMTP_DOMAIN: *smtp_domain
+      SMTP_AUTHENTICATION: *smtp_authentication
+      SMTP_USER: *smtp_user
+      WEB_CONCURRENCY: *web_concurrency
+      RAILS_MAX_THREADS: *rails_max_threads
+      SIDEKIQ_CONCURRENCY: *sidekiq_concurrency
+
+  # One entry per gitaly service in compose.yml (gitaly-2, ... when scaling)
+  gitaly-1:
+    environment:
+      <<: *redis_env
+
+  git-gate:
+    environment:
+      <<: *site_env
+
+  lfsd:
+    environment:
+      <<: [*site_env, *db_env, *redis_env]
+      LFS_DB_NAME: *lfs_db_name
+      S3_PUBLIC_ENDPOINT: *s3_public_endpoint
+      S3_ACCESS_KEY: *s3_access_key
+
+  mcp:
+    environment:
+      <<: [*site_env, *redis_env]

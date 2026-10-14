@@ -4,8 +4,8 @@
 # also be re-run by hand on an existing one:
 #   docker exec postgres14 /docker-entrypoint-initdb.d/init.sh
 #
-# Database names come from the same values rails and lfsd use (x-config in
-# compose.override.yml):
+# Database names come from the same values rails and lfsd use (docker/config.yml,
+# passed by compose.yml):
 #   DB_NAME            Rails production database (rails db:migrate creates the tables)
 #   LFS_DB_NAME        git-lfs database (lfsd creates its own tables, AutoMigrate)
 #   PRAEFECT_DB_NAME   Praefect (gitaly HA) database, see docs/gitaly_ha.md;

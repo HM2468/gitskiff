@@ -1,5 +1,7 @@
 # file: docker-bake.hcl
-# Builds every GitSkiff image in parallel from the repo root, on main:
+# Builds every GitSkiff image in parallel from the repo root, on main. Run it
+# through docker/build.sh, which sets the version and records it in
+# docker/.env, or directly:
 #   GITSKIFF_REVISION=$(git rev-parse --short=7 main) docker buildx bake -f docker/docker-bake.hcl --load
 # Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake rails`.
 # go-base (the shared Go toolchain) is built on demand and passed to the Go

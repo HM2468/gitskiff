@@ -6,6 +6,8 @@ default: &default
   password: <%= ENV.fetch("DB_PASSWORD", "") %>
   host: <%= ENV.fetch("DB_HOST", "127.0.0.1") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
+  # disable / prefer / require / verify-ca / verify-full (libpq sslmode)
+  sslmode: <%= ENV.fetch("DB_SSLMODE", "prefer") %>
 
 development:
   <<: *default

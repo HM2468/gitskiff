@@ -16,7 +16,7 @@ DB_PORT="${DB_PORT:-5432}"
 REDIS_HOST="${REDIS_HOST:-redis}"
 REDIS_PORT="${REDIS_PORT:-6379}"
 
-# Low default to save memory; compose.override.yml sets the real value
+# Low default to save memory; compose.yml sets the real value (docker/config.yml)
 SIDEKIQ_CONCURRENCY="${SIDEKIQ_CONCURRENCY:-2}"
 
 # Simple TCP readiness probe for dependency services
