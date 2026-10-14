@@ -700,7 +700,7 @@ class User < ActiveRecord::Base
   end
 
   def cleanup_namespace
-    log_info("User \"#{name}\" (#{email}) was removed")
+    Gitskiff::AppLogger.info("User #{id} (#{username}) was removed")
     namespace&.destroy
   end
 

@@ -156,7 +156,7 @@ bin/rails db:seed
 
 | Seed | Creates |
 |------|---------|
-| `001_admin_user.rb` | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. The password is `ADMIN_PASSWORD`, or a random one printed once by the seed. Change it after the first login |
+| `001_admin_user.rb` | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. The password comes from `DEFAULT_ADMIN_PASSWORD` in `.env` (required; the seed skips the account without it). Change it after the first login |
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields |
 | `003_team_roles.rb` | The five shared system team roles |
 

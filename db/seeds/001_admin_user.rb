@@ -6,23 +6,26 @@
 #   bin/rails runner db/seeds/001_admin_user.rb
 #
 # ENV:
-#   ADMIN_USERNAME  default "administrator"
-#   ADMIN_EMAIL     default "admin@gitskiff.com"
-#   ADMIN_PASSWORD  default: a random password, printed once
+#   DEFAULT_ADMIN_PASSWORD  required — set in .env (docker/.env for the stack);
+#                           change it after the first login
+#   ADMIN_USERNAME          default "administrator"
+#   ADMIN_EMAIL             default "admin@gitskiff.com"
 
 puts '==> Seeding admin user...'
 
 super_admin = User::ADMINS[:SUPER_ADMIN]
 username    = ENV['ADMIN_USERNAME'].presence&.strip || 'administrator'
 email       = ENV['ADMIN_EMAIL'].presence&.strip || 'admin@gitskiff.com'
+password    = ENV['DEFAULT_ADMIN_PASSWORD'].presence
 
 if User.where('role & ? = ?', super_admin, super_admin).exists?
   puts '    skipped (a super admin already exists)'
+elsif password.nil?
+  # Skip rather than raise, so db:seed still loads the other seeds
+  puts '    SKIPPED: DEFAULT_ADMIN_PASSWORD is not set (.env / docker/.env) — no admin account created'
 elsif User.where('LOWER(username) = ? OR LOWER(email) = ?', username.downcase, email.downcase).exists?
   puts "    skipped (username #{username} or email #{email} is taken by a non-admin user)"
 else
-  password = ENV['ADMIN_PASSWORD'].presence || SecureRandom.base58(16)
-
   # The primary email record is created by User#create_primary_email_record;
   # confirmed_at makes it active.
   User.create!(
@@ -35,6 +38,5 @@ else
     admin:        true
   )
 
-  puts "    created #{username} <#{email}>"
-  puts "    password: #{password}  (change it after the first login)" if ENV['ADMIN_PASSWORD'].blank?
+  puts "    created #{username} <#{email}>, password from DEFAULT_ADMIN_PASSWORD — change it after the first login"
 end
