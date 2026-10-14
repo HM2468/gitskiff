@@ -22,6 +22,13 @@ FROM gitskiff/go-base AS base
 
 ENV CGO_ENABLED=0
 
+# binutils: strip. The binaries are installed stripped: the DWARF data and
+# symbol table are ~30% of each binary; Go stack traces come from pclntab and
+# keep names and lines.
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends binutils && \
+  rm -rf /var/lib/apt/lists/*
+
 # Every project pulls the shared modules in through relative replace directives
 WORKDIR /src
 COPY golang/auth auth
@@ -42,7 +49,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     set -eux; \
     make -C git-gate build BUILD_COMMIT=${GITSKIFF_REVISION}; \
     mkdir -p /out/config /out/keys; \
-    install git-gate/_build/bin/http-gate git-gate/_build/bin/ssh-gate /out/
+    install -s git-gate/_build/bin/http-gate git-gate/_build/bin/ssh-gate /out/
 
 FROM base AS build-lfsd
 ARG GITSKIFF_REVISION=unknown
@@ -52,14 +59,15 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     set -eux; \
     make -C git-lfs build COMMIT=${GITSKIFF_REVISION}; \
     mkdir -p /out/bin /out/config; \
-    install git-lfs/_build/bin/lfsd /out/bin/
+    install -s git-lfs/_build/bin/lfsd /out/bin/
 
 FROM base AS build-mcp
 ARG GITSKIFF_REVISION=unknown
 COPY golang/mcp mcp
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
-    make -C mcp install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out
+    make -C mcp install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out && \
+    strip /out/bin/*
 
 # Stage: shared runtime base; ca-certificates for HTTPS (S3, OAuth issuer),
 # gettext-base for envsubst in the entrypoints

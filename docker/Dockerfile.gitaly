@@ -42,22 +42,26 @@ COPY golang/gitaly gitaly
 # gitaly spawns from bin_dir (gitaly-hooks: git hooks, gitaly-ssh: fetches
 # between storages, gitaly-gpg: commit signing, gitaly-lfs-smudge: archives).
 # gitaly-backup / -blackbox / -debug / -wrapper are operator tools, not built.
+# Installed stripped (install -s): the DWARF data and symbol table are ~30% of
+# each binary; Go stack traces come from pclntab and keep names and lines.
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
     set -eux; \
     make -C gitaly build GITALY_COMMITID=${GITSKIFF_REVISION} \
       GITALY_EXECUTABLES="gitaly praefect gitaly-hooks gitaly-ssh gitaly-gpg gitaly-lfs-smudge"; \
     mkdir -p /out/bin; \
-    find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install {} /out/bin/ \; ; \
+    find gitaly/_build/bin -maxdepth 1 -type f -perm -u+x -exec install -s {} /out/bin/ \; ; \
     cp gitaly/gitaly.toml.tmpl /out/
 
-# install = build + bin/ + config/*.example + logs/ + <hook>.d/ symlinks
+# install = build + bin/ + config/*.example + logs/ + <hook>.d/ symlinks;
+# the hooks are stripped like the gitaly binaries
 FROM base AS build-git-hook
 ARG GITSKIFF_REVISION=unknown
 COPY golang/git-hook git-hook
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/root/go/pkg/mod \
-    make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out
+    make -C git-hook install BUILD_COMMIT=${GITSKIFF_REVISION} PREFIX=/out && \
+    strip /out/bin/*
 
 # Stage: runtime
 FROM debian:trixie-slim
