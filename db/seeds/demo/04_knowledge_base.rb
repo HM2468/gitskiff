@@ -1,0 +1,121 @@
+# Demo knowledge base: a root document plus folders, one nested, holding a
+# few documents that explain the knowledge base itself.
+#
+# Documents are git-backed: writes go through Gitaly, whose hooks call the
+# Rails internal API, so this runs from Team::DemoKnowledgeBaseJob once the
+# app is up rather than inside the migration. It raises on failure, so the
+# job retries; documents that already have content are skipped.
+
+puts '==> Seeding demo knowledge base...'
+
+admin = DemoSeed.admin
+team  = DemoSeed.team
+raise "demo team #{DemoSeed::TEAM_PATH} not found" unless team && admin
+
+entries = KnowledgeBases::EntryService.new(team, admin)
+spaces  = KnowledgeBases::SpaceService.new(team, admin)
+docs    = KnowledgeBases::DocService.new(team, admin)
+
+folder = lambda do |name, parent = nil|
+  parent_id = parent&.id.to_i
+  team.wiki_entries.without_deleted.folders.find_by(name:, parent_id:) ||
+    entries.create_folder(name:, parent_id:)
+end
+
+document = lambda do |name, parent, content|
+  parent_id = parent&.id.to_i
+  entry = team.wiki_entries.without_deleted.spaces.find_by(name:, parent_id:) ||
+          spaces.create_space!(name:, parent_id:).reload.wiki_entry
+  # A space without a file node has never been saved (see DocService)
+  docs.update(entry, content:) unless entry.target.wiki_nodes.where(node_type: 'file').exists?
+  entry
+end
+
+getting_started = folder.call('Getting started')
+handbook        = folder.call('Team handbook')
+engineering     = folder.call('Engineering', handbook)
+
+document.call('Read me first', nil, <<~MD)
+  # Welcome to #{DemoSeed::TEAM_NAME}
+
+  This team was created on install to show Gitskiff with some data in it.
+  Everything here explains the feature it uses:
+
+  | Where | What it shows |
+  |-------|---------------|
+  | Tickets | One ticket per type, each describing a ticket feature |
+  | Sprints | *Demo sprint*, running, holding all demo tickets |
+  | Knowledge base | These documents: folders, nesting, Markdown |
+  | Members | Three demo members (Alice, Bob, Carol) with the Member role |
+
+  It is ordinary data: edit it into your own team, or delete it — the chore
+  ticket *Remove the demo data when you are ready* lists the steps.
+MD
+
+document.call('Knowledge base basics', getting_started, <<~MD)
+  # Knowledge base basics
+
+  The knowledge base is the team's shared documentation.
+
+  - **Folders** group documents and can nest — *Team handbook → Engineering*
+    is an example. A **document** is a single Markdown page; see the
+    *Markdown cheat sheet* next to this one.
+  - **Move** a document or folder to reorganize the tree, and **search**
+    finds documents by name.
+  - **Discussion**: every document has its own comment thread.
+  - **Recycle bin**: deleted documents and folders go there first and can be
+    restored.
+  - **Who can edit** follows the team role: Members and above write,
+    Contractors only read.
+MD
+
+document.call('Markdown cheat sheet', getting_started, <<~MD)
+  # Markdown cheat sheet
+
+  **Bold**, *italic*, ~~strikethrough~~, `inline code` and
+  [links](https://commonmark.org/help/). URLs like https://commonmark.org
+  link themselves.
+
+  ## Lists
+
+  1. Numbered
+  2. Lists
+     - and nested bullets
+
+  > Quotes, for callouts.
+
+  ## Tables
+
+  | Syntax | Result |
+  |--------|--------|
+  | `**text**` | **text** |
+  | `` `code` `` | `code` |
+
+  ## Code blocks
+
+  ```ruby
+  # Fenced blocks are highlighted by language
+  def greet(name)
+    "Hello, \#{name}!"
+  end
+  ```
+MD
+
+document.call('How we run sprints', engineering, <<~MD)
+  # How we run sprints
+
+  A starting point for your own process — edit it to match your team.
+
+  1. **Plan**: Sprints → Planning. Move tickets from the backlog into the
+     next sprint and estimate them with story points.
+  2. **Start**: one sprint per team runs at a time.
+  3. **Work**: update ticket states as work moves on; the sprint page shows
+     progress by state.
+  4. **Complete**: unfinished tickets roll over to the next sprint or go
+     back to the backlog.
+
+  *Demo sprint* in this team is running with five tickets — open it from
+  Sprints to see the page described above.
+MD
+
+DemoSeed.log "knowledge base ready (#{team.wiki_entries.without_deleted.count} entries)"

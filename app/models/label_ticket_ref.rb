@@ -14,7 +14,6 @@ class LabelTicketRef < ActiveRecord::Base
 
   validates :label, presence: true
   validates :ticket, presence: true
-  validate :validate_migrate_ticket_setting_state, on: :create
 
   belongs_to :label, touch: true
   belongs_to :ticket, touch: true
@@ -46,15 +45,6 @@ class LabelTicketRef < ActiveRecord::Base
       after:   label,
       through: updated_through_object
     )
-  end
-
-  def validate_migrate_ticket_setting_state
-    return if label.blank?
-    migrating = MigrateTicketSetting.find_by(team_id: label.team_id, source_label_id: label.id, state: MigrateTicketSetting::MIGRATING)
-    if migrating.present?
-      Gitskiff::AppLogger.info "LabelTicketRef#validate_migrate_ticket_setting_state:team_id: #{label.team_id}, label_id: #{label.id}, migrate_ticket_setting_id: #{migrating.id}"
-      errors.add(:base, 'This label is currently being migrated and cannot be added')
-    end
   end
 
 end

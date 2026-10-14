@@ -26,17 +26,17 @@ elsif password.nil?
 elsif User.where('LOWER(username) = ? OR LOWER(email) = ?', username.downcase, email.downcase).exists?
   puts "    skipped (username #{username} or email #{email} is taken by a non-admin user)"
 else
-  # The primary email record is created by User#create_primary_email_record;
-  # confirmed_at makes it active.
-  User.create!(
-    username:,
-    email:,
-    name:         'Administrator',
-    password:,
-    confirmed_at: Time.current,
-    role:         super_admin,
-    admin:        true
-  )
+  # The primary email record is created by User#create_primary_email_record.
+  # Created unconfirmed and confirmed with update_columns: confirming through
+  # callbacks would publish an "email bound" notification.
+  user = User.new(username:, email:, name: 'Administrator', password:,
+                  role: super_admin, admin: true)
+  user.skip_confirmation_notification!
+  user.save!
+
+  now = Time.current
+  user.update_columns(confirmed_at: now)
+  user.emails.update_all(state: Email.states[:active], confirmed_at: now)
 
   puts "    created #{username} <#{email}>, password from DEFAULT_ADMIN_PASSWORD — change it after the first login"
 end
