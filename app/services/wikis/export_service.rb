@@ -65,7 +65,7 @@ module Wikis
       wiki_page = find_page(title, parent)
       raise ValidationError, 'Document not found, please try again later' if wiki_page.blank?
 
-      html_content = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, not_change_ex_link: true)
+      html_content = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki)
       gsub_content = "<div class='title'>#{wiki_page.title}</div><div class='content'>#{html_content}</div>"
       content.sub!(/<wiki-title><\/wiki-title>/, wiki_info.name)
       content.sub!(/<template><\/template>/, gsub_content)
@@ -106,7 +106,7 @@ module Wikis
       wiki_page = find_page(title, parent)
       return '' if wiki_page.blank?
 
-      markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, not_change_ex_link: true)
+      markup(wiki_page.filename, wiki_page.content, pipeline: :wiki)
     end
 
     def get_wikis(options = {})

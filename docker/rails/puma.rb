@@ -19,5 +19,9 @@ preload_app!
 # in-flight requests; keep it below the service's stop_grace_period
 worker_shutdown_timeout 25
 
+# Writes the demo knowledge base left pending by seeder:install (needs the
+# app server up, so not in db:migrate); returns at once, see Seeder::DemoKnowledgeBase
+after_booted { Seeder::DemoKnowledgeBase.start_if_pending }
+
 pidfile '/run/gitskiff/puma/server.pid'
 state_path '/run/gitskiff/puma/server.state'

@@ -36,7 +36,7 @@ module Repos
             extname:  wiki_page.extname,
             isParent: false,
             isHidden: false,
-            content:  with_content ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, not_change_ex_link: true) : ''
+            content:  with_content ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki) : ''
           }
         end
 

@@ -172,9 +172,13 @@ publishes events or sends notifications.
   marker in `ar_internal_metadata` keeps it from running again; databases
   that already have a team are only marked. Not hooked in the test
   environment, and `db:schema:load` alone never runs it.
-- By hand: `bin/rails seeder:demo` (idempotent; needs the seeds above). The
-  knowledge-base documents are written by `Team::DemoKnowledgeBaseJob`, so
-  Sidekiq and Gitaly must be running.
+- The knowledge-base documents are git-backed and need the app server (Gitaly
+  hooks call its internal API), so they are left pending and written by a
+  background thread once Puma boots (`Seeder::DemoKnowledgeBase`, Puma
+  `after_booted`), retrying until Gitaly is up. No Sidekiq needed.
+- By hand: `bin/rails seeder:demo` (idempotent; needs the seeds above); its
+  documents follow on the next app start, or right away with
+  `bin/rails seeder:demo_kb` while the app server and Gitaly run.
 
 ### 9. First start
 

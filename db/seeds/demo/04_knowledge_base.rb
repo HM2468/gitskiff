@@ -2,9 +2,9 @@
 # few documents that explain the knowledge base itself.
 #
 # Documents are git-backed: writes go through Gitaly, whose hooks call the
-# Rails internal API, so this runs from Team::DemoKnowledgeBaseJob once the
-# app is up rather than inside the migration. It raises on failure, so the
-# job retries; documents that already have content are skipped.
+# Rails internal API, so this runs from Seeder::DemoKnowledgeBase after Puma
+# boots rather than inside db:migrate. It raises on failure, so the caller
+# retries; documents that already have content are skipped.
 
 puts '==> Seeding demo knowledge base...'
 

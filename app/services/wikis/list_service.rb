@@ -32,7 +32,7 @@ module Wikis
           extname: wiki_page.extname,
           isParent: false,
           isHidden: wiki_page.title == '.keep' ? true : false,
-          content: with_content ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, not_change_ex_link: true) : ''
+          content: with_content ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki) : ''
         }
       end
       result = { code: 200, msg: insertion_sort(@wikis, :order), count: page_count }
