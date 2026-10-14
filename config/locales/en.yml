@@ -39,6 +39,20 @@ en:
       title: Admin Dashboard
     sidebar:
       infrastructure: Infrastructure
+      permissions: Permissions
+    team_creators:
+      confirm_revoke_html: Revoke the team creation permission of <em><strong>%{name}</strong></em>?
+      description: Only the users listed here can create teams. Super admins always
+        can and are not listed.
+      empty_description: Grant the permission to users above.
+      empty_title: Nobody can create teams yet
+      grant: Grant
+      granted: Team creation permission granted.
+      revoke: Revoke
+      revoked: Team creation permission revoked.
+      select_users: Select at least one user.
+      title: Team creators
+      users_label: Users
     title: Admin
   auth:
     email_verify:

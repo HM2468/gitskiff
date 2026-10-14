@@ -38,6 +38,19 @@ zh-CN:
       title: 管理控制台
     sidebar:
       infrastructure: 基础设施
+      permissions: 权限
+    team_creators:
+      confirm_revoke_html: 确定要收回 <em><strong>%{name}</strong></em> 的创建团队权限吗？
+      description: 只有列表中的用户可以创建团队。超级管理员始终可以创建，不在此列出。
+      empty_description: 在上方为用户授予权限。
+      empty_title: 暂无用户可以创建团队
+      grant: 授予
+      granted: 已授予创建团队权限。
+      revoke: 收回
+      revoked: 已收回创建团队权限。
+      select_users: 请至少选择一个用户。
+      title: 团队创建权限
+      users_label: 用户
     title: 管理后台
   auth:
     email_verify:

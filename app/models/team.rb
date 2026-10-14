@@ -242,13 +242,10 @@ class Team < ActiveRecord::Base
     setting_scopes_for(user).any?
   end
 
-  # Platform-level switch (gitskiff.team_creation): 'everyone' lets any
-  # signed-in user create teams, 'admin' restricts it to super admins.
+  # Granted per user by a super admin (User::PERMISSIONS[:CREATE_TEAM]);
+  # super admins always may.
   def self.creatable_by?(user)
-    return false unless user
-    return true if user.super_admin?
-
-    Settings.gitskiff['team_creation'].to_s != 'admin'
+    !!user&.can_create_team?
   end
 
   def team_repo_ids(public: nil)

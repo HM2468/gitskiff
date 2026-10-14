@@ -23,8 +23,6 @@ development: &development
     oauth:
       mcp_url: <%= ENV.fetch('GITSKIFF_MCP_URL', '') %>
       dynamic_client_retention_days: 30
-    # Who may create teams: 'everyone' (any signed-in user) or 'admin' (super admins only)
-    team_creation: <%= ENV.fetch('GITSKIFF_TEAM_CREATION', 'everyone') %>
     gitignore_path: <%= Rails.root.join('vendor/gitignore') %>
 
     git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>

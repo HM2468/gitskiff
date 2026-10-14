@@ -48,6 +48,14 @@ class User < ActiveRecord::Base
     SYS_ADMIN:   0x4,
     SUPER_ADMIN: 0xFFFF
   }.freeze
+  ADMIN_ROLE_BITS = ADMINS[:TEAM_ADMIN] | ADMINS[:DATA_ADMIN] | ADMINS[:SYS_ADMIN]
+
+  # Capability bits in users.role, granted per user by a super admin
+  # (Admin::TeamCreatorsController). Inside 0xFFFF, so a super admin holds
+  # them all; not admin roles, see admin_role?
+  PERMISSIONS = {
+    CREATE_TEAM: 0x8
+  }.freeze
 
   devise :database_authenticatable, :lockable,
          :recoverable, :rememberable, :validatable, :registerable, :confirmable, :timeoutable
@@ -146,6 +154,11 @@ class User < ActiveRecord::Base
 
   # Scopes
   scope :active,         -> { where(state: 'active') }
+  # Users granted the bit individually (super admins hold it implicitly)
+  scope :team_creators,  lambda {
+    where('users.role & :bit = :bit AND users.role & :super <> :super',
+          bit: PERMISSIONS[:CREATE_TEAM], super: ADMINS[:SUPER_ADMIN])
+  }
 
   def as_json(options = nil)
     super(options).except('admin')
@@ -160,8 +173,10 @@ class User < ActiveRecord::Base
   def super_admin? = role & ADMINS[:SUPER_ADMIN] == ADMINS[:SUPER_ADMIN]
 
   def admin_role?
-    role.positive?
+    (role & ADMIN_ROLE_BITS).positive?
   end
+
+  def can_create_team? = role & PERMISSIONS[:CREATE_TEAM] == PERMISSIONS[:CREATE_TEAM]
 
   def manager_gpg_whitelist?
     id == Settings.gitskiff['gpg_whitelist_administrator_id']

@@ -92,7 +92,7 @@ cp config/environments/test.rb.example        config/environments/test.rb
 | Record encryption | `ACTIVE_RECORD_ENCRYPTION_*` | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted |
 | RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
 | OAuth | `OAUTH_BUILTIN_APP_UIDS`, `OAUTH_APP_<UID>_SECRET` | Leave empty unless you test pre-installed OAuth apps |
-| Misc | `GITSKIFF_TEAM_CREATION`, `REPO_CONCURRENCY_QUOTA` | Keep the defaults |
+| Misc | `REPO_CONCURRENCY_QUOTA` | Keep the defaults |
 | e2e | `API_E2E_*`, `MAIL_E2E_*`, `MCP_E2E_*`, `MAILPIT_URL` | Only for the e2e suites. The tokens are personal access tokens you create in the UI after setup, see [testing.md](testing.md). `MCP_E2E_CA_FILE` is the mkcert root CA |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
