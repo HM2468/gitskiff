@@ -21,17 +21,9 @@ class LabelTicketRef < ActiveRecord::Base
   after_create -> { create_operate_log(:add) }
   after_destroy -> { create_operate_log(:remove) }
   after_save :on_label_ticket_ref_save
-  after_commit :on_label_ticket_ref_commit
 
   def on_label_ticket_ref_save
     ticket.touch
-  end
-
-  def on_label_ticket_ref_commit
-    target_ticket = ticket
-    if target_ticket
-      target_ticket.async_update_document
-    end
   end
 
   def create_operate_log(type)
