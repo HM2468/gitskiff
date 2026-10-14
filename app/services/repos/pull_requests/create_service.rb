@@ -82,8 +82,9 @@ module Repos
         pull_request.pr_reviewers.find_or_create_by(role: PrReviewer::CREATOR, user_id: current_user.id)
       end
 
+      # Code owners are notified by pull_request.created, like initial reviewers
       def attach_code_owners
-        Repos::CodeOwners::AssignService.new(pull_request).call
+        Repos::CodeOwners::AssignService.new(pull_request, notify: false).call
       end
 
       def attach_related_tickets

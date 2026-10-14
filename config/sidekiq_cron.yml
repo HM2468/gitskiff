@@ -8,6 +8,11 @@ clean_inbox:
   class: "EventBus::InboxCleanupJob"
   queue: common
 
+clean_notify_deliveries:
+  cron: "45 3 * * *"
+  class: "EventBus::DeliveryCleanupJob"
+  queue: common
+
 clean_oauth_dynamic_clients:
   cron: "0 4 * * *"
   class: "Oauth::DynamicClientCleanupJob"

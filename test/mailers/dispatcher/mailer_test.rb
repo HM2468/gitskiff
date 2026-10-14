@@ -52,11 +52,33 @@ module Dispatcher
       assert_equal [ 'mailer-test@example.com' ], mail.to
     end
 
+    test 'mails of one thread reference the same root id' do
+      domain = Settings.gitskiff.host
+      first  = build_mail('ticket.assigned', delivery_id: 7, thread: 'ticket-12', list: 'Acme/Web.App')
+      second = build_mail('ticket.state_changed', delivery_id: 8, thread: 'ticket-12', list: 'Acme/Web.App')
+
+      assert_equal "notification-7@#{domain}", first.message_id
+      assert_equal "notification-8@#{domain}", second.message_id
+      [ first, second ].each do |mail|
+        assert_equal "<ticket-12@#{domain}>", mail['In-Reply-To'].value
+        assert_equal "<ticket-12@#{domain}>", mail['References'].value
+        assert_equal "<web-app.acme.#{domain}>", mail['List-Id'].value
+      end
+    end
+
+    test 'mails without a thread or repo get no references and the shared list id' do
+      mail = build_mail('system.ssh_key_added')
+
+      assert_nil mail['In-Reply-To']
+      assert_nil mail['References']
+      assert_equal "<notifications.#{Settings.gitskiff.host}>", mail['List-Id'].value
+    end
+
     private
 
-    def build_mail(event_key)
+    def build_mail(event_key, **thread)
       presentation = { 'title' => 'Mail title', 'body_md' => 'Mail **body**', 'url' => 'https://example.test/detail' }
-      Dispatcher::Mailer.with(recipient: @recipient, presentation:, event_key:).event_notification.tap(&:deliver_now)
+      Dispatcher::Mailer.with(recipient: @recipient, presentation:, event_key:, **thread).event_notification.tap(&:deliver_now)
     end
 
     def html(mail) = mail.html_part.body.decoded

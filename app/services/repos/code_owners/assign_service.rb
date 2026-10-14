@@ -18,9 +18,13 @@ module Repos
     #
     # Usage:
     #   Repos::CodeOwners::AssignService.new(pull_request).call
+    #
+    # notify: false when the PR is being created: pull_request.created already
+    # notifies every reviewer, code owners included.
     class AssignService
-      def initialize(pull_request)
+      def initialize(pull_request, notify: true)
         @pull_request = pull_request
+        @notify       = notify
       end
 
       def call
@@ -39,7 +43,7 @@ module Repos
           reviewer = @pull_request.pr_reviewers.reviewers.find_by(user_id: user.id)
 
           unless reviewer
-            reviewer = @pull_request.add_reviewer(user.id, is_code_owner: true)
+            reviewer = @pull_request.add_reviewer(user.id, is_code_owner: true, notify: @notify)
           end
 
           reviewer.add_code_owner(owner, new_reviewer: reviewer.new_record?)

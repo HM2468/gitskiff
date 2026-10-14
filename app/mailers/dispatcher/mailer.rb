@@ -22,6 +22,7 @@ module Dispatcher
       @url          = @presentation['url']
       @settings_url = profile_notifications_url(@recipient.username)
       set_unsubscribe_link
+      set_thread_headers
       mail(
         to:            @recipient.email,
         subject:       "[#{SITE_NAME}] #{@title}",
@@ -54,6 +55,27 @@ module Dispatcher
       @unsubscribe_url = notification_unsubscribe_url(token)
       headers['List-Unsubscribe']      = "<#{@unsubscribe_url}>"
       headers['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
+    end
+
+    # Message-ID is stable per delivery, so a retried send is the same message.
+    # Mails of one thread (params[:thread], e.g. "ticket-12") all reference the
+    # same root id, which mail clients group by. List-Id (RFC 2919) is one list
+    # per repo, so users can filter by repo; events outside a repo share one.
+    def set_thread_headers
+      domain = Settings.gitskiff.host
+      headers['Message-ID'] = "<notification-#{params[:delivery_id]}@#{domain}>" if params[:delivery_id]
+      if params[:thread].present?
+        root = "<#{params[:thread]}@#{domain}>"
+        headers['In-Reply-To'] = root
+        headers['References']  = root
+      end
+      headers['List-Id'] = "<#{list_label}.#{domain}>"
+    end
+
+    # "owner/repo" → "repo.owner", the List-Id convention; dot-atom safe
+    def list_label
+      parts = params[:list].to_s.split('/').reverse.map { |p| p.downcase.gsub(/[^a-z0-9-]+/, '-') }
+      parts.reject(&:blank?).presence&.join('.') || 'notifications'
     end
   end
 end

@@ -70,7 +70,7 @@ Written by `Fanout`, updated by `DeliveryJob` / channels, read by the inbox.
 | `inbox_direct` | Inbox only: recipient was mentioned / assignee / reviewer (drives "Participating") |
 | `inbox_read`, `inbox_muted` | Inbox only: read / mute state of the thread row |
 
-Inbox semantics: `Channels::Database` **merges** deliveries into one thread row per (recipient, subject, mention flag). A new event refreshes the existing row (payload, repo_id, unread, `delivered_at`) and its own row is marked `skipped`; a muted thread makes new rows `skipped`. The inbox (`NotifyDelivery.database_inbox`) only reads `delivered` rows. Partial indexes `idx_nd_inbox` / `idx_nd_repo` (`where channel = 'database'`) back the inbox queries.
+Inbox semantics: `Channels::Database` **merges** deliveries into one thread row per (recipient, subject, mention flag). A new event refreshes the existing row (payload, repo_id, unread, `delivered_at`) and its own row is marked `skipped`; a muted thread makes new rows `skipped`. Deliveries of one thread are serialized by a transaction-scoped advisory lock (`pg_advisory_xact_lock` on the thread key), and a delivery that starts a thread is marked `delivered` inside that lock, so two concurrent events on one subject cannot both create a row. The inbox (`NotifyDelivery.database_inbox`) only reads `delivered` rows. Partial indexes `idx_nd_inbox` / `idx_nd_repo` (`where channel = 'database'`) back the inbox queries.
 
 ### `notify_logs`
 
@@ -163,9 +163,9 @@ D = inbox, E = email, W = webhook; `E?` optional, `E🔒` locked; "−actor" = t
 | | `reopened`, `closed` | D E W | author |
 | | `recheck_requested` | D E? | author |
 | | `merged` | D E W | author, reviewers |
-| | `review_requested` | D E | requested reviewer (initial reviewers are covered by `created`) |
+| | `review_requested` | D E | requested reviewer (initial reviewers and code owners assigned at creation are covered by `created`) |
 | | `review_passed`, `push_code`, `reviewer_assigned`, `reviewer_unassigned`, `ticket_updated`, `label_updated`, `draft_set`, `draft_cancelled` | W | – |
-| repo | `release_created` | D W | resolver returns nobody (see TODO) |
+| repo | `release_created` | D W | repo members: team members (team repos) or the owner, plus direct repo members; −actor |
 | | `push_code`, `push_tag`, `comment` | W | – |
 | sprint | `created`, `started`, `finished` | W | – |
 | team | `member_added`, `member_removed`, `member_changed`, `member_role_changed` | D E | the affected member |
@@ -227,6 +227,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 - Template lookup (`resolve_template`): `events/<category>/<action>` → `events/<category>/default` → `event_notification`; a template only matches when **both** html and text exist. `TEMPLATE_ALIASES` maps legacy `pull_request.assigned` → `review_requested`.
 - Per-event templates in `app/views/dispatcher/mailer/events/` only choose the CTA and tone via `render 'card', cta:, tone:`; the body is always the Presenter's `body_md` (`_content` partial, shared with the inbox detail dialog). `system/default` uses `tone: :warning`, no CTA, plus a security notice.
 - Unsubscribable events get `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`; locked events get neither.
+- Threading (`set_thread_headers`): `Message-ID` is `<notification-<delivery_id>@<host>>`, stable across retries. Mails about one subject carry `In-Reply-To` / `References` to the shared root `<ticket-12@<host>>` (`Channels::Email#thread_key`; comments use their target, system events get none). `List-Id` is one list per repo, `<repo.owner.<host>>`, or `<notifications.<host>>` outside a repo.
 - Previews: `test/mailers/previews/dispatcher/mailer_preview.rb` (`/rails/mailers/dispatcher/mailer`). Tests: `test/mailers/dispatcher/mailer_test.rb`; real SMTP round-trips: mail e2e suite ([testing.md](testing.md)).
 
 ---
@@ -246,7 +247,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 - **Queries**: `EventBus::InboxService` — `list` (unread first, then `delivered_at` desc), `filter_counts`, `repo_counts` (one query), `mark_read!`, `mute!`, `unread_count(user)` (capped at 100 → "99+").
 - **Rendering**: `InboxHelper#inbox_presentation` runs `Router.build_presentation` in the viewer's locale; `inbox_title` / `inbox_preview` / the detail dialog use `title` / `body_md`. Rows without a payload (pre-fix data) fall back to `EventBus::InboxEntry` activity sentences.
 - **Realtime** (Turbo Streams over ActionCable): `InboxBroadcaster.changed(user)` takes a 1.5s per-user cache lock and schedules `EventBus::InboxBroadcastJob` in 2s, which replaces `#inbox_badge` / `#inbox_recent` on stream `[user, :inbox]` (header, every page) and sends `broadcast_refresh_to [user, :inbox_page]` (morph refresh of the inbox page only).
-- **Retention**: `EventBus::InboxCleanupJob`, sidekiq-cron daily 03:30 — deletes read rows > 90 days, unread > 180 days, non-delivered database rows > 90 days (`gitskiff.inbox.read_retention_days` / `unread_retention_days` in `config/settings.yml`).
+- **Retention**: `EventBus::InboxCleanupJob`, sidekiq-cron daily 03:30 — deletes read rows > 90 days, unread > 180 days, non-delivered database rows > 90 days (`gitskiff.inbox.read_retention_days` / `unread_retention_days` in `config/settings.yml`). Every other channel is swept by `EventBus::DeliveryCleanupJob`, daily 03:45: email / webhook / IM deliveries and their `notify_logs` older than `gitskiff.notify.delivery_retention_days` (30), then the `notify_events` of that age that no delivery refers to any more.
 
 ## Notification settings and unsubscribe
 
@@ -262,7 +263,7 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 - Auth stays configurable (none / token / HMAC templates with `{timestamp}` `{delivery_id}` `{event}`); there is no fixed signature header — replay protection is a sign template such as `{timestamp}.{body}`.
 - Retries: `DeliveryJob::RETRIES` (5) → `MAX_ATTEMPTS` 6; `attempts_count` counts failed + successful attempts, one `notify_logs` row each.
 - Auto-disable: when a delivery fails its last attempt `WebHook#delivery_failed!` increments `web_hooks.consecutive_failures`; at `AUTO_DISABLE_THRESHOLD` (10) the hook gets `active: false` + `disabled_at`. `delivery_succeeded!` resets the counter; saving the hook with `active: true` clears both.
-- Deliveries page (`GET …/settings/web_hooks/:id/deliveries`, `PAGE_SIZE_LG`): status, attempts, rendered v1 body, per-attempt logs. Redeliver (`POST …/deliveries/:delivery_id/redeliver`, `EventBus::WebhookRedeliverService`) copies the payload into a new delivery row (`redeliver-<id>-<hex>` key).
+- Deliveries page (`GET …/settings/web_hooks/:id/deliveries`, `PAGE_SIZE_LG`): status, attempts, rendered v1 body, per-attempt logs; kept for `gitskiff.notify.delivery_retention_days` (see Inbox → Retention). Redeliver (`POST …/deliveries/:delivery_id/redeliver`, `EventBus::WebhookRedeliverService`) copies the payload into a new delivery row (`redeliver-<id>-<hex>` key).
 - Test (`POST …/web_hooks/:id/test`, `event_key` param, `EventBus::WebhookTestService`): creates a `NotifyEvent` with `metadata.test = true` and reuses the payload of the latest real event with that key in the hook's repo (team for team hooks), else the serializer output with no subject.
 
 ---
@@ -281,51 +282,25 @@ Public contract (body, headers, auth, replay protection, retries): **[webhooks.m
 | Channels | `lib/dispatcher/channels/{database,email,webhook,im_base,feishu,slack,wechat_work,ding_talk}.rb` |
 | Email | `app/mailers/application_mailer.rb`, `app/mailers/dispatcher/mailer.rb`, `app/views/layouts/notification_mailer.*`, `app/views/dispatcher/mailer/**`, `config/initializers/action_mailer.rb` |
 | Inbox | `app/controllers/inbox_controller.rb`, `app/helpers/inbox_helper.rb`, `app/services/event_bus/{inbox_service,inbox_broadcaster}.rb`, `app/jobs/event_bus/{inbox_broadcast_job,inbox_cleanup_job}.rb`, `app/views/inbox/` |
+| Retention | `app/jobs/event_bus/{inbox_cleanup_job,delivery_cleanup_job}.rb` |
 | Settings | `app/controllers/notification_settings_controller.rb`, `app/controllers/notification_unsubscribes_controller.rb` |
 | Webhooks | `app/models/web_hook.rb`, `app/serializers/webhooks/v1/{payload,entities}.rb`, `app/services/event_bus/{webhook_test_service,webhook_redeliver_service}.rb`, `app/controllers/concerns/web_hook_settings.rb`, `app/controllers/team_web_hooks_controller.rb`, `app/views/web_hooks/`, `test/serializers/webhooks/v1/payload_test.rb` |
 | Models | `app/models/notify_{event,delivery,log,preference,integration,route}.rb` |
 | Activity bridge | `Event#on_event_commit` (`app/models/event.rb`) |
-| Config | `config/settings.yml` (`gitskiff.inbox.*`, `mailer.*`), `config/sidekiq_cron.yml`, `config/cable.yml` |
+| Config | `config/settings.yml` (`gitskiff.inbox.*`, `gitskiff.notify.*`, `mailer.*`), `config/sidekiq_cron.yml`, `config/cable.yml` |
 | i18n | `event_bus.events.*`, `event_bus.categories.*`, `event_bus.presentation.*`, `event_bus.email.*` |
 
 ---
 
-## TODO
+## Known limitations
 
-**Email**
-- [ ] Thread headers: `Message-ID` / `In-Reply-To` / `References` per subject, and `List-Id`.
-- [ ] Dedicated templates for the events still on the generic template (ticket created / state_changed, PR created / closed / reopened, team member removed / changed / role_changed) — only when needed; add an `events/<category>/<action>.{html,text}.erb` pair.
-- [ ] Re-run `test/mailers` once the test database is migrated.
+- **IM integrations have no settings page yet.** The Feishu / Slack / WeCom / DingTalk channels, `notify_integrations` and `notify_routes` exist, but nothing creates them. Planned, in this order: secrets stored with `encrypts` and URLs checked with `UrlBlocker` on save (already checked on send); a team "Integrations" page (new team_setting permission bit `integration`, permissions_2 bit 49) with provider, name, webhook URL, signing secret, enabled, event picker writing `notify_routes` (`*` allowed) and "send test message"; request signing (Feishu HMAC-SHA256 `sign` in the body, DingTalk `timestamp` + `sign` in the query); rich formats from the Presenter output for Slack (Block Kit) and Feishu (interactive card), plain text elsewhere.
+- **Mail subjects differ per event**, so clients that thread by subject as well as `References` (Gmail) may not group a subject's mails; header-based clients (Apple Mail, Outlook, Thunderbird) do.
+- **Preferences are global only** in the UI; `Preferences::Filter` already honours Team / Sprint scoped rows.
+- **The inbox badge is not recalibrated after an ActionCable reconnect**; it catches up on the next change or page load.
 
-**Webhooks**
-- [ ] Run migration `20260930000002_add_failure_tracking_to_web_hooks` (the webhook settings page reads `disabled_at`).
-- [ ] Split branch / tag create / delete into dedicated keys (today: `repo.push_code` / `push_tag` with `created` / `deleted`).
-- [ ] `changes` for pull request events (label / ticket updates) — currently `{}`.
-- [ ] Prune old webhook deliveries / `notify_logs` (no retention job yet).
+## Possible extensions
 
-**IM integrations**
-- [ ] Team settings "Integrations" page (new team_setting permission bit `integration`, permissions_2 bit 49): CRUD of provider, name, webhook URL, signing secret, enabled, repo filter; event picker writing `notify_routes` (`*` allowed); "send test message".
-- [ ] Store secrets with `encrypts`; validate URLs with `UrlBlocker` on save (already checked on send).
-- [ ] Signing: Feishu / Lark HMAC-SHA256 `sign` in body; DingTalk `timestamp` + `sign` in query.
-- [ ] Rich formats from the Presenter output: Feishu / Lark interactive card, Slack Block Kit, WeCom / DingTalk markdown.
-- [ ] Lark provider (same protocol as Feishu, separate brand in the UI, shared channel class).
-
-**Recipients / correctness**
-- [ ] `repo.release_created` resolver returns nobody — define recipients after repo_members lands.
-- [ ] Code-owner reviewers added at PR creation still receive `review_requested` in addition to `created`.
-- [ ] Inbox thread merge race: two concurrent deliveries for one subject can create two rows (no lock yet).
-
-**Inbox / settings**
-- [ ] Event description texts (i18n) in the settings matrix.
-- [ ] Multi-select bulk actions in the inbox.
-- [ ] Per-team inbox counts (`notify_deliveries` has no `team_id`).
-- [ ] Team-level preference overrides UI (Filter already supports Team / Sprint scope).
-- [ ] Desktop notifications / sound; recalibrate the badge after WebSocket reconnect.
-
-**Later**
-- [ ] Personal IM (generalize `notify_integrations` to `owner_type` / `owner_id`).
-- [ ] Digest emails.
-- [ ] System-level hook UI.
-- [ ] WeChat official account push.
-- [ ] Due-date reminders (re-introduce `ticket.overdue` with a cron job).
-- [ ] `docs/notifications/events.md` event matrix generated from the Registry.
+- `changes` for pull request events (label / ticket updates) in the webhook body — currently `{}`.
+- Event description texts (i18n) in the notification settings matrix.
+- Due-date reminders: re-introduce `ticket.overdue` with a cron job.
