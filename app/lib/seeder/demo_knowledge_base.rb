@@ -42,8 +42,16 @@ module Seeder
       def run!
         dir = Rails.root.join('db/seeds/demo')
         load dir.join('00_context.rb')
-        load dir.join('04_knowledge_base.rb')
-        load dir.join('05_avatars.rb')
+        # Each step runs even when the other fails, so a Gitaly problem does
+        # not hold back the avatars or a MinIO problem the documents
+        errors = %w[04_knowledge_base 05_avatars].filter_map do |name|
+          load dir.join("#{name}.rb")
+          nil
+        rescue StandardError => e
+          "#{name}: #{e.class}: #{e.message}"
+        end
+        raise errors.join('; ') if errors.any?
+
         # InternalMetadata has no per-key delete: blank means done
         metadata[PENDING_KEY] = ''
       end
