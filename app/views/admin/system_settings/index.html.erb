@@ -5,16 +5,14 @@
     <p class="form-hint"><%= t('admin.system_settings.subtitle') %></p>
   </div>
 
-  <nav class="flex flex-wrap gap-2 mb-6">
-    <% SystemSetting::Registry.sections.each do |section| %>
-      <%= link_to t("admin.system_settings.sections.#{section.key}.title"), "##{section.key}",
-            class: 'btn btn-sm btn-ghost' %>
-    <% end %>
-  </nav>
+  <%= form_with url: admin_system_settings_path, method: :get, local: true, class: 'mb-6 max-w-sm',
+        data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+    <label class="form-label" for="system_setting_key"><%= t('admin.system_settings.select_key') %></label>
+    <%= ui_select_dropdown name: 'key', id: 'system_setting_key', width: :full, selected: @section.key.to_s,
+          options: SystemSetting::Registry.sections.map { |section|
+            [ "#{t("admin.system_settings.sections.#{section.key}.title")} (#{section.key})", section.key.to_s ]
+          } %>
+  <% end %>
 
-  <div class="space-y-6">
-    <% SystemSetting::Registry.sections.each do |section| %>
-      <%= render 'section', section:, record: @records[section.key] %>
-    <% end %>
-  </div>
+  <%= render 'section', section: @section, record: @record %>
 </div>

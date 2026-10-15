@@ -110,6 +110,7 @@ zh-CN:
         signup:
           description: 关闭后注册页不可访问，只能由超级管理员创建账号。
           title: 自助注册
+      select_key: 配置项
       status:
         customized: 已自定义
         customized_at: 已自定义 · %{time}前修改

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Admin
-  # Instance-wide settings applied without a restart (SystemSetting): one card
-  # per SystemSetting::Registry section. Saving creates or updates the section
+  # Instance-wide settings applied without a restart (SystemSetting): a
+  # dropdown of SystemSetting::Registry sections, editing the selected one. Saving creates or updates the section
   # row; restoring the default empties its value, falling back to settings.yml.
   class SystemSettingsController < BaseController
     TEST_MAIL_TIMEOUT = 10 # seconds
@@ -10,7 +10,8 @@ module Admin
     before_action :set_section, only: %i[update destroy]
 
     def index
-      load_records
+      @section = SystemSetting::Registry.find(params[:key]) || SystemSetting::Registry.sections.first
+      load_record
     end
 
     def update
@@ -22,7 +23,7 @@ module Admin
         Rails.logger.info("[system_settings] #{@section.key} updated by #{current_user.username}: #{changed.join(', ')}")
         redirect_to return_path, notice: t('admin.system_settings.flash.saved', section: section_title)
       else
-        load_records(setting)
+        @record = setting
         render_invalid
       end
     end
@@ -30,7 +31,7 @@ module Admin
     def destroy
       SystemSetting.find_by(key: @section.key.to_s)&.update!(value: {})
       Rails.logger.info("[system_settings] #{@section.key} reset to default by #{current_user.username}")
-      redirect_to admin_system_settings_path(anchor: @section.key), notice: t('admin.system_settings.flash.reset', section: section_title)
+      redirect_to admin_system_settings_path(key: @section.key), notice: t('admin.system_settings.flash.reset', section: section_title)
     end
 
     # Sends a mail to the current admin with the values in the form, saved or
@@ -39,7 +40,7 @@ module Admin
       @section = SystemSetting::Registry.fetch(:mail)
       setting = SystemSetting.find_or_initialize_by(key: 'mail')
       setting.assign_form(form_params)
-      load_records(setting)
+      @record = setting
 
       return render_invalid unless setting.valid?
 
@@ -71,13 +72,8 @@ module Admin
       params.fetch(:setting, {}).permit(:enabled, :config)
     end
 
-    # Unsaved (or failed) form state replaces the stored row of its section
-    def load_records(override = nil)
-      stored = SystemSetting.where(key: SystemSetting::Registry.keys).index_by(&:key)
-      @records = SystemSetting::Registry.sections.to_h do |section|
-        key = section.key.to_s
-        [ section.key, (override if override&.key == key) || stored[key] || SystemSetting.new(key:) ]
-      end
+    def load_record
+      @record = SystemSetting.find_or_initialize_by(key: @section.key.to_s)
     end
 
     def deliver_test_mail(values)
@@ -103,7 +99,7 @@ module Admin
 
     # The sign-up switch on the user list posts here too and returns there
     def return_path
-      params[:return_to] == 'users' ? admin_users_path : admin_system_settings_path(anchor: @section.key)
+      params[:return_to] == 'users' ? admin_users_path : admin_system_settings_path(key: @section.key)
     end
   end
 end

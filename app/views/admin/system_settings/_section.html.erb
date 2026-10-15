@@ -2,7 +2,7 @@
 <% scope = "admin.system_settings.sections.#{section.key}" %>
 <% title = t("#{scope}.title") %>
 <% customized = record.customized? %>
-<section id="<%= section.key %>" class="bg-white border border-gray-200 rounded-lg p-6 scroll-mt-6">
+<section id="<%= section.key %>" class="bg-white border border-gray-200 rounded-lg p-6">
   <%= form_with url: admin_system_setting_path(section.key), method: :patch, scope: :setting, local: true,
         data: { turbo: false }, class: 'space-y-5' do %>
     <div class="flex items-start gap-4">
@@ -42,7 +42,7 @@
     <div class="flex flex-wrap items-center gap-3 pt-2">
       <%= ui_button t('admin.system_settings.save'), variant: :primary, type: :submit %>
       <% if section.key == :mail %>
-        <%= button_tag type: :submit, formaction: test_mail_admin_system_settings_path(anchor: section.key),
+        <%= button_tag type: :submit, formaction: test_mail_admin_system_settings_path,
               class: ui_button_class(:secondary) do %>
           <%= remix_icon(:email) %><span><%= t('admin.system_settings.test_mail.button') %></span>
         <% end %>

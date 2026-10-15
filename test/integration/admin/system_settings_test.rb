@@ -15,12 +15,21 @@ module Admin
 
     teardown { SystemSetting.reset_cache }
 
-    test 'lists every registry section' do
+    test 'offers every section and edits the selected one' do
       sign_in @admin
-      get '/admin/system_settings'
+      get '/admin/system_settings', params: { key: 'mail' }
 
       assert_response :success
-      SystemSetting::Registry.keys.each { |key| assert_select "section##{key} form[action='/admin/system_settings/#{key}']" }
+      SystemSetting::Registry.keys.each { |key| assert_select "button[data-value='#{key}']" }
+      assert_select 'section', count: 1
+      assert_select "section#mail form[action='/admin/system_settings/mail']"
+    end
+
+    test 'falls back to the first section for an unknown key' do
+      sign_in @admin
+      get '/admin/system_settings', params: { key: 'nope' }
+
+      assert_select "section##{SystemSetting::Registry.keys.first}"
     end
 
     test 'is hidden from other users' do
@@ -34,7 +43,7 @@ module Admin
       sign_in @admin
       patch '/admin/system_settings/limits', params: { setting: { config: { push_rules_max_commits: 42, repo_import_daily_limit: 9 }.to_json } }
 
-      assert_redirected_to '/admin/system_settings#limits'
+      assert_redirected_to '/admin/system_settings?key=limits'
       setting = SystemSetting.find_by!(key: 'limits')
       assert_equal 42, setting.value['push_rules_max_commits']
 
