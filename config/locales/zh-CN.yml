@@ -2434,6 +2434,39 @@ zh-CN:
       change_path: 修改团队命名空间
       change_path_btn: 修改命名空间
       change_path_hint: 修改团队命名空间可能会带来意外的副作用。
+      danger:
+        blockers:
+          kb_entries:
+            one: 1 个知识库文档或文件夹
+            other: "%{count} 个知识库文档或文件夹"
+          repos:
+            one: 1 个仓库
+            other: "%{count} 个仓库"
+          tickets:
+            one: 1 个工单
+            other: "%{count} 个工单"
+        blockers_title: 团队清空后才能删除，请先转移或删除以下内容：
+        confirm_label_html: 请输入 <strong>%{path}</strong> 以确认。
+        delete_blocked: 团队中仍有仓库、工单或知识库文档，请先转移或删除。
+        delete_btn: 删除团队
+        delete_desc: 永久删除团队及其成员、角色、工单配置、标签和 Webhook，并清空回收站。此操作不可撤销。
+        delete_modal_desc_html: 将永久删除 <em><strong>%{name}</strong></em>，所有成员都会被移除，且无法恢复。
+        delete_modal_title: 删除团队
+        delete_success: 团队 %{name} 已删除。
+        delete_title: 删除团队
+        forbidden: 只有团队所有者或超级管理员可以执行此操作。
+        name_mismatch: 输入的团队路径不匹配。
+        title: 危险操作
+        transfer_btn: 转让团队
+        transfer_desc: 将团队转让给另一位活跃成员，你将以管理员身份留在团队中。
+        transfer_invalid_target: 请选择当前所有者以外的本团队活跃成员。
+        transfer_modal_desc: 新所有者将完全控制团队，包括此页面；你将成为管理员。
+        transfer_modal_title: 转让团队所有权
+        transfer_no_candidates: 没有其他可转让的活跃成员。
+        transfer_success: 团队已转让给 %{name}。
+        transfer_target_label: 新所有者
+        transfer_target_placeholder: 选择成员
+        transfer_title: 转让团队
       description: 简介
       description_hint: 一句话介绍这个团队。
       initial_branch: 默认初始分支

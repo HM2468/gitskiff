@@ -888,7 +888,7 @@ class Ticket < ActiveRecord::Base
       end
 
     else
-      EventBus.publish('ticket.deleted', actor: updated_by, subject: self, team:)
+      EventBus.publish('ticket.deleted', actor: updated_by, subject: self, team:) unless skip_notify
     end
   end
 

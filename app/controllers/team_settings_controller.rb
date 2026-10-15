@@ -3,7 +3,8 @@
 class TeamSettingsController < ApplicationController
   before_action :authenticate_user!
   before_action :find_team
-  before_action :authorize_team_admin!
+  before_action :authorize_team_admin!, except: %i[danger_zone transfer destroy_team]
+  before_action :authorize_danger_zone!, only: %i[danger_zone transfer destroy_team]
   before_action { @sidebar_tab = 'settings' }
 
   def general
@@ -55,6 +56,39 @@ class TeamSettingsController < ApplicationController
     end
   end
 
+  def danger_zone
+    @sub = 'danger_zone'
+    @blockers = Teams::DestroyService.blockers(@team)
+    @owner_candidates = @team.all_team_members.where(active: true).where.not(user_id: @team.owner_id)
+                             .includes(:user).filter_map { |m| m.user if m.user&.active? }
+                             .map { |user| lean_user(user) }
+  end
+
+  def transfer
+    return danger_zone_redirect(alert: t('teams.settings.danger.name_mismatch')) unless confirmed_path?
+
+    new_owner = User.find_by(id: params[:owner_id].to_s.split(',').first)
+    result = Teams::TransferService.new(@team, current_user, new_owner).call
+    return danger_zone_redirect(alert: result.message) unless result.success?
+
+    Gitskiff::DangerOperationLogger.info(
+      "user #{current_user.id} transferred team #{@team.id} (#{@team.path}) to user #{new_owner.id}"
+    )
+    # The previous owner may no longer reach the danger zone
+    redirect_to team_settings_path(params[:namespace]), notice: t('teams.settings.danger.transfer_success', name: new_owner.username)
+  end
+
+  def destroy_team
+    return danger_zone_redirect(alert: t('teams.settings.danger.name_mismatch')) unless confirmed_path?
+
+    team_id, team_path = @team.id, @team.path
+    result = Teams::DestroyService.new(@team, current_user).call
+    return danger_zone_redirect(alert: result.message) unless result.success?
+
+    Gitskiff::DangerOperationLogger.info("user #{current_user.id} deleted team #{team_id} (#{team_path})")
+    redirect_to dashboard_path_for, notice: t('teams.settings.danger.delete_success', name: team_path)
+  end
+
   private
 
   def find_team
@@ -71,6 +105,25 @@ class TeamSettingsController < ApplicationController
     fallback = action_name == 'general' && (@team.setting_scopes_for(current_user) - %i[general]).first
     fallback_path = fallback && helpers.team_setting_scope_path(@team, fallback)
     fallback_path ? redirect_to(fallback_path) : render_403
+  end
+
+  # Owner or super admin only; a role's general setting bit is not enough
+  def authorize_danger_zone!
+    render_403 unless @team.danger_zone_allowed?(current_user)
+  end
+
+  # The user typed the team path into the confirm dialog
+  def confirmed_path?
+    params[:confirm_name].to_s == @team.path
+  end
+
+  def danger_zone_redirect(**flash_options)
+    redirect_to team_settings_danger_zone_path(params[:namespace]), **flash_options
+  end
+
+  def lean_user(user)
+    display_name = user.name.presence || user.username
+    { id: user.id, name: display_name, avatar_url: user.avatar_url }
   end
 
   def team_params

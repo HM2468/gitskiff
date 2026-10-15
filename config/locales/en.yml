@@ -2615,6 +2615,47 @@ en:
       change_path: Change team namespace
       change_path_btn: Change namespace
       change_path_hint: Changing the team namespace may have unintended side effects.
+      danger:
+        blockers:
+          kb_entries:
+            one: 1 knowledge base document or folder
+            other: "%{count} knowledge base documents or folders"
+          repos:
+            one: 1 repository
+            other: "%{count} repositories"
+          tickets:
+            one: 1 ticket
+            other: "%{count} tickets"
+        blockers_title: 'The team can only be deleted once it is empty. Move or delete
+          what is left first:'
+        confirm_label_html: Type <strong>%{path}</strong> to confirm.
+        delete_blocked: The team still has repositories, tickets or knowledge base
+          documents. Move or delete them first.
+        delete_btn: Delete this team
+        delete_desc: Permanently deletes the team, its members, roles, ticket settings,
+          labels and webhooks, and empties its recycle bins. This cannot be undone.
+        delete_modal_desc_html: This permanently deletes <em><strong>%{name}</strong></em>.
+          All members are removed and nothing can be restored.
+        delete_modal_title: Delete team
+        delete_success: Team %{name} was deleted.
+        delete_title: Delete team
+        forbidden: Only the team owner or a super admin can do this.
+        name_mismatch: The team path you typed does not match.
+        title: Danger Zone
+        transfer_btn: Transfer ownership
+        transfer_desc: Hand the team to another active member. You stay in the team
+          as a Manager.
+        transfer_invalid_target: Choose an active member of this team other than the
+          current owner.
+        transfer_modal_desc: The new owner gets full control of the team, including
+          this page. You become a Manager.
+        transfer_modal_title: Transfer team ownership
+        transfer_no_candidates: There is no other active member to transfer the team
+          to.
+        transfer_success: The team now belongs to %{name}.
+        transfer_target_label: New owner
+        transfer_target_placeholder: Select a member
+        transfer_title: Transfer ownership
       description: Description
       description_hint: A short description of this team.
       initial_branch: Default initial branch

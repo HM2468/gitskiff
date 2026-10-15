@@ -232,6 +232,14 @@ class Team < ActiveRecord::Base
     user.super_admin? || user.can?(:"#{scope}_team_setting", self)
   end
 
+  # Danger zone (delete / transfer the team): the owner or a super admin
+  # only — never granted through a role, whatever its setting bits
+  def danger_zone_allowed?(user)
+    return false unless user
+
+    user.super_admin? || user.id == owner_id
+  end
+
   # Team settings scopes the user may manage.
   def setting_scopes_for(user)
     SETTING_SCOPES.select { |scope| setting_scope_allowed?(user, scope) }

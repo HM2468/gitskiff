@@ -123,5 +123,8 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
     put     'update',                       to: 'team_settings#update',         as: :team_settings_update
     put     'update_path',                  to: 'team_settings#update_path',    as: :team_settings_update_path
     post    'upload_avatar',                to: 'team_settings#upload_avatar',  as: :team_settings_upload_avatar
+    get     'danger_zone',                  to: 'team_settings#danger_zone',    as: :team_settings_danger_zone
+    post    'danger_zone/transfer',         to: 'team_settings#transfer',       as: :team_settings_transfer
+    delete  'danger_zone',                  to: 'team_settings#destroy_team',   as: :team_settings_destroy
   end
 end
