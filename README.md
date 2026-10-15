@@ -141,12 +141,18 @@ Full setup (prerequisites, configuration files, processes):
 
 ## Product Scope
 
-GitSkiff targets small engineering teams (roughly 5–50 people) that want code,
-tickets, sprints and documentation in one self-hosted system with one set of
-accounts and permissions, instead of integrating a Git host, an issue tracker
-and a wiki — and that want AI agents to work across all of it without the data
-leaving their servers. Ticket types, fields, states and team templates adapt
-to the team's own workflow.
+GitSkiff targets engineering organizations that want code, tickets, sprints
+and documentation in one self-hosted system with one set of accounts and
+permissions, instead of integrating a Git host, an issue tracker and a wiki —
+and that want AI agents to work across all of it without the data leaving
+their servers. Ticket types, fields, states and team templates adapt to each
+team's own workflow.
+
+There is no built-in limit on the number of users or teams: the stateless
+Rails, Sidekiq and Go services scale out horizontally, and Gitaly scales with
+Praefect ([Gitaly HA](docs/gitaly_ha.md)), so the capacity of an instance —
+from a single team to thousands of concurrent users — is set by the hardware
+it runs on ([hardware requirements](docs/hardware.md)).
 
 It is not the right fit for teams content with hosted SaaS, for minimal
 hardware (a single-binary forge such as Gitea is lighter, see
