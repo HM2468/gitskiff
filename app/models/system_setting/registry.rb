@@ -54,20 +54,21 @@ class SystemSetting
       end
     end
 
-    Section = Data.define(:key, :toggle, :default_enabled, :fields) do
-      def default_enabled? = toggle && default_enabled&.call == true
-    end
+    # A toggle section has a leading boolean "enabled" field, its on/off switch
+    Section = Data.define(:key, :toggle, :fields)
 
     class SectionBuilder
       attr_reader :fields
 
-      def initialize
+      def initialize(toggle:, default_enabled:)
         @fields = {}
+        @fields[:enabled] = Field.new(name: :enabled, type: :boolean, default: default_enabled, required: true,
+                                      range: nil, options: nil) if toggle
       end
 
       def field(name, type, default: nil, required: false, range: nil, options: nil)
         raise ArgumentError, "unknown setting type #{type}" unless TYPES.include?(type)
-        raise ArgumentError, 'enabled is reserved for the section switch' if name == :enabled
+        raise ArgumentError, 'enabled is declared with toggle: true' if name == :enabled
 
         @fields[name] = Field.new(name:, type:, default:, required:, range:, options: options&.freeze)
       end
@@ -77,9 +78,9 @@ class SystemSetting
 
     class << self
       def section(key, toggle: false, default_enabled: nil, &block)
-        builder = SectionBuilder.new
+        builder = SectionBuilder.new(toggle:, default_enabled:)
         builder.instance_eval(&block) if block
-        @sections[key] = Section.new(key:, toggle:, default_enabled:, fields: builder.fields.freeze)
+        @sections[key] = Section.new(key:, toggle:, fields: builder.fields.freeze)
       end
 
       def sections = @sections.values

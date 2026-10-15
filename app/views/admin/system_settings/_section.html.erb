@@ -19,9 +19,6 @@
           <% end %>
         </p>
       </div>
-      <% if section.toggle %>
-        <%= render 'shared/switch', name: 'setting[enabled]', checked: record.effective_enabled?, label: title %>
-      <% end %>
     </div>
 
     <% if section.fields.any? %>

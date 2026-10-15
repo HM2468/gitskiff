@@ -55,6 +55,7 @@ en:
       config: Configuration (JSON)
       confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
         from settings.yml / .env? The values saved here are cleared.
+      enabled: Enabled
       flash:
         invalid: "%{section} was not saved, please fix the errors."
         reset: "%{section} restored to default."

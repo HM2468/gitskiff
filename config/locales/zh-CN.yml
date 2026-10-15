@@ -53,6 +53,7 @@ zh-CN:
       config: 配置（JSON）
       confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
         / .env 中的默认值吗？此处保存的配置将被清空。
+      enabled: 启用
       flash:
         invalid: "%{section}未保存，请修正错误。"
         reset: "%{section}已恢复默认。"

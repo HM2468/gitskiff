@@ -35,8 +35,8 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_equal !(Settings.gitskiff.signup_enabled == true), SystemSetting.enabled?(:signup)
   end
 
-  test 'switch and config share one value' do
-    setting = save_section(:mail, enabled: '0', config: { address: 'smtp.example.com', port: 2525 })
+  test 'the switch is a config key' do
+    setting = save_section(:mail, config: { enabled: false, address: 'smtp.example.com', port: 2525 })
 
     assert_equal false, setting.value['enabled']
     assert_equal 'smtp.example.com', setting.value['address']
@@ -90,10 +90,10 @@ class SystemSettingTest < ActiveSupport::TestCase
 
     assert_not setting.valid?
     messages = setting.errors.where(:value).map(&:message)
-    assert_equal 5, messages.size, messages.inspect
+    assert_equal 4, messages.size, messages.inspect
     assert(messages.any? { |m| m.start_with?('port') })
     assert(messages.any? { |m| m.include?('foo') })
-    assert(messages.any? { |m| m.include?('enabled') })
+    assert build_section(:general, config: { enabled: true }).invalid? # only toggle sections have a switch
     assert_not SystemSetting.new(key: 'unknown').valid?
   end
 

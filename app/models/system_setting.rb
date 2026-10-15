@@ -2,7 +2,7 @@
 
 # Instance-wide settings edited in the admin panel and applied without a
 # restart. One row per SystemSetting::Registry section (db/seeds/004_system_settings.rb); its value jsonb holds
-# the section switch ("enabled") and config keys. Keys ending in _secret are
+# the section's config keys, including the "enabled" switch of a toggle section. Keys ending in _secret are
 # stored encrypted (ActiveRecord Encryption) and decrypted on use. A missing
 # row, an empty value ({}) or a key without a stored value falls back to its
 # config/settings.yml default (which reads .env).
@@ -30,8 +30,7 @@ class SystemSetting < ActiveRecord::Base
   class << self
     def enabled?(key)
       section = Registry.fetch(key)
-      stored = rows.dig(section.key.to_s, ENABLED)
-      stored.nil? ? section.default_enabled? : stored
+      section.toggle && get(section.key, :enabled) == true
     end
 
     def get(key, field_name)
@@ -96,11 +95,6 @@ class SystemSetting < ActiveRecord::Base
 
   def customized? = value.present?
 
-  def effective_enabled?
-    stored = value&.dig(ENABLED)
-    stored.nil? ? section.default_enabled? : stored
-  end
-
   # Every field with its effective value, secrets decrypted
   def effective_values
     section.fields.values.to_h { |field| [ field.name.to_s, self.class.read_field(field, value) ] }
@@ -117,14 +111,14 @@ class SystemSetting < ActiveRecord::Base
     end)
   end
 
-  # Applies a submitted admin form: the switch, and the config JSON when given.
-  # A key left out or blank falls back to its default; a secret left masked
-  # keeps the stored one.
+  # Applies a submitted admin form: the config JSON when given, and a bare
+  # enabled switch (the sign-up switch on the user list). A key left out or
+  # blank falls back to its default; a secret left masked keeps the stored one.
   def assign_form(params)
     @config_errors = []
     next_value = (value || {}).dup
-    next_value[ENABLED] = ActiveModel::Type::Boolean.new.cast(params[:enabled]) if section.toggle && params.key?(:enabled)
     next_value.merge!(parse_config(params[:config])) if params.key?(:config)
+    next_value[ENABLED] = ActiveModel::Type::Boolean.new.cast(params[:enabled]) if section.toggle && params.key?(:enabled)
     self.value = next_value.compact
   end
 

@@ -10,7 +10,7 @@
                    end %>
       <li class="text-gray-700">
         <code class="font-mono text-code text-gray-900"><%= field.name %></code>
-        <span><%= t("#{scope}.fields.#{field.name}") %></span>
+        <span><%= t("#{scope}.fields.#{field.name}", default: t('admin.system_settings.enabled')) %></span>
         <% if field.required %><span class="text-xs text-gray-500"><%= t('admin.system_settings.reference.required') %></span><% end %>
         <% if allowed %><span class="text-xs text-gray-500">· <%= allowed %></span><% end %>
         <% if (hint = t("#{scope}.hints.#{field.name}", default: '').presence) %>
