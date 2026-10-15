@@ -252,6 +252,7 @@ en:
         submit: Send reset instructions
         subtitle: Enter your Gitskiff username or email to reset your password
         title: Reset your password
+      updated_not_active: Your password has been changed. Sign in with your new password.
     registrations:
       new:
         email_label: Email
@@ -982,7 +983,7 @@ en:
       new: New password
       submit: Update password
       title: Password
-      updated: Password updated.
+      updated: Password updated. Sign in with your new password.
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.
       avatar_invalid_type: Only JPG, PNG, GIF, and WebP are supported.

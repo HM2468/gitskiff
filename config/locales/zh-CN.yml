@@ -230,6 +230,7 @@ zh-CN:
         submit: 发送重置邮件
         subtitle: 输入您的 Gitskiff 用户名或邮箱以重置密码
         title: 重置密码
+      updated_not_active: 密码已重置，请使用新密码登录。
     registrations:
       new:
         email_label: 邮箱
@@ -928,7 +929,7 @@ zh-CN:
       new: 新密码
       submit: 更新密码
       title: 密码
-      updated: 密码已更新。
+      updated: 密码已更新，请使用新密码重新登录。
     show:
       avatar_hint: 上传头像，建议尺寸 200×200px。
       avatar_invalid_type: 仅支持 JPG、PNG、GIF、WebP 格式。

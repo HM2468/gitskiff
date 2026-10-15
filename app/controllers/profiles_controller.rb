@@ -126,12 +126,14 @@ class ProfilesController < ApplicationController
   end
 
   # Also completes the forced change after an admin set the password
-  # (need_change_password, see ApplicationController#require_password_change)
+  # (need_change_password, see ApplicationController#require_password_change).
+  # The user is signed out and signs in again with the new password; sessions
+  # elsewhere already end because Devise ties them to the password hash.
   def update_password
     user = current_user
     if user.update_with_password(password_params.merge(need_change_password: false))
-      bypass_sign_in(user)
-      redirect_to profile_password_path(namespace: user.username), notice: t('profiles.password.updated')
+      sign_out(user)
+      redirect_to new_user_session_path, notice: t('profiles.password.updated')
     else
       flash.now[:alert] = user.errors.full_messages.to_sentence
       render :password, status: :unprocessable_entity

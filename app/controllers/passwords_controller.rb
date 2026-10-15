@@ -20,9 +20,13 @@ class PasswordsController < Devise::PasswordsController
     super
   end
 
-  # PUT /password
+  # PUT /password  — the user then signs in with the new password
+  # (config.sign_in_after_reset_password = false). A password chosen here
+  # also completes a forced change.
   def update
-    super
+    super do |user|
+      user.update_column(:need_change_password, false) if user.errors.empty? && user.need_change_password?
+    end
   end
 
   private
