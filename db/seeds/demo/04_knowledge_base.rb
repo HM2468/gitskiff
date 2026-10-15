@@ -4,7 +4,8 @@
 # Documents are git-backed: writes go through Gitaly, whose hooks call the
 # Rails internal API, so this runs from Seeder::DemoKnowledgeBase after Puma
 # boots rather than inside db:migrate. It raises on failure, so the caller
-# retries; documents that already have content are skipped.
+# retries; documents that already have content are skipped, and a page an
+# earlier run left in the repo is adopted as it is.
 
 puts '==> Seeding demo knowledge base...'
 
@@ -26,8 +27,21 @@ document = lambda do |name, parent, content|
   parent_id = parent&.id.to_i
   entry = team.wiki_entries.without_deleted.spaces.find_by(name:, parent_id:) ||
           spaces.create_space!(name:, parent_id:).reload.wiki_entry
+  space = entry.target
   # A space without a file node has never been saved (see DocService)
-  docs.update(entry, content:) unless entry.target.wiki_nodes.where(node_type: 'file').exists?
+  return entry if space.wiki_nodes.where(node_type: 'file').exists?
+
+  # The repo can outlive the database (a new database over the same
+  # repositories directory, so the same hashed path): a page an earlier run
+  # committed is adopted as it is instead of failing on "already exists"
+  page = space.wiki.get_wiki_page("#{name}#{Gitskiff::WikiPage::EXTNAME}")
+  if page
+    space.wiki_nodes.create!(name: page.title, parent_id: 0, sort_order: 1, team_id: team.id,
+                             creator_id: admin.id, editor_id: admin.id, node_type: 'unknown',
+                             last_updated_at: Time.current).sync_path_from!(page)
+  else
+    docs.update(entry, content:)
+  end
   entry
 end
 
