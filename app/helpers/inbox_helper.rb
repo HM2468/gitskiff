@@ -103,8 +103,8 @@ module InboxHelper
   def inbox_markdown_html(text)
     return if text.blank?
 
-    # Commonmarker 2 enables autolink / table / strikethrough by default
-    # (the app-wide sanitize allowlist is table-only, so pass markdown tags explicitly)
+    # Commonmarker 2 enables autolink / table / strikethrough by default; the
+    # inbox allows a compact tag set, passed explicitly
     sanitize(Commonmarker.to_html(text, options: { render: { unsafe: false } }), tags: BODY_TAGS, attributes: BODY_ATTRS)
   end
 

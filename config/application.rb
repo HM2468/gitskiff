@@ -28,16 +28,16 @@ module Gitskiff
                                    #{config.root}/app/models/concerns
                                    #{config.root}/app/git])
 
-    # not try to autoload it; it is required explicitly in config/routes.rb.
-    initializer 'gitskiff.ignore_api_dir', before: :setup_main_autoloader do
+    initializer 'gitskiff.autoloader', before: :setup_main_autoloader do
       # lib/gitskiff/string.rb assigns Gitskiff::String = ::String (not a class/module
-      # definition), so Zeitwerk cannot autoload it. It is already required
-      # explicitly in application.rb, so just tell Zeitwerk to skip it.
+      # definition) and lib/gitskiff/active_model.rb only patches ActiveRecord, so
+      # Zeitwerk cannot autoload them. Both are required explicitly above.
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/string.rb'))
       Rails.autoloaders.main.ignore(Rails.root.join('lib/gitskiff/active_model.rb'))
 
       # Teach Zeitwerk the acronyms and directory-to-constant mappings.
-      # ip.rb => IP, gitskiff_html.rb => GitskiffHTML, infra/ dir => Service namespace.
+      # ip.rb => IP, gitskiff_html.rb => GitskiffHTML (lib/rouge/formatters, code
+      # views), infra/ dir => Service namespace.
       Rails.autoloaders.main.inflector.inflect(
         'ip'            => 'IP',
         'gitskiff_html' => 'GitskiffHTML',
@@ -45,18 +45,6 @@ module Gitskiff
         'ding_talk'     => 'DingTalk',
         'wechat_work'   => 'WechatWork'
       )
-    end
-
-    foss_eager_load_paths = config.eager_load_paths.dup.freeze
-    load_paths = lambda do |dir:|
-      ext_paths = foss_eager_load_paths.each_with_object([]) do |path, memo|
-        ext_path = config.root.join(dir, Pathname.new(path).relative_path_from(config.root))
-        memo << ext_path.to_s
-      end
-
-      config.eager_load_paths.push(*ext_paths)
-      config.paths['lib/tasks'].unshift "#{config.root}/#{dir}/lib/tasks"
-      config.paths['app/views'].unshift "#{config.root}/#{dir}/app/views"
     end
 
     config.active_job.queue_adapter = :sidekiq
@@ -115,8 +103,6 @@ module Gitskiff
     config.middleware.delete Rack::ConditionalGet
     config.exceptions_app = self.routes
     config.paths['config/routes.rb'] = [ 'config/routes.rb' ]
-    config.action_view.sanitized_allowed_attributes = %w[id class checked disabled type target]
-    config.action_view.sanitized_allowed_tags = %w[table input tr td th s strike]
 
     config.action_dispatch.default_headers = {
       'X-XSS-Protection' => '1; mode=block',
