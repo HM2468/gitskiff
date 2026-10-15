@@ -1,0 +1,32 @@
+# Demo avatars: the super admin, the demo users and the demo team get the
+# pictures in app/assets/images/demo, uploaded to MinIO like a user upload.
+#
+# MinIO may not be up while db:migrate runs, so this runs with the
+# knowledge-base documents after Puma boots (Seeder::DemoKnowledgeBase),
+# which retries on an error. Only blank avatars are set: a rerun skips the
+# ones already uploaded and keeps an avatar a user changed.
+
+puts '==> Seeding demo avatars...'
+
+raise 'MinIO is unavailable' unless MinioClient.new.available?
+
+dir = Rails.root.join('app/assets/images/demo')
+users = DemoSeed.users
+avatars = {
+  DemoSeed.admin      => 'admin.jpeg',
+  users['demo-alice'] => 'alice.jpeg',
+  users['demo-bob']   => 'bob.jpeg',
+  users['demo-carol'] => 'carol.jpeg',
+  DemoSeed.team       => 'team-avatar.jpg'
+}
+
+avatars.each do |record, filename|
+  next if record.nil? || record.avatar.present?
+
+  label = record.is_a?(Team) ? record.path : record.username
+  File.open(dir.join(filename), 'rb') do |io|
+    file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename:, type: 'image/jpeg')
+    raise "uploading the avatar of #{label} failed" unless record.upload_avatar(file)
+  end
+  DemoSeed.log "set avatar of #{label}"
+end

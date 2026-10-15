@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 
 # Writes the demo knowledge-base documents (db/seeds/demo/04_knowledge_base.rb)
-# once the app server is up.
+# and uploads the demo avatars to MinIO (db/seeds/demo/05_avatars.rb) once the
+# app server is up.
 #
 # The documents are git-backed: Gitaly runs hooks that call back into the
 # Rails internal API, so they cannot be written while db:migrate runs (no app
-# server yet, and in docker Gitaly may still be starting). `seeder:demo`
+# server yet, and in docker Gitaly may still be starting); MinIO may not be
+# up yet either. Both steps are idempotent, so a retry redoes neither. `seeder:demo`
 # leaves a pending marker in ar_internal_metadata; Puma's after_booted hook
 # (config/puma.rb, docker/rails/puma.rb) calls start_if_pending, which writes
-# the documents in a background thread, retrying until Gitaly answers, and
+# them in a background thread, retrying until Gitaly and MinIO answer, and
 # clears the marker when done. No Sidekiq involved.
 module Seeder
   class DemoKnowledgeBase
@@ -36,11 +38,12 @@ module Seeder
         end
       end
 
-      # Writes the documents now: needs the app server and Gitaly running
+      # Writes the documents and avatars now: needs the app server, Gitaly and MinIO running
       def run!
         dir = Rails.root.join('db/seeds/demo')
         load dir.join('00_context.rb')
         load dir.join('04_knowledge_base.rb')
+        load dir.join('05_avatars.rb')
         # InternalMetadata has no per-key delete: blank means done
         metadata[PENDING_KEY] = ''
       end
