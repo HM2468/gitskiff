@@ -248,6 +248,7 @@ Layouts are often eyeballed in Chinese, where labels are 2–4 characters. The s
 
 - **Narrow containers** (mid bar `w-64`, sidebars, dropdown menus, table cells): never place more than **two** text-bearing boxes side by side; put action links, filter cards and nav items **one per row**, full width (icon + label + optional count/chevron).
 - **Labels must not silently truncate**: UI labels (buttons, nav items, headings, card titles) wrap (`min-w-0 flex-1 break-words`) rather than `truncate`. Reserve `truncate` for user-supplied data (names, titles, paths) and always add a `title=` tooltip there.
+- **Line breaking is global**: `body { overflow-wrap: break-word }` in `application.css` wraps text at spaces and breaks only over-long words / URLs. Never add `break-all` to prose (names, descriptions, emails, links) — it splits ordinary words mid-word; it is only for spaceless strings (fingerprints, hashes).
 - **Buttons and badges**: no fixed widths (`w-24` etc.) on anything that contains text; let them size to content (`.btn` padding) and allow the row to wrap (`flex-wrap`).
 - **Grids of text cards**: only use 3+ columns when the container is wide (main content area); in side panels use `grid-cols-1` or at most `grid-cols-2` with short numeric content.
 - When reviewing a layout, mentally substitute the English label and a ~40% longer Russian one; if either would clip or overflow, redesign.

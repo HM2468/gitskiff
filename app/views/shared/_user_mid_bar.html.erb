@@ -10,26 +10,26 @@
   <% if mid_bar_scope == 'settings' %>
     <div class="flex flex-col items-center text-center">
       <%= render 'profiles/settings_avatar', user: user %>
-      <h1 class="mt-3 text-lg font-bold break-all">
+      <h1 class="mt-3 text-lg font-bold">
         <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
               class: "text-gray-900 hover:text-blue-600" %>
       </h1>
-      <p class="text-sm text-gray-500 break-all"><%= user.motto.presence %></p>
+      <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
     </div>
     <%= render 'profiles/settings_nav' %>
 
   <% else %>
     <div class="flex flex-col items-center text-center">
       <%= render 'shared/avatar', subject: user, size: :xl %>
-      <h1 class="mt-3 text-lg font-bold break-all">
+      <h1 class="mt-3 text-lg font-bold">
         <%= link_to user.name.presence || user.username,
               user_profile_path(user),
               target: "_blank",
               class: "text-gray-900 hover:text-blue-600" %>
       </h1>
-      <p class="text-sm text-gray-500 break-all"><%= user.motto.presence %></p>
+      <p class="text-sm text-gray-500"><%= user.motto.presence %></p>
     </div>
 
     <% if mid_bar_scope == 'notifications' && @inbox %>

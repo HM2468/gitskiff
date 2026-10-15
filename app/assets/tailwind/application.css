@@ -32,6 +32,13 @@
 @import "./diff.css";
 @import "./api_doc.css";
 
+/* Line breaking: text wraps at spaces; only a word or URL too long for its
+   box is broken. Never use break-all on prose (it splits ordinary words);
+   it is only for spaceless strings such as fingerprints and hashes. */
+@layer base {
+  body { overflow-wrap: break-word; }
+}
+
 /*  Markdown / Prose */
 .prose {
   color: #24292f;
