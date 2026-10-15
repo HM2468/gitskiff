@@ -84,16 +84,41 @@ The detailed diagram, component table and stack are in
 
 ## Quick Start
 
+The app is browsed at `https://gitskiff.com` (the `GITSKIFF_HOST` in `.env`),
+served by a dev nginx container on ports 80 and 443 that forwards to the local
+processes. Map the name to your machine and create its certificate once:
+
 ```shell
-bundle install
-cp .env.example .env
-cp config/environments/development.rb.example config/environments/development.rb
-bin/rails db:create db:schema:load
-bin/rails db:seed
-bin/dev
+echo '127.0.0.1       gitskiff.com' | sudo tee -a /etc/hosts
+
+mkcert -install
+mkdir -p docker/nginx/dev/certs
+mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
+       -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
+       gitskiff.com localhost 127.0.0.1
 ```
 
-`db:seed` creates the super-admin account:
+Then configure, build the Go services and start:
+
+```shell
+bundle install
+cp .env.example .env    # fill in the database role; see docs/development.md
+cp config/environments/development.rb.example config/environments/development.rb
+source .env && mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
+
+(cd golang/gitaly   && make)
+(cd golang/git-gate && make build)
+(cd golang/git-lfs  && make build)
+(cd golang/mcp      && make build)
+(cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
+
+bin/rails db:migrate
+bin/dev                 # then open https://gitskiff.com
+```
+
+Docker (or OrbStack) must be running and ports 80 / 443 free. On an empty
+database `db:migrate` creates the database, loads the schema and runs the
+install seeds (`seeder:install`), which create the super-admin account:
 
 | Username | Email | Initial password |
 |----------|-------|------------------|

@@ -142,7 +142,7 @@ mkcert -install
 mkdir -p docker/nginx/dev/certs
 mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
        -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
-       gitskiff.com api.gitskiff.com localhost 127.0.0.1
+       gitskiff.com localhost 127.0.0.1
 ```
 
 ### 8. Database and seed data
@@ -249,8 +249,6 @@ One-time manual entry:
 ```
 127.0.0.1       gitskiff.com
 ```
-
-Add `api.gitskiff.com` to the same line if you call the API by that name; nginx already serves both.
 
 - The browser and git clients both resolve the name here, so clone URLs and LFS hrefs work from the terminal too.
 - Nothing else on the host is needed, but ports 80 and 443 must be free (check with `lsof -nP -iTCP:443 -sTCP:LISTEN`; under OrbStack / Docker Desktop the owner shows as the Docker app) and Docker / OrbStack must be running.
@@ -411,7 +409,7 @@ Change all of these together, then restart `bin/dev`:
    mkdir -p docker/nginx/dev/certs
    mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
           -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
-          gitskiff.com api.gitskiff.com localhost 127.0.0.1
+          gitskiff.com localhost 127.0.0.1
    ```
 
 3. Set `GITSKIFF_PROTOCOL=https` in `.env` and restart `bin/dev`.
