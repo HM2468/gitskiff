@@ -1,13 +1,17 @@
 <%# Create / edit an account. locals: user %>
 <% self_edit = user.persisted? && user == current_user %>
+<%# Text inputs take half the form width; the page keeps the admin width %>
+<% input_width = 'md:w-1/2' %>
+<%# Roles are assigned by super admins only (Admin::UsersController#role_params) %>
+<% edit_roles = !self_edit && current_user.super_admin? %>
 <%= form_with model: user, scope: :user, url: user.persisted? ? admin_user_path(user.id) : admin_users_path,
       local: true, data: { turbo: false },
       class: 'bg-white border border-gray-200 rounded-lg p-6 space-y-5' do |f| %>
   <%= ui_input(:username, f:, label: t('admin.users.form.username'), required: true,
-        hint: t('admin.users.form.username_hint'), error: user.errors[:username].first,
+        hint: t('admin.users.form.username_hint'), error: user.errors[:username].first, extra_class: input_width,
         autocomplete: 'off') %>
   <%= ui_input(:name, f:, label: t('admin.users.form.name'),
-        hint: t('admin.users.form.name_hint'), error: user.errors[:name].first) %>
+        hint: t('admin.users.form.name_hint'), error: user.errors[:name].first, extra_class: input_width) %>
 
   <% if user.persisted? %>
     <div>
@@ -17,7 +21,7 @@
     </div>
   <% else %>
     <%= ui_input(:email, f:, type: :email, label: t('admin.users.form.email'), required: true,
-          error: user.errors[:email].first) %>
+          error: user.errors[:email].first, extra_class: input_width) %>
   <% end %>
 
   <% if self_edit %>
@@ -26,8 +30,11 @@
     <%= ui_input(:password, f:, type: :password, required: user.new_record?,
           label: user.persisted? ? t('admin.users.form.new_password') : t('admin.users.form.password'),
           hint: user.persisted? ? t('admin.users.form.new_password_hint') : t('admin.users.form.password_hint'),
-          error: user.errors[:password].first, autocomplete: 'new-password') %>
+          error: user.errors[:password].first, autocomplete: 'new-password', extra_class: input_width) %>
 
+  <% end %>
+
+  <% if edit_roles %>
     <div class="space-y-3">
       <p class="form-label"><%= t('admin.users.form.roles') %></p>
       <div class="flex items-start gap-4">
@@ -46,6 +53,23 @@
         <%= render 'shared/switch', name: 'user[can_create_team]', checked: user.can_create_team?,
               label: t('admin.users.roles.team_creator') %>
       </div>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <p class="form-label"><%= t('admin.users.form.panels') %></p>
+        <p class="form-hint"><%= t('admin.users.form.panels_hint') %></p>
+      </div>
+      <% User::ADMIN_PANELS.each_key do |panel| %>
+        <div class="flex items-start gap-4">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-gray-900"><%= t("admin.users.roles.#{panel}") %></p>
+            <p class="form-hint"><%= t("admin.home.#{panel}_desc") %></p>
+          </div>
+          <%= render 'shared/switch', name: "user[panels][#{panel}]", checked: user.admin_panel?(panel),
+                label: t("admin.users.roles.#{panel}") %>
+        </div>
+      <% end %>
     </div>
   <% end %>
 

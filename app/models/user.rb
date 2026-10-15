@@ -43,12 +43,18 @@ class User < ActiveRecord::Base
   include AASM
 
   ADMINS = {
-    TEAM_ADMIN:  0x1,
-    DATA_ADMIN:  0x2,
-    SYS_ADMIN:   0x4,
     SUPER_ADMIN: 0xFFFF
   }.freeze
-  ADMIN_ROLE_BITS = ADMINS[:TEAM_ADMIN] | ADMINS[:DATA_ADMIN] | ADMINS[:SYS_ADMIN]
+
+  # One bit in users.role per panel of the admin dashboard, granted by a super
+  # admin (Admin::UsersController) and checked by Admin::BaseController.panel.
+  # Inside 0xFFFF, so a super admin opens every panel.
+  ADMIN_PANELS = {
+    users:           0x10,
+    system_settings: 0x20,
+    sidekiq:         0x40
+  }.freeze
+  ADMIN_ROLE_BITS = ADMIN_PANELS.values.reduce(:|)
 
   # Password of the accounts created by db/seeds (admin and demo users). It is
   # public, so those accounts are seeded with need_change_password and must
@@ -169,26 +175,29 @@ class User < ActiveRecord::Base
     super(options).except('admin')
   end
 
-  def team_admin? = role & ADMINS[:TEAM_ADMIN] == ADMINS[:TEAM_ADMIN]
-
-  def data_admin? = role & ADMINS[:DATA_ADMIN] == ADMINS[:DATA_ADMIN]
-
-  def sys_admin? = role & ADMINS[:SYS_ADMIN] == ADMINS[:SYS_ADMIN]
-
   def super_admin? = role & ADMINS[:SUPER_ADMIN] == ADMINS[:SUPER_ADMIN]
 
+  # May open at least one admin panel, i.e. the admin dashboard
   def admin_role?
     (role & ADMIN_ROLE_BITS).positive?
   end
+
+  def admin_panel?(panel)
+    bit = ADMIN_PANELS.fetch(panel)
+    role & bit == bit
+  end
+
+  def admin_panels = ADMIN_PANELS.keys.select { admin_panel?(it) }
 
   def can_create_team? = role & PERMISSIONS[:CREATE_TEAM] == PERMISSIONS[:CREATE_TEAM]
 
   # The roles a super admin assigns in the admin panel. The admin column
   # (global repo / team access) follows the super admin role.
-  def assign_admin_roles(super_admin:, can_create_team:)
+  def assign_admin_roles(super_admin:, can_create_team:, panels: [])
     bits = role.to_i & ~ADMINS[:SUPER_ADMIN]
     bits |= ADMINS[:SUPER_ADMIN] if super_admin
     bits |= PERMISSIONS[:CREATE_TEAM] if can_create_team
+    panels.each { bits |= ADMIN_PANELS.fetch(it) }
     self.role  = bits
     self.admin = super_admin
   end

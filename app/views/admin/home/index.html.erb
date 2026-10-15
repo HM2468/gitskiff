@@ -1,31 +1,24 @@
-<div class="max-w-3xl">
-  <h1 class="text-2xl font-semibold text-gray-900 mb-1"><%= t('admin.home.title') %></h1>
+<%# Only the panels the user holds a bit for (User::ADMIN_PANELS); each opens in a new tab %>
+<% panels = {
+     users:           { icon: :user, path: admin_users_path, title: t('admin.users.title') },
+     system_settings: { icon: :settings, path: admin_system_settings_path, title: t('admin.system_settings.title') },
+     sidekiq:         { icon: :queue, path: sidekiq_path, title: 'Sidekiq' }
+   } %>
+<div class="max-w-3xl mx-auto">
+  <h1 class="page-title mb-1"><%= t('admin.home.title') %></h1>
   <p class="text-sm text-gray-500 mb-8"><%= t('admin.home.subtitle') %></p>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-    <%= link_to admin_users_path,
-          class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
-      <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(:user) %></div>
-      <div>
-        <div class="font-medium text-gray-900 group-hover:text-blue-700"><%= t('admin.users.title') %></div>
-        <div class="text-sm text-gray-500 mt-0.5"><%= t('admin.home.users_desc') %></div>
-      </div>
-    <% end %>
-    <%= link_to admin_system_settings_path,
-          class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
-      <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(:settings) %></div>
-      <div>
-        <div class="font-medium text-gray-900 group-hover:text-blue-700"><%= t('admin.system_settings.title') %></div>
-        <div class="text-sm text-gray-500 mt-0.5"><%= t('admin.home.system_settings_desc') %></div>
-      </div>
-    <% end %>
-    <%= link_to sidekiq_path, target: '_blank',
-          class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
-      <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(:queue) %></div>
-      <div>
-        <div class="font-medium text-gray-900 group-hover:text-blue-700">Sidekiq</div>
-        <div class="text-sm text-gray-500 mt-0.5"><%= t('admin.home.sidekiq_desc') %></div>
-      </div>
+    <% current_user.admin_panels.each do |key| %>
+      <% panel = panels.fetch(key) %>
+      <%= link_to panel[:path], target: '_blank', rel: 'noopener',
+            class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
+        <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(panel[:icon]) %></div>
+        <div class="min-w-0 flex-1">
+          <div class="font-medium text-gray-900 group-hover:text-blue-700 break-words"><%= panel[:title] %></div>
+          <div class="text-sm text-gray-500 mt-0.5"><%= t("admin.home.#{key}_desc") %></div>
+        </div>
+      <% end %>
     <% end %>
   </div>
 </div>

@@ -5,6 +5,8 @@ module Admin
   # dropdown of SystemSetting::Registry sections, editing the selected one. Saving creates or updates the section
   # row; restoring the default empties its value, falling back to settings.yml.
   class SystemSettingsController < BaseController
+    panel :system_settings
+
     TEST_MAIL_TIMEOUT = 10 # seconds
 
     before_action :set_section, only: %i[update destroy]

@@ -1,0 +1,77 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+module Admin
+  # Each admin panel needs its own bit in users.role (User::ADMIN_PANELS)
+  class PanelsTest < ActionDispatch::IntegrationTest
+    include Devise::Test::IntegrationHelpers
+
+    self.use_transactional_tests = true
+
+    setup do
+      @super_admin = create_user('panels-super', super_admin: true)
+      @users_admin = create_user('panels-users', panels: %i[users])
+      @member      = create_user('panels-member')
+    end
+
+    test 'the dashboard lists only the granted panels, each in a new tab' do
+      sign_in @users_admin
+      get '/admin'
+
+      assert_response :success
+      assert_select "a[href='/admin/users'][target='_blank']"
+      assert_select "a[href='/admin/system_settings']", count: 0
+      assert_select "a[href='/admin/sidekiq']", count: 0
+    end
+
+    test 'a panel without its bit is not found' do
+      sign_in @users_admin
+      get '/admin/system_settings'
+
+      assert_response :not_found
+    end
+
+    test 'users without any panel bit cannot open the dashboard' do
+      sign_in @member
+
+      assert_raises(ActionController::RoutingError) { get '/admin' }
+    end
+
+    test 'a users admin cannot assign roles' do
+      sign_in @users_admin
+      patch "/admin/users/#{@member.id}", params: { user: { username: @member.username, super_admin: '1',
+                                                            panels: { system_settings: '1' } } }
+
+      assert_redirected_to '/admin/users'
+      @member.reload
+      assert_not @member.super_admin?
+      assert_not @member.admin_role?
+    end
+
+    test 'a users admin cannot edit a super admin' do
+      sign_in @users_admin
+      get "/admin/users/#{@super_admin.id}/edit"
+
+      assert_redirected_to '/admin/users'
+    end
+
+    test 'a super admin grants panel bits' do
+      sign_in @super_admin
+      patch "/admin/users/#{@member.id}", params: { user: { username: @member.username,
+                                                            panels: { system_settings: '1', sidekiq: '0' } } }
+
+      assert_equal %i[system_settings], @member.reload.admin_panels
+    end
+
+    private
+
+    def create_user(username, super_admin: false, panels: [])
+      user = User.new(username:, name: username, email: "#{username}@example.com", password: 'Passw0rd!')
+      user.skip_confirmation!
+      user.assign_admin_roles(super_admin:, can_create_team: false, panels:)
+      user.save!
+      user
+    end
+  end
+end

@@ -45,10 +45,6 @@ zh-CN:
       system_settings_desc: 邮件、注册、数据保留等实例级配置。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
-    sidebar:
-      accounts: 账号
-      infrastructure: 基础设施
-      system: 系统
     system_settings:
       config: 配置（JSON）
       confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
@@ -145,6 +141,7 @@ zh-CN:
         owns_team: "%{name} 是团队所有者，请先将团队转让给其他人再删除该用户。"
         removed: 用户 %{name} 正在删除。
         self: 不能封禁或删除自己。
+        super_admin_only: 只有超级管理员可以修改超级管理员 %{name}。
         updated: 用户 %{name} 已更新。
       form:
         cancel: 取消
@@ -156,6 +153,8 @@ zh-CN:
         new_hint: 账号创建后即为已验证状态，不会发送邮件。
         new_password: 重置密码
         new_password_hint: 留空则不修改。设置新密码后，用户下次登录须自行修改密码。
+        panels: 管理面板
+        panels_hint: 管理后台的每个面板都需要单独授权，超级管理员可以打开所有面板。
         password: 初始密码
         password_hint: 请告知用户；用户首次登录后必须修改密码。
         roles: 角色
@@ -170,8 +169,11 @@ zh-CN:
       new: 新建用户
       remove: 删除
       roles:
+        sidekiq: 管理 Sidekiq
         super_admin: 超级管理员
+        system_settings: 管理系统设置
         team_creator: 可创建团队
+        users: 管理用户
       search_placeholder: 搜索用户名、昵称或邮箱
       signup:
         hint: 关闭后注册页不可访问，只能由超级管理员创建账号。

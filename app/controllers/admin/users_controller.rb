@@ -1,15 +1,19 @@
 # frozen_string_literal: true
 
 module Admin
-  # Every account on the instance. Super admins create accounts here (the only
-  # way in when self sign-up is off), edit them, assign roles, block and
-  # remove them. Removal is the soft remove (User::DestroyJob anonymizes the
-  # account and keeps its tickets, pull requests and comments).
+  # Every account on the instance. Users admins create accounts here (the only
+  # way in when self sign-up is off), edit them, block and remove them; only
+  # super admins assign roles and manage other super admins, so the panel bit
+  # cannot be used to escalate. Removal is the soft remove (User::DestroyJob
+  # anonymizes the account and keeps its tickets, pull requests and comments).
   class UsersController < BaseController
+    panel :users
+
     STATES = %w[active blocked].freeze
-    ROLES  = %w[super_admin team_creator].freeze
+    ROLES  = %w[super_admin team_creator].concat(User::ADMIN_PANELS.keys.map(&:to_s)).freeze
 
     before_action :set_user, only: %i[edit update block activate destroy]
+    before_action :protect_super_admin, only: %i[edit update block activate destroy]
     before_action :protect_self, only: %i[block destroy]
 
     def index
@@ -18,7 +22,7 @@ module Admin
       @q     = params[:q].to_s.strip
       @users = filtered_users.order(created_at: :desc)
                              .page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
-      @signup_enabled = SystemSetting.enabled?(:signup)
+      @signup_enabled = SystemSetting.enabled?(:signup) if current_user.admin_panel?(:system_settings)
     end
 
     def new
@@ -30,7 +34,7 @@ module Admin
       @user.name = @user.username if @user.name.blank?
       @user.password_confirmation = @user.password
       @user.need_change_password  = true
-      @user.assign_admin_roles(**role_params)
+      @user.assign_admin_roles(**role_params) if current_user.super_admin?
       @user.skip_confirmation!
 
       if @user.save
@@ -51,7 +55,7 @@ module Admin
         if (password = user_params[:password]).present?
           attrs.merge!(password:, password_confirmation: password, need_change_password: true)
         end
-        @user.assign_admin_roles(**role_params)
+        @user.assign_admin_roles(**role_params) if current_user.super_admin?
       end
       @user.assign_attributes(attrs)
 
@@ -87,6 +91,9 @@ module Admin
       users = User.where(state: @state || STATES)
       users = users.where('users.role & :bit = :bit', bit: User::ADMINS[:SUPER_ADMIN]) if @role == 'super_admin'
       users = users.team_creators if @role == 'team_creator'
+      if (bit = User::ADMIN_PANELS[@role&.to_sym])
+        users = users.where('users.role & :bit = :bit', bit:)
+      end
       return users if @q.blank?
 
       pattern = "%#{User.sanitize_sql_like(@q)}%"
@@ -97,19 +104,30 @@ module Admin
       @user = User.where(state: STATES).find_by(id: params[:id]) || render_404
     end
 
-    # A super admin cannot lock themselves out
+    # A users admin who is not a super admin could otherwise take over a super
+    # admin account (password reset) or lock it out
+    def protect_super_admin
+      return if current_user.super_admin? || !@user.super_admin?
+
+      redirect_to admin_users_path, alert: t('admin.users.flash.super_admin_only', name: @user.username)
+    end
+
+    # An admin cannot lock themselves out
     def protect_self
       redirect_to admin_users_path, alert: t('admin.users.flash.self') if @user == current_user
     end
 
     def user_params
-      params.require(:user).permit(:username, :name, :email, :password, :super_admin, :can_create_team)
+      params.require(:user).permit(:username, :name, :email, :password, :super_admin, :can_create_team,
+                                   panels: User::ADMIN_PANELS.keys)
     end
 
     def role_params
+      panels = user_params[:panels].to_h
       {
         super_admin:     user_params[:super_admin] == '1',
-        can_create_team: user_params[:can_create_team] == '1'
+        can_create_team: user_params[:can_create_team] == '1',
+        panels:          User::ADMIN_PANELS.keys.select { panels[it.to_s] == '1' }
       }
     end
   end

@@ -47,10 +47,6 @@ en:
         settings.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
-    sidebar:
-      accounts: Accounts
-      infrastructure: Infrastructure
-      system: System
     system_settings:
       config: Configuration (JSON)
       confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
@@ -162,6 +158,7 @@ en:
           removing the user."
         removed: User %{name} is being removed.
         self: You cannot block or remove yourself.
+        super_admin_only: Only super admins can change the super admin %{name}.
         updated: User %{name} updated.
       form:
         cancel: Cancel
@@ -174,6 +171,9 @@ en:
         new_password: Reset password
         new_password_hint: Leave blank to keep the current password. A new password
           must be changed by the user after the next sign-in.
+        panels: Admin panels
+        panels_hint: Each panel of the admin dashboard needs its own permission. Super
+          admins open every panel.
         password: Initial password
         password_hint: Share it with the user; they must choose a new password after
           the first sign-in.
@@ -190,8 +190,11 @@ en:
       new: New user
       remove: Remove
       roles:
+        sidekiq: Manage Sidekiq
         super_admin: Super admin
+        system_settings: Manage system settings
         team_creator: Can create teams
+        users: Manage users
       search_placeholder: Search username, name or email
       signup:
         hint: When off, the sign-up page is closed and only super admins can create

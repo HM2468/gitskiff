@@ -1,8 +1,13 @@
-super_admin_only = lambda { |request|
-  request.env['warden'].authenticate? && request.env['warden'].user.super_admin?
+# The dashboard is open to anyone holding an admin panel bit; each panel
+# controller checks its own bit (Admin::BaseController.panel)
+admin_only = lambda { |request|
+  request.env['warden'].authenticate? && request.env['warden'].user.admin_role?
+}
+sidekiq_admin_only = lambda { |request|
+  request.env['warden'].authenticate? && request.env['warden'].user.admin_panel?(:sidekiq)
 }
 
-constraints super_admin_only do
+constraints admin_only do
   namespace :admin do
     root to: 'home#index'
     resources :users, except: :show do
@@ -16,6 +21,8 @@ constraints super_admin_only do
       patch :test_mail, on: :collection
     end
   end
+end
 
+constraints sidekiq_admin_only do
   mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
 end
