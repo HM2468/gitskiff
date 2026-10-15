@@ -39,7 +39,7 @@ module Admin
       assert_equal 42, setting.value['push_rules_max_commits']
 
       delete '/admin/system_settings/limits'
-      assert_nil SystemSetting.find_by(key: 'limits')
+      assert_equal({}, setting.reload.value)
     end
 
     test 'renders field errors without saving' do

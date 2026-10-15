@@ -52,7 +52,7 @@ zh-CN:
     system_settings:
       config: 配置（JSON）
       confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
-        中的默认值吗？此处保存的配置将被删除。
+        / .env 中的默认值吗？此处保存的配置将被清空。
       flash:
         invalid: "%{section}未保存，请修正错误。"
         reset: "%{section}已恢复默认。"
@@ -113,8 +113,8 @@ zh-CN:
       status:
         customized: 已自定义
         customized_at: 已自定义 · %{time}前修改
-        default: 默认值（settings.yml）
-      subtitle: 修改后对整个实例即刻生效，无需重启。未保存过的分组使用 config/settings.yml 中的配置。
+        default: 默认值（settings.yml / .env）
+      subtitle: 修改后对整个实例即刻生效，无需重启。未保存过的分组使用 config/settings.yml / .env 中的配置。
       test_mail:
         body: 这是 %{user} 在系统设置页发送的测试邮件。能收到这封邮件，说明邮件配置可用。
         button: 发送测试邮件

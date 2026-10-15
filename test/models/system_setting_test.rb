@@ -17,6 +17,15 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_nil SystemSetting.smtp_settings
   end
 
+  test 'a seeded row with an empty value reads the defaults' do
+    load Rails.root.join('db/seeds/004_system_settings.rb')
+
+    assert_equal SystemSetting::Registry.keys.sort, SystemSetting.pluck(:key).sort
+    assert_equal Settings.mailer.smtp.address, SystemSetting.get(:mail, :address)
+    assert_not SystemSetting.customized?(:mail)
+    assert_nil SystemSetting.smtp_settings
+  end
+
   test 'a saved change applies at once' do
     SystemSetting.enabled?(:signup) # warm the cache
     save_section(:signup, enabled: !SystemSetting.enabled?(:signup))

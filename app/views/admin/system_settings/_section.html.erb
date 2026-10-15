@@ -1,7 +1,7 @@
 <%# One settings card. locals: section (SystemSetting::Registry::Section), record (SystemSetting) %>
 <% scope = "admin.system_settings.sections.#{section.key}" %>
 <% title = t("#{scope}.title") %>
-<% customized = record.persisted? %>
+<% customized = record.customized? %>
 <section id="<%= section.key %>" class="bg-white border border-gray-200 rounded-lg p-6 scroll-mt-6">
   <%= form_with url: admin_system_setting_path(section.key), method: :patch, scope: :setting, local: true,
         data: { turbo: false }, class: 'space-y-5' do %>

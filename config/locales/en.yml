@@ -54,7 +54,7 @@ en:
     system_settings:
       config: Configuration (JSON)
       confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
-        from settings.yml? The values saved here are deleted.
+        from settings.yml / .env? The values saved here are cleared.
       flash:
         invalid: "%{section} was not saved, please fix the errors."
         reset: "%{section} restored to default."
@@ -124,9 +124,9 @@ en:
       status:
         customized: Customized
         customized_at: Customized · changed %{time} ago
-        default: Default (settings.yml)
+        default: Default (settings.yml / .env)
       subtitle: Changes apply to the whole instance right away, no restart needed.
-        Sections without saved values use config/settings.yml.
+        Sections without saved values use config/settings.yml / .env.
       test_mail:
         body: This is a test mail sent by %{user} from the system settings page. If
           you can read it, the mail settings work.

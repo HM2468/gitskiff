@@ -3,7 +3,7 @@
 module Admin
   # Instance-wide settings applied without a restart (SystemSetting): one card
   # per SystemSetting::Registry section. Saving creates or updates the section
-  # row; restoring the default deletes it, falling back to settings.yml.
+  # row; restoring the default empties its value, falling back to settings.yml.
   class SystemSettingsController < BaseController
     TEST_MAIL_TIMEOUT = 10 # seconds
 
@@ -28,7 +28,7 @@ module Admin
     end
 
     def destroy
-      SystemSetting.find_by(key: @section.key.to_s)&.destroy!
+      SystemSetting.find_by(key: @section.key.to_s)&.update!(value: {})
       Rails.logger.info("[system_settings] #{@section.key} reset to default by #{current_user.username}")
       redirect_to admin_system_settings_path(anchor: @section.key), notice: t('admin.system_settings.flash.reset', section: section_title)
     end

@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 # Instance-wide settings edited in the admin panel and applied without a
-# restart. One row per SystemSetting::Registry section; its value jsonb holds
+# restart. One row per SystemSetting::Registry section (db/seeds/004_system_settings.rb); its value jsonb holds
 # the section switch ("enabled") and config keys. Keys ending in _secret are
-# stored encrypted (ActiveRecord Encryption) and decrypted on use. A section
-# without a row, or a key without a stored value, falls back to its
-# config/settings.yml default.
+# stored encrypted (ActiveRecord Encryption) and decrypted on use. A missing
+# row, an empty value ({}) or a key without a stored value falls back to its
+# config/settings.yml default (which reads .env).
 #
 # Reads go through a Redis cache shared by every Puma / Sidekiq process and
 # cleared on commit, so a saved change applies to the next request or job.
@@ -39,13 +39,15 @@ class SystemSetting < ActiveRecord::Base
       read_field(section.fields.fetch(field_name.to_sym), rows[section.key.to_s])
     end
 
-    def customized?(key) = rows.key?(Registry.fetch(key).key.to_s)
+    def customized?(key) = rows[Registry.fetch(key).key.to_s].present?
 
-    # Current SMTP settings, nil while the mail section has no row (the boot
-    # time settings from config/initializers/action_mailer.rb then apply)
+    # Current SMTP settings, nil while the mail section stores nothing (the
+    # boot time settings from config/initializers/action_mailer.rb then apply)
     def smtp_settings
       stored = rows['mail']
-      stored && smtp_settings_from(Registry.fetch(:mail).fields.values.to_h { |f| [ f.name.to_s, read_field(f, stored) ] })
+      return if stored.blank?
+
+      smtp_settings_from(Registry.fetch(:mail).fields.values.to_h { |f| [ f.name.to_s, read_field(f, stored) ] })
     end
 
     # ActionMailer smtp_settings from decrypted mail section values (string keys)
@@ -91,6 +93,8 @@ class SystemSetting < ActiveRecord::Base
   end
 
   def section = Registry.find(key)
+
+  def customized? = value.present?
 
   def effective_enabled?
     stored = value&.dig(ENABLED)
