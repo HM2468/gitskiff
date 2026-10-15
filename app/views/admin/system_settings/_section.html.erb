@@ -1,0 +1,64 @@
+<%# One settings card. locals: section (SystemSetting::Registry::Section), record (SystemSetting) %>
+<% scope = "admin.system_settings.sections.#{section.key}" %>
+<% title = t("#{scope}.title") %>
+<% customized = record.persisted? %>
+<section id="<%= section.key %>" class="bg-white border border-gray-200 rounded-lg p-6 scroll-mt-6">
+  <%= form_with url: admin_system_setting_path(section.key), method: :patch, scope: :setting, local: true,
+        data: { turbo: false }, class: 'space-y-5' do %>
+    <div class="flex items-start gap-4">
+      <div class="min-w-0 flex-1">
+        <h3 class="section-title"><%= title %></h3>
+        <p class="form-hint"><%= t("#{scope}.description") %></p>
+        <p class="text-xs text-gray-500 mt-1">
+          <% if customized && record.updated_by %>
+            <%= t('admin.system_settings.status.customized_by', user: record.updated_by.username,
+                  time: time_ago_in_words(record.updated_at)) %>
+          <% elsif customized %>
+            <%= t('admin.system_settings.status.customized') %>
+          <% else %>
+            <%= t('admin.system_settings.status.default') %>
+          <% end %>
+        </p>
+      </div>
+      <% if section.toggle %>
+        <%= render 'shared/switch', name: 'setting[enabled]', checked: record.effective_enabled?, label: title %>
+      <% end %>
+    </div>
+
+    <% if section.fields.any? %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+        <% section.fields.each_value do |field| %>
+          <%= render 'field', section:, field:, record: %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if section.key == :mail && @test_mail_result %>
+      <div class="flex items-start gap-2 rounded-lg px-4 py-3 text-sm <%= @test_mail_result[:ok] ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700' %>">
+        <%= remix_icon(@test_mail_result[:ok] ? :check_circle : :error_warning, extra_class: 'mt-0.5 flex-shrink-0') %>
+        <span class="min-w-0 flex-1 break-words"><%= @test_mail_result[:message] %></span>
+      </div>
+    <% end %>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <%= ui_button t('admin.system_settings.save'), variant: :primary, type: :submit %>
+      <% if section.key == :mail %>
+        <%= button_tag type: :submit, formaction: test_mail_admin_system_settings_path(anchor: section.key),
+              class: ui_button_class(:secondary) do %>
+          <%= remix_icon(:email) %><span><%= t('admin.system_settings.test_mail.button') %></span>
+        <% end %>
+      <% end %>
+      <% if customized %>
+        <%= button_tag type: :submit, form: "reset_#{section.key}", class: ui_button_class(:'danger-outline') do %>
+          <%= remix_icon(:restore) %><span><%= t('admin.system_settings.reset') %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if customized %>
+    <%= form_with url: admin_system_setting_path(section.key), method: :delete, id: "reset_#{section.key}",
+          class: 'hidden', data: { turbo_confirm: t('admin.system_settings.confirm_reset_html', section: title) } do %>
+    <% end %>
+  <% end %>
+</section>

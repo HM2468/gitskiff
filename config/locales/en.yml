@@ -36,11 +36,101 @@ en:
     home:
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.
+      system_settings_desc: Mail, sign-up, data retention and other instance-wide
+        settings.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
     sidebar:
       accounts: Accounts
       infrastructure: Infrastructure
+      system: System
+    system_settings:
+      confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
+        from settings.yml? The values saved here are deleted.
+      flash:
+        invalid: "%{section} was not saved, please fix the errors."
+        reset: "%{section} restored to default."
+        saved: "%{section} saved."
+      reset: Restore default
+      save: Save
+      secret_hint: Leave blank to keep the saved value.
+      secret_stored: Saved, leave blank to keep
+      sections:
+        general:
+          description: Basic information about this instance.
+          fields:
+            site_name: Site name
+          hints:
+            site_name: Shown in mail subjects and footers.
+          title: General
+        limits:
+          description: Instance-wide limits for git operations.
+          fields:
+            push_rules_max_commits: Push rules max commits per push
+            repo_import_daily_limit: Repository imports per day
+          hints:
+            push_rules_max_commits: Pushes with more new commits skip the per-commit
+              push rule checks.
+          title: Limits
+        mail:
+          description: Outgoing mail over SMTP. When off, no mail is sent, new sign-ups
+            are confirmed automatically and password reset by mail is unavailable.
+          fields:
+            address: SMTP server
+            authentication: Authentication
+            domain: HELO domain
+            enable_starttls_auto: STARTTLS
+            from: Sender
+            openssl_verify_mode: Certificate verification
+            password: Password
+            port: Port
+            tls: SSL/TLS
+            user_name: User name
+          hints:
+            enable_starttls_auto: Upgrade the connection with STARTTLS when the server
+              supports it (usually port 587).
+            from: 'For example: Gitskiff <no-reply@example.com>'
+            openssl_verify_mode: Only skip verification for a server with a self-signed
+              certificate.
+            tls: Connect over implicit SSL/TLS (usually port 465).
+          options:
+            authentication:
+              cram_md5: CRAM-MD5
+              login: LOGIN
+              none: None
+              plain: PLAIN
+            openssl_verify_mode:
+              none: Do not verify
+              peer: Verify
+          title: Mail
+        retention:
+          description: How long notification data is kept before the daily cleanup
+            jobs delete it.
+          fields:
+            inbox_read_days: Read inbox messages (days)
+            inbox_unread_days: Unread inbox messages (days)
+            notify_delivery_days: Mail / webhook / IM delivery records (days)
+            oauth_dynamic_client_days: Unused dynamically registered OAuth clients
+              (days)
+          title: Data retention
+        signup:
+          description: When off, the sign-up page is closed and only super admins
+            can create accounts.
+          title: Self sign-up
+      status:
+        customized: Customized
+        customized_by: Customized · changed by %{user} %{time} ago
+        default: Default (settings.yml)
+      subtitle: Changes apply to the whole instance right away, no restart needed.
+        Sections without saved values use config/settings.yml.
+      test_mail:
+        body: This is a test mail sent by %{user} from the system settings page. If
+          you can read it, the mail settings work.
+        button: Send test mail
+        failed: 'Test mail failed: %{error}'
+        sent: Test mail sent to %{email}. The settings in the form are not saved yet.
+        subject: "[%{site}] Test mail"
+      title: System settings
     title: Admin
     users:
       activate: Unblock
@@ -66,7 +156,6 @@ en:
           removing the user."
         removed: User %{name} is being removed.
         self: You cannot block or remove yourself.
-        signup_saved: Sign-up setting saved.
         updated: User %{name} updated.
       form:
         cancel: Cancel

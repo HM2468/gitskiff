@@ -309,6 +309,7 @@ Rules:
 | File | Purpose |
 |------|---------|
 | `config/settings.yml` | Main app config under `gitskiff:` key; sensitive values from ENV |
+| `system_settings` table | Runtime settings edited at `/admin/system_settings`, applied without restart (mail / SMTP, sign-up, site name, retention, limits). Sections and typed fields are declared in `SystemSetting::Registry` (`app/models/system_setting/registry.rb`) with settings.yml defaults; read via `SystemSetting.enabled?(:key)` / `SystemSetting.get(:key, :field)`, never `Settings.*` for those values. Boot-time config (host, secrets, infrastructure) stays in settings.yml / ENV |
 | `.env.example` | ENV template — copy to `.env` |
 | `config/access_secret_key.yml` | API auth key |
 | `config/redis.sidekiq.yml` | Redis connection |

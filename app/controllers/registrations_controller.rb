@@ -18,9 +18,16 @@ class RegistrationsController < Devise::RegistrationsController
 
   private
 
+  # With outgoing mail off no confirmation mail can arrive, so the account is
+  # confirmed right away
+  def build_resource(hash = {})
+    super
+    resource.skip_confirmation! unless SystemSetting.enabled?(:mail)
+  end
+
   # Closed sign-up: accounts are created by super admins (Admin::UsersController)
   def require_signup_enabled
-    render_404 unless SystemSetting.signup_enabled?
+    render_404 unless SystemSetting.enabled?(:signup)
   end
 
   def configure_sign_up_params

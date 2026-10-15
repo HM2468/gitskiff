@@ -8,6 +8,7 @@ module Dispatcher
       end
 
       def deliver!
+        raise SkipDelivery, 'mail disabled by system setting' unless SystemSetting.enabled?(:mail)
         raise SkipDelivery, 'recipient has no email' if delivery.recipient.try(:email).blank?
 
         presentation = delivery.payload['presentation']

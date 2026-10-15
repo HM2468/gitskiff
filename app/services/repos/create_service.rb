@@ -93,7 +93,7 @@ module Repos
       return if repo_attributes[:import_url].blank?
 
       @repo.validate_import_repo_size
-      @repo.errors.add(:base, ('The number of imported repositories exceeds %{count} on the current day, please try again later' % { count: Settings.gitskiff['git_remote_fetch_queue'] }))
+      @repo.errors.add(:base, ('The number of imported repositories exceeds %{count} on the current day, please try again later' % { count: SystemSetting.get(:limits, :repo_import_daily_limit) }))
     end
 
     def import_repository

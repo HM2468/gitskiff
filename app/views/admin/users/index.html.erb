@@ -1,5 +1,5 @@
 <%# app/views/admin/users/index.html.erb %>
-<div class="max-w-5xl">
+<div class="max-w-7xl mx-auto">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h2 class="page-title"><%= t('admin.users.title') %></h2>
     <%= ui_button variant: :primary, href: new_admin_user_path do %>
@@ -7,15 +7,16 @@
     <% end %>
   </div>
 
-  <%# Self sign-up switch %>
-  <%= form_with url: admin_signup_setting_path, method: :patch, local: true,
+  <%# Self sign-up switch: shortcut to the signup section of the system settings %>
+  <%= form_with url: admin_system_setting_path(:signup), method: :patch, local: true,
         class: 'flex items-start gap-4 bg-white border border-gray-200 rounded-lg p-4 mb-6',
         data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
     <div class="min-w-0 flex-1">
       <p class="text-sm font-medium text-gray-900"><%= t('admin.users.signup.label') %></p>
       <p class="form-hint"><%= t('admin.users.signup.hint') %></p>
     </div>
-    <%= render 'shared/switch', name: 'signup_enabled', checked: @signup_enabled, label: t('admin.users.signup.label') %>
+    <%= hidden_field_tag :return_to, 'users' %>
+    <%= render 'shared/switch', name: 'setting[enabled]', checked: @signup_enabled, label: t('admin.users.signup.label') %>
   <% end %>
 
   <%# Filters %>

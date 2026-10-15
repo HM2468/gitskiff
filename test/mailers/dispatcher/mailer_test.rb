@@ -14,7 +14,7 @@ module Dispatcher
       assert_equal %w[text/html text/plain], mail.parts.map(&:mime_type).sort
       assert_includes html(mail), I18n.t('event_bus.email.cta.view_ticket')
       assert_includes text(mail), I18n.t('event_bus.email.cta.view_ticket')
-      assert_includes html(mail), ApplicationMailer::SITE_NAME
+      assert_includes html(mail), ApplicationMailer.site_name
     end
 
     test 'falls back to the generic template' do
@@ -48,7 +48,7 @@ module Dispatcher
     test 'subject is prefixed with the site name' do
       mail = build_mail('ticket.assigned')
 
-      assert_equal "[#{ApplicationMailer::SITE_NAME}] Mail title", mail.subject
+      assert_equal "[#{ApplicationMailer.site_name}] Mail title", mail.subject
       assert_equal [ 'mailer-test@example.com' ], mail.to
     end
 

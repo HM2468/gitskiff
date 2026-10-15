@@ -1,4 +1,7 @@
-<div class="max-w-2xl">
-  <h2 class="page-title mb-4"><%= t('admin.users.edit_title', name: @user.username_was) %></h2>
-  <%= render 'form', user: @user %>
+<%# Same centered page width as the user list; the form itself stays narrow %>
+<div class="max-w-7xl mx-auto">
+  <div class="max-w-2xl">
+    <h2 class="page-title mb-4"><%= t('admin.users.edit_title', name: @user.username_was) %></h2>
+    <%= render 'form', user: @user %>
+  </div>
 </div>

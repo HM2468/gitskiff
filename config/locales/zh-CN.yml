@@ -35,11 +35,91 @@ zh-CN:
     home:
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
+      system_settings_desc: 邮件、注册、数据保留等实例级配置。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
     sidebar:
       accounts: 账号
       infrastructure: 基础设施
+      system: 系统
+    system_settings:
+      confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
+        中的默认值吗？此处保存的配置将被删除。
+      flash:
+        invalid: "%{section}未保存，请修正错误。"
+        reset: "%{section}已恢复默认。"
+        saved: "%{section}已保存。"
+      reset: 恢复默认
+      save: 保存
+      secret_hint: 留空表示保持已保存的值。
+      secret_stored: 已设置，留空表示不修改
+      sections:
+        general:
+          description: 实例的基本信息。
+          fields:
+            site_name: 站点名称
+          hints:
+            site_name: 显示在邮件主题和页脚中。
+          title: 基本信息
+        limits:
+          description: 实例级的 Git 操作上限。
+          fields:
+            push_rules_max_commits: 推送规则单次检查的最大提交数
+            repo_import_daily_limit: 每日导入仓库数
+          hints:
+            push_rules_max_commits: 单次推送的新提交数超过该值时，跳过逐个提交的推送规则检查。
+          title: 上限
+        mail:
+          description: 通过 SMTP 发送邮件。关闭后不再发送任何邮件，新注册用户自动完成邮箱确认，也无法通过邮件重置密码。
+          fields:
+            address: SMTP 服务器
+            authentication: 认证方式
+            domain: HELO 域名
+            enable_starttls_auto: STARTTLS
+            from: 发件人
+            openssl_verify_mode: 证书校验
+            password: 密码
+            port: 端口
+            tls: SSL/TLS
+            user_name: 用户名
+          hints:
+            enable_starttls_auto: 服务器支持时通过 STARTTLS 升级为加密连接（通常是 587 端口）。
+            from: 例如：Gitskiff <no-reply@example.com>
+            openssl_verify_mode: 仅在服务器使用自签名证书时关闭校验。
+            tls: 直接使用 SSL/TLS 连接（通常是 465 端口）。
+          options:
+            authentication:
+              cram_md5: CRAM-MD5
+              login: LOGIN
+              none: 无
+              plain: PLAIN
+            openssl_verify_mode:
+              none: 不校验
+              peer: 校验
+          title: 邮件
+        retention:
+          description: 通知相关数据的保留时长，超期后由每日清理任务删除。
+          fields:
+            inbox_read_days: 已读站内信（天）
+            inbox_unread_days: 未读站内信（天）
+            notify_delivery_days: 邮件 / Webhook / IM 投递记录（天）
+            oauth_dynamic_client_days: 未使用的动态注册 OAuth 客户端（天）
+          title: 数据保留
+        signup:
+          description: 关闭后注册页不可访问，只能由超级管理员创建账号。
+          title: 自助注册
+      status:
+        customized: 已自定义
+        customized_by: 已自定义 · %{user} 于 %{time}前修改
+        default: 默认值（settings.yml）
+      subtitle: 修改后对整个实例即刻生效，无需重启。未保存过的分组使用 config/settings.yml 中的配置。
+      test_mail:
+        body: 这是 %{user} 在系统设置页发送的测试邮件。能收到这封邮件，说明邮件配置可用。
+        button: 发送测试邮件
+        failed: 测试邮件发送失败：%{error}
+        sent: 测试邮件已发送至 %{email}。表单中的配置尚未保存。
+        subject: "[%{site}] 测试邮件"
+      title: 系统设置
     title: 管理后台
     users:
       activate: 解封
@@ -61,7 +141,6 @@ zh-CN:
         owns_team: "%{name} 是团队所有者，请先将团队转让给其他人再删除该用户。"
         removed: 用户 %{name} 正在删除。
         self: 不能封禁或删除自己。
-        signup_saved: 注册设置已保存。
         updated: 用户 %{name} 已更新。
       form:
         cancel: 取消

@@ -1,5 +1,8 @@
-<div class="max-w-2xl">
-  <h2 class="page-title mb-4"><%= t('admin.users.new') %></h2>
-  <%= render 'shared/info_banner', message: t('admin.users.form.new_hint'), extra_class: 'mb-6' %>
-  <%= render 'form', user: @user %>
+<%# Same centered page width as the user list; the form itself stays narrow %>
+<div class="max-w-7xl mx-auto">
+  <div class="max-w-2xl">
+    <h2 class="page-title mb-4"><%= t('admin.users.new') %></h2>
+    <%= render 'shared/info_banner', message: t('admin.users.form.new_hint'), extra_class: 'mb-6' %>
+    <%= render 'form', user: @user %>
+  </div>
 </div>

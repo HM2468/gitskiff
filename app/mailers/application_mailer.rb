@@ -13,7 +13,8 @@ class ApplicationMailer < ActionMailer::Base
   default_url_options[:port]        = Settings.gitskiff.port if Settings.gitskiff.non_standard_port
   default_url_options[:script_name] = Settings.gitskiff.relative_url_root
 
-  SITE_NAME = Settings.gitskiff.site_name
+  # Both read at send time, so admin panel changes (SystemSetting) apply at once
+  default from: -> { SystemSetting.get(:mail, :from) }
 
-  default from: Settings.mailer.from
+  def self.site_name = SystemSetting.get(:general, :site_name)
 end

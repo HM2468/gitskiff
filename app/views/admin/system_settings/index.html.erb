@@ -1,0 +1,20 @@
+<%# app/views/admin/system_settings/index.html.erb %>
+<div class="max-w-7xl mx-auto">
+  <div class="mb-4">
+    <h2 class="page-title"><%= t('admin.system_settings.title') %></h2>
+    <p class="form-hint"><%= t('admin.system_settings.subtitle') %></p>
+  </div>
+
+  <nav class="flex flex-wrap gap-2 mb-6">
+    <% SystemSetting::Registry.sections.each do |section| %>
+      <%= link_to t("admin.system_settings.sections.#{section.key}.title"), "##{section.key}",
+            class: 'btn btn-sm btn-ghost' %>
+    <% end %>
+  </nav>
+
+  <div class="space-y-6">
+    <% SystemSetting::Registry.sections.each do |section| %>
+      <%= render 'section', section:, record: @records[section.key] %>
+    <% end %>
+  </div>
+</div>

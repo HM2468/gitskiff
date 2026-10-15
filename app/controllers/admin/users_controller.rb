@@ -18,7 +18,7 @@ module Admin
       @q     = params[:q].to_s.strip
       @users = filtered_users.order(created_at: :desc)
                              .page(page_param).per(per_page_param(default: PAGE_SIZE_LG))
-      @signup_enabled = SystemSetting.signup_enabled?
+      @signup_enabled = SystemSetting.enabled?(:signup)
     end
 
     def new

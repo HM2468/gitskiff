@@ -25,7 +25,7 @@ module Dispatcher
       set_thread_headers
       mail(
         to:            @recipient.email,
-        subject:       "[#{SITE_NAME}] #{@title}",
+        subject:       "[#{ApplicationMailer.site_name}] #{@title}",
         template_path: TEMPLATE_PATH,
         template_name: resolve_template
       )

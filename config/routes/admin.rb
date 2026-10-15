@@ -11,7 +11,10 @@ constraints super_admin_only do
         patch :activate
       end
     end
-    resource :signup_setting, only: :update
+    resources :system_settings, only: %i[index update destroy], param: :key do
+      # PATCH: sent by a formaction button inside the PATCH section form
+      patch :test_mail, on: :collection
+    end
   end
 
   mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq
