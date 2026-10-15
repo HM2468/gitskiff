@@ -44,7 +44,7 @@ module MarkupHelper
 
   def render_wiki_content(wiki_page)
     if wiki_page.format == :markdown || wiki_page.format == :md
-      markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [ :HARDBREAKS ])
+      markup(wiki_page.filename, wiki_page.content, pipeline: :wiki)
     else
       wiki_page.content.html_safe
     end
@@ -85,52 +85,30 @@ module MarkupHelper
     fragment.to_html.html_safe
   end
 
-  # repo blob, or wiki blob, code
-  def markup(filename, text, context = {})
-    context.merge!(
-      filename:,
-      user_color: self.user_color_scheme_class  # highlight  css
-    )
-
-    if context[:pipeline] == :code
-      Banzai::Renderer.blob_pre(text, context)
-    elsif context[:pipeline] == :wiki
-      Banzai::Renderer.wiki_pre(text, context)
+  # Wiki / knowledge-base pages (pipeline: :wiki), else a repository file whose
+  # relative links resolve against @repo / @ref / @path. See Markdown::Renderer.
+  def markup(_filename, text, context = {})
+    if context[:pipeline] == :wiki
+      Markdown::Renderer.document(text, context)
     else
-      context.reverse_merge!(
-        repo: @repo,
-        team: @team,
-        is_blob: !!@blob,
-        ref: @ref,
-        requested_path: @path
-      )
-      html = Banzai::Renderer.blob_pre(text, context)
-
-      # relative link
-      Banzai::Renderer.blob_post(html, context)
+      context.reverse_merge!(repo: @repo, ref: @ref, path: @path, blob: !!@blob)
+      Markdown::Renderer.file(text, context)
     end.html_safe
   end
 
+  # :comment (references linked), :single_line (commit messages), else a
+  # description (:markdown)
   def markup_s(text, context = {})
-    context.reverse_merge!(
-      current_user: @current_user,
-      team: @team,
-      user_color: self.user_color_scheme_class,  # highlight  css
-      commonmarker_opts: [ :HARDBREAKS ]
-    )
+    context.reverse_merge!(current_user: @current_user, team: @team)
+    context[:repo] ||= @repo
     case context[:pipeline]
     when :comment
-      context[:repo] ||= @repo
-      Banzai::Renderer.note(text, context)
+      Markdown::Renderer.note(text, context)
     when :single_line
-      # commit message
-      context[:keep_username] = true
-      context[:repo] ||= @repo
-      Banzai::Renderer.single_line(text, context)
+      Markdown::Renderer.single_line(text, context.merge(keep_username: true))
     else
-      context[:repo] ||= @repo
-      Banzai::Renderer.wiki_pre(text, context)
-    end.to_s.html_safe
+      Markdown::Renderer.document(text, context)
+    end.html_safe
   end
 
   private

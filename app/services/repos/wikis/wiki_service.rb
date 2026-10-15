@@ -140,7 +140,7 @@ module Repos
           sha:  version_id.presence || Gitskiff::Wiki::BRANCH,
           type: wiki_node.file? ? :blob : :tree
         )
-        rendered       = wiki_page ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [ :HARDBREAKS ]) : ''
+        rendered       = wiki_page ? markup(wiki_page.filename, wiki_page.content, pipeline: :wiki) : ''
         revision_count = wiki_page ? wiki_page.versions(limit: 1000, offset: 0).size : 0
         { rendered:, revision_count: }
       end
@@ -168,7 +168,7 @@ module Repos
         wiki_page = find_page(wiki_node.title, wiki_node.parent_path, sha)
         raise ValidationError, I18n.t('wikis.history.version_not_found') if wiki_page.nil?
 
-        rendered   = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki, commonmarker_opts: [ :HARDBREAKS ])
+        rendered   = markup(wiki_page.filename, wiki_page.content, pipeline: :wiki)
         raw_commit = wiki_space.wiki.repository.commit(sha)
         commit     = Commit.new(raw_commit) if raw_commit
         { rendered:, commit: }

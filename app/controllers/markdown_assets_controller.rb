@@ -6,8 +6,8 @@ class MarkdownAssetsController < ApplicationController
   MAX_SIZE = 25.megabytes
 
   # Only extensions the Markdown renderer can actually display: image tags
-  # rendered as <img>, plus the video extensions MediaLinkFilter
-  # (lib/banzai/filter/media_link_filter.rb) upgrades an <img src="*.mp4">
+  # rendered as <img>, plus the video extensions Markdown::Media
+  # (app/lib/markdown/media.rb) upgrades an <img src="*.mp4">
   # into a <video> player.
   IMAGE_EXT = %w[.jpg .jpeg .png .gif .webp .svg].freeze
   VIDEO_EXT = %w[.mp4 .m4v .ogv .webm .mpg .mpeg].freeze

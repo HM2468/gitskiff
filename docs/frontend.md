@@ -13,7 +13,7 @@ the standalone Tailwind binary, and JavaScript modules load through importmap.
 | JS modules | importmap-rails; third-party packages from esm.sh |
 | Asset pipeline | Propshaft (digests only, no transpiling) |
 | Icons | Remix Icon webfont + inline SVG helpers |
-| Markdown | CodeMirror 6 editor; rendered on the server by Banzai |
+| Markdown | CodeMirror 6 editor; rendered on the server by `Markdown::Renderer` |
 | Code highlighting | Rouge, on the server |
 
 The conventions every view must follow — i18n, icons, shared components,
@@ -149,8 +149,8 @@ the classes above (CLAUDE.md §8, §12).
   field: every change is copied back and an `input` event fired, so plain
   form submission and other controllers keep working.
 - Write / Preview tabs. Preview posts the text to `POST /preview/markdown`
-  (`PreviewController#markdown`), which renders it with the same Banzai
-  pipeline as saved content — the preview is exactly what will be displayed.
+  (`PreviewController#markdown`), which renders it with the same
+  `Markdown::Renderer` as saved content — the preview is exactly what will be displayed.
 - Toolbar actions (headings, link, image, bold, italic, code, lists, task
   list, rule) edit the CodeMirror selection.
 - Pasting or dropping images and videos uploads them to
@@ -170,11 +170,14 @@ the content with Rouge.
 
 ### Rendering
 
-All Markdown is rendered on the server by Banzai (`lib/banzai/`) through
-`MarkupHelper#markup` / `#markup_s`: CommonMark, `@user` / `#ticket` / `!pr` /
-`commit:sha` references, relative repo links, syntax highlighting (Rouge), front matter,
-media links (`<img src="*.mp4">` becomes a player), copy-code buttons, and
-sanitization last. Code views and diffs are highlighted by
+All Markdown is rendered on the server by `Markdown::Renderer`
+(`app/lib/markdown/`) through `MarkupHelper#markup` / `#markup_s`: Commonmarker
+(GFM tables, task lists, footnotes, heading ids), then steps on the Nokogiri
+fragment — `@user` / `#ticket` / `!pr` / `commit:sha` references in comments,
+relative repo links resolved to blob / raw / tree pages, syntax highlighting
+(Rouge), front matter as a table, media links (`<img src="*.mp4">` becomes a
+player), `rel` / `target` on external links — and the allowlist sanitizer
+always last. Code views and diffs are highlighted by
 `Gitskiff::Highlight` (Rouge) — no client-side highlighter.
 
 ## i18n
@@ -275,8 +278,7 @@ stylesheet through Propshaft.
 
 ## Known gaps
 
-- Mermaid: Banzai wraps ` ```mermaid ` blocks in a `<mermaid-render>` element,
-  but no client renderer is loaded (and `.hide-mermaid` has no rule), so
-  diagrams show as their source code.
+- Mermaid: no client renderer is loaded, so ` ```mermaid ` blocks show as
+  their source code.
 - `config/importmap.rb` still has `pin_all_from 'app/javascript/events'`; the
   directory no longer exists.

@@ -136,9 +136,7 @@ module OperateLogs::PullRequestHelper
   # PR_LINK_TICKET/PR_UNLINK_TICKET logs never set change_type (see
   # TicketLink#two_way_link_to_ticket), so the polymorphic after_change
   # association can't resolve — look the ticket up by after_change_id
-  # directly instead. Tickets are team-scoped (team_ticket_show), not
-  # repo-scoped — TicketsHelper#ticket_path's non-team_scoped branch calls a
-  # repo_ticket_path route that doesn't exist.
+  # directly instead.
   def ticket_content(log)
     ticket = Ticket.find_by(id: log.after_change_id)
     if ticket.present? && ticket.team.present?

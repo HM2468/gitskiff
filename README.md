@@ -121,7 +121,7 @@ systems, API v2 and the MCP server are original work. Gitaly
 (`golang/gitaly`) and the LFS server (`golang/git-lfs`) are forks of MIT-licensed
 upstream projects; the Git gateways and hooks are adapted with reference to
 GitLab Shell and GitLab's hook flow; a few Git-layer Rails modules
-(`lib/git_object/`, `lib/gitaly_client/`, `app/git/`, `lib/banzai/`) are derived
+(`lib/git_object/`, `lib/gitaly_client/`, `app/git/`) are derived
 from GitLab CE. The per-component list is in
 [docs/attribution.md](docs/attribution.md).
 

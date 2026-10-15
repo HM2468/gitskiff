@@ -404,9 +404,12 @@ class User < ActiveRecord::Base
     }
   end
 
+  def display_name
+    name.presence || username
+  end
+
   def signed_off_by_info
-    author = display_name.presence || display_username
-    "Signed-off-by: #{author} <#{default_commit_email_address}>"
+    "Signed-off-by: #{display_name} <#{default_commit_email_address}>"
   end
 
   def default_commit_email_address

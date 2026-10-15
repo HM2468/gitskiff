@@ -31,7 +31,6 @@ layer; the rest of the application is GitSkiff's own code.
 | `lib/git_object/`                                                                               | GitLab `lib/gitlab/git/`                          | Git object wrappers over Gitaly (repository, commit, blob, tree, diff, conflict, blame) |
 | `lib/gitaly_client/`                                                                            | GitLab `lib/gitlab/gitaly_client/`                | Gitaly gRPC client services                                                             |
 | `app/git/diff/`, `app/git/conflict/`                                                            | GitLab `lib/gitlab/diff/`, `lib/gitlab/conflict/` | Diff parsing, highlighting, positions and conflict files                                |
-| `lib/banzai/`                                                                                   | GitLab Banzai                                     | Markdown rendering filter pipelines                                                     |
 | `lib/rouge/formatters/`, `lib/extracts_path.rb`                                                 | GitLab                                            | Syntax-highlight formatters, ref/path extraction from URLs                              |
 | Some helpers in `lib/gitskiff/` (e.g. encoding, GPG, URL blocker, path regex, repository cache) | GitLab `lib/gitlab/`                              | Shared Git and request utilities                                                        |
 

@@ -155,13 +155,14 @@ module TicketsHelper
     target.blank? ? "<a href='#{ path }'>#{ name }</a>" : "<a href='#{ path }' target='#{ target }'>#{name}</a>"
   end
 
+  # The repo issue page when the ticket is bound to a repo, else the team
+  # ticket page (same rule as TicketRoutesHelper#ticket_page_path)
   def ticket_path(ticket)
-    if ticket.team_scoped?
-      # Required for Banzai::Filter::ReferenceFilter
-
+    routes = Gitskiff::Routes.url_helpers
+    if ticket.in_repo? && ticket.repo
+      routes.repo_issue_path(ticket.repo.namespace.path, ticket.repo.path, ticket.id)
     else
-      # Required for Banzai::Filter::ReferenceFilter
-      Gitskiff::Routes.url_helpers.repo_ticket_path(ticket.repo, ticket)
+      routes.team_ticket_show_path(ticket.team.complete_path.presence || ticket.team.path, ticket.id)
     end
   end
 
@@ -169,7 +170,7 @@ module TicketsHelper
     fetch_ticket_count([ '@ticket_state_count@' ], { state: })
   end
 
-  # Required for Banzai::Filter::ReferenceFilter
+  # Also called as TicketsHelper.ticket_path by Markdown::References
   module_function :ticket_path
 
 

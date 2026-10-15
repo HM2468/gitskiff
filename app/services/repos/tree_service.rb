@@ -80,13 +80,8 @@ module Repos
     end
 
     def render_markup(readme)
-      context = {
-        filename:  readme.name,
-        repo:,
-        ref:       @ref,
-        cache_key: [ repo.id, readme.id, 'readme' ]
-      }
-      Banzai::Renderer.blob_pre(readme.data, context)
+      Markdown::Renderer.file(readme.data, repo:, ref: @ref, path: @path,
+                              cache_key: [ repo.id, readme.id, @ref, @path ])
     rescue StandardError
       CGI.escapeHTML(readme.data.to_s)
     end

@@ -82,14 +82,8 @@ module Repos
 
     def render_text(blob)
       if gitskiff_markup?(blob.name)
-        context = {
-          filename:  blob.name,
-          repo:,
-          ref:       @ref,
-          cache_key: [ repo.id, @blob_id, 'blob' ]
-        }
-        html = Banzai::Renderer.blob_pre(blob.data, context)
-        Banzai::Renderer.blob_post(html, context)
+        Markdown::Renderer.file(blob.data, repo:, ref: @ref, path: @path, blob: true,
+                                cache_key: [ repo.id, @blob_id, @ref, @path ])
       elsif gitskiff_ipynb?(blob.name)
         parse_jupyter_notebook_children_of_markdown(blob.data)
       else

@@ -50,7 +50,7 @@ module Rouge
           line_number += 1
         end
 
-        yield '</pre><div class="markdown-code-block-copy-btn"></div></div>' if @wrap
+        yield '</pre></div>' if @wrap
       end
 
       def stream_with_line_numbers(tokens)
@@ -82,7 +82,7 @@ module Rouge
 
         yield %Q(<div class="highlight markdown-code-block"><pre class="#{@language}">)
         yield formatted
-        yield '</pre><div class="markdown-code-block-copy-btn"></div></div>'
+        yield '</pre></div>'
         yield '</div>' if @wrap
       end
     end

@@ -15,7 +15,7 @@ module KnowledgeBases
       rendered = ''
       if node
         page = space.wiki.get_wiki_page(node.git_path, sha: Gitskiff::Wiki::BRANCH, type: :blob)
-        rendered = page ? markup(page.filename, page.content, pipeline: :wiki, commonmarker_opts: [:HARDBREAKS]) : ''
+        rendered = page ? markup(page.filename, page.content, pipeline: :wiki) : ''
       end
 
       { entry: wiki_entry, space:, node:, rendered: }
