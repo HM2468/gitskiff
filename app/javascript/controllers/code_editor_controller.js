@@ -226,7 +226,7 @@ const editorTheme = EditorView.theme({
 
 export default class extends Controller {
   static targets = ["input", "editorMount", "previewPane", "writeTab", "previewTab"]
-  static values  = { language: String, previewUrl: String }
+  static values  = { language: String, previewUrl: String, autofocus: Boolean }
 
   async connect() {
     this.inputTarget.style.display = "none"
@@ -261,6 +261,7 @@ export default class extends Controller {
       state: EditorState.create({ doc: initial, extensions }),
       parent: this.editorMountTarget,
     })
+    if (this.autofocusValue) this._view.focus()
   }
 
   disconnect() {

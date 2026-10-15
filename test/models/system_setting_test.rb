@@ -52,6 +52,14 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_not SystemSetting.find_by!(key: 'mail').value.key?('address')
   end
 
+  test 'saving the effective values back stores only the changed ones' do
+    setting = SystemSetting.find_or_initialize_by(key: 'mail')
+    config = JSON.parse(setting.config_json).merge('port' => 2525)
+    saved = save_section(:mail, config:)
+
+    assert_equal({ 'port' => 2525 }, saved.value)
+  end
+
   test 'secrets are encrypted at rest and in the cache' do
     save_section(:mail, config: { password_secret: 's3cret', authentication: 'plain' })
 

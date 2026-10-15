@@ -100,15 +100,22 @@ class SystemSetting < ActiveRecord::Base
     section.fields.values.to_h { |field| [ field.name.to_s, self.class.read_field(field, value) ] }
   end
 
-  # Text for the admin config box: what the admin submitted, or the effective
-  # values as pretty JSON with secrets masked
+  # Text for the admin config box: what the admin submitted, or every
+  # effective value as pretty JSON with secrets masked. Saving it back stores
+  # only the values that differ from their default (see #parse_config).
   def config_json
     return @config_text if @config_text
 
-    JSON.pretty_generate(section.fields.values.to_h do |field|
-      current = self.class.read_field(field, value)
-      [ field.name.to_s, field.secret? ? (SECRET_MASK if current.present?) : current ]
-    end)
+    JSON.pretty_generate(section.fields.values.to_h { |field| [ field.name.to_s, display_value(field) ] })
+  end
+
+  # The field has a value saved in this row (not its settings.yml default)
+  def saved?(field) = value.to_h.key?(field.name.to_s)
+
+  # Effective value for display, a present secret masked
+  def display_value(field)
+    current = self.class.read_field(field, value)
+    field.secret? ? (SECRET_MASK if current.present?) : current
   end
 
   # Applies a submitted admin form: the config JSON when given, and a bare
@@ -124,7 +131,9 @@ class SystemSetting < ActiveRecord::Base
 
   private
 
-  # Config JSON to stored values: plain keys cast, secrets encrypted
+  # Config JSON to stored values: plain keys cast, secrets encrypted. A value
+  # equal to its settings.yml default is not stored, so the row keeps only
+  # what the admin changed and the default keeps following settings.yml.
   def parse_config(text)
     @config_text = text.to_s
     submitted = JSON.parse(@config_text.presence || '{}')
@@ -133,7 +142,10 @@ class SystemSetting < ActiveRecord::Base
     (submitted.keys - section.fields.keys.map(&:to_s)).each { |name| config_error(:unknown_key, field: name) }
     section.fields.values.to_h do |field|
       raw = submitted[field.name.to_s]
-      [ field.name.to_s, field.secret? ? secret_value(field, raw) : field.cast(raw) ]
+      next [ field.name.to_s, secret_value(field, raw) ] if field.secret?
+
+      cast = field.cast(raw)
+      [ field.name.to_s, (cast unless cast == field.default_value) ]
     end
   rescue JSON::ParserError => e
     config_error(:invalid_json, detail: e.message.truncate(200))
@@ -149,6 +161,7 @@ class SystemSetting < ActiveRecord::Base
 
     plain = field.cast(raw)
     return plain unless plain.is_a?(String)
+    return if plain == field.default_value
     return stored if stored && self.class.encryptor.decrypt(stored) == plain
 
     self.class.encryptor.encrypt(plain)

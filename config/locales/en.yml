@@ -43,12 +43,14 @@ en:
     home:
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.
-      system_settings_desc: Mail, sign-up, data retention and other instance-wide
-        settings.
+      system_settings_desc: Instance-wide settings that apply right away, no restart
+        needed.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
     system_settings:
       config: Configuration (JSON)
+      config_hint: Dimmed keys use the default from settings.yml / .env. Only values
+        that differ from the default are saved.
       confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
         from settings.yml / .env? The values saved here are cleared.
       enabled: Enabled
@@ -56,6 +58,9 @@ en:
         invalid: "%{section} was not saved, please fix the errors."
         reset: "%{section} restored to default."
         saved: "%{section} saved."
+      json:
+        click_to_edit: Click to edit
+        default: default
       reference:
         range: "%{min}–%{max}"
         required: required

@@ -23,9 +23,31 @@
 
     <% if section.fields.any? %>
       <% errors = record.errors.where(:value).map(&:message) %>
-      <%= ui_textarea(:config, name: 'setting[config]', id: "setting_#{section.key}_config", value: record.config_json,
-            rows: section.fields.size + 2, mono: true, label: t('admin.system_settings.config'),
-            error: (safe_join(errors, tag.br) if errors.any?)) %>
+      <% config_id = "setting_#{section.key}_config" %>
+      <%# A submitted config with errors reopens straight in the editor %>
+      <% editing = errors.any? %>
+      <div data-controller="json-config">
+        <label class="form-label" for="<%= config_id %>"><%= t('admin.system_settings.config') %></label>
+        <p class="form-hint mb-2"><%= t('admin.system_settings.config_hint') %></p>
+        <% unless editing %>
+          <div role="button" tabindex="0" title="<%= t('admin.system_settings.json.click_to_edit') %>"
+               class="group relative cursor-text rounded-md border border-gray-200 bg-white px-3 py-2 font-mono text-code leading-relaxed whitespace-pre-wrap hover:border-blue-300 focus:outline-none focus:border-blue-400"
+               data-json-config-target="preview"
+               data-action="click->json-config#edit keydown->json-config#editOnKey"><%= system_setting_json_preview(record) %><span class="absolute top-2 right-3 flex items-center gap-1 font-sans text-xs text-gray-400 group-hover:text-blue-600"><%= remix_icon(:edit) %><%= t('admin.system_settings.json.click_to_edit') %></span></div>
+        <% end %>
+        <%# JSON editor (CodeMirror); the textarea holds the submitted value %>
+        <div class="border rounded-md overflow-hidden bg-white py-2 <%= errors.any? ? 'border-red-400' : 'border-gray-200' %>"
+             data-json-config-target="editor" data-code-editor-language-value="json"
+             <%= editing ? 'data-controller=code-editor' : 'hidden' %>>
+          <%= text_area_tag 'setting[config]', record.config_json, id: config_id, rows: section.fields.size + 2,
+                class: 'block w-full px-3 font-mono text-code outline-none', spellcheck: false,
+                data: { code_editor_target: 'input' } %>
+          <div data-code-editor-target="editorMount"></div>
+        </div>
+        <% if errors.any? %>
+          <p class="form-error-msg"><%= safe_join(errors, tag.br) %></p>
+        <% end %>
+      </div>
       <%= render 'admin/system_settings/reference', section: %>
     <% end %>
 

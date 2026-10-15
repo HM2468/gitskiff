@@ -42,11 +42,12 @@ zh-CN:
     home:
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
-      system_settings_desc: 邮件、注册、数据保留等实例级配置。
+      system_settings_desc: 实例级配置，修改后即时生效，无需重启。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
     system_settings:
       config: 配置（JSON）
+      config_hint: 灰色的 key 使用 settings.yml / .env 的默认值；只有和默认值不同的值才会保存。
       confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
         / .env 中的默认值吗？此处保存的配置将被清空。
       enabled: 启用
@@ -54,6 +55,9 @@ zh-CN:
         invalid: "%{section}未保存，请修正错误。"
         reset: "%{section}已恢复默认。"
         saved: "%{section}已保存。"
+      json:
+        click_to_edit: 点击编辑
+        default: 默认值
       reference:
         range: "%{min}–%{max}"
         required: 必填
