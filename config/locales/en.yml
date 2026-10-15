@@ -37,23 +37,75 @@ en:
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.
       title: Admin Dashboard
+      users_desc: Create accounts, assign roles, block or remove users.
     sidebar:
+      accounts: Accounts
       infrastructure: Infrastructure
-      permissions: Permissions
-    team_creators:
-      confirm_revoke_html: Revoke the team creation permission of <em><strong>%{name}</strong></em>?
-      description: Only the users listed here can create teams. Super admins always
-        can and are not listed.
-      empty_description: Grant the permission to users above.
-      empty_title: Nobody can create teams yet
-      grant: Grant
-      granted: Team creation permission granted.
-      revoke: Revoke
-      revoked: Team creation permission revoked.
-      select_users: Select at least one user.
-      title: Team creators
-      users_label: Users
     title: Admin
+    users:
+      activate: Unblock
+      block: Block
+      confirm_activate_html: Unblock <em><strong>%{name}</strong></em>?
+      confirm_block_html: Block <em><strong>%{name}</strong></em>? The user is signed
+        out and can no longer sign in, push or use access tokens.
+      confirm_remove_html: Remove <em><strong>%{name}</strong></em>? The account is
+        anonymized and its personal repos are deleted; its tickets, pull requests
+        and comments are kept. This cannot be undone.
+      edit: Edit
+      edit_title: Edit user %{name}
+      empty_description: Change the filters or create a user.
+      empty_title: No users found
+      filters:
+        all_roles: All roles
+        all_states: All states
+      flash:
+        activated: User %{name} unblocked.
+        blocked: User %{name} blocked.
+        created: User %{name} created.
+        owns_team: "%{name} owns a team. Transfer the team to another owner before
+          removing the user."
+        removed: User %{name} is being removed.
+        self: You cannot block or remove yourself.
+        signup_saved: Sign-up setting saved.
+        updated: User %{name} updated.
+      form:
+        cancel: Cancel
+        create: Create user
+        email: Email
+        email_locked_hint: Users manage their own email addresses in their settings.
+        name: Display name
+        name_hint: Defaults to the username.
+        new_hint: The account is created confirmed; no email is sent.
+        new_password: Reset password
+        new_password_hint: Leave blank to keep the current password. A new password
+          must be changed by the user after the next sign-in.
+        password: Initial password
+        password_hint: Share it with the user; they must choose a new password after
+          the first sign-in.
+        roles: Roles
+        save: Save
+        self_hint: You cannot change your own roles or password here; change your
+          password in your profile settings.
+        super_admin_hint: Full access to every team, repo and this admin panel.
+        team_creator_hint: May create new teams. Super admins always can.
+        username: Username
+        username_hint: Used to sign in and in URLs.
+      joined: joined %{date}
+      must_change_password: Must change password
+      new: New user
+      remove: Remove
+      roles:
+        super_admin: Super admin
+        team_creator: Can create teams
+      search_placeholder: Search username, name or email
+      signup:
+        hint: When off, the sign-up page is closed and only super admins can create
+          accounts.
+        label: Allow self sign-up
+      states:
+        active: Active
+        blocked: Blocked
+      title: Users
   auth:
     email_verify:
       already_registered: Email has already been registered
@@ -87,6 +139,8 @@ en:
       long: "%B %-d, %Y"
       short: "%b %-d"
   devise:
+    failure:
+      blocked: Your account has been blocked. Contact an administrator.
     passwords:
       edit:
         back_to_sign_in: "← Back to sign in"
@@ -826,11 +880,14 @@ en:
       password: Password
     password:
       change: Change password
+      change_required: Your password was set by an administrator. Choose a new password
+        to continue.
       confirm: Confirm new password
       current: Current password
       new: New password
       submit: Update password
       title: Password
+      updated: Password updated.
     show:
       avatar_hint: Upload a profile picture. Recommended size 200×200px.
       avatar_invalid_type: Only JPG, PNG, GIF, and WebP are supported.

@@ -51,7 +51,7 @@ class User < ActiveRecord::Base
   ADMIN_ROLE_BITS = ADMINS[:TEAM_ADMIN] | ADMINS[:DATA_ADMIN] | ADMINS[:SYS_ADMIN]
 
   # Capability bits in users.role, granted per user by a super admin
-  # (Admin::TeamCreatorsController). Inside 0xFFFF, so a super admin holds
+  # (Admin::UsersController). Inside 0xFFFF, so a super admin holds
   # them all; not admin roles, see admin_role?
   PERMISSIONS = {
     CREATE_TEAM: 0x8
@@ -139,7 +139,7 @@ class User < ActiveRecord::Base
     state :blocked
     state :removed
 
-    event :block, after: :after_block do
+    event :block do
       transitions from: :active, to: :blocked
     end
 
@@ -177,6 +177,32 @@ class User < ActiveRecord::Base
   end
 
   def can_create_team? = role & PERMISSIONS[:CREATE_TEAM] == PERMISSIONS[:CREATE_TEAM]
+
+  # The roles a super admin assigns in the admin panel. The admin column
+  # (global repo / team access) follows the super admin role.
+  def assign_admin_roles(super_admin:, can_create_team:)
+    bits = role.to_i & ~ADMINS[:SUPER_ADMIN]
+    bits |= ADMINS[:SUPER_ADMIN] if super_admin
+    bits |= PERMISSIONS[:CREATE_TEAM] if can_create_team
+    self.role  = bits
+    self.admin = super_admin
+  end
+
+  # Removing a user destroys the namespaces it owns, so owners of a team
+  # namespace must hand the team over first
+  def removable?
+    !Team.exists?(owner_id: id) && !namespaces.where.not(kind: 'user').exists?
+  end
+
+  # Blocked and removed users cannot sign in; Devise also signs them out of
+  # live sessions on their next request
+  def active_for_authentication?
+    super && active?
+  end
+
+  def inactive_message
+    active? ? super : :blocked
+  end
 
   def manager_gpg_whitelist?
     id == Settings.gitskiff['gpg_whitelist_administrator_id']
@@ -648,12 +674,8 @@ class User < ActiveRecord::Base
     Gitskiff.config.gitskiff.url + Rails.application.routes.url_helpers.user_profile_path(username)
   end
 
+  # Callers check removable? first
   def after_remove
-    if team
-      errors.add(:base, 'Cannot delete a user who belongs to or owns a team.')
-      raise ActiveRecord::Rollback
-    end
-
     previous_state = aasm.from_state.to_s
     User::DestroyJob.set(wait: 1.second).perform_later(id, previous_state)
   end

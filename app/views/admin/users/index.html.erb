@@ -1,0 +1,107 @@
+<%# app/views/admin/users/index.html.erb %>
+<div class="max-w-5xl">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <h2 class="page-title"><%= t('admin.users.title') %></h2>
+    <%= ui_button variant: :primary, href: new_admin_user_path do %>
+      <%= remix_icon(:user_add) %><span><%= t('admin.users.new') %></span>
+    <% end %>
+  </div>
+
+  <%# Self sign-up switch %>
+  <%= form_with url: admin_signup_setting_path, method: :patch, local: true,
+        class: 'flex items-start gap-4 bg-white border border-gray-200 rounded-lg p-4 mb-6',
+        data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-medium text-gray-900"><%= t('admin.users.signup.label') %></p>
+      <p class="form-hint"><%= t('admin.users.signup.hint') %></p>
+    </div>
+    <%= render 'shared/switch', name: 'signup_enabled', checked: @signup_enabled, label: t('admin.users.signup.label') %>
+  <% end %>
+
+  <%# Filters %>
+  <%= form_with url: admin_users_path, method: :get, local: true,
+        class: 'flex flex-wrap items-center gap-3 mb-4',
+        data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+    <div class="search-box input-focus-within">
+      <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+      <%= text_field_tag :q, @q, placeholder: t('admin.users.search_placeholder'),
+            class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-56' %>
+    </div>
+    <div class="w-44">
+      <%= ui_select_dropdown name: 'state', selected: @state.to_s,
+            options: [ [ t('admin.users.filters.all_states'), '' ],
+                       *Admin::UsersController::STATES.map { |s| [ t("admin.users.states.#{s}"), s ] } ] %>
+    </div>
+    <div class="w-44">
+      <%= ui_select_dropdown name: 'role', selected: @role.to_s,
+            options: [ [ t('admin.users.filters.all_roles'), '' ],
+                       *Admin::UsersController::ROLES.map { |r| [ t("admin.users.roles.#{r}"), r ] } ] %>
+    </div>
+  <% end %>
+
+  <% if @users.any? %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
+      <% @users.each_with_index do |user, index| %>
+        <div class="flex flex-wrap items-center gap-4 px-5 py-3 <%= 'border-t border-gray-100' if index.positive? %>">
+          <%= render 'shared/avatar', subject: user, size: :md, link: false %>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-gray-900 truncate" title="<%= user.name %>"><%= user.name %></span>
+              <span class="text-xs text-gray-400 truncate" title="@<%= user.username %>">@<%= user.username %></span>
+              <% if user.super_admin? %>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700"><%= t('admin.users.roles.super_admin') %></span>
+              <% elsif user.can_create_team? %>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600"><%= t('admin.users.roles.team_creator') %></span>
+              <% end %>
+              <% if user.blocked? %>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-red-50 text-red-600"><%= t('admin.users.states.blocked') %></span>
+              <% end %>
+              <% if user.need_change_password? %>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700"><%= t('admin.users.must_change_password') %></span>
+              <% end %>
+            </div>
+            <p class="text-xs text-gray-500 truncate" title="<%= user.email %>">
+              <%= user.email %> · <%= t('admin.users.joined', date: l(user.created_at.to_date)) %>
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <%= link_to edit_admin_user_path(user.id), class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('admin.users.edit') do %>
+              <%= remix_icon(:edit, extra_class: 'text-base') %>
+            <% end %>
+            <% unless user == current_user %>
+              <% if user.blocked? %>
+                <%= button_to activate_admin_user_path(user.id), method: :patch,
+                      class: 'btn-icon btn-icon-sm btn-icon-ghost bg-transparent',
+                      title: t('admin.users.activate'),
+                      form: { data: { turbo_confirm: t('admin.users.confirm_activate_html', name: user.username) } } do %>
+                  <%= remix_icon(:unlock, extra_class: 'text-base') %>
+                <% end %>
+              <% else %>
+                <%= button_to block_admin_user_path(user.id), method: :patch,
+                      class: 'btn-icon btn-icon-sm btn-icon-ghost bg-transparent',
+                      title: t('admin.users.block'),
+                      form: { data: { turbo_confirm: t('admin.users.confirm_block_html', name: user.username) } } do %>
+                  <%= remix_icon(:user_blocked, extra_class: 'text-base') %>
+                <% end %>
+              <% end %>
+              <%= button_to admin_user_path(user.id), method: :delete,
+                    class: 'btn-icon btn-icon-sm btn-icon-danger bg-transparent',
+                    title: t('admin.users.remove'),
+                    form: { data: { turbo_confirm: t('admin.users.confirm_remove_html', name: user.username) } } do %>
+                <%= remix_icon(:delete, extra_class: 'text-base') %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <div class="mt-4">
+      <%= render 'shared/pagination', collection: @users %>
+    </div>
+  <% else %>
+    <%= render 'shared/empty_state', icon: :user,
+          title: t('admin.users.empty_title'),
+          description: t('admin.users.empty_description') %>
+  <% end %>
+</div>

@@ -15,10 +15,12 @@
       <h1 class="auth-title" style="margin: 0;">
         <%= t(".title") %>
       </h1>
-      <p class="text-sm" style="color: #6b7280; margin: 0; text-align: right; line-height: 1.6;">
-        <%= t(".no_account") %><br>
-        <%= link_to t(".sign_up_link"), new_user_registration_path, style: "color: #111; font-weight: 700; text-decoration: underline;" %>
-      </p>
+      <% if SystemSetting.signup_enabled? %>
+        <p class="text-sm" style="color: #6b7280; margin: 0; text-align: right; line-height: 1.6;">
+          <%= t(".no_account") %><br>
+          <%= link_to t(".sign_up_link"), new_user_registration_path, style: "color: #111; font-weight: 700; text-decoration: underline;" %>
+        </p>
+      <% end %>
     </div>
 
     <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { novalidate: true, "data-turbo": "false" }) do |f| %>

@@ -125,6 +125,19 @@ class ProfilesController < ApplicationController
   def password
   end
 
+  # Also completes the forced change after an admin set the password
+  # (need_change_password, see ApplicationController#require_password_change)
+  def update_password
+    user = current_user
+    if user.update_with_password(password_params.merge(need_change_password: false))
+      bypass_sign_in(user)
+      redirect_to profile_password_path(namespace: user.username), notice: t('profiles.password.updated')
+    else
+      flash.now[:alert] = user.errors.full_messages.to_sentence
+      render :password, status: :unprocessable_entity
+    end
+  end
+
   def initial_branch
     @namespace = current_user.namespace
   end
@@ -144,6 +157,10 @@ class ProfilesController < ApplicationController
   end
 
   private
+
+  def password_params
+    params.permit(:current_password, :password, :password_confirmation)
+  end
 
   def profile_layout
     'profile_settings'

@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
   end
 
   before_action :set_locale
+  before_action :require_password_change
 
   helper_method :current_user, :logged_in?, :current_team, :current_namespace_kind,
                 :current_namespace_path, :dashboard_path_for
@@ -79,6 +80,16 @@ class ApplicationController < ActionController::Base
       fmt.html { render template: 'home/error_404', layout: 'application', status: :not_found }
       fmt.any  { head :not_found }
     end
+  end
+
+  # An account whose password was set by an admin must choose its own before
+  # using the site; only the password page and Devise (sign out) stay open
+  def require_password_change
+    return unless current_user&.need_change_password?
+    return if devise_controller? || (controller_name == 'profiles' && %w[password update_password].include?(action_name))
+    return head(:forbidden) unless request.format.html?
+
+    redirect_to profile_password_path(namespace: current_user.username), alert: t('profiles.password.change_required')
   end
 
   def set_locale

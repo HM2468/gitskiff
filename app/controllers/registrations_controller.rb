@@ -2,6 +2,7 @@
 
 class RegistrationsController < Devise::RegistrationsController
   skip_before_action :verify_authenticity_token, only: [ :create ]
+  before_action :require_signup_enabled, only: %i[new create]
   before_action :configure_sign_up_params, only: [ :create ]
   before_action :configure_account_update_params, only: [ :update ]
 
@@ -16,6 +17,11 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   private
+
+  # Closed sign-up: accounts are created by super admins (Admin::UsersController)
+  def require_signup_enabled
+    render_404 unless SystemSetting.signup_enabled?
+  end
 
   def configure_sign_up_params
     devise_parameter_sanitizer.permit(:sign_up, keys: [ :username, :name ])

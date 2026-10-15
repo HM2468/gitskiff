@@ -1,0 +1,57 @@
+<%# Create / edit an account. locals: user %>
+<% self_edit = user.persisted? && user == current_user %>
+<%= form_with model: user, scope: :user, url: user.persisted? ? admin_user_path(user.id) : admin_users_path,
+      local: true, data: { turbo: false },
+      class: 'bg-white border border-gray-200 rounded-lg p-6 space-y-5' do |f| %>
+  <%= ui_input(:username, f:, label: t('admin.users.form.username'), required: true,
+        hint: t('admin.users.form.username_hint'), error: user.errors[:username].first,
+        autocomplete: 'off') %>
+  <%= ui_input(:name, f:, label: t('admin.users.form.name'),
+        hint: t('admin.users.form.name_hint'), error: user.errors[:name].first) %>
+
+  <% if user.persisted? %>
+    <div>
+      <label class="form-label"><%= t('admin.users.form.email') %></label>
+      <p class="text-sm text-gray-700"><%= user.email %></p>
+      <p class="form-hint"><%= t('admin.users.form.email_locked_hint') %></p>
+    </div>
+  <% else %>
+    <%= ui_input(:email, f:, type: :email, label: t('admin.users.form.email'), required: true,
+          error: user.errors[:email].first) %>
+  <% end %>
+
+  <% if self_edit %>
+    <%= render 'shared/info_banner', message: t('admin.users.form.self_hint') %>
+  <% else %>
+    <%= ui_input(:password, f:, type: :password, required: user.new_record?,
+          label: user.persisted? ? t('admin.users.form.new_password') : t('admin.users.form.password'),
+          hint: user.persisted? ? t('admin.users.form.new_password_hint') : t('admin.users.form.password_hint'),
+          error: user.errors[:password].first, autocomplete: 'new-password') %>
+
+    <div class="space-y-3">
+      <p class="form-label"><%= t('admin.users.form.roles') %></p>
+      <div class="flex items-start gap-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-gray-900"><%= t('admin.users.roles.super_admin') %></p>
+          <p class="form-hint"><%= t('admin.users.form.super_admin_hint') %></p>
+        </div>
+        <%= render 'shared/switch', name: 'user[super_admin]', checked: user.super_admin?,
+              label: t('admin.users.roles.super_admin') %>
+      </div>
+      <div class="flex items-start gap-4">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium text-gray-900"><%= t('admin.users.roles.team_creator') %></p>
+          <p class="form-hint"><%= t('admin.users.form.team_creator_hint') %></p>
+        </div>
+        <%= render 'shared/switch', name: 'user[can_create_team]', checked: user.can_create_team?,
+              label: t('admin.users.roles.team_creator') %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex flex-wrap items-center gap-3 pt-2">
+    <%= ui_button(user.persisted? ? t('admin.users.form.save') : t('admin.users.form.create'),
+          variant: :primary, type: :submit) %>
+    <%= ui_button t('admin.users.form.cancel'), variant: :secondary, href: admin_users_path %>
+  </div>
+<% end %>

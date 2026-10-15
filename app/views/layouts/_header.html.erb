@@ -150,7 +150,9 @@
     <% else %>
       <div class="flex items-center gap-3 ml-auto">
         <%= ui_button t('layouts.header.sign_in'), variant: :secondary, href: new_user_session_path %>
-        <%= ui_button t('layouts.header.sign_up'), variant: :primary, href: new_user_registration_path %>
+        <% if SystemSetting.signup_enabled? %>
+          <%= ui_button t('layouts.header.sign_up'), variant: :primary, href: new_user_registration_path %>
+        <% end %>
       </div>
     <% end %>
   </div>

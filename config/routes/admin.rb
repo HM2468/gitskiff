@@ -5,7 +5,13 @@ super_admin_only = lambda { |request|
 constraints super_admin_only do
   namespace :admin do
     root to: 'home#index'
-    resources :team_creators, only: %i[index create destroy]
+    resources :users, except: :show do
+      member do
+        patch :block
+        patch :activate
+      end
+    end
+    resource :signup_setting, only: :update
   end
 
   mount Sidekiq::Web, at: '/admin/sidekiq', as: :sidekiq

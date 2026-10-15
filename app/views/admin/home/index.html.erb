@@ -3,6 +3,14 @@
   <p class="text-sm text-gray-500 mb-8"><%= t('admin.home.subtitle') %></p>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <%= link_to admin_users_path,
+          class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
+      <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(:user) %></div>
+      <div>
+        <div class="font-medium text-gray-900 group-hover:text-blue-700"><%= t('admin.users.title') %></div>
+        <div class="text-sm text-gray-500 mt-0.5"><%= t('admin.home.users_desc') %></div>
+      </div>
+    <% end %>
     <%= link_to sidekiq_path, target: '_blank',
           class: 'flex items-start gap-4 p-5 bg-white rounded-xl border border-gray-200 hover:border-blue-300 hover:shadow-sm transition group' do %>
       <div class="mt-0.5 text-xl text-blue-500"><%= remix_icon(:queue) %></div>
