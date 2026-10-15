@@ -10,7 +10,10 @@
 <% blocker_labels = { repos:      ->(count) { t('teams.settings.danger.blockers.repos', count:) },
                       tickets:    ->(count) { t('teams.settings.danger.blockers.tickets', count:) },
                       kb_entries: ->(count) { t('teams.settings.danger.blockers.kb_entries', count:) } } %>
-<% dialog_class = 'absolute inset-0 m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl backdrop:bg-black/40' %>
+<%# overflow-visible: the native modal dialog clips at its box (overflow:auto)
+    by default, which cuts off the user dropdown panel in the transfer form;
+    every dialog embedding a dropdown needs it (see team_members/_add_dialog) %>
+<% dialog_class = 'absolute inset-0 m-auto h-fit w-full max-w-lg overflow-visible rounded-xl border border-gray-200 bg-white p-6 shadow-xl backdrop:bg-black/40' %>
 <% confirm_label = t('teams.settings.danger.confirm_label_html',
                      path: content_tag(:code, @team.path, class: 'rounded bg-gray-100 px-1 font-mono text-sm')) %>
 
