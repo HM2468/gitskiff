@@ -54,7 +54,9 @@
 
     <%# --- Pane 4: content --- %>
     <section class="min-w-0 flex-1 overflow-y-auto bg-gray-50">
-      <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil) do %>
+      <%# block h-full: lets the document pane fill the section (see _doc) %>
+      <%= turbo_frame_tag 'kb_content', src: (@open_doc ? team_kb_doc_path(team_path, @open_doc.id) : nil),
+            class: 'block h-full' do %>
         <% unless @open_doc %>
           <div class="flex h-full min-h-96 flex-col justify-center">
             <%= render 'shared/empty_state', icon: :kb_doc,

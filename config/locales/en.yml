@@ -339,7 +339,6 @@ en:
         title: title
         top_level: top level
         type: type
-      empty: No activity yet
       generic:
         change_html: changed %{attr} from <strong>%{before}</strong> to <strong>%{after}</strong>
         clear_html: cleared %{attr}

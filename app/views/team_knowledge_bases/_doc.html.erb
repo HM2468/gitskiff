@@ -1,8 +1,10 @@
 <%# Content pane: rendered document inside the kb_content turbo frame.
     Assigns: @entry, @rendered, @breadcrumbs, @can_edit %>
 <% team_path = @team.complete_path.presence || @team.path %>
-<%= turbo_frame_tag 'kb_content' do %>
-  <div class="mx-auto w-full max-w-6xl px-8 py-6">
+<%= turbo_frame_tag 'kb_content', class: 'block h-full' do %>
+  <%# flex-col + the panel's mt-auto: a short document keeps the activity
+      panel at the bottom of the pane, a long one pushes it below the text %>
+  <div class="mx-auto flex min-h-full w-full max-w-6xl flex-col px-8 py-6">
     <nav class="mb-4 flex flex-wrap items-center gap-1.5 text-sm text-gray-500">
       <%= link_to t('teams.mid_bar.knowledge_base.all'), team_home_knowledge_base_path(team_path),
             class: 'hover:text-blue-600', data: { turbo_frame: '_top' } %>
@@ -43,7 +45,7 @@
       <% end %>
     </div>
 
-    <div class="mt-6">
+    <div class="mt-auto pt-6">
       <%= render 'discussions/panel', subject: @entry %>
     </div>
   </div>

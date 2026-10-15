@@ -111,8 +111,11 @@ module TicketOperateLog
 
   private
 
+  # skip_notify skips the change logs, never the creation one: every ticket's
+  # activity starts with who created it and when
   def write_operate_logs
-    return if skip_notify
+    return if skip_notify && !saved_change_to_id?
+
     OperateLogs::Writers.from_changes(self, user: updated_by)
   end
 end

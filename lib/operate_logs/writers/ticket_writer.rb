@@ -47,8 +47,8 @@ module OperateLogs
         if is_new
           log = log_base.merge(
             state_type:         AC::TICKET_CREATE,
-            after_change_value: target.ticket_field_set&.display_name,
-            after_change_id:    target.ticket_field_set&.id
+            after_change_value: target.ticket_type&.display_name,
+            after_change_id:    target.ticket_type&.id
           )
           attach_through!(log, through) if through
           return [ log ]

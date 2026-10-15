@@ -314,7 +314,6 @@ zh-CN:
         title: 标题
         top_level: 置顶
         type: 类型
-      empty: 暂无动态
       generic:
         change_html: 将 %{attr} 从 <strong>%{before}</strong> 修改为 <strong>%{after}</strong>
         clear_html: 清空了 %{attr}

@@ -18,11 +18,6 @@
 <% if before_id %>
   <%= turbo_frame_tag "discussion_activities_page_#{before_id}", class: 'block' do %><%= rows %><% end %>
 <% else %>
-  <%= turbo_frame_tag 'discussion_activities', class: 'block' do %>
-    <% if records.empty? %>
-      <%= render 'shared/empty_state', icon: :history, title: t('discussions.activities.empty') %>
-    <% else %>
-      <%= rows %>
-    <% end %>
-  <% end %>
+  <%# Never empty: creating a ticket or KB doc writes its first activity %>
+  <%= turbo_frame_tag 'discussion_activities', class: 'block' do %><%= rows %><% end %>
 <% end %>

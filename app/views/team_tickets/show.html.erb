@@ -19,7 +19,9 @@
       <% end %>>
   <div class="flex flex-col lg:flex-row gap-6 lg:h-full lg:min-h-0">
     <%# ===== LEFT: title / description / activity ===== %>
-    <section class="flex-1 min-w-0 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+    <%# flex-col + the panel's mt-auto: a short ticket keeps the activity
+        panel at the bottom of the pane, a long one pushes it below the text %>
+    <section class="flex-1 min-w-0 flex flex-col gap-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <% if @can_edit %>
         <div>
           <%# Not .form-input: that class pins single-line control height, which
@@ -72,7 +74,9 @@
         </div>
       <% end %>
 
-      <%= render 'discussions/panel', subject: @ticket %>
+      <div class="lg:mt-auto">
+        <%= render 'discussions/panel', subject: @ticket %>
+      </div>
     </section>
 
     <%# ===== RIGHT: state switcher + custom fields ===== %>
