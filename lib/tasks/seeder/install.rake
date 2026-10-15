@@ -8,7 +8,7 @@
 # or the database already had a team before (an existing instance; run
 # `seeder:demo` there by hand). Demo data a user deleted does not come back,
 # and a dropped database starts over. Without the marker (e.g.
-# DEFAULT_ADMIN_PASSWORD was not set yet) the next db:migrate tries again.
+# a seed failed) the next db:migrate tries again.
 # Failures are reported, never raised: a deployment must not be blocked by
 # sample data.
 namespace :seeder do

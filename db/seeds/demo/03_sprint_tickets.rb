@@ -160,7 +160,8 @@ create_ticket.call(
     1. Delete these five tickets and the *#{sprint.title}*.
     2. Delete the documents in the knowledge base.
     3. Members: remove #{DemoSeed::USERS.keys.map { |u| "`#{u}`" }.join(', ')}.
-       Their accounts have random passwords, so nobody can sign in as them.
+       Their initial password is `#{User::INITIAL_PASSWORD}`, changed at the first sign-in;
+       block or remove them on an instance others can reach.
   MD
 )
 

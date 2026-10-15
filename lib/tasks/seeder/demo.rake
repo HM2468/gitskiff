@@ -3,7 +3,7 @@ namespace :seeder do
   task demo: :environment do
     super_admin = User::ADMINS[:SUPER_ADMIN]
     missing = {
-      'a super admin (db/seeds/001_admin_user.rb, needs DEFAULT_ADMIN_PASSWORD)' =>
+      'a super admin (db/seeds/001_admin_user.rb)' =>
         User.where('role & ? = ?', super_admin, super_admin).exists?,
       'the system ticket types (db/seeds/002_ticket_data.rb)' =>
         TicketType.where(team_id: nil, is_system: true).exists?,

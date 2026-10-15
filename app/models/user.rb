@@ -50,6 +50,11 @@ class User < ActiveRecord::Base
   }.freeze
   ADMIN_ROLE_BITS = ADMINS[:TEAM_ADMIN] | ADMINS[:DATA_ADMIN] | ADMINS[:SYS_ADMIN]
 
+  # Password of the accounts created by db/seeds (admin and demo users). It is
+  # public, so those accounts are seeded with need_change_password and must
+  # choose their own password at the first sign-in.
+  INITIAL_PASSWORD = 'gitskiff123'
+
   # Capability bits in users.role, granted per user by a super admin
   # (Admin::UsersController). Inside 0xFFFF, so a super admin holds
   # them all; not admin roles, see admin_role?

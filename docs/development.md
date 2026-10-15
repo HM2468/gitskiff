@@ -156,13 +156,13 @@ bin/rails db:seed
 
 | Seed | Creates |
 |------|---------|
-| `001_admin_user.rb` | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. The password comes from `DEFAULT_ADMIN_PASSWORD` in `.env` (required; the seed skips the account without it). Change it after the first login |
+| `001_admin_user.rb` | The super-admin account, unless one exists: `administrator` / `admin@gitskiff.com`, overridable with `ADMIN_USERNAME` / `ADMIN_EMAIL`. Initial password `gitskiff123` (`User::INITIAL_PASSWORD`), which must be changed at the first sign-in |
 | `002_ticket_data.rb` | Ticket presets: priorities, states, types, fields |
 | `003_team_roles.rb` | The five shared system team roles |
 
 **Demo data** (`db/seeds/demo/`, not loaded by `db:seed`): a *Demo Team* owned
 by the super admin, three members (`demo-alice` / `demo-bob` / `demo-carol`,
-random passwords), *Demo sprint* with one ticket per type and a few
+initial password `gitskiff123`, changed at the first sign-in), *Demo sprint* with one ticket per type and a few
 knowledge-base documents in folders. The content explains the features it
 uses and is ordinary data, small enough to edit or delete. Nothing it creates
 publishes events or sends notifications.

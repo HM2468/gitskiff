@@ -172,8 +172,6 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       MINIO_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in docker/.env}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      # Read by db/seeds/001_admin_user.rb only
-      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-}
       START_SIDEKIQ: "true"
       # glibc malloc arenas; 2 limits memory fragmentation with many threads
       MALLOC_ARENA_MAX: "2"

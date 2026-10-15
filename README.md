@@ -89,8 +89,24 @@ bundle install
 cp .env.example .env
 cp config/environments/development.rb.example config/environments/development.rb
 bin/rails db:create db:schema:load
+bin/rails db:seed
 bin/dev
 ```
+
+`db:seed` creates the super-admin account:
+
+| Username | Email | Initial password |
+|----------|-------|------------------|
+| `administrator` | `admin@gitskiff.com` | `gitskiff123` |
+
+The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
+`demo-carol`) use the same initial password.
+
+> **Change the password at the first sign-in.** The initial password is public,
+> so every seeded account is forced to choose its own password before it can
+> use the site. Sign in as `administrator` and change it before the instance is
+> reachable by anyone else. `ADMIN_USERNAME` / `ADMIN_EMAIL` override the admin
+> username and email.
 
 Full setup (prerequisites, configuration files, processes):
 [docs/development.md](docs/development.md). Docker deployment:
