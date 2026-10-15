@@ -807,9 +807,8 @@ class Ticket < ActiveRecord::Base
   # Callbacks — after_save
   # ---------------------------------------------------------------------------
 
+  # The change logs are written by TicketOperateLog#write_operate_logs
   def on_ticket_after_save
-    add_operate_log_with(updated_through_object)
-
     if copied_ticket_id.present? && (copied = team.tickets.find_by(id: copied_ticket_id))
       operate_logs.create(
         state_type:         TicketOperateLog::STATE_TYPE[:copy_ticket],
