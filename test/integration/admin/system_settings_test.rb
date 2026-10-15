@@ -32,12 +32,11 @@ module Admin
 
     test 'saves a section and restores its default' do
       sign_in @admin
-      patch '/admin/system_settings/limits', params: { setting: { push_rules_max_commits: '42', repo_import_daily_limit: '9' } }
+      patch '/admin/system_settings/limits', params: { setting: { config: { push_rules_max_commits: 42, repo_import_daily_limit: 9 }.to_json } }
 
       assert_redirected_to '/admin/system_settings#limits'
       setting = SystemSetting.find_by!(key: 'limits')
       assert_equal 42, setting.value['push_rules_max_commits']
-      assert_equal @admin, setting.updated_by
 
       delete '/admin/system_settings/limits'
       assert_nil SystemSetting.find_by(key: 'limits')
@@ -45,7 +44,7 @@ module Admin
 
     test 'renders field errors without saving' do
       sign_in @admin
-      patch '/admin/system_settings/mail', params: { setting: { enabled: '1', port: '0' } }
+      patch '/admin/system_settings/mail', params: { setting: { enabled: '1', config: { port: 0 }.to_json } }
 
       assert_response :unprocessable_entity
       assert_nil SystemSetting.find_by(key: 'mail')
@@ -56,7 +55,7 @@ module Admin
       patch '/admin/system_settings/signup', params: { return_to: 'users', setting: { enabled: '0' } }
 
       assert_redirected_to '/admin/users'
-      assert_equal false, SystemSetting.find_by!(key: 'signup').enabled
+      assert_equal false, SystemSetting.find_by!(key: 'signup').value['enabled']
     end
 
     test 'unknown sections are not found' do

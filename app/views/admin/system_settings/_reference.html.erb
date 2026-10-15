@@ -1,0 +1,25 @@
+<%# Keys accepted in a section's config JSON. locals: section (SystemSetting::Registry::Section) %>
+<% scope = "admin.system_settings.sections.#{section.key}" %>
+<details class="text-sm">
+  <summary class="cursor-pointer text-gray-600"><%= t('admin.system_settings.reference.title') %></summary>
+  <ul class="mt-2 space-y-1.5">
+    <% section.fields.each_value do |field| %>
+      <% allowed = if field.options then field.options.join(' / ')
+                   elsif field.range then t('admin.system_settings.reference.range', min: field.range.min, max: field.range.max)
+                   elsif field.type == :boolean then 'true / false'
+                   end %>
+      <li class="text-gray-700">
+        <code class="font-mono text-code text-gray-900"><%= field.name %></code>
+        <span><%= t("#{scope}.fields.#{field.name}") %></span>
+        <% if field.required %><span class="text-xs text-gray-500"><%= t('admin.system_settings.reference.required') %></span><% end %>
+        <% if allowed %><span class="text-xs text-gray-500">· <%= allowed %></span><% end %>
+        <% if (hint = t("#{scope}.hints.#{field.name}", default: '').presence) %>
+          <p class="form-hint"><%= hint %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% if section.fields.each_value.any?(&:secret?) %>
+    <p class="form-hint mt-2"><%= t('admin.system_settings.reference.secret', mask: SystemSetting::SECRET_MASK) %></p>
+  <% end %>
+</details>

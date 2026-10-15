@@ -15,11 +15,11 @@ module Admin
 
     def update
       setting = SystemSetting.find_or_initialize_by(key: @section.key.to_s)
-      setting.assign_form(form_params, current_user)
+      setting.assign_form(form_params)
+      changed = changed_keys(setting)
 
       if setting.save
-        Rails.logger.info("[system_settings] #{@section.key} updated by #{current_user.username}: " \
-                          "#{setting.saved_changes.keys.excluding('updated_at', 'secrets').join(', ')}")
+        Rails.logger.info("[system_settings] #{@section.key} updated by #{current_user.username}: #{changed.join(', ')}")
         redirect_to return_path, notice: t('admin.system_settings.flash.saved', section: section_title)
       else
         load_records(setting)
@@ -38,7 +38,7 @@ module Admin
     def test_mail
       @section = SystemSetting::Registry.fetch(:mail)
       setting = SystemSetting.find_or_initialize_by(key: 'mail')
-      setting.assign_form(form_params, current_user)
+      setting.assign_form(form_params)
       load_records(setting)
 
       return render_invalid unless setting.valid?
@@ -68,12 +68,12 @@ module Admin
     end
 
     def form_params
-      params.fetch(:setting, {}).permit(:enabled, *@section.fields.keys)
+      params.fetch(:setting, {}).permit(:enabled, :config)
     end
 
     # Unsaved (or failed) form state replaces the stored row of its section
     def load_records(override = nil)
-      stored = SystemSetting.where(key: SystemSetting::Registry.keys).includes(:updated_by).index_by(&:key)
+      stored = SystemSetting.where(key: SystemSetting::Registry.keys).index_by(&:key)
       @records = SystemSetting::Registry.sections.to_h do |section|
         key = section.key.to_s
         [ section.key, (override if override&.key == key) || stored[key] || SystemSetting.new(key:) ]
@@ -91,6 +91,12 @@ module Admin
       message.delivery_method(:smtp, SystemSetting.smtp_settings_from(values)
                                        .merge(open_timeout: TEST_MAIL_TIMEOUT, read_timeout: TEST_MAIL_TIMEOUT))
       message.deliver!
+    end
+
+    # Value keys the form changes, for the log (never the values themselves)
+    def changed_keys(setting)
+      before = setting.value_was || {}
+      (before.keys | setting.value.keys).reject { |name| before[name] == setting.value[name] }
     end
 
     def section_title = t("admin.system_settings.sections.#{@section.key}.title")

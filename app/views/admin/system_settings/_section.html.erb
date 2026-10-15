@@ -10,9 +10,8 @@
         <h3 class="section-title"><%= title %></h3>
         <p class="form-hint"><%= t("#{scope}.description") %></p>
         <p class="text-xs text-gray-500 mt-1">
-          <% if customized && record.updated_by %>
-            <%= t('admin.system_settings.status.customized_by', user: record.updated_by.username,
-                  time: time_ago_in_words(record.updated_at)) %>
+          <% if customized && record.updated_at %>
+            <%= t('admin.system_settings.status.customized_at', time: time_ago_in_words(record.updated_at)) %>
           <% elsif customized %>
             <%= t('admin.system_settings.status.customized') %>
           <% else %>
@@ -26,11 +25,11 @@
     </div>
 
     <% if section.fields.any? %>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-        <% section.fields.each_value do |field| %>
-          <%= render 'field', section:, field:, record: %>
-        <% end %>
-      </div>
+      <% errors = record.errors.where(:value).map(&:message) %>
+      <%= ui_textarea(:config, name: 'setting[config]', id: "setting_#{section.key}_config", value: record.config_json,
+            rows: section.fields.size + 2, mono: true, label: t('admin.system_settings.config'),
+            error: (safe_join(errors, tag.br) if errors.any?)) %>
+      <%= render 'admin/system_settings/reference', section: %>
     <% end %>
 
     <% if section.key == :mail && @test_mail_result %>

@@ -26,6 +26,13 @@ zh-CN:
           attributes:
             status:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
+        system_setting:
+          attributes:
+            value:
+              invalid_field: "%{field}：%{detail}"
+              invalid_json: 不是合法的 JSON：%{detail}
+              not_an_object: 必须是 JSON 对象
+              unknown_key: 未知的 key %{field}
         team_role:
           attributes:
             name:
@@ -43,16 +50,20 @@ zh-CN:
       infrastructure: 基础设施
       system: 系统
     system_settings:
+      config: 配置（JSON）
       confirm_reset_html: 确定将 <em><strong>%{section}</strong></em> 恢复为 settings.yml
         中的默认值吗？此处保存的配置将被删除。
       flash:
         invalid: "%{section}未保存，请修正错误。"
         reset: "%{section}已恢复默认。"
         saved: "%{section}已保存。"
+      reference:
+        range: "%{min}–%{max}"
+        required: 必填
+        secret: 以 _secret 结尾的 key 加密存储，显示为 %{mask}。保持 %{mask} 不变即保留已保存的值，改为空字符串则清除。
+        title: 可用的 key
       reset: 恢复默认
       save: 保存
-      secret_hint: 留空表示保持已保存的值。
-      secret_stored: 已设置，留空表示不修改
       sections:
         general:
           description: 实例的基本信息。
@@ -78,7 +89,7 @@ zh-CN:
             enable_starttls_auto: STARTTLS
             from: 发件人
             openssl_verify_mode: 证书校验
-            password: 密码
+            password_secret: 密码
             port: 端口
             tls: SSL/TLS
             user_name: 用户名
@@ -87,15 +98,6 @@ zh-CN:
             from: 例如：Gitskiff <no-reply@example.com>
             openssl_verify_mode: 仅在服务器使用自签名证书时关闭校验。
             tls: 直接使用 SSL/TLS 连接（通常是 465 端口）。
-          options:
-            authentication:
-              cram_md5: CRAM-MD5
-              login: LOGIN
-              none: 无
-              plain: PLAIN
-            openssl_verify_mode:
-              none: 不校验
-              peer: 校验
           title: 邮件
         retention:
           description: 通知相关数据的保留时长，超期后由每日清理任务删除。
@@ -110,7 +112,7 @@ zh-CN:
           title: 自助注册
       status:
         customized: 已自定义
-        customized_by: 已自定义 · %{user} 于 %{time}前修改
+        customized_at: 已自定义 · %{time}前修改
         default: 默认值（settings.yml）
       subtitle: 修改后对整个实例即刻生效，无需重启。未保存过的分组使用 config/settings.yml 中的配置。
       test_mail:

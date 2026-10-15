@@ -3,33 +3,45 @@
 class SystemSetting
   # Declares every section the admin panel may store: an optional switch and
   # typed fields whose defaults fall back to config/settings.yml. Rows, keys
-  # and fields outside the registry are never read or written.
+  # and fields outside the registry are never read or written. A field whose
+  # name ends in _secret is stored encrypted.
   #
   # Only settings read at the time of use belong here; anything fixed at boot
   # (host, secrets, infrastructure connections) stays in settings.yml / ENV.
   module Registry
     TYPES = %i[string integer boolean enum].freeze
 
-    Field = Data.define(:name, :type, :default, :secret, :required, :range, :options) do
+    SECRET_SUFFIX = '_secret'
+
+    Field = Data.define(:name, :type, :default, :required, :range, :options) do
+      def secret? = name.to_s.end_with?(SECRET_SUFFIX)
+
       def default_value = cast(default&.call)
 
-      # Form / YAML input to the stored type; nil when blank. An unparsable
-      # integer is kept as is so validation reports it.
+      # JSON / YAML input to the stored type; nil when blank. A value that does
+      # not parse is kept as is so validation reports it.
       def cast(raw)
         return nil if raw.nil? || (raw.is_a?(String) && raw.strip.empty?)
 
         case type
         when :integer then raw.is_a?(Integer) ? raw : Integer(raw.to_s.strip, 10)
-        when :boolean then ActiveModel::Type::Boolean.new.cast(raw)
-        else raw.to_s.strip
+        when :boolean then [ true, false ].include?(raw) ? raw : { 'true' => true, 'false' => false }.fetch(raw.to_s, raw)
+        else raw.is_a?(String) || raw.is_a?(Numeric) ? raw.to_s.strip : raw
         end
-      rescue ArgumentError
+      rescue ArgumentError, TypeError
         raw
       end
 
       # [error_type, options] for ActiveModel::Errors#add, nil when valid
       def error_for(value)
         return (required ? [ :blank ] : nil) if value.nil?
+
+        case type
+        when :string, :enum
+          return [ :invalid ] unless value.is_a?(String)
+        when :boolean
+          return [ :inclusion ] unless [ true, false ].include?(value)
+        end
 
         case type
         when :integer
@@ -44,8 +56,6 @@ class SystemSetting
 
     Section = Data.define(:key, :toggle, :default_enabled, :fields) do
       def default_enabled? = toggle && default_enabled&.call == true
-      def plain_fields     = fields.values.reject(&:secret)
-      def secret_fields    = fields.values.select(&:secret)
     end
 
     class SectionBuilder
@@ -55,10 +65,11 @@ class SystemSetting
         @fields = {}
       end
 
-      def field(name, type, default: nil, secret: false, required: false, range: nil, options: nil)
+      def field(name, type, default: nil, required: false, range: nil, options: nil)
         raise ArgumentError, "unknown setting type #{type}" unless TYPES.include?(type)
+        raise ArgumentError, 'enabled is reserved for the section switch' if name == :enabled
 
-        @fields[name] = Field.new(name:, type:, default:, secret:, required:, range:, options: options&.freeze)
+        @fields[name] = Field.new(name:, type:, default:, required:, range:, options: options&.freeze)
       end
     end
 
@@ -95,7 +106,7 @@ class SystemSetting
       field :authentication,       :enum,    required: true, options: %w[none plain login cram_md5],
                                              default: -> { Settings.mailer.smtp.authentication.presence || 'none' }
       field :user_name,            :string,  default: -> { Settings.mailer.smtp.user_name }
-      field :password,             :string,  secret: true, default: -> { Settings.mailer.smtp.password }
+      field :password_secret,      :string,  default: -> { Settings.mailer.smtp.password }
       field :enable_starttls_auto, :boolean, default: -> { Settings.mailer.smtp.enable_starttls_auto }
       field :tls,                  :boolean, default: -> { false }
       field :openssl_verify_mode,  :enum,    required: true, options: %w[peer none], default: -> { 'peer' }

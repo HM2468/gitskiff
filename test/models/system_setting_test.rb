@@ -26,48 +26,87 @@ class SystemSettingTest < ActiveSupport::TestCase
     assert_equal !(Settings.gitskiff.signup_enabled == true), SystemSetting.enabled?(:signup)
   end
 
-  test 'blank plain fields use the default, blank secrets keep the stored one' do
-    save_section(:mail, address: 'smtp.example.com', port: '2525', password: 's3cret', authentication: 'plain')
-    setting = save_section(:mail, address: '', port: '2525', password: '', authentication: 'plain')
+  test 'switch and config share one value' do
+    setting = save_section(:mail, enabled: '0', config: { address: 'smtp.example.com', port: 2525 })
 
-    assert_equal Settings.mailer.smtp.address, setting.field_value(setting.section.fields[:address])
+    assert_equal false, setting.value['enabled']
+    assert_equal 'smtp.example.com', setting.value['address']
     assert_equal 2525, SystemSetting.get(:mail, :port)
-    assert_equal 's3cret', SystemSetting.get(:mail, :password)
-    assert_equal 'smtp.example.com', save_section(:mail, address: 'smtp.example.com').reload.value['address']
+    assert_not SystemSetting.enabled?(:mail)
   end
 
-  test 'secrets are encrypted at rest and never cached' do
-    save_section(:mail, password: 's3cret', authentication: 'plain')
+  test 'left out or blank keys use the default' do
+    save_section(:mail, config: { address: 'smtp.example.com' })
+    save_section(:mail, config: { address: '' })
 
-    raw = SystemSetting.connection.select_value("SELECT secrets FROM system_settings WHERE key = 'mail'")
+    assert_equal Settings.mailer.smtp.address, SystemSetting.get(:mail, :address)
+    assert_not SystemSetting.find_by!(key: 'mail').value.key?('address')
+  end
+
+  test 'secrets are encrypted at rest and in the cache' do
+    save_section(:mail, config: { password_secret: 's3cret', authentication: 'plain' })
+
+    raw = SystemSetting.connection.select_value("SELECT value::text FROM system_settings WHERE key = 'mail'")
     assert_not_includes raw, 's3cret'
     assert SystemSetting.customized?(:mail) # fills the cache
     assert_not_includes Rails.cache.read(SystemSetting::CACHE_KEY).to_s, 's3cret'
+    assert_equal 's3cret', SystemSetting.get(:mail, :password_secret)
     assert_equal 's3cret', SystemSetting.smtp_settings[:password]
   end
 
+  test 'an unchanged secret keeps its ciphertext, a changed one is re-encrypted' do
+    setting = save_section(:mail, config: { password_secret: 's3cret' })
+    cipher = setting.value['password_secret']
+
+    assert_includes setting.config_json, SystemSetting::SECRET_MASK
+    assert_equal cipher, save_section(:mail, config: { password_secret: SystemSetting::SECRET_MASK }).value['password_secret']
+    assert_equal cipher, save_section(:mail, config: { password_secret: 's3cret' }).value['password_secret']
+
+    changed = save_section(:mail, config: { password_secret: 'n3w' })
+    assert_not_equal cipher, changed.value['password_secret']
+    assert_equal 'n3w', SystemSetting.get(:mail, :password_secret)
+
+    assert_not save_section(:mail, config: { password_secret: '' }).value.key?('password_secret')
+  end
+
   test 'smtp settings drop credentials without authentication' do
-    save_section(:mail, user_name: 'bot', password: 's3cret', authentication: 'none')
+    save_section(:mail, config: { user_name: 'bot', password_secret: 's3cret', authentication: 'none' })
 
     assert_not SystemSetting.smtp_settings.key?(:user_name)
     assert_not SystemSetting.smtp_settings.key?(:password)
   end
 
-  test 'validates fields against the registry' do
-    setting = SystemSetting.new(key: 'mail')
-    setting.assign_form(ActionController::Parameters.new(port: '70000', authentication: 'oauth'), nil)
+  test 'validates config against the registry' do
+    setting = build_section(:mail, config: { port: 70_000, authentication: 'oauth', tls: 'yes', enabled: true, foo: 1 })
 
     assert_not setting.valid?
-    assert setting.errors.added?(:port, :less_than_or_equal_to, count: 65_535)
-    assert setting.errors.added?(:authentication, :inclusion)
+    messages = setting.errors.where(:value).map(&:message)
+    assert_equal 5, messages.size, messages.inspect
+    assert(messages.any? { |m| m.start_with?('port') })
+    assert(messages.any? { |m| m.include?('foo') })
+    assert(messages.any? { |m| m.include?('enabled') })
     assert_not SystemSetting.new(key: 'unknown').valid?
+  end
+
+  test 'rejects malformed JSON and keeps the submitted text' do
+    setting = build_section(:mail, config: '{"port": ')
+
+    assert_not setting.valid?
+    assert_equal '{"port": ', setting.config_json
+    assert_not build_section(:mail, config: '[1]').valid?
   end
 
   private
 
-  def save_section(key, **params)
+  def build_section(key, **params)
+    params[:config] = params[:config].to_json if params[:config].is_a?(Hash)
     setting = SystemSetting.find_or_initialize_by(key: key.to_s)
-    setting.assign_form(ActionController::Parameters.new(params), nil)
+    setting.assign_form(ActionController::Parameters.new(params))
+    setting
+  end
+
+  def save_section(key, **params)
+    setting = build_section(key, **params)
     setting.save!
     setting
   end

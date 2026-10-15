@@ -11,7 +11,7 @@ class SystemMailInterceptorTest < ActiveSupport::TestCase
 
   test 'leaves non-SMTP delivery untouched' do
     message = build_message
-    SystemSetting.create!(key: 'mail', enabled: false)
+    SystemSetting.create!(key: 'mail', value: { 'enabled' => false })
 
     SystemMailInterceptor.delivering_email(message)
 
@@ -19,7 +19,7 @@ class SystemMailInterceptorTest < ActiveSupport::TestCase
   end
 
   test 'drops every mail while mail is switched off' do
-    SystemSetting.create!(key: 'mail', enabled: false)
+    SystemSetting.create!(key: 'mail', value: { 'enabled' => false })
     message = build_message
 
     smtp_delivery { SystemMailInterceptor.delivering_email(message) }
@@ -28,7 +28,7 @@ class SystemMailInterceptorTest < ActiveSupport::TestCase
   end
 
   test 'injects the saved SMTP settings' do
-    SystemSetting.create!(key: 'mail', enabled: true, value: { 'address' => 'smtp.example.com', 'port' => 2525 })
+    SystemSetting.create!(key: 'mail', value: { 'enabled' => true, 'address' => 'smtp.example.com', 'port' => 2525 })
     message = build_message
 
     smtp_delivery { SystemMailInterceptor.delivering_email(message) }

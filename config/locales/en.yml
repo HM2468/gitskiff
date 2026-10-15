@@ -27,6 +27,13 @@ en:
             status:
               one_active_per_team: 'cannot be activated: another sprint is already
                 active in this team'
+        system_setting:
+          attributes:
+            value:
+              invalid_field: "%{field}: %{detail}"
+              invalid_json: 'is not valid JSON: %{detail}'
+              not_an_object: must be a JSON object
+              unknown_key: unknown key %{field}
         team_role:
           attributes:
             name:
@@ -45,16 +52,22 @@ en:
       infrastructure: Infrastructure
       system: System
     system_settings:
+      config: Configuration (JSON)
       confirm_reset_html: Restore <em><strong>%{section}</strong></em> to the default
         from settings.yml? The values saved here are deleted.
       flash:
         invalid: "%{section} was not saved, please fix the errors."
         reset: "%{section} restored to default."
         saved: "%{section} saved."
+      reference:
+        range: "%{min}–%{max}"
+        required: required
+        secret: Keys ending in _secret are stored encrypted and shown as %{mask}.
+          Keep %{mask} to leave the saved value unchanged, or set an empty string
+          to clear it.
+        title: Available keys
       reset: Restore default
       save: Save
-      secret_hint: Leave blank to keep the saved value.
-      secret_stored: Saved, leave blank to keep
       sections:
         general:
           description: Basic information about this instance.
@@ -82,7 +95,7 @@ en:
             enable_starttls_auto: STARTTLS
             from: Sender
             openssl_verify_mode: Certificate verification
-            password: Password
+            password_secret: Password
             port: Port
             tls: SSL/TLS
             user_name: User name
@@ -93,15 +106,6 @@ en:
             openssl_verify_mode: Only skip verification for a server with a self-signed
               certificate.
             tls: Connect over implicit SSL/TLS (usually port 465).
-          options:
-            authentication:
-              cram_md5: CRAM-MD5
-              login: LOGIN
-              none: None
-              plain: PLAIN
-            openssl_verify_mode:
-              none: Do not verify
-              peer: Verify
           title: Mail
         retention:
           description: How long notification data is kept before the daily cleanup
@@ -119,7 +123,7 @@ en:
           title: Self sign-up
       status:
         customized: Customized
-        customized_by: Customized · changed by %{user} %{time} ago
+        customized_at: Customized · changed %{time} ago
         default: Default (settings.yml)
       subtitle: Changes apply to the whole instance right away, no restart needed.
         Sections without saved values use config/settings.yml.
