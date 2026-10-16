@@ -1,0 +1,31 @@
+#!/bin/sh
+# Idempotent foreground runner for the Procfile.dev docker services:
+#
+#   bin/dev-container <name> <docker run args...>
+#
+# - Container <name> already running: reuse it and follow its logs instead
+#   of starting a second one (which would fail on name / port conflicts).
+# - Container <name> exists but is stopped: remove it, then start fresh.
+# - Otherwise: docker run --rm --name <name> <args...> in the foreground.
+#
+# Either way this process stays in the foreground, because foreman stops
+# every process as soon as any one of them exits. A reused container keeps
+# running after bin/dev stops; a config change (ports, volumes, image)
+# needs "docker rm -f <name>" first to take effect.
+set -e
+
+name="$1"
+shift
+
+state=$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null || true)
+
+if [ "$state" = "true" ]; then
+  echo "container $name is already running, reusing it"
+  exec docker logs -f --tail 0 "$name"
+fi
+
+if [ -n "$state" ]; then
+  docker rm -f "$name" >/dev/null
+fi
+
+exec docker run --rm --name "$name" "$@"
