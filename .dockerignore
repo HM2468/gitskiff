@@ -36,10 +36,6 @@ bin/spring
 bin/test.sh
 bin/webpack
 script/
-# Development data: sample dump (mounted into postgres by compose), sync
-# script, development fixtures
-db/sync_db.sh
-db/fixtures/development/
 
 # Logs and temp files (tmp/ can be 200MB+)
 log/
@@ -64,11 +60,10 @@ golang/
 # Tests are not run inside the image
 test/
 
-# Docs and scripts not needed at runtime
+# Docs not needed at runtime
 docs/
 # Exception: OpenAPI sources, bundled at runtime for GET /api/v2/openapi.json
 !docs/api_v*
-scripts/
 README.md
 CLAUDE.md
 
