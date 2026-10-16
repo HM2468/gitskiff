@@ -13,4 +13,25 @@ export PORT="${PORT:-3000}"
 export RUBY_DEBUG_OPEN="true"
 export RUBY_DEBUG_LAZY="true"
 
+# Refuse to start a second instance: its services would all fail on port
+# conflicts. exec keeps this shell's PID for foreman, so the pid file holds
+# the foreman PID. A stale file (process gone) is simply overwritten.
+pidfile=tmp/pids/bin-dev.pid
+if [ -f "$pidfile" ]; then
+  pid=$(cat "$pidfile")
+  if kill -0 "$pid" 2>/dev/null && ps -o command= -p "$pid" | grep -q foreman; then
+    state=$(ps -o stat= -p "$pid")
+    tty=$(ps -o tty= -p "$pid")
+    echo "bin/dev is already running (foreman pid $pid, state $state, tty $tty)."
+    case "$state" in
+      T*) echo "It is suspended (Ctrl+Z): run fg in that terminal, then Ctrl+C." ;;
+      *)  echo "Stop it with Ctrl+C in that terminal." ;;
+    esac
+    echo "Or stop the whole process group: kill -TERM -- -$pid; kill -CONT -- -$pid"
+    exit 1
+  fi
+fi
+mkdir -p tmp/pids
+echo $$ > "$pidfile"
+
 exec foreman start -f Procfile.dev "$@"
