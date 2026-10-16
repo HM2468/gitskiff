@@ -35,10 +35,9 @@ class Api::V2::Repos::WikiPagesController < Api::V2::BaseController
   def create
     return validation_failed('title is required', { title: [ 'is missing' ] }) if params[:title].blank?
 
-    unless @wiki_space
-      @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
-      return validation_failed(error) if error
-    end
+    # Idempotent: also restores the git repo of an existing space when it is gone
+    @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
+    return validation_failed(error) if error
 
     node, = wiki_service(title: params[:title].to_s, content: params[:content].to_s,
                          wiki: { message: params[:message] }).create

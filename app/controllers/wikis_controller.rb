@@ -48,16 +48,13 @@ class WikisController < RepoResourceController
 
   # POST /:namespace/:repo_path/wiki/pages
   def create
-    if @repo.wiki_space.nil?
-      @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
-      if error
-        flash.now[:alert] = error
-        @initial_title   = params[:title].to_s
-        @initial_content = params[:content].to_s
-        return render :new_page, status: :unprocessable_entity
-      end
-    else
-      @wiki_space = @repo.wiki_space
+    # Idempotent: also restores the git repo of an existing space when it is gone
+    @wiki_space, error = Repos::Wikis::InitService.new(@repo, current_user).init_repo_only
+    if error
+      flash.now[:alert] = error
+      @initial_title   = params[:title].to_s
+      @initial_content = params[:content].to_s
+      return render :new_page, status: :unprocessable_entity
     end
 
     wiki_node, = wiki_service.create
