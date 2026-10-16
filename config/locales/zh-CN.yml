@@ -594,7 +594,6 @@ zh-CN:
           hours_ago: "%{n} 小时前"
           just_now: 刚刚
           minutes_ago: "%{n} 分钟前"
-        title: 动态
       mid_bar:
         notifications_hint: 查看需要你关注的更新。
         personal: 个人
@@ -1085,7 +1084,6 @@ zh-CN:
         rule_violation: 分支名称不符合仓库的分支命名规则。
         sync_failed: 分支同步失败。
         type_blocked_by_policy: 该分支已被保护策略 "%{policy}" 覆盖，请先修改或删除该策略。
-        update_protection_failed: 更新分支保护状态失败。
       modal:
         cancel: 取消
         name_label: 新分支名称
@@ -1128,7 +1126,6 @@ zh-CN:
         no_push_permission: 您没有权限向该分支推送代码。
         not_on_branch: 只能在分支上创建或更新文件。
         update_failed: 更新失败，请重试。
-      find_branch: 搜索分支…
       find_user: 搜索用户…
       merge: 合并
       no_commits: 没有找到提交记录
@@ -1166,8 +1163,6 @@ zh-CN:
         split: 并排视图
         unified: 行内视图
         verified: 已验证
-      switch_branch: 切换分支
-      title: 提交记录
       unknown_date: 未知日期
       view_all_users: 查看所有用户的提交
     compare:
@@ -1363,11 +1358,6 @@ zh-CN:
       cherry_pick_strikethrough_note: 带删除线的提交在目标分支上已存在。
       create:
         success: 合并请求创建成功。
-      diffs:
-        check_locally: 请本地查看此差异。
-        download_hint: 您可以下载差异文件。
-        nothing_to_merge: 没有可合并的内容。
-        overflow: 变更文件数超过 %{count} 个，请本地拉取查看完整差异。
       errors:
         branches_required: 请选择来源分支和目标分支。
         cannot_cancel_code_owner: 不能取消 Code Owner 的审核任务。
@@ -2890,7 +2880,6 @@ zh-CN:
       contributions_count: 最近一年贡献：%{count} 次
       current_streak: 最近连续贡献：%{n} 天
       days: 天
-      load_more: 加载更多
       loading: 加载中…
       longest_streak: 最长连续贡献：%{n} 天
       no_activity: 暂无动态

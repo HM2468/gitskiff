@@ -66,9 +66,6 @@ ENABLE_GITALY
 
 # golang/gitaly (merged from golang/gitaly/.gitignore)
 /golang/gitaly/gitaly
-/golang/gitaly/gitaly-backup
-/golang/gitaly/gitaly-blackbox
-/golang/gitaly/gitaly-debug
 /golang/gitaly/gitaly-git
 /golang/gitaly/gitaly-git-http-backend
 /golang/gitaly/gitaly-git-remote-http

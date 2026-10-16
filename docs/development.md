@@ -62,7 +62,6 @@ cp config/environments/test.rb.example        config/environments/test.rb
 | `config/environments/test.rb` (from `.example`) | no | Use it as is |
 | `config/database.yml` | yes | Reads `DB_*` from `.env` |
 | `config/settings.yml` | yes | Main app config under `gitskiff:`. Secrets come from ENV |
-| `config/secrets.yml` | yes | `secret_key_base` for development / test holds committed dev-only values. Nothing to do |
 | `config/access_secret_key.yml` | yes | RSA key slots, filled from the `ASK_*` variables in `.env` |
 
 `bin/dev` loads `.env` through foreman. A plain `bin/rails …` loads it through dotenv. Restart `bin/dev` after editing `.env`.

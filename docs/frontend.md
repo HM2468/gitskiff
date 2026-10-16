@@ -113,7 +113,7 @@ from `<meta name="confirm-labels">`, so they follow the page locale. Native
 - Server data is passed in as Stimulus values (`data-*-value`), URLs included
   — controllers do not hard-code routes.
 - Generic building blocks: `dropdown`, `select_dropdown`, `modal`, `tabs`,
-  `collapse`, `clipboard`, `confirm`, `auto_submit`, `infinite_scroll`,
+  `collapse`, `clipboard`, `auto_submit`,
   `filter_search`, `user_select`, `datepicker`, `uploader`, `flash`.
   Feature controllers are named after their feature (`pr_review`,
   `sprint_planning`, `kb_tree`, `ticket_field`, `web_hook_auth`, …).
@@ -280,5 +280,3 @@ stylesheet through Propshaft.
 
 - Mermaid: no client renderer is loaded, so ` ```mermaid ` blocks show as
   their source code.
-- `config/importmap.rb` still has `pin_all_from 'app/javascript/events'`; the
-  directory no longer exists.

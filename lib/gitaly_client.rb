@@ -3,8 +3,6 @@
 require 'base64'
 
 require 'gitaly'
-require 'grpc/health/v1/health_pb'
-require 'grpc/health/v1/health_services_pb'
 
 module GitalyClient
     class TooManyInvocationsError < StandardError
@@ -91,8 +89,6 @@ module GitalyClient
     end
 
     def self.stub_class(name)
-      return Grpc::Health::V1::Health::Stub if name == :health_check
-
       service_modules.fetch(name.to_s) do
         raise "no Gitaly service module found for #{name.inspect}"
       end.const_get(:Stub, false)

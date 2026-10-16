@@ -5,7 +5,6 @@
 
 # Git & IDE metadata
 .git
-.gitmodules
 .DS_Store
 .idea
 .vscode
@@ -22,19 +21,13 @@
 docker/.env
 docker/config.yml
 .envrc
-.foreman
 .annotaterb.yml
 .rubocop.yml
 Procfile.dev
-AGENTS.md
-# Development / test scripts (bin/rails, bin/rake, bin/bundle, bin/importmap stay)
+# Development scripts (bin/rails, bin/rake, bin/bundle, bin/importmap stay)
 bin/dev
+bin/dev-container
 bin/render-dev-configs
-bin/rspec
-bin/setup
-bin/spring
-bin/test.sh
-bin/webpack
 script/
 
 # Logs and temp files (tmp/ can be 200MB+)

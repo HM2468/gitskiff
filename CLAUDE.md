@@ -105,7 +105,7 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 ## Ticket System — Dynamic Table Design
 
-Ticket is the core **dynamic-schema model**: `tickets` holds only universal columns; per-type fields are defined in `ticket_fields` (via `ticket_types`) and stored in `ticket_field_values`. **Read [docs/ticket-system.md](docs/ticket-system.md) before changing ticket models, fields, queries or seeds** — association chain, table reference, system field matrix, query patterns.
+Ticket is the core **dynamic-schema model**: `tickets` holds only universal columns; per-type fields are defined in `ticket_fields` (via `ticket_types`) and stored in `ticket_field_values`. **Read [docs/ticket_system.md](docs/ticket_system.md) before changing ticket models, fields, queries or seeds** — association chain, table reference, system field matrix, query patterns.
 
 Rules that always apply:
 - Association name is `ticket_type` (`belongs_to :ticket_type, foreign_key: :field_set_id`) everywhere.
@@ -313,7 +313,6 @@ Rules:
 | `.env.example` | ENV template — copy to `.env` |
 | `config/access_secret_key.yml` | API auth key |
 | `config/redis.sidekiq.yml` | Redis connection |
-| `config/secrets.yml` | `secret_key_base` |
 
 ---
 

@@ -1,5 +1,5 @@
 # Demo avatars: the super admin, the demo users and the demo team get the
-# pictures in app/assets/images/demo, uploaded to MinIO like a user upload.
+# pictures in db/seeds/demo/avatars, uploaded to MinIO like a user upload.
 #
 # MinIO may not be up while db:migrate runs, so this runs with the
 # knowledge-base documents after Puma boots (Seeder::DemoKnowledgeBase),
@@ -10,7 +10,7 @@ puts '==> Seeding demo avatars...'
 
 raise 'MinIO is unavailable' unless MinioClient.new.available?
 
-dir = Rails.root.join('app/assets/images/demo')
+dir = Rails.root.join('db/seeds/demo/avatars')
 users = DemoSeed.users
 avatars = {
   DemoSeed.admin      => 'admin.jpeg',
