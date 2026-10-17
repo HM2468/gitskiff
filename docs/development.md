@@ -126,10 +126,11 @@ Build all five once, and again after pulling Go changes. Each one writes into it
 
 ### 6. Host machine
 
-Add the hostname to `/etc/hosts` (details in [Local hostname](#1-host-machine-etchosts)):
+Add the hostnames to `/etc/hosts` (details in [Local hostname](#1-host-machine-etchosts)):
 
 ```
 127.0.0.1       gitskiff.com
+127.0.0.1       gitaly-1
 ```
 
 ### 7. TLS certificate
@@ -243,13 +244,15 @@ The setup lives in four places: the host's `/etc/hosts`, `Procfile.dev`, the dev
 
 ### 1. Host machine: `/etc/hosts`
 
-One-time manual entry:
+One-time manual entries:
 
 ```
 127.0.0.1       gitskiff.com
+127.0.0.1       gitaly-1
 ```
 
 - The browser and git clients both resolve the name here, so clone URLs and LFS hrefs work from the terminal too.
+- `gitaly-1` is the storage name the Docker stack uses (`GITALY_STORAGE_NAME` = the gitaly service hostname, see `docker/compose.yml`). Callers dial the storage name as a hostname on port 9999, so mapping it to loopback lets a local `bin/dev` (or a local database whose `new_namespace_list` / repository storages already say `gitaly-1`) reach the local gitaly without editing the data.
 - Nothing else on the host is needed, but ports 80 and 443 must be free (check with `lsof -nP -iTCP:443 -sTCP:LISTEN`; under OrbStack / Docker Desktop the owner shows as the Docker app) and Docker / OrbStack must be running.
 
 ### 2. `Procfile.dev`
