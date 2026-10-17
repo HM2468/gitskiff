@@ -58,7 +58,7 @@ host (`docker/compose.yml`), which is the single-server case. Praefect brings
 it no real protection, so **do not set it up there**. Keep one gitaly, put
 `${DATA_DIR}/repositories` on RAID and back it up. If more space is needed,
 add independent shards, `gitaly-2` and up (see the Scaling gitaly section in
-`docker/readme.md`). Revisit Praefect only when gitaly moves to several
+`deployment.md`). Revisit Praefect only when gitaly moves to several
 servers. That needs orchestration across hosts (one compose stack per host,
 Swarm or Kubernetes) anyway.
 
@@ -230,7 +230,7 @@ address and token Praefect passes in the `gitaly-servers` metadata.
      repositories with `praefect track-repository` / `track-repositories`, and
      change their `storages` (repos and namespaces) to the virtual storage
      name.
-5. **Docs.** The "Storage name = gitaly hostname" rule in `docker/readme.md`
+5. **Docs.** The "Storage name = gitaly hostname" rule in `deployment.md`
    becomes "virtual storage name = Praefect hostname" for HA storages.
 
 ## Limitations

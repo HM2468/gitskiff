@@ -42,7 +42,7 @@ drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
   Docker deployment of self-built images of about 1.2 GB with measured memory
   sizing. → [Gitaly and git CLI](docs/gitaly_git_cli.md),
   [Gitaly HA](docs/gitaly_ha.md), [Hardware](docs/hardware.md),
-  [Docker](docker/readme.md)
+  [Deployment](docs/deployment.md)
 
 ---
 
@@ -84,41 +84,57 @@ The detailed diagram, component table and stack are in
 
 ## Quick Start
 
-The app is browsed at `https://gitskiff.com` (the `GITSKIFF_HOST` in `.env`),
-served by a dev nginx container on ports 80 and 443 that forwards to the local
-processes. Map the name to your machine and create its certificate once:
+There are two ways to run GitSkiff; both need **Docker (or OrbStack) running**.
 
-```shell
-echo '127.0.0.1       gitskiff.com' | sudo tee -a /etc/hosts
+### 1. Local development — `bin/dev`
 
-mkcert -install
-mkdir -p docker/nginx/dev/certs
-mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
-       -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
-       gitskiff.com localhost 127.0.0.1
-```
+Prepare once (details in [docs/development.md](docs/development.md)):
 
-Then configure, build the Go services and start:
+- **Free ports**: 80, 443, 22 and 2222 (nginx), 3000 (Rails), 3001 / 3002 (git
+  gates), 3005 (MCP), 3356 (LFS), 9999 (Gitaly), 9000 / 9001 (MinIO),
+  1025 / 8025 (Mailpit), plus 5432 / 6379 for your local PostgreSQL and Redis.
+- **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
+  on first start).
+- **Root `.env`**: `cp .env.example .env` and fill in the database role and
+  secrets, plus the one-time host setup (`/etc/hosts`, mkcert certificate,
+  building the Go services).
+
+Then:
 
 ```shell
 bundle install
-cp .env.example .env    # fill in the database role; see docs/development.md
-cp config/environments/development.rb.example config/environments/development.rb
-source .env && mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
-
-(cd golang/gitaly   && make)
-(cd golang/git-gate && make build)
-(cd golang/git-lfs  && make build)
-(cd golang/mcp      && make build)
-(cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
-
 bin/rails db:migrate
 bin/dev                 # then open https://gitskiff.com
 ```
 
-Docker (or OrbStack) must be running and ports 80 / 443 free. On an empty
-database `db:migrate` creates the database, loads the schema and runs the
-install seeds (`seeder:install`), which create the super-admin account:
+`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go
+gateways, LFS, MCP, MinIO, Mailpit and a dev nginx — and renders every service
+config from the `.tmpl` templates on each start.
+
+### 2. Docker Compose — production stack
+
+Prepare once (details in [docs/deployment.md](docs/deployment.md)):
+
+- **Free ports**: 80, 443 and 2222 (nginx), 3000 (rails, direct), 3001
+  (bundled PostgreSQL), 9000 / 9001 (MinIO), 8025 (Mailpit).
+- **Images**: `docker/build.sh` builds the five GitSkiff images
+  (`gitskiff/rails`, `gitaly`, `git-gate`, `lfsd`, `mcp`) and pulls the base
+  images (`ruby:4.0.2-slim-trixie`, `debian:trixie-slim`, `postgres:14-alpine`,
+  `redis:alpine`, `minio/minio`, `nginx:alpine`, `axllent/mailpit`).
+- **`docker/.env` and `docker/config.yml`**: copy from
+  `docker/.env.example` / `docker/config.example.yml`, set `DATA_DIR` and the
+  passwords.
+
+Then:
+
+```shell
+docker compose up -d
+```
+
+### Seeded accounts
+
+On an empty database the migrations run the install seeds (`seeder:install`),
+which create the super-admin account:
 
 | Username | Email | Initial password |
 |----------|-------|------------------|
@@ -132,10 +148,6 @@ The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
 > use the site. Sign in as `administrator` and change it before the instance is
 > reachable by anyone else. `ADMIN_USERNAME` / `ADMIN_EMAIL` override the admin
 > username and email.
-
-Full setup (prerequisites, configuration files, processes):
-[docs/development.md](docs/development.md). Docker deployment:
-[docker/readme.md](docker/readme.md).
 
 ---
 
@@ -182,7 +194,7 @@ from GitLab CE. The per-component list is in
 | Origins and attribution                               | [docs/attribution.md](docs/attribution.md)           |
 | Hardware requirements                                 | [docs/hardware.md](docs/hardware.md)                 |
 | Local development                                     | [docs/development.md](docs/development.md)           |
-| Docker deployment                                     | [docker/readme.md](docker/readme.md)                 |
+| Docker deployment                                     | [docs/deployment.md](docs/deployment.md)                 |
 | Frontend (Hotwire, layouts, editor, assets, icons)    | [docs/frontend.md](docs/frontend.md)                 |
 | API design (v2 public, internal)                      | [docs/api_design.md](docs/api_design.md)             |
 | MCP server                                            | [docs/mcp_server.md](docs/mcp_server.md)             |

@@ -4,6 +4,18 @@ This guide rebuilds a complete development environment from a fresh clone: web, 
 
 Secrets are never written here. Each one names its source: a generator command, a committed dev default, or "pick any value".
 
+## Quick start
+
+Once the one-time setup below is done, day-to-day development is three commands:
+
+```shell
+bundle install        # after pulling gem changes
+bin/rails db:migrate  # after pulling migrations
+bin/dev               # starts everything; open https://gitskiff.com
+```
+
+`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx — and re-renders every service config from the `.tmpl` templates on each start. Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
+
 ## Prerequisites
 
 ### macOS

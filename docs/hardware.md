@@ -28,4 +28,4 @@ in the object storage; the PostgreSQL database is small by comparison. Use
 SSD storage for the repositories and the database.
 
 Container images (built from source): about 1.2 GB in total. See
-[docker/readme.md](../docker/readme.md) for the deployment itself.
+[deployment.md](deployment.md) for the deployment itself.

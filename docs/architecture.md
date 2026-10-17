@@ -92,7 +92,7 @@ to `ssh-gate`.
 
 In the Docker deployment, Rails, Sidekiq, Gitaly and the gates run in one
 `rails` container (ports above are the defaults; in development SSH listens on
-`:2222` and `ssh-gate` on `:3002`). See [docker/readme.md](../docker/readme.md).
+`:2222` and `ssh-gate` on `:3002`). See [deployment.md](deployment.md).
 
 Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
 [Gitaly HA with Praefect](gitaly_ha.md), [MCP server](mcp_server.md),

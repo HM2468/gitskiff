@@ -1,0 +1,480 @@
+# Production Deployment (Docker)
+
+GitSkiff ships as self-built Docker images (`docker/build.sh`) run by
+`docker/compose.yml`: one container per service, one host. This document is the
+operations manual for that stack — topology, configuration, secrets, data,
+build, upgrades. Local development is a different flow:
+[development.md](development.md).
+
+## Production topology
+
+One container per service. Stateless services scale by adding replicas;
+Gitaly scales by adding storage nodes (shards).
+
+```mermaid
+flowchart LR
+    client["Browser / API / git / git-lfs / MCP clients"]
+
+    subgraph edge["Edge"]
+        nginx["nginx<br/>:80 / :443, SSH :22 (stream)"]
+    end
+
+    subgraph app["Application"]
+        rails["rails<br/>Puma :3000 + Sidekiq"]
+        gate["git-gate<br/>http-gate :8806, ssh-gate :2222"]
+        lfsd["lfsd :3356"]
+        mcp["mcp :3005"]
+    end
+
+    subgraph git["Git storage"]
+        gitaly1["gitaly-1 :9999<br/>git + git-hook"]
+        gitalyN["gitaly-N :9999<br/>git + git-hook"]
+    end
+
+    subgraph data["Data"]
+        pg[("postgres")]
+        redis[("redis")]
+        minio[("minio")]
+    end
+
+    client --> nginx
+    nginx -- "/, /cable" --> rails
+    nginx -- "git smart HTTP, SSH" --> gate
+    nginx -- "info/lfs/" --> lfsd
+    nginx -- "/mcp" --> mcp
+
+    gate -- "authorize" --> rails
+    lfsd -- "authorize" --> rails
+    mcp -- "/api/v2" --> rails
+    rails -- "gRPC" --> gitaly1
+    rails -- "gRPC" --> gitalyN
+    gate -- "gRPC" --> gitaly1
+    gate -- "gRPC" --> gitalyN
+    gitaly1 -- "hooks: push policies" --> rails
+    gitaly1 -- "hooks: post-receive jobs" --> redis
+
+    rails --> pg
+    rails --> redis
+    rails --> minio
+    lfsd --> pg
+    lfsd --> minio
+```
+
+| Container | Image | Processes | State | Scaling |
+|---|---|---|---|---|
+| `nginx` | `nginx:alpine` | nginx (HTTP + SSH stream) | none | single entry point |
+| `rails` | `gitskiff/rails` | Puma + Sidekiq | none (files in MinIO, archive cache in `tmp/`) | replicas; when traffic grows, run Sidekiq as its own container from the same image |
+| `git-gate` | `gitskiff/git-gate` | `http-gate`, `ssh-gate` | SSH host keys (volume) | replicas |
+| `gitaly-<n>` | `gitskiff/gitaly` | `gitaly`, with `git-hook` as its custom hooks | repositories (volume) | add storage nodes, see [Scaling gitaly](#scaling-gitaly) |
+| `lfsd` | `gitskiff/lfsd` | `lfsd` | none with the S3 backend | replicas |
+| `mcp` | `gitskiff/mcp` | `gitskiff-mcp` | none | replicas |
+| `postgres` | `postgres:14-alpine` | PostgreSQL (Rails, git-lfs and Praefect databases) | data volume | managed database / replicas |
+| `redis` | `redis:alpine` | Redis (cache, Sidekiq queues, gate auth cache) | AOF volume | single |
+| `minio` | `minio/minio` | S3-compatible object storage | data volume | drop it when using AWS S3 or another S3 service |
+
+`mailpit` in `compose.yml` is a development mail catcher; production uses a
+real SMTP relay (`mail` in `config.yml`).
+
+## Placement rules
+
+- **git-hook runs inside the gitaly container.** The hooks are executed by the
+  `git receive-pack` processes gitaly spawns, so they are installed in the
+  gitaly image (`[hooks] custom_hooks_dir`), not in a container of their own.
+  They call the Rails internal API (`GITSKIFF_RAILS_URL=http://rails:3000`)
+  and Redis (post-receive jobs).
+- **git lives in the gitaly container.** Gitaly is the only component that runs
+  git against repositories (`[git] bin_path`). Rails reaches repositories only
+  through gitaly gRPC and does not mount the repositories volume.
+- **Gitaly gRPC is HMAC-authenticated with the internal token.** gitaly's
+  `[auth] token` is rendered from `GITSKIFF_INTERNAL_TOKEN`; Rails and git-gate
+  sign every RPC with the same secret (`v2` token: HMAC-SHA256 over a
+  timestamp, valid for 30 seconds). There is no separate gitaly token — give
+  every gitaly, git-gate and rails container the same `GITSKIFF_INTERNAL_TOKEN`
+  (and Praefect's `[auth] token`, when used).
+- **Storage name = gitaly hostname.** Rails returns the storage name as the
+  address in authorize responses and git-gate dials `<storage-name>:9999`, so
+  name each gitaly service after its storage (service `gitaly-1`, storage
+  `gitaly-1`).
+- **gitaly needs the host cgroup namespace for cgroups.** When `[cgroups]` is
+  enabled, run the gitaly container with `cgroup: host` (set on `gitaly-1` in
+  `compose.yml`) and pre-create `hierarchy_root` owned by uid 1000.
+- **SSH host keys are persistent.** Mount the `ssh-gate` host keys from a
+  host directory (`${DATA_DIR}/gate-keys` in compose) and share the same keys
+  across git-gate replicas, or clients see a host key change.
+
+## Scaling gitaly
+
+Gitaly is stateful: each node owns the repositories on its own disk. Extra
+replicas of one node behind a load balancer do not work, and sharing one
+repositories volume across nodes (NFS) is not supported.
+
+- **Capacity: add shards.** Start a new `gitaly-<n>` container with its own
+  repositories volume, `GITALY_STORAGE_NAME` = its hostname and its own entry
+  in `config.yml` (copy the `gitaly-1` one). Add it to the
+  storages new namespaces are placed on, at runtime from a Rails console:
+  `Setting.set_new_namespace_route(%w[gitaly-1 gitaly-2])`. A namespace's
+  repos stay on the storage picked when the namespace was created
+  (`repos.storages`); existing repos are not moved.
+- **Redundancy: Praefect.** For HA, put Praefect (built from `golang/gitaly`,
+  needs its own PostgreSQL database) in front of a group of gitaly nodes; it
+  replicates every repository across the group and routes reads to replicas.
+  It only pays off with the nodes on separate servers. **This compose stack
+  runs on one host, so don't set it up here**: use one gitaly, RAID and
+  backups. Its database is already created by `postgres/init.sh`. When to use
+  it, configuration, what already works and what is still to build:
+  [gitaly_ha.md](gitaly_ha.md).
+
+## Compose
+
+`compose.yml` runs this topology on one host: `gateway` (nginx), `rails`,
+`gitaly-1`, `git-gate`, `lfsd`, `mcp`, and the bundled `postgres14`, `redis`,
+`minio` and `mailpit`. Build the images first (see [Build docker images](#build-docker-images)).
+
+The configuration has three parts, each with one owner:
+
+| Where | Maintained by | Content |
+|---|---|---|
+| `compose.yml` (committed) | developers | Services and their wiring: internal hostnames and ports (`rails:3000`, `lfsd:3356`), gitaly storage names. No local setting |
+| `config.yml` (git-ignored, template `config.example.yml`) | operator | Every setting, listed once under `x-config` by topic: site (public host, protocol), host ports, database, Redis, object storage, mail, sizing |
+| `.env` (git-ignored, template `.env.example`) | operator | Passwords (`DB_PASSWORD`, `REDIS_PASSWORD`, `S3_SECRET_KEY`, `SMTP_PASSWORD`) and the compose-level settings: `GITSKIFF_REVISION`, `DATA_DIR`, `COMPOSE_PROFILES` |
+| `${DATA_DIR}/secrets/` | generated | Internal secrets: internal API token, `secret_key_base`, encryption keys. Never configured, see [Secrets](#secrets) |
+
+Each service in `compose.yml` `extends` its entry in `config.yml`, so the file
+is always loaded, from any directory and with `-f`, and compose fails when it
+is missing. The lower part of `config.yml` maps the `x-config` values to the
+containers' variables and stays as in the template; edit the values at the
+top. `.env` holds what `config.yml` cannot: the image tag and the mount paths
+need `${...}` interpolation, which only reads `.env`, and the passwords stay
+out of the settings file (`chmod 600 .env`). compose refuses to start while
+`GITSKIFF_REVISION`, `DATA_DIR`, `DB_PASSWORD` or `S3_SECRET_KEY` is missing.
+
+```bash
+cp config.example.yml config.yml   # site, database, Redis, S3, mail, sizing
+cp .env.example .env && chmod 600 .env   # passwords, DATA_DIR, bundled services
+./build.sh                         # builds the images, sets GITSKIFF_REVISION in .env
+docker compose up -d
+docker compose config              # inspect the resolved configuration
+```
+
+Upgrade with `./build.sh` on the new main and `docker compose up -d`; roll
+back by setting `GITSKIFF_REVISION` in `.env` to an older built version and
+running `docker compose up -d`. Only the services whose image changed are
+recreated. `docker images 'gitskiff/*'` lists the built versions. A new
+setting in a later version appears in `config.example.yml`: compare it with
+your `config.yml` after an upgrade.
+
+`.env` is plain `KEY=value`: no quotes needed, a literal `$` is written as
+`$$`. A variable set in the shell environment wins over the file. In
+`config.yml`, quote numbers (`"5432"`): container environment values are
+strings.
+
+### Bundled or external services
+
+`COMPOSE_PROFILES` in `.env` selects the bundled services to run: `postgres`,
+`redis`, `minio`, `mailpit` (all by default). To use your own, drop its
+profile and point the matching `config.yml` group at it; the password goes in
+`.env`. The services depend on the bundled ones with `required: false`: they
+wait for them when the profile is on and skip them otherwise.
+
+- **Database** (`database`): rails and lfsd use the same server and user.
+  The bundled `postgres14` initializes the user (`database.username`) and
+  `DB_PASSWORD` on its first start (empty `${DATA_DIR}/postgres14`) and
+  `postgres/init.sh` creates the databases. Your own PostgreSQL (14+, e.g. a
+  managed database) must be reachable from the containers, with the empty
+  databases created beforehand and owned by the user (`postgres/init.sh` is
+  not run; it shows the statements), and usually `sslmode: require` or
+  `verify-full`. The tables come from the migrations: rails runs
+  `db:migrate` on start, lfsd migrates its own. Size `sizing.db_pool` against
+  the server's `max_connections`. On a new database `db:migrate` also seeds
+  it once (`seeder:install`): the admin account, the ticket presets and team
+  roles, and a small demo team (*Demo Team*, three demo members, a sprint,
+  tickets); its knowledge-base documents are written once Puma is up and
+  gitaly answers. The admin (`administrator`) and the demo members
+  (`demo-alice`, `demo-bob`, `demo-carol`) share the public initial password
+  `gitskiff123` and must change it at the first sign-in — sign in as
+  `administrator` before the instance is reachable by others.
+- **Redis** (`redis`): rails uses database 0, lfsd database 1. With
+  `REDIS_PASSWORD` set, the bundled Redis requires it (`--requirepass`) and
+  every service authenticates.
+- **Object storage** (`object_storage`): any S3-compatible service.
+  `endpoint` is the address rails uses, `public_endpoint` the one git-lfs
+  clients open (presigned URLs). The bundled MinIO takes `access_key` /
+  `S3_SECRET_KEY` as its root credentials on its first start.
+- **Mail** (`mail`): mailpit only catches mail for development; set a real
+  relay and drop the `mailpit` profile in production.
+
+### Persistent data
+
+Every persistent mount is a bind mount of a directory under `DATA_DIR`. There
+is no default, so the data never ends up inside the checkout by accident
+(where `git clean -fdx` would delete it). Back up `DATA_DIR`, `secrets/`
+included: without it the encrypted columns cannot be read.
+
+| Directory | Service | Content |
+|---|---|---|
+| `repositories/` | gitaly-1 | Git repositories |
+| `minio/` | minio | Object storage: attachments, LFS objects, avatars, images |
+| `postgres14/` | postgres14 | Rails, git-lfs and Praefect databases (bundled PostgreSQL only) |
+| `redis/` | redis | AOF: Sidekiq queues, runtime settings (`new_namespace_list`) |
+| `secrets/` | init-secrets | Generated internal secrets, see [Secrets](#secrets) |
+| `gate-keys/` | git-gate | SSH host key |
+| `mailpit/` | mailpit | Caught mail (development only) |
+
+Docker creates a missing directory owned by root. gitaly and git-gate run as
+the git user (uid 1000), so `init-secrets` hands `repositories/` and
+`gate-keys/` to uid 1000 on every start (the directory itself, not its
+contents); the postgres, redis and minio images handle their own.
+
+To keep a directory on another disk (e.g. the repositories on a large
+volume), mount that disk at the directory on the host (`/etc/fstab`); the
+compose file stays unchanged.
+
+The only named volume, `assets_public`, holds no data: rails refills it from
+its image on every start.
+
+Ports published on the host: `ports` in `config.yml` (nginx: 80, 443, and
+2222 for the SSH stream to ssh-gate), plus 3000 (rails, direct), 3001
+(postgres), 9000/9001 (minio), 8025 (mailpit).
+
+The gateway runs the same nginx config as local development (`nginx/`); only
+the env directory mounted at `/etc/nginx/env` differs: `nginx/prod/` holds the
+compose upstreams (`rails:3000`, `git-gate:8806` / `:2222`, `lfsd:3356`,
+`mcp:3005`, re-resolved through Docker DNS, so the gateway starts before them).
+The vhost is the default server for any host name. Port 443 only answers once
+TLS is enabled: copy `nginx/prod/tls.conf.example` to `tls.conf` and put the
+certificate in `nginx/prod/certs/` (both git-ignored); skip this when TLS
+terminates in front of the host.
+
+**Upgrading from the single-container layout:**
+
+- Repos and namespaces created before the split have storage `127.0.0.1`,
+  which now points at the rails container itself. Change them to `gitaly-1`
+  (the `storages` / address columns, e.g. with `Storages::CorrectService`),
+  and reset the new-namespace list if it was edited at runtime
+  (`Setting.new_namespace_list`, kept in Redis). New namespaces default to
+  `GITALY_STORAGE_NAME` (`gitaly-1`).
+- `postgres/init.sh` (creates the `DB_NAME`, `LFS_DB_NAME` and
+  `PRAEFECT_DB_NAME` databases)
+  runs automatically only on an empty data directory. It is idempotent, so on
+  an existing one run it by hand to add a missing database:
+  `docker exec postgres14 /docker-entrypoint-initdb.d/init.sh`
+- `docker/golang/` is no longer used.
+- `compose.override.yml` is gone: the settings moved to `config.yml`, the
+  passwords to `.env` (old `x-config`: url → `site.host` / `site.protocol`,
+  db_password → `DB_PASSWORD`, s3 keys → `object_storage.access_key` /
+  `S3_SECRET_KEY`, SMTP, sizing). Delete the old file: compose would still
+  merge it.
+- The internal token and `secret_key_base` are no longer configured. Before
+  the first start, write the current values into `${DATA_DIR}/secrets/`
+  (`internal_token`, `secret_key_base`, no trailing newline) so nobody is
+  signed out; init-secrets keeps existing files.
+- `DATA_DIR` no longer defaults to `../data`: set it in `docker/.env` to the
+  directory that holds the data (the old default was `<checkout>/data`). The
+  SSH host key moved from the `gate_keys` volume to `${DATA_DIR}/gate-keys`;
+  copy it over before the first start, or clients see a host key change:
+  `docker run --rm -v <project>_gate_keys:/from -v "$DATA_DIR/gate-keys":/to alpine cp -a /from/. /to/`
+
+### Secrets
+
+Two kinds of credentials are handled differently.
+
+**Generated: the internal secrets.** The one-shot `init-secrets` service
+(`secrets/init.sh`) runs before every other service and writes the missing
+ones to `${DATA_DIR}/secrets/` (directory 0700, files 0400, owned by
+uid 1000). They appear in no configuration file and compose passes none of
+them:
+
+| File | Variable | Used by |
+|---|---|---|
+| `internal_token` | `GITSKIFF_INTERNAL_TOKEN` | rails, gitaly, git-gate, lfsd, mcp (internal API HMAC, gitaly gRPC auth) |
+| `secret_key_base` | `SECRET_KEY_BASE` | rails (sessions, signed / encrypted cookies) |
+| `active_record_encryption_{primary_key,deterministic_key,key_derivation_salt}` | `ACTIVE_RECORD_ENCRYPTION_*` | rails (encrypted columns: web hook URLs, secrets and headers) |
+| `ssh_gate_status_token` | `SSH_GATE_STATUS_TOKEN` | git-gate (ssh-gate `status` command) |
+
+- Existing files are never rewritten, so the values survive restarts,
+  `docker compose down` and image upgrades.
+- The services mount the directory read-only. Rails loads the files through
+  `rails/secrets.rb` (via `RUBYOPT`, so
+  `docker compose exec rails bin/rails console` sees them too), the Go images
+  in their entrypoints. A variable set in the container environment (outside
+  this compose stack) wins over the file.
+- Rotate the internal token or `secret_key_base` by deleting its file and
+  recreating the stack (`docker compose up -d --force-recreate`); a new
+  `secret_key_base` signs everyone out. **Never rotate the encryption keys**
+  this way: the encrypted columns could no longer be read.
+
+Why generate them:
+
+- **A default anyone can read is no secret.** A value shipped in a committed
+  template stays in place on most installs, because nothing breaks when it is
+  left alone. With the template's internal token anyone could sign
+  internal-API calls and gitaly RPCs (read or write any repository); with
+  its `SECRET_KEY_BASE` they could forge session cookies and log in as any
+  user.
+- **Nobody needs to know them.** They are machine-to-machine: no operator
+  types them anywhere. Generating them costs nothing operationally.
+- **Generated once, not on every start.** All services must share the same
+  internal token, a changing `SECRET_KEY_BASE` would invalidate every session
+  on each restart, and the encryption keys must decrypt what was stored
+  before, so the values are persisted under `DATA_DIR` rather than kept in
+  memory.
+
+**Configured: database, Redis, S3 and SMTP credentials.** The user names
+(`config.yml`) and passwords (`.env`) stay explicit values (template
+defaults `postgres` / `minioadmin`; change them before the first start).
+They are operational credentials: operators use them for `psql`, backups and
+restores, the MinIO console, and external tools, and the bundled postgres
+and MinIO only apply them on their first start, so a value that appears on
+its own would have to be looked up and then kept in sync by hand.
+
+## Pull docker images
+
+```bash
+docker pull ruby:4.0.2-slim-trixie
+docker pull debian:trixie-slim
+docker pull postgres:14-alpine
+docker pull redis:alpine
+docker pull minio/minio:latest
+docker pull nginx:alpine
+docker pull axllent/mailpit:latest
+```
+
+## Build docker images
+
+| Dockerfile | Images | Contents |
+|---|---|---|
+| `Dockerfile.rails` | `gitskiff/rails` | Rails app + Sidekiq on `ruby:4.0.2-slim-trixie`; no git (repositories only through gitaly gRPC) |
+| `Dockerfile.gitaly` | `gitskiff/gitaly` | gitaly, praefect and the helpers gitaly spawns (gitaly-hooks / -ssh / -gpg / -lfs-smudge), git and git-hook (built here because both need git), on `debian:trixie-slim` |
+| `Dockerfile.golang` | `gitskiff/git-gate`, `gitskiff/lfsd`, `gitskiff/mcp` | one target per service, static binaries on `debian:trixie-slim` |
+| `Dockerfile.go-base` | `gitskiff/go-base` | build stage only: the Go toolchain both Go Dockerfiles start `FROM` |
+
+Every image is tagged with the first 7 hex digits of the last commit on main
+(`gitskiff/rails:1a2b3c4`), the same value the images report as their
+revision; there is no `latest`. Build from a checkout of main, so the tag
+names the code inside. `docker-bake.hcl` rejects a missing or malformed
+`GITSKIFF_REVISION`.
+
+`build.sh` builds them with `docker-bake.hcl`, all in parallel from the repo
+root (the Go projects compile in parallel inside each Dockerfile as well):
+
+```bash
+docker/build.sh            # everything
+docker/build.sh go         # subsets: rails | gitaly | go (git-gate, lfsd, mcp) | a single service
+docker compose -f docker/compose.yml up -d
+```
+
+- It reads the version from git (`git rev-parse --short=7 main`) and refuses
+  to build unless `HEAD` is main and the working tree is clean: bake builds
+  the working tree, so anything else would not match the tag.
+- Once all five images (rails, gitaly, git-gate, lfsd, mcp) exist at that
+  version, it writes `GITSKIFF_REVISION` into `docker/.env`. After a subset
+  build that leaves another image without the tag, `.env` keeps the version
+  compose runs now.
+- git is read only at build time. compose takes the version from `.env`, so
+  the running version changes only with a complete build or a hand edit of
+  `.env` (rollback), not with a `git pull`; a deploy host without a checkout
+  just sets it in `.env`.
+
+Without the script: `GITSKIFF_REVISION=$(git rev-parse --short=7 main) docker
+buildx bake -f docker/docker-bake.hcl --load [targets]`, then set the value in
+`.env` yourself. Remove old versions with
+`docker rmi gitskiff/<image>:<revision>`.
+
+Every GitSkiff image is on Debian trixie: the Go images on
+`debian:trixie-slim`, rails on the official `ruby:4.0.2-slim-trixie`, which is
+built from the same `debian:trixie-slim` (one glibc / openssl, one security
+update cadence, and the base layer is shared when both are pulled at the same
+time). The ruby image is pinned to the patch release because the Gemfile
+requires `ruby '4.0.2'` exactly; bump the two together. It is already as lean
+as a self-compiled Ruby would be, and it is rebuilt upstream for Ruby and
+Debian security fixes.
+
+`Dockerfile.go-base` adds make and Go from the official tarball (pinned by its `GO_VERSION` build arg, the one
+place to bump Go) on top of it, and no sources, so it only rebuilds on a
+version change. The `golang` image is not used: it ships git, svn, mercurial
+and a C toolchain that only gitaly needs. `docker buildx bake` builds go-base
+on demand and hands it to the Go targets as a named context; for a standalone
+`docker buildx build` of a Go image, build it first and pass it in by tag:
+
+```bash
+docker buildx build -f docker/Dockerfile.go-base -t gitskiff/go-base:$GITSKIFF_REVISION --load .
+docker buildx build -f docker/Dockerfile.gitaly \
+  --build-context gitskiff/go-base=docker-image://gitskiff/go-base:$GITSKIFF_REVISION \
+  -t gitskiff/gitaly:$GITSKIFF_REVISION --build-arg GITSKIFF_REVISION --load .
+```
+
+git comes from Debian, installed with apt in the gitaly image only: gitaly
+needs git 2.47.0 or newer (`golang/gitaly/internal/git/version.go`), which
+trixie has (2.47.x, bookworm only 2.39). Debian security updates reach git
+with a rebuild. The gitaly build stage adds build-essential, cmake and git
+(to fetch the libgit2 source for git-hook) on top of go-base. Only gitaly,
+praefect and the helpers gitaly spawns are built; the operator tools
+(gitaly-backup, -blackbox, -debug, -wrapper) are not. The rails image has no
+git at all: Rails never runs the git CLI, it talks to gitaly over gRPC.
+
+## Runtime configuration
+
+No secrets are baked into the images. Secrets left empty in the environment
+are read from `/run/gitskiff/secrets/` (see [Secrets](#secrets)). Each
+entrypoint renders its config
+from the templates in `docker/<image>/` (copied into the image) with
+`envsubst`, using only the variables below. A config file mounted at the
+target path is used as is and skips rendering.
+
+| Image | Rendered config | Env | Volumes |
+|---|---|---|---|
+| `gitaly` | `gitaly.toml`, `git-hook/config/{pre-receive,update,post-receive}.yml` | `GITALY_STORAGE_NAME` (= container hostname), `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN` (also the gRPC auth secret), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` (Sidekiq Redis of the post-receive hook) | `/home/git/repositories` |
+| `git-gate` | `gate/config/{http-gate,ssh-gate}.yml` | `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `SSH_GATE_STATUS_TOKEN` (random if unset) | `/opt/gitskiff/gate/keys` (SSH host key, generated on first start) |
+| `lfsd` | `lfsd/config/lfsd.ini` (`LFSD_CONFIG_PATH`) | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `DB_HOST`, `DB_PORT`, `LFS_DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_ENDPOINT` (S3 as seen from git-lfs clients) | |
+| `mcp` | `mcp/config/mcp.yml` | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | |
+
+git-gate runs both gates; the container exits when either one does.
+
+## Operations cheatsheet
+
+```bash
+docker compose up -d
+docker ps -a
+
+# stop and remove all containers in this compose repo (keep volumes)
+docker compose down --remove-orphans
+
+# restart rails
+docker compose restart rails
+# tail container logs
+docker compose logs -f rails
+docker logs gateway --tail=200
+
+# clean all build cache
+docker builder prune --all --force
+```
+
+## Frontend assets (public/assets)
+
+Assets are compiled during the image build (`rails assets:precompile` in a
+build stage, with the Gemfile `:assets` group loaded) and shipped in the image
+at `public/assets`. The Tailwind compiler (`tailwindcss-rails`) and the CSS
+sources stay in the build stage; the runtime image cannot recompile assets.
+
+compose mounts no application source into the rails container. On every start
+`entrypoint.sh` copies `public/assets` into the `assets_public` volume
+(`/home/git/public-assets`), which the gateway serves read-only, so a new
+image's assets reach nginx with a plain container recreate:
+
+```bash
+# After rebuilding the image (CSS/JS changed)
+docker compose up -d rails gateway
+
+# Inspect what's inside the volume
+docker run --rm -v gitskiff_assets_public:/a alpine ls /a
+```
+
+Old fingerprinted files stay in the volume; they are harmless (nothing
+references them). Remove the volume to prune them.
+
+## `The asset 'tailwind.css' was not found in the load path`
+
+The image build fails if the manifest has no `tailwind.css`, so a running
+image always ships it. The error means the container runs an image built
+before that check, or the page is served by a container started from another
+image: rebuild and recreate it (`docker compose up -d rails gateway`).

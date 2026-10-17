@@ -1,4 +1,4 @@
-# One container per service, see readme.md "Production topology".
+# One container per service, see ../docs/deployment.md "Production topology".
 #
 # Service wiring (internal hostnames, ports, storage names) is fixed here;
 # nothing in this file is a local setting. Those live in two git-ignored
