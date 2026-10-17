@@ -96,8 +96,9 @@ Prepare once (details in [docs/development.md](docs/development.md)):
 - **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
   on first start).
 - **Root `.env`**: `cp .env.example .env` and fill in the database role and
-  secrets, plus the one-time host setup (`/etc/hosts`, mkcert certificate,
-  building the Go services).
+  secrets, plus the one-time host setup (`/etc/hosts`, mkcert certificate).
+- **Go binaries**: `golang/build-all.sh` (checks go ≥ 1.26, make, cmake and
+  the module proxy, then builds all five services).
 
 Then:
 

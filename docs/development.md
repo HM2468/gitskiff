@@ -14,7 +14,7 @@ bin/rails db:migrate  # after pulling migrations
 bin/dev               # starts everything; open https://gitskiff.com
 ```
 
-`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx — and re-renders every service config from the `.tmpl` templates on each start. Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
+`bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx — and re-renders every service config from the `.tmpl` templates on each start. It does **not** compile anything: the Go binaries under `golang/*/_build/` must be built first ([Go services](#5-go-services)) and rebuilt after pulling Go changes, the same way `bundle install` covers the Ruby side. Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
 
 ## Prerequisites
 
@@ -122,6 +122,13 @@ mkdir -p "$GITSKIFF_REPOS_PATH" "$MINIO_DATA_PATH" "$GITALY_LOG_DIR"
 ### 5. Go services
 
 Build all five once, and again after pulling Go changes. Each one writes into its own `_build/`:
+
+```shell
+golang/build-all.sh            # everything, with a toolchain / proxy preflight
+golang/build-all.sh gitaly mcp # a subset
+```
+
+The script checks the toolchain first (go ≥ 1.26, make, git, a C compiler, cmake) and probes the Go module proxy, with hints for `GOPROXY` / `HTTPS_PROXY` when it is unreachable. Without it, the per-component commands are:
 
 ```shell
 (cd golang/gitaly   && make)                     # gitaly + helpers  -> _build/bin
