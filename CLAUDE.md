@@ -35,7 +35,7 @@ app/
     profiles/       # User profile controllers
   models/           # ActiveRecord models (132 files)
   services/         # Service objects (278 files, recursive)
-  jobs/             # Sidekiq jobs (62 files, replaces old workers/)
+  jobs/             # Sidekiq jobs (62 files)
   serializers/      # Alba serializers (12 files)
   policies/         # Pundit policies (26 files)
   helpers/          # View helpers (ui_icons_helper.rb etc.)
@@ -290,20 +290,6 @@ Rules:
 
 ---
 
-## Global Concept Renames (historical, affects all code)
-
-| Old name | New name | Scope |
-|----------|----------|-------|
-| `enterprise` / `Enterprise` | `team` / `Team` | Tables, models, routes, vars |
-| `project` / `Project` | `repo` / `Repo` | Tables, models, routes, vars |
-| `issue` / `Issue` | `ticket` / `Ticket` | Tables, models, routes, vars |
-| `custom_fields` / `CustomField` | `fields` / `TicketField` | Table, model, services |
-| `workers/` | `jobs/` | Directory (Sidekiq jobs) |
-
-> `repository` / `Repository` is **not** renamed — it refers to the Gitaly-layer git object.
-
----
-
 ## Key Config Files
 
 | File | Purpose |
@@ -336,6 +322,6 @@ Local dev login for manual UI testing: username `devuser`, password `change-me`.
 
 ## Architecture Notes
 
-- **No `finders/`, `contexts/`, `workers/` dirs**: finders/contexts were removed; Sidekiq jobs live in `app/jobs/`
+- **Frontend**: Rails 8 Turbo + Stimulus + Tailwind. Layout: `app/views/layouts/application.html.erb`
 - **No CI config** in the repo currently
 - **No `description_json`** on tickets — Markdown editor only, no JSON rich-text structure
