@@ -98,6 +98,51 @@ Related design notes: [why Gitaly shells out to the git CLI](gitaly_git_cli.md),
 [Gitaly HA with Praefect](gitaly_ha.md), [MCP server](mcp_server.md),
 [API design](api_design.md).
 
+## Go services (golang/)
+
+Everything under `golang/` is Go **1.26+** (the minimum for all five service
+modules; bump it in the module `go.mod` files, `golang/build-all.sh` and
+`docker/Dockerfile.go-base` together). The tree holds five services plus two
+shared modules:
+
+| Module | Kind | Notes |
+|--------|------|-------|
+| `golang/gitaly` | service | Fork of GitLab's Gitaly (gRPC); runs the git CLI |
+| `golang/git-gate` | service | `http-gate` + `ssh-gate`, the Git protocol gateways |
+| `golang/git-hook` | service | pushguard server-side hooks; CGO (git2go / libgit2, built with cmake) |
+| `golang/git-lfs` | service | `lfsd`, the LFS server (fork of git-lfs-server) |
+| `golang/mcp` | service | `gitskiff-mcp`, the MCP server for AI agents |
+| `golang/auth` | shared | `gitskiff.dev/internalauth` — HMAC signing/verification for `/api/internal/*` |
+| `golang/common` | shared | `gitskiff.dev/common` — shared Redis helpers |
+
+The service modules wire the shared ones in through local `replace`
+directives in their `go.mod` (`../auth`, `../common`); there is no published
+module. Everything except `git-hook` builds with `CGO_ENABLED=0` (static
+binaries); `git-hook` needs a C toolchain and cmake for libgit2.
+
+How the Go side integrates with Rails — the only three contracts:
+
+1. **Internal API (HMAC)** — gates, lfsd and the hooks call `/api/internal/*`
+   signed with `GITSKIFF_INTERNAL_TOKEN` (`golang/auth`); user tokens are
+   never accepted there.
+2. **Gitaly gRPC** — Rails and the gates talk to Gitaly over gRPC, also
+   HMAC-authenticated with the same token.
+3. **Redis** — the post-receive hooks enqueue jobs on the same Sidekiq Redis
+   Rails consumes.
+
+Build and lint (see [development.md](development.md) for the full local
+workflow):
+
+```shell
+golang/build-all.sh    # build everything, with toolchain / proxy preflight
+golang/lint.sh         # gofmt + go vet + golangci-lint for every module
+```
+
+Each module also builds on its own (`make` / `make build` inside it) and has
+its own `_build/` output, gitignored. Docker images are built from the same
+sources with the shared `gitskiff/go-base` toolchain image
+(`docker/Dockerfile.go-base`); see [deployment.md](deployment.md).
+
 ## Stack
 
 | Item               | Specification                                                        |

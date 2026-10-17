@@ -95,22 +95,26 @@ Prepare once (details in [docs/development.md](docs/development.md)):
   1025 / 8025 (Mailpit), plus 5432 / 6379 for your local PostgreSQL and Redis.
 - **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
   on first start).
+- **Toolchains**: Ruby 4.0.2 (RVM) and **Go 1.26+** — `golang/build-all.sh`
+  verifies the Go version before building (see
+  [docs/architecture.md](docs/architecture.md) "Go services").
 - **Root `.env`**: `cp .env.example .env` and fill in the database role and
   secrets, plus the one-time host setup (`/etc/hosts`, mkcert certificate).
-- **Go binaries**: `golang/build-all.sh` (checks go ≥ 1.26, make, cmake and
-  the module proxy, then builds all five services).
 
 Then:
 
 ```shell
-bundle install
+bundle install          # Ruby dependencies
+golang/build-all.sh     # Go binaries: preflights go >= 1.26, make, cmake and
+                        # the module proxy, then builds all five services
 bin/rails db:migrate
 bin/dev                 # then open https://gitskiff.com
 ```
 
 `bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go
 gateways, LFS, MCP, MinIO, Mailpit and a dev nginx — and renders every service
-config from the `.tmpl` templates on each start.
+config from the `.tmpl` templates on each start. Rerun `bundle install` /
+`golang/build-all.sh` after pulling gem / Go changes.
 
 ### 2. Docker Compose — production stack
 

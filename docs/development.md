@@ -10,6 +10,7 @@ Once the one-time setup below is done, day-to-day development is three commands:
 
 ```shell
 bundle install        # after pulling gem changes
+golang/build-all.sh   # after pulling Go changes; preflights the toolchain
 bin/rails db:migrate  # after pulling migrations
 bin/dev               # starts everything; open https://gitskiff.com
 ```
