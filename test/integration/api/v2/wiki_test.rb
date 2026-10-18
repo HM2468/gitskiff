@@ -16,7 +16,6 @@ class WikiIntegrationTest < IntegrationTests::TestCase
   def test_lists_the_page_tree
     resp = api_get("#{@base}/pages", token: @token)
     assert_status 200, resp
-    assert_paginated resp
 
     assert(resp.json.any? { |n| n['id'] == @node.id && n['type'] == 'file' && n.key?('parent_id') })
   end

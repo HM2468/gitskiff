@@ -141,8 +141,13 @@ class AttachFile < ActiveRecord::Base
       tmp_path = "#{options[:upload].tempfile.path}#{ext_name}"
       FileUtils.mv(options[:upload].tempfile.path, tmp_path)
 
-      res = MinioClient.new.upload(tmp_path, bucket: Gitskiff.config.minio.buckets['attach'],
-                                              file_name: options[:file_name].presence || options[:upload].original_filename)
+      # Like every other upload path: the bucket may not exist yet on a fresh
+      # MinIO (e.g. a brand-new deployment), and #upload swallows the
+      # NoSuchBucket error into a nil result.
+      bucket = Gitskiff.config.minio.buckets['attach']
+      client = MinioClient.new
+      client.ensure_bucket(bucket)
+      res = client.upload(tmp_path, bucket:, file_name: options[:file_name].presence || options[:upload].original_filename)
       raise 'AttachFile: file upload to MinIO failed' if res.blank?
 
       attach_file.update!(
