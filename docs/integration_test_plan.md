@@ -329,7 +329,11 @@ of code no web flow exercises):
   All three fixed; the service now produces real commits.
 - `config/environments/test.rb` — `config.redis_cratos` (git gc lock
   handle, set in development/production only) was missing, so
-  `Repo#git_gc_locked?` raised `NoMethodError` everywhere in test env.
+  `Repo#git_gc_locked?` raised `NoMethodError` everywhere in test env. The
+  file used to be gitignored with its `.example` still holding the pre-fork
+  GitLab template; it is now committed directly (the test environment is
+  shared infrastructure, not per-machine config) and the `.example` is
+  gone.
 - `Repos::CreateService`-created fixtures pass `name:` (required) — the
   fixtures builder now defaults it to `path`.
 

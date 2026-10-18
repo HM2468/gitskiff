@@ -65,14 +65,13 @@ Copy these gitignored templates. They are per machine and never committed:
 ```shell
 cp .env.example .env
 cp config/environments/development.rb.example config/environments/development.rb
-cp config/environments/test.rb.example        config/environments/test.rb
 ```
 
 | File | Committed? | Notes |
 |------|------------|-------|
 | `.env` (from `.env.example`) | no | Every machine-specific value and secret, see [step 3](#3-fill-in-env) |
 | `config/environments/development.rb` (from `.example`) | no | Use it as is. It already allows `gitskiff.com` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb)) |
-| `config/environments/test.rb` (from `.example`) | no | Use it as is |
+| `config/environments/test.rb` | yes | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
 | `config/database.yml` | yes | Reads `DB_*` from `.env` |
 | `config/settings.yml` | yes | Main app config under `gitskiff:`. Secrets come from ENV |
 | `config/access_secret_key.yml` | yes | RSA key slots, filled from the `ASK_*` variables in `.env` |
@@ -237,6 +236,59 @@ bin/dev
 | `nginx` | 80, 443, 22, 2222 | Entry point for `https://gitskiff.com` / `http://gitskiff.com` and git SSH |
 
 If one process exits, foreman stops all of them. The fix is to restart `bin/dev`.
+
+## Testing
+
+Details, suite inventory and conversion status: [testing.md](testing.md). The commands you need day to day:
+
+### Unit / mailer tests
+
+```shell
+bin/rails test                                           # everything under test/
+bin/rails test test/services                             # one directory
+bin/rails test test/mailers/dispatcher/mailer_test.rb    # one file
+bin/rails test test/mailers/dispatcher/mailer_test.rb:12 # one test at a line
+RAILS_ENV=test bin/rails db:migrate                      # first, if migrations are pending
+```
+
+### Integration suites (api / mail / mcp)
+
+Run them through `bin/integration-test` — the `Procfile.test` counterpart of `bin/dev`. It starts every dependency as a real process, rebuilds `gitskiff_test` from scratch (drop / create / migrate / seed, plus the base fixtures: four users + `e2e-team`), then runs the suite in-process:
+
+```shell
+bin/integration-test                                            # api suite (default)
+INTEGRATION_TASK=mail:integration bin/integration-test          # mail suite
+INTEGRATION_TASK=mcp:integration bin/integration-test           # mcp suite
+TEST=test/integration/api/v2/users_test.rb bin/integration-test # a single file
+```
+
+The bare rake entry points work without Procfile.test — `integration:prepare` then starts the stub and the gitaly itself:
+
+```shell
+bin/rails api:integration
+bin/rails mail:integration
+bin/rails mcp:integration
+bin/rails api:integration TESTOPTS="--name=/events/"            # tests matching a pattern
+```
+
+Processes started by `Procfile.test`:
+
+| Process | Port | What |
+|---------|------|------|
+| `internal-api-stub` | 9999 | Allow-all stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update, and the real app cannot see a test's uncommitted rows (see `lib/integration_tests/internal_api_stub.rb`) |
+| `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive is a no-op) |
+| `minio` | 9000, console 127.0.0.1:9001 | Same idempotent container as `bin/dev` — both can run side by side |
+| `test` | – | The suite rake task (`INTEGRATION_TASK`), with `INTEGRATION_GITALY_EXTERNAL=1` so prepare waits for the gitaly above instead of starting its own |
+
+Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
+
+**Never run the suites with `bin/rails test`**: it sweeps `test/integration/` too, and without the prepared database every suite case skips itself.
+
+### API spec check
+
+```shell
+bin/rails api:docs:check    # docs/api_v2/ in sync with routes and scopes
+```
 
 ## Local hostname: gitskiff.com
 

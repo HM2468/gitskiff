@@ -31,6 +31,10 @@ doc/code/*
 public/assets
 public/webpacks
 config/environments/*.rb
+# The test environment is part of the test infrastructure and must not
+# drift per machine — it is committed like development.rb.example's content,
+# but directly (see docs/development.md "Config files").
+!config/environments/test.rb
 .vscode
 private
 node_modules
