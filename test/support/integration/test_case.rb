@@ -19,7 +19,15 @@ module IntegrationTests
   class TestCase < ActionDispatch::IntegrationTest
     include Devise::Test::IntegrationHelpers
 
-    self.use_transactional_tests = true
+    # Non-transactional ON PURPOSE: after a run gitskiff_test keeps every row
+    # the cases wrote, so results can be traced and confirmed in the database
+    # (bin/rails runner / psql). Isolation comes from the run-level reset —
+    # integration:db rebuilds the database from scratch when the next run
+    # starts — and from fixtures that never depend on another case's data.
+    # Fixture builders uniquify names where uniqueness is enforced
+    # (IntegrationTests::Fixtures.create_repo appends a suffix when the path
+    # is taken).
+    self.use_transactional_tests = false
 
     Response = Struct.new(:status, :headers, :body, :json, keyword_init: true) do
       def header(name) = headers[name.to_s.downcase]
@@ -33,6 +41,7 @@ module IntegrationTests
     setup :run_sidekiq_inline
     teardown :restore_sidekiq_mode
     teardown :clear_mail_deliveries
+    teardown :restore_base_roles
 
     # ---- run-loop plumbing --------------------------------------------------
 
@@ -67,6 +76,13 @@ module IntegrationTests
 
     def clear_mail_deliveries
       ActionMailer::Base.deliveries.clear
+    end
+
+    # Non-transactional cases: a case may promote/demote the seeded members
+    # (IntegrationTests::Fixtures.role!); put the seeded roles back so the
+    # next case starts from the base set.
+    def restore_base_roles
+      IntegrationTests::Fixtures.restore_base_roles!
     end
 
     # ---- fixtures ---------------------------------------------------------

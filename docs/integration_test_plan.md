@@ -155,8 +155,9 @@ What the stack consists of (processes from `Procfile.test`, DB work from
 **How cases use them** (principle 3): the demo team is *the* team context.
 To test "manager can…, member cannot…", promote/demote the seeded user via
 the existing team-role services inside the case, run the request, assert —
-the transactional rollback restores the role for the next case. Personal
-(person) namespace scenarios use `e2e-dev`'s personal namespace.
+TestCase's teardown restores the seeded roles (`restore_base_roles!`), since
+cases are non-transactional. Personal (person) namespace scenarios use
+`e2e-dev`'s personal namespace.
 
 ## 4. Shared infrastructure — `test/support/integration/`
 
@@ -167,9 +168,13 @@ Loaded automatically by the `test/support/**/*.rb` glob in
 
 - `include ApiTestHelpers` (existing `api_token`, `assert_api_error`,
   `assert_paginated`) and `Devise::Test::IntegrationHelpers`.
-- `self.use_transactional_tests = true` — rollback keeps cases independent;
-  the run-level reset is `integration:db`'s job (every `bin/integration-test`
-  run rebuilds `gitskiff_test`).
+- `self.use_transactional_tests = false`, on purpose: after a run
+  `gitskiff_test` keeps every row the cases wrote, so results can be traced
+  and confirmed in the database. Isolation comes from the run-level reset —
+  `integration:db` rebuilds the database when the next run starts — from
+  teardown hooks that restore the seeded base state (roles), and from
+  fixtures that never depend on another case's data (builders uniquify
+  names where uniqueness is enforced).
 - **Gitaly guard**: a case skips when the integration gitaly (port
   `GITALY_INTEGRATION_PORT`, default 9998) is unreachable — a bare
   `bin/rails test` without the `Procfile.test` stack then skips with a
@@ -253,7 +258,7 @@ call:
 | `namespaces_test.rb` | user/team/foreign team | `e2e_team` + a second team created just-in-time for foreign cases |
 | `repos_test.rb` | `API_E2E_REPO` (commits+tags), `API_E2E_EMPTY_REPO` | `create_repo(files:…)` + `commit`/`tag`; empty repo = second repo, no extra files |
 | `refs_test.rb` | branches/tags of the fixture repo | `branch`/`tag` builders |
-| `pulls_test.rb` | a PR if the dev DB happened to have one | `pull_request` builder — PR cases always run |
+| `pulls_test.rb` | a PR if the dev DB happened to have one | `pull_request` builder — PR cases always run (absorbs the old `test/integration/api/v2/pull_requests_test.rb`, which was deleted: its skip-if-no-PR probe started running on the retained post-run data and failed on stale assumptions) |
 | `repo_lifecycle_test.rb` | API-created sandboxes reused across runs | same API-driven creation on a fresh DB; `API_E2E_ALLOW_WRITE` gate removed |
 | `repo_issues_test.rb`, `tickets_test.rb`, `sprints_test.rb` | team/repo fixtures | `e2e_team` + on-demand repos; ticket presets from seed 002 |
 | `knowledge_bases_test.rb` | team + foreign team | git-backed KB via the KB services |
@@ -284,9 +289,10 @@ call:
 
 ## 6. Configuration removal and limit relaxation
 
-- `.env.example`: the whole `API_E2E_*` / `MCP_E2E_*` / `MAIL_E2E_*` /
-  `MAILPIT_URL` block is deleted; the three helper `Config` classes go with
-  the helpers.
+- **Done**: the whole `API_E2E_*` / `MCP_E2E_*` / `MAIL_E2E_*` /
+  `MAILPIT_URL` block is deleted from `.env.example` — the legacy files are
+  inert placeholders now (they always skip) until rewritten on the
+  in-process recipe; the three helper `Config` classes go with the helpers.
 - Dynamic-client registration rate limit
   (`rate_limit to: 20, within: 1.hour, by: remote_ip`,
   app/controllers/oauth_registrations_controller.rb:26): in-process requests

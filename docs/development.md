@@ -105,7 +105,6 @@ cp config/environments/development.rb.example config/environments/development.rb
 | OAuth | `OAUTH_BUILTIN_APP_UIDS`, `OAUTH_APP_<UID>_SECRET` | Leave empty unless you test pre-installed OAuth apps |
 | Misc | `REPO_CONCURRENCY_QUOTA` | Keep the defaults |
 | Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/integration-test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
-| Integration suites | `API_E2E_*`, `MAIL_E2E_*`, `MCP_E2E_*`, `MAILPIT_URL` | Only for the not-yet-converted legacy files of the integration suites. The tokens are personal access tokens you create in the UI after setup, see [testing.md](testing.md). `MCP_E2E_CA_FILE` is the mkcert root CA |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
 

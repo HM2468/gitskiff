@@ -3,11 +3,12 @@
 # Just-in-time fixture builders for the integration suites — see
 # docs/integration_test_plan.md §3 / §4.
 #
-# The base set (4 users + e2e-team) comes from db/seeds/test.rb when the
-# suites run through the rake entry points. When a plain `bin/rails test`
-# process starts on a database without that seed, `ensure_base!` rebuilds the
-# same rows on demand: with transactional tests they are created inside the
-# current test's transaction and vanish with it, so no stale rows leak.
+# The base set (4 users + e2e-team) comes from db/seeds/test.rb, loaded by
+# integration:db on every bin/integration-test run. When a plain
+# `bin/rails test` process starts on a database without that seed,
+# `ensure_base!` rebuilds the same rows on demand; they persist (cases are
+# non-transactional — the database is kept after a run for traceability and
+# rebuilt from scratch only when the next run starts).
 #
 # Everything else a case needs is built on the spot through the real
 # services, so fixtures behave exactly like production writes.
@@ -93,9 +94,14 @@ module IntegrationTests
 
     # namespace: a Team, User or Namespace; files: { path => content } committed
     # on top of the initial README commit; readme: false yields an empty repo.
+    # Path AND name are unique per namespace and cases are non-transactional
+    # (the DB persists after a run for traceability), so taken values get an
+    # incremental suffix instead of failing the uniqueness validations.
     def create_repo(namespace, path:, name: path, files: {}, readme: true, visibility: 'private', user: nil)
       user ||= e2e_owner
-      params = { repo: { name:, path:, namespace_path: namespace_path(namespace), visibility: },
+      namespace = namespace.is_a?(Namespace) ? namespace : namespace.namespace
+      path, name = uniquified_repo_path_and_name(namespace, path, name)
+      params = { repo: { name:, path:, namespace_path: namespace.complete_path, visibility: },
                  readme: readme ? 1 : 0 }
       repo = Repos::CreateService.new(user, params).create
       unless repo.persisted?
@@ -224,14 +230,41 @@ module IntegrationTests
 
     # ---- team roles -------------------------------------------------------------
 
-    # Promotes / demotes a member of the demo team for one scenario; the
-    # transactional rollback restores the seeded role.
+    # Promotes / demotes a member of the demo team for one scenario. Cases
+    # are non-transactional, so TestCase's teardown calls restore_base_roles!
+    # to put the seeded roles back for the next case.
     def role!(user, ident, team: nil)
       team ||= e2e_team
       team.team_members.find_by!(user_id: user.id).update!(role_id: TeamRole.system(ident).id)
     end
 
+    # Re-asserts the seeded roles of the four base members (idempotent)
+    def restore_base_roles!
+      team = Team.find_by(path: 'e2e-team')
+      return if team.nil?
+
+      BASE_ROLES.each do |username, ident|
+        member = team.team_members.joins(:user).find_by(users: { username: })
+        next if member.nil?
+
+        role_id = TeamRole.system(ident).id
+        member.update_columns(role_id:) if member.role_id != role_id
+      end
+    end
+
     # ---- helpers ----------------------------------------------------------------
+
+    # ('e2e-users', 'e2e-users') taken => ('e2e-users-2', 'e2e-users-2'), …
+    def uniquified_repo_path_and_name(namespace, path, name)
+      return [path, name] unless Repo.exists?(namespace_id: namespace.id, path:) || Repo.exists?(namespace_id: namespace.id, name:)
+
+      (2..).each do |n|
+        candidate = "#{path}-#{n}"
+        candidate_name = name == path ? candidate : "#{name}-#{n}"
+        return [candidate, candidate_name] unless Repo.exists?(namespace_id: namespace.id, path: candidate) ||
+                                                  Repo.exists?(namespace_id: namespace.id, name: candidate_name)
+      end
+    end
 
     def namespace_path(source)
       case source
