@@ -212,7 +212,7 @@ e2e_team`. On-demand builders (principle 4):
 | `create_repo(namespace: e2e_team, path:, files:)` | `Repos::CreateService.new(user, params, team:).create` (app/services/repos/create_service.rb) — DB rows + real git repo + initial commit through Gitaly | unique `path` per case (`e2e-<suffix>`); a reused disk path is auto-cleaned (see §2.2) |
 | `commit(repo:, branch:, path:, content:, message:)` | `Repos::Files::CommitService.new(user, repo, [{ method: 'add', file_path:, content: }], { branch:, message: }).call` → `multi_action` → Gitaly `UserCommitFiles` (lib/git_object/repository.rb:988); creates the branch too when it doesn't exist | more commits, new branches |
 | `branch(repo:, name:, from: 'HEAD')` | `repo.repository.create_branch(name, from)` (lib/git_object/repository.rb:720) | refs fixtures |
-| `tag(repo:, name:, target:)` | `repo.repository.add_tag(name, user:, target:, message:)` (lib/git_object/repository.rb:605) | annotated tags |
+| `tag(repo:, name:, target:)` | `repo.repository.add_tag(name, user, target, message)` — positional (app/models/repository.rb) | annotated tags |
 | `pull_request(repo:)` | `branch:` off the default + one `commit:` + the PR create service (locate `PullRequests::*Create*` during implementation) | replaces the out-of-band `API_E2E_PR_SOURCE_BRANCH` push |
 | `release(repo:, tag:)` | `Releases::CreateService` (app/services/releases/create_service.rb) | releases fixture |
 | `wiki_page(repo:, title:, content:)` / KB documents | existing wiki / knowledge-base services (git-backed through Gitaly) | deterministic, no more skip-if-missing |
@@ -293,11 +293,11 @@ call:
   `MAILPIT_URL` block is deleted from `.env.example` — the legacy files are
   inert placeholders now (they always skip) until rewritten on the
   in-process recipe; the three helper `Config` classes go with the helpers.
-- Dynamic-client registration rate limit
+- **Done**: Dynamic-client registration rate limit
   (`rate_limit to: 20, within: 1.hour, by: remote_ip`,
-  app/controllers/oauth_registrations_controller.rb:26): in-process requests
-  share one IP, so test env gets a raised/disabled ceiling; production
-  unchanged.
+  app/controllers/oauth_registrations_controller.rb): in-process requests
+  share one IP and the Redis counter persists across runs, so the test
+  environment gets a ceiling of 100 000; production keeps 20/hour/IP.
 - `CLAUDE.md` API section: after conversion the files are ordinary Rails
   tests, run with the standard `bin/rails test` through
   `bin/integration-test` (the wrapper rebuilds `gitskiff_test` and starts
@@ -368,6 +368,8 @@ configuration; no fixture-missing skips; `gitskiff_test` and
 `tmp/integration_repositories` rebuilt every run; every stack process
 (including the `--rm` minio container) dead after the run. Current state:
 the converted `users_test.rb` runs green; the not-yet-converted files
-skip; the remaining failures (OauthDiscovery, TeamSprintsCrud, Admin,
-SystemSetting, ReleaseArchiveMinio, openapi_spec) are pre-existing legacy
-breakage that fails identically on an unmodified tree.
+skip; the full tree runs green (the legacy breakage that failed on an
+unmodified tree — OauthDiscovery rate limit, TeamSprintsCrud, Admin
+panels/settings, SystemSetting masking, ReleaseArchiveMinio, the
+openapi_spec catch-all — was fixed along the way, including one real app
+bug: Release::ArchiveJob never ensured its MinIO bucket).

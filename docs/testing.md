@@ -50,10 +50,9 @@ first when there are pending migrations).
 | MCP server integration | `test/integration/mcp/` | legacy, being converted ([plan](integration_test_plan.md)) |
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
 
-Known pre-existing failures (fail on an unmodified tree too): the legacy
-tests above that still depend on development-database fixtures or hit the
-in-process rate limit, and `openapi_spec_test`'s `/*unmatched` route. They
-are being fixed file by file as the conversion progresses.
+The full tree runs green through `bin/integration-test`. The only skips are
+the not-yet-converted legacy files listed above; they disappear as the
+conversion progresses.
 
 Notification mail previews (every event template, rendered through the real presenters) are at http://gitskiff.com/rails/mailers in development.
 
