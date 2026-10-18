@@ -7,6 +7,10 @@ require 'test_helper'
 # x-required-scope the controller enforces, and every $ref resolves.
 class Api::V2::OpenapiSpecTest < ActiveSupport::TestCase
   PUBLIC_ACTIONS = { 'api/v2/openapi' => %w[show] }.freeze
+  # The catch-all 404 handler (*unmatched → routing_errors#show) is not a
+  # documentable operation — it exists so unknown paths get the standard
+  # JSON error body.
+  UNDOCUMENTED_CONTROLLERS = %w[api/v2/routing_errors].freeze
 
   def doc = @doc ||= OpenapiDocument.build('v2')
 
@@ -15,6 +19,7 @@ class Api::V2::OpenapiSpecTest < ActiveSupport::TestCase
       controller = route.defaults[:controller]
       next unless controller&.start_with?('api/v2/')
       next if PUBLIC_ACTIONS[controller]&.include?(route.defaults[:action])
+      next if UNDOCUMENTED_CONTROLLERS.include?(controller)
 
       path = route.path.spec.to_s.delete_prefix('/api/v2').sub('(.:format)', '').gsub(/:(\w+)/, '{\1}')
       { verb: route.verb.downcase, path:, controller:, action: route.defaults[:action] }

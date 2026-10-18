@@ -34,8 +34,11 @@ module Admin
 
     test 'users without any panel bit cannot open the dashboard' do
       sign_in @member
+      get '/admin'
 
-      assert_raises(ActionController::RoutingError) { get '/admin' }
+      # require_admin_panel renders the 404 page (it no longer raises
+      # RoutingError), same as a panel without its bit.
+      assert_response :not_found
     end
 
     test 'a users admin cannot assign roles' do

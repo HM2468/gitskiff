@@ -53,10 +53,18 @@ module Admin
 
     test 'renders field errors without saving' do
       sign_in @admin
+      # The seeded database already holds the 'mail' section (db/seeds), so
+      # "without saving" means: no row created, and an existing row is left
+      # untouched.
+      count = SystemSetting.count
+      row = SystemSetting.find_by(key: 'mail')
+      stamp = row&.updated_at
+
       patch '/admin/system_settings/mail', params: { setting: { enabled: '1', config: { port: 0 }.to_json } }
 
       assert_response :unprocessable_entity
-      assert_nil SystemSetting.find_by(key: 'mail')
+      assert_equal count, SystemSetting.count, 'invalid input must not create a row'
+      assert_equal stamp, row.reload.updated_at, 'invalid input must not save' if row
     end
 
     test 'the user list sign-up switch returns to the user list' do

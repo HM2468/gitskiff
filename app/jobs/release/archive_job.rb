@@ -17,6 +17,10 @@ class Release::ArchiveJob < ApplicationJob
     commit_id = release.ref
     bucket    = Gitskiff.config.minio.buckets['code']
     client    = MinioClient.new
+    # Like every other upload path: the bucket may not exist yet on a fresh
+    # MinIO (e.g. a brand-new deployment), and #upload swallows the
+    # NoSuchBucket error into a nil result.
+    client.ensure_bucket(bucket)
 
     FORMAT_FIELD.each do |format, field|
       next if release.send(field).present?

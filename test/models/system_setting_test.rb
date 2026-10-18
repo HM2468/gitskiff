@@ -75,7 +75,9 @@ class SystemSettingTest < ActiveSupport::TestCase
     setting = save_section(:mail, config: { password_secret: 's3cret' })
     cipher = setting.value['password_secret']
 
-    assert_includes setting.config_json, SystemSetting::SECRET_MASK
+    # config_json echoes the submitted text on the same instance; masking is
+    # what a fresh (re)load generates from the stored values.
+    assert_includes SystemSetting.find(setting.id).config_json, SystemSetting::SECRET_MASK
     assert_equal cipher, save_section(:mail, config: { password_secret: SystemSetting::SECRET_MASK }).value['password_secret']
     assert_equal cipher, save_section(:mail, config: { password_secret: 's3cret' }).value['password_secret']
 

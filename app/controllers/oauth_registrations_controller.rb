@@ -23,7 +23,10 @@ class OauthRegistrationsController < ActionController::API
     end
   end
 
-  rate_limit to: 20, within: 1.hour, by: -> { request.remote_ip },
+  # In-process test requests share one remote IP and the counter lives in
+  # Redis (persistent across runs), so the test environment gets a ceiling
+  # high enough to never trip; production keeps 20/hour/IP.
+  rate_limit to: Rails.env.test? ? 100_000 : 20, within: 1.hour, by: -> { request.remote_ip },
              with: -> { render_error('rate_limited', 'Too many client registrations, try again later', :too_many_requests) }
 
   rescue_from InvalidMetadata do |e|

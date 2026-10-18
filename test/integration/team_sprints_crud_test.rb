@@ -2,35 +2,39 @@
 
 require 'test_helper'
 
+# Sprint CRUD through the team web UI, on the seeded demo team of
+# db/seeds/test.rb (see docs/integration_test_plan.md §3).
 class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
-  include TicketCrudFixtures
   include Devise::Test::IntegrationHelpers
 
   self.use_transactional_tests = true
 
-  def user = @user ||= fixture_user
-  def team = @team ||= fixture_team
+  def user = IntegrationTests::Fixtures.e2e_owner
+  def team = IntegrationTests::Fixtures.e2e_team
 
-  setup do
-    ensure_owner_membership!(team, user)
-    sign_in user
-  end
+  setup { sign_in user }
 
-  test 'renders the sprint list and new form' do
+  test 'renders the sprint list and the new-sprint dialog' do
     get "/#{team.path}/home/sprints"
     assert_response :success
-    assert_select "a[href='/#{team.path}/sprints/new']"
+    # The new-sprint entry is a modal button, not a link
+    assert_select "button[data-action='click->modal#open']"
+    assert_select "form[action='/#{team.path}/sprints']"
 
     get "/#{team.path}/sprints/new"
     assert_response :success
-    assert_select "form[action='/#{team.path}/sprints'][method='post']"
-    assert_select "[data-controller='select-option'][data-select-option-field-value='status']" do
-      assert_select "[data-controller='dropdown']"
-      assert_select "input[type='hidden'][name='sprint[status]'][value='planned']"
+    assert_select "form[action='/#{team.path}/sprints'][method='post']" do
+      # The form carries title / description / date range only — status is
+      # driven by the lifecycle endpoints (start / complete / reopen), never
+      # submitted here.
+      assert_select "input[name='sprint[title]']"
+      assert_select "input[name='sprint[start_date]']"
+      assert_select "input[name='sprint[end_date]']"
+      assert_select "input[name='sprint[status]']", false
     end
   end
 
-  test 'creates, shows and updates a sprint' do
+  test 'creates, shows, starts, updates and completes a sprint' do
     assert_difference -> { team.sprints.count }, 1 do
       post "/#{team.path}/sprints", params: {
         sprint: {
@@ -38,29 +42,38 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
           description: 'First iteration',
           start_date: '2026-09-01',
           end_date: '2026-09-14',
-          status: 'active'
+          status: 'planned'
         }
       }
     end
 
     sprint = team.sprints.order(:id).last
     assert_redirected_to "/#{team.path}/sprints/#{sprint.id}"
-    assert sprint.started_at.present?
+    assert_nil sprint.started_at, 'a planned sprint has no started_at yet'
+
+    # started_at / completed_at are stamped by the aasm transitions, driven
+    # by the dedicated lifecycle endpoints — not by PATCHing the status.
+    post "/#{team.path}/sprints/#{sprint.id}/start"
+    assert_redirected_to "/#{team.path}/home/sprints"
+    assert sprint.reload.started_at.present?
 
     get "/#{team.path}/sprints/#{sprint.id}"
     assert_response :success
     assert_select 'h1', text: sprint.title
 
     patch "/#{team.path}/sprints/#{sprint.id}", params: {
-      sprint: { title: "#{sprint.title} updated", status: 'completed' }
+      sprint: { title: "#{sprint.title} updated" }
     }
     assert_redirected_to "/#{team.path}/sprints/#{sprint.id}"
+
+    post "/#{team.path}/sprints/#{sprint.id}/complete"
+    assert_redirected_to "/#{team.path}/home/sprints"
     assert sprint.reload.completed_at.present?
   end
 
   test 'deletes a sprint and returns its tickets to the backlog' do
     sprint = team.sprints.create!(title: "Disposable #{SecureRandom.hex(4)}")
-    ticket = create_ticket!(team:, user:, title: 'Sprint ticket')
+    ticket = IntegrationTests::Fixtures.ticket(team:, user:, title: 'Sprint ticket')
     ticket.update!(sprint:)
 
     assert_difference -> { team.sprints.count }, -1 do

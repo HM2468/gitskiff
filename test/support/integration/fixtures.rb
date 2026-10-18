@@ -135,9 +135,10 @@ module IntegrationTests
     end
 
     # Annotated tag; the release service then finds it already in place.
+    # Repository#add_tag is positional: (tag_name, user, target, message).
     def tag(repo, name:, target: nil, message: 'e2e fixture tag', user: nil)
       user ||= e2e_owner
-      repo.repository.add_tag(name, user:, target: target || repo.default_branch, message:)
+      repo.repository.add_tag(name, user, target || repo.default_branch, message)
     end
 
     # Opens a pull request from a fresh branch (one commit the default branch
@@ -202,8 +203,9 @@ module IntegrationTests
 
     # deadline defaults to 30 days out so it never counts as overdue (schedule
     # inheritance clamps an overdue parent's deadline; a fixed past date would
-    # silently break that behaviour).
-    def ticket(team: nil, user: nil, title: 'e2e fixture ticket', type_name: 'task',
+    # silently break that behaviour). type_name defaults to a seeded system
+    # type (see db/seeds/002_ticket_data.rb: issue/bug/feature/question/chore).
+    def ticket(team: nil, user: nil, title: 'e2e fixture ticket', type_name: 'feature',
                description: 'created by the e2e fixtures', deadline: 30.days.from_now.to_date, **extra)
       team ||= e2e_team
       user ||= e2e_owner
