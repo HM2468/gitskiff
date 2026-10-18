@@ -51,7 +51,7 @@ host_keys:
 
 grpc:
   # gitaly gRPC dial port. Rails returns the storage name
-  # (GITALY_STORAGE_NAME, "127.0.0.1" in dev) as the storage address and the
+  # (GITALY_STORAGE_NAME, "gitaly-1" — same in dev and prod) as the storage address and the
   # gate dials tcp://<storage-name>:<this port> — so this MUST equal the
   # port in GITALY_LISTEN_ADDR (see golang/gitaly/gitaly.toml.tmpl).
   port: 9999

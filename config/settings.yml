@@ -86,7 +86,7 @@ development: &development
   # Storage names (= gitaly hostnames) new namespaces are placed on; editable
   # at runtime (Setting.new_namespace_list, kept in Redis)
   new_namespace_list:
-  - <%= ENV.fetch('GITALY_STORAGE_NAME', '127.0.0.1') %>
+  - <%= ENV.fetch('GITALY_STORAGE_NAME', 'gitaly-1') %>
 
   minio:
     enabled: true
@@ -105,10 +105,12 @@ test:
   <<: *development
   repositories:
     storages:
-      "127.0.0.1":
-        # Dedicated integration gitaly (started by bin/rails integration:prepare) on its own
-        # port and storage dir (tmp/integration_repositories) — tests can never touch
-        # the development repositories. See docs/integration_test_plan.md.
+      "gitaly-1":
+        # Dedicated integration gitaly (started by the Procfile.test gitaly
+        # entry) on its own port and storage dir (tmp/integration_repositories)
+        # — tests can never touch the development repositories. The storage
+        # name matches dev/prod (see GITALY_STORAGE_NAME); the address stays
+        # on the loopback IP. See docs/integration_test_plan.md.
         gitaly_address: "tcp://127.0.0.1:<%= ENV.fetch('GITALY_INTEGRATION_PORT', '9998') %>"
         path: tmp/integration_repositories
 

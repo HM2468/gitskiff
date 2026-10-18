@@ -44,8 +44,9 @@ catfile_cache_size = 4
 [[storage]]
 # Storage name Rails knows this node by (returned as "address" by the
 # internal authorize API). The gates use that value directly as the dial
-# hostname, so in single-machine dev it doubles as the gitaly host: keep it
-# "127.0.0.1" unless you genuinely run a second node.
+# hostname. Dev and production share the name "gitaly-1" (the compose
+# service name; mapped to 127.0.0.1 in /etc/hosts for local dev) so both
+# modes behave identically — override only for a genuine second node.
 name = "${GITALY_STORAGE_NAME}"
 # On-disk root under which repo .git directories live. MUST be the same
 # directory as GITSKIFF_REPOS_PATH: Rails computes absolute repo paths from

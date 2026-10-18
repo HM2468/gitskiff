@@ -20,6 +20,15 @@
 # the binary's bin/ directory, i.e. git-hook/_build).
 set -e
 
+# Defaults for template variables that need no per-machine value; .env /
+# the environment still win. GITALY_STORAGE_NAME doubles as the dial
+# hostname for the gates (see gitaly.toml.tmpl) and matches the production
+# compose stack's service name, so dev and prod use the SAME storage name;
+# /etc/hosts maps gitaly-1 to 127.0.0.1 (docs/development.md, "Local
+# hostname").
+: "${GITALY_STORAGE_NAME:=gitaly-1}"
+export GITALY_STORAGE_NAME
+
 envsubst < golang/gitaly/gitaly.toml.tmpl > golang/gitaly/gitaly.toml
 
 for h in pre-receive update post-receive; do
