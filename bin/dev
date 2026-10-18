@@ -34,4 +34,24 @@ fi
 mkdir -p tmp/pids
 echo $$ > "$pidfile"
 
+# Clean up a puma pid file left by a crashed previous run. A puma orphaned
+# mid-boot (foreman SIGTERM during "Booting Puma") survives with parent pid
+# 1, keeps holding port 3000 and blocks the next start with "A server is
+# already running" — kill it; a dead pid is just removed.
+server_pidfile=tmp/pids/server.pid
+if [ -f "$server_pidfile" ]; then
+  spid=$(cat "$server_pidfile" 2>/dev/null)
+  if [ -n "$spid" ] && kill -0 "$spid" 2>/dev/null; then
+    if [ "$(ps -o ppid= -p "$spid" | tr -d ' ')" = "1" ] && \
+       ps -o command= -p "$spid" | grep -q puma; then
+      echo "Killing orphaned puma (pid $spid) left by a previous crashed run."
+      kill "$spid"; sleep 2; kill -9 "$spid" 2>/dev/null || true
+    else
+      echo "tmp/pids/server.pid holds a live non-orphan process (pid $spid); refusing to touch it."
+      exit 1
+    fi
+  fi
+  rm -f "$server_pidfile" tmp/pids/puma.state
+fi
+
 exec foreman start -f Procfile.dev "$@"

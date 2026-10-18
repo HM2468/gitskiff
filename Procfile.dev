@@ -9,8 +9,10 @@
 # bridge gateway cannot reach host loopback binds. macOS works either way.
 web:    eval "$(bin/gen-secrets)" && bundle exec rails s -p 3000 -b 0.0.0.0
 # Tailwind CSS: watches source files and recompiles on change (no manual
-# build step needed in development).
-css:    bin/rails tailwindcss:watch
+# build step needed in development). The `tail -f /dev/null |` keeps stdin
+# open: tailwindcss v4.2's watch exits when stdin hits EOF, and foreman
+# runs every process with a closed stdin.
+css:    tail -f /dev/null | bin/rails tailwindcss:watch
 # Sidekiq worker for all background queues (post_receive, mailer, ...).
 worker: eval "$(bin/gen-secrets)" && bundle exec sidekiq
 
@@ -27,8 +29,10 @@ ssh-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/ssh-gat
 # LFS server (nginx /info/lfs/ routes here). Same render-then-exec pattern.
 lfs:     eval "$(bin/gen-secrets)" && envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
 # MCP server for AI agents (nginx /mcp routes here). Same render-then-exec
-# pattern; build it first with make -C golang/mcp.
-mcp:     eval "$(bin/gen-secrets)" && envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
+# pattern; build it first with make -C golang/mcp. GITSKIFF_PROTOCOL
+# defaults to https so a missing .env line renders valid URLs instead of
+# "://host" (which the binary rejects at startup).
+mcp:     eval "$(bin/gen-secrets)" && GITSKIFF_PROTOCOL="${GITSKIFF_PROTOCOL:-https}" envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
 
 # MinIO object storage for LFS objects. bin/dev-container keeps bin/dev
 # idempotent: an already-running container (fixed name) is reused and its

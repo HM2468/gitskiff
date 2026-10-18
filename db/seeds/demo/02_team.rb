@@ -29,11 +29,21 @@ else
   DemoSeed.log "created team #{DemoSeed::TEAM_PATH}"
 end
 
-# TeamMember publishes no event on create
-member_role_id = TeamRole.system(TeamRole::MEMBER).id
-DemoSeed.users.each_value do |user|
-  next if team.team_members.exists?(user_id: user.id)
+# TeamMember publishes no event on create. Roles differ per member (see
+# DemoSeed::ROLES); re-running re-asserts them, so a database seeded by an
+# older version of this script converges without a rebuild.
+DemoSeed::ROLES.each do |username, ident|
+  user = DemoSeed.users[username]
+  role_id = TeamRole.system(ident).id
 
-  team.team_members.create!(user_id: user.id, role_id: member_role_id, active: true)
-  DemoSeed.log "added #{user.username} as Member"
+  member = team.team_members.find_or_initialize_by(user_id: user.id)
+  if member.new_record?
+    member.role_id = role_id
+    member.active = true
+    member.save!
+    DemoSeed.log "added #{username} as #{ident.capitalize}"
+  elsif member.role_id != role_id
+    member.update_columns(role_id:)
+    DemoSeed.log "set #{username} to #{ident.capitalize} (role corrected)"
+  end
 end
