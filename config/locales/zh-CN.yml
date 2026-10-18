@@ -77,9 +77,12 @@ zh-CN:
           description: 实例级的 Git 操作上限。
           fields:
             push_rules_max_commits: 推送规则单次检查的最大提交数
+            repo_concurrency_quota: 单用户并发 Git 操作数
             repo_import_daily_limit: 每日导入仓库数
           hints:
             push_rules_max_commits: 单次推送的新提交数超过该值时，跳过逐个提交的推送规则检查。
+            repo_concurrency_quota: 单个用户可同时执行的 Git 操作（克隆、拉取、推送）数量上限，由授权 API 下发给各 Git
+              网关执行。
           title: 上限
         mail:
           description: 通过 SMTP 发送邮件。关闭后不再发送任何邮件，新注册用户自动完成邮箱确认，也无法通过邮件重置密码。

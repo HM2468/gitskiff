@@ -239,8 +239,10 @@ class Repo < ActiveRecord::Base
     self.path_new = path
   end
 
+  # Per-user concurrent git-operation limit, sent to the gates as `rrcl` by
+  # the authorize API. Runtime-editable in admin → System settings → Limits.
   def concurrence_quota
-    ENV.fetch('REPO_CONCURRENCY_QUOTA', 5).to_i
+    SystemSetting.get(:limits, :repo_concurrency_quota)
   end
 
   def display_content(method)

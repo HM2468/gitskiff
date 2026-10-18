@@ -55,9 +55,11 @@ path = "${GITALY_STORAGE_PATH}"
 [gitlab]
 # Rails base URL for the internal API (hook callbacks, repository lookups).
 url = "${GITSKIFF_RAILS_URL}"
-# Shared internal-API secret. Must equal GITSKIFF_INTERNAL_TOKEN in .env —
-# Rails, both gates, the git hooks and lfsd all authenticate with the same
-# token; a mismatch surfaces as 401s from /api/internal/*.
+# Shared internal-API secret. bin/gen-secrets renders it here from
+# GITSKIFF_INTERNAL_TOKEN (.env) when set, else the stable generated value
+# in tmp/secrets/ — the same source Rails reads (config/settings.yml
+# fallback) and every other service (gates, hooks, lfsd, mcp) receives;
+# a mismatch surfaces as 401s from /api/internal/*.
 secret = "${GITSKIFF_INTERNAL_TOKEN}"
 
 [hooks]

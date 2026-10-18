@@ -82,10 +82,14 @@ en:
           description: Instance-wide limits for git operations.
           fields:
             push_rules_max_commits: Push rules max commits per push
+            repo_concurrency_quota: Git operations per user (concurrency)
             repo_import_daily_limit: Repository imports per day
           hints:
             push_rules_max_commits: Pushes with more new commits skip the per-commit
               push rule checks.
+            repo_concurrency_quota: How many concurrent git operations (clone, fetch,
+              push) one user may run; the authorize API hands this limit to the git
+              gates.
           title: Limits
         mail:
           description: Outgoing mail over SMTP. When off, no mail is sent, new sign-ups

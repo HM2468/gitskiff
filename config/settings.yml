@@ -34,8 +34,19 @@ development: &development
     git_local_fetch_queue: 500
     # Max new commits inspected by push rules per ref update; larger pushes are rejected
     push_rules_max_commits: 100
-    # internal token for internal api
-    internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'] %>
+    # Per-user concurrent git-operation limit, handed to the gates through
+    # the authorize API (runtime-editable in admin → System settings → Limits)
+    repo_concurrency_quota: 5
+    # Internal-API HMAC token, shared by gitaly, both gates, the git hooks,
+    # lfsd and mcp (they get it from bin/gen-secrets when their configs are
+    # rendered). ENV wins; without it every Rails process — including bare
+    # `bin/rails console` — falls back to the stable generated value in
+    # tmp/secrets/, the same file bin/gen-secrets hands to the Go services.
+    internal_token: <%= ENV['GITSKIFF_INTERNAL_TOKEN'].presence ||
+                        begin
+                          f = Rails.root.join('tmp/secrets/internal_token')
+                          File.read(f).strip if File.exist?(f)
+                        end %>
     # REPOS_PATH MUST NOT BE A SYMLINK!!!
     repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
     raw_cache_path: /data/rawfiles
