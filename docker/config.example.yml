@@ -45,8 +45,12 @@ x-config:
     # usually need require
     sslmode: &db_sslmode disable
     # Rails and git-lfs databases; Praefect (gitaly HA, not deployed) uses
-    # the third. The tables come from each component's own migrations
-    name: &db_name gitskiff_rails
+    # the third. The tables come from each component's own migrations.
+    # The Rails name matches config/database.yml's production default
+    # (gitskiff_prod). Stacks created before the rename may still run on
+    # gitskiff_rails — keep your git-ignored config.yml value, or rename:
+    #   ALTER DATABASE gitskiff_rails RENAME TO gitskiff_prod;
+    name: &db_name gitskiff_prod
     lfs_name: &lfs_db_name gitskiff_lfs
     praefect_name: &praefect_db_name gitskiff_praefect
 
