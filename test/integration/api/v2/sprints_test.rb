@@ -1,43 +1,96 @@
 # frozen_string_literal: true
 
-require_relative 'e2e_helper'
+require_relative '../../../test_helper'
 
-# Team sprints: /teams/{team_namespace}/sprints[/{id}].
-# Fixture: team_path (API_E2E_TEAM); the token needs the team:read scope
-# (team:write for the write tests). Write tests create their own `e2e-`
-# sprint and delete it again.
-class SprintsE2ETest < ApiE2E::TestCase
+# Team sprints: /teams/{team_namespace}/sprints[/{id}]. The board is built
+# just-in-time through the API under test (create / update / delete) plus the
+# team web lifecycle routes (start / complete — status is never submitted
+# directly); see docs/integration_test_plan.md §5.
+class SprintsIntegrationTest < IntegrationTests::TestCase
   LIST = '/teams/{team_namespace}/sprints'
   SHOW = '/teams/{team_namespace}/sprints/{id}'
 
   def base = "/teams/#{team_path}"
 
-  def sprints
-    self.class.cache[:sprints] ||= begin
-      resp = get("#{base}/sprints", per_page: 100)
-      skip_if_insufficient_scope(resp)
-      assert_status 200, resp
-      resp.json
+  teardown :cleanup_board_sprints
+
+  # --- board ---------------------------------------------------------------
+
+  # Creates a sprint through the API under test and remembers it for the
+  # teardown cleanup.
+  def board_create(**attrs)
+    resp = api_post("#{base}/sprints", { title: "e2e-#{SecureRandom.hex(4)}" }.merge(attrs))
+    assert_status 201, resp
+    (@board_sprint_ids ||= []) << resp.json['id']
+    resp.json
+  end
+
+  # Three sprints in three statuses: completed, active and planned. The
+  # active one is completed again at the end of the case that needs it (only
+  # one sprint per team runs at a time, so no active sprint may outlive its
+  # case); teardown deletes every board sprint, so no case ever sees
+  # another case's sprints.
+  def sprint_board
+    @sprint_board ||= begin
+      completed = board_create(title: 'e2e-sprints-completed', start_date: '2031-01-05', end_date: '2031-01-18')
+      active    = board_create(title: 'e2e-sprints-active',    start_date: '2031-02-05', end_date: '2031-02-18')
+      planned   = board_create(title: 'e2e-sprints-planned',   start_date: '2031-03-05', end_date: '2031-03-18')
+
+      with_team_authority do
+        post "/#{team_path}/sprints/#{completed['id']}/start"
+        post "/#{team_path}/sprints/#{completed['id']}/complete"
+        post "/#{team_path}/sprints/#{active['id']}/start"
+      end
+      { completed:, active:, planned: }
     end
   end
 
-  def a_sprint = sprints.first || skip("#{team_path} has no sprints")
+  def complete_active_sprint
+    return if @sprint_board.nil?
+
+    with_team_authority { post "/#{team_path}/sprints/#{@sprint_board[:active]['id']}/complete" }
+  end
+
+  # The lifecycle routes are team web routes; drive them signed in as the
+  # team owner, then sign out so later API calls stay token-only.
+  def with_team_authority
+    sign_in administrator
+    yield
+    sign_out :user
+  end
+
+  def cleanup_board_sprints
+    (@board_sprint_ids || []).each { |id| api_delete("#{base}/sprints/#{id}") }
+  end
+
+  # The list row of one board sprint (statuses change after creation, so the
+  # row is re-read instead of reusing the create response)
+  def a_sprint
+    @a_sprint ||= begin
+      board = sprint_board
+      resp = api_get("#{base}/sprints", per_page: 100)
+      assert_status 200, resp
+      resp.json.find { |s| s['id'] == board[:planned]['id'] } ||
+        flunk('the planned board sprint is not listed')
+    end
+  end
 
   # Creates an e2e sprint, yields it and always deletes it again
   def with_sprint(**attrs)
-    resp = post("#{base}/sprints", { title: "e2e-#{Time.now.to_i}-#{rand(1000)}" }.merge(attrs))
+    resp = api_post("#{base}/sprints", { title: "e2e-#{SecureRandom.hex(4)}" }.merge(attrs))
     assert_status 201, resp
     sprint = resp.json
     yield sprint, resp
   ensure
-    delete("#{base}/sprints/#{sprint['id']}") if sprint
+    api_delete("#{base}/sprints/#{sprint['id']}") if sprint
   end
 
-  # --- reads -------------------------------------------------------------
+  # --- reads ----------------------------------------------------------------
 
   def test_list_orders_active_planned_completed
-    resp = get("#{base}/sprints", per_page: 100)
-    skip_if_insufficient_scope(resp)
+    sprint_board
+    complete_active_sprint
+    resp = api_get("#{base}/sprints", per_page: 100)
     assert_status 200, resp
     assert_paginated resp
     assert_matches_spec resp, :get, LIST
@@ -48,25 +101,27 @@ class SprintsE2ETest < ApiE2E::TestCase
   end
 
   def test_list_filters_by_status
-    sprints
-    %w[active planned completed].each do |status|
-      resp = get("#{base}/sprints", status:, per_page: 100)
+    board = sprint_board
+    expected = { 'completed' => board[:completed]['id'], 'active' => board[:active]['id'],
+                 'planned' => board[:planned]['id'] }
+    expected.each do |status, id|
+      resp = api_get("#{base}/sprints", status:, per_page: 100)
       assert_status 200, resp
       assert(resp.json.all? { |s| s['status'] == status }, "status=#{status}")
-      assert_equal sprints.count { |s| s['status'] == status }, resp.json.size
+      assert_equal [id], resp.json.map { |s| s['id'] }, "status=#{status}"
     end
   end
 
   def test_list_rejects_invalid_status
-    sprints
-    resp = get("#{base}/sprints", status: 'bogus')
+    sprint_board
+    resp = api_get("#{base}/sprints", status: 'bogus')
     assert_error resp, 422, 'validation_failed'
     assert_equal [ 'is invalid' ], resp.json.dig('error', 'details', 'status')
     assert_matches_spec resp, :get, LIST
   end
 
   def test_show_matches_list_row
-    resp = get("#{base}/sprints/#{a_sprint['id']}")
+    resp = api_get("#{base}/sprints/#{a_sprint['id']}")
     assert_status 200, resp
     assert_matches_spec resp, :get, SHOW
     assert_equal a_sprint, resp.json.except('ticket_count', 'completed_ticket_count')
@@ -74,28 +129,27 @@ class SprintsE2ETest < ApiE2E::TestCase
   end
 
   def test_show_unknown_sprint
-    sprints
-    resp = get("#{base}/sprints/999999999")
+    sprint_board
+    resp = api_get("#{base}/sprints/999999999")
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, SHOW
   end
 
   def test_endpoints_require_valid_token
     { "#{base}/sprints" => LIST, "#{base}/sprints/1" => SHOW }.each do |path, template|
-      resp = get(path, token: 'gsk_invalid')
+      resp = api_get(path, token: 'gsk_invalid')
       assert_error resp, 401, 'unauthorized'
       assert_matches_spec resp, :get, template
     end
   end
 
   def test_unknown_team_answers_not_found
-    sprints
-    assert_error get('/teams/no-such-team-e2e/sprints'), 404, 'not_found'
-    foreign = ENV['API_E2E_FOREIGN_TEAM'] or skip('API_E2E_FOREIGN_TEAM not set')
-    assert_error get("/teams/#{foreign}/sprints"), 404, 'not_found'
+    sprint_board
+    assert_error api_get('/teams/no-such-team-e2e/sprints'), 404, 'not_found'
+    assert_error api_get("/teams/#{foreign_team.path}/sprints"), 404, 'not_found'
   end
 
-  # --- writes ------------------------------------------------------------
+  # --- writes -----------------------------------------------------------------
 
   def test_create_update_and_delete_sprint
     with_sprint(description: 'created by e2e', start_date: '2031-01-05', end_date: '2031-01-18') do |sprint, created|
@@ -105,40 +159,41 @@ class SprintsE2ETest < ApiE2E::TestCase
                    [ sprint['status'], sprint['start_date'], sprint['end_date'], sprint['ticket_count'].to_s ]
 
       url = "#{base}/sprints/#{sprint['id']}"
-      patched = patch(url, { title: "#{sprint['title']}-edited", end_date: nil })
+      patched = api_patch(url, { title: "#{sprint['title']}-edited", end_date: nil })
       assert_status 200, patched
       assert_matches_spec patched, :patch, SHOW
       assert_equal "#{sprint['title']}-edited", patched.json['title']
       assert_nil patched.json['end_date']
       assert_equal 'created by e2e', patched.json['description'], 'keys not sent stay unchanged'
 
-      deleted = delete(url)
+      deleted = api_delete(url)
       assert_equal 204, deleted.status
-      assert_error get(url), 404, 'not_found'
+      assert_error api_get(url), 404, 'not_found'
     end
   end
 
   def test_create_sprint_validation
     [
       [ {}, 'title' ],
-      [ { title: "e2e-bad-#{rand(1000)}", start_date: 'soon' }, 'start_date' ]
+      [ { title: "e2e-bad-#{SecureRandom.hex(3)}", start_date: 'soon' }, 'start_date' ]
     ].each do |body, key|
-      resp = post("#{base}/sprints", body)
+      resp = api_post("#{base}/sprints", body)
       assert_error resp, 422, 'validation_failed'
       assert resp.json.dig('error', 'details', key), "details.#{key}"
       assert_matches_spec resp, :post, LIST
     end
 
-    resp = post("#{base}/sprints", { title: "e2e-bad-#{rand(1000)}", start_date: '2031-02-10', end_date: '2031-02-01' })
+    resp = api_post("#{base}/sprints", { title: "e2e-bad-#{SecureRandom.hex(3)}",
+                                         start_date: '2031-02-10', end_date: '2031-02-01' })
     assert_error resp, 422, 'validation_failed'
   end
 
   def test_update_sprint_validation
     with_sprint do |sprint|
       url = "#{base}/sprints/#{sprint['id']}"
-      assert_error patch(url, { title: '' }), 422, 'validation_failed'
-      assert_error patch(url, { end_date: 'later' }), 422, 'validation_failed'
-      assert_error patch("#{base}/sprints/999999999", { title: 'x' }), 404, 'not_found'
+      assert_error api_patch(url, { title: '' }), 422, 'validation_failed'
+      assert_error api_patch(url, { end_date: 'later' }), 422, 'validation_failed'
+      assert_error api_patch("#{base}/sprints/999999999", { title: 'x' }), 404, 'not_found'
     end
   end
 end

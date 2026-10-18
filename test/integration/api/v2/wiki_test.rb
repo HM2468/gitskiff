@@ -1,92 +1,78 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require_relative '../../../test_helper'
 
-# Read-only wiki API. Runs against existing wiki data (a repo wiki with at
-# least one page) since wiki content lives in Gitaly; skipped when none exists.
-class Api::V2::WikiTest < ActionDispatch::IntegrationTest
-  include ApiTestHelpers
-
-  self.use_transactional_tests = true
-
+# Read-only wiki API on a repo wiki built just-in-time (content lives in
+# Gitaly, so the page is created through the wiki service — see
+# docs/integration_test_plan.md §5).
+class WikiIntegrationTest < IntegrationTests::TestCase
   setup do
-    @node = WikiNode.node_file.joins(:wiki_space).find { |n| n.wiki_space.repo.present? }
-    skip 'no repo wiki page available' unless @node
-
-    @repo  = @node.wiki_space.repo
-    @user  = @repo.owner.is_a?(User) ? @repo.owner : @repo.creator
-    skip 'no user able to read the wiki' unless @user && @node.wiki_space.can?(:read, @user)
-
-    @token = api_token(@user, 'wiki:read')
-    @base  = "/repos/#{@repo.path_with_namespace}/wiki"
+    @repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-wiki')
+    @node = IntegrationTests::Fixtures.wiki_page(@repo, title: 'e2e wiki page', content: "e2e wiki content\n")
+    @token = token_for(alice, 'wiki:read')
+    @base  = "#{repo_url(@repo.path_with_namespace)}/wiki"
   end
 
-  test 'lists the page tree' do
-    api_get "#{@base}/pages", token: @token
+  def test_lists_the_page_tree
+    resp = api_get("#{@base}/pages", token: @token)
+    assert_status 200, resp
+    assert_paginated resp
 
-    assert_response :ok
-    assert(json.any? { |n| n['id'] == @node.id && n['type'] == 'file' && n.key?('parent_id') })
+    assert(resp.json.any? { |n| n['id'] == @node.id && n['type'] == 'file' && n.key?('parent_id') })
   end
 
-  test 'shows a page with its content' do
-    api_get "#{@base}/pages/#{@node.id}", token: @token
+  def test_shows_a_page_with_its_content
+    resp = api_get("#{@base}/pages/#{@node.id}", token: @token)
+    assert_status 200, resp
 
-    assert_response :ok
-    assert_equal @node.git_path, json['path']
-    assert json.key?('content')
+    assert_equal @node.git_path, resp.json['path']
+    assert resp.json.key?('content')
   end
 
-  test 'lists page history with pagination headers and reads a version' do
-    api_get "#{@base}/pages/#{@node.id}/history", token: @token, params: { per_page: 1 }
+  def test_lists_page_history_with_pagination_headers_and_reads_a_version
+    resp = api_get("#{@base}/pages/#{@node.id}/history", token: @token, per_page: 1)
+    assert_status 200, resp
+    assert_paginated resp
+    refute_empty resp.json, 'the fixture page has no history'
 
-    assert_response :ok
-    assert_paginated
-    skip 'page has no history' if json.empty?
-
-    sha = json.first['id']
-    api_get "#{@base}/pages/#{@node.id}/history/#{sha}", token: @token
-
-    assert_response :ok
-    assert_equal sha, json['sha']
-    assert_equal @node.id, json.dig('page', 'id')
-    assert_equal sha, json.dig('commit', 'id')
+    sha = resp.json.first['id']
+    version = api_get("#{@base}/pages/#{@node.id}/history/#{sha}", token: @token)
+    assert_status 200, version
+    assert_equal sha, version.json['sha']
+    assert_equal @node.id, version.json.dig('page', 'id')
+    assert_equal sha, version.json.dig('commit', 'id')
   end
 
-  test 'returns 404 for an unknown version' do
-    api_get "#{@base}/pages/#{@node.id}/history/0000000", token: @token
-
-    assert_api_error :not_found, 'not_found'
+  def test_returns_404_for_an_unknown_version
+    resp = api_get("#{@base}/pages/#{@node.id}/history/0000000", token: @token)
+    assert_error resp, 404, 'not_found'
   end
 
-  test 'returns 404 for a missing page' do
-    api_get "#{@base}/pages/0", token: @token
-
-    assert_api_error :not_found, 'not_found'
+  def test_returns_404_for_a_missing_page
+    resp = api_get("#{@base}/pages/0", token: @token)
+    assert_error resp, 404, 'not_found'
   end
 
-  test 'searches pages by name' do
-    api_get "#{@base}/search", token: @token, params: { q: @node.name }
+  def test_searches_pages_by_name
+    resp = api_get("#{@base}/search", token: @token, q: @node.name)
+    assert_status 200, resp
+    assert_paginated resp
 
-    assert_response :ok
-    assert_paginated
-    assert(json.any? { |n| n['id'] == @node.id })
+    assert(resp.json.any? { |n| n['id'] == @node.id })
   end
 
-  test 'requires q for search' do
-    api_get "#{@base}/search", token: @token
-
-    assert_api_error :unprocessable_entity, 'validation_failed'
+  def test_requires_q_for_search
+    resp = api_get("#{@base}/search", token: @token)
+    assert_error resp, 422, 'validation_failed'
   end
 
-  test 'requires the wiki:read scope' do
-    api_get "#{@base}/pages", token: api_token(@user, 'repo:read')
-
-    assert_api_error :forbidden, 'insufficient_scope'
+  def test_requires_the_wiki_read_scope
+    resp = api_get("#{@base}/pages", token: token_for(alice, 'repo:read'))
+    assert_error resp, 403, 'insufficient_scope'
   end
 
-  test 'requires a token' do
-    api_get "#{@base}/pages", token: nil
-
-    assert_response :unauthorized
+  def test_requires_a_token
+    resp = api_get("#{@base}/pages", token: nil)
+    assert_status 401, resp
   end
 end

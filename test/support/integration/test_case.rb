@@ -42,6 +42,7 @@ module IntegrationTests
     teardown :restore_sidekiq_mode
     teardown :clear_mail_deliveries
     teardown :restore_base_roles
+    teardown :revoke_minted_tokens
 
     # ---- run-loop plumbing --------------------------------------------------
 
@@ -94,8 +95,10 @@ module IntegrationTests
     def demo_team     = IntegrationTests::Fixtures.demo_team
     def foreign_team  = @foreign_team ||= IntegrationTests::Fixtures.foreign_team
 
-    def user_path = 'alice'
-    def team_path = 'demo-team'
+    # Base-set identities come from DemoSeed (db/seeds/demo/00_context.rb);
+    # the helpers keep their short names for the converted cases.
+    def user_path = @user_path ||= alice.username
+    def team_path = DemoSeed::TEAM_PATH
 
     # "ns/repo" => /namespaces/ns/repos/repo
     def repo_url(full_path)
@@ -108,11 +111,22 @@ module IntegrationTests
       @token ||= token_for(alice)
     end
 
-    # A PAT for any user; all scopes unless narrowed (negative-scope cases)
+    # A PAT for any user; all scopes unless narrowed (negative-scope cases).
+    # Minted per case and revoked by teardown: cases are non-transactional,
+    # so tokens kept around would pile up against the 50-active-tokens
+    # validation before the run ends.
     def token_for(user, *scopes)
-      user.personal_access_tokens.create!(
+      pat = user.personal_access_tokens.create!(
         name: "e2e-#{SecureRandom.hex(4)}", scopes: scopes.presence || ALL_SCOPES, expiry: 'never'
-      ).raw_token
+      )
+      (@minted_token_ids ||= []) << pat.id
+      pat.raw_token
+    end
+
+    # delete_all, not destroy: PAT destroy callbacks publish security events.
+    def revoke_minted_tokens
+      PersonalAccessToken.where(id: @minted_token_ids).delete_all if @minted_token_ids
+      @minted_token_ids = nil
     end
 
     # ---- request surface ----------------------------------------------------
@@ -158,7 +172,7 @@ module IntegrationTests
 
     # Multipart upload field for api_post(path, form: { file: upload_file(...) })
     def upload_file(content, filename:, content_type:)
-      Rack::Test::UploadedFile.new(StringIO.new(content), content_type, filename:)
+      Rack::Test::UploadedFile.new(StringIO.new(content), content_type, original_filename: filename)
     end
 
     # ---- responses -----------------------------------------------------------

@@ -6,10 +6,12 @@
    executes all test cases, integration suites included.
 2. **Test database**: runs use `gitskiff_test`, rebuilt from scratch when
    each run **starts** — drop / create / **migrate** an empty database, then
-   load the demo fixtures (`db/seeds/001–004` + `db/seeds/test.rb`: the
-   admin user, ticket presets, the demo team with alice / bob / carol as
-   developer / member / contractor, plus one OAuth app per user). After the
-   run the
+   load the seed data (`db/seeds/001–004` + `db/seeds/test.rb`: the admin
+   user, ticket presets, and the demo base reused from
+   `db/seeds/demo/00–02` — the demo team with demo-alice / demo-bob /
+   demo-carol as developer / member / contractor — plus the test extras,
+   one OAuth app per user and cleared `need_change_password` flags). After
+   the run the
    database is **left in place**: integration cases are non-transactional,
    so every row they wrote stays for tracing and confirming results
    (`bin/rails runner` / psql against `gitskiff_test`) until the next run's

@@ -45,9 +45,12 @@ Gitskiff::Application.configure do
   # Store uploaded files on the local file system in a temporary directory.
   config.active_storage.service = :test if config.respond_to?(:active_storage)
 
-  # Tell Action Mailer not to deliver emails to the real world.
+  # Tell Action Mailer not to deliver emails to the real world. Deliveries
+  # MUST be performed (into ActionMailer::Base.deliveries — that is what
+  # :test means): the integration mail cases read that array, and disabling
+  # them makes every deliver_now a silent no-op.
   config.action_mailer.delivery_method = :test
-  config.action_mailer.perform_deliveries = false
+  config.action_mailer.perform_deliveries = true
 
   # Dedicated Redis handle for git gc locks / rime state (see RepoGitGc,
   # GitApi::AccessService#rime_info) — mirrors development.rb; without it

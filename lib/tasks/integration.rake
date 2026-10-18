@@ -12,8 +12,9 @@
 #   * integration:db runs inside the Procfile.test test process before the
 #     tests: it waits for the gitaly, then rebuilds gitskiff_test from
 #     scratch (drop / create / migrate / seed — an empty database
-#     initialized through the migrations, plus the demo fixtures from
-#     db/seeds/test.rb) and clears the runtime-settings cache key.
+#     initialized through the migrations, then db/seeds: presets 001–004
+#     plus test.rb, which reuses the demo base db/seeds/demo/00–02 and adds
+#     the test extras) and clears the runtime-settings cache key.
 
 require 'socket'
 

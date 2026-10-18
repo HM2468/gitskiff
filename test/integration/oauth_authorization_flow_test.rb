@@ -5,7 +5,6 @@ require 'test_helper'
 # OAuth 2.1 authorization code + PKCE flow end to end: consent page, code,
 # token, scoped API v2 access, refresh rotation and revocation from settings.
 class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
-  include TicketCrudFixtures
   include Devise::Test::IntegrationHelpers
 
   self.use_transactional_tests = true
@@ -14,14 +13,13 @@ class OauthAuthorizationFlowTest < ActionDispatch::IntegrationTest
   # Literal paths: route helpers are not defined before the first request
   AUTHORIZE_PATH = '/oauth/authorize'
   TOKEN_PATH     = '/oauth/token'
-  # Password TicketCrudFixtures#fixture_user is created with
-  FIXTURE_PASSWORD = 'Passw0rd!'
+  # The seeded demo actor: password User::INITIAL_PASSWORD, pre-confirmed,
+  # first-login change cleared (db/seeds/test.rb extras)
+  FIXTURE_PASSWORD = User::INITIAL_PASSWORD
 
-  def user = @user ||= fixture_user
+  def user = @user ||= IntegrationTests::Fixtures.alice
 
   setup do
-    # Devise confirmable: a freshly created fixture user cannot sign in yet
-    user.confirm unless user.confirmed?
     @client_app = OauthApplication.create!(
       name: 'Test Agent', description: 'OAuth flow test', site_url: 'https://agent.example.com',
       redirect_uri: REDIRECT_URI, scopes: 'user:read ticket:read', confidential: false,

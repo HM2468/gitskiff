@@ -3,82 +3,43 @@
 # Just-in-time fixture builders for the integration suites — see
 # docs/integration_test_plan.md §3 / §4.
 #
-# The base set (demo team + alice/bob/carol + per-user OAuth apps) comes
-# from db/seeds/test.rb, loaded by integration:db on every
-# bin/integration-test run. When a plain `bin/rails test` process starts on
-# a database without that seed, `ensure_base!` rebuilds the same rows on
-# demand; they persist (cases are non-transactional — the database is kept
-# after a run for traceability and rebuilt from scratch only when the next
-# run starts).
+# The base set (demo team + demo-alice / demo-bob / demo-carol + per-user
+# OAuth apps) is owned by db/seeds — the demo base (db/seeds/demo/00–02)
+# plus the test extras in db/seeds/test.rb — loaded by integration:db on
+# every bin/integration-test run. When a plain `bin/rails test` process
+# starts on a database without those seeds, `ensure_base!` rebuilds them
+# through the same db/seeds code path; they persist (cases are
+# non-transactional — the database is kept after a run for traceability and
+# rebuilt from scratch only when the next run starts).
 #
 # Everything else a case needs is built on the spot through the real
 # services, so fixtures behave exactly like production writes.
+
+# DemoSeed (db/seeds/demo/00_context.rb) owns the base-set identities:
+# usernames, team roles, team path. Side-effect-free module definition.
+require Rails.root.join('db/seeds/demo/00_context.rb').to_s
+
 module IntegrationTests
   module Fixtures
-    PASSWORD = 'Passw0rd!'
-    # username => team role in the demo team; the seeded super admin owns it
-    # (see db/seeds/test.rb)
-    BASE_ROLES = {
-      'alice' => TeamRole::DEVELOPER,
-      'bob'   => TeamRole::MEMBER,
-      'carol' => TeamRole::CONTRACTOR
-    }.freeze
-    TEAM_PATH = 'demo-team'
+    # Single source of truth in the demo seed — never redefined here.
+    BASE_ROLES = DemoSeed::ROLES
+    TEAM_PATH  = DemoSeed::TEAM_PATH
 
     module_function
 
     # ---- base set ---------------------------------------------------------
 
+    # The base set lives in db/seeds (demo base + test extras); nothing is
+    # re-created here. Both the seeded and the on-demand paths run the same
+    # code, so a database prepared either way holds the same rows.
     def ensure_base!
-      administrator = User.find_by(username: 'administrator')
-      administrator&.update_columns(need_change_password: false)
+      return if base_seeded?
 
-      BASE_ROLES.each_key do |username|
-        next if User.exists?(username:)
+      Rails.application.load_seed
+    end
 
-        # Created unconfirmed and confirmed below with update_columns:
-        # confirming through callbacks would mail an "email bound" event.
-        user = User.new(username:, name: username.capitalize, email: "#{username}@example.com",
-                        password: PASSWORD, need_change_password: false)
-        user.skip_confirmation_notification!
-        user.save!
-
-        now = Time.current
-        user.update_columns(confirmed_at: now)
-        user.emails.update_all(state: Email.states[:active], confirmed_at: now)
-      end
-
-      team = Team.find_by(path: TEAM_PATH)
-      if team.nil?
-        owner = User.find_by!(username: 'administrator')
-        # Same recipe as db/seeds/test.rb: the base service calls without
-        # Team::ManageJob's side effects.
-        team = ActiveRecord::Base.transaction do
-          team = Team.create!(name: 'Demo Team', path: TEAM_PATH, owner_id: owner.id)
-          Teams::BaseService.create_team_namespace!(team, owner)
-          Teams::BaseService.around_create_team(team, {}, owner)
-          Teams::BaseService.create_team_owner!(owner, team)
-          TicketStates::CreateTemplateService.new(team).create_type_states_template
-          team
-        end
-      end
-
-      BASE_ROLES.each do |username, ident|
-        user = User.find_by!(username:)
-        next if team.team_members.exists?(user_id: user.id)
-
-        team.team_members.create!(user_id: user.id, role_id: TeamRole.system(ident).id, active: true)
-      end
-
-      User.where(username: ['administrator'] + BASE_ROLES.keys).find_each do |user|
-        name = "#{user.username} agent"
-        next if OauthApplication.exists?(user:, name:)
-
-        OauthApplication.create!(name:, description: '', site_url: '',
-                                 redirect_uri: 'http://127.0.0.1:33419/callback',
-                                 scopes: 'user:read', confidential: false,
-                                 dynamically_registered: true, user:)
-      end
+    def base_seeded?
+      Team.exists?(path: TEAM_PATH) && DemoSeed.users.size == DemoSeed::USERS.size
     end
 
     def demo_user(username)
@@ -86,9 +47,9 @@ module IntegrationTests
       User.find_by!(username:)
     end
 
-    def alice         = demo_user('alice')
-    def bob           = demo_user('bob')
-    def carol         = demo_user('carol')
+    def alice         = demo_user('demo-alice')
+    def bob           = demo_user('demo-bob')
+    def carol         = demo_user('demo-carol')
     def administrator = demo_user('administrator')
 
     def demo_team

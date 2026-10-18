@@ -127,33 +127,46 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    database — `RAILS_ENV=test bin/rails db:drop db:create db:migrate
    db:seed`, where `db:migrate` builds the schema on an **empty database**
    and `db:seed` loads `db/seeds/001–004` (admin user, ticket presets,
-   team roles, system settings — all idempotent, no demo seed) plus
-   `db/seeds/test.rb` (the 4 users + demo team of §3; test-env only,
-   production `db:seed` never loads it) — and clear the runtime-settings
+   team roles, system settings — all idempotent, no demo content) plus
+   `db/seeds/test.rb` (the demo base of §3 reused from db/seeds/demo/00–02
+   + the test extras; test-env only, production `db:seed` never loads it) —
+   and clear the runtime-settings
    key (`del setting:new_namespace_list` so `Setting.new_namespace_list`
    falls back to the config default). Only the test database
    (`DB_NAME_TEST`) is ever touched.
 
 ## 3. Base fixture set — `db/seeds/test.rb` (implemented)
 
+The base set **reuses the demo seed's own base** (db/seeds/demo/00–02):
+db/seeds/test.rb loads those three seed files in the test environment, so
+the test database holds exactly the rows a fresh install gets from
+`seeder:install` — one implementation in db/seeds, no parallel test copy.
+(The demo seed mirrors nothing back; it is the source.)
+
 | Fixture | Identity | Role in demo team | Notes |
 |---|---|---|---|
 | `administrator` | super admin from seed 001 | owner | owns the demo team; the only user with team-management authority — the actor for owner/manager-level scenarios |
-| `alice` | `alice@example.com` | developer | the primary actor: repos, branches, PRs, tickets, wiki |
-| `bob` | `bob@example.com` | member | tickets/documents read-write, repositories read-only |
-| `carol` | `carol@example.com` | contractor | read-only everything — the least-privilege actor |
+| `demo-alice` | `demo-alice@example.com` | developer | the primary actor: repos, branches, PRs, tickets, wiki |
+| `demo-bob` | `demo-bob@example.com` | member | tickets/documents read-write, repositories read-only |
+| `demo-carol` | `demo-carol@example.com` | contractor | read-only everything — the least-privilege actor |
 
 - Team: path `demo-team` ("Demo Team"), owned by `administrator`, members =
-  the other three, created with the same recipe as the demo seed
-  (db/seeds/demo/02_team.rb — `Teams::BaseService` namespace creation +
-  owner membership; builtin team roles come from seed 003).
-- Every user (administrator included) also gets one OAuth application
-  (agent-style, RFC 7591 shape, `"<username> agent"`) for the OAuth / MCP
-  cases — this replaced the never-implemented `OAUTH_BUILTIN_APP_UIDS` env
-  mechanism.
-- alice / bob / carol share password `Passw0rd!` and are pre-confirmed;
-  `administrator`'s seed-001 `need_change_password` flag is cleared (test
-  database only) so it can act as a web-UI actor.
+  the other three — created by db/seeds/demo/01_users.rb + 02_team.rb
+  (`Teams::BaseService` namespace creation + owner membership; builtin team
+  roles from seed 003, default labels included).
+- Test extras on top of the demo base — the parts db/seeds has no
+  counterpart for, so they live in db/seeds/test.rb: the
+  `need_change_password` flag is cleared for the demo users and the
+  administrator (passwords stay `User::INITIAL_PASSWORD`; the first-login
+  change would block automated actors), and every user gets one OAuth
+  application (agent-style, RFC 7591 shape, `"<username> agent"`) for the
+  OAuth / MCP cases — this replaced the never-implemented
+  `OAUTH_BUILTIN_APP_UIDS` env mechanism.
+- The demo **content** seeds are NOT loaded (03 sprint + tickets, 04–05
+  knowledge base / avatars): cases prepare their data just-in-time (§1.4)
+  and count what they created.
+- The `alice` / `bob` / `carol` fixture helpers (§4) return demo-alice /
+  demo-bob / demo-carol; `user_path` resolves to `demo-alice`.
 
 **How cases use them** (principle 3): the demo team is *the* team context.
 To test "manager can…, member cannot…", promote/demote the seeded user via
@@ -200,7 +213,7 @@ Loaded automatically by the `test/support/**/*.rb` glob in
   | `get(path, token: 'x')` | `api_get(path, token: 'x')` |
   | `Client.request(:post, p, form:)` | `api_post(p, form: [...])` (multipart) |
   | `assert_status 200, resp` / `assert_error resp, 401, 'code'` / `assert_paginated resp` / `assert_matches_spec resp, :get, '/x'` | unchanged names |
-  | `Config.user / team / repo` (`user_path` etc.) | `user_path → 'alice'`, `team_path → 'demo-team'`, `repo_full_path → IntegrationTests::Fixtures.fixture_repo` |
+  | `Config.user / team / repo` (`user_path` etc.) | `user_path → 'demo-alice'`, `team_path → 'demo-team'` (DemoSeed constants), `repo_full_path → IntegrationTests::Fixtures.fixture_repo` |
   | `Config.token` (one hand-made PAT) | default PAT for `alice` with **all** scopes (`user:read repo:read …` × write) — no more `skip_if_insufficient_scope` skips; the helper stays for the negative-scope cases |
 
   The write-gating (`API_E2E_ALLOW_WRITE`) and the `API_E2E=1` skip in

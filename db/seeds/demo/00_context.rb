@@ -27,9 +27,9 @@ unless defined?(DemoSeed)
       'demo-carol' => 'Carol'
     }.freeze
 
-    # username => team role, mirroring the integration-test base set
-    # (db/seeds/test.rb): alice writes code, bob writes tickets, carol is
-    # read-only.
+    # username => team role. The integration-test base set (db/seeds/test.rb)
+    # reuses these very users and roles: alice writes code, bob writes
+    # tickets, carol is read-only.
     ROLES = {
       'demo-alice' => TeamRole::DEVELOPER,
       'demo-bob'   => TeamRole::MEMBER,

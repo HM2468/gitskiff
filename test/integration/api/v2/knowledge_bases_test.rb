@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
-require_relative 'e2e_helper'
+require_relative '../../../test_helper'
 
 # Team knowledge base: /teams/{team_namespace}/kb/entries|search|folders[/{id}]|docs[/{id}].
-# Fixture: team_path (API_E2E_TEAM); the token needs the team:read scope
-# (team:write for the write tests). Write tests create their own `e2e-`
-# folder / doc at the root and delete them again.
-class KnowledgeBasesE2ETest < ApiE2E::TestCase
+# In-process against the demo team; the default token (alice, every scope)
+# covers the read and the write endpoints alike. Read cases seed a root
+# folder + document just-in-time through the KB services (git-backed via
+# Gitaly); write cases create and delete their own `e2e-` entries at the
+# root through the API under test.
+class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   ENTRIES = '/teams/{team_namespace}/kb/entries'
   SEARCH  = '/teams/{team_namespace}/kb/search'
   FOLDERS = '/teams/{team_namespace}/kb/folders'
@@ -16,86 +18,103 @@ class KnowledgeBasesE2ETest < ApiE2E::TestCase
 
   def base = "/teams/#{team_path}/kb"
 
+  # Unique per creation: cases are non-transactional (the database persists
+  # across cases within a run) and KB names must be unique per directory.
+  def e2e_name = "e2e-#{SecureRandom.hex(4)}"
+
+  # A root folder + a root document for the read cases, built through the
+  # same services the Web UI uses — never another case's leftovers.
+  def kb_board
+    @kb_board ||= begin
+      folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name)
+      doc    = IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name).reload.wiki_entry
+      { folder:, doc: }
+    end
+  end
+
   def root
-    self.class.cache[:kb_root] ||= begin
-      resp = get("#{base}/entries", per_page: 100)
-      skip_if_insufficient_scope(resp)
+    kb_board
+    @root ||= begin
+      resp = api_get("#{base}/entries", per_page: 100)
       assert_status 200, resp
       resp.json
     end
   end
 
-  def a_doc = root.find { |e| e['type'] == 'doc' } || skip("#{team_path} has no root document")
-
-  def e2e_name = "e2e-#{Time.now.to_i}-#{rand(1000)}"
+  def a_doc    = root.find { |e| e['type'] == 'doc' } || flunk("#{team_path} has no root document")
+  def a_folder = root.find { |e| e['type'] == 'folder' } || flunk("#{team_path} has no root folder")
 
   # Creates an e2e entry (:folders / :docs), yields it and always deletes it again
   def with_entry(kind, **attrs)
-    resp = post("#{base}/#{kind}", { name: e2e_name }.merge(attrs))
+    resp = api_post("#{base}/#{kind}", { name: e2e_name }.merge(attrs))
     assert_status 201, resp
     entry = resp.json
     yield entry, resp
   ensure
-    delete("#{base}/#{kind}/#{entry['id']}") if entry
+    api_delete("#{base}/#{kind}/#{entry['id']}") if entry
   end
 
   # --- reads -------------------------------------------------------------
 
   def test_list_root
-    resp = get("#{base}/entries", per_page: 100)
-    skip_if_insufficient_scope(resp)
+    kb_board
+    resp = api_get("#{base}/entries", per_page: 100)
     assert_status 200, resp
     assert_paginated resp
     assert_matches_spec resp, :get, ENTRIES
     assert(resp.json.all? { |e| e['parent_id'].zero? })
 
     unpinned = resp.json.reject { |e| e['is_top'] }.map { |e| %w[folder doc attachment].index(e['type']) }
+    refute_empty unpinned, 'the board creates a root folder and a root document'
     assert_equal unpinned.sort, unpinned, 'folders, then docs, then attachments'
   end
 
   def test_list_filters_by_type
     root
     %w[folder doc attachment].each do |type|
-      resp = get("#{base}/entries", type:, per_page: 100)
+      resp = api_get("#{base}/entries", type:, per_page: 100)
       assert_status 200, resp
       assert_equal root.select { |e| e['type'] == type }.map { |e| e['id'] }, resp.json.map { |e| e['id'] }
     end
   end
 
   def test_list_folder_children
-    folder = root.find { |e| e['type'] == 'folder' } or skip("#{team_path} has no root folder")
-    resp = get("#{base}/entries", parent_id: folder['id'], per_page: 100)
+    folder = a_folder
+    child = api_post("#{base}/docs", { name: e2e_name, parent_id: folder['id'] })
+    assert_status 201, child
+
+    resp = api_get("#{base}/entries", parent_id: folder['id'], per_page: 100)
     assert_status 200, resp
     assert_matches_spec resp, :get, ENTRIES
     assert(resp.json.all? { |e| e['parent_id'] == folder['id'] })
+    assert_includes resp.json.map { |e| e['id'] }, child.json['id'], 'the child document is listed'
   end
 
   def test_list_rejects_invalid_params
-    root
     { { type: 'bogus' } => 'type', { parent_id: 'x' } => 'parent_id' }.each do |query, key|
-      resp = get("#{base}/entries", **query)
+      resp = api_get("#{base}/entries", **query)
       assert_error resp, 422, 'validation_failed'
       assert_equal [ 'is invalid' ], resp.json.dig('error', 'details', key)
       assert_matches_spec resp, :get, ENTRIES
     end
-    assert_error get("#{base}/entries", parent_id: 999_999_999), 404, 'not_found'
+    assert_error api_get("#{base}/entries", parent_id: 999_999_999), 404, 'not_found'
   end
 
   def test_search
-    entry = root.first or skip("#{team_path} has an empty knowledge base")
-    resp = get("#{base}/search", q: entry['name'].upcase, per_page: 100)
+    entry = a_doc
+    resp = api_get("#{base}/search", q: entry['name'].upcase, per_page: 100)
     assert_status 200, resp
     assert_paginated resp
     assert_matches_spec resp, :get, SEARCH
     assert_includes resp.json.map { |e| e['id'] }, entry['id'], 'q is case-insensitive'
 
-    missing = get("#{base}/search")
+    missing = api_get("#{base}/search")
     assert_error missing, 422, 'validation_failed'
     assert_matches_spec missing, :get, SEARCH
   end
 
   def test_show_doc
-    resp = get("#{base}/docs/#{a_doc['id']}")
+    resp = api_get("#{base}/docs/#{a_doc['id']}")
     assert_status 200, resp
     assert_matches_spec resp, :get, DOC
     assert_equal a_doc, resp.json.except('content')
@@ -103,28 +122,26 @@ class KnowledgeBasesE2ETest < ApiE2E::TestCase
   end
 
   def test_show_unknown_or_non_doc
-    root
-    resp = get("#{base}/docs/999999999")
+    resp = api_get("#{base}/docs/999999999")
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, DOC
 
-    folder = root.find { |e| e['type'] == 'folder' } or return
-    assert_error get("#{base}/docs/#{folder['id']}"), 404, 'not_found'
+    assert_error api_get("#{base}/docs/#{a_folder['id']}"), 404, 'not_found'
   end
 
   def test_endpoints_require_valid_token
     { "#{base}/entries" => ENTRIES, "#{base}/search?q=a" => SEARCH, "#{base}/docs/1" => DOC }.each do |path, template|
-      resp = get(path, token: 'gsk_invalid')
+      resp = api_get(path, token: 'gsk_invalid')
       assert_error resp, 401, 'unauthorized'
       assert_matches_spec resp, :get, template
     end
   end
 
   def test_unknown_team_answers_not_found
-    root
-    assert_error get('/teams/no-such-team-e2e/kb/entries'), 404, 'not_found'
-    foreign = ENV['API_E2E_FOREIGN_TEAM'] or skip('API_E2E_FOREIGN_TEAM not set')
-    assert_error get("/teams/#{foreign}/kb/entries"), 404, 'not_found'
+    assert_error api_get('/teams/no-such-team-e2e/kb/entries'), 404, 'not_found'
+    # A team alice does not belong to (owned by the seeded admin): existence
+    # must stay hidden, so it answers 404 just like an unknown path.
+    assert_error api_get("/teams/#{foreign_team.path}/kb/entries"), 404, 'not_found'
   end
 
   # --- writes ------------------------------------------------------------
@@ -136,22 +153,22 @@ class KnowledgeBasesE2ETest < ApiE2E::TestCase
       assert_equal [ 'folder', 0, user_path ], [ folder['type'], folder['parent_id'], folder.dig('creator', 'username') ]
 
       url = "#{base}/folders/#{folder['id']}"
-      renamed = patch(url, { name: "#{folder['name']}-renamed" })
+      renamed = api_patch(url, { name: "#{folder['name']}-renamed" })
       assert_status 200, renamed
       assert_matches_spec renamed, :patch, FOLDER
       assert_equal "#{folder['name']}-renamed", renamed.json['name']
-      assert_error patch(url, { parent_id: folder['id'] }), 422, 'validation_failed'
+      assert_error api_patch(url, { parent_id: folder['id'] }), 422, 'validation_failed'
 
       with_entry(:docs, parent_id: folder['id']) do |doc|
         assert_equal folder['id'], doc['parent_id']
-        not_empty = delete(url)
+        not_empty = api_delete(url)
         assert_error not_empty, 422, 'validation_failed'
         assert_matches_spec not_empty, :delete, FOLDER
       end
 
-      deleted = delete(url)
+      deleted = api_delete(url)
       assert_equal 204, deleted.status
-      assert_error patch(url, { name: 'x' }), 404, 'not_found'
+      assert_error api_patch(url, { name: 'x' }), 404, 'not_found'
     end
   end
 
@@ -161,39 +178,40 @@ class KnowledgeBasesE2ETest < ApiE2E::TestCase
       assert_equal "# e2e\n\ncreated", doc['content']
 
       url = "#{base}/docs/#{doc['id']}"
-      patched = patch(url, { content: 'edited' })
+      patched = api_patch(url, { content: 'edited' })
       assert_status 200, patched
       assert_matches_spec patched, :patch, DOC
       assert_equal [ doc['name'], 'edited' ], patched.json.values_at('name', 'content'), 'keys not sent stay unchanged'
-      assert_equal 'edited', get(url).json['content']
+      assert_equal 'edited', api_get(url).json['content']
 
-      deleted = delete(url)
+      deleted = api_delete(url)
       assert_equal 204, deleted.status
-      assert_error get(url), 404, 'not_found'
-      assert_empty get("#{base}/search", q: doc['name']).json, 'gone from search'
+      assert_error api_get(url), 404, 'not_found'
+      assert_empty api_get("#{base}/search", q: doc['name']).json, 'gone from search'
     end
   end
 
-  # Writes are creator-only. The empty body changes nothing even if the check
+  # Writes are creator-only. The entries below are created by bob (Member:
+  # documents read-write) inside the demo team, so alice can read them but
+  # not change them. The empty body changes nothing even if the check
   # regressed; DELETE is not probed on real data.
   def test_update_foreign_entry_is_forbidden
-    foreign = root.find { |e| %w[folder doc].include?(e['type']) && e.dig('creator', 'username') != user_path } or
-              skip("#{team_path} has no root folder / doc by another user")
-
-    kind, template = foreign['type'] == 'folder' ? [ :folders, FOLDER ] : [ :docs, DOC ]
-    resp = patch("#{base}/#{kind}/#{foreign['id']}", {})
-    assert_error resp, 403, 'forbidden'
-    assert_matches_spec resp, :patch, template
+    [ [ :folders, FOLDER, IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name, user: bob) ],
+      [ :docs, DOC, IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name, user: bob).reload.wiki_entry ] ].each do |kind, template, entry|
+      resp = api_patch("#{base}/#{kind}/#{entry.id}", {})
+      assert_error resp, 403, 'forbidden'
+      assert_matches_spec resp, :patch, template
+    end
   end
 
   def test_create_validation
     [ [ :folders, FOLDERS ], [ :docs, DOCS ] ].each do |kind, template|
-      blank = post("#{base}/#{kind}", { name: '' })
+      blank = api_post("#{base}/#{kind}", { name: '' })
       assert_error blank, 422, 'validation_failed'
       assert_matches_spec blank, :post, template
 
-      assert_error post("#{base}/#{kind}", { name: e2e_name, parent_id: -1 }), 422, 'validation_failed'
-      assert_error post("#{base}/#{kind}", { name: e2e_name, parent_id: 999_999_999 }), 404, 'not_found'
+      assert_error api_post("#{base}/#{kind}", { name: e2e_name, parent_id: -1 }), 422, 'validation_failed'
+      assert_error api_post("#{base}/#{kind}", { name: e2e_name, parent_id: 999_999_999 }), 404, 'not_found'
     end
   end
 end
