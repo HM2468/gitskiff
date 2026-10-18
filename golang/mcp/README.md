@@ -47,8 +47,8 @@ The agent discovers the authorization server from the 401 challenge,
 registers itself (dynamic client registration) and opens the consent page.
 
 End-to-end tests against the running stack (OAuth flow, sessions, tools):
-`bin/rails mcp:e2e` from the repository root, see
-[docs/testing.md](../../docs/testing.md#mcp-server-e2e-tests).
+`bin/rails mcp:integration` from the repository root, see
+[docs/testing.md](../../docs/testing.md#mcp-server-integration-tests).
 
 ## Endpoints
 

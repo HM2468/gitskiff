@@ -95,8 +95,11 @@ test:
   repositories:
     storages:
       "127.0.0.1":
-        gitaly_address: "tcp://127.0.0.1:<%= ENV.fetch('GITALY_PORT', '9999') %>"
-        path: <%= ENV.fetch('GITALY_STORAGE_PATH', 'tmp/repositories') %>
+        # Dedicated integration gitaly (started by bin/rails integration:prepare) on its own
+        # port and storage dir (tmp/integration_repositories) — tests can never touch
+        # the development repositories. See docs/integration_test_plan.md.
+        gitaly_address: "tcp://127.0.0.1:<%= ENV.fetch('GITALY_INTEGRATION_PORT', '9998') %>"
+        path: tmp/integration_repositories
 
 production:
   <<: *development

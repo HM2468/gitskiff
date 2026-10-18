@@ -1,0 +1,206 @@
+# frozen_string_literal: true
+
+# Shared base of the three integration suites (api / mcp / mail) — see
+# docs/integration_test_plan.md §4.
+#
+# Cases are ActionDispatch::IntegrationTests: full routing and middleware,
+# no server, no HTTP client. The request surface is deliberately shaped like
+# the old ApiE2E::TestCase so converted files stay mechanical:
+#
+#   api_get('/x', scope: 1)          # query kwargs, default token
+#   api_post('/x', body)             # positional JSON body kept
+#   api_patch / api_put / api_delete
+#   api_get(path, token: 'x')        # explicit token (nil = anonymous)
+#   api_post(path, form: {...})      # multipart upload
+#
+# Assertions keep their old names: assert_status / assert_error /
+# assert_paginated / assert_matches_spec.
+module IntegrationTests
+  class TestCase < ActionDispatch::IntegrationTest
+    include Devise::Test::IntegrationHelpers
+
+    self.use_transactional_tests = true
+
+    Response = Struct.new(:status, :headers, :body, :json, keyword_init: true) do
+      def header(name) = headers[name.to_s.downcase]
+    end
+
+    # The default PAT carries every scope, so no case is skipped for a
+    # missing scope; negative-scope cases mint their own narrow token.
+    ALL_SCOPES = PersonalAccessToken::RESOURCES.product(%w[write]).map { |r, level| "#{r}:#{level}" }.freeze
+
+    setup :require_suite_entry_point
+    setup :run_sidekiq_inline
+    teardown :restore_sidekiq_mode
+    teardown :clear_mail_deliveries
+
+    # ---- run-loop plumbing --------------------------------------------------
+
+    # The suites rebuild gitskiff_test and need the dedicated gitaly, so they
+    # run only through their rake entry points. Under a plain bin/rails test
+    # every case skips instead of failing on the unprepared database.
+    def require_suite_entry_point
+      skip 'integration suites run through bin/rails api:integration / mail:integration / mcp:integration' unless ENV['INTEGRATION_SUITE'] == '1'
+    end
+
+    # EventBus fanout and mail delivery run synchronously inside the request.
+    # Sidekiq 8 has no mode reader, only predicates — map back to the setter.
+    def run_sidekiq_inline
+      @integration_sidekiq_mode = if Sidekiq::Testing.inline? then :inline
+                                    elsif Sidekiq::Testing.fake? then :fake
+                                    else :disable
+                                    end
+      Sidekiq::Testing.inline!
+    end
+
+    def restore_sidekiq_mode
+      return unless @integration_sidekiq_mode
+
+      Sidekiq::Testing.public_send({ inline: :inline!, fake: :fake!, disable: :disable! }.fetch(@integration_sidekiq_mode, :disable!))
+    end
+
+    def clear_mail_deliveries
+      ActionMailer::Base.deliveries.clear
+    end
+
+    # ---- fixtures ---------------------------------------------------------
+
+    def e2e_owner    = IntegrationTests::Fixtures.e2e_owner
+    def e2e_manager  = IntegrationTests::Fixtures.e2e_manager
+    def e2e_dev      = IntegrationTests::Fixtures.e2e_dev
+    def e2e_member   = IntegrationTests::Fixtures.e2e_member
+    def e2e_team     = IntegrationTests::Fixtures.e2e_team
+    def foreign_team = @foreign_team ||= IntegrationTests::Fixtures.foreign_team
+
+    def user_path = 'e2e-owner'
+    def team_path = 'e2e-team'
+
+    # "ns/repo" => /namespaces/ns/repos/repo
+    def repo_url(full_path)
+      namespace_path, repo_path = full_path.split('/', 2)
+      "/namespaces/#{namespace_path}/repos/#{repo_path}"
+    end
+
+    # ---- token ------------------------------------------------------------
+    def token
+      @token ||= token_for(e2e_owner)
+    end
+
+    # A PAT for any user; all scopes unless narrowed (negative-scope cases)
+    def token_for(user, *scopes)
+      user.personal_access_tokens.create!(
+        name: "e2e-#{SecureRandom.hex(4)}", scopes: scopes.presence || ALL_SCOPES, expiry: 'never'
+      ).raw_token
+    end
+
+    # ---- request surface ----------------------------------------------------
+
+    def api_get(path, token: self.token, accept: 'application/json', **params)
+      headers = { 'Accept' => accept }
+      headers['Authorization'] = "Bearer #{token}" if token
+      # headers: must not be the trailing argument: a shorthand keyword before
+      # the line break would swallow the next line as its value.
+      get "/api/v2#{path}", headers:, params: params.presence
+      wrap_response
+    end
+
+    def api_post(path, body = nil, token: self.token, form: nil)
+      api_write(:post, path, body, token:, form:)
+    end
+
+    def api_patch(path, body = nil, token: self.token, form: nil)
+      api_write(:patch, path, body, token:, form:)
+    end
+
+    def api_put(path, body = nil, token: self.token, form: nil)
+      api_write(:put, path, body, token:, form:)
+    end
+
+    def api_delete(path, body = nil, token: self.token, form: nil)
+      api_write(:delete, path, body, token:, form:)
+    end
+
+    def api_write(verb, path, body, token:, form:)
+      headers = { 'Accept' => 'application/json' }
+      headers['Authorization'] = "Bearer #{token}" if token
+      if form
+        public_send(verb, "/api/v2#{path}", params: form, headers:)
+      elsif body
+        public_send(verb, "/api/v2#{path}", params: body, headers:, as: :json)
+      else
+        public_send(verb, "/api/v2#{path}", headers:)
+      end
+      wrap_response
+    end
+    private :api_write
+
+    # Multipart upload field for api_post(path, form: { file: upload_file(...) })
+    def upload_file(content, filename:, content_type:)
+      Rack::Test::UploadedFile.new(StringIO.new(content), content_type, filename:)
+    end
+
+    # ---- responses -----------------------------------------------------------
+
+    def wrap_response
+      content_type = response.headers['Content-Type'].to_s
+      json = nil
+      if content_type.include?('json') && response.body.present?
+        json = begin
+          JSON.parse(response.body)
+        rescue JSON::ParserError
+          nil
+        end
+      end
+      downcased = response.headers.each_with_object({}) { |(key, value), all| all[key.to_s.downcase] = value }
+      Response.new(status: response.status, headers: downcased, body: response.body, json:)
+    end
+    private :wrap_response
+
+    # GET /user of the token owner, cached per case
+    def me
+      @me ||= api_get('/user').tap { |r| assert_status 200, r }.json
+    end
+
+    # ---- assertions ------------------------------------------------------------
+
+    def assert_status(expected, resp)
+      assert_equal expected, resp.status, -> { "Expected HTTP #{expected}, got #{resp.status}: #{resp.body.to_s[0, 500]}" }
+    end
+
+    # Standard error shape: {"error":{"code","message","details"}}
+    def assert_error(resp, status, code)
+      assert_status status, resp
+      assert_kind_of Hash, resp.json, 'error body must be JSON'
+      assert_equal code, resp.json.dig('error', 'code'), resp.body
+      assert resp.json.dig('error', 'message').is_a?(String), 'error.message must be a string'
+    end
+
+    def assert_paginated(resp)
+      assert_kind_of Array, resp.json
+      assert_match(/\A\d+\z/, resp.header('x-total-count').to_s, 'X-Total-Count header missing')
+      assert_match(/\A\d+\z/, resp.header('x-total-pages').to_s, 'X-Total-Pages header missing')
+    end
+
+    # Validates the body against the documented schema of
+    # (verb, path template, resp.status), e.g. assert_matches_spec(r, :get, '/namespaces/{namespace_path}')
+    def assert_matches_spec(resp, verb, path_template)
+      pointer = IntegrationTests::OpenAPI.response_schema_pointer(verb, path_template, resp.status)
+      return assert_nil resp.json, 'undocumented JSON body' if pointer.nil? && resp.json.nil?
+
+      flunk "#{verb.upcase} #{path_template} #{resp.status}: no JSON schema documented" unless pointer
+      errors = IntegrationTests::OpenAPI.schemer.ref(pointer).validate(resp.json).first(5)
+      assert errors.empty?, lambda {
+        "#{verb.upcase} #{path_template} #{resp.status} does not match #{pointer}:\n" +
+          errors.map { |e| "  - #{e['error']} (at #{e['data_pointer'].to_s.empty? ? '/' : e['data_pointer']})" }.join("\n")
+      }
+    end
+
+    # Skips the case when the token lacks the scope the endpoint requires
+    # (negative-scope cases mint a narrow token on purpose)
+    def skip_if_insufficient_scope(resp)
+      return unless resp.json.is_a?(Hash) && resp.json.dig('error', 'code') == 'insufficient_scope'
+
+      skip "token lacks the #{resp.json.dig('error', 'details', 'required_scope')} scope"
+    end
+  end
+end

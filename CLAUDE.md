@@ -97,9 +97,9 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 `/api/v2/*` is the public REST API, `/api/internal/*` the HMAC-signed API for git-gate / git-hook / Gitaly (never accepts PATs).
 
-**Before adding or changing any API endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture, implementation rules, OpenAPI authoring rules and e2e test rules. Every API v2 change must, in the same change:
+**Before adding or changing any API endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture, implementation rules, OpenAPI authoring rules and integration test rules. Every API v2 change must, in the same change:
 - update the OpenAPI spec in `docs/api_v2/`, then run `bin/rails api:docs:check`;
-- add or update its e2e tests in `test/e2e/api/v2/` (run with `bin/rails api:e2e`, never `bin/rails test`).
+- add or update its integration tests in `test/integration/api/v2/` (run with `bin/integration-test`, or `bin/rails api:integration` — never `bin/rails test`).
 
 ---
 

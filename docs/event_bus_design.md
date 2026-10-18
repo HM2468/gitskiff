@@ -228,7 +228,7 @@ Rules when adding an event: register it in the Registry, add a publish call (ins
 - Per-event templates in `app/views/dispatcher/mailer/events/` only choose the CTA and tone via `render 'card', cta:, tone:`; the body is always the Presenter's `body_md` (`_content` partial, shared with the inbox detail dialog). `system/default` uses `tone: :warning`, no CTA, plus a security notice.
 - Unsubscribable events get `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`; locked events get neither.
 - Threading (`set_thread_headers`): `Message-ID` is `<notification-<delivery_id>@<host>>`, stable across retries. Mails about one subject carry `In-Reply-To` / `References` to the shared root `<ticket-12@<host>>` (`Channels::Email#thread_key`; comments use their target, system events get none). `List-Id` is one list per repo, `<repo.owner.<host>>`, or `<notifications.<host>>` outside a repo.
-- Previews: `test/mailers/previews/dispatcher/mailer_preview.rb` (`/rails/mailers/dispatcher/mailer`). Tests: `test/mailers/dispatcher/mailer_test.rb`; real SMTP round-trips: mail e2e suite ([testing.md](testing.md)).
+- Previews: `test/mailers/previews/dispatcher/mailer_preview.rb` (`/rails/mailers/dispatcher/mailer`). Tests: `test/mailers/dispatcher/mailer_test.rb`; real SMTP round-trips: mail integration suite ([testing.md](testing.md)).
 
 ---
 

@@ -189,16 +189,15 @@ Authoring rules:
 ### Tests
 
 - `test/integration/api/v2/openapi_spec_test.rb` keeps spec, routes and scopes in sync.
-- `test/e2e/api/v2/` calls a running server and validates every response body against the served spec. How to run and configure: [testing.md](testing.md#api-v2-e2e-tests).
+- `test/integration/api/v2/` exercises the API in-process against a freshly rebuilt test database and validates every response body against the bundled spec. How to run: [testing.md](testing.md#api-v2-integration-tests).
 
-e2e rules:
+Integration test rules (target state — files are being converted, see [integration_test_plan.md](integration_test_plan.md)):
 
-- One file per tag, each `require_relative 'e2e_helper'` and subclassing `ApiE2E::TestCase`. Run with `bin/rails api:e2e` (single file: `TEST=test/e2e/api/v2/namespaces_test.rb bin/rails api:e2e`) — **never** `bin/rails test`; without `API_E2E=1` (set by the rake task) every test is skipped.
-- Plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN`, both from the gitignored `.env`. Never commit a token; `.env.example` holds placeholders only. Rails and the test DB are never loaded.
-- GET-only by default: `post` / `patch` / `put` / `delete` skip unless `API_E2E_ALLOW_WRITE=1`. Write tests create and clean up their own data.
-- Fixtures: `user_path` (token owner, `API_E2E_USER`, default `devuser`), `team_path` (a team they own with repos / tickets / a PR, `API_E2E_TEAM`, default `openai`) and `repo_full_path` (`API_E2E_REPO`, default `openai/test-lang-id`: branches / tags / releases / a PR). Don't hardcode other local data (ids, titles, counts) — derive it from earlier responses. Optional fixtures (`API_E2E_OTHER_USER`, `API_E2E_FOREIGN_TEAM`, `API_E2E_EMPTY_REPO`) `skip` when unset.
-- Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the served `/api/v2/openapi.json` (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
-- New or changed endpoints ship with their e2e tests in the same change.
+- One file per tag, subclassing `IntegrationTests::TestCase` (`test/support/integration/`). Run with `bin/rails api:integration` (single file: `TEST=test/integration/api/v2/namespaces_test.rb bin/rails api:integration`) — **never** `bin/rails test`; without the rake entry point every test is skipped (the suite rebuilds `gitskiff_test` and starts a dedicated gitaly).
+- In-process requests; data comes from the base seed (four users + `e2e-team`) and just-in-time builders (`IntegrationTests::Fixtures`), never from leftover local data. Don't hardcode ids, titles or counts — derive them from earlier responses.
+- Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the bundled OpenAPI document (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
+- Legacy, until a file is converted: plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN` from the gitignored `.env` (never commit a token; `.env.example` holds placeholders only), GET-only unless `API_E2E_ALLOW_WRITE=1`, fixtures via `ApiE2E::Config` that `skip` when unset.
+- New or changed endpoints ship with their integration tests in the same change.
 
 ### Implementation rules
 

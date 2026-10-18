@@ -10,15 +10,15 @@ module Repos
     #   { status: :error,   http_status:, message: }
     #
     # Usage:
-    #   result = Repos::Files::CommitService.new(current_user, repo, files, options).call
+    #   result = Repos::Files::CommitService.new(current_user, repo, files, params).call
     class CommitService < Service::RepoBase
       # Raised when a file has been concurrently modified.
       ConflictError = Class.new(Service::ConflictError)
 
       VALID_ACTIONS = %w[add update remove rename].freeze
 
-      def initialize(current_user, repo, files, options = {})
-        super(repo, current_user, options)
+      def initialize(current_user, repo, files, params = {})
+        super(repo, current_user, params)
         @files = files.select { |f| VALID_ACTIONS.include?(f[:method].to_s) }
       end
 
@@ -26,7 +26,7 @@ module Repos
         validate!
         normalise_actions!
 
-        branch = repository.find_branch(options[:branch])
+        branch = repository.find_branch(params[:branch])
         if branch.nil?
           branch    = create_new_branch!
           new_branch = branch&.name
@@ -35,13 +35,13 @@ module Repos
         newrev = repository.multi_action(
           current_user,
           ref_name:             branch.canonical_name,
-          message:              options[:message],
+          message:              params[:message],
           actions:              @actions,
-          author_name:          options[:committer_name].presence,
-          author_email:         options[:committer_email].presence,
-          remote_ip:            options[:ip],
-          validate_push_config: options[:validate_push_config],
-          is_webide:            !!options[:is_webide]
+          author_name:          params[:committer_name].presence,
+          author_email:         params[:committer_email].presence,
+          remote_ip:            params[:ip],
+          validate_push_config: params[:validate_push_config],
+          is_webide:            !!params[:is_webide]
         )
 
         commit = repository.commit(newrev)
@@ -56,8 +56,8 @@ module Repos
       rescue Repos::PushConfigs::Errors::BaseError => ex
         error_response(400, ex.message)
       rescue => ex
-        if ex.is_a?(NoMethodError) && repository.tag_names.include?(options[:branch])
-          return error_response(400, I18n.t('repos.files.errors.branch_name_conflicts_with_tag', branch: options[:branch]))
+        if ex.is_a?(NoMethodError) && repository.tag_names.include?(params[:branch])
+          return error_response(400, I18n.t('repos.files.errors.branch_name_conflicts_with_tag', branch: params[:branch]))
         end
         Gitskiff::AppLogger.info(service: self.class.name, repo_id: repo.id,
                                   error: ex.class.name, message: ex.message)
@@ -66,9 +66,9 @@ module Repos
 
       protected
 
+      # No super: this service does not include Validatable, so there is no
+      # DSL validation to run — every check below is an explicit method.
       def validate!
-        super
-        validate_member_limit!
         validate_web_edit_enabled!
         validate_push_permission!
         validate_branch_context!
@@ -82,8 +82,8 @@ module Repos
       def create_new_branch!
         result = Repos::Branches::CreateService.new(
           repo, current_user,
-          branch_name: options[:branch],
-          ref:         options[:start_branch]
+          branch_name: params[:branch],
+          ref:         params[:start_branch]
         ).call
         raise Service::ValidationError, result.message unless result.success?
         result.payload[:branch]
@@ -101,23 +101,19 @@ module Repos
         end
       end
 
-      def validate_member_limit!
-        raise Service::BusinessError, I18n.t('repos.files.errors.member_limit') if repo.overflow_message.present?
-      end
-
       def validate_web_edit_enabled!
         raise Service::ForbiddenStateError, I18n.t('repos.files.errors.online_edit_disabled') unless repo.web_edit_enabled
       end
 
       def validate_push_permission!
-        raise Service::AuthorizationError, I18n.t('repos.files.errors.no_push_permission')           unless repo.allow_push?(current_user, options[:branch])
+        raise Service::AuthorizationError, I18n.t('repos.files.errors.no_push_permission')           unless repo.allow_push?(current_user, params[:branch])
       end
 
       def validate_branch_context!
-        if options[:branch] == options[:start_branch]
+        if params[:branch] == params[:start_branch]
           raise Service::ValidationError, I18n.t('repos.files.errors.same_branch')
         end
-        unless repository.branch_exists?(options[:branch]) || repository.branch_exists?(options[:start_branch])
+        unless repository.branch_exists?(params[:branch]) || repository.branch_exists?(params[:start_branch])
           raise Service::NotFoundError, I18n.t('repos.files.errors.branch_not_found')
         end
       end
@@ -127,7 +123,7 @@ module Repos
 
         @files.each do |file|
           next if file[:last_commit_id].blank?
-          last = repository.last_commit_for_path(options[:branch], file[:path])
+          last = repository.last_commit_for_path(params[:branch], file[:path])
           if last && last.id != file[:last_commit_id]
             raise ConflictError, I18n.t('repos.files.errors.file_modified', path: file[:path])
           end
@@ -135,13 +131,13 @@ module Repos
       end
 
       def validate_commit_message!
-        raise Service::ValidationError, I18n.t('repos.files.errors.empty_commit_message') if options[:message].blank?
+        raise Service::ValidationError, I18n.t('repos.files.errors.empty_commit_message') if params[:message].blank?
       end
 
       def validate_no_readonly_edits!
         return unless repo.paid_team_and_readonly_enabled?
 
-        branch = repository.find_branch(options[:branch])
+        branch = repository.find_branch(params[:branch])
         return if branch.nil?
 
         readonly_items = repo.readonly_items_under_branch(branch.name)

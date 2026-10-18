@@ -105,7 +105,8 @@ cp config/environments/test.rb.example        config/environments/test.rb
 | RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
 | OAuth | `OAUTH_BUILTIN_APP_UIDS`, `OAUTH_APP_<UID>_SECRET` | Leave empty unless you test pre-installed OAuth apps |
 | Misc | `REPO_CONCURRENCY_QUOTA` | Keep the defaults |
-| e2e | `API_E2E_*`, `MAIL_E2E_*`, `MCP_E2E_*`, `MAILPIT_URL` | Only for the e2e suites. The tokens are personal access tokens you create in the UI after setup, see [testing.md](testing.md). `MCP_E2E_CA_FILE` is the mkcert root CA |
+| Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/integration-test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
+| Integration suites | `API_E2E_*`, `MAIL_E2E_*`, `MCP_E2E_*`, `MAILPIT_URL` | Only for the not-yet-converted legacy files of the integration suites. The tokens are personal access tokens you create in the UI after setup, see [testing.md](testing.md). `MCP_E2E_CA_FILE` is the mkcert root CA |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):
 
@@ -453,7 +454,7 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 |--------|---------|
 | Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp` |
 | git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.com/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
-| MCP e2e (`bin/rails mcp:e2e`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
+| MCP integration (`bin/rails mcp:integration`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
 | Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
 
 ### Troubleshooting

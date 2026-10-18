@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'test_helper'
-require 'minitest/mock'
 
 class SystemMailInterceptorTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
@@ -42,8 +41,12 @@ class SystemMailInterceptorTest < ActiveSupport::TestCase
 
   def build_message = Mail.new(to: 'someone@example.com', subject: 'hi', body: 'hi')
 
-  def smtp_delivery(&)
-    ActionMailer::Base.stub(:delivery_method, :smtp, &)
+  def smtp_delivery
+    original = ActionMailer::Base.delivery_method
+    ActionMailer::Base.delivery_method = :smtp
+    yield
+  ensure
+    ActionMailer::Base.delivery_method = original
   end
 
   def reset

@@ -209,7 +209,7 @@ from GitLab CE. The per-component list is in
 | Repo permissions                                      | [docs/repo_permissions.md](docs/repo_permissions.md) |
 | Gitaly and the git CLI                                | [docs/gitaly_git_cli.md](docs/gitaly_git_cli.md)     |
 | Gitaly HA with Praefect                               | [docs/gitaly_ha.md](docs/gitaly_ha.md)               |
-| Testing (unit, API v2 e2e, MCP e2e, mail e2e)         | [docs/testing.md](docs/testing.md)                   |
+| Testing (unit, API v2 / MCP / mail integration)       | [docs/testing.md](docs/testing.md)                   |
 | Coding conventions                                    | [CLAUDE.md](CLAUDE.md)                               |
 
 ---

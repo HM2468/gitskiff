@@ -1,0 +1,457 @@
+# frozen_string_literal: true
+
+require_relative 'e2e_helper'
+require 'cgi'
+require 'time'
+
+# Refs: branches, tags and releases under
+# /namespaces/{namespace_path}/repos/{repo_path}.
+# Read tests use repo_full_path (API_E2E_REPO, with several branches, tags and
+# releases); optional API_E2E_EMPTY_REPO is a repo without commits. Names
+# and ids are derived from responses.
+# Write tests run in sandbox_repo (API_E2E_SANDBOX_REPO): `e2e/` branches are
+# deleted again; tags and releases cannot be deleted through the API, so one
+# fixed tag and release are created on the first run and updated afterwards.
+class RefsE2ETest < ApiE2E::TestCase
+  R = '/namespaces/{namespace_path}/repos/{repo_path}'
+  FIXTURE_TAG     = 'e2e-tag-fixture'
+  FIXTURE_RELEASE = 'e2e-release-fixture'
+
+  # Every read operation, for the auth checks
+  READ_OPERATIONS = %w[
+    /refs /branches /branch /tags /tag /releases /releases/{id}
+  ].freeze
+
+  # --- helpers -----------------------------------------------------------
+
+  def base = repo_url
+  def op(suffix) = "#{R}#{suffix}"
+
+  def summary
+    self.class.cache[:refs_repo_summary] ||= get(base).tap { |r| assert_status 200, r }.json
+  end
+
+  def default_branch = summary['default_branch']
+
+  def empty_repo_url
+    path = ApiE2E::Config.empty_repo or skip('API_E2E_EMPTY_REPO not set')
+    repo_url(path)
+  end
+
+  def sandbox
+    self.class.cache[:refs_sandbox] ||= repo_url(sandbox_repo)
+  end
+
+  def sandbox_default_branch
+    self.class.cache[:refs_sandbox_default] ||= get(sandbox).tap { |r| assert_status 200, r }.json['default_branch']
+  end
+
+  # /branch?name= or /tag?name=
+  def named_url(url, kind, name) = "#{url}/#{kind}?name=#{CGI.escape(name)}"
+  def branch_url(url, name) = named_url(url, 'branch', name)
+
+  def unique_name = "e2e/branch-#{Time.now.to_i}-#{rand(1000)}"
+
+  # Creates a branch in the sandbox, yields it and always deletes it again
+  def with_branch(name = unique_name)
+    resp = post("#{sandbox}/branches", { name:, ref: sandbox_default_branch })
+    assert_status 201, resp
+    yield name, resp
+  ensure
+    delete(branch_url(sandbox, name)) if resp&.status == 201
+  end
+
+  # The fixed sandbox tag, created on first use
+  def fixture_tag
+    resp = get("#{sandbox}/tag", name: FIXTURE_TAG)
+    return resp.json if resp.status == 200
+
+    created = post("#{sandbox}/tags", { name: FIXTURE_TAG, message: 'e2e fixture' })
+    assert_status 201, created
+    assert_matches_spec created, :post, op('/tags')
+    created.json
+  end
+
+  # The fixed sandbox release, created on first use
+  def fixture_release
+    found = get("#{sandbox}/releases", per_page: 100).json.find { |r| r['tag_version'] == FIXTURE_RELEASE }
+    return get("#{sandbox}/releases/#{found['id']}").json if found
+
+    created = post("#{sandbox}/releases", { tag_version: FIXTURE_RELEASE, title: 'e2e release', description: 'e2e notes' })
+    assert_status 201, created
+    assert_matches_spec created, :post, op('/releases')
+    assert_includes created.header('location').to_s, "/releases/#{created.json['id']}"
+    created.json
+  end
+
+  # --- GET R/refs --------------------------------------------------------
+
+  def test_refs_branches_by_default
+    resp = get("#{base}/refs")
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/refs')
+
+    assert_equal 'branches', resp.json['type']
+    assert_equal default_branch, resp.json['default_branch']
+    assert_includes resp.json['refs'].map { |r| r['name'] }, default_branch
+  end
+
+  def test_refs_tags_and_filter
+    tags = get("#{base}/tags", per_page: 100).json.map { |t| t['name'] }
+
+    resp = get("#{base}/refs", type: 'tags')
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/refs')
+    assert_equal tags.sort, resp.json['refs'].map { |r| r['name'] }.sort
+
+    filtered = get("#{base}/refs", q: default_branch).json['refs'].map { |r| r['name'] }
+    assert_includes filtered, default_branch
+    assert(filtered.all? { |name| name.downcase.include?(default_branch.downcase) })
+  end
+
+  def test_refs_rejects_unknown_type
+    resp = get("#{base}/refs", type: 'heads')
+    assert_error resp, 422, 'validation_failed'
+    assert_equal [ 'is invalid' ], resp.json.dig('error', 'details', 'type')
+    assert_matches_spec resp, :get, op('/refs')
+  end
+
+  # --- GET R/branches ----------------------------------------------------
+
+  def test_branches_list
+    resp = get("#{base}/branches", per_page: 100)
+    assert_status 200, resp
+    assert_paginated resp
+    assert_matches_spec resp, :get, op('/branches')
+
+    assert_equal summary['branches_count'], resp.header('x-total-count').to_i
+    defaults = resp.json.select { |b| b['default'] }
+    assert_equal [ default_branch ], defaults.map { |b| b['name'] }
+  end
+
+  def test_branches_paginate
+    skip 'needs at least 2 branches' if summary['branches_count'] < 2
+
+    first  = get("#{base}/branches", per_page: 1)
+    second = get("#{base}/branches", per_page: 1, page: 2)
+    assert_equal 1, second.json.size
+    refute_equal first.json.first['name'], second.json.first['name']
+    assert_equal summary['branches_count'].to_s, first.header('x-total-pages')
+    assert_includes first.header('link').to_s, 'rel="next"'
+  end
+
+  def test_branches_scope_sort_and_search
+    all = get("#{base}/branches", per_page: 100).header('x-total-count').to_i
+    active = get("#{base}/branches", scope: 'active', per_page: 100)
+    stale  = get("#{base}/branches", scope: 'stale', per_page: 100)
+    assert(active.json.all? { |b| b['state'] == 'active' })
+    assert(stale.json.all? { |b| b['state'] == 'stale' })
+    assert_equal all, active.header('x-total-count').to_i + stale.header('x-total-count').to_i
+
+    first, *names = get("#{base}/branches", sort: 'name_asc', per_page: 100).json.map { |b| b['name'] }
+    assert_equal default_branch, first, 'the default branch is pinned first'
+    assert_equal names.sort, names
+
+    resp = get("#{base}/branches", q: default_branch)
+    assert_includes resp.json.map { |b| b['name'] }, default_branch
+  end
+
+  def test_branches_reject_invalid_enums
+    { scope: 'merged', sort: 'name' }.each do |name, value|
+      resp = get("#{base}/branches", name => value)
+      assert_error resp, 422, 'validation_failed'
+      assert_equal [ 'is invalid' ], resp.json.dig('error', 'details', name.to_s)
+      assert_matches_spec resp, :get, op('/branches')
+    end
+  end
+
+  # --- GET R/branch ------------------------------------------------------
+
+  def test_show_default_branch
+    resp = get("#{base}/branch", name: default_branch)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/branch')
+    assert_equal default_branch, resp.json['name']
+    assert resp.json['default']
+    refute_nil resp.json.dig('commit', 'id')
+  end
+
+  def test_show_missing_or_unnamed_branch
+    resp = get("#{base}/branch", name: 'no-such-branch-e2e')
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :get, op('/branch')
+
+    resp = get("#{base}/branch")
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :get, op('/branch')
+  end
+
+  # --- GET R/tags --------------------------------------------------------
+
+  def test_tags_list_and_search
+    resp = get("#{base}/tags")
+    assert_status 200, resp
+    assert_paginated resp
+    assert_matches_spec resp, :get, op('/tags')
+    assert_equal summary['tags_count'], resp.header('x-total-count').to_i
+
+    tag = resp.json.first
+    found = get("#{base}/tags", q: tag['name']).json.map { |t| t['name'] }
+    assert_includes found, tag['name']
+    assert_empty get("#{base}/tags", q: 'zzz-e2e-no-match').json
+  end
+
+  def test_tags_paginate
+    skip 'needs at least 2 tags' if summary['tags_count'] < 2
+
+    resp = get("#{base}/tags", per_page: 1, page: 2)
+    assert_status 200, resp
+    assert_equal 1, resp.json.size
+    assert_equal summary['tags_count'].to_s, resp.header('x-total-pages')
+  end
+
+  # --- GET R/tag ---------------------------------------------------------
+
+  def test_show_tag
+    tag = get("#{base}/tags").json.first or skip('no tags')
+
+    resp = get("#{base}/tag", name: tag['name'])
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/tag')
+    assert_equal tag.slice('name', 'message'), resp.json.slice('name', 'message')
+
+    assert_error get("#{base}/tag", name: 'no-such-tag-e2e'), 404, 'not_found'
+    resp = get("#{base}/tag")
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :get, op('/tag')
+  end
+
+  # --- GET R/releases ----------------------------------------------------
+
+  def test_releases_list_and_show
+    list = get("#{base}/releases")
+    assert_status 200, list
+    assert_paginated list
+    assert_matches_spec list, :get, op('/releases')
+    assert_equal summary['releases_count'], list.header('x-total-count').to_i
+
+    release = list.json.first
+    resp = get("#{base}/releases/#{release['id']}")
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/releases/{id}')
+    assert_equal release.slice('id', 'title', 'tag_version'), resp.json.slice('id', 'title', 'tag_version')
+  end
+
+  def test_releases_paginate
+    skip 'needs at least 2 releases' if summary['releases_count'] < 2
+
+    resp = get("#{base}/releases", per_page: 1, page: 2)
+    assert_status 200, resp
+    assert_equal 1, resp.json.size
+    assert_includes resp.header('link').to_s, 'rel="prev"'
+  end
+
+  def test_release_unknown_id
+    resp = get("#{base}/releases/999999999")
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :get, op('/releases/{id}')
+  end
+
+  # --- branch writes (sandbox) -----------------------------------------
+
+  def test_create_rename_and_delete
+    with_branch do |name, created|
+      assert_matches_spec created, :post, op('/branches')
+      assert_equal name, created.json['name']
+      refute created.json['default']
+      assert_includes created.header('location').to_s, "/branch?name=#{CGI.escape(name)}"
+
+      resp = get("#{sandbox}/branch", name:)
+      assert_status 200, resp
+      assert_equal created.json.dig('commit', 'id'), resp.json.dig('commit', 'id')
+
+      dup = post("#{sandbox}/branches", { name:, ref: sandbox_default_branch })
+      assert_error dup, 409, 'conflict'
+      assert_matches_spec dup, :post, op('/branches')
+
+      new_name = "#{name}-renamed"
+      renamed = patch(branch_url(sandbox, name), { new_name: })
+      assert_status 200, renamed
+      assert_matches_spec renamed, :patch, op('/branch')
+      assert_equal new_name, renamed.json['name']
+      assert_error get("#{sandbox}/branch", name:), 404, 'not_found'
+
+      deleted = delete(branch_url(sandbox, new_name))
+      assert_status 204, deleted
+      assert_matches_spec deleted, :delete, op('/branch')
+      assert_error get("#{sandbox}/branch", name: new_name), 404, 'not_found'
+    ensure
+      delete(branch_url(sandbox, "#{name}-renamed")) if name
+    end
+  end
+
+  def test_create_defaults_to_the_default_branch
+    name = unique_name
+    resp = post("#{sandbox}/branches", { name: })
+    assert_status 201, resp
+    head = get("#{sandbox}/branch", name: sandbox_default_branch).json.dig('commit', 'id')
+    assert_equal head, resp.json.dig('commit', 'id')
+  ensure
+    delete(branch_url(sandbox, name)) if resp&.status == 201
+  end
+
+  def test_create_validation
+    [ {}, { name: 'bad..name' }, { name: 'e2e/bad name' } ].each do |body|
+      resp = post("#{sandbox}/branches", body)
+      assert_error resp, 422, 'validation_failed'
+      assert_matches_spec resp, :post, op('/branches')
+    end
+
+    resp = post("#{sandbox}/branches", { name: unique_name, ref: 'no-such-ref-e2e' })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :post, op('/branches')
+  end
+
+  def test_rename_validation
+    with_branch do |name|
+      resp = patch(branch_url(sandbox, name), {})
+      assert_error resp, 422, 'validation_failed'
+      assert_matches_spec resp, :patch, op('/branch')
+
+      resp = patch(branch_url(sandbox, name), { new_name: sandbox_default_branch })
+      assert_error resp, 409, 'conflict'
+      assert_matches_spec resp, :patch, op('/branch')
+    end
+
+    resp = patch(branch_url(sandbox, 'no-such-branch-e2e'), { new_name: unique_name })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :patch, op('/branch')
+  end
+
+  def test_delete_default_or_missing_branch
+    resp = delete(branch_url(sandbox, sandbox_default_branch))
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :delete, op('/branch')
+
+    resp = delete(branch_url(sandbox, 'no-such-branch-e2e'))
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :delete, op('/branch')
+  end
+
+  # --- tag writes (sandbox) ----------------------------------------------
+
+  def test_create_and_update_tag
+    tag = fixture_tag
+    assert_equal FIXTURE_TAG, tag['name']
+
+    dup = post("#{sandbox}/tags", { name: FIXTURE_TAG })
+    assert_error dup, 409, 'conflict'
+    assert_matches_spec dup, :post, op('/tags')
+
+    message = "e2e message #{Time.now.to_i}"
+    resp = patch(named_url(sandbox, 'tag', FIXTURE_TAG), { message: })
+    assert_status 200, resp
+    assert_matches_spec resp, :patch, op('/tag')
+    assert_equal message, resp.json['message']
+    assert_equal tag.dig('commit', 'id'), resp.json.dig('commit', 'id'), 'the tag stays on its commit'
+    assert_equal message, get("#{sandbox}/tag", name: FIXTURE_TAG).json['message']
+  end
+
+  def test_create_tag_validation
+    [ {}, { name: 'bad..tag' } ].each do |body|
+      resp = post("#{sandbox}/tags", body)
+      assert_error resp, 422, 'validation_failed'
+      assert_matches_spec resp, :post, op('/tags')
+    end
+
+    resp = post("#{sandbox}/tags", { name: "e2e-never-#{Time.now.to_i}", ref: 'no-such-ref-e2e' })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :post, op('/tags')
+  end
+
+  def test_update_tag_validation
+    resp = patch(named_url(sandbox, 'tag', 'no-such-tag-e2e'), { message: 'x' })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :patch, op('/tag')
+
+    resp = patch(named_url(sandbox, 'tag', FIXTURE_TAG), {})
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :patch, op('/tag')
+  end
+
+  # --- release writes (sandbox) ------------------------------------------
+
+  def test_create_and_update_release
+    release = fixture_release
+    assert_equal FIXTURE_RELEASE, release['tag_version']
+    assert_status 200, get("#{sandbox}/tag", name: FIXTURE_RELEASE)
+
+    dup = post("#{sandbox}/releases", { tag_version: FIXTURE_RELEASE, title: 'dup', description: 'dup' })
+    assert_error dup, 422, 'validation_failed'
+    assert_matches_spec dup, :post, op('/releases')
+
+    title = "e2e release #{Time.now.to_i}"
+    resp = patch("#{sandbox}/releases/#{release['id']}", { title:, description: "notes #{title}", prerelease: true })
+    assert_status 200, resp
+    assert_matches_spec resp, :patch, op('/releases/{id}')
+    assert_equal [ title, "notes #{title}", true, FIXTURE_RELEASE ],
+                 resp.json.values_at('title', 'description', 'prerelease', 'tag_version')
+
+    resp = patch("#{sandbox}/releases/#{release['id']}", { prerelease: false })
+    assert_status 200, resp
+    assert_equal [ title, false ], resp.json.values_at('title', 'prerelease'), 'unsent fields are kept'
+  end
+
+  def test_release_write_validation
+    resp = post("#{sandbox}/releases", { title: 'no tag' })
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :post, op('/releases')
+    assert_equal %w[tag_version description].sort, resp.json.dig('error', 'details').keys.sort
+
+    resp = patch("#{sandbox}/releases/#{fixture_release['id']}", { title: '' })
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :patch, op('/releases/{id}')
+
+    resp = patch("#{sandbox}/releases/999999999", { title: 'x' })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :patch, op('/releases/{id}')
+  end
+
+  # --- Empty repo --------------------------------------------------------
+
+  def test_empty_repo_lists_are_empty
+    url = empty_repo_url
+
+    %w[/branches /tags /commits /releases].each do |suffix|
+      resp = get("#{url}#{suffix}")
+      assert_status 200, resp
+      assert_empty resp.json, "#{suffix} of an empty repo"
+      assert_equal '0', resp.header('x-total-count')
+    end
+    assert_empty get("#{url}/files/search", q: 'a').json
+    assert_empty get("#{url}/refs").json['refs']
+  end
+
+  # --- auth --------------------------------------------------------------
+
+  def test_read_operations_require_valid_token
+    READ_OPERATIONS.each do |suffix|
+      resp = get("#{base}#{suffix.sub('{id}', '1')}", token: 'gsk_invalid')
+      assert_error resp, 401, 'unauthorized'
+      assert_matches_spec resp, :get, op(suffix)
+    end
+  end
+
+  def test_write_operations_require_valid_token
+    [
+      [ :post, '/branches', "#{sandbox}/branches" ], [ :patch, '/branch', branch_url(sandbox, 'x') ],
+      [ :delete, '/branch', branch_url(sandbox, 'x') ], [ :post, '/tags', "#{sandbox}/tags" ],
+      [ :patch, '/tag', named_url(sandbox, 'tag', 'x') ], [ :post, '/releases', "#{sandbox}/releases" ],
+      [ :patch, '/releases/{id}', "#{sandbox}/releases/1" ]
+    ].each do |verb, spec, path|
+      resp = public_send(verb, path, { name: 'x' }, token: 'gsk_invalid')
+      assert_error resp, 401, 'unauthorized'
+      assert_matches_spec resp, verb, op(spec)
+    end
+  end
+end

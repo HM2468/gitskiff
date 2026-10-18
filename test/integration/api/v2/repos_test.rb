@@ -1,0 +1,480 @@
+# frozen_string_literal: true
+
+require_relative 'e2e_helper'
+require 'base64'
+require 'cgi'
+require 'stringio'
+require 'time'
+
+# Repositories: summary, files, commits, compare, members and attachments.
+# Branches, tags and releases are covered by refs_test.rb.
+# Fixtures: repo_full_path (API_E2E_REPO, readable, with commits and tags).
+# Optional: API_E2E_EMPTY_REPO (a repo without commits). Shas and file paths
+# are derived from responses.
+class ReposE2ETest < ApiE2E::TestCase
+  R = '/namespaces/{namespace_path}/repos/{repo_path}'
+  MISSING = 'no-such-repo-e2e'
+  ZERO_SHA = '0' * 40
+  # 1x1 transparent PNG
+  PNG = Base64.decode64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
+
+  # Every read operation, for the auth checks
+  READ_OPERATIONS = %w[
+    / /tree /contents /files/search /logs_tree /commits /commits/{sha} /compare /members
+  ].freeze
+
+  # --- helpers -----------------------------------------------------------
+
+  # "ns/repo" => /namespaces/ns/repos/repo
+  def base = repo_url
+  def op(suffix) = suffix == '/' ? R : "#{R}#{suffix}"
+
+  def summary
+    self.class.cache[:repo_summary] ||= get(base).tap { |r| assert_status 200, r }.json
+  end
+
+  def default_branch = summary['default_branch']
+
+  def root_tree
+    self.class.cache[:root_tree] ||= get("#{base}/tree").tap { |r| assert_status 200, r }.json
+  end
+
+  def a_file = root_tree.dig('tree', 'files').first || skip('fixture repo has no root file')
+  def a_folder = root_tree.dig('tree', 'folders').first || skip('fixture repo has no root folder')
+
+  def recent_commits
+    self.class.cache[:recent_commits] ||= get("#{base}/commits", per_page: 2).tap { |r| assert_status 200, r }.json
+  end
+
+  def empty_repo_url
+    path = ApiE2E::Config.empty_repo or skip('API_E2E_EMPTY_REPO not set')
+    repo_url(path)
+  end
+
+  def sandbox
+    self.class.cache[:repos_sandbox] ||= repo_url(sandbox_repo)
+  end
+
+  def sandbox_default_branch
+    self.class.cache[:repos_sandbox_default] ||= get(sandbox).tap { |r| assert_status 200, r }.json['default_branch']
+  end
+
+  def commit_branch_name = "e2e/commit-#{Time.now.to_i}-#{rand(1000)}"
+
+  def sandbox_file(branch, path)
+    get("#{sandbox}/contents", ref: branch, path:)
+  end
+
+  # Creates a fresh `e2e/` branch from the sandbox default branch, commits a
+  # new file onto it, yields the branch and the commit response and always
+  # deletes the branch again
+  def with_commit_branch(path = "e2e/#{rand(100_000)}.txt")
+    branch = commit_branch_name
+    created = post("#{sandbox}/branches", { name: branch, ref: sandbox_default_branch })
+    assert_status 201, created
+    resp = post("#{sandbox}/commits", {
+      branch:, message: 'e2e: add file',
+      actions: [ { action: 'create', file_path: path, content: "hello e2e\n" } ]
+    })
+    assert_status 201, resp
+    yield branch, resp, path
+  ensure
+    delete("#{sandbox}/branch?name=#{CGI.escape(branch)}") if created&.status == 201
+  end
+
+  # --- GET R -------------------------------------------------------------
+
+  def test_show_repo_summary
+    resp = get(base)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, R
+
+    namespace_path = repo_full_path.split('/').first
+    assert_equal repo_full_path, resp.json['path']
+    assert_equal namespace_path, resp.json.dig('namespace', 'path')
+    refute_nil resp.json['default_branch']
+    assert_equal resp.json['default_branch'], resp.json['ref'], 'ref defaults to the default branch'
+    %w[commits_count branches_count tags_count releases_count].each do |key|
+      assert_operator resp.json[key], :>=, 1, "fixture repo needs #{key} >= 1"
+    end
+  end
+
+  def test_show_at_a_tag
+    tag = get("#{base}/tags").json.first or skip('no tags')
+
+    resp = get(base, ref: tag['name'])
+    assert_status 200, resp
+    assert_equal tag['name'], resp.json['ref']
+  end
+
+  def test_hidden_or_missing_repo_answers_not_found
+    namespace_path = repo_full_path.split('/').first
+    [ "/namespaces/#{namespace_path}/repos/#{MISSING}", "/namespaces/no-such-namespace-e2e/repos/#{MISSING}" ].each do |path|
+      resp = get(path)
+      assert_error resp, 404, 'not_found'
+      assert_matches_spec resp, :get, R
+      assert_error get("#{path}/branches"), 404, 'not_found'
+    end
+  end
+
+  def test_read_operations_require_valid_token
+    READ_OPERATIONS.each do |suffix|
+      path = "#{base}#{suffix == '/' ? '' : suffix.sub('{sha}', ZERO_SHA)}"
+      resp = get(path, token: 'gsk_invalid')
+      assert_error resp, 401, 'unauthorized'
+      assert_matches_spec resp, :get, op(suffix)
+    end
+  end
+
+  def test_old_repos_prefix_is_gone
+    [ ApiE2E::Config.token, nil ].each do |token|
+      resp = get("/repos/#{repo_full_path}", token:)
+      assert_error resp, 404, 'not_found'
+    end
+  end
+
+  # --- GET R/tree --------------------------------------------------------
+
+  def test_tree_root
+    resp = get("#{base}/tree")
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/tree')
+
+    assert_equal default_branch, resp.json['ref']
+    refute resp.json['file_list_empty']
+    refute_empty resp.json.dig('tree', 'files') + resp.json.dig('tree', 'folders')
+    refute_nil resp.json.dig('recent_commit', 'id')
+  end
+
+  def test_tree_subfolder
+    folder = a_folder
+
+    resp = get("#{base}/tree", path: folder['raw_path'])
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/tree')
+    assert_equal folder['raw_path'], resp.json['path']
+    assert resp.json['up_dir']
+  end
+
+  def test_tree_unknown_ref
+    resp = get("#{base}/tree", ref: 'no-such-ref-e2e')
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :get, op('/tree')
+  end
+
+  # --- GET R/contents ----------------------------------------------------
+
+  def test_contents_json
+    file = a_file
+
+    resp = get("#{base}/contents", path: file['raw_path'])
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/contents')
+    assert_equal file['raw_path'], resp.json['path']
+    assert_equal file['blob_id'], resp.json['sha']
+  end
+
+  def test_contents_raw_bytes
+    file = a_file
+    size = get("#{base}/contents", path: file['raw_path']).json['size']
+
+    resp = get("#{base}/contents", path: file['raw_path'], accept: 'application/octet-stream')
+    assert_status 200, resp
+    assert_includes resp.header('content-type'), 'application/octet-stream'
+    assert_equal size, resp.body.bytesize
+  end
+
+  def test_contents_errors
+    resp = get("#{base}/contents")
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :get, op('/contents')
+
+    resp = get("#{base}/contents", path: 'no/such/file-e2e')
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :get, op('/contents')
+
+    assert_error get("#{base}/contents", path: a_file['raw_path'], ref: 'no-such-ref-e2e'), 404, 'not_found'
+  end
+
+  # --- GET R/files/search ------------------------------------------------
+
+  def test_files_search
+    file = a_file
+
+    resp = get("#{base}/files/search", q: file['name'].upcase)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/files/search')
+    assert_equal file['raw_path'], resp.json.first['path'], 'exact name match ranks first'
+
+    assert_empty get("#{base}/files/search", q: 'zzz-e2e-no-match').json
+  end
+
+  def test_files_search_requires_q
+    resp = get("#{base}/files/search")
+    assert_error resp, 422, 'validation_failed'
+    assert_equal [ 'is missing' ], resp.json.dig('error', 'details', 'q')
+    assert_matches_spec resp, :get, op('/files/search')
+  end
+
+  # --- GET R/logs_tree ---------------------------------------------------
+
+  def test_logs_tree
+    resp = get("#{base}/logs_tree")
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/logs_tree')
+
+    names = (root_tree.dig('tree', 'files') + root_tree.dig('tree', 'folders')).map { |e| e['name'] }
+    refute_empty resp.json['logs_tree']
+    assert_empty resp.json['logs_tree'].keys - names, 'entries are keyed by tree entry names'
+  end
+
+  def test_logs_tree_offset_past_the_end
+    resp = get("#{base}/logs_tree", offset: 100_000)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/logs_tree')
+    assert_empty resp.json['logs_tree']
+  end
+
+  # --- GET R/commits -----------------------------------------------------
+
+  def test_commits_list
+    resp = get("#{base}/commits")
+    assert_status 200, resp
+    assert_paginated resp
+    assert_matches_spec resp, :get, op('/commits')
+
+    assert_equal summary['commits_count'], resp.header('x-total-count').to_i
+    dates = resp.json.map { |c| Time.parse(c['committed_date']) }
+    assert_equal dates.sort.reverse, dates, 'newest first'
+  end
+
+  def test_commits_paginate
+    skip 'needs at least 2 commits' if summary['commits_count'] < 2
+
+    second = get("#{base}/commits", per_page: 1, page: 2)
+    assert_status 200, second
+    assert_equal recent_commits[1]['id'], second.json.first['id']
+    assert_includes second.header('link').to_s, 'rel="prev"'
+  end
+
+  def test_commits_filters
+    path = get("#{base}/commits", path: a_file['raw_path'])
+    assert_status 200, path
+    assert_matches_spec path, :get, op('/commits')
+    refute_empty path.json
+    assert_operator path.header('x-total-count').to_i, :<=, summary['commits_count']
+
+    old = get("#{base}/commits", until: '2000-01-01')
+    assert_status 200, old
+    assert_empty old.json
+    assert_equal '0', old.header('x-total-count')
+  end
+
+  def test_commit_show_with_files
+    sha = recent_commits.first['id']
+
+    resp = get("#{base}/commits/#{sha}")
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/commits/{sha}')
+    assert_equal sha, resp.json['id']
+    assert_kind_of Array, resp.json['files']
+
+    assert_equal sha, get("#{base}/commits/#{sha[0, 8]}").json&.dig('id'), 'short shas resolve'
+  end
+
+  # --- POST R/commits (sandbox_repo, API_E2E_ALLOW_WRITE=1) --------------
+
+  def test_create_commit
+    with_commit_branch do |branch, resp, path|
+      assert_matches_spec resp, :post, op('/commits')
+      assert_equal 'e2e: add file', resp.json['title']
+      assert_equal me['username'], resp.json.dig('author', 'username')
+      assert resp.header('location').to_s.end_with?("/commits/#{resp.json['id']}")
+
+      file = sandbox_file(branch, path)
+      assert_status 200, file
+      assert_equal "hello e2e\n", file.json['content']
+      assert_equal resp.json['id'], get("#{sandbox}/branch", name: branch).json.dig('commit', 'id')
+    end
+  end
+
+  def test_create_commit_actions
+    with_commit_branch do |branch, created, path|
+      moved = "#{path}.moved"
+      binary = path.sub(/\.txt\z/, '.png')
+      resp = post("#{sandbox}/commits", {
+        branch:, message: 'e2e: several actions',
+        actions: [
+          { action: 'update', file_path: path, content: "changed\n", last_commit_id: created.json['id'] },
+          { action: 'create', file_path: binary, content: Base64.strict_encode64(PNG), encoding: 'base64' }
+        ]
+      })
+      assert_status 201, resp
+      assert_equal "changed\n", sandbox_file(branch, path).json['content']
+      assert_equal PNG.bytesize, sandbox_file(branch, binary).json['size']
+
+      resp = post("#{sandbox}/commits", {
+        branch:, message: 'e2e: move, chmod, delete',
+        actions: [
+          { action: 'move', previous_path: path, file_path: moved },
+          { action: 'chmod', file_path: moved, execute_filemode: true },
+          { action: 'delete', file_path: binary }
+        ]
+      })
+      assert_status 201, resp
+      assert_error sandbox_file(branch, path), 404, 'not_found'
+      assert_error sandbox_file(branch, binary), 404, 'not_found'
+      assert_equal "changed\n", sandbox_file(branch, moved).json['content']
+    end
+  end
+
+  def test_create_commit_conflicts
+    with_commit_branch do |branch, created, path|
+      # The file changed after last_commit_id
+      post("#{sandbox}/commits", { branch:, message: 'e2e: bump',
+                                   actions: [ { action: 'update', file_path: path, content: "v2\n" } ] })
+        .then { |r| assert_status 201, r }
+      parent = get("#{sandbox}/commits/#{created.json['id']}").json['parent_ids']&.first || ZERO_SHA
+      resp = post("#{sandbox}/commits", {
+        branch:, message: 'e2e: stale',
+        actions: [ { action: 'update', file_path: path, content: "v3\n", last_commit_id: parent } ]
+      })
+      assert_error resp, 409, 'conflict'
+      assert_matches_spec resp, :post, op('/commits')
+      assert_equal "v2\n", sandbox_file(branch, path).json['content']
+
+      # Without last_commit_id the change applies unconditionally
+      resp = post("#{sandbox}/commits", { branch:, message: 'e2e: overwrite',
+                                          actions: [ { action: 'update', file_path: path, content: "v3\n" } ] })
+      assert_status 201, resp
+      assert_equal "v3\n", sandbox_file(branch, path).json['content']
+
+      # Creating an existing file fails
+      resp = post("#{sandbox}/commits", { branch:, message: 'e2e',
+                                          actions: [ { action: 'create', file_path: path, content: 'x' } ] })
+      assert_error resp, 422, 'validation_failed'
+    end
+  end
+
+  def test_create_commit_validation
+    url = "#{sandbox}/commits"
+    file = [ { action: 'create', file_path: 'e2e/x.txt', content: 'x' } ]
+    [
+      { message: 'm', actions: file },
+      { branch: 'e2e/x', actions: file },
+      { branch: 'e2e/x', message: 'm' },
+      { branch: 'e2e/x', message: 'm', actions: [] },
+      { branch: 'e2e/x', message: 'm', actions: [ { action: 'rename', file_path: 'a' } ] },
+      { branch: 'e2e/x', message: 'm', actions: [ { action: 'create', file_path: 'a' } ] },
+      { branch: 'e2e/x', message: 'm', actions: [ { action: 'move', file_path: 'a' } ] },
+      { branch: 'e2e/x', message: 'm', actions: [ { action: 'create', file_path: 'a', content: 'x', encoding: 'hex' } ] },
+      { branch: 'e2e/x', message: 'm', actions: [ { action: 'chmod', file_path: 'a' } ] },
+      { branch: 'e2e/x', message: 'm', actions: Array.new(101) { |i| { action: 'delete', file_path: "f#{i}" } } }
+    ].each do |body|
+      resp = post(url, body)
+      assert_error resp, 422, 'validation_failed'
+      assert_matches_spec resp, :post, op('/commits')
+    end
+  end
+
+  def test_create_commit_on_unknown_branch
+    resp = post("#{sandbox}/commits", {
+      branch: 'e2e/no-such-branch', message: 'e2e',
+      actions: [ { action: 'create', file_path: 'e2e/x.txt', content: 'x' } ]
+    })
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :post, op('/commits')
+  end
+
+  def test_create_commit_requires_token
+    resp = post("#{sandbox}/commits", { branch: 'x', message: 'x', actions: [] }, token: nil)
+    assert_error resp, 401, 'unauthorized'
+  end
+
+  def test_commit_show_unknown_sha
+    resp = get("#{base}/commits/#{ZERO_SHA}")
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :get, op('/commits/{sha}')
+  end
+
+  # --- GET R/compare -----------------------------------------------------
+
+  def test_compare_parent_to_head
+    head = recent_commits.first
+    parent = head['parent_ids'].first or skip('head commit has no parent')
+
+    resp = get("#{base}/compare", base: parent, head: head['id'])
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/compare')
+    assert_equal head['id'], resp.json['head_sha']
+    assert_equal parent, resp.json['merge_base_sha']
+    assert_equal 1, resp.json['total_commits']
+    assert_equal [ head['id'] ], resp.json['commits'].map { |c| c['id'] }
+  end
+
+  def test_compare_branches_by_name
+    resp = get("#{base}/compare", base: default_branch, head: default_branch)
+    assert_status 200, resp
+    assert_matches_spec resp, :get, op('/compare')
+    assert_equal 0, resp.json['total_commits']
+  end
+
+  def test_compare_requires_base_and_head
+    { base: { head: default_branch }, head: { base: default_branch } }.each do |missing, params|
+      resp = get("#{base}/compare", **params)
+      assert_error resp, 422, 'validation_failed'
+      assert_equal [ 'is missing' ], resp.json.dig('error', 'details', missing.to_s)
+      assert_matches_spec resp, :get, op('/compare')
+    end
+  end
+
+  # --- GET R/members -----------------------------------------------------
+
+  def test_members_are_listed_with_access_level
+    resp = get("#{base}/members")
+    assert_status 200, resp
+    assert_paginated resp
+    assert_matches_spec resp, :get, op('/members')
+
+    refute_empty resp.json
+    assert(resp.json.all? { |m| m['repo_id'] == summary['id'] })
+    assert_includes resp.json.map { |m| m['access_level'] }, 'owner'
+  end
+
+  # --- Empty repo --------------------------------------------------------
+
+  def test_empty_repo_has_no_tree
+    url = empty_repo_url
+    assert_nil get(url).json['default_branch']
+
+    %w[/tree /logs_tree].each do |suffix|
+      resp = get("#{url}#{suffix}")
+      assert_error resp, 404, 'not_found'
+      assert_matches_spec resp, :get, op(suffix)
+    end
+    assert_error get("#{url}/contents", path: 'README.md'), 404, 'not_found'
+  end
+
+  # --- POST / DELETE R/attachments (API_E2E_ALLOW_WRITE=1) ---------------
+
+  def test_upload_attachment
+    form = [ [ 'file', StringIO.new(PNG), { filename: 'e2e.png', content_type: 'image/png' } ] ]
+    resp = post("#{base}/attachments", form:)
+    assert_status 201, resp
+    assert_matches_spec resp, :post, op('/attachments')
+    assert_equal({ 'name' => 'e2e.png', 'size' => PNG.bytesize }, resp.json.slice('name', 'size'))
+    refute_empty resp.json['url']
+  end
+
+  def test_upload_attachment_requires_file
+    resp = post("#{base}/attachments", form: [ [ 'note', 'no file' ] ])
+    assert_error resp, 422, 'validation_failed'
+    assert_matches_spec resp, :post, op('/attachments')
+  end
+
+  def test_delete_unknown_attachment
+    resp = delete("#{base}/attachments/999999999")
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :delete, op('/attachments/{id}')
+  end
+end

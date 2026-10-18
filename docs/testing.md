@@ -4,11 +4,11 @@
 |-------|----------|---------|-------|
 | Unit / integration | `test/models`, `test/services`, `test/integration`, `test/mailers` | `bin/rails test` | test database |
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` | nothing |
-| API v2 e2e | `test/e2e/api/v2/` | `bin/rails api:e2e` | running server + PAT |
-| Notification mail e2e | `test/e2e/mail/` | `bin/rails mail:e2e` | running server + Sidekiq + Mailpit + PAT |
-| MCP server e2e | `test/e2e/mcp/` | `bin/rails mcp:e2e` | running server + gitskiff-mcp + account login |
+| API v2 integration | `test/integration/api/v2/` | `bin/integration-test` | Redis (everything else is started) |
+| Notification mail integration | `test/integration/mail/` | `INTEGRATION_TASK=mail:integration bin/integration-test` | same |
+| MCP server integration | `test/integration/mcp/` | `INTEGRATION_TASK=mcp:integration bin/integration-test` | same |
 
-The e2e suites are plain HTTP clients: they never load Rails or the test database. `bin/rails test` picks their files up too, but every e2e test skips itself unless started through its own rake task.
+The three integration suites are being converted from plain HTTP clients to in-process `ActionDispatch::IntegrationTest`s ([plan](integration_test_plan.md)). `bin/integration-test` runs them the Procfile.dev way: `Procfile.test` starts every dependency (internal-API stub, integration gitaly with its own storage and hooks tree, minio), `bin/gen-secrets` shares the stack secrets, then the suite rake task rebuilds `gitskiff_test`, loads the base seed (four users + `e2e-team`) and runs. The bare rake tasks (`bin/rails api:integration` etc.) do the same but start the stub and gitaly themselves. Converted files run fully in-process; not-yet-converted files keep the legacy HTTP recipe and skip unless their `*_E2E_*` environment variables are set. A plain `bin/rails test` picks the files up too, but every suite case skips itself — the suites need the prepared database.
 
 ## Unit and integration tests
 
@@ -26,9 +26,9 @@ bin/rails test -n /unsubscribe/                         # tests matching a patte
 
 Notification mail previews (every event template, rendered through the real presenters) are at http://gitskiff.com/rails/mailers in development.
 
-## API v2 e2e tests
+## API v2 integration tests
 
-`test/e2e/api/v2/*_test.rb` call a **running** server over HTTP and validate every response against `/api/v2/openapi.json`. They don't load Rails and never touch the test database.
+`test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Files are being converted one by one ([plan](integration_test_plan.md)); `users_test.rb` is done, the rest still follow the legacy HTTP recipe below and need the `.env` setup.
 
 1. Create a PAT (Settings → Access tokens) with the read scopes.
 2. Put it in `.env` (gitignored). See `.env.example`:
@@ -47,18 +47,19 @@ Notification mail previews (every event template, rendered through the real pres
    ```
 3. Run:
    ```bash
-   bin/rails api:e2e                                             # all
-   TEST=test/e2e/api/v2/users_test.rb bin/rails api:e2e          # one file
-   bin/rails api:e2e TESTOPTS=-v                                 # per-test names and timing
-   bin/rails api:e2e TESTOPTS="--name=/events/"                  # tests matching a pattern
-   API_E2E_ALLOW_WRITE=1 bin/rails api:e2e                       # also run the write tests
+   bin/integration-test                                                  # all (Procfile.test stack)
+   TEST=test/integration/api/v2/users_test.rb bin/integration-test       # one file
+   bin/rails api:integration                                             # same, bare rake
+   bin/rails api:integration TESTOPTS=-v                                 # per-test names and timing
+   bin/rails api:integration TESTOPTS="--name=/events/"                  # tests matching a pattern
+   API_E2E_ALLOW_WRITE=1 bin/rails api:integration                       # legacy files: also run the write tests
    ```
 
-Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists). Don't use `bin/rails test` for these: without `API_E2E=1`, which the rake task sets, they are all skipped.
+Legacy files are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists). Don't use `bin/rails test` for these: without the rake entry point, which sets the suite flag, every case is skipped.
 
-## MCP server e2e tests
+## MCP server integration tests
 
-`test/e2e/mcp/*_test.rb` act as an AI agent against the **running** stack (nginx → `gitskiff-mcp` → Rails): discovery from the 401 challenge, dynamic client registration, sign-in, consent and the code + PKCE exchange for MCP tokens, then MCP sessions, the tool catalog and tool calls. They also check that MCP tokens are rejected by `/api/v2` directly and that tools outside the token's scopes fail. Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
+`test/integration/mcp/*_test.rb` act as an AI agent against the **running** stack (nginx → `gitskiff-mcp` → Rails): discovery from the 401 challenge, dynamic client registration, sign-in, consent and the code + PKCE exchange for MCP tokens, then MCP sessions, the tool catalog and tool calls. They also check that MCP tokens are rejected by `/api/v2` directly and that tools outside the token's scopes fail. This suite is still on the legacy HTTP recipe (conversion pending, see the [plan](integration_test_plan.md)). Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
 
 1. Build and start the MCP server (`make -C golang/mcp build`, then `bin/dev`).
 2. Put the sign-in account in `.env` (see `.env.example`):
@@ -74,16 +75,16 @@ Tests are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the 
    With `API_E2E_TOKEN` set, a PAT is also checked to be rejected by the MCP server.
 3. Run:
    ```bash
-   bin/rails mcp:e2e                          # read-only tools
-   bin/rails mcp:e2e TESTOPTS=-v              # per-test names and timing
-   MCP_E2E_ALLOW_WRITE=1 bin/rails mcp:e2e    # also create an issue + comment in the sandbox repo
+   bin/rails mcp:integration                          # read-only tools
+   bin/rails mcp:integration TESTOPTS=-v              # per-test names and timing
+   MCP_E2E_ALLOW_WRITE=1 bin/rails mcp:integration    # also create an issue + comment in the sandbox repo
    ```
 
 Each run registers one OAuth client and authorizes it a few times; the registrations show up under the account's Settings → Applications (unused dynamic clients are cleaned up by `Oauth::DynamicClientCleanupJob`). Registration is rate limited to 20 per hour per IP.
 
-## Notification mail e2e tests
+## Notification mail integration tests
 
-`test/e2e/mail/*_test.rb` trigger events on a **running** server through API v2, let Sidekiq deliver the mail over SMTP to Mailpit, and read it back through the Mailpit HTTP API. This suite is separate from the API v2 e2e tests (own `MAIL_E2E_*` settings, own rake task) and doesn't load Rails either. What each mail looks like for every event is covered by `test/mailers`; this suite checks real delivery (recipients, actor exclusion, HTML + text parts, links, `List-Unsubscribe` headers, the unsubscribe page).
+`test/integration/mail/*_test.rb` trigger events on a **running** server through API v2, let Sidekiq deliver the mail over SMTP to Mailpit, and read it back through the Mailpit HTTP API. This suite is separate from the API v2 integration tests (own `MAIL_E2E_*` settings, own rake task) and doesn't load Rails either; it is still on the legacy HTTP recipe (conversion pending, see the [plan](integration_test_plan.md)). What each mail looks like for every event is covered by `test/mailers`; this suite checks real delivery (recipients, actor exclusion, HTML + text parts, links, `List-Unsubscribe` headers, the unsubscribe page).
 
 1. Start the dev stack with `bin/dev`: it runs Mailpit (SMTP `localhost:1025`, UI and API at http://localhost:8025) and Sidekiq. `.env` must point SMTP at it: `SMTP_ADDRESS=localhost`, `SMTP_PORT=1025`, `SMTP_AUTHENTICATION=none`.
 2. Put the settings in `.env` (see `.env.example`):
@@ -97,12 +98,12 @@ Each run registers one OAuth client and authorizes it a few times; the registrat
    ```
 3. Run:
    ```bash
-   bin/rails mail:e2e                                            # all
-   TEST=test/e2e/mail/notification_mails_test.rb bin/rails mail:e2e  # one file
-   bin/rails mail:e2e TESTOPTS=-v                                # per-test names and timing
-   bin/rails mail:e2e TESTOPTS="--name=/assigned/"               # tests matching a pattern
-   MAIL_E2E_KEEP=1 bin/rails mail:e2e                            # keep the mail in Mailpit to inspect it
-   MAIL_E2E_TIMEOUT=40 bin/rails mail:e2e                        # wait longer for delivery (default 20s)
+   bin/rails mail:integration                                            # all
+   TEST=test/integration/mail/notification_mails_test.rb bin/rails mail:integration  # one file
+   bin/rails mail:integration TESTOPTS=-v                                # per-test names and timing
+   bin/rails mail:integration TESTOPTS="--name=/assigned/"               # tests matching a pattern
+   MAIL_E2E_KEEP=1 bin/rails mail:integration                            # keep the mail in Mailpit to inspect it
+   MAIL_E2E_TIMEOUT=40 bin/rails mail:integration                        # wait longer for delivery (default 20s)
    ```
 
 The actor never gets mail about their own action, so mail goes to another team member, who needs a primary email and email notifications switched on. The tests always write: each one creates `e2e-mail-` tickets / issues and deletes them again, along with the Mailpit messages it read. The unsubscribe test only GETs the confirmation page, because a POST would really unsubscribe the recipient. PR and team-member mails can't be triggered this way (the API is read-only there).
