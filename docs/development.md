@@ -152,6 +152,13 @@ Add the hostnames to `/etc/hosts` (details in [Local hostname](#1-host-machine-e
 
 ### 7. TLS certificate
 
+**Required before `bin/dev` can start.** The dev nginx container's 443
+listener loads this certificate (`docker/nginx/dev/tls.conf`); without it
+nginx dies with `[emerg] cannot load certificate … gitskiff.com.pem`,
+exit code 1 — and because one exiting process stops the whole foreman
+stack, `bin/dev` never comes up. The `certs/` directory is gitignored, so
+every new machine (or a fresh clone) needs this step once.
+
 Create the local CA and the certificate for nginx, see [Local HTTPS](#local-https):
 
 ```shell
@@ -203,6 +210,9 @@ publishes events or sends notifications.
 bin/dev
 bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creates the MinIO buckets and their policies
 ```
+
+If nginx exits with `cannot load certificate … gitskiff.com.pem`, step 7
+was skipped or the cert directory was cleaned — run it, then start again.
 
 Open https://gitskiff.com, sign in as `administrator` and register your own user.
 
@@ -444,6 +454,7 @@ Change all of these together, then restart `bin/dev`:
 | Symptom | Cause |
 |---------|-------|
 | "Blocked hosts: gitskiff.com" | `config.hosts << 'gitskiff.com'` missing from `development.rb` |
+| Site unreachable while a system proxy runs (Shadowrocket, Surge, Clash, …) | The proxy resolves `gitskiff.com` on its remote side, where the `/etc/hosts` entry does not exist. Add a DIRECT rule for the name (Shadowrocket: config → rules → `DOMAIN-SUFFIX,gitskiff.com,DIRECT`, and `IP-CIDR,127.0.0.0/8,DIRECT,no-resolve` for the loopback range), or switch the proxy off while working on the local stack |
 | Connection refused on `https://gitskiff.com` | nginx container not running (Docker / OrbStack down, or port 80 / 443 taken — check with `lsof -nP -iTCP:443 -sTCP:LISTEN`) |
 | nginx exits with `cannot load certificate "/etc/nginx/certs/gitskiff.com.pem"` | Certificate not generated, see [Local HTTPS](#local-https) |
 | 502 Bad Gateway | Rails / gate on the host not up yet, or not bound to `0.0.0.0` |
