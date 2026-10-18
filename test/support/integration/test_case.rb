@@ -87,15 +87,15 @@ module IntegrationTests
 
     # ---- fixtures ---------------------------------------------------------
 
-    def e2e_owner    = IntegrationTests::Fixtures.e2e_owner
-    def e2e_manager  = IntegrationTests::Fixtures.e2e_manager
-    def e2e_dev      = IntegrationTests::Fixtures.e2e_dev
-    def e2e_member   = IntegrationTests::Fixtures.e2e_member
-    def e2e_team     = IntegrationTests::Fixtures.e2e_team
-    def foreign_team = @foreign_team ||= IntegrationTests::Fixtures.foreign_team
+    def alice         = IntegrationTests::Fixtures.alice
+    def bob           = IntegrationTests::Fixtures.bob
+    def carol         = IntegrationTests::Fixtures.carol
+    def administrator = IntegrationTests::Fixtures.administrator
+    def demo_team     = IntegrationTests::Fixtures.demo_team
+    def foreign_team  = @foreign_team ||= IntegrationTests::Fixtures.foreign_team
 
-    def user_path = 'e2e-owner'
-    def team_path = 'e2e-team'
+    def user_path = 'alice'
+    def team_path = 'demo-team'
 
     # "ns/repo" => /namespaces/ns/repos/repo
     def repo_url(full_path)
@@ -105,7 +105,7 @@ module IntegrationTests
 
     # ---- token ------------------------------------------------------------
     def token
-      @token ||= token_for(e2e_owner)
+      @token ||= token_for(alice)
     end
 
     # A PAT for any user; all scopes unless narrowed (negative-scope cases)

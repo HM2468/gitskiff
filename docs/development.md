@@ -102,7 +102,6 @@ cp config/environments/development.rb.example config/environments/development.rb
 | MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |
 | Record encryption | `ACTIVE_RECORD_ENCRYPTION_*` | **Required for webhooks**: `WebHook` encrypts `url`, `auth_secret` and `custom_headers`. Generate with `bin/rails db:encryption:init` and paste the three values. Don't change them later, or existing webhooks can't be decrypted |
 | RSA keys | `ASK_UUID_PUBLIC_KEY`, `ASK_GITSKIFF_PUBLIC_KEY`, `ASK_POLICY_PRIVATE_KEY`, `ASK_POLICY_PUBLIC_KEY` | Feed `config/access_secret_key.yml` for RSA-signed requests (`Auth::RsaService`). The placeholders are enough for normal development. To get real values, generate a pair (see below) |
-| OAuth | `OAUTH_BUILTIN_APP_UIDS`, `OAUTH_APP_<UID>_SECRET` | Leave empty unless you test pre-installed OAuth apps |
 | Auto-generated | `SECRET_KEY_BASE`, `GITSKIFF_INTERNAL_TOKEN`, `ACTIVE_RECORD_ENCRYPTION_*`, `SSH_GATE_STATUS_TOKEN` | Optional: any left unset in `.env` are filled by `bin/gen-secrets` from stable files under `tmp/secrets/` — the `bin/dev` / `bin/integration-test` counterpart of `docker/secrets/init.sh`. Delete `tmp/secrets/` only if you accept invalidating whatever those keys signed or encrypted |
 
 RSA key pair in the format `access_secret_key.yml` expects (Base64 of the PEM, like `Auth::RsaService#create_kes`):

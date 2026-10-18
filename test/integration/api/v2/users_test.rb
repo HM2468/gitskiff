@@ -3,8 +3,8 @@
 require_relative '../../../test_helper'
 
 # GET /user, /user/tickets, /user/pull_requests, /user/events.
-# Fixtures: the token owner is e2e-owner; tickets and pull requests are
-# prepared just-in-time in e2e-team (docs/integration_test_plan.md §5).
+# Fixtures: the token owner is alice (Developer); tickets and pull requests
+# are prepared just-in-time in the demo team (docs/integration_test_plan.md §5).
 class UsersIntegrationTest < IntegrationTests::TestCase
   MISSING = 'no-such-namespace-e2e'
   TICKET_PHASES = %w[open progressing closed rejected].freeze
@@ -24,26 +24,27 @@ class UsersIntegrationTest < IntegrationTests::TestCase
     resp.json
   end
 
-  # One ticket created by the owner (also assigned to them), one plain ticket
-  # by the owner, and one by the manager assigned to the owner — enough for
-  # every scope / filter assertion.
+  # One ticket created by alice (also assigned to her), one plain ticket by
+  # alice, and one by bob (Member: tickets only) assigned to alice — enough
+  # for every scope / filter assertion.
   def ticket_board
     @ticket_board ||= begin
-      owned    = create_ticket_via_api(token, title: 'e2e owned and assigned', assignee_id: e2e_owner.id)
+      owned    = create_ticket_via_api(token, title: 'e2e owned and assigned', assignee_id: alice.id)
       plain    = create_ticket_via_api(token, title: 'e2e owned plain')
-      assigned = create_ticket_via_api(token_for(e2e_manager), title: 'e2e assigned to owner',
-                                                        assignee_id: e2e_owner.id)
+      assigned = create_ticket_via_api(token_for(bob), title: 'e2e assigned to owner',
+                                                        assignee_id: alice.id)
       { owned:, plain:, assigned: }
     end
   end
 
-  # A private team repo with one pull request by the owner and one by the
-  # manager that has the owner as reviewer.
+  # A private team repo with one pull request by alice and one by the team
+  # owner (administrator — Members are read-only on repos, so they cannot
+  # push a PR branch) that has alice as reviewer.
   def pulls_board
     @pulls_board ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(e2e_team, path: 'e2e-users', files: { 'docs/e2e.md' => "owner activity\n" })
+      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-users', files: { 'docs/e2e.md' => "owner activity\n" })
       own   = IntegrationTests::Fixtures.pull_request(repo, title: 'e2e owned pull request')
-      review = IntegrationTests::Fixtures.pull_request(repo, user: e2e_manager, reviewers: [e2e_owner],
+      review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [alice],
                                                title: 'e2e review by owner')
       { repo:, own:, review: }
     end
@@ -51,13 +52,13 @@ class UsersIntegrationTest < IntegrationTests::TestCase
 
   # Branch creations are visible activity of the token owner
   def create_branch!(repo, name)
-    result = Repos::Branches::CreateService.new(repo, e2e_owner, branch_name: name, ref: repo.default_branch).call
+    result = Repos::Branches::CreateService.new(repo, alice, branch_name: name, ref: repo.default_branch).call
     assert result.success?, "fixture branch #{name} failed: #{result.message}"
   end
 
   def activity_board
     @activity_board ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(e2e_team, path: 'e2e-users-events')
+      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-users-events')
       create_branch!(repo, 'e2e-event-1')
       create_branch!(repo, 'e2e-event-2')
       create_branch!(repo, 'e2e-event-3')
@@ -169,7 +170,7 @@ class UsersIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_tickets_namespace_filter_by_user_keeps_own_repo_issues
-    repo = IntegrationTests::Fixtures.create_repo(e2e_owner, path: 'e2e-users-personal')
+    repo = IntegrationTests::Fixtures.create_repo(alice, path: 'e2e-users-personal')
     created = api_post("#{repo_url("#{user_path}/#{repo.path}")}/issues", { title: 'e2e personal issue' })
     assert_status 201, created
 

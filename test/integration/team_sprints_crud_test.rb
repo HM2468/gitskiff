@@ -9,8 +9,8 @@ class TeamSprintsCrudTest < ActionDispatch::IntegrationTest
 
   self.use_transactional_tests = true
 
-  def user = IntegrationTests::Fixtures.e2e_owner
-  def team = IntegrationTests::Fixtures.e2e_team
+  def user = IntegrationTests::Fixtures.administrator
+  def team = IntegrationTests::Fixtures.demo_team
 
   setup { sign_in user }
 

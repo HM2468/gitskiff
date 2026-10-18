@@ -24,8 +24,8 @@ class ReleaseArchiveMinioTest < ActiveSupport::TestCase
   end
 
   test 'Release::ArchiveJob uploads zip and tar.gz to MinIO gitskiff-code bucket' do
-    team = IntegrationTests::Fixtures.e2e_team
-    user = IntegrationTests::Fixtures.e2e_owner
+    team = IntegrationTests::Fixtures.demo_team
+    user = IntegrationTests::Fixtures.alice
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'release-archive',
                                                         files: { 'docs/readme.md' => "archive me\n" })
     commit_id = repo.repository.commit(repo.default_branch).id

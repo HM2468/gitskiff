@@ -138,26 +138,31 @@ What the stack consists of (processes from `Procfile.test`, DB work from
 
 | Fixture | Identity | Role in demo team | Notes |
 |---|---|---|---|
-| `e2e-owner` | `e2e-owner@gitskiff.com` | owner | team creator; full control |
-| `e2e-manager` | `e2e-manager@gitskiff.com` | manager | admin-level, cannot destroy the team |
-| `e2e-dev` | `e2e-dev@gitskiff.com` | developer | code + tickets, no admin |
-| `e2e-member` | `e2e-member@gitskiff.com` | member | read/write member, least privilege |
+| `administrator` | super admin from seed 001 | owner | owns the demo team; the only user with team-management authority — the actor for owner/manager-level scenarios |
+| `alice` | `alice@example.com` | developer | the primary actor: repos, branches, PRs, tickets, wiki |
+| `bob` | `bob@example.com` | member | tickets/documents read-write, repositories read-only |
+| `carol` | `carol@example.com` | contractor | read-only everything — the least-privilege actor |
 
-- Team: path `e2e-team`, owned by `e2e-owner`, members = the other three,
-  created with the same recipe as `TicketCrudFixtures#fixture_team`
-  (test/support/ticket_crud_fixtures.rb:20 — `Teams::BaseService` namespace
-  creation + owner membership; builtin team roles come from seed 003).
-- All four share password `Passw0rd!` and are pre-confirmed (Devise sign-in
-  works without a mail round-trip).
-- The super-admin from seed 001 (`administrator`) also exists but is only
-  used by admin-scope cases.
+- Team: path `demo-team` ("Demo Team"), owned by `administrator`, members =
+  the other three, created with the same recipe as the demo seed
+  (db/seeds/demo/02_team.rb — `Teams::BaseService` namespace creation +
+  owner membership; builtin team roles come from seed 003).
+- Every user (administrator included) also gets one OAuth application
+  (agent-style, RFC 7591 shape, `"<username> agent"`) for the OAuth / MCP
+  cases — this replaced the never-implemented `OAUTH_BUILTIN_APP_UIDS` env
+  mechanism.
+- alice / bob / carol share password `Passw0rd!` and are pre-confirmed;
+  `administrator`'s seed-001 `need_change_password` flag is cleared (test
+  database only) so it can act as a web-UI actor.
 
 **How cases use them** (principle 3): the demo team is *the* team context.
 To test "manager can…, member cannot…", promote/demote the seeded user via
 the existing team-role services inside the case, run the request, assert —
 TestCase's teardown restores the seeded roles (`restore_base_roles!`), since
 cases are non-transactional. Personal (person) namespace scenarios use
-`e2e-dev`'s personal namespace.
+`alice`'s personal namespace. The role ladder to keep in mind: write code
+(alice) → write tickets only (bob) → read only (carol); anything needing
+team authority goes through `administrator`.
 
 ## 4. Shared infrastructure — `test/support/integration/`
 
@@ -195,8 +200,8 @@ Loaded automatically by the `test/support/**/*.rb` glob in
   | `get(path, token: 'x')` | `api_get(path, token: 'x')` |
   | `Client.request(:post, p, form:)` | `api_post(p, form: [...])` (multipart) |
   | `assert_status 200, resp` / `assert_error resp, 401, 'code'` / `assert_paginated resp` / `assert_matches_spec resp, :get, '/x'` | unchanged names |
-  | `Config.user / team / repo` (`user_path` etc.) | `user_path → 'e2e-owner'`, `team_path → 'e2e-team'`, `repo_full_path → IntegrationTests::Fixtures.fixture_repo` |
-  | `Config.token` (one hand-made PAT) | default PAT for `e2e-owner` with **all** scopes (`user:read repo:read …` × write) — no more `skip_if_insufficient_scope` skips; the helper stays for the negative-scope cases |
+  | `Config.user / team / repo` (`user_path` etc.) | `user_path → 'alice'`, `team_path → 'demo-team'`, `repo_full_path → IntegrationTests::Fixtures.fixture_repo` |
+  | `Config.token` (one hand-made PAT) | default PAT for `alice` with **all** scopes (`user:read repo:read …` × write) — no more `skip_if_insufficient_scope` skips; the helper stays for the negative-scope cases |
 
   The write-gating (`API_E2E_ALLOW_WRITE`) and the `API_E2E=1` skip in
   `setup` are dropped: every case is deterministic on a fresh DB, writes
@@ -204,8 +209,8 @@ Loaded automatically by the `test/support/**/*.rb` glob in
 
 ### `fixtures.rb` — `IntegrationTests::Fixtures` (just-in-time builders)
 
-Access to the base set: `e2e_owner / e2e_manager / e2e_dev / e2e_member /
-e2e_team`. On-demand builders (principle 4):
+Access to the base set: `alice / bob / carol / administrator / demo_team` /
+`foreign_team`. On-demand builders (principle 4):
 
 | Builder | Built via (verified signatures) | Notes |
 |---|---|---|
@@ -254,13 +259,13 @@ call:
 
 | File | Old dependency | After |
 |---|---|---|
-| `users_test.rb` | `API_E2E_USER`, `API_E2E_OTHER_USER` | `e2e_owner` + a second seeded user as "other" |
-| `namespaces_test.rb` | user/team/foreign team | `e2e_team` + a second team created just-in-time for foreign cases |
+| `users_test.rb` | `API_E2E_USER`, `API_E2E_OTHER_USER` | `alice` + a second seeded user as "other" |
+| `namespaces_test.rb` | user/team/foreign team | `demo_team` + a second team created just-in-time for foreign cases |
 | `repos_test.rb` | `API_E2E_REPO` (commits+tags), `API_E2E_EMPTY_REPO` | `create_repo(files:…)` + `commit`/`tag`; empty repo = second repo, no extra files |
 | `refs_test.rb` | branches/tags of the fixture repo | `branch`/`tag` builders |
 | `pulls_test.rb` | a PR if the dev DB happened to have one | `pull_request` builder — PR cases always run (absorbs the old `test/integration/api/v2/pull_requests_test.rb`, which was deleted: its skip-if-no-PR probe started running on the retained post-run data and failed on stale assumptions) |
 | `repo_lifecycle_test.rb` | API-created sandboxes reused across runs | same API-driven creation on a fresh DB; `API_E2E_ALLOW_WRITE` gate removed |
-| `repo_issues_test.rb`, `tickets_test.rb`, `sprints_test.rb` | team/repo fixtures | `e2e_team` + on-demand repos; ticket presets from seed 002 |
+| `repo_issues_test.rb`, `tickets_test.rb`, `sprints_test.rb` | team/repo fixtures | `demo_team` + on-demand repos; ticket presets from seed 002 |
 | `knowledge_bases_test.rb` | team + foreign team | git-backed KB via the KB services |
 | `repo_wiki_test.rb` | wiki pages if present | `wiki_page` builder |
 | `attachments_test.rb` | repo + attachment | object storage: MinIO from `bin/dev`; skip only when MinIO is unreachable (see §7) |
