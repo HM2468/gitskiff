@@ -18,10 +18,9 @@ require 'socket'
 # Permission behaviour is asserted through the Rails-side services; the hook
 # layer is out of scope for the suites.
 #
-# Two modes:
-#   * a process: bin/integration-internal-api-stub (the Procfile.test entry)
-#   * a background thread inside the rake process (lib/tasks/integration.rake),
-#     for bare `bin/rails api:integration` runs without Procfile.test
+# Runs as the `internal-api-stub` process of Procfile.test
+# (bin/integration-internal-api-stub); see that manifest for how the gitaly
+# and its hooks tree are pointed at it.
 module IntegrationTests
   module InternalApiStub
     DEFAULT_PORT = ENV.fetch('GITALY_INTERNAL_API_STUB_PORT', '9999').to_i
@@ -55,11 +54,6 @@ module IntegrationTests
       loop do
         Thread.start(server.accept) { |sock| handle(sock) }
       end
-    end
-
-    # Serves on a background thread and returns immediately (rake mode).
-    def start_background!(port = DEFAULT_PORT)
-      Thread.new { run!(port) }
     end
 
     def handle(sock)

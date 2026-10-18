@@ -128,5 +128,5 @@ English only, like the rest of the repository.
   consistency.
 - `internal/config`: the example file and the rendered dev template parse.
 - `test/integration/mcp/` (repository root, Ruby): the real stack through nginx,
-  `bin/rails mcp:integration`. Extend it when a change affects the OAuth flow,
+  `bin/integration-test test/integration/mcp`. Extend it when a change affects the OAuth flow,
   sessions or how tools reach Rails.

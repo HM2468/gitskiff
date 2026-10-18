@@ -29,18 +29,24 @@ module IntegrationTests
     # missing scope; negative-scope cases mint their own narrow token.
     ALL_SCOPES = PersonalAccessToken::RESOURCES.product(%w[write]).map { |r, level| "#{r}:#{level}" }.freeze
 
-    setup :require_suite_entry_point
+    setup :require_integration_gitaly
     setup :run_sidekiq_inline
     teardown :restore_sidekiq_mode
     teardown :clear_mail_deliveries
 
     # ---- run-loop plumbing --------------------------------------------------
 
-    # The suites rebuild gitskiff_test and need the dedicated gitaly, so they
-    # run only through their rake entry points. Under a plain bin/rails test
-    # every case skips instead of failing on the unprepared database.
-    def require_suite_entry_point
-      skip 'integration suites run through bin/rails api:integration / mail:integration / mcp:integration' unless ENV['INTEGRATION_SUITE'] == '1'
+    # The integration gitaly started by Procfile.test (GITALY_INTEGRATION_PORT,
+    # same default as the test-env storages entry in config/settings.yml).
+    GITALY_PORT = ENV.fetch('GITALY_INTEGRATION_PORT', '9998').to_i
+
+    # Cases write git data through the integration gitaly. A bare
+    # `bin/rails test` without the stack skips them with a pointer instead
+    # of failing on connection-refused.
+    def require_integration_gitaly
+      TCPSocket.new('127.0.0.1', GITALY_PORT).close
+    rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
+      skip 'integration gitaly is not running — start the test stack with bin/integration-test'
     end
 
     # EventBus fanout and mail delivery run synchronously inside the request.

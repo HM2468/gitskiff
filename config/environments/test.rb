@@ -1,5 +1,22 @@
 # frozen_string_literal: true
 
+# Test environment for every test run — unit and integration suites alike.
+#
+# The integration stack is started by Procfile.test (bin/integration-test):
+# internal-API stub (127.0.0.1:9999), integration gitaly (127.0.0.1:9998,
+# storage tmp/integration_repositories) and a throwaway minio
+# (127.0.0.1:9100, MINIO_ENDPOINT override on the test process). Its test
+# process runs with RAILS_ENV=test, so THIS file configures the Rails side
+# of that stack:
+#
+#   * gitaly: the `test:` storages entry in config/settings.yml points at
+#     tcp://127.0.0.1:<GITALY_INTEGRATION_PORT> (default 9998) — the same
+#     address / storage the Procfile.test gitaly is rendered with.
+#   * redis_cratos (below): git gc lock handle, mirrors development.rb.
+#   * ActionMailer :test delivery: integration cases assert on
+#     ActionMailer::Base.deliveries instead of a real SMTP round-trip.
+#
+# When the test process exits, foreman kills every stack process.
 Gitskiff::Application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 

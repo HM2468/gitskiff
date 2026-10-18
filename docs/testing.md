@@ -1,28 +1,55 @@
 # Testing
 
-| Suite | Location | Command | Needs |
-|-------|----------|---------|-------|
-| Unit / integration | `test/models`, `test/services`, `test/integration`, `test/mailers` | `bin/rails test` | test database |
-| API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` | nothing |
-| API v2 integration | `test/integration/api/v2/` | `bin/integration-test` | Redis (everything else is started) |
-| Notification mail integration | `test/integration/mail/` | `INTEGRATION_TASK=mail:integration bin/integration-test` | same |
-| MCP server integration | `test/integration/mcp/` | `INTEGRATION_TASK=mcp:integration bin/integration-test` | same |
+## How tests run — the contract
 
-The three integration suites are being converted from plain HTTP clients to in-process `ActionDispatch::IntegrationTest`s ([plan](integration_test_plan.md)). `bin/integration-test` runs them the Procfile.dev way: `Procfile.test` starts every dependency (internal-API stub, integration gitaly with its own storage and hooks tree, minio), `bin/gen-secrets` shares the stack secrets, then the suite rake task rebuilds `gitskiff_test`, loads the base seed (four users + `e2e-team`) and runs. The bare rake tasks (`bin/rails api:integration` etc.) do the same but start the stub and gitaly themselves. Converted files run fully in-process; not-yet-converted files keep the legacy HTTP recipe and skip unless their `*_E2E_*` environment variables are set. A plain `bin/rails test` picks the files up too, but every suite case skips itself — the suites need the prepared database.
-
-## Unit and integration tests
-
-Run against the test database, so migrate it first when there are pending migrations:
+1. **One runner for everything**: the standard `bin/rails test …` command
+   executes all test cases, integration suites included.
+2. **Test database**: runs use `gitskiff_test`, rebuilt from scratch for
+   every full run — drop / create / **migrate** an empty database, then load
+   the demo fixtures (`db/seeds/001–004` + `db/seeds/test.rb`: the admin
+   user, ticket presets, four users + `e2e-team`).
+3. **Dependencies come from `Procfile.test`**: internal-API stub (9999),
+   integration gitaly (9998, own storage `tmp/integration_repositories` +
+   own hooks tree), throwaway minio (9100). Nothing is started by hand and
+   the Rails process never spawns daemons itself.
+4. **Tests prepare their own data** just-in-time
+   (`IntegrationTests::Fixtures`): every case builds exactly the users /
+   repos / commits it asserts on. No pre-provisioned fixture zoo, no
+   skip-if-missing — the run result is all you need to look at.
+5. **The stack runs under `RAILS_ENV=test`**, so
+   [config/environments/test.rb](../config/environments/test.rb) configures
+   the Rails side of `Procfile.test` (gitaly storage address via the test
+   section of `config/settings.yml`, `redis_cratos`, ActionMailer `:test`
+   deliveries).
+6. **When the test process exits, foreman kills every stack process** —
+   including the `--rm` minio container. Nothing outlives the run.
 
 ```bash
-RAILS_ENV=test bin/rails db:migrate
-bin/rails test                                          # all
-bin/rails test test/mailers                             # one directory
-bin/rails test test/mailers/dispatcher/mailer_test.rb   # one file
-bin/rails test test/mailers/dispatcher/mailer_test.rb:12 # the test at a line
-bin/rails test -v                                       # per-test names and timing
-bin/rails test -n /unsubscribe/                         # tests matching a pattern
+bin/integration-test                                          # everything: rebuild DB + all tests
+bin/integration-test test/integration/api/v2/users_test.rb    # one file
+bin/integration-test test/models test/services                # a selection
+bin/integration-test --name=/events/                           # minitest args pass through
 ```
+
+`bin/integration-test` starts `Procfile.test` with foreman and passes the
+arguments to `bin/rails test` as `TEST_ARGS`. A bare `bin/rails test …`
+also runs integration files — they need the stack's gitaly, so without it
+they skip with a pointer to `bin/integration-test` (a bare run also skips
+the DB rebuild, so it keeps whatever `gitskiff_test` last held; migrate it
+first when there are pending migrations).
+
+| Suite | Location | Status |
+|-------|----------|--------|
+| Unit / mailer | `test/models`, `test/services`, `test/jobs`, `test/mailers`, … | runs |
+| API v2 integration | `test/integration/api/v2/` | `users_test.rb` converted (in-process); the other files are legacy HTTP clients that skip unless their `*_E2E_*` env vars are set ([plan](integration_test_plan.md)) |
+| Notification mail integration | `test/integration/mail/` | legacy, being converted ([plan](integration_test_plan.md)) |
+| MCP server integration | `test/integration/mcp/` | legacy, being converted ([plan](integration_test_plan.md)) |
+| API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
+
+Known pre-existing failures (fail on an unmodified tree too): the legacy
+tests above that still depend on development-database fixtures or hit the
+in-process rate limit, and `openapi_spec_test`'s `/*unmatched` route. They
+are being fixed file by file as the conversion progresses.
 
 Notification mail previews (every event template, rendered through the real presenters) are at http://gitskiff.com/rails/mailers in development.
 
@@ -47,15 +74,12 @@ Notification mail previews (every event template, rendered through the real pres
    ```
 3. Run:
    ```bash
-   bin/integration-test                                                  # all (Procfile.test stack)
-   TEST=test/integration/api/v2/users_test.rb bin/integration-test       # one file
-   bin/rails api:integration                                             # same, bare rake
-   bin/rails api:integration TESTOPTS=-v                                 # per-test names and timing
-   bin/rails api:integration TESTOPTS="--name=/events/"                  # tests matching a pattern
-   API_E2E_ALLOW_WRITE=1 bin/rails api:integration                       # legacy files: also run the write tests
+   bin/integration-test test/integration/api/v2    # this directory (whole tree: bare bin/integration-test)
+   bin/integration-test --name=/events/            # tests matching a pattern
+   API_E2E_ALLOW_WRITE=1 bin/integration-test      # legacy files: also run the write tests
    ```
 
-Legacy files are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists). Don't use `bin/rails test` for these: without the rake entry point, which sets the suite flag, every case is skipped.
+Legacy files are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1` (the token then also needs the write scopes). Issue / wiki write tests run in the sandbox repo, which is created through `POST /namespaces/{namespace_path}/repos` on first use and reused afterwards — the API can't delete repos, so remove it in the Web UI if needed. Pull request write tests open PRs in the sandbox repo from `API_E2E_PR_SOURCE_BRANCH` into its default branch and close them again (the API can't delete PRs or create commits, so push that branch once, with at least one commit the default branch doesn't have; the tests skip until it exists).
 
 ## MCP server integration tests
 
@@ -75,9 +99,8 @@ Legacy files are GET-only. Write calls are skipped unless `API_E2E_ALLOW_WRITE=1
    With `API_E2E_TOKEN` set, a PAT is also checked to be rejected by the MCP server.
 3. Run:
    ```bash
-   bin/rails mcp:integration                          # read-only tools
-   bin/rails mcp:integration TESTOPTS=-v              # per-test names and timing
-   MCP_E2E_ALLOW_WRITE=1 bin/rails mcp:integration    # also create an issue + comment in the sandbox repo
+   bin/integration-test test/integration/mcp    # read-only tools
+   MCP_E2E_ALLOW_WRITE=1 bin/integration-test   # also create an issue + comment in the sandbox repo
    ```
 
 Each run registers one OAuth client and authorizes it a few times; the registrations show up under the account's Settings → Applications (unused dynamic clients are cleaned up by `Oauth::DynamicClientCleanupJob`). Registration is rate limited to 20 per hour per IP.
@@ -98,12 +121,10 @@ Each run registers one OAuth client and authorizes it a few times; the registrat
    ```
 3. Run:
    ```bash
-   bin/rails mail:integration                                            # all
-   TEST=test/integration/mail/notification_mails_test.rb bin/rails mail:integration  # one file
-   bin/rails mail:integration TESTOPTS=-v                                # per-test names and timing
-   bin/rails mail:integration TESTOPTS="--name=/assigned/"               # tests matching a pattern
-   MAIL_E2E_KEEP=1 bin/rails mail:integration                            # keep the mail in Mailpit to inspect it
-   MAIL_E2E_TIMEOUT=40 bin/rails mail:integration                        # wait longer for delivery (default 20s)
+   bin/integration-test test/integration/mail    # all
+   bin/integration-test --name=/assigned/        # tests matching a pattern
+   MAIL_E2E_KEEP=1 bin/integration-test          # keep the mail in Mailpit to inspect it
+   MAIL_E2E_TIMEOUT=40 bin/integration-test      # wait longer for delivery (default 20s)
    ```
 
 The actor never gets mail about their own action, so mail goes to another team member, who needs a primary email and email notifications switched on. The tests always write: each one creates `e2e-mail-` tickets / issues and deletes them again, along with the Mailpit messages it read. The unsubscribe test only GETs the confirmation page, because a POST would really unsubscribe the recipient. PR and team-member mails can't be triggered this way (the API is read-only there).

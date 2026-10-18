@@ -2,18 +2,20 @@
 
 This is the single plan for the integration test layer of GitSkiff: how
 the test database is built, what base data exists, and how every test case
-prepares its own data. The three suites — API v2 (`bin/rails api:integration`), MCP
-(`bin/rails mcp:integration`) and notification mail (`bin/rails mail:integration`) — plus any
-future integration test follow the same rules.
+prepares its own data. The three suites — API v2 (`test/integration/api/v2/`),
+MCP (`test/integration/mcp/`) and notification mail
+(`test/integration/mail/`) — plus any future integration test follow the
+same rules, and all of them run through the standard `bin/rails test`
+command on the `Procfile.test` stack (see §2).
 
 Naming: everything is "integration" — the suites live in
 `test/integration/{api/v2,mail,mcp}/`, the shared code in
-`test/support/integration/` (module `IntegrationTests`), the rake entry
-points are `api:integration` / `mcp:integration` / `mail:integration` with
-the shared `integration:prepare` prerequisite.
+`test/support/integration/` (module `IntegrationTests`), the stack manifest
+is `Procfile.test` (started by `bin/integration-test`), the DB preparation
+is the `integration:db` rake task.
 
-**Status**: §2–§4 are **implemented** (`lib/tasks/integration.rake`,
-`db/seeds/test.rb`, the suite rake tasks, the test-env storage in
+**Status**: §2–§4 are **implemented** (`Procfile.test`,
+`lib/tasks/integration.rake`, `db/seeds/test.rb`, the test-env storage in
 `config/settings.yml`, `test/support/integration/`) and smoke-tested with
 the converted `users_test.rb`. §5 (converting the remaining files) and §6
 (cleanup) are pending — the old HTTP-based helpers still sit next to the
@@ -41,23 +43,32 @@ converted files and skip until their file is converted.
 5. **In-process requests.** Cases are `ActionDispatch::IntegrationTest`s:
    full routing and middleware, no server, no ports, no HTTP client.
 
-## 2. Database and environment preparation — `integration:prepare` (implemented)
+## 2. Database and environment preparation — `Procfile.test` + `integration:db` (implemented)
 
-`lib/tasks/integration.rake` defines the shared prerequisite; the three suite tasks
-(`lib/tasks/api_integration.rake`, `mcp_integration.rake`, `mail_integration.rake`) live in
-their old namespaces (`api:` / `mcp:` / `mail:`, task `integration`) and depend on it.
+**One runner for everything**: the standard `bin/rails test …` command runs
+all test cases, integration suites included. `bin/integration-test` wires
+the world around it:
 
-**Two entry points, same prerequisite:**
-
-- `bin/integration-test` — the Procfile.dev-style way: `Procfile.test`
-  starts every dependency as a real process (internal-API stub, integration
-  gitaly with its own hooks tree, minio) and then runs the suite task with
-  `INTEGRATION_GITALY_EXTERNAL=1`, so `integration:prepare` waits for the
-  gitaly instead of starting its own. `INTEGRATION_TASK` picks the suite
-  (default `api:integration`), `TEST=` picks a single file.
-- `bin/rails api:integration` (or `mail:` / `mcp:`) — the bare rake way:
-  `integration:prepare` itself starts a background-thread stub and spawns
-  the gitaly, and leaves it running for the next run.
+- `Procfile.test` (started by `bin/integration-test` via foreman, the
+  Procfile.dev way) runs every dependency as a real process: the
+  internal-API stub, the integration gitaly with its own storage and hooks
+  tree, and a throwaway `--rm` minio (ports 9100/9101, never the `bin/dev`
+  container). When the test process exits, foreman SIGTERMs the whole
+  stack — nothing outlives the run.
+- The `test` process runs `RAILS_ENV=test bin/rails integration:db` first
+  (`lib/tasks/integration.rake`): wait for the gitaly, then rebuild
+  `gitskiff_test` from scratch — drop / create / **migrate** an empty
+  database and load the demo fixtures (`db/seeds/001–004` +
+  `db/seeds/test.rb`).
+- Then `RAILS_ENV=test bin/rails test ${TEST_ARGS}` runs —
+  `config/environments/test.rb` configures the Rails side of the stack
+  (gitaly storage address through the test section of
+  `config/settings.yml`, `redis_cratos`, ActionMailer `:test`).
+- `bin/integration-test test/integration/api/v2/users_test.rb …` passes
+  paths and minitest args through as `TEST_ARGS`; no arguments = the whole
+  tree. A bare `bin/rails test` also loads the integration files, but
+  without the stack's gitaly every case skips with a pointer to
+  `bin/integration-test`.
 
 **Shared secrets** (`bin/gen-secrets`): the local twin of
 `docker/secrets/init.sh` — generates hex values once into `tmp/secrets/`
@@ -67,63 +78,61 @@ Procfile.test service line evals them, so `GITSKIFF_INTERNAL_TOKEN`,
 `SSH_GATE_STATUS_TOKEN` are shared stack-wide without anyone configuring
 them; values already in `.env` always win.
 
-`integration:prepare`, in order:
+What the stack consists of (processes from `Procfile.test`, DB work from
+`integration:db` inside the `test` process):
 
-1. **Fail-fast checks**: the gitaly binary exists
-   (`golang/gitaly/_build/bin/gitaly` — else "run `golang/build-all.sh`
-   first") and Redis (`ENV['REDIS_URL']`) answers `ping`.
-2. **Secrets**: `bin/gen-secrets` fills any unset `ENV` keys (see above) so
-   the rendered gitaly config, Procfile-started services and the spawned
-   test runner all authenticate with the same token.
-3. **Internal-API stub** — `lib/integration_tests/internal_api_stub.rb`.
-   gitaly runs pre/post-receive hooks on **every** ref update — branch
-   creation, tags, and `UserCommitFiles` commits alike — and both gitaly's
-   own gitlab client (`/api/internal/allowed`, `/pre_receive`,
-   `/post_receive`) and the git-hook custom hooks
-   (`/api/internal/authorize/hook`, `/authorize/hkupdate`) call back into
-   Rails. A dead `GITSKIFF_RAILS_URL` therefore fails every git write, and
-   the real Rails app cannot serve those callbacks either (the handler
-   would answer on another thread with its own DB connection and could not
-   see the caller's uncommitted test-transaction rows). The stub answers
-   all five endpoints with allow-all responses in the exact JSON shapes of
+1. **Internal-API stub** (`internal-api-stub`, port 9999) —
+   `bin/integration-internal-api-stub` running
+   `lib/integration_tests/internal_api_stub.rb`. gitaly runs pre/post-receive
+   hooks on **every** ref update — branch creation, tags, and
+   `UserCommitFiles` commits alike — and both gitaly's own gitlab client
+   (`/api/internal/allowed`, `/pre_receive`, `/post_receive`) and the
+   git-hook custom hooks (`/api/internal/authorize/hook`,
+   `/authorize/hkupdate`) call back into Rails. A dead
+   `GITSKIFF_RAILS_URL` therefore fails every git write, and the real Rails
+   app cannot serve those callbacks either (the handler would answer on
+   another thread with its own DB connection and could not see the
+   caller's uncommitted test-transaction rows). The stub answers all five
+   endpoints with allow-all responses in the exact JSON shapes of
    `Api::Internal::GitalyController` / `AuthorizeController`
    (`result: 0`, and `file_limitsize: 100` mirroring
-   `RepoSizeStats#single_file_limit` — 0 would reject every push) and runs
-   as a process (Procfile.test) or a rake thread (bare rake).
-4. **Dedicated integration gitaly** — the safety-critical piece. Tests and
-   development must never share a gitaly: `create_git_repo_with_retry!`
-   removes a stale git directory at a reused disk path, disk paths are
-   hashes of the repo id, and test-db ids *would* collide with dev-db ids —
-   i.e. a shared gitaly would let tests **delete development repositories**.
-   It runs on `127.0.0.1:9998` (`GITALY_INTEGRATION_PORT`) with storage
-   `tmp/integration_repositories`, rendered from
+   `RepoSizeStats#single_file_limit` — 0 would reject every push).
+2. **Dedicated integration gitaly** (`gitaly`, port 9998) — the
+   safety-critical piece. Tests and development must never share a gitaly:
+   `create_git_repo_with_retry!` removes a stale git directory at a reused
+   disk path, disk paths are hashes of the repo id, and test-db ids *would*
+   collide with dev-db ids — i.e. a shared gitaly would let tests
+   **delete development repositories**. Rendered from
    `golang/gitaly/gitaly.toml.tmpl` with `GITALY_STORAGE_NAME=127.0.0.1`
-   (storage name unchanged, so `new_namespace_list` keeps working),
-   `GITSKIFF_RAILS_URL` at the stub and `GITSKIFF_HOOK_DIR` at a dedicated
-   hooks tree (`bin/render-integration-hooks` → `tmp/integration_hooks`):
-   a copy of `golang/git-hook/_build` whose pre-receive / update configs
-   point at the stub, with post-receive replaced by a no-op so test pushes
-   never enqueue events into the shared dev Sidekiq. A rake-spawned
-   instance is reused only while its recorded stub URL and token still
-   match (`tmp/pids/gitaly-integration.pid`, logs in
-   `tmp/integration_gitaly_logs/`); a stale one is replaced. The Rails
-   side reaches it through the test-only `repositories.storages` entry in
-   `config/settings.yml` (`tcp://127.0.0.1:9998`) — `GitalyClient.address`
-   has a test-env branch exactly for this. The storage directory is wiped
-   on every prepare (the DB is rebuilt too; gitaly resolves paths per RPC,
-   no restart needed).
-5. **Database rebuild**: `RAILS_ENV=test bin/rails db:drop db:create
-   db:migrate db:seed`. `db:migrate` builds the schema, `db:seed` loads
-   `db/seeds/001–004` (admin user, ticket presets, team roles, system
-   settings — all idempotent, no demo seed) plus `db/seeds/test.rb`. Only
-   the test database (`DB_NAME_TEST`) is ever touched.
-6. **Test base seed** (`db/seeds/test.rb`): the 4 users + demo team of §3.
-   Test-env only; production `db:seed` never loads it.
-7. **Redis cleanup**: `del setting:new_namespace_list` so
-   `Setting.new_namespace_list` falls back to the config default.
-8. **Suite flag**: `INTEGRATION_SUITE=1`, which `IntegrationTests::TestCase`
-   requires (cases skip under a plain `bin/rails test`, which also sweeps
-   `test/integration/`).
+   (storage name unchanged, so `new_namespace_list` keeps working), storage
+   `tmp/integration_repositories`, `GITSKIFF_RAILS_URL` at the stub and
+   `GITSKIFF_HOOK_DIR` at a dedicated hooks tree
+   (`bin/render-integration-hooks` → `tmp/integration_hooks`): a copy of
+   `golang/git-hook/_build` whose pre-receive / update configs point at the
+   stub, with post-receive replaced by a no-op so test pushes never enqueue
+   events into the shared dev Sidekiq. Logs in
+   `tmp/integration_gitaly_logs/`. The Rails side reaches it through the
+   test-only `repositories.storages` entry in `config/settings.yml`
+   (`tcp://127.0.0.1:9998`) — `GitalyClient.address` has a test-env branch
+   exactly for this. The storage directory is wiped on every run (the DB is
+   rebuilt too; gitaly resolves paths per RPC, no restart needed).
+3. **Throwaway minio** (`minio`, loopback 9100/9101) — its own `--rm`
+   container, never the `bin/dev` one; the test process overrides
+   `MINIO_ENDPOINT` to it. Buckets are created on demand
+   (`MinioClient#ensure_bucket`), so an empty container just works. Dies
+   with the stack.
+4. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
+   then `RAILS_ENV=test bin/rails test ${TEST_ARGS}`. `integration:db`
+   (lib/tasks/integration.rake): wait for the gitaly port, rebuild the
+   database — `RAILS_ENV=test bin/rails db:drop db:create db:migrate
+   db:seed`, where `db:migrate` builds the schema on an **empty database**
+   and `db:seed` loads `db/seeds/001–004` (admin user, ticket presets,
+   team roles, system settings — all idempotent, no demo seed) plus
+   `db/seeds/test.rb` (the 4 users + demo team of §3; test-env only,
+   production `db:seed` never loads it) — and clear the runtime-settings
+   key (`del setting:new_namespace_list` so `Setting.new_namespace_list`
+   falls back to the config default). Only the test database
+   (`DB_NAME_TEST`) is ever touched.
 
 ## 3. Base fixture set — `db/seeds/test.rb` (implemented)
 
@@ -159,11 +168,13 @@ Loaded automatically by the `test/support/**/*.rb` glob in
 - `include ApiTestHelpers` (existing `api_token`, `assert_api_error`,
   `assert_paginated`) and `Devise::Test::IntegrationHelpers`.
 - `self.use_transactional_tests = true` — rollback keeps cases independent;
-  the run-level reset is `integration:prepare`'s job.
-- **Entry-point guard**: every case skips unless `INTEGRATION_SUITE=1`, which
-  `integration:prepare` sets. `bin/rails test` sweeps `test/integration/`
-  too; without the guard the suite cases would fail there on the unprepared
-  database (and on the missing integration gitaly).
+  the run-level reset is `integration:db`'s job (every `bin/integration-test`
+  run rebuilds `gitskiff_test`).
+- **Gitaly guard**: a case skips when the integration gitaly (port
+  `GITALY_INTEGRATION_PORT`, default 9998) is unreachable — a bare
+  `bin/rails test` without the `Procfile.test` stack then skips with a
+  pointer to `bin/integration-test` instead of failing on
+  connection-refused.
 - `Sidekiq::Testing.inline!` — EventBus fanout and mail delivery run
   synchronously inside the request.
 - **Request surface — deliberately shaped like the old `ApiE2E::Client` so
@@ -282,26 +293,26 @@ call:
   share one IP, so test env gets a raised/disabled ceiling; production
   unchanged.
 - `CLAUDE.md` API section: after conversion the files are ordinary Rails
-  tests, but they must be run through the rake entry points
-  (`bin/rails api:integration` etc.) because the suites rebuild `gitskiff_test` —
-  never as part of `bin/rails test`.
+  tests, run with the standard `bin/rails test` through
+  `bin/integration-test` (the wrapper rebuilds `gitskiff_test` and starts
+  the `Procfile.test` dependency stack).
 
 ## 7. Risks and notes
 
 | Risk | Approach |
 |---|---|
-| Gitaly not running | `integration:prepare` fails fast before touching the DB |
+| Gitaly not running | `integration:db` waits for the port, then aborts with a pointer to `bin/integration-test`; a bare `bin/rails test` skips integration cases |
 | integration storage vs dev repositories | dedicated `tmp/integration_repositories`, wiped per run; dev `tmp/repositories` never touched |
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
-| Attachments need object storage | MinIO from `bin/dev`; skip attachments cases only when unreachable (mirrors the old Mailpit skip) |
+| Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |
 | Parallel execution | stays off — one process against one prepared DB |
 | Runtime | keep fixtures minimal (one repo, 2–3 commits, a branch, a tag); Gitaly RPCs are the slow path |
 
 ## 8. Implementation order
 
-1. **Done** — `lib/tasks/integration.rake` (`integration:prepare`) + `db/seeds/test.rb`;
-   the three suite rake tasks rewired; test-env storage split
+1. **Done** — `Procfile.test` + `bin/integration-test` + `lib/tasks/integration.rake`
+   (`integration:db`) + `db/seeds/test.rb`; test-env storage split
    (`config/settings.yml`); smoke-tested end to end.
 2. **Done** — `test/support/integration/` (`test_case.rb`, `fixtures.rb`,
    `openapi.rb`); smoke-tested with the converted `users_test.rb`; everything
@@ -341,18 +352,16 @@ of code no web flow exercises):
 
 ```shell
 # with Redis running (bin/dev not required)
-bin/integration-test                                         # Procfile.test stack, api suite
-INTEGRATION_TASK=mail:integration bin/integration-test       # mail suite
-INTEGRATION_TASK=mcp:integration bin/integration-test        # mcp suite
-TEST=test/integration/api/v2/users_test.rb bin/integration-test   # one file
-
-# bare rake (starts thread stub + gitaly itself)
-bin/rails api:integration     # rebuilds gitskiff_test + seeds, runs api/v2 in-process
+bin/integration-test                                            # rebuild DB + run ALL tests
+bin/integration-test test/integration/api/v2/users_test.rb      # one file
+bin/integration-test test/integration/api/v2                    # one directory
 ```
 
-Expected: all suites run from a fresh clone with zero `.env` integration
+Expected: runs from a fresh clone with zero `.env` integration
 configuration; no fixture-missing skips; `gitskiff_test` and
-`tmp/integration_repositories` rebuilt every run. Current state: the api
-suite runs green end to end (users_test converted; the not-yet-converted
-files skip; the pre-existing `openapi_spec_test` route-doc failure is
-unrelated and fails on an unmodified tree too).
+`tmp/integration_repositories` rebuilt every run; every stack process
+(including the `--rm` minio container) dead after the run. Current state:
+the converted `users_test.rb` runs green; the not-yet-converted files
+skip; the remaining failures (OauthDiscovery, TeamSprintsCrud, Admin,
+SystemSetting, ReleaseArchiveMinio, openapi_spec) are pre-existing legacy
+breakage that fails identically on an unmodified tree.

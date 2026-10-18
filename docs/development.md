@@ -239,50 +239,37 @@ If one process exits, foreman stops all of them. The fix is to restart `bin/dev`
 
 ## Testing
 
-Details, suite inventory and conversion status: [testing.md](testing.md). The commands you need day to day:
+Details, suite inventory and conversion status: [testing.md](testing.md) — the full contract also lives there ("How tests run"). Day to day there is **one** runner: the standard rails test command, executed on a freshly rebuilt test database with the `Procfile.test` dependency stack around it.
 
-### Unit / mailer tests
-
-```shell
-bin/rails test                                           # everything under test/
-bin/rails test test/services                             # one directory
-bin/rails test test/mailers/dispatcher/mailer_test.rb    # one file
-bin/rails test test/mailers/dispatcher/mailer_test.rb:12 # one test at a line
-RAILS_ENV=test bin/rails db:migrate                      # first, if migrations are pending
-```
-
-### Integration suites (api / mail / mcp)
-
-Run them through `bin/integration-test` — the `Procfile.test` counterpart of `bin/dev`. It starts every dependency as a real process, rebuilds `gitskiff_test` from scratch (drop / create / migrate / seed, plus the base fixtures: four users + `e2e-team`), then runs the suite in-process:
+### Run everything (unit + integration)
 
 ```shell
-bin/integration-test                                            # api suite (default)
-INTEGRATION_TASK=mail:integration bin/integration-test          # mail suite
-INTEGRATION_TASK=mcp:integration bin/integration-test           # mcp suite
-TEST=test/integration/api/v2/users_test.rb bin/integration-test # a single file
+bin/integration-test                                            # rebuild gitskiff_test + run all tests
+bin/integration-test test/integration/api/v2/users_test.rb      # one file
+bin/integration-test test/models test/services                  # a selection
+bin/integration-test --name=/events/                             # minitest args pass through
 ```
 
-The bare rake entry points work without Procfile.test — `integration:prepare` then starts the stub and the gitaly itself:
-
-```shell
-bin/rails api:integration
-bin/rails mail:integration
-bin/rails mcp:integration
-bin/rails api:integration TESTOPTS="--name=/events/"            # tests matching a pattern
-```
-
-Processes started by `Procfile.test`:
+`bin/integration-test` is the `Procfile.test` counterpart of `bin/dev`: foreman starts every dependency, the `test` process waits for the gitaly (`bin/rails integration:db`), rebuilds `gitskiff_test` from scratch (drop / create / **migrate** an empty database + demo fixtures from `db/seeds`), then runs `bin/rails test` — unit and integration suites alike. When the test process exits, foreman kills the whole stack, `--rm` minio container included. Test data is prepared by the cases themselves (`IntegrationTests::Fixtures`); the run result is all you need to look at.
 
 | Process | Port | What |
 |---------|------|------|
 | `internal-api-stub` | 9999 | Allow-all stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update, and the real app cannot see a test's uncommitted rows (see `lib/integration_tests/internal_api_stub.rb`) |
 | `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive is a no-op) |
-| `minio` | 9000, console 127.0.0.1:9001 | Same idempotent container as `bin/dev` — both can run side by side |
-| `test` | – | The suite rake task (`INTEGRATION_TASK`), with `INTEGRATION_GITALY_EXTERNAL=1` so prepare waits for the gitaly above instead of starting its own |
+| `minio` | 127.0.0.1:9100, console 9101 | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand |
+| `test` | – | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb) |
 
 Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
 
-**Never run the suites with `bin/rails test`**: it sweeps `test/integration/` too, and without the prepared database every suite case skips itself.
+### Quick unit-only runs
+
+A bare `bin/rails test …` works for everything that needs no gitaly writes; integration files then skip with a pointer to `bin/integration-test`. It also skips the DB rebuild, so keep the schema current yourself:
+
+```shell
+RAILS_ENV=test bin/rails db:migrate   # first, if migrations are pending
+bin/rails test test/services
+bin/rails test test/mailers/dispatcher/mailer_test.rb:12
+```
 
 ### API spec check
 
@@ -506,7 +493,7 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 |--------|---------|
 | Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp` |
 | git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.com/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
-| MCP integration (`bin/rails mcp:integration`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
+| MCP integration (`bin/integration-test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
 | Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
 
 ### Troubleshooting

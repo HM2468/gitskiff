@@ -41,16 +41,47 @@ module ReleaseTestHelpers
     @user&.delete
   end
 
+  # Stubs Event's push-event writers with a snapshot of the originals.
+  # Event's methods are defined in its own singleton class (`class << self`
+  # in app/models/event.rb), so a plain define/remove cycle would DELETE the
+  # original for the rest of the process and break every later test that
+  # pushes a branch or tag — use stub_singleton_method for those.
   def stub_event_class
-    Event.define_singleton_method(:create_ref_event)      { |*_| nil }
-    Event.define_singleton_method(:update_ref_event_data) { |*_| nil }
+    stub_singleton_method(Event, :create_ref_event)      { |*| nil }
+    stub_singleton_method(Event, :update_ref_event_data) { |*| nil }
   end
 
-  # Removes a singleton method added during a test, ignoring NameError if it
+  # define_singleton_method + a backup of the original, so
+  # restore_singleton_method can put the real implementation back no matter
+  # where it was defined.
+  def stub_singleton_method(klass, method_name, &body)
+    backup = backup_name(method_name)
+    singleton = klass.singleton_class
+    singleton.alias_method(backup, method_name) unless singleton.method_defined?(backup) || singleton.private_method_defined?(backup)
+    klass.define_singleton_method(method_name, &body)
+  end
+
+  # Removes a singleton stub added during a test, ignoring NameError if it
   # was never added (e.g. the test was skipped or never reached that stub).
+  # With a snapshot (stub_singleton_method) the original is restored; without
+  # one (a bare define_singleton_method) the stub is removed and the
+  # original from the ancestor chain shows through again.
   def restore_singleton_method(klass, method_name)
-    klass.singleton_class.remove_method(method_name)
+    backup = backup_name(method_name)
+    singleton = klass.singleton_class
+    if singleton.method_defined?(backup) || singleton.private_method_defined?(backup)
+      singleton.alias_method(method_name, backup)
+      singleton.remove_method(backup)
+    else
+      singleton.remove_method(method_name)
+    end
   rescue NameError
     nil
+  end
+
+  private
+
+  def backup_name(method_name)
+    :"__test_stubbed_#{method_name}"
   end
 end

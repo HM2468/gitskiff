@@ -1,9 +1,10 @@
-# Integration-test process manifest, started by bin/integration-test
-# (foreman + .env) — the Procfile.dev counterpart for the test stack: it
-# brings up every service the suites depend on, then runs the suite rake
-# task. foreman interpolates env vars into every line, so keep comments free
-# of dollar signs; if any single process exits, foreman SIGTERMs all the
-# others (the test line exiting ends the run — that is the normal exit).
+# Test-stack process manifest, started by bin/integration-test (foreman +
+# .env) — the Procfile.dev counterpart for tests. It brings up every
+# dependency the test run needs; when the test process exits, foreman
+# SIGTERMs all of them, so nothing outlives the run. foreman interpolates
+# env vars into every line, so keep comments free of dollar signs; TEST_ARGS
+# (which test paths bin/rails test gets, empty = everything) is exported by
+# bin/integration-test.
 
 # Stand-in for the Rails internal API: gitaly's receive hooks call back into
 # Rails on every ref update (UserCommitFiles included); the stub allows all
@@ -13,21 +14,24 @@ internal-api-stub: bin/integration-internal-api-stub
 
 # The integration gitaly: same render-then-exec pattern as Procfile.dev, but
 # on 127.0.0.1:9998 with its own storage (tmp/integration_repositories,
-# wiped by integration:prepare on every run), the stub as its Rails
+# wiped by integration:db on every run), the stub as its Rails
 # (GITSKIFF_RAILS_URL) and its own custom-hooks tree whose pre-receive /
 # update configs point at the stub (GITSKIFF_HOOK_DIR). The shared HMAC
 # token comes from bin/gen-secrets — the same generated-or-.env value every
 # other service uses.
 gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=127.0.0.1 GITALY_STORAGE_PATH=${PWD}/tmp/integration_repositories GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml
 
-# MinIO object storage for the attachments cases. Same idempotent
-# bin/dev-container pattern (and container) as Procfile.dev — running bin/dev
-# and bin/integration-test side by side shares one container.
-minio: bin/dev-container minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_DATA_PATH}:/data -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data --console-address ":9001"
+# Throwaway object storage for the attachments cases: its own container
+# (never the bin/dev one), loopback-only ports 9100/9101, and --rm so it is
+# gone when foreman stops it. The test process points MINIO_ENDPOINT at it
+# below. Buckets are created on demand by the upload paths
+# (MinioClient#ensure_bucket), so an empty container just works.
+minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.0.0.1:9101:9001 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data
 
-# The suite itself. Which rake task runs is set by bin/integration-test
-# (INTEGRATION_TASK, default api:integration; pick a single file with
-# TEST=test/integration/api/v2/users_test.rb). INTEGRATION_GITALY_EXTERNAL=1
-# tells integration:prepare that the gitaly above is owned by this manifest:
-# it waits for the port instead of starting its own instance.
-test: eval "$(bin/gen-secrets)" && env INTEGRATION_GITALY_EXTERNAL=1 bin/rails ${INTEGRATION_TASK}
+# The test runner. RAILS_ENV=test, so config/environments/test.rb governs
+# the Rails side (gitaly storage address, redis handles, ActionMailer test
+# deliveries); the MINIO_ENDPOINT override points at the throwaway minio
+# above. integration:db waits for the gitaly and rebuilds gitskiff_test
+# from scratch (empty DB + migrations + demo fixtures), then the standard
+# rails test command runs everything — unit and integration suites alike.
+test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 bin/rails test ${TEST_ARGS}
