@@ -191,15 +191,17 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # Writes are creator-only. The entries below are created by bob (Member:
-  # documents read-write) inside the demo team, so alice can read them but
-  # not change them. The empty body changes nothing even if the check
-  # regressed; DELETE is not probed on real data.
-  def test_update_foreign_entry_is_forbidden
+  # KB entries are read-scoped to their creator: the entries below are
+  # created by bob (Member: documents read-write) inside the demo team and
+  # are not readable by alice at all, so the creator-only write guard is
+  # never reached — the API answers 404 and reveals nothing. The empty body
+  # changes nothing even if the check regressed; DELETE is not probed on
+  # real data.
+  def test_update_foreign_entry_is_hidden
     [ [ :folders, FOLDER, IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name, user: bob) ],
       [ :docs, DOC, IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name, user: bob).reload.wiki_entry ] ].each do |kind, template, entry|
       resp = api_patch("#{base}/#{kind}/#{entry.id}", {})
-      assert_error resp, 403, 'forbidden'
+      assert_error resp, 404, 'not_found'
       assert_matches_spec resp, :patch, template
     end
   end
