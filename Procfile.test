@@ -18,8 +18,12 @@ internal-api-stub: bin/integration-internal-api-stub
 # (GITSKIFF_RAILS_URL) and its own custom-hooks tree whose pre-receive /
 # update configs point at the stub (GITSKIFF_HOOK_DIR). The shared HMAC
 # token comes from bin/gen-secrets — the same generated-or-.env value every
-# other service uses.
-gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${PWD}/tmp/integration_repositories GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml
+# other service uses. The server logs to stdout unconditionally (see
+# internal/cli/gitaly/serve.go), so its output is redirected into
+# tmp/integration_gitaly_logs/gitaly.log (truncated per stack start) to keep
+# the test console readable; when gitaly never comes up, integration:db
+# still aborts with its pointer and that log file holds the why.
+gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${PWD}/tmp/integration_repositories GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
 
 # Throwaway object storage for the attachments cases: its own container
 # (never the bin/dev one), loopback-only ports 9100/9101, and --rm so it is
