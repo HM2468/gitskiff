@@ -14,12 +14,13 @@ Naming: everything is "integration" — the suites live in
 is `Procfile.test` (started by `bin/integration-test`), the DB preparation
 is the `integration:db` rake task.
 
-**Status**: §2–§4 are **implemented** (`Procfile.test`,
+**Status**: the plan is **fully implemented**. §2–§4 (`Procfile.test`,
 `lib/tasks/integration.rake`, `db/seeds/test.rb`, the test-env storage in
-`config/settings.yml`, `test/support/integration/`) and smoke-tested with
-the converted `users_test.rb`. §5 (converting the remaining files) and §6
-(cleanup) are pending — the old HTTP-based helpers still sit next to the
-converted files and skip until their file is converted.
+`config/settings.yml`, `test/support/integration/` incl. `mail_inbox.rb`),
+§5 (every legacy file converted — the api / mcp / mail e2e helpers and their
+`*_E2E_*` configuration are deleted) and §6 (cleanup) are done. The whole
+tree runs through `bin/integration-test` with **zero skips**
+(398 runs / 4504 assertions at conversion time).
 
 ## 1. Core principles
 
@@ -371,6 +372,31 @@ of code no web flow exercises):
   gone.
 - `Repos::CreateService`-created fixtures pass `name:` (required) — the
   fixtures builder now defaults it to `path`.
+
+**Collateral fixes landed with the §5 conversion** (the first callers these
+endpoints ever had — the legacy suites skipped before they could run):
+
+- `AttachmentSerializer` did not exist — every success response of the
+  attachments API (list / show / create / rename) raised
+  `NameError` → 500. Created per the documented `FileAttachment` schema.
+- `AttachFile.upload_tmp_file` never ensured its MinIO bucket (unlike every
+  other upload path), so the first attachment upload on a fresh MinIO
+  failed as `NoSuchBucket` swallowed into a nil result. Now calls
+  `ensure_bucket` first, like `Release::ArchiveJob`.
+- `config/environments/test.rb` set `perform_deliveries = false` alongside
+  `delivery_method = :test`, making every `deliver_now` a silent no-op and
+  `ActionMailer::Base.deliveries` always empty (contradicting its own
+  comment). Deliveries are performed now.
+- `TestCase#token_for` mints a PAT per case and the teardown deletes them
+  again — without the cleanup, one run mints hundreds of tokens for the
+  same users and trips the 50-active-tokens validation mid-run.
+- KB fixtures (`Fixtures.kb_folder`) ensure the team knowledge base repo
+  exists first: folders created before the first document write are stamped
+  `repo_id 0` and stay invisible to the API scope — order-dependent
+  failures otherwise.
+- `bin/integration-test` no longer forwards the test paths to
+  `foreman start` (foreman reads them as process names and errors); they
+  travel through `TEST_ARGS` only.
 
 ## 9. Verification
 

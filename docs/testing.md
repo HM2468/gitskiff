@@ -49,20 +49,20 @@ first when there are pending migrations).
 | Suite | Location | Status |
 |-------|----------|--------|
 | Unit / mailer | `test/models`, `test/services`, `test/jobs`, `test/mailers`, … | runs |
-| API v2 integration | `test/integration/api/v2/` | `users_test.rb` converted (in-process); the other files are legacy HTTP clients that skip unless their `*_E2E_*` env vars are set ([plan](integration_test_plan.md)) |
-| Notification mail integration | `test/integration/mail/` | legacy, being converted ([plan](integration_test_plan.md)) |
-| MCP server integration | `test/integration/mcp/` | legacy, being converted ([plan](integration_test_plan.md)) |
+| API v2 integration | `test/integration/api/v2/` | all files converted to the in-process recipe; every case runs ([plan](integration_test_plan.md)) |
+| Notification mail integration | `test/integration/mail/notification_mails_test.rb` | converted: in-process requests + `IntegrationTests::MailInbox` |
+| MCP | `test/integration/oauth_discovery_test.rb`, `test/integration/api/v2/mcp_signed_requests_test.rb`, `test/integration/oauth_authorization_flow_test.rb` | converted; the Go tool-call surface is covered by `make -C golang/mcp test` |
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
 
-The full tree runs green through `bin/integration-test`. The only skips are
-the not-yet-converted legacy files listed above; they disappear as the
-conversion progresses.
+The full tree runs green through `bin/integration-test` with zero skips —
+the legacy `*_E2E_*` out-of-process suites (api / mcp / mail, plus their
+helper modules and env configuration) are gone.
 
 Notification mail previews (every event template, rendered through the real presenters) are at http://gitskiff.com/rails/mailers in development.
 
 ## API v2 integration tests
 
-`test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Files are being converted one by one ([plan](integration_test_plan.md)): `users_test.rb` is done; the not-yet-converted legacy files are inert placeholders — their `API_E2E_*` HTTP configuration was removed from `.env.example`, so they always skip until rewritten on the `IntegrationTests::TestCase` recipe.
+`test/integration/api/v2/*_test.rb` exercise the API in-process against the rebuilt test database and validate every response against the bundled OpenAPI document. Data is built just-in-time per case through `IntegrationTests::Fixtures` (repos, commits, refs, PRs, releases, wiki, KB, tickets) on the seeded demo base — no `*_E2E_*` env configuration exists anymore ([plan](integration_test_plan.md)).
 
 ```bash
 bin/integration-test test/integration/api/v2    # this directory (whole tree: bare bin/integration-test)
@@ -71,11 +71,11 @@ bin/integration-test --name=/events/            # tests matching a pattern
 
 ## MCP server integration tests
 
-`test/integration/mcp/*_test.rb` will act as an AI agent through the OAuth flow (discovery from the 401 challenge, dynamic client registration, sign-in, consent and the code + PKCE exchange for MCP tokens). The legacy HTTP version and its `MCP_E2E_*` configuration were removed; the file is rewritten on the in-process recipe as part of the conversion ([plan](integration_test_plan.md)). Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
+The MCP-facing OAuth surface — discovery from the 401 challenge, dynamic client registration, sign-in, consent, the code + PKCE exchange and the signed-request / audience-separation rules — is covered in-process by `test/integration/oauth_discovery_test.rb`, `test/integration/oauth_authorization_flow_test.rb` and `test/integration/api/v2/mcp_signed_requests_test.rb`. The JSON-RPC tool-call suite was dropped: `/mcp` is served by the Go binary behind nginx, and every tool call is an API v2 request already covered by the api suite; Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
 
 ## Notification mail integration tests
 
-`test/integration/mail/*_test.rb` will trigger events through in-process requests and assert on `ActionMailer::Base.deliveries` (Sidekiq inline) instead of the old SMTP → Mailpit → HTTP-API round trip. The legacy `MAIL_E2E_*` configuration was removed; the file is rewritten on the in-process recipe as part of the conversion ([plan](integration_test_plan.md)). What each mail looks like for every event is covered by `test/mailers`.
+`test/integration/mail/notification_mails_test.rb` triggers events through in-process API requests and asserts on `ActionMailer::Base.deliveries` (Sidekiq inline; helpers in `test/support/integration/mail_inbox.rb`) — no SMTP → Mailpit → HTTP round trip. What each mail looks like for every event is covered by `test/mailers`.
 
 1. Start the dev stack with `bin/dev`: it runs Mailpit (SMTP `localhost:1025`, UI and API at http://localhost:8025) and Sidekiq. `.env` must point SMTP at it: `SMTP_ADDRESS=localhost`, `SMTP_PORT=1025`, `SMTP_AUTHENTICATION=none`.
 The actor never gets mail about their own action, so mail goes to another team member, who needs a primary email and email notifications switched on. The unsubscribe test only GETs the confirmation page, because a POST would really unsubscribe the recipient.

@@ -191,19 +191,23 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # KB entries are read-scoped to their creator: the entries below are
-  # created by bob (Member: documents read-write) inside the demo team and
-  # are not readable by alice at all, so the creator-only write guard is
-  # never reached — the API answers 404 and reveals nothing. The empty body
-  # changes nothing even if the check regressed; DELETE is not probed on
-  # real data.
-  def test_update_foreign_entry_is_hidden
-    [ [ :folders, FOLDER, IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name, user: bob) ],
-      [ :docs, DOC, IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name, user: bob).reload.wiki_entry ] ].each do |kind, template, entry|
-      resp = api_patch("#{base}/#{kind}/#{entry.id}", {})
-      assert_error resp, 404, 'not_found'
-      assert_matches_spec resp, :patch, template
-    end
+  # Visibility of another member's entries differs by kind (seeded roles
+  # carry no global doc-read capability): a folder is private to its
+  # creator, so the API hides it entirely (404 — the creator-only write
+  # guard is never reached), while a document is readable and the write
+  # guard answers 403. Both created by bob (Member: documents read-write).
+  # The empty body changes nothing even if the check regressed; DELETE is
+  # not probed on real data.
+  def test_update_foreign_entry_is_forbidden
+    folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name, user: bob)
+    resp = api_patch("#{base}/folders/#{folder.id}", {})
+    assert_error resp, 404, 'not_found'
+    assert_matches_spec resp, :patch, FOLDER
+
+    doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name, user: bob).reload.wiki_entry
+    resp = api_patch("#{base}/docs/#{doc.id}", {})
+    assert_error resp, 403, 'forbidden'
+    assert_matches_spec resp, :patch, DOC
   end
 
   def test_create_validation

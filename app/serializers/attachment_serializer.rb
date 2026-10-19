@@ -7,7 +7,6 @@ class AttachmentSerializer
   include Alba::Resource
   include SerializerHelpers
 
-  attributes :id, :name, :size, :created_at, :updated_at
-  attribute :download_url
+  attributes :id, :name, :size, :download_url, :created_at, :updated_at
   one :user, key: :uploader, resource: UserSerializer
 end

@@ -165,9 +165,22 @@ module IntegrationTests
       KnowledgeBases::SpaceService.new(team, user, {}).create_space!(name:, parent_id: 0)
     end
 
+    # The team's git-backed knowledge base (KnowledgeBase < Repo, Team#knowledge_base)
+    # is created by the first document write. Folders created before it exists are
+    # stamped repo_id 0 and stay invisible to the API scope forever — so every KB
+    # fixture ensures the knowledge base first, keeping entry visibility independent
+    # of case order.
+    def ensure_team_knowledge_base!(team, user)
+      return team.knowledge_base if team.knowledge_base
+
+      kb_doc(team, name: "e2e-kb-#{SecureRandom.hex(4)}", user:)
+      team.reload.knowledge_base || raise('the first KB document did not create the team knowledge base')
+    end
+
     def kb_folder(team = nil, name:, user: nil)
       team ||= demo_team
       user ||= alice
+      ensure_team_knowledge_base!(team, user)
       KnowledgeBases::EntryService.new(team, user, {}).create_folder(name:, parent_id: 0)
     end
 
