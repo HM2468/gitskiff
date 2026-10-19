@@ -206,7 +206,7 @@ module IntegrationTests
       dir = Dir.mktmpdir('gitskiff-itest-ssh-clone-')
       (@working_copy_dirs ||= []) << dir
       command = Shellwords.join([
-        'ssh', '-i', private_key, '-p', SSH_GATE_PORT.to_s,
+        'ssh', '-F', File::NULL, '-i', private_key, '-p', SSH_GATE_PORT.to_s,
         '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=no',
         '-o', 'UserKnownHostsFile=/dev/null', '-o', 'LogLevel=ERROR'
       ])

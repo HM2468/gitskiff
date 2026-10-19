@@ -24,8 +24,8 @@ module GitApi
     end
 
     def validate_repo!
-      raise_error!(MSG_RAW_ONLY_REPO) unless subject.is_a?(Repo)
       raise_error!(MSG_NOT_FOUND, STATUS_NOT_FOUND) if subject.nil?
+      raise_error!(MSG_RAW_ONLY_REPO) unless subject.is_a?(Repo)
     end
 
     def validate_blob!

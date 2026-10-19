@@ -42,6 +42,24 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
       public_key, err, status = Open3.capture3(env, 'gpg', '--batch', '--armor', '--export', account.email)
       assert status.success?, "gpg public-key export failed: #{err}"
 
+      signed_text = 'itest detached GPG signature payload'
+      payload_path = File.join(dir, 'payload.txt')
+      signature_path = File.join(dir, 'payload.txt.asc')
+      File.write(payload_path, signed_text)
+      _out, err, status = Open3.capture3(env, 'gpg', '--batch', '--yes', '--pinentry-mode', 'loopback',
+                                        '--passphrase', '', '--armor', '--detach-sign', '--local-user', account.email,
+                                        '--output', signature_path, payload_path)
+      assert status.success?, "gpg signing failed: #{err}"
+
+      signature = Gitskiff::Gpg::Signature.allocate
+      signature.instance_variable_set(:@signature_data, [ File.read(signature_path), signed_text ])
+      verified = nil
+      Gitskiff::Gpg.using_tmp_keychain do
+        Gitskiff::Gpg::CurrentKeyChain.add(public_key)
+        verified = signature.send(:verified_signature)
+      end
+      assert verified&.valid?, 'GPGME did not verify the generated detached signature'
+
       post "#{settings_path}/keys", params: { kind: 'gpg', gpg_key: { key: public_key } }
       assert_response :redirect
       key = account.gpg_keys.find_by!(key: public_key.strip)

@@ -75,15 +75,17 @@ the world around it:
 
 - `Procfile.test` (started by `bin/integration-test` via foreman, the
   Procfile.dev way) runs every dependency as a real process: the
-  internal-API stub, the integration gitaly with its own storage and hooks
-  tree, and a throwaway `--rm` minio (ports 9100/9101, never the `bin/dev`
-  container). When the test process exits, foreman SIGTERMs the whole
-  stack — nothing outlives the run.
+  internal-API stub, integration gitaly with its own storage and hooks
+  tree, HTTP and SSH gates, lfsd, and a throwaway `--rm` minio (ports
+  9100/9101, never the `bin/dev` container). When the test process exits,
+  foreman SIGTERMs the whole stack — nothing outlives the run.
 - The `test` process runs `RAILS_ENV=test bin/rails integration:db` first
-  (`lib/tasks/integration.rake`): wait for the gitaly, then rebuild
+  (`lib/tasks/integration.rake`): wait for gitaly, then rebuild
   `gitskiff_test` from scratch — drop / create / **migrate** an empty
   database and load the demo fixtures (`db/seeds/001–004` +
-  `db/seeds/test.rb`).
+  `db/seeds/test.rb`). It also recreates `gitskiff_lfs_test`, ensures the
+  MinIO LFS bucket exists, then releases lfsd's start marker; lfsd creates
+  its own tables on boot.
 - Then `RAILS_ENV=test bin/rails test ${TEST_ARGS}` runs —
   `config/environments/test.rb` configures the Rails side of the stack
   (gitaly storage address through the test section of
@@ -151,9 +153,8 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    rebuilt too; gitaly resolves paths per RPC, no restart needed).
 3. **Throwaway minio** (`minio`, loopback 9100/9101) — its own `--rm`
    container, never the `bin/dev` one; the test process overrides
-   `MINIO_ENDPOINT` to it. Buckets are created on demand
-   (`MinioClient#ensure_bucket`), so an empty container just works. Dies
-   with the stack.
+   `MINIO_ENDPOINT` to it. The LFS bucket is ensured before lfsd starts;
+   attachment buckets are created on demand. Dies with the stack.
 4. **Integration http-gate** (`http-gate`, 127.0.0.1:9996) — rendered by
    `bin/render-integration-http-gate` from the dev template: authorizes
    against the Rails app the test process serves in-process on 9997
@@ -162,7 +163,16 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    integration gitaly with the shared internal token. `bin/integration-test`
    rebuilds the binary when its Go sources are newer. Logs in
    `tmp/integration_gate_logs/`.
-5. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
+5. **Integration ssh-gate** (`ssh-gate`, 127.0.0.1:9994) — rendered by
+   `bin/render-integration-ssh-gate`, authorizes against the in-process
+   Rails app and dials the integration gitaly. `bin/integration-test`
+   creates a temporary host key for the run. Logs in
+   `tmp/integration_ssh_gate_logs/`.
+6. **Integration lfsd** (`lfsd`, 127.0.0.1:9995) — waits for
+   `integration:db` to recreate `gitskiff_lfs_test`, then auto-migrates its
+   tables. It authorizes through RailsServer on 9997 and stores LFS objects
+   in the throwaway MinIO bucket using presigned URLs.
+7. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
    then `RAILS_ENV=test bin/rails test ${TEST_ARGS}`. `integration:db`
    (lib/tasks/integration.rake): wait for the gitaly port, rebuild the
    database — `RAILS_ENV=test bin/rails db:drop db:create db:migrate
@@ -301,7 +311,10 @@ copy (temp dir, removed at teardown); an accepted push runs the
 `Git::PostReceiveJob`s its post-receive enqueued before returning, so push
 events, PR refreshes and branch / tag cleanup are done. One push can carry
 any number of commits, branches and tags, which also makes it the fastest
-way to prepare git data. Cases: `test/integration/git/`.
+way to prepare git data. `ssh_clone` uses a test-generated SSH key against
+ssh-gate; `git_lfs_track`, `git_lfs_pull` and `lfs_url` drive real git-lfs
+transfers directly to lfsd. All real git clients stay in the `git` lane.
+Cases: `test/integration/git/`.
 
 ### `openapi.rb` — `IntegrationTests::OpenAPI`
 
