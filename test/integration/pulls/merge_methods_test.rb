@@ -58,6 +58,42 @@ class PullRequestMergeMethodsIntegrationTest < IntegrationTests::TestCase
     assert pull.reload.merged?
   end
 
+  def test_code_owner_approval_blocks_merge_until_owner_approves
+    IntegrationTests::Fixtures.commit(
+      repo, branch: repo.default_branch,
+      files: [ { method: 'add', path: 'CODEOWNERS', content: "* @#{bob.username}\n" } ],
+      message: 'itest: add code owners', user: administrator
+    )
+
+    policy = repo.branch_protection_policies.create!(
+      name: 'itest code owner policy', push_permission: 'no_one', merge_permission: 'admins',
+      required_approval_count: 0, require_code_owner_review: true, created_by: administrator
+    )
+    policy.targets.create!(repo:, target_type: 'exact', pattern: repo.default_branch,
+                           normalized_pattern: repo.default_branch)
+    policy.members.create!(repo:, user: bob, permission_type: 'reviewer')
+
+    stub_singleton_method(Setting, :access_codeowner?) { |_repo_id| true }
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest code owner approval')
+    owner_review = pull.code_owner_pr_reviewers.find_by!(user_id: bob.id)
+    assert owner_review.code_owner_duty.present?
+
+    blocked = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
+    refute blocked.success?, 'a pending code owner review must block merge'
+    assert pull.reload.need_check?
+
+    review = api_post("#{api_base(repo)}/pulls/#{pull.iid}/reviews",
+                      { event: 'approve', body: 'Code owner approved' }, token: token_for(bob))
+    assert_status 200, review
+    assert_equal 'approved', review.json['result']
+
+    merged = Repos::PullRequests::MergeService.new(repo, administrator, merge_type: 'merge').call(pull)
+    assert merged.success?, "code owner approval did not unblock merge: #{merged.message}"
+    assert pull.reload.merged?
+  ensure
+    restore_singleton_method(Setting, :access_codeowner?)
+  end
+
   private
 
   def api_base(target_repo)

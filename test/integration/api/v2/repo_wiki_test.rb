@@ -2,6 +2,7 @@
 
 require_relative '../../../test_helper'
 require 'time'
+require 'tempfile'
 
 # Repo wiki: /namespaces/{namespace_path}/repos/{repo_path}/wiki/[...].
 # The class shares one just-in-time repo in the demo team
@@ -62,6 +63,40 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
     history = api_get("#{base}/wiki/pages/#{a_page['id']}/history")
     assert_status 200, history
     assert_matches_spec history, :get, "#{P}/history"
+  end
+
+  def test_wiki_page_export_import_and_service_version_diff
+    with_page(content: 'itest export before edit') do |page|
+      url = "#{sandbox}/wiki/pages/#{page['id']}"
+      edited = api_patch(url, { content: 'itest export after edit' })
+      assert_status 200, edited
+
+      wiki_space = wiki_repo.wiki_space
+      versions = Repos::Wikis::VersionService.new(nil, alice, wiki_space, {}).versions.first
+      assert_operator versions.size, :>=, 2
+      version = Repos::Wikis::VersionService.new(nil, alice, wiki_space, {}).commit(versions.first[:version_id])
+      assert version[:diffs].any? { |diff| diff[:cur_content].to_s.include?('after edit') }
+
+      exported = Repos::Wikis::ExportService.new(
+        nil, alice, wiki_space, wiki_title: page['name']
+      ).export_markdown
+      assert_equal 200, exported[:code]
+      assert_includes File.read(exported[:file_path]), 'itest export after edit'
+
+      tempfile = Tempfile.new([ 'itest-repo-wiki-import', '.md' ])
+      tempfile.write('itest imported repo wiki page')
+      tempfile.flush
+      upload = ActionDispatch::Http::UploadedFile.new(
+        tempfile:, filename: "itest-import-#{SecureRandom.hex(3)}.md", type: 'text/markdown'
+      )
+      Repos::Wikis::ImportService.new(nil, alice, wiki_space, file: upload).import
+      imported = Repos::Wikis::ReadService.new(nil, alice, wiki_space).nodes
+                                       .find_by!(name: File.basename(upload.original_filename, '.md'))
+      imported_page = wiki_space.wiki.get_wiki_page(imported.git_path, sha: Gitskiff::Wiki::BRANCH, type: :blob)
+      assert_includes imported_page.content, 'imported repo wiki page'
+    ensure
+      tempfile&.close!
+    end
   end
 
   def test_page_unknown_id

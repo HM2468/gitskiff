@@ -41,6 +41,7 @@ module IntegrationPlan
         # RailsServer port and the post-receive queue are single
         git: %w[
           integration/git/http_push_pull_test.rb
+          integration/git/push_rules_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
         ],
@@ -48,10 +49,13 @@ module IntegrationPlan
           integration/api/v2/pulls_test.rb
           integration/api/v2/repo_issues_test.rb
           integration/api/v2/repo_wiki_test.rb
+          integration/knowledge_bases/docs_versions_test.rb
         ],
         code: %w[
           integration/api/v2/repos_test.rb
           integration/api/v2/refs_test.rb
+          integration/repos/settings_test.rb
+          integration/repos/transfer_import_test.rb
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
         ],
@@ -64,8 +68,13 @@ module IntegrationPlan
           integration/team_tickets_create_test.rb
           integration/team_tickets_filter_test.rb
           integration/team_tickets_show_test.rb
+          integration/tickets/recycle_bin_test.rb
+          integration/tickets/tree_and_links_test.rb
+          integration/tickets/config_test.rb
+          integration/tickets/filters_test.rb
           models/sprint_test.rb
           integration/team_sprints_crud_test.rb
+          integration/sprints/planning_test.rb
           integration/api/v2/sprints_test.rb
           integration/api/v2/knowledge_bases_test.rb
           integration/api/v2/attachments_test.rb

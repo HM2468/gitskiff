@@ -92,8 +92,17 @@ module Repos
     def validate_import
       return if repo_attributes[:import_url].blank?
 
-      @repo.validate_import_repo_size
-      @repo.errors.add(:base, ('The number of imported repositories exceeds %{count} on the current day, please try again later' % { count: SystemSetting.get(:limits, :repo_import_daily_limit) }))
+      limit = SystemSetting.get(:limits, :repo_import_daily_limit).to_i
+      imports_today = Repo.where(creator_id: current_user.id)
+                           .where.not(import_url: [ nil, '' ])
+                           .where(created_at: Time.current.all_day)
+                           .count
+      return if imports_today < limit
+
+      @repo.errors.add(
+        :base,
+        'The number of imported repositories exceeds %{count} on the current day, please try again later' % { count: limit }
+      )
     end
 
     def import_repository
