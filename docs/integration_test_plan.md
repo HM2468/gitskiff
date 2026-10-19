@@ -380,7 +380,7 @@ call:
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
 | Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |
-| Parallel execution | one process for now, running the stages and lanes of `test/integration_plan.rb` in sequence; the lanes of a stage are independent so they can later run as separate processes on the shared database |
+| Parallel execution | `bin/integration-run` (started by `bin/integration-test`) runs the stages of `test/integration_plan.rb` in order and the lanes of a stage as parallel `bin/rails test` processes on the one `gitskiff_test` (`INTEGRATION_LANES` caps them; `--serial`, `--stage`, `--lane`, `--failed`, `--fail-fast`; logs in `tmp/integration_logs/`). Lane rules: only the `git` lane runs git clients (the in-process RailsServer and the post-receive queue exist once — `GitClient.ensure_stack!` enforces it); global-settings writers live in the `settings` stage; classes comparing totals over a shared scope share a lane with its writers or run in `observers` |
 | Runtime | keep fixtures minimal (one repo, 2–3 commits, a branch, a tag); Gitaly RPCs are the slow path |
 
 ## 8. Implementation order

@@ -54,10 +54,20 @@ module IntegrationTests
       base.teardown :remove_working_copies
     end
 
+    # The lane of test/integration_plan.rb that owns the git client: the
+    # RailsServer port and the push queue exist once per run
+    GIT_LANE = 'git'
+
     class << self
       # Rails server up, gate reachable, no stale push events — once per process
       def ensure_stack!
         return if @stack_ready
+
+        lane = ENV['INTEGRATION_LANE']
+        if lane.present? && lane != GIT_LANE
+          raise "git clients only run in the #{GIT_LANE} lane of test/integration_plan.rb (this is #{lane}): " \
+                'the in-process Rails server and the post-receive queue exist once per run'
+        end
 
         RailsServer.ensure_running!
         wait_for_gate!

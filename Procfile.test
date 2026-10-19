@@ -48,8 +48,10 @@ minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.
 # the Rails side (gitaly storage address, redis handles, ActionMailer test
 # deliveries); the MINIO_ENDPOINT override points at the throwaway minio
 # above. integration:db waits for the gitaly and rebuilds gitskiff_test
-# from scratch (empty DB + migrations + demo fixtures), then the standard
-# rails test command runs everything — unit and integration suites alike.
+# from scratch (empty DB + migrations + demo fixtures), then
+# bin/integration-run runs everything — unit and integration suites alike —
+# stage by stage from test/integration_plan.rb, the lanes of a stage as
+# parallel bin/rails test processes against that one database.
 # GITSKIFF_REPOS_PATH points the Rails repo paths (authorize/access answers,
 # Git::PostReceiveJob) at the integration storage, matching the http-gate.
-test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails test ${TEST_ARGS}
+test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/integration-run ${TEST_ARGS}

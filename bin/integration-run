@@ -1,0 +1,180 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs the test suite by test/integration_plan.rb: stage after stage, the
+# lanes of a stage in parallel — one `bin/rails test <files>` process per
+# lane, all against the one gitskiff_test that integration:db prepared.
+# Started by the test process of Procfile.test (through bin/integration-test);
+# its arguments are the ones bin/integration-test got.
+#
+#   bin/integration-test                          # every stage, lanes in parallel
+#   bin/integration-test --serial                 # one lane at a time (same order)
+#   bin/integration-test --stage main --lane pulls
+#   bin/integration-test --failed                 # the cases that failed last run
+#   bin/integration-test --fail-fast              # stop after the first failed stage
+#   bin/integration-test test/models/sprint_test.rb test/integration/git
+#                                                 # just these, one process, plan order
+#
+# Any other argument (--verbose, --seed 123, -n /name/) goes to every
+# bin/rails test. Each lane logs to tmp/integration_logs/<stage>-<lane>.log;
+# the console gets one line per lane and the failures. INTEGRATION_LANES
+# caps how many lanes run at once.
+require 'etc'
+require 'fileutils'
+
+ROOT = File.expand_path('..', __dir__)
+LOG_DIR = File.join(ROOT, 'tmp', 'integration_logs')
+SUMMARY = /(\d+) runs, (\d+) assertions, (\d+) failures, (\d+) errors, (\d+) skips/
+
+require File.join(ROOT, 'test', 'integration_plan')
+
+Lane = Struct.new(:stage, :name, :files, :env, keyword_init: true) do
+  def label = stage ? "#{stage}/#{name}" : name
+  def log_path = File.join(LOG_DIR, "#{label.tr('/', '-')}.log")
+  def failed_path = File.join(LOG_DIR, "#{label.tr('/', '-')}.failed")
+end
+
+Outcome = Struct.new(:lane, :success, :counts, :seconds, keyword_init: true)
+
+# ---- arguments ---------------------------------------------------------------
+
+options = { serial: false, failed: false, fail_fast: false, stages: [], lanes: [] }
+paths = []
+passthrough = []
+args = ARGV.dup
+while (arg = args.shift)
+  case arg
+  when '--serial'    then options[:serial] = true
+  when '--failed'    then options[:failed] = true
+  when '--fail-fast' then options[:fail_fast] = true
+  when '--stage'     then options[:stages] << args.shift.to_s
+  when '--lane'      then options[:lanes] << args.shift.to_s
+  else
+    # file / dir / file:line arguments select tests; everything else is minitest's
+    File.exist?(File.join(ROOT, arg.sub(/:[\d:-]+\z/, ''))) ? paths << arg : passthrough << arg
+  end
+end
+# --verbose / --serial stream the cases' output live (prefixed with the
+# lane); otherwise the console gets a line per lane and the failures
+live = options[:serial] || passthrough.any? { |arg| %w[-v --verbose].include?(arg) }
+
+# ---- what to run ---------------------------------------------------------------
+
+# Failed locations of the previous run, read before the log dir is reset
+previous_failures = Dir[File.join(LOG_DIR, '*.failed')].sort.flat_map { |path| File.readlines(path, chomp: true) }.reject(&:empty?)
+FileUtils.rm_rf(LOG_DIR)
+FileUtils.mkdir_p(LOG_DIR)
+
+stages =
+  if options[:failed]
+    if previous_failures.empty?
+      puts 'No failed cases recorded by the previous run.'
+      exit 0
+    end
+    [[nil, [Lane.new(name: 'failed', files: previous_failures.uniq, env: {})]]]
+  elsif paths.any?
+    [[nil, [Lane.new(name: 'selection', files: paths, env: {})]]]
+  else
+    unknown_stages = options[:stages] - IntegrationPlan::STAGES.map { |stage| stage[:name] }
+    unknown_lanes = options[:lanes] - IntegrationPlan::STAGES.flat_map { |stage| stage[:lanes].keys.map(&:to_s) }
+    abort "Unknown stage #{unknown_stages.join(', ')} (see test/integration_plan.rb)" if unknown_stages.any?
+    abort "Unknown lane #{unknown_lanes.join(', ')} (see test/integration_plan.rb)" if unknown_lanes.any?
+
+    IntegrationPlan::STAGES.filter_map do |stage|
+      next if options[:stages].any? && !options[:stages].include?(stage[:name])
+
+      lanes = stage[:lanes].filter_map do |name, files|
+        next if options[:lanes].any? && !options[:lanes].include?(name.to_s)
+
+        # INTEGRATION_LANE: lane-bound resources check it (git clients)
+        Lane.new(stage: stage[:name], name: name.to_s, files: files.map { |file| "test/#{file}" },
+                 env: { 'INTEGRATION_LANE' => name.to_s })
+      end
+      [stage[:name], lanes] if lanes.any?
+    end
+  end
+
+# ---- running ---------------------------------------------------------------------
+
+def run_lane(lane, passthrough, stream:)
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  env = lane.env.merge('INTEGRATION_FAILED_FILE' => lane.failed_path)
+  reader, writer = IO.pipe
+  pid = Process.spawn(env, 'bin/rails', 'test', *lane.files, *passthrough, chdir: ROOT, out: writer, err: writer)
+  writer.close
+  File.open(lane.log_path, 'w') do |log|
+    reader.each_line do |line|
+      log.write(line)
+      log.flush
+      $stdout.write("[#{lane.name}] #{line}") if stream
+    end
+  end
+  _, status = Process.wait2(pid)
+  counts = File.read(lane.log_path).scan(SUMMARY).last&.map(&:to_i)
+  Outcome.new(lane:, success: status.success?, counts:,
+              seconds: Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)
+end
+
+# The cases' own output: everything after minitest's "# Running:" header
+def failure_report(lane)
+  log = File.read(lane.log_path)
+  body = log.split(/^# Running:\s*$/, 2).last
+  body.lines.reject { |line| line.strip.match?(/\A[.SFE]*\z/) }.join
+end
+
+def report_lane(outcome)
+  runs, assertions, failures, errors, skips = outcome.counts
+  summary = outcome.counts ? "#{runs} runs, #{assertions} assertions, #{failures} failures, #{errors} errors, #{skips} skips" : 'no test summary'
+  puts format('%-6s %-22s %-75s %6.1fs', outcome.success ? 'ok' : 'FAILED', outcome.lane.label, summary, outcome.seconds)
+end
+
+concurrency = Integer(ENV.fetch('INTEGRATION_LANES', [Etc.nprocessors / 2, 1].max))
+concurrency = 1 if options[:serial]
+outcomes = []
+run_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+
+stages.each do |stage_name, lanes|
+  width = [concurrency, lanes.size].min
+  puts "==> #{stage_name ? "stage #{stage_name}" : lanes.first.name}: " \
+       "#{lanes.map(&:name).join(', ')} (#{width} at a time)"
+  queue = Queue.new
+  lanes.each { |lane| queue << lane }
+  queue.close
+  stage_outcomes = Array.new(width) do
+    Thread.new do
+      done = []
+      while (lane = queue.pop)
+        outcome = run_lane(lane, passthrough, stream: live)
+        report_lane(outcome)
+        done << outcome
+      end
+      done
+    end
+  end.flat_map(&:value)
+  # Plan order, not finishing order
+  stage_outcomes.sort_by! { |outcome| lanes.index(outcome.lane) }
+  outcomes.concat(stage_outcomes)
+
+  stage_outcomes.reject(&:success).each do |outcome|
+    next if live # already on the console
+
+    puts "\n---- #{outcome.lane.label} (#{outcome.lane.log_path.delete_prefix("#{ROOT}/")}) ----"
+    puts failure_report(outcome.lane)
+  end
+  break if options[:fail_fast] && stage_outcomes.any? { |outcome| !outcome.success }
+end
+
+# ---- summary --------------------------------------------------------------------------
+
+totals = outcomes.filter_map(&:counts).transpose.map(&:sum)
+wall = Process.clock_gettime(Process::CLOCK_MONOTONIC) - run_started
+puts "\n==> Summary"
+outcomes.each { |outcome| report_lane(outcome) }
+if totals.any?
+  puts format('%d runs, %d assertions, %d failures, %d errors, %d skips in %.1fs', *totals, wall)
+end
+failed = outcomes.reject(&:success)
+if failed.any?
+  puts "Failed lanes: #{failed.map { |outcome| outcome.lane.label }.join(', ')} — rerun the failed cases with bin/integration-test --failed"
+end
+exit(failed.empty? ? 0 : 1)
