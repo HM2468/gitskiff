@@ -40,7 +40,16 @@ tree runs through `bin/integration-test` with **zero skips**
    creates exactly the data it exercises, at the moment it needs it. Testing
    a repo scenario? Create the repos, prepare their data (commits, branches,
    tags, PRs), run the assertions. No pre-provisioned fixture zoo, no
-   depending on data another case left behind, no `skip if fixture missing`.
+   `skip if fixture missing`. A fixture is built once per test class
+   (`TestCase.shared_fixture`, created by the first case that reads it) and
+   shared by all cases of the class. Repo data is never cleaned up: what a
+   case writes (branches, commits, pages, issues) stays, later cases work on
+   top of it, and the run can be traced in `gitskiff_test` afterwards; the
+   only reset is the database rebuild of the next run. Write cases use
+   unique names (`itest-<hex>`) and assert on what they wrote, never on
+   totals another write could shift — a class whose read cases compare
+   totals keeps its writes in a separate sandbox fixture. Names created by
+   the suites use the `itest` prefix.
 5. **In-process requests.** Cases are `ActionDispatch::IntegrationTest`s:
    full routing and middleware, no server, no ports, no HTTP client.
 
@@ -98,6 +107,12 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `Api::Internal::GitalyController` / `AuthorizeController`
    (`result: 0`, and `file_limitsize: 100` mirroring
    `RepoSizeStats#single_file_limit` — 0 would reject every push).
+   Exception: the checks of **real pushes** (`/allowed` with a protocol
+   other than `web`, `/authorize/hook` carrying an `app_session`) come from
+   git clients through the http-gate (item 4) while the test thread only
+   waits on a child `git` process, so the stub forwards them verbatim
+   (signature headers included) to the in-process Rails app — branch
+   protection and the other push rules are enforced like in production.
 2. **Dedicated integration gitaly** (`gitaly`, port 9998) — the
    safety-critical piece. Tests and development must never share a gitaly:
    `create_git_repo_with_retry!` removes a stale git directory at a reused
@@ -110,8 +125,11 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `GITSKIFF_HOOK_DIR` at a dedicated hooks tree
    (`bin/render-integration-hooks` → `tmp/integration_hooks`): a copy of
    `golang/git-hook/_build` whose pre-receive / update configs point at the
-   stub, with post-receive replaced by a no-op so test pushes never enqueue
-   events into the shared dev Sidekiq. Logs in
+   stub; post-receive is the real hook, re-pointed at Redis DB 15
+   (`INTEGRATION_PUSH_REDIS_DB`) so test pushes never enqueue events into
+   the shared dev Sidekiq — the git-client cases drain that queue and run
+   `Git::PostReceiveJob` in-process. Service writes never reach it (the
+   hook skips `GL_PROTOCOL=web`). Logs in
    `tmp/integration_gitaly_logs/`. The Rails side reaches it through the
    test-only `repositories.storages` entry in `config/settings.yml`
    (`tcp://127.0.0.1:9998`) — `GitalyClient.address` has a test-env branch
@@ -122,7 +140,15 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `MINIO_ENDPOINT` to it. Buckets are created on demand
    (`MinioClient#ensure_bucket`), so an empty container just works. Dies
    with the stack.
-4. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
+4. **Integration http-gate** (`http-gate`, 127.0.0.1:9996) — rendered by
+   `bin/render-integration-http-gate` from the dev template: authorizes
+   against the Rails app the test process serves in-process on 9997
+   (`IntegrationTests::RailsServer`, a Puma thread — cases are
+   non-transactional, so it sees every row they wrote), dials the
+   integration gitaly with the shared internal token. `bin/integration-test`
+   rebuilds the binary when its Go sources are newer. Logs in
+   `tmp/integration_gate_logs/`.
+5. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
    then `RAILS_ENV=test bin/rails test ${TEST_ARGS}`. `integration:db`
    (lib/tasks/integration.rake): wait for the gitaly port, rebuild the
    database — `RAILS_ENV=test bin/rails db:drop db:create db:migrate
@@ -228,7 +254,7 @@ Access to the base set: `alice / bob / carol / administrator / demo_team` /
 
 | Builder | Built via (verified signatures) | Notes |
 |---|---|---|
-| `create_repo(namespace: e2e_team, path:, files:)` | `Repos::CreateService.new(user, params, team:).create` (app/services/repos/create_service.rb) — DB rows + real git repo + initial commit through Gitaly | unique `path` per case (`e2e-<suffix>`); a reused disk path is auto-cleaned (see §2.2) |
+| `create_repo(namespace: demo_team, path:, files:)` | `Repos::CreateService.new(user, params, team:).create` (app/services/repos/create_service.rb) — DB rows + real git repo + initial commit through Gitaly | unique `path` per fixture (`itest-<name>`, suffixed when taken); a reused disk path is auto-cleaned (see §2.2) |
 | `commit(repo:, branch:, path:, content:, message:)` | `Repos::Files::CommitService.new(user, repo, [{ method: 'add', file_path:, content: }], { branch:, message: }).call` → `multi_action` → Gitaly `UserCommitFiles` (lib/git_object/repository.rb:988); creates the branch too when it doesn't exist | more commits, new branches |
 | `branch(repo:, name:, from: 'HEAD')` | `repo.repository.create_branch(name, from)` (lib/git_object/repository.rb:720) | refs fixtures |
 | `tag(repo:, name:, target:)` | `repo.repository.add_tag(name, user, target, message)` — positional (app/models/repository.rb) | annotated tags |
@@ -248,6 +274,20 @@ Every gitaly ref update runs the receive hooks — including the ones coming
 from in-process `UserCommitFiles` writes — which is exactly why §2 wires the
 stub and the hooks tree; without them no fixture builder could create a
 branch, tag or commit.
+
+### `git_client.rb` / `rails_server.rb` — real git clients (`IntegrationTests::GitClient`)
+
+Included into `TestCase`. `git_clone(repo, user:)` clones over the
+integration http-gate with a freshly minted PAT embedded in the URL
+(`http://<username>:<pat>@127.0.0.1:9996/<ns>/<repo>.git`); `token:` /
+`username:` override it for the negative cases, `user: nil` is anonymous.
+`git_commit(work, message:, files:, branch:)`, `git_tag`, `git_pull` and
+`git_push(work, *refspecs, expect: :success | :failure)` drive the working
+copy (temp dir, removed at teardown); an accepted push runs the
+`Git::PostReceiveJob`s its post-receive enqueued before returning, so push
+events, PR refreshes and branch / tag cleanup are done. One push can carry
+any number of commits, branches and tags, which also makes it the fastest
+way to prepare git data. Cases: `test/integration/git/`.
 
 ### `openapi.rb` — `IntegrationTests::OpenAPI`
 

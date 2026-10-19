@@ -4,11 +4,11 @@ require_relative '../../../test_helper'
 require 'time'
 
 # Repo wiki: /namespaces/{namespace_path}/repos/{repo_path}/wiki/[...].
-# Every case owns a just-in-time repo in the demo team (Fixtures.create_repo,
-# auto-uniquified): read cases seed one page through the wiki service
-# (Fixtures.wiki_page initialises the wiki on first use), write cases go
-# through the API under test — each creates its own `e2e-` page and deletes
-# it again.
+# The class shares one just-in-time repo in the demo team
+# (TestCase.shared_fixture, Fixtures.create_repo auto-uniquified): read cases
+# assert on one page seeded through the wiki service (Fixtures.wiki_page
+# initialises the wiki on first use), write cases go through the API under
+# test — each creates its own `itest-` page, kept for the cases that follow.
 class RepoWikiIntegrationTest < IntegrationTests::TestCase
   R = '/namespaces/{namespace_path}/repos/{repo_path}'
   P = "#{R}/wiki/pages/{sort_id}"
@@ -17,38 +17,30 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
 
   # --- helpers -----------------------------------------------------------
 
-  def wiki_repo
-    @wiki_repo ||= IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-repo-wiki')
-  end
+  shared_fixture(:wiki_repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-repo-wiki') }
 
   def base = repo_url("#{team_path}/#{wiki_repo.path}")
 
-  # Reads and writes share the case's own repo — nothing is left behind by
-  # another case (the database is rebuilt per run, the repo path uniquified).
+  # Reads and writes share the repo: write cases only touch the pages they
+  # create (unique titles), never the fixture page.
   def sandbox = base
 
   def op(suffix) = "#{R}#{suffix}"
 
   # A pre-existing page as the API lists it; found by node id (the sort_id
   # used in page URLs).
-  def a_page
-    @a_page ||= begin
-      node = IntegrationTests::Fixtures.wiki_page(wiki_repo, title: "e2e-fixture-#{SecureRandom.hex(4)}",
-                                                            content: 'e2e fixture page')
-      listed = api_get("#{base}/wiki/pages").tap { |r| assert_status 200, r }.json
-      listed.find { |p| p['id'] == node.id } || flunk('fixture page missing from the wiki list')
-    end
+  shared_fixture(:a_page) do
+    node = IntegrationTests::Fixtures.wiki_page(wiki_repo, title: "itest-fixture-#{SecureRandom.hex(4)}",
+                                                          content: 'itest fixture page')
+    listed = api_get("#{base}/wiki/pages").tap { |r| assert_status 200, r }.json
+    listed.find { |p| p['id'] == node.id } || flunk('fixture page missing from the wiki list')
   end
 
-  # Creates a page through the API under test, yields it and always deletes
-  # it again
-  def with_page(content: 'e2e content')
-    resp = api_post("#{sandbox}/wiki/pages", { title: "e2e-#{SecureRandom.hex(4)}", content: })
+  # Creates a page through the API under test and yields it; the page is kept
+  def with_page(content: 'itest content')
+    resp = api_post("#{sandbox}/wiki/pages", { title: "itest-#{SecureRandom.hex(4)}", content: })
     assert_status 201, resp
-    page = resp.json
-    yield page, resp
-  ensure
-    api_delete("#{sandbox}/wiki/pages/#{page['id']}") if page
+    yield resp.json, resp
   end
 
   # --- reads -------------------------------------------------------------
@@ -91,7 +83,7 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
   def test_create_update_and_delete_page
     with_page do |page, resp|
       assert_matches_spec resp, :post, op('/wiki/pages')
-      assert_equal 'e2e content', page['content']
+      assert_equal 'itest content', page['content']
       assert_includes resp.header('location').to_s, "/wiki/pages/#{page['id']}"
 
       url = "#{sandbox}/wiki/pages/#{page['id']}"
@@ -99,11 +91,11 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
       assert_status 200, renamed
       assert_matches_spec renamed, :patch, P
       assert_equal "#{page['name']}-renamed", renamed.json['name']
-      assert_equal 'e2e content', renamed.json['content'], 'content is kept when omitted'
+      assert_equal 'itest content', renamed.json['content'], 'content is kept when omitted'
 
-      rewritten = api_patch(url, { content: 'e2e edited', last_updated_at: renamed.json['last_updated_at'] })
+      rewritten = api_patch(url, { content: 'itest edited', last_updated_at: renamed.json['last_updated_at'] })
       assert_status 200, rewritten
-      assert_equal 'e2e edited', api_get(url).json['content']
+      assert_equal 'itest edited', api_get(url).json['content']
     end
   end
 
@@ -111,9 +103,9 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
     with_page do |page|
       url = "#{sandbox}/wiki/pages/#{page['id']}"
       stale = (Time.parse(page['last_updated_at']) - 3600).iso8601
-      api_patch(url, { content: 'e2e first edit' }).then { |r| assert_status 200, r }
+      api_patch(url, { content: 'itest first edit' }).then { |r| assert_status 200, r }
 
-      resp = api_patch(url, { content: 'e2e second edit', last_updated_at: stale })
+      resp = api_patch(url, { content: 'itest second edit', last_updated_at: stale })
       assert_error resp, 409, 'conflict'
       assert_matches_spec resp, :patch, P
     end
@@ -122,6 +114,7 @@ class RepoWikiIntegrationTest < IntegrationTests::TestCase
   def test_deleted_page_is_gone
     id = nil
     with_page { |page| id = page['id'] }
+    assert_status 204, api_delete("#{sandbox}/wiki/pages/#{id}")
 
     assert_error api_get("#{sandbox}/wiki/pages/#{id}"), 404, 'not_found'
     resp = api_delete("#{sandbox}/wiki/pages/#{id}")

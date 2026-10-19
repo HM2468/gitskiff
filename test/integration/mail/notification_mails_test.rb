@@ -28,7 +28,7 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
   end
 
   def create_ticket_via_api(**attrs)
-    resp = api_post("#{team_base}/tickets", { title: "e2e-mail-#{SecureRandom.hex(4)}",
+    resp = api_post("#{team_base}/tickets", { title: "itest-mail-#{SecureRandom.hex(4)}",
                                               ticket_type_id: a_type['id'] }.merge(attrs))
     assert_status 201, resp
     resp.json
@@ -97,13 +97,13 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_issue_comment_mention_mails_the_mentioned_user
-    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-mail')
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-mail')
     base = repo_url(repo.path_with_namespace)
-    resp = api_post("#{base}/issues", { title: "e2e-mail-#{SecureRandom.hex(4)}" })
+    resp = api_post("#{base}/issues", { title: "itest-mail-#{SecureRandom.hex(4)}" })
     assert_status 201, resp
     issue = resp.json
 
-    marker = "e2e-comment-#{SecureRandom.hex(4)}"
+    marker = "itest-comment-#{SecureRandom.hex(4)}"
     resp = api_post("#{base}/issues/#{issue['ident']}/comments",
                     { body: "@#{recipient.username} please take a look #{marker}" })
     assert_status 201, resp

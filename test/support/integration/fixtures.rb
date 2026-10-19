@@ -89,7 +89,7 @@ module IntegrationTests
       if files.any?
         commit(repo.reload, branch: repo.default_branch,
                             files: files.map { |p, content| { method: 'add', path: p, content: } },
-                            message: 'e2e: fixture files', user:)
+                            message: 'itest: fixture files', user:)
       end
       repo
     end
@@ -113,19 +113,19 @@ module IntegrationTests
 
     # Annotated tag; the release service then finds it already in place.
     # Repository#add_tag is positional: (tag_name, user, target, message).
-    def tag(repo, name:, target: nil, message: 'e2e fixture tag', user: nil)
+    def tag(repo, name:, target: nil, message: 'itest fixture tag', user: nil)
       user ||= alice
       repo.repository.add_tag(name, user, target || repo.default_branch, message)
     end
 
     # Opens a pull request from a fresh branch (one commit the default branch
     # lacks) into the default branch.
-    def pull_request(repo, title: 'e2e fixture pull request', reviewers: [], user: nil)
+    def pull_request(repo, title: 'itest fixture pull request', reviewers: [], user: nil)
       user ||= alice
-      source = "e2e-pr-#{SecureRandom.hex(4)}"
+      source = "itest-pr-#{SecureRandom.hex(4)}"
       commit(repo, branch: source,
-                   files: [{ method: 'add', path: "e2e/#{source}.md", content: "fixture commit #{source}\n" }],
-                   message: "e2e: #{source}", user:)
+                   files: [{ method: 'add', path: "itest/#{source}.md", content: "fixture commit #{source}\n" }],
+                   message: "itest: #{source}", user:)
       params = { title:, source_branch: source, target_branch: repo.default_branch }
       params[:reviewer_ids] = reviewers.map(&:id).join(',') if reviewers.any?
       pr = Repos::PullRequests::CreateService.new(repo, user, params).call
@@ -134,8 +134,8 @@ module IntegrationTests
       pr
     end
 
-    def release(repo, tag_version: "e2e-tag-#{SecureRandom.hex(4)}", title: 'e2e fixture release',
-                description: 'e2e fixture release notes', user: nil)
+    def release(repo, tag_version: "itest-tag-#{SecureRandom.hex(4)}", title: 'itest fixture release',
+                description: 'itest fixture release notes', user: nil)
       user ||= alice
       tag(repo, name: tag_version, user:) unless repo.repository.find_tag(tag_version)
       result = Releases::CreateService.new(repo, user,
@@ -149,7 +149,7 @@ module IntegrationTests
 
     # Creates a wiki page (initialising the repo wiki on first use) and
     # returns the WikiNode.
-    def wiki_page(repo, title:, content: 'e2e fixture page', user: nil)
+    def wiki_page(repo, title:, content: 'itest fixture page', user: nil)
       user ||= alice
       wiki_space = repo.wiki_space || Repos::Wikis::InitService.new(repo, user).init_wiki.first
       raise 'IntegrationTests::Fixtures.wiki_page: wiki init failed' if wiki_space.nil?
@@ -173,7 +173,7 @@ module IntegrationTests
     def ensure_team_knowledge_base!(team, user)
       return team.knowledge_base if team.knowledge_base
 
-      kb_doc(team, name: "e2e-kb-#{SecureRandom.hex(4)}", user:)
+      kb_doc(team, name: "itest-kb-#{SecureRandom.hex(4)}", user:)
       team.reload.knowledge_base || raise('the first KB document did not create the team knowledge base')
     end
 
@@ -195,8 +195,8 @@ module IntegrationTests
     # inheritance clamps an overdue parent's deadline; a fixed past date would
     # silently break that behaviour). type_name defaults to a seeded system
     # type (see db/seeds/002_ticket_data.rb: issue/bug/feature/question/chore).
-    def ticket(team: nil, user: nil, title: 'e2e fixture ticket', type_name: 'feature',
-               description: 'created by the e2e fixtures', deadline: 30.days.from_now.to_date, **extra)
+    def ticket(team: nil, user: nil, title: 'itest fixture ticket', type_name: 'feature',
+               description: 'created by the itest fixtures', deadline: 30.days.from_now.to_date, **extra)
       team ||= demo_team
       user ||= alice
       field_set = ticket_type(team, type_name)
@@ -215,7 +215,7 @@ module IntegrationTests
 
     # A dynamically registered public client (RFC 7591 shape), like an agent
     def oauth_client(user: nil, scopes: 'user:read', redirect_uri: 'http://127.0.0.1:33419/callback')
-      OauthApplication.create!(name: "e2e agent #{SecureRandom.hex(4)}", description: '', site_url: '',
+      OauthApplication.create!(name: "itest agent #{SecureRandom.hex(4)}", description: '', site_url: '',
                                redirect_uri:, scopes:, confidential: false,
                                dynamically_registered: true, user:)
     end
@@ -246,7 +246,7 @@ module IntegrationTests
 
     # ---- helpers ----------------------------------------------------------------
 
-    # ('e2e-users', 'e2e-users') taken => ('e2e-users-2', 'e2e-users-2'), …
+    # ('itest-users', 'itest-users') taken => ('itest-users-2', 'itest-users-2'), …
     def uniquified_repo_path_and_name(namespace, path, name)
       return [path, name] unless Repo.exists?(namespace_id: namespace.id, path:) || Repo.exists?(namespace_id: namespace.id, name:)
 

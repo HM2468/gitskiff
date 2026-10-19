@@ -8,7 +8,7 @@ require_relative '../../../test_helper'
 # token owner (alice) and by bob (Member); the type / state / priority / label
 # presets come from seed 002 on every fresh test database, so the metadata
 # endpoints always answer with the seeded sets. Write tests create their own
-# `e2e-` tickets and delete them again.
+# `itest-` tickets and delete them again.
 class TicketsIntegrationTest < IntegrationTests::TestCase
   LIST     = '/teams/{team_namespace}/tickets'
   SHOW     = '/teams/{team_namespace}/tickets/{ident}'
@@ -42,11 +42,11 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   # writes the owner must not touch.
   def ticket_board
     @ticket_board ||= begin
-      owned      = create_ticket_via_api(token, title: 'e2e owned ticket')
-      assigned   = create_ticket_via_api(token, title: 'e2e assigned to owner', assignee_id: alice.id)
-      with_field = create_ticket_via_api(token, title: 'e2e ticket with field values',
+      owned      = create_ticket_via_api(token, title: 'itest owned ticket')
+      assigned   = create_ticket_via_api(token, title: 'itest assigned to owner', assignee_id: alice.id)
+      with_field = create_ticket_via_api(token, title: 'itest ticket with field values',
                                                        field_values: { deadline_api_key => 30.days.from_now.to_date.to_s })
-      by_bob     = create_ticket_via_api(token_for(bob), title: 'e2e ticket by another member')
+      by_bob     = create_ticket_via_api(token_for(bob), title: 'itest ticket by another member')
       { owned:, assigned:, with_field:, by_bob: }
     end
   end
@@ -64,15 +64,15 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   # A parent ticket with one sub-ticket, both by the token owner
   def subtree
     @subtree ||= begin
-      parent = create_ticket_via_api(token, title: 'e2e parent ticket')
-      child  = create_ticket_via_api(token, title: 'e2e sub-ticket', parent_ident: parent['ident'])
+      parent = create_ticket_via_api(token, title: 'itest parent ticket')
+      child  = create_ticket_via_api(token, title: 'itest sub-ticket', parent_ident: parent['ident'])
       { parent:, child: }
     end
   end
 
-  # Creates an e2e ticket, yields it and always deletes it again
+  # Creates a ticket, yields it and always deletes it again
   def with_ticket(**attrs)
-    resp = api_post("#{base}/tickets", { title: "e2e-#{Time.now.to_i}-#{rand(1000)}", ticket_type_id: a_type['id'] }.merge(attrs))
+    resp = api_post("#{base}/tickets", { title: "itest-#{Time.now.to_i}-#{rand(1000)}", ticket_type_id: a_type['id'] }.merge(attrs))
     assert_status 201, resp
     ticket = resp.json
     yield ticket, resp
@@ -120,7 +120,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
 
     found = api_get("#{base}/tickets", q: a_ticket['title'].upcase, per_page: 100).json
     assert_includes found.map { |t| t['id'] }, a_ticket['id'], 'q is case-insensitive'
-    assert_empty api_get("#{base}/tickets", q: 'zzz-e2e-no-match').json
+    assert_empty api_get("#{base}/tickets", q: 'zzz-itest-no-match').json
   end
 
   def test_filter_by_assignee
@@ -181,10 +181,10 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_show_unknown_ident
-    resp = api_get("#{base}/tickets/NO-SUCH-E2E")
+    resp = api_get("#{base}/tickets/NO-SUCH-ITEST")
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, SHOW
-    assert_error api_get("#{base}/tickets/NO-SUCH-E2E/children"), 404, 'not_found'
+    assert_error api_get("#{base}/tickets/NO-SUCH-ITEST/children"), 404, 'not_found'
   end
 
   # --- GET tickets/{ident}/children --------------------------------------
@@ -296,16 +296,16 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec resp, :get, COMMENTS
     assert(resp.json.all? { |c| c['parent_id'].nil? }, 'team ticket threads are flat')
 
-    resp = api_get("#{base}/tickets/NO-SUCH-E2E/comments")
+    resp = api_get("#{base}/tickets/NO-SUCH-ITEST/comments")
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, COMMENTS
   end
 
   def test_unknown_and_foreign_teams_answer_not_found
-    resp = api_get('/teams/no-such-team-e2e/tickets')
+    resp = api_get('/teams/no-such-team-itest/tickets')
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, LIST
-    META.each { |m| assert_error api_get("/teams/no-such-team-e2e/#{m}"), 404, 'not_found' }
+    META.each { |m| assert_error api_get("/teams/no-such-team-itest/#{m}"), 404, 'not_found' }
 
     assert_error api_get("/teams/#{foreign_team.path}/tickets"), 404, 'not_found'
   end
@@ -313,7 +313,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   # --- writes ------------------------------------------------------------
 
   def test_create_update_and_delete_ticket
-    with_ticket(description: 'created by e2e') do |ticket, created|
+    with_ticket(description: 'created by itest') do |ticket, created|
       assert_matches_spec created, :post, LIST
       assert_equal ticket['ident'], created.header('location').to_s.split('/').last
       assert_equal [ a_type['id'], user_path ], [ ticket['ticket_type_id'], ticket.dig('author', 'username') ]
@@ -323,7 +323,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
       assert_status 200, patched
       assert_matches_spec patched, :patch, SHOW
       assert_equal "#{ticket['title']}-edited", patched.json['title']
-      assert_equal 'created by e2e', patched.json['description'], 'keys not sent stay unchanged'
+      assert_equal 'created by itest', patched.json['description'], 'keys not sent stay unchanged'
 
       deleted = api_delete(url)
       assert_equal 204, deleted.status
@@ -334,7 +334,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
 
   def test_delete_removes_sub_tickets
     with_ticket do |parent|
-      child = api_post("#{base}/tickets", { title: "e2e-child-#{rand(1000)}", ticket_type_id: a_type['id'],
+      child = api_post("#{base}/tickets", { title: "itest-child-#{rand(1000)}", ticket_type_id: a_type['id'],
                                             parent_ident: parent['ident'] })
       assert_status 201, child
       assert_equal parent['id'], child.json['parent_id']
@@ -347,11 +347,11 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   def test_create_ticket_validation
     [
       [ { ticket_type_id: a_type['id'] }, 'title' ],
-      [ { title: 'e2e-bad' }, 'ticket_type_id' ],
-      [ { title: 'e2e-bad', ticket_type_id: 999_999_999 }, 'ticket_type_id' ],
-      [ { title: 'e2e-bad', ticket_type_id: a_type['id'], priority_level: 999_999 }, 'priority_level' ],
-      [ { title: 'e2e-bad', ticket_type_id: a_type['id'], parent_ident: 'NO-SUCH-E2E' }, 'parent_ident' ],
-      [ { title: 'e2e-bad', ticket_type_id: a_type['id'], field_values: { no_such_field: 1 } }, 'field_values.no_such_field' ]
+      [ { title: 'itest-bad' }, 'ticket_type_id' ],
+      [ { title: 'itest-bad', ticket_type_id: 999_999_999 }, 'ticket_type_id' ],
+      [ { title: 'itest-bad', ticket_type_id: a_type['id'], priority_level: 999_999 }, 'priority_level' ],
+      [ { title: 'itest-bad', ticket_type_id: a_type['id'], parent_ident: 'NO-SUCH-ITEST' }, 'parent_ident' ],
+      [ { title: 'itest-bad', ticket_type_id: a_type['id'], field_values: { no_such_field: 1 } }, 'field_values.no_such_field' ]
     ].each do |body, key|
       resp = api_post("#{base}/tickets", body)
       assert_error resp, 422, 'validation_failed'
@@ -360,7 +360,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     end
 
     repo_issue = api_get("#{base}/ticket_types").json.find { |t| t['type_name'] == 'repo_issue' }
-    assert_error api_post("#{base}/tickets", { title: 'e2e-bad', ticket_type_id: repo_issue['id'] }), 422, 'validation_failed' if repo_issue
+    assert_error api_post("#{base}/tickets", { title: 'itest-bad', ticket_type_id: repo_issue['id'] }), 422, 'validation_failed' if repo_issue
   end
 
   def test_update_ticket_validation
@@ -368,7 +368,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
       url = "#{base}/tickets/#{ticket['ident']}"
       assert_error api_patch(url, { title: '' }), 422, 'validation_failed'
       assert_error api_patch(url, { priority_level: 999_999 }), 422, 'validation_failed'
-      assert_error api_patch("#{base}/tickets/NO-SUCH-E2E", { title: 'x' }), 404, 'not_found'
+      assert_error api_patch("#{base}/tickets/NO-SUCH-ITEST", { title: 'x' }), 404, 'not_found'
     end
   end
 
@@ -386,22 +386,22 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     with_ticket do |ticket|
       url = "#{base}/tickets/#{ticket['ident']}/comments"
 
-      first = api_post(url, { body: 'e2e comment' })
+      first = api_post(url, { body: 'itest comment' })
       assert_status 201, first
       assert_matches_spec first, :post, COMMENTS
-      assert_equal [ 'e2e comment', user_path ], [ first.json['body'], first.json.dig('author', 'username') ]
+      assert_equal [ 'itest comment', user_path ], [ first.json['body'], first.json.dig('author', 'username') ]
       assert_includes first.header('location').to_s, "/comments/#{first.json['id']}"
-      second = api_post(url, { body: 'e2e second' })
+      second = api_post(url, { body: 'itest second' })
       assert_status 201, second
 
       list = api_get(url)
       assert_status 200, list
       assert_equal [ first.json['id'], second.json['id'] ], list.json.map { |c| c['id'] }, 'oldest first'
 
-      edited = api_patch("#{url}/#{first.json['id']}", { body: 'e2e comment edited' })
+      edited = api_patch("#{url}/#{first.json['id']}", { body: 'itest comment edited' })
       assert_status 200, edited
       assert_matches_spec edited, :patch, COMMENT
-      assert_equal 'e2e comment edited', edited.json['body']
+      assert_equal 'itest comment edited', edited.json['body']
 
       removed = api_delete("#{url}/#{first.json['id']}")
       assert_equal 204, removed.status
@@ -416,7 +416,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
       assert_error resp, 422, 'validation_failed'
       assert_matches_spec resp, :post, COMMENTS
 
-      comment = api_post(url, { body: 'e2e comment' }).json
+      comment = api_post(url, { body: 'itest comment' }).json
       resp = api_patch("#{url}/#{comment['id']}", { body: '' })
       assert_error resp, 422, 'validation_failed'
       assert_matches_spec resp, :patch, COMMENT
@@ -434,7 +434,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   # nothing changes even if the check regressed.
   def test_edit_foreign_comment_is_forbidden
     ticket = ticket_board[:owned]
-    comment = api_post("#{base}/tickets/#{ticket['ident']}/comments", { body: 'e2e comment by another member' },
+    comment = api_post("#{base}/tickets/#{ticket['ident']}/comments", { body: 'itest comment by another member' },
                        token: token_for(bob))
     assert_status 201, comment
 

@@ -3,10 +3,12 @@
 require_relative '../../../test_helper'
 
 # GET /user, /user/tickets, /user/pull_requests, /user/events.
-# Fixtures: the token owner is alice (Developer); tickets and pull requests
-# are prepared just-in-time in the demo team (docs/integration_test_plan.md §5).
+# Fixtures: the token owner is alice (Developer); tickets, pull requests and
+# activity are prepared just-in-time in the demo team, once per class
+# (TestCase.shared_fixture, docs/integration_test_plan.md §5). /user/* lists
+# span the whole run, so the cases assert on inclusion, never exact totals.
 class UsersIntegrationTest < IntegrationTests::TestCase
-  MISSING = 'no-such-namespace-e2e'
+  MISSING = 'no-such-namespace-itest'
   TICKET_PHASES = %w[open progressing closed rejected].freeze
   PR_STATES     = %w[open merged closed].freeze
 
@@ -27,27 +29,23 @@ class UsersIntegrationTest < IntegrationTests::TestCase
   # One ticket created by alice (also assigned to her), one plain ticket by
   # alice, and one by bob (Member: tickets only) assigned to alice — enough
   # for every scope / filter assertion.
-  def ticket_board
-    @ticket_board ||= begin
-      owned    = create_ticket_via_api(token, title: 'e2e owned and assigned', assignee_id: alice.id)
-      plain    = create_ticket_via_api(token, title: 'e2e owned plain')
-      assigned = create_ticket_via_api(token_for(bob), title: 'e2e assigned to owner',
-                                                        assignee_id: alice.id)
-      { owned:, plain:, assigned: }
-    end
+  shared_fixture(:ticket_board) do
+    owned    = create_ticket_via_api(token, title: 'itest owned and assigned', assignee_id: alice.id)
+    plain    = create_ticket_via_api(token, title: 'itest owned plain')
+    assigned = create_ticket_via_api(token_for(bob), title: 'itest assigned to owner',
+                                                      assignee_id: alice.id)
+    { owned:, plain:, assigned: }
   end
 
   # A private team repo with one pull request by alice and one by the team
   # owner (administrator — Members are read-only on repos, so they cannot
   # push a PR branch) that has alice as reviewer.
-  def pulls_board
-    @pulls_board ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-users', files: { 'docs/e2e.md' => "owner activity\n" })
-      own   = IntegrationTests::Fixtures.pull_request(repo, title: 'e2e owned pull request')
-      review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [alice],
-                                               title: 'e2e review by owner')
-      { repo:, own:, review: }
-    end
+  shared_fixture(:pulls_board) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-users', files: { 'docs/itest.md' => "owner activity\n" })
+    own   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest owned pull request')
+    review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [alice],
+                                             title: 'itest review by owner')
+    { repo:, own:, review: }
   end
 
   # Branch creations are visible activity of the token owner
@@ -56,14 +54,12 @@ class UsersIntegrationTest < IntegrationTests::TestCase
     assert result.success?, "fixture branch #{name} failed: #{result.message}"
   end
 
-  def activity_board
-    @activity_board ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-users-events')
-      create_branch!(repo, 'e2e-event-1')
-      create_branch!(repo, 'e2e-event-2')
-      create_branch!(repo, 'e2e-event-3')
-      repo
-    end
+  shared_fixture(:activity_board) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-users-events')
+    create_branch!(repo, 'itest-event-1')
+    create_branch!(repo, 'itest-event-2')
+    create_branch!(repo, 'itest-event-3')
+    repo
   end
 
   # --- GET /user ---------------------------------------------------------
@@ -170,8 +166,8 @@ class UsersIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_tickets_namespace_filter_by_user_keeps_own_repo_issues
-    repo = IntegrationTests::Fixtures.create_repo(alice, path: 'e2e-users-personal')
-    created = api_post("#{repo_url("#{user_path}/#{repo.path}")}/issues", { title: 'e2e personal issue' })
+    repo = IntegrationTests::Fixtures.create_repo(alice, path: 'itest-users-personal')
+    created = api_post("#{repo_url("#{user_path}/#{repo.path}")}/issues", { title: 'itest personal issue' })
     assert_status 201, created
 
     resp = api_get('/user/tickets', namespace_path: user_path, per_page: 100)

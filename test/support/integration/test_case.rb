@@ -18,12 +18,15 @@
 module IntegrationTests
   class TestCase < ActionDispatch::IntegrationTest
     include Devise::Test::IntegrationHelpers
+    # git_clone / git_commit / git_push against the integration http-gate
+    include IntegrationTests::GitClient
 
     # Non-transactional ON PURPOSE: after a run gitskiff_test keeps every row
     # the cases wrote, so results can be traced and confirmed in the database
-    # (bin/rails runner / psql). Isolation comes from the run-level reset —
-    # integration:db rebuilds the database from scratch when the next run
-    # starts — and from fixtures that never depend on another case's data.
+    # (bin/rails runner / psql). The run-level reset — integration:db
+    # rebuilds the database from scratch when the next run starts — is the
+    # only cleanup: within a run, cases share class-level fixtures and later
+    # cases work on top of the data earlier ones left (shared_fixture below).
     # Fixture builders uniquify names where uniqueness is enforced
     # (IntegrationTests::Fixtures.create_repo appends a suffix when the path
     # is taken).
@@ -88,6 +91,30 @@ module IntegrationTests
 
     # ---- fixtures ---------------------------------------------------------
 
+    # Declares a fixture built once per test class and shared by all of its
+    # cases (see docs/integration_test_plan.md §1 principle 4):
+    #
+    #   shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-pulls') }
+    #
+    # The block runs in the first case that calls the reader (so helpers and
+    # assertions work in it); later cases get the cached value. A failing
+    # block caches nothing, so the next case retries. Cases never clean up
+    # repo data: what one case writes stays for the cases after it (and for
+    # tracing the run in gitskiff_test). Write cases therefore use unique
+    # names and assert on what they wrote themselves, never on totals a
+    # write could shift; a class whose read cases compare totals keeps its
+    # writes in a separate sandbox fixture.
+    def self.shared_fixture(name, &builder)
+      define_method(name) do
+        cache = self.class.shared_fixtures
+        cache.key?(name) ? cache[name] : (cache[name] = instance_exec(&builder))
+      end
+    end
+
+    def self.shared_fixtures
+      @shared_fixtures ||= {}
+    end
+
     def alice         = IntegrationTests::Fixtures.alice
     def bob           = IntegrationTests::Fixtures.bob
     def carol         = IntegrationTests::Fixtures.carol
@@ -117,7 +144,7 @@ module IntegrationTests
     # validation before the run ends.
     def token_for(user, *scopes)
       pat = user.personal_access_tokens.create!(
-        name: "e2e-#{SecureRandom.hex(4)}", scopes: scopes.presence || ALL_SCOPES, expiry: 'never'
+        name: "itest-#{SecureRandom.hex(4)}", scopes: scopes.presence || ALL_SCOPES, expiry: 'never'
       )
       (@minted_token_ids ||= []) << pat.id
       pat.raw_token

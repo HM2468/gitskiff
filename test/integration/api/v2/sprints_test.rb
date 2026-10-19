@@ -19,7 +19,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
   # Creates a sprint through the API under test and remembers it for the
   # teardown cleanup.
   def board_create(**attrs)
-    resp = api_post("#{base}/sprints", { title: "e2e-#{SecureRandom.hex(4)}" }.merge(attrs))
+    resp = api_post("#{base}/sprints", { title: "itest-#{SecureRandom.hex(4)}" }.merge(attrs))
     assert_status 201, resp
     (@board_sprint_ids ||= []) << resp.json['id']
     resp.json
@@ -32,9 +32,9 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
   # another case's sprints.
   def sprint_board
     @sprint_board ||= begin
-      completed = board_create(title: 'e2e-sprints-completed', start_date: '2031-01-05', end_date: '2031-01-18')
-      active    = board_create(title: 'e2e-sprints-active',    start_date: '2031-02-05', end_date: '2031-02-18')
-      planned   = board_create(title: 'e2e-sprints-planned',   start_date: '2031-03-05', end_date: '2031-03-18')
+      completed = board_create(title: 'itest-sprints-completed', start_date: '2031-01-05', end_date: '2031-01-18')
+      active    = board_create(title: 'itest-sprints-active',    start_date: '2031-02-05', end_date: '2031-02-18')
+      planned   = board_create(title: 'itest-sprints-planned',   start_date: '2031-03-05', end_date: '2031-03-18')
 
       with_team_authority do
         post "/#{team_path}/sprints/#{completed['id']}/start"
@@ -75,9 +75,9 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # Creates an e2e sprint, yields it and always deletes it again
+  # Creates a sprint, yields it and always deletes it again
   def with_sprint(**attrs)
-    resp = api_post("#{base}/sprints", { title: "e2e-#{SecureRandom.hex(4)}" }.merge(attrs))
+    resp = api_post("#{base}/sprints", { title: "itest-#{SecureRandom.hex(4)}" }.merge(attrs))
     assert_status 201, resp
     sprint = resp.json
     yield sprint, resp
@@ -145,14 +145,14 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
 
   def test_unknown_team_answers_not_found
     sprint_board
-    assert_error api_get('/teams/no-such-team-e2e/sprints'), 404, 'not_found'
+    assert_error api_get('/teams/no-such-team-itest/sprints'), 404, 'not_found'
     assert_error api_get("/teams/#{foreign_team.path}/sprints"), 404, 'not_found'
   end
 
   # --- writes -----------------------------------------------------------------
 
   def test_create_update_and_delete_sprint
-    with_sprint(description: 'created by e2e', start_date: '2031-01-05', end_date: '2031-01-18') do |sprint, created|
+    with_sprint(description: 'created by itest', start_date: '2031-01-05', end_date: '2031-01-18') do |sprint, created|
       assert_matches_spec created, :post, LIST
       assert_equal "#{sprint['id']}", created.header('location').to_s.split('/').last
       assert_equal %w[planned 2031-01-05 2031-01-18 0],
@@ -164,7 +164,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec patched, :patch, SHOW
       assert_equal "#{sprint['title']}-edited", patched.json['title']
       assert_nil patched.json['end_date']
-      assert_equal 'created by e2e', patched.json['description'], 'keys not sent stay unchanged'
+      assert_equal 'created by itest', patched.json['description'], 'keys not sent stay unchanged'
 
       deleted = api_delete(url)
       assert_equal 204, deleted.status
@@ -175,7 +175,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
   def test_create_sprint_validation
     [
       [ {}, 'title' ],
-      [ { title: "e2e-bad-#{SecureRandom.hex(3)}", start_date: 'soon' }, 'start_date' ]
+      [ { title: "itest-bad-#{SecureRandom.hex(3)}", start_date: 'soon' }, 'start_date' ]
     ].each do |body, key|
       resp = api_post("#{base}/sprints", body)
       assert_error resp, 422, 'validation_failed'
@@ -183,7 +183,7 @@ class SprintsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec resp, :post, LIST
     end
 
-    resp = api_post("#{base}/sprints", { title: "e2e-bad-#{SecureRandom.hex(3)}",
+    resp = api_post("#{base}/sprints", { title: "itest-bad-#{SecureRandom.hex(3)}",
                                          start_date: '2031-02-10', end_date: '2031-02-01' })
     assert_error resp, 422, 'validation_failed'
   end

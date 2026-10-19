@@ -23,13 +23,14 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
 
   # --- helpers -----------------------------------------------------------
 
-  def attachments_repo
-    @attachments_repo ||= IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-attachments')
-  end
+  # Shared by the class (TestCase.shared_fixture): every case uploads files
+  # with unique names and deletes them again, so the repo and its release
+  # never carry another case's attachments.
+  shared_fixture(:attachments_repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-attachments') }
 
-  def sandbox = @sandbox ||= repo_url(attachments_repo.path_with_namespace)
+  def sandbox = repo_url(attachments_repo.path_with_namespace)
   def team_base = "/teams/#{team_path}"
-  def e2e_name(ext = 'txt') = "e2e-#{SecureRandom.hex(4)}.#{ext}"
+  def itest_name(ext = 'txt') = "itest-#{SecureRandom.hex(4)}.#{ext}"
 
   def release_files(id) = "#{sandbox}/releases/#{id}/attachments"
   def issue_files(ident) = "#{sandbox}/issues/#{ident}/attachments"
@@ -37,16 +38,14 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
   def kb_doc_files(id) = "#{team_base}/kb/docs/#{id}/attachments"
 
   # The release the release-attachment cases attach to (tag + release row)
-  def fixture_release
-    @fixture_release ||= IntegrationTests::Fixtures.release(
-      attachments_repo, tag_version: "e2e-att-#{SecureRandom.hex(4)}",
-      title: 'e2e release', description: 'e2e notes'
-    )
+  shared_fixture(:fixture_release) do
+    IntegrationTests::Fixtures.release(attachments_repo, tag_version: "itest-att-#{SecureRandom.hex(4)}",
+                                                         title: 'itest release', description: 'itest notes')
   end
 
   # Uploads a file, yields the response and always deletes the file again
-  def with_attachment(url, name: e2e_name)
-    resp = api_post(url, form: { file: upload_file('e2e attachment', filename: name, content_type: 'text/plain') })
+  def with_attachment(url, name: itest_name)
+    resp = api_post(url, form: { file: upload_file('itest attachment', filename: name, content_type: 'text/plain') })
     assert_status 201, resp
     yield resp.json, resp
   ensure
@@ -66,12 +65,12 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
     type = api_get("#{team_base}/ticket_types").tap { |r| assert_status 200, r }.json
               .find { |t| t['type_name'] != 'issue' } ||
             flunk("#{team_path} needs a team ticket type")
-    with_record("#{team_base}/tickets", { title: "e2e-#{SecureRandom.hex(4)}", ticket_type_id: type['id'] },
+    with_record("#{team_base}/tickets", { title: "itest-#{SecureRandom.hex(4)}", ticket_type_id: type['id'] },
                 delete_key: 'ident', &)
   end
 
-  def with_issue(&) = with_record("#{sandbox}/issues", { title: "e2e-#{SecureRandom.hex(4)}" }, delete_key: 'ident', &)
-  def with_kb_doc(&) = with_record("#{team_base}/kb/docs", { name: "e2e-#{SecureRandom.hex(4)}" }, &)
+  def with_issue(&) = with_record("#{sandbox}/issues", { title: "itest-#{SecureRandom.hex(4)}" }, delete_key: 'ident', &)
+  def with_kb_doc(&) = with_record("#{team_base}/kb/docs", { name: "itest-#{SecureRandom.hex(4)}" }, &)
 
   # Full lifecycle on one resource: upload, list, show, rename, duplicate
   # names, delete
@@ -79,7 +78,7 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
     item = "#{template}/{attachment_id}"
     with_attachment(url) do |file, created|
       assert_matches_spec created, :post, template
-      assert_equal 'e2e attachment'.bytesize, file['size']
+      assert_equal 'itest attachment'.bytesize, file['size']
       assert_equal me['id'], file.dig('uploader', 'id')
       assert created.header('location').to_s.end_with?("/api/v2#{url}/#{file['id']}")
 
@@ -94,17 +93,17 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec shown, :get, item
       refute_empty shown.json['download_url']
 
-      renamed_to = e2e_name('md')
+      renamed_to = itest_name('md')
       renamed = api_patch("#{url}/#{file['id']}", { name: renamed_to })
       assert_status 200, renamed
       assert_matches_spec renamed, :patch, item
       assert_equal renamed_to, renamed.json['name']
 
-      dup = api_post(url, form: { file: upload_file('e2e attachment', filename: renamed_to, content_type: 'text/plain') })
+      dup = api_post(url, form: { file: upload_file('itest attachment', filename: renamed_to, content_type: 'text/plain') })
       assert_error dup, 409, 'conflict'
       assert_matches_spec dup, :post, template
 
-      with_attachment(url, name: e2e_name) do |other|
+      with_attachment(url, name: itest_name) do |other|
         taken = api_patch("#{url}/#{other['id']}", { name: renamed_to })
         assert_error taken, 409, 'conflict'
         assert_matches_spec taken, :patch, item
@@ -186,7 +185,7 @@ class AttachmentsIntegrationTest < IntegrationTests::TestCase
 
   def test_upload_to_unknown_resource
     resp = api_post(release_files(999_999_999),
-                    form: { file: upload_file('e2e attachment', filename: e2e_name, content_type: 'text/plain') })
+                    form: { file: upload_file('itest attachment', filename: itest_name, content_type: 'text/plain') })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :post, TEMPLATES[:release]
   end

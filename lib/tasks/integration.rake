@@ -14,7 +14,8 @@
 #     scratch (drop / create / migrate / seed — an empty database
 #     initialized through the migrations, then db/seeds: presets 001–004
 #     plus test.rb, which reuses the demo base db/seeds/demo/00–02 and adds
-#     the test extras) and clears the runtime-settings cache key.
+#     the test extras) and clears the runtime-settings cache key and the
+#     Rails cache.
 
 require 'socket'
 
@@ -54,6 +55,14 @@ module IntegrationSuite
     Redis.new(url: ENV['REDIS_URL'] || 'redis://localhost:6379')
          .del(Setting::REDIS_NEW_NAMESPACE_KEY)
   end
+
+  # The test cache store persists across runs (tmp/cache) while the rebuilt
+  # database restarts every id: keys derived from ids — e.g. the daily
+  # AccessLog dedup — would otherwise match rows of a previous run and
+  # silently skip their writes.
+  def clear_app_cache!
+    Rails.cache.clear
+  end
 end
 
 namespace :integration do
@@ -62,6 +71,7 @@ namespace :integration do
     IntegrationSuite.wait_for_gitaly!
     IntegrationSuite.rebuild_test_db!
     IntegrationSuite.clear_runtime_settings!
+    IntegrationSuite.clear_app_cache!
     puts '==> integration:db done'
   end
 end

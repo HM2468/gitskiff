@@ -10,7 +10,7 @@ require_relative '../../../test_helper'
 # IntegrationTests::Fixtures.create_repo; the POST cases write directly — the
 # test database is rebuilt on every run, so there is no write gating.
 class NamespacesIntegrationTest < IntegrationTests::TestCase
-  MISSING = 'no-such-namespace-e2e'
+  MISSING = 'no-such-namespace-itest'
   SHOW  = '/namespaces/{namespace_path}'
   REPOS = '/namespaces/{namespace_path}/repos'
 
@@ -18,27 +18,27 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
   # and filtering assertions are never vacuous. Public team repos are
   # reserved to the team owner (RepoPolicy#open_source!), so the public one
   # is created by administrator.
-  def team_repos
-    @team_repos ||= [
-      IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-ns-team'),
-      IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-ns-team-public', visibility: 'public', user: administrator)
+  shared_fixture(:team_repos) do
+    [
+      IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-ns-team'),
+      IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-ns-team-public', visibility: 'public', user: administrator)
     ]
   end
 
   # Two repos in alice's personal namespace, created by alice herself
-  def user_repos
-    @user_repos ||= [
-      IntegrationTests::Fixtures.create_repo(alice, path: 'e2e-ns-alpha'),
-      IntegrationTests::Fixtures.create_repo(alice, path: 'e2e-ns-beta')
+  shared_fixture(:user_repos) do
+    [
+      IntegrationTests::Fixtures.create_repo(alice, path: 'itest-ns-alpha'),
+      IntegrationTests::Fixtures.create_repo(alice, path: 'itest-ns-beta')
     ]
   end
 
   # bob's repos: a private one that must stay invisible to alice, and a
   # public one — created by bob, the owner of his personal namespace
-  def other_user_repos
-    @other_user_repos ||= [
-      IntegrationTests::Fixtures.create_repo(bob, path: 'e2e-ns-other', user: bob),
-      IntegrationTests::Fixtures.create_repo(bob, path: 'e2e-ns-other-public', visibility: 'public', user: bob)
+  shared_fixture(:other_user_repos) do
+    [
+      IntegrationTests::Fixtures.create_repo(bob, path: 'itest-ns-other', user: bob),
+      IntegrationTests::Fixtures.create_repo(bob, path: 'itest-ns-other-public', visibility: 'public', user: bob)
     ]
   end
 
@@ -230,7 +230,7 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     assert_status 200, resp
     assert_includes resp.json.map { |r| r['id'] }, sample['id']
 
-    resp = api_get("/namespaces/#{team_path}/repos", search: 'zzz-e2e-no-match')
+    resp = api_get("/namespaces/#{team_path}/repos", search: 'zzz-itest-no-match')
     assert_status 200, resp
     assert_empty resp.json
     assert_equal '0', resp.header('x-total-count')
@@ -266,7 +266,7 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
   # The repo is created through the API itself (unique random path), found in
   # the listing, and the same path is then rejected as taken.
   def test_create_repo
-    full_path = "#{team_path}/e2e-ns-api-#{SecureRandom.hex(4)}"
+    full_path = "#{team_path}/itest-ns-api-#{SecureRandom.hex(4)}"
     namespace_path, repo_path = full_path.split('/', 2)
 
     created = api_post("/namespaces/#{namespace_path}/repos", { path: repo_path, readme: true })
@@ -290,9 +290,9 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
     path = "/namespaces/#{team_path}/repos"
     [
       [ { name: 'no path' }, 'path' ],
-      [ { path: 'e2e-invalid', visibility: 'internal' }, 'visibility' ],
-      [ { path: 'e2e invalid!' }, 'path' ],
-      [ { path: 'e2e-invalid.git' }, 'path' ]
+      [ { path: 'itest-invalid', visibility: 'internal' }, 'visibility' ],
+      [ { path: 'itest invalid!' }, 'path' ],
+      [ { path: 'itest-invalid.git' }, 'path' ]
     ].each do |body, key|
       resp = api_post(path, body)
       assert_error resp, 422, 'validation_failed'

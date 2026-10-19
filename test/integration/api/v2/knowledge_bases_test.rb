@@ -6,7 +6,7 @@ require_relative '../../../test_helper'
 # In-process against the demo team; the default token (alice, every scope)
 # covers the read and the write endpoints alike. Read cases seed a root
 # folder + document just-in-time through the KB services (git-backed via
-# Gitaly); write cases create and delete their own `e2e-` entries at the
+# Gitaly); write cases create and delete their own `itest-` entries at the
 # root through the API under test.
 class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   ENTRIES = '/teams/{team_namespace}/kb/entries'
@@ -20,14 +20,14 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
 
   # Unique per creation: cases are non-transactional (the database persists
   # across cases within a run) and KB names must be unique per directory.
-  def e2e_name = "e2e-#{SecureRandom.hex(4)}"
+  def itest_name = "itest-#{SecureRandom.hex(4)}"
 
   # A root folder + a root document for the read cases, built through the
   # same services the Web UI uses — never another case's leftovers.
   def kb_board
     @kb_board ||= begin
-      folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name)
-      doc    = IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name).reload.wiki_entry
+      folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: itest_name)
+      doc    = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name).reload.wiki_entry
       { folder:, doc: }
     end
   end
@@ -44,9 +44,9 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   def a_doc    = root.find { |e| e['type'] == 'doc' } || flunk("#{team_path} has no root document")
   def a_folder = root.find { |e| e['type'] == 'folder' } || flunk("#{team_path} has no root folder")
 
-  # Creates an e2e entry (:folders / :docs), yields it and always deletes it again
+  # Creates an entry (:folders / :docs), yields it and always deletes it again
   def with_entry(kind, **attrs)
-    resp = api_post("#{base}/#{kind}", { name: e2e_name }.merge(attrs))
+    resp = api_post("#{base}/#{kind}", { name: itest_name }.merge(attrs))
     assert_status 201, resp
     entry = resp.json
     yield entry, resp
@@ -80,7 +80,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
 
   def test_list_folder_children
     folder = a_folder
-    child = api_post("#{base}/docs", { name: e2e_name, parent_id: folder['id'] })
+    child = api_post("#{base}/docs", { name: itest_name, parent_id: folder['id'] })
     assert_status 201, child
 
     resp = api_get("#{base}/entries", parent_id: folder['id'], per_page: 100)
@@ -138,7 +138,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_unknown_team_answers_not_found
-    assert_error api_get('/teams/no-such-team-e2e/kb/entries'), 404, 'not_found'
+    assert_error api_get('/teams/no-such-team-itest/kb/entries'), 404, 'not_found'
     # A team alice does not belong to (owned by the seeded admin): existence
     # must stay hidden, so it answers 404 just like an unknown path.
     assert_error api_get("/teams/#{foreign_team.path}/kb/entries"), 404, 'not_found'
@@ -173,9 +173,9 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_doc_lifecycle
-    with_entry(:docs, content: "# e2e\n\ncreated") do |doc, created|
+    with_entry(:docs, content: "# itest\n\ncreated") do |doc, created|
       assert_matches_spec created, :post, DOCS
-      assert_equal "# e2e\n\ncreated", doc['content']
+      assert_equal "# itest\n\ncreated", doc['content']
 
       url = "#{base}/docs/#{doc['id']}"
       patched = api_patch(url, { content: 'edited' })
@@ -199,12 +199,12 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   # The empty body changes nothing even if the check regressed; DELETE is
   # not probed on real data.
   def test_update_foreign_entry_is_forbidden
-    folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: e2e_name, user: bob)
+    folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: itest_name, user: bob)
     resp = api_patch("#{base}/folders/#{folder.id}", {})
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :patch, FOLDER
 
-    doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: e2e_name, user: bob).reload.wiki_entry
+    doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name, user: bob).reload.wiki_entry
     resp = api_patch("#{base}/docs/#{doc.id}", {})
     assert_error resp, 403, 'forbidden'
     assert_matches_spec resp, :patch, DOC
@@ -216,8 +216,8 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
       assert_error blank, 422, 'validation_failed'
       assert_matches_spec blank, :post, template
 
-      assert_error api_post("#{base}/#{kind}", { name: e2e_name, parent_id: -1 }), 422, 'validation_failed'
-      assert_error api_post("#{base}/#{kind}", { name: e2e_name, parent_id: 999_999_999 }), 404, 'not_found'
+      assert_error api_post("#{base}/#{kind}", { name: itest_name, parent_id: -1 }), 422, 'validation_failed'
+      assert_error api_post("#{base}/#{kind}", { name: itest_name, parent_id: 999_999_999 }), 404, 'not_found'
     end
   end
 end

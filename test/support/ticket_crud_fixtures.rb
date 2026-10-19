@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Fixed E2E fixtures for ticket CRUD tests: they run against the shared
+# Fixed integration fixtures for ticket CRUD tests: they run against the shared
 # (development) database and always use team id=1 and user id=2. Each row is
 # used as-is when present and created once when missing.
 module TicketCrudFixtures

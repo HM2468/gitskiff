@@ -18,8 +18,10 @@
    rebuild cleans it.
 3. **Dependencies come from `Procfile.test`**: internal-API stub (9999),
    integration gitaly (9998, own storage `tmp/integration_repositories` +
-   own hooks tree), throwaway minio (9100). Nothing is started by hand and
-   the Rails process never spawns daemons itself.
+   own hooks tree), http-gate (9996, git smart HTTP for the git-client
+   cases in `test/integration/git/`), throwaway minio (9100). Nothing is
+   started by hand; the only server the test process runs itself is the
+   in-process Rails app (9997) the http-gate authorizes against.
 4. **Tests prepare their own data** just-in-time
    (`IntegrationTests::Fixtures`): every case builds exactly the users /
    repos / commits it asserts on. No pre-provisioned fixture zoo, no

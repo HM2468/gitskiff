@@ -5,16 +5,17 @@ require 'cgi'
 
 # Refs: branches, tags and releases under
 # /namespaces/{namespace_path}/repos/{repo_path}.
-# Every case prepares its own ref state just-in-time in the demo team
-# (docs/integration_test_plan.md §4/§5): read cases use refs_repo — two extra
-# branches, two annotated tags and a release on each, the minimum the
-# pagination cases need; write cases run against their own sandbox repo and
-# delete what they create; the empty-repo case uses a repo created without
-# commits. Names and ids are derived from responses.
+# The ref state is prepared just-in-time in the demo team, once per class
+# (TestCase.shared_fixture, docs/integration_test_plan.md §4/§5): read cases
+# use refs_repo — two extra branches, two annotated tags and a release on
+# each, the minimum the pagination cases need; write cases run against a
+# separate sandbox repo whose data is kept for the cases that follow (the
+# fixed sandbox tag / release are created on first use and reused); the
+# empty-repo case uses a repo created without commits. Names and ids are derived from responses.
 class RefsIntegrationTest < IntegrationTests::TestCase
   R = '/namespaces/{namespace_path}/repos/{repo_path}'
-  FIXTURE_TAG     = 'e2e-tag-fixture'
-  FIXTURE_RELEASE = 'e2e-release-fixture'
+  FIXTURE_TAG     = 'itest-tag-fixture'
+  FIXTURE_RELEASE = 'itest-release-fixture'
 
   # Every read operation, for the auth checks
   READ_OPERATIONS = %w[
@@ -30,18 +31,16 @@ class RefsIntegrationTest < IntegrationTests::TestCase
   # The read fixture: a demo-team repo with the ref state the list cases
   # assert on. Pagination cases need two branches / tags / releases; both
   # releases sit on the pre-created tags, so tags_count stays deterministic.
-  def refs_repo
-    @refs_repo ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-refs',
-                                                           files: { 'docs/e2e.md' => "refs fixture\n" })
-      IntegrationTests::Fixtures.branch(repo, name: 'e2e/feature-one')
-      IntegrationTests::Fixtures.branch(repo, name: 'e2e/feature-two')
-      IntegrationTests::Fixtures.tag(repo, name: 'e2e-tag-one')
-      IntegrationTests::Fixtures.tag(repo, name: 'e2e-tag-two')
-      IntegrationTests::Fixtures.release(repo, tag_version: 'e2e-tag-one', title: 'e2e release one')
-      IntegrationTests::Fixtures.release(repo, tag_version: 'e2e-tag-two', title: 'e2e release two')
-      repo
-    end
+  shared_fixture(:refs_repo) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-refs',
+                                                         files: { 'docs/itest.md' => "refs fixture\n" })
+    IntegrationTests::Fixtures.branch(repo, name: 'itest/feature-one')
+    IntegrationTests::Fixtures.branch(repo, name: 'itest/feature-two')
+    IntegrationTests::Fixtures.tag(repo, name: 'itest-tag-one')
+    IntegrationTests::Fixtures.tag(repo, name: 'itest-tag-two')
+    IntegrationTests::Fixtures.release(repo, tag_version: 'itest-tag-one', title: 'itest release one')
+    IntegrationTests::Fixtures.release(repo, tag_version: 'itest-tag-two', title: 'itest release two')
+    repo
   end
 
   def summary
@@ -51,39 +50,32 @@ class RefsIntegrationTest < IntegrationTests::TestCase
   def default_branch = summary['default_branch']
 
   # A repo without any commit, built on demand
-  def empty_repo_url
-    @empty_repo_url ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-refs-empty', readme: false)
-      repo_url("#{team_path}/#{repo.path}")
-    end
+  shared_fixture(:empty_repo_url) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-refs-empty', readme: false)
+    repo_url("#{team_path}/#{repo.path}")
   end
 
-  # Write cases run in their own repo: nothing they leave behind can affect
-  # another case (create_repo auto-uniquifies the path within the run).
-  def sandbox
-    @sandbox ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-refs-sandbox')
-      repo_url("#{team_path}/#{repo.path}")
-    end
+  # Write cases share a repo of their own, never refs_repo: every branch they
+  # create has a unique name, so what they leave behind cannot affect the
+  # read assertions of another case.
+  shared_fixture(:sandbox) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-refs-sandbox')
+    repo_url("#{team_path}/#{repo.path}")
   end
 
-  def sandbox_default_branch
-    @sandbox_default_branch ||= api_get(sandbox).tap { |r| assert_status 200, r }.json['default_branch']
-  end
+  shared_fixture(:sandbox_default_branch) { api_get(sandbox).tap { |r| assert_status 200, r }.json['default_branch'] }
 
   # /branch?name= or /tag?name=
   def named_url(url, kind, name) = "#{url}/#{kind}?name=#{CGI.escape(name)}"
   def branch_url(url, name) = named_url(url, 'branch', name)
 
-  def unique_name = "e2e/branch-#{Time.now.to_i}-#{rand(1000)}"
+  def unique_name = "itest/branch-#{SecureRandom.hex(4)}"
 
-  # Creates a branch in the sandbox, yields it and always deletes it again
+  # Creates a branch in the sandbox and yields it; the branch is kept
   def with_branch(name = unique_name)
     resp = api_post("#{sandbox}/branches", { name:, ref: sandbox_default_branch })
     assert_status 201, resp
     yield name, resp
-  ensure
-    api_delete(branch_url(sandbox, name)) if resp&.status == 201
   end
 
   # The fixed sandbox tag, created on first use
@@ -91,7 +83,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     resp = api_get("#{sandbox}/tag", name: FIXTURE_TAG)
     return resp.json if resp.status == 200
 
-    created = api_post("#{sandbox}/tags", { name: FIXTURE_TAG, message: 'e2e fixture' })
+    created = api_post("#{sandbox}/tags", { name: FIXTURE_TAG, message: 'itest fixture' })
     assert_status 201, created
     assert_matches_spec created, :post, op('/tags')
     created.json
@@ -102,7 +94,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     found = api_get("#{sandbox}/releases", per_page: 100).json.find { |r| r['tag_version'] == FIXTURE_RELEASE }
     return api_get("#{sandbox}/releases/#{found['id']}").json if found
 
-    created = api_post("#{sandbox}/releases", { tag_version: FIXTURE_RELEASE, title: 'e2e release', description: 'e2e notes' })
+    created = api_post("#{sandbox}/releases", { tag_version: FIXTURE_RELEASE, title: 'itest release', description: 'itest notes' })
     assert_status 201, created
     assert_matches_spec created, :post, op('/releases')
     assert_includes created.header('location').to_s, "/releases/#{created.json['id']}"
@@ -200,7 +192,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_show_missing_or_unnamed_branch
-    resp = api_get("#{base}/branch", name: 'no-such-branch-e2e')
+    resp = api_get("#{base}/branch", name: 'no-such-branch-itest')
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, op('/branch')
 
@@ -221,7 +213,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     tag = resp.json.first
     found = api_get("#{base}/tags", q: tag['name']).json.map { |t| t['name'] }
     assert_includes found, tag['name']
-    assert_empty api_get("#{base}/tags", q: 'zzz-e2e-no-match').json
+    assert_empty api_get("#{base}/tags", q: 'zzz-itest-no-match').json
   end
 
   def test_tags_paginate
@@ -242,7 +234,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec resp, :get, op('/tag')
     assert_equal tag.slice('name', 'message'), resp.json.slice('name', 'message')
 
-    assert_error api_get("#{base}/tag", name: 'no-such-tag-e2e'), 404, 'not_found'
+    assert_error api_get("#{base}/tag", name: 'no-such-tag-itest'), 404, 'not_found'
     resp = api_get("#{base}/tag")
     assert_error resp, 422, 'validation_failed'
     assert_matches_spec resp, :get, op('/tag')
@@ -305,8 +297,6 @@ class RefsIntegrationTest < IntegrationTests::TestCase
       assert_status 204, deleted
       assert_matches_spec deleted, :delete, op('/branch')
       assert_error api_get("#{sandbox}/branch", name: new_name), 404, 'not_found'
-    ensure
-      api_delete(branch_url(sandbox, "#{name}-renamed")) if name
     end
   end
 
@@ -316,18 +306,16 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_status 201, resp
     head = api_get("#{sandbox}/branch", name: sandbox_default_branch).json.dig('commit', 'id')
     assert_equal head, resp.json.dig('commit', 'id')
-  ensure
-    api_delete(branch_url(sandbox, name)) if resp&.status == 201
   end
 
   def test_create_validation
-    [ {}, { name: 'bad..name' }, { name: 'e2e/bad name' } ].each do |body|
+    [ {}, { name: 'bad..name' }, { name: 'itest/bad name' } ].each do |body|
       resp = api_post("#{sandbox}/branches", body)
       assert_error resp, 422, 'validation_failed'
       assert_matches_spec resp, :post, op('/branches')
     end
 
-    resp = api_post("#{sandbox}/branches", { name: unique_name, ref: 'no-such-ref-e2e' })
+    resp = api_post("#{sandbox}/branches", { name: unique_name, ref: 'no-such-ref-itest' })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :post, op('/branches')
   end
@@ -343,7 +331,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec resp, :patch, op('/branch')
     end
 
-    resp = api_patch(branch_url(sandbox, 'no-such-branch-e2e'), { new_name: unique_name })
+    resp = api_patch(branch_url(sandbox, 'no-such-branch-itest'), { new_name: unique_name })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :patch, op('/branch')
   end
@@ -353,7 +341,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_error resp, 422, 'validation_failed'
     assert_matches_spec resp, :delete, op('/branch')
 
-    resp = api_delete(branch_url(sandbox, 'no-such-branch-e2e'))
+    resp = api_delete(branch_url(sandbox, 'no-such-branch-itest'))
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :delete, op('/branch')
   end
@@ -368,7 +356,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_error dup, 409, 'conflict'
     assert_matches_spec dup, :post, op('/tags')
 
-    message = "e2e message #{Time.now.to_i}"
+    message = "itest message #{Time.now.to_i}"
     resp = api_patch(named_url(sandbox, 'tag', FIXTURE_TAG), { message: })
     assert_status 200, resp
     assert_matches_spec resp, :patch, op('/tag')
@@ -384,13 +372,13 @@ class RefsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec resp, :post, op('/tags')
     end
 
-    resp = api_post("#{sandbox}/tags", { name: "e2e-never-#{Time.now.to_i}", ref: 'no-such-ref-e2e' })
+    resp = api_post("#{sandbox}/tags", { name: "itest-never-#{Time.now.to_i}", ref: 'no-such-ref-itest' })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :post, op('/tags')
   end
 
   def test_update_tag_validation
-    resp = api_patch(named_url(sandbox, 'tag', 'no-such-tag-e2e'), { message: 'x' })
+    resp = api_patch(named_url(sandbox, 'tag', 'no-such-tag-itest'), { message: 'x' })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :patch, op('/tag')
 
@@ -410,7 +398,7 @@ class RefsIntegrationTest < IntegrationTests::TestCase
     assert_error dup, 422, 'validation_failed'
     assert_matches_spec dup, :post, op('/releases')
 
-    title = "e2e release #{Time.now.to_i}"
+    title = "itest release #{Time.now.to_i}"
     resp = api_patch("#{sandbox}/releases/#{release['id']}", { title:, description: "notes #{title}", prerelease: true })
     assert_status 200, resp
     assert_matches_spec resp, :patch, op('/releases/{id}')

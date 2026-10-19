@@ -6,9 +6,15 @@ require_relative '../../../test_helper'
 # Gitaly, so the page is created through the wiki service — see
 # docs/integration_test_plan.md §5).
 class WikiIntegrationTest < IntegrationTests::TestCase
+  # One repo + page for the whole class: every case only reads them
+  shared_fixture(:wiki_repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-wiki') }
+  shared_fixture(:wiki_node) do
+    IntegrationTests::Fixtures.wiki_page(wiki_repo, title: 'itest wiki page', content: "itest wiki content\n")
+  end
+
   setup do
-    @repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-wiki')
-    @node = IntegrationTests::Fixtures.wiki_page(@repo, title: 'e2e wiki page', content: "e2e wiki content\n")
+    @repo  = wiki_repo
+    @node  = wiki_node
     @token = token_for(alice, 'wiki:read')
     @base  = "#{repo_url(@repo.path_with_namespace)}/wiki"
   end

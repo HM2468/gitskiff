@@ -3,11 +3,12 @@
 require_relative '../../../test_helper'
 
 # Repo issues: /namespaces/{namespace_path}/repos/{repo_path}/issues[/...].
-# Every case builds its repos just-in-time (docs/integration_test_plan.md §5):
-# reads run against issue_board — a demo-team repo holding one issue by the
-# token owner and one by bob for the foreign-author case — and the write tests
-# run in their own sandbox repo: each creates its own `e2e-` issue and deletes
-# it again. The personal-repo case builds a repo under alice's namespace.
+# Repos are built just-in-time, once per class (TestCase.shared_fixture,
+# docs/integration_test_plan.md §5): reads run against issue_board — a
+# demo-team repo holding one issue by the token owner and one by bob for the
+# foreign-author case — and the write tests share a separate sandbox repo:
+# each creates its own `itest-` issue, kept for the cases that follow. The personal-repo
+# case builds a repo under alice's namespace.
 class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   R = '/namespaces/{namespace_path}/repos/{repo_path}'
   I = "#{R}/issues/{ident}"
@@ -21,40 +22,36 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
 
   # Read fixture: a private demo-team repo with one issue by the token owner
   # and one by bob (Member: tickets read-write) — the foreign-author case.
-  def issue_board
-    @issue_board ||= begin
-      repo    = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-issues')
-      own     = create_issue_via_api(repo, title: 'e2e issue by alice')
-      foreign = create_issue_via_api(repo, token_for(bob), title: 'e2e issue by bob')
-      { repo:, own:, foreign: }
-    end
+  shared_fixture(:issue_board) do
+    repo    = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-issues')
+    own     = create_issue_via_api(repo, title: 'itest issue by alice')
+    foreign = create_issue_via_api(repo, token_for(bob), title: 'itest issue by bob')
+    { repo:, own:, foreign: }
   end
 
   def base = repo_url(issue_board[:repo].path_with_namespace)
   def an_issue = issue_board[:own]
 
-  # Write sandbox: a fresh team repo per case (Fixtures uniquifies a taken path)
-  def sandbox_repo
-    @sandbox_repo ||= IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-issues-write').path_with_namespace
+  # Write sandbox shared by the write cases (Fixtures uniquifies a taken path)
+  shared_fixture(:sandbox_repo) do
+    IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-issues-write').path_with_namespace
   end
 
   def sandbox = repo_url(sandbox_repo)
 
   # Issues are created through the API under test, authored by tok's user
   def create_issue_via_api(repo, tok = token, **attrs)
-    resp = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: 'e2e issue' }.merge(attrs), token: tok)
+    resp = api_post("#{repo_url(repo.path_with_namespace)}/issues", { title: 'itest issue' }.merge(attrs), token: tok)
     assert_status 201, resp
     resp.json
   end
 
-  # Creates an e2e issue in the sandbox, yields it and always deletes it again
+  # Creates an issue in the sandbox and yields it; the issue is kept
   def with_issue(**attrs)
-    resp = api_post("#{sandbox}/issues", { title: "e2e-#{Time.now.to_i}-#{rand(1000)}" }.merge(attrs))
+    resp = api_post("#{sandbox}/issues", { title: "itest-#{SecureRandom.hex(4)}" }.merge(attrs))
     assert_status 201, resp
     issue = resp.json
     yield issue, resp
-  ensure
-    api_delete("#{sandbox}/issues/#{issue['ident']}") if issue
   end
 
   # --- reads -------------------------------------------------------------
@@ -68,7 +65,7 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
     assert(resp.json.all? { |t| t.dig('repo', 'path') == board[:repo].path_with_namespace })
     assert(resp.json.all? { |t| t['parent_id'].zero? }, 'repo issues are flat')
 
-    assert_empty api_get("#{base}/issues", q: 'zzz-e2e-no-match').json
+    assert_empty api_get("#{base}/issues", q: 'zzz-itest-no-match').json
   end
 
   def test_issue_show
@@ -86,18 +83,18 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_issue_unknown_ident
-    %w[/issues/no-such-issue-e2e /issues/no-such-issue-e2e/comments].each do |suffix|
+    %w[/issues/no-such-issue-itest /issues/no-such-issue-itest/comments].each do |suffix|
       resp = api_get("#{base}#{suffix}")
       assert_error resp, 404, 'not_found'
-      assert_matches_spec resp, :get, op(suffix.sub('no-such-issue-e2e', '{ident}'))
+      assert_matches_spec resp, :get, op(suffix.sub('no-such-issue-itest', '{ident}'))
     end
   end
 
   # Personal repos have issues too, all of the built-in repo_issue type
   def test_personal_repo_issues
-    repo    = IntegrationTests::Fixtures.create_repo(alice, path: 'e2e-issues-personal')
+    repo    = IntegrationTests::Fixtures.create_repo(alice, path: 'itest-issues-personal')
     url     = repo_url(repo.path_with_namespace)
-    created = api_post("#{url}/issues", { title: 'e2e personal issue' })
+    created = api_post("#{url}/issues", { title: 'itest personal issue' })
     assert_status 201, created
 
     resp = api_get("#{url}/issues", per_page: 100)
@@ -121,19 +118,19 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   # --- writes -------------------------------------------------------------
 
   def test_create_update_and_delete_issue
-    with_issue(description: 'created by e2e') do |issue, resp|
+    with_issue(description: 'created by itest') do |issue, resp|
       assert_matches_spec resp, :post, op('/issues')
-      assert_equal 'created by e2e', issue['description']
+      assert_equal 'created by itest', issue['description']
       assert_equal sandbox_repo, issue.dig('repo', 'path')
       assert_equal 'issue', issue.dig('ticket_type', 'type_name'), "team repos use the team's issue type"
       assert_includes resp.header('location').to_s, "/issues/#{issue['ident']}"
 
       url = "#{sandbox}/issues/#{issue['ident']}"
-      patched = api_patch(url, { title: "#{issue['title']}-edited", description: 'edited by e2e' })
+      patched = api_patch(url, { title: "#{issue['title']}-edited", description: 'edited by itest' })
       assert_status 200, patched
       assert_matches_spec patched, :patch, I
       assert_equal "#{issue['title']}-edited", patched.json['title']
-      assert_equal 'edited by e2e', api_get(url).json['description']
+      assert_equal 'edited by itest', api_get(url).json['description']
 
       # Repo issues are flat: parent_ident is ignored
       with_issue(parent_ident: issue['ident']) { |other| assert_equal 0, other['parent_id'] }
@@ -143,6 +140,7 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   def test_deleted_issue_is_gone
     ident = nil
     with_issue { |issue| ident = issue['ident'] }
+    assert_status 204, api_delete("#{sandbox}/issues/#{ident}")
 
     resp = api_get("#{sandbox}/issues/#{ident}")
     assert_error resp, 404, 'not_found'
@@ -154,9 +152,9 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
   def test_create_issue_validation
     [
       [ { description: 'no title' }, 'title' ],
-      [ { title: 'e2e-invalid', priority_level: 999_999 }, 'priority_level' ],
-      [ { title: 'e2e-invalid', field_values: { cf_no_such_field: 1 } }, 'field_values.cf_no_such_field' ],
-      [ { title: 'e2e-invalid', field_values: 'nope' }, 'field_values' ]
+      [ { title: 'itest-invalid', priority_level: 999_999 }, 'priority_level' ],
+      [ { title: 'itest-invalid', field_values: { cf_no_such_field: 1 } }, 'field_values.cf_no_such_field' ],
+      [ { title: 'itest-invalid', field_values: 'nope' }, 'field_values' ]
     ].each do |body, key|
       resp = api_post("#{sandbox}/issues", body)
       assert_error resp, 422, 'validation_failed'
@@ -189,13 +187,13 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
     with_issue do |issue|
       url = "#{sandbox}/issues/#{issue['ident']}/comments"
 
-      created = api_post(url, { body: 'e2e comment' })
+      created = api_post(url, { body: 'itest comment' })
       assert_status 201, created
       assert_matches_spec created, :post, "#{I}/comments"
-      assert_equal 'e2e comment', created.json['body']
+      assert_equal 'itest comment', created.json['body']
       assert_includes created.header('location').to_s, "/comments/#{created.json['id']}"
 
-      reply = api_post(url, { body: 'e2e reply', reply_to_id: created.json['id'] })
+      reply = api_post(url, { body: 'itest reply', reply_to_id: created.json['id'] })
       assert_status 201, reply
       assert_equal created.json['id'], reply.json['parent_id']
 
@@ -203,10 +201,10 @@ class RepoIssuesIntegrationTest < IntegrationTests::TestCase
       assert_status 200, list
       assert_equal [ created.json['id'], reply.json['id'] ], list.json.map { |c| c['id'] }
 
-      edited = api_patch("#{url}/#{created.json['id']}", { body: 'e2e comment edited' })
+      edited = api_patch("#{url}/#{created.json['id']}", { body: 'itest comment edited' })
       assert_status 200, edited
       assert_matches_spec edited, :patch, C
-      assert_equal 'e2e comment edited', edited.json['body']
+      assert_equal 'itest comment edited', edited.json['body']
 
       removed = api_delete("#{url}/#{created.json['id']}")
       assert_status 204, removed

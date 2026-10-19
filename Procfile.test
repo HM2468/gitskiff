@@ -7,9 +7,10 @@
 # bin/integration-test.
 
 # Stand-in for the Rails internal API: gitaly's receive hooks call back into
-# Rails on every ref update (UserCommitFiles included); the stub allows all
-# ref changes (lib/integration_tests/internal_api_stub.rb explains why the
-# real Rails app cannot serve these callbacks during a test run).
+# Rails on every ref update (UserCommitFiles included). The stub allows the
+# ref changes of service writes itself and forwards the checks of real
+# git-client pushes to the in-process Rails app, so branch protection is
+# enforced on them (lib/integration_tests/internal_api_stub.rb explains why).
 internal-api-stub: bin/integration-internal-api-stub
 
 # The integration gitaly: same render-then-exec pattern as Procfile.dev, but
@@ -25,6 +26,17 @@ internal-api-stub: bin/integration-internal-api-stub
 # still aborts with its pointer and that log file holds the why.
 gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${PWD}/tmp/integration_repositories GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
 
+# The integration http-gate (127.0.0.1:9996): the git smart-HTTP endpoint
+# the git-client cases clone from and push to with a PAT embedded in the
+# URL (test/support/integration/git_client.rb). It authorizes every request
+# against the real Rails app the test process serves in-process on
+# 127.0.0.1:9997 (IntegrationTests::RailsServer — a test-process thread, so
+# it sees every row the cases wrote) and streams the packs to the
+# integration gitaly. GITSKIFF_REPOS_PATH is the prefix the gate strips from
+# the authorized repo paths, so it carries the same value as the test
+# process below. Output goes to tmp/integration_gate_logs/http-gate.log.
+http-gate: eval "$(bin/gen-secrets)" && env GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/render-integration-http-gate tmp/integration_http_gate.yml tmp/integration_gate_logs && exec golang/git-gate/_build/bin/http-gate -c tmp/integration_http_gate.yml --stdlog > tmp/integration_gate_logs/http-gate.log 2>&1
+
 # Throwaway object storage for the attachments cases: its own container
 # (never the bin/dev one), loopback-only ports 9100/9101, and --rm so it is
 # gone when foreman stops it. The test process points MINIO_ENDPOINT at it
@@ -38,4 +50,6 @@ minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.
 # above. integration:db waits for the gitaly and rebuilds gitskiff_test
 # from scratch (empty DB + migrations + demo fixtures), then the standard
 # rails test command runs everything — unit and integration suites alike.
-test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 bin/rails test ${TEST_ARGS}
+# GITSKIFF_REPOS_PATH points the Rails repo paths (authorize/access answers,
+# Git::PostReceiveJob) at the integration storage, matching the http-gate.
+test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails test ${TEST_ARGS}

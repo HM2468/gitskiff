@@ -11,18 +11,18 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 
 - **Plain Rails controllers, not Grape.** The API lives under `app/controllers/api/` as namespaced controllers on `ActionController::API`. Grape would add a second stack next to Rails — its own routing DSL, params validation, auth helpers, error handling and entity layer — which the Web controllers could not share, and which has to be kept compatible across every Rails upgrade. With Rails controllers the API reuses the same routes file conventions, models, services, Pundit policies, `PageSizes` pagination and test tooling as the Web UI, and an endpoint is only a thin reshaping of what the Web already does.
 - **Alba 3.x serializers**, shared by Web and API: small, dependency-light, a plain DSL, traits for summary vs detail.
-- **Hand-written OpenAPI spec**, not generated. Generators such as rswag derive the spec from RSpec request specs (the project uses Minitest); a hand-written spec plus `api:docs:check` and e2e schema validation keeps it accurate without that coupling.
+- **Hand-written OpenAPI spec**, not generated. Generators such as rswag derive the spec from RSpec request specs (the project uses Minitest); a hand-written spec plus `api:docs:check` and integration-test schema validation keeps it accurate without that coupling.
 
 Considered and not adopted:
 
 | Option | Reason |
 |--------|--------|
 | Grape | Separate routing / auth / error stack beside Rails, no sharing with Web controllers, Rails-upgrade risk |
-| rswag / spec generators | Tied to RSpec; hand-written spec + `api:docs:check` + e2e schema validation covers it |
+| rswag / spec generators | Tied to RSpec; hand-written spec + `api:docs:check` + integration-test schema validation covers it |
 | Blueprinter | No gain over Alba |
 | Panko | Performance-oriented; no measured bottleneck |
 | jsonapi-serializer | Not JSON:API-first; format too heavy |
-| committee-rails | e2e tests already validate responses against the spec |
+| committee-rails | integration tests already validate responses against the spec |
 
 ---
 
@@ -184,7 +184,7 @@ Authoring rules:
 - `$ref` only document-internal (`#/components/...`); keys must be unique across files.
 - Schemas describe what the serializer actually emits — derive them from the serializer, not from the model.
 - After editing API routes / controllers or the spec, run `bin/rails api:docs:check`.
-- Verify behavior by calling the endpoint (e2e tests), not just by reading the spec.
+- Verify behavior by calling the endpoint (integration tests), not just by reading the spec.
 
 ### Tests
 
@@ -194,7 +194,7 @@ Authoring rules:
 Integration test rules (target state — files are being converted, see [integration_test_plan.md](integration_test_plan.md)):
 
 - One file per tag, subclassing `IntegrationTests::TestCase` (`test/support/integration/`). Run with `bin/integration-test` (all tests: `TEST_ARGS` empty) or `bin/integration-test test/integration/api/v2/namespaces_test.rb` (one file) — the wrapper starts the `Procfile.test` stack, rebuilds `gitskiff_test` and runs the standard `bin/rails test`. A bare `bin/rails test` also loads the files, but without the stack's gitaly every case skips with a pointer.
-- In-process requests; data comes from the base seed (four users + `e2e-team`) and just-in-time builders (`IntegrationTests::Fixtures`), never from leftover local data. Don't hardcode ids, titles or counts — derive them from earlier responses.
+- In-process requests; data comes from the base seed (four users + `demo-team`) and just-in-time builders (`IntegrationTests::Fixtures`), never from leftover local data. Don't hardcode ids, titles or counts — derive them from earlier responses.
 - Every endpoint test calls `assert_matches_spec(resp, :get, '/path/{template}')`, which validates the body against the bundled OpenAPI document (json_schemer, `$ref`s resolved), for success and error responses. Also use `assert_status`, `assert_error(resp, status, code)` and `assert_paginated`.
 - Legacy, until a file is converted: plain HTTP against `API_E2E_BASE_URL` with the PAT in `API_E2E_TOKEN` from the gitignored `.env` (never commit a token; `.env.example` holds placeholders only), GET-only unless `API_E2E_ALLOW_WRITE=1`, fixtures via `ApiE2E::Config` that `skip` when unset.
 - New or changed endpoints ship with their integration tests in the same change.

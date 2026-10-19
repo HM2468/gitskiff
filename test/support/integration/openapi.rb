@@ -3,7 +3,7 @@
 require 'json_schemer'
 
 # Validates API v2 responses against the bundled OpenAPI document — the same
-# source `bin/rails api:docs:check` verifies. Replaces the old e2e helper's
+# source `bin/rails api:docs:check` verifies. Replaces the old out-of-process helper's
 # HTTP fetch of /openapi.json (docs/integration_test_plan.md §4).
 module IntegrationTests
   module OpenAPI

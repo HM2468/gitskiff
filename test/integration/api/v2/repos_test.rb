@@ -8,14 +8,15 @@ require 'time'
 # Repositories: summary, files, commits, compare, members and attachments.
 # Branches, tags and releases are covered by refs_test.rb.
 # Fixtures: everything is built in-test through IntegrationTests::Fixtures
-# (docs/integration_test_plan.md §5) — a fixture repo with commits, a branch
-# and a tagged release for the read cases, an empty repo for the no-tree
-# case, and a fresh sandbox repo per case for the commit writes. No env
-# vars, no shared fixture repo. Shas and file paths are derived from
+# (docs/integration_test_plan.md §5) and shared by the class
+# (TestCase.shared_fixture) — a fixture repo with commits, a branch and a
+# tagged release for the read cases, an empty repo for the no-tree case, and
+# a sandbox repo for the commit writes (every write case commits on its own
+# branch, kept after the case like all repo data). No env vars. Shas and file paths are derived from
 # responses.
 class ReposIntegrationTest < IntegrationTests::TestCase
   R = '/namespaces/{namespace_path}/repos/{repo_path}'
-  MISSING = 'no-such-repo-e2e'
+  MISSING = 'no-such-repo-itest'
   ZERO_SHA = '0' * 40
   # 1x1 transparent PNG
   PNG = Base64.decode64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
@@ -30,29 +31,25 @@ class ReposIntegrationTest < IntegrationTests::TestCase
   # The read-fixture repo (the old API_E2E_REPO): a README commit plus one
   # committed folder file (two commits), an extra branch and a tagged
   # release — every counter the summary asserts on is >= 1.
-  def fixture_repo
-    @fixture_repo ||= begin
-      repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-repos',
-                                                           files: { 'docs/fixture.md' => "fixture doc\n" })
-      IntegrationTests::Fixtures.branch(repo, name: 'e2e-repos-side')
-      IntegrationTests::Fixtures.release(repo, title: 'e2e repos release')
-      repo
-    end
+  shared_fixture(:fixture_repo) do
+    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-repos',
+                                                         files: { 'docs/fixture.md' => "fixture doc\n" })
+    IntegrationTests::Fixtures.branch(repo, name: 'itest-repos-side')
+    IntegrationTests::Fixtures.release(repo, title: 'itest repos release')
+    repo
   end
 
   def repo_full_path = fixture_repo.path_with_namespace
 
   # A repo without any commit (the old optional API_E2E_EMPTY_REPO)
-  def empty_repo_url
-    @empty_repo_url ||= repo_url(
-      IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-repos-empty', readme: false).path_with_namespace
-    )
+  shared_fixture(:empty_repo_url) do
+    repo_url(IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-repos-empty', readme: false).path_with_namespace)
   end
 
-  # Write target of the commit cases: a fresh repo per case created by the
-  # token owner (the old cross-run sandbox-reuse cache is gone)
-  def sandbox
-    @sandbox ||= repo_url(IntegrationTests::Fixtures.create_repo(demo_team, path: 'e2e-repos-sandbox').path_with_namespace)
+  # Write target of the commit cases, created by the token owner; each case
+  # commits on its own branch (with_commit_branch), so they never collide
+  shared_fixture(:sandbox) do
+    repo_url(IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-repos-sandbox').path_with_namespace)
   end
 
   # --- helpers -----------------------------------------------------------
@@ -78,32 +75,29 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     @recent_commits ||= api_get("#{base}/commits", per_page: 2).tap { |r| assert_status 200, r }.json
   end
 
-  def commit_branch_name = "e2e/commit-#{Time.now.to_i}-#{rand(1000)}"
+  def commit_branch_name = "itest/commit-#{SecureRandom.hex(4)}"
 
   def sandbox_file(branch, path)
     api_get("#{sandbox}/contents", ref: branch, path:)
   end
 
-  # Creates a fresh `e2e/` branch from the sandbox default branch, commits a
-  # new file onto it, yields the branch and the commit response and always
-  # deletes the branch again
-  def with_commit_branch(path = "e2e/#{rand(100_000)}.txt")
+  # Creates a fresh `itest/` branch from the sandbox default branch, commits a
+  # new file onto it and yields the branch and the commit response. The
+  # branch stays: repo data is kept for the cases that follow and for
+  # tracing the run afterwards.
+  def with_commit_branch(path = "itest/#{SecureRandom.hex(4)}.txt")
     branch = commit_branch_name
     created = api_post("#{sandbox}/branches", { name: branch, ref: sandbox_default_branch })
     assert_status 201, created
     resp = api_post("#{sandbox}/commits", {
-      branch:, message: 'e2e: add file',
-      actions: [ { action: 'create', file_path: path, content: "hello e2e\n" } ]
+      branch:, message: 'itest: add file',
+      actions: [ { action: 'create', file_path: path, content: "hello itest\n" } ]
     })
     assert_status 201, resp
     yield branch, resp, path
-  ensure
-    api_delete("#{sandbox}/branch?name=#{CGI.escape(branch)}") if created&.status == 201
   end
 
-  def sandbox_default_branch
-    @sandbox_default_branch ||= api_get(sandbox).tap { |r| assert_status 200, r }.json['default_branch']
-  end
+  shared_fixture(:sandbox_default_branch) { api_get(sandbox).tap { |r| assert_status 200, r }.json['default_branch'] }
 
   # --- GET R -------------------------------------------------------------
 
@@ -132,7 +126,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
 
   def test_hidden_or_missing_repo_answers_not_found
     namespace_path = repo_full_path.split('/').first
-    [ "/namespaces/#{namespace_path}/repos/#{MISSING}", "/namespaces/no-such-namespace-e2e/repos/#{MISSING}" ].each do |path|
+    [ "/namespaces/#{namespace_path}/repos/#{MISSING}", "/namespaces/no-such-namespace-itest/repos/#{MISSING}" ].each do |path|
       resp = api_get(path)
       assert_error resp, 404, 'not_found'
       assert_matches_spec resp, :get, R
@@ -180,7 +174,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_tree_unknown_ref
-    resp = api_get("#{base}/tree", ref: 'no-such-ref-e2e')
+    resp = api_get("#{base}/tree", ref: 'no-such-ref-itest')
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, op('/tree')
   end
@@ -212,11 +206,11 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     assert_error resp, 422, 'validation_failed'
     assert_matches_spec resp, :get, op('/contents')
 
-    resp = api_get("#{base}/contents", path: 'no/such/file-e2e')
+    resp = api_get("#{base}/contents", path: 'no/such/file-itest')
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :get, op('/contents')
 
-    assert_error api_get("#{base}/contents", path: a_file['raw_path'], ref: 'no-such-ref-e2e'), 404, 'not_found'
+    assert_error api_get("#{base}/contents", path: a_file['raw_path'], ref: 'no-such-ref-itest'), 404, 'not_found'
   end
 
   # --- GET R/files/search ------------------------------------------------
@@ -229,7 +223,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec resp, :get, op('/files/search')
     assert_equal file['raw_path'], resp.json.first['path'], 'exact name match ranks first'
 
-    assert_empty api_get("#{base}/files/search", q: 'zzz-e2e-no-match').json
+    assert_empty api_get("#{base}/files/search", q: 'zzz-itest-no-match').json
   end
 
   def test_files_search_requires_q
@@ -303,18 +297,18 @@ class ReposIntegrationTest < IntegrationTests::TestCase
     assert_equal sha, api_get("#{base}/commits/#{sha[0, 8]}").json&.dig('id'), 'short shas resolve'
   end
 
-  # --- POST R/commits (per-case sandbox) ---------------------------------
+  # --- POST R/commits (sandbox) -----------------------------------------
 
   def test_create_commit
     with_commit_branch do |branch, resp, path|
       assert_matches_spec resp, :post, op('/commits')
-      assert_equal 'e2e: add file', resp.json['title']
+      assert_equal 'itest: add file', resp.json['title']
       assert_equal me['username'], resp.json.dig('author', 'username')
       assert resp.header('location').to_s.end_with?("/commits/#{resp.json['id']}")
 
       file = sandbox_file(branch, path)
       assert_status 200, file
-      assert_equal "hello e2e\n", file.json['content']
+      assert_equal "hello itest\n", file.json['content']
       assert_equal resp.json['id'], api_get("#{sandbox}/branch", name: branch).json.dig('commit', 'id')
     end
   end
@@ -324,7 +318,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
       moved = "#{path}.moved"
       binary = path.sub(/\.txt\z/, '.png')
       resp = api_post("#{sandbox}/commits", {
-        branch:, message: 'e2e: several actions',
+        branch:, message: 'itest: several actions',
         actions: [
           { action: 'update', file_path: path, content: "changed\n", last_commit_id: created.json['id'] },
           { action: 'create', file_path: binary, content: Base64.strict_encode64(PNG), encoding: 'base64' }
@@ -335,7 +329,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
       assert_equal PNG.bytesize, sandbox_file(branch, binary).json['size']
 
       resp = api_post("#{sandbox}/commits", {
-        branch:, message: 'e2e: move, chmod, delete',
+        branch:, message: 'itest: move, chmod, delete',
         actions: [
           { action: 'move', previous_path: path, file_path: moved },
           { action: 'chmod', file_path: moved, execute_filemode: true },
@@ -352,12 +346,12 @@ class ReposIntegrationTest < IntegrationTests::TestCase
   def test_create_commit_conflicts
     with_commit_branch do |branch, created, path|
       # The file changed after last_commit_id
-      api_post("#{sandbox}/commits", { branch:, message: 'e2e: bump',
+      api_post("#{sandbox}/commits", { branch:, message: 'itest: bump',
                                        actions: [ { action: 'update', file_path: path, content: "v2\n" } ] })
         .then { |r| assert_status 201, r }
       parent = api_get("#{sandbox}/commits/#{created.json['id']}").json['parent_ids']&.first || ZERO_SHA
       resp = api_post("#{sandbox}/commits", {
-        branch:, message: 'e2e: stale',
+        branch:, message: 'itest: stale',
         actions: [ { action: 'update', file_path: path, content: "v3\n", last_commit_id: parent } ]
       })
       assert_error resp, 409, 'conflict'
@@ -365,13 +359,13 @@ class ReposIntegrationTest < IntegrationTests::TestCase
       assert_equal "v2\n", sandbox_file(branch, path).json['content']
 
       # Without last_commit_id the change applies unconditionally
-      resp = api_post("#{sandbox}/commits", { branch:, message: 'e2e: overwrite',
+      resp = api_post("#{sandbox}/commits", { branch:, message: 'itest: overwrite',
                                               actions: [ { action: 'update', file_path: path, content: "v3\n" } ] })
       assert_status 201, resp
       assert_equal "v3\n", sandbox_file(branch, path).json['content']
 
       # Creating an existing file fails
-      resp = api_post("#{sandbox}/commits", { branch:, message: 'e2e',
+      resp = api_post("#{sandbox}/commits", { branch:, message: 'itest',
                                               actions: [ { action: 'create', file_path: path, content: 'x' } ] })
       assert_error resp, 422, 'validation_failed'
     end
@@ -379,18 +373,18 @@ class ReposIntegrationTest < IntegrationTests::TestCase
 
   def test_create_commit_validation
     url = "#{sandbox}/commits"
-    file = [ { action: 'create', file_path: 'e2e/x.txt', content: 'x' } ]
+    file = [ { action: 'create', file_path: 'itest/x.txt', content: 'x' } ]
     [
       { message: 'm', actions: file },
-      { branch: 'e2e/x', actions: file },
-      { branch: 'e2e/x', message: 'm' },
-      { branch: 'e2e/x', message: 'm', actions: [] },
-      { branch: 'e2e/x', message: 'm', actions: [ { action: 'rename', file_path: 'a' } ] },
-      { branch: 'e2e/x', message: 'm', actions: [ { action: 'create', file_path: 'a' } ] },
-      { branch: 'e2e/x', message: 'm', actions: [ { action: 'move', file_path: 'a' } ] },
-      { branch: 'e2e/x', message: 'm', actions: [ { action: 'create', file_path: 'a', content: 'x', encoding: 'hex' } ] },
-      { branch: 'e2e/x', message: 'm', actions: [ { action: 'chmod', file_path: 'a' } ] },
-      { branch: 'e2e/x', message: 'm', actions: Array.new(101) { |i| { action: 'delete', file_path: "f#{i}" } } }
+      { branch: 'itest/x', actions: file },
+      { branch: 'itest/x', message: 'm' },
+      { branch: 'itest/x', message: 'm', actions: [] },
+      { branch: 'itest/x', message: 'm', actions: [ { action: 'rename', file_path: 'a' } ] },
+      { branch: 'itest/x', message: 'm', actions: [ { action: 'create', file_path: 'a' } ] },
+      { branch: 'itest/x', message: 'm', actions: [ { action: 'move', file_path: 'a' } ] },
+      { branch: 'itest/x', message: 'm', actions: [ { action: 'create', file_path: 'a', content: 'x', encoding: 'hex' } ] },
+      { branch: 'itest/x', message: 'm', actions: [ { action: 'chmod', file_path: 'a' } ] },
+      { branch: 'itest/x', message: 'm', actions: Array.new(101) { |i| { action: 'delete', file_path: "f#{i}" } } }
     ].each do |body|
       resp = api_post(url, body)
       assert_error resp, 422, 'validation_failed'
@@ -400,8 +394,8 @@ class ReposIntegrationTest < IntegrationTests::TestCase
 
   def test_create_commit_on_unknown_branch
     resp = api_post("#{sandbox}/commits", {
-      branch: 'e2e/no-such-branch', message: 'e2e',
-      actions: [ { action: 'create', file_path: 'e2e/x.txt', content: 'x' } ]
+      branch: 'itest/no-such-branch', message: 'itest',
+      actions: [ { action: 'create', file_path: 'itest/x.txt', content: 'x' } ]
     })
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :post, op('/commits')
@@ -479,10 +473,10 @@ class ReposIntegrationTest < IntegrationTests::TestCase
   # --- POST / DELETE R/attachments ----------------------------------------
 
   def test_upload_attachment
-    resp = api_post("#{base}/attachments", form: { file: upload_file(PNG, filename: 'e2e.png', content_type: 'image/png') })
+    resp = api_post("#{base}/attachments", form: { file: upload_file(PNG, filename: 'itest.png', content_type: 'image/png') })
     assert_status 201, resp
     assert_matches_spec resp, :post, op('/attachments')
-    assert_equal({ 'name' => 'e2e.png', 'size' => PNG.bytesize }, resp.json.slice('name', 'size'))
+    assert_equal({ 'name' => 'itest.png', 'size' => PNG.bytesize }, resp.json.slice('name', 'size'))
     refute_empty resp.json['url']
   end
 

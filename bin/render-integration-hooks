@@ -3,13 +3,18 @@
 # Procfile.test gitaly line and lib/tasks/integration.rake): a copy of
 # golang/git-hook/_build whose pre-receive / update configs point
 # auth_server at the internal-API stub instead of the dev Rails server —
-# see lib/integration_tests/internal_api_stub.rb for why the real Rails app
-# cannot serve those callbacks during a test run. GITSKIFF_INTERNAL_TOKEN
+# the stub answers service writes itself and forwards the checks of real
+# git-client pushes to the in-process Rails app (see
+# lib/integration_tests/internal_api_stub.rb). GITSKIFF_INTERNAL_TOKEN
 # must already be exported (bin/gen-secrets or .env).
 #
-# post-receive is replaced by a no-op: the real one would push events into
-# the shared development Sidekiq Redis, and the suites generate their events
-# through the in-process Rails services instead.
+# post-receive is the real hook, but it enqueues push events onto a
+# dedicated Redis database (INTEGRATION_PUSH_REDIS_DB, default 15) instead
+# of the development Sidekiq one: nothing consumes that queue on its own —
+# the git-client cases drain it after every push and run
+# Git::PostReceiveJob in-process (test/support/integration/git_client.rb).
+# Web operations (gitaly writes issued by the Rails services) never reach
+# the queue: the hook skips GL_PROTOCOL=web itself.
 #
 #   bin/render-integration-hooks <hooks-dir> <auth-server-url>
 set -eu
@@ -17,25 +22,22 @@ dest="${1:?usage: render-integration-hooks <hooks-dir> <auth-server-url>}"
 url="${2:?usage: render-integration-hooks <hooks-dir> <auth-server-url>}"
 root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 src="$root/golang/git-hook/_build"
+push_db="${INTEGRATION_PUSH_REDIS_DB:-15}"
 
 mkdir -p "$dest/bin" "$dest/logs" "$dest/cache" "$dest/config"
-cp -f "$src"/bin/pre-receive "$src"/bin/update "$dest/bin/"
-for h in pre-receive update; do
+cp -f "$src"/bin/pre-receive "$src"/bin/update "$src"/bin/post-receive "$dest/bin/"
+for h in pre-receive update post-receive; do
   mkdir -p "$dest/$h.d"
   ln -sfn "../bin/$h" "$dest/$h.d/$h"
   sed "s|http://localhost:3000|$url|" "$root/golang/git-hook/config/$h.dev.yml.tmpl" \
     | GITSKIFF_INTERNAL_TOKEN="${GITSKIFF_INTERNAL_TOKEN:-}" \
       envsubst '${GITSKIFF_INTERNAL_TOKEN}' \
+    | sed "s|^  db: 0\$|  db: $push_db|" \
       > "$dest/config/$h.yml"
 done
+# The dev template must still carry the db line the sed above retargets —
+# otherwise push events would land on the development Sidekiq queue.
+grep -q "db: $push_db" "$dest/config/post-receive.yml" ||
+  { echo "[render-integration-hooks] post-receive.yml: no 'db: 0' line to retarget" >&2; exit 1; }
 
-# No-op post-receive (see header): consume the ref lines from stdin, exit 0.
-mkdir -p "$dest/post-receive.d"
-{
-  echo '#!/bin/sh'
-  echo 'cat >/dev/null 2>&1'
-  echo 'exit 0'
-} > "$dest/post-receive.d/post-receive"
-chmod +x "$dest/post-receive.d/post-receive"
-
-echo "[render-integration-hooks] $dest (auth: $url, post-receive: no-op)" >&2
+echo "[render-integration-hooks] $dest (auth: $url, post-receive: redis db $push_db)" >&2

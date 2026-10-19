@@ -7,17 +7,17 @@ require_relative '../../../test_helper'
 # carries every scope, so the repo / wiki / ticket writes just run — no
 # write gate anymore.
 #
-# - Wiki: in the personal sandbox repo ("<user>/e2e-lifecycle-<hex>"),
+# - Wiki: in the personal sandbox repo ("<user>/itest-lifecycle-<hex>"),
 #   created through the API on first use.
 # - Issues: the same flow in the personal sandbox (built-in `repo_issue`
-#   type) and in the team sandbox repo ("<demo-team>/e2e-lifecycle-<hex>",
+#   type) and in the team sandbox repo ("<demo-team>/itest-lifecycle-<hex>",
 #   the team's `issue` type).
 #
 # Every run starts from a fresh database (bin/integration-test rebuilds
 # gitskiff_test), so the creation flow is deterministic: each sandbox path
 # is drawn once per run and shared by the cases of that run. The data of a
 # run is KEPT for inspection afterwards: pages, issues and comments are
-# named "e2e-<timestamp>-<hex>". DELETE is exercised on separate
+# named "itest-<timestamp>-<hex>". DELETE is exercised on separate
 # "...-deleted" items only.
 class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   REPOS = '/namespaces/{namespace_path}/repos'
@@ -52,9 +52,9 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
 
   def test_wiki_crud_in_personal_repo
     base = "#{repo_url(personal_sandbox_repo)}/wiki"
-    title = e2e_name
+    title = itest_name
 
-    created = api_post("#{base}/pages", { title:, content: 'v1', message: 'e2e: create' })
+    created = api_post("#{base}/pages", { title:, content: 'v1', message: 'itest: create' })
     assert_status 201, created
     assert_matches_spec created, :post, "#{R}/wiki/pages"
     page = created.json
@@ -77,7 +77,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec found, :get, "#{R}/wiki/search"
     assert_includes found.json.map { |p| p['id'] }, page['id']
 
-    edited = api_patch(url, { content: 'v2', last_updated_at: shown.json['last_updated_at'], message: 'e2e: edit' })
+    edited = api_patch(url, { content: 'v2', last_updated_at: shown.json['last_updated_at'], message: 'itest: edit' })
     assert_status 200, edited
     assert_matches_spec edited, :patch, PAGE
     assert_equal 'v2', edited.json['content']
@@ -130,7 +130,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   # Names carried a run timestamp in the old out-of-process recipe so runs
   # could coexist on one shared database; the fresh-database run keeps the
   # scheme (timestamp + random hex) so items stay identifiable after the run.
-  def e2e_name = "e2e-#{Time.now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}"
+  def itest_name = "itest-#{Time.now.strftime('%Y%m%d-%H%M%S')}-#{SecureRandom.hex(3)}"
 
   # The personal sandbox (alice's own namespace) and the team sandbox (demo team)
   def personal_sandbox_repo = ensure_sandbox_repo(user_path)
@@ -143,7 +143,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   # always free, so creation (201) is asserted directly — no existence probe.
   def ensure_sandbox_repo(namespace_path)
     self.class.lifecycle_sandboxes[namespace_path] ||= begin
-      full_path = "#{namespace_path}/e2e-lifecycle-#{SecureRandom.hex(4)}"
+      full_path = "#{namespace_path}/itest-lifecycle-#{SecureRandom.hex(4)}"
       resp = api_post("/namespaces/#{namespace_path}/repos",
                       { path: full_path.split('/', 2).last, readme: true,
                         description: 'API v2 lifecycle integration tests' })
@@ -158,7 +158,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   # yields (issues_url, issue) for repo-specific checks
   def issue_crud(full_path, type_name)
     base = "#{repo_url(full_path)}/issues"
-    title = e2e_name
+    title = itest_name
 
     created = api_post(base, { title:, description: 'v1' })
     assert_status 201, created
@@ -204,7 +204,7 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
   def comment_flow(issue_url)
     url = "#{issue_url}/comments"
 
-    created = api_post(url, { body: 'e2e comment' })
+    created = api_post(url, { body: 'itest comment' })
     assert_status 201, created
     assert_matches_spec created, :post, "#{ISSUE}/comments"
     note = created.json
@@ -214,12 +214,12 @@ class RepoLifecycleIntegrationTest < IntegrationTests::TestCase
     assert_matches_spec list, :get, "#{ISSUE}/comments"
     assert_equal [ note['id'] ], list.json.map { |c| c['id'] }
 
-    edited = api_patch("#{url}/#{note['id']}", { body: 'e2e comment edited' })
+    edited = api_patch("#{url}/#{note['id']}", { body: 'itest comment edited' })
     assert_status 200, edited
     assert_matches_spec edited, :patch, NOTE
-    assert_equal 'e2e comment edited', edited.json['body']
+    assert_equal 'itest comment edited', edited.json['body']
 
-    doomed = api_post(url, { body: 'e2e comment to be deleted' })
+    doomed = api_post(url, { body: 'itest comment to be deleted' })
     assert_status 201, doomed
     removed = api_delete("#{url}/#{doomed.json['id']}")
     assert_equal 204, removed.status

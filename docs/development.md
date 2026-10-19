@@ -261,12 +261,13 @@ bin/integration-test --name=/events/                             # minitest args
 
 | Process | Port | What |
 |---------|------|------|
-| `internal-api-stub` | 9999 | Allow-all stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update, and the real app cannot see a test's uncommitted rows (see `lib/integration_tests/internal_api_stub.rb`) |
-| `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive is a no-op) |
+| `internal-api-stub` | 9999 | Stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update. Service writes get allow-all answers; the checks of real git-client pushes are forwarded to the in-process Rails app (see `lib/integration_tests/internal_api_stub.rb`) |
+| `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive enqueues onto Redis DB 15, drained by the test process) |
+| `http-gate` | 9996 | Git smart HTTP for the git-client cases (`test/integration/git/`, PAT in the remote URL); authorizes against the Rails app the test process serves in-process on 9997 (`IntegrationTests::RailsServer`). Logs in `tmp/integration_gate_logs/` |
 | `minio` | 127.0.0.1:9100, console 9101 | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand |
 | `test` | – | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb) |
 
-Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
+Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/integration-test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
 
 ### Quick unit-only runs
 
