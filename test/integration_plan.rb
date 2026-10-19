@@ -1,0 +1,119 @@
+# frozen_string_literal: true
+
+# The execution plan of the whole test suite — the single source of the
+# order tests run in (see docs/integration_test_plan.md §7). Plain Ruby, no
+# Rails: test/support/test_ordering.rb sorts the loaded test classes by it,
+# and the stage / lane runner reads it before any app code is loaded.
+#
+#   stage — runs after every lane of the previous stage finished
+#   lane  — a sequence of test files that run one after another; the lanes
+#           of one stage are independent of each other
+#
+# Every test file is listed exactly once (test/integration_plan_test.rb
+# checks it, and running a class whose file is missing aborts the run).
+# Where a new file goes:
+#   - changes global state (system_settings, base roles)  → settings stage
+#   - asserts totals of a shared scope (all demo-team tickets / repos,
+#     alice's /user lists)                                → the lane of the
+#     writers of that scope, or the observers stage
+#   - pushes with a real git client (RailsServer, push queue) → git lane
+#   - anything else → the lane with the least run time
+module IntegrationPlan
+  STAGES = [
+    {
+      name: 'settings',
+      lanes: {
+        # Rewrite system_settings, which the mail interceptor and the
+        # sign-up / login paths of every other class read
+        settings: %w[
+          models/system_setting_test.rb
+          mailers/system_mail_interceptor_test.rb
+          integration/admin/system_settings_test.rb
+          integration/admin/panels_test.rb
+        ]
+      }
+    },
+    {
+      name: 'main',
+      lanes: {
+        # The only lane allowed to push with a git client: the in-process
+        # RailsServer port and the post-receive queue are single
+        git: %w[
+          integration/git/http_push_pull_test.rb
+          integration/api/v2/repo_lifecycle_test.rb
+          integration/api/v2/wiki_test.rb
+        ],
+        pulls: %w[
+          integration/api/v2/pulls_test.rb
+          integration/api/v2/repo_issues_test.rb
+          integration/api/v2/repo_wiki_test.rb
+        ],
+        code: %w[
+          integration/api/v2/repos_test.rb
+          integration/api/v2/refs_test.rb
+          integration/release_archive_minio_test.rb
+          services/releases_create_service_test.rb
+        ],
+        # Every writer of demo-team tickets: TicketsIntegrationTest compares
+        # totals over all demo-team tickets, and TicketCrudFixtures writes
+        # into demo-team as well
+        tickets: %w[
+          integration/api/v2/tickets_test.rb
+          services/tickets/create_service_test.rb
+          services/tickets/update_service_test.rb
+          services/tickets/show_service_test.rb
+          services/tickets/destroy_service_test.rb
+          integration/team_tickets_create_test.rb
+          integration/team_tickets_filter_test.rb
+          integration/team_tickets_show_test.rb
+          models/sprint_test.rb
+          integration/team_sprints_crud_test.rb
+          integration/api/v2/sprints_test.rb
+          integration/api/v2/knowledge_bases_test.rb
+          integration/api/v2/attachments_test.rb
+          integration/mail/notification_mails_test.rb
+        ],
+        misc: %w[
+          integration_plan_test.rb
+          integration/api/v2/openapi_spec_test.rb
+          integration/api/v2/mcp_signed_requests_test.rb
+          integration/oauth_discovery_test.rb
+          integration/oauth_authorization_flow_test.rb
+          integration/api_internal_oauth_test.rb
+          integration/api_internal_gitaly_test.rb
+          models/oauth_access_token_test.rb
+          jobs/oauth/dynamic_client_cleanup_job_test.rb
+          mailers/dispatcher/mailer_test.rb
+          serializers/webhooks/v1/payload_test.rb
+          lib/markdown/sanitizer_test.rb
+          services/gitskiff/wiki_test.rb
+          services/repos/wikis/validator_test.rb
+        ]
+      }
+    },
+    {
+      name: 'observers',
+      lanes: {
+        # Compare totals over scopes nearly every class writes to (alice's
+        # /user lists, demo-team repos): they run after all writers
+        observers: %w[
+          integration/api/v2/users_test.rb
+          integration/api/v2/namespaces_test.rb
+        ]
+      }
+    }
+  ].freeze
+
+  module_function
+
+  # Test files (relative to test/) in execution order
+  def files
+    @files ||= STAGES.flat_map { |stage| stage[:lanes].values.flatten }.freeze
+  end
+
+  # Position of a test file (relative to test/) in the plan, nil when unplanned
+  def position(file)
+    @positions ||= files.each_with_index.to_h
+    @positions[file]
+  end
+end

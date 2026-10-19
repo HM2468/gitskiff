@@ -52,6 +52,15 @@ tree runs through `bin/integration-test` with **zero skips**
    the suites use the `itest` prefix.
 5. **In-process requests.** Cases are `ActionDispatch::IntegrationTest`s:
    full routing and middleware, no server, no ports, no HTTP client.
+6. **Fixed execution order.** Since cases build on the data earlier ones
+   left, the order is part of the suite: `test/integration_plan.rb` lists
+   every test file once, grouped into stages and lanes, and classes run in
+   that order (test/support/test_ordering.rb replaces Minitest's shuffle;
+   a class whose file is not planned aborts the run, and
+   `test/integration_plan_test.rb` checks the list against the disk). The
+   cases of a class run in the order they are defined. A case that needs
+   an earlier case of its class declares it with `depends_on :test_x`
+   above its definition and skips when that case did not pass.
 
 ## 2. Database and environment preparation — `Procfile.test` + `integration:db` (implemented)
 
@@ -371,7 +380,7 @@ call:
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
 | Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |
-| Parallel execution | stays off — one process against one prepared DB |
+| Parallel execution | one process for now, running the stages and lanes of `test/integration_plan.rb` in sequence; the lanes of a stage are independent so they can later run as separate processes on the shared database |
 | Runtime | keep fixtures minimal (one repo, 2–3 commits, a branch, a tag); Gitaly RPCs are the slow path |
 
 ## 8. Implementation order
