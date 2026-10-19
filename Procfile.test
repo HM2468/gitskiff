@@ -24,7 +24,7 @@ internal-api-stub: bin/integration-internal-api-stub
 # tmp/integration_gitaly_logs/gitaly.log (truncated per stack start) to keep
 # the test console readable; when gitaly never comes up, integration:db
 # still aborts with its pointer and that log file holds the why.
-gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${PWD}/tmp/integration_repositories GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
+gitaly: mkdir -p ${GITSKIFF_INTEGRATION_REPOS} tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${GITSKIFF_INTEGRATION_REPOS} GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
 
 # The integration http-gate (127.0.0.1:9996): the git smart-HTTP endpoint
 # the git-client cases clone from and push to with a PAT embedded in the
@@ -35,11 +35,11 @@ gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eva
 # integration gitaly. GITSKIFF_REPOS_PATH is the prefix the gate strips from
 # the authorized repo paths, so it carries the same value as the test
 # process below. Output goes to tmp/integration_gate_logs/http-gate.log.
-http-gate: eval "$(bin/gen-secrets)" && env GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/render-integration-http-gate tmp/integration_http_gate.yml tmp/integration_gate_logs && exec golang/git-gate/_build/bin/http-gate -c tmp/integration_http_gate.yml --stdlog > tmp/integration_gate_logs/http-gate.log 2>&1
+http-gate: eval "$(bin/gen-secrets)" && env GITSKIFF_REPOS_PATH=${GITSKIFF_INTEGRATION_REPOS} bin/render-integration-http-gate tmp/integration_http_gate.yml tmp/integration_gate_logs && exec golang/git-gate/_build/bin/http-gate -c tmp/integration_http_gate.yml --stdlog > tmp/integration_gate_logs/http-gate.log 2>&1
 
 # The SSH equivalent of http-gate, using a per-run host key and the same
 # in-process Rails authorization / dedicated gitaly as the HTTP path.
-ssh-gate: eval "$(bin/gen-secrets)" && mkdir -p tmp/integration_ssh_gate_logs && { test -f tmp/integration_ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N '' -f tmp/integration_ssh_host_ed25519_key; } && env GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/render-integration-ssh-gate tmp/integration_ssh_gate.yml tmp/integration_ssh_gate_logs ${PWD}/tmp/integration_ssh_host_ed25519_key && exec golang/git-gate/_build/bin/ssh-gate -c tmp/integration_ssh_gate.yml --stdlog > tmp/integration_ssh_gate_logs/ssh-gate.log 2>&1
+ssh-gate: eval "$(bin/gen-secrets)" && mkdir -p tmp/integration_ssh_gate_logs && { test -f tmp/integration_ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N '' -f tmp/integration_ssh_host_ed25519_key; } && env GITSKIFF_REPOS_PATH=${GITSKIFF_INTEGRATION_REPOS} bin/render-integration-ssh-gate tmp/integration_ssh_gate.yml tmp/integration_ssh_gate_logs ${PWD}/tmp/integration_ssh_host_ed25519_key && exec golang/git-gate/_build/bin/ssh-gate -c tmp/integration_ssh_gate.yml --stdlog > tmp/integration_ssh_gate_logs/ssh-gate.log 2>&1
 
 # Throwaway object storage for the attachments cases: its own container
 # (never the bin/dev one), loopback-only ports 9100/9101, and --rm so it is
@@ -62,4 +62,4 @@ lfsd: eval "$(bin/gen-secrets)" && bin/render-integration-lfsd tmp/integration_l
 # parallel bin/rails test processes against that one database.
 # GITSKIFF_REPOS_PATH points the Rails repo paths (authorize/access answers,
 # Git::PostReceiveJob) at the integration storage, matching the http-gate.
-test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/integration-run ${TEST_ARGS}
+test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${GITSKIFF_INTEGRATION_REPOS} bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${GITSKIFF_INTEGRATION_REPOS} bin/integration-run ${TEST_ARGS}

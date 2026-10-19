@@ -338,6 +338,11 @@ module GitObject
       encode! @committer_email
     end
 
+    alias safe_author_name author_name
+    alias safe_author_email author_email
+    alias safe_committer_name committer_name
+    alias safe_committer_email committer_email
+
     def merge_commit?
       parent_ids.size > 1
     end

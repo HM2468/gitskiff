@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative '../../test_helper'
-require 'minitest/mock'
 require 'digest'
 
 class GitLfsIntegrationTest < IntegrationTests::TestCase
@@ -14,7 +13,7 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
   end
 
   def lfs_repo
-    @lfs_repo ||= IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-git-repo', user: lfs_user)
+    @lfs_repo ||= IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-git-repo', user: administrator)
   end
 
   def test_lfs_push_stores_pointer_and_object_then_clone_downloads_content
@@ -108,13 +107,16 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     end
 
     sign_in administrator
-    Repos::LfsObjectsService.stub(:new, unavailable) do
+    stub_singleton_method(Repos::LfsObjectsService, :new) { |_repo| unavailable }
+    begin
       get "/#{repo.path_with_namespace}/settings/lfs_files"
       assert_response :success
       assert_includes response.body, I18n.t('repos.settings.lfs_files.server_unavailable')
 
       get "/#{repo.path_with_namespace}/lfs/#{'a' * 64}/download"
       assert_response :bad_gateway
+    ensure
+      restore_singleton_method(Repos::LfsObjectsService, :new)
     end
   end
 end

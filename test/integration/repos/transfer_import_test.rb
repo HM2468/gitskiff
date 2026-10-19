@@ -33,7 +33,9 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     source = IntegrationTests::Fixtures.create_repo(team, path: 'import-source',
                                                     files: { 'itest-source.md' => 'source content' },
                                                     user: administrator)
-    import_url = Repo.url_to_repo(source.path_with_namespace)
+    # This configured internal host maps back to the source repo, so
+    # CreateService uses ImportInternalJob and forks the local Gitaly repo.
+    import_url = source.http_url_to_repo('http://gitskiff.com:3000')
     imported = Repos::CreateService.new(administrator, {
       repo: { name: 'itest-imported', path: 'itest-imported',
               namespace_path: team.path, import_url: }

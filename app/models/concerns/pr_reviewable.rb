@@ -155,7 +155,11 @@ module PrReviewable
   # filtering); refresh it whenever the policy may have changed.
   def refresh_check_state!
     fresh = current_check_state
-    update_columns(check_state: fresh) if self.class.check_states[check_state] != fresh
+    if self.class.check_states[check_state] != fresh
+      update_columns(check_state: fresh)
+      self.check_state = fresh
+    end
+    fresh
   end
 
   def check_code_owner_poll?(code_owners)

@@ -21,11 +21,11 @@ module PathHistory
   def record_new_or_boundary_data(init_data, boundary_record, history_param)
     record_time = DateTime.now
     if boundary_record.present?
-      boundary_record.applied_time = record_time
-      boundary_record.update(history_param)
+      boundary_record.update!(history_param.merge(applied_time: record_time))
     else
+      init_data.assign_attributes(history_param)
       init_data.applied_time = record_time
-      init_data.save(history_param)
+      init_data.save!
     end
   end
 end

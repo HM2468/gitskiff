@@ -10,7 +10,7 @@ module Gitskiff
       def run
         GpgSignature
           .select([ :id, :commit_sha, :repo_id, :type ])
-          .where('gpg_key_id IS NULL OR verification_status <> ?', GpgSignature.verification_status.find_value(:verified).value)
+          .where('gpg_key_id IS NULL OR verification_status <> ?', GpgSignature.verification_statuses[:verified])
           .where(gpg_key_primary_keyid: @gpg_key.keyids)
           .find_each { |sig| sig.gpg_commit && sig.gpg_commit.update_signature!(sig) }
       end

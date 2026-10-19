@@ -52,6 +52,9 @@
 #
 
 class Ticket < ActiveRecord::Base
+  # Presentation metadata populated by Tickets::ListService for link lists.
+  attr_accessor :ref_type, :direction
+
   include TicketAttributes
   include InternalId
   include Ident

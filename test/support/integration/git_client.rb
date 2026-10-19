@@ -152,7 +152,7 @@ module IntegrationTests
           FileUtils.rm_f(full)
         else
           FileUtils.mkdir_p(File.dirname(full))
-          File.write(full, content)
+          File.binwrite(full, content)
         end
       end
       git!(work, 'add', '--all')
@@ -217,6 +217,8 @@ module IntegrationTests
     end
 
     def git_lfs_track(work, pattern)
+      installed = git(work, 'lfs', 'install', '--local')
+      assert installed.success?, "git lfs install failed:\n#{installed.output}"
       result = git(work, 'lfs', 'track', pattern)
       assert result.success?, "git lfs track failed:\n#{result.output}"
       git!(work, 'add', '.gitattributes')
@@ -238,7 +240,15 @@ module IntegrationTests
     # as Sidekiq would (the ActiveJob payload the hook wrote).
     def perform_push_events!
       while (raw = GitClient.push_redis.lpop(PUSH_QUEUE))
-        ActiveJob::Base.execute(JSON.parse(raw).fetch('args').first)
+        Gitskiff::SafeRequestStore.begin!
+        Gitskiff::SafeRequestStore.clear!
+        Gitskiff::SafeRequestStore[:sidekiq_job] = true
+        begin
+          ActiveJob::Base.execute(JSON.parse(raw).fetch('args').first)
+        ensure
+          Gitskiff::SafeRequestStore.end!
+          Gitskiff::SafeRequestStore.clear!
+        end
       end
     end
 

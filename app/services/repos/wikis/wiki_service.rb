@@ -175,7 +175,7 @@ module Repos
       end
 
       def redis_key(with_content = false)
-        [ 'list_server_', wiki_space.id, with_content, wiki_space.last_updated_at.to_i ].join('@')
+        [ 'list_server_', wiki_space.id, with_content, wiki_space.last_updated_at.to_f ].join('@')
       end
 
       private

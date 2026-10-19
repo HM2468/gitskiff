@@ -317,6 +317,7 @@ module GitalyClient
       # legitimately fan out over many refs/PRs per push, so a fixed per-job
       # cap would abort them mid-way.
       return false if Gitskiff::Runtime.sidekiq?
+      return false if Gitskiff::SafeRequestStore[:sidekiq_job]
 
       !(Rails.env.production? || ENV['GITALY_DISABLE_REQUEST_LIMITS'])
     end

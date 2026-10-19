@@ -27,7 +27,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
   def kb_board
     @kb_board ||= begin
       folder = IntegrationTests::Fixtures.kb_folder(demo_team, name: itest_name)
-      doc    = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name).reload.wiki_entry
+      doc    = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name).reload
       { folder:, doc: }
     end
   end
@@ -204,7 +204,7 @@ class KnowledgeBasesIntegrationTest < IntegrationTests::TestCase
     assert_error resp, 404, 'not_found'
     assert_matches_spec resp, :patch, FOLDER
 
-    doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name, user: bob).reload.wiki_entry
+    doc = IntegrationTests::Fixtures.kb_doc(demo_team, name: itest_name, user: bob).reload
     resp = api_patch("#{base}/docs/#{doc.id}", {})
     assert_error resp, 403, 'forbidden'
     assert_matches_spec resp, :patch, DOC

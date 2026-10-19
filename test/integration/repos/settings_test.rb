@@ -5,7 +5,7 @@ require_relative '../../test_helper'
 class RepoSettingsIntegrationTest < IntegrationTests::TestCase
   shared_fixture(:team) { IntegrationTests::Fixtures.create_team('itest-repo-settings') }
   shared_fixture(:repo) do
-    IntegrationTests::Fixtures.create_repo(team, path: 'settings', user: administrator)
+    IntegrationTests::Fixtures.create_repo(team, path: 'itest-settings', user: administrator)
   end
 
   setup { sign_in administrator }

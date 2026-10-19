@@ -39,7 +39,10 @@ module Teams
         purge_ticket_config
         purge_others
         # Frees the path; publishes system.team_destroyed (the owner's email)
-        team.namespace&.destroy!
+        if (namespace = team.namespace)
+          namespace.skip_destroy_notification = team.skip_destroy_notification
+          namespace.destroy!
+        end
         # reload: has_one :namespace (dependent: :nullify) must not touch the destroyed row
         team.reload.destroy!
       end

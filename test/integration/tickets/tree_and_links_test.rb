@@ -24,7 +24,7 @@ class TicketTreeAndLinksIntegrationTest < IntegrationTests::TestCase
     assert_includes listed_links.map(&:id), linked.id
     assert_equal TicketLink::NORMAL, link.reload.ref_type
 
-    label = team.labels.create!(name: "itest-ticket-label-#{SecureRandom.hex(3)}", color: '13579B')
+    label = team.labels.create!(name: "it-#{SecureRandom.hex(3)}", color: '13579B')
     updated = Tickets::UpdateService.new(team, alice, {
       id: parent.id, ticket: { label_ids: [ label.id ], collaborator_ids: [ bob.id ] }
     }).call

@@ -19,7 +19,9 @@ module Repos
           pull_request.mark_as_resolving
           PullRequest::ManageJob.perform_later(:resolve_conflicts, pull_request.id,
                                            user_id: current_user.id, parameters: options)
-          { pull_request_url: repo_pull_request_url(target_repo, pull_request) }
+          { pull_request_url: repo_pull_request_url(
+            target_repo.namespace.path, target_repo.path, pull_request.iid
+          ) }
         end
 
         # Called by the worker to execute the actual git resolution.

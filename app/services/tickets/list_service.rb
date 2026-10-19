@@ -7,7 +7,7 @@ module Tickets
 
     def initialize(user, params = {})
       @current_user = user
-      @params = params
+      @params = params.with_indifferent_access
     end
 
     def team_tickets(team)

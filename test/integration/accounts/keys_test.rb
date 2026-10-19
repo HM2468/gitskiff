@@ -33,7 +33,10 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
 
   def test_gpg_key_import_extracts_fingerprint_and_verifies_account_email
     sign_in account
-    Dir.mktmpdir('gitskiff-itest-gpg-') do |dir|
+    # GnuPG derives its agent socket path from GNUPGHOME; macOS's default
+    # temp path can exceed the Unix socket length limit, preventing the agent
+    # from starting.
+    Dir.mktmpdir('gpg-', '/tmp') do |dir|
       uid = "#{account.name} <#{account.email}>"
       env = { 'GNUPGHOME' => dir }
       _out, err, status = Open3.capture3(env, 'gpg', '--batch', '--no-tty', '--pinentry-mode', 'loopback',

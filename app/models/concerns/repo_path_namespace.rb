@@ -95,7 +95,7 @@ module RepoPathNamespace
   end
 
   def repo_set_history_paths
-    prev_changes = previous_changes
+    prev_changes = previous_changes.with_indifferent_access
     previous_space_path = repo_prev_space_path(prev_changes)
     previous_repo_path_val = repo_prev_repo_path(prev_changes)
 

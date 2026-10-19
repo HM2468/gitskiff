@@ -144,11 +144,19 @@ module Gitskiff
 
       def find_user_by_username(pattern)
         username = pattern.gsub('@', '')
-        @repo.users.find_by(username:)
+        repo_users.find_by(username:)
       end
 
       def find_user_by_email(pattern)
-        @repo.users.joins(:emails).find_by(emails: { email: pattern, state: 1 })
+        repo_users.joins(:emails).find_by(emails: { email: pattern, state: 1 })
+      end
+
+      def repo_users
+        if @repo.team.present?
+          @repo.team.users.where(team_members: { active: true })
+        else
+          User.joins(:repo_members).where(repo_members: { repo_id: @repo.id })
+        end
       end
 
       def username_pattern_regex

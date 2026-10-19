@@ -24,6 +24,7 @@ Gitskiff::Application.configure do
   # test suite. You never need to work with it otherwise.
   config.cache_classes = true
   config.eager_load = false
+  config.cache_store = :memory_store
 
   # Configure public file server for tests with Cache-Control for performance.
   config.public_file_server.enabled = true

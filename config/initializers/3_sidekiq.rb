@@ -56,6 +56,8 @@ module Gitskiff
     class RequestStore
       def call(_worker, _job, _queue)
         Gitskiff::SafeRequestStore.begin!
+        Gitskiff::SafeRequestStore.clear!
+        Gitskiff::SafeRequestStore[:sidekiq_job] = true
         yield
       ensure
         Gitskiff::SafeRequestStore.end!

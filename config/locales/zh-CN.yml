@@ -17,6 +17,8 @@ zh-CN:
         custom_headers: 自定义请求头
         title: 标题
     errors:
+      messages:
+        is_forbidden_host: 指向了不允许访问的主机
       models:
         personal_access_token:
           attributes:
@@ -26,6 +28,10 @@ zh-CN:
           attributes:
             status:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
+        label:
+          attributes:
+            name:
+              label_name_format: 名称须为 2 至 20 个字符，并且仅包含允许的标签字符
         system_setting:
           attributes:
             value:

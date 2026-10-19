@@ -35,7 +35,7 @@ class TicketConfigurationIntegrationTest < IntegrationTests::TestCase
     )
     priorities.create!
     assert_equal team.ticket_priority_sets.custom.order(:id).last.id, team.reload.ticket_priority_set_id
-    assert_equal %w[itest low itest high], team.effective_priorities.map(&:name)
+    assert_equal [ 'itest low', 'itest high' ], team.effective_priorities.map(&:name)
 
     view_service = TicketViews::CreateService.new(team, administrator, 'TicketView', 'ticket')
     view_service.skip_sync = true
@@ -47,9 +47,10 @@ class TicketConfigurationIntegrationTest < IntegrationTests::TestCase
     ).payload
     assert view.persisted?
 
+    original_title = view.title
     update_service = TicketViews::UpdateService.new(team, administrator, 'ticket', view)
     update_service.skip_sync = true
-    update_service.call(title: "#{view.title} edited", type_category: 0)
-    assert_equal "#{view.title} edited", view.reload.title
+    update_service.call(title: "#{original_title} edited", type_category: 0)
+    assert_equal "#{original_title} edited", view.reload.title
   end
 end

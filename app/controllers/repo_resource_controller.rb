@@ -26,6 +26,17 @@ class RepoResourceController < ApplicationController
       render_404 and return
     end
 
+    canonical_path = @repo.path_with_namespace
+    if requested_path = id.to_s.delete_suffix('.git').presence
+      unless requested_path == canonical_path
+        suffix = request.path.delete_prefix("/#{requested_path}")
+        location = "/#{canonical_path}#{suffix}"
+        location = "#{location}?#{request.query_string}" if request.query_string.present?
+        redirect_to location, status: :moved_permanently
+        return
+      end
+    end
+
     unless @repo.visibility_public? || can?(current_user, :read, @repo)
       logged_in? ? render_403 : login_required
       nil

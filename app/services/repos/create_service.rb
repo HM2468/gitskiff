@@ -107,11 +107,12 @@ module Repos
 
     def import_repository
       url = @repo.oauth2_import_url.presence || @repo.import_url
-      return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
-
-      if (source_repo = Repo.find_by_url(url)) && can?(current_user, :download_code, source_repo)
+      source_repo = Repo.find_by_url(url)
+      if source_repo && can?(current_user, :download_code, source_repo)
         jid = Repository::ImportInternalJob.perform_later(@repo.id, source_repo.id, current_user.id).job_id
       else
+        return @repo.set_fetch_error_message('host_error') if Gitskiff::UrlBlocker.forbidden_fetch_url?(url)
+
         authenticated_url = Gitskiff::HttpRequest.format_url(url, params[:user_sync_code], params[:password_sync_code])
         jid = Repository::ImportJob.perform_later(@repo.id, authenticated_url, @set_config, current_user.id).job_id
       end

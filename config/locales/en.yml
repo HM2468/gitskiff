@@ -17,6 +17,8 @@ en:
         custom_headers: Custom headers
         title: Title
     errors:
+      messages:
+        is_forbidden_host: points to a forbidden host
       models:
         personal_access_token:
           attributes:
@@ -27,6 +29,10 @@ en:
             status:
               one_active_per_team: 'cannot be activated: another sprint is already
                 active in this team'
+        label:
+          attributes:
+            name:
+              label_name_format: must be 2–20 characters and use an allowed label character
         system_setting:
           attributes:
             value:

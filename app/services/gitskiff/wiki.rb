@@ -88,7 +88,10 @@ module Gitskiff
       else
         title   = options[:title]
         source  = options[:source]
-        content = options[:content].presence || File.read(Rails.root.join(source))
+        content = options[:content].presence
+        source_path = Rails.root.join(source) if source.present?
+        content ||= File.read(source_path) if source_path&.file?
+        content ||= "Welcome to the #{wiki_space.name || 'Gitskiff'} wiki!"
         create_file(user, title, content, message: 'Initial wiki')
       end
     end

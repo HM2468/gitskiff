@@ -23,7 +23,7 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
 
     post "/#{team.path}/settings/web_hooks", params: {
       web_hook: {
-        title: 'integration receiver', url:, event_keys: [ 'ticket.created', 'pull_request.created' ],
+        title: 'integration receiver', url:, event_keys: [ 'ticket.created' ],
         auth_type: 'hmac', auth_header: 'X-Hub-Signature-256', auth_secret: 'itest-secret'
       }
     }
@@ -49,10 +49,19 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     assert real_delivery.delivered?
 
     repo = IntegrationTests::Fixtures.create_repo(team, path: 'webhook-pr', user: administrator)
+    post "/#{repo.path_with_namespace}/settings/web_hooks", params: {
+      web_hook: {
+        title: 'integration pull request receiver', url:, event_keys: [ 'pull_request.created' ],
+        auth_type: 'hmac', auth_header: 'X-Hub-Signature-256', auth_secret: 'itest-secret'
+      }
+    }
+    assert_response :redirect
+    pull_request_hook = repo.hooks.order(:id).last or flunk('the repository settings form created a hook')
+
     pull = IntegrationTests::Fixtures.pull_request(repo, title: 'itest webhook pull request', user: alice)
     pull_event = NotifyEvent.find_by!(team_id: team.id, event_key: 'pull_request.created',
                                       subject_type: 'PullRequest', subject_id: pull.id.to_s)
-    pull_delivery = hook.deliveries.find_by!(notify_event: pull_event)
+    pull_delivery = pull_request_hook.deliveries.find_by!(notify_event: pull_event)
     assert pull_delivery.delivered?
 
     requests = receiver.value
@@ -68,9 +77,9 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     assert_equal pull.id, pull_request_event[:payload].dig('object', 'id')
   ensure
     restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
-    server&.close
     receiver&.kill if receiver&.alive?
     receiver&.join
+    server&.close
   end
 
   private

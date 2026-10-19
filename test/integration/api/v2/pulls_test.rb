@@ -404,7 +404,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_pull_request_labels_can_be_updated_through_api
-    label = demo_team.labels.create!(name: "itest-pr-label-#{SecureRandom.hex(3)}", color: '123ABC')
+    label = demo_team.labels.create!(name: "iprl-#{SecureRandom.hex(3)}", color: '123ABC')
     with_pull do |pull|
       url = "#{sandbox}/#{pull['iid']}"
       updated = api_patch(url, { label_ids: [ label.id ], draft: true })

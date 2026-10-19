@@ -37,7 +37,7 @@ class TeamLifecycleIntegrationTest < IntegrationTests::TestCase
 
     delete "/#{team.path}/home/members/#{member.id}"
     assert_response :redirect
-    assert_nil team.reload.member(bob)
+    refute TeamMember.exists?(member.id)
   end
 
   def test_transfer_changes_owner_and_preserves_the_previous_owner_as_manager

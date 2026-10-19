@@ -184,6 +184,7 @@ module IntegrationTests
       user ||= alice
       wiki_space = repo.wiki_space || Repos::Wikis::InitService.new(repo, user).init_wiki.first
       raise 'IntegrationTests::Fixtures.wiki_page: wiki init failed' if wiki_space.nil?
+      repo.association(:wiki_space).reset
 
       node, _page = Repos::Wikis::WikiService.new(nil, user, wiki_space, { title:, content: }).create
       node
@@ -193,7 +194,8 @@ module IntegrationTests
     def kb_doc(team = nil, name:, user: nil)
       team ||= demo_team
       user ||= alice
-      KnowledgeBases::SpaceService.new(team, user, {}).create_space!(name:, parent_id: 0)
+      space = KnowledgeBases::SpaceService.new(team, user, {}).create_space!(name:, parent_id: 0)
+      space.wiki_entry
     end
 
     # The team's git-backed knowledge base (KnowledgeBase < Repo, Team#knowledge_base)

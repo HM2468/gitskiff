@@ -49,7 +49,7 @@ development: &development
                         end %>
     # REPOS_PATH MUST NOT BE A SYMLINK!!!
     repos_path: <%= ENV.fetch('GITSKIFF_REPOS_PATH', '/home/git/repositories') %>
-    raw_cache_path: /data/rawfiles
+    raw_cache_path: <%= ENV.fetch('GITSKIFF_RAW_CACHE_PATH', Rails.env.test? ? Rails.root.join('tmp/rawfiles') : '/data/rawfiles') %>
     lfs_url: <%= ENV.fetch('GITSKIFF_LFS_URL') %>
 
     # Multi-replica read/write routing (rime). Not deployed — GitApi::AccessService

@@ -41,7 +41,7 @@ class Namespace < ActiveRecord::Base
     MAX_ANCESTORS
   end
 
-  attr_accessor :skip_mailer
+  attr_accessor :skip_mailer, :skip_destroy_notification
 
   belongs_to :parent, class_name: 'Namespace'
   has_many :children, class_name: 'Namespace', foreign_key: :parent_id

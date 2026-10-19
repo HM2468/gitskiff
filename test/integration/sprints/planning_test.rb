@@ -18,7 +18,7 @@ class SprintPlanningIntegrationTest < IntegrationTests::TestCase
     sprint = team.sprints.find(sprint_response.json['id'])
 
     sign_in alice
-    get "/#{team.path}/sprints/planning", q: ticket.title
+    get "/#{team.path}/sprints/planning", params: { q: ticket.title }
     assert_response :success
     assert_includes response.body, ticket.title
 
@@ -37,6 +37,6 @@ class SprintPlanningIntegrationTest < IntegrationTests::TestCase
     assert sprint.reload.completed?
     post "/#{team.path}/sprints/#{sprint.id}/reopen"
     assert_response :redirect
-    assert sprint.reload.planned?
+    assert sprint.reload.active?
   end
 end

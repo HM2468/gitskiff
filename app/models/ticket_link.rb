@@ -53,6 +53,10 @@ class TicketLink < ActiveRecord::Base
     source_type == SOURCE_TICKET
   end
 
+  def direction(ticket)
+    target_id == ticket.id ? 'incoming' : 'outgoing'
+  end
+
   def destroy(user = nil)
     self.updated_by_id = user.id if user.present?
     super()

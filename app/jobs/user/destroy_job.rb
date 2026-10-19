@@ -22,12 +22,15 @@ class User::DestroyJob < ApplicationJob
       user.reload_namespace
 
       unless user.username.end_with?('.del')
-        user.assign_attributes(
+        # The user's namespaces were deleted above. Saving through User's
+        # callbacks would recreate a namespace with the anonymized username;
+        # update the terminal identity fields directly instead.
+        user.update_columns(
           username: "#{user.username}#{destroy_suffix}",
-          name: 'User logged out'
+          name: 'User logged out',
+          updated_at: Time.current
         )
         user.remove_avatar!
-        user.save!(validate: false)
       end
     end
 

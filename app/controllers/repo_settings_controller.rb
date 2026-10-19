@@ -381,7 +381,7 @@ class RepoSettingsController < RepoResourceController
     result = Repos::DestroyService.new(@repo, current_user, request:).call
     if result.success?
       flash[:notice] = t('repos.settings.danger.delete_success')
-      redirect_to dashboard_path(scope: :repos)
+      redirect_to root_path
     else
       flash[:alert] = result.message
       redirect_to repo_settings_danger_path(params[:namespace], params[:repo_path])

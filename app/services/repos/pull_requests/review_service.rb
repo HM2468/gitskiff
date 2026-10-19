@@ -102,7 +102,7 @@ module Repos
         if reviewer&.pending? && reviewer.pass! && !force_accept
           poll_passed = @pull_request.send(poll_method_for(action))
           if poll_passed
-            @pull_request.send(:"#{action}_pass")
+            @pull_request.send(:"#{action}_pass!")
           end
           return success_response_with_states(I18n.t('repos.pull_requests.review.accepted', action: label))
         end
