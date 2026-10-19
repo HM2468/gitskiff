@@ -345,7 +345,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_inline_comment_on_diff_line
-    with_pull do |pull|
+    with_pull do |pull, _created, source|
       path, new_line = first_added_line(pull)
       url = "#{sandbox}/#{pull['iid']}/comments"
 
@@ -357,7 +357,66 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       assert_equal [ path, new_line ], thread.values_at('new_path', 'new_line')
       assert_equal thread['id'], created.json['thread_id']
 
+      position = DiffPosition.find(thread['id'])
+      old_head = position.head_sha
+      IntegrationTests::Fixtures.commit(
+        sandbox_repo, branch: source,
+        files: [ { method: 'add', path: "itest-extra-#{source}.md", content: "another change\n" } ],
+        message: 'itest: move inline position'
+      )
+      local_pull = PullRequest.find_by!(repo: sandbox_repo, iid: pull['iid'])
+      Repos::PullRequests::ReloadDiffsService.new(local_pull, alice.id).call(log: false, review: false)
+
+      assert_not_equal old_head, position.reload.head_sha
+      assert_equal local_pull.reload.diff_refs.head_sha, position.head_sha
+      refute position.outdated?, 'an unchanged added line follows the updated diff head'
+
       assert_status 204, api_delete("#{url}/#{created.json['id']}")
+    end
+  end
+
+  def test_assigned_reviewer_can_comment_approve_and_request_changes
+    with_pull(reviewer_ids: [ bob.id ]) do |pull|
+      url = "#{sandbox}/#{pull['iid']}/reviews"
+      comment = api_post(url, { event: 'comment', body: 'I left a review note.' }, token: token_for(bob))
+      assert_status 200, comment
+      assert_matches_spec comment, :post, "#{PULL}/reviews"
+      assert_equal 'pending', comment.json['result']
+      assert Comment.exists?(repo_id: sandbox_repo.id, target: PullRequest.find(pull['id']),
+                             author: bob, body: 'I left a review note.')
+    end
+
+    with_pull(reviewer_ids: [ bob.id ]) do |pull|
+      approved = api_post("#{sandbox}/#{pull['iid']}/reviews", { event: 'approve' }, token: token_for(bob))
+      assert_status 200, approved
+      assert_matches_spec approved, :post, "#{PULL}/reviews"
+      assert_equal 'approved', approved.json['result']
+    end
+
+    with_pull(reviewer_ids: [ bob.id ]) do |pull|
+      changes = api_post("#{sandbox}/#{pull['iid']}/reviews",
+                         { event: 'request_changes', body: 'Please revise this.' }, token: token_for(bob))
+      assert_status 200, changes
+      assert_matches_spec changes, :post, "#{PULL}/reviews"
+      assert_equal 'rejected', changes.json['result']
+      assert PullRequest.find(pull['id']).blocking_reviewers.exists?(user_id: bob.id)
+    end
+  end
+
+  def test_pull_request_labels_can_be_updated_through_api
+    label = demo_team.labels.create!(name: "itest-pr-label-#{SecureRandom.hex(3)}", color: '123ABC')
+    with_pull do |pull|
+      url = "#{sandbox}/#{pull['iid']}"
+      updated = api_patch(url, { label_ids: [ label.id ], draft: true })
+      assert_status 200, updated
+      assert_matches_spec updated, :patch, PULL
+      assert_equal [ label.id ], updated.json.fetch('labels').map { |item| item['id'] }
+      assert updated.json['is_draft']
+
+      removed = api_patch(url, { label_ids: [], draft: false })
+      assert_status 200, removed
+      assert_empty removed.json.fetch('labels')
+      refute removed.json['is_draft']
     end
   end
 

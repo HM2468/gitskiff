@@ -7,7 +7,7 @@ module Repos
       #
       # Usage:
       #   result = Repos::PullRequests::Conflicts::ListService.new(user, pr).call
-      class ListService < Service::Base
+      class ListService < BaseService
         def call
           super
 

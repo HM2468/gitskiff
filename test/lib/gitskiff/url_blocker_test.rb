@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class Gitskiff::UrlBlockerTest < ActiveSupport::TestCase
+  test 'blocks loopback, private, and link-local destinations' do
+    [
+      'http://127.0.0.1:8080/hook',
+      'http://[::1]/hook',
+      'http://10.0.0.8/hook',
+      'http://169.254.169.254/latest/meta-data'
+    ].each do |url|
+      assert Gitskiff::UrlBlocker.blocked_url?(url, schemes: %w[http https],
+                                                     allow_localhost: false, allow_local_network: false), url
+    end
+  end
+
+  test 'allows public IP destinations and permitted local fetches' do
+    refute Gitskiff::UrlBlocker.blocked_url?('https://8.8.8.8/hook', schemes: %w[http https],
+                                                                         allow_localhost: false, allow_local_network: false)
+    refute Gitskiff::UrlBlocker.blocked_url?('http://127.0.0.1:8080/hook', schemes: %w[http https],
+                                                                            allow_localhost: true, allow_local_network: true)
+  end
+
+  test 'rejects unsupported schemes and newline-obfuscated URLs' do
+    assert Gitskiff::UrlBlocker.blocked_url?('file:///etc/passwd', schemes: %w[http https])
+    assert Gitskiff::UrlBlocker.blocked_url?('http://example.com/%0a@127.0.0.1', schemes: %w[http https])
+  end
+end

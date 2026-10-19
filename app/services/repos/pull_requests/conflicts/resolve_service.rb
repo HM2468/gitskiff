@@ -12,7 +12,7 @@ module Repos
       #   result = Repos::PullRequests::Conflicts::ResolveService.new(
       #     user, pr, lastest_sha: sha, entries: [...], ip: request.ip
       #   ).call
-      class ResolveService < Service::RepoBase
+      class ResolveService < BaseService
         def call
           super
 

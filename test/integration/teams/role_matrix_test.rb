@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# Role checks cover the same repo, pull request, ticket, and settings actions
+# through the policy layer plus the API / Web request boundaries. This team
+# is private to the class so other lanes cannot change its memberships.
+class TeamRoleMatrixIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:manager) { IntegrationTests::Fixtures.create_user('itest-role-manager') }
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team(
+      'itest-role-matrix',
+      members: { manager => TeamRole::MANAGER, alice => TeamRole::DEVELOPER,
+                 bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+    )
+  end
+  shared_fixture(:repo) do
+    IntegrationTests::Fixtures.create_repo(team, path: 'role-matrix', user: administrator)
+  end
+  shared_fixture(:pull) { IntegrationTests::Fixtures.pull_request(repo, user: alice) }
+
+  def role_users
+    {
+      TeamRole::OWNER => administrator,
+      TeamRole::MANAGER => manager,
+      TeamRole::DEVELOPER => alice,
+      TeamRole::MEMBER => bob,
+      TeamRole::CONTRACTOR => carol
+    }
+  end
+
+  def test_builtin_role_matrix_for_repo_pull_request_ticket_and_settings
+    expected = {
+      TeamRole::OWNER => [ true, true, true, true, true ],
+      TeamRole::MANAGER => [ true, true, true, true, true ],
+      TeamRole::DEVELOPER => [ true, true, true, true, false ],
+      TeamRole::MEMBER => [ true, false, false, true, false ],
+      TeamRole::CONTRACTOR => [ true, false, false, false, false ]
+    }
+
+    role_users.each do |ident, user|
+      repo_read, repo_write, merge_pr, create_ticket, settings = expected.fetch(ident)
+      assert_equal repo_read, user.can?(:read, repo), "#{ident}: private repo read"
+      assert_equal repo_write, user.can?(:push_code, repo), "#{ident}: repo write"
+      assert_equal merge_pr, user.can?(:accept_pr, pull), "#{ident}: PR merge"
+      assert_equal create_ticket, user.can?(:create_ticket, team), "#{ident}: ticket write"
+      assert_equal settings, team.manageable_by?(user), "#{ident}: settings access"
+
+      response = api_get(repo_url(repo.path_with_namespace), token: token_for(user))
+      assert_status 200, response
+    end
+  end
+
+  def test_ticket_write_permission_matches_role_matrix
+    issue_type = team.ticket_types.find_by!(type_name: 'issue')
+    allowed = [ TeamRole::OWNER, TeamRole::MANAGER, TeamRole::DEVELOPER, TeamRole::MEMBER ]
+
+    role_users.each do |ident, user|
+      response = api_post("/teams/#{team.path}/tickets",
+                          { title: "itest #{ident} #{SecureRandom.hex(3)}", ticket_type_id: issue_type.id },
+                          token: token_for(user))
+      if allowed.include?(ident)
+        assert_status 201, response
+        assert_equal user.username, response.json.dig('author', 'username')
+      else
+        assert_error response, 403, 'forbidden'
+      end
+    end
+  end
+
+  def test_team_settings_page_follows_settings_permission
+    role_users.each do |ident, user|
+      sign_in user
+      get "/#{team.path}/settings"
+      if [ TeamRole::OWNER, TeamRole::MANAGER ].include?(ident)
+        assert_response :success, "#{ident} should manage team settings"
+      else
+        assert_response :forbidden, "#{ident} should not manage team settings"
+      end
+      sign_out user
+    end
+  end
+end

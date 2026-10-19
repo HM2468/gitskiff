@@ -74,6 +74,13 @@ module IntegrationPlan
         ],
         misc: %w[
           integration_plan_test.rb
+          integration/teams/lifecycle_test.rb
+          integration/teams/role_matrix_test.rb
+          integration/notifications/webhooks_test.rb
+          integration/notifications/inbox_test.rb
+          integration/pulls/merge_methods_test.rb
+          integration/pulls/conflicts_test.rb
+          lib/gitskiff/url_blocker_test.rb
           integration/api/v2/openapi_spec_test.rb
           integration/api/v2/mcp_signed_requests_test.rb
           integration/oauth_discovery_test.rb

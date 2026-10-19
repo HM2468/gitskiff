@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'test_helper'
+require 'socket'
 
 # git over smart HTTP with a PAT embedded in the remote URL — the way users
 # clone and push. Every request runs the production path: http-gate →
@@ -85,6 +86,69 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
 
       git_push(work, expect: :failure)
     end
+  end
+
+  # P5 B1: exercise team-role push rules through the real HTTP git gate. The
+  # matrix runs here because RailsServer and its post-receive queue are owned
+  # by the git lane alone.
+  def test_team_role_matrix_allows_push_for_owner_manager_and_developer
+    manager = IntegrationTests::Fixtures.create_user('itest-push-manager')
+    team = IntegrationTests::Fixtures.create_team(
+      'itest-push-matrix',
+      members: { manager => TeamRole::MANAGER, alice => TeamRole::DEVELOPER,
+                 bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+    )
+    matrix_repo = IntegrationTests::Fixtures.create_repo(team, path: 'push-matrix', user: administrator)
+
+    [ administrator, manager, alice ].each do |user|
+      work = git_clone(matrix_repo, user:)
+      git_commit(work, message: "itest push #{user.username}",
+                       files: { "#{user.username}.md" => "#{user.username}\n" })
+      git_push(work)
+    end
+
+    [ bob, carol ].each do |user|
+      work = git_clone(matrix_repo, user:)
+      git_commit(work, message: "itest denied push #{user.username}",
+                       files: { "#{user.username}-denied.md" => "#{user.username}\n" })
+      git_push(work, expect: :failure)
+    end
+  end
+
+  # P5 B2: an actual git push emits the repo.push_code event and delivers its
+  # webhook through the http-gate / post-receive path. The ephemeral local
+  # receiver is allowed only for this test; URL-blocking behavior is covered
+  # by test/lib/gitskiff/url_blocker_test.rb.
+  def test_push_event_is_delivered_to_repo_webhook
+    server = TCPServer.new('127.0.0.1', 0)
+    receiver = Thread.new { read_webhook_request(server) }
+    url = "http://127.0.0.1:#{server.addr[1]}/events"
+    sign_in alice
+
+    post "/#{repo.path_with_namespace}/settings/web_hooks", params: {
+      web_hook: { title: 'itest push receiver', url:, event_keys: [ 'repo.push_code' ] }
+    }
+    assert_response :redirect
+    hook = repo.web_hooks.order(:id).last or flunk('the Web settings form created a repository hook')
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
+
+    work = git_clone(repo, user: alice)
+    git_commit(work, message: 'itest: webhook push', files: { 'webhook-push.md' => "webhook\n" })
+    git_push(work)
+
+    request = receiver.value
+    assert_match(/\APOST \/events HTTP\//, request[:line])
+    assert_equal 'repo.push_code', request[:payload]['event']
+    assert_equal 'push', request[:payload]['object_type']
+    assert_equal request[:payload]['delivery_id'].to_s, request[:headers]['X-Gitskiff-Delivery']
+    delivery = hook.deliveries.find(request[:payload]['delivery_id'])
+    assert delivery.delivered?
+    assert_equal 'repo.push_code', delivery.notify_event.event_key
+  ensure
+    restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
+    server&.close
+    receiver&.kill if receiver&.alive?
+    receiver&.join
   end
 
   # Protects a branch of its own (the policy stays, so never the default
@@ -206,5 +270,22 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
 
     result = git_push(second, expect: :failure)
     assert_match(/rejected|non-fast-forward|fetch first/i, result.output)
+  end
+
+  private
+
+  def read_webhook_request(server)
+    client = server.accept
+    line = client.gets.to_s
+    headers = {}
+    while (header = client.gets) && header != "\r\n"
+      name, value = header.split(':', 2)
+      headers[name] = value.to_s.strip
+    end
+    body = client.read(headers.fetch('Content-Length').to_i)
+    client.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+    { line:, headers:, payload: JSON.parse(body) }
+  ensure
+    client&.close
   end
 end
