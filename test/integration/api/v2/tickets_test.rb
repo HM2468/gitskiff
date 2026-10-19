@@ -4,10 +4,13 @@ require_relative '../../../test_helper'
 
 # Team tickets and ticket metadata: /teams/{team_namespace}/tickets[/{ident}[/children|/comments[/{id}]]],
 # /teams/{team_namespace}/ticket_types|ticket_states|ticket_priorities|labels.
-# Fixtures: tickets are created just-in-time in the demo team (team_path) by the
-# token owner (alice) and by bob (Member); the type / state / priority / label
-# presets come from seed 002 on every fresh test database, so the metadata
-# endpoints always answer with the seeded sets. Write tests create their own
+# Fixtures: a team of the class's own (team_path; alice Developer, bob
+# Member), created through the production service — the list cases compare
+# totals across requests, which the ticket writers of other lanes would
+# shift in the demo team. Tickets are created just-in-time by the token
+# owner (alice) and by bob; the type / state / priority / label presets are
+# the copies the team gets of seed 002, so the metadata endpoints always
+# answer with the seeded sets. Write tests create their own
 # `itest-` tickets and delete them again.
 class TicketsIntegrationTest < IntegrationTests::TestCase
   LIST     = '/teams/{team_namespace}/tickets'
@@ -17,7 +20,13 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
   COMMENT  = '/teams/{team_namespace}/tickets/{ident}/comments/{id}'
   META     = %w[ticket_types ticket_states ticket_priorities labels].freeze
 
-  def base = "/teams/#{team_path}"
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-tickets',
+                                           members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER })
+  end
+
+  def team_path = team.path
+  def base      = "/teams/#{team_path}"
 
   # A visible, non repo-issue type to create tickets with (seed 002 presets)
   def a_type
@@ -51,7 +60,7 @@ class TicketsIntegrationTest < IntegrationTests::TestCase
     end
   end
 
-  # Tickets created by the token owner in the demo team
+  # Tickets created by the token owner in the team
   def created
     @created ||= begin
       ticket_board

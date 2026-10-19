@@ -13,9 +13,10 @@
 # checks it, and running a class whose file is missing aborts the run).
 # Where a new file goes:
 #   - changes global state (system_settings, base roles)  → settings stage
-#   - asserts totals of a shared scope (all demo-team tickets / repos,
-#     alice's /user lists)                                → the lane of the
-#     writers of that scope, or the observers stage
+#   - compares totals over a scope other lanes write to (all tickets /
+#     repos of a team, a user's /user lists) → any lane, but the class
+#     builds that scope of its own (IntegrationTests::Fixtures.create_team /
+#     create_user) instead of reading the demo team or alice
 #   - pushes with a real git client (RailsServer, push queue) → git lane
 #   - anything else → the lane with the least run time
 module IntegrationPlan
@@ -54,9 +55,6 @@ module IntegrationPlan
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
         ],
-        # Every writer of demo-team tickets: TicketsIntegrationTest compares
-        # totals over all demo-team tickets, and TicketCrudFixtures writes
-        # into demo-team as well
         tickets: %w[
           integration/api/v2/tickets_test.rb
           services/tickets/create_service_test.rb
@@ -72,6 +70,7 @@ module IntegrationPlan
           integration/api/v2/knowledge_bases_test.rb
           integration/api/v2/attachments_test.rb
           integration/mail/notification_mails_test.rb
+          integration/api/v2/namespaces_test.rb
         ],
         misc: %w[
           integration_plan_test.rb
@@ -88,17 +87,7 @@ module IntegrationPlan
           lib/markdown/sanitizer_test.rb
           services/gitskiff/wiki_test.rb
           services/repos/wikis/validator_test.rb
-        ]
-      }
-    },
-    {
-      name: 'observers',
-      lanes: {
-        # Compare totals over scopes nearly every class writes to (alice's
-        # /user lists, demo-team repos): they run after all writers
-        observers: %w[
           integration/api/v2/users_test.rb
-          integration/api/v2/namespaces_test.rb
         ]
       }
     }

@@ -3,15 +3,27 @@
 require_relative '../../../test_helper'
 
 # GET /user, /user/tickets, /user/pull_requests, /user/events.
-# Fixtures: the token owner is alice (Developer); tickets, pull requests and
-# activity are prepared just-in-time in the demo team, once per class
-# (TestCase.shared_fixture, docs/integration_test_plan.md §5). /user/* lists
-# span the whole run, so the cases assert on inclusion, never exact totals.
+# Fixtures: the token owner is a user of the class's own (Developer of a
+# team of its own, bob is a Member there) — /user/* lists span everything
+# the owner touches, and the cases compare totals across requests, so no
+# other class may write into them while this one runs (other lanes do write
+# as alice, into the demo team). Tickets, pull requests and activity are
+# prepared just-in-time, once per class (TestCase.shared_fixture,
+# docs/integration_test_plan.md §5).
 class UsersIntegrationTest < IntegrationTests::TestCase
   MISSING = 'no-such-namespace-itest'
   TICKET_PHASES = %w[open progressing closed rejected].freeze
   PR_STATES     = %w[open merged closed].freeze
 
+  shared_fixture(:owner) { IntegrationTests::Fixtures.create_user('itest-users') }
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-users',
+                                           members: { owner => TeamRole::DEVELOPER, bob => TeamRole::MEMBER })
+  end
+
+  def token     = @token ||= token_for(owner)
+  def user_path = owner.username
+  def team_path = team.path
   def team_base = "/teams/#{team_path}"
 
   def a_type
@@ -26,36 +38,38 @@ class UsersIntegrationTest < IntegrationTests::TestCase
     resp.json
   end
 
-  # One ticket created by alice (also assigned to her), one plain ticket by
-  # alice, and one by bob (Member: tickets only) assigned to alice — enough
+  # One ticket created by the owner (also assigned to them), one plain
+  # ticket by the owner, and one by bob (Member: tickets only) assigned to
+  # the owner — enough
   # for every scope / filter assertion.
   shared_fixture(:ticket_board) do
-    owned    = create_ticket_via_api(token, title: 'itest owned and assigned', assignee_id: alice.id)
+    owned    = create_ticket_via_api(token, title: 'itest owned and assigned', assignee_id: owner.id)
     plain    = create_ticket_via_api(token, title: 'itest owned plain')
     assigned = create_ticket_via_api(token_for(bob), title: 'itest assigned to owner',
-                                                      assignee_id: alice.id)
+                                                      assignee_id: owner.id)
     { owned:, plain:, assigned: }
   end
 
-  # A private team repo with one pull request by alice and one by the team
-  # owner (administrator — Members are read-only on repos, so they cannot
-  # push a PR branch) that has alice as reviewer.
+  # A private team repo with one pull request by the token owner and one by
+  # the team owner (administrator — Members are read-only on repos, so they cannot
+  # push a PR branch) that has the token owner as reviewer.
   shared_fixture(:pulls_board) do
-    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-users', files: { 'docs/itest.md' => "owner activity\n" })
-    own   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest owned pull request')
-    review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [alice],
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-users', files: { 'docs/itest.md' => "owner activity\n" },
+                                                        user: owner)
+    own   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest owned pull request', user: owner)
+    review = IntegrationTests::Fixtures.pull_request(repo, user: administrator, reviewers: [owner],
                                              title: 'itest review by owner')
     { repo:, own:, review: }
   end
 
   # Branch creations are visible activity of the token owner
   def create_branch!(repo, name)
-    result = Repos::Branches::CreateService.new(repo, alice, branch_name: name, ref: repo.default_branch).call
+    result = Repos::Branches::CreateService.new(repo, owner, branch_name: name, ref: repo.default_branch).call
     assert result.success?, "fixture branch #{name} failed: #{result.message}"
   end
 
   shared_fixture(:activity_board) do
-    repo = IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-users-events')
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'itest-users-events', user: owner)
     create_branch!(repo, 'itest-event-1')
     create_branch!(repo, 'itest-event-2')
     create_branch!(repo, 'itest-event-3')
@@ -166,7 +180,7 @@ class UsersIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_tickets_namespace_filter_by_user_keeps_own_repo_issues
-    repo = IntegrationTests::Fixtures.create_repo(alice, path: 'itest-users-personal')
+    repo = IntegrationTests::Fixtures.create_repo(owner, path: 'itest-users-personal', user: owner)
     created = api_post("#{repo_url("#{user_path}/#{repo.path}")}/issues", { title: 'itest personal issue' })
     assert_status 201, created
 

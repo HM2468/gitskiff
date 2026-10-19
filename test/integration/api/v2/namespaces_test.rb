@@ -3,10 +3,11 @@
 require_relative '../../../test_helper'
 
 # GET /namespaces, /namespaces/{namespace_path}, GET|POST /namespaces/{namespace_path}/repos.
-# Fixtures: the token owner is alice; the team namespace is the seeded demo
-# team; the "other user" namespace is bob's, and the foreign team (a team no
-# demo user belongs to) is created just-in-time (docs/integration_test_plan.md
-# §5). Repos under a namespace are created just-in-time through
+# Fixtures: the token owner is alice; the team namespace is a team of the
+# class's own with alice as Developer (the repo cases compare totals across
+# requests, which repo writers of other lanes would shift in the demo team);
+# the "other user" namespace is bob's, and the foreign team (a team no demo
+# user belongs to) is created just-in-time (docs/integration_test_plan.md §5). Repos under a namespace are created just-in-time through
 # IntegrationTests::Fixtures.create_repo; the POST cases write directly — the
 # test database is rebuilt on every run, so there is no write gating.
 class NamespacesIntegrationTest < IntegrationTests::TestCase
@@ -14,14 +15,23 @@ class NamespacesIntegrationTest < IntegrationTests::TestCase
   SHOW  = '/namespaces/{namespace_path}'
   REPOS = '/namespaces/{namespace_path}/repos'
 
-  # Two demo-team repos — one private, one public — so the listing, sorting
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-ns', members: { alice => TeamRole::DEVELOPER })
+  end
+
+  def team_path = team.path
+
+  # Built before any request: the /namespaces cases expect it listed
+  setup { team }
+
+  # Two team repos — one private, one public — so the listing, sorting
   # and filtering assertions are never vacuous. Public team repos are
   # reserved to the team owner (RepoPolicy#open_source!), so the public one
   # is created by administrator.
   shared_fixture(:team_repos) do
     [
-      IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-ns-team'),
-      IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-ns-team-public', visibility: 'public', user: administrator)
+      IntegrationTests::Fixtures.create_repo(team, path: 'itest-ns-team'),
+      IntegrationTests::Fixtures.create_repo(team, path: 'itest-ns-team-public', visibility: 'public', user: administrator)
     ]
   end
 

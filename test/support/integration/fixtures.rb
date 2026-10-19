@@ -67,6 +67,37 @@ module IntegrationTests
       end
     end
 
+    # A confirmed user of its own (username "<prefix>-<hex>"), built like the
+    # demo users of db/seeds/demo/01_users.rb: for a class whose cases
+    # compare totals of the token owner's /user lists, which every class
+    # writing as alice would shift.
+    def create_user(prefix)
+      username = "#{prefix}-#{SecureRandom.hex(3)}"
+      user = User.new(username:, name: username, email: "#{username}@example.com",
+                      password: User::INITIAL_PASSWORD, need_change_password: false)
+      user.skip_confirmation_notification!
+      user.save!
+      now = Time.current
+      user.update_columns(confirmed_at: now)
+      user.emails.update_all(state: Email.states[:active], confirmed_at: now)
+      user
+    end
+
+    # A team of its own (path "<prefix>-<hex>", owned by administrator),
+    # created through the production service — namespace, owner, state
+    # template, then Team::ManageJob (inline in the suites): default labels,
+    # ticket types, the sample KB space. For a class whose cases compare
+    # totals over a whole team, which the other lanes would shift in the
+    # demo team. members: { user => TeamRole ident }
+    def create_team(prefix, members: {})
+      path = "#{prefix}-#{SecureRandom.hex(3)}"
+      team, = Teams::BaseService.create_team(administrator, { team: { name: path, path: } })
+      members.each do |user, ident|
+        team.team_members.create!(user_id: user.id, role_id: TeamRole.system(ident).id, active: true)
+      end
+      team.reload
+    end
+
     # ---- repo builders ------------------------------------------------------
 
     # namespace: a Team, User or Namespace; files: { path => content } committed

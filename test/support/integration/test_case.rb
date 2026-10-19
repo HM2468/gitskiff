@@ -103,7 +103,9 @@ module IntegrationTests
     # tracing the run in gitskiff_test). Write cases therefore use unique
     # names and assert on what they wrote themselves, never on totals a
     # write could shift; a class whose read cases compare totals keeps its
-    # writes in a separate sandbox fixture.
+    # writes in a separate sandbox fixture, and compares totals only over a
+    # team / user of its own (Fixtures.create_team / create_user), never
+    # over the demo team or alice, which the other lanes write to.
     def self.shared_fixture(name, &builder)
       define_method(name) do
         cache = self.class.shared_fixtures

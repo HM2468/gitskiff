@@ -35,6 +35,7 @@ class Teams::AfterCreateService < Service::Base
   end
 
   def create_demo_wiki
-    KnowledgeBases::SpaceService.new(team, team_owner, {}).create_sample_space('Team')
+    params = { name: I18n.t('knowledge_base.sample_space_name') }
+    KnowledgeBases::SpaceService.new(team, team_owner, params).create_sample_space('Team')
   end
 end

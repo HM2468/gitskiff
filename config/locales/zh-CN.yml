@@ -720,6 +720,7 @@ zh-CN:
       moved: 已移动。
       renamed: 已重命名。
       restored: 已恢复。
+    sample_space_name: 快速上手
     tree:
       add_child: 新建子节点
       collapse: 收起面板

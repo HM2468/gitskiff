@@ -48,8 +48,13 @@ tree runs through `bin/integration-test` with **zero skips**
    only reset is the database rebuild of the next run. Write cases use
    unique names (`itest-<hex>`) and assert on what they wrote, never on
    totals another write could shift — a class whose read cases compare
-   totals keeps its writes in a separate sandbox fixture. Names created by
-   the suites use the `itest` prefix.
+   totals keeps its writes in a separate sandbox fixture. Lanes of other
+   classes write into the demo team and as alice at the same time, so a
+   class comparing totals over a whole team or a user's `/user` lists builds
+   that scope of its own: `IntegrationTests::Fixtures.create_team` (through
+   `Teams::BaseService.create_team`, owned by `administrator`, members by
+   role) / `create_user` (Users, Namespaces and Tickets do). Names created
+   by the suites use the `itest` prefix.
 5. **In-process requests.** Cases are `ActionDispatch::IntegrationTest`s:
    full routing and middleware, no server, no ports, no HTTP client.
 6. **Fixed execution order.** Since cases build on the data earlier ones
@@ -380,7 +385,7 @@ call:
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
 | Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |
-| Parallel execution | `bin/integration-run` (started by `bin/integration-test`) runs the stages of `test/integration_plan.rb` in order and the lanes of a stage as parallel `bin/rails test` processes on the one `gitskiff_test` (`INTEGRATION_LANES` caps them; `--serial`, `--stage`, `--lane`, `--failed`, `--fail-fast`; logs in `tmp/integration_logs/`). Lane rules: only the `git` lane runs git clients (the in-process RailsServer and the post-receive queue exist once — `GitClient.ensure_stack!` enforces it); global-settings writers live in the `settings` stage; classes comparing totals over a shared scope share a lane with its writers or run in `observers` |
+| Parallel execution | `bin/integration-run` (started by `bin/integration-test`) runs the stages of `test/integration_plan.rb` in order and the lanes of a stage as parallel `bin/rails test` processes on the one `gitskiff_test` (`INTEGRATION_LANES` caps them; `--serial`, `--stage`, `--lane`, `--failed`, `--fail-fast`; logs in `tmp/integration_logs/`). Lane rules: only the `git` lane runs git clients (the in-process RailsServer and the post-receive queue exist once — `GitClient.ensure_stack!` enforces it); global-settings writers live in the `settings` stage; classes comparing totals over a team or a user's lists build their own (`Fixtures.create_team` / `create_user`) and may run in any lane |
 | Runtime | keep fixtures minimal (one repo, 2–3 commits, a branch, a tag); Gitaly RPCs are the slow path |
 
 ## 8. Implementation order
