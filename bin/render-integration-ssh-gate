@@ -1,0 +1,27 @@
+#!/bin/sh
+# Render the SSH gate config for the integration stack.
+set -eu
+out="${1:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
+logs="${2:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
+host_key="${3:?usage: render-integration-ssh-gate <config-out> <log-dir> <host-key>}"
+root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+port="${INTEGRATION_SSH_GATE_PORT:-9994}"
+rails_port="${INTEGRATION_RAILS_PORT:-9997}"
+gitaly_port="${GITALY_INTEGRATION_PORT:-9998}"
+
+mkdir -p "$logs"
+GITSKIFF_INTERNAL_TOKEN="${GITSKIFF_INTERNAL_TOKEN:-}" GITSKIFF_REPOS_PATH="${GITSKIFF_REPOS_PATH:?}" \
+  envsubst '${GITSKIFF_INTERNAL_TOKEN} ${GITSKIFF_REPOS_PATH}' \
+  < "$root/golang/git-gate/config/ssh-gate.dev.yml.tmpl" \
+  | sed -e "s|^  address: .*|  address: \"127.0.0.1:$port\"|" \
+        -e "s|^  auth_server: .*|  auth_server: \"http://127.0.0.1:$rails_port\"|" \
+        -e "s|^  - \"golang/git-gate/config/ssh_host_ed25519_key\"|  - \"$host_key\"|" \
+        -e "s|^  port: 9999$|  port: $gitaly_port|" \
+        -e "s|^  auth_server: .*|  auth_server: \"http://127.0.0.1:$rails_port\"|" \
+        -e "s|^  base_url: .*|  base_url: \"http://127.0.0.1:$port\"|" \
+        -e "s|/tmp/gitskiff-ssh-gate-access.log|$logs/access.log|" \
+        -e "s|/tmp/gitskiff-ssh-gate-error.log|$logs/error.log|" \
+        -e "s|/tmp/gitskiff-ssh-gate.pid|$logs/ssh-gate.pid|" > "$out"
+
+grep -q "127.0.0.1:$port" "$out" || { echo "could not set SSH gate port in $out" >&2; exit 1; }
+echo "[render-integration-ssh-gate] $out (listen: $port, auth: $rails_port, gitaly: $gitaly_port)" >&2

@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+require 'open3'
+require 'tmpdir'
+
+class AccountKeysIntegrationTest < IntegrationTests::TestCase
+  def account = @account ||= IntegrationTests::Fixtures.create_user('itest-keys')
+  def settings_path = "/#{account.username}/settings"
+
+  def test_ssh_key_can_be_added_renamed_and_removed
+    sign_in account
+    Dir.mktmpdir('gitskiff-itest-ssh-key-') do |dir|
+      private_key = File.join(dir, 'id_ed25519')
+      _out, err, status = Open3.capture3('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', 'itest', '-f', private_key)
+      assert status.success?, "ssh-keygen failed: #{err}"
+      public_key = File.read("#{private_key}.pub").strip
+
+      post "#{settings_path}/keys", params: { kind: 'ssh', key: { title: 'itest ssh key', key: public_key } }
+      assert_response :redirect
+      key = account.keys.find_by!(title: 'itest ssh key')
+      assert_equal public_key, key.key
+
+      put "#{settings_path}/keys/#{key.id}", params: { kind: 'ssh', key: { title: 'itest renamed key' } }
+      assert_response :redirect
+      assert_equal 'itest renamed key', key.reload.title
+
+      delete "#{settings_path}/keys/#{key.id}", params: { kind: 'ssh' }
+      assert_response :redirect
+      assert_not Key.exists?(key.id)
+    end
+  end
+
+  def test_gpg_key_import_extracts_fingerprint_and_verifies_account_email
+    sign_in account
+    Dir.mktmpdir('gitskiff-itest-gpg-') do |dir|
+      uid = "#{account.name} <#{account.email}>"
+      env = { 'GNUPGHOME' => dir }
+      _out, err, status = Open3.capture3(env, 'gpg', '--batch', '--no-tty', '--pinentry-mode', 'loopback',
+                                        '--passphrase', '', '--quick-generate-key', uid, 'ed25519', 'sign', '0')
+      assert status.success?, "gpg key generation failed: #{err}"
+      public_key, err, status = Open3.capture3(env, 'gpg', '--batch', '--armor', '--export', account.email)
+      assert status.success?, "gpg public-key export failed: #{err}"
+
+      post "#{settings_path}/keys", params: { kind: 'gpg', gpg_key: { key: public_key } }
+      assert_response :redirect
+      key = account.gpg_keys.find_by!(key: public_key.strip)
+      assert_match(/\A[0-9A-F]+\z/, key.fingerprint)
+      assert key.verified?
+      assert key.verified_and_belongs_to_email?(account.email)
+
+      delete "#{settings_path}/keys/#{key.id}", params: { kind: 'gpg' }
+      assert_response :redirect
+      assert_not GpgKey.exists?(key.id)
+    end
+  end
+
+  def test_email_can_be_added_and_removed
+    sign_in account
+    address = "itest-secondary-#{SecureRandom.hex(3)}@example.com"
+
+    post "#{settings_path}/emails", params: { email: address }
+    assert_response :redirect
+    email = account.emails.unscoped.find_by!(email: address)
+    assert email.pending?
+
+    delete "#{settings_path}/emails/#{email.id}"
+    assert_response :see_other
+    assert_not Email.unscoped.exists?(email.id)
+  end
+
+  def test_user_destroy_job_anonymizes_a_fixture_user
+    user = IntegrationTests::Fixtures.create_user('itest-destroy-user')
+    old_username = user.username
+
+    User::DestroyJob.perform_now(user.id)
+
+    user.reload
+    assert user.username.start_with?(old_username)
+    assert user.username.end_with?('.del')
+    assert_equal 'User logged out', user.name
+  end
+end

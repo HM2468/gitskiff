@@ -1,0 +1,28 @@
+#!/bin/sh
+# Render lfsd's test config from the development template.
+set -eu
+out="${1:?usage: render-integration-lfsd <config-out>}"
+root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+port="${INTEGRATION_LFS_PORT:-9995}"
+rails_port="${INTEGRATION_RAILS_PORT:-9997}"
+db_host="${DB_HOST:-127.0.0.1}"
+db_port="${DB_PORT:-5432}"
+db_user="${DB_USERNAME:-postgres}"
+db_password="${DB_PASSWORD:-}"
+redis_url="${REDIS_URL:-redis://localhost:6379}"
+GITSKIFF_INTERNAL_TOKEN="${GITSKIFF_INTERNAL_TOKEN:-}" \
+DB_PASSWORD="$db_password" REDIS_URL="$redis_url" \
+MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin MINIO_ENDPOINT=http://127.0.0.1:9100 \
+  envsubst '${GITSKIFF_INTERNAL_TOKEN} ${DB_PASSWORD} ${REDIS_URL} ${MINIO_ACCESS_KEY} ${MINIO_SECRET_KEY} ${MINIO_ENDPOINT}' \
+  < "$root/golang/git-lfs/config/lfsd.dev.ini.tmpl" \
+  | sed -e "s|^LISTEN_ADDRESS = .*|LISTEN_ADDRESS = 127.0.0.1:$port|" \
+        -e "s|^EXTERNAL_URL = .*|EXTERNAL_URL = http://127.0.0.1:$port|" \
+        -e "s|^HOST = .*|HOST = $db_host|" \
+        -e "s|^PORT = .*|PORT = $db_port|" \
+        -e "s|^NAME = .*|NAME = gitskiff_lfs_test|" \
+        -e "s|^USER = .*|USER = $db_user|" \
+        -e "s|^AUTH_SERVER = .*|AUTH_SERVER = http://127.0.0.1:$rails_port|" \
+        -e "s|^ENDPOINT = .*|ENDPOINT = http://127.0.0.1:9100|" > "$out"
+
+grep -q "127.0.0.1:$port" "$out" || { echo "could not set lfsd port in $out" >&2; exit 1; }
+echo "[render-integration-lfsd] $out (listen: $port, auth: $rails_port)" >&2

@@ -41,6 +41,8 @@ module IntegrationPlan
         # RailsServer port and the post-receive queue are single
         git: %w[
           integration/git/http_push_pull_test.rb
+          integration/git/ssh_test.rb
+          integration/git/lfs_test.rb
           integration/git/push_rules_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
@@ -50,6 +52,7 @@ module IntegrationPlan
           integration/api/v2/repo_issues_test.rb
           integration/api/v2/repo_wiki_test.rb
           integration/knowledge_bases/docs_versions_test.rb
+          integration/knowledge_bases/file_service_test.rb
         ],
         code: %w[
           integration/api/v2/repos_test.rb
@@ -96,6 +99,8 @@ module IntegrationPlan
           integration/oauth_authorization_flow_test.rb
           integration/api_internal_oauth_test.rb
           integration/api_internal_gitaly_test.rb
+          integration/api_internal_lfs_test.rb
+          integration/api_internal_git_api_test.rb
           models/oauth_access_token_test.rb
           jobs/oauth/dynamic_client_cleanup_job_test.rb
           mailers/dispatcher/mailer_test.rb
@@ -104,6 +109,7 @@ module IntegrationPlan
           services/gitskiff/wiki_test.rb
           services/repos/wikis/validator_test.rb
           integration/api/v2/users_test.rb
+          integration/accounts/keys_test.rb
         ]
       }
     }

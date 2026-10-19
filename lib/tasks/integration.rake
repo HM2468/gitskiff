@@ -36,6 +36,19 @@ module IntegrationSuite
     abort "integration gitaly did not come up on port #{PORT} — is bin/integration-test (Procfile.test) running?"
   end
 
+  def wait_for_lfsd!
+    port = ENV.fetch('INTEGRATION_LFS_PORT', '9995').to_i
+    60.times do
+      begin
+        TCPSocket.new('127.0.0.1', port).close
+        return
+      rescue Errno::ECONNREFUSED, Errno::EADDRNOTAVAIL
+        sleep 0.5
+      end
+    end
+    abort "integration lfsd did not come up on port #{port} — see tmp/integration_lfsd.ini and Procfile.test"
+  end
+
   def port_open?
     TCPSocket.new('127.0.0.1', PORT).close
     true
@@ -49,6 +62,26 @@ module IntegrationSuite
       puts "==> RAILS_ENV=test bin/rails #{task}"
       system(env, RbConfig.ruby, ROOT.join('bin/rails').to_s, task) || abort("bin/rails #{task} failed")
     end
+  end
+
+  # lfsd owns a separate PostgreSQL database and auto-migrates its tables on
+  # startup. Procfile.test keeps it behind a start marker until this method
+  # has recreated the DB, so it cannot reconnect to the previous run mid-drop.
+  def rebuild_lfs_db!
+    name = 'gitskiff_lfs_test'
+    conn = ActiveRecord::Base.connection
+    conn.execute("DROP DATABASE IF EXISTS #{name}")
+    conn.execute("CREATE DATABASE #{name}")
+    minio = MinioClient.new
+    60.times do
+      break if minio.available?
+
+      sleep 0.5
+    end
+    abort 'integration MinIO did not come up on port 9100' unless minio.available?
+    minio.ensure_bucket(Gitskiff.config.minio.buckets['lfs'])
+    FileUtils.touch(Rails.root.join('tmp/integration_lfsd.start'))
+    wait_for_lfsd!
   end
 
   def clear_runtime_settings!
@@ -70,6 +103,7 @@ namespace :integration do
   task db: :environment do
     IntegrationSuite.wait_for_gitaly!
     IntegrationSuite.rebuild_test_db!
+    IntegrationSuite.rebuild_lfs_db!
     IntegrationSuite.clear_runtime_settings!
     IntegrationSuite.clear_app_cache!
     puts '==> integration:db done'

@@ -37,12 +37,20 @@ gitaly: mkdir -p tmp/integration_repositories tmp/integration_gitaly_logs && eva
 # process below. Output goes to tmp/integration_gate_logs/http-gate.log.
 http-gate: eval "$(bin/gen-secrets)" && env GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/render-integration-http-gate tmp/integration_http_gate.yml tmp/integration_gate_logs && exec golang/git-gate/_build/bin/http-gate -c tmp/integration_http_gate.yml --stdlog > tmp/integration_gate_logs/http-gate.log 2>&1
 
+# The SSH equivalent of http-gate, using a per-run host key and the same
+# in-process Rails authorization / dedicated gitaly as the HTTP path.
+ssh-gate: eval "$(bin/gen-secrets)" && mkdir -p tmp/integration_ssh_gate_logs && { test -f tmp/integration_ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N '' -f tmp/integration_ssh_host_ed25519_key; } && env GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/render-integration-ssh-gate tmp/integration_ssh_gate.yml tmp/integration_ssh_gate_logs ${PWD}/tmp/integration_ssh_host_ed25519_key && exec golang/git-gate/_build/bin/ssh-gate -c tmp/integration_ssh_gate.yml --stdlog > tmp/integration_ssh_gate_logs/ssh-gate.log 2>&1
+
 # Throwaway object storage for the attachments cases: its own container
 # (never the bin/dev one), loopback-only ports 9100/9101, and --rm so it is
 # gone when foreman stops it. The test process points MINIO_ENDPOINT at it
 # below. Buckets are created on demand by the upload paths
 # (MinioClient#ensure_bucket), so an empty container just works.
 minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.0.0.1:9101:9001 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data
+
+# The LFS daemon waits for integration:db to recreate its isolated database
+# and touch the start marker. It uses the throwaway MinIO above for objects.
+lfsd: eval "$(bin/gen-secrets)" && bin/render-integration-lfsd tmp/integration_lfsd.ini && while [ ! -f tmp/integration_lfsd.start ]; do sleep 0.2; done && exec env LFSD_CONFIG_PATH=tmp/integration_lfsd.ini golang/git-lfs/_build/bin/lfsd
 
 # The test runner. RAILS_ENV=test, so config/environments/test.rb governs
 # the Rails side (gitaly storage address, redis handles, ActionMailer test
@@ -54,4 +62,4 @@ minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.
 # parallel bin/rails test processes against that one database.
 # GITSKIFF_REPOS_PATH points the Rails repo paths (authorize/access answers,
 # Git::PostReceiveJob) at the integration storage, matching the http-gate.
-test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/integration-run ${TEST_ARGS}
+test: eval "$(bin/gen-secrets)" && env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/rails integration:db && exec env RAILS_ENV=test MINIO_ENDPOINT=http://127.0.0.1:9100 GITSKIFF_LFS_URL=http://127.0.0.1:9995 GITSKIFF_REPOS_PATH=${PWD}/tmp/integration_repositories bin/integration-run ${TEST_ARGS}
