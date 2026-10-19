@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # encoding: UTF-8
 
 module Gitskiff
@@ -52,7 +53,7 @@ module Gitskiff
     end
 
     def is_crud_empty?
-      trim_str = ''
+      trim_str = +''
       return true if self.match(/\<|\>/)
       self.codepoints.to_a.each do |codepoint|
         next if codepoint <= 32
