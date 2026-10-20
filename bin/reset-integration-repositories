@@ -2,11 +2,12 @@
 set -eu
 
 path="${1:?GITSKIFF_INTEGRATION_REPOS must be set}"
+name=$(basename "$path")
 
 # This command is only allowed to replace the dedicated integration storage.
-# Refuse surprising paths so a typo cannot wipe developer repositories.
-case "$path" in
-  */integration_repositories|integration_repositories) ;;
+# Refuse surprising directory names so a typo cannot wipe developer repos.
+case "$name" in
+  integration_repositories|test-repos) ;;
   *) echo "refusing to reset non-integration repository path: $path" >&2; exit 1 ;;
 esac
 
@@ -22,7 +23,7 @@ fi
 parent=$(dirname "$path")
 mkdir -p "$parent"
 parent=$(cd "$parent" && pwd -P)
-path="$parent/integration_repositories"
+path="$parent/$name"
 
 case "$path" in
   /|"$PWD") echo "refusing to reset unsafe integration repository path: $path" >&2; exit 1 ;;
