@@ -197,7 +197,7 @@ class Team < ActiveRecord::Base
 
   def generate_transfer_code(source)
     Rails.cache.fetch("Team_#{source}_transfer_code_#{id}", expires_in: 1.hour) do
-      Crypt.des_encrypt(TRANSFER_CODE_KEY, "#{source}-#{id}-#{Time.now.to_s(:date_to_sec_consec)}").upcase
+      Crypt.des_encrypt(TRANSFER_CODE_KEY, "#{source}-#{id}-#{Time.now.to_fs(:date_to_sec_consec)}").upcase
     end
   end
 

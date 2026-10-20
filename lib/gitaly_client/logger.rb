@@ -7,7 +7,7 @@ module GitalyClient
     end
 
     def format_message(severity, timestamp, progname, msg)
-      "#{timestamp.to_s(:long)} -> #{severity} -> #{msg}\n"
+      "#{timestamp.to_fs(:long)} -> #{severity} -> #{msg}\n"
     end
   end
 end

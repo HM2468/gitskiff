@@ -32,7 +32,7 @@ class Contribution < ActiveRecord::Base
   end
 
   after_save do
-    Rails.cache.delete "#{Contribution::KEY}_#{user_id}_#{Time.now.to_s(:date_consec)}"
+    Rails.cache.delete "#{Contribution::KEY}_#{user_id}_#{Time.now.to_fs(:date_consec)}"
   end
 
   class << self

@@ -79,8 +79,8 @@ module OperateLogs
           plan_time = %w[plan_started_at deadline]
           time_keys = plan_time + %w[started_at finished_at]
           if time_keys.include?(key)
-            return nil if value[0]&.to_s(:date_consec) == value[1]&.to_s(:date_consec) && plan_time.include?(key)
-            value = [ value[0]&.to_s(:date_to_sec), value[1]&.to_s(:date_to_sec) ]
+            return nil if value[0]&.to_fs(:date_consec) == value[1]&.to_fs(:date_consec) && plan_time.include?(key)
+            value = [ value[0]&.to_fs(:date_to_sec), value[1]&.to_fs(:date_to_sec) ]
           end
           log[:before_change_value] = value[0]
           log[:after_change_value]  = value[1]

@@ -22,7 +22,7 @@ module RepoImport
   end
 
   def record_fetch_times
-    Rails.cache.incr(repo_fetch_times_key)
+    Rails.cache.increment(repo_fetch_times_key)
   end
 
   def fetch_times

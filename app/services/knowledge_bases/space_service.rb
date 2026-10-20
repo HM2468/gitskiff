@@ -196,7 +196,7 @@ module KnowledgeBases
         { title: 'Grasp Gitskiff Knowledge Base in just 3 minutes.md',
           source: 'public/team_tickets/wiki.md' }
       when 'SprintDaily'
-        date = (extra[:date].presence || Time.now).to_s(:date)
+        date = (extra[:date].presence || Time.now).to_fs(:date)
         { title: "#{date}.md",
           content: "Yesterday's completed tickets: --- Today's planned tickets: --- Risks and assistance needed: " }
       when 'SprintSummary'

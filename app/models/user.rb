@@ -635,17 +635,17 @@ class User < ActiveRecord::Base
     @local_fetch_queue ||= Rails.cache.read(fetch_queue_key(:local)).to_i
   end
 
-  def inc_remote_fetch_queue = Rails.cache.incr(fetch_queue_key(:remote))
-  def inc_local_fetch_queue  = Rails.cache.incr(fetch_queue_key(:local))
+  def inc_remote_fetch_queue = Rails.cache.increment(fetch_queue_key(:remote))
+  def inc_local_fetch_queue  = Rails.cache.increment(fetch_queue_key(:local))
 
   def dec_remote_fetch_queue
     key = fetch_queue_key(:remote)
-    Rails.cache.decr(key) > 0 || Rails.cache.delete_multi(Array(key))
+    Rails.cache.decrement(key) > 0 || Rails.cache.delete_multi(Array(key))
   end
 
   def dec_local_fetch_queue
     key = fetch_queue_key(:local)
-    Rails.cache.decr(key) > 0 || Rails.cache.delete_multi(Array(key))
+    Rails.cache.decrement(key) > 0 || Rails.cache.delete_multi(Array(key))
   end
 
   def reset_password_to_default
@@ -695,7 +695,7 @@ class User < ActiveRecord::Base
   end
 
   def fetch_queue_key(kind)
-    "#{kind}_fetch_queue_#{id}_#{Time.now.to_s(:date_consec)}"
+    "#{kind}_fetch_queue_#{id}_#{Time.now.to_fs(:date_consec)}"
   end
 
   def generate_password

@@ -53,7 +53,7 @@ module GitObject
 
       result = from.upto(to).map do |day|
         OpenStruct.new(
-          labels: day.to_s(:date),
+          labels: day.to_fs(:date),
           commits: 0,
         )
       end

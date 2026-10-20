@@ -239,7 +239,7 @@ module Wikis
           source: "public/team_tickets/wiki#{extname}"
         }
       when 'SprintDaily'
-        date = (extra[:date].presence || Time.now).to_s(:date)
+        date = (extra[:date].presence || Time.now).to_fs(:date)
         options = {
           title: "#{date}#{extname}",
           content: "#{'Yesterday\'\'s completed tickets: --- Today\'\'s planned tickets: --- Risks and assistance needed: '}"
