@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# Repository detail and content: tree, file contents, file search, refs and
-# latest commits per entry. Ref and path go in the query string.
+# Repository detail and content: tree, file contents, blame, file search,
+# refs and latest commits per entry. Ref and path go in the query string.
 class Api::V2::ReposController < Api::V2::BaseController
   include Api::V2::RepoScoped
 
@@ -31,6 +31,14 @@ class Api::V2::ReposController < Api::V2::BaseController
     return render_resource(blob, as: :blob) unless raw_requested?
 
     send_data blob.data, type: 'application/octet-stream', disposition: 'attachment', filename: blob.name
+  end
+
+  # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/blame?ref=&path=
+  def blame
+    result = Repos::BlameService.new(@repo, current_user, ref: params[:ref], path: params[:path]).call
+    return render_service_error(result) if result.error?
+
+    render_resource(result.payload, as: :repo_blame)
   end
 
   # GET /api/v2/namespaces/:namespace_path/repos/:repo_path/files/search?ref=&q=

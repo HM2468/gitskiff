@@ -30,14 +30,17 @@ module GitObject
     end
 
     def process_raw_blame(output)
-      lines, final = [], []
-      info, commits = {}, {}
+      final = []
+      info, contents, commits = {}, {}, {}
+      lineno = nil
 
-      # process the output
+      # Porcelain output: a "<sha> <orig_lineno> <final_lineno>" header per
+      # line, then the content prefixed with a tab. Final line numbers are
+      # absolute even when a range is given, so key the content by them.
       output.split("\n").each do |line|
         if line[0, 1] == "\t"
-          lines << line[1, line.size]
-        elsif m = /^(\w{40}) (\d+) (\d+)/.match(line)
+          contents[lineno] = line[1..] if lineno
+        elsif (m = /^(\h{40}|\h{64}) (\d+) (\d+)/.match(line))
           commit_id, old_lineno, lineno = m[1], m[2].to_i, m[3].to_i
           commits[commit_id] = nil unless commits.key?(commit_id)
           info[lineno] = [ commit_id, old_lineno ]
@@ -51,7 +54,7 @@ module GitObject
       # get it together
       info.sort.each do |lineno, (commit_id, old_lineno)|
         commit = commits[commit_id]
-        final << BlameLine.new(lineno, old_lineno, commit, lines[lineno - 1])
+        final << BlameLine.new(lineno, old_lineno, commit, contents[lineno])
       end
 
       @lines = final

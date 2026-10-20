@@ -78,6 +78,7 @@ namespace :api do
       get '/',            to: 'repos#show',           as: ''
       get 'tree',         to: 'repos#tree',           as: 'tree'
       get 'contents',     to: 'repos#contents',       as: 'contents'
+      get 'blame',        to: 'repos#blame',          as: 'blame'
       get 'files/search', to: 'repos#files_search',   as: 'files_search'
       get 'logs_tree',    to: 'repos#logs_tree',      as: 'logs_tree'
       get 'commits',      to: 'repos/commits#index',  as: 'commits'

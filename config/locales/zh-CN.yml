@@ -20,6 +20,10 @@ zh-CN:
       messages:
         is_forbidden_host: 指向了不允许访问的主机
       models:
+        label:
+          attributes:
+            name:
+              label_name_format: 名称须为 2 至 20 个字符，并且仅包含允许的标签字符
         personal_access_token:
           attributes:
             base:
@@ -28,10 +32,6 @@ zh-CN:
           attributes:
             status:
               one_active_per_team: 无法开始：团队已有一个进行中的迭代
-        label:
-          attributes:
-            name:
-              label_name_format: 名称须为 2 至 20 个字符，并且仅包含允许的标签字符
         system_setting:
           attributes:
             value:
@@ -1020,9 +1020,17 @@ zh-CN:
       not_allowed_modify_readonly: 只读路径 %{path} 不允许修改。
   repos:
     archived_notice: 该仓库已归档，当前为只读状态。
+    blame:
+      empty: 该文件为空
+      lines:
+        one: 1 行
+        other: "%{count} 行"
+      title: 追溯
+      view_file: 查看文件
     blob:
       binary_download: 下载文件
       binary_file: 二进制文件，无法在线预览
+      blame: 追溯（Blame）
       cancel_changes: 取消
       commit_changes: 提交
       commit_message: 提交说明

@@ -20,6 +20,11 @@ en:
       messages:
         is_forbidden_host: points to a forbidden host
       models:
+        label:
+          attributes:
+            name:
+              label_name_format: must be 2–20 characters and use an allowed label
+                character
         personal_access_token:
           attributes:
             base:
@@ -29,10 +34,6 @@ en:
             status:
               one_active_per_team: 'cannot be activated: another sprint is already
                 active in this team'
-        label:
-          attributes:
-            name:
-              label_name_format: must be 2–20 characters and use an allowed label character
         system_setting:
           attributes:
             value:
@@ -1083,9 +1084,17 @@ en:
       not_allowed_modify_readonly: The read-only path %{path} cannot be modified.
   repos:
     archived_notice: This repository is archived and read-only.
+    blame:
+      empty: This file is empty
+      lines:
+        one: 1 line
+        other: "%{count} lines"
+      title: Blame
+      view_file: View file
     blob:
       binary_download: Download file
       binary_file: Binary file, cannot be previewed online
+      blame: Blame
       cancel_changes: Cancel
       commit_changes: Commit
       commit_message: Commit message

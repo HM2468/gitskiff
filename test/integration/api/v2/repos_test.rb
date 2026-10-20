@@ -23,7 +23,7 @@ class ReposIntegrationTest < IntegrationTests::TestCase
 
   # Every read operation, for the auth checks
   READ_OPERATIONS = %w[
-    / /tree /contents /files/search /logs_tree /commits /commits/{sha} /compare /members
+    / /tree /contents /blame /files/search /logs_tree /commits /commits/{sha} /compare /members
   ].freeze
 
   # --- fixtures ----------------------------------------------------------

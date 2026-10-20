@@ -326,6 +326,55 @@ Blob:
       type:
       - string
       - 'null'
+Blame:
+  type: object
+  description: Line-by-line blame of a file at a ref
+  required:
+  - ref
+  - path
+  - commit_id
+  - commits
+  - ranges
+  properties:
+    ref:
+      type: string
+    path:
+      type: string
+    commit_id:
+      type: string
+      description: Commit `ref` resolved to
+    commits:
+      type: array
+      description: Every commit referenced by `ranges`, once each
+      items:
+        "$ref": "#/components/schemas/Commit"
+    ranges:
+      type: array
+      description: Consecutive line ranges in file order, covering every line
+      items:
+        "$ref": "#/components/schemas/BlameRange"
+BlameRange:
+  type: object
+  required:
+  - start_line
+  - end_line
+  - commit_id
+  - lines
+  properties:
+    start_line:
+      type: integer
+      description: First line of the range, 1-based
+    end_line:
+      type: integer
+      description: Last line of the range, inclusive
+    commit_id:
+      type: string
+      description: The commit that last changed these lines (see `commits`)
+    lines:
+      type: array
+      description: Line contents without the trailing newline
+      items:
+        type: string
 FileSearchResult:
   type: object
   required:

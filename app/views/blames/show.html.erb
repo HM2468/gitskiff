@@ -1,0 +1,74 @@
+<%# File blame: line groups with the commit that last changed them %>
+<% content_for :full_width_main, "1" %>
+<% blob = @blame[:blob] %>
+<% ns, rp = params[:namespace], params[:repo_path] %>
+
+<div class="px-6 py-4">
+  <%# Breadcrumb navigation %>
+  <div class="flex items-center gap-1 pb-3 text-sm flex-wrap">
+    <span class="text-gray-500 mr-1"><%= t('repos.blame.title') %></span>
+    <% path_parts = @blame[:path].split('/') %>
+    <% path_parts.each_with_index do |part, idx| %>
+      <% if idx > 0 %><span class="text-gray-400">/</span><% end %>
+      <% if idx < path_parts.length - 1 %>
+        <%= link_to part, repo_tree_path(ns, rp, [ @blame[:ref], *path_parts[0..idx] ].join('/')),
+                    class: 'text-[#0969da] hover:underline' %>
+      <% else %>
+        <span class="font-semibold text-gray-900"><%= part %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# Metadata bar %>
+  <div class="border border-gray-200 rounded-t-md bg-[#f6f8fa] px-4 py-2 flex items-center gap-3 flex-wrap text-xs text-gray-600">
+    <span class="inline-flex items-center gap-1 font-mono text-gray-900">
+      <%= remix_icon(:branch, extra_class: 'text-sm text-gray-500') %><%= @blame[:ref] %>
+    </span>
+    <span><%= t('repos.blame.lines', count: @blame[:groups].sum { |g| g[:lines].size }) %></span>
+    <span><%= number_to_human_size(blob.size) %></span>
+    <div class="ml-auto flex items-center gap-2">
+      <%= link_to repo_blob_path(ns, rp, blob.id, ref: @blame[:ref], path: @blame[:path]), class: 'btn btn-sm btn-secondary' do %>
+        <%= remix_icon(:file_code) %><span><%= t('repos.blame.view_file') %></span>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Blame body: commit column (sticky) + line numbers + code %>
+  <div class="border border-t-0 border-gray-200 rounded-b-md overflow-x-auto">
+    <% if @blame[:groups].empty? %>
+      <div class="px-6 py-10 text-center text-sm text-gray-500"><%= t('repos.blame.empty') %></div>
+    <% else %>
+      <div class="blame-view highlight min-w-max">
+        <% @blame[:groups].each_with_index do |group, gidx| %>
+          <% commit = group[:commit] %>
+          <div class="flex <%= 'border-t border-gray-200' if gidx > 0 %>">
+            <div class="blame-commit sticky left-0 z-10 w-80 flex-shrink-0 bg-white border-r border-gray-200 px-3 flex items-start gap-2 text-xs text-gray-600">
+              <% if (author = commit.author) %>
+                <%= render 'shared/avatar', subject: author, size: :xs, link: true %>
+              <% else %>
+                <%= ui_avatar(commit.author_name.to_s, size: :xs) %>
+              <% end %>
+              <%= link_to commit.title, repo_commit_path(ns, rp, commit.id),
+                          class: 'min-w-0 flex-1 truncate text-gray-900 hover:text-[#0969da] hover:underline',
+                          title: "#{commit.title} (#{commit.short_id}, #{commit.author_name})" %>
+              <span class="flex-shrink-0 whitespace-nowrap text-gray-400" title="<%= l(commit.authored_date) if commit.authored_date %>">
+                <%= time_ago_label(commit.authored_date) %>
+              </span>
+            </div>
+            <div class="blame-line-numbers">
+              <% group[:lines].each_index do |i| %>
+                <% n = group[:start_line] + i %>
+                <a id="L<%= n %>" href="#L<%= n %>"><%= n %></a>
+              <% end %>
+            </div>
+            <div class="blame-code">
+              <% group[:lines].each do |line| %>
+                <div class="blame-code-line"><%= line %></div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

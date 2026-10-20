@@ -91,6 +91,42 @@
         "$ref": "#/components/responses/NotFound"
       '422':
         "$ref": "#/components/responses/ValidationFailed"
+"/namespaces/{namespace_path}/repos/{repo_path}/blame":
+  get:
+    operationId: getRepoBlame
+    tags:
+    - Repositories
+    summary: Blame a file
+    description: 'For each line of the text file at `ref` / `path`, the commit that
+      last changed it. Consecutive lines with the same commit form one range; each
+      commit is listed once in `commits` and referenced by id. Binary and Git LFS
+      files and files over 1 MB answer 422; directories answer 404.'
+    x-required-scope: repo:read
+    parameters:
+    - "$ref": "#/components/parameters/NamespacePath"
+    - "$ref": "#/components/parameters/RepoPath"
+    - "$ref": "#/components/parameters/Ref"
+    - name: path
+      in: query
+      required: true
+      description: File path inside the repository, without a leading slash
+      schema:
+        type: string
+    responses:
+      '200':
+        description: The blame
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/Blame"
+      '401':
+        "$ref": "#/components/responses/Unauthorized"
+      '403':
+        "$ref": "#/components/responses/Forbidden"
+      '404':
+        "$ref": "#/components/responses/NotFound"
+      '422':
+        "$ref": "#/components/responses/ValidationFailed"
 "/namespaces/{namespace_path}/repos/{repo_path}/files/search":
   get:
     operationId: searchRepoFiles

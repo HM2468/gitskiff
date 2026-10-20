@@ -57,6 +57,7 @@ module IntegrationPlan
         code: %w[
           integration/api/v2/repos_test.rb
           integration/api/v2/refs_test.rb
+          integration/repos/blame_test.rb
           integration/repos/settings_test.rb
           integration/repos/transfer_import_test.rb
           integration/release_archive_minio_test.rb

@@ -144,6 +144,14 @@
             </a>
           <% end %>
 
+          <% if @blob[:is_text] && !@blob[:is_lfs] && @blob[:size] <= Repos::BlameService::MAX_BLAME_SIZE %>
+            <%= link_to repo_blame_path(params[:namespace], params[:repo_path], ref: @blob[:ref], path: @blob[:path]),
+                        class: 'btn-icon btn-icon-md btn-icon-ghost tooltip-wrap' do %>
+              <%= remix_icon(:file_blame, extra_class: 'text-base') %>
+              <span class="tooltip-tip tooltip-tip--below"><%= t('repos.blob.blame') %></span>
+            <% end %>
+          <% end %>
+
           <a href="<%= raw_url %>"
              class="btn btn-ghost h-7 w-7 p-0 tooltip-wrap rounded">
             <%= remix_icon(:file_code, extra_class: 'text-base') %>

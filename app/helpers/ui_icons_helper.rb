@@ -95,6 +95,7 @@ module UiIconsHelper
     # files
     file:          'ri-file-text-line',
     file_code:     'ri-file-code-line',
+    file_blame:    'ri-file-user-line',
     file_lock:     'ri-file-lock-line',
     file_binary:   'ri-file-binary-line',
     file_warning:  'ri-file-warning-line',

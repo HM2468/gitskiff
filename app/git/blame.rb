@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Blame of one file at a commit, as consecutive line groups that share the
+# commit that last changed them.
 class Blame
   attr_accessor :blob, :commit
 
@@ -7,38 +9,44 @@ class Blame
     @repository = repository
     @commit = commit
     @blob = blob
+    @commits = {}
   end
 
+  # [{ commit:, start_line:, lines: [...] }] — lines are highlighted HTML when
+  # highlight is true, the raw text otherwise
   def groups(highlight: true)
-    prev_sha = nil
     groups = []
     current_group = nil
 
-    i = 0
-    blame.each do |commit, line|
-      commit = Commit.new(commit)
-
-      sha = commit.sha
-      if prev_sha != sha
-        groups << current_group if current_group
-        current_group = { commit:, lines: [] }
+    blame.lines.each do |blame_line|
+      commit = commit_for(blame_line.commit)
+      if current_group.nil? || current_group[:commit].id != commit.id
+        current_group = { commit:, start_line: blame_line.lineno, lines: [] }
+        groups << current_group
       end
 
-      line = highlighted_lines[i].to_s.html_safe if highlight
+      line = highlight ? highlighted_lines[blame_line.lineno - 1].to_s.html_safe : blame_line.line.to_s
       current_group[:lines] << line
-
-      prev_sha = sha
-      i += 1
     end
-    groups << current_group if current_group
 
     groups
+  end
+
+  # Distinct commits of the blame, in first-appearance order
+  def commits
+    blame.lines.each { |blame_line| commit_for(blame_line.commit) }
+    @commits.values
   end
 
   private
 
   def blame
     @blame ||= GitObject::Blame.new(@repository.raw_repository, @commit.id, @blob.path)
+  end
+
+  # One Commit wrapper per sha, so author lookups are memoized across groups
+  def commit_for(raw_commit)
+    @commits[raw_commit.sha] ||= Commit.new(raw_commit, @repository.repo)
   end
 
   def highlighted_lines

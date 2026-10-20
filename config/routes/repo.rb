@@ -60,6 +60,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
     get    'blob/:blob_id/edit',               to: 'blobs#edit',           as: :repo_blob_edit,         constraints: { blob_id: /[0-9a-f]{4,64}/ }
     post   'blob/:blob_id/preview',            to: 'blobs#preview',        as: :repo_blob_preview,      constraints: { blob_id: /[0-9a-f]{4,64}/ }
     patch  'blob/:blob_id',                    to: 'blobs#update',         as: :repo_blob_update,       constraints: { blob_id: /[0-9a-f]{4,64}/ }
+    get    'blame',                            to: 'blames#show',          as: :repo_blame
     get    'branches',                         to: 'branches#index',       as: :repo_branches
     post   'branches',                         to: 'branches#create',      as: :repo_create_branch
     delete 'branches/:branch_name',            to: 'branches#destroy',     as: :repo_delete_branch,     constraints: { branch_name: /[^\/]+/ }
