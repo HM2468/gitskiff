@@ -133,7 +133,7 @@ module RepoImport
     repository.expire_tags_cache
     repository.expire_branches_cache
     repository.expire_exists_cache
-    repository.copy_gitattributes(get_default_branch)
+    repository.copy_gitattributes(default_branch)
     save_readme
     async_update_size
     set_forbid_force_push
