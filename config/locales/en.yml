@@ -1317,7 +1317,6 @@ en:
         file_not_found: This file does not exist.
         gc_in_progress: The repository is currently running GC, please try again later.
         invalid_action: 'Unsupported file action: %{action}'
-        member_limit: Private repository member limit has been reached.
         no_access: You do not have permission to access this repository.
         no_push_permission: You do not have permission to push to this branch.
         online_edit_disabled: Online editing has been disabled for this repository.
@@ -2235,12 +2234,6 @@ en:
         name_taken: The target namespace already has a repository with this name (case-insensitive).
         namespace_missing: Transfer target namespace does not exist.
         path_taken: The target namespace already has a repository at this path (case-insensitive).
-        personal_quota_exceeded: The target user's private repository member quota
-          has been exceeded.
-        quota_exceeded: Transfer failed — the target namespace has reached its repository
-          limit of %{count}.
-        team_quota_exceeded: The target team's total private repository member quota
-          has been exceeded.
   shared:
     back: Back
     cancel: Cancel

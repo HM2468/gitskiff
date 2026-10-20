@@ -1241,7 +1241,6 @@ zh-CN:
         file_not_found: 该文件不存在。
         gc_in_progress: 仓库正在执行 GC 操作，请稍后重试。
         invalid_action: 不支持的文件操作：%{action}
-        member_limit: 私有仓库成员数量已达上限。
         no_access: 您没有权限访问该仓库。
         no_push_permission: 您没有权限推送到该分支。
         online_edit_disabled: 该仓库已禁用在线编辑。
@@ -2081,9 +2080,6 @@ zh-CN:
         name_taken: 目标命名空间下已存在相同名称的仓库（不区分大小写）。
         namespace_missing: 转让目标命名空间不存在。
         path_taken: 目标命名空间下已存在相同路径的仓库（不区分大小写）。
-        personal_quota_exceeded: 目标用户的私有仓库成员配额已达上限。
-        quota_exceeded: 转让失败 — 目标命名空间的仓库数量已达上限 %{count} 个。
-        team_quota_exceeded: 目标团队的私有仓库总成员配额已达上限。
   shared:
     back: 返回
     cancel: 取消

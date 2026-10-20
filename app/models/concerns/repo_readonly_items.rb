@@ -1,10 +1,6 @@
 module RepoReadonlyItems
   extend ActiveSupport::Concern
 
-  def paid_team_and_readonly_enabled?
-    team_scoped? && readonly_enabled?
-  end
-
   def readonly_items_under_branch(branch)
     readonly_items.where(branch:)
   end
@@ -22,13 +18,13 @@ module RepoReadonlyItems
   end
 
   def path_readonly?(branch, path)
-    return false unless paid_team_and_readonly_enabled?
+    return false unless readonly_enabled?
     path = handle_readonly_args(branch, path)
     ReadonlyItem.path_readonly?(@exist_readonly_items, path)
   end
 
   def dir_path_include_readonly?(branch, dir_path)
-    return false unless paid_team_and_readonly_enabled?
+    return false unless readonly_enabled?
     dir_path = handle_readonly_args(branch, dir_path)
     ReadonlyItem.dir_path_include_readonly?(@exist_readonly_items, dir_path)
   end

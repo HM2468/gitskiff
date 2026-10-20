@@ -10,13 +10,6 @@ class Team::ManageJob < ApplicationJob
 
   private
 
-
-  def send_promotion(action, *arg)
-  end
-
-  def send_payment_urge(action, *arg)
-  end
-
   def after_create_team(action, *arg)
     team_id = arg[0]
     Teams::AfterCreateService.call(team_id)

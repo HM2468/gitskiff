@@ -71,14 +71,8 @@ module GitApi
       quota_subject = subject.is_a?(WikiSpace) ? subject.repo : subject
       return {} unless quota_subject.is_a?(Repo)
 
-      quota_level = quota_subject.namespace.try(:level) || 1
       {
-        repo_limitsize: quota_subject.space_quota,
-        rlimit: quota_subject.space_quota,
         file_limitsize: quota_subject.single_file_limit,
-        flimit: quota_subject.single_file_limit,
-        isent: quota_subject.team_scoped?,
-        level: quota_level,
         uflimit: fetch_max_file_size(quota_subject)
       }
     end

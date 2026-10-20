@@ -39,7 +39,7 @@ module PullRequestsHelper
   TARGET_READONLY_ITEMS_DISPLAY_LIMIT = 100
 
   def check_target_readonly_items
-    return [] unless @repo.paid_team_and_readonly_enabled?
+    return [] unless @repo.readonly_enabled?
 
     exist_readonly_items = @repo.readonly_items_under_branch(@pull_request.target_branch)
     return [] if exist_readonly_items.blank?

@@ -306,7 +306,6 @@ func (ar *AccessResult) filter(username string) (*AccessResult, int, error) {
 	case RepoIsBlocked:
 	case RepoIsGcing:
 	case QuotaLimit:
-	case EnterprisePolicyBlock:
 	default:
 	}
 	return nil, status, errors.New(ar.Message)

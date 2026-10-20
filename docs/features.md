@@ -77,7 +77,7 @@ in API v2), `T` = a team.
 | Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver); Web CRUD untested | ⚠️ |
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation); Web pages untested | ⚠️ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
-| Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rule add / delete); merge blocking (paid teams only) untested | ⚠️ |
+| Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
 | LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (lfsd outage handling) | ⚠️ |
 
 ## 5. Code browsing
@@ -208,7 +208,7 @@ in API v2), `T` = a team.
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |
 | SSH key lookup, deploy-key endpoints, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/repos/:id/keys`, `…/route/*` | indirectly via `test/integration/git/ssh_test.rb` | ⚠️ |
-| Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` (paid teams only) untested | ✅ |
+| Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
 ## 16. API v2 platform and AI agents
@@ -260,7 +260,6 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 ### Test gaps (by priority)
 
 1. **Leftovers of the Web write paths**:
-   - read-only file rules blocking a merge (only active for paid teams);
    - repo webhook Web CRUD; tag archive download; release create / edit pages.
 2. **Account flows**:
    - resend confirmation instructions;

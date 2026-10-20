@@ -46,7 +46,6 @@ module Repos
       def handle_repo_relations(repo, old_team_id = nil)
         handle_issue_relations(repo, old_team_id)
         handle_member_relations(repo) if old_team_id.present? && repo.team_scoped?
-        cleanup_readonly_if_needed(repo, old_team_id)
       end
 
       def handle_repo_wiki_relations(repo)
@@ -101,13 +100,6 @@ module Repos
       # explicit repo_members rows; team-level implicit access changes with
       # the namespace automatically. Nothing to migrate here today.
       def handle_member_relations(repo); end
-
-      def cleanup_readonly_if_needed(repo, old_team_id)
-        return unless old_team_id.present? && old_team_id > 0 && !repo.team_scoped?
-
-        repo.update!(readonly_enabled: false) if repo.readonly_enabled?
-        repo.clean_readonly_items
-      end
     end
   end
 end

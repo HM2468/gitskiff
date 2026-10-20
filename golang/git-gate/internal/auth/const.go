@@ -36,19 +36,18 @@ const (
 // Result codes returned by the auth server in AccessResult.Result.
 // Zero means success; the rest map onto HTTP status codes in filter().
 const (
-	Unauthorized          = 1
-	NotFound              = 2
-	AuthError             = 3
-	AccessDenied          = 4
-	MethodNotAllowed      = 5
-	RepoIsBlocked         = 6
-	QuotaLimit            = 7
-	EnterprisePolicyBlock = 8
-	RouteError            = 9
-	InternalError         = 10
-	RepoIsGcing           = 11
-	BadRequest            = 12
-	ProjectBlocked        = 15
-	ProjectInvisible      = 16
-	NeedRedirect          = 31
+	Unauthorized     = 1
+	NotFound         = 2
+	AuthError        = 3
+	AccessDenied     = 4
+	MethodNotAllowed = 5
+	RepoIsBlocked    = 6
+	QuotaLimit       = 7
+	RouteError       = 9
+	InternalError    = 10
+	RepoIsGcing      = 11
+	BadRequest       = 12
+	ProjectBlocked   = 15
+	ProjectInvisible = 16
+	NeedRedirect     = 31
 )

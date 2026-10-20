@@ -54,6 +54,38 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     refute repo.readonly_items.exists?(path: 'denied.txt')
   end
 
+  # Rules apply to every repository, personal ones included (they used to be
+  # limited to team repositories)
+  def test_readonly_file_rules_block_web_edits_and_merges_in_a_personal_repo
+    owner = IntegrationTests::Fixtures.create_user('itest-readonly')
+    personal = IntegrationTests::Fixtures.create_repo(owner, path: 'readonly-personal', user: owner,
+                                                             files: { 'locked.txt' => "v1\n" })
+    source = "itest-readonly-#{SecureRandom.hex(3)}"
+    IntegrationTests::Fixtures.commit(personal, branch: source, user: owner, message: 'itest: touch locked file',
+                                                files: [ { method: 'update', path: 'locked.txt', content: "v2\n" } ])
+    pull = Repos::PullRequests::CreateService.new(
+      personal, owner, { title: 'itest readonly merge', source_branch: source, target_branch: personal.default_branch }
+    ).call
+    assert pull.persisted?, -> { pull.errors.full_messages.to_sentence }
+
+    # Rules only take effect while the feature toggle is on
+    personal.update!(readonly_enabled: true)
+    sign_in owner
+    post "/#{personal.path_with_namespace}/settings/readonly_files",
+         params: { branch: personal.default_branch, path: 'locked.txt' }
+    assert_response :success
+
+    result = Repos::Files::CommitService.new(
+      owner, personal, [ { method: 'update', path: 'locked.txt', content: "v3\n" } ],
+      { branch: personal.default_branch, message: 'itest: edit locked file' }
+    ).call
+    assert_equal I18n.t('repos.files.errors.readonly_path', path: 'locked.txt'), result[:message]
+
+    post "/#{personal.path_with_namespace}/pull/#{pull.iid}/merge", params: { merge_type: 'merge' }
+    assert_equal I18n.t('repos.pull_requests.errors.readonly_items_modified'), flash[:alert]
+    refute pull.reload.merged?
+  end
+
   # --- tags and releases ---------------------------------------------------------
 
   def test_delete_a_tag_removes_its_release

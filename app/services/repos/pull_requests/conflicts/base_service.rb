@@ -59,7 +59,7 @@ module Repos
         end
 
         def validate_no_readonly_conflicts!
-          return unless target_repo.paid_team_and_readonly_enabled?
+          return unless target_repo.readonly_enabled?
 
           readonly = target_repo.readonly_items_under_branch(source_branch)
           return if readonly.blank?

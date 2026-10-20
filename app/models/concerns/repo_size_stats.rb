@@ -29,10 +29,6 @@ module RepoSizeStats
     radar.total_score
   end
 
-  def space_quota
-    2
-  end
-
   def single_file_limit
     100
   end

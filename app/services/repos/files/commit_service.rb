@@ -55,6 +55,8 @@ module Repos
         error_response(403, ex.message)
       rescue Repos::PushConfigs::Errors::BaseError => ex
         error_response(400, ex.message)
+      rescue Service::Error => ex
+        error_response(ex.http_status, ex.message)
       rescue => ex
         if ex.is_a?(NoMethodError) && repository.tag_names.include?(params[:branch])
           return error_response(400, I18n.t('repos.files.errors.branch_name_conflicts_with_tag', branch: params[:branch]))
@@ -135,7 +137,7 @@ module Repos
       end
 
       def validate_no_readonly_edits!
-        return unless repo.paid_team_and_readonly_enabled?
+        return unless repo.readonly_enabled?
 
         branch = repository.find_branch(params[:branch])
         return if branch.nil?
