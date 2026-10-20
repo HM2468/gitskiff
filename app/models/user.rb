@@ -233,6 +233,11 @@ class User < ActiveRecord::Base
       Email.find_active_by_email(login)&.user || find_by(email: login) || find_by(username: login)
     end
 
+    # Username or email sent by the git gateways (LFS token, Subversion authorize)
+    def find_by_login(login)
+      find_for_database_authentication(login:)
+    end
+
     def format_username(username, path = nil)
       return if username.blank?
 

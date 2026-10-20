@@ -1,0 +1,120 @@
+# frozen_string_literal: true
+
+require_relative '../test_helper'
+
+# Editor helpers shared by every Markdown form: the preview endpoints, staged
+# uploads, Markdown image / video assets and "upload now, attach later"
+# attachments. Files land in the test stack's MinIO.
+class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
+  PNG = Base64.decode64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+
+  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(demo_team, path: 'itest-md-uploads') }
+
+  def png_upload(name = 'itest.png') = upload_file(PNG, filename: name, content_type: 'image/png')
+  def text_upload(name = 'itest.txt') = upload_file('itest upload', filename: name, content_type: 'text/plain')
+  def outsider = @outsider ||= IntegrationTests::Fixtures.create_user('itest-md-uploads')
+
+  # ---- preview ------------------------------------------------------------
+
+  def test_markdown_preview_renders_and_sanitizes
+    sign_in alice
+    post '/preview/markdown', params: { content: "# itest heading\n\n<script>alert(1)</script>\n\n[x](javascript:alert(1))" }
+    assert_response :success
+    assert_select 'h1', text: 'itest heading'
+    assert_select 'script', 0
+    refute_includes response.body, 'javascript:'
+  end
+
+  def test_editor_preview_highlights_by_filename
+    sign_in alice
+    post '/preview/editor', params: { filename: 'itest.rb', content: "def itest\n  '<b>'\nend\n" }
+    assert_response :success
+    assert_select '.blob-code-view .highlight'
+    assert_includes response.body, 'itest'
+    refute_includes response.body, '<b>', 'code is escaped, not rendered'
+  end
+
+  # ---- staged uploads -------------------------------------------------------
+
+  def test_stage_upload_to_a_repo
+    sign_in alice
+    # Inline Sidekiq would run the 1-hour cleanup of the staged file at once
+    Sidekiq::Testing.fake! do
+      post '/uploads/stage', params: { file: text_upload, repo_path: repo.path_with_namespace }
+    end
+    assert_response :created
+    body = response.parsed_body
+    assert_equal [ 'itest.txt', 'itest upload'.bytesize ], body.values_at('name', 'size')
+    attach = AttachFile.find(body['id'])
+    assert_equal [ repo.id, alice.id ], [ attach.repo_id, attach.user_id ]
+  end
+
+  def test_stage_upload_rejections
+    sign_in alice
+    post '/uploads/stage', params: { repo_path: repo.path_with_namespace }
+    assert_response :unprocessable_entity, 'no file'
+
+    sign_in outsider
+    assert_no_difference -> { AttachFile.count } do
+      post '/uploads/stage', params: { file: text_upload, repo_path: repo.path_with_namespace }
+    end
+    assert_response :unprocessable_entity, 'no push access to the repo'
+
+    sign_out :user
+    post '/uploads/stage', params: { file: text_upload, repo_path: repo.path_with_namespace }
+    assert_response :redirect, 'anonymous users are sent to log in'
+  end
+
+  # ---- Markdown assets ------------------------------------------------------
+
+  def test_markdown_asset_upload_returns_a_public_url
+    sign_in alice
+    post '/markdown_assets', params: { file: png_upload('itest-asset.png') }
+    assert_response :created
+    assert_match(/\.png\z/, response.parsed_body['url'])
+  end
+
+  def test_markdown_asset_rejections
+    sign_in alice
+    post '/markdown_assets', params: { file: text_upload }
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('markdown_assets.invalid_type'), response.parsed_body['error']
+
+    post '/markdown_assets'
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('markdown_assets.missing_file'), response.parsed_body['error']
+
+    sign_out :user
+    post '/markdown_assets', params: { file: png_upload }
+    assert_response :redirect
+  end
+
+  # ---- attachments ----------------------------------------------------------
+
+  def test_release_attachment_upload
+    sign_in alice
+    post '/attachments', params: { file: text_upload('itest-release.txt'), target_type: 'Release',
+                                   repo_path: repo.path_with_namespace }
+    assert_response :created
+    attach = AttachFile.find(response.parsed_body['id'])
+    assert_equal [ 'itest-release.txt', 'Release', repo.id ], [ attach.name, attach.attachable_type, attach.repo_id ]
+  end
+
+  def test_attachment_rejections
+    sign_in alice
+    post '/attachments', params: { file: text_upload, target_type: 'Ticket', repo_path: repo.path_with_namespace }
+    assert_response :unprocessable_entity, 'unsupported target'
+
+    post '/attachments', params: { file: text_upload, target_type: 'Release', repo_path: 'no/such-repo-itest' }
+    assert_response :not_found
+
+    post '/attachments', params: { target_type: 'Release', repo_path: repo.path_with_namespace }
+    assert_response :unprocessable_entity, 'no file'
+
+    sign_in outsider
+    assert_no_difference -> { AttachFile.count } do
+      post '/attachments', params: { file: text_upload, target_type: 'Release', repo_path: repo.path_with_namespace }
+    end
+    assert_response :forbidden
+  end
+end
