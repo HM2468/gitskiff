@@ -60,6 +60,10 @@ The full tree runs green through `bin/integration-test` with zero skips —
 the legacy `*_E2E_*` out-of-process suites (api / mcp / mail, plus their
 helper modules and env configuration) are gone.
 
+Feature-level coverage (which feature is tested where, and the gaps) is
+tracked in [features.md](features.md); `bin/rails features:check` verifies it
+names every planned test file and every API v2 operation.
+
 Notification mail previews (every event template, rendered through the real presenters) are at http://gitskiff.com/rails/mailers in development.
 
 ## API v2 integration tests
