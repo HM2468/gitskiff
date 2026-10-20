@@ -80,7 +80,8 @@ module IntegrationTests
       payload = JSON.parse(body.to_s)
       case path
       when '/api/internal/allowed'        then payload['protocol'].to_s != 'web'
-      when '/api/internal/authorize/hook' then payload['app_session'].to_s != ''
+      when '/api/internal/authorize/hook', '/api/internal/authorize/hkupdate'
+        payload['app_session'].to_s != ''
       else false
       end
     rescue JSON::ParserError

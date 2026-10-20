@@ -26,22 +26,23 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
     current_path = repo.path_with_namespace
     delete "/#{current_path}/settings/danger", params: { confirm_name: current_path }
     assert_response :redirect
-    assert_not Repo.exists?(repo.id)
+    assert_equal root_path, URI(response.location).path, response.body
+    assert_not Repo.uncached { Repo.exists?(repo.id) }
   end
 
   def test_repo_import_forks_a_local_gitaly_repository
     source = IntegrationTests::Fixtures.create_repo(team, path: 'import-source',
                                                     files: { 'itest-source.md' => 'source content' },
                                                     user: administrator)
-    # This configured internal host maps back to the source repo, so
-    # CreateService uses ImportInternalJob and forks the local Gitaly repo.
+    # Use the configured internal host so the URL blocker can recognize this
+    # as an internal URL and CreateService can fork the local Gitaly repo.
     import_url = source.http_url_to_repo('http://gitskiff.com:3000')
     imported = Repos::CreateService.new(administrator, {
       repo: { name: 'itest-imported', path: 'itest-imported',
               namespace_path: team.path, import_url: }
     }).create
 
-    assert imported.persisted?, imported.errors.full_messages.to_sentence
+    assert imported.persisted?, "#{imported.errors.full_messages.to_sentence} (URL #{import_url}; forbidden=#{Gitskiff::UrlBlocker.forbidden_fetch_url?(import_url)})"
     assert_equal import_url, imported.import_url
     assert_equal source.repository.commit(source.default_branch).id,
                  imported.repository.commit(imported.default_branch).id

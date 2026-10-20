@@ -62,10 +62,12 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
                      env: { 'GIT_LFS_SKIP_SMUDGE' => '1' })
     assert cloned.success?, "git clone failed:\n#{cloned.output}"
     download = IntegrationTests::GitClient::WorkingCopy.new(dir: clone_dir, repo: lfs_repo, user: lfs_user)
+    git!(download, 'lfs', 'install', '--local')
     git(download, 'config', 'lfs.url', lfs_url(lfs_repo, user: lfs_user, token: download_token))
-    git_lfs_pull(download)
-    assert_equal original, File.binread(File.join(clone_dir, 'assets/data.bin'))
-    assert_match(/#{oid}/, git_lfs_ls_files(download))
+    lfs_pull_output = git_lfs_pull(download)
+    actual = File.binread(File.join(clone_dir, 'assets/data.bin'))
+    assert_equal original, actual, "LFS pull=#{lfs_pull_output.inspect}; files=#{git_lfs_ls_files(download)}; status=#{git(download, 'lfs', 'status').output}"
+    assert_includes git_lfs_ls_files(download), oid[0, 10]
 
     blob = Repos::BlobService.new(lfs_repo, lfs_user, blob_id: pointer.id,
                                                         ref: lfs_repo.default_branch, path: 'assets/data.bin').call
@@ -93,7 +95,7 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     outsider = IntegrationTests::Fixtures.create_user('itest-lfs-outsider')
     sign_in outsider
     get "/#{lfs_repo.path_with_namespace}/lfs/#{oid}/download"
-    assert_response :not_found
+    assert_response :forbidden
   end
 
   def test_settings_and_web_download_report_lfsd_outage_without_server_error

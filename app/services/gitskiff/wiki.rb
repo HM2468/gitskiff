@@ -201,6 +201,9 @@ module Gitskiff
 
     def multi_action(user, message:, actions:)
       _, _, newrev = repository.multi_action(user, ref_name: GitObject::DEFAULT_REF_NAME, message:, actions:)
+      # pages is memoized for reads within a request; a write through the same
+      # Wiki object must invalidate it before callers resync their WikiNodes.
+      @pages = nil
       newrev
     rescue GitObject::Index::IndexError => ex
       raise CouldNotCreateWikiError, ex.message

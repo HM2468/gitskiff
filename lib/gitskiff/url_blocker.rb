@@ -123,9 +123,13 @@ module Gitskiff
       end
 
       def internal_web?(uri)
-        [ 'http', 'https' ].include?(uri.scheme) &&
-          config.gitskiff.hosts.include?(uri.hostname) &&
-          (uri.port.blank? || uri.port == config.gitskiff.port)
+        return false unless [ 'http', 'https' ].include?(uri.scheme)
+
+        config.gitskiff.hosts.any? do |configured_host|
+          allowed_uri = Addressable::URI.parse("//#{configured_host}")
+          allowed_uri.hostname == uri.hostname &&
+            (allowed_uri.port.blank? || allowed_uri.port == uri.port)
+        end
       end
 
       def config

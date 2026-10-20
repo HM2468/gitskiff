@@ -36,7 +36,7 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     # GnuPG derives its agent socket path from GNUPGHOME; macOS's default
     # temp path can exceed the Unix socket length limit, preventing the agent
     # from starting.
-    Dir.mktmpdir('gpg-', '/tmp') do |dir|
+    Dir.mktmpdir('gpg-', ENV.fetch('TMPDIR', Dir.tmpdir)) do |dir|
       uid = "#{account.name} <#{account.email}>"
       env = { 'GNUPGHOME' => dir }
       _out, err, status = Open3.capture3(env, 'gpg', '--batch', '--no-tty', '--pinentry-mode', 'loopback',

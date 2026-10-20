@@ -53,6 +53,10 @@ class RepoMember < ActiveRecord::Base
   end
 
   def forbid_destroying_last_owner
+    # A repository deletion destroys its membership rows as part of the
+    # parent association cleanup. The last-owner guard applies to removing an
+    # owner while the repo remains, not to deleting the repo itself.
+    return if destroyed_by_association.present?
     return unless level_owner?
     return if other_owners_exist?
 

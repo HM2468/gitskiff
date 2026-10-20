@@ -41,6 +41,7 @@ module PrReviewable
     return self.errors.add(:base, ('User %{name} is not in the repository' % { name: user.username })) unless repo.can_assignee_user_ids.include?(user.id) || user.can?(:setting, self.repo)
 
     pr_reviewer = pr_reviewers.create(user_id:, role: PrReviewer::REVIEWER)
+    refresh_check_state!
     if notify
       EventBus.publish('pull_request.review_requested', actor: User.find_by(id: updated_by_id), subject: self, team:, metadata: { target_user_id: user_id })
     end
@@ -118,7 +119,10 @@ module PrReviewable
   end
 
   def review_poll_passed?
-    all_reviewers = pr_reviewers.reviewers.includes(:code_owner_duty).to_a
+    # Pull requests add reviewers after the parent row is saved. That save can
+    # cache an empty association on this same instance, so query the persisted
+    # reviewer rows directly when deciding whether the gate has passed.
+    all_reviewers = assigned_reviewers
 
     # GitHub semantics: any standing "request changes" blocks the merge no
     # matter how many approvals exist. Only the reviewer changing their vote
@@ -128,7 +132,10 @@ module PrReviewable
     code_owners = all_reviewers.select { |r| r.code_owner? }
 
     code_owner_passed = check_code_owner_poll?(code_owners)
-    reviewers_passed  = all_reviewers.count(&:approved?) >= [ all_reviewers.count, required_review_num ].min
+    # A branch policy's required count does not shrink when fewer reviewers
+    # happen to be assigned. In particular, an empty reviewer list must not
+    # make a PR with a required approval look approved during creation.
+    reviewers_passed  = all_reviewers.count(&:approved?) >= required_review_num
 
     code_owner_passed && reviewers_passed
   end
@@ -148,7 +155,7 @@ module PrReviewable
   end
 
   def require_check?
-    required_review_num > 0 || code_owner_pr_reviewers.exists?
+    required_review_num > 0 || assigned_reviewers.any?(&:code_owner?)
   end
 
   # check_state is a cached projection of current_check_state (kept for list
@@ -167,17 +174,21 @@ module PrReviewable
   end
 
   def current_check_state
+    all_reviewers = assigned_reviewers
+
     # A standing "request changes" always keeps the PR in the needs-review
     # state, regardless of approval counts or code-owner status.
-    return PullRequest::NEED_STATE if blocking_reviewers.exists?
+    return PullRequest::NEED_STATE if all_reviewers.any?(&:rejected?)
 
-    review_pass    = review_poll_passed?
-    code_owners    = self.code_owner_pr_reviewers.to_a
+    code_owners    = all_reviewers.select(&:code_owner?)
+    code_owner_passed = check_code_owner_poll?(code_owners)
+    reviewers_passed  = all_reviewers.count(&:approved?) >= required_review_num
+    review_pass       = code_owner_passed && reviewers_passed
     has_code_owner = !code_owners.empty?
     required       = required_review_num
 
     pass_state = -> {
-      (required > 0 && review_pass) || (required.zero? && check_code_owner_poll?(code_owners))
+      (required > 0 && review_pass) || (required.zero? && code_owner_passed)
     }
 
     no_need_state = -> {
@@ -187,5 +198,11 @@ module PrReviewable
     return PullRequest::NO_NEED_STATE if no_need_state.call
     return PullRequest::PASS_STATE if pass_state.call
     PullRequest::NEED_STATE
+  end
+
+  private
+
+  def assigned_reviewers
+    PrReviewer.where(pull_request_id: id, role: PrReviewer::REVIEWER).includes(:code_owner_duty).to_a
   end
 end

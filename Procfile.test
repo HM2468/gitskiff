@@ -15,7 +15,7 @@ internal-api-stub: bin/integration-internal-api-stub
 
 # The integration gitaly: same render-then-exec pattern as Procfile.dev, but
 # on 127.0.0.1:9998 with its own storage (tmp/integration_repositories,
-# wiped by integration:db on every run), the stub as its Rails
+# reset before Gitaly starts on every run), the stub as its Rails
 # (GITSKIFF_RAILS_URL) and its own custom-hooks tree whose pre-receive /
 # update configs point at the stub (GITSKIFF_HOOK_DIR). The shared HMAC
 # token comes from bin/gen-secrets — the same generated-or-.env value every
@@ -24,7 +24,7 @@ internal-api-stub: bin/integration-internal-api-stub
 # tmp/integration_gitaly_logs/gitaly.log (truncated per stack start) to keep
 # the test console readable; when gitaly never comes up, integration:db
 # still aborts with its pointer and that log file holds the why.
-gitaly: mkdir -p ${GITSKIFF_INTEGRATION_REPOS} tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${GITSKIFF_INTEGRATION_REPOS} GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
+gitaly: bin/reset-integration-repositories "${GITSKIFF_INTEGRATION_REPOS}" && mkdir -p tmp/integration_gitaly_logs && eval "$(bin/gen-secrets)" && bin/render-integration-hooks tmp/integration_hooks http://127.0.0.1:9999 && env GITALY_LISTEN_ADDR=127.0.0.1:9998 GITALY_STORAGE_NAME=gitaly-1 GITALY_STORAGE_PATH=${GITSKIFF_INTEGRATION_REPOS} GITALY_LOG_DIR=${PWD}/tmp/integration_gitaly_logs GITSKIFF_HOOK_DIR=${PWD}/tmp/integration_hooks GITSKIFF_RAILS_URL=http://127.0.0.1:9999 envsubst < golang/gitaly/gitaly.toml.tmpl > tmp/integration_gitaly.toml && exec golang/gitaly/_build/bin/gitaly tmp/integration_gitaly.toml > tmp/integration_gitaly_logs/gitaly.log 2>&1
 
 # The integration http-gate (127.0.0.1:9996): the git smart-HTTP endpoint
 # the git-client cases clone from and push to with a PAT embedded in the

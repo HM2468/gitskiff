@@ -61,6 +61,14 @@ module Repos
         @repository ||= gollum_wiki.repository
       end
 
+      def invalidate_wiki_list_cache
+        return if wiki_space.blank?
+
+        [ false, true ].each do |with_content|
+          Rails.cache.delete([ 'list_server_', wiki_space.id, with_content, wiki_space.last_updated_at.to_f ].join('@'))
+        end
+      end
+
       def error(message)
         { code: 400, msg: message }
       end

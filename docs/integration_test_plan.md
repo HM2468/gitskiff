@@ -394,7 +394,7 @@ call:
 | Risk | Approach |
 |---|---|
 | Gitaly not running | `integration:db` waits for the port, then aborts with a pointer to `bin/integration-test`; a bare `bin/rails test` skips integration cases |
-| integration storage vs dev repositories | dedicated `tmp/integration_repositories`, wiped per run; dev `tmp/repositories` never touched |
+| integration storage vs dev repositories | dedicated `tmp/integration_repositories`, reset before test Gitaly starts each run; dev `tmp/repositories` never touched |
 | Reused repo ids after rollback leave stale git dirs | `create_git_repo_with_retry!` removes a stale dir at the same hashed disk path first (verified, app/services/repos/create_service.rb:113) |
 | Attachments need object storage | throwaway minio from `Procfile.test` (ports 9100/9101, `--rm`); `MINIO_ENDPOINT` override on the test process |
 | Registration rate limit trips in-process | raised for test env (§6) |

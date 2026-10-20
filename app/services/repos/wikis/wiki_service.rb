@@ -44,6 +44,7 @@ module Repos
           last_updated_at: Time.now
         )
         wiki_node.sync_path_from!(wiki_page)
+        bump_wiki_space_timestamp
         [ wiki_node, wiki_page ]
       end
 
@@ -78,6 +79,7 @@ module Repos
 
         wiki_node.sync_path_from!(wiki_page)
         wiki_node.update!(editor_id: current_user.id, last_updated_at: Time.now)
+        bump_wiki_space_timestamp
         wiki_node
       end
 
@@ -105,7 +107,7 @@ module Repos
 
         delete_ids = collect_node_ids(wiki_node)
         if wiki_space.wiki_nodes.where(id: delete_ids).delete_all
-          wiki_space.update_column(:last_updated_at, Time.now)
+          bump_wiki_space_timestamp
         end
       end
 
@@ -209,6 +211,10 @@ module Repos
         end
 
         Gitskiff::WikiPage::EXTNAME
+      end
+
+      def bump_wiki_space_timestamp
+        wiki_space.update!(last_updated_at: Time.current)
       end
     end
   end

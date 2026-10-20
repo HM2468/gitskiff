@@ -64,11 +64,11 @@ module Repos
       def refresh_check_state
         case @pull_request.check_state&.to_sym
         when :check_off
-          @pull_request.start_check if @pull_request.code_owner_pr_reviewers.pendings.any?
+          @pull_request.start_check! if @pull_request.code_owner_pr_reviewers.pendings.any?
         when :check_pending
-          @pull_request.stop_check if @pull_request.review_poll_passed?
+          @pull_request.stop_check! if @pull_request.review_poll_passed?
         when :check_approved
-          @pull_request.re_check unless @pull_request.review_poll_passed?
+          @pull_request.re_check! unless @pull_request.review_poll_passed?
         end
       end
 

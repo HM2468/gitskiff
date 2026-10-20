@@ -11,6 +11,9 @@ module Repos
       # Syncs wiki_nodes with the git tree (same as the Web wiki page tree),
       # then returns every node ordered for tree building
       def nodes
+        # Import jobs may update the timestamp through another service
+        # instance. Reload before deriving ListService's cache key.
+        wiki_space.reload
         ListService.new(nil, current_user, wiki_space, {}).wikis
         wiki_space.wiki_nodes.where.not(node_type: 'unknown').order(:parent_id, :sort_order, :id)
       end

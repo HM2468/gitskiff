@@ -53,7 +53,15 @@ module Repos
           gollum_wiki.multi_action(current_user, message: 'Upload files', actions:)
         end
 
-        @wiki_space.update_column(:last_updated_at, Time.now) if @wiki_space.present?
+        if @wiki_space.present?
+          # Imports can happen within the same timestamp precision as a prior
+          # wiki write. Evict the old list before and after touching the space
+          # so the next read always rebuilds WikiNodes from the new git tree.
+          invalidate_wiki_list_cache
+          @wiki_space.update!(last_updated_at: Time.current)
+          invalidate_wiki_list_cache
+          ListService.new(team, current_user, wiki_space, {}).wikis
+        end
       end
     end
   end

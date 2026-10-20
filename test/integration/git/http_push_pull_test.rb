@@ -129,7 +129,7 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
       web_hook: { title: 'itest push receiver', url:, event_keys: [ 'repo.push_code' ] }
     }
     assert_response :redirect
-    hook = repo.web_hooks.order(:id).last or flunk('the Web settings form created a repository hook')
+    hook = repo.hooks.order(:id).last or flunk('the Web settings form created a repository hook')
     stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
 
     work = git_clone(repo, user: alice)
@@ -146,9 +146,9 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     assert_equal 'repo.push_code', delivery.notify_event.event_key
   ensure
     restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
-    server&.close
     receiver&.kill if receiver&.alive?
     receiver&.join
+    server&.close
   end
 
   # Protects a branch of its own (the policy stays, so never the default

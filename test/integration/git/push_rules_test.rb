@@ -14,7 +14,9 @@ class GitPushRulesIntegrationTest < IntegrationTests::TestCase
   def test_commit_message_rule_rejects_bad_commit_and_accepts_matching_commit
     sign_in administrator
     patch "/#{repo.path_with_namespace}/settings/push_rules", params: {
-      push_config: { restrict_commit_message: '1', commit_message_regex: '\\Avalidated: .+\\z' }
+      # The server-side update hook uses Go's RE2 engine, whose line anchors
+      # are ^ and $ (Ruby's \\A and \\z are not valid there).
+      push_config: { restrict_commit_message: '1', commit_message_regex: '^validated: .+$' }
     }, as: :json
     assert_response :success
     assert repo.reload.push_config.restrict_commit_message?

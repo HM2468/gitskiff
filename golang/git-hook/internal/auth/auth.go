@@ -121,6 +121,7 @@ func newRequest(method string, url string, ua string, body io.Reader) (*http.Req
 type UpdateRequest struct {
 	ac          *AuthContext `json:"-"`
 	Pwn         string       `json:"pwn"`
+	AppSession  string       `json:"app_session,omitempty"`
 	UserId      int          `json:"user_id,omitempty"`
 	KeyId       int          `json:"key_id,omitempty"`
 	Branch      string       `json:"branch,omitempty"`
@@ -136,6 +137,7 @@ func NewUpdateRequest(hc *hookcontext.HookContext, ac *AuthContext) *UpdateReque
 	return &UpdateRequest{
 		ac:          ac,
 		Pwn:         hc.PathWithNamespace,
+		AppSession:  hc.AppSession,
 		UserId:      hc.UserId,
 		KeyId:       hc.KeyId,
 		Branch:      branch,
