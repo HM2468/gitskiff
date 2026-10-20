@@ -7,9 +7,9 @@ module PullRequests
   class DiffPositionsController < RepoResourceController
     before_action :authenticate_user!
     before_action :set_diff_position
+    before_action :authorize_modify!
 
     def resolve
-      authorize_modify!
       Repos::PullRequests::DiffPosition::ResolveService.new(
         @diff_position, resolved: true, current_user:
       ).call
@@ -17,7 +17,6 @@ module PullRequests
     end
 
     def unresolve
-      authorize_modify!
       Repos::PullRequests::DiffPosition::ResolveService.new(
         @diff_position, resolved: false, current_user:
       ).call

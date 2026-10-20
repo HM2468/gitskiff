@@ -51,7 +51,7 @@ module Repos
 
         if reviewer.approved?
           @pull_request.reset_reviewer_result(current_user)
-          @pull_request.re_check! if @pull_request.can_re_check? && @pull_request.require_check? && !@pull_request.check_approved?
+          @pull_request.re_check! if @pull_request.check_approved? && !@pull_request.review_poll_passed?
           success_response(I18n.t('repos.pull_requests.review.reset_success', action: label))
         else
           failure_response(I18n.t('repos.pull_requests.review.reset_not_approved', action: label))

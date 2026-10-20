@@ -22,6 +22,8 @@ class ProfilesController < ApplicationController
       redirect_to profile_account_path(namespace: current_user.username)
     else
       flash[:alert] = current_user.errors.full_messages.to_sentence
+      # Back to the persisted username, not the rejected one
+      current_user.restore_attributes([ :username ])
       redirect_to profile_account_path(namespace: current_user.username)
     end
   end

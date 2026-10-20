@@ -1,0 +1,157 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# Web-only pull request endpoints: the merge button, reviewer reset /
+# admin dismiss, and resolving inline diff threads. The team gives alice
+# developer rights (PR author) and bob plain member rights (reader only);
+# administrator owns the team and so administers the repo.
+class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team(
+      'itest-pr-web', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+    )
+  end
+  shared_fixture(:repo) do
+    IntegrationTests::Fixtures.create_repo(team, path: 'pr-web-actions', user: administrator)
+  end
+
+  def pr_path(pull) = "/#{repo.path_with_namespace}/pull/#{pull.iid}"
+  def reviewer(pull, user) = pull.pr_reviewers.reviewers.find_by!(user_id: user.id)
+
+  # --- merge -----------------------------------------------------------------
+
+  def test_merge_button_merges_the_pull_request
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web merge')
+
+    sign_in administrator
+    post "#{pr_path(pull)}/merge", params: { merge_type: 'merge' }
+
+    assert_redirected_to pr_path(pull)
+    assert_equal I18n.t('repos.pull_requests.show.merge_success'), flash[:notice]
+    assert pull.reload.merged?
+    refute_nil pull.merge_commit_sha
+  end
+
+  def test_merge_is_refused_without_merge_permission
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web merge denied')
+
+    sign_in bob
+    post "#{pr_path(pull)}/merge", params: { merge_type: 'merge' }
+
+    assert_redirected_to pr_path(pull)
+    assert_equal I18n.t('repos.pull_requests.errors.merge_no_permission'), flash[:alert]
+    assert pull.reload.opened?
+  end
+
+  def test_merge_rejects_a_disabled_merge_type
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web squash disabled')
+
+    sign_in administrator
+    post "#{pr_path(pull)}/merge", params: { merge_type: 'squash' }
+
+    assert_redirected_to pr_path(pull)
+    assert flash[:alert].present?
+    assert pull.reload.opened?
+  end
+
+  # --- reviews -----------------------------------------------------------------
+
+  def test_reviewer_resets_their_own_approval
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ administrator ],
+                                                         title: 'itest web review reset')
+
+    sign_in administrator
+    post "#{pr_path(pull)}/review/accept"
+    assert_response :success
+    assert reviewer(pull, administrator).accepted?
+
+    post "#{pr_path(pull)}/review/reset", params: { target_id: bob.id }
+    assert_response :unprocessable_entity, 'only the reviewer\'s own verdict can be reset'
+    assert reviewer(pull, administrator).accepted?
+
+    post "#{pr_path(pull)}/review/reset", params: { target_id: administrator.id }
+    assert_response :success
+    assert response.parsed_body['status']
+    assert reviewer(pull, administrator).pending?
+  end
+
+  def test_admin_dismisses_a_blocking_review_and_others_cannot
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, reviewers: [ bob ],
+                                                         title: 'itest web review dismiss')
+    reviewer(pull, bob).update!(result: 'rejected')
+
+    sign_in alice
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('repos.pull_requests.review.dismiss_permission'), response.parsed_body['message']
+    assert reviewer(pull, bob).rejected?
+
+    sign_in administrator
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    assert_response :success
+    assert reviewer(pull, bob).pending?
+
+    post "#{pr_path(pull)}/review/dismiss", params: { target_id: bob.id }
+    assert_response :unprocessable_entity, 'a pending review has nothing to dismiss'
+  end
+
+  # --- diff threads ---------------------------------------------------------------
+
+  def test_resolve_and_unresolve_a_diff_thread
+    position = diff_thread
+    url = "/#{repo.path_with_namespace}/diff_positions/#{position.id}"
+
+    sign_in bob
+    patch "#{url}/resolve", as: :json
+    assert_response :forbidden, 'a reader who neither wrote the thread nor the PR cannot resolve it'
+    refute position.reload.resolved_state
+
+    sign_in alice
+    patch "#{url}/resolve", as: :json
+    assert_response :success
+    assert response.parsed_body['resolved_state']
+    assert_equal alice.id, response.parsed_body.dig('resolved_user', 'id')
+    position.reload
+    assert position.resolved_state
+    assert_equal alice.id, position.resolved_user_id
+
+    patch "#{url}/unresolve", as: :json
+    assert_response :success
+    refute response.parsed_body['resolved_state']
+    refute position.reload.resolved_state
+    assert_nil position.resolved_user_id
+  end
+
+  def test_diff_thread_of_another_repo_is_not_found
+    position = diff_thread
+    other = IntegrationTests::Fixtures.create_repo(team, path: 'pr-web-other', user: administrator)
+
+    sign_in administrator
+    patch "/#{other.path_with_namespace}/diff_positions/#{position.id}/resolve", as: :json
+    assert_response :not_found
+    refute position.reload.resolved_state
+  end
+
+  private
+
+  # An inline comment thread written by alice on her own pull request
+  def diff_thread
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web diff thread')
+    path = "itest/#{pull.source_branch}.md"
+    refs = pull.diff_refs
+
+    sign_in alice
+    post "/#{repo.path_with_namespace}/comments", params: {
+      comment: {
+        body: 'Thread to resolve.', target_id: pull.id, target_type: 'PullRequest',
+        diff_position_attributes: {
+          new_path: path, old_path: path, new_line: 1,
+          base_sha: refs.base_sha, start_sha: refs.start_sha, head_sha: refs.head_sha
+        }
+      }
+    }, as: :json
+    assert_response :success
+    pull.reload.diff_positions.sole
+  end
+end

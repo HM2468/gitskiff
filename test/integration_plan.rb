@@ -53,6 +53,8 @@ module IntegrationPlan
           integration/api/v2/repo_wiki_test.rb
           integration/knowledge_bases/docs_versions_test.rb
           integration/knowledge_bases/file_service_test.rb
+          integration/knowledge_bases/entries_web_test.rb
+          integration/pulls/web_review_merge_test.rb
         ],
         code: %w[
           integration/api/v2/repos_test.rb
@@ -60,6 +62,7 @@ module IntegrationPlan
           integration/repos/blame_test.rb
           integration/repos/settings_test.rb
           integration/repos/transfer_import_test.rb
+          integration/repos/web_writes_test.rb
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
         ],
@@ -111,6 +114,9 @@ module IntegrationPlan
           services/repos/wikis/validator_test.rb
           integration/api/v2/users_test.rb
           integration/accounts/keys_test.rb
+          integration/accounts/auth_test.rb
+          integration/accounts/profile_test.rb
+          integration/teams/administration_test.rb
         ]
       }
     }
