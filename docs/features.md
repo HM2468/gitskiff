@@ -32,14 +32,14 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Sign up, log in / out, email confirmation, password reset (Devise) | `/signup`, `/login`, `/verification`, `/password` | — | — (only the sign-up switch: `test/integration/admin/system_settings_test.rb`) | ❌ |
-| Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | — | ❌ |
+| Sign up, log in / out, email confirmation, password reset (Devise) | `/signup`, `/login`, `/verification`, `/password` | — | `test/integration/accounts/auth_test.rb`, `test/integration/admin/system_settings_test.rb` (sign-up switch); resend confirmation untested | ⚠️ |
+| Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | `test/integration/accounts/profile_test.rb` (account info, username change); avatar / initial branch / password untested | ⚠️ |
 | Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove) | ⚠️ |
 | SSH keys | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb`, `test/integration/git/ssh_test.rb` | ✅ |
 | GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check); signature jobs untested | ⚠️ |
-| Personal access tokens (create / revoke, scopes) | `/:user/settings/access_tokens` | all operations | Token use: every API test, `test/integration/git/http_push_pull_test.rb`; Web pages untested | ⚠️ |
+| Personal access tokens (create / revoke, scopes) | `/:user/settings/access_tokens` | all operations | `test/integration/accounts/profile_test.rb`; token use: every API test, `test/integration/git/http_push_pull_test.rb` | ✅ |
 | Authorized OAuth applications (list / revoke) | `/:user/settings/applications` | — | `test/integration/oauth_authorization_flow_test.rb` | ✅ |
-| Notification preferences | `/:user/settings/notifications` | — | `test/integration/notifications/inbox_test.rb` (disable a channel); reset untested | ⚠️ |
+| Notification preferences | `/:user/settings/notifications` | — | `test/integration/accounts/profile_test.rb`, `test/integration/notifications/inbox_test.rb` | ✅ |
 | User deletion (anonymization) | admin | — | `test/integration/accounts/keys_test.rb` (`User::DestroyJob`) | ✅ |
 | Public profile, events, contribution calendar | `/profile/:username` (+ `/events`, `/contribution_calendar`, `/contribution_years`) | — | — | ❌ |
 | UI locale switch | `PATCH /locale` | — | — | ❌ |
@@ -74,10 +74,10 @@ in API v2), `T` = a team.
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`; Web add / remove untested | ⚠️ |
 | Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api_internal_gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`; Web CRUD untested | ⚠️ |
-| Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered); redeliver untested | ⚠️ |
+| Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver); Web CRUD untested | ⚠️ |
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation); Web pages untested | ⚠️ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
-| Read-only files | `R/settings/readonly_files` | — | — | ❌ |
+| Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rule add / delete); merge blocking (paid teams only) untested | ⚠️ |
 | LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (lfsd outage handling) | ⚠️ |
 
 ## 5. Code browsing
@@ -101,8 +101,8 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`; Web page untested | ⚠️ |
 | Restore a deleted branch | `R/branches` | — | `test/integration/repos/settings_test.rb` | ✅ |
-| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`; Web delete / archive untested | ⚠️ |
-| Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`; Web pages untested | ⚠️ |
+| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete); archive download untested | ⚠️ |
+| Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete); Web create / edit pages untested | ⚠️ |
 | Release source archives in MinIO | — | — | `test/integration/release_archive_minio_test.rb` | ✅ |
 | Release attachments | release form | `listReleaseAttachments`, `createReleaseAttachment`, `getReleaseAttachment`, `updateReleaseAttachment`, `deleteReleaseAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
@@ -114,9 +114,9 @@ in API v2), `T` = a team.
 | Create, edit, close, reopen, draft, labels | `R/pull/new`, `R/pull/:iid` | `createPullRequest`, `getPullRequest`, `updatePullRequest` | `test/integration/api/v2/pulls_test.rb`; Web forms untested | ⚠️ |
 | Commits and changed files | `R/pull/:iid` | `listPullRequestCommits`, `listPullRequestFiles` | `test/integration/api/v2/pulls_test.rb` | ✅ |
 | Comments and inline diff comments | `R/comments` | `listPullRequestComments`, `createPullRequestComment`, `updatePullRequestComment`, `deletePullRequestComment` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/conflicts_test.rb` (inline position kept) | ✅ |
-| Resolve / unresolve diff threads | `R/diff_positions/:id/*` | — | — | ❌ |
-| Reviews: approve, request changes, neutral, reset, dismiss | `R/pull/:iid/review/*` | `listPullRequestReviews`, `submitPullRequestReview` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/merge_methods_test.rb`; reset / dismiss untested | ⚠️ |
-| Merge: merge commit, squash, rebase; approval and code-owner gates (Web only) | `R/pull/:iid/merge` | — | `test/integration/pulls/merge_methods_test.rb` (service level); Web endpoint untested | ⚠️ |
+| Resolve / unresolve diff threads | `R/diff_positions/:id/*` | — | `test/integration/pulls/web_review_merge_test.rb` | ✅ |
+| Reviews: approve, request changes, neutral, reset, dismiss | `R/pull/:iid/review/*` | `listPullRequestReviews`, `submitPullRequestReview` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (reset / dismiss) | ✅ |
+| Merge: merge commit, squash, rebase; approval and code-owner gates (Web only) | `R/pull/:iid/merge` | — | `test/integration/pulls/merge_methods_test.rb`, `test/integration/pulls/web_review_merge_test.rb` (Web endpoint, permission, disabled method) | ✅ |
 | Conflicts: list, load file content, resolve online | `R/pull/:iid` | — | `test/integration/pulls/conflicts_test.rb` | ✅ |
 | Refresh on push, close when the source branch is deleted | — | — | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
@@ -143,13 +143,13 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | Create, transfer ownership, delete | `/teams/new`, `T/settings/danger_zone` | — | `test/integration/teams/lifecycle_test.rb` | ✅ |
 | Members: invite, change role, remove | `T/home/members` | — | `test/integration/teams/lifecycle_test.rb` | ✅ |
-| Members: block / activate, remark | `T/home/members/:id/*` | — | — | ❌ |
+| Members: block / activate, remark | `T/home/members/:id/*` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | Built-in role permission matrix | — | — | `test/integration/teams/role_matrix_test.rb`, `test/integration/git/http_push_pull_test.rb` | ✅ |
-| Custom roles | `T/settings/roles` | — | — | ❌ |
-| General settings: name, path, avatar | `T/settings` | — | `test/integration/teams/role_matrix_test.rb` (page permission); updates untested | ⚠️ |
-| Labels | `T/settings/labels` | `listTeamLabels` | `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/tree_and_links_test.rb`; Web CRUD untested | ⚠️ |
-| Templates (ticket / PR / wiki / KB doc) | `T/settings/templates` | — | — | ❌ |
-| Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`; redeliver untested | ⚠️ |
+| Custom roles | `T/settings/roles` | — | `test/integration/teams/administration_test.rb` | ✅ |
+| General settings: name, path, avatar | `T/settings` | — | `test/integration/teams/administration_test.rb`, `test/integration/teams/role_matrix_test.rb` | ✅ |
+| Labels | `T/settings/labels` | `listTeamLabels` | `test/integration/teams/administration_test.rb`, `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/tree_and_links_test.rb` | ✅ |
+| Templates (ticket / PR / wiki / KB doc) | `T/settings/templates` | — | `test/integration/teams/administration_test.rb` | ✅ |
+| Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`, `test/integration/teams/administration_test.rb` (redeliver) | ✅ |
 | Team home, team repositories page | `T/home`, `T/home/repos` | — | — | ❌ |
 
 ## 11. Tickets ([ticket_system.md](ticket_system.md))
@@ -180,7 +180,7 @@ in API v2), `T` = a team.
 | Entry tree, folders, spaces | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`; Web endpoints untested | ⚠️ |
 | Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`; Web pages untested | ⚠️ |
 | Document history, export, Markdown import | `T/kb/docs/:id` | — | `test/integration/knowledge_bases/docs_versions_test.rb` | ✅ |
-| Move, restore entries | `T/kb/entries/:id/move`, `…/restore` | — | — | ❌ |
+| Move, restore entries | `T/kb/entries/:id/move`, `…/restore` | — | `test/integration/knowledge_bases/entries_web_test.rb` | ✅ |
 | Search | `T/kb/search` | `searchKbEntries` | `test/integration/api/v2/knowledge_bases_test.rb` | ✅ |
 | Document discussions | `T/kb/docs/:id` discussions | — | — | ❌ |
 | Document attachments | doc page | `listKbDocAttachments`, `createKbDocAttachment`, `getKbDocAttachment`, `updateKbDocAttachment`, `deleteKbDocAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
@@ -259,25 +259,14 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 ### Test gaps (by priority)
 
-1. **Web write paths with no API equivalent**:
-   - PR merge endpoint, review reset / dismiss, diff thread resolve / unresolve;
-   - read-only files;
-   - tag / release delete;
-   - KB entry move / restore;
-   - repo and team webhook redeliver.
+1. **Leftovers of the Web write paths**:
+   - read-only file rules blocking a merge (only active for paid teams);
+   - repo webhook Web CRUD; tag archive download; release create / edit pages.
 2. **Account flows**:
-   - sign up, log in, email confirmation, password reset;
-   - profile and username change;
-   - PAT create / revoke pages;
-   - notification preference reset.
-3. **Team administration**:
-   - custom roles;
-   - templates;
-   - member block / activate / remark;
-   - general settings updates (name, path, avatar);
-   - label CRUD pages.
-4. **Admin**: user block / activate / delete.
-5. **Web pages backed by tested services** (one smoke request each: renders, permission denied):
+   - resend confirmation instructions;
+   - profile avatar, initial branch and password pages.
+3. **Admin**: user block / activate / delete.
+4. **Web pages backed by tested services** (one smoke request each: renders, permission denied):
    - tree, commits, compare, branches / tags / releases;
    - PR list / form;
    - repo issues;
@@ -286,15 +275,15 @@ These have their own `go test` suites and are not run by `bin/integration-test`
    - ticket settings pages;
    - insights;
    - user home and profile pages.
-6. **Background jobs**:
+5. **Background jobs**:
    - GPG signature jobs;
    - notification / upload cleanup jobs;
    - repo stats;
    - contribution statistics.
-7. **Internal API**:
+6. **Internal API**:
    - SSH key / deploy-key / route endpoints directly;
    - Subversion authorization.
-8. **Remote URL import** (`Repository::ImportJob`).
+7. **Remote URL import** (`Repository::ImportJob`).
 
 ### Feature gaps
 

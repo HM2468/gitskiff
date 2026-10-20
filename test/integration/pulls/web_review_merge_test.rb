@@ -45,13 +45,14 @@ class PullRequestWebReviewMergeIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_merge_rejects_a_disabled_merge_type
+    repo.update!(squash_enabled: false)
     pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web squash disabled')
 
     sign_in administrator
     post "#{pr_path(pull)}/merge", params: { merge_type: 'squash' }
 
     assert_redirected_to pr_path(pull)
-    assert flash[:alert].present?
+    assert_match 'squash', flash[:alert].to_s
     assert pull.reload.opened?
   end
 

@@ -18,6 +18,9 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
 
   def base = "/#{repo.path_with_namespace}"
 
+  # A fresh repository handle: the fixture's one caches its ref lists
+  def find_tag(name) = Repo.find(repo.id).repository.find_tag(name)
+
   # --- read-only files ---------------------------------------------------------
 
   def test_admin_adds_and_removes_a_readonly_file_rule
@@ -60,13 +63,13 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     sign_in bob
     delete "#{base}/tags/#{tag_name}"
     assert_response :forbidden
-    assert repo.repository.find_tag(tag_name)
+    assert find_tag(tag_name)
 
     sign_in alice
     delete "#{base}/tags/#{tag_name}"
     assert_redirected_to "#{base}/tags"
     assert_equal I18n.t('repos.tags.delete_success', name: tag_name), flash[:notice]
-    assert_nil repo.repository.find_tag(tag_name)
+    assert_nil find_tag(tag_name)
     refute Release.exists?(release.id)
 
     delete "#{base}/tags/#{tag_name}"
