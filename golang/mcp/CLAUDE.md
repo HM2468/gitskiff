@@ -71,12 +71,13 @@ user's token is read per call from `req.Extra.Header` and its scopes from
   `/api/v2` with anything but the user's own token.
 
 ### Path segments
-The signature covers `req.URL.Path` while Rails verifies the raw request
-path, so path segments must never need escaping. Values that go into the
-path (`in:"path"`) are validated with `gitskiff.ValidSegment` (RFC 3986
-unreserved characters). Anything free-form — file paths, refs, search text
-— goes into the query string, which the signature does not cover and which
-may hold any characters.
+The signature covers the request target as sent (`req.URL.RequestURI()`:
+escaped path plus query), which Rails verifies as `request.fullpath`.
+Path segments still never need escaping: values that go into the path
+(`in:"path"`) are validated with `gitskiff.ValidSegment` (RFC 3986
+unreserved characters), so routing never depends on decoded segments.
+Anything free-form — file paths, refs, search text — goes into the query
+string, which is signed too and may hold any characters.
 
 ### Adding a tool
 1. Pick the `/api/v2` endpoint and read its OpenAPI spec in `docs/api_v2/`.

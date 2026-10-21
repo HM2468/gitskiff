@@ -16,7 +16,8 @@ const DefaultClockSkew = 5 * time.Minute
 // secret, rejecting missing headers, out-of-range timestamps, replayed
 // nonces and bad signatures — in that order, mirroring
 // Api::InternalBaseController#require_internal_signature! on the Rails
-// side. body must be the exact bytes received on the wire.
+// side. path is the request target (r.URL.RequestURI(): escaped path plus
+// query); body must be the exact bytes received on the wire.
 func VerifyRequest(ctx context.Context, store NonceStore, secret, method, path, timestamp, nonce, signature string, body []byte) error {
 	if timestamp == "" || nonce == "" || signature == "" {
 		return ErrMissingHeaders

@@ -6,7 +6,8 @@
 # token (Api::BaseController#oauth_token_user).
 #
 # A request is valid with an HMAC-SHA256 signature (shared secret:
-# Settings.gitskiff.internal_token) over method+path+timestamp+nonce+body, a
+# Settings.gitskiff.internal_token) over method+target+timestamp+nonce+body
+# (target = path plus ?query, so query parameters are signed too), a
 # timestamp within CLOCK_SKEW and a nonce not seen before (replay guard backed
 # by Redis). The wire format is Gitskiff::Auth::InternalSigner.
 module InternalSignature
@@ -55,7 +56,7 @@ module InternalSignature
   def valid_signature?(signature, timestamp, nonce)
     expected = Gitskiff::Auth::InternalSigner.compute_signature(
       Settings.gitskiff.internal_token,
-      method: request.method, path: request.path, timestamp:, nonce:, body: request.raw_post
+      method: request.method, path: request.fullpath, timestamp:, nonce:, body: request.raw_post
     )
     ActiveSupport::SecurityUtils.secure_compare(signature, expected)
   end

@@ -39,7 +39,7 @@ func requireInternalSignature(secret string, store internalauth.NonceStore) flam
 		req.Body = io.NopCloser(bytes.NewReader(body)) // restore for downstream handlers
 
 		err = internalauth.VerifyRequest(req.Context(), store, secret,
-			req.Method, req.URL.Path,
+			req.Method, req.URL.RequestURI(),
 			req.Header.Get(internalauth.HeaderTimestamp),
 			req.Header.Get(internalauth.HeaderNonce),
 			req.Header.Get(internalauth.HeaderSignature),

@@ -207,7 +207,7 @@ in API v2), `T` = a team.
 | Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |
-| SSH key lookup, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
+| SSH key lookup, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests, path and query bound to the signature; a blocked user's key still resolves on purpose, access is refused by `authorize/access`), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
 | Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
@@ -279,10 +279,6 @@ Every feature row is ✅: its main path and key error / permission cases are tes
 
 ### Feature gaps
 
-- Internal API decisions (found while writing tests, unchanged):
-  - the HMAC signature covers method, path, timestamp, nonce and body but not the query string (`InternalSignature`, `golang/auth/sign.go`), so GET parameters such as `authorized_keys?fingerprint=` are unsigned;
-  - `authorized_keys` and `validate/users/:id` resolve blocked users (access is refused later by `authorize/access`);
-  - `Repos::LfsTokenService#get_user_by_token!`, `sign_by_user_token!`, `sign_by_user!` are dead code (`AuthorizeController#lfs` passes neither `token:` nor `user:`; the username / password path is `lfs/authorize` → `GitApi::AccessService`).
 - `TagsController#archive` ignores the `upload` result and redirects to a missing object when the upload fails.
 - Non-members get 403 (not 404) on private repo pages such as releases and tag archives, which reveals that the repo exists.
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).

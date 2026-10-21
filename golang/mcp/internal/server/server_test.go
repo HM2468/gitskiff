@@ -50,7 +50,7 @@ type fakeRails struct {
 
 func (f *fakeRails) verify(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
 	body, _ := io.ReadAll(r.Body)
-	err := internalauth.VerifyRequest(r.Context(), f.nonces, secret, r.Method, r.URL.EscapedPath(),
+	err := internalauth.VerifyRequest(r.Context(), f.nonces, secret, r.Method, r.URL.RequestURI(),
 		r.Header.Get(internalauth.HeaderTimestamp), r.Header.Get(internalauth.HeaderNonce),
 		r.Header.Get(internalauth.HeaderSignature), body)
 	if err != nil {

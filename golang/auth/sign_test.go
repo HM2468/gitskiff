@@ -67,7 +67,7 @@ func TestSignRequestThenVerify(t *testing.T) {
 
 	store := newMemoryNonceStore()
 	err = VerifyRequest(context.Background(), store, secret,
-		req.Method, req.URL.Path,
+		req.Method, req.URL.RequestURI(),
 		req.Header.Get(HeaderTimestamp),
 		req.Header.Get(HeaderNonce),
 		req.Header.Get(HeaderSignature),
@@ -94,7 +94,7 @@ func TestVerifyRejectsReplayedNonce(t *testing.T) {
 	store := newMemoryNonceStore()
 	verify := func() error {
 		return VerifyRequest(context.Background(), store, secret,
-			req.Method, req.URL.Path,
+			req.Method, req.URL.RequestURI(),
 			req.Header.Get(HeaderTimestamp),
 			req.Header.Get(HeaderNonce),
 			req.Header.Get(HeaderSignature),
@@ -116,7 +116,7 @@ func TestVerifyRejectsBadSecret(t *testing.T) {
 
 	store := newMemoryNonceStore()
 	err := VerifyRequest(context.Background(), store, "wrong-secret",
-		req.Method, req.URL.Path,
+		req.Method, req.URL.RequestURI(),
 		req.Header.Get(HeaderTimestamp),
 		req.Header.Get(HeaderNonce),
 		req.Header.Get(HeaderSignature),
@@ -136,7 +136,7 @@ func TestVerifyRejectsTamperedBody(t *testing.T) {
 	tampered := []byte(`{"action":"push_code"}`)
 	store := newMemoryNonceStore()
 	err := VerifyRequest(context.Background(), store, secret,
-		req.Method, req.URL.Path,
+		req.Method, req.URL.RequestURI(),
 		req.Header.Get(HeaderTimestamp),
 		req.Header.Get(HeaderNonce),
 		req.Header.Get(HeaderSignature),
@@ -144,6 +144,32 @@ func TestVerifyRejectsTamperedBody(t *testing.T) {
 	)
 	if err != ErrBadSignature {
 		t.Fatalf("got %v, want ErrBadSignature", err)
+	}
+}
+
+// The query string is part of the signed request target
+func TestVerifyRejectsTamperedQuery(t *testing.T) {
+	secret := "shared-secret"
+	req, _ := http.NewRequest("GET", "http://example.local/api/internal/authorized_keys?fingerprint=SHA256:aaa", nil)
+	SignRequest(req, secret, nil)
+
+	store := newMemoryNonceStore()
+	verify := func(target string) error {
+		return VerifyRequest(context.Background(), store, secret,
+			req.Method, target,
+			req.Header.Get(HeaderTimestamp),
+			req.Header.Get(HeaderNonce),
+			req.Header.Get(HeaderSignature),
+			nil,
+		)
+	}
+
+	if err := verify("/api/internal/authorized_keys?fingerprint=SHA256:bbb"); err != ErrBadSignature {
+		t.Fatalf("tampered query: got %v, want ErrBadSignature", err)
+	}
+	store = newMemoryNonceStore()
+	if err := verify(req.URL.RequestURI()); err != nil {
+		t.Fatalf("original query should verify, got: %v", err)
 	}
 }
 

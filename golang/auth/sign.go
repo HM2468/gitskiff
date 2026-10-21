@@ -6,8 +6,11 @@
 //	signing_string = "{METHOD}\n{PATH}\n{TIMESTAMP}\n{NONCE}\n{BODY_SHA256_HEX}"
 //	signature      = hex(HMAC-SHA256(secret, signing_string))
 //
-// PATH excludes the query string and host. TIMESTAMP is a Unix second
-// count. NONCE is a fresh random value per request — never reuse one.
+// PATH is the request target as sent on the wire: the escaped path plus
+// "?query" when there is one (url.URL.RequestURI(), Rails'
+// request.fullpath), so query parameters are signed too; the host is not.
+// TIMESTAMP is a Unix second count. NONCE is a fresh random value per
+// request — never reuse one.
 package auth
 
 import (
@@ -31,10 +34,11 @@ const (
 // body (nil/empty for GET requests or POSTs with no body). Call this
 // immediately before the request is sent — the timestamp is generated
 // at call time and must fall within the server's clock-skew tolerance.
+// req.URL must not change after signing: its path and query are signed.
 func SignRequest(req *http.Request, secret string, body []byte) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
 	nonce := randomNonceHex(16)
-	signature := computeSignature(secret, req.Method, req.URL.Path, timestamp, nonce, body)
+	signature := computeSignature(secret, req.Method, req.URL.RequestURI(), timestamp, nonce, body)
 
 	req.Header.Set(HeaderTimestamp, timestamp)
 	req.Header.Set(HeaderNonce, nonce)

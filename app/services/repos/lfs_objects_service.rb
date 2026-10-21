@@ -20,9 +20,9 @@ module Repos
     # Returns { 'total' =>, 'total_size' =>, 'objects' => [{oid, size, created_at}] }.
     def list(page: 1, per_page: 25)
       query = { limit: per_page, offset: [ (page.to_i - 1) * per_page, 0 ].max }
-      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects"
+      path = "/admin/repos/#{@repo.path_with_namespace.downcase}/objects?#{query.to_query}"
       response = Gitskiff::HttpRequest.request(
-        :get, "#{admin_url}#{path}?#{query.to_query}", headers: signed_headers(method: :get, path:), timeout: 5
+        :get, "#{admin_url}#{path}", headers: signed_headers(method: :get, path:), timeout: 5
       )
       raise LfsServerUnavailable, "HTTP #{response.code}" unless response.success?
 

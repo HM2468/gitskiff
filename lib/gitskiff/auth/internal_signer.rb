@@ -11,6 +11,9 @@ module Gitskiff
     #
     #   signing_string = "{METHOD}\n{PATH}\n{TIMESTAMP}\n{NONCE}\n{BODY_SHA256_HEX}"
     #   signature      = hex(HMAC-SHA256(secret, signing_string))
+    #
+    # PATH is the request target as sent: the path plus "?query" when there
+    # is one (request.fullpath, Go's url.URL.RequestURI()).
     class InternalSigner
       HEADER_TIMESTAMP = 'X-Internal-Timestamp'
       HEADER_NONCE = 'X-Internal-Nonce'
