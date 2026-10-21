@@ -259,20 +259,22 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 ### Test gaps (by priority)
 
+Every feature row is ✅: its main path and key error / permission cases are tested. These are the secondary cases still untested.
+
 1. **Leftovers of the Web write paths**:
    - branch protection: reviewer / maintainer / merger / bypasser members, required status checks, `unprotected` exceptions, `default` target; webhook HMAC / custom headers;
    - repo create form `.gitignore` templates; granting the owner level to a repo member;
    - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
    - wiki init page, page version view, `wiki_enabled` off;
    - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
-2. **Account flows**: avatar removal and size limit; forced password change after an admin reset (`need_change_password`); deleting an email that holds a role; the `replacing_primary` flow.
+2. **Account flows**: avatar removal and size limit; the forced password change at the next sign-in (tests only check that admin create / reset sets `need_change_password`); deleting an email that holds a role; the `replacing_primary` flow.
 3. **Admin**: role assignment on user create; user list role filter and paging.
-4. **Web pages, leftovers**: commits filtered by path; raw download over 2 MB; `R/lfs/:oid/download`; truly stale branches and the my-branches count; sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
+4. **Web pages, leftovers**: commits filtered by path; raw download over 2 MB; truly stale branches and the my-branches count; sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
 5. **Background jobs**:
    - GPG: signed tags, subkeys, invalid signatures (`unverified`), `MAX_SIGN_NUMBER`;
    - repo stats;
    - contribution statistics.
-6. **Internal API**: `subversion/route`, `codes` (501), the `discover_key` old / new lookup mismatch log.
+6. **Internal API**: `codes` (501), the `discover_key` old / new lookup mismatch log.
 7. **Repo import leftovers**: import with credentials, wiki import, `cancel_import`, daily import limit, `Repos::ImportService` preflight; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
 
 ### Feature gaps
