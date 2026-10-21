@@ -126,6 +126,60 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  def test_create_and_edit_a_release_from_the_web_forms
+    tag_name = "itest-web-release-#{SecureRandom.hex(3)}"
+
+    sign_in alice
+    get "#{base}/releases/new"
+    assert_response :success
+
+    post "#{base}/releases", params: { release: {
+      tag_version: tag_name, ref: repo.default_branch, title: 'itest web release', description: 'itest notes'
+    } }
+    assert_redirected_to "#{base}/releases"
+    assert_equal I18n.t('repos.releases.create_success', name: 'itest web release'), flash[:notice]
+    release = repo.releases.find_by!(tag_version: tag_name)
+    assert_equal [ 'itest web release', 'itest notes', alice.id ], [ release.title, release.description, release.author_id ]
+    assert find_tag(tag_name), 'the release created its tag from the ref'
+
+    post "#{base}/releases", params: { release: { tag_version: tag_name, ref: repo.default_branch, title: 'itest dup' } }
+    assert_response :unprocessable_entity, 'one release per tag'
+    refute repo.releases.exists?(title: 'itest dup')
+
+    get "#{base}/releases/#{release.id}/edit"
+    assert_response :success
+
+    # The edit form posts tag_version / ref back as hidden fields
+    patch "#{base}/releases/#{release.id}", params: { release: {
+      tag_version: tag_name, ref: release.ref, title: 'itest web release edited', description: 'itest new notes'
+    } }
+    assert_redirected_to "#{base}/releases"
+    assert_equal I18n.t('repos.releases.update_success', name: 'itest web release edited'), flash[:notice]
+    assert_equal [ 'itest web release edited', 'itest new notes' ], release.reload.values_at(:title, :description)
+
+    get "#{base}/releases/#{release.id}"
+    assert_response :success
+    assert_includes response.body, 'itest web release edited'
+  end
+
+  def test_release_forms_need_push_access
+    release = IntegrationTests::Fixtures.release(repo, user: alice, title: 'itest web release reader')
+
+    sign_in bob
+    get "#{base}/releases/new"
+    assert_response :forbidden
+    post "#{base}/releases", params: { release: { tag_version: "itest-denied-#{SecureRandom.hex(3)}",
+                                                  ref: repo.default_branch, title: 'itest denied' } }
+    assert_response :forbidden
+    refute repo.releases.exists?(title: 'itest denied')
+
+    get "#{base}/releases/#{release.id}/edit"
+    assert_response :forbidden
+    patch "#{base}/releases/#{release.id}", params: { release: { tag_version: release.tag_version, title: 'itest hijacked' } }
+    assert_response :forbidden
+    assert_equal 'itest web release reader', release.reload.title
+  end
+
   # --- webhook redelivery ---------------------------------------------------------
 
   def test_redeliver_queues_a_copy_of_a_delivery

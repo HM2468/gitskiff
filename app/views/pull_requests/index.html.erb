@@ -125,11 +125,12 @@
           </button>
           <div class="hidden absolute right-0 mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1"
                data-dropdown-target="menu">
-            <% current_sort = @filters['sort'] %>
+            <%# Values match Repos::PullRequests::ListService; newest is the default %>
+            <% current_sort = @filters['sort'].presence || 'newest_created' %>
             <% [
-                 [nil,              t('repos.pull_requests.index.sort.recently_updated')],
-                 ['created_at desc', t('repos.pull_requests.index.sort.newest')],
-                 ['created_at asc',  t('repos.pull_requests.index.sort.oldest')]
+                 ['latest_updated', t('repos.pull_requests.index.sort.recently_updated')],
+                 ['newest_created', t('repos.pull_requests.index.sort.newest')],
+                 ['oldest_created', t('repos.pull_requests.index.sort.oldest')]
                ].each do |value, label| %>
               <%= link_to url_for_filters(base_path, @filters, state: @state, sort: value),
                     class: "flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50" do %>

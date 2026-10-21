@@ -136,7 +136,14 @@ module Repos
         end
 
         def apply_label(scope)
-          @opts[:label_name].present? ? scope.tagged_with_label(@opts[:label_name]) : scope
+          # Subqueries, not joins: a PR carrying several of the labels is counted once
+          if @opts[:label_name].present?
+            scope = scope.where(id: PullRequest.tagged_with_labels(@opts[:label_name]).select(:id))
+          end
+          if @opts[:label_ids].present?
+            scope = scope.where(id: PullRequest.tagged_with_label_ids(@opts[:label_ids]).select(:id))
+          end
+          scope
         end
 
         def apply_author(scope)

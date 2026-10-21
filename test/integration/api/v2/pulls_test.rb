@@ -33,7 +33,7 @@ class PullsIntegrationTest < IntegrationTests::TestCase
   # requires repo-admin access, and a second author gives the author filter
   # something to exclude); the closed PR is closed through the API under test.
   shared_fixture(:board) do
-    open   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest open pull request', reviewers: [bob])
+    open   = IntegrationTests::Fixtures.pull_request(repo, title: 'itest open pull request', reviewers: [ bob ])
     seed_board_comments!(open)
     merged = IntegrationTests::Fixtures.pull_request(repo, user: administrator, title: 'itest merged pull request')
     merge_pull!(merged)
@@ -412,6 +412,10 @@ class PullsIntegrationTest < IntegrationTests::TestCase
       assert_matches_spec updated, :patch, PULL
       assert_equal [ label.id ], updated.json.fetch('labels').map { |item| item['id'] }
       assert updated.json['is_draft']
+
+      labelled = api_get(sandbox, state: 'all', label: label.name, per_page: 100)
+      assert_status 200, labelled
+      assert_equal [ pull['id'] ], labelled.json.map { |pr| pr['id'] }, 'the label filter matches the labelled PR only'
 
       removed = api_patch(url, { label_ids: [], draft: false })
       assert_status 200, removed

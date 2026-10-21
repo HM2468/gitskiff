@@ -57,6 +57,7 @@ module IntegrationPlan
           integration/knowledge_bases/entries_web_test.rb
           integration/pulls/web_review_merge_test.rb
           integration/accounts/public_pages_test.rb
+          integration/pulls/web_pages_test.rb
           integration/namespaces/web_test.rb
         ],
         code: %w[
@@ -66,6 +67,8 @@ module IntegrationPlan
           integration/repos/settings_test.rb
           integration/repos/transfer_import_test.rb
           integration/repos/web_writes_test.rb
+          integration/repos/web_edit_test.rb
+          integration/repos/wiki_web_test.rb
           integration/repos/insights_test.rb
           integration/knowledge_bases/discussions_test.rb
           integration/markdown_uploads_test.rb
@@ -85,6 +88,9 @@ module IntegrationPlan
           integration/tickets/tree_and_links_test.rb
           integration/tickets/config_test.rb
           integration/tickets/filters_test.rb
+          integration/tickets/web_discussions_test.rb
+          integration/tickets/settings_pages_test.rb
+          integration/repos/issues_web_test.rb
           models/sprint_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb
@@ -123,6 +129,7 @@ module IntegrationPlan
           integration/accounts/auth_test.rb
           integration/accounts/profile_test.rb
           integration/teams/administration_test.rb
+          integration/knowledge_bases/web_pages_test.rb
           integration/api_internal_subversion_test.rb
           integration/admin/sidekiq_test.rb
         ]

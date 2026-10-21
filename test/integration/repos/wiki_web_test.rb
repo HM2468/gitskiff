@@ -1,0 +1,141 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# The repo wiki Web pages: page tree, show / history, create, update (with
+# the stale-update conflict) and delete. In the team alice is a developer
+# and bob a member (both write the wiki: members get document write access),
+# carol a contractor (reads it); outsider is no member at all.
+class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team(
+      'itest-wiki-web', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER, carol => TeamRole::CONTRACTOR }
+    )
+  end
+  shared_fixture(:repo) { IntegrationTests::Fixtures.create_repo(team, path: 'repo-wiki-web', user: administrator) }
+  # A page every case can read; write cases only touch pages they create
+  shared_fixture(:home) do
+    IntegrationTests::Fixtures.wiki_page(repo, title: "itest-home-#{SecureRandom.hex(3)}", content: 'itest wiki home')
+  end
+
+  def base = "/#{repo.path_with_namespace}"
+  def outsider = @outsider ||= IntegrationTests::Fixtures.create_user('itest-wiki-outsider')
+
+  def page_content(node) = Repos::Wikis::WikiService.new(nil, alice, repo.reload.wiki_space, {})
+                                                    .page_result(WikiNode.find(node.id))[:rendered].to_s
+
+  # Creates a page through the Web form and returns its node
+  def create_page(title = "itest-page-#{SecureRandom.hex(3)}", content: 'itest first draft')
+    post "#{base}/wiki/pages", params: { title:, content:, wiki: { message: "itest: add #{title}" } }
+    assert_response :redirect
+    assert_equal I18n.t('wikis.create_success'), flash[:notice]
+    repo.reload.wiki_space.wiki_nodes.find(response.location[%r{/wiki/pages/(\d+)}, 1])
+  end
+
+  # --- reads -------------------------------------------------------------
+
+  def test_members_read_the_page_tree_and_pages
+    home
+    sign_in carol
+    get "#{base}/wiki"
+    assert_response :success
+    assert_includes response.body, home.name, 'the tree lists the page'
+
+    get "#{base}/wiki/pages/#{home.id}"
+    assert_response :success
+    assert_includes response.body, 'itest wiki home'
+
+    get "#{base}/wiki/pages/#{home.id}/history"
+    assert_response :success
+
+    # Title matches are filtered client-side in the sidebar tree; the
+    # endpoint only streams the extra path matches, or "no results"
+    get "#{base}/wiki/search", params: { q: home.name }
+    assert_response :success
+    assert_select 'turbo-stream[target=wiki-sidebar-results]'
+    refute_includes response.body, I18n.t('wikis.sidebar.no_results')
+    get "#{base}/wiki/search", params: { q: 'itest-no-such-page' }
+    assert_includes response.body, I18n.t('wikis.sidebar.no_results')
+  end
+
+  def test_non_members_cannot_read_a_private_wiki
+    home
+    sign_in outsider
+    get "#{base}/wiki/pages/#{home.id}"
+    assert_includes [ 403, 404 ], response.status
+    refute_includes response.body, 'itest wiki home'
+  end
+
+  # --- writes ------------------------------------------------------------
+
+  def test_create_update_and_delete_a_page
+    home
+    sign_in alice
+    get "#{base}/wiki/new"
+    assert_response :success
+
+    node = create_page(content: 'itest first draft')
+    assert_includes page_content(node), 'itest first draft'
+
+    get "#{base}/wiki/pages/#{node.id}/edit"
+    assert_response :success
+
+    renamed = "#{node.name}-renamed"
+    put "#{base}/wiki/pages/#{node.id}", params: {
+      wiki: { new_title: renamed, content: 'itest second draft', message: 'itest: edit',
+              last_edit_time: node.last_updated_at.iso8601 }
+    }
+    assert_redirected_to "#{base}/wiki/pages/#{node.id}"
+    assert_equal I18n.t('wikis.update_success'), flash[:notice]
+    assert_equal renamed, node.reload.name
+    assert_includes page_content(node), 'itest second draft'
+
+    delete "#{base}/wiki/pages/#{node.id}"
+    assert_redirected_to "#{base}/wiki"
+    assert_equal I18n.t('wikis.delete_success'), flash[:notice]
+    refute WikiNode.exists?(node.id)
+  end
+
+  def test_stale_update_conflicts
+    home
+    sign_in alice
+    node = create_page(content: 'itest base')
+    stale = (node.last_updated_at - 3600).iso8601
+
+    put "#{base}/wiki/pages/#{node.id}", params: {
+      wiki: { new_title: node.name, content: 'itest stale edit', last_edit_time: stale }
+    }
+    assert_response :unprocessable_entity
+    assert_equal 'There was a conflict in the document during commit', flash[:alert]
+    assert_includes page_content(node), 'itest base'
+
+    put "#{base}/wiki/pages/#{node.id}", params: {
+      wiki: { new_title: node.name, content: 'itest forced edit', last_edit_time: stale, force: 1 }
+    }
+    assert_redirected_to "#{base}/wiki/pages/#{node.id}", 'force overrides the conflict'
+    assert_includes page_content(node), 'itest forced edit'
+  end
+
+  def test_members_write_and_readers_cannot
+    home
+    sign_in bob
+    create_page
+
+    sign_in carol
+    get "#{base}/wiki/new"
+    assert_redirected_to "#{base}/wiki"
+    assert_equal I18n.t('wikis.errors.no_permission'), flash[:alert]
+
+    assert_no_difference -> { repo.wiki_space.wiki_nodes.count } do
+      post "#{base}/wiki/pages", params: { title: 'itest-carol', content: 'x' }
+    end
+    assert_redirected_to "#{base}/wiki"
+
+    put "#{base}/wiki/pages/#{home.id}", params: { wiki: { new_title: 'itest-carol', content: 'carol' } }
+    assert_redirected_to "#{base}/wiki"
+    delete "#{base}/wiki/pages/#{home.id}"
+    assert_redirected_to "#{base}/wiki"
+    assert_equal home.name, home.reload.name
+    assert_includes page_content(home), 'itest wiki home'
+  end
+end

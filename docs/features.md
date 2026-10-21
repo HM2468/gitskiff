@@ -89,7 +89,7 @@ in API v2), `T` = a team.
 | Ref switcher, file search | `R/refs`, `R/files/search` | `listRepoRefs`, `searchRepoFiles` | `test/integration/api/v2/refs_test.rb`, `test/integration/api/v2/repos_test.rb` | ✅ |
 | File view, raw, LFS download | `R/blob/:id`, `R/raw/:id`, `R/lfs/:oid/download` | `getRepoContents` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/blame_test.rb` (blob page renders), `test/integration/git/lfs_test.rb`; raw untested | ⚠️ |
 | Blame | `R/blame?ref=&path=` | `getRepoBlame` | `test/integration/repos/blame_test.rb` | ✅ |
-| Edit files on the Web: new, edit, preview, upload | `R/new_file`, `R/blob/:id/edit`, `R/upload_files` | `createRepoCommit` | `test/integration/api/v2/repos_test.rb` (commit API); Web forms untested | ⚠️ |
+| Edit files on the Web: new, edit, preview, upload | `R/new_file`, `R/blob/:id/edit`, `R/upload_files` | `createRepoCommit` | `test/integration/api/v2/repos_test.rb` (commit API), `test/integration/repos/web_edit_test.rb` (forms, preview, stale edit, push rights, protected branch) | ✅ |
 | Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`; Web pages untested | ⚠️ |
 | Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`; Web pages untested | ⚠️ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
@@ -102,7 +102,7 @@ in API v2), `T` = a team.
 | Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`; Web page untested | ⚠️ |
 | Restore a deleted branch | `R/branches` | — | `test/integration/repos/settings_test.rb` | ✅ |
 | Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete); archive download untested | ⚠️ |
-| Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete); Web create / edit pages untested | ⚠️ |
+| Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web create / edit / delete) | ✅ |
 | Release source archives in MinIO | — | — | `test/integration/release_archive_minio_test.rb` | ✅ |
 | Release attachments | release form | `listReleaseAttachments`, `createReleaseAttachment`, `getReleaseAttachment`, `updateReleaseAttachment`, `deleteReleaseAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
@@ -110,8 +110,8 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| List, filter, search, sort | `R/pulls` | `listPullRequests` | `test/integration/api/v2/pulls_test.rb`; Web list untested | ⚠️ |
-| Create, edit, close, reopen, draft, labels | `R/pull/new`, `R/pull/:iid` | `createPullRequest`, `getPullRequest`, `updatePullRequest` | `test/integration/api/v2/pulls_test.rb`; Web forms untested | ⚠️ |
+| List, filter, search, sort | `R/pulls` | `listPullRequests` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/web_pages_test.rb` (Web tabs, search, sort, author / label filters) | ✅ |
+| Create, edit, close, reopen, draft, labels | `R/pull/new`, `R/pull/:iid` | `createPullRequest`, `getPullRequest`, `updatePullRequest` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/web_pages_test.rb` (Web forms, reader denied) | ✅ |
 | Commits and changed files | `R/pull/:iid` | `listPullRequestCommits`, `listPullRequestFiles` | `test/integration/api/v2/pulls_test.rb` | ✅ |
 | Comments and inline diff comments | `R/comments` | `listPullRequestComments`, `createPullRequestComment`, `updatePullRequestComment`, `deletePullRequestComment` | `test/integration/api/v2/pulls_test.rb`, `test/integration/pulls/conflicts_test.rb` (inline position kept) | ✅ |
 | Resolve / unresolve diff threads | `R/diff_positions/:id/*` | — | `test/integration/pulls/web_review_merge_test.rb` | ✅ |
@@ -124,16 +124,16 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Issues: list, create, show, update, delete (team and personal repos) | `R/issues` | `listRepoIssues`, `createRepoIssue`, `getRepoIssue`, `updateRepoIssue`, `deleteRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`; Web pages untested | ⚠️ |
+| Issues: list, create, show, update, delete (team and personal repos) | `R/issues` | `listRepoIssues`, `createRepoIssue`, `getRepoIssue`, `updateRepoIssue`, `deleteRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/issues_web_test.rb` (Web pages) | ✅ |
 | Issue comments | `R/issues/:id` discussions | `listRepoIssueComments`, `createRepoIssueComment`, `updateRepoIssueComment`, `deleteRepoIssueComment` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/mail/notification_mails_test.rb` (mentions) | ✅ |
-| Assignee and collaborators | `R/issues/:id/assignee`, `…/collaborators` | `updateRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`; Web endpoints untested | ⚠️ |
+| Assignee and collaborators | `R/issues/:id/assignee`, `…/collaborators` | `updateRepoIssue` | `test/integration/api/v2/repo_issues_test.rb`, `test/integration/repos/issues_web_test.rb` (Web endpoints) | ✅ |
 | Issue attachments | issue form | `listIssueAttachments`, `createIssueAttachment`, `getIssueAttachment`, `updateIssueAttachment`, `deleteIssueAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
 ## 9. Repository wiki
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Pages: tree, show, create, update (stale-update conflict), delete | `R/wiki`, `R/wiki/pages/*` | `listWikiPages`, `createWikiPage`, `getWikiPage`, `updateWikiPage`, `deleteWikiPage` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/services/gitskiff/wiki_test.rb`, `test/services/repos/wikis/validator_test.rb`; Web pages untested | ⚠️ |
+| Pages: tree, show, create, update (stale-update conflict), delete | `R/wiki`, `R/wiki/pages/*` | `listWikiPages`, `createWikiPage`, `getWikiPage`, `updateWikiPage`, `deleteWikiPage` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/services/gitskiff/wiki_test.rb`, `test/services/repos/wikis/validator_test.rb`, `test/integration/repos/wiki_web_test.rb` (Web pages, stale update, permissions) | ✅ |
 | History, versions, export / import | `R/wiki/pages/:id/history` | `listWikiPageHistory`, `getWikiPageVersion` | `test/integration/api/v2/repo_wiki_test.rb`, `test/integration/api/v2/wiki_test.rb` | ✅ |
 | Search | `R/wiki/search` | `searchWikiPages` | `test/integration/api/v2/wiki_test.rb` | ✅ |
 
@@ -162,8 +162,8 @@ in API v2), `T` = a team.
 | List, filters, sort, saved views | `T/home/tickets` | `listTeamTickets` | `test/integration/team_tickets_filter_test.rb`, `test/integration/tickets/filters_test.rb`, `test/integration/tickets/config_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Parent / child tree, links, labels | `T/tickets/:id/children` | `listTeamTicketChildren` | `test/integration/tickets/tree_and_links_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
 | Recycle bin: soft delete, recover subtree, hard delete | `T/tickets/:id/recycle_bin`, `…/recover` | `deleteTeamTicket` | `test/integration/tickets/recycle_bin_test.rb`, `test/services/tickets/destroy_service_test.rb`, `test/integration/api/v2/tickets_test.rb` | ✅ |
-| Comments / discussions | `T/tickets/:id` discussions | `listTeamTicketComments`, `createTeamTicketComment`, `updateTeamTicketComment`, `deleteTeamTicketComment` | `test/integration/api/v2/tickets_test.rb`; Web discussions untested | ⚠️ |
-| Configuration: types, states, priorities | `T/settings/ticket_type`, `…/ticket_state`, `…/ticket_priority` | `listTeamTicketTypes`, `listTeamTicketStates`, `listTeamTicketPriorities` | `test/integration/tickets/config_test.rb`, `test/services/tickets/create_service_test.rb` (custom type), `test/integration/api/v2/tickets_test.rb`; Web settings pages untested | ⚠️ |
+| Comments / discussions | `T/tickets/:id` discussions | `listTeamTicketComments`, `createTeamTicketComment`, `updateTeamTicketComment`, `deleteTeamTicketComment` | `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/web_discussions_test.rb` (Web, author-only edit) | ✅ |
+| Configuration: types, states, priorities | `T/settings/ticket_type`, `…/ticket_state`, `…/ticket_priority` | `listTeamTicketTypes`, `listTeamTicketStates`, `listTeamTicketPriorities` | `test/integration/tickets/config_test.rb`, `test/services/tickets/create_service_test.rb` (custom type), `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/settings_pages_test.rb` (Web settings pages) | ✅ |
 | Ticket attachments | ticket page | `listTicketAttachments`, `createTicketAttachment`, `getTicketAttachment`, `updateTicketAttachment`, `deleteTicketAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
 
 ## 12. Sprints
@@ -177,8 +177,8 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Entry tree, folders, spaces | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`; Web endpoints untested | ⚠️ |
-| Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`; Web pages untested | ⚠️ |
+| Entry tree, folders, spaces | `T/home/knowledge_base`, `T/kb/entries/*`, `T/kb/folders`, `T/kb/spaces` | `listKbEntries`, `createKbFolder`, `updateKbFolder`, `deleteKbFolder` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/file_service_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web tree, folders, spaces) | ✅ |
+| Documents: show, create, edit, delete | `T/kb/docs/:id` | `getKbDoc`, `createKbDoc`, `updateKbDoc`, `deleteKbDoc` | `test/integration/api/v2/knowledge_bases_test.rb`, `test/integration/knowledge_bases/web_pages_test.rb` (Web pages, drafts) | ✅ |
 | Document history, export, Markdown import | `T/kb/docs/:id` | — | `test/integration/knowledge_bases/docs_versions_test.rb` | ✅ |
 | Move, restore entries | `T/kb/entries/:id/move`, `…/restore` | — | `test/integration/knowledge_bases/entries_web_test.rb` | ✅ |
 | Search | `T/kb/search` | `searchKbEntries` | `test/integration/api/v2/knowledge_bases_test.rb` | ✅ |
@@ -260,18 +260,16 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 ### Test gaps (by priority)
 
 1. **Leftovers of the Web write paths**:
-   - repo webhook Web CRUD; tag archive download; release create / edit pages.
+   - repo webhook Web CRUD; tag archive download;
+   - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
+   - wiki init page, page version view, `wiki_enabled` off;
+   - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
 2. **Account flows**:
    - resend confirmation instructions;
    - profile avatar, initial branch and password pages.
 3. **Admin**: user block / activate / delete.
 4. **Web pages backed by tested services** (one smoke request each: renders, permission denied):
    - tree, commits, compare, branches / tags / releases;
-   - PR list / form;
-   - repo issues;
-   - wiki;
-   - KB;
-   - ticket settings pages;
    - insights;
    - user home and profile pages.
 5. **Background jobs**:
@@ -288,6 +286,7 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
 - Decide whether these are intended (found while writing tests, unchanged):
   - `/profile/:username` needs no login and renders the user's email;
-  - `PreviewController` (`/preview/markdown`, `/preview/editor`) has no login check.
+  - `PreviewController` (`/preview/markdown`, `/preview/editor`) has no login check;
+  - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
 - Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.

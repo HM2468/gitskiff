@@ -1,0 +1,148 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# Knowledge base Web pages: the tree page, folder / space (document) create,
+# rename and delete, and the document view / edit / save panes. Moving and
+# restoring entries are covered by entries_web_test.rb. In the team alice is
+# a developer and writes the entries, bob a member who neither created them
+# nor administers the team; outsider is in no team.
+class KnowledgeBaseWebPagesIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team(
+      'itest-kb-pages', members: { alice => TeamRole::DEVELOPER, bob => TeamRole::MEMBER }
+    ).tap { |t| IntegrationTests::Fixtures.ensure_team_knowledge_base!(t, alice) }
+  end
+  shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-kb-outsider') }
+
+  def kb = "/#{team.path}/kb"
+  def unique(name) = "#{name}-#{SecureRandom.hex(3)}"
+  def entry_id = response.parsed_body.dig('entry', 'id')
+
+  def test_tree_page_children_and_search
+    folder = IntegrationTests::Fixtures.kb_folder(team, name: unique('itest-kb-tree'), user: alice)
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-leaf'), user: alice)
+    sign_in alice
+    patch "#{kb}/entries/#{doc.id}/move", params: { target_parent_id: folder.id }, as: :json
+    assert_response :success
+
+    get "/#{team.path}/home/knowledge_base"
+    assert_response :success
+    assert_includes response.body, folder.name
+
+    get "#{kb}/entries/#{folder.id}/children"
+    assert_response :success
+    assert_equal [ [ doc.id, doc.name, 'WikiSpace' ] ],
+                 response.parsed_body.map { |e| [ e['id'], e['name'], e['entry_type'] ] }
+
+    get "#{kb}/search", params: { q: doc.name }
+    assert_response :success
+    assert_equal [ doc.id ], response.parsed_body.map { |e| e['id'] }
+  end
+
+  def test_folder_create_rename_and_delete
+    sign_in alice
+    name = unique('itest-kb-folder')
+    post "#{kb}/folders", params: { name:, parent_id: 0 }, as: :json
+    assert_response :success
+    folder = team.wiki_entries.find(entry_id)
+    assert_equal [ 'Folder', name, alice.id ], [ folder.entry_type, folder.name, folder.creator_id ]
+
+    post "#{kb}/folders", params: { name:, parent_id: 0 }, as: :json
+    assert_response :unprocessable_entity, 'a same-named sibling is rejected'
+    post "#{kb}/folders", params: { name: ' ', parent_id: 0 }, as: :json
+    assert_response :unprocessable_entity
+
+    patch "#{kb}/entries/#{folder.id}", params: { name: "#{name}-renamed" }, as: :json
+    assert_response :success
+    assert_equal "#{name}-renamed", folder.reload.name
+
+    post "#{kb}/folders", params: { name: unique('itest-kb-child'), parent_id: folder.id }, as: :json
+    assert_response :success
+    child = team.wiki_entries.find(entry_id)
+    assert_equal folder.id, child.parent_id
+
+    delete "#{kb}/entries/#{folder.id}", as: :json
+    assert_response :unprocessable_entity, 'a folder with children cannot be deleted'
+    assert_nil folder.reload.deleted_at
+
+    delete "#{kb}/entries/#{child.id}", as: :json
+    assert_response :success
+    delete "#{kb}/entries/#{folder.id}", as: :json
+    assert_response :success
+    assert folder.reload.deleted_at.present?, 'deleted folders go to the recycle bin'
+  end
+
+  def test_document_create_edit_save_and_delete
+    sign_in alice
+    name = unique('itest-kb-doc')
+    post "#{kb}/spaces", params: { name:, parent_id: 0 }, as: :json
+    assert_response :success
+    entry = team.wiki_entries.find(entry_id)
+    assert_equal [ 'WikiSpace', name ], [ entry.entry_type, entry.name ]
+
+    get "#{kb}/docs/#{entry.id}/edit"
+    assert_response :success
+
+    # Unsaved documents keep a draft that the editor restores
+    put "#{kb}/docs/#{entry.id}", params: { content: 'itest draft body', draft: 1 }, as: :json
+    assert_response :success
+    get "#{kb}/docs/#{entry.id}/edit"
+    assert_includes response.body, 'itest draft body'
+
+    put "#{kb}/docs/#{entry.id}", params: { content: "# itest heading\n\nitest saved body" }, as: :json
+    assert_response :success
+    assert_equal I18n.t('knowledge_base.messages.doc_saved'), response.parsed_body['message']
+
+    get "#{kb}/docs/#{entry.id}"
+    assert_response :success
+    assert_includes response.body, 'itest saved body'
+
+    put "#{kb}/docs/#{entry.id}", params: { content: 'x', draft: 1 }, as: :json
+    assert_response :unprocessable_entity, 'saved documents take no drafts'
+
+    patch "#{kb}/entries/#{entry.id}", params: { name: "#{name}-renamed" }, as: :json
+    assert_response :success
+    assert_equal "#{name}-renamed", entry.reload.name
+
+    delete "#{kb}/entries/#{entry.id}", as: :json
+    assert_response :success
+    assert entry.reload.deleted_at.present?
+
+    get "#{kb}/docs/#{entry.id}"
+    assert_response :success, 'a recycled document stays previewable'
+    get "#{kb}/docs/#{entry.id}/edit"
+    assert_response :not_found
+  end
+
+  def test_other_members_cannot_change_someone_elses_entries
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-foreign'), user: alice)
+    folder = IntegrationTests::Fixtures.kb_folder(team, name: unique('itest-kb-foreign-dir'), user: alice)
+
+    sign_in bob
+    get "#{kb}/docs/#{doc.id}"
+    assert_response :success, 'members read team documents'
+
+    patch "#{kb}/entries/#{folder.id}", params: { name: 'itest-renamed-by-bob' }, as: :json
+    assert_response :unprocessable_entity
+    delete "#{kb}/entries/#{doc.id}", as: :json
+    assert_response :unprocessable_entity
+    put "#{kb}/docs/#{doc.id}", params: { content: 'itest overwritten by bob' }, as: :json
+    assert_response :unprocessable_entity
+
+    assert_equal [ folder.name, nil ], [ folder.reload.name, doc.reload.deleted_at ]
+  end
+
+  def test_outsiders_are_rejected
+    doc = IntegrationTests::Fixtures.kb_doc(team, name: unique('itest-kb-private'), user: alice)
+
+    sign_in outsider
+    get "/#{team.path}/home/knowledge_base"
+    assert_response :forbidden
+    get "#{kb}/docs/#{doc.id}"
+    assert_response :forbidden
+    post "#{kb}/folders", params: { name: 'itest-outsider-folder', parent_id: 0 }, as: :json
+    assert_response :forbidden
+    refute team.wiki_entries.exists?(name: 'itest-outsider-folder')
+  end
+end
