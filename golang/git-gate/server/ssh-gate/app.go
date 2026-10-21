@@ -70,7 +70,7 @@ func NewApp() *App {
 		grpcPool: client.NewPool(),
 	}
 
-	app.router["git-lfs-authenticate"] = app.lfsAuthenticate
+	app.router["git-lfs-transfer"] = app.lfsTransfer
 	app.router["git-upload-pack"] = app.uploadPack
 	app.router["git-receive-pack"] = app.receivePack
 	app.router["git-upload-archive"] = app.uploadArchive

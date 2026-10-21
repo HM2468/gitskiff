@@ -36,10 +36,11 @@ type AppVars struct {
 	IdleTimeout    time.Duration `yaml:"-"`
 }
 
-// LFSVars configures the git-lfs authenticate endpoint.
+// LFSVars configures Git LFS over SSH (git-lfs-transfer).
 type LFSVars struct {
-	AuthServer string `yaml:"auth_server"`
-	BaseURL    string `yaml:"base_url"`
+	// Internal base URL of lfsd; sessions are bridged to it over signed
+	// HTTP Upgrade requests. Empty disables LFS over SSH.
+	Server string `yaml:"server"`
 }
 
 // Init loads and validates the YAML config file. IO errors die
@@ -77,7 +78,7 @@ func (c *Config) Init() error {
 	}
 
 	if c.LFS == nil {
-		c.LFS = &LFSVars{AuthServer: c.App.AuthServer}
+		c.LFS = &LFSVars{}
 	}
 	if c.GRPC == nil {
 		c.GRPC = &proxy.GRPCVars{Port: 9999, RawTimeout: 900}

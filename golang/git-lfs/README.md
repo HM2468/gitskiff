@@ -28,8 +28,9 @@ with this fork to GitSkiff, not upstream.
 GitSkiff customizations on top of the upstream base:
 
 - GitHub / GitLab forge backends replaced by a single GitSkiff forge:
-  authorization goes through the Rails internal API (PAT / password, or a
-  short-lived shared token from the SSH `git-lfs-authenticate` flow)
+  authorization goes through the Rails internal API (PAT / password)
+- Pure-SSH transfer (`git-lfs-transfer`, git-lfs 3.0+) served over an
+  HMAC-signed HTTP Upgrade from ssh-gate (`internal/transfer`)
 - HMAC-signed admin API for listing LFS objects (Rails admin pages)
 - Database, janitor and storage backends (filesystem / S3 presign) adjusted
   for GitSkiff
@@ -37,16 +38,25 @@ GitSkiff customizations on top of the upstream base:
   `internal/embed/config.ini`); Makefile build added; Go 1.26
 - Upstream CI workflows, moon config and integration tests removed
 
+## Client requirements
+
+**git-lfs 3.0 or newer.** SSH remotes use only the pure-SSH protocol
+(`git-lfs-transfer`); the legacy `git-lfs-authenticate` flow is not
+implemented, so older clients cannot use LFS over SSH.
+
 ## Architecture
 
 ```
 git client (git-lfs)
   HTTP  http://gitskiff.com/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
-  SSH   git-lfs-authenticate -> ssh-gate -> Rails issues a 1h sharedtoken -> HTTP
+        -> nginx location /info/lfs/ -> lfsd :3356
+  SSH   ssh git@host git-lfs-transfer <owner>/<repo> upload|download
+        -> ssh-gate: key authorized like push / clone (POST /api/internal/authorize/access)
+        -> HMAC-signed GET /internal/transfer/<owner>/<repo>?operation=, Upgrade: git-lfs-transfer
+        -> lfsd speaks git-lfs-transfer over the upgraded stream
         v
-nginx  location /info/lfs/ -> lfsd :3356
-        v
-lfsd    auth: POST /api/internal/lfs/authorize on Rails (cached ~5min)
+lfsd    auth: HTTP POST /api/internal/lfs/authorize on Rails (cached ~5min);
+              SSH trusts the signed upgrade from ssh-gate
         meta: PostgreSQL (objects, repo_objects; global SHA-256 dedup)
         data: filesystem or S3 presign
         janitor: sweeps orphaned and unreferenced objects every 30min
@@ -60,9 +70,11 @@ lfsd    auth: POST /api/internal/lfs/authorize on Rails (cached ~5min)
 | GET | `/{owner}/{repo}/info/lfs/objects/{oid}` | Download (proxied or 307 presigned) |
 | PUT | `/{owner}/{repo}/info/lfs/objects/{oid}` | Upload (proxied or 307 presigned) |
 | POST | `/{owner}/{repo}/info/lfs/objects/verify` | Verify a presigned upload landed |
+| GET | `/internal/transfer/{owner}/{repo}?operation=upload\|download` | git-lfs-transfer session for ssh-gate (HMAC-signed, HTTP Upgrade) |
 | GET | `/healthz` | Health check (DB ping) |
 
-Locks API is not implemented.
+Locks API is not implemented (over SSH, `list-lock` answers an empty list
+and `lock` / `unlock` answer 501).
 
 ## Build and run
 
@@ -104,10 +116,8 @@ rejected by the storage itself.
 
 ## Rails contract
 
-- `POST /api/internal/authorize/lfs` — ssh-gate's `git-lfs-authenticate`
-  handler; issues the sharedtoken (`Repos::LfsTokenService`).
-- `POST /api/internal/lfs/authorize` — lfsd's per-request authorization check.
-  Accepts either a sharedtoken (SSH flow) or plain username/PAT credentials
-  (verified via `GitApi::AccessService`, the same chain as git smart HTTP).
+- `POST /api/internal/lfs/authorize` — lfsd's per-request authorization check
+  for HTTP clients. Accepts username + password / PAT credentials (verified
+  via `GitApi::AccessService`, the same chain as git smart HTTP).
   Returns `{result, read, write, expires_at}`; `expires_at` drives the lfsd
   auth cache TTL.

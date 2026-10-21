@@ -81,11 +81,7 @@ log:
   format: "text"
 
 lfs:
-  # Rails internal API for issuing LFS tokens to SSH clients (invoked when
-  # the client runs git-lfs-authenticate).
-  auth_server: "http://localhost:3000"
-  # Public origin returned to git-lfs clients in their token response; its
-  # /info/lfs/ routes through nginx to lfsd (0.0.0.0:3356). Must be the host
-  # users actually clone from (gitskiff.com in dev) — never a local address —
-  # because clients hit these hrefs directly.
-  base_url: "http://gitskiff.com"
+  # Internal lfsd address: git-lfs-transfer sessions (LFS over SSH,
+  # git-lfs 3.0+) are bridged to it over signed HTTP Upgrade requests, so
+  # this never needs to be reachable by clients. Empty disables LFS over SSH.
+  server: "http://127.0.0.1:3356"

@@ -13,8 +13,8 @@ import (
 	"github.com/flamego/flamego"
 	"github.com/sourcegraph/conc"
 
-	internalauth "gitskiff.dev/internalauth"
 	commonredis "gitskiff.dev/common/redis"
+	internalauth "gitskiff.dev/internalauth"
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/janitor"
 	"gitskiff.dev/lfsd/internal/logx"
@@ -65,6 +65,12 @@ func main() {
 		f.Get("/objects", serveAdminRepoObjects(db))
 		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
 	}, requireInternalSignature(config.Auth.InternalToken, nonceStore))
+
+	// git-lfs-transfer sessions bridged by ssh-gate for SSH remotes.
+	f.Get("/internal/transfer/{owner}/{repo}",
+		requireInternalSignature(config.Auth.InternalToken, nonceStore),
+		serveTransfer(db, config.Storage, config.Server.MaxObjectSize),
+	)
 
 	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
 		f.Post("/batch", serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))

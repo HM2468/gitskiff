@@ -46,6 +46,7 @@ Install Go 1.26+ from https://go.dev/dl/, and mkcert from https://github.com/Fil
 ### Both
 
 - **Ruby 4.0.2** through RVM: `rvm install 4.0.2 && rvm use 4.0.2`.
+- **git-lfs 3.0+** (`brew install git-lfs` / `apt-get install git-lfs`): LFS over SSH uses only the pure-SSH `git-lfs-transfer` protocol.
 - **Docker**: OrbStack or Docker Desktop on macOS. It runs the MinIO, Mailpit and nginx processes of `bin/dev`.
 - **Host ports** that must be free: 80, 443, 22 and 2222 (nginx), 3000–3002, 3005 and 3356 (Rails and the Go services), 9000/9001 (MinIO), 1025/8025 (Mailpit), 9999 (Gitaly).
   - Port 22 clashes with macOS Remote Login (sshd). Either turn Remote Login off, or use port 2222 only and drop `-p 22:22` from `Procfile.dev`.
@@ -96,7 +97,6 @@ cp config/environments/development.rb.example config/environments/development.rb
 | Host | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL` | `gitskiff.com` and `https`, see [Local hostname](#local-hostname-gitskiffcom) and [Local HTTPS](#local-https). `http` works without a certificate, but OAuth clients such as Claude Code then refuse to sign in |
 | Gitaly | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL` | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`) |
 | Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/internal/*` |
-| Git password | `GITSKIFF_GIT_PASSWORD` | Required (`RepoToken` raises without it). Any value |
 | LFS | `GITSKIFF_LFS_URL` | `http://127.0.0.1:3356` |
 | SMTP | `SMTP_*` | Keep the defaults: `localhost:1025`, which is Mailpit, no auth |
 | MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |
@@ -432,9 +432,9 @@ None of these are needed for routing, but they decide which links Rails and the 
 - The app's own hosts.
 - Used for CORS origins (`config/application.rb`), Markdown reference links and URL-blocker exemptions.
 
-**`golang/git-lfs/config/lfsd.dev.ini.tmpl` `EXTERNAL_URL` and `golang/git-gate/config/ssh-gate.dev.yml.tmpl` `lfs.base_url`**
+**`golang/git-lfs/config/lfsd.dev.ini.tmpl` `EXTERNAL_URL`**
 
-- Both hold a literal `http://gitskiff.com`; they are not derived from `GITSKIFF_HOST`. They stay http on purpose: port 80 is still served, and git-lfs then needs no CA setup.
+- Holds a literal `http://gitskiff.com`; it is not derived from `GITSKIFF_HOST`. It stays http on purpose: port 80 is still served, and git-lfs then needs no CA setup. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
 
 `http://localhost:3000` still reaches Rails directly, bypassing nginx. Pages work there, but git over HTTP and LFS don't (those paths only exist in nginx), and generated links still point at `gitskiff.com`.
 
@@ -448,7 +448,7 @@ Change all of these together, then restart `bin/dev`:
 | `config/environments/development.rb` (+ `.example`) | `config.hosts`, `allowed_request_origins` |
 | `.env` | `GITSKIFF_HOST` |
 | `config/settings.yml` | `hosts` |
-| lfsd / ssh-gate `.tmpl` files | literal `http://gitskiff.com` |
+| `lfsd.dev.ini.tmpl` | literal `http://gitskiff.com` |
 
 ### Troubleshooting
 

@@ -38,10 +38,11 @@ PASSWORD = ${DB_PASSWORD}
 SSL_MODE = disable
 
 [auth]
-; Rails internal API used to validate the LFS tokens issued to clients
-; (via git-lfs-authenticate over HTTP, or over SSH through ssh-gate).
-; INTERNAL_TOKEN must equal GITSKIFF_INTERNAL_TOKEN in .env — the same
-; shared secret used by Rails, gitaly, the gates and the git hooks.
+; Rails internal API used to check the Basic credentials (username +
+; password / PAT) of HTTPS clients. INTERNAL_TOKEN must equal
+; GITSKIFF_INTERNAL_TOKEN in .env — the same shared secret used by Rails,
+; gitaly, the gates and the git hooks; it also verifies the signed
+; git-lfs-transfer upgrades ssh-gate bridges for SSH clients.
 AUTH_SERVER = http://127.0.0.1:3000
 INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 

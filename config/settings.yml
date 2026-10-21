@@ -29,7 +29,6 @@ development: &development
       dynamic_client_retention_days: 30
     gitignore_path: <%= Rails.root.join('vendor/gitignore') %>
 
-    git_password: <%= ENV['GITSKIFF_GIT_PASSWORD'] %>
     git_remote_fetch_queue: 500
     git_local_fetch_queue: 500
     # Max new commits inspected by push rules per ref update; larger pushes are rejected

@@ -23,7 +23,7 @@ Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is 
   - raw file download (`/raw/...`) with ETag/304, redirect of public repos to a dedicated domain, and signed redirects for LFS pointers
 - **ssh-gate**: SSH Git proxy
   - `git-upload-pack` / `git-receive-pack` / `git-upload-archive`
-  - `git-lfs-authenticate` (issues LFS tokens)
+  - `git-lfs-transfer` (Git LFS over SSH, git-lfs 3.0+): authorizes the key like push / clone, then pipes the session to lfsd over an HMAC-signed HTTP Upgrade
   - SSH public key authentication (backed by the auth server's authorized_keys lookup)
 - **Authorization and routing**: every request is first authorized by the auth server, which returns the storage node and repo path; the request is then forwarded to that Gitaly. Authorization results can optionally be cached in Redis
 - **Security**: error messages returned to clients are sanitized (absolute repo paths and backend IPs are masked); hidden refs control the visibility of internal refs; non-fast-forward pushes can be disabled per repo

@@ -145,7 +145,7 @@ module GitApi
       # system inside key
       return success if key.system?
 
-      raise_error!(MSG_DEPLOY_KEY_NOT_REPO) if code? || team_wiki?
+      raise_error!(MSG_DEPLOY_KEY_NOT_REPO) if wiki?
       validate_team!
       validate_subject_extend!
 

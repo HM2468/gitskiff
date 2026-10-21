@@ -224,7 +224,7 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 
 | Area | Endpoints | Used by |
 |------|-----------|---------|
-| Git access checks | `authorize/access`, `authorize/raw`, `authorize/lfs` | git-gate (SSH / HTTP) |
+| Git access checks | `authorize/access`, `authorize/raw` | git-gate (SSH / HTTP) |
 | LFS | `lfs/authorize` | LFS server (`golang/git-lfs`) |
 | Push hooks | `allowed`, `pre_receive`, `post_receive` | Gitaly hook manager (real pushes and Web operations such as merge / revert / online edit) |
 | Hook policies | `authorize/hook`, `authorize/hkupdate` | git-hook |

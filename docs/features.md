@@ -75,7 +75,7 @@ in API v2), `T` = a team.
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
 | Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api_internal_gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
 | Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver), `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, test event, deliveries) | ✅ |
-| Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
+| Deploy keys | `R/settings/deploy_keys` | — | `test/integration/git/lfs_test.rb` (SSH LFS download-only), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
 | Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
 | LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (objects with paths / branches / sizes, admin only, lfsd outage handling) | ✅ |
@@ -203,7 +203,7 @@ in API v2), `T` = a team.
 |---------|-------|-------|--------|
 | Smart HTTP clone / pull / push (PAT, anonymous public, role matrix, protected branches, non-fast-forward, tags, batch push) | http-gate | `test/integration/git/http_push_pull_test.rb` | ✅ |
 | SSH clone / push | ssh-gate | `test/integration/git/ssh_test.rb` | ✅ |
-| Git LFS (push, clone, tokens, deploy keys, public repos) | lfsd, `/api/internal/lfs/authorize` | `test/integration/git/lfs_test.rb`, `test/integration/api_internal_lfs_test.rb` | ✅ |
+| Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, deploy keys, public repos) | lfsd, `/api/internal/lfs/authorize` | `test/integration/git/lfs_test.rb`, `test/integration/api_internal_lfs_test.rb` | ✅ |
 | Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |

@@ -154,6 +154,14 @@ The demo members created by `bin/rails seeder:demo` (`demo-alice`, `demo-bob`,
 > reachable by anyone else. `ADMIN_USERNAME` / `ADMIN_EMAIL` override the admin
 > username and email.
 
+### Git client requirements
+
+Git LFS needs **git-lfs 3.0 or newer** on the client. Over SSH remotes
+GitSkiff only speaks the pure-SSH transfer protocol (`git-lfs-transfer`)
+introduced in git-lfs 3.0; the older `git-lfs-authenticate` flow is not
+supported. HTTPS remotes authenticate with username + password or a personal
+access token.
+
 ---
 
 ## Product Scope

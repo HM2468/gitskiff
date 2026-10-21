@@ -21,8 +21,9 @@ const (
 )
 
 // requireInternalSignature guards the /admin endpoints, which are called
-// by the gitskiff Rails app (repo settings pages) rather than by
-// git-lfs clients. It validates the shared-secret HMAC signature
+// by the gitskiff Rails app (repo settings pages), and the /internal
+// transfer endpoint called by ssh-gate, rather than by git-lfs clients
+// directly. It validates the shared-secret HMAC signature
 // (X-Internal-* headers) the same way Rails'
 // Api::InternalBaseController#require_internal_signature! validates
 // inbound requests, using internalauth.VerifyRequest against store for

@@ -39,3 +39,20 @@ func DecodeSSHReceivePack(authServer, ua, internalToken string, argv []string, k
 func DecodeSSHUploadArchive(authServer, ua, internalToken string, argv []string, kid int64) (*AccessContext, error) {
 	return newSSHAccessContext(authServer, ua, internalToken, ACTION_DOWNLOAD, UPLOADARCHIVE, argv, kid)
 }
+
+// DecodeSSHLFSTransfer decodes `git-lfs-transfer <owner/repo> upload|download`.
+// LFS access follows git access: upload needs push rights, download needs
+// clone rights.
+func DecodeSSHLFSTransfer(authServer, ua, internalToken string, argv []string, kid int64) (*AccessContext, error) {
+	if len(argv) < 3 {
+		return nil, ErrInvalidLFSOperation
+	}
+	switch argv[2] {
+	case "upload":
+		return newSSHAccessContext(authServer, ua, internalToken, ACTION_PUSH, RECEIVEPACK, argv, kid)
+	case "download":
+		return newSSHAccessContext(authServer, ua, internalToken, ACTION_DOWNLOAD, UPLOADPACK, argv, kid)
+	default:
+		return nil, fmt.Errorf("Invalid LFS operation: '%s'", argv[2])
+	}
+}

@@ -2,6 +2,8 @@
 
 require_relative '../../test_helper'
 require 'digest'
+require 'open3'
+require 'tmpdir'
 
 class GitLfsIntegrationTest < IntegrationTests::TestCase
   def lfs_user = @lfs_user ||= IntegrationTests::Fixtures.create_user('itest-lfs-git')
@@ -18,6 +20,15 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
 
   # Sizes as the settings page renders them
   def human_size(bytes) = ActiveSupport::NumberHelper.number_to_human_size(bytes, strip_insignificant_zeros: true)
+
+  def with_private_key(comment)
+    Dir.mktmpdir('gitskiff-itest-lfs-ssh-key-') do |dir|
+      private_key = File.join(dir, 'id_ed25519')
+      _out, err, status = Open3.capture3('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', private_key)
+      assert status.success?, "ssh-keygen failed: #{err}"
+      yield private_key, File.read("#{private_key}.pub").strip
+    end
+  end
 
   def test_lfs_push_stores_pointer_and_object_then_clone_downloads_content
     original = SecureRandom.random_bytes(8192)
@@ -99,6 +110,52 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     sign_in outsider
     get "/#{lfs_repo.path_with_namespace}/lfs/#{oid}/download"
     assert_response :forbidden
+  end
+
+  # SSH remotes speak git-lfs-transfer (git-lfs 3.0+): ssh-gate authorizes
+  # the key like a push / clone and pipes the session to lfsd
+  def test_ssh_lfs_transfer_uploads_and_downloads_with_key_permissions
+    repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-ssh-repo', user: lfs_user)
+    original = SecureRandom.random_bytes(100_000)
+    oid = Digest::SHA256.hexdigest(original)
+
+    with_private_key('itest-lfs-ssh') do |private_key, public_key|
+      lfs_user.keys.create!(title: 'itest lfs ssh key', key: public_key)
+      upload = ssh_clone(repo, private_key:)
+      git_lfs_track(upload, '*.bin')
+      git_commit(upload, message: 'itest lfs over ssh', files: { 'assets/ssh.bin' => original })
+      git_push(upload)
+      assert_equal oid, Repos::LfsObjectsService.new(repo).list.fetch('objects').first.fetch('oid')
+
+      download = ssh_clone(repo, private_key:)
+      git!(download, 'lfs', 'install', '--local')
+      git_lfs_pull(download)
+      assert_equal original, File.binread(File.join(download.dir, 'assets/ssh.bin'))
+    end
+
+    member = IntegrationTests::Fixtures.create_user('itest-lfs-ssh-member')
+    lfs_team.team_members.create!(user: member, role_id: TeamRole.system(TeamRole::MEMBER).id, active: true)
+    with_private_key('itest-lfs-ssh-member') do |private_key, public_key|
+      member.keys.create!(title: 'itest read-only lfs ssh key', key: public_key)
+      work = ssh_clone(repo, private_key:)
+      git!(work, 'lfs', 'install', '--local')
+      git_lfs_pull(work)
+      assert_equal original, File.binread(File.join(work.dir, 'assets/ssh.bin'))
+
+      git_lfs_track(work, '*.dat')
+      git_commit(work, message: 'itest read-only lfs upload', files: { 'denied.dat' => SecureRandom.random_bytes(512) })
+      refute git(work, 'lfs', 'push', '--all', 'origin').success?, 'read-only members must not upload LFS objects'
+      assert_equal 1, Repos::LfsObjectsService.new(repo).list.fetch('total')
+    end
+
+    with_private_key('itest-lfs-ssh-deploy') do |private_key, public_key|
+      deploy_key = DeployKey.create!(title: 'itest lfs ssh deploy key', key: public_key, user_id: lfs_user.id)
+      repo.repo_key_refs.create!(deploy_key:)
+      work = ssh_clone(repo, private_key:)
+      git!(work, 'lfs', 'install', '--local')
+      git_lfs_pull(work)
+      assert_equal original, File.binread(File.join(work.dir, 'assets/ssh.bin'))
+    end
   end
 
   # The settings page joins lfsd's object list with the branches that still

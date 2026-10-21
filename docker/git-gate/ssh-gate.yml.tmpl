@@ -40,7 +40,6 @@ log:
   format: "text"
 
 lfs:
-  auth_server: "${GITSKIFF_RAILS_URL}"
-  # Public origin returned to git-lfs clients; /<repo>/info/lfs/ on it routes
-  # through nginx to lfsd
-  base_url: "${GITSKIFF_URL}"
+  # Internal lfsd address: git-lfs-transfer sessions (LFS over SSH,
+  # git-lfs 3.0+) are bridged to it over signed HTTP Upgrade requests
+  server: "http://lfsd:3356"

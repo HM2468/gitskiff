@@ -26,7 +26,7 @@ app:
   read_timeout: 480
   write_timeout: 480
   # Rails base URL for the internal authorize API
-  # (POST /api/internal/authorize/access|raw|lfs). Must be reachable from
+  # (POST /api/internal/authorize/access|raw). Must be reachable from
   # the host — the gate runs outside docker.
   auth_server: "http://localhost:3000"
   # Shared internal-API secret — must equal GITSKIFF_INTERNAL_TOKEN in .env

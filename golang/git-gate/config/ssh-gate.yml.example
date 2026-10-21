@@ -44,9 +44,7 @@ log:
   max_age: 60
 
 lfs:
-  auth_server: "http://localhost:3000"
-  # used to build lfa batch url
-  # auto batch url with ssh start with https://<HOST>/<PATH_WITH_NAMESPACE>.git/info/lfs
-  # if does not use TLS, bash_url should be 'http://<HOST>'
-  # doc: https://github.com/git-lfs/git-lfs/issues/4173
-  base_url: ""
+  # Internal lfsd address for git-lfs-transfer (LFS over SSH, git-lfs 3.0+);
+  # sessions are bridged to it over signed HTTP Upgrade requests. Empty
+  # disables LFS over SSH.
+  server: "http://127.0.0.1:3356"

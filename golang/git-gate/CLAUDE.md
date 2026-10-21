@@ -45,7 +45,7 @@ gitgate/
     ├── proxy/          # Code shared by both servers (CopyTo, hidden-refs git opts,
     │                   #   GrpcAddress/HostPort, shared Log/GRPC config types)
     ├── auth/           # Auth server API client (decode HTTP/SSH, authorize, Redis cache,
-    │                   #   SSH key lookup, LFS auth, error sanitization)
+    │                   #   SSH key lookup, error sanitization)
     ├── logging/        # Structured access/error logging
     ├── cli/            # CLI flag parsing + terminal color helpers
     ├── appctl/         # Graceful server lifecycle + PID management
@@ -89,7 +89,7 @@ gitgate/
 | `git-upload-pack <pwn>` | `uploadPack` | Clone/fetch |
 | `git-receive-pack <pwn>` | `receivePack` | Push |
 | `git-upload-archive <pwn>` | `uploadArchive` | Archive download |
-| `git-lfs-authenticate <pwn> upload\|download` | `lfsAuthenticate` | LFS token |
+| `git-lfs-transfer <pwn> upload\|download` | `lfsTransfer` | Git LFS over SSH (git-lfs 3.0+): authorizes like push/clone, then pipes the session to lfsd over a signed HTTP Upgrade (`GET <lfs.server>/internal/transfer/<pwn>?operation=`) |
 | `status <token>` | `handleStatus` | Health check |
 | _(no command)_ | `prompt` | SSH welcome message |
 
@@ -105,7 +105,6 @@ Both gates call a configurable `auth_server` over HTTP with an `internal_token`.
 |--------|------|---------|
 | POST | `/api/internal/authorize/access` | Authorise a git operation (clone/push). Returns storage address, repo path, project metadata. |
 | POST | `/api/internal/authorize/raw` | Authorise a raw file request. Returns ref, file path, public/visibility flags. |
-| POST | `/api/internal/authorize/lfs` | Obtain an LFS download/upload token for SSH clients. |
 | GET | `/api/internal/authorized_keys?fingerprint=<fp>` | Look up SSH public key by fingerprint. |
 | GET | `/api/internal/discover?kid=<id>` | Resolve key ID to username (used after SSH key auth). |
 

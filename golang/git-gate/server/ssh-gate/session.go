@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -24,34 +23,12 @@ const (
 	statusDenied = 127 // permission denied / unknown command
 )
 
-// Header carries the Authorization header returned to git-lfs clients.
-type Header struct {
-	Authorization string `json:"Authorization"`
-}
-
-// LFSAuthorization is the git-lfs authenticate response payload.
-type LFSAuthorization struct {
-	Header    Header `json:"header"`
-	ExpiresAt string `json:"expires_at"`
-	Href      string `json:"href,omitempty"`
-}
-
 // authorizeAndBuild authenticates the request and builds the transport
 // context for the gitaly streaming handlers.
 func authorizeAndBuild(authCtx *auth.AccessContext, sess *Session) (*TransportContext, error) {
-	if config.App.CheckIPEnabled {
-		if raddr, ok := sess.sess.RemoteAddr().(*net.TCPAddr); ok && raddr != nil && raddr.IP != nil {
-			authCtx.IPOriginal = raddr.IP.String()
-		}
-	}
-
-	result, _, err := authCtx.Auth()
+	result, err := authorize(authCtx, sess)
 	if err != nil {
 		return nil, err
-	}
-
-	if result.Result != 0 {
-		return nil, errors.New("Access denied: \x1b[31m" + result.Message + "\x1b[0m\n")
 	}
 
 	if len(result.Address) == 0 {
@@ -75,6 +52,26 @@ func authorizeAndBuild(authCtx *auth.AccessContext, sess *Session) (*TransportCo
 		IsPush:              authCtx.Action == auth.ACTION_PUSH,
 		HiddenRefs:          result.HiddenRefs,
 	}, nil
+}
+
+// authorize checks the SSH key's access to the repository for the
+// context's action.
+func authorize(authCtx *auth.AccessContext, sess *Session) (*auth.AccessResult, error) {
+	if config.App.CheckIPEnabled {
+		if raddr, ok := sess.sess.RemoteAddr().(*net.TCPAddr); ok && raddr != nil && raddr.IP != nil {
+			authCtx.IPOriginal = raddr.IP.String()
+		}
+	}
+
+	result, _, err := authCtx.Auth()
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Result != 0 {
+		return nil, errors.New("Access denied: \x1b[31m" + result.Message + "\x1b[0m\n")
+	}
+	return result, nil
 }
 
 // writeStrings writes the given parts to w as one write.
@@ -269,44 +266,6 @@ func (app *App) PublicKeyHandler(ctx ssh.Context, key ssh.PublicKey) bool {
 		})
 	}
 	return false
-}
-
-// lfsAuthenticate answers `git-lfs-authenticate <repo> upload|download`.
-func (app *App) lfsAuthenticate(sess *Session) (int, error) {
-	sess.LogMsg.Operate = "lfs-auth"
-
-	lfsCtx, err := auth.DecodeSSHLFSAuth(config.LFS.AuthServer, UA, config.App.InternalToken, sess.argv, sess.keyID)
-	if err != nil {
-		return statusNotice, err
-	}
-
-	sess.LogMsg.Pwn = lfsCtx.Path
-	sess.LogMsg.Operate = fmt.Sprintf("lfs-auth-%s", lfsCtx.Action)
-
-	result, err := lfsCtx.AuthLFS()
-	if err != nil {
-		return statusNotice, fmt.Errorf("LFS auth error: %s", err.Error())
-	}
-
-	if len(result.Token) == 0 {
-		return statusNotice, fmt.Errorf("Permission to '%s' denied\nMessage: %s", lfsCtx.Path, result.Message)
-	}
-
-	response := &LFSAuthorization{
-		ExpiresAt: result.ExpiresAt,
-		Header:    Header{Authorization: result.Token},
-	}
-
-	// doc: https://github.com/git-lfs/git-lfs/issues/4173
-	if len(config.LFS.BaseURL) > 0 {
-		response.Href = gate.StrCat(config.LFS.BaseURL, "/", lfsCtx.Path, ".git/info/lfs")
-	}
-
-	if err := json.NewEncoder(sess.sess).Encode(response); err != nil {
-		return statusNotice, fmt.Errorf("Internal server error[Encode json]: %s", err.Error())
-	}
-
-	return statusOK, nil
 }
 
 // uploadPack answers `git-upload-pack <repo>`: clone / fetch.
