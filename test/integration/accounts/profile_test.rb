@@ -3,7 +3,8 @@
 require_relative '../../test_helper'
 
 # Profile settings on the Web (/:username/settings/*): account info,
-# username change, personal access tokens and notification preferences.
+# username change, avatar, initial branch, password, personal access tokens
+# and notification preferences.
 # Every case signs in as a user of its own.
 class AccountProfileIntegrationTest < IntegrationTests::TestCase
   def signed_in_user(prefix)
@@ -46,6 +47,111 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
       assert flash[:alert].present?, "#{candidate} must be rejected"
       assert_equal original, user.reload.username
     end
+  end
+
+  # --- avatar -----------------------------------------------------------------
+
+  # A 1x1 PNG
+  PNG = [ '89504e470d0a1a0a0000000d4948445200000001000000010806000000' \
+          '1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082' ].pack('H*')
+
+  def upload(bytes, filename, content_type)
+    Tempfile.create([ 'itest-avatar', File.extname(filename) ]) do |file|
+      file.binmode
+      file.write(bytes)
+      file.rewind
+      yield Rack::Test::UploadedFile.new(file.path, content_type, true, original_filename: filename)
+    end
+  end
+
+  def test_avatar_upload_stores_the_image_in_minio
+    user = signed_in_user('itest-avatar')
+    get settings_path(user)
+
+    upload(PNG, 'me.png', 'image/png') do |file|
+      post settings_path(user, 'upload_avatar'), params: { file: }
+    end
+    assert_redirected_to settings_path(user)
+    assert_equal I18n.t('profiles.show.avatar_updated'), flash[:notice]
+    avatar = user.reload.avatar
+    assert_match %r{\A/images/[^/]+/avatars/user/#{user.id}_\d+\.png\z}, avatar
+
+    get avatar
+    assert_response :success
+    assert_equal 'image/png', response.media_type
+    assert_equal PNG, response.body.b
+  end
+
+  def test_avatar_upload_rejects_missing_or_non_image_files
+    user = signed_in_user('itest-avatar-bad')
+
+    post settings_path(user, 'upload_avatar')
+    assert_equal I18n.t('profiles.show.avatar_no_file'), flash[:alert]
+
+    upload('not an image', 'notes.txt', 'text/plain') do |file|
+      post settings_path(user, 'upload_avatar'), params: { file: }
+    end
+    assert flash[:alert].present?
+    assert_nil user.reload.avatar
+  end
+
+  # --- initial branch ----------------------------------------------------------
+  # The update endpoint (/namespaces/:id/update) is covered in
+  # namespaces/web_test.rb; here: the page and its effect on new repos
+
+  def test_initial_branch_page_and_new_repos_use_it
+    user = signed_in_user('itest-init-branch')
+    user.namespace.update!(initial_branch: 'itest-trunk')
+
+    get settings_path(user, 'initial_branch')
+    assert_response :success
+    assert_includes response.body, 'value="itest-trunk"'
+
+    repo = IntegrationTests::Fixtures.create_repo(user, path: 'init-branch', user:)
+    assert_equal 'itest-trunk', repo.reload.default_branch
+    assert repo.repository.branch_exists?('itest-trunk')
+  end
+
+  # --- password -------------------------------------------------------------------
+
+  NEW_PASSWORD = 'Itest-new-pass1'
+
+  def change_password(user, current, password, confirmation = password)
+    put settings_path(user, 'password'),
+        params: { current_password: current, password:, password_confirmation: confirmation }
+  end
+
+  def test_password_change_signs_out_and_takes_the_new_password
+    user = signed_in_user('itest-password')
+    get settings_path(user, 'password')
+    assert_response :success
+
+    change_password(user, User::INITIAL_PASSWORD, NEW_PASSWORD)
+    assert_redirected_to '/login'
+    get settings_path(user)
+    assert_redirected_to '/login', 'the change signs the user out'
+
+    post '/login', params: { user: { email: user.email, password: User::INITIAL_PASSWORD } }
+    get settings_path(user)
+    assert_redirected_to '/login', 'the old password no longer works'
+
+    post '/login', params: { user: { email: user.email, password: NEW_PASSWORD } }
+    get settings_path(user)
+    assert_response :success
+  end
+
+  def test_password_change_rejects_a_wrong_current_password_or_a_mismatch
+    user = signed_in_user('itest-password-bad')
+    digest = user.encrypted_password
+
+    change_password(user, 'not-the-password', NEW_PASSWORD)
+    assert_response :unprocessable_entity
+    change_password(user, User::INITIAL_PASSWORD, NEW_PASSWORD, "#{NEW_PASSWORD}x")
+    assert_response :unprocessable_entity
+    assert_equal digest, user.reload.encrypted_password
+
+    get settings_path(user)
+    assert_response :success, 'a rejected change keeps the session'
   end
 
   # --- personal access tokens -------------------------------------------------

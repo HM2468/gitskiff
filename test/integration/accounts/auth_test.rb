@@ -2,8 +2,8 @@
 
 require_relative '../../test_helper'
 
-# Devise account flows on the Web: sign up, email confirmation, log in /
-# log out and password reset. Every case acts on a user of its own. The
+# Devise account flows on the Web: sign up, email confirmation (and its
+# resend), log in / log out and password reset. Every case acts on a user of its own. The
 # sign-up and mail switches are stubbed on, so the cases do not depend on
 # what the settings stage left in system_settings (and never write it).
 class AccountAuthIntegrationTest < IntegrationTests::TestCase
@@ -141,5 +141,46 @@ class AccountAuthIntegrationTest < IntegrationTests::TestCase
                                        password_confirmation: NEW_PASSWORD } }
     assert_response :success, 'the form is rendered again'
     assert_equal digest, user.reload.encrypted_password
+  end
+
+  # --- resend confirmation instructions -----------------------------------------
+
+  def test_resend_confirmation_instructions_confirms_the_account
+    user = IntegrationTests::Fixtures.create_user('itest-resend-confirm')
+    user.update_columns(confirmed_at: nil)
+
+    get '/verification/new'
+    assert_response :success
+
+    post '/verification', params: { user: { email: user.email } }
+    assert_redirected_to '/login'
+    mail = assert_mail_delivered(to: user.email)
+
+    get "/verification?confirmation_token=#{token_from(mail, 'confirmation_token')}"
+    assert_response :redirect
+    assert user.reload.confirmed_at.present?
+  end
+
+  # Not paranoid: unknown and already-confirmed addresses get the form back
+  # with an error, and no mail goes out
+  def test_resend_confirmation_rejects_unknown_or_confirmed_emails
+    confirmed = IntegrationTests::Fixtures.create_user('itest-resend-done')
+
+    [ "nobody-#{SecureRandom.hex(3)}@example.com", confirmed.email ].each do |email|
+      assert_no_difference -> { ActionMailer::Base.deliveries.size } do
+        post '/verification', params: { user: { email: } }
+      end
+      assert_response :success, "#{email}: the form is rendered again"
+    end
+  end
+
+  def test_resend_confirmation_is_not_found_without_mail
+    restore_singleton_method(SystemSetting, :enabled?)
+    stub_singleton_method(SystemSetting, :enabled?) { |key| key.to_s != 'mail' }
+
+    get '/verification/new'
+    assert_response :not_found
+    post '/verification', params: { user: { email: 'anyone@example.com' } }
+    assert_response :not_found
   end
 end

@@ -48,6 +48,7 @@ module IntegrationPlan
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
           integration/repos/transfer_import_test.rb
+          jobs/gpg_signature_jobs_test.rb
         ],
         pulls: %w[
           integration/api/v2/pulls_test.rb
@@ -74,6 +75,7 @@ module IntegrationPlan
           integration/markdown_uploads_test.rb
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
+          integration/admin/users_test.rb
         ],
         tickets: %w[
           integration/api/v2/tickets_test.rb
@@ -92,6 +94,7 @@ module IntegrationPlan
           integration/tickets/settings_pages_test.rb
           integration/repos/issues_web_test.rb
           integration/repos/settings_web_test.rb
+          integration/accounts/home_pages_test.rb
           models/sprint_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb

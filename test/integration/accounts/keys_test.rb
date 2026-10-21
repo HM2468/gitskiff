@@ -90,6 +90,63 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     assert_not Email.unscoped.exists?(email.id)
   end
 
+  # --- email roles and confirmation -----------------------------------------------
+
+  def test_email_roles_move_to_a_confirmed_email
+    user = IntegrationTests::Fixtures.create_user('itest-email-roles')
+    sign_in user
+    primary = user.primary_email
+    address = "itest-roles-#{SecureRandom.hex(3)}@example.com"
+    post "/#{user.username}/settings/emails", params: { email: address }
+    email = user.emails.unscoped.find_by!(email: address)
+
+    put "/#{user.username}/settings/emails/#{email.id}/commit"
+    assert_redirected_to "/#{user.username}/settings/emails"
+    assert flash[:alert].present?, 'a pending email takes no role'
+    assert_not email.reload.commit?
+
+    get "/login/account-confirm?confirmation_token=#{email.confirmation_token}"
+    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+    assert email.reload.active?
+
+    put "/#{user.username}/settings/emails/#{email.id}/commit"
+    assert_equal I18n.t('profiles.emails.flash.role_updated'), flash[:notice]
+    assert email.reload.commit?
+    assert_not primary.reload.commit?, 'a role has one owner'
+
+    put "/#{user.username}/settings/emails/#{email.id}/primary"
+    assert email.reload.primary?
+    assert email.security? && email.notification?, 'primary brings security and notification'
+    assert_not primary.reload.primary?
+    assert_equal address, user.reload.email
+
+    put "/#{user.username}/settings/emails/#{email.id}/bogus"
+    assert_response :not_found
+  end
+
+  def test_resend_confirmation_for_a_pending_email
+    original = SystemSetting.method(:enabled?)
+    stub_singleton_method(SystemSetting, :enabled?) { |key| key.to_s == 'mail' || original.call(key) }
+    user = IntegrationTests::Fixtures.create_user('itest-email-resend')
+    sign_in user
+    address = "itest-resend-#{SecureRandom.hex(3)}@example.com"
+    post "/#{user.username}/settings/emails", params: { email: address }
+    email = user.emails.unscoped.find_by!(email: address)
+    email.update_columns(confirmation_sent_at: 1.hour.ago)
+
+    # The system.email_binding mail it publishes goes to the account, not to
+    # the new address, and carries no confirmation link (see features.md TODO)
+    post "/#{user.username}/settings/emails/#{email.id}/resend"
+    assert_redirected_to "/#{user.username}/settings/emails"
+    assert_equal I18n.t('profiles.emails.flash.resent'), flash[:notice]
+    assert_in_delta Time.current, email.reload.confirmation_sent_at, 1.minute
+
+    post "/#{user.username}/settings/emails/#{user.primary_email.id}/resend"
+    assert flash[:alert].present?, 'an active email is already linked'
+  ensure
+    restore_singleton_method(SystemSetting, :enabled?)
+  end
+
   def test_user_destroy_job_anonymizes_a_fixture_user
     user = IntegrationTests::Fixtures.create_user('itest-destroy-user')
     old_username = user.username

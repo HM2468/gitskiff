@@ -124,4 +124,44 @@ class NotificationMailsIntegrationTest < IntegrationTests::TestCase
     get "#{URI(link).path}tampered"
     assert_response :not_found
   end
+
+  # The POST really unsubscribes, so it runs on a recipient and team of its
+  # own; it turns off that one event's mail and nothing else
+  def test_unsubscribe_post_stops_mail_for_that_event_only
+    subscriber = IntegrationTests::Fixtures.create_user('itest-unsub')
+    team = IntegrationTests::Fixtures.create_team(
+      'itest-unsub', members: { alice => TeamRole::DEVELOPER, subscriber => TeamRole::MEMBER }
+    )
+    type = team.ticket_types.find_by!(type_name: 'issue')
+    create = lambda do |**attrs|
+      resp = api_post("/teams/#{team.path}/tickets",
+                      { title: "itest-unsub-#{SecureRandom.hex(4)}", ticket_type_id: type.id }.merge(attrs))
+      assert_status 201, resp
+      resp.json
+    end
+    about = ->(ticket) { mails_to(subscriber.email).select { |m| m.subject.match?(/##{Regexp.escape(ticket['ident'])}(?!\d)/) } }
+
+    first = create.call(assignee_id: subscriber.id)
+    mail = assert_mail_delivered(to: subscriber.email, subject_includes: "##{first['ident']}")
+    path = URI(mail['List-Unsubscribe'].to_s.delete_prefix('<').delete_suffix('>')).path
+
+    post path
+    assert_response :ok
+    pref = NotifyPreference.find_by!(user: subscriber, event_key: 'ticket.created', channel: 'email')
+    assert_equal false, pref.enabled
+    post path
+    assert_response :ok, 'a repeated one-click POST is harmless'
+    post "#{path}tampered"
+    assert_response :not_found
+
+    second = create.call(assignee_id: subscriber.id)
+    assert_empty about.call(second), 'no more ticket.created mail'
+    event = NotifyEvent.find_by!(event_key: 'ticket.created', subject_type: 'Ticket', subject_id: second['id'].to_s)
+    assert NotifyDelivery.exists?(notify_event: event, channel: 'database', recipient: subscriber),
+           'the inbox still gets the event'
+
+    third = create.call
+    assert_status 200, api_patch("/teams/#{team.path}/tickets/#{third['ident']}", { assignee_id: subscriber.id })
+    refute_empty about.call(third), 'other events still mail'
+  end
 end

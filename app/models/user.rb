@@ -159,7 +159,8 @@ class User < ActiveRecord::Base
     end
 
     event :remove, after: :after_remove do
-      transitions from: :any, to: :removed
+      # AASM reads :any as a state name, so the source states are listed
+      transitions from: %i[active blocked], to: :removed
     end
   end
 
@@ -422,7 +423,7 @@ class User < ActiveRecord::Base
     return false if normalized_email.blank?
     return confirmed? if email.to_s.downcase == normalized_email
 
-    emails.find_by(email: normalized_email)&.confirmed? || false
+    emails.where.not(confirmed_at: nil).exists?(email: normalized_email)
   end
 
   # @return Array<String>

@@ -306,6 +306,9 @@ class Email < ActiveRecord::Base
     end
 
     true
+  rescue ActiveRecord::RecordInvalid
+    # errors stay on the record for the caller (e.g. a role on a pending email)
+    false
   end
 
   def close_roles!(*roles)
@@ -316,6 +319,8 @@ class Email < ActiveRecord::Base
     update_column(:bits, bits)
     true
   end
+  # Called on sibling emails (close_roles_on_siblings!), so not private
+  protected :close_roles!
 
   def close_roles_on_siblings!(roles)
     roles.each do |role|
