@@ -32,11 +32,11 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Sign up, log in / out, email confirmation, password reset (Devise) | `/signup`, `/login`, `/verification`, `/password` | — | `test/integration/accounts/auth_test.rb`, `test/integration/admin/system_settings_test.rb` (sign-up switch); resend confirmation untested | ⚠️ |
-| Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | `test/integration/accounts/profile_test.rb` (account info, username change); avatar / initial branch / password untested | ⚠️ |
-| Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove) | ⚠️ |
+| Sign up, log in / out, email confirmation, password reset (Devise) | `/signup`, `/login`, `/verification`, `/password` | — | `test/integration/accounts/auth_test.rb`, `test/integration/admin/system_settings_test.rb` (sign-up switch) | ✅ |
+| Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | `test/integration/accounts/profile_test.rb` (account info, username change, avatar in MinIO, initial branch, password change) | ✅ |
+| Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove, roles, resend); a secondary address never receives its confirmation link (see Feature gaps) | ⚠️ |
 | SSH keys | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb`, `test/integration/git/ssh_test.rb` | ✅ |
-| GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check); signature jobs untested | ⚠️ |
+| GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check), `test/jobs/gpg_signature_jobs_test.rb` (signed push, key add / remove, email confirm) | ✅ |
 | Personal access tokens (create / revoke, scopes) | `/:user/settings/access_tokens` | all operations | `test/integration/accounts/profile_test.rb`; token use: every API test, `test/integration/git/http_push_pull_test.rb` | ✅ |
 | Authorized OAuth applications (list / revoke) | `/:user/settings/applications` | — | `test/integration/oauth_authorization_flow_test.rb` | ✅ |
 | Notification preferences | `/:user/settings/notifications` | — | `test/integration/accounts/profile_test.rb`, `test/integration/notifications/inbox_test.rb` | ✅ |
@@ -49,12 +49,12 @@ in API v2), `T` = a team.
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Current user | — | `getCurrentUser` | `test/integration/api/v2/users_test.rb` | ✅ |
-| My tickets (involved / assigned / created …, counts, namespace filter) | `/:user/home/tickets` | `listUserTickets` | `test/integration/api/v2/users_test.rb`; Web page untested | ⚠️ |
-| My pull requests (scopes, review-by-me, counts) | `/:user/home/pull_requests` | `listUserPullRequests` | `test/integration/api/v2/users_test.rb`; Web page untested | ⚠️ |
+| My tickets (involved / assigned / created …, counts, namespace filter) | `/:user/home/tickets` | `listUserTickets` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web: created / collaborating scopes; the namespace filter is API only) | ✅ |
+| My pull requests (scopes, review-by-me, counts) | `/:user/home/pull_requests` | `listUserPullRequests` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web) | ✅ |
 | Activity feed (cursor paging, team scope) | `/:user/home` | `listUserEvents` | `test/integration/api/v2/users_test.rb` | ✅ |
 | My teams / my repos pages | `/:user/home/teams`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` | ✅ |
-| Inbox: threads, open marks read, mark all read, mute | `/:user/home`, `…/inbox/*` | — | `test/integration/notifications/inbox_test.rb` (create + mark read); mute untested | ⚠️ |
-| In-app API docs (Swagger UI) | `/:user/home/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page untested | ⚠️ |
+| Inbox: threads, open marks read, mark all read, mute | `/:user/home`, `…/inbox/*` | — | `test/integration/notifications/inbox_test.rb` (create + mark read), `test/integration/accounts/home_pages_test.rb` (mute / unmute) | ✅ |
+| In-app API docs (Swagger UI) | `/:user/home/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page and per-tag embedded spec: `test/integration/accounts/home_pages_test.rb` (Swagger UI JS not covered) | ✅ |
 
 ## 3. Namespaces
 
@@ -192,7 +192,7 @@ in API v2), `T` = a team.
 | Event bus fan-out to the inbox | — | — | `test/integration/notifications/inbox_test.rb` | ✅ |
 | Email: event templates, threading, actor exclusion, mentions | — | — | `test/integration/mail/notification_mails_test.rb`, `test/mailers/dispatcher/mailer_test.rb` | ✅ |
 | SMTP from system settings, mail switch | — | — | `test/mailers/system_mail_interceptor_test.rb` | ✅ |
-| One-click unsubscribe | `/-/unsubscribe/:token` | — | `test/integration/mail/notification_mails_test.rb` (page opens), `test/mailers/dispatcher/mailer_test.rb` (headers); POST untested | ⚠️ |
+| One-click unsubscribe | `/-/unsubscribe/:token` | — | `test/integration/mail/notification_mails_test.rb` (page opens), `test/mailers/dispatcher/mailer_test.rb` (headers) | ✅ |
 | Webhook v1 payloads, signing ([webhooks.md](webhooks.md)) | — | — | `test/integration/notifications/webhooks_test.rb`, `test/serializers/webhooks/v1/payload_test.rb` | ✅ |
 | IM channels (Feishu / Slack / WeCom / DingTalk) | — | — | — (no settings page yet) | ❌ |
 | Delivery / inbox retention cleanup jobs | — | — | `test/jobs/cleanup_jobs_test.rb` | ✅ |
@@ -227,7 +227,7 @@ in API v2), `T` = a team.
 |---------|-----|-------|--------|
 | Admin dashboard, panel permission bits | `/admin` | `test/integration/admin/panels_test.rb` | ✅ |
 | System settings (hot reload, secrets, validation, test mail) | `/admin/system_settings` | `test/integration/admin/system_settings_test.rb`, `test/models/system_setting_test.rb` | ✅ |
-| User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment only) | ⚠️ |
+| User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment), `test/integration/admin/users_test.rb` | ✅ |
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
 
 ## 18. Platform
@@ -266,16 +266,14 @@ These have their own `go test` suites and are not run by `bin/integration-test`
    - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
    - wiki init page, page version view, `wiki_enabled` off;
    - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
-2. **Account flows**:
-   - resend confirmation instructions;
-   - profile avatar, initial branch and password pages.
-3. **Admin**: user block / activate / delete.
+2. **Account flows**: avatar removal and size limit; forced password change after an admin reset (`need_change_password`); deleting an email that holds a role; the `replacing_primary` flow.
+3. **Admin**: role assignment on user create; user list role filter and paging.
 4. **Web pages backed by tested services** (one smoke request each: renders, permission denied):
    - tree, commits, compare, branches / tags / releases;
    - insights;
-   - user home and profile pages.
+   - sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
 5. **Background jobs**:
-   - GPG signature jobs;
+   - GPG: signed tags, subkeys, invalid signatures (`unverified`), `MAX_SIGN_NUMBER`;
    - repo stats;
    - contribution statistics.
 6. **Internal API**:
@@ -285,12 +283,15 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 ### Feature gaps
 
+- Secondary email confirmation: `system.email_binding` only mails the account owner and carries no confirmation link, so a newly added address never receives its `/login/account-confirm` link (nothing reads `metadata['email_addresses']`). Needs a recipient / presenter / template change.
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
 - Decide whether these are intended (found while writing tests, unchanged):
   - `/profile/:username` needs no login and renders the user's email;
   - `PreviewController` (`/preview/markdown`, `/preview/editor`) has no login check;
   - `/repos/check_path` only checks blank / taken, not the path format (`bad path!` is reported free, then the create returns 422);
   - webhook URLs are checked against the URL blocker only at delivery time, not when the hook is saved;
+  - imported emails without `confirmed_at` do not count as verified for GPG signatures;
+  - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
 - Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.
