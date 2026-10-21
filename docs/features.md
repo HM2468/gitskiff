@@ -68,14 +68,14 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`; Web form untested | ⚠️ |
-| Import repo ([repo_import.md](repo_import.md)) | `/repos/new` | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork); remote URL import untested | ⚠️ |
+| Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path`) | ✅ |
+| Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs) | ✅ |
 | Basic info, visibility, features (PR / wiki / squash), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
-| Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`; Web add / remove untested | ⚠️ |
-| Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api_internal_gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`; Web CRUD untested | ⚠️ |
-| Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver); Web CRUD untested | ⚠️ |
-| Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation); Web pages untested | ⚠️ |
+| Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
+| Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api_internal_gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
+| Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver), `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, test event, deliveries) | ✅ |
+| Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
 | Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
 | LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (lfsd outage handling) | ⚠️ |
@@ -260,7 +260,9 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 ### Test gaps (by priority)
 
 1. **Leftovers of the Web write paths**:
-   - repo webhook Web CRUD; tag archive download;
+   - tag archive download;
+   - branch protection: reviewer / maintainer / merger / bypasser members, required status checks, `unprotected` exceptions, `default` target; webhook HMAC / custom headers;
+   - repo create form `.gitignore` templates; granting the owner level to a repo member;
    - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
    - wiki init page, page version view, `wiki_enabled` off;
    - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
@@ -279,7 +281,7 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 6. **Internal API**:
    - SSH key / deploy-key / route endpoints directly;
    - LFS token username / password path (`Repos::LfsTokenService#get_user_by_token!`).
-7. **Remote URL import** (`Repository::ImportJob`).
+7. **Repo import leftovers**: import with credentials, wiki import, `cancel_import`, daily import limit, `Repos::ImportService` preflight; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
 
 ### Feature gaps
 
@@ -287,6 +289,8 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 - Decide whether these are intended (found while writing tests, unchanged):
   - `/profile/:username` needs no login and renders the user's email;
   - `PreviewController` (`/preview/markdown`, `/preview/editor`) has no login check;
+  - `/repos/check_path` only checks blank / taken, not the path format (`bad path!` is reported free, then the create returns 422);
+  - webhook URLs are checked against the URL blocker only at delivery time, not when the hook is saved;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
 - Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.
