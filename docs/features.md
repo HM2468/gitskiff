@@ -203,7 +203,7 @@ in API v2), `T` = a team.
 |---------|-------|-------|--------|
 | Smart HTTP clone / pull / push (PAT, anonymous public, role matrix, protected branches, non-fast-forward, tags, batch push) | http-gate | `test/integration/git/http_push_pull_test.rb` | ✅ |
 | SSH clone / push | ssh-gate | `test/integration/git/ssh_test.rb` | ✅ |
-| Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, deploy keys, public repos) | lfsd, `/api/internal/lfs/authorize` | `test/integration/git/lfs_test.rb`, `test/integration/api_internal_lfs_test.rb` | ✅ |
+| Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, passwords, deploy keys, public repos, read-only refusals, unsigned requests to lfsd refused) | http-gate / ssh-gate → lfsd | `test/integration/git/lfs_test.rb` | ✅ |
 | Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |

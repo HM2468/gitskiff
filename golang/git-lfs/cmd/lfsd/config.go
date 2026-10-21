@@ -11,7 +11,6 @@ import (
 	commonredis "gitskiff.dev/common/redis"
 	"gitskiff.dev/lfsd/internal/database"
 	"gitskiff.dev/lfsd/internal/embed"
-	"gitskiff.dev/lfsd/internal/forge"
 	"gitskiff.dev/lfsd/internal/storage"
 )
 
@@ -31,8 +30,7 @@ type ServerConfig struct {
 }
 
 type AuthConfig struct {
-	Provider      forge.Provider
-	InternalToken string
+	InternalToken string `ini:"INTERNAL_TOKEN"`
 }
 
 type LogConfig struct {
@@ -63,22 +61,12 @@ func loadConfig(customPath string) (*Config, error) {
 		return nil, errors.Wrap(err, `map [log] config`)
 	}
 
-	var fc forge.Config
-	if err := f.Section("auth").MapTo(&fc); err != nil {
+	if err := f.Section("auth").MapTo(&c.Auth); err != nil {
 		return nil, errors.Wrap(err, `map [auth] config`)
 	}
-	if fc.AuthServer == "" {
-		return nil, errors.New(`[auth] is missing required key "AUTH_SERVER"`)
-	}
-	if fc.InternalToken == "" {
+	if c.Auth.InternalToken == "" {
 		return nil, errors.New(`[auth] is missing required key "INTERNAL_TOKEN"`)
 	}
-	allowlist, err := forge.NewRepoAllowlist(fc.RepoAllowlist)
-	if err != nil {
-		return nil, errors.Wrap(err, "[auth] REPO_ALLOWLIST")
-	}
-	c.Auth.Provider = forge.NewGitskiffProvider(fc.AuthServer, fc.InternalToken, allowlist)
-	c.Auth.InternalToken = fc.InternalToken
 
 	redisURL := f.Section("redis").Key("URL").String()
 	if redisURL == "" {
@@ -89,9 +77,9 @@ func loadConfig(customPath string) (*Config, error) {
 		return nil, errors.Wrap(err, "[redis] URL")
 	}
 	c.Redis = commonredis.Config{
-		Mode:    commonredis.ModeNormal,
-		Address: redisOpts.Addr,
-		DB:      redisOpts.DB,
+		Mode:     commonredis.ModeNormal,
+		Address:  redisOpts.Addr,
+		DB:       redisOpts.DB,
 		Password: redisOpts.Password,
 	}
 

@@ -26,7 +26,7 @@ http-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/http-g
 # SSH git gate (nginx stream module on :22/:2222 routes here). Same
 # render-then-exec pattern as http-gate.
 ssh-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/ssh-gate.dev.yml.tmpl > golang/git-gate/config/ssh-gate.yml && exec golang/git-gate/_build/bin/ssh-gate -c golang/git-gate/config/ssh-gate.yml --stdlog
-# LFS server (nginx /info/lfs/ routes here). Same render-then-exec pattern.
+# LFS server (nginx /info/lfs/ -> http-gate -> here; SSH via ssh-gate). Same render-then-exec pattern.
 lfs:     eval "$(bin/gen-secrets)" && envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
 # MCP server for AI agents (nginx /mcp routes here). Same render-then-exec
 # pattern; build it first with make -C golang/mcp. GITSKIFF_PROTOCOL

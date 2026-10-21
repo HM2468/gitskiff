@@ -20,6 +20,8 @@ const (
 	OPERATE_INFO_UPLOAD_PACK             = "info-upload-pack"
 	OPERATE_INFO_RECEIVE_PACK            = "info-receive-pack"
 	OPERATE_DOWNLOAD_ARCHIVE             = "download-archive"
+	OPERATE_LFS_UPLOAD                   = "lfs-upload"
+	OPERATE_LFS_DOWNLOAD                 = "lfs-download"
 	OPERATE_DOWNLOAD_PROJECT_RAW_POSTFIX = "-project-raw"
 
 	// Access command value

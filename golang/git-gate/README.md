@@ -21,6 +21,7 @@ Modeled on gitlab-shell and aimed at **self-hosted deployments**: the module is 
   - clone / fetch (`git-upload-pack`), push (`git-receive-pack`)
   - ref advertisement (`/info/refs`), archive download (`/repository/archive/...`, Basic auth)
   - raw file download (`/raw/...`) with ETag/304, redirect of public repos to a dedicated domain, and signed redirects for LFS pointers
+  - Git LFS Batch API (`/info/lfs/objects/batch`, `verify`, `objects/{oid}`): authorizes like push / clone (batch by its `operation`), then proxies to lfsd with an HMAC signature; object bodies stream unbuffered
 - **ssh-gate**: SSH Git proxy
   - `git-upload-pack` / `git-receive-pack` / `git-upload-archive`
   - `git-lfs-transfer` (Git LFS over SSH, git-lfs 3.0+): authorizes the key like push / clone, then pipes the session to lfsd over an HMAC-signed HTTP Upgrade

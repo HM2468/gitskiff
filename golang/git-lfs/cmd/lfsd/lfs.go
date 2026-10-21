@@ -16,7 +16,6 @@ import (
 	"github.com/flamego/flamego"
 
 	"gitskiff.dev/lfsd/internal/database"
-	"gitskiff.dev/lfsd/internal/forge"
 	"gitskiff.dev/lfsd/internal/iox"
 	"gitskiff.dev/lfsd/internal/logx"
 	"gitskiff.dev/lfsd/internal/ptrx"
@@ -34,7 +33,7 @@ const (
 	mediaTypeLFS      = "application/vnd.git-lfs+json"
 
 	// maxJSONRequestBytes caps JSON request bodies (batch, verify) to prevent
-	// authenticated callers from exhausting memory with oversized payloads.
+	// authorized callers from exhausting memory with oversized payloads.
 	maxJSONRequestBytes = 10 << 20
 )
 
@@ -78,7 +77,7 @@ type verifyRequest struct {
 }
 
 func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flamego.Handler {
-	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
+	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("batch")
 		ctx := c.Request().Context()
 
@@ -92,16 +91,8 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 		}
 
 		switch req.Operation {
-		case operationUpload:
-			if perm != forge.PermissionWrite {
-				writeLFSError(c.ResponseWriter(), http.StatusForbidden, "write permission required for upload")
-				return
-			}
-		case operationDownload:
-			if perm != forge.PermissionRead && perm != forge.PermissionWrite {
-				writeLFSError(c.ResponseWriter(), http.StatusForbidden, "read permission required for download")
-				return
-			}
+		case operationUpload, operationDownload:
+			// http-gate already authorized the operation against Rails.
 		default:
 			writeLFSError(c.ResponseWriter(), http.StatusBadRequest, `operation must be "upload" or "download"`)
 			return
@@ -211,14 +202,9 @@ func serveBatch(db *database.DB, externalURL string, maxObjectSize int64) flameg
 }
 
 func serveUpload(db *database.DB, backend storage.Backend, maxObjectSize int64) flamego.Handler {
-	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
+	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("upload")
 		ctx := c.Request().Context()
-
-		if perm != forge.PermissionWrite {
-			writeLFSError(c.ResponseWriter(), http.StatusForbidden, "write permission required for upload")
-			return
-		}
 
 		oid := c.Param("oid")
 		if !oidPattern.MatchString(oid) {
@@ -324,14 +310,8 @@ func serveUploadPresign(c flamego.Context, logger *logx.Logger, db *database.DB,
 }
 
 func serveDownload(db *database.DB, backend storage.Backend) flamego.Handler {
-	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
+	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("download")
-
-		if perm != forge.PermissionRead && perm != forge.PermissionWrite {
-			writeLFSError(c.ResponseWriter(), http.StatusForbidden, "read permission required for download")
-			return
-		}
-
 		serveDownloadObject(c, logger, db, backend)
 	}
 }
@@ -417,14 +397,9 @@ func serveDownloadPresign(c flamego.Context, logger *logx.Logger, backend storag
 }
 
 func serveVerify(db *database.DB, backend storage.Backend) flamego.Handler {
-	return func(c flamego.Context, logger *logx.Logger, perm forge.Permission) {
+	return func(c flamego.Context, logger *logx.Logger) {
 		logger = logger.Scoped("verify")
 		ctx := c.Request().Context()
-
-		if perm != forge.PermissionWrite {
-			writeLFSError(c.ResponseWriter(), http.StatusForbidden, "write permission required for verify")
-			return
-		}
 
 		body := http.MaxBytesReader(c.ResponseWriter(), c.Request().Body().ReadCloser(), maxJSONRequestBytes)
 		defer func() { _ = body.Close() }()
@@ -521,8 +496,7 @@ func verifyHref(externalURL, repoName string) string {
 // writeLFSError writes an error response in the format required by the LFS
 // Batch API spec: a JSON body of {"message": "..."} with the
 // application/vnd.git-lfs+json content type. All LFS endpoints (batch, upload,
-// download, verify, and the auth middleware that fronts them) must use this
-// helper instead of http.Error so clients get a parseable body and the right
+// download, verify) must use this helper instead of http.Error so clients get a parseable body and the right
 // content type on every error.
 func writeLFSError(w http.ResponseWriter, code int, msg string) {
 	w.Header().Set("Content-Type", mediaTypeLFS)

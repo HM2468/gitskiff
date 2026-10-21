@@ -46,8 +46,12 @@ log:
   # days
   max_age: 60
 
-# LFS pointer redirect. Leave host empty to serve pointers inline.
 lfs:
+  # lfsd base URL for the Git LFS Batch API (/{owner}/{repo}/info/lfs/...).
+  # The gate authorizes the client and proxies the request to lfsd,
+  # HMAC-signed with app.internal_token. Leave empty to disable LFS over HTTPS.
+  server: "http://127.0.0.1:3356"
+  # LFS pointer redirect. Leave host empty to serve pointers inline.
   host: ""
   token: ""
 

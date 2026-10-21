@@ -298,9 +298,10 @@ browser / git client
 :443 / :80 / :22 / :2222 on the host   (Docker / OrbStack port publish)
   ▼
 gitskiff-nginx container               (Procfile.dev "nginx", docker/nginx/ + env dir dev/)
-  ├─ /<owner>/<repo>/info/lfs/…        → host.docker.internal:3356  lfsd
   ├─ /<owner>/<repo>/info/refs,
-  │  git-upload-pack, git-receive-pack → host.docker.internal:3001  http-gate
+  │  git-upload-pack, git-receive-pack,
+  │  info/lfs/…                        → host.docker.internal:3001  http-gate
+  │                                      (LFS: authorized, then signed to lfsd :3356)
   ├─ /mcp, /.well-known/oauth-
   │  protected-resource/mcp            → host.docker.internal:3005  gitskiff-mcp
   ├─ /cable (WebSocket upgrade)        → host.docker.internal:3000  Rails / ActionCable
@@ -364,7 +365,7 @@ Development runs the same nginx config as the production `gateway` service. Only
 | `conf.d/gitskiff.conf` | The web vhost (shared) |
 | `stream.d/ssh.conf` | TCP proxy for git SSH (shared): `listen 22` → upstream `gitskiff_ssh` |
 | `proxy_params` | Proxy headers and buffer sizes shared by every location |
-| `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3356` (lfsd), `:3005` (mcp), `:3002` (ssh-gate) |
+| `dev/upstreams.conf`, `dev/ssh_upstream.conf` | Upstreams on the host: `host.docker.internal:3000` (Rails), `:3001` (http-gate), `:3005` (mcp), `:3002` (ssh-gate) |
 | `dev/tls.conf` | The 443 listener with the mkcert certificate |
 | `dev/certs/` | The mkcert certificate and key, gitignored ([Local HTTPS](#local-https)) |
 
@@ -377,7 +378,7 @@ Development runs the same nginx config as the production `gateway` service. Only
   | Location | Upstream |
   |----------|----------|
   | `^~ /assets/` | Files from the `assets_public` volume (production only); falls through to Rails when the file is missing, which is always the case in development |
-  | `~ ^/[^/]+/[^/]+/info/lfs/` | `gitskiff_lfsd`; body size unlimited, request buffering off, 600s timeout |
+  | `~ ^/[^/]+/[^/]+/info/lfs/` | `gitskiff_gate` (http-gate, which authorizes and signs the request on to lfsd); body size unlimited, buffering off, 600s timeout |
   | `~ …/(info/refs\|git-upload-pack\|git-receive-pack)$` | `gitskiff_gate` (http-gate); body size unlimited, buffering off, 300s timeout. These paths don't exist in Rails routes |
   | `= /mcp`, `= /.well-known/oauth-protected-resource/mcp` | `gitskiff_mcp`; buffering off and 1h timeouts on `/mcp` for SSE streams. The API's metadata (`…/api/v2`) stays on Rails |
   | `= /cable` | `gitskiff_rails`, with `Upgrade` / `Connection "upgrade"` headers and 1h timeouts (ActionCable / Turbo Streams: inbox, delivery-page refreshes) |
@@ -434,7 +435,7 @@ None of these are needed for routing, but they decide which links Rails and the 
 
 **`golang/git-lfs/config/lfsd.dev.ini.tmpl` `EXTERNAL_URL`**
 
-- Holds a literal `http://gitskiff.com`; it is not derived from `GITSKIFF_HOST`. It stays http on purpose: port 80 is still served, and git-lfs then needs no CA setup. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
+- Holds a literal `http://gitskiff.com` (the public http-gate route, not lfsd itself); it is not derived from `GITSKIFF_HOST`. It stays http on purpose: port 80 is still served, and git-lfs then needs no CA setup. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
 
 `http://localhost:3000` still reaches Rails directly, bypassing nginx. Pages work there, but git over HTTP and LFS don't (those paths only exist in nginx), and generated links still point at `gitskiff.com`.
 

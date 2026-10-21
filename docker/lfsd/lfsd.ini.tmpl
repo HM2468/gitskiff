@@ -4,7 +4,8 @@
 
 [server]
 LISTEN_ADDRESS = 0.0.0.0:3356
-; Public origin in the hrefs handed to git-lfs clients
+; Public origin in the hrefs handed to git-lfs clients (nginx routes
+; /info/lfs/ to http-gate, which proxies to lfsd)
 EXTERNAL_URL = ${GITSKIFF_URL}
 MAX_OBJECT_SIZE = 5368709120
 
@@ -17,7 +18,7 @@ PASSWORD = ${DB_PASSWORD}
 SSL_MODE = ${DB_SSLMODE}
 
 [auth]
-AUTH_SERVER = ${GITSKIFF_RAILS_URL}
+; Verifies the signature of every request (http-gate, ssh-gate, Rails)
 INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 
 [redis]

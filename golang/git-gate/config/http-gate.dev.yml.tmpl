@@ -26,13 +26,14 @@ app:
   read_timeout: 480
   write_timeout: 480
   # Rails base URL for the internal authorize API
-  # (POST /api/internal/authorize/access|raw). Must be reachable from
+  # (POST /api/internal/authorize/access|raw), also used for Git LFS. Must be reachable from
   # the host — the gate runs outside docker.
   auth_server: "http://localhost:3000"
   # Shared internal-API secret — must equal GITSKIFF_INTERNAL_TOKEN in .env
   # (Rails, gitaly, the git hooks and lfsd all use the same token).
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"
-  # WWW-Authenticate realm returned with 401s for Basic-auth git over HTTPS.
+  # WWW-Authenticate realm returned with 401s for Basic-auth git (and Git
+  # LFS) over HTTPS.
   basic_realm: 'Basic realm="gitskiff"'
 
 # Redis auth-result cache. Empty mode disables it in development: every
@@ -72,10 +73,16 @@ log:
   pid: "/tmp/gitskiff-http-gate.pid"
   format: "text"
 
-# Used only by /raw file requests whose blob turns out to be an LFS pointer:
-# the gate HMAC-signs a 20-minute redirect to lfs.host using lfs.token.
-# Empty host disables the redirect in dev (pointer files are served as-is).
 lfs:
+  # lfsd base URL. nginx routes /info/lfs/ (the LFS Batch API) here; the
+  # gate authorizes the client like a clone (download) or push (upload)
+  # and proxies the request to lfsd, HMAC-signed with internal_token.
+  # Empty disables Git LFS over HTTPS.
+  server: "http://127.0.0.1:3356"
+  # Used only by /raw file requests whose blob turns out to be an LFS
+  # pointer: the gate HMAC-signs a 20-minute redirect to lfs.host using
+  # lfs.token. Empty host disables the redirect in dev (pointer files are
+  # served as-is).
   host: ""
   token: ""
 

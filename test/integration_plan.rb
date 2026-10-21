@@ -121,7 +121,6 @@ module IntegrationPlan
           integration/oauth_authorization_flow_test.rb
           integration/api_internal_oauth_test.rb
           integration/api_internal_gitaly_test.rb
-          integration/api_internal_lfs_test.rb
           integration/api_internal_ssh_test.rb
           integration/api_internal_git_api_test.rb
           models/oauth_access_token_test.rb

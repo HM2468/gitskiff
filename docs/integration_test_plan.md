@@ -170,7 +170,8 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `tmp/integration_ssh_gate_logs/`.
 6. **Integration lfsd** (`lfsd`, 127.0.0.1:9995) — waits for
    `integration:db` to recreate `gitskiff_lfs_test`, then auto-migrates its
-   tables. It authorizes through RailsServer on 9997 and stores LFS objects
+   tables. It accepts only requests signed by the integration gates (and
+   Rails), so `lfs_url` points at http-gate; it stores LFS objects
    in the throwaway MinIO bucket using presigned URLs.
 7. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
    then `RAILS_ENV=test bin/rails test ${TEST_ARGS}`. `integration:db`
@@ -313,7 +314,7 @@ events, PR refreshes and branch / tag cleanup are done. One push can carry
 any number of commits, branches and tags, which also makes it the fastest
 way to prepare git data. `ssh_clone` uses a test-generated SSH key against
 ssh-gate; `git_lfs_track`, `git_lfs_pull` and `lfs_url` drive real git-lfs
-transfers directly to lfsd. All real git clients stay in the `git` lane.
+transfers through http-gate (and ssh-gate), which sign them on to lfsd. All real git clients stay in the `git` lane.
 Cases: `test/integration/git/`.
 
 ### `openapi.rb` — `IntegrationTests::OpenAPI`

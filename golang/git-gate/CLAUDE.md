@@ -70,6 +70,9 @@ gitgate/
 | POST | `/{owner}/{repo}/git-receive-pack` | `handleReceivePack` | Git push |
 | GET | `/{owner}/{repo}/repository/archive/{revision_with_format}` | `handleArchiveDownload` | Download archive (Basic auth) |
 | GET/HEAD | `/{owner}/{repo}/raw/{ref_with_path}` | `handleRaw` | Raw file content |
+| POST | `/{owner}/{repo}/info/lfs/objects/batch` | `handleLFSBatch` | Git LFS Batch API: authorizes by the body's `operation` (upload = push, download = clone), proxies to `lfs.server` with a body-covering internal signature |
+| POST | `/{owner}/{repo}/info/lfs/objects/verify` | `handleLFSVerify` | LFS upload verify (push), signed with its body |
+| GET/PUT | `/{owner}/{repo}/info/lfs/objects/{oid}` | `handleLFSObject` | LFS object download (clone) / upload (push), streamed; signed without the body, lfsd redirects passed back to the client |
 | GET | `/http-gate/status` | `handleStatus` | Health check |
 
 ### Middleware
@@ -195,5 +198,9 @@ Both servers use YAML config. Templates in `config/`:
 
 - `http-gate.yml.example`
 - `ssh-gate.yml.example`
+
+http-gate's `lfs.server` is lfsd's internal base URL (empty = LFS disabled,
+LFS routes answer 404); `lfs.token` signs the raw-file redirect for LFS
+pointers. lfsd itself is never routed by nginx.
 
 `$APPDIR` in path values expands to the binary's directory.

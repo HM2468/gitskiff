@@ -10,6 +10,8 @@
 #     production code paths;
 #   * dials the integration gitaly (<storage-name>:<GITALY_INTEGRATION_PORT>,
 #     default 9998);
+#   * proxies the Git LFS Batch API to the integration lfsd
+#     (127.0.0.1:<INTEGRATION_LFS_PORT>, default 9995);
 #   * strips GITSKIFF_REPOS_PATH from the authorized repo paths — the
 #     Procfile.test entry exports the same value the test process runs with.
 #
@@ -23,6 +25,7 @@ root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 gate_port="${INTEGRATION_GATE_PORT:-9996}"
 rails_port="${INTEGRATION_RAILS_PORT:-9997}"
 gitaly_port="${GITALY_INTEGRATION_PORT:-9998}"
+lfs_port="${INTEGRATION_LFS_PORT:-9995}"
 
 mkdir -p "$logs"
 GITSKIFF_INTERNAL_TOKEN="${GITSKIFF_INTERNAL_TOKEN:-}" GITSKIFF_REPOS_PATH="${GITSKIFF_REPOS_PATH:?}" \
@@ -31,14 +34,15 @@ GITSKIFF_INTERNAL_TOKEN="${GITSKIFF_INTERNAL_TOKEN:-}" GITSKIFF_REPOS_PATH="${GI
   | sed -e "s|^  address: .*|  address: \"127.0.0.1:$gate_port\"|" \
         -e "s|^  auth_server: .*|  auth_server: \"http://127.0.0.1:$rails_port\"|" \
         -e "s|^  port: 9999\$|  port: $gitaly_port|" \
+        -e "s|^  server: .*|  server: \"http://127.0.0.1:$lfs_port\"|" \
         -e "s|/tmp/gitskiff-http-gate-access.log|$logs/access.log|" \
         -e "s|/tmp/gitskiff-http-gate-error.log|$logs/error.log|" \
         -e "s|/tmp/gitskiff-http-gate.pid|$logs/http-gate.pid|" \
   > "$out"
 
-for want in "127.0.0.1:$gate_port" "http://127.0.0.1:$rails_port" "port: $gitaly_port"; do
+for want in "127.0.0.1:$gate_port" "http://127.0.0.1:$rails_port" "port: $gitaly_port" "http://127.0.0.1:$lfs_port"; do
   grep -q "$want" "$out" ||
     { echo "[render-integration-http-gate] $out: could not set '$want' — did the dev template change?" >&2; exit 1; }
 done
 
-echo "[render-integration-http-gate] $out (listen: $gate_port, auth: $rails_port, gitaly: $gitaly_port)" >&2
+echo "[render-integration-http-gate] $out (listen: $gate_port, auth: $rails_port, gitaly: $gitaly_port, lfs: $lfs_port)" >&2

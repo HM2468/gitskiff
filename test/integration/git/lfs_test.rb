@@ -2,6 +2,7 @@
 
 require_relative '../../test_helper'
 require 'digest'
+require 'net/http'
 require 'open3'
 require 'tmpdir'
 
@@ -28,6 +29,17 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
       assert status.success?, "ssh-keygen failed: #{err}"
       yield private_key, File.read("#{private_key}.pub").strip
     end
+  end
+
+  LFS_MEDIA_TYPE = 'application/vnd.git-lfs+json'
+
+  # POST a batch request straight to the gate (or, with port:, to lfsd)
+  def lfs_batch(repo, operation, username: nil, password: nil, port: GATE_PORT)
+    uri = URI("http://127.0.0.1:#{port}/#{repo.path_with_namespace}.git/info/lfs/objects/batch")
+    request = Net::HTTP::Post.new(uri, 'Content-Type' => LFS_MEDIA_TYPE, 'Accept' => LFS_MEDIA_TYPE)
+    request.basic_auth(username, password) if username
+    request.body = { operation:, transfers: [ 'basic' ], objects: [ { oid: 'a' * 64, size: 1 } ] }.to_json
+    Net::HTTP.start(uri.host, uri.port) { |http| http.request(request) }
   end
 
   def test_lfs_push_stores_pointer_and_object_then_clone_downloads_content
@@ -110,6 +122,61 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     sign_in outsider
     get "/#{lfs_repo.path_with_namespace}/lfs/#{oid}/download"
     assert_response :forbidden
+  end
+
+  # HTTPS LFS goes through http-gate, which authorizes the credentials with
+  # the same /authorize/access chain as git smart HTTP (upload = push,
+  # download = clone) before proxying to lfsd
+  def test_https_lfs_credentials_follow_git_access
+    read_token = token_for(lfs_user, 'repo:read')
+    assert_equal '200', lfs_batch(lfs_repo, 'download', username: lfs_user.username, password: read_token).code
+    # Like a git push: a read-only PAT does not authenticate for writes
+    denied = lfs_batch(lfs_repo, 'upload', username: lfs_user.username, password: read_token)
+    assert_equal '401', denied.code
+    assert_equal LFS_MEDIA_TYPE, denied['Content-Type']
+    assert JSON.parse(denied.body)['message'].present?
+
+    assert_equal '200', lfs_batch(lfs_repo, 'upload', username: lfs_user.username, password: User::INITIAL_PASSWORD).code
+    assert_equal '200', lfs_batch(lfs_repo, 'upload', username: lfs_user.username,
+                                                       password: token_for(lfs_user, 'repo:write')).code
+
+    wrong = lfs_batch(lfs_repo, 'download', username: lfs_user.username, password: 'not-the-password')
+    assert_equal '401', wrong.code
+    assert wrong['LFS-Authenticate'].present?
+    anonymous = lfs_batch(lfs_repo, 'download')
+    assert_equal '401', anonymous.code
+    assert anonymous['WWW-Authenticate'].present?
+
+    outsider = IntegrationTests::Fixtures.create_user('itest-lfs-https-outsider')
+    assert_equal '403', lfs_batch(lfs_repo, 'download', username: outsider.username, password: User::INITIAL_PASSWORD).code
+    outsider.block!
+    lfs_team.team_members.create!(user: outsider, role_id: TeamRole.system(TeamRole::DEVELOPER).id, active: true)
+    blocked = lfs_batch(lfs_repo, 'download', username: outsider.username, password: User::INITIAL_PASSWORD)
+    assert_equal '403', blocked.code
+    assert_match(/blocked/, JSON.parse(blocked.body)['message'])
+
+    public_repo = IntegrationTests::Fixtures.create_repo(alice, path: 'itest-lfs-public', visibility: 'public')
+    assert_equal '200', lfs_batch(public_repo, 'download').code
+    assert_equal '401', lfs_batch(public_repo, 'upload').code
+  end
+
+  # lfsd trusts only the gates' internal signature, whatever the client sends
+  def test_lfsd_rejects_requests_that_bypass_the_gate
+    lfs_port = ENV.fetch('INTEGRATION_LFS_PORT', '9995').to_i
+    assert_equal '401', lfs_batch(lfs_repo, 'download', username: lfs_user.username,
+                                                         password: User::INITIAL_PASSWORD, port: lfs_port).code
+  end
+
+  # A read-only PAT can pull LFS objects through real git-lfs but not push them
+  def test_https_read_only_token_cannot_push_lfs_objects
+    repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-https-readonly-repo', user: lfs_user)
+    read_token = token_for(lfs_user, 'repo:read')
+    work = git_clone(repo, user: lfs_user, token: read_token)
+    git(work, 'config', 'lfs.url', lfs_url(repo, user: lfs_user, token: read_token))
+    git_lfs_track(work, '*.bin')
+    git_commit(work, message: 'itest read-only https lfs', files: { 'denied.bin' => SecureRandom.random_bytes(512) })
+    refute git(work, 'lfs', 'push', '--all', 'origin').success?, 'read-only tokens must not upload LFS objects'
+    assert_equal 0, Repos::LfsObjectsService.new(repo).list.fetch('total')
   end
 
   # SSH remotes speak git-lfs-transfer (git-lfs 3.0+): ssh-gate authorizes

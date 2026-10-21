@@ -73,11 +73,14 @@ func (rv *RawVars) NotHost(host string) bool {
 		rv.Host != host
 }
 
-// LFSVars configures the LFS pointer redirect; an empty Host disables
-// the redirect and pointers are served inline.
+// LFSVars configures Git LFS. Server is the lfsd base URL the Batch API
+// is proxied to; empty disables LFS over HTTPS. Host and Token drive the
+// raw LFS pointer redirect; an empty Host disables the redirect and
+// pointers are served inline.
 type LFSVars struct {
-	Host  string `yaml:"host"`
-	Token string `yaml:"token"`
+	Server string `yaml:"server"`
+	Host   string `yaml:"host"`
+	Token  string `yaml:"token"`
 }
 
 // Init loads and validates the YAML config file. IO errors die

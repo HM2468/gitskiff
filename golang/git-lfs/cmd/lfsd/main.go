@@ -9,7 +9,6 @@ import (
 	"syscall"
 
 	"github.com/cockroachdb/errors"
-	"github.com/flamego/cache"
 	"github.com/flamego/flamego"
 	"github.com/sourcegraph/conc"
 
@@ -39,7 +38,6 @@ func main() {
 	ctx := context.Background()
 	logger := setupLogging(config.Log)
 
-	logger.InfoContext(ctx, "Forge initialized", "type", config.Auth.Provider.Type())
 	logger.InfoContext(ctx, "Storage initialized", "type", config.Storage.Type(), "scheme", config.Storage.Scheme())
 
 	db, err := database.New(ctx, logger.Scoped("database"), config.Database)
@@ -56,28 +54,36 @@ func main() {
 	f := flamego.New()
 	f.Map(logger)
 	f.Use(flamego.Recovery())
-	f.Use(cache.Cacher())
 
 	f.Get("/healthz", serveHealthz(db))
+
+	// Everything else is reachable only through a component holding the
+	// internal token: Rails (/admin), ssh-gate (/internal/transfer) and
+	// http-gate (the LFS Batch API).
+	signed := requireInternalSignature(config.Auth.InternalToken, nonceStore)
+	signedNoBody := requireInternalSignatureNoBody(config.Auth.InternalToken, nonceStore)
 
 	// Admin endpoints called by the gitskiff Rails app (repo settings pages).
 	f.Group("/admin/repos/{owner}/{repo}", func() {
 		f.Get("/objects", serveAdminRepoObjects(db))
 		f.Get("/objects/{oid}", serveAdminDownload(db, config.Storage))
-	}, requireInternalSignature(config.Auth.InternalToken, nonceStore))
+	}, signed)
 
 	// git-lfs-transfer sessions bridged by ssh-gate for SSH remotes.
 	f.Get("/internal/transfer/{owner}/{repo}",
-		requireInternalSignature(config.Auth.InternalToken, nonceStore),
+		signed,
 		serveTransfer(db, config.Storage, config.Server.MaxObjectSize),
 	)
 
+	// LFS Batch API, proxied by http-gate after it authorized the client
+	// against Rails. Object bodies are streamed, so their signature leaves
+	// the body out (integrity comes from the oid and size).
 	f.Group("/{owner}/{repo}/info/lfs/objects", func() {
-		f.Post("/batch", serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))
-		f.Get("/{oid}", serveDownload(db, config.Storage))
-		f.Put("/{oid}", serveUpload(db, config.Storage, config.Server.MaxObjectSize))
-		f.Post("/verify", serveVerify(db, config.Storage))
-	}, authorize(config.Auth.Provider))
+		f.Post("/batch", signed, serveBatch(db, config.Server.ExternalURL, config.Server.MaxObjectSize))
+		f.Get("/{oid}", signedNoBody, serveDownload(db, config.Storage))
+		f.Put("/{oid}", signedNoBody, serveUpload(db, config.Storage, config.Server.MaxObjectSize))
+		f.Post("/verify", signed, serveVerify(db, config.Storage))
+	})
 
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

@@ -63,10 +63,9 @@ flowchart LR
     clients --> nginx
     nginx --> rails
     nginx --> gates
-    nginx --> lfsd
     nginx --> mcp
     gates -- "authorize (HMAC)" --> rails
-    lfsd -- "authorize (HMAC)" --> rails
+    gates -- "LFS (HMAC)" --> lfsd
     mcp -- "API v2" --> rails
     gates -- "gRPC" --> gitaly
     rails -- "gRPC" --> gitaly

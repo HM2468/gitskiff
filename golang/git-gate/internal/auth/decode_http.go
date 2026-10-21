@@ -73,6 +73,24 @@ func DecodeReceivePack(r *http.Request, authServer, ua, repoPrefix, internalToke
 	return ac, nil
 }
 
+// DecodeLFS builds an AccessContext for a Git LFS Batch API request
+// (batch, object upload/download, verify). LFS access follows git access:
+// uploads need push rights, downloads need clone rights.
+func DecodeLFS(r *http.Request, authServer, ua, repoPrefix, internalToken string, rpcServerPort int, upload bool) (*AccessContext, error) {
+	ac := newAccessContext(r, authServer, ua, repoPrefix, internalToken, rpcServerPort)
+	if upload {
+		ac.Action = ACTION_PUSH
+		ac.CMD = RECEIVEPACK
+		ac.Operate = OPERATE_LFS_UPLOAD
+	} else {
+		ac.Action = ACTION_DOWNLOAD
+		ac.CMD = UPLOADPACK
+		ac.Operate = OPERATE_LFS_DOWNLOAD
+	}
+	ac.ParseLogMsg(r, ACCESS_TYPE_HTTP)
+	return ac, nil
+}
+
 // DecodeArchiveBasic builds an AccessContext for archive downloads via
 // Basic auth.
 func DecodeArchiveBasic(r *http.Request, authServer, ua, repoPrefix, internalToken string, rpcServerPort int) (*AccessContext, error) {

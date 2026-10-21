@@ -4,7 +4,7 @@
 
 app:
   # nginx proxies git smart HTTP (info/refs, git-upload-pack,
-  # git-receive-pack) to this port
+  # git-receive-pack) and the Git LFS Batch API (info/lfs) to this port
   address: "0.0.0.0:8806"
   idle_timeout: 120
   read_timeout: 480
@@ -38,6 +38,8 @@ log:
   format: "text"
 
 lfs:
+  # Authorized LFS requests are proxied to lfsd, signed with internal_token
+  server: "http://lfsd:3356"
   host: ""
   token: ""
 

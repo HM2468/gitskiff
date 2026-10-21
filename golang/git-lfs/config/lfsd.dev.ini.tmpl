@@ -10,7 +10,8 @@
 [server]
 ; Bind all interfaces. Request chain:
 ;   git-lfs client -> nginx /info/lfs/ (docker container)
-;                 -> host.docker.internal -> lfsd on port 3356.
+;                 -> host.docker.internal -> http-gate on port 3001
+;                 -> lfsd on port 3356 (signed with INTERNAL_TOKEN).
 ; On Linux/WSL2, host.docker.internal maps to the docker bridge gateway
 ; (host-gateway), which CANNOT reach services bound to host loopback
 ; (127.0.0.1) — hence 0.0.0.0. On macOS, Docker Desktop forwards to host
@@ -19,8 +20,9 @@
 ; Procfile.dev).
 LISTEN_ADDRESS = 0.0.0.0:3356
 ; Public origin embedded in the batch-API action hrefs returned to clients.
-; Must be the vhost nginx serves (its /info/lfs/ location routes back to
-; this server), never a local address — clients hit these hrefs directly.
+; Must be the vhost nginx serves (its /info/lfs/ location routes to
+; http-gate, which proxies here), never a local address — clients hit these
+; hrefs directly.
 EXTERNAL_URL = http://gitskiff.com
 ; Hard cap per LFS object upload/download: 5 GiB.
 MAX_OBJECT_SIZE = 5368709120
@@ -38,12 +40,11 @@ PASSWORD = ${DB_PASSWORD}
 SSL_MODE = disable
 
 [auth]
-; Rails internal API used to check the Basic credentials (username +
-; password / PAT) of HTTPS clients. INTERNAL_TOKEN must equal
-; GITSKIFF_INTERNAL_TOKEN in .env — the same shared secret used by Rails,
-; gitaly, the gates and the git hooks; it also verifies the signed
-; git-lfs-transfer upgrades ssh-gate bridges for SSH clients.
-AUTH_SERVER = http://127.0.0.1:3000
+; INTERNAL_TOKEN must equal GITSKIFF_INTERNAL_TOKEN in .env — the same
+; shared secret used by Rails, gitaly, the gates and the git hooks. Every
+; request lfsd serves is signed with it: http-gate (HTTPS clients) and
+; ssh-gate (SSH clients) authorize the user against Rails first, and Rails
+; signs its /admin calls.
 INTERNAL_TOKEN = ${GITSKIFF_INTERNAL_TOKEN}
 
 [redis]

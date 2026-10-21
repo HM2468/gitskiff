@@ -31,7 +31,6 @@ module IntegrationTests
   module GitClient
     GATE_PORT = ENV.fetch('INTEGRATION_GATE_PORT', '9996').to_i
     SSH_GATE_PORT = ENV.fetch('INTEGRATION_SSH_GATE_PORT', '9994').to_i
-    LFS_PORT = ENV.fetch('INTEGRATION_LFS_PORT', '9995').to_i
     PUSH_QUEUE = 'queue:post_receive'
     PUSH_REDIS_DB = ENV.fetch('INTEGRATION_PUSH_REDIS_DB', '15').to_i
 
@@ -124,7 +123,7 @@ module IntegrationTests
     def lfs_url(repo, user:, token: nil)
       token ||= token_for(user, 'repo:write')
       credentials = "#{ERB::Util.url_encode(user.username)}:#{ERB::Util.url_encode(token)}@"
-      "http://#{credentials}127.0.0.1:#{LFS_PORT}/#{repo.path_with_namespace}.git/info/lfs"
+      "http://#{credentials}127.0.0.1:#{GATE_PORT}/#{repo.path_with_namespace}.git/info/lfs"
     end
 
     # ---- commands ---------------------------------------------------------

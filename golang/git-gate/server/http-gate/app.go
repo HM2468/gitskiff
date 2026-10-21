@@ -70,6 +70,11 @@ func NewApp() (*App, error) {
 	r.UseEncodedPath()
 	r.HandleFunc("/{pwn:.+/.+}/repository/archive/{revision_with_format}", app.handleArchiveDownload).Methods("GET")
 
+	// Git LFS Batch API, proxied to lfsd
+	r.HandleFunc("/{pwn:.+/.+}/info/lfs/objects/batch", app.handleLFSBatch).Methods("POST")
+	r.HandleFunc("/{pwn:.+/.+}/info/lfs/objects/verify", app.handleLFSVerify).Methods("POST")
+	r.HandleFunc("/{pwn:.+/.+}/info/lfs/objects/{oid:[0-9a-f]{64}}", app.handleLFSObject).Methods("GET", "PUT")
+
 	// Health check
 	r.HandleFunc(statusURLPath, app.handleStatus).Methods("GET")
 

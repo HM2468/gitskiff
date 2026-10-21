@@ -20,26 +20,43 @@ const (
 	adminListMaxLimit     = 100
 )
 
-// requireInternalSignature guards the /admin endpoints, which are called
-// by the gitskiff Rails app (repo settings pages), and the /internal
-// transfer endpoint called by ssh-gate, rather than by git-lfs clients
-// directly. It validates the shared-secret HMAC signature
-// (X-Internal-* headers) the same way Rails'
+// requireInternalSignature guards every lfsd endpoint except /healthz:
+// the /admin endpoints called by the gitskiff Rails app, the /internal
+// transfer endpoint called by ssh-gate, and the LFS batch/verify endpoints
+// proxied by http-gate. Clients never reach lfsd directly; the gates
+// authorize them and sign the forwarded request. It validates the
+// shared-secret HMAC signature (X-Internal-* headers) the same way Rails'
 // Api::InternalBaseController#require_internal_signature! validates
 // inbound requests, using internalauth.VerifyRequest against store for
-// replay protection.
+// replay protection. The signature covers the request body.
 func requireInternalSignature(secret string, store internalauth.NonceStore) flamego.Handler {
+	return verifyInternalSignature(secret, store, true)
+}
+
+// requireInternalSignatureNoBody is requireInternalSignature for the object
+// upload/download endpoints: the signature covers an empty body so a large
+// object is streamed rather than buffered for hashing. The object's
+// integrity is still enforced by its oid (SHA-256) and size.
+func requireInternalSignatureNoBody(secret string, store internalauth.NonceStore) flamego.Handler {
+	return verifyInternalSignature(secret, store, false)
+}
+
+func verifyInternalSignature(secret string, store internalauth.NonceStore, signedBody bool) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {
 		req := c.Request().Request
 
-		body, err := io.ReadAll(req.Body)
-		if err != nil {
-			http.Error(c.ResponseWriter(), http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
-			return
+		var body []byte
+		if signedBody {
+			var err error
+			body, err = io.ReadAll(req.Body)
+			if err != nil {
+				http.Error(c.ResponseWriter(), http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+				return
+			}
+			req.Body = io.NopCloser(bytes.NewReader(body)) // restore for downstream handlers
 		}
-		req.Body = io.NopCloser(bytes.NewReader(body)) // restore for downstream handlers
 
-		err = internalauth.VerifyRequest(req.Context(), store, secret,
+		err := internalauth.VerifyRequest(req.Context(), store, secret,
 			req.Method, req.URL.RequestURI(),
 			req.Header.Get(internalauth.HeaderTimestamp),
 			req.Header.Get(internalauth.HeaderNonce),
@@ -55,7 +72,7 @@ func requireInternalSignature(secret string, store internalauth.NonceStore) flam
 }
 
 // serveAdminDownload lets the Rails settings UI download an object after
-// Rails has checked repository-admin access. The shared internal token keeps
+// Rails has checked repository-admin access. The internal signature keeps
 // this endpoint unavailable to browsers and git-lfs clients directly.
 func serveAdminDownload(db *database.DB, backend storage.Backend) flamego.Handler {
 	return func(c flamego.Context, logger *logx.Logger) {

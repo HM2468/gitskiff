@@ -58,7 +58,7 @@ x-anchors:
 
 services:
   # ---------------------------------------------------------
-  # Nginx Gateway: web -> rails, git HTTP -> git-gate, LFS -> lfsd,
+  # Nginx Gateway: web -> rails, git HTTP + LFS -> git-gate (-> lfsd),
   # /mcp -> mcp, SSH (stream) -> git-gate
   # ---------------------------------------------------------
   gateway:

@@ -39,12 +39,11 @@ flowchart LR
 
     client --> nginx
     nginx -- "/, /cable" --> rails
-    nginx -- "git smart HTTP, SSH" --> gate
-    nginx -- "info/lfs/" --> lfsd
+    nginx -- "git smart HTTP, info/lfs/, SSH" --> gate
     nginx -- "/mcp" --> mcp
 
     gate -- "authorize" --> rails
-    lfsd -- "authorize" --> rails
+    gate -- "signed LFS" --> lfsd
     mcp -- "/api/v2" --> rails
     rails -- "gRPC" --> gitaly1
     rails -- "gRPC" --> gitalyN
@@ -425,7 +424,7 @@ target path is used as is and skips rendering.
 |---|---|---|---|
 | `gitaly` | `gitaly.toml`, `git-hook/config/{pre-receive,update,post-receive}.yml` | `GITALY_STORAGE_NAME` (= container hostname), `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN` (also the gRPC auth secret), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` (Sidekiq Redis of the post-receive hook) | `/home/git/repositories` |
 | `git-gate` | `gate/config/{http-gate,ssh-gate}.yml` | `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `SSH_GATE_STATUS_TOKEN` (random if unset) | `/opt/gitskiff/gate/keys` (SSH host key, generated on first start) |
-| `lfsd` | `lfsd/config/lfsd.ini` (`LFSD_CONFIG_PATH`) | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `DB_HOST`, `DB_PORT`, `LFS_DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_ENDPOINT` (S3 as seen from git-lfs clients) | |
+| `lfsd` | `lfsd/config/lfsd.ini` (`LFSD_CONFIG_PATH`) | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_INTERNAL_TOKEN`, `DB_HOST`, `DB_PORT`, `LFS_DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PUBLIC_ENDPOINT` (S3 as seen from git-lfs clients) | |
 | `mcp` | `mcp/config/mcp.yml` | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL`, `GITSKIFF_RAILS_URL`, `GITSKIFF_INTERNAL_TOKEN`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | |
 
 git-gate runs both gates; the container exits when either one does.

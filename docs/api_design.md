@@ -5,7 +5,7 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 | API | Path | Routes | Callers | Auth |
 |-----|------|--------|---------|------|
 | Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 (token only) |
-| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/git-lfs`, `golang/mcp`, Gitaly | HMAC request signature |
+| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/mcp`, Gitaly | HMAC request signature |
 
 ## Design decisions
 
@@ -224,8 +224,7 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 
 | Area | Endpoints | Used by |
 |------|-----------|---------|
-| Git access checks | `authorize/access`, `authorize/raw` | git-gate (SSH / HTTP) |
-| LFS | `lfs/authorize` | LFS server (`golang/git-lfs`) |
+| Git access checks | `authorize/access`, `authorize/raw` | git-gate (SSH / HTTP, including Git LFS) |
 | Push hooks | `allowed`, `pre_receive`, `post_receive` | Gitaly hook manager (real pushes and Web operations such as merge / revert / online edit) |
 | Hook policies | `authorize/hook`, `authorize/hkupdate` | git-hook |
 | SSH keys | `authorized_keys`, `discover` | ssh-gate |
