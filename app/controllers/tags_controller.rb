@@ -82,6 +82,7 @@ class TagsController < RepoResourceController
       arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
       arc.archive unless arc.archived?
 
+      client.ensure_bucket(bucket)
       client.upload(
         arc.archive_path,
         bucket:,

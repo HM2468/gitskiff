@@ -1,0 +1,218 @@
+# frozen_string_literal: true
+
+require_relative '../../test_helper'
+
+# Read-only code browsing pages on the Web: tree, logs_tree, raw, commits,
+# commit detail, compare and the compare / diff JSON endpoints. The repo is
+# private to a team of its own where bob is a plain member (read access).
+# Fixture history on the default branch: the README commit, a commit adding
+# docs/, src/ and a binary file, then "itest: bump app" changing
+# src/app.txt; branch feature-x adds feature.txt on top.
+class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
+  FEATURE = 'feature-x'
+  JSON_HEADERS = { 'Accept' => 'application/json' }.freeze
+
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team('itest-code-pages', members: { bob => TeamRole::MEMBER })
+  end
+  shared_fixture(:repo) do
+    repo = IntegrationTests::Fixtures.create_repo(team, path: 'code-pages', user: administrator,
+                                                        files: { 'docs/guide.txt' => "guide line\n",
+                                                                 'src/app.txt' => "app version one\n",
+                                                                 'bin.dat' => "\x00\x01\x02binary".b })
+    IntegrationTests::Fixtures.commit(repo, branch: repo.default_branch, user: administrator,
+                                            message: 'itest: bump app',
+                                            files: [ { method: 'update', path: 'src/app.txt', content: "app version two\n" } ])
+    IntegrationTests::Fixtures.commit(repo, branch: FEATURE, user: administrator, message: 'itest: add feature file',
+                                            files: [ { method: 'add', path: 'feature.txt', content: "feature body\n" } ])
+    repo
+  end
+  shared_fixture(:outsider) { IntegrationTests::Fixtures.create_user('itest-code-outsider') }
+
+  def base = "/#{repo.path_with_namespace}"
+  def main = repo.default_branch
+
+  # A fresh repository handle: the fixture's one caches refs
+  def repository = Repo.find(repo.id).repository
+  def head_commit(ref = main) = repository.commit(ref)
+
+  def tree_json(ref_and_path)
+    get "#{base}/tree/#{ref_and_path}", headers: JSON_HEADERS
+    assert_response :success
+    response.parsed_body
+  end
+
+  def blob_id(path) = repository.blob_at(main, path).id
+
+  # --- tree / logs_tree ------------------------------------------------------
+
+  def test_tree_lists_folders_and_files_of_root_and_subdir
+    sign_in bob
+    root = tree_json(main)
+    assert_equal main, root['ref']
+    assert_equal %w[docs src], root.dig('tree', 'folders').map { |f| f['name'] }.sort
+    assert_includes root.dig('tree', 'files').map { |f| f['name'] }, 'bin.dat'
+    assert_equal head_commit.id, root.dig('recent_commit', 'id')
+
+    sub = tree_json("#{main}/src")
+    assert_equal 'src', sub['path']
+    assert_equal [ [ 'app.txt', 'src/app.txt' ] ], sub.dig('tree', 'files').map { |f| [ f['name'], f['raw_path'] ] }
+    assert sub['up_dir']
+    assert_equal 'itest: bump app', sub.dig('recent_commit', 'title')
+
+    get "#{base}/tree/#{main}/src"
+    assert_response :success
+    assert_includes response.body, 'app.txt'
+
+    get "#{base}/tree/#{FEATURE}", headers: JSON_HEADERS
+    assert_includes response.parsed_body.dig('tree', 'files').map { |f| f['name'] }, 'feature.txt'
+  end
+
+  def test_tree_unknown_ref_is_not_found
+    sign_in bob
+    get "#{base}/tree/no-such-ref-itest", headers: JSON_HEADERS
+    assert_response :not_found
+
+    get "#{base}/tree/no-such-ref-itest"
+    assert_response :not_found
+  end
+
+  def test_logs_tree_gives_the_latest_commit_per_entry
+    sign_in bob
+    get "#{base}/logs_tree/#{main}"
+    assert_response :success
+    logs = response.parsed_body['logs_tree']
+    assert_equal 'itest: bump app', logs.dig('src', 'commit', 'title')
+    assert_equal head_commit.id, logs.dig('src', 'commit', 'id')
+    refute_equal head_commit.id, logs.dig('docs', 'commit', 'id'), 'docs/ was last touched by an older commit'
+    assert_equal logs.dig('docs', 'commit', 'id'), logs.dig('bin.dat', 'commit', 'id')
+
+    get "#{base}/logs_tree/#{main}/src"
+    assert_response :success
+    assert_equal head_commit.id, response.parsed_body.dig('logs_tree', 'src/app.txt', 'commit', 'id')
+
+    get "#{base}/logs_tree/no-such-ref-itest"
+    assert_response :not_found
+  end
+
+  # --- raw ---------------------------------------------------------------------
+
+  def test_raw_serves_file_bytes
+    sign_in bob
+    get "#{base}/raw/#{blob_id('src/app.txt')}", params: { ref: main, path: 'src/app.txt' }
+    assert_response :success
+    assert_equal "app version two\n", response.body
+    assert_match %r{\Atext/plain}, response.media_type
+    assert_match(/\Ainline; filename="app.txt"/, response.headers['Content-Disposition'])
+
+    get "#{base}/raw/#{blob_id('bin.dat')}", params: { ref: main, path: 'bin.dat' }
+    assert_response :success
+    assert_equal "\x00\x01\x02binary".b, response.body.b
+    assert_match(/\Ainline; filename="bin.dat"/, response.headers['Content-Disposition'])
+
+    # The blob is looked up by oid; path only supplies the file name
+    get "#{base}/raw/#{'0' * 40}", params: { ref: main, path: 'src/app.txt' }
+    assert_response :not_found
+  end
+
+  # --- commits -------------------------------------------------------------------
+
+  def test_commit_list_follows_the_ref
+    sign_in bob
+    get "#{base}/commits"
+    assert_response :success
+    assert_includes response.body, 'itest: bump app'
+    assert_includes response.body, head_commit.short_id
+    refute_includes response.body, 'itest: add feature file'
+
+    get "#{base}/commits", params: { ref: FEATURE }
+    assert_response :success
+    assert_includes response.body, 'itest: add feature file'
+    assert_includes response.body, 'itest: bump app', 'the branch carries the default branch history'
+  end
+
+  def test_commit_detail_and_file_content
+    sign_in bob
+    sha = head_commit.id
+    get "#{base}/commit/#{sha}"
+    assert_response :success
+    assert_includes response.body, 'itest: bump app'
+    assert_includes response.body, 'src/app.txt'
+
+    get "#{base}/commit_file", params: { sha:, path: 'src/app.txt' }
+    assert_response :success
+    rows = response.parsed_body['unified_html']
+    assert_includes rows, 'diff-row-add'
+    assert_includes rows, 'app version <span class="idiff left right">two</span>', 'inline diff markup is not escaped'
+    assert_includes rows, 'app version <span class="idiff left right">one</span>', 'the removed line is kept as a del row'
+
+    get "#{base}/commit/deadbeef00"
+    assert_response :not_found
+
+    get "#{base}/commit_file", params: { sha: }
+    assert_response :bad_request
+    get "#{base}/commit_file", params: { sha:, path: 'docs/guide.txt' }
+    assert_response :not_found, 'the file is not part of this commit'
+    get "#{base}/commit_file", params: { sha: 'deadbeef00', path: 'src/app.txt' }
+    assert_response :not_found
+  end
+
+  # --- compare / diffs -------------------------------------------------------------
+
+  def test_compare_page_and_paged_endpoints
+    sign_in bob
+    get "#{base}/compare/#{main}...#{FEATURE}"
+    assert_response :success
+    assert_includes response.body, 'itest: add feature file'
+    assert_includes response.body, 'feature.txt'
+    refute_includes response.body, 'itest: bump app', 'commits already on the base are not listed'
+
+    get "#{base}/diffs/compare_commits", params: { from: main, to: FEATURE }
+    assert_response :success
+    assert_includes response.parsed_body['html'], 'itest: add feature file'
+    refute response.parsed_body['has_more']
+
+    get "#{base}/diffs/compare_diffs", params: { from: main, to: FEATURE }
+    assert_response :success
+    assert_includes response.parsed_body['html'], 'feature.txt'
+
+    get "#{base}/diffs/compare_diffs", params: { from: main, to: FEATURE, path: 'feature.txt' }
+    assert_response :success
+    assert_includes response.parsed_body['html'], 'feature body'
+    get "#{base}/diffs/compare_diffs", params: { from: main, to: FEATURE, path: 'src/app.txt' }
+    assert_response :not_found
+
+    get "#{base}/diffs/file_content", params: { from: main, to: FEATURE, path: 'feature.txt' }
+    assert_response :success
+    assert_includes response.parsed_body['unified_html'], 'feature body'
+    get "#{base}/diffs/file_content", params: { sha: head_commit.id, path: 'src/app.txt' }
+    assert_response :success
+    assert_includes response.parsed_body['unified_html'], '<span class="idiff left right">two</span>'
+    get "#{base}/diffs/file_content", params: { path: 'feature.txt' }
+    assert_response :bad_request
+  end
+
+  # --- access --------------------------------------------------------------------------
+
+  def test_private_repo_pages_reject_non_members
+    sha = head_commit.id
+    paths = [
+      "#{base}/tree/#{main}", "#{base}/logs_tree/#{main}",
+      "#{base}/raw/#{blob_id('src/app.txt')}?ref=#{main}&path=src/app.txt",
+      "#{base}/commits", "#{base}/commit/#{sha}", "#{base}/commit_file?sha=#{sha}&path=src/app.txt",
+      "#{base}/compare/#{main}...#{FEATURE}", "#{base}/diffs/compare_commits?from=#{main}&to=#{FEATURE}",
+      "#{base}/diffs/compare_diffs?from=#{main}&to=#{FEATURE}"
+    ]
+
+    sign_in outsider
+    paths.each do |path|
+      get path
+      assert_response :forbidden, path
+    end
+
+    reset!
+    get "#{base}/tree/#{main}"
+    assert_response :redirect
+    assert_match %r{/login}, response.location
+  end
+end

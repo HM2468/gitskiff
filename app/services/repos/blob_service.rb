@@ -50,6 +50,8 @@ module Repos
         commit:      CommitSerializer.hash_for(last_commit),
         content:     render_content(blob, is_lfs:),
         raw_content: (blob.data if blob.text? && !too_large?(blob)),
+        # Full bytes (up to the blob display limit) for the raw endpoint
+        raw_data:    blob.data,
         language:    detect_language(blob)
       })
     end

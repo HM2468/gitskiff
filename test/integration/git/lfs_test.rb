@@ -16,6 +16,9 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     @lfs_repo ||= IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-git-repo', user: administrator)
   end
 
+  # Sizes as the settings page renders them
+  def human_size(bytes) = ActiveSupport::NumberHelper.number_to_human_size(bytes, strip_insignificant_zeros: true)
+
   def test_lfs_push_stores_pointer_and_object_then_clone_downloads_content
     original = SecureRandom.random_bytes(8192)
     upload_token = token_for(lfs_user, 'repo:write')
@@ -95,6 +98,52 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     outsider = IntegrationTests::Fixtures.create_user('itest-lfs-outsider')
     sign_in outsider
     get "/#{lfs_repo.path_with_namespace}/lfs/#{oid}/download"
+    assert_response :forbidden
+  end
+
+  # The settings page joins lfsd's object list with the branches that still
+  # reference each object: badges per branch, sizes and the header total
+  def test_settings_page_lists_objects_with_their_paths_branches_and_sizes
+    repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-branches-repo', user: administrator)
+    shared, feature_only, orphan = [ 2048, 3072, 1024 ].map { |size| SecureRandom.random_bytes(size) }
+    oids = [ shared, feature_only, orphan ].map { |bytes| Digest::SHA256.hexdigest(bytes) }
+    feature = "itest-lfs-feature-#{SecureRandom.hex(3)}"
+
+    token = token_for(lfs_user, 'repo:write')
+    work = git_clone(repo, user: lfs_user, token:)
+    git(work, 'config', 'lfs.url', lfs_url(repo, user: lfs_user, token:))
+    git_lfs_track(work, '*.bin')
+    git_commit(work, message: 'itest lfs shared + orphan', files: { 'assets/shared.bin' => shared, 'tmp/orphan.bin' => orphan })
+    # The orphan stays stored in lfsd but no branch points at it any more
+    git_commit(work, message: 'itest lfs drop orphan', files: { 'tmp/orphan.bin' => nil })
+    git_push(work)
+    git_commit(work, branch: feature, message: 'itest lfs feature only', files: { 'feature/only.bin' => feature_only })
+    git_push(work, feature)
+
+    sign_in administrator
+    get "/#{repo.path_with_namespace}/settings/lfs_files"
+    assert_response :success
+    page = Nokogiri::HTML(response.body)
+    assert_includes page.text, human_size(6144)
+    assert_includes page.text, I18n.t('repos.settings.lfs_files.total_objects', count: 3)
+
+    row = ->(oid) { page.at_css("code[title='#{oid}']")&.ancestors('div.group')&.first or flunk("no row for #{oid}") }
+    paths = ->(oid) { row.(oid).css('div[title]').map { |div| div['title'] } }
+    badges = ->(oid) { row.(oid).css('span.max-w-40').map { |span| span['title'] }.sort }
+
+    assert_equal [ 'assets/shared.bin' ], paths.(oids[0])
+    assert_equal [ repo.default_branch, feature ].sort, badges.(oids[0])
+    assert_includes row.(oids[0]).text, human_size(2048)
+
+    assert_equal [ 'feature/only.bin' ], paths.(oids[1])
+    assert_equal [ feature ], badges.(oids[1])
+    assert_includes row.(oids[1]).text, human_size(3072)
+
+    assert_empty badges.(oids[2])
+    assert_includes row.(oids[2]).text, I18n.t('repos.settings.lfs_files.path_not_on_branch')
+
+    sign_in lfs_user
+    get "/#{repo.path_with_namespace}/settings/lfs_files"
     assert_response :forbidden
   end
 

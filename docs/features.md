@@ -78,20 +78,20 @@ in API v2), `T` = a team.
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/api_internal_lfs_test.rb` (read-only, revocation), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
 | Read-only files | `R/settings/readonly_files` | — | `test/integration/repos/web_writes_test.rb` (rules, Web edit and merge blocking) | ✅ |
-| LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (lfsd outage handling) | ⚠️ |
+| LFS files list | `R/settings/lfs_files` | — | `test/integration/git/lfs_test.rb` (objects with paths / branches / sizes, admin only, lfsd outage handling) | ✅ |
 
 ## 5. Code browsing
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Repo summary (counters, languages, clone URLs) | `R` | `getRepo` | `test/integration/api/v2/repos_test.rb` | ✅ |
-| Directory tree, latest commit per entry | `R/tree/*`, `R/logs_tree/*` | `getRepoTree`, `getRepoLogsTree` | `test/integration/api/v2/repos_test.rb`; Web pages untested | ⚠️ |
+| Directory tree, latest commit per entry | `R/tree/*`, `R/logs_tree/*` | `getRepoTree`, `getRepoLogsTree` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web) | ✅ |
 | Ref switcher, file search | `R/refs`, `R/files/search` | `listRepoRefs`, `searchRepoFiles` | `test/integration/api/v2/refs_test.rb`, `test/integration/api/v2/repos_test.rb` | ✅ |
-| File view, raw, LFS download | `R/blob/:id`, `R/raw/:id`, `R/lfs/:oid/download` | `getRepoContents` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/blame_test.rb` (blob page renders), `test/integration/git/lfs_test.rb`; raw untested | ⚠️ |
+| File view, raw, LFS download | `R/blob/:id`, `R/raw/:id`, `R/lfs/:oid/download` | `getRepoContents` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/blame_test.rb` (blob page renders), `test/integration/git/lfs_test.rb`, `test/integration/repos/code_pages_test.rb` (raw text / binary bytes) | ✅ |
 | Blame | `R/blame?ref=&path=` | `getRepoBlame` | `test/integration/repos/blame_test.rb` | ✅ |
 | Edit files on the Web: new, edit, preview, upload | `R/new_file`, `R/blob/:id/edit`, `R/upload_files` | `createRepoCommit` | `test/integration/api/v2/repos_test.rb` (commit API), `test/integration/repos/web_edit_test.rb` (forms, preview, stale edit, push rights, protected branch) | ✅ |
-| Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`; Web pages untested | ⚠️ |
-| Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`; Web pages untested | ⚠️ |
+| Commit list and detail | `R/commits`, `R/commit/:sha`, `R/commit_file` | `listRepoCommits`, `getRepoCommit` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web) | ✅ |
+| Compare refs | `R/compare/*`, `R/diffs/*` | `compareRepoRefs` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/code_pages_test.rb` (Web compare and diff endpoints) | ✅ |
 | Insights: traffic, contributors, activity, languages | `R/insights/*` | — | `test/integration/repos/insights_test.rb` | ✅ |
 | Markdown rendering, sanitizing, code highlighting | everywhere | — | `test/lib/markdown/sanitizer_test.rb`, `test/integration/team_tickets_show_test.rb` | ✅ |
 
@@ -99,9 +99,9 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`; Web page untested | ⚠️ |
+| Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/refs_pages_test.rb` (Web list, ahead / behind, create, delete; rename is API only) | ✅ |
 | Restore a deleted branch | `R/branches` | — | `test/integration/repos/settings_test.rb` | ✅ |
-| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete); archive download untested | ⚠️ |
+| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete), `test/integration/repos/refs_pages_test.rb` (Web list / form, zip and tar.gz archives) | ✅ |
 | Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web create / edit / delete) | ✅ |
 | Release source archives in MinIO | — | — | `test/integration/release_archive_minio_test.rb` | ✅ |
 | Release attachments | release form | `listReleaseAttachments`, `createReleaseAttachment`, `getReleaseAttachment`, `updateReleaseAttachment`, `deleteReleaseAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
@@ -207,7 +207,7 @@ in API v2), `T` = a team.
 | Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |
-| SSH key lookup, deploy-key endpoints, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/repos/:id/keys`, `…/route/*` | indirectly via `test/integration/git/ssh_test.rb` | ⚠️ |
+| SSH key lookup, deploy-key endpoints, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/repos/:id/keys`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests), `test/integration/git/ssh_test.rb`; the repo deploy-key endpoints `…/repos/:id/keys*` are unreachable (see Feature gaps) | ⚠️ |
 | Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
@@ -260,7 +260,6 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 ### Test gaps (by priority)
 
 1. **Leftovers of the Web write paths**:
-   - tag archive download;
    - branch protection: reviewer / maintainer / merger / bypasser members, required status checks, `unprotected` exceptions, `default` target; webhook HMAC / custom headers;
    - repo create form `.gitignore` templates; granting the owner level to a repo member;
    - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
@@ -268,22 +267,24 @@ These have their own `go test` suites and are not run by `bin/integration-test`
    - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
 2. **Account flows**: avatar removal and size limit; forced password change after an admin reset (`need_change_password`); deleting an email that holds a role; the `replacing_primary` flow.
 3. **Admin**: role assignment on user create; user list role filter and paging.
-4. **Web pages backed by tested services** (one smoke request each: renders, permission denied):
-   - tree, commits, compare, branches / tags / releases;
-   - insights;
-   - sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
+4. **Web pages, leftovers**: commits filtered by path; raw download over 2 MB; `R/lfs/:oid/download`; truly stale branches and the my-branches count; sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
 5. **Background jobs**:
    - GPG: signed tags, subkeys, invalid signatures (`unverified`), `MAX_SIGN_NUMBER`;
    - repo stats;
    - contribution statistics.
-6. **Internal API**:
-   - SSH key / deploy-key / route endpoints directly;
-   - LFS token username / password path (`Repos::LfsTokenService#get_user_by_token!`).
+6. **Internal API**: `subversion/route`, `codes` (501), the `discover_key` old / new lookup mismatch log.
 7. **Repo import leftovers**: import with credentials, wiki import, `cancel_import`, daily import limit, `Repos::ImportService` preflight; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
 
 ### Feature gaps
 
 - Secondary email confirmation: `system.email_binding` only mails the account owner and carries no confirmation link, so a newly added address never receives its `/login/account-confirm` link (nothing reads `metadata['email_addresses']`). Needs a recipient / presenter / template change.
+- Internal API decisions (found while writing tests, unchanged):
+  - the HMAC signature covers method, path, timestamp, nonce and body but not the query string (`InternalSignature`, `golang/auth/sign.go`), so GET parameters such as `authorized_keys?fingerprint=` are unsigned;
+  - `authorized_keys` and `validate/users/:id` resolve blocked users (access is refused later by `authorize/access`);
+  - `/api/internal/repos/:id/keys*` inherit `Api::BaseController` without `requires_scope`, so nothing can reach them and no Go service calls them — remove or give them a scope;
+  - `Repos::LfsTokenService#get_user_by_token!`, `sign_by_user_token!`, `sign_by_user!` are dead code (`AuthorizeController#lfs` passes neither `token:` nor `user:`; the username / password path is `lfs/authorize` → `GitApi::AccessService`).
+- `TagsController#archive` ignores the `upload` result and redirects to a missing object when the upload fails.
+- Non-members get 403 (not 404) on private repo pages such as releases and tag archives, which reveals that the repo exists.
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
 - Decide whether these are intended (found while writing tests, unchanged):
   - `/profile/:username` needs no login and renders the user's email;
@@ -292,6 +293,7 @@ These have their own `go test` suites and are not run by `bin/integration-test`
   - webhook URLs are checked against the URL blocker only at delivery time, not when the hook is saved;
   - imported emails without `confirmed_at` do not count as verified for GPG signatures;
   - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
+  - `R/raw/:blob_id` reads by blob id only; the `path` parameter only names the file, so a wrong path still returns 200;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
 - Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.

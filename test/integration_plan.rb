@@ -76,6 +76,7 @@ module IntegrationPlan
           integration/release_archive_minio_test.rb
           services/releases_create_service_test.rb
           integration/admin/users_test.rb
+          integration/repos/refs_pages_test.rb
         ],
         tickets: %w[
           integration/api/v2/tickets_test.rb
@@ -95,6 +96,7 @@ module IntegrationPlan
           integration/repos/issues_web_test.rb
           integration/repos/settings_web_test.rb
           integration/accounts/home_pages_test.rb
+          integration/repos/code_pages_test.rb
           models/sprint_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb
@@ -120,6 +122,7 @@ module IntegrationPlan
           integration/api_internal_oauth_test.rb
           integration/api_internal_gitaly_test.rb
           integration/api_internal_lfs_test.rb
+          integration/api_internal_ssh_test.rb
           integration/api_internal_git_api_test.rb
           models/oauth_access_token_test.rb
           jobs/oauth/dynamic_client_cleanup_job_test.rb

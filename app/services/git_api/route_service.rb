@@ -19,6 +19,7 @@ module GitApi
 
     def success
       {
+        result: STATUS_SUCCESS,
         host: subject.storages,
         storage: subject.storages,
         path: full_path,

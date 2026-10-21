@@ -108,7 +108,7 @@ class BlobsController < RepoResourceController
 
     respond_to do |fmt|
       fmt.html
-      fmt.json { render json: result.payload.except(:content, :raw_content) }
+      fmt.json { render json: result.payload.except(:content, :raw_content, :raw_data) }
     end
   end
 
@@ -166,9 +166,10 @@ class BlobsController < RepoResourceController
     end
 
     filename = result.payload[:name].presence || File.basename(result.payload[:path].to_s)
+    data = result.payload[:raw_data]
 
     if result.payload[:is_binary] && !result.payload[:is_image]
-      send_data(result.payload[:raw_content].to_s,
+      send_data(data.to_s,
                 type: result.payload[:mime_type] || 'application/octet-stream',
                 disposition: 'inline',
                 filename:)
@@ -177,7 +178,7 @@ class BlobsController < RepoResourceController
         disposition: 'inline',
         filename:
       )
-      render plain: result.payload[:raw_content].to_s,
+      render plain: data.to_s,
              content_type: result.payload[:mime_type] || 'text/plain; charset=utf-8'
     end
   end
