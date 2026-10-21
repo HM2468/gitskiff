@@ -1,0 +1,2 @@
+<%# A new address gets a confirmation link; bound / unbound notices keep the security tone %>
+<%= render 'dispatcher/mailer/card', cta: t('event_bus.email.cta.confirm_email'), tone: (@url.present? ? :default : :warning) %>

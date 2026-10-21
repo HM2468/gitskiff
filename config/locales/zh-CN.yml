@@ -388,6 +388,7 @@ zh-CN:
       ticket: 工单
     email:
       cta:
+        confirm_email: 确认邮箱地址
         open_team: 进入团队
         reply: 查看并回复
         review_pr: 评审合并请求
@@ -492,7 +493,10 @@ zh-CN:
         started: "%{actor} 开始了迭代 %{title}"
       system:
         access_token_created: 新建了访问令牌
-        email_binding: 邮箱绑定成功
+        email_binding_bound: 邮箱 %{email} 已绑定到你的账号
+        email_binding_pending: 请确认你的邮箱 %{email}
+        email_binding_pending_body: 该邮箱地址被添加到了 %{site} 的一个账号。请登录该账号后打开下面的链接完成确认。如果不是你本人操作，请忽略这封邮件。
+        email_binding_unbound: 邮箱 %{email} 已从你的账号解绑
         namespace_path_changed: 命名空间路径已变更
         oauth_app_authorized: 已授权应用访问你的账号：%{app}
         repo_moved: 仓库已迁移

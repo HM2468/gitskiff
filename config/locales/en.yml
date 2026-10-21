@@ -417,6 +417,7 @@ en:
       ticket: Tickets
     email:
       cta:
+        confirm_email: Confirm email address
         open_team: Open team
         reply: View and reply
         review_pr: Review pull request
@@ -523,7 +524,12 @@ en:
         started: "%{actor} started sprint %{title}"
       system:
         access_token_created: New access token created
-        email_binding: Email address verified
+        email_binding_bound: Email address %{email} was added to your account
+        email_binding_pending: Confirm your email address %{email}
+        email_binding_pending_body: This address was added to an account on %{site}.
+          Sign in to that account and open the link below to confirm it. If you didn't
+          add it, ignore this email.
+        email_binding_unbound: Email address %{email} was removed from your account
         namespace_path_changed: Namespace path changed
         oauth_app_authorized: 'Application authorized to access your account: %{app}'
         repo_moved: Repository was moved

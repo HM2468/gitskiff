@@ -24,7 +24,7 @@ module Dispatcher
       set_unsubscribe_link
       set_thread_headers
       mail(
-        to:            @recipient.email,
+        to:            params[:to].presence || @recipient.email,
         subject:       "[#{ApplicationMailer.site_name}] #{@title}",
         template_path: TEMPLATE_PATH,
         template_name: resolve_template

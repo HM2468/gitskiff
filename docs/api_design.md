@@ -232,7 +232,7 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 | Health | `check` | gates |
 | OAuth introspection | `oauth/introspect` | MCP service (`golang/mcp`) |
 
-Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`, `repos/:repo_id/keys[/:key_id]`.
+Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`.
 
 `Api::InternalBaseController` requires on every request (checks in the `InternalSignature` concern, which `Api::BaseController` also uses for MCP tokens):
 

@@ -18,6 +18,7 @@ module Dispatcher
         Dispatcher::Mailer
           .with(
             recipient:    delivery.recipient,
+            to:           addresses(event),
             presentation:,
             event_key:    event.event_key,
             delivery_id:  delivery.id,
@@ -31,6 +32,15 @@ module Dispatcher
       private
 
       attr_reader :delivery
+
+      # system.email_binding goes to the address being bound / unbound (and the
+      # account's primary address), as listed by Email#send_email_notify;
+      # every other event goes to the recipient
+      def addresses(event)
+        return unless event.event_key == 'system.email_binding'
+
+        Array(delivery.payload.dig('metadata', 'email_addresses')).presence
+      end
 
       # Mails about one ticket / pull request share a thread, comments join the
       # thread of what they were made on. Account notices (system) stand alone.

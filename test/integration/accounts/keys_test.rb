@@ -5,6 +5,8 @@ require 'open3'
 require 'tmpdir'
 
 class AccountKeysIntegrationTest < IntegrationTests::TestCase
+  include IntegrationTests::MailInbox
+
   def account = @account ||= IntegrationTests::Fixtures.create_user('itest-keys')
   def settings_path = "/#{account.username}/settings"
 
@@ -132,14 +134,28 @@ class AccountKeysIntegrationTest < IntegrationTests::TestCase
     address = "itest-resend-#{SecureRandom.hex(3)}@example.com"
     post "/#{user.username}/settings/emails", params: { email: address }
     email = user.emails.unscoped.find_by!(email: address)
+    confirm_link = "/login/account-confirm?confirmation_token=#{email.confirmation_token}"
+
+    # The confirmation mail goes to the new address only, with the link
+    mail = assert_mail_delivered(to: address, subject_includes: address)
+    assert_equal [ address ], mail.to
+    assert_includes mail.text_part.decoded, confirm_link
+    assert_includes mail.html_part.decoded, confirm_link
     email.update_columns(confirmation_sent_at: 1.hour.ago)
 
-    # The system.email_binding mail it publishes goes to the account, not to
-    # the new address, and carries no confirmation link (see features.md TODO)
     post "/#{user.username}/settings/emails/#{email.id}/resend"
     assert_redirected_to "/#{user.username}/settings/emails"
     assert_equal I18n.t('profiles.emails.flash.resent'), flash[:notice]
     assert_in_delta Time.current, email.reload.confirmation_sent_at, 1.minute
+    assert_equal 2, mails_to(address).size, 'resend mails the link again'
+    assert_includes last_mail_to(address).text_part.decoded, confirm_link
+
+    # Confirming tells both the new and the primary address, without a link
+    get confirm_link
+    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+    bound = assert_mail_delivered(to: user.email, subject_includes: address)
+    assert_equal [ address, user.email ].sort, bound.to.sort
+    refute_includes bound.text_part.decoded, 'account-confirm'
 
     post "/#{user.username}/settings/emails/#{user.primary_email.id}/resend"
     assert flash[:alert].present?, 'an active email is already linked'

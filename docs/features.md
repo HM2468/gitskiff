@@ -34,7 +34,7 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | Sign up, log in / out, email confirmation, password reset (Devise) | `/signup`, `/login`, `/verification`, `/password` | — | `test/integration/accounts/auth_test.rb`, `test/integration/admin/system_settings_test.rb` (sign-up switch) | ✅ |
 | Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | `test/integration/accounts/profile_test.rb` (account info, username change, avatar in MinIO, initial branch, password change) | ✅ |
-| Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove, roles, resend); a secondary address never receives its confirmation link (see Feature gaps) | ⚠️ |
+| Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove, roles, resend; the confirmation mail and its link reach the new address, the bound notice both addresses) | ✅ |
 | SSH keys | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb`, `test/integration/git/ssh_test.rb` | ✅ |
 | GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check), `test/jobs/gpg_signature_jobs_test.rb` (signed push, key add / remove, email confirm) | ✅ |
 | Personal access tokens (create / revoke, scopes) | `/:user/settings/access_tokens` | all operations | `test/integration/accounts/profile_test.rb`; token use: every API test, `test/integration/git/http_push_pull_test.rb` | ✅ |
@@ -207,7 +207,7 @@ in API v2), `T` = a team.
 | Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
 | Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
 | OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |
-| SSH key lookup, deploy-key endpoints, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/repos/:id/keys`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests), `test/integration/git/ssh_test.rb`; the repo deploy-key endpoints `…/repos/:id/keys*` are unreachable (see Feature gaps) | ⚠️ |
+| SSH key lookup, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
 | Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
@@ -277,11 +277,9 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 ### Feature gaps
 
-- Secondary email confirmation: `system.email_binding` only mails the account owner and carries no confirmation link, so a newly added address never receives its `/login/account-confirm` link (nothing reads `metadata['email_addresses']`). Needs a recipient / presenter / template change.
 - Internal API decisions (found while writing tests, unchanged):
   - the HMAC signature covers method, path, timestamp, nonce and body but not the query string (`InternalSignature`, `golang/auth/sign.go`), so GET parameters such as `authorized_keys?fingerprint=` are unsigned;
   - `authorized_keys` and `validate/users/:id` resolve blocked users (access is refused later by `authorize/access`);
-  - `/api/internal/repos/:id/keys*` inherit `Api::BaseController` without `requires_scope`, so nothing can reach them and no Go service calls them — remove or give them a scope;
   - `Repos::LfsTokenService#get_user_by_token!`, `sign_by_user_token!`, `sign_by_user!` are dead code (`AuthorizeController#lfs` passes neither `token:` nor `user:`; the username / password path is `lfs/authorize` → `GitApi::AccessService`).
 - `TagsController#archive` ignores the `upload` result and redirects to a missing object when the upload fails.
 - Non-members get 403 (not 404) on private repo pages such as releases and tag archives, which reveals that the repo exists.
