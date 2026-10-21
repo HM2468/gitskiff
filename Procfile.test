@@ -50,7 +50,9 @@ minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.
 
 # The LFS daemon waits for integration:db to recreate its isolated database
 # and touch the start marker. It uses the throwaway MinIO above for objects.
-lfsd: eval "$(bin/gen-secrets)" && bin/render-integration-lfsd tmp/integration_lfsd.ini && while [ ! -f tmp/integration_lfsd.start ]; do sleep 0.2; done && exec env LFSD_CONFIG_PATH=tmp/integration_lfsd.ini golang/git-lfs/_build/bin/lfsd
+# Its debug log (every gorm query) goes to tmp/integration_lfsd_logs/lfsd.log,
+# truncated per stack start, to keep the test console readable.
+lfsd: eval "$(bin/gen-secrets)" && mkdir -p tmp/integration_lfsd_logs && bin/render-integration-lfsd tmp/integration_lfsd.ini && while [ ! -f tmp/integration_lfsd.start ]; do sleep 0.2; done && exec env LFSD_CONFIG_PATH=tmp/integration_lfsd.ini golang/git-lfs/_build/bin/lfsd > tmp/integration_lfsd_logs/lfsd.log 2>&1
 
 # The test runner. RAILS_ENV=test, so config/environments/test.rb governs
 # the Rails side (gitaly storage address, redis handles, ActionMailer test

@@ -46,7 +46,7 @@ module IntegrationSuite
         sleep 0.5
       end
     end
-    abort "integration lfsd did not come up on port #{port} — see tmp/integration_lfsd.ini and Procfile.test"
+    abort "integration lfsd did not come up on port #{port} — see tmp/integration_lfsd_logs/lfsd.log and tmp/integration_lfsd.ini"
   end
 
   def port_open?
