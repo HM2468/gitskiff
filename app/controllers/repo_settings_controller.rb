@@ -643,7 +643,8 @@ class RepoSettingsController < RepoResourceController
     value.to_s.split(/[\n,]/).map(&:strip).reject(&:blank?)
   end
 
+  # The columns are NOT NULL: a checkbox missing from the request means off
   def boolean_param(value)
-    ActiveModel::Type::Boolean.new.cast(value)
+    ActiveModel::Type::Boolean.new.cast(value) || false
   end
 end

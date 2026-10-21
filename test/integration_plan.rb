@@ -47,6 +47,7 @@ module IntegrationPlan
           integration/git/push_rules_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
+          integration/repos/transfer_import_test.rb
         ],
         pulls: %w[
           integration/api/v2/pulls_test.rb
@@ -65,7 +66,6 @@ module IntegrationPlan
           integration/api/v2/refs_test.rb
           integration/repos/blame_test.rb
           integration/repos/settings_test.rb
-          integration/repos/transfer_import_test.rb
           integration/repos/web_writes_test.rb
           integration/repos/web_edit_test.rb
           integration/repos/wiki_web_test.rb
@@ -91,6 +91,7 @@ module IntegrationPlan
           integration/tickets/web_discussions_test.rb
           integration/tickets/settings_pages_test.rb
           integration/repos/issues_web_test.rb
+          integration/repos/settings_web_test.rb
           models/sprint_test.rb
           integration/team_sprints_crud_test.rb
           integration/sprints/planning_test.rb
@@ -130,6 +131,7 @@ module IntegrationPlan
           integration/accounts/profile_test.rb
           integration/teams/administration_test.rb
           integration/knowledge_bases/web_pages_test.rb
+          integration/repos/protection_hooks_web_test.rb
           integration/api_internal_subversion_test.rb
           integration/admin/sidekiq_test.rb
         ]

@@ -1,0 +1,225 @@
+# frozen_string_literal: true
+
+require 'open3'
+require 'tmpdir'
+require_relative '../../test_helper'
+
+# Web-only repository setup: the create-repo form, repo members and deploy
+# keys. In the class's own team the developer has push rights, the member
+# only reads repositories; administrator owns the team.
+class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
+  shared_fixture(:developer) { IntegrationTests::Fixtures.create_user('itest-rsw-dev') }
+  shared_fixture(:member)    { IntegrationTests::Fixtures.create_user('itest-rsw-member') }
+  shared_fixture(:outsider)  { IntegrationTests::Fixtures.create_user('itest-rsw-outsider') }
+  shared_fixture(:team) do
+    IntegrationTests::Fixtures.create_team(
+      'itest-repo-settings-web', members: { developer => TeamRole::DEVELOPER, member => TeamRole::MEMBER }
+    )
+  end
+  shared_fixture(:repo) do
+    IntegrationTests::Fixtures.create_repo(team, path: 'repo-settings-web', user: administrator)
+  end
+
+  def settings_path(action) = "/#{repo.path_with_namespace}/settings/#{action}"
+
+  def check_path(namespace, path)
+    get '/repos/check_path', params: { namespace_path: namespace.complete_path, path: }
+    assert_response :success
+    response.parsed_body
+  end
+
+  def generated_public_key(comment)
+    Dir.mktmpdir('gitskiff-itest-deploy-key-') do |dir|
+      private_key = File.join(dir, 'id_ed25519')
+      _out, err, status = Open3.capture3('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-C', comment, '-f', private_key)
+      raise "ssh-keygen failed: #{err}" unless status.success?
+
+      File.read("#{private_key}.pub").strip
+    end
+  end
+
+  # --- create-repo form ----------------------------------------------------------
+
+  def test_check_path_reports_free_taken_and_blank_paths
+    sign_in administrator
+    namespace = team.namespace
+
+    assert_equal true, check_path(namespace, "itest-free-#{SecureRandom.hex(3)}")['available']
+    assert_equal({ 'available' => false, 'message' => I18n.t('repos.new.path_taken') }, check_path(namespace, repo.path))
+    assert_equal({ 'available' => false, 'message' => I18n.t('repos.new.path_blank') }, check_path(namespace, ' '))
+
+    get '/repos/check_path', params: { namespace_path: 'no-such-namespace-itest', path: 'x' }
+    assert_equal I18n.t('repos.new.namespace_not_found'), response.parsed_body['message']
+
+    sign_in member
+    assert_equal({ 'available' => false, 'message' => I18n.t('repos.errors.no_create_permission') },
+                 check_path(namespace, "itest-free-#{SecureRandom.hex(3)}"))
+  end
+
+  def test_create_a_personal_repo_with_a_readme_through_the_form
+    owner = IntegrationTests::Fixtures.create_user('itest-rsw-owner')
+    sign_in owner
+    get '/repos/new'
+    assert_response :success
+
+    path = "itest-form-#{SecureRandom.hex(3)}"
+    post '/repos', params: { repo: { path:, namespace_path: owner.namespace.complete_path, visibility: 'private' },
+                             readme: '1' }
+    created = Repo.find_by!(namespace_id: owner.namespace.id, path:)
+    assert_redirected_to "/#{created.path_with_namespace}"
+    assert_equal path, created.name, 'a blank name falls back to the path'
+    assert created.visibility_private?
+    assert created.repository.find_branch(created.default_branch), 'the README init commits the default branch'
+    assert created.repository.blob_at(created.default_branch, 'README.md')
+
+    post '/repos', params: { repo: { path:, namespace_path: owner.namespace.complete_path, visibility: 'private' } }
+    assert_response :unprocessable_entity, 'the same path cannot be taken twice'
+    assert_equal 1, Repo.where(namespace_id: owner.namespace.id, path:).count
+
+    post '/repos', params: { repo: { path: 'bad path!', namespace_path: owner.namespace.complete_path } }
+    assert_response :unprocessable_entity
+    refute Repo.exists?(namespace_id: owner.namespace.id, path: 'bad path!')
+  end
+
+  def test_create_a_team_repo_needs_create_rights_in_the_team
+    path = "itest-team-form-#{SecureRandom.hex(3)}"
+    params = { repo: { path:, namespace_path: team.namespace.complete_path, visibility: 'private' }, readme: '1' }
+
+    sign_in member
+    post('/repos', params:)
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('repos.errors.no_create_permission'), flash[:alert]
+    refute Repo.exists?(namespace_id: team.namespace.id, path:)
+
+    sign_in administrator
+    get '/repos/new', params: { namespace_path: team.namespace.complete_path }
+    assert_response :success
+    post('/repos', params:)
+    created = Repo.find_by!(namespace_id: team.namespace.id, path:)
+    assert_redirected_to "/#{created.path_with_namespace}"
+    assert_equal team.id, created.team_id
+    assert created.repository.blob_at(created.default_branch, 'README.md')
+  end
+
+  # --- members --------------------------------------------------------------------
+
+  def test_admin_adds_and_removes_repo_members
+    sign_in administrator
+    get settings_path('members')
+    assert_response :success
+
+    get settings_path('member_candidates'), params: { access_level: 'developer', q: outsider.username }
+    assert_response :success
+    assert_equal [ outsider.id ], response.parsed_body['items'].map { |item| item['id'] }
+
+    post settings_path('members'), params: { user_ids: outsider.id.to_s, repo_member: { access_level: 'developer' } }
+    assert_redirected_to settings_path('members')
+    assert_equal I18n.t('repos.settings.members.save_success'), flash[:notice]
+    added = repo.repo_members.find_by!(user_id: outsider.id)
+    assert added.level_developer?
+    assert_equal administrator.id, added.invited_by_id
+
+    get settings_path('member_candidates'), params: { access_level: 'developer', q: outsider.username }
+    assert_empty response.parsed_body['items'], 'existing members are no longer offered'
+
+    get settings_path('members')
+    assert_includes response.body, outsider.username
+
+    post settings_path('members'), params: { user_ids: '0', repo_member: { access_level: 'developer' } }
+    assert_redirected_to settings_path('members')
+    assert_equal I18n.t('repos.settings.members.user_not_found'), flash[:alert]
+
+    delete settings_path("members/#{added.id}")
+    assert_redirected_to settings_path('members')
+    assert_equal I18n.t('repos.settings.members.remove_success'), flash[:notice]
+    refute RepoMember.exists?(added.id)
+  end
+
+  def test_member_grant_covered_by_the_team_role_is_rejected
+    sign_in administrator
+    post settings_path('members'), params: { user_ids: developer.id.to_s, repo_member: { access_level: 'reader' } }
+    assert_redirected_to settings_path('members')
+    assert_match developer.username, flash[:alert]
+    refute repo.repo_members.exists?(user_id: developer.id)
+  end
+
+  def test_repo_members_pages_need_repo_admin
+    sign_in developer
+    get settings_path('members')
+    assert_response :forbidden
+
+    post settings_path('members'), params: { user_ids: outsider.id.to_s, repo_member: { access_level: 'reader' } }
+    assert_response :forbidden
+    refute repo.repo_members.exists?(user_id: outsider.id)
+
+    granted = repo.repo_members.create!(user: outsider, access_level: :reader, invited_by: administrator)
+    delete settings_path("members/#{granted.id}")
+    assert_response :forbidden
+    assert RepoMember.exists?(granted.id)
+  ensure
+    granted&.destroy
+  end
+
+  # --- deploy keys ----------------------------------------------------------------
+
+  def test_admin_adds_toggles_and_removes_a_deploy_key
+    sign_in administrator
+    get settings_path('deploy_keys')
+    assert_response :success
+
+    key = generated_public_key('itest-rsw-deploy')
+    post settings_path('deploy_keys'), params: { deploy_key: { title: 'itest deploy key', key:, enabled: '1' } }
+    assert_response :success
+    item = response.parsed_body.fetch('item')
+    ref = repo.repo_key_refs.find(item['id'])
+    assert_equal [ 'itest deploy key', true ], [ item['title'], item['enabled'] ]
+    assert_equal key, ref.deploy_key.key
+    assert_match(/\ASHA256:/, item['fingerprint'])
+
+    get settings_path('deploy_keys')
+    assert_includes response.body, 'itest deploy key'
+
+    post settings_path('deploy_keys'), params: { deploy_key: { title: 'again', key:, enabled: '1' } }
+    assert_response :unprocessable_entity
+    assert_equal I18n.t('repos.settings.deploy_keys.errors.duplicate'), response.parsed_body['error']
+
+    post settings_path('deploy_keys'), params: { deploy_key: { title: 'broken', key: 'ssh-ed25519 not-a-key', enabled: '1' } }
+    assert_response :unprocessable_entity
+    refute response.parsed_body['ok']
+
+    patch settings_path("deploy_keys/#{ref.id}/toggle_enabled")
+    assert_equal({ 'ok' => true, 'enabled' => false }, response.parsed_body)
+    refute ref.reload.enabled
+
+    delete settings_path("deploy_keys/#{ref.id}")
+    assert_equal({ 'ok' => true }, response.parsed_body)
+    refute RepoKeyRef.exists?(ref.id)
+
+    delete settings_path("deploy_keys/#{ref.id}")
+    assert_response :not_found
+  end
+
+  def test_an_existing_deploy_key_is_shared_between_repos
+    other = IntegrationTests::Fixtures.create_repo(team, path: 'repo-settings-web-other', user: administrator)
+    key = generated_public_key('itest-rsw-shared')
+    sign_in administrator
+    post settings_path('deploy_keys'), params: { deploy_key: { title: 'shared', key:, enabled: '1' } }
+    assert_response :success
+    post "/#{other.path_with_namespace}/settings/deploy_keys", params: { deploy_key: { title: 'ignored', key:, enabled: '0' } }
+    assert_response :success
+
+    assert_equal 1, DeployKey.where(key:).count, 'the second repo reuses the stored key'
+    assert_equal repo.repo_key_refs.last.deploy_key_id, other.repo_key_refs.sole.deploy_key_id
+    refute other.repo_key_refs.sole.enabled
+  end
+
+  def test_deploy_key_pages_need_repo_admin
+    sign_in developer
+    get settings_path('deploy_keys')
+    assert_response :forbidden
+
+    post settings_path('deploy_keys'), params: { deploy_key: { title: 'denied', key: generated_public_key('itest-rsw-denied') } }
+    assert_response :forbidden
+    refute DeployKey.exists?(title: 'denied')
+  end
+end

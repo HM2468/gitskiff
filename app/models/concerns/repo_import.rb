@@ -57,7 +57,9 @@ module RepoImport
     elsif jid && times > 0
       state, state_text = 2, 'In progress'
 
-    elsif jid || (persisted? && created_at + 1.minute > Time.now)
+    # The grace minute covers the gap before the job id is cached, not a
+    # fetch that already failed
+    elsif jid || (persisted? && created_at + 1.minute > Time.now && fetch_error_message.blank?)
       state, state_text = 1, 'Waiting'
 
     else

@@ -50,4 +50,76 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
                                                 'itest-source.md').data,
                     'source content'
   end
+
+  # --- remote URL import --------------------------------------------------------
+  # There is no Web import form (docs/repo_import.md: operator-script scope);
+  # Repos::CreateService is the entry point. The only remote Git host in the
+  # stack is the http-gate on 127.0.0.1, which the SSRF guard rejects, so the
+  # guard is asserted through the service and the fetch itself through the
+  # real Repository::ImportJob, set up the way the service leaves it.
+
+  def test_remote_import_url_on_a_local_address_is_rejected
+    url = git_url("#{administrator.username}/anything")
+    imported = Repos::CreateService.new(administrator, {
+      repo: { name: 'itest-remote-blocked', path: 'itest-remote-blocked', namespace_path: team.path, import_url: url }
+    }).create
+
+    refute imported.persisted?
+    assert imported.errors.of_kind?(:import_url, :is_forbidden_host), imported.errors.full_messages.to_sentence
+    assert Gitskiff::UrlBlocker.forbidden_fetch_url?(url), 'the fetch guard of the service agrees'
+  end
+
+  def test_remote_import_job_fetches_branches_tags_and_history
+    owner = IntegrationTests::Fixtures.create_user('itest-import-src')
+    source = IntegrationTests::Fixtures.create_repo(owner, path: 'remote-source', user: owner, visibility: 'public',
+                                                           files: { 'remote.md' => "remote content\n" })
+    IntegrationTests::Fixtures.commit(source, branch: 'itest-feature', user: owner, message: 'itest: feature',
+                                              files: [ { method: 'add', path: 'feature.md', content: "feature\n" } ])
+    IntegrationTests::Fixtures.tag(source, name: 'v-itest-1', user: owner)
+    source = Repo.find(source.id)
+
+    imported = start_remote_import('itest-remote-imported', git_url(source))
+    assert_equal 1, imported.import_state[:state], 'waiting while the job is queued'
+
+    Repository::ImportJob.perform_now(imported.id, git_url(source), {}, administrator.id)
+
+    imported = Repo.find(imported.id)
+    assert_equal({ state: 3, state_text: 'Import completed', message: nil }, imported.import_state)
+    assert_equal source.default_branch, imported.default_branch
+    assert_equal source.repository.branch_names.sort, imported.repository.branch_names.sort
+    assert_equal source.repository.tag_names, imported.repository.tag_names
+    source.repository.branch_names.each do |name|
+      assert_equal source.repository.commit(name).id, imported.repository.commit(name).id, "branch #{name}"
+    end
+    assert_equal "remote content\n",
+                 imported.repository.blob_at(imported.repository.commit(imported.default_branch).id, 'remote.md').data
+    assert imported.branches.exists?(name: 'itest-feature'), 'branch records are synced after the fetch'
+  end
+
+  def test_remote_import_job_without_access_ends_failed_and_empty
+    owner = IntegrationTests::Fixtures.create_user('itest-import-private')
+    source = IntegrationTests::Fixtures.create_repo(owner, path: 'private-source', user: owner)
+
+    imported = start_remote_import('itest-remote-denied', git_url(source))
+    Repository::ImportJob.perform_now(imported.id, git_url(source), {}, administrator.id)
+
+    imported = Repo.find(imported.id)
+    assert_equal 'account_error', imported.fetch_error_message
+    assert_equal 4, imported.import_state[:state], imported.import_state.inspect
+    assert_match(/account permissions/, imported.import_state[:message])
+    assert imported.repository.empty?, 'nothing was fetched'
+    assert_nil imported.last_push_at
+  end
+
+  private
+
+  # An empty repo carrying the import URL and the fetch keys, the state
+  # Repos::CreateService#import_repository leaves before the job runs
+  def start_remote_import(path, url)
+    IntegrationTests::GitClient.ensure_stack!
+    repo = IntegrationTests::Fixtures.create_repo(team, path:, user: administrator, readme: false)
+    repo.update_column(:import_url, url)
+    repo.repo_fetch_key_cache(url, "itest-#{SecureRandom.hex(4)}")
+    Repo.find(repo.id)
+  end
 end
