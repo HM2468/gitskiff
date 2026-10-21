@@ -17,8 +17,9 @@
 #
 # Any other argument (--verbose, --seed 123, -n /name/) goes to every
 # bin/rails test. Each lane logs to tmp/integration_logs/<stage>-<lane>.log;
-# the console gets one line per lane and the failures. INTEGRATION_LANES
-# caps how many lanes run at once.
+# the console gets one line per lane and the failures, and every
+# INTEGRATION_PROGRESS seconds (default 10, 0 = off) a progress line for the
+# lanes still running. INTEGRATION_LANES caps how many lanes run at once.
 require 'etc'
 require 'fileutils'
 
@@ -32,7 +33,16 @@ Lane = Struct.new(:stage, :name, :files, :env, keyword_init: true) do
   def label = stage ? "#{stage}/#{name}" : name
   def log_path = File.join(LOG_DIR, "#{label.tr('/', '-')}.log")
   def failed_path = File.join(LOG_DIR, "#{label.tr('/', '-')}.failed")
+  def progress_path = File.join(LOG_DIR, "#{label.tr('/', '-')}.progress")
+
+  # [done, failed, total] from test/support/progress_reporter.rb, nil before it starts
+  def progress
+    File.read(progress_path).split.map(&:to_i) if File.exist?(progress_path)
+  end
 end
+
+# Foreman's pipe is not a TTY: without this the lane lines arrive all at once
+$stdout.sync = true
 
 Outcome = Struct.new(:lane, :success, :counts, :seconds, keyword_init: true)
 
@@ -98,7 +108,8 @@ stages =
 
 def run_lane(lane, passthrough, stream:)
   started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  env = lane.env.merge('INTEGRATION_FAILED_FILE' => lane.failed_path)
+  env = lane.env.merge('INTEGRATION_FAILED_FILE' => lane.failed_path,
+                       'INTEGRATION_PROGRESS_FILE' => lane.progress_path)
   reader, writer = IO.pipe
   pid = Process.spawn(env, 'bin/rails', 'test', *lane.files, *passthrough, chdir: ROOT, out: writer, err: writer)
   writer.close
@@ -128,6 +139,29 @@ def report_lane(outcome)
   puts format('%-6s %-22s %-75s %6.1fs', outcome.success ? 'ok' : 'FAILED', outcome.lane.label, summary, outcome.seconds)
 end
 
+def clock(seconds) = format('%d:%02d', seconds / 60, seconds % 60)
+
+# "  [1:30] ########------------ 312/687 45%  git 34/120 · pulls 80/150 (1 failed) · code done"
+def progress_line(lanes, finished, started)
+  counts = lanes.to_h { |lane| [lane, lane.progress] }
+  done = counts.values.compact.sum { |progress| progress[0] }
+  total = counts.values.compact.sum { |progress| progress[2] }
+  bar = ''
+  if total.positive?
+    filled = (20 * done / total).clamp(0, 20)
+    bar = format('%s%s %d/%d %d%%  ', '#' * filled, '-' * (20 - filled), done, total, 100 * done / total)
+  end
+  states = lanes.map do |lane|
+    next "#{lane.name} done" if finished.include?(lane)
+    next "#{lane.name} waiting" unless counts[lane]
+
+    lane_done, lane_failed, lane_total = counts[lane]
+    "#{lane.name} #{lane_done}/#{lane_total}#{" (#{lane_failed} failed)" if lane_failed.positive?}"
+  end
+  "  [#{clock(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)}] #{bar}#{states.join(' · ')}"
+end
+
+progress_interval = Float(ENV.fetch('INTEGRATION_PROGRESS', 10))
 concurrency = Integer(ENV.fetch('INTEGRATION_LANES', [Etc.nprocessors / 2, 1].max))
 concurrency = 1 if options[:serial]
 outcomes = []
@@ -140,17 +174,32 @@ stages.each do |stage_name, lanes|
   queue = Queue.new
   lanes.each { |lane| queue << lane }
   queue.close
-  stage_outcomes = Array.new(width) do
+  stage_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  finished = [] # lanes, for the progress line
+  finished_lock = Mutex.new
+  workers = Array.new(width) do
     Thread.new do
       done = []
       while (lane = queue.pop)
         outcome = run_lane(lane, passthrough, stream: live)
         report_lane(outcome)
+        finished_lock.synchronize { finished << lane }
         done << outcome
       end
       done
     end
-  end.flat_map(&:value)
+  end
+  # Live output already shows the progress
+  ticker = if !live && progress_interval.positive?
+             Thread.new do
+               loop do
+                 sleep progress_interval
+                 puts progress_line(lanes, finished_lock.synchronize { finished.dup }, stage_started)
+               end
+             end
+           end
+  stage_outcomes = workers.flat_map(&:value)
+  ticker&.kill
   # Plan order, not finishing order
   stage_outcomes.sort_by! { |outcome| lanes.index(outcome.lane) }
   outcomes.concat(stage_outcomes)
