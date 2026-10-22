@@ -50,6 +50,17 @@ class PublicPagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  def test_profile_email_is_shown_to_signed_in_users_only
+    sign_out :user
+    get "/profile/#{owner.username}"
+    assert_response :success
+    refute_includes response.body, owner.email
+
+    sign_in stranger
+    get "/profile/#{owner.username}"
+    assert_includes response.body, owner.email
+  end
+
   def test_profile_events_hide_private_repo_activity_from_outsiders
     assert events[public_repo].public
     refute events[private_repo].public

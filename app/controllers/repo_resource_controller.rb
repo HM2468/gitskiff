@@ -37,8 +37,9 @@ class RepoResourceController < ApplicationController
       end
     end
 
+    # 404, not 403: a private repo's existence is not revealed to non-members
     unless @repo.visibility_public? || can?(current_user, :read, @repo)
-      logged_in? ? render_403 : login_required
+      logged_in? ? render_404 : login_required
       nil
     end
   end

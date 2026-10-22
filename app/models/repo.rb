@@ -191,6 +191,23 @@ class Repo < ActiveRecord::Base
   enum :pr_merge_option, { merge: 'merge', squash: 'squash', rebase: 'rebase' },        prefix: :merge_option
 
   class << self
+    # Format, reserved-word and suffix errors of a repo path; shared by the
+    # model validation and the path check of the new-repo form
+    def path_errors(value, skip_format: false)
+      messages = []
+      messages << Gitskiff::PathRegex.repo_path_format_message unless skip_format || Gitskiff::Regex.repo_path_regex.match?(value)
+
+      if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
+        messages << ("'%{path}' is a reserved name and cannot be used" % { path: value })
+      end
+
+      normalized = value.downcase
+      Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
+        messages << ("Repository path cannot end with '%{suffix}'" % { suffix: }) if normalized.end_with?(suffix)
+      end
+      messages
+    end
+
     def dropdown_filter
       repos = self
       repos.order('"repos".name')
@@ -317,16 +334,7 @@ class Repo < ActiveRecord::Base
   def validate_repo_path(attribute, value)
     return if value.blank?
 
-    errors.add(attribute, Gitskiff::PathRegex.repo_path_format_message) unless skip_path_format || Gitskiff::Regex.repo_path_regex.match?(value)
-
-    normalized = value.downcase
-    if Gitskiff::PathRegex::ILLEGAL_REPO_PATH_WORDS.any? { |reserved| reserved.casecmp?(value) }
-      errors.add(attribute, ("'%{path}' is a reserved name and cannot be used" % { path: value }))
-    end
-
-    Gitskiff::PathRegex::ILLEGAL_REPO_PATH_SUFFIXES.each do |suffix|
-      errors.add(attribute, ("Repository path cannot end with '%{suffix}'" % { suffix: })) if normalized.end_with?(suffix)
-    end
+    self.class.path_errors(value, skip_format: skip_path_format).each { |message| errors.add(attribute, message) }
   end
 
 

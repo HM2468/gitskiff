@@ -207,7 +207,7 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     sign_in outsider
     paths.each do |path|
       get path
-      assert_response :forbidden, path
+      assert_response :not_found, path
     end
 
     reset!

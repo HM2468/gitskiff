@@ -41,8 +41,8 @@ in API v2), `T` = a team.
 | Authorized OAuth applications (list / revoke) | `/:user/settings/applications` | — | `test/integration/oauth_authorization_flow_test.rb` | ✅ |
 | Notification preferences | `/:user/settings/notifications` | — | `test/integration/accounts/profile_test.rb`, `test/integration/notifications/inbox_test.rb` | ✅ |
 | User deletion (anonymization) | admin | — | `test/integration/accounts/keys_test.rb` (`User::DestroyJob`) | ✅ |
-| Public profile, events, contribution calendar | `/profile/:username` (+ `/events`, `/contribution_calendar`, `/contribution_years`) | — | `test/integration/accounts/public_pages_test.rb` | ✅ |
-| UI locale switch | `PATCH /locale` | — | `test/integration/accounts/public_pages_test.rb` | ✅ |
+| Public profile, events, contribution calendar | `/profile/:username` (+ `/events`, `/contribution_calendar`, `/contribution_years`) | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
+| UI locale switch | `PATCH /locale` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 
 ## 2. User home
 
@@ -52,7 +52,7 @@ in API v2), `T` = a team.
 | My tickets (involved / assigned / created …, counts, namespace filter) | `/:user/home/tickets` | `listUserTickets` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web: created / collaborating scopes; the namespace filter is API only) | ✅ |
 | My pull requests (scopes, review-by-me, counts) | `/:user/home/pull_requests` | `listUserPullRequests` | `test/integration/api/v2/users_test.rb`, `test/integration/accounts/home_pages_test.rb` (Web) | ✅ |
 | Activity feed (cursor paging, team scope) | `/:user/home` | `listUserEvents` | `test/integration/api/v2/users_test.rb` | ✅ |
-| My teams / my repos pages | `/:user/home/teams`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` | ✅ |
+| My teams / my repos pages | `/:user/home/teams`, `/:user/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 | Inbox: threads, open marks read, mark all read, mute | `/:user/home`, `…/inbox/*` | — | `test/integration/notifications/inbox_test.rb` (create + mark read), `test/integration/accounts/home_pages_test.rb` (mute / unmute) | ✅ |
 | In-app API docs (Swagger UI) | `/:user/home/api_docs` | `GET /api/v2/openapi.json` | Spec content: `test/integration/api/v2/openapi_spec_test.rb`; page and per-tag embedded spec: `test/integration/accounts/home_pages_test.rb` (Swagger UI JS not covered) | ✅ |
 
@@ -68,7 +68,7 @@ in API v2), `T` = a team.
 
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
-| Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path`) | ✅ |
+| Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
 | Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs) | ✅ |
 | Basic info, visibility, features (PR / wiki / squash), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
@@ -101,7 +101,7 @@ in API v2), `T` = a team.
 |---------|-----|--------|-------|--------|
 | Branches: list, create, rename, delete | `R/branches` | `listRepoBranches`, `createRepoBranch`, `getRepoBranch`, `renameRepoBranch`, `deleteRepoBranch` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/refs_pages_test.rb` (Web list, ahead / behind, create, delete; rename is API only) | ✅ |
 | Restore a deleted branch | `R/branches` | — | `test/integration/repos/settings_test.rb` | ✅ |
-| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete), `test/integration/repos/refs_pages_test.rb` (Web list / form, zip and tar.gz archives) | ✅ |
+| Tags: list, create, update message, delete (Web only), archive download | `R/tags` | `listRepoTags`, `createRepoTag`, `getRepoTag`, `updateRepoTag` | `test/integration/api/v2/refs_test.rb`, `test/integration/git/http_push_pull_test.rb`, `test/integration/repos/web_writes_test.rb` (Web delete), `test/integration/repos/refs_pages_test.rb` (Web list / form, zip and tar.gz archives, upload failure, 404 for outsiders) | ✅ |
 | Releases: list, create, edit, delete (Web only) | `R/releases` | `listRepoReleases`, `createRepoRelease`, `getRepoRelease`, `updateRepoRelease` | `test/integration/api/v2/refs_test.rb`, `test/services/releases_create_service_test.rb`, `test/integration/repos/web_writes_test.rb` (Web create / edit / delete) | ✅ |
 | Release source archives in MinIO | — | — | `test/integration/release_archive_minio_test.rb` | ✅ |
 | Release attachments | release form | `listReleaseAttachments`, `createReleaseAttachment`, `getReleaseAttachment`, `updateReleaseAttachment`, `deleteReleaseAttachment` | `test/integration/api/v2/attachments_test.rb` | ✅ |
@@ -150,7 +150,7 @@ in API v2), `T` = a team.
 | Labels | `T/settings/labels` | `listTeamLabels` | `test/integration/teams/administration_test.rb`, `test/integration/api/v2/tickets_test.rb`, `test/integration/tickets/tree_and_links_test.rb` | ✅ |
 | Templates (ticket / PR / wiki / KB doc) | `T/settings/templates` | — | `test/integration/teams/administration_test.rb` | ✅ |
 | Team webhooks (CRUD, test, deliveries, redeliver) | `T/settings/web_hooks` | — | `test/integration/notifications/webhooks_test.rb`, `test/integration/teams/administration_test.rb` (redeliver) | ✅ |
-| Team home, team repositories page | `T/home`, `T/home/repos` | — | `test/integration/accounts/public_pages_test.rb` | ✅ |
+| Team home, team repositories page | `T/home`, `T/home/repos` | — | `test/integration/accounts/public_pages_test.rb` (email shown to signed-in users only) | ✅ |
 
 ## 11. Tickets ([ticket_system.md](ticket_system.md))
 
@@ -279,15 +279,14 @@ Every feature row is ✅: its main path and key error / permission cases are tes
 
 ### Feature gaps
 
-- `TagsController#archive` ignores the `upload` result and redirects to a missing object when the upload fails.
-- Non-members get 403 (not 404) on private repo pages such as releases and tag archives, which reveals that the repo exists.
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
-- Decide whether these are intended (found while writing tests, unchanged):
-  - `/profile/:username` needs no login and renders the user's email;
-  - `/repos/check_path` only checks blank / taken, not the path format (`bad path!` is reported free, then the create returns 422);
-  - imported emails without `confirmed_at` do not count as verified for GPG signatures;
+- Product decisions still open (found while writing tests, unchanged):
   - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
-  - `R/raw/:blob_id` reads by blob id only; the `path` parameter only names the file, so a wrong path still returns 200;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.
 - MCP server: production deployment and verification with real clients.
 - Line coverage (`bin/integration-test --coverage`) is deferred: this document tracks coverage per feature instead. Revisit if the gaps above shrink and branch-level gaps start to matter.
+
+Reviewed and kept as intended:
+
+- `R/raw/:blob_id` reads by blob id: blob ids are content-addressed, repo read access is checked first, and `path` only names the download, so a wrong path still returns the blob.
+- GPG signatures count only confirmed emails: an imported email without `confirmed_at` is the user's own unconfirmed primary email, and an unproven address must not mark commits as verified.

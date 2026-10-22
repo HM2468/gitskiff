@@ -133,11 +133,11 @@ class RepoIssuesWebIntegrationTest < IntegrationTests::TestCase
     count = repo.issues.count
     sign_in outsider
     get base
-    assert_response :forbidden
+    assert_response :not_found
     get "#{base}/#{issue.id}"
-    assert_response :forbidden
+    assert_response :not_found
     post base, params: { ticket: { title: 'itest-outsider' } }, as: :json
-    assert_response :forbidden
+    assert_response :not_found
     assert_equal count, repo.issues.count
   end
 
@@ -169,7 +169,7 @@ class RepoIssuesWebIntegrationTest < IntegrationTests::TestCase
 
     sign_in outsider
     get "#{base(personal)}/#{issue.id}"
-    assert_response :forbidden
+    assert_response :not_found
 
     sign_in owner
     delete "#{base(personal)}/#{issue.id}"

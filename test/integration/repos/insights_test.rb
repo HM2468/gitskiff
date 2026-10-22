@@ -90,7 +90,7 @@ class RepoInsightsIntegrationTest < IntegrationTests::TestCase
     sign_in IntegrationTests::Fixtures.create_user('itest-insights')
     %w[insights insights/contributors insights/activity insights/languages].each do |page|
       get "/#{repo.path_with_namespace}/#{page}"
-      assert_response :forbidden, page
+      assert_response :not_found, page
     end
 
     sign_out :user

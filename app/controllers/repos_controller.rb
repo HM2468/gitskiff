@@ -29,6 +29,10 @@ class ReposController < RepoResourceController
       return render json: { available: false, message: t('repos.errors.no_create_permission') }
     end
 
+    if (path_error = Repo.path_errors(path).first)
+      return render json: { available: false, message: path_error }
+    end
+
     if Repo.exists_same_path_with_namespace?(namespace.id, path)
       render json: { available: false, message: t('repos.new.path_taken') }
     else

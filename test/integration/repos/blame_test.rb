@@ -112,6 +112,6 @@ class RepoBlameIntegrationTest < IntegrationTests::TestCase
 
     sign_in IntegrationTests::Fixtures.create_user('itest-blame-web')
     get web_blame_path(path: FILE)
-    assert_response :forbidden
+    assert_response :not_found
   end
 end

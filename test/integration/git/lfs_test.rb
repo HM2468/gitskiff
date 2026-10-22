@@ -121,7 +121,7 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     outsider = IntegrationTests::Fixtures.create_user('itest-lfs-outsider')
     sign_in outsider
     get "/#{lfs_repo.path_with_namespace}/lfs/#{oid}/download"
-    assert_response :forbidden
+    assert_response :not_found
   end
 
   # HTTPS LFS goes through http-gate, which authorizes the credentials with

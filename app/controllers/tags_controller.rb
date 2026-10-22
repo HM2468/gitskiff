@@ -82,14 +82,22 @@ class TagsController < RepoResourceController
       arc = Gitskiff::RepositoryArchive.new(@repo, commit.id, format)
       arc.archive unless arc.archived?
 
-      client.ensure_bucket(bucket)
-      client.upload(
-        arc.archive_path,
-        bucket:,
-        key:    "archives/#{@repo.id}/#{commit.id}.#{format}",
-        content_type: format == 'tar.gz' ? 'application/gzip' : 'application/zip'
-      )
+      uploaded = arc.archived? && begin
+        client.ensure_bucket(bucket)
+        client.upload(
+          arc.archive_path,
+          bucket:,
+          key:    "archives/#{@repo.id}/#{commit.id}.#{format}",
+          content_type: format == 'tar.gz' ? 'application/gzip' : 'application/zip'
+        )
+      end
       FileUtils.rm_f(arc.archive_path)
+
+      unless uploaded
+        redirect_to repo_tags_path(params[:namespace], params[:repo_path]),
+                    alert: t('repos.tags.archive_failed', name: tag_name)
+        return
+      end
     end
 
     AccessLog.create_access_async(@repo, current_user, 'download_zip')

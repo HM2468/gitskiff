@@ -2040,6 +2040,7 @@ zh-CN:
       action_delete: 删除
       action_download: 下载 ZIP
       action_edit: 编辑描述
+      archive_failed: 标签 %{name} 的归档文件生成失败，请稍后重试。
       confirm_delete: 确定要删除标签 '%{name}' 吗？
       confirm_delete_body_html: 确定要删除标签 <em><strong>%{name}</strong></em> 吗？此操作无法撤销。
       confirm_delete_title: 删除标签

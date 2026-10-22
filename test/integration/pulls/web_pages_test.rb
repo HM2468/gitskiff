@@ -122,11 +122,11 @@ class PullRequestWebPagesIntegrationTest < IntegrationTests::TestCase
 
     sign_in outsider
     get "#{base}/pull/new"
-    assert_response :forbidden
+    assert_response :not_found
     post "#{base}/pull", params: { pull_request: {
       title: 'itest web create denied', source_branch: source, target_branch: repo.default_branch
     } }
-    assert_response :forbidden
+    assert_response :not_found
     refute repo.pull_requests.exists?(title: 'itest web create denied')
   end
 

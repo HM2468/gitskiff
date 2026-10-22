@@ -212,7 +212,29 @@ class RepoRefsPagesIntegrationTest < IntegrationTests::TestCase
 
     sign_in IntegrationTests::Fixtures.create_user('itest-refs-outsider')
     get "#{base}/tags/#{name}/archive", params: { fmt: 'zip' }
-    assert_response :forbidden
+    assert_response :not_found, 'a private repo is not revealed to non-members'
+  end
+
+  def test_tag_archive_upload_failure_returns_to_the_tag_list
+    name = unique('itest-archive-failed')
+    IntegrationTests::Fixtures.tag(repo, name:)
+    sign_in bob
+
+    # Archives are cached per commit: force a fresh upload, then fail it the
+    # way upload reports a storage error (nil)
+    stubs = { object_exists?: ->(*) { false }, upload: ->(*) { nil } }
+    stubs.each_key { |m| MinioClient.alias_method(:"itest_#{m}", m) }
+    stubs.each { |m, body| MinioClient.define_method(m, &body) }
+    begin
+      get "#{base}/tags/#{name}/archive", params: { fmt: 'zip' }
+    ensure
+      stubs.each_key do |m|
+        MinioClient.alias_method(m, :"itest_#{m}")
+        MinioClient.remove_method(:"itest_#{m}")
+      end
+    end
+    assert_redirected_to "#{base}/tags"
+    assert_equal I18n.t('repos.tags.archive_failed', name:), flash[:alert]
   end
 
   # --- releases ------------------------------------------------------------------
@@ -228,7 +250,7 @@ class RepoRefsPagesIntegrationTest < IntegrationTests::TestCase
 
     sign_in IntegrationTests::Fixtures.create_user('itest-refs-outsider')
     get "#{base}/releases"
-    assert_response :forbidden
+    assert_response :not_found
   end
 
   private
