@@ -123,6 +123,7 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     server = TCPServer.new('127.0.0.1', 0)
     receiver = Thread.new { read_webhook_request(server) }
     url = "http://127.0.0.1:#{server.addr[1]}/events"
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
     sign_in alice
 
     post "/#{repo.path_with_namespace}/settings/web_hooks", params: {
@@ -130,7 +131,6 @@ class GitHttpPushPullTest < IntegrationTests::TestCase
     }
     assert_response :redirect
     hook = repo.hooks.order(:id).last or flunk('the Web settings form created a repository hook')
-    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
 
     work = git_clone(repo, user: alice)
     git_commit(work, message: 'itest: webhook push', files: { 'webhook-push.md' => "webhook\n" })

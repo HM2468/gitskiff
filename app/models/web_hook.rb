@@ -86,6 +86,7 @@ class WebHook < ActiveRecord::Base
   validates :title, length: { maximum: 128 }
   validates :url, presence: true, length: { maximum: 512 },
                   format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
+  validate  :url_not_blocked, if: :url_changed?
   validates :auth_secret, :auth_header, presence: true, if: :auth_enabled?
   validates :auth_header, length: { maximum: 128 }, format: { with: HEADER_NAME_FORMAT }, allow_blank: true
   validate  :auth_header_not_reserved
@@ -187,6 +188,14 @@ class WebHook < ActiveRecord::Base
   # Persist the full effective HMAC options; drop them for other auth types
   def normalize_hmac_config
     self.auth_config = auth_hmac? ? hmac_config : {}
+  end
+
+  # Same rule as delivery time (which still re-checks, against DNS changes),
+  # so a hook pointing at loopback / private addresses is never saved
+  def url_not_blocked
+    return if errors.include?(:url) || url.blank?
+
+    errors.add(:url, :is_forbidden_host) if Dispatcher::HttpDelivery.blocked?(url)
   end
 
   def auth_header_not_reserved

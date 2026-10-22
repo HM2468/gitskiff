@@ -34,6 +34,13 @@ class MarkdownUploadsIntegrationTest < IntegrationTests::TestCase
     refute_includes response.body, '<b>', 'code is escaped, not rendered'
   end
 
+  def test_preview_requires_login
+    post '/preview/markdown', params: { content: '# itest' }
+    assert_response :redirect, 'anonymous users are sent to log in'
+    post '/preview/editor', params: { filename: 'itest.rb', content: 'itest' }
+    assert_response :redirect, 'anonymous users are sent to log in'
+  end
+
   # ---- staged uploads -------------------------------------------------------
 
   def test_stage_upload_to_a_repo

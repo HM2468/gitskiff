@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PreviewController < ApplicationController
+  before_action :authenticate_user!
+
   def markdown
     render html: helpers.markup('content.md', params[:content].to_s).html_safe
   end

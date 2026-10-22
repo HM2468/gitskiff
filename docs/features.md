@@ -284,9 +284,7 @@ Every feature row is ✅: its main path and key error / permission cases are tes
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
 - Decide whether these are intended (found while writing tests, unchanged):
   - `/profile/:username` needs no login and renders the user's email;
-  - `PreviewController` (`/preview/markdown`, `/preview/editor`) has no login check;
   - `/repos/check_path` only checks blank / taken, not the path format (`bad path!` is reported free, then the create returns 422);
-  - webhook URLs are checked against the URL blocker only at delivery time, not when the hook is saved;
   - imported emails without `confirmed_at` do not count as verified for GPG signatures;
   - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
   - `R/raw/:blob_id` reads by blob id only; the `path` parameter only names the file, so a wrong path still returns 200;

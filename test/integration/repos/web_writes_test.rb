@@ -184,9 +184,15 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
 
   def test_redeliver_queues_a_copy_of_a_delivery
     sign_in administrator
-    post "#{base}/settings/web_hooks", params: {
-      web_hook: { title: 'itest redeliver', url: 'http://127.0.0.1:9/itest', event_keys: [ 'pull_request.created' ] }
-    }
+    # Saved past the blocker, so the test delivery is skipped instead of sent
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
+    begin
+      post "#{base}/settings/web_hooks", params: {
+        web_hook: { title: 'itest redeliver', url: 'http://127.0.0.1:9/itest', event_keys: [ 'pull_request.created' ] }
+      }
+    ensure
+      restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
+    end
     assert_response :redirect
     hook = repo.hooks.order(:id).last or flunk('the settings form created a hook')
 

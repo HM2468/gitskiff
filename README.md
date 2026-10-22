@@ -11,6 +11,61 @@ drop-in replacement for mature forges such as GitLab, Gitea or Gogs.
 
 ---
 
+## Why GitSkiff
+
+**A compact Git forge you extend yourself, by describing what you need to an
+AI coding agent.** GitLab and Gitea are products you configure; GitSkiff is a
+codebase you are expected to change. Everything that makes that safe for an
+AI agent is part of the project:
+
+- **Small enough to understand** — about 70k lines of Ruby (`app/`, `lib/`)
+  and 15k of Go for the gateways, LFS, hooks and MCP; Gitaly is reused as is.
+  An agent can read the part it is changing, not guess at it.
+- **Rules written where agents read them** — [CLAUDE.md](CLAUDE.md) states
+  the conventions as hard rules (i18n, icons, pagination, dialogs, control
+  heights, migrations), and each subsystem has a design document to read
+  before touching it ([API](docs/api_design.md), [tickets](docs/ticket_system.md),
+  [event bus](docs/event_bus_design.md), [permissions](docs/repo_permissions.md)).
+- **Checks, not just docs** — `bin/integration-test` runs ~700 tests on the
+  real stack (Gitaly, both gates, lfsd, MinIO, real `git` and `git-lfs`
+  clients); `api:docs:check` keeps the OpenAPI spec in step with the routes;
+  `features:check` maps every feature to the tests that cover it
+  ([features.md](docs/features.md)), so gaps are listed rather than hidden.
+- **Few places to get security wrong** — Rails makes every permission
+  decision; the Go services hold no permission data and trust only one
+  HMAC-signed internal channel; every notification goes through one event
+  bus. A new feature has fixed places to plug into
+  ([authentication between components](docs/architecture.md#authentication-between-components)).
+- **Built-in collaboration to extend** — tickets with per-type fields and
+  states, sprints with backlog planning and a team knowledge base sit next to
+  the repositories, with one set of accounts, roles and templates.
+- **AI agents as users too** — the MCP server lets agents work on code,
+  tickets, sprints and documents with the user's own permissions.
+
+### Compared with Gitea and GitLab
+
+|                         | GitSkiff | Gitea | GitLab CE / EE |
+|-------------------------|----------|-------|----------------|
+| Codebase                | ~85k lines (Ruby + Go), one repository | Go monolith, several times larger | millions of lines, many services |
+| Meant to be modified    | yes: conventions, design docs and checks written for agents | possible, but a fork drifts from a fast-moving upstream | impractical beyond configuration |
+| Issue tracking          | typed tickets: per-type custom fields, states, priorities, parent / child tree | issues, labels, milestones, project boards | issues; epics, iterations, custom fields in paid tiers |
+| Sprints / backlog       | built in | — | iterations in paid tiers |
+| Knowledge base          | team KB: folder tree, spaces, versions, discussions | per-repository wiki | wikis per project / group |
+| Push policies           | pushguard: protected and read-only refs, commit, path and large-object rules | protected branches | push rules in paid tiers |
+| Custom roles            | five-tier access scale, custom team roles | fixed roles | custom roles in Ultimate |
+| AI agent access         | built-in MCP server, OAuth 2.1 resource server | separate MCP project | newer, tier-dependent |
+| Repository storage      | Gitaly, HA with Praefect | local disk, single process | Gitaly, HA with Praefect |
+| CI/CD, package registry | not yet | Actions, packages | the most complete |
+| Footprint               | ~4 GB minimum ([hardware](docs/hardware.md)) | lightest: one binary | heaviest |
+| Maturity                | in active development | mature | mature |
+
+Choose Gitea for the smallest footprint, GitLab for built-in CI/CD and the
+widest feature set. Choose GitSkiff when you want code, tickets, sprints and
+docs in one self-hosted system that your own team — and its AI agents — can
+reshape to fit the way it works. See also [Product Scope](#product-scope).
+
+---
+
 ## Engineering Highlights
 
 - **Clear service boundaries** — Rails owns the product and every permission

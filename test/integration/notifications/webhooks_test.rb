@@ -20,6 +20,7 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     server = TCPServer.new('127.0.0.1', 0)
     receiver = Thread.new { 3.times.map { read_http_request(server) } }
     url = "http://127.0.0.1:#{server.addr[1]}/events"
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
 
     post "/#{team.path}/settings/web_hooks", params: {
       web_hook: {
@@ -29,8 +30,6 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     }
     assert_response :redirect
     hook = team.hooks.order(:id).last or flunk('the Web settings form created a hook')
-
-    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
 
     post "/#{team.path}/settings/web_hooks/#{hook.id}/test", params: { event_key: 'ticket.created' }
     assert_response :redirect

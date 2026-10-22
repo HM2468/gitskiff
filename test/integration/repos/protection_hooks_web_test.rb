@@ -149,6 +149,8 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
 
     {
       'ftp://itest.example.com/hook'     => [ 'pull_request.created' ],
+      'http://127.0.0.1/hook'            => [ 'pull_request.created' ], # blocked by the URL blocker
+      'http://10.0.0.1/hook'             => [ 'pull_request.created' ],
       'http://itest.example.com/hook'    => [ 'ticket.created' ] # team-level event on a repo hook
     }.each do |url, event_keys|
       assert_no_difference -> { repo.hooks.count }, url do
@@ -158,10 +160,17 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
       assert flash[:alert].present?, url
     end
 
-    post "#{base}/web_hooks", params: {
-      web_hook: { title: 'itest lifecycle', url: 'http://127.0.0.1:9/itest-hook', event_keys: [ 'pull_request.created' ],
-                  auth_type: 'token', auth_header: 'X-Itest-Token', auth_secret: 'itest-secret' }
-    }
+    # Saved while the blocker lets it through (like a host that resolves
+    # publicly at save time and to loopback later): delivery re-checks it
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
+    begin
+      post "#{base}/web_hooks", params: {
+        web_hook: { title: 'itest lifecycle', url: 'http://127.0.0.1:9/itest-hook', event_keys: [ 'pull_request.created' ],
+                    auth_type: 'token', auth_header: 'X-Itest-Token', auth_secret: 'itest-secret' }
+      }
+    ensure
+      restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
+    end
     hook = repo.hooks.find_by!(title: 'itest lifecycle')
     assert_redirected_to "#{base}/web_hooks/#{hook.id}"
     assert_equal [ team.id, 'custom', administrator.id ], [ hook.team_id, hook.hook_type, hook.creator_id ]
@@ -179,10 +188,12 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     assert_equal [ 'itest renamed', %w[pull_request.created pull_request.merged], 'itest-secret' ],
                  [ hook.title, hook.event_keys, hook.auth_secret ], 'a blank secret keeps the stored one'
 
-    patch "#{base}/web_hooks/#{hook.id}", as: :json, params: { web_hook: { url: 'not a url' } }
-    assert_response :unprocessable_entity
-    assert response.parsed_body['error'].present?
-    assert_equal 'http://127.0.0.1:9/itest-hook', hook.reload.url
+    [ 'not a url', 'http://192.168.1.10/itest-hook' ].each do |url|
+      patch "#{base}/web_hooks/#{hook.id}", as: :json, params: { web_hook: { url: } }
+      assert_response :unprocessable_entity, url
+      assert response.parsed_body['error'].present?, url
+      assert_equal 'http://127.0.0.1:9/itest-hook', hook.reload.url
+    end
 
     post "#{base}/web_hooks/#{hook.id}/test", params: { event_key: 'pull_request.merged' }
     assert_redirected_to "#{base}/web_hooks/#{hook.id}/deliveries"
@@ -214,7 +225,7 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
   end
 
   def test_webhook_settings_need_repo_admin
-    hook = repo.hooks.create!(title: 'itest guarded', url: 'http://127.0.0.1:9/itest-guarded', team_id: team.id,
+    hook = repo.hooks.create!(title: 'itest guarded', url: 'http://itest-hook.invalid/guarded', team_id: team.id,
                               hook_type: 'custom', event_keys: [ 'pull_request.created' ], creator: administrator)
 
     [ alice, bob ].each do |user|
