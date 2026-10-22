@@ -81,6 +81,55 @@ class WebhooksIntegrationTest < IntegrationTests::TestCase
     server&.close
   end
 
+  # Non-default auth config (a Stripe-style sign/value template instead of the GitHub
+  # defaults) plus custom headers: proves the hook's own templates — not just the
+  # X-Hub-Signature-256 default already exercised above — drive what the receiver gets.
+  def test_webhook_custom_headers_and_templated_hmac_signature
+    server = TCPServer.new('127.0.0.1', 0)
+    receiver = Thread.new { read_http_request(server) }
+    url = "http://127.0.0.1:#{server.addr[1]}/custom"
+    stub_singleton_method(Dispatcher::HttpDelivery, :blocked?) { |_target_url| false }
+
+    post "/#{team.path}/settings/web_hooks", params: {
+      web_hook: {
+        title: 'integration custom headers receiver', url:, event_keys: [ 'ticket.created' ],
+        auth_type: 'hmac', auth_header: 'Stripe-Signature', auth_secret: 'itest-secret-2',
+        auth_config: { algorithm: 'sha256', encoding: 'hex',
+                       sign_template: '{timestamp}.{body}', value_template: 't={timestamp},v1={signature}' },
+        custom_headers: [ { name: 'X-Itest-Custom', value: 'custom-{event}-{delivery_id}' } ]
+      }
+    }
+    assert_response :redirect
+    hook = team.hooks.order(:id).last or flunk('the Web settings form created a hook')
+    assert_equal(
+      { 'algorithm' => 'sha256', 'encoding' => 'hex',
+        'sign_template' => '{timestamp}.{body}', 'value_template' => 't={timestamp},v1={signature}' },
+      hook.hmac_config, 'the configured sign/value templates are stored, not the GitHub defaults'
+    )
+
+    post "/#{team.path}/settings/web_hooks/#{hook.id}/test", params: { event_key: 'ticket.created' }
+    assert_response :redirect
+
+    request = receiver.value
+    assert_equal '1', request[:headers]['X-Gitskiff-Webhook-Version']
+    timestamp   = request[:headers]['X-Gitskiff-Timestamp']
+    delivery_id = request[:headers]['X-Gitskiff-Delivery']
+    event       = request[:headers]['X-Gitskiff-Event']
+
+    assert_equal "custom-#{event}-#{delivery_id}", request[:headers]['X-Itest-Custom'],
+                 'custom header template placeholders resolve to the attempt context'
+
+    signature = OpenSSL::HMAC.hexdigest('SHA256', 'itest-secret-2', "#{timestamp}.#{request[:body]}")
+    assert_equal "t=#{timestamp},v1=#{signature}", request[:headers]['Stripe-Signature'],
+                 'the templated signature header, not the default X-Hub-Signature-256 shape, carries the HMAC'
+    refute request[:headers].key?('X-Hub-Signature-256')
+  ensure
+    restore_singleton_method(Dispatcher::HttpDelivery, :blocked?)
+    receiver&.kill if receiver&.alive?
+    receiver&.join
+    server&.close
+  end
+
   private
 
   def read_http_request(server)

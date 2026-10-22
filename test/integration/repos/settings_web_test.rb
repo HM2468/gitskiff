@@ -83,6 +83,25 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     refute Repo.exists?(namespace_id: owner.namespace.id, path: 'bad path!')
   end
 
+  # Repos::GitignoreOptionsService lists vendor/gitignore/*.gitignore (plus
+  # Global/*); the create form passes the chosen name back as `ignore`.
+  def test_create_a_repo_with_a_gitignore_template
+    assert_includes Repos::GitignoreOptionsService.call, 'Ruby'
+
+    owner = IntegrationTests::Fixtures.create_user('itest-rsw-gitignore')
+    sign_in owner
+
+    path = "itest-gitignore-#{SecureRandom.hex(3)}"
+    post '/repos', params: { repo: { path:, namespace_path: owner.namespace.complete_path, visibility: 'private' },
+                             ignore: 'Ruby' }
+    created = Repo.find_by!(namespace_id: owner.namespace.id, path:)
+    assert_redirected_to "/#{created.path_with_namespace}"
+
+    gitignore = created.repository.blob_at(created.default_branch, '.gitignore')
+    assert gitignore, 'the selected .gitignore template is committed'
+    assert_includes gitignore.data, '*.gem', 'the Ruby.gitignore template content is used'
+  end
+
   def test_create_a_team_repo_needs_create_rights_in_the_team
     path = "itest-team-form-#{SecureRandom.hex(3)}"
     params = { repo: { path:, namespace_path: team.namespace.complete_path, visibility: 'private' }, readme: '1' }
@@ -143,6 +162,48 @@ class RepoSettingsWebIntegrationTest < IntegrationTests::TestCase
     assert_redirected_to settings_path('members')
     assert_match developer.username, flash[:alert]
     refute repo.repo_members.exists?(user_id: developer.id)
+  end
+
+  # Granting RepoMember::OWNER is owner-only (RepoMemberPolicy#create! ->
+  # manage_level! -> owner_of_repo?); an admin-level member (repo_master?)
+  # can manage members up to maintainer/admin but not hand out ownership.
+  # Personal repos sidestep the team-gating on the settings pages, so the
+  # creator (auto-enrolled as RepoMember::OWNER) and a merely-admin member
+  # can be told apart cleanly.
+  def test_granting_the_owner_level_is_owner_only
+    owner = IntegrationTests::Fixtures.create_user('itest-rsw-owner-grant')
+    admin_member = IntegrationTests::Fixtures.create_user('itest-rsw-admin-grant')
+    maintainer_target = IntegrationTests::Fixtures.create_user('itest-rsw-maintainer-target')
+    denied_target = IntegrationTests::Fixtures.create_user('itest-rsw-owner-denied')
+    granted_target = IntegrationTests::Fixtures.create_user('itest-rsw-owner-granted')
+    personal = IntegrationTests::Fixtures.create_repo(owner, path: 'repo-settings-owner-grant', user: owner)
+    members_path = "/#{personal.path_with_namespace}/settings/members"
+
+    assert personal.repo_members.find_by(user_id: owner.id)&.level_owner?, 'the creator is auto-enrolled as owner'
+
+    sign_in owner
+    post members_path, params: { user_ids: admin_member.id.to_s, repo_member: { access_level: 'admin' } }
+    assert_redirected_to members_path
+    assert personal.repo_members.find_by!(user_id: admin_member.id).level_admin?
+
+    sign_in admin_member
+    get members_path
+    assert_response :success, 'admin-level access reaches the members settings page'
+
+    post members_path, params: { user_ids: maintainer_target.id.to_s, repo_member: { access_level: 'maintainer' } }
+    assert_redirected_to members_path
+    assert personal.repo_members.find_by!(user_id: maintainer_target.id).level_maintainer?,
+           'an admin can grant up to maintainer'
+
+    post members_path, params: { user_ids: denied_target.id.to_s, repo_member: { access_level: 'owner' } }
+    assert_response :forbidden, 'an admin-level member cannot hand out ownership'
+    refute personal.repo_members.exists?(user_id: denied_target.id)
+
+    sign_in owner
+    post members_path, params: { user_ids: granted_target.id.to_s, repo_member: { access_level: 'owner' } }
+    assert_redirected_to members_path
+    assert_equal I18n.t('repos.settings.members.save_success'), flash[:notice]
+    assert personal.repo_members.find_by!(user_id: granted_target.id).level_owner?, 'the actual owner may grant ownership'
   end
 
   def test_repo_members_pages_need_repo_admin

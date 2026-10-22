@@ -114,6 +114,29 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  def test_my_tickets_sort_and_paging
+    mine_open, mine_closed = tickets.values_at(:mine_open, :mine_closed).map { |t| t['title'] }
+    sign_in owner
+
+    get "#{home}/tickets", params: { status: 'all', sort: 'oldest' }
+    assert_response :success
+    assert_operator response.body.index(ERB::Util.html_escape(mine_open)), :<,
+                     response.body.index(ERB::Util.html_escape(mine_closed)), 'oldest sorts by created_at ascending'
+
+    get "#{home}/tickets", params: { status: 'all', sort: 'newest' }
+    assert_response :success
+    assert_operator response.body.index(ERB::Util.html_escape(mine_closed)), :<,
+                     response.body.index(ERB::Util.html_escape(mine_open)), 'newest sorts by created_at descending'
+
+    get "#{home}/tickets", params: { status: 'all', sort: 'oldest', per_page: 1 }
+    assert_response :success
+    assert_lists [ mine_open ], [ mine_closed ]
+
+    get "#{home}/tickets", params: { status: 'all', sort: 'oldest', per_page: 1, page: 2 }
+    assert_response :success
+    assert_lists [ mine_closed ], [ mine_open ]
+  end
+
   # --- my pull requests ------------------------------------------------------------
 
   def test_my_pull_requests_scopes_statuses_and_counts
@@ -138,6 +161,29 @@ class HomePagesIntegrationTest < IntegrationTests::TestCase
 
     get "#{home}/pull_requests", params: { scope: 'assigned' }
     assert_response :not_found
+  end
+
+  def test_my_pull_requests_sort_and_paging
+    mine_open, mine_closed = pulls.values_at(:mine_open, :mine_closed).map(&:title)
+    sign_in owner
+
+    get "#{home}/pull_requests", params: { status: 'all', sort: 'created_at asc' }
+    assert_response :success
+    assert_operator response.body.index(ERB::Util.html_escape(mine_open)), :<,
+                     response.body.index(ERB::Util.html_escape(mine_closed)), 'created_at asc sorts oldest first'
+
+    get "#{home}/pull_requests", params: { status: 'all', sort: 'created_at desc' }
+    assert_response :success
+    assert_operator response.body.index(ERB::Util.html_escape(mine_closed)), :<,
+                     response.body.index(ERB::Util.html_escape(mine_open)), 'created_at desc sorts newest first'
+
+    get "#{home}/pull_requests", params: { status: 'all', sort: 'created_at asc', per_page: 1 }
+    assert_response :success
+    assert_lists [ mine_open ], [ mine_closed ]
+
+    get "#{home}/pull_requests", params: { status: 'all', sort: 'created_at asc', per_page: 1, page: 2 }
+    assert_response :success
+    assert_lists [ mine_closed ], [ mine_open ]
   end
 
   # --- API docs --------------------------------------------------------------------

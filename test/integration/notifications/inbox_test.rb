@@ -40,6 +40,28 @@ class InboxIntegrationTest < IntegrationTests::TestCase
     assert delivery.reload.inbox_read?
   end
 
+  # The header bell dropdown (lazy turbo-frame, GET .../home/inbox/recent):
+  # shows only the latest PAGE_SIZE_SM threads, newest first, and is private.
+  def test_recent_bell_dropdown_shows_only_the_latest_threads
+    created_tickets = (PageSizes::PAGE_SIZE_SM + 2).times.map { create_assigned_ticket.first }
+
+    sign_in recipient
+    get "/#{recipient.username}/home/inbox/recent"
+    assert_response :success
+
+    created_tickets.last(PageSizes::PAGE_SIZE_SM).each do |t|
+      assert_includes response.body, t['title'], 'one of the latest threads is missing from the dropdown'
+    end
+    created_tickets.first(created_tickets.size - PageSizes::PAGE_SIZE_SM).each do |t|
+      refute_includes response.body, t['title'], 'the dropdown is capped to the latest threads only'
+    end
+
+    reset!
+    get "/#{recipient.username}/home/inbox/recent"
+    assert_response :redirect
+    assert_match %r{/login}, response.location
+  end
+
   def test_disabling_database_notifications_stops_future_inbox_deliveries
     sign_in recipient
     patch "/#{recipient.username}/settings/notifications",

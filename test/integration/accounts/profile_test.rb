@@ -95,6 +95,23 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
     assert_nil user.reload.avatar
   end
 
+  # Avatarizable::MAX_SIZE (5 megabytes); content type is checked first, so an
+  # oversized file still needs a recognized image content type to reach the
+  # size check. Not asserting on the exact flash text here: errors.add(:avatar,
+  # :too_large) has no activerecord/errors translation, so it currently
+  # renders as "Translation missing" (see report) — same gap as the
+  # :invalid content-type case above, which only asserts presence too.
+  def test_avatar_upload_rejects_a_file_over_the_size_limit
+    user = signed_in_user('itest-avatar-big')
+    oversized = 'x' * (Avatarizable::MAX_SIZE + 1)
+
+    upload(oversized, 'big.png', 'image/png') do |file|
+      post settings_path(user, 'upload_avatar'), params: { file: }
+    end
+    assert flash[:alert].present?
+    assert_nil user.reload.avatar
+  end
+
   # --- initial branch ----------------------------------------------------------
   # The update endpoint (/namespaces/:id/update) is covered in
   # namespaces/web_test.rb; here: the page and its effect on new repos
@@ -152,6 +169,36 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
 
     get settings_path(user)
     assert_response :success, 'a rejected change keeps the session'
+  end
+
+  # A freshly created user with need_change_password set (as an admin-created
+  # or admin-reset account would be, see admin/users_test.rb) is forced to the
+  # change-password page on every page until it changes its password.
+  def test_forced_password_change_blocks_every_page_until_changed
+    user = IntegrationTests::Fixtures.create_user('itest-forced-pw')
+    user.update_column(:need_change_password, true)
+
+    post '/login', params: { user: { email: user.email, password: User::INITIAL_PASSWORD } }
+    assert_response :redirect
+    assert_not_equal '/login', URI(response.location).path, 'the password is still accepted'
+
+    get settings_path(user)
+    assert_redirected_to settings_path(user, 'password')
+
+    get "/#{user.username}/home"
+    assert_redirected_to settings_path(user, 'password'), 'the redirect applies to any page, not just settings'
+
+    # The change-password page itself stays reachable
+    get settings_path(user, 'password')
+    assert_response :success
+
+    change_password(user, User::INITIAL_PASSWORD, NEW_PASSWORD)
+    assert_redirected_to '/login'
+    refute user.reload.need_change_password
+
+    post '/login', params: { user: { email: user.email, password: NEW_PASSWORD } }
+    get settings_path(user)
+    assert_response :success, 'the flag is cleared, so the site opens normally now'
   end
 
   # --- personal access tokens -------------------------------------------------
@@ -235,5 +282,55 @@ class AccountProfileIntegrationTest < IntegrationTests::TestCase
     patch settings_path(user, 'notifications'), params: { event_key: '*', channel: 'pigeon', enabled: '0' }
     assert_response :unprocessable_content
     assert_empty NotifyPreference.global.where(user:)
+  end
+
+  # --- emails -----------------------------------------------------------------
+  # Email role rules: app/models/email.rb (prevent_role_email_destroy,
+  # replacing_primary / #confirm!).
+
+  def test_destroy_email_refuses_a_role_holding_email
+    user = signed_in_user('itest-email-role')
+    primary = user.reload.primary_email
+    assert primary.primary? && primary.commit?, 'the seeded primary email holds every role'
+
+    delete settings_path(user, "emails/#{primary.id}")
+    assert_redirected_to settings_path(user, 'emails')
+    assert_includes flash[:alert], 'Before unbinding', 'a role-holding email cannot be unbound directly'
+    assert Email.exists?(primary.id), 'the role-holding email is never destroyed'
+  end
+
+  def test_destroy_email_removes_a_role_free_email
+    user = signed_in_user('itest-email-free')
+    extra = user.emails.create!(email: "itest-email-free-extra-#{SecureRandom.hex(3)}@example.com",
+                                 state: :active, confirmed_at: Time.now)
+
+    delete settings_path(user, "emails/#{extra.id}")
+    assert_redirected_to settings_path(user, 'emails')
+    assert_equal I18n.t('profiles.emails.flash.removed'), flash[:notice]
+    refute Email.exists?(extra.id)
+  end
+
+  # Email#confirm! (state: replacing_primary -> active): no web form can put
+  # an email in this state today (profiles#create_email always builds
+  # :pending), so the fixture builds the row directly and exercises the real
+  # confirm flow through the account-confirm endpoint.
+  def test_replacing_primary_email_confirm_replaces_the_old_primary
+    user = signed_in_user('itest-email-replace')
+    old_primary = user.reload.primary_email
+    assert old_primary.commit?, 'the seeded primary email also carries the commit role'
+
+    new_email = user.emails.create!(email: "itest-email-replace-new-#{SecureRandom.hex(3)}@example.com",
+                                     state: :replacing_primary)
+
+    get '/login/account-confirm', params: { confirmation_token: new_email.confirmation_token }
+    assert_redirected_to settings_path(user, 'emails')
+    assert_equal I18n.t('profiles.emails.flash.verified'), flash[:notice]
+
+    new_email.reload
+    assert new_email.active?
+    assert new_email.primary?
+    assert new_email.commit?, 'the commit role is inherited from the old primary'
+    refute Email.exists?(old_primary.id), 'the old primary email is destroyed once replaced'
+    assert_equal new_email.email, user.reload.email
   end
 end

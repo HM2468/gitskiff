@@ -115,6 +115,42 @@ class RepoCodePagesIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
+  # --- raw of large files ---------------------------------------------------------
+
+  # Own sandbox repo (not the shared :repo fixture, whose exact commit
+  # history other cases assert on): a single commit with one file over
+  # Repos::BlobService::RENDERABLE_TEXT_LIMIT (2MB). The blob page gets no
+  # rendered preview above the limit, but /raw still serves the full bytes
+  # (raw_data is not capped by the same limit).
+  shared_fixture(:large_file_repo) do
+    large_repo = IntegrationTests::Fixtures.create_repo(team, path: 'code-pages-large', user: administrator)
+    content = 'a' * (Repos::BlobService::RENDERABLE_TEXT_LIMIT + 512.kilobytes)
+    IntegrationTests::Fixtures.commit(large_repo, branch: large_repo.default_branch, user: administrator,
+                                            message: 'itest: large file',
+                                            files: [ { method: 'add', path: 'big.txt', content: } ])
+    Repo.find(large_repo.id)
+  end
+
+  def test_raw_serves_full_bytes_above_the_renderable_text_limit
+    sign_in bob
+    large_repo = large_file_repo
+    large_base = "/#{large_repo.path_with_namespace}"
+    large_ref  = large_repo.default_branch
+    content = 'a' * (Repos::BlobService::RENDERABLE_TEXT_LIMIT + 512.kilobytes)
+    blob_id = large_repo.repository.blob_at(large_ref, 'big.txt').id
+
+    get "#{large_base}/raw/#{blob_id}", params: { ref: large_ref, path: 'big.txt' }
+    assert_response :success
+    assert_equal content.bytesize, response.body.bytesize,
+                 'the raw endpoint is not capped by the renderable-text limit'
+
+    get "#{large_base}/blob/#{blob_id}", params: { ref: large_ref, path: 'big.txt' }, headers: JSON_HEADERS
+    assert_response :success
+    payload = response.parsed_body
+    assert payload['too_large'], 'the blob page marks the file too large to render'
+    assert_nil payload['content']
+  end
+
   # --- commits -------------------------------------------------------------------
 
   def test_commit_list_follows_the_ref

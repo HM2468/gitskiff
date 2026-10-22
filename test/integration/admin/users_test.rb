@@ -239,4 +239,83 @@ class AdminUsersIntegrationTest < IntegrationTests::TestCase
     assert user.active?
     refute_equal 'hijacked', user.name
   end
+
+  # --- role assignment on create ----------------------------------------------
+
+  def test_create_assigns_roles_when_the_creator_is_a_super_admin
+    sign_in administrator
+    username = "itest-admin-role-#{SecureRandom.hex(3)}"
+
+    post '/admin/users', params: { user: { username:, email: "#{username}@example.com", password: 'Itest-Passw0rd',
+                                           super_admin: '1', panels: { users: '1' } } }
+    assert_redirected_to '/admin/users'
+
+    user = User.find_by!(username:)
+    assert user.super_admin?
+    assert user.admin_panel?(:users)
+  end
+
+  def test_create_ignores_role_params_from_a_non_super_admin
+    admin = new_user('itest-admin-role-creator')
+    admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: %i[users])
+    admin.save!
+    sign_in admin
+
+    username = "itest-admin-role-blocked-#{SecureRandom.hex(3)}"
+    post '/admin/users', params: { user: { username:, email: "#{username}@example.com", password: 'Itest-Passw0rd',
+                                           super_admin: '1', panels: { system_settings: '1' } } }
+    assert_redirected_to '/admin/users'
+
+    user = User.find_by!(username:)
+    refute user.super_admin?
+    refute user.admin_role?
+  end
+
+  # --- role filter -------------------------------------------------------------
+
+  def test_role_filter
+    sign_in administrator
+
+    panel_admin = new_user('itest-admin-role-panel')
+    panel_admin.assign_admin_roles(super_admin: false, can_create_team: false, panels: %i[users])
+    panel_admin.save!
+
+    creator = new_user('itest-admin-tcreator')
+    creator.assign_admin_roles(super_admin: false, can_create_team: true)
+    creator.save!
+
+    plain = new_user('itest-admin-role-plain')
+
+    get '/admin/users', params: { role: 'users', q: panel_admin.username }
+    assert_listed panel_admin
+    get '/admin/users', params: { role: 'users', q: plain.username }
+    assert_listed plain, 0, 'a plain user has no panel bit'
+
+    get '/admin/users', params: { role: 'team_creator', q: creator.username }
+    assert_listed creator
+    get '/admin/users', params: { role: 'team_creator', q: panel_admin.username }
+    assert_listed panel_admin, 0, 'a panel admin is not a team creator'
+
+    get '/admin/users', params: { role: 'super_admin', q: administrator.username }
+    assert_listed administrator
+    get '/admin/users', params: { role: 'super_admin', q: plain.username }
+    assert_listed plain, 0
+  end
+
+  # --- paging -------------------------------------------------------------------
+
+  def test_list_paging_uses_the_configured_page_size
+    sign_in administrator
+    prefix = "itest-admin-page-#{SecureRandom.hex(3)}"
+    (PageSizes::PAGE_SIZE_LG + 1).times { |i| new_user("#{prefix}-#{i}") }
+
+    get '/admin/users', params: { q: prefix }
+    assert_response :success
+    assert_select "span[title^='@#{prefix}']", count: PageSizes::PAGE_SIZE_LG
+    assert_select 'nav[data-pagination]'
+
+    get '/admin/users', params: { q: prefix, page: 2 }
+    assert_response :success
+    assert_select "span[title^='@#{prefix}']", count: 1
+  end
 end

@@ -67,6 +67,34 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
   end
 
   def signature_for(sha) = GpgSignatures::Commit.find_by(commit_sha: sha)
+  def tag_signature_for(sha) = GpgSignatures::Tag.find_by(commit_sha: sha)
+
+  # An annotated, GPG-signed tag on the current HEAD; returns the tag object's sha.
+  def signed_tag(work, fingerprint, name, message: "itest tag #{name}")
+    result = run_git('-c', "user.name=#{work.user.name}", '-c', "user.email=#{work.user.email}",
+                     '-c', 'gpg.program=gpg', '-c', "user.signingkey=#{fingerprint}",
+                     'tag', '--sign', name, '--message', message,
+                     chdir: work.dir, env: { 'GNUPGHOME' => gnupg_home })
+    assert result.success?, "signed tag failed:\n#{result.output}"
+    git!(work, 'rev-parse', name).strip
+  end
+
+  # Rewrites a signed, not-yet-pushed commit: keeps the stale gpgsig block
+  # but swaps in a different message, so the signed payload no longer
+  # matches what the signature covers. Moves the current branch to the
+  # tampered object and returns its sha.
+  def tamper_signed_commit(work, original_sha, new_message)
+    raw = git!(work, 'cat-file', 'commit', original_sha)
+    headers, _, _old_message = raw.partition("\n\n")
+    tampered = "#{headers}\n\n#{new_message}\n"
+    out, err, status = Open3.capture3('git', '-C', work.dir, 'hash-object', '-t', 'commit', '-w', '--stdin',
+                                      stdin_data: tampered)
+    assert status.success?, "git hash-object failed:\n#{err}"
+    new_sha = out.strip
+    branch = git!(work, 'rev-parse', '--abbrev-ref', 'HEAD').strip
+    git!(work, 'update-ref', "refs/heads/#{branch}", new_sha)
+    new_sha
+  end
 
   def test_push_caches_signatures_of_signed_commits_only
     repo = setup_repo('itest-gpg-push')
@@ -132,5 +160,102 @@ class GpgSignatureJobsTest < IntegrationTests::TestCase
     email = owner.emails.create!(email: second_email, state: :pending)
     assert Email.unscoped.find(email.id).confirm!
     assert_equal 'verified', cached.reload.verification_status
+  end
+
+  # --- tags -----------------------------------------------------------------------
+
+  def test_push_caches_signatures_of_signed_tags_only
+    repo = setup_repo('itest-gpg-tag')
+    fingerprint, public_key = generate_key(owner.email)
+    key = add_key_on_the_web(public_key)
+
+    work = git_clone(repo, user: owner)
+    # Tag a commit authored by owner (not the fixture's own README commit,
+    # whose committer may not be owner), so the tag's target commit email
+    # matches the GPG key's email.
+    git_commit(work, message: 'itest: tag target', files: { 'tag-target.md' => "tag target\n" })
+    signed_sha = signed_tag(work, fingerprint, 'itest-signed-tag')
+    git_tag(work, 'itest-unsigned-tag')
+    unsigned_sha = git!(work, 'rev-parse', 'itest-unsigned-tag').strip
+
+    git_push(work, 'itest-signed-tag')
+    git_push(work, 'itest-unsigned-tag')
+
+    verified = tag_signature_for(signed_sha) or flunk('the push cached the signed tag')
+    assert_equal [ 'verified', key.id, repo.id, owner.email, fingerprint[-16..] ],
+                 [ verified.verification_status, verified.gpg_key_id, verified.repo_id,
+                   verified.gpg_key_user_email, verified.gpg_key_primary_keyid ]
+
+    assert_nil tag_signature_for(unsigned_sha), 'unsigned tags get no signature row'
+  end
+
+  # --- invalid signatures -----------------------------------------------------------
+
+  def test_tampered_signature_is_cached_as_unverified
+    repo = setup_repo('itest-gpg-invalid')
+    fingerprint, public_key = generate_key(owner.email)
+    key = add_key_on_the_web(public_key)
+
+    work = git_clone(repo, user: owner)
+    original_sha = signed_commit(work, fingerprint, message: 'itest: signed before tampering', files: { 'a.md' => "a\n" })
+    tampered_sha = tamper_signed_commit(work, original_sha, 'itest: tampered after signing')
+    refute_equal original_sha, tampered_sha, 'rewriting the commit changes its sha'
+    git_push(work)
+
+    tampered = signature_for(tampered_sha) or flunk('the push cached the tampered commit')
+    assert_equal 'unverified', tampered.verification_status,
+                 'the signature no longer matches the (changed) signed content'
+    assert_nil signature_for(original_sha), 'the original, untampered commit was never pushed'
+  end
+
+  # --- MAX_SIGN_NUMBER --------------------------------------------------------------
+
+  def test_max_sign_number_caps_how_many_commits_of_a_push_get_checked
+    repo = setup_repo('itest-gpg-cap')
+    fingerprint, public_key = generate_key(owner.email)
+    add_key_on_the_web(public_key)
+
+    work = git_clone(repo, user: owner)
+    oldest_sha = signed_commit(work, fingerprint, message: 'itest: cap oldest', files: { 'a.md' => "a\n" })
+    signed_commit(work, fingerprint, message: 'itest: cap middle', files: { 'b.md' => "b\n" })
+    newest_sha = signed_commit(work, fingerprint, message: 'itest: cap newest', files: { 'c.md' => "c\n" })
+
+    original = Git::PushService::MAX_SIGN_NUMBER
+    Git::PushService.send(:remove_const, :MAX_SIGN_NUMBER)
+    Git::PushService.const_set(:MAX_SIGN_NUMBER, 1)
+    begin
+      git_push(work)
+    ensure
+      Git::PushService.send(:remove_const, :MAX_SIGN_NUMBER)
+      Git::PushService.const_set(:MAX_SIGN_NUMBER, original)
+    end
+
+    # With the cap lowered to 1, only one of the 3 pushed commits gets checked:
+    # last_push_commits is newest-first, so take(1) keeps the most recent one.
+    assert signature_for(newest_sha), 'the newest commit of the push is within the (lowered) cap'
+    assert_nil signature_for(oldest_sha), 'earlier commits of the same push are beyond the (lowered) cap'
+  end
+
+  # --- subkeys ------------------------------------------------------------------------
+
+  def test_signing_with_a_subkey_links_the_signature_to_the_subkey
+    repo = setup_repo('itest-gpg-subkey')
+    gpg!('--quick-generate-key', "#{owner.name} <#{owner.email}>", 'ed25519', 'cert', '0')
+    primary_fpr = gpg!('--with-colons', '--list-keys', owner.email).lines
+                    .find { |l| l.start_with?('fpr:') }.split(':')[9]
+    gpg!('--quick-add-key', primary_fpr, 'ed25519', 'sign', '0')
+    sub_fpr = gpg!('--with-colons', '--list-keys', owner.email).lines
+                  .select { |l| l.start_with?('fpr:') }[1].split(':')[9]
+    public_key = gpg!('--armor', '--export', primary_fpr)
+    key = add_key_on_the_web(public_key)
+    subkey = key.subkeys.find_by!(keyid: sub_fpr[-16..])
+
+    work = git_clone(repo, user: owner)
+    sha = signed_commit(work, sub_fpr, message: 'itest: signed by subkey', files: { 'a.md' => "a\n" })
+    git_push(work)
+
+    signature = signature_for(sha) or flunk('the push cached the subkey-signed commit')
+    assert_equal [ 'verified', subkey.id, nil ],
+                 [ signature.verification_status, signature.gpg_key_subkey_id, signature.gpg_key_id ]
   end
 end

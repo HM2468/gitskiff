@@ -162,6 +162,35 @@ class RepoWebWritesIntegrationTest < IntegrationTests::TestCase
     assert_includes response.body, 'itest web release edited'
   end
 
+  # /attachments (AttachmentsController) uploads straight to MinIO and hands
+  # back an AttachFile id; the release form then threads it through as
+  # attach_id_array and Releases::CreateService links it to the new release.
+  def test_release_attachment_upload_through_the_release_form
+    sign_in alice
+    post '/attachments', params: {
+      file: upload_file('itest release notes', filename: 'itest-release.txt', content_type: 'text/plain'),
+      target_type: 'Release', repo_path: repo.path_with_namespace
+    }
+    assert_response :created
+    attach_id = response.parsed_body['id']
+
+    tag_name = "itest-web-release-attach-#{SecureRandom.hex(3)}"
+    post "#{base}/releases", params: {
+      release: { tag_version: tag_name, ref: repo.default_branch, title: 'itest web release with attachment',
+                 description: 'itest notes' },
+      attach_id_array: [ attach_id ]
+    }
+    assert_redirected_to "#{base}/releases"
+    release = repo.releases.find_by!(tag_version: tag_name)
+
+    attach = AttachFile.find(attach_id)
+    assert_equal [ 'Release', release.id ], [ attach.attachable_type, attach.attachable_id ]
+
+    get "#{base}/releases/#{release.id}"
+    assert_response :success
+    assert_includes response.body, 'itest-release.txt'
+  end
+
   def test_release_forms_need_push_access
     release = IntegrationTests::Fixtures.release(repo, user: alice, title: 'itest web release reader')
 

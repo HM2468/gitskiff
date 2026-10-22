@@ -28,8 +28,18 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
       name: "itest #{prefix}", state: 'active', target_type: 'prefix', pattern: "#{prefix}/",
       push_permission: 'selected_users', pusher_members: alice.id.to_s,
       merge_permission: 'admins', required_approval_count: '2', require_pull_request: '1',
-      exclude_branches: "#{prefix}/old", readonly_branches: "#{prefix}/frozen"
+      exclude_branches: "#{prefix}/old", readonly_branches: "#{prefix}/frozen",
+      require_status_checks: '1', strict_status_checks: '1',
+      required_status_check_contexts: 'ci/build, ci/lint',
+      require_code_owner_review: '1', require_all_conversations_resolved: '1'
     }.merge(overrides)
+  end
+
+  # Fresh record: BranchProtectionPolicy#user_can_merge? drives PullRequestPolicy#merge! and
+  # Repos::PullRequests::MergeService#validate_target_branch! — checked here through the model,
+  # same as can_push? above, since exercising it through a real merge needs a git-layer PR.
+  def can_merge?(user, branch)
+    BranchProtectionPolicy.resolve_for(Repo.find(repo.id), branch)&.user_can_merge?(User.find(user.id))
   end
 
   # --- branch protection ---------------------------------------------------------
@@ -46,6 +56,10 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     policy = repo.branch_protection_policies.find_by!(name: "itest #{prefix}")
     assert_equal [ 'selected_users', 'admins', 2, true ],
                  [ policy.push_permission, policy.merge_permission, policy.required_approval_count, policy.require_pull_request ]
+    assert_equal [ true, true, %w[ci/build ci/lint], true, true ],
+                 [ policy.require_status_checks, policy.strict_status_checks, policy.required_status_check_contexts,
+                   policy.require_code_owner_review, policy.require_all_conversations_resolved ],
+                 'status-check and review-gate flags round-trip through the settings form'
     assert_equal [ [ 'prefix', "#{prefix}/" ] ], policy.targets.map { |t| [ t.target_type, t.pattern ] }
     assert_equal({ 'exclude' => [ "#{prefix}/old" ], 'readonly' => [ "#{prefix}/frozen" ] },
                  policy.exceptions.group_by(&:exception_type).transform_values { |rows| rows.map(&:branch_name) })
@@ -138,6 +152,78 @@ class RepoProtectionHooksWebIntegrationTest < IntegrationTests::TestCase
     end
     refute repo.branch_protection_policies.exists?(name: "itest #{prefix}-new")
     assert policy.reload.state_active?
+  end
+
+  def test_branch_protection_merger_members_restrict_merge_to_selected_users
+    prefix = "itest-merger-#{SecureRandom.hex(3)}"
+    policy = repo.branch_protection_policies.create!(
+      name: "itest #{prefix}", push_permission: 'developers', merge_permission: 'selected_users',
+      created_by_id: administrator.id
+    )
+    policy.targets.create!(repo:, target_type: 'prefix', pattern: "#{prefix}/")
+    policy.members.create!(repo:, user: alice, permission_type: 'merger')
+
+    assert can_merge?(alice, "#{prefix}/1.0"), 'a selected merger may merge'
+    refute can_merge?(bob, "#{prefix}/1.0"), 'selected_users excludes every other repo member'
+    refute can_merge?(administrator, "#{prefix}/1.0"), 'selected_users excludes even a repo admin'
+  ensure
+    policy&.destroy
+  end
+
+  # reviewer / maintainer policy members are the mandatory reviewer set for new PRs onto the
+  # target branch (Repos::PullRequests::CreateService#policy_review_members): the caller's
+  # requested reviewer_ids are ignored once the policy names reviewers of its own.
+  def test_branch_protection_reviewer_and_maintainer_members_become_mandatory_pr_reviewers
+    prefix = "itest-reviewers-#{SecureRandom.hex(3)}"
+    policy = repo.branch_protection_policies.create!(
+      name: "itest #{prefix}", push_permission: 'developers', created_by_id: administrator.id
+    )
+    policy.targets.create!(repo:, target_type: 'exact', pattern: repo.default_branch)
+    policy.members.create!(repo:, user: alice, permission_type: 'reviewer')
+    policy.members.create!(repo:, user: bob, permission_type: 'maintainer')
+
+    pr = IntegrationTests::Fixtures.pull_request(repo, title: "itest #{prefix} pr", user: administrator,
+                                                       reviewers: [ carol ]) # requested reviewer is overridden below
+    assert_equal [ alice.id, bob.id ].sort, pr.pr_reviewers.reviewers.pluck(:user_id).sort,
+                 'the reviewer/maintainer policy members become the reviewer set regardless of the requested reviewer_ids'
+    refute_includes pr.pr_reviewers.reviewers.pluck(:user_id), carol.id
+  ensure
+    policy&.destroy
+  end
+
+  # An 'unprotected' exception stops policy resolution outright (BranchProtectionPolicy.resolve_for
+  # / .protection_state_for return as soon as they hit it), while an 'exclude' exception only skips
+  # that one policy and lets resolution fall through to the next matching policy — here, a
+  # target_type: 'default' policy that matches every branch in the repo.
+  def test_branch_protection_unprotected_exception_stops_resolution_and_default_target_falls_back
+    prefix = "itest-fallback-#{SecureRandom.hex(3)}"
+    branch_name = "#{prefix}/topic"
+
+    fallback_policy = repo.branch_protection_policies.create!(
+      name: "itest default #{prefix}", push_permission: 'no_one', created_by_id: administrator.id
+    )
+    fallback_policy.targets.create!(repo:, target_type: 'default', pattern: '*')
+
+    prefix_policy = repo.branch_protection_policies.create!(
+      name: "itest prefix #{prefix}", push_permission: 'no_one', created_by_id: administrator.id
+    )
+    prefix_policy.targets.create!(repo:, target_type: 'prefix', pattern: "#{prefix}/")
+    exception = prefix_policy.exceptions.create!(repo:, branch_name:, exception_type: 'unprotected')
+
+    assert_equal 'none', state_of(branch_name),
+                 'an unprotected exception stops resolution even though the default-target policy would otherwise protect the branch'
+    assert can_push?(administrator, branch_name)
+
+    exception.update!(exception_type: 'exclude')
+    assert_equal 'protected', state_of(branch_name),
+                 'an excluded branch falls through to the next matching policy instead of stopping'
+    refute can_push?(administrator, branch_name), 'the fallback default-target policy still blocks the push'
+
+    # A branch outside the prefix target only ever matches the default target.
+    assert_equal 'protected', state_of("#{prefix}-unrelated-branch")
+  ensure
+    prefix_policy&.destroy
+    fallback_policy&.destroy
   end
 
   # --- webhooks --------------------------------------------------------------------

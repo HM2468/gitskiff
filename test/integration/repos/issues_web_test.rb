@@ -84,6 +84,77 @@ class RepoIssuesWebIntegrationTest < IntegrationTests::TestCase
     assert_equal 0, issue.reload.assignee_id.to_i, 'a blank assignee clears it'
   end
 
+  # LIST_FILTERS beyond q: assignee_id ('unassigned' or a user id),
+  # priority ("set_id:level") and state_id — see Tickets::DashboardListService.
+  def test_list_filters_by_assignee_priority_and_state
+    sign_in alice
+    tag = SecureRandom.hex(3)
+    plain = create_issue(title: "itest-filter-#{tag}-plain")
+    other = create_issue(title: "itest-filter-#{tag}-other")
+
+    ticket_type = plain.ticket_type
+    other_state = ticket_type.ticket_states.where.not(id: plain.state_id).order(:serial).first
+    other_priority = ticket_type.ticket_priorities.where.not(level: plain.priority_id).order(:level).first
+
+    put "#{base}/#{other.id}", params: { ticket: { state_id: other_state.id, priority_id: other_priority.level } }, as: :json
+    assert_response :success
+    put "#{base}/#{other.id}/assignee", params: { ticket: { assignee_id: bob.id } }, as: :json
+    assert_response :success
+
+    get base, params: { state_id: plain.state_id }
+    assert_includes response.body, plain.title
+    refute_includes response.body, other.title
+
+    get base, params: { priority: "#{ticket_type.ticket_priority_set_id}:#{other_priority.level}" }
+    assert_includes response.body, other.title
+    refute_includes response.body, plain.title
+
+    get base, params: { assignee_id: bob.id }
+    assert_includes response.body, other.title
+    refute_includes response.body, plain.title
+
+    get base, params: { assignee_id: 'unassigned' }
+    assert_includes response.body, plain.title
+    refute_includes response.body, other.title
+  end
+
+  # --- discussions: activities + attachments tabs --------------------------
+
+  def test_activities_tab_lists_the_creation_entry
+    sign_in alice
+    issue = create_issue
+
+    get "#{base}/#{issue.id}/activities"
+    assert_response :success
+    assert_includes response.body, I18n.t('discussions.activities.actions.ticket_create_html')
+  end
+
+  def test_attachments_tab_uploads_and_deletes_a_file
+    sign_in alice
+    issue = create_issue
+
+    get "#{base}/#{issue.id}/attachments"
+    assert_response :success
+
+    post "#{base}/#{issue.id}/attachments", params: {
+      files: [ upload_file('itest attachment body', filename: 'itest-issue-attach.txt', content_type: 'text/plain') ]
+    }
+    assert_response :success
+    attach = issue.attach_files.find_by!(name: 'itest-issue-attach.txt')
+    assert_equal alice.id, attach.user_id
+
+    get "#{base}/#{issue.id}/attachments"
+    assert_includes response.body, 'itest-issue-attach.txt'
+
+    get "#{base}/#{issue.id}/activities"
+    assert_includes response.body,
+                     I18n.t('discussions.activities.actions.ticket_upload_attach_html', after: attach.name)
+
+    delete "#{base}/#{issue.id}/attachments/#{attach.id}"
+    assert_response :success
+    refute AttachFile.exists?(attach.id)
+  end
+
   def test_create_rejects_a_blank_title
     sign_in alice
     post base, params: { ticket: { title: '' } }, as: :json

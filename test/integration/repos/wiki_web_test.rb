@@ -68,6 +68,91 @@ class RepoWikiWebIntegrationTest < IntegrationTests::TestCase
 
   # --- writes ------------------------------------------------------------
 
+  # POST /wiki/init (Repos::Wikis::InitService#init_wiki) is the explicit
+  # "initialize the wiki" entry point: WikiSpace + bare git repo + Home.md,
+  # on a repo that has never had a wiki page.
+  def test_init_creates_the_wiki_space_and_home_page
+    fresh = IntegrationTests::Fixtures.create_repo(team, path: "repo-wiki-web-init-#{SecureRandom.hex(3)}",
+                                                          user: administrator)
+    assert_nil fresh.wiki_space
+    fresh_base = "/#{fresh.path_with_namespace}"
+
+    sign_in alice
+    post "#{fresh_base}/wiki/init"
+    assert_redirected_to "#{fresh_base}/wiki"
+    assert_equal I18n.t('wikis.init_success'), flash[:notice]
+
+    wiki_space = fresh.reload.wiki_space
+    assert wiki_space, 'init creates the WikiSpace record'
+    assert wiki_space.wiki.exists?, 'init creates the git repo'
+
+    get "#{fresh_base}/wiki"
+    assert_response :success
+  end
+
+  def test_view_a_specific_page_version
+    home
+    sign_in alice
+    node = create_page(content: 'itest version one')
+
+    put "#{base}/wiki/pages/#{node.id}", params: {
+      wiki: { new_title: node.name, content: 'itest version two', last_edit_time: node.last_updated_at.iso8601 }
+    }
+    assert_redirected_to "#{base}/wiki/pages/#{node.id}"
+
+    history = Repos::Wikis::WikiService.new(nil, alice, repo.reload.wiki_space, {})
+                                        .history_result(node.reload, page_num: 1, per_page: PageSizes::PAGE_SIZE_LG)
+    original_sha = history[:commits].last.id
+
+    get "#{base}/wiki/pages/#{node.id}/history/#{original_sha}"
+    assert_response :success
+    assert_includes response.body, 'itest version one'
+    refute_includes response.body, 'itest version two'
+  end
+
+  # require_wiki_enabled! guards init/new_page/create/edit/update/delete_page
+  # only — reads stay available so history and search keep working on a repo
+  # whose wiki tab is turned off.
+  def test_write_actions_are_refused_when_the_wiki_is_disabled
+    disabled = IntegrationTests::Fixtures.create_repo(team, path: "repo-wiki-web-disabled-#{SecureRandom.hex(3)}",
+                                                              user: administrator)
+    node = IntegrationTests::Fixtures.wiki_page(disabled, title: "itest-disabled-#{SecureRandom.hex(3)}",
+                                                           content: 'itest disabled wiki')
+    dbase = "/#{disabled.path_with_namespace}"
+
+    sign_in administrator
+    patch "#{dbase}/settings/features", params: { repo: { wiki_enabled: '0' } }, as: :json
+    assert_response :success
+    refute disabled.reload.wiki_enabled?
+
+    sign_in alice
+    get "#{dbase}/wiki/new"
+    assert_redirected_to "#{dbase}/wiki"
+    assert_equal I18n.t('repos.feature_disabled.wiki'), flash[:alert]
+
+    assert_no_difference -> { disabled.wiki_space.wiki_nodes.count } do
+      post "#{dbase}/wiki/pages", params: { title: 'itest-disabled-page', content: 'x' }
+    end
+    assert_redirected_to "#{dbase}/wiki"
+
+    put "#{dbase}/wiki/pages/#{node.id}", params: { wiki: { new_title: node.name, content: 'itest edited' } }
+    assert_redirected_to "#{dbase}/wiki"
+    rendered = Repos::Wikis::WikiService.new(nil, alice, disabled.reload.wiki_space, {})
+                                        .page_result(node.reload)[:rendered].to_s
+    assert_includes rendered, 'itest disabled wiki'
+
+    delete "#{dbase}/wiki/pages/#{node.id}"
+    assert_redirected_to "#{dbase}/wiki"
+    assert WikiNode.exists?(node.id), 'the disabled check runs before the delete service'
+
+    # Reading the wiki is unaffected by the toggle
+    get "#{dbase}/wiki"
+    assert_response :success
+    get "#{dbase}/wiki/pages/#{node.id}"
+    assert_response :success
+    assert_includes response.body, 'itest disabled wiki'
+  end
+
   def test_create_update_and_delete_a_page
     home
     sign_in alice

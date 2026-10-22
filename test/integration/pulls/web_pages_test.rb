@@ -114,6 +114,44 @@ class PullRequestWebPagesIntegrationTest < IntegrationTests::TestCase
     refute repo.pull_requests.exists?(title: 'itest web create again')
   end
 
+  def test_create_sets_the_selected_reviewers
+    source = source_branch
+
+    sign_in alice
+    post "#{base}/pull", params: { pull_request: {
+      title: 'itest web create reviewers', source_branch: source, target_branch: repo.default_branch,
+      reviewer_ids: bob.id.to_s
+    } }
+    pull = repo.pull_requests.find_by!(title: 'itest web create reviewers')
+    assert_redirected_to pr_path(pull)
+    assert_equal [ bob.id ], pull.reviewer_users.map(&:id)
+  end
+
+  # POST /pull/draft caches the in-progress title/body (Rails.cache, keyed by
+  # user + repo + branch pair) and the new-PR form restores it on the next
+  # GET for the same branch pair.
+  def test_draft_autosave_is_restored_on_the_new_form
+    source = source_branch
+
+    sign_in alice
+    post "#{base}/pull/draft", params: {
+      base_branch: repo.default_branch, compare_branch: source,
+      title: 'itest draft title', body: 'itest draft body'
+    }
+    assert_response :no_content
+
+    get "#{base}/pull/new", params: { base: repo.default_branch, compare: source }
+    assert_response :success
+    assert_select "input[name='pull_request[title]'][value=?]", 'itest draft title'
+    assert_includes response.body, 'itest draft body'
+
+    # A different branch pair keeps its own (empty) draft
+    other_source = source_branch
+    get "#{base}/pull/new", params: { base: repo.default_branch, compare: other_source }
+    assert_response :success
+    refute_includes response.body, 'itest draft title'
+  end
+
   # Team members may open PRs (the role matrix grants it); people outside
   # the private repo may not
   def test_create_is_refused_without_repo_access
@@ -149,6 +187,19 @@ class PullRequestWebPagesIntegrationTest < IntegrationTests::TestCase
     patch pr_path(pull), params: { pull_request: { label_ids: '' } }, as: :json
     assert_response :success
     assert_empty pull.reload.labels
+  end
+
+  # current_user.can_change_pr_target_branch? gates this: the author (or
+  # anyone who can update the PR) may retarget it to another existing branch.
+  def test_change_target_branch
+    pull = IntegrationTests::Fixtures.pull_request(repo, user: alice, title: 'itest web retarget')
+    other_target = "itest-pr-retarget-#{SecureRandom.hex(3)}"
+    IntegrationTests::Fixtures.branch(repo, name: other_target)
+
+    sign_in alice
+    patch pr_path(pull), params: { pull_request: { target_branch: other_target } }, as: :json
+    assert_response :success
+    assert_equal other_target, pull.reload.target_branch
   end
 
   def test_close_reopen_and_draft_toggle

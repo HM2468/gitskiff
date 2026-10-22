@@ -36,7 +36,7 @@ in API v2), `T` = a team.
 | Profile: account info, username change, avatar, initial branch, password | `/:user/settings`, `…/password`, `…/initial_branch` | — | `test/integration/accounts/profile_test.rb` (account info, username change, avatar in MinIO, initial branch, password change) | ✅ |
 | Emails: add, remove, set role, resend confirmation | `/:user/settings/emails` | — | `test/integration/accounts/keys_test.rb` (add / remove, roles, resend; the confirmation mail and its link reach the new address, the bound notice both addresses) | ✅ |
 | SSH keys | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb`, `test/integration/git/ssh_test.rb` | ✅ |
-| GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check), `test/jobs/gpg_signature_jobs_test.rb` (signed push, key add / remove, email confirm) | ✅ |
+| GPG keys and commit signature verification | `/:user/settings/keys` | — | `test/integration/accounts/keys_test.rb` (import, fingerprint, email check), `test/jobs/gpg_signature_jobs_test.rb` (signed push, key add / remove, email confirm, signed tags, tampered signatures, subkeys, `MAX_SIGN_NUMBER`) | ✅ |
 | Personal access tokens (create / revoke, scopes) | `/:user/settings/access_tokens` | all operations | `test/integration/accounts/profile_test.rb`; token use: every API test, `test/integration/git/http_push_pull_test.rb` | ✅ |
 | Authorized OAuth applications (list / revoke) | `/:user/settings/applications` | — | `test/integration/oauth_authorization_flow_test.rb` | ✅ |
 | Notification preferences | `/:user/settings/notifications` | — | `test/integration/accounts/profile_test.rb`, `test/integration/notifications/inbox_test.rb` | ✅ |
@@ -69,7 +69,7 @@ in API v2), `T` = a team.
 | Feature | Web | API v2 | Tests | Status |
 |---------|-----|--------|-------|--------|
 | Create repo (personal / team, README init) | `/repos/new`, `/repos/check_path` | `createNamespaceRepo` | `test/integration/api/v2/namespaces_test.rb`, `test/integration/api/v2/repo_lifecycle_test.rb`, `test/integration/repos/settings_web_test.rb` (Web form, `check_path` incl. path format) | ✅ |
-| Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs) | ✅ |
+| Import repo ([repo_import.md](repo_import.md)) | — (operator script) | — | `test/integration/repos/transfer_import_test.rb` (local Gitaly fork; remote URL `Repository::ImportJob` success / failure over http-gate; SSRF guard rejects local URLs), `test/services/repos/import_service_test.rb` (`ImportService` preflight) | ✅ |
 | Basic info, visibility, features (PR / wiki / squash), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
@@ -261,25 +261,20 @@ These have their own `go test` suites and are not run by `bin/integration-test`
 
 Every feature row is ✅: its main path and key error / permission cases are tested. These are the secondary cases still untested.
 
-1. **Leftovers of the Web write paths**:
-   - branch protection: reviewer / maintainer / merger / bypasser members, required status checks, `unprotected` exceptions, `default` target; webhook HMAC / custom headers;
-   - repo create form `.gitignore` templates; granting the owner level to a repo member;
-   - PR draft autosave (`POST R/pull/draft`), reviewer picker on the create form, target branch change, release attachment upload on the form;
-   - wiki init page, page version view, `wiki_enabled` off;
-   - repo issue list filters other than `q`; ticket attachments and activities tab on the Web.
-2. **Account flows**: avatar removal and size limit; the forced password change at the next sign-in (tests only check that admin create / reset sets `need_change_password`); deleting an email that holds a role; the `replacing_primary` flow.
-3. **Admin**: role assignment on user create; user list role filter and paging.
-4. **Web pages, leftovers**: commits filtered by path; raw download over 2 MB; truly stale branches and the my-branches count; sort / paging of the my-tickets and my-PRs pages; the bell dropdown (`inbox/recent`).
-5. **Background jobs**:
-   - GPG: signed tags, subkeys, invalid signatures (`unverified`), `MAX_SIGN_NUMBER`;
-   - repo stats;
-   - contribution statistics.
-6. **Internal API**: `codes` (501), the `discover_key` old / new lookup mismatch log.
-7. **Repo import leftovers**: import with credentials, wiki import, `cancel_import`, daily import limit, `Repos::ImportService` preflight; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
+1. **Web pages, leftovers**: truly stale branches and the my-branches count.
+2. **Background jobs**: repo stats; contribution statistics.
+3. **Internal API**: the `discover_key` old / new lookup mismatch log.
+4. **Repo import leftovers**: import with credentials, wiki import; an end-to-end success through `Repos::CreateService` needs the approved-hosts allowlist ([repo_import.md](repo_import.md) item 4), since the SSRF guard rejects the test stack's loopback git host.
+5. Blocked by the feature gaps below: avatar removal, Web commits filtered by path, `cancel_import`, the `replacing_primary` entry point, enforcement of bypassers / status checks / code owner review.
 
 ### Feature gaps
 
 - IM notification channels: settings page, request signing, rich formats (see [event_bus_design.md](event_bus_design.md)).
+- Branch protection settings that are stored but never enforced: `bypasser` members, `require_status_checks` / `strict_status_checks` / `required_status_check_contexts`, `require_code_owner_review` (code owners follow the global `Setting.access_codeowner?` switch instead).
+- The Web commits page (`CommitsController#index`) ignores `path`, although `Repos::Commits::ListService` supports it (API v2 uses it).
+- `Repo#cancel_import` looks for the job in a `remote_fetch` queue that no job uses, so it never cancels anything.
+- Avatar: there is no Web action to remove an avatar, and upload errors (too large / invalid type) flash a missing-translation message instead of the existing `profiles.show.avatar_*` strings.
+- The `replacing_primary` email state has no entry point: `create_email` always creates `pending` emails, so only `Email#confirm!`'s handling of that state is reachable.
 - Product decisions still open (found while writing tests, unchanged):
   - deleting a user deletes their personal namespace with its repos, including other users' PRs in those repos;
   - a team member may edit other users' repo issues on the Web (team role grants update) but not delete them, while the API allows writes by the author only.

@@ -130,6 +130,7 @@ module IntegrationPlan
           lib/markdown/sanitizer_test.rb
           services/gitskiff/wiki_test.rb
           services/repos/wikis/validator_test.rb
+          services/repos/import_service_test.rb
           integration/api/v2/users_test.rb
           integration/accounts/keys_test.rb
           integration/accounts/auth_test.rb
