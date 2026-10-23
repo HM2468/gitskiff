@@ -36,6 +36,10 @@
 #
 
 class BranchProtectionPolicy < ActiveRecord::Base
+  include JsonbFields
+
+  jsonb_fields :status_check_rules, PullRequests::GateRules::SCHEMA, accessors: false
+
   belongs_to :repo
   belongs_to :created_by, class_name: 'User', optional: true
 

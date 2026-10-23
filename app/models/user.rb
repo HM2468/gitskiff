@@ -89,6 +89,11 @@ class User < ActiveRecord::Base
   end
 
   has_many :team_members, class_name: 'TeamMember', foreign_key: 'user_id', dependent: :destroy
+  has_many :cicd_integrations, class_name: 'Cicd::Integration', foreign_key: :bot_user_id, inverse_of: :bot_user
+  has_many :triggered_check_runs, class_name: 'Checks::Run', foreign_key: :triggered_by_id, inverse_of: :triggered_by
+  has_many :check_finding_dismissals, class_name: 'Checks::FindingDismissal', inverse_of: :user
+  has_many :pr_gate_overrides, inverse_of: :user
+  has_many :performed_deployments, class_name: 'Deployment', foreign_key: :deployed_by_id, inverse_of: :deployed_by
   has_many :repo_members, dependent: :destroy
   has_many :teams,            through: :team_members,    source: :team
   has_many :namespaces,       foreign_key: :owner_id

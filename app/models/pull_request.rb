@@ -111,6 +111,11 @@ class PullRequest < ActiveRecord::Base
 
   alias_method :target_repo, :repo
 
+  has_many :check_runs, class_name: 'Checks::Run', inverse_of: :pull_request
+  has_many :pr_gate_overrides, inverse_of: :pull_request
+  has_many :deployment_pull_requests, inverse_of: :pull_request
+  has_many :deployments, through: :deployment_pull_requests
+
   has_many :reviewer_users, -> { where(pr_reviewers: { role: PrReviewer::REVIEWER }) }, through: :pr_reviewers, source: :user
 
   has_many :related_ticket_links,

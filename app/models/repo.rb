@@ -106,6 +106,14 @@ class Repo < ActiveRecord::Base
   belongs_to :namespace
   belongs_to :team, class_name: 'Team', optional: true
 
+  has_many :cicd_integration_repos, class_name: 'Cicd::IntegrationRepo', inverse_of: :repo
+  has_many :cicd_integrations, -> { distinct }, through: :cicd_integration_repos, source: :integration
+  has_many :cicd_integration_events, class_name: 'Cicd::IntegrationEvent', inverse_of: :repo
+  has_many :check_runs, class_name: 'Checks::Run', inverse_of: :repo
+  has_many :check_finding_dismissals, class_name: 'Checks::FindingDismissal', inverse_of: :repo
+  has_many :deployment_environments, inverse_of: :repo
+  has_many :deployments, inverse_of: :repo
+
   # service
   has_many :hooks,             class_name: 'WebHook',      dependent: :destroy
   has_many :notify_deliveries, class_name: 'NotifyDelivery', foreign_key: :repo_id, dependent: :destroy
