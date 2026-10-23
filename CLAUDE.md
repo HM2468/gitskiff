@@ -115,6 +115,12 @@ Rules that always apply:
 
 ---
 
+## CI/CD — Results, Merge Gates, and Deployment Tracking
+
+Read [docs/cicd_design.md](docs/cicd_design.md) before changing CI/CD integrations, `check_*` models, gate rules/overrides, or deployment tracking. It records domain names, model relationships, JSONB boundaries, correctness invariants, proposed contracts, and implementation tracking IDs. The persistence layer exists; runtime ingestion, gate enforcement, adapters, and deployment membership services remain planned. Keep design and implementation status current, and never run migrations automatically.
+
+---
+
 ## Event Bus — Notifications
 
 All notifications (inbox, email, webhooks, IM) go through `EventBus.publish(key, actor:, subject:, ...)`; never call mailers, hooks or IM clients directly. **Read [docs/event_bus_design.md](docs/event_bus_design.md) before adding events or touching `lib/event_bus/`, `lib/dispatcher/` or the `notify_*` tables** — pipeline, tables, registry DSL, event catalog, channels, TODO list.
