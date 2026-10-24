@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_23_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -94,9 +94,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
     t.string "state", default: "active", null: false
     t.boolean "strict_status_checks", default: false, null: false
     t.datetime "updated_at", null: false
+    t.jsonb "status_check_rules", default: {}, null: false
     t.index ["created_by_id"], name: "index_branch_protection_policies_on_created_by_id"
     t.index ["repo_id", "state"], name: "idx_bpp_repo_state"
     t.index ["repo_id"], name: "index_branch_protection_policies_on_repo_id"
+    t.check_constraint "jsonb_typeof(status_check_rules) = 'object'::text", name: "ck_branch_protection_policies_status_check_rules_object"
   end
 
   create_table "branch_protection_policy_members", force: :cascade do |t|
@@ -150,6 +152,285 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
     t.index ["repo_id", "user_id"], name: "idx_branches_repo_user"
   end
 
+  create_table "check_artifacts", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "step_id"
+    t.string "artifact_key", limit: 128, null: false
+    t.datetime "expires_at"
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_check_artifacts_on_expires_at"
+    t.index ["run_id", "artifact_key"], name: "index_check_artifacts_on_run_id_and_artifact_key", unique: true
+    t.index ["step_id"], name: "index_check_artifacts_on_step_id"
+    t.check_constraint "artifact_key IS NULL OR btrim(artifact_key::text) <> ''::text", name: "ck_check_artifacts_artifact_key_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_artifacts_detail_object"
+  end
+
+  create_table "check_finding_dismissals", force: :cascade do |t|
+    t.bigint "repo_id", null: false
+    t.string "source_key", limit: 128, null: false
+    t.string "tool_key", limit: 128, null: false
+    t.string "fingerprint", limit: 128, null: false
+    t.bigint "user_id", null: false
+    t.datetime "expires_at"
+    t.datetime "revoked_at"
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "idx_check_dismissal_expiry", where: "(revoked_at IS NULL)"
+    t.index ["repo_id", "source_key", "tool_key", "fingerprint"], name: "uq_check_finding_active_dismissal", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["user_id"], name: "index_check_finding_dismissals_on_user_id"
+    t.check_constraint "expires_at IS NULL OR expires_at > created_at", name: "ck_check_finding_dismissals_expiry"
+    t.check_constraint "fingerprint IS NULL OR btrim(fingerprint::text) <> ''::text", name: "ck_check_finding_dismissals_fingerprint_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_finding_dismissals_detail_object"
+    t.check_constraint "revoked_at IS NULL OR revoked_at >= created_at", name: "ck_check_finding_dismissals_revocation"
+    t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_finding_dismissals_source_key_not_blank"
+    t.check_constraint "source_key::text ~ '^(cicd_integration|reporter):[1-9][0-9]*$'::text", name: "ck_check_finding_dismissals_source"
+    t.check_constraint "tool_key IS NULL OR btrim(tool_key::text) <> ''::text", name: "ck_check_finding_dismissals_tool_key_not_blank"
+  end
+
+  create_table "check_findings", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "report_id", null: false
+    t.bigint "step_id"
+    t.string "finding_key", limit: 128, null: false
+    t.string "tool_key", limit: 128, null: false
+    t.string "path", limit: 1024
+    t.string "level", limit: 16, null: false
+    t.string "severity", limit: 16
+    t.string "fingerprint", limit: 128
+    t.jsonb "detail", default: {}, null: false
+    t.jsonb "provider_data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "run_id, md5((path)::text)", name: "idx_check_findings_run_path_hash"
+    t.index ["report_id", "finding_key"], name: "index_check_findings_on_report_id_and_finding_key", unique: true
+    t.index ["run_id", "severity"], name: "index_check_findings_on_run_id_and_severity"
+    t.index ["run_id", "tool_key", "fingerprint"], name: "idx_check_findings_fingerprint"
+    t.index ["step_id"], name: "index_check_findings_on_step_id"
+    t.check_constraint "finding_key IS NULL OR btrim(finding_key::text) <> ''::text", name: "ck_check_findings_finding_key_not_blank"
+    t.check_constraint "fingerprint IS NULL OR btrim(fingerprint::text) <> ''::text", name: "ck_check_findings_fingerprint_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_findings_detail_object"
+    t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_findings_provider_data_object"
+    t.check_constraint "level::text = ANY (ARRAY['notice'::character varying, 'warning'::character varying, 'failure'::character varying]::text[])", name: "ck_check_findings_level"
+    t.check_constraint "path IS NULL OR btrim(path::text) <> ''::text", name: "ck_check_findings_path_not_blank"
+    t.check_constraint "severity IS NULL OR (severity::text = ANY (ARRAY['info'::character varying, 'low'::character varying, 'medium'::character varying, 'high'::character varying, 'critical'::character varying]::text[]))", name: "ck_check_findings_severity"
+    t.check_constraint "tool_key IS NULL OR btrim(tool_key::text) <> ''::text", name: "ck_check_findings_tool_key_not_blank"
+  end
+
+  create_table "check_metrics", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "report_id", null: false
+    t.string "key", limit: 128, null: false
+    t.decimal "value", precision: 20, scale: 6, null: false
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["report_id"], name: "index_check_metrics_on_report_id"
+    t.index ["run_id", "key"], name: "index_check_metrics_on_run_id_and_key", unique: true
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_metrics_detail_object"
+    t.check_constraint "key IS NULL OR btrim(key::text) <> ''::text", name: "ck_check_metrics_key_not_blank"
+    t.check_constraint "value <> ALL (ARRAY['NaN'::numeric, 'Infinity'::numeric, '-Infinity'::numeric])", name: "ck_check_metrics_finite_value"
+  end
+
+  create_table "check_reports", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.string "report_key", limit: 128, null: false
+    t.string "format", limit: 32, null: false
+    t.string "content_digest", limit: 64, null: false
+    t.string "state", limit: 16, default: "pending", null: false
+    t.datetime "imported_at"
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "run_id"], name: "uq_check_report_run", unique: true
+    t.index ["run_id", "report_key"], name: "index_check_reports_on_run_id_and_report_key", unique: true
+    t.index ["state", "created_at"], name: "index_check_reports_on_state_and_created_at"
+    t.check_constraint "content_digest IS NULL OR btrim(content_digest::text) <> ''::text", name: "ck_check_reports_content_digest_not_blank"
+    t.check_constraint "content_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_check_reports_digest"
+    t.check_constraint "format::text = ANY (ARRAY['sarif'::character varying, 'junit'::character varying, 'codeclimate'::character varying, 'metrics'::character varying, 'annotations'::character varying]::text[])", name: "ck_check_reports_format"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_reports_detail_object"
+    t.check_constraint "report_key IS NULL OR btrim(report_key::text) <> ''::text", name: "ck_check_reports_report_key_not_blank"
+    t.check_constraint "state::text <> 'ready'::text OR imported_at IS NOT NULL", name: "ck_check_reports_ready_at"
+    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying, 'importing'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_check_reports_state"
+  end
+
+  create_table "check_runs", force: :cascade do |t|
+    t.bigint "repo_id", null: false
+    t.bigint "integration_id"
+    t.bigint "integration_repo_id"
+    t.bigint "pull_request_id"
+    t.bigint "parent_run_id"
+    t.bigint "triggered_by_id"
+    t.string "source_key", limit: 128, null: false
+    t.string "check_key", limit: 255, null: false
+    t.string "name", limit: 255, null: false
+    t.string "kind", limit: 16, null: false
+    t.string "head_sha", limit: 64, null: false
+    t.string "base_sha", limit: 64
+    t.string "ref", limit: 255
+    t.string "external_id", limit: 512
+    t.integer "attempt", default: 1, null: false
+    t.string "idempotency_key", limit: 128
+    t.string "correlation_key", limit: 128
+    t.datetime "execution_created_at", null: false
+    t.datetime "provider_updated_at"
+    t.string "status", limit: 16, null: false
+    t.string "conclusion", limit: 16
+    t.datetime "completed_at"
+    t.string "reports_state", limit: 16, default: "pending", null: false
+    t.jsonb "detail", default: {}, null: false
+    t.jsonb "provider_data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "repo_id"], name: "uq_check_run_repo", unique: true
+    t.index ["integration_id"], name: "index_check_runs_on_integration_id"
+    t.index ["integration_repo_id"], name: "index_check_runs_on_integration_repo_id"
+    t.index ["parent_run_id"], name: "index_check_runs_on_parent_run_id"
+    t.index ["pull_request_id"], name: "index_check_runs_on_pull_request_id"
+    t.index ["repo_id", "head_sha", "source_key", "check_key", "execution_created_at", "attempt", "id"], name: "idx_check_runs_latest_attempt"
+    t.index ["repo_id", "ref", "execution_created_at"], name: "idx_check_runs_branch"
+    t.index ["repo_id", "source_key", "correlation_key"], name: "uq_check_run_correlation_key", unique: true, where: "(correlation_key IS NOT NULL)"
+    t.index ["repo_id", "source_key", "idempotency_key"], name: "uq_check_run_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["repo_id", "source_key", "kind", "external_id", "attempt"], name: "uq_check_run_external_attempt", unique: true, where: "(external_id IS NOT NULL)"
+    t.index ["triggered_by_id"], name: "index_check_runs_on_triggered_by_id"
+    t.check_constraint "attempt >= 1", name: "ck_check_runs_attempt"
+    t.check_constraint "base_sha IS NULL OR btrim(base_sha::text) <> ''::text", name: "ck_check_runs_base_sha_not_blank"
+    t.check_constraint "check_key IS NULL OR btrim(check_key::text) <> ''::text", name: "ck_check_runs_check_key_not_blank"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying, 'failure'::character varying, 'neutral'::character varying, 'warning'::character varying, 'cancelled'::character varying, 'skipped'::character varying, 'timed_out'::character varying, 'action_required'::character varying, 'error'::character varying]::text[]))", name: "ck_check_runs_conclusion"
+    t.check_constraint "correlation_key IS NULL OR btrim(correlation_key::text) <> ''::text", name: "ck_check_runs_correlation_key_not_blank"
+    t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_check_runs_idempotent_identity"
+    t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_check_runs_external_id_not_blank"
+    t.check_constraint "external_id IS NULL OR octet_length(external_id::text) <= 1536", name: "ck_check_runs_external_id_bytes"
+    t.check_constraint "head_sha IS NULL OR btrim(head_sha::text) <> ''::text", name: "ck_check_runs_head_sha_not_blank"
+    t.check_constraint "idempotency_key IS NULL OR btrim(idempotency_key::text) <> ''::text", name: "ck_check_runs_idempotency_key_not_blank"
+    t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id::text) OR integration_id IS NULL AND source_key::text ~ '^reporter:[1-9][0-9]*$'::text", name: "ck_check_runs_source"
+    t.check_constraint "integration_repo_id IS NULL OR integration_id IS NOT NULL", name: "ck_check_runs_binding"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_runs_detail_object"
+    t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_runs_provider_data_object"
+    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying, 'check'::character varying, 'status'::character varying, 'analysis'::character varying, 'review'::character varying]::text[])", name: "ck_check_runs_kind"
+    t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_check_runs_name_not_blank"
+    t.check_constraint "parent_run_id IS NULL OR parent_run_id <> id", name: "ck_check_runs_parent"
+    t.check_constraint "reports_state::text = ANY (ARRAY['pending'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_check_runs_reports_state"
+    t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
+    t.check_constraint "status::text <> 'completed'::text OR completed_at IS NOT NULL", name: "ck_check_runs_completed_at"
+    t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_runs_conclusion_lifecycle"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'waiting'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_runs_status"
+  end
+
+  create_table "check_steps", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "parent_id"
+    t.integer "position", default: 0, null: false
+    t.string "external_id", limit: 255
+    t.integer "attempt", default: 1, null: false
+    t.string "status", limit: 16, null: false
+    t.string "conclusion", limit: 16
+    t.datetime "provider_updated_at"
+    t.jsonb "detail", default: {}, null: false
+    t.jsonb "provider_data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "run_id"], name: "uq_check_step_run", unique: true
+    t.index ["run_id", "external_id", "attempt"], name: "uq_check_step_attempt", unique: true, where: "(external_id IS NOT NULL)"
+    t.index ["run_id", "parent_id", "position"], name: "index_check_steps_on_run_id_and_parent_id_and_position"
+    t.check_constraint "\"position\" >= 0", name: "ck_check_steps_position"
+    t.check_constraint "attempt >= 1", name: "ck_check_steps_attempt"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying, 'failure'::character varying, 'neutral'::character varying, 'warning'::character varying, 'cancelled'::character varying, 'skipped'::character varying, 'timed_out'::character varying, 'action_required'::character varying, 'error'::character varying]::text[]))", name: "ck_check_steps_conclusion"
+    t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_check_steps_external_id_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_steps_detail_object"
+    t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_steps_provider_data_object"
+    t.check_constraint "parent_id IS NULL OR parent_id <> id", name: "ck_check_steps_parent"
+    t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_steps_conclusion_lifecycle"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'waiting'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_steps_status"
+  end
+
+  create_table "check_test_results", force: :cascade do |t|
+    t.bigint "run_id", null: false
+    t.bigint "report_id", null: false
+    t.bigint "step_id"
+    t.string "case_key", limit: 128, null: false
+    t.string "result", limit: 16, null: false
+    t.string "fingerprint", limit: 128
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_check_test_results_on_fingerprint"
+    t.index ["report_id", "case_key"], name: "index_check_test_results_on_report_id_and_case_key", unique: true
+    t.index ["run_id", "result"], name: "index_check_test_results_on_run_id_and_result"
+    t.index ["step_id"], name: "index_check_test_results_on_step_id"
+    t.check_constraint "case_key IS NULL OR btrim(case_key::text) <> ''::text", name: "ck_check_test_results_case_key_not_blank"
+    t.check_constraint "fingerprint IS NULL OR btrim(fingerprint::text) <> ''::text", name: "ck_check_test_results_fingerprint_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_test_results_detail_object"
+    t.check_constraint "result::text = ANY (ARRAY['passed'::character varying, 'failed'::character varying, 'error'::character varying, 'skipped'::character varying]::text[])", name: "ck_check_test_results_result"
+  end
+
+  create_table "cicd_integration_events", force: :cascade do |t|
+    t.bigint "integration_id", null: false
+    t.bigint "repo_id"
+    t.string "direction", limit: 8, null: false
+    t.string "delivery_id", limit: 255
+    t.string "state", limit: 16, default: "received", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "next_retry_at"
+    t.datetime "processed_at"
+    t.jsonb "request", default: {}, null: false
+    t.jsonb "result", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["integration_id", "created_at"], name: "index_cicd_integration_events_on_integration_id_and_created_at"
+    t.index ["integration_id", "direction", "delivery_id"], name: "uq_cicd_event_delivery", unique: true, where: "(delivery_id IS NOT NULL)"
+    t.index ["repo_id"], name: "index_cicd_integration_events_on_repo_id"
+    t.index ["state", "next_retry_at"], name: "idx_cicd_event_retry", where: "((state)::text = 'failed'::text)"
+    t.check_constraint "attempts >= 0", name: "ck_cicd_integration_events_attempts"
+    t.check_constraint "delivery_id IS NULL OR btrim(delivery_id::text) <> ''::text", name: "ck_cicd_integration_events_delivery_id_not_blank"
+    t.check_constraint "direction::text = ANY (ARRAY['in'::character varying, 'out'::character varying]::text[])", name: "ck_cicd_integration_events_direction"
+    t.check_constraint "jsonb_typeof(request) = 'object'::text", name: "ck_cicd_integration_events_request_object"
+    t.check_constraint "jsonb_typeof(result) = 'object'::text", name: "ck_cicd_integration_events_result_object"
+    t.check_constraint "state::text = ANY (ARRAY['received'::character varying, 'processing'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "ck_cicd_integration_events_state"
+  end
+
+  create_table "cicd_integration_repos", force: :cascade do |t|
+    t.bigint "integration_id", null: false
+    t.bigint "repo_id", null: false
+    t.string "binding_key", limit: 128, default: "default", null: false
+    t.string "external_project_id", limit: 255
+    t.boolean "enabled", default: true, null: false
+    t.jsonb "config", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["id", "integration_id", "repo_id"], name: "uq_cicd_binding_identity", unique: true
+    t.index ["integration_id", "external_project_id"], name: "uq_cicd_external_project", unique: true, where: "(external_project_id IS NOT NULL)"
+    t.index ["integration_id", "repo_id", "binding_key"], name: "uq_cicd_repo_binding", unique: true
+    t.index ["repo_id"], name: "index_cicd_integration_repos_on_repo_id"
+    t.check_constraint "binding_key IS NULL OR btrim(binding_key::text) <> ''::text", name: "ck_cicd_integration_repos_binding_key_not_blank"
+    t.check_constraint "external_project_id IS NULL OR btrim(external_project_id::text) <> ''::text", name: "ck_cicd_integration_repos_external_project_id_not_blank"
+    t.check_constraint "jsonb_typeof(config) = 'object'::text", name: "ck_cicd_integration_repos_config_object"
+  end
+
+  create_table "cicd_integrations", force: :cascade do |t|
+    t.string "provider", limit: 32, null: false
+    t.string "name", limit: 255, null: false
+    t.string "scope_type", limit: 16, null: false
+    t.bigint "scope_id"
+    t.string "inbound_token", limit: 64, null: false
+    t.bigint "bot_user_id"
+    t.boolean "enabled", default: true, null: false
+    t.jsonb "config", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bot_user_id"], name: "index_cicd_integrations_on_bot_user_id"
+    t.index ["inbound_token"], name: "index_cicd_integrations_on_inbound_token", unique: true
+    t.index ["scope_type", "scope_id"], name: "index_cicd_integrations_on_scope_type_and_scope_id"
+    t.check_constraint "inbound_token IS NULL OR btrim(inbound_token::text) <> ''::text", name: "ck_cicd_integrations_inbound_token_not_blank"
+    t.check_constraint "jsonb_typeof(config) = 'object'::text", name: "ck_cicd_integrations_config_object"
+    t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_cicd_integrations_name_not_blank"
+    t.check_constraint "provider IS NULL OR btrim(provider::text) <> ''::text", name: "ck_cicd_integrations_provider_not_blank"
+    t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying, 'repo'::character varying]::text[])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
+    t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying, 'team'::character varying, 'repo'::character varying]::text[])", name: "ck_cicd_integrations_scope_type"
+  end
+
   create_table "code_owner_duties", id: :serial, comment: "Code owner duty assignments", force: :cascade do |t|
     t.string "commit_id"
     t.string "file_path"
@@ -194,6 +475,74 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
     t.integer "user_id", null: false
     t.index ["user_id", "created_at"], name: "idx_contributions_user_created"
     t.index ["user_id", "date_time", "count"], name: "idx_contributions_user_date_time_count"
+  end
+
+  create_table "deployment_environments", force: :cascade do |t|
+    t.bigint "repo_id", null: false
+    t.string "name", limit: 64, null: false
+    t.bigint "current_deployment_id"
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["current_deployment_id"], name: "uq_environment_current_deployment", unique: true, where: "(current_deployment_id IS NOT NULL)"
+    t.index ["id", "repo_id"], name: "uq_deployment_environment_repo", unique: true
+    t.index ["repo_id", "name"], name: "index_deployment_environments_on_repo_id_and_name", unique: true
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_deployment_environments_detail_object"
+    t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_deployment_environments_name_not_blank"
+  end
+
+  create_table "deployment_pull_requests", force: :cascade do |t|
+    t.bigint "deployment_id", null: false
+    t.bigint "pull_request_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deployment_id", "pull_request_id"], name: "uq_deployment_pull_request", unique: true
+    t.index ["pull_request_id"], name: "index_deployment_pull_requests_on_pull_request_id"
+  end
+
+  create_table "deployments", force: :cascade do |t|
+    t.bigint "repo_id", null: false
+    t.bigint "environment_id", null: false
+    t.bigint "integration_id"
+    t.string "source_key", limit: 128, null: false
+    t.bigint "run_id"
+    t.bigint "previous_deployment_id"
+    t.bigint "deployed_by_id"
+    t.string "sha", limit: 64, null: false
+    t.string "external_id", limit: 512
+    t.string "idempotency_key", limit: 128
+    t.string "status", limit: 16, null: false
+    t.datetime "deployed_at"
+    t.datetime "finished_at"
+    t.datetime "provider_updated_at"
+    t.string "membership_state", limit: 16, default: "pending", null: false
+    t.jsonb "detail", default: {}, null: false
+    t.jsonb "provider_data", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deployed_by_id"], name: "index_deployments_on_deployed_by_id"
+    t.index ["environment_id", "deployed_at", "id"], name: "idx_deployments_environment_history"
+    t.index ["id", "environment_id"], name: "uq_deployment_environment", unique: true
+    t.index ["integration_id"], name: "index_deployments_on_integration_id"
+    t.index ["previous_deployment_id"], name: "index_deployments_on_previous_deployment_id"
+    t.index ["repo_id", "sha"], name: "index_deployments_on_repo_id_and_sha"
+    t.index ["repo_id", "source_key", "external_id"], name: "uq_deployment_external_id", unique: true, where: "(external_id IS NOT NULL)"
+    t.index ["repo_id", "source_key", "idempotency_key"], name: "uq_deployment_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["run_id"], name: "index_deployments_on_run_id"
+    t.check_constraint "(status::text <> ALL (ARRAY['failure'::character varying, 'cancelled'::character varying]::text[])) OR finished_at IS NOT NULL", name: "ck_deployments_finished_at"
+    t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_deployments_idempotent_identity"
+    t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_deployments_external_id_not_blank"
+    t.check_constraint "external_id IS NULL OR octet_length(external_id::text) <= 1536", name: "ck_deployments_external_id_bytes"
+    t.check_constraint "idempotency_key IS NULL OR btrim(idempotency_key::text) <> ''::text", name: "ck_deployments_idempotency_key_not_blank"
+    t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id::text) OR integration_id IS NULL AND source_key::text ~ '^reporter:[1-9][0-9]*$'::text", name: "ck_deployments_source"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_deployments_detail_object"
+    t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_deployments_provider_data_object"
+    t.check_constraint "membership_state::text = ANY (ARRAY['pending'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_deployments_membership_state"
+    t.check_constraint "previous_deployment_id IS NULL OR previous_deployment_id <> id", name: "ck_deployments_previous"
+    t.check_constraint "sha IS NULL OR btrim(sha::text) <> ''::text", name: "ck_deployments_sha_not_blank"
+    t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_deployments_source_key_not_blank"
+    t.check_constraint "status::text <> 'success'::text OR deployed_at IS NOT NULL AND finished_at IS NOT NULL", name: "ck_deployments_success_at"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'in_progress'::character varying, 'success'::character varying, 'failure'::character varying, 'cancelled'::character varying]::text[])", name: "ck_deployments_status"
   end
 
   create_table "diff_positions", id: :serial, comment: "Diff position info for PR review comments", force: :cascade do |t|
@@ -642,6 +991,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
     t.datetime "updated_at", precision: nil, null: false
     t.index ["pull_request_id", "id", "updated_at"], name: "pr_conversation_select_key"
     t.index ["resource_object_id", "resource_object_type"], name: "pr_conversation_resource_uniq_key", unique: true
+  end
+
+  create_table "pr_gate_overrides", force: :cascade do |t|
+    t.bigint "pull_request_id", null: false
+    t.bigint "user_id", null: false
+    t.string "head_sha", limit: 64, null: false
+    t.string "action", limit: 32, null: false
+    t.string "context_digest", limit: 64, null: false
+    t.datetime "expires_at"
+    t.datetime "revoked_at"
+    t.jsonb "detail", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_pr_gate_overrides_on_expires_at", where: "(revoked_at IS NULL)"
+    t.index ["pull_request_id", "head_sha"], name: "index_pr_gate_overrides_on_pull_request_id_and_head_sha"
+    t.index ["user_id"], name: "index_pr_gate_overrides_on_user_id"
+    t.check_constraint "action::text <> 'mark_passed'::text OR expires_at IS NOT NULL", name: "ck_pr_gate_overrides_temporary_pass"
+    t.check_constraint "action::text = ANY (ARRAY['bypass_merge'::character varying, 'mark_passed'::character varying]::text[])", name: "ck_pr_gate_overrides_action"
+    t.check_constraint "context_digest IS NULL OR btrim(context_digest::text) <> ''::text", name: "ck_pr_gate_overrides_context_digest_not_blank"
+    t.check_constraint "context_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_pr_gate_overrides_digest"
+    t.check_constraint "expires_at IS NULL OR expires_at > created_at", name: "ck_pr_gate_overrides_expiry"
+    t.check_constraint "head_sha IS NULL OR btrim(head_sha::text) <> ''::text", name: "ck_pr_gate_overrides_head_sha_not_blank"
+    t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_pr_gate_overrides_detail_object"
+    t.check_constraint "revoked_at IS NULL OR revoked_at >= created_at", name: "ck_pr_gate_overrides_revocation"
   end
 
   create_table "pr_infos", id: :serial, comment: "Pull request metadata", force: :cascade do |t|
@@ -1376,7 +1749,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_000001) do
   add_foreign_key "branch_protection_policy_members", "users"
   add_foreign_key "branch_protection_targets", "branch_protection_policies", column: "policy_id"
   add_foreign_key "branch_protection_targets", "repos"
+  add_foreign_key "check_artifacts", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_artifacts", "check_steps", column: ["step_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_artifacts_step"
+  add_foreign_key "check_finding_dismissals", "repos"
+  add_foreign_key "check_finding_dismissals", "users"
+  add_foreign_key "check_findings", "check_reports", column: ["report_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_findings_report", on_delete: :cascade
+  add_foreign_key "check_findings", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_findings", "check_steps", column: ["step_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_findings_step"
+  add_foreign_key "check_metrics", "check_reports", column: ["report_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_metrics_report", on_delete: :cascade
+  add_foreign_key "check_metrics", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_reports", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_runs", "check_runs", column: ["parent_run_id", "repo_id"], primary_key: ["id", "repo_id"], name: "fk_check_run_parent"
+  add_foreign_key "check_runs", "cicd_integration_repos", column: ["integration_repo_id", "integration_id", "repo_id"], primary_key: ["id", "integration_id", "repo_id"], name: "fk_check_run_binding"
+  add_foreign_key "check_runs", "cicd_integrations", column: "integration_id"
+  add_foreign_key "check_runs", "pull_requests"
+  add_foreign_key "check_runs", "repos"
+  add_foreign_key "check_runs", "users", column: "triggered_by_id"
+  add_foreign_key "check_steps", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_steps", "check_steps", column: ["parent_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_step_parent"
+  add_foreign_key "check_test_results", "check_reports", column: ["report_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_test_results_report", on_delete: :cascade
+  add_foreign_key "check_test_results", "check_runs", column: "run_id", on_delete: :cascade
+  add_foreign_key "check_test_results", "check_steps", column: ["step_id", "run_id"], primary_key: ["id", "run_id"], name: "fk_check_test_results_step"
+  add_foreign_key "cicd_integration_events", "cicd_integrations", column: "integration_id"
+  add_foreign_key "cicd_integration_events", "repos"
+  add_foreign_key "cicd_integration_repos", "cicd_integrations", column: "integration_id"
+  add_foreign_key "cicd_integration_repos", "repos"
+  add_foreign_key "cicd_integrations", "users", column: "bot_user_id"
+  add_foreign_key "deployment_environments", "deployments", column: ["current_deployment_id", "id"], primary_key: ["id", "environment_id"], name: "fk_environment_current_deployment"
+  add_foreign_key "deployment_environments", "repos"
+  add_foreign_key "deployment_pull_requests", "deployments", on_delete: :cascade
+  add_foreign_key "deployment_pull_requests", "pull_requests"
+  add_foreign_key "deployments", "check_runs", column: "run_id", on_delete: :nullify
+  add_foreign_key "deployments", "check_runs", column: ["run_id", "repo_id"], primary_key: ["id", "repo_id"], name: "fk_deployment_run_repo"
+  add_foreign_key "deployments", "cicd_integrations", column: "integration_id"
+  add_foreign_key "deployments", "deployment_environments", column: ["environment_id", "repo_id"], primary_key: ["id", "repo_id"], name: "fk_deployment_repo_environment"
+  add_foreign_key "deployments", "deployments", column: ["previous_deployment_id", "environment_id"], primary_key: ["id", "environment_id"], name: "fk_deployment_previous"
+  add_foreign_key "deployments", "repos"
+  add_foreign_key "deployments", "users", column: "deployed_by_id"
   add_foreign_key "personal_access_tokens", "users", on_delete: :cascade
+  add_foreign_key "pr_gate_overrides", "pull_requests"
+  add_foreign_key "pr_gate_overrides", "users"
   add_foreign_key "sprints", "teams"
   add_foreign_key "team_templates", "teams", on_delete: :cascade
   add_foreign_key "team_templates", "ticket_types", on_delete: :cascade
