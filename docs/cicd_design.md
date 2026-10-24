@@ -5,6 +5,9 @@ This is the repository reference for Gitskiff's CI/CD integrations, check result
 - Source: [Joplin design](joplin://x-callback-url/openNote?id=b1fb5b849c844d8a83e0879f15450b75).
 - Synchronized: October 24, 2026. This is an English synthesis; the migration and models define exact persisted fields and constraints.
 - Current implementation: migration, models, JSON schemas, and persistence tests exist. Runtime ingestion, report import, gate evaluation, merge integration, adapters, APIs, events, UI, and deployment membership calculation remain planned.
+- First integration target: a local Jenkins LTS pipeline, a local Docker Registry for application images, and Jenkins/MinIO for other artifacts. This is the next implementation priority; the validation stack and end-to-end flow are not implemented yet.
+- Product scope: only repositories in team namespaces support CI/CD. Team Settings owns integration configuration and repository assignment; repository CI/CD UI appears only for effectively enabled bindings. These restrictions are design decisions, not existing model enforcement.
+- Implementation plan: [CI/CD implementation plan](cicd_imp.md) tracks detailed delivery and UI acceptance. Update it after each implemented slice; this document remains the domain and contract reference.
 - A migration's presence does not establish that it has been applied. Agents must not run migrations automatically or edit `db/schema.rb` by hand.
 
 Keep this reference updated when design or implementation changes. Preserve tracking IDs in follow-up work, distinguish implemented behavior from proposed contracts, and resolve discrepancies with the code explicitly.
@@ -12,6 +15,7 @@ Keep this reference updated when design or implementation changes. Preserve trac
 ## Contents
 
 - [Scope and workflow](#scope-and-workflow)
+- [Team ownership, configuration, and UI visibility](#team-ownership-configuration-and-ui-visibility)
 - [Domain names and model inventory](#domain-names-and-model-inventory)
 - [Relationships](#relationships)
 - [JSONB and persistence boundaries](#jsonb-and-persistence-boundaries)
@@ -20,6 +24,7 @@ Keep this reference updated when design or implementation changes. Preserve trac
 - [PR gates and audited exceptions](#pr-gates-and-audited-exceptions)
 - [Deployment history and membership](#deployment-history-and-membership)
 - [Planned integration contracts](#planned-integration-contracts)
+- [First integration: local Jenkins and artifact storage](#first-integration-local-jenkins-and-artifact-storage)
 - [User experience and native review](#user-experience-and-native-review)
 - [Implementation tracking and verification](#implementation-tracking-and-verification)
 - [Open decisions](#open-decisions)
@@ -41,6 +46,36 @@ Deployment reports record a target SHA and environment. Activation updates the c
 
 Out of scope: runners, pipeline YAML engines/scheduling, execution-variable/secret/cache management, deployment orchestration/approval workflows, rollback execution, artifact/package registries, and full log storage. Large files normally remain external/object-storage references. Integration credentials still require safe storage.
 
+## Team ownership, configuration, and UI visibility
+
+### Team-only integrations
+
+CI/CD is supported only for ordinary repositories whose namespace belongs to a team. Personal-namespace repositories cannot configure or bind integrations, trigger CI/CD, or accept CI/CD check/report/deployment writes. Generic reporting and provider callbacks must enforce the same boundary; they are not exceptions. Native review, if introduced under this design, follows the same scope.
+
+Create integrations with `scope_type: team` and the owning team's ID derived server-side. A repository binding must belong to that exact team; no implicit assignment to all repositories, cross-team bindings, or inherited assignment to child teams. Moving a repository to another team or a personal namespace invalidates its old bindings until explicitly reconfigured by an authorized target-team manager. Preserve historical records without carrying over credentials or granting the destination access to the old team's configuration.
+
+The current persistence layer still allows `global`, `team`, and `repo` scopes, and `Cicd::Integration#scoped_to_repo?` does not implement this complete boundary. The model inventory below describes that existing schema, not permission to expose these broader scopes. Add consistent model/service/policy/ingress enforcement during implementation and review any existing broader-scope records before rollout; do not claim team-only support is already enforced or silently delete history. No migration is applied by this documentation change.
+
+### Configuration belongs to Team Settings
+
+Add **Team Settings → CI/CD** as the only integration-management entry point. It owns provider instance settings and the selection of which team repositories use which integrations/jobs. One integration can serve multiple selected repositories, and a repository can have multiple explicit bindings, including multiple jobs on one integration distinguished by `binding_key`.
+
+The settings area must be discoverable by authorized team managers even when no integrations exist, so they can perform initial setup. Personal settings and repository settings must not duplicate the integration editor. Repository-specific merge policy remains in the existing branch-protection settings; show the new CI/CD rule controls only for configured repositories and link configuration managers back to Team Settings for binding changes.
+
+Authorize configuration separately from reading repository results. Reuse the team-settings scope pattern with an explicit planned CI/CD permission; exact role-bit compatibility work is tracked in [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
+
+### Repository UI visibility
+
+Use one shared server-side capability calculation. A repository has effective CI/CD configuration only when its namespace is a team namespace, its owning team matches the integration's team scope, and at least one explicit binding and its integration are both enabled. Scope matching alone, historical runs, or an integration with zero assigned repositories do not enable the repository UI. Branch filters affect execution, not whether configuration exists.
+
+Only effectively configured repositories show CI/CD navigation, check badges, PR checks panels, CI/CD merge-status details, new gate-rule editors, environment/deployment pages, and related ticket/sprint delivery UI. Each surface additionally requires its normal resource-read/action authorization. An enabled repository with no runs shows an honest empty/pending state; missing runs or reports never imply success. Personal and unconfigured repositories show none of these new elements, including setup prompts in ordinary repository pages.
+
+Disabling the last effective binding hides normal repository CI/CD entry points and rejects normal CI/CD result/history page requests. Team managers can still see disabled configurations in Team Settings and manage them there. Preserve history for retention/audit, with any future administrative history access separately authorized. Define safe reconciliation for already-running executions before enabling disable/transfer operations; callback routing must not bypass current ownership and enablement checks.
+
+Visibility never authorizes a merge. Disabling or unbinding a required integration must not silently pass or remove its existing required-check rules. Preserve those rules and block the merge until configuration or policy is deliberately resolved. If normal CI/CD panels are hidden, show a generic actionable merge-block reason to authorized users and link to the appropriate policy/settings page without exposing provider details. Other branch-protection and review checks remain independently enforced.
+
+See [the UI implementation plan](cicd_imp.md) for page structure, permission/visibility cases, phased work, and acceptance evidence. These surfaces are planned; only the persistence layer currently exists.
+
 ## Domain names and model inventory
 
 Name each business domain separately:
@@ -56,7 +91,7 @@ The design adds **15 tables** and modifies **one existing table**. This inventor
 
 | Table | Rails model | Key relational/lifecycle data | JSONB |
 | --- | --- | --- | --- |
-| `cicd_integrations` | `Cicd::Integration` | Provider/name, global/team/repo scope, inbound token, bot user, enabled | `config` |
+| `cicd_integrations` | `Cicd::Integration` | Provider/name, stored global/team/repo scope (product supports team only), inbound token, bot user, enabled | `config` |
 | `cicd_integration_repos` | `Cicd::IntegrationRepo` | Integration/repo, binding key, external project, enabled | `config` |
 | `cicd_integration_events` | `Cicd::IntegrationEvent` | Integration/repo, direction, delivery ID, processing state, attempts, retry/processed times | `request`, `result` |
 | `check_runs` | `Checks::Run` | Repo, optional integration/binding/PR/parent/actor, source/check identity, name/kind, head/base SHA, external ID, attempt, idempotency/correlation keys, execution/provider times, status/conclusion, report readiness | `detail`, `provider_data` |
@@ -257,7 +292,7 @@ Planned `Cicd::Adapters::Base` methods:
 | `perform(run, action)` | Optionally rerun/cancel/approve |
 | `report_back(run)` | Optionally send results to provider |
 
-Adapters define external namespaces, stable check/report keys, execution order, and version comparison. Native services own gates, dismissal validity, and activation policy. Planned references are Generic and Jenkins; add other platforms on demand.
+Adapters define external namespaces, stable check/report keys, execution order, and version comparison. Native services own gates, dismissal validity, and activation policy. Jenkins is the first real provider; start with the generic reporting API from a Jenkinsfile, then add Jenkins-specific adapter behavior where needed. Add other platforms on demand.
 
 Planned shared services: `Checks::RunUpsertService`, `Checks::StatusMapping`, `Checks::ReportImporter`, `PullRequests::GateEvaluator`, and `Deployments::MembershipBuilder`. Validate mappings/order against real payloads. Future adapter guidance should include schema-derived fields, mapping examples, and an implementation template.
 
@@ -275,6 +310,76 @@ Follow [EventBus design](event_bus_design.md) and [webhook contracts](webhooks.m
 | `deployment.membership_ready` | Complete PR snapshot available |
 
 Publish after commit and handle retries safely. Add registry declarations, both locales, serializers, webhook docs, and contract tests. Ordinary third-party execution triggers reuse existing push/PR webhooks.
+
+## First integration: local Jenkins and artifact storage
+
+### Goal and boundaries
+
+Prioritize a real, reproducible local end-to-end demonstration before adding other providers. Use Jenkins LTS in Docker and a small sample application hosted in Gitskiff, rather than building the whole Gitskiff application initially. Jenkins can check out an ordinary Git repository and run parameterized pipelines without requiring Gitskiff to implement GitHub/GitLab-compatible APIs or a provider-specific forge extension.
+
+Gitskiff remains responsible for check results, merge gates, artifact references, and deployment history. Jenkins executes the pipeline; external storage owns artifact bytes. This decision does not add a Gitskiff registry or artifact-management subsystem.
+
+### Local components
+
+| Component | Responsibility | Initial choice |
+| --- | --- | --- |
+| Jenkins controller | Jobs, pipeline orchestration, build UI and logs | Official `jenkins/jenkins` LTS image; persist Jenkins home |
+| Jenkins execution environment | Git checkout, tests, scans, image build/push and deployment | Explicitly configured execution node with the sample project's tools and access to a Docker daemon |
+| Docker Registry | Store and serve application container images | Local Distribution Registry with persistent storage; no hosted private Docker Hub repository required |
+| MinIO | Store downloadable packages and larger/longer-lived artifacts | Reuse the existing local MinIO service with a dedicated CI/CD artifact bucket |
+| Sample application | Demonstrate an actual deployment | Small HTTP service exposing the deployed commit SHA |
+
+The official Jenkins image can be pulled from Docker Hub. The local Registry stores images produced by pipelines; these are separate concerns. Do not assume the Jenkins container includes Docker CLI or automatically shares the host Docker daemon. Define the execution node's daemon access explicitly so build, push, pull, and deployment use reachable endpoints.
+
+Keep this validation stack optional and separate from the default Gitskiff development services. Document connection settings for both native `bin/dev` and the full Docker development stack when implementing it. A host `/etc/hosts` entry does not configure container DNS: Jenkins, its execution node, and the deployment runtime must reach Gitskiff, Registry, and MinIO using consistent addresses. Trust development HTTPS certificates where applicable. For a local HTTP Registry, configure each participating Docker daemon explicitly; customer deployments should use authenticated HTTPS endpoints.
+
+### Artifact ownership and identity
+
+| Artifact | Storage owner | Gitskiff metadata |
+| --- | --- | --- |
+| Application container image | Local Docker Registry | Image repository/reference, immutable digest, producing run and commit |
+| Package/archive | MinIO | Object reference, checksum, size and expiry |
+| Raw test/scan report | Jenkins archive or MinIO | Report key/digest and source reference; normalized results in `check_*` tables |
+| Build log | Jenkins | External build/log URL; no full log copy in Gitskiff |
+
+Use the existing `check_artifacts.detail` schema and external references where supported. Validate any additional metadata against the existing schema before implementation; this plan does not declare new fields or tables. Raw report retention is separate from the report import/publication lifecycle described above. MinIO's S3 interface does not replace the Registry push/pull API.
+
+Example local image naming:
+
+```text
+Tag:        registry.gitskiff.test/demo/web:sha-<full-commit-sha>
+Deployment: registry.gitskiff.test/demo/web@sha256:<image-digest>
+```
+
+The hostname is a proposed local address, not an existing configured endpoint. Commit tags make images discoverable, but are not immutable proof: resolve and record the pushed digest, and deploy by digest. Preserve both the source commit and image digest because one commit can produce different images across builds. Keep deployment-specific metadata in the existing JSONB boundaries rather than adding a registry domain.
+
+Persist Registry and MinIO data across container recreation. Define artifact retention and expiry before enabling automatic cleanup. Registry cleanup must follow the selected version's supported manifest-deletion and garbage-collection procedure; removing or replacing a tag alone does not guarantee reclaimed storage. Preserve images needed by current deployments and retained rollback targets. Expired references must be shown as unavailable rather than silently treated as downloadable artifacts.
+
+Harbor is a later option if project browsing, access management, retention policies, or vulnerability scanning become demonstration requirements. Start with the lighter Registry; no Harbor deployment is required for the first integration.
+
+### First end-to-end acceptance flow
+
+```text
+Gitskiff PR / push event
+  → trigger Jenkins with repository, exact head SHA and correlation identity
+  → check out that SHA; create/update check run through the generic API
+  → execute tests and scans; upload declared reports
+  → publish completed execution and ready results
+  → Gitskiff evaluates the PR gate
+  → fix failure, rerun and merge after the gate passes
+  → main-branch pipeline builds and pushes an image to the local Registry
+  → deployment runtime pulls the image by digest and starts the sample service
+  → verify the service exposes the intended SHA, then report deployment success
+  → Gitskiff activates the deployment and calculates PR/ticket membership
+```
+
+Start with one parameterized Jenkins Pipeline and a Jenkinsfile that calls the proposed generic check/report/deployment APIs. Use generic Webhook triggering or an authenticated parameterized-build request; add provider-specific trigger/rerun/cancel behavior incrementally. Jenkins must not be assumed to report into Gitskiff automatically. The required APIs, report import, evaluator, merge integration, deployment services and visible result surfaces remain implementation work.
+
+The first acceptance demonstration must show a failed check blocking merge, a corrected commit passing, a successful merge, and a real deployment pulled from the Registry with matching commit and image digest. Capture Jenkins build links, Gitskiff run/report IDs, gate outcomes and deployment evidence.
+
+Then extend the same setup to validate retries and separate attempts, duplicate/late callbacks, completion before report readiness, import failures, missing metrics/baselines, stale PR heads, invalidated overrides, and rollback to a retained digest. A rollback must create a new deployment record and update inferred PR/ticket membership. Do not claim the complete design is validated by the happy path alone.
+
+References: [Jenkins Docker installation](https://www.jenkins.io/doc/book/installing/docker/), [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/), and [Distribution Registry documentation](https://distribution.github.io/distribution/).
 
 ## User experience and native review
 
@@ -300,6 +405,8 @@ Retention must preserve history and correctness. Disable referenced integrations
 
 Only the persistence part of batch 1 exists. Remaining work is planned.
 
+Detailed UI tasks, prerequisites, acceptance cases, and a completion log live in [docs/cicd_imp.md](cicd_imp.md). The UI plan is the next delivery focus within the Jenkins-first goal; it does not imply that reporting, gate evaluation, or provider execution already works.
+
 | ID | Status and work | Required acceptance evidence |
 | --- | --- | --- |
 | CICD-01 | Migration/models/schemas present; database application/verification environment-dependent. Ingress, normalization, replay planned. | Multi-job repo; same build number in distinct projects; concurrent retries; rejected cross-repo/run links; old JSON compatibility |
@@ -308,6 +415,8 @@ Only the persistence part of batch 1 exists. Remaining work is planned.
 | CICD-04 | Planned activation/membership, ticket/sprint views, native review, Generic/Jenkins adapters | A→B full history; first deploy; rollback/non-ancestor switch; late success; snapshot retry; concurrent environment updates |
 
 Complete a real adapter end-to-end before estimating remaining work. The original optimistic 4–5 day estimate is not a commitment covering consistency and integration validation.
+
+The immediate priority across CICD-01 through CICD-04 is the [local Jenkins acceptance flow](#first-integration-local-jenkins-and-artifact-storage). Implement the minimum vertical slice across these batches first, then expand consistency and failure coverage. Existing tracking IDs remain unchanged; selecting Jenkins does not mark any runtime work complete.
 
 ### Verification entry points
 
@@ -328,7 +437,7 @@ After the user manually applies the migration to the intended test database, run
 3. Accept non-passing-only test persistence or expand for accurate flaky statistics.
 4. Define legacy required-context migration and source binding; inspect current consumers.
 5. Decide native-review enablement, call budgets, and first reliable baseline.
-6. Choose first real provider; verify IDs, retry semantics, timestamps/versions, deployment order.
+6. Verify Jenkins job/build identity, retry semantics, timestamps/versions, and deployment ordering against real executions; provider selection is settled.
 7. Confirm inference wording and future cherry-pick/revert/multi-repository scope.
 
-Domain names, JSONB boundaries, report-level publication, source identity, complete deployment snapshots, and rollback-as-new-deployment are settled decisions.
+Domain names, JSONB boundaries, report-level publication, source identity, complete deployment snapshots, rollback-as-new-deployment, team-only ownership, Team Settings configuration, conditional repository UI, and Jenkins as the first integration with local Registry/Jenkins/MinIO artifact storage are settled decisions.
