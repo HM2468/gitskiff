@@ -51,7 +51,7 @@ implemented, so older clients cannot use LFS over SSH.
 
 ```
 git client (git-lfs)
-  HTTP  http://gitskiff.com/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
+  HTTP  http://gitskiff.test/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
         -> nginx location /info/lfs/ -> http-gate
         -> http-gate: credentials authorized like push / clone (POST /api/internal/authorize/access;
            batch: by its operation, PUT object / verify: push, GET object: clone)
@@ -104,7 +104,7 @@ Run with `LFSD_CONFIG_PATH` pointing at an INI override (defaults embedded in
 ```ini
 [server]
 LISTEN_ADDRESS = 127.0.0.1:3356
-EXTERNAL_URL   = http://gitskiff.com
+EXTERNAL_URL   = http://gitskiff.test
 [database]
 NAME = gitskiff_lfs
 [auth]

@@ -1,6 +1,6 @@
 # Local Development
 
-This guide rebuilds a complete development environment from a fresh clone: web, git over HTTP / SSH, LFS, mail, webhooks and the MCP server, served at `https://gitskiff.com` (and still `http://gitskiff.com`).
+This guide rebuilds a complete development environment from a fresh clone: web, git over HTTP / SSH, LFS, mail, webhooks and the MCP server, served at `https://gitskiff.test` (and still `http://gitskiff.test`).
 
 Secrets are never written here. Each one names its source: a generator command, a committed dev default, or "pick any value".
 
@@ -12,7 +12,7 @@ Once the one-time setup below is done, day-to-day development is three commands:
 bundle install        # after pulling gem changes
 golang/build-all.sh   # after pulling Go changes; preflights the toolchain
 bin/rails db:migrate  # after pulling migrations
-bin/dev               # starts everything; open https://gitskiff.com
+bin/dev               # starts everything; open https://gitskiff.test
 ```
 
 `bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go gateways, LFS, MCP, MinIO, Mailpit and the dev nginx — and re-renders every service config from the `.tmpl` templates on each start. It does **not** compile anything: the Go binaries under `golang/*/_build/` must be built first ([Go services](#5-go-services)) and rebuilt after pulling Go changes, the same way `bundle install` covers the Ruby side. Production deployment (Docker) is a separate flow: [deployment.md](deployment.md).
@@ -71,7 +71,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 | File | Committed? | Notes |
 |------|------------|-------|
 | `.env` (from `.env.example`) | no | Every machine-specific value and secret, see [step 3](#3-fill-in-env) |
-| `config/environments/development.rb` (from `.example`) | no | Use it as is. It already allows `gitskiff.com` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb)) |
+| `config/environments/development.rb` (from `.example`) | no | Use it as is. It already allows `gitskiff.test` and its ActionCable origin ([below](#4-configenvironmentsdevelopmentrb)) |
 | `config/environments/test.rb` | yes | Committed — the test environment is shared infrastructure (the integration suites depend on its gitaly storage branch and `redis_cratos`), not per-machine config |
 | `config/database.yml` | yes | Reads `DB_*` from `.env` |
 | `config/settings.yml` | yes | Main app config under `gitskiff:`. Secrets come from ENV |
@@ -94,7 +94,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 | | `GITALY_LOG_DIR` | `<repo>/golang/gitaly/logs` |
 | | `GITSKIFF_HOOK_DIR` | `<repo>/golang/git-hook/_build` |
 | | `GITALY_GIT_BIN_PATH` | Output of `which git` |
-| Host | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL` | `gitskiff.com` and `https`, see [Local hostname](#local-hostname-gitskiffcom) and [Local HTTPS](#local-https). `http` works without a certificate, but OAuth clients such as Claude Code then refuse to sign in |
+| Host | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL` | `gitskiff.test` and `https`, see [Local hostname](#local-hostname-gitskifftest) and [Local HTTPS](#local-https). `http` works without a certificate, but OAuth clients such as Claude Code then refuse to sign in |
 | Gitaly | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL` | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`) |
 | Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/internal/*` |
 | LFS | `GITSKIFF_LFS_URL` | `http://127.0.0.1:3356` |
@@ -146,7 +146,7 @@ The script checks the toolchain first (go ≥ 1.26, make, git, a C compiler, cma
 Add the hostnames to `/etc/hosts` (details in [Local hostname](#1-host-machine-etchosts)):
 
 ```
-127.0.0.1       gitskiff.com
+127.0.0.1       gitskiff.test
 127.0.0.1       gitaly-1
 ```
 
@@ -154,7 +154,7 @@ Add the hostnames to `/etc/hosts` (details in [Local hostname](#1-host-machine-e
 
 **Required before `bin/dev` can start.** The dev nginx container's 443
 listener loads this certificate (`docker/nginx/dev/tls.conf`); without it
-nginx dies with `[emerg] cannot load certificate … gitskiff.com.pem`,
+nginx dies with `[emerg] cannot load certificate … gitskiff.test.pem`,
 exit code 1 — and because one exiting process stops the whole foreman
 stack, `bin/dev` never comes up. The `certs/` directory is gitignored, so
 every new machine (or a fresh clone) needs this step once.
@@ -164,9 +164,9 @@ Create the local CA and the certificate for nginx, see [Local HTTPS](#local-http
 ```shell
 mkcert -install
 mkdir -p docker/nginx/dev/certs
-mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
-       -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
-       gitskiff.com localhost 127.0.0.1
+mkcert -cert-file docker/nginx/dev/certs/gitskiff.test.pem \
+       -key-file  docker/nginx/dev/certs/gitskiff.test-key.pem \
+       gitskiff.test localhost 127.0.0.1
 ```
 
 ### 8. Database and seed data
@@ -211,10 +211,10 @@ bin/dev
 bin/rails setup:minio     # once, in a second terminal while bin/dev runs: creates the MinIO buckets and their policies
 ```
 
-If nginx exits with `cannot load certificate … gitskiff.com.pem`, step 7
+If nginx exits with `cannot load certificate … gitskiff.test.pem`, step 7
 was skipped or the cert directory was cleaned — run it, then start again.
 
-Open https://gitskiff.com, sign in as `administrator` and register your own user.
+Open https://gitskiff.test, sign in as `administrator` and register your own user.
 
 Next steps you can take from the UI:
 - add an SSH key to push over SSH;
@@ -240,7 +240,7 @@ bin/dev
 | `mcp` | 3005 | MCP server for AI agents |
 | `minio` | 9000, console 127.0.0.1:9001 | Object storage (LFS, attachments, avatars). Console login `minioadmin` / `minioadmin` |
 | `mailpit` | 127.0.0.1:1025 SMTP, http://localhost:8025 UI | Catches every dev mail. Kept in memory only |
-| `nginx` | 80, 443, 22, 2222 | Entry point for `https://gitskiff.com` / `http://gitskiff.com` and git SSH |
+| `nginx` | 80, 443, 22, 2222 | Entry point for `https://gitskiff.test` / `http://gitskiff.test` and git SSH |
 
 If one process exits, foreman stops all of them. The fix is to restart `bin/dev`.
 
@@ -285,15 +285,17 @@ bin/rails test test/mailers/dispatcher/mailer_test.rb:12
 bin/rails api:docs:check    # docs/api_v2/ in sync with routes and scopes
 ```
 
-## Local hostname: gitskiff.com
+## Local hostname: gitskiff.test
 
-In development the app is browsed (and cloned from) at `https://gitskiff.com`, exactly like a production vhost, without a port. Nothing is published to the internet: the name resolves to your own machine and a dev nginx container on ports 443 and 80 fans requests out to the local processes. TLS is covered in [Local HTTPS](#local-https).
+Use `gitskiff.test` exclusively for local development; `gitskiff.com` is the project demo domain. Customer deployments use their own configured domain, as explained in [Customer domains and the demo environment](deployment.md#customer-domains-and-the-demo-environment). The reserved `.test` suffix avoids the mDNS/Bonjour resolution used by `.local`, and separates local cookies from deployed instances.
+
+In development the app is browsed (and cloned from) at `https://gitskiff.test`, exactly like a production vhost, without a port. Nothing is published to the internet: the name resolves to your own machine and a dev nginx container on ports 443 and 80 fans requests out to the local processes. TLS is covered in [Local HTTPS](#local-https).
 
 ### Request path
 
 ```
 browser / git client
-  │  gitskiff.com → 127.0.0.1          (/etc/hosts)
+  │  gitskiff.test → 127.0.0.1          (/etc/hosts)
   ▼
 :443 / :80 / :22 / :2222 on the host   (Docker / OrbStack port publish)
   ▼
@@ -316,7 +318,7 @@ The setup lives in four places: the host's `/etc/hosts`, `Procfile.dev`, the dev
 One-time manual entries:
 
 ```
-127.0.0.1       gitskiff.com
+127.0.0.1       gitskiff.test
 127.0.0.1       gitaly-1
 ```
 
@@ -389,7 +391,7 @@ Development runs the same nginx config as the production `gateway` service. Only
 
 **`proxy_params`**
 
-- **`Host $host`**: Rails receives `Host: gitskiff.com` unchanged, which is why `config.hosts` (below) is needed.
+- **`Host $host`**: Rails receives `Host: gitskiff.test` unchanged, which is why `config.hosts` (below) is needed.
 - **`X-Forwarded-Proto $scheme`**: tells Rails whether the request came in over https.
 - **`X-Real-IP`, `X-Forwarded-For`, `X-Request-Id`**: the TCP peer Rails logs is the Docker gateway (e.g. `192.168.215.1`), not your browser.
 - **`proxy_http_version 1.1`**: needed for WebSocket upgrades and chunked git streams.
@@ -401,12 +403,12 @@ Copied from `development.rb.example` and gitignored. Two lines make the proxied 
 
 ```ruby
 # Host authorization: unknown Host headers get "Blocked hosts". Ports are
-# ignored, so this covers http://gitskiff.com and http://gitskiff.com:3000.
-config.hosts << 'gitskiff.com'
+# ignored, so this covers http://gitskiff.test and http://gitskiff.test:3000.
+config.hosts << 'gitskiff.test'
 
 # ActionCable checks the page origin on WebSocket upgrade; without this,
-# live updates silently stop on gitskiff.com pages.
-config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.com)(:\d+)?\z} ]
+# live updates silently stop on gitskiff.test pages.
+config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.test)(:\d+)?\z} ]
 ```
 
 Production gets the origins from `CABLE_ALLOWED_ORIGINS` instead (default `https://$GITSKIFF_HOST`, `config/environments/production.rb`).
@@ -415,11 +417,11 @@ Production gets the origins from `CABLE_ALLOWED_ORIGINS` instead (default `https
 
 None of these are needed for routing, but they decide which links Rails and the gates hand out.
 
-**`.env` `GITSKIFF_HOST=gitskiff.com`**
+**`.env` `GITSKIFF_HOST=gitskiff.test`**
 
 - Read by `config/settings.yml` as `gitskiff.host` (default `localhost`).
 - `GITSKIFF_PROTOCOL` sets `port` / `https` / `use_https` in `config/settings.yml`: `https` gives 443 and `true`, anything else 80 and `false`.
-- From these, `config/initializers/1_settings.rb` derives the URL `https://gitskiff.com` (no port) and `ssh_host`.
+- From these, `config/initializers/1_settings.rb` derives the URL `https://gitskiff.test` (no port) and `ssh_host`.
 - These values feed:
   - route URL helpers (`config/routes.rb` `default_url_options`);
   - mailer links (`ApplicationMailer`);
@@ -428,16 +430,16 @@ None of these are needed for routing, but they decide which links Rails and the 
   - clone URLs;
   - the OAuth issuer and the MCP resource URL (`OauthResources`); `golang/mcp/config/mcp.dev.yml.tmpl` builds the same URLs from `GITSKIFF_PROTOCOL` and `GITSKIFF_HOST`.
 
-**`config/settings.yml` `hosts`** (dev: `localhost:3000`, `gitskiff.com:3000`)
+**`config/settings.yml` `hosts`** (dev: `localhost:3000`, `gitskiff.test:3000`)
 
 - The app's own hosts.
 - Used for CORS origins (`config/application.rb`), Markdown reference links and URL-blocker exemptions.
 
 **`golang/git-lfs/config/lfsd.dev.ini.tmpl` `EXTERNAL_URL`**
 
-- Holds a literal `http://gitskiff.com` (the public http-gate route, not lfsd itself); it is not derived from `GITSKIFF_HOST`. It stays http on purpose: port 80 is still served, and git-lfs then needs no CA setup. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
+- Holds a literal `http://gitskiff.test` (the public http-gate route, not lfsd itself); it is not derived from `GITSKIFF_HOST`. It stays http on purpose: port 80 is still served, and git-lfs then needs no CA setup. (SSH remotes do not use it: ssh-gate reaches lfsd directly through `lfs.server` in `ssh-gate.dev.yml.tmpl`.)
 
-`http://localhost:3000` still reaches Rails directly, bypassing nginx. Pages work there, but git over HTTP and LFS don't (those paths only exist in nginx), and generated links still point at `gitskiff.com`.
+`http://localhost:3000` still reaches Rails directly, bypassing nginx. Pages work there, but git over HTTP and LFS don't (those paths only exist in nginx), and generated links still point at `gitskiff.test`.
 
 ### Using a different hostname
 
@@ -449,23 +451,36 @@ Change all of these together, then restart `bin/dev`:
 | `config/environments/development.rb` (+ `.example`) | `config.hosts`, `allowed_request_origins` |
 | `.env` | `GITSKIFF_HOST` |
 | `config/settings.yml` | `hosts` |
-| `lfsd.dev.ini.tmpl` | literal `http://gitskiff.com` |
+| `lfsd.dev.ini.tmpl` | literal `http://gitskiff.test` |
+| `docker/nginx/dev/tls.conf` | certificate and key filenames for the new hostname |
+| `docker/nginx/dev/certs/` | generate a new certificate with mkcert; renaming the old certificate does not change its names |
+| Git remotes and client configuration | update local clone URLs, host-specific Git CA configuration, and SSH host aliases |
+| MCP clients and MCP integration settings | update the server/resource URL and `MCP_E2E_BASE_URL`; sign in again because OAuth tokens are resource-bound |
+
+When migrating an existing checkout from the demo domain to the local one:
+
+1. Replace the loopback `gitskiff.com` mapping in `/etc/hosts` with `gitskiff.test`. Keep the demo name out of local hosts overrides.
+2. Set `GITSKIFF_HOST=gitskiff.test` in the local `.env`; if configured, set `MCP_E2E_BASE_URL=https://gitskiff.test`. Keep the existing protocol and CA trust settings.
+3. Generate the new certificate using [Local HTTPS](#local-https), and ensure the Rails host allowlist and ActionCable origin match the new name.
+4. Update existing local Git remotes (for example, `git remote set-url origin git@gitskiff.test:owner/repo.git`) and MCP client URLs. Existing seed/admin email identities do not need to change.
+5. Stop `bin/dev`, then start it again to render the gate/LFS/MCP configurations. If the development nginx container is already running, reload it with `docker exec gitskiff-nginx nginx -t && docker exec gitskiff-nginx nginx -s reload`; `bin/dev-container` reuses the existing container.
+6. Sign in to the website and authorize MCP clients again. Use a DIRECT proxy rule for `gitskiff.test`; leave public-domain traffic on its normal route.
 
 ### Troubleshooting
 
 | Symptom | Cause |
 |---------|-------|
-| "Blocked hosts: gitskiff.com" | `config.hosts << 'gitskiff.com'` missing from `development.rb` |
-| Site unreachable while a system proxy runs (Shadowrocket, Surge, Clash, …) | The proxy resolves `gitskiff.com` on its remote side, where the `/etc/hosts` entry does not exist. Add a DIRECT rule for the name (Shadowrocket: config → rules → `DOMAIN-SUFFIX,gitskiff.com,DIRECT`, and `IP-CIDR,127.0.0.0/8,DIRECT,no-resolve` for the loopback range), or switch the proxy off while working on the local stack |
-| Connection refused on `https://gitskiff.com` | nginx container not running (Docker / OrbStack down, or port 80 / 443 taken — check with `lsof -nP -iTCP:443 -sTCP:LISTEN`) |
-| nginx exits with `cannot load certificate "/etc/nginx/certs/gitskiff.com.pem"` | Certificate not generated, see [Local HTTPS](#local-https) |
+| "Blocked hosts: gitskiff.test" | `config.hosts << 'gitskiff.test'` missing from `development.rb` |
+| Site unreachable while a system proxy runs (Shadowrocket, Surge, Clash, …) | The proxy resolves `gitskiff.test` on its remote side, where the `/etc/hosts` entry does not exist. Add a DIRECT rule for the name (Shadowrocket: config → rules → `DOMAIN-SUFFIX,gitskiff.test,DIRECT`, and `IP-CIDR,127.0.0.0/8,DIRECT,no-resolve` for the loopback range), or switch the proxy off while working on the local stack |
+| Connection refused on `https://gitskiff.test` | nginx container not running (Docker / OrbStack down, or port 80 / 443 taken — check with `lsof -nP -iTCP:443 -sTCP:LISTEN`) |
+| nginx exits with `cannot load certificate "/etc/nginx/env/certs/gitskiff.test.pem"` | Certificate not generated, see [Local HTTPS](#local-https) |
 | 502 Bad Gateway | Rails / gate on the host not up yet, or not bound to `0.0.0.0` |
 | Pages load but nothing updates live | ActionCable origin rejected (`allowed_request_origins`) or the `/cable` location missing |
 | Links in mail / webhooks point at `localhost` | `GITSKIFF_HOST` not set in `.env` |
 
 ## Local HTTPS
 
-`https://gitskiff.com` uses a certificate from [mkcert](https://github.com/FiloSottile/mkcert), a local CA trusted only on your machine. It is needed for OAuth: Claude Code refuses a non-https token endpoint unless the host is `localhost`. http on port 80 keeps working, so existing http git remotes are fine.
+`https://gitskiff.test` uses a certificate from [mkcert](https://github.com/FiloSottile/mkcert), a local CA trusted only on your machine. It is needed for OAuth: Claude Code refuses a non-https token endpoint unless the host is `localhost`. http on port 80 keeps working, so existing http git remotes are fine.
 
 ### Setup
 
@@ -479,9 +494,9 @@ Change all of these together, then restart `bin/dev`:
 
    ```shell
    mkdir -p docker/nginx/dev/certs
-   mkcert -cert-file docker/nginx/dev/certs/gitskiff.com.pem \
-          -key-file  docker/nginx/dev/certs/gitskiff.com-key.pem \
-          gitskiff.com localhost 127.0.0.1
+   mkcert -cert-file docker/nginx/dev/certs/gitskiff.test.pem \
+          -key-file  docker/nginx/dev/certs/gitskiff.test-key.pem \
+          gitskiff.test localhost 127.0.0.1
    ```
 
 3. Set `GITSKIFF_PROTOCOL=https` in `.env` and restart `bin/dev`.
@@ -490,10 +505,10 @@ The private key of the CA (`$(mkcert -CAROOT)/rootCA-key.pem`) can sign certific
 
 ### What changes with `GITSKIFF_PROTOCOL=https`
 
-- Every URL Rails hands out is https: links, mails, webhooks, clone URLs, the OAuth issuer and endpoints, and the MCP resource `https://gitskiff.com/mcp`.
+- Every URL Rails hands out is https: links, mails, webhooks, clone URLs, the OAuth issuer and endpoints, and the MCP resource `https://gitskiff.test/mcp`.
 - gitskiff-mcp's `public_url` and `authorization_server` follow (rendered from `.env` on start).
 - OAuth tokens are bound to the resource URL. Tokens issued under http stop working for MCP; clients sign in again.
-- lfsd and ssh-gate still hand out `http://gitskiff.com` LFS hrefs (see [Other places the hostname appears](#other-places-the-hostname-appears)).
+- lfsd and ssh-gate still hand out `http://gitskiff.test` LFS hrefs (see [Other places the hostname appears](#other-places-the-hostname-appears)).
 
 ### Clients that don't read the keychain
 
@@ -501,9 +516,9 @@ Tools with their own CA bundle need the mkcert root CA explicitly. `$(mkcert -CA
 
 | Client | Setting |
 |--------|---------|
-| Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp` |
-| git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.com/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
-| MCP integration (`bin/integration-test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.com` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
+| Claude Code (and other Node-based MCP clients) | Start it with `NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude`, or export the variable in your shell profile. It takes a single file: if it already points at another CA (e.g. a corporate proxy CA), concatenate both into one bundle and point it there. Register the server as `claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp` |
+| git (Homebrew / OpenSSL builds) | `git config --global http."https://gitskiff.test/".sslCAInfo "$(mkcert -CAROOT)/rootCA.pem"`; scoped to this host, other remotes keep the system CAs |
+| MCP integration (`bin/integration-test test/integration/mcp`) | `MCP_E2E_BASE_URL=https://gitskiff.test` and `MCP_E2E_CA_FILE=<rootCA.pem path>` in `.env` |
 | Ruby / curl scripts in general | `SSL_CERT_FILE` / `--cacert` with the same file |
 
 ### Troubleshooting

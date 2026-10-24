@@ -23,14 +23,14 @@ func TestDevTemplateParsesOnceRendered(t *testing.T) {
 	}
 	rendered := os.Expand(string(raw), func(name string) string {
 		return map[string]string{
-			"GITSKIFF_HOST": "gitskiff.com", "GITSKIFF_PROTOCOL": "https", "GITSKIFF_RAILS_URL": "http://localhost:3000", "GITSKIFF_INTERNAL_TOKEN": "secret",
+			"GITSKIFF_HOST": "gitskiff.test", "GITSKIFF_PROTOCOL": "https", "GITSKIFF_RAILS_URL": "http://localhost:3000", "GITSKIFF_INTERNAL_TOKEN": "secret",
 		}[name]
 	})
 	c, err := Parse([]byte(rendered))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.App.PublicURL != "https://gitskiff.com/mcp" || c.CacheEnabled() {
+	if c.App.PublicURL != "https://gitskiff.test/mcp" || c.CacheEnabled() {
 		t.Errorf("unexpected config %+v", c)
 	}
 }

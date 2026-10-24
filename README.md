@@ -162,7 +162,7 @@ bundle install          # Ruby dependencies
 golang/build-all.sh     # Go binaries: preflights go >= 1.26, make, cmake and
                         # the module proxy, then builds all five services
 bin/rails db:migrate
-bin/dev                 # then open https://gitskiff.com
+bin/dev                 # then open https://gitskiff.test
 ```
 
 `bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go

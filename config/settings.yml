@@ -1,7 +1,7 @@
 development: &development
   gitskiff:
     host: <%= ENV.fetch('GITSKIFF_HOST', 'localhost') %>
-    hosts: [ 'localhost:3000', 'gitskiff.com:3000' ]
+    hosts: [ 'localhost:3000', 'gitskiff.test:3000' ]
     # GITSKIFF_PROTOCOL=https serves the app URL (OAuth issuer, MCP resource,
     # links, clone URLs) as https on 443; development uses it with mkcert,
     # see docs/development.md "Local HTTPS"

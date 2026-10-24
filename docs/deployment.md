@@ -6,6 +6,117 @@ operations manual for that stack — topology, configuration, secrets, data,
 build, upgrades. Local development is a different flow:
 [development.md](development.md).
 
+## Customer domains and the demo environment
+
+GitSkiff is self-hosted software. Each customer configures the domain and
+infrastructure for their own instance. **`gitskiff.com` is the project's demo
+environment, not a required production domain or a central service that
+customer instances must use.** Its appearance in configuration examples and
+fallbacks does not provision DNS, certificates, or an endpoint for a customer.
+
+| Environment | Hostname | Configuration owner |
+| --- | --- | --- |
+| Local development | `gitskiff.test` | Developer; loopback hosts entry and mkcert |
+| Project demo | `gitskiff.com` | Demo operator; DNS and a suitable TLS certificate |
+| Customer deployment | For example, `git.example.com` | Customer/operator; their domain, DNS, TLS, and network policy |
+
+Here, **production means the deployment mode**, including the Docker runtime
+and operational settings. It does not mean the project demo or any specific
+domain. Examples use `git.example.com`; substitute the customer-owned name.
+A private-network installation may use internal DNS and an enterprise CA,
+provided all intended clients can resolve the name and trust the certificate.
+There is no requirement to publish an internal instance to the Internet.
+
+### Set the instance address
+
+Copy `docker/config.example.yml` to `docker/config.yml`, then edit the existing
+values under `x-config`. For an HTTPS instance, the site fragment is:
+
+```yaml
+x-config:
+  site:
+    host: &host git.example.com
+    protocol: &protocol https
+```
+
+This is a fragment, not a replacement for the complete file. Keep the YAML
+anchors and the service mappings below `x-config`. Use a hostname without a
+scheme, path, or port in `site.host`. Start with standard external web ports
+80/443; changing a Docker port mapping alone does not configure a different
+canonical URL or a subpath installation.
+
+The template passes these values as `GITSKIFF_HOST` and `GITSKIFF_PROTOCOL` to
+Rails, git-gate, LFS, and MCP. They determine generated links, HTTP clone and
+LFS URLs, OAuth issuer/resource URLs, the default ActionCable origin, and MCP's
+public endpoint (`https://git.example.com/mcp`). Internal service addresses
+such as `http://rails:3000` and `git-gate:8806` remain Docker-network addresses;
+do not replace them with the customer's domain.
+
+Configure `mail.from` and `mail.domain` for the customer's SMTP setup too;
+their example values are not derived automatically from `site.host`. Set
+`object_storage.public_endpoint` to an address clients can reach and trust,
+because Git LFS clients open presigned object-storage URLs directly.
+
+### DNS, TLS, and nginx ownership
+
+1. Create an A/AAAA record in the customer's public or internal DNS pointing
+   to the gateway, ingress, or load balancer. Publish only working IP families.
+   Do not copy the developer's loopback hosts entry to customer machines.
+2. Choose where TLS terminates. If it terminates on the bundled gateway, copy
+   `docker/nginx/prod/tls.conf.example` to `tls.conf` in that directory and
+   provide `certs/fullchain.pem` and `certs/privkey.pem` for the customer name.
+   The operator owns issuance, renewal, and nginx reloads. Development mkcert
+   certificates are not the default trust solution for customer installations.
+3. If a customer reverse proxy terminates TLS, keep `site.protocol=https`
+   because it describes the client-facing URL. Preserve the original Host,
+   WebSocket upgrades, and Git/LFS/MCP streaming behavior. **The bundled
+   `proxy_params` currently sets `X-Forwarded-Proto` from nginx's own `$scheme`.**
+   An HTTPS edge forwarding HTTP to the gateway therefore needs an explicit,
+   trusted-proxy/header configuration; merely omitting the gateway TLS file
+   does not make that deployment complete. Do not trust arbitrary client-sent
+   forwarding headers.
+4. Configure Git SSH separately from HTTP routing. Publish the chosen TCP
+   port to ssh-gate; an HTTP-only reverse proxy cannot carry Git SSH. The
+   example Compose configuration publishes SSH on 2222, while application
+   clone-URL defaults use port 22. Verify advertised URLs and the actual port
+   together; the template does not automatically map `ports.ssh` to the
+   application's `ssh_port` setting. For port 2222, a client URL has the form
+   `ssh://git@git.example.com:2222/owner/repo.git`.
+
+The nginx layout shares protocol routes while separating environment-specific
+upstreams and certificates:
+
+| Path | Responsibility |
+| --- | --- |
+| `docker/nginx/nginx.conf`, `proxy_params`, `conf.d/`, `stream.d/` | Shared HTTP/Git/LFS/MCP/WebSocket routes and SSH forwarding |
+| `docker/nginx/dev/` | Host processes via `host.docker.internal`; `gitskiff.test` mkcert certificate |
+| `docker/nginx/prod/` | Compose service upstreams and operator-provided customer or demo certificate |
+
+Both environments mount their own directory at `/etc/nginx/env`. The current
+shared vhost uses `server_name _` as a catch-all: it does not hardcode
+`gitskiff.com`, enforce the customer's hostname, or redirect HTTP to HTTPS.
+If hostname restrictions, HTTP redirects, or HSTS are required, configure
+them at the deployment's ingress/gateway for that instance. Do not hardcode
+the demo domain into shared routes. This is one canonical hostname per
+instance; the configuration is not a promise of multi-domain tenancy.
+
+### Verify a customer installation or domain change
+
+Check browser sign-in, ActionCable updates, generated email links, Git HTTP
+and SSH clone/push, LFS uploads/downloads, and MCP OAuth discovery/authorization
+using the customer's address. Generated links must not point to
+`gitskiff.com`, `gitskiff.test`, or internal Docker service names unless those
+are intentionally the endpoint being deployed.
+
+For an existing instance, change DNS/TLS and the canonical site configuration
+together, then recreate affected services so their environment/generated
+configurations use the new address. Reload nginx after validating its config.
+Update Git remotes, external webhook/callback registrations, and MCP client
+URLs. Users must sign in on the new origin and reauthorize resource-bound MCP
+tokens. Explicitly overridden origins, application host lists, or mounted
+service configurations need review too; they do not follow the new address
+automatically.
+
 ## Production topology
 
 One container per service. Stateless services scale by adding replicas;
@@ -239,10 +350,13 @@ The gateway runs the same nginx config as local development (`nginx/`); only
 the env directory mounted at `/etc/nginx/env` differs: `nginx/prod/` holds the
 compose upstreams (`rails:3000`, `git-gate:8806` / `:2222`, `lfsd:3356`,
 `mcp:3005`, re-resolved through Docker DNS, so the gateway starts before them).
-The vhost is the default server for any host name. Port 443 only answers once
+The vhost is the default server for any host name, including customer domains;
+see [Customer domains and the demo environment](#customer-domains-and-the-demo-environment)
+for DNS, canonical URLs, and reverse-proxy requirements. Port 443 only answers once
 TLS is enabled: copy `nginx/prod/tls.conf.example` to `tls.conf` and put the
 certificate in `nginx/prod/certs/` (both git-ignored); skip this when TLS
-terminates in front of the host.
+terminates in front of the host, with forwarding headers configured as described
+above.
 
 **Upgrading from the single-container layout:**
 

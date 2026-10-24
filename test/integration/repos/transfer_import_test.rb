@@ -36,7 +36,7 @@ class RepoTransferImportIntegrationTest < IntegrationTests::TestCase
                                                     user: administrator)
     # Use the configured internal host so the URL blocker can recognize this
     # as an internal URL and CreateService can fork the local Gitaly repo.
-    import_url = source.http_url_to_repo('http://gitskiff.com:3000')
+    import_url = source.http_url_to_repo('http://gitskiff.test:3000')
     imported = Repos::CreateService.new(administrator, {
       repo: { name: 'itest-imported', path: 'itest-imported',
               namespace_path: team.path, import_url: }

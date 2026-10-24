@@ -34,12 +34,12 @@ and `/.well-known/oauth-protected-resource/mcp` to it.
 Connect an agent, e.g. Claude Code:
 
 ```bash
-claude mcp add -s user --transport http gitskiff https://gitskiff.com/mcp
+claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp
 NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude   # trust the dev certificate
 ```
 
 Claude Code only signs in against an https token endpoint, so development
-runs on `https://gitskiff.com` with a mkcert certificate
+runs on `https://gitskiff.test` with a mkcert certificate
 (`GITSKIFF_PROTOCOL=https`, see
 [docs/development.md](../../docs/development.md#local-https)).
 

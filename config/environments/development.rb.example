@@ -8,12 +8,12 @@ Gitskiff::Application.configure do
 
   # Allow requests for the custom dev hostname (see docs/development.md,
   # "Local hostname"). Rails 8 rejects unlisted Host headers ("Blocked hosts"),
-  # and the dev nginx on :80 forwards Host: gitskiff.com to Rails unchanged.
+  # and the dev nginx on :80 forwards Host: gitskiff.test to Rails unchanged.
   # Ports are stripped before matching, so this also covers
-  # http://gitskiff.com:3000. Map the host in /etc/hosts (127.0.0.1 gitskiff.com).
-  config.hosts << "gitskiff.com"
+  # http://gitskiff.test:3000. Map the host in /etc/hosts (127.0.0.1 gitskiff.test).
+  config.hosts << "gitskiff.test"
   # ActionCable (Turbo Streams) checks the page origin on WebSocket upgrade
-  config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.com)(:\d+)?\z} ]
+  config.action_cable.allowed_request_origins = [ %r{\Ahttps?://(localhost|127\.0\.0\.1|gitskiff\.test)(:\d+)?\z} ]
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true

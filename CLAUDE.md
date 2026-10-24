@@ -310,6 +310,8 @@ Rules:
 
 ## Local Development
 
+The local hostname is `gitskiff.test` (hosts + mkcert); `gitskiff.com` is the project demo domain. Customer deployments configure their own canonical domain; see [docs/deployment.md](docs/deployment.md#customer-domains-and-the-demo-environment). Read [docs/development.md](docs/development.md) for matching Rails/ActionCable, nginx TLS, Git/LFS, and MCP configuration. Do not hardcode the demo domain for customer deployments or replace deployed URLs/product email identities when editing local host settings.
+
 ```bash
 bundle install
 rails db:create && rails db:schema:load
