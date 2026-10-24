@@ -1,0 +1,52 @@
+# Customer deployment: only application services, no Mailpit or bundled databases.
+# ./compose.sh prod up -d
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  gateway:
+    <<: *runtime
+    extends: { file: config.yml, service: gateway }
+    volumes:
+      - ./nginx/prod:/etc/nginx/env:ro
+
+  rails:
+    <<: *runtime
+    image: gitskiff/rails:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
+    extends: { file: config.yml, service: rails }
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      MINIO_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in docker/.env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+
+  gitaly-1:
+    <<: *runtime
+    image: gitskiff/gitaly:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
+    extends: { file: config.yml, service: gitaly-1 }
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+
+  git-gate:
+    <<: *runtime
+    image: gitskiff/git-gate:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
+    extends: { file: config.yml, service: git-gate }
+
+  lfsd:
+    <<: *runtime
+    image: gitskiff/lfsd:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
+    extends: { file: config.yml, service: lfsd }
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in docker/.env}
+
+  mcp:
+    <<: *runtime
+    image: gitskiff/mcp:${GITSKIFF_REVISION:?set GITSKIFF_REVISION in docker/.env}
+    extends: { file: config.yml, service: mcp }
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}

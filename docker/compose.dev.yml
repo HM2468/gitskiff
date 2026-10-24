@@ -1,0 +1,144 @@
+# Complete local container stack, independent of bin/dev and docker/config.yml.
+# Build with ./build-dev.sh, then ./compose.sh dev up -d.
+# The separate .env.dev file is optional; the wrapper supplies an isolated DATA_DIR.
+name: gitskiff-dev
+
+x-site: &site
+  GITSKIFF_HOST: gitskiff.test
+  GITSKIFF_PROTOCOL: http
+x-db: &db
+  DB_HOST: postgres14
+  DB_PORT: "5432"
+  DB_USERNAME: postgres
+  DB_PASSWORD: ${DB_PASSWORD:-gitskiff-dev}
+  DB_SSLMODE: disable
+x-redis: &redis
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ""
+x-storage: &storage
+  S3_ACCESS_KEY: minioadmin
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-gitskiff-dev-storage}
+  S3_PUBLIC_ENDPOINT: http://storage.gitskiff.test:9000
+
+services:
+  gateway:
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:2222:22"
+    volumes:
+      # Container backends, not nginx/dev's host.docker.internal upstreams.
+      - ./nginx/prod/upstreams.conf:/etc/nginx/env/upstreams.conf:ro
+      - ./nginx/prod/ssh_upstream.conf:/etc/nginx/env/ssh_upstream.conf:ro
+
+  rails:
+    image: gitskiff/rails:dev
+    environment:
+      <<: [*site, *db, *redis]
+      DB_NAME: gitskiff_dev
+      GITSKIFF_SSH_PORT: "2222"
+      DB_POOL: "10"
+      MINIO_ENDPOINT: http://storage.gitskiff.test:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: ${S3_SECRET_KEY:-gitskiff-dev-storage}
+      MINIO_REGION: us-east-1
+      MAILER_FROM: GitSkiff Dev <no-reply@gitskiff.test>
+      SMTP_ADDRESS: mailpit
+      SMTP_PORT: "1025"
+      SMTP_DOMAIN: gitskiff.test
+      SMTP_AUTHENTICATION: none
+      WEB_CONCURRENCY: "1"
+      RAILS_MAX_THREADS: "5"
+      SIDEKIQ_CONCURRENCY: "2"
+    depends_on:
+      postgres14: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio-setup: { condition: service_completed_successfully }
+
+  gitaly-1:
+    image: gitskiff/gitaly:dev
+    environment:
+      <<: *redis
+    depends_on:
+      redis: { condition: service_healthy }
+
+  git-gate:
+    image: gitskiff/git-gate:dev
+    environment:
+      <<: *site
+
+  lfsd:
+    image: gitskiff/lfsd:dev
+    environment:
+      <<: [*site, *db, *redis, *storage]
+      LFS_DB_NAME: gitskiff_lfs
+    depends_on:
+      postgres14: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio-setup: { condition: service_completed_successfully }
+
+  mcp:
+    image: gitskiff/mcp:dev
+    environment:
+      <<: [*site, *redis]
+    depends_on:
+      redis: { condition: service_healthy }
+
+  postgres14:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gitskiff-dev}
+      DB_NAME: gitskiff_dev
+      LFS_DB_NAME: gitskiff_lfs
+      PRAEFECT_DB_NAME: gitskiff_praefect
+    volumes:
+      - ${DATA_DIR}/postgres14:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:alpine
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - ${DATA_DIR}/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-gitskiff-dev-storage}
+    networks:
+      default:
+        aliases: [storage.gitskiff.test]
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - ${DATA_DIR}/minio:/data
+    command: server /data --console-address ":9001"
+
+  minio-setup:
+    image: minio/mc:latest
+    restart: "no"
+    environment:
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-gitskiff-dev-storage}
+    depends_on:
+      minio: { condition: service_started }
+    volumes:
+      - ./minio/init-dev.sh:/init-dev.sh:ro
+    entrypoint: [/bin/sh, /init-dev.sh]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"

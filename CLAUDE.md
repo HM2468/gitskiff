@@ -63,7 +63,11 @@ db/
     team_roles.rb
     002_ticket_data.rb  # Idempotent seed: priorities / states / field sets / fields
 docker/
-  compose.yml       # Full production stack
+  compose.yml       # Shared application services
+  compose.dev.yml   # Full local container stack, including PG/Redis/MinIO/Mailpit
+  compose.prod.yml  # Customer deployment; external infrastructure by default
+  compose.infra.yml # Optional production/demo PG/Redis/MinIO
+  compose.sh        # Explicit dev/prod entrypoint
   Dockerfile.rails  # Rails image (includes assets:precompile)
   Dockerfile.golang # Builds gitaly / gitgate / hook
   rails/            # production.rb, puma.rb, entrypoint.sh
@@ -309,6 +313,8 @@ Rules:
 ---
 
 ## Local Development
+
+There are two independent local workflows: native `bin/dev` ([docs/development.md](docs/development.md)) and the complete Docker stack (`docker/build-dev.sh`, `docker/compose.sh dev up -d`; [docs/docker_development.md](docs/docker_development.md)). Docker dev starts every service, not just dependencies for native processes. Customer deployments use `docker/compose.sh prod` with external infrastructure by default. Never start either stack to validate changes automatically: existing container entrypoints run migrations. Use `config` validation or the standalone Compose configuration tests instead.
 
 The local hostname is `gitskiff.test` (hosts + mkcert); `gitskiff.com` is the project demo domain. Customer deployments configure their own canonical domain; see [docs/deployment.md](docs/deployment.md#customer-domains-and-the-demo-environment). Read [docs/development.md](docs/development.md) for matching Rails/ActionCable, nginx TLS, Git/LFS, and MCP configuration. Do not hardcode the demo domain for customer deployments or replace deployed URLs/product email identities when editing local host settings.
 

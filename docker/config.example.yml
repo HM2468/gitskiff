@@ -4,7 +4,7 @@
 #
 # Every setting is listed once under x-config, grouped by topic; edit the
 # values there only. The services: part below hands them to the containers
-# (each service in compose.yml extends its entry here) and stays as it is.
+# (production services extend their entries here) and stays as it is.
 #
 # Not here:
 # - passwords: docker/.env (DB_PASSWORD, REDIS_PASSWORD, S3_SECRET_KEY,
@@ -13,18 +13,20 @@
 # - internal secrets (internal API token, secret_key_base, encryption keys):
 #   generated into ${DATA_DIR}/secrets on first start, never configured;
 # - service wiring (rails:3000, gitaly-1, lfsd:3356, ...): fixed in
-#   compose.yml.
+#   compose.yml, with compose.prod.yml for production policy.
 #
 # Quote numbers ("5432"): container environment values are strings.
-# Check the result with: docker compose config
+# Check the result with: ./compose.sh prod config
+# This is the customer deployment template. Docker dev does not load it.
 
 x-config:
   site:
     # Public host, as typed in the browser and in git remotes; the public URL
     # is <protocol>://<host>
-    host: &host gitskiff.com
+    # gitskiff.com is the project demo, not a required customer domain.
+    host: &host git.example.com
     # https once nginx terminates TLS (see nginx/nginx.conf)
-    protocol: &protocol http
+    protocol: &protocol https
 
   ports:
     # Host ports of the gateway (nginx): web, TLS, SSH (git over ssh)
@@ -33,17 +35,17 @@ x-config:
     ssh: &ssh_port "2222"
 
   database:
-    # Bundled PostgreSQL (the "postgres" profile in .env): host postgres14,
-    # user and password take effect on its first start (initdb) only.
-    # Your own PostgreSQL (14+): its address and user here, the password in
-    # .env; create the two databases first, owned by the user
+    # Customer-managed PostgreSQL (14+) by default. Its address and user go
+    # here, the password in .env; create the databases first, owned by the user
     # (postgres/init.sh shows how). The containers must reach the host.
-    host: &db_host postgres14
+    # Optional container DB: load compose.infra.yml with --profile postgres,
+    # use host postgres14 and sslmode disable; never add it to prod defaults.
+    host: &db_host db.example.com
     port: &db_port "5432"
     username: &db_username postgres
     # libpq sslmode: disable / require / verify-full; managed databases
     # usually need require
-    sslmode: &db_sslmode disable
+    sslmode: &db_sslmode require
     # Rails and git-lfs databases; Praefect (gitaly HA, not deployed) uses
     # the third. The tables come from each component's own migrations.
     # The Rails name matches config/database.yml's production default
@@ -55,30 +57,28 @@ x-config:
     praefect_name: &praefect_db_name gitskiff_praefect
 
   redis:
-    # Bundled Redis (the "redis" profile in .env): host redis. Rails uses
-    # database 0, lfsd database 1. Password (optional): REDIS_PASSWORD in .env
-    host: &redis_host redis
+    # Customer Redis: Rails uses DB 0, lfsd DB 1. REDIS_PASSWORD is in .env.
+    # Optional container Redis: compose.infra.yml, profile redis, host redis.
+    host: &redis_host redis.example.com
     port: &redis_port "6379"
 
   object_storage:
-    # S3-compatible storage. Bundled MinIO (the "minio" profile in .env):
-    # access_key is its root user, set on its first start only
-    endpoint: &s3_endpoint http://minio:9000
+    # Customer S3-compatible storage. Optional MinIO: compose.infra.yml,
+    # profile minio, endpoint http://minio:9000; provision buckets separately.
+    endpoint: &s3_endpoint https://objects.example.com
     # Address as seen by git-lfs clients: they open the presigned LFS URLs,
     # so not http://minio:9000
-    public_endpoint: &s3_public_endpoint http://localhost:9000
+    public_endpoint: &s3_public_endpoint https://objects.example.com
     region: &s3_region us-east-1
-    access_key: &s3_access_key minioadmin
+    access_key: &s3_access_key replace-with-storage-access-key
 
   mail:
-    from: &mailer_from gitskiff <no-reply@gitskiff.com>
-    # Defaults: the bundled mailpit (development mail catcher, the "mailpit"
-    # profile in .env). For a real relay set the address and port, and
-    # authentication plain / login / cram_md5 with user (+ SMTP_PASSWORD
-    # in .env)
-    address: &smtp_address mailpit
-    port: &smtp_port "1025"
-    domain: &smtp_domain gitskiff.com
+    from: &mailer_from GitSkiff <no-reply@example.com>
+    # Customer SMTP relay; the production stack has no Mailpit service.
+    # Adjust port/authentication for the relay; SMTP_PASSWORD stays in .env.
+    address: &smtp_address smtp.example.com
+    port: &smtp_port "25"
+    domain: &smtp_domain example.com
     authentication: &smtp_authentication none
     user: &smtp_user ""
 
@@ -132,6 +132,7 @@ services:
   rails:
     environment:
       <<: [*site_env, *db_env, *redis_env]
+      GITSKIFF_SSH_PORT: *ssh_port
       DB_NAME: *db_name
       DB_POOL: *db_pool
       MINIO_ENDPOINT: *s3_endpoint

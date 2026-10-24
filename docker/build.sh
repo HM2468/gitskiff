@@ -56,4 +56,4 @@ awk -v line="GITSKIFF_REVISION=$revision" '
 ' "$env_file" > "$tmp"
 cat "$tmp" > "$env_file"
 rm -f "$tmp"
-echo "[build] $env_file: GITSKIFF_REVISION=$revision; apply with: docker compose -f docker/compose.yml up -d"
+echo "[build] $env_file: GITSKIFF_REVISION=$revision; apply with: docker/compose.sh prod up -d"

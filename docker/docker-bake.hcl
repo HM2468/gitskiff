@@ -6,6 +6,8 @@
 # Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake rails`.
 # go-base (the shared Go toolchain) is built on demand and passed to the Go
 # targets as a named context, so it is never pulled from a registry.
+# Local full-container development uses build-dev.sh, which overrides output
+# tags to :dev without changing release tags or operator env files.
 
 # The commit the images are built from: the first 7 hex digits of the last
 # commit on main. It is the only tag of every image (no `latest`), so a tag

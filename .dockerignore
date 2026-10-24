@@ -19,6 +19,7 @@
 .env.*
 # compose local settings (only the root .env matches above)
 docker/.env
+docker/.env.*
 docker/config.yml
 .envrc
 .annotaterb.yml

@@ -1,0 +1,112 @@
+# Local development with Docker
+
+This starts **every service in containers**: Rails/Puma/Sidekiq, Gitaly,
+Git HTTP/SSH gates, LFS, MCP, nginx, PostgreSQL, Redis, MinIO, and Mailpit.
+It is an alternative to [native development](development.md), not a set of
+dependencies to run alongside `bin/dev`. Only Docker with Compose v2+ and
+Buildx, Git, and a shell are required; Ruby/Go/PostgreSQL/Redis installations
+on the host are unnecessary. Do not start both modes on the same ports.
+
+## First start
+
+Run from the repository root:
+
+```bash
+docker/build-dev.sh
+docker/compose.sh dev up -d
+docker/compose.sh dev ps
+docker/compose.sh dev logs -f rails
+```
+
+Add these local names to the host's hosts file:
+
+```text
+127.0.0.1 gitskiff.test storage.gitskiff.test
+```
+
+Open **http://gitskiff.test**. The default container development setup uses
+HTTP, so it does not require mkcert or local certificate installation. This
+differs from `bin/dev`'s HTTPS setup. OAuth clients that require HTTPS for
+non-localhost names need an HTTPS ingress and matching site/origin settings;
+the default HTTP setup is not sufficient for those clients.
+
+The Rails entrypoint applies migrations and install seeds when the operator
+starts the stack. This is existing container behavior, not a separate manual
+host dependency. Agents must not start the stack automatically as a validation
+step. Empty databases get `administrator` / `gitskiff123`; change the password
+at first sign-in. MinIO buckets and image/avatar read policies are created by
+the idempotent `minio-setup` container before Rails/LFS start.
+
+The images contain the complete application and compiled assets, using the
+packaged Rails production runtime in both container modes. `compose.dev.yml`
+means a local deployment with bundled infrastructure and development defaults;
+it does not enable Rails source reloading. For source edits, rebuild the images
+and recreate services, or use `bin/dev` for the faster source-development loop.
+
+## Local endpoints
+
+| Purpose | Endpoint |
+| --- | --- |
+| Web/API/Git HTTP | `http://gitskiff.test` |
+| Git SSH | `ssh://git@gitskiff.test:2222/owner/repo.git` |
+| MCP | `http://gitskiff.test/mcp` (client HTTPS restrictions apply) |
+| Mailpit | `http://localhost:8025`; application SMTP uses `mailpit:1025` |
+| MinIO API | `http://storage.gitskiff.test:9000` |
+| MinIO console | `http://localhost:9001` |
+
+Published ports bind to host loopback. PostgreSQL, Redis, Rails, and the Go
+backends have no direct host ports; use `docker/compose.sh dev exec` when
+needed. `storage.gitskiff.test` is also a Docker network alias for MinIO, so
+object URLs work from containers and host clients without leaking an internal
+`minio` hostname. MinIO's default local credentials are `minioadmin` /
+`gitskiff-dev-storage`; they are for this isolated local stack only.
+
+The SSH mapping is 2222 to avoid taking the host's port 22. The dev overlay
+also sets `GITSKIFF_SSH_PORT=2222`, so application clone URLs advertise that
+port. If customizing the mapping, update the advertised setting too.
+
+## Files, data, and settings
+
+- `docker/compose.yml` holds shared application definitions.
+- `docker/compose.dev.yml` adds **all** local infrastructure and settings;
+  it never loads the customer `docker/config.yml`.
+- `docker/compose.sh dev` loads only an optional `docker/.env.dev`, never
+  the root `.env` or production `docker/.env`.
+- Without `.env.dev`, data defaults to `<checkout>/tmp/docker-dev`. It is
+  disposable development data and can be removed by cleaning ignored files.
+  Set an absolute `DATA_DIR` outside the checkout to keep it longer.
+- Optional `.env.dev` keys are `DATA_DIR` (required if that file exists),
+  `DB_PASSWORD`, and `S3_SECRET_KEY`. Do not reuse production data or credentials.
+- The Compose project is `gitskiff-dev`; native development is managed
+  separately by `bin/dev`. Stop the other mode before switching.
+
+Dev builds use the `:dev` image tags and allow a dirty working tree; they
+never update release tags or any `.env` file. All toolchains run in Docker
+build stages. First builds download dependencies and take longer; later
+builds reuse Docker's cache.
+
+## Common operations
+
+```bash
+# Rebuild after source changes, then recreate services whose images changed.
+docker/build-dev.sh
+docker/compose.sh dev up -d
+
+# Open a Rails console or PostgreSQL shell without installing host tools.
+docker/compose.sh dev exec rails bin/rails console
+docker/compose.sh dev exec postgres14 psql -U postgres -d gitskiff_dev
+
+# Stop containers; bind-mounted databases/repositories/secrets remain.
+docker/compose.sh dev down
+```
+
+To reset local state, stop the stack, remove only its chosen development
+`DATA_DIR` and its assets volume, then start again. Never point Docker dev
+at an existing customer installation's data directory.
+
+## Customer deployment
+
+Use `docker/compose.sh prod`, customer DNS/TLS, and `docker/config.yml` for
+customer instances. Production has no Mailpit, PostgreSQL, Redis, or MinIO
+service by default; optional infrastructure requires a separate file. See
+[deployment.md](deployment.md#compose).

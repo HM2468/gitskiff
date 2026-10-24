@@ -1,5 +1,10 @@
 # Local Development
 
+This is the native `bin/dev` workflow. To start **all services in containers**
+without installing Ruby, Go, PostgreSQL, or Redis locally, use
+[Docker development](docker_development.md) instead. The two modes have
+separate data/settings and must not run on the same host ports simultaneously.
+
 This guide rebuilds a complete development environment from a fresh clone: web, git over HTTP / SSH, LFS, mail, webhooks and the MCP server, served at `https://gitskiff.test` (and still `http://gitskiff.test`).
 
 Secrets are never written here. Each one names its source: a generator command, a committed dev default, or "pick any value".

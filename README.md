@@ -170,25 +170,38 @@ gateways, LFS, MCP, MinIO, Mailpit and a dev nginx — and renders every service
 config from the `.tmpl` templates on each start. Rerun `bundle install` /
 `golang/build-all.sh` after pulling gem / Go changes.
 
-### 2. Docker Compose — production stack
+### 2. Docker Compose — complete local stack
 
-Prepare once (details in [docs/deployment.md](docs/deployment.md)):
-
-- **Free ports**: 80, 443 and 2222 (nginx), 3000 (rails, direct), 3001
-  (bundled PostgreSQL), 9000 / 9001 (MinIO), 8025 (Mailpit).
-- **Images**: `docker/build.sh` builds the five GitSkiff images
-  (`gitskiff/rails`, `gitaly`, `git-gate`, `lfsd`, `mcp`) and pulls the base
-  images (`ruby:4.0.2-slim-trixie`, `debian:trixie-slim`, `postgres:14-alpine`,
-  `redis:alpine`, `minio/minio`, `nginx:alpine`, `axllent/mailpit`).
-- **`docker/.env` and `docker/config.yml`**: copy from
-  `docker/.env.example` / `docker/config.example.yml`, set `DATA_DIR` and the
-  passwords.
-
-Then:
+Docker starts every service, including PostgreSQL, Redis, MinIO, and Mailpit;
+no native Ruby or Go toolchain is needed. This is an alternative to `bin/dev`,
+not an additional step. Add `gitskiff.test` and `storage.gitskiff.test` as
+loopback hosts, then run from the repository root:
 
 ```shell
-docker compose up -d
+docker/build-dev.sh
+docker/compose.sh dev up -d
 ```
+
+Open **http://gitskiff.test**. See
+[Docker development](docs/docker_development.md) for data, ports, local
+credentials, rebuilds, and HTTPS/MCP considerations.
+
+### 3. Docker Compose — customer deployment
+
+Configure the customer's domain, external PostgreSQL/Redis, object storage,
+and SMTP in `docker/config.yml`, using `docker/config.example.yml` as the
+template. Set credentials, `DATA_DIR`, and release revision in `docker/.env`.
+`gitskiff.com` is only the project demo domain.
+
+```shell
+docker/build.sh
+docker/compose.sh prod up -d
+```
+
+Production combines shared services with `compose.prod.yml`, publishes only
+gateway ports, and includes no Mailpit or database containers. Optional
+PostgreSQL/Redis/MinIO require `compose.infra.yml` explicitly. See
+[deployment.md](docs/deployment.md) for TLS, configuration, and upgrades.
 
 ### Seeded accounts
 

@@ -1,0 +1,72 @@
+# Optional production/demo infrastructure; never loaded by compose.prod.yml.
+# Enable only the requested profiles, then point config.yml at the service names:
+#   ./compose.sh prod --infra --profile postgres up -d
+services:
+
+  postgres14:
+    extends: { file: config.yml, service: postgres14 }
+    restart: unless-stopped
+    image: postgres:14-alpine
+    profiles: [postgres]
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in docker/.env}
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in docker/.env}/postgres14:/var/lib/postgresql/data
+      - ./postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  redis:
+    restart: unless-stopped
+    image: redis:alpine
+    profiles: [redis]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in docker/.env}/redis:/data
+    command:
+      - sh
+      - -c
+      - set -- redis-server --appendonly yes; [ -z "$$REDIS_PASSWORD" ] || set -- "$$@" --requirepass "$$REDIS_PASSWORD"; exec "$$@"
+    healthcheck:
+      test: ["CMD-SHELL", "[ -z \"$$REDIS_PASSWORD\" ] || export REDISCLI_AUTH=\"$$REDIS_PASSWORD\"; redis-cli -h 127.0.0.1 ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  minio:
+    extends: { file: config.yml, service: minio }
+    restart: unless-stopped
+    image: minio/minio:latest
+    profiles: [minio]
+    environment:
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?set S3_SECRET_KEY in docker/.env}
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in docker/.env}/minio:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local 2>/dev/null || curl -f http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  rails:
+    depends_on:
+      postgres14: { condition: service_healthy, required: false }
+      redis: { condition: service_healthy, required: false }
+  lfsd:
+    depends_on:
+      postgres14: { condition: service_healthy, required: false }
+      redis: { condition: service_healthy, required: false }
+  gitaly-1:
+    depends_on:
+      redis: { condition: service_healthy, required: false }
+  mcp:
+    depends_on:
+      redis: { condition: service_healthy, required: false }

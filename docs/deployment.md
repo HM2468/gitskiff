@@ -1,10 +1,11 @@
 # Production Deployment (Docker)
 
 GitSkiff ships as self-built Docker images (`docker/build.sh`) run by
-`docker/compose.yml`: one container per service, one host. This document is the
+`docker/compose.yml` plus `docker/compose.prod.yml`: one container per service, one host. This document is the
 operations manual for that stack — topology, configuration, secrets, data,
 build, upgrades. Local development is a different flow:
-[development.md](development.md).
+[development.md](development.md) for native development, or
+[docker_development.md](docker_development.md) for the complete local container stack.
 
 ## Customer domains and the demo environment
 
@@ -77,10 +78,9 @@ because Git LFS clients open presigned object-storage URLs directly.
    forwarding headers.
 4. Configure Git SSH separately from HTTP routing. Publish the chosen TCP
    port to ssh-gate; an HTTP-only reverse proxy cannot carry Git SSH. The
-   example Compose configuration publishes SSH on 2222, while application
-   clone-URL defaults use port 22. Verify advertised URLs and the actual port
-   together; the template does not automatically map `ports.ssh` to the
-   application's `ssh_port` setting. For port 2222, a client URL has the form
+   example Compose configuration publishes SSH on 2222 and passes that value
+   to Rails as `GITSKIFF_SSH_PORT` for advertised clone URLs. Keep those values
+   aligned if customizing the service mappings. For port 2222, a URL has the form
    `ssh://git@git.example.com:2222/owner/repo.git`.
 
 The nginx layout shares protocol routes while separating environment-specific
@@ -92,7 +92,9 @@ upstreams and certificates:
 | `docker/nginx/dev/` | Host processes via `host.docker.internal`; `gitskiff.test` mkcert certificate |
 | `docker/nginx/prod/` | Compose service upstreams and operator-provided customer or demo certificate |
 
-Both environments mount their own directory at `/etc/nginx/env`. The current
+Native development mounts `nginx/dev/` at `/etc/nginx/env`; production mounts
+`nginx/prod/`. Full Docker dev mounts only the container upstream files there,
+without the production TLS file (HTTP by default). The current
 shared vhost uses `server_name _` as a catch-all: it does not hardcode
 `gitskiff.com`, enforce the customer's hostname, or redirect HTTP to HTTPS.
 If hostname restrictions, HTTP redirects, or HSTS are required, configure
@@ -121,6 +123,10 @@ automatically.
 
 One container per service. Stateless services scale by adding replicas;
 Gitaly scales by adding storage nodes (shards).
+
+The diagram includes external infrastructure dependencies. The application
+containers are defined in the shared file; the PostgreSQL/Redis/MinIO rows
+below describe optional bundled equivalents, not production defaults.
 
 ```mermaid
 flowchart LR
@@ -172,7 +178,7 @@ flowchart LR
 
 | Container | Image | Processes | State | Scaling |
 |---|---|---|---|---|
-| `nginx` | `nginx:alpine` | nginx (HTTP + SSH stream) | none | single entry point |
+| `gateway` | `nginx:alpine` | nginx (HTTP + SSH stream) | none | single entry point |
 | `rails` | `gitskiff/rails` | Puma + Sidekiq | none (files in MinIO, archive cache in `tmp/`) | replicas; when traffic grows, run Sidekiq as its own container from the same image |
 | `git-gate` | `gitskiff/git-gate` | `http-gate`, `ssh-gate` | SSH host keys (volume) | replicas |
 | `gitaly-<n>` | `gitskiff/gitaly` | `gitaly`, with `git-hook` as its custom hooks | repositories (volume) | add storage nodes, see [Scaling gitaly](#scaling-gitaly) |
@@ -182,8 +188,9 @@ flowchart LR
 | `redis` | `redis:alpine` | Redis (cache, Sidekiq queues, gate auth cache) | AOF volume | single |
 | `minio` | `minio/minio` | S3-compatible object storage | data volume | drop it when using AWS S3 or another S3 service |
 
-`mailpit` in `compose.yml` is a development mail catcher; production uses a
-real SMTP relay (`mail` in `config.yml`).
+Mailpit is defined only in `compose.dev.yml`. Customer deployments use a real
+SMTP relay (`mail` in `config.yml`). PostgreSQL, Redis, and object storage are
+customer-managed by default; optional containers require `compose.infra.yml`.
 
 ## Placement rules
 
@@ -236,82 +243,129 @@ repositories volume across nodes (NFS) is not supported.
 
 ## Compose
 
-`compose.yml` runs this topology on one host: `gateway` (nginx), `rails`,
-`gitaly-1`, `git-gate`, `lfsd`, `mcp`, and the bundled `postgres14`, `redis`,
-`minio` and `mailpit`. Build the images first (see [Build docker images](#build-docker-images)).
+The files separate shared application wiring from environment policy:
 
-The configuration has three parts, each with one owner:
+| File | Purpose |
+| --- | --- |
+| `compose.yml` | Shared gateway, Rails/Sidekiq, Gitaly, Git gates, LFS, MCP, generated secrets, and asset volume |
+| `compose.dev.yml` | Complete local container stack, including PostgreSQL, Redis, MinIO/bucket initialization, and Mailpit; no native processes required |
+| `compose.prod.yml` | Customer settings, release image tags, restart/logging policy, production nginx environment; no database or Mailpit services |
+| `compose.infra.yml` | Explicitly optional PostgreSQL/Redis/MinIO containers for small or demo deployments; never includes Mailpit |
+| `compose.sh` | Selects base + dev or base + prod, from any working directory |
+| `config.yml` (ignored) | Customer settings, copied from `config.example.yml`; loaded by prod only |
+| `.env` (ignored) | Production passwords, release revision, and absolute `DATA_DIR` |
+| `.env.dev` (optional, ignored) | Isolated Docker dev data/settings; never read by prod |
+| `${DATA_DIR}/secrets/` | Generated internal secrets, see [Secrets](#secrets) |
 
-| Where | Maintained by | Content |
-|---|---|---|
-| `compose.yml` (committed) | developers | Services and their wiring: internal hostnames and ports (`rails:3000`, `lfsd:3356`), gitaly storage names. No local setting |
-| `config.yml` (git-ignored, template `config.example.yml`) | operator | Every setting, listed once under `x-config` by topic: site (public host, protocol), host ports, database, Redis, object storage, mail, sizing |
-| `.env` (git-ignored, template `.env.example`) | operator | Passwords (`DB_PASSWORD`, `REDIS_PASSWORD`, `S3_SECRET_KEY`, `SMTP_PASSWORD`) and the compose-level settings: `GITSKIFF_REVISION`, `DATA_DIR`, `COMPOSE_PROFILES` |
-| `${DATA_DIR}/secrets/` | generated | Internal secrets: internal API token, `secret_key_base`, encryption keys. Never configured, see [Secrets](#secrets) |
+The complete local Docker workflow is documented in
+[docker_development.md](docker_development.md). It is separate from `bin/dev`.
+Docker dev uses `:dev` images built by `build-dev.sh`; production uses
+immutable release revision tags built by `build.sh`. The customer template
+contains example external hosts; replace all of them before deployment.
 
-Each service in `compose.yml` `extends` its entry in `config.yml`, so the file
-is always loaded, from any directory and with `-f`, and compose fails when it
-is missing. The lower part of `config.yml` maps the `x-config` values to the
-containers' variables and stays as in the template; edit the values at the
-top. `.env` holds what `config.yml` cannot: the image tag and the mount paths
-need `${...}` interpolation, which only reads `.env`, and the passwords stay
-out of the settings file (`chmod 600 .env`). compose refuses to start while
-`GITSKIFF_REVISION`, `DATA_DIR`, `DB_PASSWORD` or `S3_SECRET_KEY` is missing.
+From `docker/`, prepare operator settings and credentials:
 
 ```bash
-cp config.example.yml config.yml   # site, database, Redis, S3, mail, sizing
-cp .env.example .env && chmod 600 .env   # passwords, DATA_DIR, bundled services
-./build.sh                         # builds the images, sets GITSKIFF_REVISION in .env
-docker compose up -d
-docker compose config              # inspect the resolved configuration
+cp config.example.yml config.yml
+cp .env.example .env
+chmod 600 .env
+# Edit customer hosts, protocol, ports, storage and SMTP in config.yml.
+# Set DATA_DIR, GITSKIFF_REVISION, DB_PASSWORD, S3_SECRET_KEY and other credentials in .env.
+./build.sh
+./compose.sh prod config --quiet
+./compose.sh prod up -d
 ```
 
-Upgrade with `./build.sh` on the new main and `docker compose up -d`; roll
-back by setting `GITSKIFF_REVISION` in `.env` to an older built version and
-running `docker compose up -d`. Only the services whose image changed are
-recreated. `docker images 'gitskiff/*'` lists the built versions. A new
-setting in a later version appears in `config.example.yml`: compare it with
-your `config.yml` after an upgrade.
+The wrapper explicitly loads `docker/.env` for prod and optional
+`docker/.env.dev` for dev; neither mode loads the root native-development
+`.env`. Settings in the shell still override an env file. Compose file
+selection does not depend on `COMPOSE_FILE` or `COMPOSE_PROFILES`.
+The equivalent production command, from `docker/`, is:
 
-`.env` is plain `KEY=value`: no quotes needed, a literal `$` is written as
-`$$`. A variable set in the shell environment wins over the file. In
-`config.yml`, quote numbers (`"5432"`): container environment values are
-strings.
+```bash
+docker compose --env-file .env -f compose.yml -f compose.prod.yml up -d
+```
 
-### Bundled or external services
+Always use both files, including for `config`, `logs`, `exec`, `down`, and
+upgrades. Running `compose.yml` alone is not a supported deployment. The
+default stack has only the application services and `init-secrets`; only
+gateway HTTP/HTTPS/SSH ports are published. Rails, databases, cache, storage
+consoles, and mail UI are not published by production defaults.
 
-`COMPOSE_PROFILES` in `.env` selects the bundled services to run: `postgres`,
-`redis`, `minio`, `mailpit` (all by default). To use your own, drop its
-profile and point the matching `config.yml` group at it; the password goes in
-`.env`. The services depend on the bundled ones with `required: false`: they
-wait for them when the profile is on and skip them otherwise.
+Each production application service `extends` its settings from `config.yml`.
+Edit the values under `x-config`; preserve the service mappings and anchors.
+The wrapper does not alter any operator env/settings files. Internal secrets
+are generated separately, and passwords must not go into `config.yml`.
+Avoid printing resolved configuration containing real passwords to shared
+logs; `config --quiet` validates without displaying it.
 
-- **Database** (`database`): rails and lfsd use the same server and user.
-  The bundled `postgres14` initializes the user (`database.username`) and
-  `DB_PASSWORD` on its first start (empty `${DATA_DIR}/postgres14`) and
-  `postgres/init.sh` creates the databases. Your own PostgreSQL (14+, e.g. a
-  managed database) must be reachable from the containers, with the empty
-  databases created beforehand and owned by the user (`postgres/init.sh` is
-  not run; it shows the statements), and usually `sslmode: require` or
-  `verify-full`. The tables come from the migrations: rails runs
-  `db:migrate` on start, lfsd migrates its own. Size `sizing.db_pool` against
-  the server's `max_connections`. On a new database `db:migrate` also seeds
-  it once (`seeder:install`): the admin account, the ticket presets and team
-  roles, and a small demo team (*Demo Team*, three demo members, a sprint,
-  tickets); its knowledge-base documents are written once Puma is up and
-  gitaly answers. The admin (`administrator`) and the demo members
-  (`demo-alice`, `demo-bob`, `demo-carol`) share the public initial password
-  `gitskiff123` and must change it at the first sign-in — sign in as
-  `administrator` before the instance is reachable by others.
-- **Redis** (`redis`): rails uses database 0, lfsd database 1. With
-  `REDIS_PASSWORD` set, the bundled Redis requires it (`--requirepass`) and
-  every service authenticates.
-- **Object storage** (`object_storage`): any S3-compatible service.
-  `endpoint` is the address rails uses, `public_endpoint` the one git-lfs
-  clients open (presigned URLs). The bundled MinIO takes `access_key` /
-  `S3_SECRET_KEY` as its root credentials on its first start.
-- **Mail** (`mail`): mailpit only catches mail for development; set a real
-  relay and drop the `mailpit` profile in production.
+Upgrade with `./build.sh` on the new main and `./compose.sh prod up -d`.
+Roll back by selecting a previously built `GITSKIFF_REVISION` in `.env`
+and recreating affected services. Compare new `config.example.yml` settings
+with the existing operator file after upgrades.
+
+### External services by default
+
+- **PostgreSQL:** configure a reachable PostgreSQL 14+ host/user and suitable
+  `sslmode` in `config.yml`; the password stays in `.env`. Create the empty
+  Rails and LFS databases, owned by the configured user. Rails applies its
+  migrations on operator-started container boot; LFS migrates its own tables.
+  Agents must not start containers as a way to validate this configuration.
+  Size `sizing.db_pool` against the server's connection budget.
+- **Redis:** configure a reachable Redis host/port, plus optional password.
+  Rails uses database 0 and LFS database 1.
+- **Object storage:** configure S3-compatible storage and credentials. The
+  client-facing endpoint must be reachable by Git LFS clients; provision the
+  configured buckets and policies before use.
+- **SMTP:** configure the customer's relay and sender domain. Production has
+  no Mailpit service, even if a legacy env file enables a `mailpit` profile.
+
+### Optional container infrastructure
+
+For a demo or small installation, explicitly add the infrastructure file
+and enable only the required profiles:
+
+```bash
+# From docker/: container PostgreSQL, customer-managed cache/storage/SMTP.
+./compose.sh prod --infra --profile postgres up -d
+
+# Container PostgreSQL, Redis and MinIO; still requires a real SMTP relay.
+./compose.sh prod --infra --profile postgres --profile redis --profile minio up -d
+```
+
+For enabled services, set `database.host=postgres14` and `sslmode=disable`,
+`redis.host=redis`, or `object_storage.endpoint=http://minio:9000` as
+appropriate in `config.yml`. Match the storage access key to MinIO's
+configured user, and provide a reachable public storage endpoint. Optional
+infrastructure publishes no host ports; use an explicit override or a
+customer ingress if clients need storage access. The production MinIO
+buckets/policies still need operator provisioning.
+
+These services store data under `DATA_DIR`; PostgreSQL's initialization
+script creates empty databases only on first boot. Reuse the same files
+and profile arguments for subsequent operations. Legacy
+`COMPOSE_PROFILES=postgres,redis,minio,mailpit` cannot load infrastructure
+without `--infra`; remove obsolete profile entries when updating the
+operator env file.
+
+### Upgrade an existing all-in-one Compose deployment
+
+Back up databases, repositories, object storage, SSH keys, and generated
+secrets first. Preserve `DATA_DIR`, credentials, and the existing Compose
+project name (`COMPOSE_PROJECT_NAME` or `-p`) so volumes are not replaced.
+The new files use project-scoped container/network names; use service-based
+`compose.sh ... exec/logs` rather than hardcoded container names.
+
+Choose either external infrastructure (migrate and verify the data first)
+or explicitly keep the matching `--infra` profiles. Do not use
+`--remove-orphans` until the old database/storage containers are no longer
+needed. Preserve the existing `assets_public` volume under the same project.
+The obsolete Mailpit service is not a production mail relay; configure SMTP
+before removing it.
+
+Compare the existing `config.yml` with the new template, including the Rails
+`GITSKIFF_SSH_PORT: *ssh_port` mapping. Old operator files do not gain new
+environment mappings automatically.
 
 ### Persistent data
 
@@ -328,7 +382,7 @@ included: without it the encrypted columns cannot be read.
 | `redis/` | redis | AOF: Sidekiq queues, runtime settings (`new_namespace_list`) |
 | `secrets/` | init-secrets | Generated internal secrets, see [Secrets](#secrets) |
 | `gate-keys/` | git-gate | SSH host key |
-| `mailpit/` | mailpit | Caught mail (development only) |
+| `mailpit/` (legacy) | Old bundled Mailpit | Retain until old mail is no longer needed; not used by production |
 
 Docker creates a missing directory owned by root. gitaly and git-gate run as
 the git user (uid 1000), so `init-secrets` hands `repositories/` and
@@ -342,9 +396,9 @@ compose file stays unchanged.
 The only named volume, `assets_public`, holds no data: rails refills it from
 its image on every start.
 
-Ports published on the host: `ports` in `config.yml` (nginx: 80, 443, and
-2222 for the SSH stream to ssh-gate), plus 3000 (rails, direct), 3001
-(postgres), 9000/9001 (minio), 8025 (mailpit).
+Production publishes only the gateway ports configured in `config.yml`
+(default HTTP 80, HTTPS 443, and Git SSH 2222). Direct Rails/database/storage
+console ports require an explicit operator override.
 
 The gateway runs the same nginx config as local development (`nginx/`); only
 the env directory mounted at `/etc/nginx/env` differs: `nginx/prod/` holds the
@@ -370,7 +424,7 @@ above.
   `PRAEFECT_DB_NAME` databases)
   runs automatically only on an empty data directory. It is idempotent, so on
   an existing one run it by hand to add a missing database:
-  `docker exec postgres14 /docker-entrypoint-initdb.d/init.sh`
+  `./compose.sh prod --infra --profile postgres exec postgres14 /docker-entrypoint-initdb.d/init.sh`
 - `docker/golang/` is no longer used.
 - `compose.override.yml` is gone: the settings moved to `config.yml`, the
   passwords to `.env` (old `x-config`: url → `site.host` / `site.protocol`,
@@ -405,14 +459,14 @@ them:
 | `ssh_gate_status_token` | `SSH_GATE_STATUS_TOKEN` | git-gate (ssh-gate `status` command) |
 
 - Existing files are never rewritten, so the values survive restarts,
-  `docker compose down` and image upgrades.
+  `./compose.sh prod down` and image upgrades.
 - The services mount the directory read-only. Rails loads the files through
   `rails/secrets.rb` (via `RUBYOPT`, so
-  `docker compose exec rails bin/rails console` sees them too), the Go images
+  `./compose.sh prod exec rails bin/rails console` sees them too), the Go images
   in their entrypoints. A variable set in the container environment (outside
   this compose stack) wins over the file.
 - Rotate the internal token or `secret_key_base` by deleting its file and
-  recreating the stack (`docker compose up -d --force-recreate`); a new
+  recreating the stack (`./compose.sh prod up -d --force-recreate`); a new
   `secret_key_base` signs everyone out. **Never rotate the encryption keys**
   this way: the encrypted columns could no longer be read.
 
@@ -442,14 +496,13 @@ its own would have to be looked up and then kept in sync by hand.
 
 ## Pull docker images
 
+The commands below cover production/build images. Optional infrastructure and
+Docker dev images are pulled when their services are explicitly started.
+
 ```bash
 docker pull ruby:4.0.2-slim-trixie
 docker pull debian:trixie-slim
-docker pull postgres:14-alpine
-docker pull redis:alpine
-docker pull minio/minio:latest
 docker pull nginx:alpine
-docker pull axllent/mailpit:latest
 ```
 
 ## Build docker images
@@ -473,7 +526,7 @@ root (the Go projects compile in parallel inside each Dockerfile as well):
 ```bash
 docker/build.sh            # everything
 docker/build.sh go         # subsets: rails | gitaly | go (git-gate, lfsd, mcp) | a single service
-docker compose -f docker/compose.yml up -d
+docker/compose.sh prod up -d
 ```
 
 - It reads the version from git (`git rev-parse --short=7 main`) and refuses
@@ -545,22 +598,41 @@ git-gate runs both gates; the container exits when either one does.
 
 ## Operations cheatsheet
 
+Commands below run from `docker/`. If using optional infrastructure, keep
+the same `--infra` and `--profile` arguments for all lifecycle operations.
+
 ```bash
-docker compose up -d
+./compose.sh prod up -d
 docker ps -a
 
 # stop and remove all containers in this compose repo (keep volumes)
-docker compose down --remove-orphans
+./compose.sh prod down --remove-orphans
 
 # restart rails
-docker compose restart rails
+./compose.sh prod restart rails
 # tail container logs
-docker compose logs -f rails
-docker logs gateway --tail=200
+./compose.sh prod logs -f rails
+./compose.sh prod logs --tail=200 gateway
 
 # clean all build cache
 docker builder prune --all --force
 ```
+
+## Configuration validation
+
+From the repository root, the standalone configuration suite runs real
+Compose merges with fixture settings and no Docker daemon, application boot,
+or database migration:
+
+```bash
+ruby -Itest test/unit/compose_configuration_test.rb
+```
+
+It verifies the complete dev service set, customer-domain propagation,
+production's absence of bundled infrastructure and internal host ports,
+optional database profiles, persistent mounts, and required credentials.
+Use `docker/compose.sh prod config --quiet` to validate an operator's own
+settings without starting services or printing credentials.
 
 ## Frontend assets (public/assets)
 
@@ -576,10 +648,10 @@ image's assets reach nginx with a plain container recreate:
 
 ```bash
 # After rebuilding the image (CSS/JS changed)
-docker compose up -d rails gateway
+./compose.sh prod up -d rails gateway
 
 # Inspect what's inside the volume
-docker run --rm -v gitskiff_assets_public:/a alpine ls /a
+./compose.sh prod exec gateway ls /var/www/gitskiff/public/assets
 ```
 
 Old fingerprinted files stay in the volume; they are harmless (nothing
@@ -590,4 +662,4 @@ references them). Remove the volume to prune them.
 The image build fails if the manifest has no `tailwind.css`, so a running
 image always ships it. The error means the container runs an image built
 before that check, or the page is served by a container started from another
-image: rebuild and recreate it (`docker compose up -d rails gateway`).
+image: rebuild and recreate it (`./compose.sh prod up -d rails gateway`).

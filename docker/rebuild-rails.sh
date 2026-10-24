@@ -27,6 +27,5 @@ echo "[rebuild-rails] building gitskiff/rails:$revision from the working tree...
 time GITSKIFF_REVISION=$revision docker buildx bake -f docker/docker-bake.hcl --load rails
 
 echo "[rebuild-rails] recreating the rails service..."
-cd docker
-docker compose up -d rails
-docker compose ps rails
+docker/compose.sh prod up -d rails
+docker/compose.sh prod ps rails

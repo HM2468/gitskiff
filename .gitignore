@@ -59,6 +59,7 @@ ENABLE_GITALY
 # (operator settings); a data directory inside the checkout, if DATA_DIR
 # points there
 /docker/config.yml
+/docker/.env.dev
 /data/
 
 /app/assets/builds/*
