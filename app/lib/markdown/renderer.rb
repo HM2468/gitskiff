@@ -20,7 +20,7 @@ module Markdown
   module Renderer
     extend self
 
-    CACHE_NAMESPACE = 'markdown/v1'
+    CACHE_NAMESPACE = 'markdown/v2'
 
     COMMONMARKER_OPTIONS = {
       render:    { unsafe: true, hardbreaks: true, escaped_char_spans: false, github_pre_lang: true },

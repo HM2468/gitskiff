@@ -1,6 +1,18 @@
 module MarkupHelper
   include UserHelper
 
+  def markdown_diagram_labels
+    {
+      configuration: t('markdown_diagrams.configuration'),
+      diagram: t('markdown_diagrams.diagram'),
+      invalid: t('markdown_diagrams.invalid'),
+      limit: t('markdown_diagrams.limit'),
+      load: t('markdown_diagrams.load'),
+      source: t('markdown_diagrams.source'),
+      unsupported: t('markdown_diagrams.unsupported')
+    }
+  end
+
   def gitskiff_markup?(filename)
     filename.downcase.end_with?(
       *%w[.mdown .md .mkdn .mdwn .markdown],                  # gitskiff_markdown

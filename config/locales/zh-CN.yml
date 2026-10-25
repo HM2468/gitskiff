@@ -873,6 +873,14 @@ zh-CN:
     missing_file: 未提供文件。
     too_large: 文件大小超过 %{max} 上限。
     upload_failed: 上传失败,请重试。
+  markdown_diagrams:
+    configuration: 不支持图表内的配置覆盖，以下显示源码。
+    diagram: Mermaid 图表
+    invalid: 图表无法渲染，以下显示源码。
+    limit: 已达到图表渲染限制，以下显示源码。
+    load: 图表资源加载失败，以下显示源码。
+    source: 查看源码
+    unsupported: 不支持外部资源和自定义图表样式，以下显示源码。
   notification_settings:
     channels:
       database: 站内信

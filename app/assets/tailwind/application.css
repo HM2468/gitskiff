@@ -149,6 +149,15 @@
 .prose details { margin-bottom: 1em; }
 .prose summary { cursor: pointer; font-weight: 600; }
 
+/* Mermaid is rendered outside <pre>, preserving ordinary code-block styles. */
+.prose .markdown-diagram { min-width: 0; max-width: 100%; margin: 0 0 1em; }
+.markdown-diagram-viewport { overflow-x: auto; padding: 1em; background: white; border: 1px solid #d0d7de; border-radius: 6px; }
+.markdown-diagram-viewport > svg { display: block; max-width: none; height: auto; font-family: inherit; }
+.prose .markdown-diagram details { margin: 0.5em 0 0; }
+.prose .markdown-diagram summary { font-size: var(--text-prose); }
+.prose .markdown-diagram-error { color: #9a3412; font-size: var(--text-prose); }
+.markdown-mermaid-staging { position: fixed; left: -100000px; top: 0; width: 1280px; visibility: hidden; pointer-events: none; }
+
 /*  Page layout */
 .gs-page-container {
   max-width: 1280px;

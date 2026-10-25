@@ -15,7 +15,7 @@ module Markdown
     CLASSES = Set.new(%w[
       anchor footnote-ref footnotes footnote-backref
       gfm gfm-user gfm-ticket gfm-pull_request gfm-commit
-      highlight markdown-code-block gitskiff-md-video gitskiff-md-audio
+      highlight markdown-code-block markdown-mermaid-source gitskiff-md-video gitskiff-md-audio
     ]).tap { |set| Rouge::Token.each_token { |token| set << token.shortname if token.shortname.present? } }.freeze
 
     # Footnote ids; headings may carry any id

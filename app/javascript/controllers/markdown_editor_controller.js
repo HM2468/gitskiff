@@ -88,6 +88,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this._previewRequest?.abort()
     this._view?.destroy()
     this._view = null
     if (this.hasInputTarget) this.inputTarget.style.display = ""
@@ -96,6 +97,7 @@ export default class extends Controller {
   //  Tab switching
 
   showWrite() {
+    this._previewRequest?.abort()
     this.editorMountTarget.classList.remove("hidden")
     if (this.hasPreviewPaneTarget) this.previewPaneTarget.classList.add("hidden")
     if (this.hasWriteTabTarget)   this._setTabActive(this.writeTabTarget, true)
@@ -111,17 +113,25 @@ export default class extends Controller {
     if (this.hasPreviewTabTarget) this._setTabActive(this.previewTabTarget, true)
 
     const content = this._view ? this._view.state.doc.toString() : this.inputTarget.value
+    this._previewRequest?.abort()
+    const request = new AbortController()
+    this._previewRequest = request
     this.previewPaneTarget.innerHTML = '<span class="text-gray-400 text-sm">Loading…</span>'
 
     try {
       const token = document.querySelector('meta[name="csrf-token"]')?.content
       const resp = await fetch(this.previewUrlValue, {
         method: "POST",
+        signal: request.signal,
         headers: { "Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": token },
         body: new URLSearchParams({ content })
       })
-      this.previewPaneTarget.innerHTML = await resp.text()
+      if (!resp.ok) throw new Error("Preview request failed")
+      const html = await resp.text()
+      if (request.signal.aborted || this._previewRequest !== request || !this.element.isConnected) return
+      this.previewPaneTarget.innerHTML = html
     } catch {
+      if (request.signal.aborted || this._previewRequest !== request || !this.element.isConnected) return
       this.previewPaneTarget.innerHTML = '<span class="text-red-500 text-sm">Preview failed</span>'
     }
   }

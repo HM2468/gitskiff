@@ -1,0 +1,119 @@
+# Mermaid rendering
+
+GitSkiff recognizes fenced `mermaid` blocks in repository Markdown files and
+READMEs, Wiki/knowledge-base pages, descriptions and Markdown comments. The
+Markdown editor preview uses the same server pipeline. Source remains readable
+without JavaScript and when loading, validation or rendering fails.
+
+````markdown
+```mermaid
+flowchart LR
+  Browser --> Rails
+  Rails --> Gitaly
+```
+````
+
+## Rendering contract
+
+`Markdown::CodeBlocks` recognizes the language case-insensitively before
+Rouge highlighting. It retains escaped text inside
+`pre.markdown-mermaid-source > code`. Every normal pipeline still ends with
+`Markdown::Sanitizer`; its only new allowance is that class. Arbitrary SVG,
+controller attributes, styles and event handlers remain forbidden in user HTML.
+Other code blocks continue through Rouge. `Markdown::Renderer` uses cache
+namespace `markdown/v2` to invalidate earlier highlighted Mermaid blocks.
+
+The application and repository layouts attach the trusted
+`markdown-diagrams` Stimulus controller to their body. It looks only inside
+`.prose` containers. Single-line commit messages, raw code/diffs, mail and
+notification summaries do not activate graph rendering.
+
+`app/javascript/lib/mermaid_renderer.js` lazily imports the locally vendored
+Mermaid/DOMPurify bundle through Importmap. A shared loader and serialized
+queue avoid duplicate initialization and concurrent global configuration
+changes. Each SVG receives a unique ID, followed by DOMPurify SVG cleaning
+and a restricted, diagram-scoped CSS pass before insertion.
+
+Rendered diagrams have a scrollable viewport and a native keyboard-accessible
+View source disclosure. Wide graphs retain their natural width. Labels and
+failure messages use the English/Chinese locale dictionary from trusted
+layout attributes; error/provider text is never interpolated as HTML.
+
+## Dynamic content
+
+The controller observes new Markdown blocks from previews, Turbo Frames,
+Turbo Streams and replaced comments. It tracks original text and invalidates
+stale asynchronous results when content changes or disconnects. Hidden blocks
+wait until measurable. Preview requests are aborted on replacement, switching
+to Write or disconnection, preventing an older response from replacing newer
+content.
+
+Before Turbo caches a page, generated figures and status messages are removed
+and source blocks restored. Disconnect stops observers and pending-result
+insertion. Reconnection or `turbo:load` after cache preparation discovers the
+source again without retaining generated SVG in the snapshot.
+
+## Content policy and limits
+
+- Mermaid initializes with `securityLevel: strict`, `htmlLabels: false`,
+  `startOnLoad: false` and suppressed error diagrams. Application typography
+  supplies the font family. No user callbacks are bound.
+- Per-diagram configuration directives and Mermaid YAML front matter are
+  rejected. This does not change repository Markdown front-matter handling.
+- This first version also rejects resource URLs, image/icon input, custom
+  `classDef`, `style` and `linkStyle` declarations, CSS URLs/imports and
+  backslash escapes. Such blocks remain visible as source with an explanation.
+  This conservative restriction is intentional: Mermaid temporarily mounts
+  markup for layout measurement, so cleaning only the final SVG would not
+  prevent earlier resource requests. Ordinary `<br/>` labels remain supported.
+- Generated SVG cannot retain links, images, foreignObject, scripts, event
+  handlers or animation tags. CSS declarations use a presentation-property
+  allowlist; stylesheet selectors must belong to the generated SVG ID.
+- A source block is limited to **32 KiB**, with at most **10 blocks** considered
+  per connected page and Mermaid's **300-edge** limit. Unsupported or oversized
+  blocks show a localized explanation and their unchanged source.
+- There is no claim of a hard parsing timeout: main-thread JavaScript cannot
+  be interrupted by `Promise.race`. Graphs may still be expensive within limits.
+- No CSP policy was relaxed. Mermaid-generated inline SVG styles must be
+  accommodated by the deployment's existing CSP; stricter customer policies
+  need their own compatibility review.
+
+The feature adds no database tables, migrations, external rendering API,
+server-side screenshots, graph editor, export or pan/zoom controls.
+
+## Dependencies and maintenance
+
+Mermaid 12.2.0 and DOMPurify 3.4.17 are bundled with esbuild 0.28.2 into the
+committed `vendor/javascript/mermaid/mermaid.bundle.js`. All runtime modules
+are included. See the [asset README](../vendor/javascript/mermaid/README.md)
+for rebuilding and license details. Node is an asset-maintenance tool, not an
+application startup dependency. Deployment and development serve this bundle
+through Propshaft and the existing asset paths.
+
+## Implementation record
+
+Implemented October 25, 2026 from Joplin note
+`dd7f0f87c82d4b3584b83dcf05bf9077`: server markers/filter/cache, pinned local
+assets, shared safe renderer, Stimulus/Turbo/preview lifecycle, source fallback,
+limits and bilingual labels. The restrictive style/resource policy above is
+the first-version refinement of the note's general SVG security requirements.
+
+Before the user requested that verification stop, the isolated server renderer
+checks passed: **5 runs, 37 assertions**, covering file/document/note, escaped
+source, unchanged Rouge highlighting, raw-HTML restrictions and actual diagram
+source from `docs/architecture.md` and `docs/cicd_design.md`. They do not prove
+browser rendering. No application stack or migrations were started.
+
+Browser acceptance is intentionally left to the user, as requested. Check the
+architecture flowchart, CI/CD ER diagram, sequence diagrams, preview replacement,
+Turbo updates/back navigation, hidden content, multiple/invalid/oversized
+diagrams, narrow screens, dependency failures and disabled JavaScript. Confirm
+diagram rendering makes no external resource requests. No successful browser
+verification is claimed.
+
+The isolated server checks can be reproduced manually without Rails boot,
+dotenv, database access or migrations:
+
+```sh
+bundle exec ruby test/unit/markdown_rendering_test.rb
+```

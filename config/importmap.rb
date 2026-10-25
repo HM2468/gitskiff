@@ -6,6 +6,8 @@ pin '@hotwired/turbo-rails', to: 'turbo.min.js'
 pin '@hotwired/stimulus', to: 'stimulus.min.js'
 pin '@hotwired/stimulus-loading', to: 'stimulus-loading.js'
 pin_all_from 'app/javascript/controllers', under: 'controllers'
+pin 'lib/mermaid_renderer', to: 'lib/mermaid_renderer.js'
+pin 'mermaid-local', to: 'mermaid/mermaid.bundle.js', preload: false
 
 # flatpickr date picker
 pin 'flatpickr', to: 'https://esm.sh/flatpickr@4.6.13'

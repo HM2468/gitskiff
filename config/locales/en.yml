@@ -930,6 +930,15 @@ en:
     missing_file: No file was provided.
     too_large: File exceeds the maximum size of %{max}.
     upload_failed: Upload failed. Please try again.
+  markdown_diagrams:
+    configuration: Diagram configuration overrides are disabled. Source is shown below.
+    diagram: Mermaid diagram
+    invalid: This diagram could not be rendered. Source is shown below.
+    limit: Diagram rendering limit reached. Source is shown below.
+    load: Diagram resources could not be loaded. Source is shown below.
+    source: View source
+    unsupported: External resources and custom diagram styles are disabled. Source
+      is shown below.
   notification_settings:
     channels:
       database: In-app inbox

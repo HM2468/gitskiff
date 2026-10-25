@@ -139,6 +139,13 @@ Rules that always apply:
 
 ## Coding Conventions
 
+Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
+Stimulus integration and a locally bundled runtime. Read
+[docs/mermaid_rendering.md](docs/mermaid_rendering.md) before changing its
+markers, SVG sanitization, Turbo lifecycle or vendored dependencies. Do not
+allow user Markdown to set controllers, loosen the HTML sanitizer for SVG,
+or introduce runtime CDN dependencies for diagrams.
+
 ### 1. Comments — English only
 All code comments (`#`, `//`, `<%#`) must be written in English. Chinese is never allowed in source file comments. This applies to the ENTIRE repository — `app/`, `lib/`, `config/`, `db/`, `golang/` (all Go projects), `docker/`, scripts, Makefiles, and config templates. Documentation files (`*.md`) written for developers must also use English. When writing or editing any comment, always use English regardless of the surrounding context (even when nearby comments or docs are in Chinese).
 

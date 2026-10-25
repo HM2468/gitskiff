@@ -138,6 +138,9 @@ ENABLE_GITALY
 /docker/nginx/prod/tls.conf
 /docker/nginx/prod/certs/
 
+# Local tooling for rebuilding the committed Mermaid assets
+/tools/mermaid/node_modules/
+
 # golang/mcp
 /golang/mcp/_build
 /golang/mcp/config/mcp.yml

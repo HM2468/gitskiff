@@ -9,6 +9,11 @@ module Markdown
     def call(doc, _context)
       doc.css('pre > code').each do |code|
         pre = code.parent
+        if pre['lang'].to_s.strip.casecmp?('mermaid')
+          pre['class'] = 'markdown-mermaid-source'
+          code.content = code.text
+          next
+        end
         tokens = lexer_for(pre['lang']).lex(code.text.chomp)
         pre.replace(%(<div class="highlight markdown-code-block"><pre>#{formatter.format(tokens)}</pre></div>))
       end
