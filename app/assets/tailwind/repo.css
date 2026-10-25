@@ -83,17 +83,58 @@
 
 /*  Markdown code block wrapper (Markdown::CodeBlocks) */
 .markdown-code-block {
-  border: 1px solid #d0d7de;
+  position: relative;
+  min-width: 0;
+  border: 0;
   border-radius: 6px;
-  overflow: hidden;
   margin-bottom: 1em;
+  font-family: var(--font-mono);
+  font-size: var(--text-code-block);
 }
-.markdown-code-block pre {
+.prose .markdown-code-block > pre {
   margin: 0;
-  padding: 1em;
+  padding: 16px;
+  padding-right: 52px;
   overflow-x: auto;
-  font-size: var(--text-inline-code);
+  border: 0;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: inherit;
   line-height: 1.45;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  tab-size: 4;
+}
+.markdown-code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0.65;
+  transition: opacity 0.15s;
+}
+.markdown-code-block:hover > .markdown-code-copy,
+.markdown-code-block:focus-within > .markdown-code-copy,
+.markdown-code-copy:has([data-clipboard-target="successIcon"]:not([hidden])) { opacity: 1; }
+.markdown-code-copy .btn-icon {
+  color: #57606a;
+  background: #f6f8fa;
+}
+.markdown-code-copy .btn-icon:hover { color: #24292f; background: #eaeef2; }
+.markdown-code-copy .btn-icon:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+.markdown-code-copy [data-clipboard-target="successIcon"] { color: #1a7f37; }
+.markdown-code-copy .tooltip-tip,
+.markdown-code-copy [data-clipboard-target="label"] {
+  top: 50%;
+  right: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  margin: 0;
+  translate: none;
+  transform: translateY(-50%);
+}
+@media (hover: none) {
+  .markdown-code-copy { opacity: 1; }
 }
 
 /*  Blob code view: line numbers */

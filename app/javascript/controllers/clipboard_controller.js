@@ -1,16 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["source", "button", "label"]
+  static targets = ["source", "button", "label", "icon", "successIcon"]
   static values  = {
     text:        String,
     url:         String,
+    preserveWhitespace: Boolean,
     successText: { type: String, default: "Copied" }
   }
 
   copy() {
-    const text = this.textValue.trim()
-      || (this.hasSourceTarget ? (this.sourceTarget.value || this.sourceTarget.textContent.trim()) : "")
+    const normalize = value => this.preserveWhitespaceValue ? value : value.trim()
+    const text = normalize(this.textValue)
+      || (this.hasSourceTarget ? normalize(this.sourceTarget.value || this.sourceTarget.textContent) : "")
 
     if (!text) return
 
@@ -41,31 +43,45 @@ export default class extends Controller {
   }
 
   _fallbackCopy(text, callback) {
+    const previousFocus = document.activeElement
     const el = document.createElement("textarea")
     el.value = text
     el.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none"
     document.body.appendChild(el)
     el.focus()
     el.select()
-    try { document.execCommand("copy") } catch (_) {}
+    let copied = false
+    try { copied = document.execCommand("copy") } catch (_) {}
     document.body.removeChild(el)
-    callback()
+    if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true })
+    if (copied) callback()
   }
 
   _showFeedback() {
+    clearTimeout(this.feedbackTimer)
     this.dispatch("copied")
     const btn = this.element.querySelector(".tooltip-wrap") || this.element
     btn.classList.add("tooltip-suppressed")
+    if (this.hasIconTarget) this.iconTarget.hidden = true
+    if (this.hasSuccessIconTarget) this.successIconTarget.hidden = false
 
     if (this.hasLabelTarget) {
       const tip = this.labelTarget
       tip.style.opacity = "1"
-      setTimeout(() => {
-        tip.style.opacity = ""
-        btn.classList.remove("tooltip-suppressed")
-      }, 2000)
-    } else {
-      setTimeout(() => btn.classList.remove("tooltip-suppressed"), 2000)
     }
+    this.feedbackTimer = setTimeout(() => this._resetFeedback(), 2000)
+  }
+
+  _resetFeedback() {
+    const btn = this.element.querySelector(".tooltip-wrap") || this.element
+    btn.classList.remove("tooltip-suppressed")
+    if (this.hasLabelTarget) this.labelTarget.style.opacity = ""
+    if (this.hasIconTarget) this.iconTarget.hidden = false
+    if (this.hasSuccessIconTarget) this.successIconTarget.hidden = true
+  }
+
+  disconnect() {
+    clearTimeout(this.feedbackTimer)
+    this._resetFeedback()
   }
 }

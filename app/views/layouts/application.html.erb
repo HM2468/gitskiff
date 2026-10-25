@@ -14,9 +14,10 @@
     <%= javascript_importmap_tags %>
     <%= yield :head %>
   </head>
-  <body data-controller="markdown-diagrams"
+  <body data-controller="markdown-diagrams markdown-code-blocks"
         data-markdown-diagrams-labels-value="<%= markdown_diagram_labels.to_json %>">
     <%= render 'shared/markdown_diagram_controls' %>
+    <%= render 'shared/markdown_code_controls' %>
     <%= render 'layouts/header', full_width: true, personal_context: current_namespace_kind == 'user' %>
     <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-full max-w-3xl px-4 pointer-events-none" data-flash-container>
       <%= render 'layouts/flash' %>

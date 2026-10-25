@@ -11,6 +11,9 @@
     btn_class    - Extra CSS classes on the button
     icon         - Remix icon key                 (default: :file_copy)
     icon_class   - Extra class on the icon        (default: 'text-base')
+    deferred     - Render before JS supplies text (default: false)
+    preserve_whitespace - Copy code without trimming (default: false)
+    success_icon - Swap the icon for a check after copying (default: false)
 %>
 <% tooltip_text = local_assigns.fetch(:tooltip,     t('shared.copy')) %>
 <% copied_text  = local_assigns.fetch(:copied_text, t('shared.copied')) %>
@@ -37,17 +40,24 @@
     <%= copied_text %>
   </span>
 </span>
-<% elsif copy_text %>
+<% elsif copy_text || local_assigns[:deferred] %>
 <span class="relative"
       data-controller="clipboard"
+      data-clipboard-preserve-whitespace-value="<%= !!local_assigns[:preserve_whitespace] %>"
       data-clipboard-text-value="<%= copy_text %>">
   <button type="button"
           class="<%= btn_class %> tooltip-wrap"
+          aria-label="<%= tooltip_text %>"
           data-action="click->clipboard#copy">
-    <%= remix_icon(icon_key, extra_class: icon_class) %>
+    <% if local_assigns[:success_icon] %>
+      <span data-clipboard-target="icon"><%= remix_icon(icon_key, extra_class: icon_class, aria: { hidden: true }) %></span>
+      <span data-clipboard-target="successIcon" hidden><%= remix_icon(:check, extra_class: icon_class, aria: { hidden: true }) %></span>
+    <% else %>
+      <%= remix_icon(icon_key, extra_class: icon_class) %>
+    <% end %>
     <span class="tooltip-tip tooltip-tip--below"><%= tooltip_text %></span>
   </button>
-  <span data-clipboard-target="label"
+  <span data-clipboard-target="label" role="status"
         class="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-1.5
                whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white
                opacity-0 transition-opacity duration-150 z-50">

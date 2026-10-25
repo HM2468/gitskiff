@@ -18,6 +18,7 @@
   --text-2xs--line-height: 1;
   /* Code: diffs, blame, file views, code-like tables */
   --text-code: 0.8125rem;
+  --text-code-block: 0.875rem;
   --text-code--line-height: 1.5;
   /* Markdown body (.prose); inline code / code blocks relative to their text */
   --text-prose: 0.9375rem;
@@ -119,20 +120,32 @@
 }
 
 .prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 1em;
-  font-size: 0.9em;
+  border-spacing: 0;
+  margin: 0 0 1em;
+  font-size: inherit;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 .prose table th, .prose table td {
-  border: 1px solid #d0d7de;
+  border: 1px solid #d1d9e0;
   padding: 6px 13px;
+  vertical-align: top;
 }
 .prose table th {
   font-weight: 600;
-  background-color: #f6f8fa;
 }
-.prose table tr:nth-child(even) { background-color: #f6f8fa; }
+.prose table th:not([align]) { text-align: left; }
+.prose table tr { background-color: #fff; }
+.prose table tbody > tr:nth-child(even) { background-color: #f6f8fa; }
+.prose table [align="left"] { text-align: left; }
+.prose table [align="center"] { text-align: center; }
+.prose table [align="right"] { text-align: right; }
+.prose table :is(th, td) > :last-child { margin-bottom: 0; }
 
 .prose hr {
   border: 0;
