@@ -90,6 +90,13 @@
       <%= t('repos.pull_requests.show.tabs.files') %>
       <span class="text-xs bg-gray-100 rounded-full px-1.5"><%= @total_diff_files %></span>
     </button>
+    <% if @cicd_visible %>
+      <button onclick="prTabSwitch('checks')" id="pr-tab-checks"
+              class="<%= tab_base %> border-transparent font-medium text-gray-500 hover:text-gray-700">
+        <%= remix_icon(:cicd) %>
+        <%= t('cicd.checks') %>
+      </button>
+    <% end %>
     <span class="ml-auto text-sm pb-2">
       <span class="diff-add-count font-medium">+<%= @total_added %></span>
       <span class="text-gray-300">/</span>
@@ -98,6 +105,12 @@
   </div>
 
   </div><%# /#pr-page-head %>
+
+  <% if @cicd_visible %>
+    <div id="pr-panel-checks" class="hidden gs-page-container !pt-0 !pb-8">
+      <%= render 'repo_pull_requests/checks' %>
+    </div>
+  <% end %>
 
   <%# ===== Conversation panel (centered) ===== %>
   <div id="pr-panel-conversation" class="gs-page-container !pt-0 !pb-8">
@@ -380,7 +393,8 @@
 
 <script>
   function prTabSwitch(tab) {
-    const tabs = ['conversation', 'commits', 'files']
+    if (!document.getElementById(`pr-panel-${tab}`)) return
+    const tabs = ['conversation', 'commits', 'files', 'checks']
     tabs.forEach(key => {
       document.getElementById(`pr-panel-${key}`)?.classList.toggle('hidden', key !== tab)
       const btn = document.getElementById(`pr-tab-${key}`)
@@ -404,6 +418,6 @@
 
   {
     const hashTab = new URLSearchParams(window.location.hash.replace('#', '?')).get('tab')
-    if (hashTab === 'commits' || hashTab === 'files') prTabSwitch(hashTab)
+    if (hashTab === 'commits' || hashTab === 'files' || hashTab === 'checks') prTabSwitch(hashTab)
   }
 </script>

@@ -211,6 +211,107 @@ zh-CN:
       missing_app_key: 缺少 app_key
       no_permission: 应用无访问权限
       signature_mismatch: 请求签名验证失败
+  cicd:
+    add_binding: 分配仓库任务
+    add_integration: 添加 Jenkins 集成
+    all_commit_checks: 查看该提交的全部检查
+    all_states: 全部执行状态
+    api_token_secret: Jenkins API 令牌
+    artifacts: 制品
+    attempt: 第 %{count} 次尝试
+    back: 返回集成列表
+    binding_hint: 请明确分配仓库。每个仓库可以使用多个任务；停用不再使用的绑定以保留历史记录。
+    binding_key: 稳定的检查绑定标识
+    bindings: 仓库与任务
+    branch_filters: 分支过滤（每行一个；留空表示全部）
+    checks: 检查
+    commit: 提交 SHA
+    configuration_notice: 配置会保存到本地。Jenkins 执行、结果上报和合并门禁尚未接通。
+    configure: 配置
+    current: 当前部署
+    disable_warning: 停用会保留历史记录和必需检查规则，必需检查可能继续阻止合并。停用前请先完成正在运行的任务和报告导入。
+    disabled: 停用
+    download: 下载
+    enabled: 启用
+    endpoint: Jenkins 地址
+    environments: 部署环境
+    errors:
+      busy: 请先完成正在运行的检查、待就绪报告和部署，再停用配置或转移仓库。
+      endpoint: 请输入 HTTP(S) Jenkins 地址，不允许包含凭据、查询参数或片段。
+      parameters: 请每行填写一个不重复且不含敏感信息的 KEY=value 参数。
+      unconfigured: CI/CD 需要为该团队仓库分配已启用的集成。
+      username: 配置 API 令牌时，请同时填写对应的 Jenkins 账户名。
+    expired: 已过期
+    filter: 筛选
+    findings: 检查发现
+    integrations: CI/CD 集成
+    job_identity: Jenkins 任务标识（包含文件夹路径）
+    job_params: 任务参数（每行一个 KEY=value）
+    job_params_hint: 这里只允许非敏感参数。凭据请保存在 Jenkins 凭据库或集成密钥字段中。
+    membership: PR 归属计算
+    metrics: 指标
+    name: 集成名称
+    no_current_deployment: 尚未记录生效的部署。
+    no_environments: 暂无部署环境
+    no_environments_hint: 部署上报后会显示对应环境。
+    no_integrations: 尚未配置 CI/CD 集成
+    no_repositories: 没有匹配的团队仓库。
+    no_runs: 暂无匹配的检查记录
+    no_runs_hint: 配置仓库后，需要真实任务上报才会显示结果。没有结果不代表检查通过。
+    open_provider: 在 CI/CD 平台查看
+    parent_step: 上级步骤：%{name}
+    provider_jenkins: 平台：Jenkins
+    ref: 分支或引用
+    report_unavailable: 报告成功导入后才会显示结果。缺少数据不代表报告没有问题。
+    reports: 报告
+    repository: 仓库
+    repository_count:
+      one: 已分配 %{count} 个仓库
+      other: 已分配 %{count} 个仓库
+    results_notice: 此处仅展示已保存的结果。自动导入、门禁执行和部署激活尚未接通。
+    rollback: 回滚部署 %{id}
+    save: 保存配置
+    save_binding: 保存任务绑定
+    saved: CI/CD 配置已保存。
+    search: 搜索
+    search_repositories: 搜索团队仓库
+    secret_hint: 密钥输入留空会保留现有凭据。提交的密钥会加密保存，不会回显。
+    setup_hint: 在此配置 Jenkins，并明确选择使用此配置的团队仓库与任务。
+    states:
+      action_required: 需要处理
+      cancelled: 已取消
+      completed: 已完成
+      critical: 严重
+      error: 错误
+      failed: 失败
+      failure: 失败
+      high: 高
+      importing: 导入中
+      in_progress: 运行中
+      info: 信息
+      low: 低
+      medium: 中
+      neutral: 中立
+      notice: 提示
+      passed: 通过
+      pending: 待就绪
+      queued: 排队中
+      ready: 已就绪
+      skipped: 已跳过
+      success: 成功
+      timed_out: 已超时
+      waiting: 等待中
+      warning: 警告
+    status: 执行状态
+    steps: 执行步骤
+    tests: 测试结果
+    tests_hint: 这里只显示已记录的用例。未记录的用例不代表通过，汇总统计需要完整报告。
+    title: CI/CD
+    transferred: 此绑定对应的仓库已移出当前团队，不能在这里修改。
+    transferred_repository: 已转移的仓库
+    username: Jenkins 用户名
+    username_hint: Jenkins API 令牌需要与对应的 Jenkins 账户名一起使用。
+    webhook_secret: Webhook 签名密钥
   common:
     all: 全部
     cancel: 取消
@@ -2533,6 +2634,7 @@ zh-CN:
             read: 查看
             update: 编辑
           team_setting:
+            cicd: CI/CD 集成
             general: 基本设置（名称、路径、头像、初始分支）
             label: 标签
             role: 角色权限

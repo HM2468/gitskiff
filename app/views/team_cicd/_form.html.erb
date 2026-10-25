@@ -1,0 +1,27 @@
+<%= render 'errors', record: @integration %>
+<%= render 'shared/info_banner', message: t('cicd.configuration_notice'), extra_class: 'mb-4' %>
+<% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
+<%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'max-w-3xl rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
+  <p class="text-sm text-gray-500"><%= t('cicd.provider_jenkins') %></p>
+  <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true %>
+  <%= ui_input :base_url, f: f, label: t('cicd.endpoint'), value: @integration.base_url, required: true, placeholder: 'http://jenkins:8080' %>
+  <%= ui_input :username, f: f, label: t('cicd.username'), value: @integration.settings['username'], hint: t('cicd.username_hint'), autocomplete: 'username' %>
+  <% %w[api_token_secret webhook_secret].each do |field| %>
+    <div>
+      <%= label_tag "integration-#{field}", t("cicd.#{field}"), class: 'form-label' %>
+      <%= f.password_field field, value: nil, id: "integration-#{field}", autocomplete: 'new-password', class: 'form-input w-full' %>
+    </div>
+  <% end %>
+  <p class="text-sm text-gray-500"><%= t('cicd.secret_hint') %></p>
+  <div class="flex items-center gap-3">
+    <%= render 'shared/switch', name: 'integration[enabled]', checked: @integration.enabled?, label: t('cicd.enabled') %>
+    <span class="text-sm"><%= t('cicd.enabled') %></span>
+  </div>
+  <% if @integration.persisted? %>
+    <p class="text-sm text-amber-800"><%= t('cicd.disable_warning') %></p>
+  <% end %>
+  <div class="flex flex-wrap gap-2">
+    <%= ui_button t('cicd.save'), variant: :primary, type: :submit %>
+    <%= ui_button t('cicd.back'), href: team_cicd_path(params[:namespace]), variant: :secondary %>
+  </div>
+<% end %>

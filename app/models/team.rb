@@ -223,13 +223,17 @@ class Team < ActiveRecord::Base
   # permission bit (TeamRoleRule), checked as `<scope>_team_setting`.
   # Member management is not a settings scope: it lives on the members tab
   # and is gated by the member admin bits.
-  SETTING_SCOPES = %i[general role ticket_priority ticket_state ticket_type label template webhook].freeze
+  SETTING_SCOPES = %i[general role ticket_priority ticket_state ticket_type label template webhook cicd].freeze
 
   # Super admins may manage every scope; others need the team_setting bit.
   def setting_scope_allowed?(user, scope)
     return false unless user
 
-    user.super_admin? || user.can?(:"#{scope}_team_setting", self)
+    return false if user.blocked?
+    return true if user.super_admin?
+    return true if scope.to_sym == :cicd && user.id == owner_id && member(user)&.active?
+
+    user.can?(:"#{scope}_team_setting", self)
   end
 
   # Danger zone (delete / transfer the team): the owner or a super admin

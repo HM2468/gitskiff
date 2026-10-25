@@ -32,6 +32,7 @@ module Checks
                   :head_sha, :base_sha, :external_id, :attempt, :idempotency_key, :correlation_key, :execution_created_at
 
     source_identity
+    team_cicd_repository
     same_owner :pull_request, :repo_id
     same_owner :parent_run, :repo_id
     acyclic_parent :parent_run
@@ -60,6 +61,9 @@ module Checks
         errors.add(:integration_repo, :invalid)
       end
       errors.add(:integration, :invalid) if integration && repo && !integration.scoped_to_repo?(repo)
+      if new_record? && integration && (!integration.enabled? || !integration_repo&.enabled?)
+        errors.add(:integration_repo, :invalid)
+      end
     end
 
     def validate_reports_manifest

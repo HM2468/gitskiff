@@ -19,7 +19,7 @@ module Cicd
 
     validates :provider, presence: true, length: { maximum: 32 }
     validates :name, presence: true, length: { maximum: 255 }
-    validates :scope_type, inclusion: { in: %w[global team repo] }
+    validates :scope_type, inclusion: { in: %w[team] }, on: :create
     validates :enabled, inclusion: { in: [ true, false ] }
     validates :inbound_token, presence: true, length: { maximum: 64 }, uniqueness: true
     validate :validate_scope
@@ -28,8 +28,7 @@ module Cicd
     scope :enabled, -> { where(enabled: true) }
 
     def scoped_to_repo?(repo)
-      scope_type == 'global' || (scope_type == 'repo' && scope_id == repo.id) ||
-        (scope_type == 'team' && scope_id == repo.team_id)
+      scope_type == 'team' && scope_id == repo.team_id && Cicd::RepositoryAccess.team_owned?(repo)
     end
 
     private
@@ -39,7 +38,7 @@ module Cicd
     end
 
     def validate_scope
-      if scope_type == 'global'
+      if persisted? && scope_type == 'global'
         errors.add(:scope_id, :invalid) unless scope_id.nil?
       else
         owner_class = { 'team' => Team, 'repo' => Repo }[scope_type]

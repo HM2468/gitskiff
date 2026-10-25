@@ -38,6 +38,12 @@ class RepoPullRequestsController < RepoResourceController
   def show
     return render_403 unless can?(current_user, :read, @pull_request)
 
+    @cicd_visible = Cicd::RepositoryAccess.enabled?(@repo)
+    if @cicd_visible
+      sha = @pull_request.head_sha
+      @cicd_runs = sha.present? ? @repo.check_runs.for_commit(@repo, sha).latest_first.limit(PAGE_SIZE_LG) : Checks::Run.none
+    end
+
     @pull_request.check_mergeability if @pull_request.opened?
 
     @conversation_items, @conversation_older_count, @conversation_before_id = Repos::PullRequests::ConversationService

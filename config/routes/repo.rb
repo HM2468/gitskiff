@@ -9,6 +9,11 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
   # Gitskiff::RepoRouteConstraint#matches? strips the suffix before querying.
   scope ':repo_path', repo_path: /[^\/]+/, constraints: Gitskiff::RepoRouteConstraint.new do
     get '/', to: 'trees#show', as: :repo
+    get 'cicd',                   to: 'repo_cicd#index',        as: :repo_cicd
+    get 'cicd/runs/:id',          to: 'repo_cicd#show',         as: :repo_cicd_run, constraints: { id: /\d+/ }
+    get 'cicd/runs/:run_id/reports/:id', to: 'repo_cicd#report', as: :repo_cicd_report, constraints: { run_id: /\d+/, id: /\d+/ }
+    get 'cicd/environments',      to: 'repo_cicd#environments', as: :repo_cicd_environments
+    get 'cicd/environments/:id',  to: 'repo_cicd#environment',  as: :repo_cicd_environment, constraints: { id: /\d+/ }
 
     scope 'settings' do
       get    '/',             to: 'repo_settings#show',                    as: :repo_settings

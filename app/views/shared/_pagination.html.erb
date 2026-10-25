@@ -16,9 +16,10 @@
      current = local_assigns[:current_page].to_i
      total   = local_assigns[:total_pages].to_i
    end
-   extra = (local_assigns[:options].presence || {}).to_h %>
+   extra = (local_assigns[:options].presence || {}).to_h.stringify_keys
+   page_key = local_assigns.fetch(:param_name, :page).to_s %>
 <% if total > 1 %>
-  <nav data-pagination class="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center py-3 bg-white" aria-label="<%= t('shared.pagination.aria_label') %>">
+  <nav data-pagination class="<%= local_assigns[:inline] ? '' : 'fixed bottom-0 left-0 right-0 z-20' %> flex items-center justify-center py-3 bg-white" aria-label="<%= t('shared.pagination.aria_label') %>">
     <div class="inline-flex items-center gap-2">
 
       <%# Prev %>
@@ -27,7 +28,7 @@
           <%= remix_icon(:chevron_left) %>
         </span>
       <% else %>
-        <%= link_to url_for(extra.merge(page: current - 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
+        <%= link_to url_for(extra.merge(page_key => current - 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
           <%= remix_icon(:chevron_left) %>
         <% end %>
       <% end %>
@@ -44,7 +45,7 @@
         <% if p == current %>
           <span class="pagination-btn pagination-btn-active min-w-[2rem]"><%= p %></span>
         <% else %>
-          <%= link_to p, url_for(extra.merge(page: p)), class: "pagination-btn pagination-btn-default min-w-[2rem]" %>
+          <%= link_to p, url_for(extra.merge(page_key => p)), class: "pagination-btn pagination-btn-default min-w-[2rem]" %>
         <% end %>
         <% last_p = p %>
       <% end %>
@@ -55,7 +56,7 @@
           <%= remix_icon(:chevron_right) %>
         </span>
       <% else %>
-        <%= link_to url_for(extra.merge(page: current + 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
+        <%= link_to url_for(extra.merge(page_key => current + 1)), class: "pagination-btn pagination-btn-default min-w-[2rem]" do %>
           <%= remix_icon(:chevron_right) %>
         <% end %>
       <% end %>

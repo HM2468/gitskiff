@@ -1,5 +1,9 @@
 # i18n-tasks settings; everything not listed here uses the gem defaults.
 ignore_unused:
+  # Computed CI/CD lifecycle labels and declared integration secret fields.
+  - 'cicd.states.*'
+  - 'cicd.api_token_secret'
+  - 'cicd.webhook_secret'
   # Read through names computed from SystemSetting::Registry (section / field keys)
   - 'admin.system_settings.sections.*'
   # ActiveModel error types added by SystemSetting validation

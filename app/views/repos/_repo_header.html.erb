@@ -55,6 +55,15 @@
       <% end %>
     </li>
 
+    <% if cicd_enabled_for_repo?(@repo) %>
+      <li>
+        <%= link_to repo_cicd_path(params[:namespace], params[:repo_path]), class: repo_nav_tab_class(:cicd) do %>
+          <%= remix_icon(:cicd) %>
+          <%= t('cicd.title') %>
+        <% end %>
+      </li>
+    <% end %>
+
     <%# Settings (any settings permission) %>
     <% if (settings_entry_path = repo_settings_entry_path(@repo, params[:namespace], params[:repo_path])) %>
       <li>

@@ -15,6 +15,7 @@ module ReposHelper
              when :pull_requests then %w[pull_requests repo_pull_requests].include?(controller_name)
              when :wiki          then controller_name == 'wikis'
              when :insights      then controller_name == 'insights'
+             when :cicd          then controller_name == 'repo_cicd'
              when :settings      then controller_name == 'repo_settings'
              end
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE

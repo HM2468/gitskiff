@@ -84,6 +84,7 @@ class Repo < ActiveRecord::Base
   include RepoToken
   include RepoPathNamespace
   include RepoBranchProtectionPolicies
+  include RepoCicd
   include RepoReadonlyItems
   include RepoDeployKeys
 

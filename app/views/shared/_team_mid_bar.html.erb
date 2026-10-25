@@ -60,6 +60,7 @@
       ({ sub: 'labels',            icon: :tag,                label: t('teams.mid_bar.settings.labels'),            path: team_setting_scope_path(team, :label) }       if scopes.include?(:label)),
       ({ sub: 'templates',         icon: :setting_templates,  label: t('teams.mid_bar.settings.templates'),         path: team_setting_scope_path(team, :template) }    if scopes.include?(:template)),
       ({ sub: 'web_hooks',         icon: :webhook,            label: t('teams.mid_bar.settings.web_hooks'),         path: team_setting_scope_path(team, :webhook) }     if scopes.include?(:webhook)),
+      ({ sub: 'cicd',              icon: :cicd,               label: t('cicd.title'),                            path: team_setting_scope_path(team, :cicd) }        if scopes.include?(:cicd)),
       ({ sub: 'danger_zone',       icon: :error_warning,      label: t('teams.mid_bar.settings.danger_zone'),       path: team_settings_danger_zone_path(team_path) }   if team.danger_zone_allowed?(current_user)),
     ].compact %>
     <%= render 'shared/team_mid_bar_nav', items: items, active_sub: @sub.presence || params[:sub].presence || 'general' %>

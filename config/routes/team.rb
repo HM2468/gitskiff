@@ -73,6 +73,13 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
 
   # Team settings — /:team/settings/*
   scope 'settings' do
+    get   'cicd',                                 to: 'team_cicd#index',          as: :team_cicd
+    get   'cicd/integrations/new',                to: 'team_cicd#new',            as: :team_cicd_new
+    post  'cicd/integrations',                    to: 'team_cicd#create',         as: :team_cicd_create
+    get   'cicd/integrations/:id/edit',           to: 'team_cicd#edit',           as: :team_cicd_edit, constraints: { id: /\d+/ }
+    patch 'cicd/integrations/:id',                to: 'team_cicd#update',         as: :team_cicd_update, constraints: { id: /\d+/ }
+    post  'cicd/integrations/:id/bindings',        to: 'team_cicd#create_binding', as: :team_cicd_bindings, constraints: { id: /\d+/ }
+    patch 'cicd/integrations/:id/bindings/:binding_id', to: 'team_cicd#update_binding', as: :team_cicd_binding, constraints: { id: /\d+/, binding_id: /\d+/ }
     get     '/',                            to: 'team_settings#general',        as: :team_settings
     get     'ticket_priority',              to: 'ticket_priorities#index',      as: :team_ticket_priority_list
     post    'ticket_priority',              to: 'ticket_priorities#create',     as: :team_ticket_priority_create

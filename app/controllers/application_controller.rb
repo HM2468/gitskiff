@@ -100,8 +100,8 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def page_param
-    [ params[:page].to_i, DEFAULT_PAGE ].max
+  def page_param(key = :page)
+    [ params[key].to_i, DEFAULT_PAGE ].max
   end
 
   def per_page_param(default: PAGE_SIZE_LG, max: 100)

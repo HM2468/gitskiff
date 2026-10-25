@@ -5,7 +5,15 @@ require 'test_helper'
 class CicdModelsTest < ActiveSupport::TestCase
   self.use_transactional_tests = true
 
-  setup { setup_release_test_context }
+  setup do
+    setup_release_test_context
+    team = Team.create!(name: "CI team #{SecureRandom.hex(4)}", path: "ci-team-#{SecureRandom.hex(4)}", owner: @user)
+    namespace = Namespace.create!(kind: 'team', entity_id: team.id, owner: @user,
+      name: team.name, complete_name: team.name, path: team.path, complete_path: team.complete_path)
+    @repo.update!(team_id: team.id, namespace:)
+    @integration = Cicd::Integration.create!(provider: 'jenkins', name: 'Build server', scope_type: 'team', scope_id: team.id)
+    @integration.integration_repos.create!(repo: @repo, binding_key: 'enabled')
+  end
   teardown do
     # The enclosing test transaction removes records; restore only the callbacks.
     Repo.set_callback(:commit, :after, :on_repo_commit)
@@ -13,7 +21,7 @@ class CicdModelsTest < ActiveSupport::TestCase
   end
 
   test 'one integration supports several jobs for the same repository' do
-    integration = Cicd::Integration.create!(provider: 'jenkins', name: 'Build server', scope_type: 'global')
+    integration = @integration
     build = integration.integration_repos.create!(repo: @repo, binding_key: 'build', external_project_id: 'folder/build')
     deploy = integration.integration_repos.create!(repo: @repo, binding_key: 'deploy', external_project_id: 'folder/deploy')
 

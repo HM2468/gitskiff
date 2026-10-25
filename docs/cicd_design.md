@@ -3,10 +3,10 @@
 This is the repository reference for Gitskiff's CI/CD integrations, check results, PR merge gates, and deployment tracking. It captures the core decisions from the seventh-edition design dated October 23, 2026.
 
 - Source: [Joplin design](joplin://x-callback-url/openNote?id=b1fb5b849c844d8a83e0879f15450b75).
-- Synchronized: October 24, 2026. This is an English synthesis; the migration and models define exact persisted fields and constraints.
-- Current implementation: migration, models, JSON schemas, and persistence tests exist. Runtime ingestion, report import, gate evaluation, merge integration, adapters, APIs, events, UI, and deployment membership calculation remain planned.
+- Synchronized: October 25, 2026. This is an English synthesis; the migration and models define exact persisted fields and constraints.
+- Current implementation: persistence, team configuration/job binding UI, team ownership/capability guards, conditional repository check/report/environment read pages and a read-only current-head PR Checks tab exist. Runtime ingestion, report import, gate evaluation, merge integration, adapters, public APIs/events, private artifact downloads, and deployment activation/membership calculation remain planned. Read pages do not establish a working Jenkins integration or merge protection.
 - First integration target: a local Jenkins LTS pipeline, a local Docker Registry for application images, and Jenkins/MinIO for other artifacts. This is the next implementation priority; the validation stack and end-to-end flow are not implemented yet.
-- Product scope: only repositories in team namespaces support CI/CD. Team Settings owns integration configuration and repository assignment; repository CI/CD UI appears only for effectively enabled bindings. These restrictions are design decisions, not existing model enforcement.
+- Product scope: only ordinary repositories in team namespaces support CI/CD. Team Settings owns integration configuration and repository assignment; repository CI/CD UI appears only for effectively enabled bindings. New integration/binding/result writes have model guards; future inbound/trigger services must enforce the same boundary with concurrency-safe authorization.
 - Implementation plan: [CI/CD implementation plan](cicd_imp.md) tracks detailed delivery and UI acceptance. Update it after each implemented slice; this document remains the domain and contract reference.
 - A migration's presence does not establish that it has been applied. Agents must not run migrations automatically or edit `db/schema.rb` by hand.
 
@@ -54,7 +54,7 @@ CI/CD is supported only for ordinary repositories whose namespace belongs to a t
 
 Create integrations with `scope_type: team` and the owning team's ID derived server-side. A repository binding must belong to that exact team; no implicit assignment to all repositories, cross-team bindings, or inherited assignment to child teams. Moving a repository to another team or a personal namespace invalidates its old bindings until explicitly reconfigured by an authorized target-team manager. Preserve historical records without carrying over credentials or granting the destination access to the old team's configuration.
 
-The current persistence layer still allows `global`, `team`, and `repo` scopes, and `Cicd::Integration#scoped_to_repo?` does not implement this complete boundary. The model inventory below describes that existing schema, not permission to expose these broader scopes. Add consistent model/service/policy/ingress enforcement during implementation and review any existing broader-scope records before rollout; do not claim team-only support is already enforced or silently delete history. No migration is applied by this documentation change.
+The database schema retains `global`, `team`, and `repo` scope values for compatibility, but new integration creation accepts team scope only. `Cicd::Integration#scoped_to_repo?` now requires exact team ownership and an ordinary team repository; legacy global/repo integrations cannot enable repository UI or create bindings. Review legacy records before rollout without silently deleting history. Future ingress/trigger services must reauthorize current ownership and enabled bindings under consistent locks. No migration has been applied by this work.
 
 ### Configuration belongs to Team Settings
 
@@ -62,7 +62,7 @@ Add **Team Settings → CI/CD** as the only integration-management entry point. 
 
 The settings area must be discoverable by authorized team managers even when no integrations exist, so they can perform initial setup. Personal settings and repository settings must not duplicate the integration editor. Repository-specific merge policy remains in the existing branch-protection settings; show the new CI/CD rule controls only for configured repositories and link configuration managers back to Team Settings for binding changes.
 
-Authorize configuration separately from reading repository results. Reuse the team-settings scope pattern with an explicit planned CI/CD permission; exact role-bit compatibility work is tracked in [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
+Authorize configuration separately from reading repository results. The team-settings scope pattern now includes an explicit `cicd` permission at reserved `permissions_2` bit 49, leaving existing bit positions unchanged. A separate, unexecuted data migration grants it to existing shared built-in owner/manager roles; default non-admin/custom roles receive no new permission. Details are tracked in [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
 
 ### Repository UI visibility
 
@@ -70,11 +70,11 @@ Use one shared server-side capability calculation. A repository has effective CI
 
 Only effectively configured repositories show CI/CD navigation, check badges, PR checks panels, CI/CD merge-status details, new gate-rule editors, environment/deployment pages, and related ticket/sprint delivery UI. Each surface additionally requires its normal resource-read/action authorization. An enabled repository with no runs shows an honest empty/pending state; missing runs or reports never imply success. Personal and unconfigured repositories show none of these new elements, including setup prompts in ordinary repository pages.
 
-Disabling the last effective binding hides normal repository CI/CD entry points and rejects normal CI/CD result/history page requests. Team managers can still see disabled configurations in Team Settings and manage them there. Preserve history for retention/audit, with any future administrative history access separately authorized. Define safe reconciliation for already-running executions before enabling disable/transfer operations; callback routing must not bypass current ownership and enablement checks.
+Disabling the last effective binding hides normal repository CI/CD entry points and rejects normal CI/CD result/history page requests. Team managers can still see disabled configurations in Team Settings and manage them there. Preserve history for retention/audit, with any future administrative history access separately authorized. The delivered configuration/transfer guards conservatively reject changes while checks are running, reports are pending, or deployments are running; completed report failures do not permanently block changes. Transfers disable old bindings. Future callback routing and execution creation must share an explicit locking/reconciliation contract so races cannot bypass changed ownership or enablement.
 
 Visibility never authorizes a merge. Disabling or unbinding a required integration must not silently pass or remove its existing required-check rules. Preserve those rules and block the merge until configuration or policy is deliberately resolved. If normal CI/CD panels are hidden, show a generic actionable merge-block reason to authorized users and link to the appropriate policy/settings page without exposing provider details. Other branch-protection and review checks remain independently enforced.
 
-See [the UI implementation plan](cicd_imp.md) for page structure, permission/visibility cases, phased work, and acceptance evidence. These surfaces are planned; only the persistence layer currently exists.
+See [the UI implementation plan](cicd_imp.md) for delivered page structure, permission/visibility cases, remaining work and acceptance evidence. Configuration and read pages exist; the merge-safety requirements above still require the real evaluator and shared Web/API/MCP enforcement. No enforcement editor or bypass action is exposed while that backend is absent.
 
 ## Domain names and model inventory
 
@@ -383,7 +383,9 @@ References: [Jenkins Docker installation](https://www.jenkins.io/doc/book/instal
 
 ## User experience and native review
 
-Planned surfaces: PR merge-box summary; checks tab with step tree/reports/tests/metrics/artifacts; inline findings/suggestions/dismissals; commit/branch status; environment history with full/new PR membership; ticket/sprint inferred delivery and pending calculation.
+Delivered read surfaces: conditional repository CI/CD navigation, filtered run list/detail with parent-step labels and attempts, published report findings/tests/metrics, artifact references/checksums/expiry, a current-head PR Checks tab, and persisted environment/deployment history. Team Settings provides Jenkins configuration and explicit repository/job assignment. These pages do not trigger Jenkins or authorize merges.
+
+Remaining surfaces: evaluator-backed PR merge-box summary and rule editor; inline findings/suggestions/dismissals; aggregate commit/branch status; full/new deployment PR membership; ticket/sprint inferred delivery and pending calculation. Private artifact download resolution and runtime-backed mutation controls also remain planned.
 
 Optional native review is an ordinary integration (`provider: llm_review`) producing `kind: review` runs via Sidekiq. Store complete findings per attempt, then compare with a reliable current-base baseline; absent baseline is unknown. Default behavior is advisory; repositories may explicitly require its source and `check_key: gitskiff/llm-review`.
 
@@ -403,9 +405,9 @@ Retention must preserve history and correctness. Disable referenced integrations
 
 ### Delivery tracking
 
-Only the persistence part of batch 1 exists. Remaining work is planned.
+Persistence plus the configuration and read UI portions tracked below exist. Runtime work remains planned.
 
-Detailed UI tasks, prerequisites, acceptance cases, and a completion log live in [docs/cicd_imp.md](cicd_imp.md). The UI plan is the next delivery focus within the Jenkins-first goal; it does not imply that reporting, gate evaluation, or provider execution already works.
+Detailed UI tasks, prerequisites, acceptance cases, and a completion log live in [docs/cicd_imp.md](cicd_imp.md). UI-02/03/04 are implemented with isolated tests; UI-01/05/07/08 have remaining runtime dependencies and UI-06 is blocked on real gate enforcement. This does not imply that reporting, gate evaluation, or provider execution works.
 
 | ID | Status and work | Required acceptance evidence |
 | --- | --- | --- |

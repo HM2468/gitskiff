@@ -1,0 +1,13 @@
+<%# Read-only current-head results. This panel never authorizes a merge. %>
+<%= render 'shared/info_banner', message: t('cicd.results_notice'), extra_class: 'mb-4' %>
+<% if @cicd_runs.empty? %>
+  <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_runs'), description: t('cicd.no_runs_hint') %>
+<% end %>
+<% @cicd_runs.each do |run| %>
+  <div class="rounded-lg border border-gray-200 bg-white p-4 mb-3 text-sm space-y-2">
+    <%= link_to run.name, repo_cicd_run_path(params[:namespace], params[:repo_path], run), class: 'font-medium text-sky-700 hover:underline' %>
+    <p><%= cicd_state(run.status) %><% if run.conclusion %> · <%= cicd_state(run.conclusion) %><% end %> · <%= t('cicd.attempt', count: run.attempt) %></p>
+    <p><%= t('cicd.reports') %>: <%= cicd_state(run.reports_state) %></p>
+  </div>
+<% end %>
+<%= link_to t('cicd.all_commit_checks'), repo_cicd_path(params[:namespace], params[:repo_path], sha: @pull_request.head_sha), class: 'text-sm text-sky-700 hover:underline' %>

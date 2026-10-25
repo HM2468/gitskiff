@@ -34,7 +34,7 @@ module TeamRoleRule
   #   [41–56] team_setting  one bit per team settings scope (admin_function):
   #                         general (incl. initial branch), ticket_type,
   #                         ticket_state, ticket_priority, label, role,
-  #                         template, webhook; 49–56 reserved
+  #                         template, webhook, cicd; 50–56 reserved
   #   [57–62] reserved
   # ---------------------------------------------------------------------------
 
@@ -193,8 +193,9 @@ module TeamRoleRule
             label:           { value: 0b010000 },
             role:            { value: 0b0100000 },
             template:        { value: 0b1000000 },
-            webhook:         { value: 0b10000000 }
-            # 0b100000000 .. 1 << 15 reserved
+            webhook:         { value: 0b10000000 },
+            cicd:            { value: 1 << 8 }
+            # 1 << 9 .. 1 << 15 reserved
           }
         }
       }

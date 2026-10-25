@@ -7,6 +7,15 @@ module CicdRecordValidations
   SHA_PATTERN = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
 
   class_methods do
+    def team_cicd_repository
+      validate do
+        next unless new_record?
+
+        repository = respond_to?(:repo) ? repo : run&.repo
+        errors.add(:base, I18n.t('cicd.errors.unconfigured')) unless Cicd::RepositoryAccess.enabled?(repository)
+      end
+    end
+
     def same_owner(association, attribute, owner_attribute: attribute)
       validate do
         record = public_send(association)

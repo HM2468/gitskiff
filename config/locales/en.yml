@@ -237,6 +237,121 @@ en:
       missing_app_key: App key is required
       no_permission: App has no permission
       signature_mismatch: Request signature verification failed
+  cicd:
+    add_binding: Assign a repository job
+    add_integration: Add Jenkins integration
+    all_commit_checks: View all checks for this commit
+    all_states: All execution states
+    api_token_secret: Jenkins API token
+    artifacts: Artifacts
+    attempt: Attempt %{count}
+    back: Back to integrations
+    binding_hint: Assign repositories explicitly. Each repository can use multiple
+      jobs. Disable obsolete bindings to preserve history.
+    binding_key: Stable check binding key
+    bindings: Repositories and jobs
+    branch_filters: Branch filters (one per line; empty means all)
+    checks: Checks
+    commit: Commit SHA
+    configuration_notice: Configuration is saved locally. Jenkins execution, reporting
+      and merge gate enforcement are not connected yet.
+    configure: Configure
+    current: Current deployment
+    disable_warning: Disabling preserves history and required-check policies. Required
+      checks can remain blocked. Finish active work and report imports before disabling.
+    disabled: Disabled
+    download: Download
+    enabled: Enabled
+    endpoint: Jenkins URL
+    environments: Environments
+    errors:
+      busy: Finish running checks, pending report imports and deployments before disabling
+        or transferring.
+      endpoint: Enter an HTTP(S) Jenkins URL without credentials, query parameters
+        or fragments.
+      parameters: Use unique non-secret KEY=value parameters, one per line.
+      unconfigured: CI/CD requires an enabled integration assigned to this team repository.
+      username: Enter the Jenkins account name when configuring an API token.
+    expired: Expired
+    filter: Filter
+    findings: Findings
+    integrations: CI/CD integrations
+    job_identity: Jenkins job identity (including folders)
+    job_params: Job parameters (one KEY=value per line)
+    job_params_hint: Use non-secret parameters only. Keep credentials in Jenkins credentials
+      or the integration secret fields.
+    membership: PR membership calculation
+    metrics: Metrics
+    name: Integration name
+    no_current_deployment: No active deployment recorded.
+    no_environments: No deployment environments
+    no_environments_hint: Environments appear when deployments are reported.
+    no_integrations: No CI/CD integrations
+    no_repositories: No matching team repositories.
+    no_runs: No matching check runs
+    no_runs_hint: A configured repository has no results until a real execution reports
+      them. Missing results do not mean success.
+    open_provider: Open in CI/CD platform
+    parent_step: 'Parent: %{name}'
+    provider_jenkins: 'Provider: Jenkins'
+    ref: Branch or ref
+    report_unavailable: Report results are unavailable until import has completed
+      successfully. Missing data does not mean a clean report.
+    reports: Reports
+    repository: Repository
+    repository_count:
+      one: "%{count} assigned repository"
+      other: "%{count} assigned repositories"
+    results_notice: These pages show stored results only. Automated ingestion, gate
+      enforcement and deployment activation are not connected yet.
+    rollback: Rollback of deployment %{id}
+    save: Save configuration
+    save_binding: Save job binding
+    saved: CI/CD configuration saved.
+    search: Search
+    search_repositories: Search team repositories
+    secret_hint: Leave secret inputs blank to keep existing credentials. Submitted
+      secrets are encrypted and never shown back.
+    setup_hint: Configure Jenkins here, then explicitly assign team repositories and
+      jobs.
+    states:
+      action_required: Action required
+      cancelled: Cancelled
+      completed: Completed
+      critical: Critical
+      error: Error
+      failed: Failed
+      failure: Failed
+      high: High
+      importing: Importing
+      in_progress: Running
+      info: Information
+      low: Low
+      medium: Medium
+      neutral: Neutral
+      notice: Notice
+      passed: Passed
+      pending: Pending
+      queued: Queued
+      ready: Ready
+      skipped: Skipped
+      success: Passed
+      timed_out: Timed out
+      waiting: Waiting
+      warning: Warning
+    status: Execution status
+    steps: Execution steps
+    tests: Test results
+    tests_hint: Only recorded cases are shown. An absent test case does not prove
+      it passed; aggregate statistics require a complete report.
+    title: CI/CD
+    transferred: This binding belongs to a repository that has moved out of this team
+      and cannot be edited here.
+    transferred_repository: Transferred repository
+    username: Jenkins username
+    username_hint: Jenkins API tokens authenticate together with the Jenkins account
+      name.
+    webhook_secret: Webhook signing secret
   common:
     all: All
     cancel: Cancel
@@ -2725,6 +2840,7 @@ en:
             read: View
             update: Edit
           team_setting:
+            cicd: CI/CD integrations
             general: General settings (name, path, avatar, initial branch)
             label: Labels
             role: Roles and permissions

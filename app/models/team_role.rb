@@ -107,7 +107,7 @@ class TeamRole < ActiveRecord::Base
     'team_setting' => {
       rules: { 'general' => 'Basic information (name, path, avatar, initial branch)', 'ticket_type' => 'Ticket types',
                'ticket_state' => 'Ticket states', 'ticket_priority' => 'Ticket priorities', 'label' => 'Labels', 'role' => 'Roles',
-               'template' => 'Templates', 'webhook' => 'Webhooks' }
+               'template' => 'Templates', 'webhook' => 'Webhooks', 'cicd' => 'CI/CD integrations' }
     }
   }.freeze
 

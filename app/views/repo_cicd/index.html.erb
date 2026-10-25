@@ -1,0 +1,27 @@
+<% content_for :title, t('cicd.checks') %>
+<%= render 'tabs' %>
+<h1 class="page-title mb-4"><%= t('cicd.checks') %></h1>
+<%= form_with url: repo_cicd_path(params[:namespace], params[:repo_path]), method: :get, class: 'flex flex-wrap items-end gap-3 mb-5', data: { turbo: false } do |f| %>
+  <%= ui_input :sha, f: f, label: t('cicd.commit'), value: params[:sha] %>
+  <%= ui_input :ref, f: f, label: t('cicd.ref'), value: params[:ref] %>
+  <div>
+    <%= label_tag 'cicd-status-trigger', t('cicd.status'), class: 'form-label' %>
+    <%= ui_select_dropdown name: 'status', options: [[t('cicd.all_states'), '']] + CheckLifecycle::STATUSES.map { |state| [cicd_state(state), state] }, selected: params[:status], id: 'cicd-status', aria_label: t('cicd.status') %>
+  </div>
+  <%= ui_button t('cicd.filter'), type: :submit, variant: :secondary %>
+<% end %>
+<% if @runs.empty? %>
+  <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_runs'), description: t('cicd.no_runs_hint') %>
+<% else %>
+  <div class="space-y-3">
+    <% @runs.each do |run| %>
+      <div class="rounded-lg border border-gray-200 bg-white p-4 space-y-2">
+        <%= link_to run.name, repo_cicd_run_path(params[:namespace], params[:repo_path], run), class: 'font-medium text-sky-700 break-words hover:underline' %>
+        <p class="text-sm"><%= cicd_state(run.status) %><% if run.conclusion.present? %> · <%= cicd_state(run.conclusion) %><% end %> · <%= t('cicd.attempt', count: run.attempt) %></p>
+        <p class="text-sm text-gray-500 break-words"><%= run.ref %> · <span class="font-mono"><%= run.head_sha %></span></p>
+        <p class="text-sm text-gray-500"><%= t('cicd.reports') %>: <%= cicd_state(run.reports_state) %> · <%= l(run.execution_created_at, format: :short) %></p>
+      </div>
+    <% end %>
+  </div>
+  <%= cicd_pagination @runs %>
+<% end %>

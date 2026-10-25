@@ -1,0 +1,25 @@
+<% content_for :title, "#{@team.name} · #{t('cicd.title')}" %>
+<% content_for :sidebar_tab, 'settings' %>
+<main class="mx-auto w-full max-w-7xl px-6 py-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <h1 class="page-title"><%= t('cicd.integrations') %></h1>
+    <%= ui_button t('cicd.add_integration'), href: team_cicd_new_path(params[:namespace]), variant: :primary %>
+  </div>
+  <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), extra_class: 'mb-6' %>
+  <% if @integrations.empty? %>
+    <%= render 'shared/empty_state', icon: :cicd, title: t('cicd.no_integrations'), description: t('cicd.setup_hint') %>
+  <% else %>
+    <div class="space-y-3">
+      <% @integrations.each do |integration| %>
+        <div class="rounded-lg border border-gray-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <%= link_to integration.name, team_cicd_edit_path(params[:namespace], integration), class: 'font-medium text-sky-700 break-words hover:underline' %>
+            <p class="text-sm text-gray-500"><%= integration.provider %> · <%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>
+          </div>
+          <%= ui_button t('cicd.configure'), href: team_cicd_edit_path(params[:namespace], integration), variant: :secondary %>
+        </div>
+      <% end %>
+    </div>
+    <%= cicd_pagination @integrations %>
+  <% end %>
+</main>
