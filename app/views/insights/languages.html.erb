@@ -3,9 +3,9 @@
 <div class="flex h-full flex-col gap-6 pb-6">
   <h1 class="text-lg font-semibold text-gray-900"><%= t('repos.insights.nav.languages') %></h1>
 
-  <%# Chart card centered in the remaining space. %>
-  <div class="flex flex-1 items-center justify-center">
-    <div class="w-full max-w-2xl">
+  <%# Keep one quarter of the remaining vertical space above the chart. %>
+  <div class="grid flex-1 grid-rows-[1fr_auto_3fr] justify-items-center">
+    <div class="row-start-2 w-full max-w-2xl">
       <%= render 'team_home/chart_card',
             title: t('repos.insights.languages'),
             subtitle: '',
