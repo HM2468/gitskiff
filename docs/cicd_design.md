@@ -62,7 +62,7 @@ Add **Team Settings → CI/CD** as the only integration-management entry point. 
 
 The settings area must be discoverable by authorized team managers even when no integrations exist, so they can perform initial setup. Personal settings and repository settings must not duplicate the integration editor. Repository-specific merge policy remains in the existing branch-protection settings; show the new CI/CD rule controls only for configured repositories and link configuration managers back to Team Settings for binding changes.
 
-Authorize configuration separately from reading repository results. The team-settings scope pattern now includes an explicit `cicd` permission at reserved `permissions_2` bit 49, leaving existing bit positions unchanged. A separate, unexecuted data migration grants it to existing shared built-in owner/manager roles; default non-admin/custom roles receive no new permission. Details are tracked in [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
+Authorize configuration separately from reading repository results. The team-settings scope pattern now includes an explicit `cicd` permission at reserved `permissions_2` bit 49, leaving existing bit positions unchanged. `db/seeds/003_team_roles.rb` includes it in the shared built-in owner/manager defaults; default non-admin/custom roles receive no new permission. Existing local databases can apply a targeted SQL backfill without a data migration; see [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
 
 ### Repository UI visibility
 

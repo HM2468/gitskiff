@@ -146,4 +146,31 @@ class CicdConfigurationTest < CicdUiTestCase
       assert_equal 0, role[:permissions_2] & (1 << 49)
     end
   end
+
+  def test_builtin_role_seed_grants_cicd_to_admins_and_preserves_custom_roles_on_repeat
+    connection = ActiveRecord::Base.connection
+    connection.execute(<<~SQL)
+      CREATE TEMPORARY TABLE team_roles (
+        id bigserial PRIMARY KEY, team_id bigint, ident text, name text, description text,
+        permissions_1 bigint, permissions_2 bigint, system_default boolean,
+        created_at timestamp, updated_at timestamp
+      ) ON COMMIT DROP;
+      CREATE UNIQUE INDEX ON team_roles (ident) WHERE team_id IS NULL;
+      INSERT INTO team_roles (team_id, ident, permissions_1, permissions_2, system_default)
+      VALUES (NULL, 'manager', 0, 1, TRUE), (#{@team.id}, 'manager', 17, 23, FALSE);
+    SQL
+    seed_path = File.expand_path('../../db/seeds/003_team_roles.rb', __dir__)
+
+    2.times do
+      capture_io { Module.new.module_eval(File.read(seed_path), seed_path) }
+      roles = connection.select_all('SELECT ident, permissions_2 FROM team_roles WHERE team_id IS NULL').to_a
+      assert_equal 5, roles.size
+      roles.each do |role|
+        expected = %w[owner manager].include?(role['ident']) ? 1 << 49 : 0
+        assert_equal expected, role['permissions_2'] & (1 << 49), role['ident']
+      end
+      custom = connection.select_one("SELECT permissions_1, permissions_2, system_default FROM team_roles WHERE team_id = #{@team.id}")
+      assert_equal({ 'permissions_1' => 17, 'permissions_2' => 23, 'system_default' => false }, custom)
+    end
+  end
 end

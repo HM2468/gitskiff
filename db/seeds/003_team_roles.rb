@@ -3,7 +3,7 @@
 #
 # permissions_1 / permissions_2 are sourced from TeamBuiltinRoles#builtin_roles
 # and written here as literals so this seed has no runtime dependency on the
-# rule-computation logic.
+# rule-computation logic. Owner and Manager include CI/CD settings (bit 49).
 #
 # Usage:
 #   rails runner db/seeds/003_team_roles.rb
@@ -12,10 +12,10 @@ puts "==> Seeding shared system TeamRoles..."
 
 BUILTIN_ROLES = [
   { ident: 'owner',      name: 'Owner',
-    permissions_1: 274877906943,         permissions_2: 561983619269119,
+    permissions_1: 274877906943,         permissions_2: 1124933572690431,
     description: 'Has all permissions within the team. There is only one Owner per team.' },
   { ident: 'manager',    name: 'Manager',
-    permissions_1: 274877906943,         permissions_2: 561914899792383,
+    permissions_1: 274877906943,         permissions_2: 1124864853213695,
     description: 'Full read/write access to all team resources and management. Cannot promote members to Manager or Owner.' },
   { ident: 'developer',  name: 'Developer',
     permissions_1: 274877365759,         permissions_2: 4295033327,
