@@ -20,15 +20,17 @@ module Markdown
   module Renderer
     extend self
 
-    CACHE_NAMESPACE = 'markdown/v2'
+    CACHE_NAMESPACE = 'markdown/v3'
 
     COMMONMARKER_OPTIONS = {
-      render:    { unsafe: true, hardbreaks: true, escaped_char_spans: false, github_pre_lang: true },
+      render:    { unsafe: true, hardbreaks: false, escaped_char_spans: false, github_pre_lang: true },
       extension: { strikethrough: true, tagfilter: true, table: true, autolink: true, tasklist: true,
                    footnotes: true, header_ids: '' }
     }.freeze
-    # Comments share one page: no heading ids, they would collide across comments
+    # Documents reflow soft-wrapped source; comments preserve typed line breaks.
+    # Comments share one page: no heading ids, they would collide across comments.
     NOTE_OPTIONS = COMMONMARKER_OPTIONS.merge(
+      render: COMMONMARKER_OPTIONS[:render].merge(hardbreaks: true),
       extension: COMMONMARKER_OPTIONS[:extension].merge(header_ids: nil)
     ).freeze
     # Code blocks are highlighted by Markdown::CodeBlocks with Rouge, not Commonmarker

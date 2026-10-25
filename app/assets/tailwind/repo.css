@@ -82,6 +82,8 @@
 .highlight .gs { color: #24292f; font-weight: bold; }
 
 /*  Markdown code block wrapper (Markdown::CodeBlocks) */
+.prose .markdown-code-block { background-color: var(--markdown-code-background); }
+.prose .markdown-code-block .w { background-color: transparent; }
 .markdown-code-block {
   position: relative;
   min-width: 0;
@@ -118,7 +120,7 @@
 .markdown-code-copy:has([data-clipboard-target="successIcon"]:not([hidden])) { opacity: 1; }
 .markdown-code-copy .btn-icon {
   color: #57606a;
-  background: #f6f8fa;
+  background: var(--markdown-code-background);
 }
 .markdown-code-copy .btn-icon:hover { color: #24292f; background: #eaeef2; }
 .markdown-code-copy .btn-icon:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }

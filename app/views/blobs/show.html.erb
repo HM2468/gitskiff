@@ -211,7 +211,7 @@
 
         <% elsif @blob[:is_markup] %>
           <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
-          <div class="px-8 py-6 prose max-w-none">
+          <div class="px-8 py-6 prose max-w-none bg-white">
             <%= @blob[:content]&.html_safe %>
           </div>
 

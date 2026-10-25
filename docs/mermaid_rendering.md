@@ -21,7 +21,10 @@ Rouge highlighting. It retains escaped text inside
 `Markdown::Sanitizer`; its only new allowance is that class. Arbitrary SVG,
 controller attributes, styles and event handlers remain forbidden in user HTML.
 Other code blocks continue through Rouge. `Markdown::Renderer` uses cache
-namespace `markdown/v2` to invalidate earlier highlighted Mermaid blocks.
+namespace `markdown/v3` to invalidate earlier highlighted Mermaid blocks and
+document HTML with forced source-line breaks. Files and documents reflow normal
+Markdown soft breaks; explicit hard breaks still work. Comments retain their
+typed line breaks. Fenced code and diagram source keep their original newlines.
 
 The application and repository layouts attach the trusted
 `markdown-diagrams` Stimulus controller to their body. It looks only inside
