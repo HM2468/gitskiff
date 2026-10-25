@@ -932,13 +932,18 @@ en:
     upload_failed: Upload failed. Please try again.
   markdown_diagrams:
     configuration: Diagram configuration overrides are disabled. Source is shown below.
+    controls: Diagram controls
     diagram: Mermaid diagram
+    hint: Drag to pan; Ctrl/⌘ + scroll or pinch to zoom. Double-click to reset.
     invalid: This diagram could not be rendered. Source is shown below.
     limit: Diagram rendering limit reached. Source is shown below.
     load: Diagram resources could not be loaded. Source is shown below.
+    reset: Fit to view
     source: View source
     unsupported: External resources and custom diagram styles are disabled. Source
       is shown below.
+    zoom_in: Zoom in
+    zoom_out: Zoom out
   notification_settings:
     channels:
       database: In-app inbox

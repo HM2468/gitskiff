@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { renderDiagram, validateSource, MAX_DIAGRAMS } from "lib/mermaid_renderer"
+import { attachDiagramViewport } from "lib/diagram_viewport"
 
 const SELECTOR = ".prose pre.markdown-mermaid-source"
 
@@ -84,6 +85,7 @@ export default class extends Controller {
       details.append(pre)
       figure.append(viewport, details)
       record.wrapper = figure
+      record.navigation = attachDiagramViewport(viewport, svg, this.labelsValue)
       record.state = "complete"
     } catch (error) { if (current()) this.failure(pre, record, error.reason || "invalid") }
   }
@@ -103,6 +105,7 @@ export default class extends Controller {
     if (!record) return
     this.intersection.unobserve(pre)
     this.resize.unobserve(pre)
+    record.navigation?.destroy()
     if (record.wrapper?.contains(pre)) record.wrapper.replaceWith(pre)
     else record.wrapper?.remove()
     record.message?.remove()

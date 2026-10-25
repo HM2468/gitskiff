@@ -98,6 +98,18 @@ export function sanitizeSVG(svg, id, DOMPurify) {
       )
     ).map(rule => `${rule.selectorText}{${cleanDeclarations(rule.style)}}`).join("\n")
   }
+  // Mermaid's default edge-label rectangles are translucent, letting connector
+  // lines show through the glyphs. An opaque padded box masks the line beneath
+  // both single-line and multiline labels without changing graph coordinates.
+  for (const background of root.querySelectorAll(".edgeLabel rect")) {
+    background.style.setProperty("fill", "#fff", "important")
+    background.style.setProperty("fill-opacity", "1", "important")
+    background.style.setProperty("opacity", "1", "important")
+    background.style.setProperty("stroke", "#fff", "important")
+    background.style.setProperty("stroke-width", "4px", "important")
+    background.style.setProperty("stroke-linejoin", "round", "important")
+    background.setAttribute("rx", "2")
+  }
   root.removeAttribute("height")
   root.style.removeProperty("max-width")
   const width = Number(root.getAttribute("viewBox")?.trim().split(/[\s,]+/)[2])

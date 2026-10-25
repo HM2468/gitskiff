@@ -4,12 +4,17 @@ module MarkupHelper
   def markdown_diagram_labels
     {
       configuration: t('markdown_diagrams.configuration'),
+      controls: t('markdown_diagrams.controls'),
       diagram: t('markdown_diagrams.diagram'),
+      hint: t('markdown_diagrams.hint'),
       invalid: t('markdown_diagrams.invalid'),
       limit: t('markdown_diagrams.limit'),
       load: t('markdown_diagrams.load'),
+      reset: t('markdown_diagrams.reset'),
       source: t('markdown_diagrams.source'),
-      unsupported: t('markdown_diagrams.unsupported')
+      unsupported: t('markdown_diagrams.unsupported'),
+      zoom_in: t('markdown_diagrams.zoom_in'),
+      zoom_out: t('markdown_diagrams.zoom_out')
     }
   end
 

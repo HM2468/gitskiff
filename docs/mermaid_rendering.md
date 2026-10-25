@@ -34,8 +34,23 @@ queue avoid duplicate initialization and concurrent global configuration
 changes. Each SVG receives a unique ID, followed by DOMPurify SVG cleaning
 and a restricted, diagram-scoped CSS pass before insertion.
 
-Rendered diagrams have a scrollable viewport and a native keyboard-accessible
-View source disclosure. Wide graphs retain their natural width. Labels and
+Flowchart edge labels use opaque white background rectangles with a small
+rounded padding stroke. This overrides Mermaid's translucent default so the
+connector underneath does not cross through label text, including multiline
+labels. Graph coordinates and the zoom/pan camera are preserved.
+
+Rendered diagrams default to the Markdown text container's width and fit the
+complete SVG inside a responsive viewport (200–480px tall). A local viewBox
+navigation helper adds a compact bottom-right floating toolbar with shared icon
+buttons, a clickable zoom percentage and a fit-view icon. Controls use neutral
+colors, a subtle border/shadow and localized tooltips; interaction instructions
+appear on hover instead of taking a separate line below the diagram. It supports
+pointer dragging, two-finger pinch and Ctrl/Command-wheel zoom. Ordinary wheel
+scrolling still scrolls the document. Double-click or Home/0 resets the camera;
+focused viewports also accept +/- and arrow keys. Navigation and resize handlers
+are released with the diagram before Turbo caching or replacement.
+
+A native keyboard-accessible View source disclosure remains available. Labels and
 failure messages use the English/Chinese locale dictionary from trusted
 layout attributes; error/provider text is never interpolated as HTML.
 
@@ -79,7 +94,7 @@ source again without retaining generated SVG in the snapshot.
   need their own compatibility review.
 
 The feature adds no database tables, migrations, external rendering API,
-server-side screenshots, graph editor, export or pan/zoom controls.
+server-side screenshots, graph editor or export.
 
 ## Dependencies and maintenance
 

@@ -1,0 +1,21 @@
+<template data-markdown-diagram-controls>
+  <div class="markdown-diagram-toolbar" role="group" aria-label="<%= t('markdown_diagrams.controls') %>">
+    <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-diagram-action="zoom-out"
+            title="<%= t('markdown_diagrams.zoom_out') %>" aria-label="<%= t('markdown_diagrams.zoom_out') %>">
+      <%= remix_icon(:diagram_zoom_out) %>
+    </button>
+    <button type="button" class="btn btn-ghost btn-sm markdown-diagram-scale" data-diagram-action="reset"
+            title="<%= t('markdown_diagrams.reset') %>" aria-label="<%= t('markdown_diagrams.reset') %>">
+      <span data-diagram-zoom aria-live="polite">100%</span>
+    </button>
+    <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-diagram-action="zoom-in"
+            title="<%= t('markdown_diagrams.zoom_in') %>" aria-label="<%= t('markdown_diagrams.zoom_in') %>">
+      <%= remix_icon(:diagram_zoom_in) %>
+    </button>
+    <span class="markdown-diagram-control-divider" aria-hidden="true"></span>
+    <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-diagram-action="reset"
+            title="<%= t('markdown_diagrams.reset') %>" aria-label="<%= t('markdown_diagrams.reset') %>">
+      <%= remix_icon(:diagram_fit) %>
+    </button>
+  </div>
+</template>
