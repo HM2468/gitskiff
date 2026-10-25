@@ -14,6 +14,7 @@
     deferred     - Render before JS supplies text (default: false)
     preserve_whitespace - Copy code without trimming (default: false)
     success_icon - Swap the icon for a check after copying (default: false)
+    source_selector / source_container - Read a live source inside the nearest matching container
 %>
 <% tooltip_text = local_assigns.fetch(:tooltip,     t('shared.copy')) %>
 <% copied_text  = local_assigns.fetch(:copied_text, t('shared.copied')) %>
@@ -40,10 +41,12 @@
     <%= copied_text %>
   </span>
 </span>
-<% elsif copy_text || local_assigns[:deferred] %>
+<% elsif copy_text || local_assigns[:deferred] || local_assigns[:source_selector] %>
 <span class="relative"
       data-controller="clipboard"
       data-clipboard-preserve-whitespace-value="<%= !!local_assigns[:preserve_whitespace] %>"
+      data-clipboard-source-selector-value="<%= local_assigns[:source_selector] %>"
+      data-clipboard-source-container-value="<%= local_assigns[:source_container] %>"
       data-clipboard-text-value="<%= copy_text %>">
   <button type="button"
           class="<%= btn_class %> tooltip-wrap"

@@ -74,6 +74,7 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::TEAM do
   # Team settings — /:team/settings/*
   scope 'settings' do
     get   'cicd',                                 to: 'team_cicd#index',          as: :team_cicd
+    get   'cicd/repositories',                     to: 'team_cicd#repositories',   as: :team_cicd_repositories
     get   'cicd/integrations/new',                to: 'team_cicd#new',            as: :team_cicd_new
     post  'cicd/integrations',                    to: 'team_cicd#create',         as: :team_cicd_create
     get   'cicd/integrations/:id/edit',           to: 'team_cicd#edit',           as: :team_cicd_edit, constraints: { id: /\d+/ }

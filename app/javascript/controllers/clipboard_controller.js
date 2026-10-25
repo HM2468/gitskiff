@@ -5,14 +5,20 @@ export default class extends Controller {
   static values  = {
     text:        String,
     url:         String,
+    sourceSelector: String,
+    sourceContainer: String,
     preserveWhitespace: Boolean,
     successText: { type: String, default: "Copied" }
   }
 
   copy() {
     const normalize = value => this.preserveWhitespaceValue ? value : value.trim()
+    const externalSource = this.sourceSelectorValue && this.sourceContainerValue
+      ? this.element.closest(this.sourceContainerValue)?.querySelector(this.sourceSelectorValue)
+      : null
+    const source = externalSource || (this.hasSourceTarget ? this.sourceTarget : null)
     const text = normalize(this.textValue)
-      || (this.hasSourceTarget ? normalize(this.sourceTarget.value || this.sourceTarget.textContent) : "")
+      || (source ? normalize(source.value ?? source.textContent ?? "") : "")
 
     if (!text) return
 

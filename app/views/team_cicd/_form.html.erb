@@ -3,16 +3,25 @@
 <% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
 <%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'w-full rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
   <p class="text-sm text-gray-500"><%= t('cicd.provider_jenkins') %></p>
-  <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true %>
-  <%= ui_input :base_url, f: f, label: t('cicd.endpoint'), value: @integration.base_url, required: true, placeholder: 'http://jenkins:8080' %>
-  <%= ui_input :username, f: f, label: t('cicd.username'), value: @integration.settings['username'], hint: t('cicd.username_hint'), autocomplete: 'username' %>
-  <% %w[api_token_secret webhook_secret].each do |field| %>
-    <div>
-      <%= label_tag "integration-#{field}", t("cicd.#{field}"), class: 'form-label' %>
-      <%= f.password_field field, value: nil, id: "integration-#{field}", autocomplete: 'new-password', class: 'form-input w-full' %>
+  <div class="max-w-sm">
+    <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true %>
+  </div>
+  <div>
+    <%= label_tag 'integration-configuration-json', t('cicd.configuration_json'), class: 'form-label' %>
+    <p id="integration-configuration-hint" class="form-hint mb-2"><%= t('cicd.configuration_json_hint') %></p>
+    <div class="border border-gray-200 rounded-md bg-white py-2"
+         data-controller="code-editor" data-code-editor-language-value="json">
+      <%= render 'shared/json_editor_copy_button' %>
+      <%= text_area_tag 'integration[configuration_json]', cicd_integration_configuration_json(@integration),
+            id: 'integration-configuration-json', rows: 7, spellcheck: false, autocomplete: 'off',
+            class: 'block w-full px-3 font-mono text-code outline-none',
+            aria: { describedby: 'integration-configuration-hint integration-secret-hint' },
+            data: { code_editor_target: 'input' } %>
+      <div data-code-editor-target="editorMount"></div>
     </div>
-  <% end %>
-  <p class="text-sm text-gray-500"><%= t('cicd.secret_hint') %></p>
+  </div>
+  <p id="integration-secret-hint" class="form-hint"><%= t('cicd.secret_hint') %></p>
+  <%= render 'initial_bindings' unless @integration.persisted? %>
   <div class="flex items-center gap-3">
     <%= render 'shared/switch', name: 'integration[enabled]', checked: @integration.enabled?, label: t('cicd.enabled') %>
     <span class="text-sm"><%= t('cicd.enabled') %></span>

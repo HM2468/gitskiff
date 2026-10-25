@@ -3,7 +3,10 @@
 <main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <h1 class="page-title"><%= t('cicd.integrations') %></h1>
-    <%= ui_button t('cicd.add_integration'), href: team_cicd_new_path(params[:namespace]), variant: :primary %>
+    <% integration_trigger = safe_join([tag.span(t('cicd.add_integration')), remix_icon(:chevron_down)]) %>
+    <%= ui_dropdown trigger_content: integration_trigger, trigger_class: 'btn btn-md btn-primary', align: :right do %>
+      <%= link_to t('cicd.jenkins_integration'), team_cicd_new_path(params[:namespace]), class: dropdown_item_class %>
+    <% end %>
   </div>
   <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-6' %>
   <% if @integrations.empty? %>

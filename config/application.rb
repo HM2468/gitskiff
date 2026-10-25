@@ -67,7 +67,8 @@ module Gitskiff
     # Configure sensitive parameters which will be filtered from the log file.
     config.filter_parameters += [ :password, :password_confirm, :token, :private_token, :access_token,
                                  :user_sync_code, :password_sync_code, :cookie, :authenticated_url,
-                                 :api_token_secret, :webhook_secret, :credentials_ref, :job_params ]
+                                 :api_token_secret, :webhook_secret, :credentials_ref, :job_params,
+                                 :configuration_json ]
 
     # Enable escaping HTML in JSON.
     config.active_support.escape_html_entities_in_json = true

@@ -217,15 +217,22 @@ zh-CN:
     all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
     api_token_secret: Jenkins API 令牌
+    applies_to_repositories: 应用于哪些仓库
     artifacts: 制品
     attempt: 第 %{count} 次尝试
     back: 返回集成列表
+    binding_configuration_json: 任务绑定（JSON）
+    binding_configuration_json_hint: binding_key 为稳定的检查标识（如 build），external_project_id
+      为 Jenkins Job 路径，包含文件夹（如 team/build）。两项均为必填字符串。
     binding_hint: 请明确分配仓库。每个仓库可以使用多个任务；停用不再使用的绑定以保留历史记录。
     binding_key: 稳定的检查绑定标识
     bindings: 仓库与任务
     branch_filters: 分支过滤（每行一个；留空表示全部）
     checks: 检查
     commit: 提交 SHA
+    configuration_json: Jenkins 配置（JSON）
+    configuration_json_hint: base_url 为 Jenkins 的 HTTP(S) 地址；使用 API 令牌时需填写 username。仅支持
+      base_url、username、api_token_secret 和 webhook_secret，所有值必须为字符串。
     configuration_notice: 配置会保存到本地。Jenkins 执行、结果上报和合并门禁尚未接通。
     configure: 配置
     current: 当前部署
@@ -236,18 +243,28 @@ zh-CN:
     endpoint: Jenkins 地址
     environments: 部署环境
     errors:
+      binding_configuration_json: 每个仓库需填写不超过 16 KB 的 JSON 对象，仅支持 binding_key 和 external_project_id，值必须为字符串。无效
+        JSON 不会回显，本次未保存任何更改。
       busy: 请先完成正在运行的检查、待就绪报告和部署，再停用配置或转移仓库。
+      configuration_json: 请输入不超过 16 KB 的 JSON 对象，仅支持 base_url、username、api_token_secret
+        和 webhook_secret，所有值必须为字符串。无效 JSON 不会回显，保存前请重新填写本次新增的密钥。
       endpoint: 请输入 HTTP(S) Jenkins 地址，不允许包含凭据、查询参数或片段。
+      initial_bindings: 请选择符合条件的团队仓库，为每条绑定填写有效的检查标识和 Jenkins Job。同一仓库中的检查标识、同一集成中的
+        Jenkins Job 均不能重复。本次未保存任何更改。
       parameters: 请每行填写一个不重复且不含敏感信息的 KEY=value 参数。
       unconfigured: CI/CD 需要为该团队仓库分配已启用的集成。
       username: 配置 API 令牌时，请同时填写对应的 Jenkins 账户名。
     expired: 已过期
     filter: 筛选
     findings: 检查发现
+    initial_bindings_hint: 选择团队仓库，为每条绑定填写 Jenkins Job 和稳定的检查标识。保存后可为同一仓库添加更多 Job。集成仅应用于显式绑定的仓库；未添加绑定时，不会应用于任何仓库。分支过滤和任务参数可在保存后配置。
+    initial_bindings_limit: 单次最多添加 %{count} 条绑定，保存后可在编辑页继续添加。
     integrations: CI/CD 集成
+    jenkins_integration: Jenkins 集成
     job_identity: Jenkins 任务标识（包含文件夹路径）
     job_params: 任务参数（每行一个 KEY=value）
     job_params_hint: 这里只允许非敏感参数。凭据请保存在 Jenkins 凭据库或集成密钥字段中。
+    load_more_repositories: 加载更多仓库
     membership: PR 归属计算
     metrics: 指标
     name: 集成名称
@@ -262,12 +279,14 @@ zh-CN:
     parent_step: 上级步骤：%{name}
     provider_jenkins: 平台：Jenkins
     ref: 分支或引用
+    remove_assignment: 移除绑定
     report_unavailable: 报告成功导入后才会显示结果。缺少数据不代表报告没有问题。
     reports: 报告
     repository: 仓库
     repository_count:
       one: 已分配 %{count} 个仓库
       other: 已分配 %{count} 个仓库
+    repository_load_failed: 无法加载仓库，请重新搜索后重试。
     results_notice: 此处仅展示已保存的结果。自动导入、门禁执行和部署激活尚未接通。
     rollback: 回滚部署 %{id}
     save: 保存配置
@@ -275,7 +294,9 @@ zh-CN:
     saved: CI/CD 配置已保存。
     search: 搜索
     search_repositories: 搜索团队仓库
-    secret_hint: 密钥输入留空会保留现有凭据。提交的密钥会加密保存，不会回显。
+    secret_hint: api_token_secret 和 webhook_secret 留空会保留现有凭据。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
+    select_repository: 添加仓库
+    selected_repositories: 已选仓库：%{count}
     setup_hint: 在此配置 Jenkins，并明确选择使用此配置的团队仓库与任务。
     states:
       action_required: 需要处理
@@ -309,6 +330,7 @@ zh-CN:
     title: CI/CD
     transferred: 此绑定对应的仓库已移出当前团队，不能在这里修改。
     transferred_repository: 已转移的仓库
+    unavailable_repository: 仓库不可用
     username: Jenkins 用户名
     username_hint: Jenkins API 令牌需要与对应的 Jenkins 账户名一起使用。
     webhook_secret: Webhook 签名密钥

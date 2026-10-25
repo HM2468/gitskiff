@@ -1,0 +1,7 @@
+<div class="flex justify-end px-2 pb-1">
+  <%= render 'shared/clipboard_btn',
+        source_container: '[data-controller~="code-editor"]',
+        source_selector: '[data-code-editor-target="input"]',
+        preserve_whitespace: true, success_icon: true,
+        btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
+</div>

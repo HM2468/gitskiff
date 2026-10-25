@@ -36,9 +36,10 @@
                data-action="click->json-config#edit keydown->json-config#editOnKey"><%= system_setting_json_preview(record) %><span class="absolute top-2 right-3 flex items-center gap-1 font-sans text-xs text-gray-400 group-hover:text-blue-600"><%= remix_icon(:edit) %><%= t('admin.system_settings.json.click_to_edit') %></span></div>
         <% end %>
         <%# JSON editor (CodeMirror); the textarea holds the submitted value %>
-        <div class="border rounded-md overflow-hidden bg-white py-2 <%= errors.any? ? 'border-red-400' : 'border-gray-200' %>"
+        <div class="border rounded-md bg-white py-2 <%= errors.any? ? 'border-red-400' : 'border-gray-200' %>"
              data-json-config-target="editor" data-code-editor-language-value="json"
              <%= editing ? 'data-controller=code-editor' : 'hidden' %>>
+          <%= render 'shared/json_editor_copy_button' %>
           <%= text_area_tag 'setting[config]', record.config_json, id: config_id, rows: section.fields.size + 2,
                 class: 'block w-full px-3 font-mono text-code outline-none', spellcheck: false,
                 data: { code_editor_target: 'input' } %>

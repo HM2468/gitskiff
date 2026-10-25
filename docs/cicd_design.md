@@ -58,9 +58,13 @@ The database schema retains `global`, `team`, and `repo` scope values for compat
 
 ### Configuration belongs to Team Settings
 
+The new-integration form includes an explicit repository picker and per-repository Jenkins job bindings. Initial assignments are optional and save atomically with the integration; no assignments means no repository is configured. The picker is searchable and paginated and accepts only ordinary repositories owned by the current team. Selected repositories are locked during creation so ownership changes cannot bypass binding validation. Additional bindings remain manageable on the edit page.
+
 Add **Team Settings → CI/CD** as the only integration-management entry point. It owns provider instance settings and the selection of which team repositories use which integrations/jobs. One integration can serve multiple selected repositories, and a repository can have multiple explicit bindings, including multiple jobs on one integration distinguished by `binding_key`.
 
 The settings area must be discoverable by authorized team managers even when no integrations exist, so they can perform initial setup. Personal settings and repository settings must not duplicate the integration editor. Repository-specific merge policy remains in the existing branch-protection settings; show the new CI/CD rule controls only for configured repositories and link configuration managers back to Team Settings for binding changes.
+
+The Jenkins editor keeps name and enabled state as separate controls and groups connection settings into one JSON CodeMirror editor, reusing the admin system-settings editor. Its string-valued keys are `base_url`, `username`, `api_token_secret` and `webhook_secret`; input is limited to 16 KB and unknown keys are rejected. These map to the existing JSONB schema, with username in `settings` and secrets encrypted through declared secret accessors. Secrets are never redisplayed; blank or omitted secret entries preserve stored credentials. The full JSON parameter is filtered from request logs. This is a UI change and does not require a migration.
 
 Authorize configuration separately from reading repository results. The team-settings scope pattern now includes an explicit `cicd` permission at reserved `permissions_2` bit 49, leaving existing bit positions unchanged. `db/seeds/003_team_roles.rb` includes it in the shared built-in owner/manager defaults; default non-admin/custom roles receive no new permission. Existing local databases can apply a targeted SQL backfill without a data migration; see [the implementation plan](cicd_imp.md). Repository administration alone does not grant access to team integration credentials or all team repositories.
 

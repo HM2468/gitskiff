@@ -1,6 +1,23 @@
 # frozen_string_literal: true
 
 module CicdHelper
+  def cicd_initial_binding_configuration_json(binding)
+    JSON.pretty_generate(
+      'binding_key' => binding.fetch('binding_key', ''),
+      'external_project_id' => binding.fetch('external_project_id', '')
+    )
+  end
+
+  def cicd_integration_configuration_json(integration)
+    # Secrets are write-only in the editor; blank values preserve stored ciphertext.
+    JSON.pretty_generate(
+      'base_url' => integration.base_url || 'http://jenkins:8080',
+      'username' => integration.settings.fetch('username', ''),
+      'api_token_secret' => '',
+      'webhook_secret' => ''
+    )
+  end
+
   def cicd_pagination(collection, param_name: :page)
     options = params.permit(:q, :repo_page, :page, :sha, :ref, :status, :steps_page, :reports_page,
       :artifacts_page, :findings_page, :tests_page, :metrics_page).to_h

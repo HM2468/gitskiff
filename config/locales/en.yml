@@ -243,9 +243,14 @@ en:
     all_commit_checks: View all checks for this commit
     all_states: All execution states
     api_token_secret: Jenkins API token
+    applies_to_repositories: Applies to repositories
     artifacts: Artifacts
     attempt: Attempt %{count}
     back: Back to integrations
+    binding_configuration_json: Job binding (JSON)
+    binding_configuration_json_hint: Set binding_key to a stable check identifier
+      (for example, build) and external_project_id to the Jenkins job path, including
+      folders (for example, team/build). Both values are required strings.
     binding_hint: Assign repositories explicitly. Each repository can use multiple
       jobs. Disable obsolete bindings to preserve history.
     binding_key: Stable check binding key
@@ -253,6 +258,10 @@ en:
     branch_filters: Branch filters (one per line; empty means all)
     checks: Checks
     commit: Commit SHA
+    configuration_json: Jenkins configuration (JSON)
+    configuration_json_hint: Set base_url to the Jenkins HTTP(S) address. An API token
+      requires username. Only base_url, username, api_token_secret and webhook_secret
+      are supported; all values must be strings.
     configuration_notice: Configuration is saved locally. Jenkins execution, reporting
       and merge gate enforcement are not connected yet.
     configure: Configure
@@ -265,21 +274,39 @@ en:
     endpoint: Jenkins URL
     environments: Environments
     errors:
+      binding_configuration_json: Each repository requires a JSON object of at most
+        16 KB containing only binding_key and external_project_id with string values.
+        Invalid JSON is not redisplayed. No changes were saved.
       busy: Finish running checks, pending report imports and deployments before disabling
         or transferring.
+      configuration_json: Enter a JSON object of at most 16 KB using only base_url,
+        username, api_token_secret and webhook_secret with string values. Invalid
+        JSON is not redisplayed; re-enter any new credentials before saving.
       endpoint: Enter an HTTP(S) Jenkins URL without credentials, query parameters
         or fragments.
+      initial_bindings: Select eligible team repositories and supply a valid check
+        key and Jenkins job for each assignment. Check keys must be unique within
+        a repository and Jenkins jobs within this integration. No changes were saved.
       parameters: Use unique non-secret KEY=value parameters, one per line.
       unconfigured: CI/CD requires an enabled integration assigned to this team repository.
       username: Enter the Jenkins account name when configuring an API token.
     expired: Expired
     filter: Filter
     findings: Findings
+    initial_bindings_hint: Select team repositories and specify a Jenkins job and
+      stable check key for each assignment. Additional jobs for the same repository
+      can be added after saving. Only explicitly assigned repositories are included;
+      without assignments, this integration applies to no repositories. Branch filters
+      and job parameters can be configured after saving.
+    initial_bindings_limit: You can add up to %{count} assignments at once. Add more
+      from the edit page after saving.
     integrations: CI/CD integrations
+    jenkins_integration: Jenkins integration
     job_identity: Jenkins job identity (including folders)
     job_params: Job parameters (one KEY=value per line)
     job_params_hint: Use non-secret parameters only. Keep credentials in Jenkins credentials
       or the integration secret fields.
+    load_more_repositories: Load more repositories
     membership: PR membership calculation
     metrics: Metrics
     name: Integration name
@@ -295,6 +322,7 @@ en:
     parent_step: 'Parent: %{name}'
     provider_jenkins: 'Provider: Jenkins'
     ref: Branch or ref
+    remove_assignment: Remove assignment
     report_unavailable: Report results are unavailable until import has completed
       successfully. Missing data does not mean a clean report.
     reports: Reports
@@ -302,6 +330,7 @@ en:
     repository_count:
       one: "%{count} assigned repository"
       other: "%{count} assigned repositories"
+    repository_load_failed: Unable to load repositories. Search again to retry.
     results_notice: These pages show stored results only. Automated ingestion, gate
       enforcement and deployment activation are not connected yet.
     rollback: Rollback of deployment %{id}
@@ -310,8 +339,11 @@ en:
     saved: CI/CD configuration saved.
     search: Search
     search_repositories: Search team repositories
-    secret_hint: Leave secret inputs blank to keep existing credentials. Submitted
-      secrets are encrypted and never shown back.
+    secret_hint: Leave api_token_secret and webhook_secret blank to keep existing
+      credentials. Submitted secrets are encrypted and never shown back. If saving
+      fails, re-enter any new secrets before retrying.
+    select_repository: Add a repository
+    selected_repositories: 'Selected repositories: %{count}'
     setup_hint: Configure Jenkins here, then explicitly assign team repositories and
       jobs.
     states:
@@ -348,6 +380,7 @@ en:
     transferred: This binding belongs to a repository that has moved out of this team
       and cannot be edited here.
     transferred_repository: Transferred repository
+    unavailable_repository: Repository unavailable
     username: Jenkins username
     username_hint: Jenkins API tokens authenticate together with the Jenkins account
       name.
