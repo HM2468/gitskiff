@@ -1,7 +1,7 @@
 <%= render 'errors', record: @integration %>
-<%= render 'shared/info_banner', message: t('cicd.configuration_notice'), extra_class: 'mb-4' %>
+<%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-4' %>
 <% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
-<%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'max-w-3xl rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
+<%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'w-full rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
   <p class="text-sm text-gray-500"><%= t('cicd.provider_jenkins') %></p>
   <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true %>
   <%= ui_input :base_url, f: f, label: t('cicd.endpoint'), value: @integration.base_url, required: true, placeholder: 'http://jenkins:8080' %>

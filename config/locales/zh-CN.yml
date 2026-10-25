@@ -213,7 +213,7 @@ zh-CN:
       signature_mismatch: 请求签名验证失败
   cicd:
     add_binding: 分配仓库任务
-    add_integration: 添加 Jenkins 集成
+    add_integration: 添加集成
     all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
     api_token_secret: Jenkins API 令牌

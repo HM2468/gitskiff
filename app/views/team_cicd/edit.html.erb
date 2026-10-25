@@ -1,6 +1,6 @@
 <% content_for :title, "#{@integration.name} · #{t('cicd.title')}" %>
 <% content_for :sidebar_tab, 'settings' %>
-<main class="mx-auto w-full max-w-7xl px-6 py-6 space-y-6">
+<main class="mx-auto w-full max-w-7xl px-6 lg:px-8 py-6 space-y-6">
   <h1 class="page-title break-words"><%= @integration.name %></h1>
   <%= render 'form' %>
   <section aria-labelledby="cicd-bindings-title" class="space-y-4">

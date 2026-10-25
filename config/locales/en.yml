@@ -239,7 +239,7 @@ en:
       signature_mismatch: Request signature verification failed
   cicd:
     add_binding: Assign a repository job
-    add_integration: Add Jenkins integration
+    add_integration: Add integration
     all_commit_checks: View all checks for this commit
     all_states: All execution states
     api_token_secret: Jenkins API token

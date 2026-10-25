@@ -201,7 +201,7 @@ Before writing any form control or common UI element, check `app/views/shared/` 
 | Date range | `render 'shared/date_range_picker', ...` |
 | Select dropdown | `ui_select_dropdown name:, options:, selected:` helper |
 | User select (single/multiple, searchable, avatar chips) | `render 'shared/user_dropdown_list', input_name:, mode:` + either `users:` (lean `[{id:, name:, avatar_url:}]` array, local filter) or `remote_url:` (JSON endpoint with q/page, infinite scroll). Submits comma-separated user ids |
-| Informational banner (system usage notes) | `render 'shared/info_banner', message:, extra_class:` — capped at `max-w-3xl`, sky style |
+| Informational banner (system usage notes) | `render 'shared/info_banner', message:, extra_class:` — sky style; use `full_width: true` for page-level notices so they align with the page content (§13). The default `max-w-3xl` cap is for local hints. |
 | Empty state | `render 'shared/empty_state', icon:, title:, description:` |
 | On/off switch (boolean field) | `render 'shared/switch', name:, checked:, label:, data:` — submits `1`/`0` (hidden fallback). Older pages still inline the same peer-checkbox markup |
 | Confirm dialog | `shared/second_confirm` partial or `turbo_confirm` (see §6) |
@@ -304,6 +304,10 @@ Rules:
 - Control text sizes come from the control classes (`.btn-*`, `.form-input`), see §8.
 - Exempt: mailer views (`app/views/dispatcher/mailer/`, `layouts/*mailer*`) — email clients need inline styles; SVG illustration attributes (`<text font-size=…>` in error-page artwork); icon-font declarations (`font-family: remixicon`).
 - To retune typography app-wide, change the tokens / role classes in `application.css` — nothing else.
+
+### 13. Page maximum width
+
+Page containers globally use Tailwind's `max-w-7xl` for their maximum width. Do not hardcode pixel values or introduce a different page maximum width for an individual feature. Left and right whitespace adapts to the available screen width; this rule does not prescribe fixed padding or margins.
 
 ---
 
