@@ -31,17 +31,18 @@ In development `bin/dev` runs it on port 3005 (Procfile.dev `mcp`), rendering
 `config/mcp.dev.yml.tmpl` from `.env` on every start. nginx forwards `/mcp`
 and `/.well-known/oauth-protected-resource/mcp` to it.
 
-Connect an agent, e.g. Claude Code:
+The default development endpoint is `http://gitskiff.test/mcp`.
+Claude Code requires an HTTPS token endpoint for this hostname. For Claude
+MCP testing, first opt in to
+[Local HTTPS](../../docs/development.md#local-https), then connect:
 
 ```bash
 claude mcp add -s user --transport http gitskiff https://gitskiff.test/mcp
 NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem" claude   # trust the dev certificate
 ```
 
-Claude Code only signs in against an https token endpoint, so development
-runs on `https://gitskiff.test` with a mkcert certificate
-(`GITSKIFF_PROTOCOL=https`, see
-[docs/development.md](../../docs/development.md#local-https)).
+This optional setup uses `GITSKIFF_PROTOCOL=https` and a trusted mkcert
+certificate; ordinary local development uses HTTP without a certificate.
 
 The agent discovers the authorization server from the 401 challenge,
 registers itself (dynamic client registration) and opens the consent page.

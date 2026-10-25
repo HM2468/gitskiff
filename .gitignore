@@ -131,7 +131,8 @@ ENABLE_GITALY
 /golang/git-lfs/config/lfsd.ini
 /golang/git-lfs/_build
 
-# Dev TLS certificate and key (mkcert, see docs/development.md)
+# Optional dev TLS config, certificate and key (see docs/development.md)
+/docker/nginx/dev/tls.conf
 /docker/nginx/dev/certs/
 # Production gateway TLS (see docker/nginx/prod/tls.conf.example)
 /docker/nginx/prod/tls.conf

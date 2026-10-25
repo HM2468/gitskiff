@@ -30,9 +30,9 @@ ssh-gate: eval "$(bin/gen-secrets)" && envsubst < golang/git-gate/config/ssh-gat
 lfs:     eval "$(bin/gen-secrets)" && envsubst < golang/git-lfs/config/lfsd.dev.ini.tmpl > golang/git-lfs/config/lfsd.ini && LFSD_CONFIG_PATH=golang/git-lfs/config/lfsd.ini exec golang/git-lfs/_build/bin/lfsd
 # MCP server for AI agents (nginx /mcp routes here). Same render-then-exec
 # pattern; build it first with make -C golang/mcp. GITSKIFF_PROTOCOL
-# defaults to https so a missing .env line renders valid URLs instead of
+# defaults to http so a missing .env line renders valid URLs instead of
 # "://host" (which the binary rejects at startup).
-mcp:     eval "$(bin/gen-secrets)" && GITSKIFF_PROTOCOL="${GITSKIFF_PROTOCOL:-https}" envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
+mcp:     eval "$(bin/gen-secrets)" && GITSKIFF_PROTOCOL="${GITSKIFF_PROTOCOL:-http}" envsubst < golang/mcp/config/mcp.dev.yml.tmpl > golang/mcp/config/mcp.yml && exec golang/mcp/_build/bin/gitskiff-mcp -c golang/mcp/config/mcp.yml
 
 # MinIO object storage for LFS objects. bin/dev-container keeps bin/dev
 # idempotent: an already-running container (fixed name) is reused and its
@@ -46,11 +46,12 @@ minio:  bin/dev-container minio -p 9000:9000 -p 127.0.0.1:9001:9001 -v ${MINIO_D
 # kept in memory and lost on restart (a reused container keeps its mail).
 # Same idempotent bin/dev-container pattern.
 mailpit: bin/dev-container mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit:latest
-# nginx reverse proxy: :80 / :443 web + git HTTP, :22/:2222 git SSH (stream
+# nginx reverse proxy: :80 web + git HTTP, :22/:2222 git SSH (stream
 # module) — all forwarded to host services via host.docker.internal.
 # --add-host maps that name to host-gateway on Linux/WSL2 (macOS Docker
 # Desktop provides it natively; the flag is harmless there). Same
 # idempotent bin/dev-container pattern as minio. Same config as the production
 # gateway (docker/nginx/), with docker/nginx/dev/ as the env directory:
-# host upstreams, the mkcert TLS listener and certs/.
+# host upstreams and optional TLS. Port 443 is reserved for opt-in HTTPS;
+# it only serves requests after enabling dev/tls.conf (see docs/development.md).
 nginx:  bin/dev-container gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 443:443 -p 22:22 -p 2222:22 -v ${PWD}/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/proxy_params:/etc/nginx/proxy_params:ro -v ${PWD}/docker/nginx/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev:/etc/nginx/env:ro nginx:alpine

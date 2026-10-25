@@ -1,0 +1,8 @@
+# Optional HTTPS: copy to tls.conf after generating the mkcert certificate
+# (docs/development.md, "Local HTTPS"). Development defaults to HTTP.
+# OAuth clients such as Claude Code require an https token endpoint, while
+# http git remotes and LFS hrefs keep working on 80.
+listen 443 ssl default_server;
+http2 on;
+ssl_certificate     /etc/nginx/env/certs/gitskiff.test.pem;
+ssl_certificate_key /etc/nginx/env/certs/gitskiff.test-key.pem;

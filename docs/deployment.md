@@ -17,7 +17,7 @@ fallbacks does not provision DNS, certificates, or an endpoint for a customer.
 
 | Environment | Hostname | Configuration owner |
 | --- | --- | --- |
-| Local development | `gitskiff.test` | Developer; loopback hosts entry and mkcert |
+| Local development | `gitskiff.test` | Developer; loopback hosts entry, HTTP by default; optional mkcert HTTPS |
 | Project demo | `gitskiff.com` | Demo operator; DNS and a suitable TLS certificate |
 | Customer deployment | For example, `git.example.com` | Customer/operator; their domain, DNS, TLS, and network policy |
 
@@ -89,11 +89,13 @@ upstreams and certificates:
 | Path | Responsibility |
 | --- | --- |
 | `docker/nginx/nginx.conf`, `proxy_params`, `conf.d/`, `stream.d/` | Shared HTTP/Git/LFS/MCP/WebSocket routes and SSH forwarding |
-| `docker/nginx/dev/` | Host processes via `host.docker.internal`; `gitskiff.test` mkcert certificate |
+| `docker/nginx/dev/` | Host processes via `host.docker.internal`; HTTP by default, optional mkcert HTTPS |
 | `docker/nginx/prod/` | Compose service upstreams and operator-provided customer or demo certificate |
 
 Native development mounts `nginx/dev/` at `/etc/nginx/env`; production mounts
-`nginx/prod/`. Full Docker dev mounts only the container upstream files there,
+`nginx/prod/`. Native dev only loads TLS after copying `dev/tls.conf.example`
+to `dev/tls.conf` and generating certificates ([Local HTTPS](development.md#local-https)).
+Full Docker dev mounts only the container upstream files there,
 without the production TLS file (HTTP by default). The current
 shared vhost uses `server_name _` as a catch-all: it does not hardcode
 `gitskiff.com`, enforce the customer's hostname, or redirect HTTP to HTTPS.

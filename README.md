@@ -144,7 +144,7 @@ There are two ways to run GitSkiff; both need **Docker (or OrbStack) running**.
 
 Prepare once (details in [docs/development.md](docs/development.md)):
 
-- **Free ports**: 80, 443, 22 and 2222 (nginx), 3000 (Rails), 3001 / 3002 (git
+- **Free ports**: 80, 443, 22 and 2222 (nginx; 443 reserved for optional HTTPS), 3000 (Rails), 3001 / 3002 (git
   gates), 3005 (MCP), 3356 (LFS), 9999 (Gitaly), 9000 / 9001 (MinIO),
   1025 / 8025 (Mailpit), plus 5432 / 6379 for your local PostgreSQL and Redis.
 - **Docker images**: `nginx:alpine`, `minio/minio`, `axllent/mailpit` (pulled
@@ -153,7 +153,8 @@ Prepare once (details in [docs/development.md](docs/development.md)):
   verifies the Go version before building (see
   [docs/architecture.md](docs/architecture.md) "Go services").
 - **Root `.env`**: `cp .env.example .env` and fill in the database role and
-  secrets, plus the one-time host setup (`/etc/hosts`, mkcert certificate).
+  secrets, plus the one-time `/etc/hosts` setup. Use `GITSKIFF_PROTOCOL=http`;
+  no TLS certificate is needed by default.
 
 Then:
 
@@ -162,13 +163,16 @@ bundle install          # Ruby dependencies
 golang/build-all.sh     # Go binaries: preflights go >= 1.26, make, cmake and
                         # the module proxy, then builds all five services
 bin/rails db:migrate
-bin/dev                 # then open https://gitskiff.test
+bin/dev                 # then open http://gitskiff.test
 ```
 
 `bin/dev` (foreman) starts the whole stack — Rails, Sidekiq, Gitaly, the Go
 gateways, LFS, MCP, MinIO, Mailpit and a dev nginx — and renders every service
 config from the `.tmpl` templates on each start. Rerun `bundle install` /
 `golang/build-all.sh` after pulling gem / Go changes.
+
+For Claude MCP clients that require HTTPS, explicitly enable
+[Local HTTPS](docs/development.md#local-https).
 
 ### 2. Docker Compose — complete local stack
 
