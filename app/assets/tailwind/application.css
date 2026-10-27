@@ -554,6 +554,10 @@
   .tooltip-tip--left {
     @apply right-0 left-auto translate-x-0;
   }
+  /* Multi-line text tooltip spanning the full width of its trigger */
+  .tooltip-tip--wide {
+    @apply left-0 right-0 translate-x-0 whitespace-pre-wrap;
+  }
   .tooltip-tip--side {
     @apply left-full top-1/2 bottom-auto right-auto translate-x-0 -translate-y-1/2 ml-3 mb-0;
   }

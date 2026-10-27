@@ -58,15 +58,11 @@
         </span>
       </div>
     </div>
-    <%# Right col: commit message; height follows the left col, long bodies scroll %>
-    <div class="relative flex-1 min-w-0">
-      <div class="absolute inset-0 overflow-y-auto">
-        <p class="text-sm text-gray-900"><%= @commit.safe_message.to_s.lines.first&.strip %></p>
-        <% body = @commit.safe_message.to_s.lines.drop(1).join.strip %>
-        <% if body.present? %>
-          <pre class="text-xs text-gray-500 whitespace-pre-wrap mt-1 font-sans"><%= body %></pre>
-        <% end %>
-      </div>
+    <%# Right col: commit message clamped to the left col's two rows; hover tooltip shows the full text %>
+    <% message = @commit.safe_message.to_s.strip %>
+    <div id="commit-message-wrap" class="tooltip-wrap tooltip-suppressed flex-1 min-w-0">
+      <p id="commit-message" class="text-sm text-gray-900 whitespace-pre-wrap line-clamp-2"><%= message %></p>
+      <span class="tooltip-tip tooltip-tip--below tooltip-tip--wide"><%= message %></span>
     </div>
   </div>
 
@@ -307,6 +303,19 @@
       if (hasVisible) dir.querySelector('.dir-children').classList.remove('hidden')
     })
   })
+
+  // Only show the full-message tooltip when the clamped message is truncated
+  {
+    const messageWrap = document.getElementById('commit-message-wrap')
+    const message     = document.getElementById('commit-message')
+    if (messageWrap && message) {
+      const updateMessageTooltip = () => {
+        messageWrap.classList.toggle('tooltip-suppressed', message.scrollHeight <= message.clientHeight)
+      }
+      new ResizeObserver(updateMessageTooltip).observe(message)
+      updateMessageTooltip()
+    }
+  }
 
   const commitStatsBar = document.getElementById('commit-stats-bar')
   const commitSidebar  = document.getElementById('commit-sidebar')
