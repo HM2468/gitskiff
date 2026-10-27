@@ -301,13 +301,19 @@
   const commitStatsBar = document.getElementById('commit-stats-bar')
   const commitSidebar  = document.getElementById('commit-sidebar')
   if (commitStatsBar && commitSidebar) {
+    // The page scrolls inside the layout's <main>, so follow its scroll and
+    // pin the sidebar just below the repo navbar once the stats bar scrolls away.
+    const scroller = commitStatsBar.closest('main')
     const updateSidebarTop = () => {
-      const rect = commitStatsBar.getBoundingClientRect()
-      commitSidebar.style.top    = (rect.bottom + 8) + 'px'
+      const scrollerTop = scroller ? scroller.getBoundingClientRect().top : 0
+      const statsBottom = commitStatsBar.getBoundingClientRect().bottom
+      commitSidebar.style.top    = (Math.max(statsBottom, scrollerTop) + 8) + 'px'
       commitSidebar.style.bottom = '0'
     }
     new ResizeObserver(updateSidebarTop).observe(commitStatsBar)
+    scroller?.addEventListener('scroll', updateSidebarTop, { passive: true })
     window.addEventListener('scroll', updateSidebarTop, { passive: true })
+    window.addEventListener('resize', updateSidebarTop, { passive: true })
     updateSidebarTop()
   }
 </script>
