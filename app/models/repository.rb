@@ -459,6 +459,13 @@ class Repository
     end
   end
 
+  # Branches containing +sha+, most recently updated first, capped at +limit+.
+  # Uses the raw ordering (not branch_names), which pins the default branch first.
+  def recent_branch_names_containing(sha, limit:)
+    containing = raw_repository.branch_names_contains_sha(sha).to_set
+    raw_repository.branch_names(sort_by: 'updated_desc').select { |name| containing.include?(name) }.first(limit)
+  end
+
   def commit_count(ref = nil, options = {})
     commit_id = if ref
                   commit(ref)&.id

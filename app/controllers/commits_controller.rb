@@ -12,7 +12,7 @@ class CommitsController < RepoResourceController
     @diff_files = @diffs.diff_files
     @diff_view  = params[:view].presence&.to_sym || :unified
     @diff_view  = :unified unless %i[unified split].include?(@diff_view)
-    @commit_branches = @repo.repository.branch_names_contains_sha(@commit.sha)
+    @commit_branches = @repo.repository.recent_branch_names_containing(@commit.sha, limit: PAGE_SIZE_SM)
   end
 
   # GET /:namespace/:repo_path/commit_file?sha=&path=
