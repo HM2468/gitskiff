@@ -5,15 +5,11 @@
 <% content_for :full_width_main, "1" %>
 <div class="px-6 py-6" data-controller="diff-view" data-diff-view-view-value="<%= @diff_view %>">
 
-  <%# Commit meta  %>
-  <div class="flex items-center justify-between gap-4 mb-3">
-    <div class="flex-1 min-w-0">
-      <p class="text-sm text-gray-900 truncate"><%= @commit.safe_message.to_s.lines.first&.strip %></p>
-      <% body = @commit.safe_message.to_s.lines.drop(1).join.strip %>
-      <% if body.present? %>
-        <pre class="text-xs text-gray-500 whitespace-pre-wrap mt-1 font-sans"><%= body %></pre>
-      <% end %>
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500 mt-1">
+  <%# Commit meta: author / sha (aligned with the file tree) + message (aligned with the diffs) %>
+  <div class="flex gap-4 mb-3">
+    <%# Left col (w-96): row 1 author, row 2 commit sha %>
+    <div class="flex flex-col gap-1.5 flex-shrink-0 w-96 text-xs text-gray-500">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <% author_user = @commit.author %>
         <% if author_user %>
           <%= render 'shared/avatar', subject: author_user, size: :xs %>
@@ -45,26 +41,40 @@
           <span class="commit-verified-badge"><%= t('repos.commits.show.verified') %></span>
         <% end %>
       </div>
+      <div class="flex items-center gap-1.5">
+        <span class="commit-sha-chip"><%= @commit.sha %></span>
+        <span class="relative" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
+          <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
+                  data-action="click->clipboard#copy">
+            <%= remix_icon(:copy, extra_class: 'text-sm') %>
+            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
+          </button>
+          <span data-clipboard-target="label"
+                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
+                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
+                       opacity-0 transition-opacity duration-150 z-50">
+            <%= t('repos.commits.show.copied_sha') %>
+          </span>
+        </span>
+      </div>
     </div>
-    <%= render 'shared/back_button' %>
+    <%# Right col: commit message; height follows the left col, long bodies scroll %>
+    <div class="relative flex-1 min-w-0">
+      <div class="absolute inset-0 overflow-y-auto">
+        <p class="text-sm text-gray-900"><%= @commit.safe_message.to_s.lines.first&.strip %></p>
+        <% body = @commit.safe_message.to_s.lines.drop(1).join.strip %>
+        <% if body.present? %>
+          <pre class="text-xs text-gray-500 whitespace-pre-wrap mt-1 font-sans"><%= body %></pre>
+        <% end %>
+      </div>
+    </div>
   </div>
 
   <%# Commit stats bar  %>
   <% total_add = @diff_files.sum(&:added_lines) %>
   <% total_del = @diff_files.sum(&:removed_lines) %>
-  <div id="commit-stats-bar" class="flex flex-col gap-1.5 mb-3 text-xs text-gray-500">
-    <%# Row 1: branch badges %>
-    <div class="flex items-center gap-1 flex-wrap">
-      <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
-      <% @commit_branches.each do |branch| %>
-        <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
-           class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
-          <%= branch %>
-        </a>
-      <% end %>
-    </div>
-
-    <%# Row 2: two-column, aligned with main layout %>
+  <div id="commit-stats-bar" class="mb-3 text-xs text-gray-500">
+    <%# Two-column, aligned with main layout %>
     <div class="flex gap-4 items-center text-gray-600">
       <%# Left col (w-96): sidebar toggle + settings + file stats %>
       <div class="flex items-center gap-1.5 flex-shrink-0 w-96">
@@ -76,6 +86,14 @@
           <span data-diff-view-target="sidebarFoldIcon"><%= remix_icon(:sidebar_fold, extra_class: 'text-lg') %></span>
           <span data-diff-view-target="sidebarUnfoldIcon" class="hidden"><%= remix_icon(:sidebar_unfold, extra_class: 'text-lg') %></span>
           <span class="tooltip-tip tooltip-tip--below tooltip-tip--right" data-diff-view-target="sidebarTip"><%= t('repos.commits.show.collapse_sidebar') %></span>
+        </button>
+        <%# Fullscreen %>
+        <button id="compare-fullscreen-btn"
+                class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
+                onclick="compareToggleFullscreen()">
+          <span id="compare-fullscreen-icon"><%= remix_icon(:fullscreen, extra_class: 'text-lg') %></span>
+          <span id="compare-fullscreen-exit-icon" class="hidden"><%= remix_icon(:fullscreen_exit, extra_class: 'text-lg') %></span>
+          <span class="tooltip-tip tooltip-tip--below" id="compare-fullscreen-tip"><%= t('repos.compare.fullscreen') %></span>
         </button>
         <%# Settings %>
         <div class="relative flex-shrink-0" tabindex="-1" data-action="focusout->diff-view#closePanel">
@@ -106,36 +124,17 @@
           <span class="diff-del-count font-medium">-<%= total_del %></span>
         </span>
       </div>
-      <%# Right col: parent + commit sha + copy %>
-      <div class="flex items-center gap-1.5 flex-1 min-w-0 flex-wrap">
-        <% parent_ids = @commit.parent_ids %>
-        <% if parent_ids.size > 1 %>
-          <span class="text-gray-500"><%= t('repos.commits.show.parents', count: parent_ids.size) %></span>
-          <% parent_ids.each_with_index do |pid, i| %>
-            <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= pid %>"
-               class="commit-sha-chip"><%= pid[0..6] %></a>
-            <%= ' + '.html_safe if i < parent_ids.size - 1 %>
-          <% end %>
-        <% elsif parent_ids.size == 1 %>
-          <span class="text-gray-500"><%= t('repos.commits.show.parent') %></span>
-          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= parent_ids.first %>"
-             class="commit-sha-chip"><%= parent_ids.first[0..6] %></a>
+      <%# Right col: branches containing this commit %>
+      <div class="flex items-center gap-1 flex-1 min-w-0 flex-wrap">
+        <% if @commit_branches.any? %>
+          <%= remix_icon(:branch, extra_class: 'text-gray-500 text-sm flex-shrink-0') %>
         <% end %>
-        <span class="text-gray-500"><%= t('repos.commits.show.commit') %></span>
-        <span class="commit-sha-chip"><%= @commit.sha %></span>
-        <span class="relative" data-controller="clipboard" data-clipboard-text-value="<%= @commit.sha %>">
-          <button class="text-gray-400 hover:text-gray-700 tooltip-wrap"
-                  data-action="click->clipboard#copy">
-            <%= remix_icon(:copy, extra_class: 'text-sm') %>
-            <span class="tooltip-tip tooltip-tip--below"><%= t('repos.commits.show.copy_sha') %></span>
-          </button>
-          <span data-clipboard-target="label"
-                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5
-                       whitespace-nowrap rounded bg-gray-600 px-2 py-1 text-xs text-white
-                       opacity-0 transition-opacity duration-150 z-50">
-            <%= t('repos.commits.show.copied_sha') %>
-          </span>
-        </span>
+        <% @commit_branches.each do |branch| %>
+          <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commits/<%= branch %>"
+             class="text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 rounded px-1.5 py-0.5 hover:bg-blue-100">
+            <%= branch %>
+          </a>
+        <% end %>
       </div>
     </div>
   </div>
@@ -272,6 +271,17 @@
 </div>
 
 <script>
+  function compareToggleFullscreen() {
+    const isFullscreen = document.body.classList.toggle('compare-fullscreen')
+    document.getElementById('compare-fullscreen-icon').classList.toggle('hidden', isFullscreen)
+    document.getElementById('compare-fullscreen-exit-icon').classList.toggle('hidden', !isFullscreen)
+    document.getElementById('compare-fullscreen-tip').textContent = isFullscreen
+      ? '<%= t('repos.compare.exit_fullscreen') %>'
+      : '<%= t('repos.compare.fullscreen') %>'
+    // Chrome elements were shown/hidden — recompute the fixed sidebar position
+    window.dispatchEvent(new Event('resize'))
+  }
+
   function compareTreeToggleDir(btn) {
     const children = btn.nextElementSibling
     const arrow    = btn.querySelector('.dir-arrow')

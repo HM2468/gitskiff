@@ -1398,7 +1398,6 @@ en:
         collapse: Collapse
         collapse_all: Collapse non-diff lines
         collapse_sidebar: Collapse file tree
-        commit: commit
         committed: committed
         committed_on: committed on
         copied: Copied
@@ -1416,8 +1415,6 @@ en:
           other: "%{count} files changed"
         layout: Layout
         loading: Loading diff…
-        parent: parent
-        parents: "%{count} parents"
         split: Split
         unified: Unified
         verified: Verified
