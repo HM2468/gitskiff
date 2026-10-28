@@ -19,7 +19,7 @@ avatars = {
   users['demo-bob']   => 'bob.jpeg',
   users['demo-carol'] => 'carol.jpeg',
   User.find_by(username: 'jenkins-ci') => 'jenkins.jpeg',
-  DemoSeed.team       => 'team-avatar.jpg'
+  DemoSeed.team       => 'team-avatar.jpeg'
 }
 
 avatars.each do |record, filename|
@@ -27,8 +27,7 @@ avatars.each do |record, filename|
 
   label = record.is_a?(Team) ? record.path : record.username
   File.open(dir.join(filename), 'rb') do |io|
-    type = File.extname(filename) == '.png' ? 'image/png' : 'image/jpeg'
-    file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename:, type:)
+    file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename:, type: 'image/jpeg')
     raise "uploading the avatar of #{label} failed" unless record.upload_avatar(file)
   end
   DemoSeed.log "set avatar of #{label}"

@@ -78,8 +78,7 @@ module CiSeed
     return if user.avatar.present?
 
     File.open(AVATAR, 'rb') do |io|
-      type = AVATAR.extname == '.png' ? 'image/png' : 'image/jpeg'
-      file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename: AVATAR.basename.to_s, type:)
+      file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename: AVATAR.basename.to_s, type: 'image/jpeg')
       user.upload_avatar(file) ? log("set the avatar of #{BOT_USERNAME}") : log('could not upload the avatar (MinIO?)')
     end
   rescue StandardError => e

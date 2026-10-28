@@ -7,5 +7,5 @@ databases seeded earlier).
 | File | Account | Source |
 | --- | --- | --- |
 | `admin.jpeg`, `alice.jpeg`, `bob.jpeg`, `carol.jpeg` | super admin, demo users | project assets |
-| `team-avatar.jpg` | demo team | project assets |
+| `team-avatar.jpeg` | demo team | project assets |
 | `jenkins.jpeg` | CI bot user `jenkins-ci` | Jenkins logo by the Jenkins project, licensed [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); see [jenkins.io/artwork](https://www.jenkins.io/artwork/) |
