@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
 # Fixed integration fixtures for ticket CRUD tests: they run against the shared
-# (development) database and always use team id=1 and user id=2. Each row is
-# used as-is when present and created once when missing.
+# (development) database and always use team id=1 and the demo user alice
+# (db/seeds/test.rb), found by username: ids depend on the seed order. Each
+# row is used as-is when present and created once when missing.
 module TicketCrudFixtures
   TEST_TEAM_ID = 1
-  TEST_USER_ID = 2
+  TEST_USERNAME = 'demo-alice'
 
   def fixture_user
-    User.find_by(id: TEST_USER_ID) || User.create!(
-      id: TEST_USER_ID,
+    User.find_by(username: TEST_USERNAME) || User.create!(
       name: 'Test Fixture User',
-      username: 'test-fixture-user',
+      username: TEST_USERNAME,
       email: 'test-fixture-user@gitskiff.com',
       password: 'Passw0rd!'
     )
@@ -23,9 +23,8 @@ module TicketCrudFixtures
 
     user = fixture_user
     Team.create!(id: TEST_TEAM_ID, name: 'test-fixture-team', path: 'test-fixture-team', owner_id: user.id).tap do |t|
-      t.team_roles.create(Team.builtin_roles)
-      owner_role = t.team_roles.find_by_ident(TeamRole::OWNER)
-      t.team_members.create!(user_id: user.id, role_id: owner_role.id, active: true)
+      # System roles are shared rows (team_id NULL), not per-team copies
+      t.team_members.create!(user_id: user.id, role_id: TeamRole.system(TeamRole::OWNER).id, active: true)
       Teams::SetupDefaultsService.new(t).call
     end
   end
@@ -33,9 +32,7 @@ module TicketCrudFixtures
   def ensure_owner_membership!(team, user)
     return if user.team_member(team)&.active?
 
-    team.team_roles.create(Team.builtin_roles) if team.team_roles.empty?
-    owner_role = team.team_roles.find_by_ident(TeamRole::OWNER)
-    team.team_members.create!(user_id: user.id, role_id: owner_role.id, active: true)
+    team.team_members.create!(user_id: user.id, role_id: TeamRole.system(TeamRole::OWNER).id, active: true)
   end
 
   # The team's own copy of the "issue" system ticket type.
