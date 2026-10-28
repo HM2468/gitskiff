@@ -280,7 +280,7 @@ A standalone Jenkins stack (controller, build agent, Docker-in-Docker daemon, lo
 
 ```shell
 docker/build-ci.sh            # build gitskiff/ci, gitskiff/jenkins, gitskiff/jenkins-agent
-docker/compose.sh ci up -d    # start the stack (Compose project gitskiff-ci)
+docker/compose.sh ci up -d    # start the stack (Compose project gitskiff-ci), or: bin/dev --ci
 docker/build-ci.sh --push     # publish the check image to the stack's registry
 ```
 
@@ -293,7 +293,9 @@ GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
 GITSKIFF_CI_GIT_TOKEN=<personal access token>
 ```
 
-Apply changes with `docker/compose.sh ci up -d jenkins`. Open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`) and run **gitskiff → Build with Parameters**. Jenkins reaches this `bin/dev` instance as `gitskiff.test` through `host-gateway`, so `bin/dev` must be running. Stop the stack with `docker/compose.sh ci down`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
+Apply changes with `docker/compose.sh ci up -d jenkins`. Open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`) and run **gitskiff → Build with Parameters**. Jenkins reaches this `bin/dev` instance as `gitskiff.test` through `host-gateway`, so `bin/dev` must be running. Stop the stack with `docker/compose.sh ci down`.
+
+Alternatively start it together with the dev stack: `bin/dev --ci` adds the Procfile.dev `jenkins` process (`bin/dev-jenkins`), which runs the same standalone stack in the foreground and stops it with `bin/dev`; plain `bin/dev` never starts it. Its logs go to `tmp/jenkins_logs/compose.log`. Without the images it only prints a hint and stays idle, so a missing build never takes the dev stack down. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
 
 ### Quick unit-only runs
 

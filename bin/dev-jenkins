@@ -1,0 +1,20 @@
+#!/bin/sh
+# Optional Jenkins CI stack of bin/dev --ci (Procfile.dev "jenkins"): the
+# standalone docker/compose.sh ci stack (docs/jenkins_ci.md), run in the
+# foreground so it stops with bin/dev. Its logs go to a file to keep the
+# bin/dev console readable.
+set -eu
+cd "$(dirname "$0")/.."
+logs=tmp/jenkins_logs
+
+for image in gitskiff/jenkins:dev gitskiff/jenkins-agent:dev; do
+  if ! docker image inspect "$image" >/dev/null 2>&1; then
+    echo "[jenkins] $image is missing: run docker/build-ci.sh (then docker/build-ci.sh --push), and restart bin/dev --ci" >&2
+    # Stay up: foreman stops the whole dev stack as soon as one process exits
+    exec tail -f /dev/null
+  fi
+done
+
+mkdir -p "$logs"
+echo "[jenkins] starting the CI stack: http://localhost:8080, logs in $logs/compose.log" >&2
+exec docker/compose.sh ci up > "$logs/compose.log" 2>&1

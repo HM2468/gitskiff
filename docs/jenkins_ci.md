@@ -110,7 +110,7 @@ container dev stack, or a local `bin/integration-test` using the same
 | Command | Use with | Gitskiff URL inside the stack |
 | --- | --- | --- |
 | `docker/compose.sh dev --ci up -d` | Full container dev stack ([docker_development.md](docker_development.md)) | `gitskiff.test` = network alias of the dev `gateway` |
-| `docker/compose.sh ci up -d` | Native `bin/dev` ([development.md](development.md)) | `gitskiff.test` = `host-gateway` (`docker/compose.ci.native.yml`) |
+| `docker/compose.sh ci up -d`, or `bin/dev --ci` (runs it with the dev stack and stops it with `bin/dev`) | Native `bin/dev` ([development.md](development.md#optional-jenkins-ci)) | `gitskiff.test` = `host-gateway` (`docker/compose.ci.native.yml`) |
 
 `--ci` is rejected for `prod`. The standalone mode is its own Compose
 project (`gitskiff-ci`); the overlay joins `gitskiff-dev`. Neither starts
@@ -136,6 +136,114 @@ name itself:
 Use an `http://` repository URL. Even with `bin/dev`'s optional HTTPS, the
 containers do not trust the mkcert CA, and port 80 keeps serving HTTP.
 Clone over SSH is not configured.
+
+## Images: who pulls what, from where
+
+Two Docker daemons are involved, and they do not share images: the **host
+daemon** (Docker Desktop / OrbStack / Docker Engine) runs the stack's
+containers, and the stack's own **DinD daemon** (`docker` service) runs every
+build. An image on the host is invisible to the builds until it is put into
+the stack's registry.
+
+| Image | Used by | Comes from | When |
+| --- | --- | --- | --- |
+| `gitskiff/jenkins:dev`, `gitskiff/jenkins-agent:dev` | host daemon (the `jenkins`, `jenkins-agent`, `jenkins-init` containers) | built locally by `docker/build-ci.sh`; never pulled (nothing publishes them) | once, and after changing `Dockerfile.jenkins` / `plugins.txt` |
+| their bases `jenkins/jenkins:2.580.1-lts-jdk21`, `jenkins/ssh-agent:9.3.1-jdk21`, `docker:28-cli` | `docker/build-ci.sh` | Docker Hub, pulled by the build | at build time |
+| `docker:28-dind`, `registry:3.1.2` | host daemon | Docker Hub, pulled by Compose | first `up` |
+| `gitskiff/ci:dev` (the check image, `CI_IMAGE`) | DinD daemon (every check container) | built on the host by `docker/build-ci.sh`, pushed by `docker/build-ci.sh --push` to `127.0.0.1:5001`; DinD pulls it as `registry.gitskiff.test:5001/gitskiff/ci:dev` | the `prepare` stage pulls it on every build, so a new push takes effect on the next build |
+| `postgres:14-alpine`, `redis:alpine` (sidecars), `minio/minio`, `nginx:alpine` (Procfile.test) | DinD daemon | Docker Hub, pulled by DinD | first build that needs them; cached in the `jenkins_docker_data` volume afterwards |
+
+Both addresses of the registry point at the same `registry` service: the
+host pushes through its published port `127.0.0.1:5001` (loopback registries
+need no `insecure-registries` entry on the host daemon), and DinD pulls
+through the compose name `registry.gitskiff.test:5001`, which it trusts as
+an HTTP registry (`--insecure-registry` in `compose.ci.yml`).
+
+### Pull commands
+
+Everything the stack downloads, for a first setup, a slow network or an
+offline machine prepared in advance. Compose and the builds pull these on
+their own when missing, so running the commands is optional; they only make
+the first start predictable. Keep the list in step when a tag changes in the
+files named below.
+
+On the host (the stack's containers and the image builds):
+
+```bash
+# docker/Dockerfile.jenkins: controller and agent bases, static docker CLI
+docker pull jenkins/jenkins:2.580.1-lts-jdk21
+docker pull jenkins/ssh-agent:9.3.1-jdk21
+docker pull docker:28-cli
+# docker/compose.ci.yml: build daemon and image registry
+docker pull docker:28-dind
+docker pull registry:3.1.2
+# docker/Dockerfile.ci and Dockerfile.go-base: the check image
+docker pull ruby:4.0.2-slim-trixie
+docker pull debian:trixie-slim
+```
+
+Then build the two Jenkins images and the check image, which are not
+published anywhere (`docker/build-ci.sh`, see [First start](#first-start)).
+
+Inside the DinD daemon (the images the builds start), with the stack
+running; use `dev --ci` instead of `ci` for the combined stack:
+
+```bash
+# Jenkinsfile sidecars of the test stage
+docker/compose.sh ci exec docker docker pull postgres:14-alpine
+docker/compose.sh ci exec docker docker pull redis:alpine
+# Procfile.test containers: throwaway MinIO, integration nginx
+docker/compose.sh ci exec docker docker pull minio/minio
+docker/compose.sh ci exec docker docker pull nginx:alpine
+```
+
+These land in the `jenkins_docker_data` volume and stay there across
+restarts. `redis:alpine`, `minio/minio` and `nginx:alpine` are floating
+tags, as in `Procfile.test` and the Jenkinsfile: pull again to pick up a
+newer release. The check image `gitskiff/ci:dev` is not pulled from Docker
+Hub; it reaches DinD through the stack's registry (next section).
+
+### Getting the check image into the builds
+
+```bash
+docker/build-ci.sh            # build gitskiff/ci:dev (and the Jenkins images) on the host
+docker/build-ci.sh --push     # copy it into the stack's registry; registry must be running
+```
+
+Run the push again after every change to `docker/Dockerfile.ci` or
+`Gemfile.lock`. To check what the builds will get:
+
+```bash
+curl -s http://127.0.0.1:5001/v2/gitskiff/ci/tags/list                         # what the registry holds
+docker/compose.sh ci exec docker docker image ls registry.gitskiff.test:5001/gitskiff/ci   # what DinD has pulled
+```
+
+Replace `ci` with `dev --ci` in these commands for the combined stack.
+
+Without the registry (for example while debugging the stack), the image can
+be copied into DinD directly; the next pull in `prepare` then fails unless
+the registry has it too, so this is a one-off:
+
+```bash
+docker save gitskiff/ci:dev | docker/compose.sh ci exec -T docker docker load
+docker/compose.sh ci exec docker docker tag gitskiff/ci:dev registry.gitskiff.test:5001/gitskiff/ci:dev
+```
+
+### Docker Hub access from DinD
+
+DinD pulls the sidecar and Procfile.test images from Docker Hub itself, with
+no credentials of the host. If anonymous pulls hit Docker Hub's rate limit
+or the network blocks it:
+
+- log DinD in once: `docker/compose.sh ci exec docker docker login`
+  (stored in the container, so repeat after recreating `docker`);
+- or point DinD at a mirror by adding `--registry-mirror=https://<mirror>`
+  to the `docker` service's `command` in `docker/compose.ci.yml`;
+- or push the images it needs into the stack's registry and change the
+  image names in the Jenkinsfile accordingly.
+
+Images DinD has pulled stay in `jenkins_docker_data` until that volume is
+removed, so this matters mostly for the first builds.
 
 ## First start
 
@@ -244,7 +352,8 @@ and PR updates come with the planned trigger/report slice.
 | `docker-agent` stays offline | Check `docker/compose.sh dev --ci logs jenkins-agent`; the key pair in `${DATA_DIR}/jenkins/agent-keys` must exist (`jenkins-init` creates it). Use **Manage Jenkins → Nodes → docker-agent → Log** for the SSH error |
 | Checkout fails with 401/403 | `GITSKIFF_CI_GIT_USERNAME` / `GITSKIFF_CI_GIT_TOKEN` missing or the token lacks read access; recreate `jenkins` after changing them |
 | Checkout cannot resolve `gitskiff.test` | `dev --ci`: the dev `gateway` must be running. Standalone: `bin/dev` (its nginx container) must be running. Check with `docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git` ([How Jenkins reaches gitskiff.test](#how-jenkins-reaches-gitskifftest)) |
-| `prepare` cannot pull `registry.gitskiff.test:5001/gitskiff/ci:dev` | The image was never pushed: run `docker/build-ci.sh --push` while `registry` is running |
+| `prepare` cannot pull `registry.gitskiff.test:5001/gitskiff/ci:dev` | The image was never pushed: run `docker/build-ci.sh --push` while `registry` is running ([Images](#images-who-pulls-what-from-where)) |
+| A sidecar or `minio/minio` pull fails with `toomanyrequests` | Docker Hub rate limit on DinD's anonymous pulls: log DinD in or configure a mirror ([Docker Hub access from DinD](#docker-hub-access-from-dind)) |
 | `build-ci.sh --push` cannot connect to `127.0.0.1:5001` | Start `registry` first; something else may own port 5001 on the host |
 | `test` fails with "port is already allocated" or "name already in use" | A container from an aborted build survived on the DinD daemon. The stage removes leftover `gitskiff-test-minio` / `gitskiff-test-nginx` containers itself; for others run `docker/compose.sh dev --ci exec docker docker ps -a` and remove them |
 | First `test` stage is very slow | Expected: it compiles Gitaly and installs gems into `gitskiff-ci-cache`; later builds reuse them |

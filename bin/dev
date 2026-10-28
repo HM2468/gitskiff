@@ -54,4 +54,16 @@ if [ -f "$server_pidfile" ]; then
   rm -f "$server_pidfile" tmp/pids/puma.state
 fi
 
-exec foreman start -f Procfile.dev "$@"
+# --ci also starts the optional Jenkins CI stack (Procfile.dev "jenkins",
+# docs/jenkins_ci.md); every other argument goes to foreman
+formation="all=1,jenkins=0"
+for arg do
+  shift
+  if [ "$arg" = "--ci" ]; then
+    formation="all=1"
+    continue
+  fi
+  set -- "$@" "$arg"
+done
+
+exec foreman start -f Procfile.dev -m "$formation" "$@"

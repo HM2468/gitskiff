@@ -55,3 +55,9 @@ mailpit: bin/dev-container mailpit -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025
 # host upstreams and optional TLS. Port 443 is reserved for opt-in HTTPS;
 # it only serves requests after enabling dev/tls.conf (see docs/development.md).
 nginx:  bin/dev-container gitskiff-nginx --add-host=host.docker.internal:host-gateway -p 80:80 -p 443:443 -p 22:22 -p 2222:22 -v ${PWD}/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro -v ${PWD}/docker/nginx/proxy_params:/etc/nginx/proxy_params:ro -v ${PWD}/docker/nginx/conf.d:/etc/nginx/conf.d:ro -v ${PWD}/docker/nginx/stream.d:/etc/nginx/stream.d:ro -v ${PWD}/docker/nginx/dev:/etc/nginx/env:ro nginx:alpine
+
+# Optional Jenkins CI stack (docs/jenkins_ci.md), started only by bin/dev --ci:
+# bin/dev sets its formation to 0 otherwise. The standalone compose stack
+# reaches this bin/dev as gitskiff.test through host-gateway; it stops with
+# bin/dev. Build its images once with docker/build-ci.sh.
+jenkins: bin/dev-jenkins
