@@ -272,10 +272,16 @@ credentials (next section), then recreate `jenkins`.
 
 ## Settings
 
-Optional keys, in `docker/.env.dev` (`dev --ci`) or `docker/.env.ci`
-(standalone; git-ignored like `.env.dev`). Without the file, data lives in
-`tmp/docker-dev` or `tmp/docker-ci`. If the file exists it must set
-`DATA_DIR`.
+Optional keys. Where they go depends on how the stack is started:
+
+| Started with | Settings file |
+| --- | --- |
+| `bin/dev --ci` | the root `.env` (foreman exports it to the `jenkins` process; shell variables win over Compose's env file) |
+| `docker/compose.sh ci up -d` | `docker/.env.ci` (git-ignored) |
+| `docker/compose.sh dev --ci up -d` | `docker/.env.dev` (git-ignored) |
+
+Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
+`tmp/docker-ci`. If such a file exists it must set `DATA_DIR`.
 
 | Key | Default | Purpose |
 | --- | --- | --- |

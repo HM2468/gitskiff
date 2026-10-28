@@ -276,26 +276,51 @@ To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optio
 
 ### Optional: Jenkins CI
 
-A standalone Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/integration-test` in containers, so nothing touches your local databases. It needs Docker (Docker Desktop or OrbStack) and is entirely optional.
+A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/integration-test` in containers, so nothing touches your local databases. It needs Docker (OrbStack or Docker Desktop) and is entirely optional: plain `bin/dev` never starts it. Architecture, images and troubleshooting: [jenkins_ci.md](jenkins_ci.md).
+
+#### One-time setup
+
+1. The native setup above works (`bin/dev` serves `http://gitskiff.test`).
+2. Build the Jenkins images and the check image: `docker/build-ci.sh`.
+3. Configure Jenkins in the root `.env`, which `bin/dev --ci` passes on through foreman. Create the token in Gitskiff for an account that can read the repository; `bin/dev` must run for that.
+
+   ```shell
+   JENKINS_ADMIN_PASSWORD=<password>    # empty: gitskiff-dev-jenkins
+   GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
+   GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
+   GITSKIFF_CI_GIT_TOKEN=<personal access token>
+   ```
+
+#### Start and stop
 
 ```shell
-docker/build-ci.sh            # build gitskiff/ci, gitskiff/jenkins, gitskiff/jenkins-agent
-docker/compose.sh ci up -d    # start the stack (Compose project gitskiff-ci), or: bin/dev --ci
-docker/build-ci.sh --push     # publish the check image to the stack's registry
+bin/dev --ci                 # dev stack + Jenkins (Procfile.dev "jenkins", bin/dev-jenkins)
+docker/build-ci.sh --push    # once Jenkins is up: publish the check image to its registry
 ```
 
-Settings go in the optional, git-ignored `docker/.env.ci` (never the root `.env`). Once the file exists it must set `DATA_DIR`; without it, data lives in `tmp/docker-ci`:
+Repeat the push after changing `docker/Dockerfile.ci` or `Gemfile.lock`. Ctrl+C in the `bin/dev` terminal stops Jenkins too. Without the images the `jenkins` process only prints a hint and stays idle, so a missing build never takes the dev stack down. Data lives in `tmp/docker-ci`.
+
+#### Where to find each component
+
+| Component | Access |
+| --- | --- |
+| Gitskiff | `http://gitskiff.test` |
+| Jenkins UI | `http://localhost:8080`, user `admin`, password `JENKINS_ADMIN_PASSWORD`; builds: **gitskiff → Build with Parameters** |
+| Build agent `jenkins-agent` | no host port; **Manage Jenkins → Nodes → docker-agent**, or `docker/compose.sh ci exec -u jenkins jenkins-agent bash` |
+| Build daemon (DinD) | no host port; `docker/compose.sh ci exec docker docker ps` |
+| Image registry | `127.0.0.1:5001`; contents: `curl -s http://127.0.0.1:5001/v2/_catalog` |
+| Stack logs | `tmp/jenkins_logs/compose.log`; one service: `docker/compose.sh ci logs -f jenkins` |
+| Container status | `docker/compose.sh ci ps` |
+
+`bin/dev --ci` runs the standalone stack (Compose project `gitskiff-ci`), hence `docker/compose.sh ci ...` for every command above. Jenkins reaches this `bin/dev` as `gitskiff.test` through `host-gateway`. Check checkout access once the stack is up:
 
 ```shell
-DATA_DIR=/absolute/path/gitskiff-ci
-GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
-GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
-GITSKIFF_CI_GIT_TOKEN=<personal access token>
+docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git
 ```
 
-Apply changes with `docker/compose.sh ci up -d jenkins`. Open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`) and run **gitskiff → Build with Parameters**. Jenkins reaches this `bin/dev` instance as `gitskiff.test` through `host-gateway`, so `bin/dev` must be running. Stop the stack with `docker/compose.sh ci down`.
+#### Without bin/dev
 
-Alternatively start it together with the dev stack: `bin/dev --ci` adds the Procfile.dev `jenkins` process (`bin/dev-jenkins`), which runs the same standalone stack in the foreground and stops it with `bin/dev`; plain `bin/dev` never starts it. Its logs go to `tmp/jenkins_logs/compose.log`. Without the images it only prints a hint and stays idle, so a missing build never takes the dev stack down. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
+`docker/compose.sh ci up -d` starts the same stack on its own (stop: `docker/compose.sh ci down`). It reads its settings from the optional, git-ignored `docker/.env.ci` instead of the root `.env`; once that file exists it must also set `DATA_DIR`. Apply setting changes with `docker/compose.sh ci up -d jenkins`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
 
 ### Quick unit-only runs
 
