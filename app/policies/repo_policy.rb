@@ -3,7 +3,7 @@ class RepoPolicy < ApplicationPolicy
 
   include RepoConcerns::Issue
   include RepoConcerns::PullRequest
-  include RepoConcerns::Doc
+  include RepoConcerns::Wiki
 
   def initialize(user, repo)
     super
