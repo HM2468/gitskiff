@@ -1,5 +1,4 @@
 class RepoPolicy < ApplicationPolicy
-  per_interrupt :is_admin!, true, except: [ :is_team_member!, :push_code!, :merge_pull_request! ]
   attr_reader :user, :repo
 
   include RepoConcerns::Issue
@@ -44,16 +43,6 @@ class RepoPolicy < ApplicationPolicy
   end
 
   alias :delete_comment! :destroy_comment!
-
-  def admin!
-    admin = -> { repo_admin? || repo_master? }
-    return true if @repo.visibility_public? && admin.call
-
-
-    team_gate!(:admin_repo!, @repo.visibility) { admin.call }
-  end
-
-  alias :admin_repo! :admin!
 
   def download_code!
     user_block?

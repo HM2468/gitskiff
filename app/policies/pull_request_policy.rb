@@ -1,6 +1,5 @@
 class PullRequestPolicy < ApplicationPolicy
   attr_reader :user, :pull_request
-  per_interrupt :is_admin!, true, except: [ :destroy!, :delete_pull_request! ]
 
   def initialize(user, pull_request)
     super

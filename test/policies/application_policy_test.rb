@@ -46,21 +46,14 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(blocked, public_repo, :read)
   end
 
-  # is_admin! only short-circuits when INTERNAL_RAILS is set, which nothing
-  # in the repository sets: a super admin outside the team gets no team or
-  # repo access through the policies by default.
-  test 'the super admin shortcut needs INTERNAL_RAILS' do
+  # No policy short-circuits for super admins: outside a team they get no team
+  # or repo access through the policies
+  test 'a super admin has no policy shortcut' do
     super_admin = build_user(super_admin: true)
 
-    with_internal_rails(nil) do
-      assert_not allowed?(super_admin, @team, :read_ticket)
-    end
-    with_internal_rails('1') do
-      assert allowed?(super_admin, @team, :read_ticket)
-      # TeamPolicy excludes these two from the shortcut
-      assert_not allowed?(super_admin, @team, :remove_team)
-      assert_not allowed?(super_admin, @team, :push_repo)
-    end
+    assert_not allowed?(super_admin, @team, :read_ticket)
+    assert_not allowed?(super_admin, @team, :remove_team)
+    assert_not allowed?(super_admin, @repo, :read)
   end
 
   test 'an archived repo refuses writes, also to its owner, but stays readable' do
@@ -83,15 +76,5 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     assert_nil Interceptors::RepoArchiveService.new(@repo, :push_code!).intercept!, 'repo is not archived'
     assert_not allowed?(@owner, ticket, :update)
     assert allowed?(@owner, ticket, :read)
-  end
-
-  private
-
-  def with_internal_rails(value)
-    previous = ENV['INTERNAL_RAILS']
-    value.nil? ? ENV.delete('INTERNAL_RAILS') : ENV['INTERNAL_RAILS'] = value
-    yield
-  ensure
-    previous.nil? ? ENV.delete('INTERNAL_RAILS') : ENV['INTERNAL_RAILS'] = previous
   end
 end

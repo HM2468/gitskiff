@@ -2,7 +2,6 @@
 
 class TeamPolicy < ApplicationPolicy
   include TeamRoleRule
-  per_interrupt :is_admin!, true, except: [ :remove_team!, :push_repo! ]
 
   attr_reader :user, :team
 

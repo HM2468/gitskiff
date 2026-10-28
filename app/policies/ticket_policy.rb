@@ -1,6 +1,5 @@
 class TicketPolicy < ApplicationPolicy
   attr_reader :user, :ticket
-  per_interrupt :is_admin!, true, except: [ :create_comment! ]
 
   ######################################################
   # assignee: Sanm

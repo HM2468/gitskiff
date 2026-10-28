@@ -3,7 +3,6 @@
 class ApplicationPolicy
   include PolicyHooks::PerInterruptHook
   per_interrupt :user_block?, false
-  per_interrupt :is_admin!, true
 
   class Pundit::OutOfTeam < StandardError; end
   class Pundit::UnActiveTeamError < StandardError; end
@@ -101,12 +100,6 @@ class ApplicationPolicy
     else
       true
     end
-  end
-
-  def is_admin!
-    return false unless ENV['INTERNAL_RAILS']
-
-    @user.present? && @user.super_admin?
   end
 
   def public_repo_guest!
