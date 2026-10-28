@@ -1,0 +1,107 @@
+# Optional Jenkins CI stack: controller, SSH build agent, a dedicated
+# Docker-in-Docker daemon for the builds and a local image Registry. It is
+# never loaded by the default dev / prod stacks; enable it explicitly:
+#   ./compose.sh dev --ci up -d   # together with the full container dev stack
+#   ./compose.sh ci up -d         # standalone, next to native bin/dev
+# Build its images first with ./build-ci.sh. See ../docs/jenkins_ci.md.
+#
+# Builds never touch the host Docker daemon: the agent and every check
+# container talk to the `docker` service (TLS on 2376), which keeps its own
+# image store and caches in named volumes.
+
+services:
+  jenkins-init:
+    image: gitskiff/jenkins-agent:dev
+    user: "0:0"
+    network_mode: none
+    restart: "no"
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins:/data
+      - ./jenkins/init.sh:/init.sh:ro
+    entrypoint: [/bin/sh, /init.sh]
+
+  jenkins:
+    image: gitskiff/jenkins:dev
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+      CASC_JENKINS_CONFIG: /var/jenkins_casc/jenkins.yaml
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:-gitskiff-dev-jenkins}
+      # Repository the seeded `gitskiff` job checks out, and the Gitskiff
+      # account + PAT it uses (blank = anonymous, public repositories only)
+      GITSKIFF_CI_REPO_URL: ${GITSKIFF_CI_REPO_URL:-http://gitskiff.test/demo/gitskiff.git}
+      GITSKIFF_CI_GIT_USERNAME: ${GITSKIFF_CI_GIT_USERNAME:-}
+      GITSKIFF_CI_GIT_TOKEN: ${GITSKIFF_CI_GIT_TOKEN:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/home:/var/jenkins_home
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/run/jenkins-keys:ro
+      - ./jenkins/casc.yaml:/var/jenkins_casc/jenkins.yaml:ro
+    depends_on:
+      jenkins-init: { condition: service_completed_successfully }
+      jenkins-agent: { condition: service_started }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8080/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  jenkins-agent:
+    image: gitskiff/jenkins-agent:dev
+    # setup-sshd authorizes the key passed as its first argument, then runs sshd
+    command: [bash, -c, 'exec setup-sshd "$$(cat /run/jenkins-keys/agent_ed25519.pub)"']
+    environment:
+      # Also set as node properties in casc.yaml; these serve `docker exec` shells
+      DOCKER_HOST: tcp://docker:2376
+      DOCKER_TLS_VERIFY: "1"
+      DOCKER_CERT_PATH: /certs/client
+    volumes:
+      # Shared with `docker` at the same path, so workspaces bind-mounted
+      # into check containers resolve on the DinD daemon's filesystem
+      - jenkins_agent_work:/home/jenkins/agent
+      - jenkins_docker_certs:/certs:ro
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/run/jenkins-keys:ro
+    depends_on:
+      jenkins-init: { condition: service_completed_successfully }
+
+  docker:
+    image: docker:28-dind
+    # Required by Docker-in-Docker; isolates builds from the host daemon
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: /certs
+    # The local Registry is plain HTTP
+    command: [--insecure-registry=registry.gitskiff.test:5001]
+    volumes:
+      - jenkins_docker_certs:/certs
+      # Named volume, not DATA_DIR: overlayfs needs a native Linux filesystem
+      - jenkins_docker_data:/var/lib/docker
+      - jenkins_agent_work:/home/jenkins/agent
+    depends_on:
+      # The agent creates jenkins_agent_work first, so it keeps uid 1000
+      jenkins-agent: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  registry:
+    image: registry:3.1.2
+    environment:
+      # 5001, not 5000: macOS AirPlay Receiver listens on 5000
+      REGISTRY_HTTP_ADDR: 0.0.0.0:5001
+    networks:
+      default:
+        aliases: [registry.gitskiff.test]
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/registry:/var/lib/registry
+
+volumes:
+  jenkins_agent_work:
+  jenkins_docker_certs:
+  jenkins_docker_data:

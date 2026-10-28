@@ -1,0 +1,26 @@
+# file: Dockerfile.jenkins
+# Images of the optional Jenkins CI stack (compose.ci.yml, docs/jenkins_ci.md);
+# never part of the dev / prod application stacks.
+#
+#   controller  Jenkins LTS + the pinned plugins of jenkins/plugins.txt,
+#               configured on every start by JCasC (jenkins/casc.yaml)
+#   agent       SSH build agent + a static docker CLI. It runs no checks
+#               itself: the Jenkinsfile runs them in gitskiff/ci containers
+#               on the stack's Docker-in-Docker daemon
+#
+# Build with ./build-ci.sh, or `docker buildx bake -f docker/docker-bake.hcl ci-stack`.
+
+# Static docker CLI for the docker-workflow steps; the daemon is the DinD service
+ARG DOCKER_CLI_IMAGE=docker:28-cli
+FROM ${DOCKER_CLI_IMAGE} AS docker-cli
+
+FROM jenkins/jenkins:2.580.1-lts-jdk21 AS controller
+
+# Transitive dependencies resolve to versions compatible with this core
+COPY docker/jenkins/plugins.txt /usr/share/jenkins/ref/plugins.txt
+RUN jenkins-plugin-cli --plugin-file /usr/share/jenkins/ref/plugins.txt
+
+# Debian trixie, uid/gid 1000 jenkins (same uid as gitskiff/ci), git + git-lfs
+FROM jenkins/ssh-agent:9.3.1-jdk21 AS agent
+
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker

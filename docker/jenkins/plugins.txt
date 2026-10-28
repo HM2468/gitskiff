@@ -1,0 +1,13 @@
+# Controller plugins, pinned to the stable update center of Jenkins 2.580.1.
+# Bump together with the jenkins/jenkins tag in Dockerfile.jenkins.
+configuration-as-code:2136.veb_3a_554550b_f
+job-dsl:3732.v9a_c49a_61a_313
+workflow-aggregator:608.v67378e9d3db_1
+pipeline-stage-view:2.41
+git:5.11.0
+ssh-slaves:3.1097.v868116049892
+docker-workflow:653.v2f2c08eff0ec
+credentials-binding:728.v902a_273b_8947
+timestamper:1.30
+# Planned Gitskiff -> Jenkins trigger (docs/cicd_design.md); not configured yet
+generic-webhook-trigger:2.4.3

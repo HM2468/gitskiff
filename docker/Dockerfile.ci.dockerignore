@@ -1,0 +1,6 @@
+# Build context for Dockerfile.ci: only what the warm gem install reads
+*
+!Gemfile
+!Gemfile.lock
+!vendor/gems/gitaly
+**/.DS_Store

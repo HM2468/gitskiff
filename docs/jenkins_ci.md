@@ -1,0 +1,211 @@
+# Optional Jenkins CI stack
+
+A local Jenkins setup for running Gitskiff's own checks and, later, the
+CI/CD end-to-end acceptance flow ([cicd_design.md](cicd_design.md#first-integration-local-jenkins-and-artifact-storage)).
+It is **opt-in**: the default dev and prod stacks never start it, and
+nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
+(results, gates, deployment history); Jenkins only executes. Customer
+deployments connect their own Jenkins instead (see
+[Customer deployments](#customer-deployments)).
+
+Current scope: Jenkins checks out a commit and runs the checks. Results are
+**not** reported back yet — run/report ingestion, gate evaluation and merge
+enforcement are planned ([cicd_imp.md](cicd_imp.md)), so PR Checks do not
+show these builds and they do not block merges.
+
+## Components
+
+```text
+host (macOS: the Linux VM of Docker Desktop / OrbStack)
+ └── host Docker daemon
+       ├── jenkins-init    one-shot: directory ownership + agent SSH key pair
+       ├── jenkins         controller: UI, jobs, logs; 0 executors   127.0.0.1:8080
+       ├── jenkins-agent   SSH build agent "docker-agent" (label docker), docker CLI only
+       ├── docker          Docker-in-Docker daemon used by every build (TLS :2376)
+       │     └── per build: gitskiff/ci check container (--network host)
+       │                    + postgres:14 / redis sidecars + Procfile.test's MinIO
+       └── registry        Distribution registry, registry.gitskiff.test:5001  127.0.0.1:5001
+```
+
+| Service | Image | Notes |
+| --- | --- | --- |
+| `jenkins-init` | `gitskiff/jenkins-agent:dev` | Runs `docker/jenkins/init.sh` as root, no network; keeps existing keys |
+| `jenkins` | `gitskiff/jenkins:dev` (`jenkins/jenkins:2.580.1-lts-jdk21` + `docker/jenkins/plugins.txt`) | Configured on every start by JCasC (`docker/jenkins/casc.yaml`); setup wizard disabled |
+| `jenkins-agent` | `gitskiff/jenkins-agent:dev` (`jenkins/ssh-agent:9.3.1-jdk21` + static docker CLI) | Debian trixie, uid 1000 `jenkins`; no Ruby/Go toolchain |
+| `docker` | `docker:28-dind` | `privileged`; own image store and caches; trusts the HTTP registry |
+| `registry` | `registry:3.1.2` | Stores `gitskiff/ci` now; application images in the later CD slice |
+
+### Sidecars and Docker access
+
+Sidecars (PostgreSQL, Redis, MinIO) are **sibling containers** on the same
+Docker daemon as the check container, not containers nested inside it and
+not services installed on the host. Jenkins starts them with
+`docker.image(...).withRun` and removes them when the stage ends, so every
+build gets empty databases.
+
+That daemon is the stack's own `docker` service (Docker-in-Docker), not the
+host daemon: no service mounts `/var/run/docker.sock`, so a build cannot
+see or control the host's containers, and the default dev stack is
+untouched. Only the `docker` service is privileged.
+
+Two details make the Jenkinsfile work against a separate daemon:
+
+- **Shared workspace path.** `jenkins_agent_work` is mounted at
+  `/home/jenkins/agent` in both `jenkins-agent` and `docker`, so the
+  workspace bind mounts that `docker.image(...).inside` adds resolve on the
+  DinD daemon's filesystem.
+- **Host network of the DinD daemon.** Check containers run with
+  `--network host`, i.e. in the `docker` service's network namespace.
+  Ports that sidecars and `Procfile.test` publish on `127.0.0.1` there are
+  reachable from the check container (Procfile.test hardcodes
+  `MINIO_ENDPOINT=http://127.0.0.1:9100`), and compose names such as
+  `docker`, `gitskiff.test` and `registry.gitskiff.test` resolve. Because
+  those ports are fixed, `docker-agent` has a single executor and the job
+  disables concurrent builds.
+
+## Two ways to enable it
+
+| Command | Use with | Gitskiff URL inside the stack |
+| --- | --- | --- |
+| `docker/compose.sh dev --ci up -d` | Full container dev stack ([docker_development.md](docker_development.md)) | `gitskiff.test` = network alias of the dev `gateway` |
+| `docker/compose.sh ci up -d` | Native `bin/dev` ([development.md](development.md)) | `gitskiff.test` = `host-gateway` (`docker/compose.ci.native.yml`) |
+
+`--ci` is rejected for `prod`. The standalone mode is its own Compose
+project (`gitskiff-ci`); the overlay joins `gitskiff-dev`. Neither starts
+the other's services.
+
+With native `bin/dev`, the stack reaches the host through `host-gateway`.
+Docker Desktop and OrbStack forward that to services bound on the macOS
+loopback; on a Linux host, `bin/dev`'s nginx must also listen on the Docker
+bridge address for this to work.
+
+## First start
+
+Never start the stack automatically as a validation step; the operator
+starts it. From the repository root:
+
+```bash
+# 1. Build gitskiff/ci, gitskiff/jenkins and gitskiff/jenkins-agent (:dev).
+docker/build-ci.sh
+
+# 2. Start the stack (pick one mode, see above).
+docker/compose.sh dev --ci up -d          # or: docker/compose.sh ci up -d
+
+# 3. Copy the check image into the stack's registry, where DinD pulls it from.
+#    Repeat after every Dockerfile.ci / Gemfile.lock change.
+docker/build-ci.sh --push
+```
+
+Open **http://localhost:8080** and sign in as `admin` with
+`JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`). The node
+`docker-agent` connects on its own; the seeded job is `gitskiff`.
+
+Before the first build, create a Gitskiff personal access token for an
+account that can read the repository and set the repository URL and
+credentials (next section), then recreate `jenkins`.
+
+## Settings
+
+Optional keys, in `docker/.env.dev` (`dev --ci`) or `docker/.env.ci`
+(standalone; git-ignored like `.env.dev`). Without the file, data lives in
+`tmp/docker-dev` or `tmp/docker-ci`. If the file exists it must set
+`DATA_DIR`.
+
+| Key | Default | Purpose |
+| --- | --- | --- |
+| `JENKINS_ADMIN_PASSWORD` | `gitskiff-dev-jenkins` | Password of the Jenkins `admin` user |
+| `GITSKIFF_CI_REPO_URL` | `http://gitskiff.test/demo/gitskiff.git` | Repository the `gitskiff` job checks out (placeholder; set your own) |
+| `GITSKIFF_CI_GIT_USERNAME` | empty | Gitskiff account name for Git HTTP |
+| `GITSKIFF_CI_GIT_TOKEN` | empty | Its personal access token |
+
+JCasC re-applies `docker/jenkins/casc.yaml` on every controller start, so
+users, credentials, the agent node and the `gitskiff` job edited in the UI
+are reset. Change the file or the keys above and run
+`docker/compose.sh <mode> up -d jenkins` instead. Jobs you create
+yourself in the UI are kept in `JENKINS_HOME`.
+
+To point a Gitskiff Jenkins integration (Team Settings → CI/CD) at this
+instance, use `base_url` `http://jenkins:8080` from the container dev stack
+or `http://localhost:8080` from native `bin/dev`. Saving the integration
+does not trigger builds yet.
+
+## The `gitskiff` job
+
+Defined by the root `Jenkinsfile`; parameters come from the seeded job:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `GIT_REF` | `main` | Branch to check out |
+| `COMMIT_SHA` | empty | Exact commit on that branch; validated as hex, then checked out detached |
+| `RUN_INTEGRATION` | `true` | Run the slow `test` stage |
+| `CI_IMAGE` | `registry.gitskiff.test:5001/gitskiff/ci:dev` | Image every check runs in |
+
+| Stage | Command | Sidecars |
+| --- | --- | --- |
+| `prepare` | pull `CI_IMAGE`, `bundle install` | — |
+| `lint` | `bundle exec rubocop` | — |
+| `i18n` | `i18n-tasks missing` + `check-normalized` | — |
+| `api-docs` | `bin/rails api:docs:check` | — |
+| `go-test` | `make test` in `golang/git-gate` and `golang/git-lfs` | — |
+| `test` | build gitaly + git-hook, then `bin/integration-test` | PostgreSQL 14, Redis; MinIO from `Procfile.test` |
+
+Every check stage catches its own failure, so the build shows each check's
+result separately and later checks still run. The `test` stage archives
+`tmp/integration_logs/` and the per-service integration logs. Gems and Go
+build output persist in the DinD volume `gitskiff-ci-cache` (mounted at
+`/cache`); the first build compiles Gitaly and is slow. Give the Docker VM
+at least 4 CPUs and 8 GB of memory.
+
+## Data and reset
+
+| Data | Location |
+| --- | --- |
+| `JENKINS_HOME` (jobs, build history) | `${DATA_DIR}/jenkins/home` |
+| Agent SSH key pair | `${DATA_DIR}/jenkins/agent-keys` |
+| Registry blobs | `${DATA_DIR}/registry` |
+| DinD images, `gitskiff-ci-cache`, sidecar images | named volume `jenkins_docker_data` |
+| Shared workspaces | named volume `jenkins_agent_work` |
+| DinD TLS certificates | named volume `jenkins_docker_certs` (regenerated if removed) |
+
+DinD storage is a named volume because overlayfs needs a native Linux
+filesystem, not a macOS bind mount. To reset, stop the stack, remove the
+directories above and the stack's volumes (`docker volume ls` shows them
+with the `gitskiff-dev_` or `gitskiff-ci_` prefix). Removing
+`jenkins_docker_data` discards all build caches.
+
+Stop the stack without touching the rest of the dev stack:
+
+```bash
+docker/compose.sh dev --ci stop jenkins jenkins-agent docker registry
+docker/compose.sh ci down        # standalone mode
+```
+
+## Security
+
+This stack is for a trusted local machine only:
+
+- The `docker` service is privileged; anything a build runs can control
+  that daemon. Never build untrusted pull requests on it.
+- The registry is plain HTTP without authentication, published on host
+  loopback only. Customer setups must use authenticated HTTPS registries.
+- The agent's SSH host key is not verified (`nonVerifyingKeyVerificationStrategy`);
+  the connection stays on the compose network.
+- Credentials come from the env file, never from committed files.
+
+## Customer deployments
+
+`docker/compose.sh prod` has no Jenkins option. Customers run their own
+Jenkins with their own plugins, nodes and credentials. As a reference, use
+the root `Jenkinsfile` (stages and check commands), `docker/Dockerfile.ci`
+(the toolchain image) and `docker/jenkins/plugins.txt`
+(`docker-workflow`, `git`, `credentials-binding`, `generic-webhook-trigger`).
+
+## Not implemented yet
+
+- Reporting check runs and results to Gitskiff, merge gates, and
+  Gitskiff-triggered builds (Generic Webhook Trigger is installed but not
+  configured).
+- Image build/push to the registry for application images, the sample
+  deployment service, and the MinIO artifact bucket of the CD flow.
+- Running the stack and a real build; the configuration has only been
+  validated statically (see the cicd_imp.md log).

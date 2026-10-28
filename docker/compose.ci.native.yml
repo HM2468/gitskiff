@@ -1,0 +1,17 @@
+# Standalone Jenkins CI stack next to native bin/dev: ./compose.sh ci up -d
+# Only adds what the dev overlay gets from the shared network: gitskiff.test
+# resolves to the host, where bin/dev serves it. Checks running with the DinD
+# host network inherit the `docker` service's hosts file.
+name: gitskiff-ci
+
+x-gitskiff-host: &gitskiff_host
+  extra_hosts:
+    - "gitskiff.test:host-gateway"
+
+services:
+  jenkins:
+    <<: *gitskiff_host
+  jenkins-agent:
+    <<: *gitskiff_host
+  docker:
+    <<: *gitskiff_host

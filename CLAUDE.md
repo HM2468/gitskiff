@@ -67,6 +67,7 @@ docker/
   compose.dev.yml   # Full local container stack, including PG/Redis/MinIO/Mailpit
   compose.prod.yml  # Customer deployment; external infrastructure by default
   compose.infra.yml # Optional production/demo PG/Redis/MinIO
+  compose.ci.yml    # Optional Jenkins CI stack (compose.sh dev --ci / ci); docs/jenkins_ci.md
   compose.sh        # Explicit dev/prod entrypoint
   Dockerfile.rails  # Rails image (includes assets:precompile)
   Dockerfile.golang # Builds gitaly / gitgate / hook

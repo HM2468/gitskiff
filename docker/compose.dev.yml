@@ -23,6 +23,10 @@ x-storage: &storage
 
 services:
   gateway:
+    # Containers (e.g. the optional Jenkins stack) use the same URL as the host
+    networks:
+      default:
+        aliases: [gitskiff.test]
     ports:
       - "127.0.0.1:80:80"
       - "127.0.0.1:2222:22"

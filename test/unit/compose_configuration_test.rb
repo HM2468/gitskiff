@@ -12,11 +12,12 @@ require 'shellwords'
 class ComposeConfigurationTest < Minitest::Test
   ROOT = File.expand_path('../..', __dir__)
   APPLICATIONS = %w[gateway init-secrets rails gitaly-1 git-gate lfsd mcp].freeze
+  JENKINS_STACK = %w[jenkins-init jenkins jenkins-agent docker registry].freeze
 
   def setup
     FileUtils.mkdir_p(File.join(ROOT, 'tmp'))
     @dir = Dir.mktmpdir('compose-config-', File.join(ROOT, 'tmp'))
-    %w[compose.yml compose.dev.yml compose.prod.yml compose.infra.yml].each do |name|
+    %w[compose.yml compose.dev.yml compose.prod.yml compose.infra.yml compose.ci.yml compose.ci.native.yml].each do |name|
       FileUtils.cp(File.join(ROOT, 'docker', name), @dir)
     end
     FileUtils.cp(File.join(ROOT, 'docker/config.example.yml'), File.join(@dir, 'config.yml'))
@@ -49,9 +50,36 @@ class ComposeConfigurationTest < Minitest::Test
     targets = services.fetch('gateway').fetch('volumes').map { |v| v.fetch('target') }
     assert_includes targets, '/etc/nginx/env/upstreams.conf'
     refute_includes targets, '/etc/nginx/env'
+    assert_includes services.dig('gateway', 'networks', 'default', 'aliases'), 'gitskiff.test'
+    JENKINS_STACK.each { |name| refute services.key?(name), "#{name} must stay opt-in" }
     services.each_value do |service|
       Array(service['ports']).each { |port| assert_equal '127.0.0.1', port.fetch('host_ip') }
     end
+  end
+
+  def test_dev_ci_overlay_adds_the_isolated_jenkins_stack
+    FileUtils.rm(File.join(@dir, 'config.yml'))
+    project = config('dev', ci: true)
+    services = project.fetch('services')
+    assert_equal 'gitskiff-dev', project.fetch('name')
+    assert_equal (APPLICATIONS + %w[postgres14 redis minio minio-setup mailpit] + JENKINS_STACK).sort, services.keys.sort
+    assert_equal 'service_completed_successfully', services.dig('jenkins', 'depends_on', 'jenkins-init', 'condition')
+    assert_equal 'tcp://docker:2376', services.dig('jenkins-agent', 'environment', 'DOCKER_HOST')
+    assert_includes services.dig('registry', 'networks', 'default', 'aliases'), 'registry.gitskiff.test'
+    assert services.fetch('docker').fetch('privileged')
+    refute services.fetch('jenkins').key?('extra_hosts'), 'dev resolves gitskiff.test through the gateway alias'
+    assert_jenkins_stack_is_contained(services)
+  end
+
+  def test_ci_standalone_runs_only_the_jenkins_stack
+    project = config_files(%w[compose.ci.yml compose.ci.native.yml])
+    services = project.fetch('services')
+    assert_equal 'gitskiff-ci', project.fetch('name')
+    assert_equal JENKINS_STACK.sort, services.keys.sort
+    %w[jenkins jenkins-agent docker].each do |name|
+      assert_includes services.fetch(name).fetch('extra_hosts'), 'gitskiff.test=host-gateway'
+    end
+    assert_jenkins_stack_is_contained(services)
   end
 
   def test_prod_has_no_infrastructure_even_with_legacy_profiles
@@ -107,32 +135,79 @@ class ComposeConfigurationTest < Minitest::Test
     File.write(fake_docker, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n")
     FileUtils.chmod(0o755, fake_docker)
 
-    output, error, status = Open3.capture3(@env.merge('PATH' => "#{bin_dir}:#{ENV.fetch('PATH')}"),
-                                         'bash', wrapper, 'dev', 'config', '--quiet')
-    assert status.success?, error
-    args = output.lines.map(&:strip)
+    args = wrapper_args(wrapper, bin_dir, 'dev', 'config', '--quiet')
     assert_equal 'compose', args.first
     assert_equal '/dev/null', args[args.index('--env-file') + 1]
     assert_includes args, File.join(docker_dir, 'compose.dev.yml')
     refute_includes args, File.join(docker_dir, 'compose.prod.yml')
     refute_includes args, File.join(docker_dir, '.env')
+    refute_includes args, File.join(docker_dir, 'compose.ci.yml')
+
+    args = wrapper_args(wrapper, bin_dir, 'dev', '--ci', 'config', '--quiet')
+    assert_includes args, File.join(docker_dir, 'compose.dev.yml')
+    assert_includes args, File.join(docker_dir, 'compose.ci.yml')
+    refute_includes args, File.join(docker_dir, 'compose.ci.native.yml')
+
+    args = wrapper_args(wrapper, bin_dir, 'ci', 'config', '--quiet')
+    assert_includes args, File.join(docker_dir, 'compose.ci.native.yml')
+    refute_includes args, File.join(docker_dir, 'compose.yml')
+    assert_equal '/dev/null', args[args.index('--env-file') + 1]
+
+    _output, error, status = Open3.capture3(wrapper_env(bin_dir), 'bash', wrapper, 'prod', '--ci', 'config')
+    refute status.success?
+    assert_includes error, '--ci is only available for dev'
   end
 
   private
 
-  def config(mode, **options)
-    output, error, status = render(mode, **options)
+  # Builds talk only to the stack's DinD daemon, and nothing is published
+  # beyond the host loopback.
+  def assert_jenkins_stack_is_contained(services)
+    JENKINS_STACK.each do |name|
+      Array(services.fetch(name)['volumes']).each do |volume|
+        refute_equal '/var/run/docker.sock', volume['source'], "#{name} must not mount the host Docker socket"
+      end
+      Array(services.fetch(name)['ports']).each { |port| assert_equal '127.0.0.1', port.fetch('host_ip') }
+    end
+    (services.keys - %w[docker]).each { |name| refute services.fetch(name)['privileged'], "#{name} must not be privileged" }
+    assert_equal 'none', services.dig('jenkins-init', 'network_mode')
+  end
+
+  def wrapper_env(bin_dir)
+    @env.merge('PATH' => "#{bin_dir}:#{ENV.fetch('PATH')}")
+  end
+
+  def wrapper_args(wrapper, bin_dir, *arguments)
+    output, error, status = Open3.capture3(wrapper_env(bin_dir), 'bash', wrapper, *arguments)
+    assert status.success?, error
+    output.lines.map(&:strip)
+  end
+
+  def config(mode, infra: false, ci: false, profiles: [])
+    files = [ 'compose.yml', "compose.#{mode}.yml" ]
+    files << 'compose.infra.yml' if infra
+    files << 'compose.ci.yml' if ci
+    config_files(files, profiles:)
+  end
+
+  def config_files(files, profiles: [])
+    output, error, status = render_files(files, profiles:)
     assert status.success?, error
     JSON.parse(output)
   end
 
   def render(mode, infra: false, profiles: [])
+    files = [ 'compose.yml', "compose.#{mode}.yml" ]
+    files << 'compose.infra.yml' if infra
+    render_files(files, profiles:)
+  end
+
+  def render_files(files, profiles: [])
     # A standalone CLI also avoids discovering plugins through user credentials.
     standalone = ENV.fetch('PATH').split(File::PATH_SEPARATOR).any? { |path| File.executable?(File.join(path, 'docker-compose')) }
     command = ENV.fetch('COMPOSE_BIN', standalone ? 'docker-compose' : 'docker compose')
-    args = [ *Shellwords.split(command), '--env-file', '/dev/null', '--project-directory', @dir,
-            '-f', File.join(@dir, 'compose.yml'), '-f', File.join(@dir, "compose.#{mode}.yml") ]
-    args += [ '-f', File.join(@dir, 'compose.infra.yml') ] if infra
+    args = [ *Shellwords.split(command), '--env-file', '/dev/null', '--project-directory', @dir ]
+    files.each { |file| args += [ '-f', File.join(@dir, file) ] }
     profiles.each { |profile| args += [ '--profile', profile ] }
     Open3.capture3(@env, *args, 'config', '--format', 'json')
   end

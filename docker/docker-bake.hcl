@@ -4,6 +4,9 @@
 # docker/.env, or directly:
 #   GITSKIFF_REVISION=$(git rev-parse --short=7 main) docker buildx bake -f docker/docker-bake.hcl --load
 # Subsets: `... bake go` (git-gate, lfsd, mcp), `... bake gitaly`, `... bake rails`.
+# `... bake ci` builds the Jenkins CI execution image; `... bake ci-stack` adds the
+# optional Jenkins controller/agent images (compose.ci.yml, build-ci.sh). Neither
+# is in the default group.
 # go-base (the shared Go toolchain) is built on demand and passed to the Go
 # targets as a named context, so it is never pulled from a registry.
 # Local full-container development uses build-dev.sh, which overrides output
@@ -68,4 +71,33 @@ target "go" {
   dockerfile = "docker/Dockerfile.golang"
   target     = svc
   tags       = ["gitskiff/${svc}:${GITSKIFF_REVISION}"]
+}
+
+# Jenkins CI execution image (toolchain only, no application code)
+target "ci" {
+  inherits   = ["_go"]
+  dockerfile = "docker/Dockerfile.ci"
+  tags       = ["gitskiff/ci:${GITSKIFF_REVISION}"]
+}
+
+# Optional Jenkins stack (compose.ci.yml): controller and SSH build agent
+target "_jenkins" {
+  inherits   = ["_common"]
+  dockerfile = "docker/Dockerfile.jenkins"
+}
+
+target "jenkins" {
+  inherits = ["_jenkins"]
+  target   = "controller"
+  tags     = ["gitskiff/jenkins:${GITSKIFF_REVISION}"]
+}
+
+target "jenkins-agent" {
+  inherits = ["_jenkins"]
+  target   = "agent"
+  tags     = ["gitskiff/jenkins-agent:${GITSKIFF_REVISION}"]
+}
+
+group "ci-stack" {
+  targets = ["ci", "jenkins", "jenkins-agent"]
 }

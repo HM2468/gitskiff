@@ -104,6 +104,15 @@ To reset local state, stop the stack, remove only its chosen development
 `DATA_DIR` and its assets volume, then start again. Never point Docker dev
 at an existing customer installation's data directory.
 
+## Optional Jenkins CI stack
+
+`docker/compose.sh dev --ci up -d` adds a Jenkins controller, build agent,
+Docker-in-Docker daemon and local Registry to this stack; plain
+`docker/compose.sh dev` never starts them. The dev `gateway` carries the
+network alias `gitskiff.test`, so those containers reach Gitskiff at the
+same URL as the host. Next to native `bin/dev`, use the standalone
+`docker/compose.sh ci` instead. See [jenkins_ci.md](jenkins_ci.md).
+
 ## Customer deployment
 
 Use `docker/compose.sh prod`, customer DNS/TLS, and `docker/config.yml` for
