@@ -70,15 +70,16 @@ module CiSeed
     User.find_by(username: BOT_USERNAME) or abort "[ci:seed] could not create #{BOT_USERNAME}"
   end
 
-  AVATAR = Rails.root.join('db/seeds/demo/avatars/jenkins-ci.png')
+  AVATAR = Rails.root.join('db/seeds/demo/avatars/jenkins.jpeg')
 
   # The demo seed sets it on new databases; an avatar a user set is kept.
   # Needs MinIO; a failure only costs the picture.
   def avatar(user)
-    return if user.avatar.present? || !AVATAR.file?
+    return if user.avatar.present?
 
     File.open(AVATAR, 'rb') do |io|
-      file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename: AVATAR.basename.to_s, type: 'image/png')
+      type = AVATAR.extname == '.png' ? 'image/png' : 'image/jpeg'
+      file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename: AVATAR.basename.to_s, type:)
       user.upload_avatar(file) ? log("set the avatar of #{BOT_USERNAME}") : log('could not upload the avatar (MinIO?)')
     end
   rescue StandardError => e

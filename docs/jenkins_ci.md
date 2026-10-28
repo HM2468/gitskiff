@@ -301,7 +301,7 @@ second run changes nothing (`nothing to change`).
 
 | Side | What `ci:seed` ensures | Repaired on rerun |
 | --- | --- | --- |
-| Gitskiff | User `jenkins-ci` and its avatar: created by the install seeds (`db/seeds/005_ci_bot_user.rb`, avatar `db/seeds/demo/avatars/jenkins-ci.png`); `ci:seed` only fills in what an older database lacks | Created if missing; a blank avatar is set |
+| Gitskiff | User `jenkins-ci` and its avatar: created by the install seeds (`db/seeds/005_ci_bot_user.rb`, avatar `db/seeds/demo/avatars/jenkins.jpeg`); `ci:seed` only fills in what an older database lacks | Created if missing; a blank avatar is set |
 | Gitskiff | Its membership in the team of `CI_SEED_REPO`, role contractor (repo Reader) | Re-added if removed, unlocked if locked; a changed role is kept |
 | Gitskiff | A `repo:read` personal access token | Replaced when the stored one no longer authenticates (revoked, seed dir deleted); the old one is deleted |
 | Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, account `admin`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
