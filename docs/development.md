@@ -259,6 +259,8 @@ bin/integration-test --name=/events/                             # minitest args
 
 Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/integration-test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
 
+To run the same checks (rubocop, i18n, API docs, Go tests, `bin/integration-test`) in an isolated Jenkins next to `bin/dev`, use the optional standalone stack `docker/compose.sh ci up -d` — see [jenkins_ci.md](jenkins_ci.md).
+
 ### Quick unit-only runs
 
 A bare `bin/rails test …` works for everything that needs no gitaly writes; integration files then skip with a pointer to `bin/integration-test`. It also skips the DB rebuild, so keep the schema current yourself:

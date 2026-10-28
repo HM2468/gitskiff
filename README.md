@@ -190,6 +190,11 @@ Open **http://gitskiff.test**. See
 [Docker development](docs/docker_development.md) for data, ports, local
 credentials, rebuilds, and HTTPS/MCP considerations.
 
+An optional local Jenkins stack for running the project's checks is
+available with `docker/compose.sh dev --ci` (or `docker/compose.sh ci` next
+to `bin/dev`); it is never started by default. See
+[Jenkins CI](docs/jenkins_ci.md).
+
 ### 3. Docker Compose — customer deployment
 
 Configure the customer's domain, external PostgreSQL/Redis, object storage,

@@ -13,6 +13,26 @@ Current scope: Jenkins checks out a commit and runs the checks. Results are
 enforcement are planned ([cicd_imp.md](cicd_imp.md)), so PR Checks do not
 show these builds and they do not block merges.
 
+## Quick start
+
+```bash
+# Once: build the images, start the stack, publish the check image.
+docker/build-ci.sh
+docker/compose.sh dev --ci up -d     # container dev stack; or: docker/compose.sh ci up -d next to bin/dev
+docker/build-ci.sh --push
+
+# Configure the checkout (docker/.env.dev, or docker/.env.ci for the standalone mode):
+#   DATA_DIR=/absolute/path            # required once the file exists
+#   GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
+#   GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
+#   GITSKIFF_CI_GIT_TOKEN=<personal access token>
+docker/compose.sh dev --ci up -d jenkins
+```
+
+Then open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`),
+choose **gitskiff → Build with Parameters** and start a build. Details on
+each step follow in [First start](#first-start) and [Daily usage](#daily-usage).
+
 ## Components
 
 ```text
@@ -155,6 +175,42 @@ result separately and later checks still run. The `test` stage archives
 build output persist in the DinD volume `gitskiff-ci-cache` (mounted at
 `/cache`); the first build compiles Gitaly and is slow. Give the Docker VM
 at least 4 CPUs and 8 GB of memory.
+
+## Daily usage
+
+Commands below use the `dev --ci` mode; replace `dev --ci` with `ci` for
+the standalone stack.
+
+| Task | How |
+| --- | --- |
+| Check a branch head | **gitskiff → Build with Parameters**, set `GIT_REF`, leave `COMMIT_SHA` empty |
+| Check an exact commit (e.g. a PR head) | Set `GIT_REF` to the PR's source branch and `COMMIT_SHA` to its head commit; the build description shows the checked SHA |
+| Fast feedback only | Untick `RUN_INTEGRATION`: lint, i18n, api-docs and go-test finish in minutes |
+| Read results | The stage view shows one stage per check; a red stage is a failed check, and the build log has its output |
+| Integration logs | **Build → Artifacts**: `tmp/integration_logs/` (per lane) and `tmp/integration_*_logs/` (gitaly, gates, lfsd) |
+| After changing `Dockerfile.ci` or `Gemfile.lock` | `docker/build-ci.sh --push`; the next build pulls the new image (`prepare` stage) |
+| After changing `casc.yaml` or the env file | `docker/compose.sh dev --ci up -d jenkins` (JCasC re-applies on start) |
+| After changing `plugins.txt` or `Dockerfile.jenkins` | `docker/build-ci.sh`, then `docker/compose.sh dev --ci up -d` |
+| Pipeline changes | Edit the root `Jenkinsfile` and push it to the branch you build; the job reads it from `GIT_REF` |
+| Status and logs | `docker/compose.sh dev --ci ps`, `docker/compose.sh dev --ci logs -f jenkins` |
+| Shell in the build daemon | `docker/compose.sh dev --ci exec docker docker ps` |
+| Stop / start | `docker/compose.sh dev --ci stop jenkins jenkins-agent docker registry`, then `docker/compose.sh dev --ci up -d` |
+
+Builds are triggered manually for now. Gitskiff-triggered builds on push
+and PR updates come with the planned trigger/report slice.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `docker-agent` stays offline | Check `docker/compose.sh dev --ci logs jenkins-agent`; the key pair in `${DATA_DIR}/jenkins/agent-keys` must exist (`jenkins-init` creates it). Use **Manage Jenkins → Nodes → docker-agent → Log** for the SSH error |
+| Checkout fails with 401/403 | `GITSKIFF_CI_GIT_USERNAME` / `GITSKIFF_CI_GIT_TOKEN` missing or the token lacks read access; recreate `jenkins` after changing them |
+| Checkout cannot resolve `gitskiff.test` | `dev --ci`: the dev `gateway` must be running. Standalone: `bin/dev`'s nginx must be up on the host (see the `host-gateway` note above) |
+| `prepare` cannot pull `registry.gitskiff.test:5001/gitskiff/ci:dev` | The image was never pushed: run `docker/build-ci.sh --push` while `registry` is running |
+| `build-ci.sh --push` cannot connect to `127.0.0.1:5001` | Start `registry` first; something else may own port 5001 on the host |
+| `test` fails with "port is already allocated" | A previous build's sidecar survived an aborted run: `docker/compose.sh dev --ci exec docker docker ps -a`, then remove it |
+| First `test` stage is very slow | Expected: it compiles Gitaly and installs gems into `gitskiff-ci-cache`; later builds reuse them |
+| `checkout` fails on `COMMIT_SHA` | The commit must be reachable from `GIT_REF`, given as 7–40 lowercase hex characters |
 
 ## Data and reset
 
