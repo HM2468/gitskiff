@@ -1,11 +1,12 @@
 #!/bin/sh
 # Render lfsd's test config from the development template. Clients reach
-# lfsd through the integration http-gate, so the batch hrefs point at it.
+# lfsd through the integration nginx and http-gate, as in production, so the
+# batch hrefs point at nginx.
 set -eu
 out="${1:?usage: render-integration-lfsd <config-out>}"
 root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 port="${INTEGRATION_LFS_PORT:-9995}"
-gate_port="${INTEGRATION_GATE_PORT:-9996}"
+nginx_port="${INTEGRATION_NGINX_PORT:-9993}"
 db_host="${DB_HOST:-127.0.0.1}"
 db_port="${DB_PORT:-5432}"
 db_user="${DB_USERNAME:-postgres}"
@@ -17,7 +18,7 @@ MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin MINIO_ENDPOINT=http://12
   envsubst '${GITSKIFF_INTERNAL_TOKEN} ${DB_PASSWORD} ${REDIS_URL} ${MINIO_ACCESS_KEY} ${MINIO_SECRET_KEY} ${MINIO_ENDPOINT}' \
   < "$root/golang/git-lfs/config/lfsd.dev.ini.tmpl" \
   | sed -e "s|^LISTEN_ADDRESS = .*|LISTEN_ADDRESS = 127.0.0.1:$port|" \
-        -e "s|^EXTERNAL_URL = .*|EXTERNAL_URL = http://127.0.0.1:$gate_port|" \
+        -e "s|^EXTERNAL_URL = .*|EXTERNAL_URL = http://127.0.0.1:$nginx_port|" \
         -e "s|^HOST = .*|HOST = $db_host|" \
         -e "s|^PORT = .*|PORT = $db_port|" \
         -e "s|^NAME = .*|NAME = gitskiff_lfs_test|" \
@@ -25,4 +26,4 @@ MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin MINIO_ENDPOINT=http://12
         -e "s|^ENDPOINT = .*|ENDPOINT = http://127.0.0.1:9100|" > "$out"
 
 grep -q "127.0.0.1:$port" "$out" || { echo "could not set lfsd port in $out" >&2; exit 1; }
-echo "[render-integration-lfsd] $out (listen: $port, external: $gate_port)" >&2
+echo "[render-integration-lfsd] $out (listen: $port, external: $nginx_port)" >&2

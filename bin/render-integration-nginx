@@ -1,0 +1,56 @@
+#!/bin/sh
+# Renders the integration nginx config (Procfile.test "nginx", started by
+# bin/integration-nginx) from the production files, unchanged except for the
+# two listeners: nginx.conf, proxy_params, conf.d/ and stream.d/ are copied
+# as they are, and env/ is docker/nginx/test (upstreams at the Procfile.test
+# ports, following the INTEGRATION_*_PORT overrides). Only "listen 80" and
+# "listen 22" are rewritten, since those host ports belong to bin/dev's nginx
+# and sshd.
+#
+#   bin/render-integration-nginx <out-dir> host|bridge
+#
+# host:   the container shares the test run's network namespace, so it
+#         listens on 127.0.0.1 only;
+# bridge: the container has its own network, so it listens on every
+#         interface and bin/integration-nginx publishes the ports on host
+#         loopback only.
+set -eu
+out="${1:?usage: render-integration-nginx <out-dir> host|bridge}"
+mode="${2:?usage: render-integration-nginx <out-dir> host|bridge}"
+root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+port="${INTEGRATION_NGINX_PORT:-9993}"
+ssh_port="${INTEGRATION_NGINX_SSH_PORT:-9992}"
+rails_port="${INTEGRATION_RAILS_PORT:-9997}"
+gate_port="${INTEGRATION_GATE_PORT:-9996}"
+ssh_gate_port="${INTEGRATION_SSH_GATE_PORT:-9994}"
+
+case "$mode" in
+  host) address=127.0.0.1 ;;
+  bridge) address=0.0.0.0 ;;
+  *) echo "[render-integration-nginx] mode must be host or bridge, got '$mode'" >&2; exit 1 ;;
+esac
+
+src="$root/docker/nginx"
+rm -rf "$out"
+mkdir -p "$out/conf.d" "$out/stream.d" "$out/env"
+cp "$src/nginx.conf" "$src/proxy_params" "$out/"
+cp "$src"/conf.d/*.conf "$out/conf.d/"
+cp "$src"/stream.d/*.conf "$out/stream.d/"
+cp "$src"/test/*.conf "$out/env/"
+
+sed -i.orig -e "s|^  listen 80 default_server;\$|  listen $address:$port default_server;|" "$out/conf.d/gitskiff.conf"
+sed -i.orig -e "s|^  listen 22;\$|  listen $address:$ssh_port;|" "$out/stream.d/ssh.conf"
+sed -i.orig -e "s|host.docker.internal:9997;|host.docker.internal:$rails_port;|" \
+            -e "s|host.docker.internal:9996;|host.docker.internal:$gate_port;|" "$out/env/upstreams.conf"
+sed -i.orig -e "s|host.docker.internal:9994;|host.docker.internal:$ssh_gate_port;|" "$out/env/ssh_upstream.conf"
+rm -f "$out"/conf.d/*.orig "$out"/stream.d/*.orig "$out"/env/*.orig
+
+for want in "conf.d/gitskiff.conf:listen $address:$port default_server;" "stream.d/ssh.conf:listen $address:$ssh_port;" \
+            "env/upstreams.conf:host.docker.internal:$rails_port;" "env/upstreams.conf:host.docker.internal:$gate_port;" \
+            "env/ssh_upstream.conf:host.docker.internal:$ssh_gate_port;"; do
+  file="${want%%:*}"
+  grep -qF "${want#*:}" "$out/$file" ||
+    { echo "[render-integration-nginx] $out/$file: could not set '${want#*:}' — did docker/nginx/$file change?" >&2; exit 1; }
+done
+
+echo "[render-integration-nginx] $out (http: $address:$port, ssh: $address:$ssh_port, rails: $rails_port, gate: $gate_port, ssh-gate: $ssh_gate_port)" >&2

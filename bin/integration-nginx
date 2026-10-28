@@ -1,0 +1,57 @@
+#!/bin/sh
+# The integration nginx (Procfile.test): the production gateway config
+# (rendered by bin/render-integration-nginx) in the production nginx image,
+# in front of the Procfile.test gates and the in-process Rails server, so the
+# git-client cases enter the way clients do in production.
+#
+# What decides the network mode is whether the Docker daemon shares this
+# process's network namespace, not the OS:
+#   host    Linux Docker Engine, and the Jenkins check container on its DinD
+#           daemon: the container joins the namespace and reaches the test
+#           processes on 127.0.0.1;
+#   bridge  macOS (OrbStack / Docker Desktop) and Docker Desktop on Linux or
+#           WSL2, where the daemon runs in a VM: ports are published on host
+#           loopback and upstreams go through host.docker.internal.
+# INTEGRATION_NGINX_NETWORK=host|bridge overrides the detection. GitClient
+# checks through nginx that the gate answers before the first git command.
+set -eu
+root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+port="${INTEGRATION_NGINX_PORT:-9993}"
+ssh_port="${INTEGRATION_NGINX_SSH_PORT:-9992}"
+conf="$root/tmp/integration_nginx"
+logs="$root/tmp/integration_nginx_logs"
+name=gitskiff-test-nginx
+
+detect_network() {
+  if [ "$(uname -s)" = Darwin ]; then
+    echo bridge
+    return
+  fi
+  case "$(docker info --format '{{.OperatingSystem}}' 2>/dev/null)" in
+    *"Docker Desktop"*) echo bridge ;;
+    *) echo host ;;
+  esac
+}
+
+network="${INTEGRATION_NGINX_NETWORK:-$(detect_network)}"
+case "$network" in
+  host) set -- --network host --add-host=host.docker.internal:127.0.0.1 ;;
+  bridge) set -- --add-host=host.docker.internal:host-gateway \
+    -p "127.0.0.1:$port:$port" -p "127.0.0.1:$ssh_port:$ssh_port" ;;
+  *) echo "[integration-nginx] INTEGRATION_NGINX_NETWORK must be host or bridge, got '$network'" >&2; exit 1 ;;
+esac
+
+"$root/bin/render-integration-nginx" "$conf" "$network"
+mkdir -p "$logs"
+# A run killed hard can leave the previous container behind
+docker rm -f "$name" >/dev/null 2>&1 || true
+echo "[integration-nginx] network: $network, http: 127.0.0.1:$port, ssh: 127.0.0.1:$ssh_port, log: $logs/nginx.log" >&2
+
+# Same image and mounts as the gateway (compose.yml, Procfile.dev nginx)
+exec docker run --rm --name "$name" "$@" \
+  -v "$conf/nginx.conf:/etc/nginx/nginx.conf:ro" \
+  -v "$conf/proxy_params:/etc/nginx/proxy_params:ro" \
+  -v "$conf/conf.d:/etc/nginx/conf.d:ro" \
+  -v "$conf/stream.d:/etc/nginx/stream.d:ro" \
+  -v "$conf/env:/etc/nginx/env:ro" \
+  nginx:alpine > "$logs/nginx.log" 2>&1

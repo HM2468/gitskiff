@@ -111,7 +111,30 @@ Docker-in-Docker daemon and local Registry to this stack; plain
 `docker/compose.sh dev` never starts them. The dev `gateway` carries the
 network alias `gitskiff.test`, so those containers reach Gitskiff at the
 same URL as the host. Next to native `bin/dev`, use the standalone
-`docker/compose.sh ci` instead. See [jenkins_ci.md](jenkins_ci.md).
+`docker/compose.sh ci` instead ([development.md](development.md#optional-jenkins-ci)).
+
+```bash
+docker/build-ci.sh                  # build gitskiff/ci, gitskiff/jenkins, gitskiff/jenkins-agent
+docker/compose.sh dev --ci up -d    # dev stack + Jenkins stack
+docker/build-ci.sh --push           # publish the check image to the stack's registry
+```
+
+Jenkins settings share the optional `docker/.env.dev` with this stack:
+`JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`),
+`GITSKIFF_CI_REPO_URL` (for example `http://gitskiff.test/<owner>/<repo>.git`),
+`GITSKIFF_CI_GIT_USERNAME` and `GITSKIFF_CI_GIT_TOKEN` (a Gitskiff personal
+access token). Apply changes with `docker/compose.sh dev --ci up -d jenkins`.
+
+| Purpose | Endpoint |
+| --- | --- |
+| Jenkins UI | `http://localhost:8080` (`admin`) |
+| Jenkins from Gitskiff (Team Settings `base_url`) | `http://jenkins:8080` |
+| Registry from the host / from builds | `127.0.0.1:5001` / `registry.gitskiff.test:5001` |
+
+Keep using `--ci` on every command for this combined project (`ps`, `logs`,
+`down`); without it, Compose does not know the Jenkins services. To stop
+only Jenkins, run `docker/compose.sh dev --ci stop jenkins jenkins-agent docker registry`.
+Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
 
 ## Customer deployment
 

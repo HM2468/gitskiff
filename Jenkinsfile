@@ -120,6 +120,9 @@ pipeline {
                     make -C golang/gitaly
                     (cd golang/git-hook && make build && make hookd PREFIX=_build && mkdir -p _build/logs _build/config)
 
+                    # An aborted build can leave Procfile.test's MinIO and nginx
+                    # running on the DinD daemon, holding their names and ports
+                    docker rm -f gitskiff-test-minio gitskiff-test-nginx >/dev/null 2>&1 || true
                     bin/integration-test
                   '''
                 }

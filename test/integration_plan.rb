@@ -39,16 +39,20 @@ module IntegrationPlan
       name: 'main',
       lanes: {
         # The only lane allowed to push with a git client: the in-process
-        # RailsServer port and the post-receive queue are single
+        # RailsServer port and the post-receive queue are single. Git clients
+        # enter through the integration nginx; large_transfer_test moves a
+        # few hundred MB, so it runs last (INTEGRATION_LARGE_TRANSFERS=0 skips it)
         git: %w[
           integration/git/http_push_pull_test.rb
           integration/git/ssh_test.rb
           integration/git/lfs_test.rb
           integration/git/push_rules_test.rb
+          integration/nginx/routing_test.rb
           integration/api/v2/repo_lifecycle_test.rb
           integration/api/v2/wiki_test.rb
           integration/repos/transfer_import_test.rb
           jobs/gpg_signature_jobs_test.rb
+          integration/nginx/large_transfer_test.rb
         ],
         pulls: %w[
           integration/api/v2/pulls_test.rb

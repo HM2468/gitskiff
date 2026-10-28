@@ -48,6 +48,15 @@ ssh-gate: eval "$(bin/gen-secrets)" && mkdir -p tmp/integration_ssh_gate_logs &&
 # (MinioClient#ensure_bucket), so an empty container just works.
 minio: docker run --rm --name gitskiff-test-minio -p 127.0.0.1:9100:9000 -p 127.0.0.1:9101:9001 -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin minio/minio server /data
 
+# The integration nginx: the production gateway config (nginx.conf,
+# conf.d, stream.d, proxy_params unchanged; upstreams from docker/nginx/test)
+# in the production image, in front of the gates and the in-process Rails
+# server on 127.0.0.1:9993 (HTTP) and 9992 (SSH). The git-client cases and
+# lfsd's batch hrefs go through it, as clients do in production.
+# bin/integration-nginx picks the container network for this platform and
+# logs to tmp/integration_nginx_logs/nginx.log.
+nginx: bin/integration-nginx
+
 # The LFS daemon waits for integration:db to recreate its isolated database
 # and touch the start marker. It uses the throwaway MinIO above for objects.
 # Its debug log (every gorm query) goes to tmp/integration_lfsd_logs/lfsd.log,

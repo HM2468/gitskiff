@@ -33,8 +33,9 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
 
   LFS_MEDIA_TYPE = 'application/vnd.git-lfs+json'
 
-  # POST a batch request straight to the gate (or, with port:, to lfsd)
-  def lfs_batch(repo, operation, username: nil, password: nil, port: GATE_PORT)
+  # POST a batch request through nginx, as git-lfs does (or, with port:,
+  # straight to lfsd)
+  def lfs_batch(repo, operation, username: nil, password: nil, port: NGINX_PORT)
     uri = URI("http://127.0.0.1:#{port}/#{repo.path_with_namespace}.git/info/lfs/objects/batch")
     request = Net::HTTP::Post.new(uri, 'Content-Type' => LFS_MEDIA_TYPE, 'Accept' => LFS_MEDIA_TYPE)
     request.basic_auth(username, password) if username
@@ -42,11 +43,12 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     Net::HTTP.start(uri.host, uri.port) { |http| http.request(request) }
   end
 
+  # No lfs.url anywhere: git-lfs derives <remote>.git/info/lfs from the remote,
+  # as it does for users
   def test_lfs_push_stores_pointer_and_object_then_clone_downloads_content
     original = SecureRandom.random_bytes(8192)
     upload_token = token_for(lfs_user, 'repo:write')
     upload = git_clone(lfs_repo, user: lfs_user, token: upload_token)
-    git(upload, 'config', 'lfs.url', lfs_url(lfs_repo, user: lfs_user, token: upload_token))
     git_lfs_track(upload, '*.bin')
     git_commit(upload, message: 'itest lfs upload', files: { 'assets/data.bin' => original })
     git_push(upload)
@@ -74,7 +76,6 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     second_repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-dedup-repo', user: lfs_user)
     second_token = token_for(lfs_user, 'repo:write')
     second_upload = git_clone(second_repo, user: lfs_user, token: second_token)
-    git(second_upload, 'config', 'lfs.url', lfs_url(second_repo, user: lfs_user, token: second_token))
     git_lfs_track(second_upload, '*.bin')
     git_commit(second_upload, message: 'itest same lfs object', files: { 'copy.bin' => original })
     git_push(second_upload)
@@ -89,7 +90,6 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     assert cloned.success?, "git clone failed:\n#{cloned.output}"
     download = IntegrationTests::GitClient::WorkingCopy.new(dir: clone_dir, repo: lfs_repo, user: lfs_user)
     git!(download, 'lfs', 'install', '--local')
-    git(download, 'config', 'lfs.url', lfs_url(lfs_repo, user: lfs_user, token: download_token))
     lfs_pull_output = git_lfs_pull(download)
     actual = File.binread(File.join(clone_dir, 'assets/data.bin'))
     assert_equal original, actual, "LFS pull=#{lfs_pull_output.inspect}; files=#{git_lfs_ls_files(download)}; status=#{git(download, 'lfs', 'status').output}"
@@ -124,7 +124,7 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     assert_response :not_found
   end
 
-  # HTTPS LFS goes through http-gate, which authorizes the credentials with
+  # HTTPS LFS goes through nginx to http-gate, which authorizes the credentials with
   # the same /authorize/access chain as git smart HTTP (upload = push,
   # download = clone) before proxying to lfsd
   def test_https_lfs_credentials_follow_git_access
@@ -172,7 +172,6 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
     repo = IntegrationTests::Fixtures.create_repo(lfs_team, path: 'itest-lfs-https-readonly-repo', user: lfs_user)
     read_token = token_for(lfs_user, 'repo:read')
     work = git_clone(repo, user: lfs_user, token: read_token)
-    git(work, 'config', 'lfs.url', lfs_url(repo, user: lfs_user, token: read_token))
     git_lfs_track(work, '*.bin')
     git_commit(work, message: 'itest read-only https lfs', files: { 'denied.bin' => SecureRandom.random_bytes(512) })
     refute git(work, 'lfs', 'push', '--all', 'origin').success?, 'read-only tokens must not upload LFS objects'
@@ -235,7 +234,6 @@ class GitLfsIntegrationTest < IntegrationTests::TestCase
 
     token = token_for(lfs_user, 'repo:write')
     work = git_clone(repo, user: lfs_user, token:)
-    git(work, 'config', 'lfs.url', lfs_url(repo, user: lfs_user, token:))
     git_lfs_track(work, '*.bin')
     git_commit(work, message: 'itest lfs shared + orphan', files: { 'assets/shared.bin' => shared, 'tmp/orphan.bin' => orphan })
     # The orphan stays stored in lfsd but no branch points at it any more

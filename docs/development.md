@@ -9,6 +9,18 @@ This guide rebuilds a complete development environment from a fresh clone: web, 
 
 Secrets are never written here. Each one names its source: a generator command, a committed dev default, or "pick any value".
 
+## Which mode to use
+
+| Mode | Command | Use it for | Guide |
+| --- | --- | --- | --- |
+| Native development | `bin/dev` | Day-to-day coding with reloading | this page |
+| Container dev stack | `docker/compose.sh dev up -d` | Running every service in containers without local toolchains; checking the packaged images | [docker_development.md](docker_development.md) |
+| Local test run | `bin/integration-test` | All unit + integration tests on a rebuilt `gitskiff_test` | [Testing](#testing) |
+| Optional Jenkins CI | `docker/compose.sh ci up -d` (next to `bin/dev`) or `docker/compose.sh dev --ci up -d` (with the container stack) | Running the checks in an isolated Jenkins; CI/CD integration work | [Optional: Jenkins CI](#optional-jenkins-ci), [jenkins_ci.md](jenkins_ci.md) |
+| Customer deployment | `docker/compose.sh prod up -d` | Production; no Jenkins, no bundled infrastructure by default | [deployment.md](deployment.md) |
+
+Run only one of `bin/dev` and the container dev stack at a time. The Jenkins stack is never started by either; it only runs when you start it.
+
 ## Quick start
 
 Once the one-time setup below is done, day-to-day development is three commands:
@@ -254,12 +266,34 @@ bin/integration-test --name=/events/                             # minitest args
 | `internal-api-stub` | 9999 | Stand-in for the Rails internal API — gitaly's receive hooks call back into Rails on every ref update. Service writes get allow-all answers; the checks of real git-client pushes are forwarded to the in-process Rails app (see `lib/integration_tests/internal_api_stub.rb`) |
 | `gitaly` | 9998 | Integration gitaly: own storage `tmp/integration_repositories` (wiped every run — dev repositories are never touched), own hooks tree `tmp/integration_hooks` (pre-receive / update point at the stub, post-receive enqueues onto Redis DB 15, drained by the test process) |
 | `http-gate` | 9996 | Git smart HTTP for the git-client cases (`test/integration/git/`, PAT in the remote URL); authorizes against the Rails app the test process serves in-process on 9997 (`IntegrationTests::RailsServer`). Logs in `tmp/integration_gate_logs/` |
+| `nginx` | 127.0.0.1:9993 (HTTP), 9992 (SSH) | The client entry point: the production `docker/nginx` config (upstreams from `docker/nginx/test/`) in the production `nginx:alpine` image, so git, LFS and SSH cases pass the gateway rules like real clients. `bin/integration-nginx` picks the container network (`host` on Linux Docker Engine / CI, `bridge` on macOS and Docker Desktop; override with `INTEGRATION_NGINX_NETWORK`). Logs in `tmp/integration_nginx_logs/` |
 | `minio` | 127.0.0.1:9100, console 9101 | Throwaway `--rm` container (never the `bin/dev` one); the test process overrides `MINIO_ENDPOINT` to it. Buckets are created on demand |
 | `test` | – | `RAILS_ENV=test bin/rails integration:db && bin/rails test ${TEST_ARGS}` — configured by [config/environments/test.rb](environments/test.rb) |
 
-Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/integration-test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset.
+Prerequisites: Redis reachable (fail-fast), the gitaly binary (`golang/build-all.sh`) and the git-hook binaries (`make -C golang/git-hook`) built once. `bin/integration-test` rebuilds the http-gate itself whenever its Go sources are newer than the binary. Secrets need no setup — `bin/gen-secrets` fills anything `.env` leaves unset. Docker must be running (minio and nginx are containers). `test/integration/nginx/large_transfer_test.rb` pushes objects above nginx's 100 MB body cap; set `INTEGRATION_LARGE_TRANSFERS=0` to skip it locally.
 
-To run the same checks (rubocop, i18n, API docs, Go tests, `bin/integration-test`) in an isolated Jenkins next to `bin/dev`, use the optional standalone stack `docker/compose.sh ci up -d` — see [jenkins_ci.md](jenkins_ci.md).
+To run the same checks in an isolated Jenkins, see [Optional: Jenkins CI](#optional-jenkins-ci).
+
+### Optional: Jenkins CI
+
+A standalone Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registry) can run next to `bin/dev`. It runs rubocop, i18n, the API docs check, Go tests and `bin/integration-test` in containers, so nothing touches your local databases. It needs Docker (Docker Desktop or OrbStack) and is entirely optional.
+
+```shell
+docker/build-ci.sh            # build gitskiff/ci, gitskiff/jenkins, gitskiff/jenkins-agent
+docker/compose.sh ci up -d    # start the stack (Compose project gitskiff-ci)
+docker/build-ci.sh --push     # publish the check image to the stack's registry
+```
+
+Settings go in the optional, git-ignored `docker/.env.ci` (never the root `.env`). Once the file exists it must set `DATA_DIR`; without it, data lives in `tmp/docker-ci`:
+
+```shell
+DATA_DIR=/absolute/path/gitskiff-ci
+GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
+GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
+GITSKIFF_CI_GIT_TOKEN=<personal access token>
+```
+
+Apply changes with `docker/compose.sh ci up -d jenkins`. Open **http://localhost:8080** (`admin` / `gitskiff-dev-jenkins`) and run **gitskiff → Build with Parameters**. Jenkins reaches this `bin/dev` instance as `gitskiff.test` through `host-gateway`, so `bin/dev` must be running. Stop the stack with `docker/compose.sh ci down`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
 
 ### Quick unit-only runs
 

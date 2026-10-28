@@ -83,6 +83,28 @@ Two details make the Jenkinsfile work against a separate daemon:
   those ports are fixed, `docker-agent` has a single executor and the job
   disables concurrent builds.
 
+### What runs where in the `test` stage
+
+`bin/integration-test` runs **inside the check container** and starts
+`Procfile.test` with foreman there:
+
+| Procfile.test process | Runs as | Listens on |
+| --- | --- | --- |
+| `internal-api-stub`, `gitaly`, `http-gate`, `ssh-gate`, `lfsd`, `test` | Processes in the check container, built from the checked-out source | `127.0.0.1:9995`–`9999` and the ssh-gate port |
+| `nginx` | `docker run --rm --name gitskiff-test-nginx` from the check container (`bin/integration-nginx`, `host` network on DinD): the production gateway config in front of the gates | `127.0.0.1:9993` / `9992` |
+| `minio` | `docker run --rm --name gitskiff-test-minio` from the check container, i.e. a sibling container on the DinD daemon | `127.0.0.1:9100` / `9101` |
+| PostgreSQL 14, Redis (not in Procfile.test) | `withRun` sidecars on the DinD daemon | `127.0.0.1:5432` / `6379` |
+
+The git, LFS and SSH cases enter through that nginx, exactly as in a local
+run; in-process Web/API cases call the app directly.
+
+All of these share the `docker` service's network namespace, and every
+container lives in the DinD daemon's own container list. Nothing is
+published to the host, so there is no conflict with what already runs
+there: `bin/dev`'s nginx (80/443/22/2222) and MinIO (9000/9001), the
+container dev stack, or a local `bin/integration-test` using the same
+`127.0.0.1:9100` and the same container name on the host daemon.
+
 ## Two ways to enable it
 
 | Command | Use with | Gitskiff URL inside the stack |
@@ -94,10 +116,26 @@ Two details make the Jenkinsfile work against a separate daemon:
 project (`gitskiff-ci`); the overlay joins `gitskiff-dev`. Neither starts
 the other's services.
 
-With native `bin/dev`, the stack reaches the host through `host-gateway`.
-Docker Desktop and OrbStack forward that to services bound on the macOS
-loopback; on a Linux host, `bin/dev`'s nginx must also listen on the Docker
-bridge address for this to work.
+### How Jenkins reaches `gitskiff.test`
+
+Two containers clone from Gitskiff over Git HTTP: the controller (it reads
+the `Jenkinsfile` with a full checkout of `GIT_REF`) and `jenkins-agent`
+(the workspace checkout). Check containers only use the workspace. The host's
+`/etc/hosts` entry does not apply inside containers, so each mode maps the
+name itself:
+
+- **`dev --ci`**: `gitskiff.test` is a network alias of the dev `gateway`;
+  requests go container to container on the Compose network, to its port 80.
+- **Standalone `ci`**: `compose.ci.native.yml` adds
+  `gitskiff.test:host-gateway` to the hosts file of `jenkins`,
+  `jenkins-agent` and `docker`. `bin/dev`'s nginx is itself a container that
+  publishes port 80 on all host interfaces (`Procfile.dev`), so the
+  host-gateway address reaches it on Docker Desktop, OrbStack and Linux.
+  nginx forwards Git HTTP to the gate as usual.
+
+Use an `http://` repository URL. Even with `bin/dev`'s optional HTTPS, the
+containers do not trust the mkcert CA, and port 80 keeps serving HTTP.
+Clone over SSH is not configured.
 
 ## First start
 
@@ -205,10 +243,10 @@ and PR updates come with the planned trigger/report slice.
 | --- | --- |
 | `docker-agent` stays offline | Check `docker/compose.sh dev --ci logs jenkins-agent`; the key pair in `${DATA_DIR}/jenkins/agent-keys` must exist (`jenkins-init` creates it). Use **Manage Jenkins → Nodes → docker-agent → Log** for the SSH error |
 | Checkout fails with 401/403 | `GITSKIFF_CI_GIT_USERNAME` / `GITSKIFF_CI_GIT_TOKEN` missing or the token lacks read access; recreate `jenkins` after changing them |
-| Checkout cannot resolve `gitskiff.test` | `dev --ci`: the dev `gateway` must be running. Standalone: `bin/dev`'s nginx must be up on the host (see the `host-gateway` note above) |
+| Checkout cannot resolve `gitskiff.test` | `dev --ci`: the dev `gateway` must be running. Standalone: `bin/dev` (its nginx container) must be running. Check with `docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git` ([How Jenkins reaches gitskiff.test](#how-jenkins-reaches-gitskifftest)) |
 | `prepare` cannot pull `registry.gitskiff.test:5001/gitskiff/ci:dev` | The image was never pushed: run `docker/build-ci.sh --push` while `registry` is running |
 | `build-ci.sh --push` cannot connect to `127.0.0.1:5001` | Start `registry` first; something else may own port 5001 on the host |
-| `test` fails with "port is already allocated" | A previous build's sidecar survived an aborted run: `docker/compose.sh dev --ci exec docker docker ps -a`, then remove it |
+| `test` fails with "port is already allocated" or "name already in use" | A container from an aborted build survived on the DinD daemon. The stage removes leftover `gitskiff-test-minio` / `gitskiff-test-nginx` containers itself; for others run `docker/compose.sh dev --ci exec docker docker ps -a` and remove them |
 | First `test` stage is very slow | Expected: it compiles Gitaly and installs gems into `gitskiff-ci-cache`; later builds reuse them |
 | `checkout` fails on `COMMIT_SHA` | The commit must be reachable from `GIT_REF`, given as 7–40 lowercase hex characters |
 

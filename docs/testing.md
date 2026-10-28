@@ -18,10 +18,12 @@
    rebuild cleans it.
 3. **Dependencies come from `Procfile.test`**: internal-API stub (9999),
    integration gitaly (9998, own storage `tmp/integration_repositories` +
-   own hooks tree), http-gate (9996, git smart HTTP for the git-client
-   cases in `test/integration/git/`), throwaway minio (9100). Nothing is
-   started by hand; the only server the test process runs itself is the
-   in-process Rails app (9997) the http-gate authorizes against.
+   own hooks tree), http-gate (9996) and ssh-gate (9994), lfsd (9995),
+   throwaway minio (9100), and nginx (9993 HTTP / 9992 SSH: the production
+   gateway config in the production image, the entry point of the
+   git-client cases in `test/integration/git/` and `test/integration/nginx/`).
+   Nothing is started by hand; the only server the test process runs itself
+   is the in-process Rails app (9997) the gates authorize against.
 4. **Tests prepare their own data** just-in-time
    (`IntegrationTests::Fixtures`): every case builds exactly the users /
    repos / commits it asserts on. No pre-provisioned fixture zoo, no
@@ -32,7 +34,7 @@
    section of `config/settings.yml`, `redis_cratos`, ActionMailer `:test`
    deliveries).
 6. **When the test process exits, foreman kills every stack process** —
-   including the `--rm` minio container. Nothing outlives the run.
+   including the `--rm` minio and nginx containers. Nothing outlives the run.
 
 ```bash
 bin/integration-test                                          # everything: rebuild DB + all tests

@@ -168,12 +168,27 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    Rails app and dials the integration gitaly. `bin/integration-test`
    creates a temporary host key for the run. Logs in
    `tmp/integration_ssh_gate_logs/`.
-6. **Integration lfsd** (`lfsd`, 127.0.0.1:9995) — waits for
+6. **Integration nginx** (`nginx`, 127.0.0.1:9993 HTTP / 9992 SSH) — the
+   client entry point, as the gateway is in production.
+   `bin/render-integration-nginx` copies the production `docker/nginx`
+   config unchanged (`nginx.conf`, `proxy_params`, `conf.d/`, `stream.d/`)
+   with `docker/nginx/test/` as its env directory (upstreams at the
+   Rails 9997, http-gate 9996 and ssh-gate 9994 ports; `/mcp` points at an
+   unused port) and rewrites only the two listen lines, checking that both
+   rewrites applied. `bin/integration-nginx` runs it in the production
+   `nginx:alpine` image and picks the container network: `host` when the
+   Docker daemon shares the test run's network namespace (Linux Docker
+   Engine, the Jenkins check container on DinD), `bridge` with
+   `host.docker.internal` when the daemon runs in a VM (macOS, Docker
+   Desktop). `INTEGRATION_NGINX_NETWORK=host|bridge` overrides it. Logs in
+   `tmp/integration_nginx_logs/nginx.log`.
+7. **Integration lfsd** (`lfsd`, 127.0.0.1:9995) — waits for
    `integration:db` to recreate `gitskiff_lfs_test`, then auto-migrates its
    tables. It accepts only requests signed by the integration gates (and
-   Rails), so `lfs_url` points at http-gate; it stores LFS objects
-   in the throwaway MinIO bucket using presigned URLs.
-7. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
+   Rails); its `EXTERNAL_URL` is the nginx entry point, so batch hrefs send
+   object uploads through nginx and http-gate as in production. It stores
+   LFS objects in the throwaway MinIO bucket using presigned URLs.
+8. **Test process** (`test`) — `RAILS_ENV=test bin/rails integration:db`
    then `RAILS_ENV=test bin/rails test ${TEST_ARGS}`. `integration:db`
    (lib/tasks/integration.rake): wait for the gitaly port, rebuild the
    database — `RAILS_ENV=test bin/rails db:drop db:create db:migrate
@@ -302,9 +317,10 @@ branch, tag or commit.
 
 ### `git_client.rb` / `rails_server.rb` — real git clients (`IntegrationTests::GitClient`)
 
-Included into `TestCase`. `git_clone(repo, user:)` clones over the
-integration http-gate with a freshly minted PAT embedded in the URL
-(`http://<username>:<pat>@127.0.0.1:9996/<ns>/<repo>.git`); `token:` /
+Included into `TestCase`. `git_clone(repo, user:)` clones through the
+integration nginx (and from there http-gate) with a freshly minted PAT
+embedded in the URL
+(`http://<username>:<pat>@127.0.0.1:9993/<ns>/<repo>.git`); `token:` /
 `username:` override it for the negative cases, `user: nil` is anonymous.
 `git_commit(work, message:, files:, branch:)`, `git_tag`, `git_pull` and
 `git_push(work, *refspecs, expect: :success | :failure)` drive the working
@@ -312,10 +328,19 @@ copy (temp dir, removed at teardown); an accepted push runs the
 `Git::PostReceiveJob`s its post-receive enqueued before returning, so push
 events, PR refreshes and branch / tag cleanup are done. One push can carry
 any number of commits, branches and tags, which also makes it the fastest
-way to prepare git data. `ssh_clone` uses a test-generated SSH key against
-ssh-gate; `git_lfs_track`, `git_lfs_pull` and `lfs_url` drive real git-lfs
-transfers through http-gate (and ssh-gate), which sign them on to lfsd. All real git clients stay in the `git` lane.
-Cases: `test/integration/git/`.
+way to prepare git data. `ssh_clone` uses a test-generated SSH key through
+nginx's stream listener to ssh-gate; `git_lfs_track` and `git_lfs_pull`
+drive real git-lfs transfers through nginx and http-gate (and ssh-gate),
+which sign them on to lfsd. No case sets `lfs.url`: git-lfs derives
+`<remote>.git/info/lfs` from the remote, as it does for users. Before the
+first git command, `ensure_stack!` checks that a request through nginx is
+answered by the gate (not nginx's own 502). Only cases that test a
+bypass on purpose (lfsd rejecting unsigned requests) use the component
+ports directly. All real git clients stay in the `git` lane.
+Cases: `test/integration/git/`, plus `test/integration/nginx/`: routing of
+each gateway location to its backend, and transfers above the 100m body
+cap (`large_transfer_test.rb`, a few hundred MB; set
+`INTEGRATION_LARGE_TRANSFERS=0` to skip it).
 
 ### `openapi.rb` — `IntegrationTests::OpenAPI`
 
