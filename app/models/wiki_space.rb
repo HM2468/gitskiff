@@ -130,10 +130,10 @@ class WikiSpace < ActiveRecord::Base
     elsif wiki_entry.present?
       team_policy = TeamPolicy.new(user, team)
       if access.to_s == 'read'
-        return true if team_policy.global_read_doc?
+        return true if team_policy.global_read_wiki?
         wiki_entry.can_read?(user) && WikiSpacePolicy.new(user, self).read?
       else
-        return true if team_policy.global_update_doc?
+        return true if team_policy.global_update_wiki?
         wiki_entry.can_write?(user) && WikiSpacePolicy.new(user, self).read?
       end
     else

@@ -133,14 +133,15 @@ class WikiEntry < ActiveRecord::Base
   def public_name = PUBLIC_NAMES[self.public] || 'Private'
   def public_auth? = PUBLIC_AUTHS.include?(self.public)
 
-  # can_read? / can_write?
+  # can_read? / can_write?. The team's global wiki bits open every entry of
+  # the team, like TeamPolicy::Scope#resolve_wiki_entries does for the lists.
   [ 'read', 'write' ].each do |method|
     define_method "can_#{method}?" do |user|
       if method == 'read'
         return true if [ PUBLIC_READ, PUBLIC_WRITE ].include?(self.public)
-        return true if team.present? && TeamPolicy.new(user, team).global_read_doc?
+        return true if team.present? && TeamPolicy.new(user, team).global_read_wiki?
       else
-        return true if team.present? && TeamPolicy.new(user, team).global_update_doc?
+        return true if team.present? && TeamPolicy.new(user, team).global_update_wiki?
       end
       return false if user.blank?
       return true  if creator_id == user.id

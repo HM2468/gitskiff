@@ -111,6 +111,7 @@ module IntegrationPlan
           integration/api/v2/namespaces_test.rb
           policies/application_policy_test.rb
           models/repo_member_test.rb
+          models/wiki_entry_test.rb
           policies/team_policy_test.rb
           policies/repo_policy_test.rb
           policies/ticket_policy_test.rb
