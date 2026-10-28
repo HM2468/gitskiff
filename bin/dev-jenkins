@@ -1,20 +1,50 @@
 #!/bin/sh
 # Optional Jenkins CI stack of bin/dev --ci (Procfile.dev "jenkins"): the
 # standalone docker/compose.sh ci stack (docs/jenkins_ci.md), run in the
-# foreground so it stops with bin/dev. Its logs go to a file to keep the
-# bin/dev console readable.
+# foreground so it stops with bin/dev. Before it starts, bin/rails ci:seed
+# prepares both sides (lib/tasks/ci_seed.rake): the jenkins-ci bot user, its
+# token and the team's Jenkins integration in Gitskiff, and the checkout
+# settings JCasC reads. Once Jenkins answers, ci:seed:jenkins_token stores a
+# Jenkins API token in that integration. Logs go to files to keep the bin/dev
+# console readable.
 set -eu
 cd "$(dirname "$0")/.."
 logs=tmp/jenkins_logs
+url=${JENKINS_URL:-http://localhost:8080}
+
+# Stay up on errors: foreman stops the whole dev stack as soon as one process exits
+idle() {
+  echo "[jenkins] $1" >&2
+  exec tail -f /dev/null
+}
 
 for image in gitskiff/jenkins:dev gitskiff/jenkins-agent:dev; do
-  if ! docker image inspect "$image" >/dev/null 2>&1; then
-    echo "[jenkins] $image is missing: run docker/build-ci.sh (then docker/build-ci.sh --push), and restart bin/dev --ci" >&2
-    # Stay up: foreman stops the whole dev stack as soon as one process exits
-    exec tail -f /dev/null
-  fi
+  docker image inspect "$image" >/dev/null 2>&1 ||
+    idle "$image is missing: run docker/build-ci.sh (then docker/build-ci.sh --push), and restart bin/dev --ci"
 done
 
 mkdir -p "$logs"
-echo "[jenkins] starting the CI stack: http://localhost:8080, logs in $logs/compose.log" >&2
-exec docker/compose.sh ci up > "$logs/compose.log" 2>&1
+eval "$(bin/gen-secrets)"
+bin/rails ci:seed > "$logs/seed.log" 2>&1 ||
+  idle "bin/rails ci:seed failed, see $logs/seed.log (CI_SEED_REPO picks the team repo; is the database migrated?)"
+echo "[jenkins] seeded Gitskiff and the checkout settings ($logs/seed.log)" >&2
+
+echo "[jenkins] starting the CI stack: $url, logs in $logs/compose.log" >&2
+docker/compose.sh ci up > "$logs/compose.log" 2>&1 &
+stack=$!
+trap 'kill "$stack" 2>/dev/null' INT TERM
+
+# The API token needs a running Jenkins; the stack keeps running if this fails
+(
+  for _ in $(seq 120); do
+    curl -fsS -o /dev/null "$url/login" 2>/dev/null && break
+    sleep 2
+  done
+  if bin/rails ci:seed:jenkins_token >> "$logs/seed.log" 2>&1; then
+    echo "[jenkins] stored a Jenkins API token in the Gitskiff integration" >&2
+  else
+    echo "[jenkins] ci:seed:jenkins_token failed, see $logs/seed.log" >&2
+  fi
+) &
+
+wait "$stack"

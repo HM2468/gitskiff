@@ -21,12 +21,13 @@ namespace :seeder do
       %w[00_context 01_users 02_team 03_sprint_tickets].each { |name| load dir.join("#{name}.rb") }
     end
 
-    # Git-backed documents need the app server, avatars need MinIO: both written after Puma boots
+    # Git-backed documents and the demo repository need Gitaly (documents also
+    # the app server), avatars need MinIO: all written after Puma boots
     Seeder::DemoKnowledgeBase.mark_pending!
-    puts '==> Demo knowledge base and avatars pending: written once the app server is up (needs Gitaly and MinIO)'
+    puts '==> Demo knowledge base, avatars and repository pending: written once the app server is up (needs Gitaly and MinIO)'
   end
 
-  desc 'Write the demo knowledge-base documents and avatars now (needs the app server, Gitaly and MinIO running)'
+  desc 'Write the demo knowledge-base documents, avatars and repository now (needs the app server, Gitaly and MinIO running)'
   task demo_kb: :environment do
     Seeder::DemoKnowledgeBase.run!
   end

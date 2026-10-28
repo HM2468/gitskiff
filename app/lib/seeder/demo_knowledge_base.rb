@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# Writes the demo knowledge-base documents (db/seeds/demo/04_knowledge_base.rb)
-# and uploads the demo avatars to MinIO (db/seeds/demo/05_avatars.rb) once the
-# app server is up.
+# Writes the demo knowledge-base documents (db/seeds/demo/04_knowledge_base.rb),
+# uploads the demo avatars to MinIO (db/seeds/demo/05_avatars.rb) and creates
+# the empty demo repository (db/seeds/demo/06_gitskiff_repo.rb) once the app
+# server is up.
 #
 # The documents are git-backed: Gitaly runs hooks that call back into the
 # Rails internal API, so they cannot be written while db:migrate runs (no app
@@ -42,9 +43,9 @@ module Seeder
       def run!
         dir = Rails.root.join('db/seeds/demo')
         load dir.join('00_context.rb')
-        # Each step runs even when the other fails, so a Gitaly problem does
+        # Each step runs even when another fails, so a Gitaly problem does
         # not hold back the avatars or a MinIO problem the documents
-        errors = %w[04_knowledge_base 05_avatars].filter_map do |name|
+        errors = %w[04_knowledge_base 05_avatars 06_gitskiff_repo].filter_map do |name|
           load dir.join("#{name}.rb")
           nil
         rescue StandardError => e

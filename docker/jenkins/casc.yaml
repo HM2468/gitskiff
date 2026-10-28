@@ -66,8 +66,10 @@ credentials:
               scope: GLOBAL
               id: gitskiff-git
               description: Gitskiff account + personal access token for Git HTTP checkout
-              username: ${GITSKIFF_CI_GIT_USERNAME:-}
-              password: ${GITSKIFF_CI_GIT_TOKEN:-}
+              # Written by bin/rails ci:seed (bin/dev --ci): the jenkins-ci bot
+              # user and its repo:read token; empty = anonymous checkout
+              username: ${readFile:/opt/jenkins-seed/git_username}
+              password: ${readFile:/opt/jenkins-seed/git_token}
 
 unclassified:
   location:
@@ -88,7 +90,7 @@ jobs:
             scm {
               git {
                 remote {
-                  url('${GITSKIFF_CI_REPO_URL}')
+                  url('${readFile:/opt/jenkins-seed/repo_url}')
                   credentials('gitskiff-git')
                 }
                 branch('^${GIT_REF}')

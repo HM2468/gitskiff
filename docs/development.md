@@ -282,14 +282,14 @@ A Jenkins stack (controller, build agent, Docker-in-Docker daemon, local Registr
 
 1. The native setup above works (`bin/dev` serves `http://gitskiff.test`).
 2. Build the Jenkins images and the check image: `docker/build-ci.sh`.
-3. Configure Jenkins in the root `.env`, which `bin/dev --ci` passes on through foreman. Create the token in Gitskiff for an account that can read the repository; `bin/dev` must run for that.
+3. Optionally set in the root `.env` (Jenkins section of `.env.example`), which `bin/dev --ci` passes on through foreman:
 
    ```shell
    JENKINS_ADMIN_PASSWORD=<password>    # empty: gitskiff-dev-jenkins
-   GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
-   GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
-   GITSKIFF_CI_GIT_TOKEN=<personal access token>
+   CI_SEED_REPO=<team>/<repo>           # empty: demo-team/gitskiff
    ```
+
+   Nothing else: every `bin/dev --ci` start runs the idempotent `bin/rails ci:seed`, which creates the `jenkins-ci` bot user, its token, the team's Jenkins integration and the repository binding, and hands Jenkins its checkout credential ([jenkins_ci.md](jenkins_ci.md#seeding)).
 
 #### Start and stop
 
@@ -320,7 +320,7 @@ docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff
 
 #### Without bin/dev
 
-`docker/compose.sh ci up -d` starts the same stack on its own (stop: `docker/compose.sh ci down`). It reads its settings from the optional, git-ignored `docker/.env.ci` instead of the root `.env`; once that file exists it must also set `DATA_DIR`. Apply setting changes with `docker/compose.sh ci up -d jenkins`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
+`docker/compose.sh ci up -d` starts the same stack on its own (stop: `docker/compose.sh ci down`). It reads its settings from the optional, git-ignored `docker/.env.ci` (template `docker/.env.ci.example`) instead of the root `.env`; once that file exists it must also set `DATA_DIR`. Apply setting changes with `docker/compose.sh ci up -d jenkins`. Daily usage and troubleshooting: [jenkins_ci.md](jenkins_ci.md#daily-usage).
 
 ### Quick unit-only runs
 

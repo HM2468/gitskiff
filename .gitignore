@@ -60,6 +60,7 @@ ENABLE_GITALY
 # points there
 /docker/config.yml
 /docker/.env.dev
+/docker/.env.ci
 /data/
 
 /app/assets/builds/*

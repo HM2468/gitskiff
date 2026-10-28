@@ -21,11 +21,9 @@ docker/build-ci.sh
 docker/compose.sh dev --ci up -d     # container dev stack; or: docker/compose.sh ci up -d next to bin/dev
 docker/build-ci.sh --push
 
-# Configure the checkout (docker/.env.dev, or docker/.env.ci for the standalone mode):
-#   DATA_DIR=/absolute/path            # required once the file exists
-#   GITSKIFF_CI_REPO_URL=http://gitskiff.test/<owner>/<repo>.git
-#   GITSKIFF_CI_GIT_USERNAME=<gitskiff user>
-#   GITSKIFF_CI_GIT_TOKEN=<personal access token>
+# Seed the checkout account, token and repository binding (bin/dev --ci does
+# this itself; see "Seeding" below), then recreate jenkins to pick them up:
+bin/rails ci:seed
 docker/compose.sh dev --ci up -d jenkins
 ```
 
@@ -276,19 +274,63 @@ Optional keys. Where they go depends on how the stack is started:
 
 | Started with | Settings file |
 | --- | --- |
-| `bin/dev --ci` | the root `.env` (foreman exports it to the `jenkins` process; shell variables win over Compose's env file) |
-| `docker/compose.sh ci up -d` | `docker/.env.ci` (git-ignored) |
+| `bin/dev --ci` | the root `.env` (template: the Jenkins section of `.env.example`; foreman exports it to the `jenkins` process, and shell variables win over Compose's env file) |
+| `docker/compose.sh ci up -d` | `docker/.env.ci` (git-ignored; template `docker/.env.ci.example`) |
 | `docker/compose.sh dev --ci up -d` | `docker/.env.dev` (git-ignored) |
 
-Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
+`docker/.env` is the production deployment's file and is never read by the
+Jenkins stack. Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
 `tmp/docker-ci`. If such a file exists it must set `DATA_DIR`.
 
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `JENKINS_ADMIN_PASSWORD` | `gitskiff-dev-jenkins` | Password of the Jenkins `admin` user |
-| `GITSKIFF_CI_REPO_URL` | `http://gitskiff.test/demo/gitskiff.git` | Repository the `gitskiff` job checks out (placeholder; set your own) |
-| `GITSKIFF_CI_GIT_USERNAME` | empty | Gitskiff account name for Git HTTP |
-| `GITSKIFF_CI_GIT_TOKEN` | empty | Its personal access token |
+| `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` binds to the `gitskiff` job |
+
+The checkout account, its token and the repository URL are not settings:
+`bin/rails ci:seed` creates them (next section).
+
+## Seeding
+
+`bin/rails ci:seed` (`lib/tasks/ci_seed.rake`) configures both sides from one
+place, the Gitskiff development database. `bin/dev --ci` runs it on every
+start before Jenkins starts, and `ci:seed:jenkins_token` once Jenkins
+answers; plain `bin/dev` never runs either. Both are idempotent: each step
+looks its record up first and only creates or repairs what is missing, so a
+second run changes nothing (`nothing to change`).
+
+| Side | What `ci:seed` ensures | Repaired on rerun |
+| --- | --- | --- |
+| Gitskiff | User `jenkins-ci` and its avatar: created by the install seeds (`db/seeds/005_ci_bot_user.rb`, avatar `db/seeds/demo/avatars/jenkins-ci.png`); `ci:seed` only fills in what an older database lacks | Created if missing; a blank avatar is set |
+| Gitskiff | Its membership in the team of `CI_SEED_REPO`, role contractor (repo Reader) | Re-added if removed, unlocked if locked; a changed role is kept |
+| Gitskiff | A `repo:read` personal access token | Replaced when the stored one no longer authenticates (revoked, seed dir deleted); the old one is deleted |
+| Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, account `admin`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
+| Gitskiff | Binding of `CI_SEED_REPO` to the job `gitskiff`. The default repo `demo-team/gitskiff` is created empty by the demo seeds (`db/seeds/demo/06_gitskiff_repo.rb`, after Puma boots); push to it before the first build | Moved when `CI_SEED_REPO` changes |
+| Jenkins | `tmp/jenkins_seed/`: `git_username`, `git_token`, `repo_url` (`http://gitskiff.test/<repo>.git`) | Rewritten only on change |
+
+`jenkins-init` copies those files into `${DATA_DIR}/jenkins/seed`, owned by
+the jenkins user; JCasC reads them for the `gitskiff-git` credential and the
+job's repository (`docker/jenkins/casc.yaml`). Without a seed run they are
+empty: anonymous checkout and no repository.
+
+`ci:seed:jenkins_token` signs in to Jenkins as `admin` with
+`JENKINS_ADMIN_PASSWORD`, generates an API token (reused while Jenkins
+accepts it) and stores it as the integration's `api_token_secret`, ready for
+Gitskiff-triggered builds once they exist.
+
+Logs: `tmp/jenkins_logs/seed.log`. A failed `ci:seed` (team or repo missing,
+database not migrated) leaves the `jenkins` process idle with a hint instead
+of stopping `bin/dev`. Run it by hand for the stacks `bin/dev` does not start,
+then recreate `jenkins`:
+
+```bash
+CI_SEED_REPO=<team>/<repo> bin/rails ci:seed
+docker/compose.sh ci up -d jenkins           # or: dev --ci up -d jenkins
+```
+
+The seed writes only to the development database and never touches other
+accounts. To undo it, delete the `jenkins-ci` user and the integration in
+Team Settings, and remove `tmp/jenkins_seed`.
 
 JCasC re-applies `docker/jenkins/casc.yaml` on every controller start, so
 users, credentials, the agent node and the `gitskiff` job edited in the UI
@@ -356,7 +398,7 @@ and PR updates come with the planned trigger/report slice.
 | Symptom | Cause and fix |
 | --- | --- |
 | `docker-agent` stays offline | Check `docker/compose.sh dev --ci logs jenkins-agent`; the key pair in `${DATA_DIR}/jenkins/agent-keys` must exist (`jenkins-init` creates it). Use **Manage Jenkins → Nodes → docker-agent → Log** for the SSH error |
-| Checkout fails with 401/403 | `GITSKIFF_CI_GIT_USERNAME` / `GITSKIFF_CI_GIT_TOKEN` missing or the token lacks read access; recreate `jenkins` after changing them |
+| Checkout fails with 401/403 | The seeded token or membership is gone: rerun `bin/rails ci:seed` (or restart `bin/dev --ci`) and recreate `jenkins`; `tmp/jenkins_logs/seed.log` shows what it repaired |
 | Checkout cannot resolve `gitskiff.test` | `dev --ci`: the dev `gateway` must be running. Standalone: `bin/dev` (its nginx container) must be running. Check with `docker/compose.sh ci exec -u jenkins jenkins-agent git ls-remote http://gitskiff.test/<owner>/<repo>.git` ([How Jenkins reaches gitskiff.test](#how-jenkins-reaches-gitskifftest)) |
 | `prepare` cannot pull `registry.gitskiff.test:5001/gitskiff/ci:dev` | The image was never pushed: run `docker/build-ci.sh --push` while `registry` is running ([Images](#images-who-pulls-what-from-where)) |
 | A sidecar or `minio/minio` pull fails with `toomanyrequests` | Docker Hub rate limit on DinD's anonymous pulls: log DinD in or configure a mirror ([Docker Hub access from DinD](#docker-hub-access-from-dind)) |

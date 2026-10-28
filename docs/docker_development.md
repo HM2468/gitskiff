@@ -120,10 +120,19 @@ docker/build-ci.sh --push           # publish the check image to the stack's reg
 ```
 
 Jenkins settings share the optional `docker/.env.dev` with this stack:
-`JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`),
-`GITSKIFF_CI_REPO_URL` (for example `http://gitskiff.test/<owner>/<repo>.git`),
-`GITSKIFF_CI_GIT_USERNAME` and `GITSKIFF_CI_GIT_TOKEN` (a Gitskiff personal
-access token). Apply changes with `docker/compose.sh dev --ci up -d jenkins`.
+`JENKINS_ADMIN_PASSWORD` (default `gitskiff-dev-jenkins`). The checkout
+account, token and repository are seeded, not configured
+([jenkins_ci.md](jenkins_ci.md#seeding)). Only `bin/dev --ci` seeds on its
+own; here Rails runs in a container, so seed there and copy the files to the
+host directory `jenkins-init` reads, then recreate `jenkins`:
+
+```bash
+docker/compose.sh dev --ci exec rails bin/rails ci:seed
+docker/compose.sh dev --ci cp rails:/home/git/gitskiff/tmp/jenkins_seed/. tmp/jenkins_seed/
+docker/compose.sh dev --ci up -d jenkins
+docker/compose.sh dev --ci exec -e JENKINS_URL=http://jenkins:8080 -e JENKINS_ADMIN_PASSWORD rails \
+  bin/rails ci:seed:jenkins_token
+```
 
 | Purpose | Endpoint |
 | --- | --- |
