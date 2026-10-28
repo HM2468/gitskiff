@@ -35,7 +35,7 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/home:/var/jenkins_home
-      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/run/jenkins-keys:ro
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/opt/jenkins-keys:ro
       - ./jenkins/casc.yaml:/var/jenkins_casc/jenkins.yaml:ro
     depends_on:
       jenkins-init: { condition: service_completed_successfully }
@@ -49,8 +49,10 @@ services:
 
   jenkins-agent:
     image: gitskiff/jenkins-agent:dev
-    # setup-sshd authorizes the key passed as its first argument, then runs sshd
-    command: [bash, -c, 'exec setup-sshd "$$(cat /run/jenkins-keys/agent_ed25519.pub)"']
+    # setup-sshd authorizes the key passed as its first argument, then runs
+    # sshd. The keys sit under /opt: the image declares /run, /tmp and the
+    # agent directories as volumes, which would hide a bind mount below them.
+    command: [bash, -c, 'key=$$(cat /opt/jenkins-keys/agent_ed25519.pub) || exit 1; exec setup-sshd "$$key"']
     environment:
       # Also set as node properties in casc.yaml; these serve `docker exec` shells
       DOCKER_HOST: tcp://docker:2376
@@ -61,7 +63,7 @@ services:
       # into check containers resolve on the DinD daemon's filesystem
       - jenkins_agent_work:/home/jenkins/agent
       - jenkins_docker_certs:/certs:ro
-      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/run/jenkins-keys:ro
+      - ${DATA_DIR:?set DATA_DIR in the selected env file}/jenkins/agent-keys:/opt/jenkins-keys:ro
     depends_on:
       jenkins-init: { condition: service_completed_successfully }
 
@@ -93,6 +95,9 @@ services:
     environment:
       # 5001, not 5000: macOS AirPlay Receiver listens on 5000
       REGISTRY_HTTP_ADDR: 0.0.0.0:5001
+      # Registry 3 serves its debug endpoint on :5001 by default; move it off
+      # the service port (container-internal, not published)
+      REGISTRY_HTTP_DEBUG_ADDR: 127.0.0.1:5002
     networks:
       default:
         aliases: [registry.gitskiff.test]
