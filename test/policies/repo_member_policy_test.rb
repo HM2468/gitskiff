@@ -3,50 +3,73 @@
 require 'test_helper'
 require_relative 'policy_test_helper'
 
-# RepoMemberPolicy: admins manage members up to admin, only owners hand out
-# or take away ownership.
+# RepoMemberPolicy: admins manage the members below owner. Ownership is
+# granted by an owner or a super admin; an existing owner record changes only
+# by that owner's own hand or a super admin's.
 class RepoMemberPolicyTest < ActiveSupport::TestCase
   include PolicyTestHelper
 
   setup do
     @repo = build_repo(owner: build_user)
     @repo_owner = build_user.tap { |user| grant(user, @repo, :owner) }
+    @other_owner = build_user.tap { |user| grant(user, @repo, :owner) }
     @admin = build_user.tap { |user| grant(user, @repo, :admin) }
     @maintainer = build_user.tap { |user| grant(user, @repo, :maintainer) }
+    @super_admin = build_user(super_admin: true)
   end
 
-  def new_member(level)
-    RepoMember.new(id: next_policy_id, repo: @repo, user: build_user, access_level: level)
+  def new_member(level, user: build_user)
+    RepoMember.new(id: next_policy_id, repo: @repo, user:, access_level: level)
   end
 
   # A saved row at level, optionally being changed to new_level
-  def existing_member(level, new_level = nil)
-    new_member(level).tap do |member|
+  def existing_member(level, new_level = nil, user: build_user)
+    new_member(level, user:).tap do |member|
       member.clear_changes_information
       member.access_level = new_level if new_level
     end
   end
 
-  test 'adding members up to admin needs admin, adding an owner needs ownership' do
+  test 'admins add members up to admin, maintainers none' do
     %i[reader developer maintainer admin].each do |level|
       assert allowed?(@admin, new_member(level), :create), "admin adds #{level}"
       assert_not allowed?(@maintainer, new_member(level), :create), "maintainer adds #{level}"
     end
-    assert_not allowed?(@admin, new_member(:owner), :create)
-    assert allowed?(@repo_owner, new_member(:owner), :create)
   end
 
-  test 'promoting to owner needs ownership' do
+  test 'admins change and remove members below owner' do
     assert allowed?(@admin, existing_member(:developer, :admin), :update)
-    assert_not allowed?(@admin, existing_member(:developer, :owner), :update)
-    assert allowed?(@repo_owner, existing_member(:developer, :owner), :update)
+    assert allowed?(@admin, existing_member(:admin, :reader), :update)
+    assert allowed?(@admin, existing_member(:developer), :destroy)
+    assert_not allowed?(@maintainer, existing_member(:developer, :reader), :update)
+    assert_not allowed?(@maintainer, existing_member(:developer), :destroy)
   end
 
-  test 'removing a member needs admin, removing an owner needs ownership' do
-    assert allowed?(@admin, existing_member(:developer), :destroy)
-    assert_not allowed?(@maintainer, existing_member(:developer), :destroy)
-    assert_not allowed?(@admin, existing_member(:owner), :destroy)
-    assert allowed?(@repo_owner, existing_member(:owner), :destroy)
+  test 'ownership is granted by an owner or a super admin' do
+    assert_not allowed?(@admin, new_member(:owner), :create)
+    assert_not allowed?(@admin, existing_member(:developer, :owner), :update)
+    assert allowed?(@repo_owner, new_member(:owner), :create)
+    assert allowed?(@repo_owner, existing_member(:developer, :owner), :update)
+    assert allowed?(@super_admin, new_member(:owner), :create)
+    assert allowed?(@super_admin, existing_member(:developer, :owner), :update)
+  end
+
+  test 'an admin neither demotes nor removes an owner' do
+    owner_record = -> { existing_member(:owner, nil, user: @repo_owner) }
+
+    %i[admin maintainer developer reader].each do |level|
+      assert_not allowed?(@admin, existing_member(:owner, level, user: @repo_owner), :update), "admin demotes to #{level}"
+    end
+    assert_not allowed?(@admin, owner_record.call, :destroy)
+  end
+
+  test 'an owner record changes only by that owner or a super admin' do
+    assert allowed?(@repo_owner, existing_member(:owner, :admin, user: @repo_owner), :update), 'owner steps down'
+    assert allowed?(@repo_owner, existing_member(:owner, nil, user: @repo_owner), :destroy), 'owner leaves'
+    assert_not allowed?(@other_owner, existing_member(:owner, :admin, user: @repo_owner), :update), 'another owner'
+    assert_not allowed?(@other_owner, existing_member(:owner, nil, user: @repo_owner), :destroy), 'another owner'
+    assert allowed?(@super_admin, existing_member(:owner, :developer, user: @repo_owner), :update)
+    assert allowed?(@super_admin, existing_member(:owner, nil, user: @repo_owner), :destroy)
   end
 
   test 'nobody without repo access manages members' do
@@ -56,5 +79,6 @@ class RepoMemberPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(outsider, existing_member(:reader, :developer), :update)
     assert_not allowed?(outsider, existing_member(:reader), :destroy)
     assert_not allowed?(nil, new_member(:reader), :create)
+    assert_not allowed?(nil, existing_member(:owner, :reader), :update)
   end
 end

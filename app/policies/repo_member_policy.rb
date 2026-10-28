@@ -1,3 +1,8 @@
+# Repo members. Admins manage the members below owner. Owner records are
+# ownership itself: granting it (creating an owner record, promoting to
+# owner) is an owner's transfer or a super admin's; changing or removing an
+# existing owner record is that owner's own transfer or a super admin's — no
+# admin, and no other owner, demotes an owner.
 class RepoMemberPolicy < ApplicationPolicy
   attr_reader :user, :member
 
@@ -9,37 +14,48 @@ class RepoMemberPolicy < ApplicationPolicy
   end
 
   def create!
-    manage_level!(member.access_level)
+    return grant_ownership? if owner_level?(member.access_level)
+
+    admin_of_repo?
   end
 
   def update!
-    # Touching an owner record, or promoting to owner, is owner-only.
-    return owner_of_repo? if member.level_owner? || member.access_level_was.to_i >= RepoMember::OWNER
+    return own_owner_record? if stored_owner?
+    return grant_ownership? if owner_level?(member.access_level)
 
-    manage_level!(member.access_level)
+    admin_of_repo?
   end
 
   def destroy!
-    return owner_of_repo? if member.level_owner?
+    return own_owner_record? if stored_owner?
 
     admin_of_repo?
   end
 
   private
 
-  # Admins manage members up to their own tier; only owners hand out ownership.
-  def manage_level!(access_level)
-    level = RepoMember.access_levels[access_level] || access_level.to_i
-    return owner_of_repo? if level >= RepoMember::OWNER
+  def owner_level?(access_level)
+    (RepoMember.access_levels[access_level] || access_level.to_i) >= RepoMember::OWNER
+  end
 
-    admin_of_repo?
+  # The level saved in the database, whatever the record was changed to since
+  def stored_owner?
+    owner_level?(member.access_level_in_database)
+  end
+
+  def grant_ownership?
+    super_admin? || (@user.present? && @user.owns_repo?(@repo))
+  end
+
+  def own_owner_record?
+    super_admin? || (@user.present? && member.user_id == @user.id)
+  end
+
+  def super_admin?
+    @user.present? && @user.super_admin?
   end
 
   def admin_of_repo?
     @user.present? && @user.can_admin_repo?(@repo)
-  end
-
-  def owner_of_repo?
-    @user.present? && @user.owns_repo?(@repo)
   end
 end

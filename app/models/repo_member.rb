@@ -46,7 +46,8 @@ class RepoMember < ActiveRecord::Base
   private
 
   def keep_last_owner
-    return unless access_level_changed? && access_level_was == OWNER
+    # access_level_was is the enum label ("owner"), not the integer
+    return unless access_level_changed? && self.class.access_levels[access_level_was] == OWNER
     return if other_owners_exist?
 
     errors.add(:access_level, :invalid, message: 'cannot demote the last owner of the repo')
