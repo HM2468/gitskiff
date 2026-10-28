@@ -213,9 +213,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "fingerprint IS NULL OR btrim(fingerprint::text) <> ''::text", name: "ck_check_findings_fingerprint_not_blank"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_findings_detail_object"
     t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_findings_provider_data_object"
-    t.check_constraint "level::text = ANY (ARRAY['notice'::character varying, 'warning'::character varying, 'failure'::character varying]::text[])", name: "ck_check_findings_level"
+    t.check_constraint "level::text = ANY (ARRAY['notice'::character varying::text, 'warning'::character varying::text, 'failure'::character varying::text])", name: "ck_check_findings_level"
     t.check_constraint "path IS NULL OR btrim(path::text) <> ''::text", name: "ck_check_findings_path_not_blank"
-    t.check_constraint "severity IS NULL OR (severity::text = ANY (ARRAY['info'::character varying, 'low'::character varying, 'medium'::character varying, 'high'::character varying, 'critical'::character varying]::text[]))", name: "ck_check_findings_severity"
+    t.check_constraint "severity IS NULL OR (severity::text = ANY (ARRAY['info'::character varying::text, 'low'::character varying::text, 'medium'::character varying::text, 'high'::character varying::text, 'critical'::character varying::text]))", name: "ck_check_findings_severity"
     t.check_constraint "tool_key IS NULL OR btrim(tool_key::text) <> ''::text", name: "ck_check_findings_tool_key_not_blank"
   end
 
@@ -249,11 +249,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["state", "created_at"], name: "index_check_reports_on_state_and_created_at"
     t.check_constraint "content_digest IS NULL OR btrim(content_digest::text) <> ''::text", name: "ck_check_reports_content_digest_not_blank"
     t.check_constraint "content_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_check_reports_digest"
-    t.check_constraint "format::text = ANY (ARRAY['sarif'::character varying, 'junit'::character varying, 'codeclimate'::character varying, 'metrics'::character varying, 'annotations'::character varying]::text[])", name: "ck_check_reports_format"
+    t.check_constraint "format::text = ANY (ARRAY['sarif'::character varying::text, 'junit'::character varying::text, 'codeclimate'::character varying::text, 'metrics'::character varying::text, 'annotations'::character varying::text])", name: "ck_check_reports_format"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_reports_detail_object"
     t.check_constraint "report_key IS NULL OR btrim(report_key::text) <> ''::text", name: "ck_check_reports_report_key_not_blank"
     t.check_constraint "state::text <> 'ready'::text OR imported_at IS NOT NULL", name: "ck_check_reports_ready_at"
-    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying, 'importing'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_check_reports_state"
+    t.check_constraint "state::text = ANY (ARRAY['pending'::character varying::text, 'importing'::character varying::text, 'ready'::character varying::text, 'failed'::character varying::text])", name: "ck_check_reports_state"
   end
 
   create_table "check_runs", force: :cascade do |t|
@@ -298,7 +298,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "attempt >= 1", name: "ck_check_runs_attempt"
     t.check_constraint "base_sha IS NULL OR btrim(base_sha::text) <> ''::text", name: "ck_check_runs_base_sha_not_blank"
     t.check_constraint "check_key IS NULL OR btrim(check_key::text) <> ''::text", name: "ck_check_runs_check_key_not_blank"
-    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying, 'failure'::character varying, 'neutral'::character varying, 'warning'::character varying, 'cancelled'::character varying, 'skipped'::character varying, 'timed_out'::character varying, 'action_required'::character varying, 'error'::character varying]::text[]))", name: "ck_check_runs_conclusion"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying::text, 'failure'::character varying::text, 'neutral'::character varying::text, 'warning'::character varying::text, 'cancelled'::character varying::text, 'skipped'::character varying::text, 'timed_out'::character varying::text, 'action_required'::character varying::text, 'error'::character varying::text]))", name: "ck_check_runs_conclusion"
     t.check_constraint "correlation_key IS NULL OR btrim(correlation_key::text) <> ''::text", name: "ck_check_runs_correlation_key_not_blank"
     t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_check_runs_idempotent_identity"
     t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_check_runs_external_id_not_blank"
@@ -309,14 +309,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "integration_repo_id IS NULL OR integration_id IS NOT NULL", name: "ck_check_runs_binding"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_runs_detail_object"
     t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_runs_provider_data_object"
-    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying, 'check'::character varying, 'status'::character varying, 'analysis'::character varying, 'review'::character varying]::text[])", name: "ck_check_runs_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying::text, 'check'::character varying::text, 'status'::character varying::text, 'analysis'::character varying::text, 'review'::character varying::text])", name: "ck_check_runs_kind"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_check_runs_name_not_blank"
     t.check_constraint "parent_run_id IS NULL OR parent_run_id <> id", name: "ck_check_runs_parent"
-    t.check_constraint "reports_state::text = ANY (ARRAY['pending'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_check_runs_reports_state"
+    t.check_constraint "reports_state::text = ANY (ARRAY['pending'::character varying::text, 'ready'::character varying::text, 'failed'::character varying::text])", name: "ck_check_runs_reports_state"
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
     t.check_constraint "status::text <> 'completed'::text OR completed_at IS NOT NULL", name: "ck_check_runs_completed_at"
     t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_runs_conclusion_lifecycle"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'waiting'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_runs_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'waiting'::character varying::text, 'in_progress'::character varying::text, 'completed'::character varying::text])", name: "ck_check_runs_status"
   end
 
   create_table "check_steps", force: :cascade do |t|
@@ -337,13 +337,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["run_id", "parent_id", "position"], name: "index_check_steps_on_run_id_and_parent_id_and_position"
     t.check_constraint "\"position\" >= 0", name: "ck_check_steps_position"
     t.check_constraint "attempt >= 1", name: "ck_check_steps_attempt"
-    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying, 'failure'::character varying, 'neutral'::character varying, 'warning'::character varying, 'cancelled'::character varying, 'skipped'::character varying, 'timed_out'::character varying, 'action_required'::character varying, 'error'::character varying]::text[]))", name: "ck_check_steps_conclusion"
+    t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying::text, 'failure'::character varying::text, 'neutral'::character varying::text, 'warning'::character varying::text, 'cancelled'::character varying::text, 'skipped'::character varying::text, 'timed_out'::character varying::text, 'action_required'::character varying::text, 'error'::character varying::text]))", name: "ck_check_steps_conclusion"
     t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_check_steps_external_id_not_blank"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_steps_detail_object"
     t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_check_steps_provider_data_object"
     t.check_constraint "parent_id IS NULL OR parent_id <> id", name: "ck_check_steps_parent"
     t.check_constraint "status::text = 'completed'::text AND conclusion IS NOT NULL OR status::text <> 'completed'::text AND conclusion IS NULL", name: "ck_check_steps_conclusion_lifecycle"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'waiting'::character varying, 'in_progress'::character varying, 'completed'::character varying]::text[])", name: "ck_check_steps_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'waiting'::character varying::text, 'in_progress'::character varying::text, 'completed'::character varying::text])", name: "ck_check_steps_status"
   end
 
   create_table "check_test_results", force: :cascade do |t|
@@ -363,7 +363,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "case_key IS NULL OR btrim(case_key::text) <> ''::text", name: "ck_check_test_results_case_key_not_blank"
     t.check_constraint "fingerprint IS NULL OR btrim(fingerprint::text) <> ''::text", name: "ck_check_test_results_fingerprint_not_blank"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_test_results_detail_object"
-    t.check_constraint "result::text = ANY (ARRAY['passed'::character varying, 'failed'::character varying, 'error'::character varying, 'skipped'::character varying]::text[])", name: "ck_check_test_results_result"
+    t.check_constraint "result::text = ANY (ARRAY['passed'::character varying::text, 'failed'::character varying::text, 'error'::character varying::text, 'skipped'::character varying::text])", name: "ck_check_test_results_result"
   end
 
   create_table "cicd_integration_events", force: :cascade do |t|
@@ -385,10 +385,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["state", "next_retry_at"], name: "idx_cicd_event_retry", where: "((state)::text = 'failed'::text)"
     t.check_constraint "attempts >= 0", name: "ck_cicd_integration_events_attempts"
     t.check_constraint "delivery_id IS NULL OR btrim(delivery_id::text) <> ''::text", name: "ck_cicd_integration_events_delivery_id_not_blank"
-    t.check_constraint "direction::text = ANY (ARRAY['in'::character varying, 'out'::character varying]::text[])", name: "ck_cicd_integration_events_direction"
+    t.check_constraint "direction::text = ANY (ARRAY['in'::character varying::text, 'out'::character varying::text])", name: "ck_cicd_integration_events_direction"
     t.check_constraint "jsonb_typeof(request) = 'object'::text", name: "ck_cicd_integration_events_request_object"
     t.check_constraint "jsonb_typeof(result) = 'object'::text", name: "ck_cicd_integration_events_result_object"
-    t.check_constraint "state::text = ANY (ARRAY['received'::character varying, 'processing'::character varying, 'processed'::character varying, 'ignored'::character varying, 'failed'::character varying]::text[])", name: "ck_cicd_integration_events_state"
+    t.check_constraint "state::text = ANY (ARRAY['received'::character varying::text, 'processing'::character varying::text, 'processed'::character varying::text, 'ignored'::character varying::text, 'failed'::character varying::text])", name: "ck_cicd_integration_events_state"
   end
 
   create_table "cicd_integration_repos", force: :cascade do |t|
@@ -427,8 +427,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "jsonb_typeof(config) = 'object'::text", name: "ck_cicd_integrations_config_object"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_cicd_integrations_name_not_blank"
     t.check_constraint "provider IS NULL OR btrim(provider::text) <> ''::text", name: "ck_cicd_integrations_provider_not_blank"
-    t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying, 'repo'::character varying]::text[])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
-    t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying, 'team'::character varying, 'repo'::character varying]::text[])", name: "ck_cicd_integrations_scope_type"
+    t.check_constraint "scope_type::text = 'global'::text AND scope_id IS NULL OR (scope_type::text = ANY (ARRAY['team'::character varying::text, 'repo'::character varying::text])) AND scope_id IS NOT NULL AND scope_id > 0", name: "ck_cicd_integrations_scope"
+    t.check_constraint "scope_type::text = ANY (ARRAY['global'::character varying::text, 'team'::character varying::text, 'repo'::character varying::text])", name: "ck_cicd_integrations_scope_type"
   end
 
   create_table "code_owner_duties", id: :serial, comment: "Code owner duty assignments", force: :cascade do |t|
@@ -529,7 +529,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["repo_id", "source_key", "external_id"], name: "uq_deployment_external_id", unique: true, where: "(external_id IS NOT NULL)"
     t.index ["repo_id", "source_key", "idempotency_key"], name: "uq_deployment_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["run_id"], name: "index_deployments_on_run_id"
-    t.check_constraint "(status::text <> ALL (ARRAY['failure'::character varying, 'cancelled'::character varying]::text[])) OR finished_at IS NOT NULL", name: "ck_deployments_finished_at"
+    t.check_constraint "(status::text <> ALL (ARRAY['failure'::character varying::text, 'cancelled'::character varying::text])) OR finished_at IS NOT NULL", name: "ck_deployments_finished_at"
     t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_deployments_idempotent_identity"
     t.check_constraint "external_id IS NULL OR btrim(external_id::text) <> ''::text", name: "ck_deployments_external_id_not_blank"
     t.check_constraint "external_id IS NULL OR octet_length(external_id::text) <= 1536", name: "ck_deployments_external_id_bytes"
@@ -537,12 +537,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id::text) OR integration_id IS NULL AND source_key::text ~ '^reporter:[1-9][0-9]*$'::text", name: "ck_deployments_source"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_deployments_detail_object"
     t.check_constraint "jsonb_typeof(provider_data) = 'object'::text", name: "ck_deployments_provider_data_object"
-    t.check_constraint "membership_state::text = ANY (ARRAY['pending'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "ck_deployments_membership_state"
+    t.check_constraint "membership_state::text = ANY (ARRAY['pending'::character varying::text, 'ready'::character varying::text, 'failed'::character varying::text])", name: "ck_deployments_membership_state"
     t.check_constraint "previous_deployment_id IS NULL OR previous_deployment_id <> id", name: "ck_deployments_previous"
     t.check_constraint "sha IS NULL OR btrim(sha::text) <> ''::text", name: "ck_deployments_sha_not_blank"
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_deployments_source_key_not_blank"
     t.check_constraint "status::text <> 'success'::text OR deployed_at IS NOT NULL AND finished_at IS NOT NULL", name: "ck_deployments_success_at"
-    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'in_progress'::character varying, 'success'::character varying, 'failure'::character varying, 'cancelled'::character varying]::text[])", name: "ck_deployments_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying::text, 'in_progress'::character varying::text, 'success'::character varying::text, 'failure'::character varying::text, 'cancelled'::character varying::text])", name: "ck_deployments_status"
   end
 
   create_table "diff_positions", id: :serial, comment: "Diff position info for PR review comments", force: :cascade do |t|
@@ -1008,7 +1008,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_25_000000) do
     t.index ["pull_request_id", "head_sha"], name: "index_pr_gate_overrides_on_pull_request_id_and_head_sha"
     t.index ["user_id"], name: "index_pr_gate_overrides_on_user_id"
     t.check_constraint "action::text <> 'mark_passed'::text OR expires_at IS NOT NULL", name: "ck_pr_gate_overrides_temporary_pass"
-    t.check_constraint "action::text = ANY (ARRAY['bypass_merge'::character varying, 'mark_passed'::character varying]::text[])", name: "ck_pr_gate_overrides_action"
+    t.check_constraint "action::text = ANY (ARRAY['bypass_merge'::character varying::text, 'mark_passed'::character varying::text])", name: "ck_pr_gate_overrides_action"
     t.check_constraint "context_digest IS NULL OR btrim(context_digest::text) <> ''::text", name: "ck_pr_gate_overrides_context_digest_not_blank"
     t.check_constraint "context_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_pr_gate_overrides_digest"
     t.check_constraint "expires_at IS NULL OR expires_at > created_at", name: "ck_pr_gate_overrides_expiry"

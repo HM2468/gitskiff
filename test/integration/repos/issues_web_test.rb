@@ -176,9 +176,10 @@ class RepoIssuesWebIntegrationTest < IntegrationTests::TestCase
     assert Ticket.exists?(issue.id)
   end
 
-  # Unlike the author-only API, the Web follows the team role: members may
-  # edit any issue, but only the author or a repo master deletes it
-  def test_members_edit_but_cannot_delete_someone_elses_issue
+  # Repo issues follow the repo access level (RepoConcerns::Issue): editing
+  # needs write access, deleting repo admin access or authorship. bob is a
+  # member, i.e. Reader on team repos: he reads the issue but changes nothing
+  def test_readers_cannot_edit_or_delete_someone_elses_issue
     sign_in alice
     issue = create_issue
 
@@ -186,9 +187,9 @@ class RepoIssuesWebIntegrationTest < IntegrationTests::TestCase
     get "#{base}/#{issue.id}"
     assert_response :success
 
-    title = "#{issue.title}-by-bob"
-    put "#{base}/#{issue.id}", params: { ticket: { title: } }, as: :json
-    assert_response :success
+    title = issue.title
+    put "#{base}/#{issue.id}", params: { ticket: { title: "#{title}-by-bob" } }, as: :json
+    assert_response :forbidden
     assert_equal title, issue.reload.title
 
     delete "#{base}/#{issue.id}"

@@ -29,9 +29,12 @@ class TicketPolicy < ApplicationPolicy
   }
   # ------------------------------------------------------------
 
+  # Repo issues answer through RepoPolicy (RepoConcerns::Issue: write access
+  # to create / edit, admin access to delete); team tickets through TeamPolicy
+  # with the participants as "related to me".
   def read!
     if @repo.present?
-      repo_policy(:read_ticket!)
+      RepoPolicy.new(@user, @repo).read_ticket!
     elsif @team.present?
       TeamPolicy.new(@user, @team).read_ticket! do
         true
@@ -48,7 +51,7 @@ class TicketPolicy < ApplicationPolicy
 
   def update!
     if @repo.present?
-      repo_policy(:update_ticket!)
+      RepoPolicy.new(@user, @repo).update_ticket!
     elsif @team.present?
       TeamPolicy.new(@user, @team).update_ticket! do
         participant?
@@ -60,7 +63,7 @@ class TicketPolicy < ApplicationPolicy
 
   def update_main!
     if @repo.present?
-      repo_policy(:update_ticket_main!)
+      RepoPolicy.new(@user, @repo).update_ticket_main!
     elsif @team.present?
       TeamPolicy.new(@user, @team).update_ticket_main! do
         participant?
@@ -72,9 +75,10 @@ class TicketPolicy < ApplicationPolicy
 
   def destroy!
     if @repo.present?
-      return true if @repo.visibility_public? && owner?
+      # Repo admins, or the author while they can still read the repo; the
+      # caller's block (CommentPolicy: the comment author) may grant it too
       RepoPolicy.new(@user, @repo).destroy_ticket! do
-        return true if owner?
+        return true if repo_issue_author?
         block_given? ? yield : false
       end
     elsif @team.present?
@@ -100,14 +104,11 @@ class TicketPolicy < ApplicationPolicy
     @user.present? && @user.id == @ticket.author_id
   end
 
-  def repo_policy(action)
-    return true if action == :update_ticket_main! && @repo.visibility_public? && participant?
-    RepoPolicy.new(@user, @repo).send(action) do
-      if action == :update_ticket!
-        participant? && @user.in_the_team?(@team)
-      else
-        participant?
-      end
-    end
+  # The author of a repo issue who has not lost access: still reads the repo
+  # and is not locked by the team
+  def repo_issue_author?
+    return false unless owner? && RepoPolicy.new(@user, @repo).read_ticket?
+
+    !(@team.present? && @user.team_member(@team)&.active? == false)
   end
 end

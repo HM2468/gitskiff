@@ -83,8 +83,16 @@ module Tickets
       end
     end
 
+    # Repo issues need write access to their repo (RepoConcerns::Issue), team
+    # tickets the team's ticket bits. A repo_id outside the team creates nothing.
     def can_create?
-      can?(current_user, :create_ticket, personal_repo? ? personal_repo : team)
+      return can?(current_user, :create_ticket, personal_repo) if personal_repo?
+
+      repo_id = ticket_params[:repo_id].to_i
+      return can?(current_user, :create_ticket, team) if repo_id <= 0
+
+      repo = team.repos.find_by(id: repo_id)
+      repo.present? && can?(current_user, :create_ticket, repo)
     end
 
     # Returns a ServiceResponse when parent_id points at a ticket already at

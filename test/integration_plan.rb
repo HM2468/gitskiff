@@ -109,6 +109,15 @@ module IntegrationPlan
           integration/api/v2/attachments_test.rb
           integration/mail/notification_mails_test.rb
           integration/api/v2/namespaces_test.rb
+          policies/application_policy_test.rb
+          policies/team_policy_test.rb
+          policies/repo_policy_test.rb
+          policies/ticket_policy_test.rb
+          policies/pull_request_policy_test.rb
+          policies/branch_policy_test.rb
+          policies/repo_member_policy_test.rb
+          policies/comment_policy_test.rb
+          policies/namespace_and_wiki_policy_test.rb
         ],
         misc: %w[
           integration_plan_test.rb

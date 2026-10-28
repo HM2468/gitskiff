@@ -2,7 +2,7 @@ class RepoPolicy < ApplicationPolicy
   per_interrupt :is_admin!, true, except: [ :is_team_member!, :push_code!, :merge_pull_request! ]
   attr_reader :user, :repo
 
-  include RepoConcerns::Ticket
+  include RepoConcerns::Issue
   include RepoConcerns::PullRequest
   include RepoConcerns::Doc
 

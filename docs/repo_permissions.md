@@ -9,11 +9,18 @@ Branch Protection policy tiers all resolve to it.
 
 | Role | access_level | Capabilities |
 |------|-------------|--------------|
-| Reader | 10 | clone/pull, browse code, read tickets/PRs, comment |
-| Developer | 20 | + push non-protected branches, create branches/tags, open PRs |
+| Reader | 10 | clone/pull, browse code, read issues/PRs, comment |
+| Developer | 20 | + push non-protected branches, create branches/tags, open PRs, create and edit issues |
 | Maintainer | 30 | + merge PRs, push protected branches (subject to policy), manage branch protection |
-| Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility |
+| Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete issues |
 | Owner | 50 | + transfer/delete repo, grant/revoke Owner |
+
+Repo issues follow these levels (`RepoConcerns::Issue`), with one
+exception: the issue's author may delete it while they can still read the
+repo. Authorship grants no edit rights and participation none at all, and a
+public repo lets everyone read and comment but not open issues. A team member locked
+by the team keeps no issue rights. Comment authors may still delete their own
+comments.
 
 Threshold mapping in `User` (app/models/user.rb):
 

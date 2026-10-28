@@ -35,7 +35,7 @@ class NginxRoutingIntegrationTest < IntegrationTests::TestCase
     response = nginx_request(Net::HTTP::Get, '/login')
 
     assert_equal '200', response.code
-    assert_includes response.body, 'csrf-token'
+    assert_includes response.body, 'id="new_user"'
     assert_match(/\A\h{32}\z/, response['X-Request-Id'])
   end
 
