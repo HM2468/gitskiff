@@ -19,7 +19,7 @@ module Interceptors
       create_comment! update! update_main! destroy!
       modify_ticket! modify_ticket_main! delete_ticket!
     ].freeze
-    CHILD_WRITE_ACTIONS = %w[create! update! destroy! merge! close!].freeze
+    CHILD_WRITE_ACTIONS = %w[create! update! destroy! merge! accept_pr! close!].freeze
 
     def initialize(record, action)
       @record = record

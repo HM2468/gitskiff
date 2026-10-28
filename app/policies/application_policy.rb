@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 class ApplicationPolicy
-  include PolicyHooks::PerInterruptHook
-  per_interrupt :user_block?, false
-
   class Pundit::OutOfTeam < StandardError; end
   class Pundit::UnActiveTeamError < StandardError; end
   class Pundit::UnActiveMemberError < StandardError; end
@@ -13,12 +10,6 @@ class ApplicationPolicy
 
   # repo pundit error
   class Pundit::RepoMembersOverFlow < StandardError; end
-
-  def self.inherited(child)
-    child.instance_variable_set(:@per_interrupt_rules, @per_interrupt_rules.dup) if @per_interrupt_rules.present?
-    child.instance_variable_set(:@per_methods, @per_methods.dup) if @per_methods.present?
-    super
-  end
 
   def self.new(user, record)
     return super unless Gitskiff::SafeRequestStore.active?
@@ -67,11 +58,30 @@ class ApplicationPolicy
     Team.creatable_by?(@user)
   end
 
+  # The entry point of every permission check: `policy.action?` (method_missing
+  # below, through PunditCan#can?) and PunditCan#can!. It runs the guards, then
+  # the policy's bang method. A bang method that delegates to another policy's
+  # bang method stays behind the guard of this outer call.
+  #   - a blocked user is denied everything
+  #   - write actions on an archived repo, its tickets, pull requests and so
+  #     on are refused (Interceptors::RepoArchiveService)
+  def call_checked(action)
+    if @user.present? && @user.blocked?
+      raise Pundit::UserBlockedError.new('This user has been blocked or deactivated')
+    end
+    Interceptors::RepoArchiveService.new(@record, action).intercept!
+
+    public_send(action)
+  end
+
+  # `action?` answers `action!` through #call_checked, turning denials and
+  # errors into false. Arguments are not passed on: the bang methods take
+  # their own defaults.
   def method_missing(method_name, *args)
     if method_name.to_s.end_with?('?')
       force_method = method_name.to_s.sub(/\?$/, '!')
       begin
-        !!self.send(force_method)
+        !!call_checked(force_method)
       rescue Pundit::OutOfTeam, Pundit::NotDefinedError, Pundit::NotAuthorizedError, Pundit::UnActiveMemberError, Pundit::UnActiveTeamError, Pundit::Error, Pundit::UserBlockedError, Pundit::RepoMembersOverFlow
         false
       rescue => ex
@@ -90,20 +100,6 @@ class ApplicationPolicy
     else
       super(method_name)
     end
-  end
-
-  private
-
-  def user_block?
-    if @user.present? && @user.blocked?
-      raise Pundit::UserBlockedError.new('This user has been blocked or deactivated')
-    else
-      true
-    end
-  end
-
-  def public_repo_guest!
-    @repo.try(:visibility_public?) && !(@team ? @team.has_member?(@user) : @user.can_read_repo?(@repo))
   end
 
   class Scope

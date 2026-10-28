@@ -79,23 +79,12 @@ module Tickets
       result
     end
 
+    # Restoring takes the same permission as deleting (TicketPolicy#destroy!)
     def recover_operate(ticket)
       return true if current_user&.super_admin?
+      return owner?(ticket) if ticket.repo_id.positive? && ticket.repo.blank?
 
-      if ticket.repo_id.positive?
-        repo = ticket.repo
-        return owner?(ticket) if repo.blank?
-        return true if repo&.visibility_public? && owner?(ticket)
-        RepoPolicy.new(current_user, repo).destroy_ticket! do
-          owner?(ticket) ? true : false
-        end
-      elsif @team.present?
-        TeamPolicy.new(current_user, @team).destroy_ticket! do
-          owner?(ticket) ? true : false
-        end
-      else
-        false
-      end
+      can?(current_user, :destroy, ticket)
     end
 
     def owner?(ticket)

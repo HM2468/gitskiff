@@ -56,6 +56,18 @@ class ApplicationPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(super_admin, @repo, :read)
   end
 
+  # PunditCan#can! enters through call_checked: the same guards raise instead
+  # of answering false
+  test 'the bang entry point raises for blocked users and archived writes' do
+    blocked = build_user(blocked: true)
+    join(blocked, @team, TeamRole::OWNER)
+    archived = build_repo(team: @team, archived: true)
+
+    assert_raises(Pundit::UserBlockedError) { RepoPolicy.new(blocked, @repo).call_checked(:read!) }
+    assert_raises(Pundit::InterceptorError) { RepoPolicy.new(@owner, archived).call_checked(:create_ticket!) }
+    assert RepoPolicy.new(@owner, archived).call_checked(:read!)
+  end
+
   test 'an archived repo refuses writes, also to its owner, but stays readable' do
     archived = build_repo(team: @team, archived: true)
 

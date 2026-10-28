@@ -45,9 +45,7 @@ class RepoPolicy < ApplicationPolicy
   alias :delete_comment! :destroy_comment!
 
   def download_code!
-    user_block?
     return true if @repo.visibility_public?
-
 
     team_gate!(:read_repo!, @repo.visibility) { repo_admin? || repo_viewer? }
   end
@@ -134,8 +132,8 @@ class RepoPolicy < ApplicationPolicy
 
   alias :scan_code! :push_code!
 
-  # Visibility changes are reserved for the repo owner (and super admins via
-  # per_interrupt) — no team role bit grants this anymore.
+  # Visibility changes are reserved for the repo owner — no team role bit or
+  # repo grant gives this.
   def open_source!
     repo_admin?
   end

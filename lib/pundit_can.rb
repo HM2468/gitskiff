@@ -20,11 +20,12 @@ module PunditCan
     raise e.class, permission_error_message(object, action, subject), e.backtrace
   end
 
-  # Raises on denial. Prefers the bang method for richer error messages.
+  # Raises on denial. Prefers the bang method for richer error messages; it runs
+  # behind the same guards as can? (ApplicationPolicy#call_checked).
   def can!(object, action, subject)
     policy = Pundit.policy(object, subject)
     bang   = :"#{action}!"
-    return policy.send(bang) if policy.respond_to?(bang)
+    return policy.call_checked(bang) if policy.respond_to?(bang)
 
     raise permission_error_message(object, action, subject)
   end
