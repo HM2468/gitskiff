@@ -1,6 +1,9 @@
-# Demo avatars: the super admin, the demo users, the CI bot user
-# (db/seeds/005_ci_bot_user.rb) and the demo team get the pictures in
-# db/seeds/demo/avatars, uploaded to MinIO like a user upload.
+# Demo avatars: every picture in db/seeds/demo/avatars is named after the
+# account it belongs to, <username>.jpeg for a user (the super admin, the
+# demo users, the CI bot user of db/seeds/005_ci_bot_user.rb) or
+# <team path>.jpeg for a team, and is uploaded to MinIO like a user upload.
+# A picture whose account does not exist (e.g. ADMIN_USERNAME renamed the
+# super admin) is skipped.
 #
 # MinIO may not be up while db:migrate runs, so this runs with the
 # knowledge-base documents after Puma boots (Seeder::DemoKnowledgeBase),
@@ -11,24 +14,15 @@ puts '==> Seeding demo avatars...'
 
 raise 'MinIO is unavailable' unless MinioClient.new.available?
 
-dir = Rails.root.join('db/seeds/demo/avatars')
-users = DemoSeed.users
-avatars = {
-  DemoSeed.admin      => 'admin.jpeg',
-  users['demo-alice'] => 'alice.jpeg',
-  users['demo-bob']   => 'bob.jpeg',
-  users['demo-carol'] => 'carol.jpeg',
-  User.find_by(username: 'jenkins-ci') => 'jenkins.jpeg',
-  DemoSeed.team       => 'team-avatar.jpeg'
-}
+Dir[Rails.root.join('db/seeds/demo/avatars/*.jpeg')].sort.each do |path|
+  name = File.basename(path, '.jpeg')
+  record = User.find_by(username: name) || Team.find_by(path: name)
+  next DemoSeed.log("skipped #{File.basename(path)} (no account #{name})") if record.nil?
+  next if record.avatar.present?
 
-avatars.each do |record, filename|
-  next if record.nil? || record.avatar.present?
-
-  label = record.is_a?(Team) ? record.path : record.username
-  File.open(dir.join(filename), 'rb') do |io|
-    file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename:, type: 'image/jpeg')
-    raise "uploading the avatar of #{label} failed" unless record.upload_avatar(file)
+  File.open(path, 'rb') do |io|
+    file = ActionDispatch::Http::UploadedFile.new(tempfile: io, filename: File.basename(path), type: 'image/jpeg')
+    raise "uploading the avatar of #{name} failed" unless record.upload_avatar(file)
   end
-  DemoSeed.log "set avatar of #{label}"
+  DemoSeed.log "set avatar of #{name}"
 end

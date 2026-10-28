@@ -70,7 +70,8 @@ module CiSeed
     User.find_by(username: BOT_USERNAME) or abort "[ci:seed] could not create #{BOT_USERNAME}"
   end
 
-  AVATAR = Rails.root.join('db/seeds/demo/avatars/jenkins.jpeg')
+  # Named after the account, like every demo avatar (db/seeds/demo/05_avatars.rb)
+  AVATAR = Rails.root.join("db/seeds/demo/avatars/#{BOT_USERNAME}.jpeg")
 
   # The demo seed sets it on new databases; an avatar a user set is kept.
   # Needs MinIO; a failure only costs the picture.
