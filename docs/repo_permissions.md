@@ -10,10 +10,22 @@ Branch Protection policy tiers all resolve to it.
 | Role | access_level | Capabilities |
 |------|-------------|--------------|
 | Reader | 10 | clone/pull, browse code, read issues/PRs, comment |
-| Developer | 20 | + push non-protected branches, create branches/tags, open PRs, create and edit issues |
-| Maintainer | 30 | + merge PRs, push protected branches (subject to policy), manage branch protection |
+| Developer | 20 | + push non-protected branches, create branches/tags, open PRs, merge PRs into non-protected branches, create and edit issues |
+| Maintainer | 30 | + edit and close others' PRs, push / merge into protected branches (subject to policy), manage branch protection |
 | Admin | 40 | + repo settings, manage members (grant up to Admin), change visibility, delete issues |
 | Owner | 50 | + transfer/delete repo, grant/revoke Owner |
+
+Pull requests: merging into a non-protected branch needs write access
+only — no team merge bit. Protected branches are decided by their branch
+protection policy. A PR's author may always edit and close their own PR.
+
+On team repos, team members answer through their team role first. Anyone
+with an explicit `repo_members` grant — an outside collaborator who is not
+in the team, or a member granted more than their role maps to — also acts by
+the granted repo role (`RepoPolicy#team_gate!`). Team-wide powers stay with
+the team: deleting a team repo needs the team's destroy bit, and visibility
+changes need the namespace owner, whatever the grant. A member locked by the
+team gets nothing, grant or not.
 
 Repo issues follow these levels (`RepoConcerns::Issue`), with one
 exception: the issue's author may delete it while they can still read the

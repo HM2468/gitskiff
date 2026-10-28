@@ -581,13 +581,13 @@ class User < ActiveRecord::Base
   end
   private :compute_repo_access_level
 
+  # The explicit repo_members level (0 without a record)
   def repo_member_level(repo)
     member = RepoMember.find_by(repo_id: repo.id, user_id: id)
     return 0 unless member
 
     RepoMember.access_levels[member.access_level]
   end
-  private :repo_member_level
 
   def manage_deploy_key?(key)
     return false if key.blank? || key.system?

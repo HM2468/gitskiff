@@ -20,7 +20,9 @@ class RepoPolicyTest < ActiveSupport::TestCase
 
   OWNER = ACTIONS
   MANAGER = ACTIONS - %i[open_source]
-  DEVELOPER = READ + %i[push_code release_update create_pull_request update_pull_request merge_pull_request
+  # Editing / closing others' pull requests needs Maintainer (30); the team
+  # developer role maps to Developer (20)
+  DEVELOPER = READ + %i[push_code release_update create_pull_request merge_pull_request
                         create_ticket update_ticket update_ticket_main write_wiki destroy_wiki]
   # Issues need repo write access, which member / contractor (Reader) lack
   MEMBER = READ + %i[create_pull_request write_wiki]
@@ -141,5 +143,71 @@ class RepoPolicyTest < ActiveSupport::TestCase
     assert_not allowed?(nil, public_repo, :create_pull_request)
     assert_not allowed?(nil, public_repo, :push_code)
     assert_not allowed?(nil, private_repo, :read)
+  end
+
+  test 'merging into an unprotected branch needs write access only' do
+    repo = build_repo(team: @team)
+    member_with_write = build_user.tap { |user| join(user, @team, TeamRole::MEMBER) }
+    grant(member_with_write, repo, :developer)
+
+    assert allowed?(@users.fetch(TeamRole::DEVELOPER), repo, :merge_pull_request)
+    assert allowed?(member_with_write, repo, :merge_pull_request), 'a member granted developer on the repo'
+    assert_not allowed?(@users.fetch(TeamRole::MEMBER), repo, :merge_pull_request), 'read access'
+  end
+
+  test 'maintainers edit and close pull requests, developers do not' do
+    personal = build_repo(owner: build_user)
+    maintainer = build_user.tap { |user| grant(user, personal, :maintainer) }
+    developer = build_user.tap { |user| grant(user, personal, :developer) }
+    team_repo = build_repo(team: @team)
+    team_maintainer = build_user.tap { |user| join(user, @team, TeamRole::DEVELOPER) }
+    grant(team_maintainer, team_repo, :maintainer)
+
+    %i[update_pull_request close_pull_request merge_pull_request].each do |action|
+      assert allowed?(maintainer, personal, action), "maintainer #{action}"
+      assert allowed?(team_maintainer, team_repo, action), "team developer granted maintainer #{action}"
+    end
+    assert_not allowed?(developer, personal, :update_pull_request)
+    assert_not allowed?(developer, personal, :close_pull_request)
+    assert_not allowed?(maintainer, personal, :setting), 'settings stay with admin'
+  end
+
+  # An outside collaborator of a private team repo acts by the granted repo
+  # role; team-wide powers (deleting the repo) stay with the team
+  test 'an outside collaborator acts by their repo grant' do
+    repo = build_repo(team: @team)
+    reader = build_user.tap { |user| grant(user, repo, :reader) }
+    developer = build_user.tap { |user| grant(user, repo, :developer) }
+    admin = build_user.tap { |user| grant(user, repo, :admin) }
+
+    assert_equal %i[read download_code read_pull_request read_ticket read_wiki create_comment].sort,
+                 allowed_actions(reader, repo, ACTIONS).sort
+    assert_equal (READ + %i[push_code release_update create_pull_request merge_pull_request create_ticket
+                            update_ticket update_ticket_main write_wiki]).sort,
+                 allowed_actions(developer, repo, ACTIONS).sort
+    assert allowed?(admin, repo, :setting)
+    assert allowed?(admin, repo, :destroy_ticket)
+    assert allowed?(admin, repo, :close_pull_request)
+    assert_not allowed?(admin, repo, :destroy), 'deleting stays with the team destroy bit'
+    assert_not allowed?(admin, repo, :open_source), 'visibility stays with the repo owner'
+  end
+
+  test 'a member granted more than their role acts by the grant' do
+    repo = build_repo(team: @team)
+    contractor = build_user.tap { |user| join(user, @team, TeamRole::CONTRACTOR) }
+    grant(contractor, repo, :developer)
+
+    assert allowed?(contractor, repo, :push_code)
+    assert allowed?(contractor, repo, :create_ticket)
+    assert allowed?(contractor, repo, :write_wiki)
+  end
+
+  test 'a member locked by the team gets nothing, grant or not' do
+    repo = build_repo(team: @team)
+    locked = build_user
+    join(locked, @team, TeamRole::MANAGER, active: false)
+    grant(locked, repo, :admin)
+
+    assert_empty allowed_actions(locked, repo, ACTIONS)
   end
 end

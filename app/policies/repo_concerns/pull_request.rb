@@ -8,11 +8,12 @@ module RepoConcerns
         team_gate!(:read_pull_request!, @repo.visibility) { repo_reporter? || is_owner! }
       end
 
+      # Editing / closing someone's pull request: maintainer and above
+      # (PullRequestPolicy#update! adds the author)
       def update_pull_request!
         return false if @repo.archived?
-        return true if @repo.visibility_public? && (repo_master? || is_owner!)
 
-        team_gate!(:modify_pull_request!, @repo.visibility) { repo_master? || is_owner! }
+        access_at_least?(RepoMember::MAINTAINER)
       end
 
       alias :modify_pull_request! :update_pull_request!
@@ -27,20 +28,21 @@ module RepoConcerns
 
       alias :write_pull_request! :create_pull_request!
 
+      # Merging into an unprotected branch: write access (developer and above).
+      # Protected branches are decided by their protection policy
+      # (PullRequestPolicy#merge!).
       def merge_pull_request!
         return false if @repo.archived?
-        return true if @repo.visibility_public? && repo_developer?
 
-        team_gate!(:merge_pull_request!) { repo_developer? }
+        access_at_least?(RepoMember::DEVELOPER)
       end
 
       alias :accept_pr! :merge_pull_request!
 
       def close_pull_request!
         return false if @repo.archived?
-        return true if @repo.visibility_public? && (repo_master? || repo_admin?)
 
-        team_gate!(:close_pull_request!, @repo.visibility) { repo_master? || repo_admin? }
+        access_at_least?(RepoMember::MAINTAINER)
       end
     end
   end

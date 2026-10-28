@@ -171,9 +171,11 @@ class RepoPolicy < ApplicationPolicy
 
   protected
 
-  # Delegates permission to TeamPolicy when the repo lives in a team namespace;
-  # otherwise evaluates the block directly. This removes the repeated
-  # `if team_namespace? … else … end` pattern from every permission method.
+  # Personal repos evaluate the block (the repo access level) directly. Team
+  # repos ask TeamPolicy for team members; whoever holds an explicit
+  # repo_members grant — an outside collaborator, or a member granted more
+  # than their role — also acts by the granted repo role, i.e. the block.
+  # A member locked by the team gets nothing, grant or not.
   #
   # Pass visibility explicitly when the team method accepts it; omit or pass
   # nil to call the team method with no positional argument.
@@ -182,18 +184,43 @@ class RepoPolicy < ApplicationPolicy
   #   team_gate!(:read_repo!, @repo.visibility) { repo_reporter? }
   #   team_gate!(:push_repo!, @repo.visibility) { repo_developer? }
   def team_gate!(team_method, visibility = :_default, &local_check)
-    if team_namespace?
-      policy = Pundit.policy(@user, @team)
-      if visibility == :_default
-        policy.public_send(team_method, @repo.visibility, &local_check)
-      elsif visibility.nil?
-        policy.public_send(team_method, &local_check)
-      else
-        policy.public_send(team_method, visibility, &local_check)
-      end
+    return local_check.call unless team_namespace?
+    return false if locked_team_member?
+    return true if team_member? && team_allows?(team_method, visibility, &local_check)
+
+    repo_grant? && local_check.call
+  end
+
+  def team_allows?(team_method, visibility, &local_check)
+    policy = Pundit.policy(@user, @team)
+    if visibility == :_default
+      policy.public_send(team_method, @repo.visibility, &local_check)
+    elsif visibility.nil?
+      policy.public_send(team_method, &local_check)
     else
-      local_check.call
+      policy.public_send(team_method, visibility, &local_check)
     end
+  end
+
+  # The repo access level (team role, explicit grant, ownership); a member
+  # locked by the team has none
+  def access_at_least?(level)
+    return false unless @user.is_a?(User)
+    return false if locked_team_member?
+
+    @user.repo_access_level(@repo) >= level
+  end
+
+  def team_member?
+    @user.is_a?(User) && @user.team_member(@team).present?
+  end
+
+  def locked_team_member?
+    team_namespace? && @user.is_a?(User) && @user.team_member(@team)&.active? == false
+  end
+
+  def repo_grant?
+    @user.is_a?(User) && @user.repo_member_level(@repo).positive?
   end
 
   def in_fetch
