@@ -41,7 +41,9 @@ scope ':namespace', constraints: Gitskiff::NamespaceRouteConstraint::ANY do
       post   'web_hooks/:id/deliveries/:delivery_id/redeliver', to: 'repo_settings#redeliver_web_hook',
                                         as: :repo_settings_redeliver_web_hook, constraints: { id: /\d+/, delivery_id: /\d+/ }
       get    'cicd',                   to: 'repo_cicd_settings#index',            as: :repo_settings_cicd
+      get    'cicd/bindings/new',      to: 'repo_cicd_settings#new',              as: :repo_settings_cicd_new_binding
       post   'cicd/bindings',          to: 'repo_cicd_settings#create',           as: :repo_settings_cicd_bindings
+      get    'cicd/bindings/:id/edit', to: 'repo_cicd_settings#edit',             as: :repo_settings_cicd_edit_binding, constraints: { id: /\d+/ }
       patch  'cicd/bindings/:id',      to: 'repo_cicd_settings#update',           as: :repo_settings_cicd_binding, constraints: { id: /\d+/ }
       get    'deploy_keys',            to: 'repo_settings#deploy_keys',           as: :repo_settings_deploy_keys
       post   'deploy_keys',            to: 'repo_settings#create_deploy_key',     as: :repo_settings_create_deploy_key

@@ -1,0 +1,10 @@
+<%# app/views/repo_cicd_settings/edit.html.erb %>
+<% content_for :title, "#{@binding.external_project_id_in_database} · #{t('cicd.repo_settings.title')}" %>
+<% content_for :full_width_main, "1" %>
+
+<div class="mx-auto w-full max-w-7xl px-6 py-6 lg:px-8">
+  <main class="flex-1 min-w-0 space-y-4">
+    <h2 class="page-title font-mono break-words"><%= @binding.external_project_id_in_database %></h2>
+    <%= render 'binding_form', binding: @binding %>
+  </main>
+</div>

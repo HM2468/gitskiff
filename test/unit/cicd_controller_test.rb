@@ -151,10 +151,10 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 
   test 'a binding saves branches and nonsecret parameters for this repository' do
-    post :create, params: repo_params(binding: { integration_id: @integration.id, binding_key: 'deploy',
+    post :create, params: repo_params(binding: { integration_id: @integration.id,
       external_project_id: 'folder/deploy', enabled: '1', branch_filters: "main\nrelease/*", job_params: "MODE=demo\nREGION=local" })
     assert_response :redirect
-    saved = @integration.integration_repos.find_by!(binding_key: 'deploy')
+    saved = @integration.integration_repos.find_by!(binding_key: 'folder/deploy')
     assert_equal @repo.id, saved.repo_id
     assert_equal [ 'main', 'release/*' ], saved.branch_filters
     assert_equal({ 'MODE' => 'demo', 'REGION' => 'local' }, saved.job_params)
@@ -163,26 +163,48 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   test 'a binding cannot use another teams integration' do
     other_team = Team.create!(name: 'Other', path: 'other', complete_path: 'other')
     foreign = Cicd::Integration.create!(provider: 'jenkins', name: 'Foreign', scope_type: 'team', scope_id: other_team.id)
-    post :create, params: repo_params(binding: { integration_id: foreign.id, binding_key: 'escape',
+    post :create, params: repo_params(binding: { integration_id: foreign.id,
       external_project_id: 'other/job', enabled: '1' })
     assert_response :unprocessable_entity
     assert_equal 0, foreign.integration_repos.count
   end
 
   test 'invalid binding parameters render an actionable error without saving' do
-    post :create, params: repo_params(binding: { integration_id: @integration.id, binding_key: 'deploy',
+    post :create, params: repo_params(binding: { integration_id: @integration.id,
       external_project_id: 'folder/deploy', enabled: '1', job_params: 'INVALID' })
     assert_response :unprocessable_entity
     assert_includes response.body, 'Use unique non-secret'
     assert_equal 1, @integration.integration_repos.count
   end
 
-  test 'binding identity cannot be changed by submitted parameters' do
-    patch :update, params: repo_params(id: @binding.id, binding: { integration_id: 999, binding_key: 'changed',
-      external_project_id: 'folder/tests', enabled: '1' })
+  test 'a disabled integration cannot be chosen' do
+    @integration.update!(enabled: false)
+    post :create, params: repo_params(binding: { integration_id: @integration.id,
+      external_project_id: 'folder/deploy', enabled: '1' })
+    assert_response :unprocessable_entity
+    assert_equal 1, @integration.integration_repos.count
+  end
+
+  test 'choosing another integration replaces the binding and keeps its check key' do
+    other = Cicd::Integration.create!(provider: 'jenkins', name: 'Other Jenkins', scope_type: 'team', scope_id: @team.id, enabled: true)
+    patch :update, params: repo_params(id: @binding.id, binding: { integration_id: other.id,
+      external_project_id: 'folder/tests', enabled: '1', branch_filters: 'main' })
     assert_response :redirect
-    assert_equal @integration.id, @binding.reload.integration_id
+    refute @binding.reload.enabled?, 'the old binding is disabled, not moved'
+    assert_equal @integration.id, @binding.integration_id
+    replacement = other.integration_repos.find_by!(repo_id: @repo.id)
+    assert_equal @binding.binding_key, replacement.binding_key
+    assert replacement.enabled?
+    assert_equal [ 'main' ], replacement.branch_filters
+  end
+
+  test 'a binding keeps its integration when the same one is submitted' do
+    patch :update, params: repo_params(id: @binding.id, binding: { integration_id: @integration.id,
+      external_project_id: 'folder/renamed', enabled: '1' })
+    assert_response :redirect
+    assert_equal 'folder/renamed', @binding.reload.external_project_id
     assert_equal 'tests', @binding.binding_key
+    assert_equal 1, Cicd::IntegrationRepo.where(repo_id: @repo.id).count
   end
 
   test 'another repositorys binding is not found' do
@@ -194,7 +216,7 @@ class RepoCicdSettingsControllerTest < ActionController::TestCase
   end
 
   test 'secret job parameters are rejected and not echoed' do
-    post :create, params: repo_params(binding: { integration_id: @integration.id, binding_key: 'deploy',
+    post :create, params: repo_params(binding: { integration_id: @integration.id,
       external_project_id: 'folder/deploy', enabled: '1', job_params: 'API_TOKEN=fixture-private-value' })
     assert_response :unprocessable_entity
     refute_includes response.body, 'fixture-private-value'

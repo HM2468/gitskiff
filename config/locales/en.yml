@@ -305,19 +305,19 @@ en:
       no_permission: App has no permission
       signature_mismatch: Request signature verification failed
   cicd:
-    add_binding: Assign a repository job
+    add_binding: New job
     add_integration: Add integration
+    all_branches: All branches
     all_commit_checks: View all checks for this commit
     all_states: All execution states
     api_token_secret: Jenkins API token
     artifacts: Artifacts
     attempt: Attempt %{count}
     back: Back to integrations
-    binding_hint: Assign repositories explicitly. Each repository can use multiple
-      jobs. Disable obsolete bindings to preserve history.
-    binding_key: Stable check binding key
     bindings: Repositories and jobs
-    branch_filters: Branch filters (one per line; empty means all)
+    branch_filters: Branch filters
+    branch_filters_hint: Only changes on these branches run the job. One branch per
+      line; leave empty to run on all branches.
     checks: Checks
     commit: Commit SHA
     configuration_json: Jenkins configuration (JSON)
@@ -343,7 +343,8 @@ en:
         JSON is not redisplayed; re-enter any new credentials before saving.
       endpoint: Enter an HTTP(S) Jenkins URL without credentials, query parameters
         or fragments.
-      integration_required: Choose one of the team's Jenkins integrations.
+      integration_required: Choose one of the team's enabled Jenkins integrations.
+      job_path: Enter the Jenkins job path.
       parameters: Use unique non-secret KEY=value parameters, one per line.
       unconfigured: CI/CD requires an enabled integration assigned to this team repository.
       username: Enter the Jenkins account name when configuring an API token.
@@ -351,12 +352,20 @@ en:
     filter: Filter
     findings: Findings
     integration: Jenkins integration
+    integration_hint: The team's Jenkins server that runs this job; only enabled integrations
+      are listed. Team admins manage them in Team Settings → CI/CD integrations.
+    integration_switch_hint: Choosing another integration disables this job, keeping
+      its history, and creates a replacement on the selected integration with the
+      same check name.
     integrations: CI/CD integrations
     jenkins_integration: Jenkins integration
-    job_identity: Jenkins job identity (including folders)
-    job_params: Job parameters (one KEY=value per line)
-    job_params_hint: Use non-secret parameters only. Keep credentials in Jenkins credentials
-      or the integration secret fields.
+    job_identity: Jenkins job path
+    job_identity_hint: The full path of the job in Jenkins, with folders separated
+      by /.
+    job_params: Job parameters
+    job_params_hint: 'Passed to the Jenkins job as build parameters, one KEY=value
+      per line. Non-secret values only: keep credentials in Jenkins credentials or
+      the integration secret fields.'
     membership: PR membership calculation
     metrics: Metrics
     name: Integration name
@@ -374,12 +383,14 @@ en:
     ref: Branch or ref
     repo_settings:
       no_bindings: This repository runs no job yet.
+      no_bindings_description: Create a job to choose which team Jenkins integration
+        runs which Jenkins job for this repository.
       no_integrations_description: A team admin adds the team's Jenkins in Team Settings
-        → CI/CD first.
+        → CI/CD integrations first.
       no_integrations_title: No Jenkins integration
       subtitle: The Jenkins jobs this repository runs. The Jenkins connections are
-        set in Team Settings → CI/CD.
-      title: CI/CD
+        set in Team Settings → CI/CD integrations.
+      title: CI/CD jobs
     report_unavailable: Report results are unavailable until import has completed
       successfully. Missing data does not mean a clean report.
     reports: Reports
@@ -390,7 +401,7 @@ en:
       enforcement and deployment activation are not connected yet.
     rollback: Rollback of deployment %{id}
     save: Save configuration
-    save_binding: Save job binding
+    save_binding: Save job
     saved: CI/CD configuration saved.
     secret_hint: Leave api_token_secret and webhook_secret blank to keep existing
       credentials. Submitted secrets are encrypted and never shown back. If saving
@@ -425,7 +436,7 @@ en:
     status: Execution status
     steps: Execution steps
     team_bindings_hint: Each repository sets its own jobs in its settings (Repository
-      settings → CI/CD). Open a repository to change them.
+      settings → CI/CD jobs). Open a repository to change them.
     tests: Test results
     tests_hint: Only recorded cases are shown. An absent test case does not prove
       it passed; aggregate statistics require a complete report.
@@ -2206,7 +2217,7 @@ en:
       nav:
         basic: Basic
         branches: Branch Protection
-        cicd: CI/CD
+        cicd: CI/CD jobs
         danger_zone: Danger Zone
         deploy_keys: Deploy Keys
         features: Feature Toggles

@@ -275,18 +275,18 @@ zh-CN:
       no_permission: 应用无访问权限
       signature_mismatch: 请求签名验证失败
   cicd:
-    add_binding: 分配仓库任务
+    add_binding: 新建任务
     add_integration: 添加集成
+    all_branches: 所有分支
     all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
     api_token_secret: Jenkins API 令牌
     artifacts: 制品
     attempt: 第 %{count} 次尝试
     back: 返回集成列表
-    binding_hint: 请明确分配仓库。每个仓库可以使用多个任务；停用不再使用的绑定以保留历史记录。
-    binding_key: 稳定的检查绑定标识
     bindings: 仓库与任务
-    branch_filters: 分支过滤（每行一个；留空表示全部）
+    branch_filters: 分支过滤
+    branch_filters_hint: 只有这些分支上的变更会运行这个任务。每行一个分支；留空表示所有分支。
     checks: 检查
     commit: 提交 SHA
     configuration_json: Jenkins 配置（JSON）
@@ -306,7 +306,8 @@ zh-CN:
       configuration_json: 请输入不超过 16 KB 的 JSON 对象，仅支持 base_url、username、api_token_secret
         和 webhook_secret，所有值必须为字符串。无效 JSON 不会回显，保存前请重新填写本次新增的密钥。
       endpoint: 请输入 HTTP(S) Jenkins 地址，不允许包含凭据、查询参数或片段。
-      integration_required: 请选择团队的一个 Jenkins 集成。
+      integration_required: 请选择团队中一个已启用的 Jenkins 集成。
+      job_path: 请填写 Jenkins 任务路径。
       parameters: 请每行填写一个不重复且不含敏感信息的 KEY=value 参数。
       unconfigured: CI/CD 需要为该团队仓库分配已启用的集成。
       username: 配置 API 令牌时，请同时填写对应的 Jenkins 账户名。
@@ -314,11 +315,14 @@ zh-CN:
     filter: 筛选
     findings: 检查发现
     integration: Jenkins 集成
+    integration_hint: 运行这个任务的团队 Jenkins，只列出已启用的集成。团队管理员在团队设置 → CI/CD 集成中管理集成。
+    integration_switch_hint: 换用其他集成时，当前任务会被停用并保留历史记录，同时在所选集成上新建一个检查名称相同的替代任务。
     integrations: CI/CD 集成
     jenkins_integration: Jenkins 集成
-    job_identity: Jenkins 任务标识（包含文件夹路径）
-    job_params: 任务参数（每行一个 KEY=value）
-    job_params_hint: 这里只允许非敏感参数。凭据请保存在 Jenkins 凭据库或集成密钥字段中。
+    job_identity: Jenkins 任务路径
+    job_identity_hint: Jenkins 中任务的完整路径，文件夹之间用 / 分隔。
+    job_params: 任务参数
+    job_params_hint: 作为构建参数传给 Jenkins 任务，每行一个 KEY=value。只允许非敏感值，凭据请保存在 Jenkins 凭据库或集成密钥字段中。
     membership: PR 归属计算
     metrics: 指标
     name: 集成名称
@@ -335,10 +339,11 @@ zh-CN:
     ref: 分支或引用
     repo_settings:
       no_bindings: 这个仓库还没有配置 job。
-      no_integrations_description: 请团队管理员先在团队设置 → CI/CD 中添加团队的 Jenkins。
+      no_bindings_description: 新建任务，选择由哪个团队 Jenkins 集成为这个仓库运行哪个 Jenkins 任务。
+      no_integrations_description: 请团队管理员先在团队设置 → CI/CD 集成中添加团队的 Jenkins。
       no_integrations_title: 还没有 Jenkins 集成
-      subtitle: 这个仓库运行的 Jenkins job。Jenkins 的连接在团队设置 → CI/CD 中配置。
-      title: CI/CD
+      subtitle: 这个仓库运行的 Jenkins 任务。Jenkins 的连接在团队设置 → CI/CD 集成中配置。
+      title: CI/CD 任务
     report_unavailable: 报告成功导入后才会显示结果。缺少数据不代表报告没有问题。
     reports: 报告
     repository_count:
@@ -347,7 +352,7 @@ zh-CN:
     results_notice: 此处仅展示已保存的结果。自动导入、门禁执行和部署激活尚未接通。
     rollback: 回滚部署 %{id}
     save: 保存配置
-    save_binding: 保存任务绑定
+    save_binding: 保存任务
     saved: CI/CD 配置已保存。
     secret_hint: api_token_secret 和 webhook_secret 留空会保留现有凭据。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
     setup_hint: 在此配置 Jenkins，并明确选择使用此配置的团队仓库与任务。
@@ -378,7 +383,7 @@ zh-CN:
       warning: 警告
     status: 执行状态
     steps: 执行步骤
-    team_bindings_hint: 每个仓库在自己的设置里配置要运行的 job（仓库设置 → CI/CD），点击仓库进入修改。
+    team_bindings_hint: 每个仓库在自己的设置里配置要运行的 job（仓库设置 → CI/CD 任务），点击仓库进入修改。
     tests: 测试结果
     tests_hint: 这里只显示已记录的用例。未记录的用例不代表通过，汇总统计需要完整报告。
     title: CI/CD
@@ -2060,7 +2065,7 @@ zh-CN:
       nav:
         basic: 基本设置
         branches: 保护分支
-        cicd: CI/CD
+        cicd: CI/CD 任务
         danger_zone: 危险操作
         deploy_keys: 部署公钥
         features: 功能开关
