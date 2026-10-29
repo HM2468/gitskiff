@@ -114,6 +114,7 @@ module UiIconsHelper
     # misc
     markdown:      'ri-markdown-line',
     link:          'ri-link',
+    external_link: 'ri-external-link-line',
     webhook:       'ri-webhook-line',
     history:       'ri-history-line',
     redeliver:     'ri-refresh-line',

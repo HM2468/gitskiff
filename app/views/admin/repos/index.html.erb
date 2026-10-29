@@ -1,0 +1,78 @@
+<%# app/views/admin/repos/index.html.erb %>
+<div class="max-w-7xl mx-auto">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <h2 class="page-title"><%= t('admin.repos.title') %></h2>
+  </div>
+
+  <%# Filters %>
+  <%= form_with url: admin_repos_path, method: :get, local: true,
+        class: 'flex flex-wrap items-center gap-3 mb-4',
+        data: { controller: 'auto-submit', action: 'change->auto-submit#submit' } do %>
+    <div class="search-box input-focus-within">
+      <%= remix_icon(:search, extra_class: 'text-gray-400 flex-shrink-0 text-sm') %>
+      <%= text_field_tag :q, @q, placeholder: t('admin.repos.search_placeholder'),
+            class: 'text-sm text-gray-600 placeholder-gray-400 bg-transparent outline-none w-56' %>
+    </div>
+    <div class="w-44">
+      <%= ui_select_dropdown name: 'visibility', selected: @visibility.to_s,
+            options: [ [ t('admin.repos.filters.all_visibilities'), '' ],
+                       *Admin::ReposController::VISIBILITIES.map { |v| [ t("admin.repos.visibilities.#{v}"), v ] } ] %>
+    </div>
+    <div class="w-44">
+      <%= ui_select_dropdown name: 'state', selected: @state.to_s,
+            options: [ [ t('admin.repos.filters.all_states'), '' ],
+                       *Admin::ReposController::STATES.map { |s| [ t("admin.repos.states.#{s}"), s ] } ] %>
+    </div>
+    <div class="w-44">
+      <%= ui_select_dropdown name: 'kind', selected: @kind.to_s,
+            options: [ [ t('admin.repos.filters.all_kinds'), '' ],
+                       *Admin::ReposController::KINDS.map { |k| [ t("admin.repos.kinds.#{k}"), k ] } ] %>
+    </div>
+  <% end %>
+
+  <% if @repos.any? %>
+    <div class="border border-gray-200 rounded-lg overflow-hidden bg-white">
+      <% @repos.each_with_index do |repo, index| %>
+        <div class="flex flex-wrap items-center gap-4 px-5 py-3 <%= 'border-t border-gray-100' if index.positive? %>">
+          <div class="text-xl text-gray-400"><%= remix_icon(:repo) %></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <%= link_to repo.path_with_namespace, admin_repo_path(repo.id),
+                    class: 'text-sm font-semibold text-gray-900 hover:text-blue-700 truncate',
+                    title: repo.path_with_namespace %>
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= repo.visibility_public? ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+                <%= t("admin.repos.visibilities.#{repo.visibility}") %>
+              </span>
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-indigo-50 text-indigo-700">
+                <%= t("admin.repos.kinds.#{repo.team_scoped? ? 'team' : 'personal'}") %>
+              </span>
+              <% if repo.archived? %>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-amber-50 text-amber-700"><%= t('admin.repos.states.archived') %></span>
+              <% end %>
+            </div>
+            <p class="text-xs text-gray-500">
+              <%= t('admin.repos.created_by', name: repo.creator&.username || '-', date: l(repo.created_at.to_date)) %>
+              · <%= t('admin.repos.updated', date: l(repo.updated_at.to_date)) %>
+            </p>
+          </div>
+          <div class="flex items-center gap-1">
+            <%= link_to "/#{repo.path_with_namespace}", class: 'btn-icon btn-icon-sm btn-icon-ghost',
+                  title: t('admin.repos.open'), target: '_blank', rel: 'noopener' do %>
+              <%= remix_icon(:external_link, extra_class: 'text-base') %>
+            <% end %>
+            <%= link_to admin_repo_path(repo.id), class: 'btn-icon btn-icon-sm btn-icon-ghost', title: t('admin.repos.manage') do %>
+              <%= remix_icon(:settings, extra_class: 'text-base') %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <div class="mt-4">
+      <%= render 'shared/pagination', collection: @repos %>
+    </div>
+  <% else %>
+    <%= render 'shared/empty_state', icon: :repo,
+          title: t('admin.repos.empty_title'),
+          description: t('admin.repos.empty_description') %>
+  <% end %>
+</div>

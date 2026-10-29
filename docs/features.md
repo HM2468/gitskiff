@@ -229,6 +229,7 @@ in API v2), `T` = a team.
 | System settings (hot reload, secrets, validation, test mail) | `/admin/system_settings` | `test/integration/admin/system_settings_test.rb`, `test/models/system_setting_test.rb` | ✅ |
 | User management: create, edit, block, activate, delete | `/admin/users` | `test/integration/admin/panels_test.rb` (role assignment), `test/integration/admin/users_test.rb` | ✅ |
 | Sidekiq dashboard | `/admin/sidekiq` | `test/integration/admin/sidekiq_test.rb` | ✅ |
+| Repository management: list / filter, archive, visibility, transfer (changes the owner), delete; panel bit `repositories`, typed-name confirmation for transfer and delete, danger operation log | `/admin/repos` | `test/integration/admin/repos_test.rb` | ✅ |
 
 ## 18. Platform
 

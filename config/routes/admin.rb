@@ -16,6 +16,13 @@ constraints admin_only do
         patch :activate
       end
     end
+    resources :repos, only: %i[index show destroy] do
+      member do
+        patch :visibility
+        patch :archive
+        post :transfer
+      end
+    end
     resources :system_settings, only: %i[index update destroy], param: :key do
       # PATCH: sent by a formaction button inside the PATCH section form
       patch :test_mail, on: :collection

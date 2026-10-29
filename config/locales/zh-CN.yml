@@ -46,11 +46,73 @@ zh-CN:
           system_role_readonly: 系统角色不可编辑。
   admin:
     home:
+      repositories_desc: 归档、修改可见性、转移或删除任意仓库。
       sidekiq_desc: 监控后台任务队列和 Worker 状态。
       subtitle: 管理基础设施和后台服务。
       system_settings_desc: 实例级配置，修改后即时生效，无需重启。
       title: 管理控制台
       users_desc: 创建账号、分配角色、封禁或删除用户。
+    repos:
+      archive:
+        button: 归档
+        confirm_html: 归档 <em><strong>%{name}</strong></em>？归档后仓库变为只读。
+        desc: 设为只读：不能推送，不能修改工单和合并请求。
+        title: 归档仓库
+      back: 全部仓库
+      confirm_label_html: 输入 <code>%{path}</code> 以确认：
+      created_by: 由 %{name} 创建于 %{date}
+      delete:
+        button: 删除
+        desc: 删除仓库及其代码、工单、合并请求和 Wiki，无法恢复。
+        title: 删除仓库
+      empty_description: 没有符合筛选条件的仓库。
+      empty_title: 没有仓库
+      filters:
+        all_kinds: 全部归属
+        all_states: 全部状态
+        all_visibilities: 全部可见性
+      flash:
+        archived: 已归档 %{name}。
+        deleted: 已删除 %{name}。
+        same_namespace: 仓库已在该命名空间下。
+        transferred: 已将 %{name} 转移到 %{target}。
+        unarchived: 已取消归档 %{name}。
+        visibility: 已更新 %{name} 的可见性。
+      kinds:
+        personal: 个人
+        team: 团队
+      manage: 管理
+      open: 打开仓库
+      owner: 所有者 %{name}
+      search_placeholder: 搜索仓库或命名空间
+      states:
+        active: 正常
+        archived: 已归档
+      title: 仓库
+      transfer:
+        button: 转移
+        desc: 转移到其他用户或团队，目标命名空间的所有者成为仓库的所有者。
+        target_hint: 个人命名空间（用户名）或团队路径。
+        target_label: 目标命名空间
+        target_placeholder: 用户名或团队路径
+        title: 转移仓库
+      unarchive:
+        button: 取消归档
+        confirm_html: 取消归档 <em><strong>%{name}</strong></em>？
+        desc: 恢复为可写。
+        title: 取消归档
+      updated: 更新于 %{date}
+      visibilities:
+        private: 私有
+        public: 公开
+      visibility:
+        confirm_private_html: 将 <em><strong>%{name}</strong></em> 设为私有？只有成员可以读取。
+        confirm_public_html: 将 <em><strong>%{name}</strong></em> 设为公开？所有人都将可以读取。
+        current_private: 私有：只有成员可以读取。
+        current_public: 公开：所有人都可以读取。
+        make_private: 设为私有
+        make_public: 设为公开
+        title: 可见性
     system_settings:
       config: 配置（JSON）
       config_hint: 灰色的 key 使用 settings.yml / .env 的默认值；只有和默认值不同的值才会保存。
@@ -182,6 +244,7 @@ zh-CN:
       new: 新建用户
       remove: 删除
       roles:
+        repositories: 管理仓库
         sidekiq: 管理 Sidekiq
         super_admin: 超级管理员
         system_settings: 管理系统设置

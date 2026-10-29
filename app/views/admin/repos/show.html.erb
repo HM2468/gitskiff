@@ -1,0 +1,109 @@
+<%# app/views/admin/repos/show.html.erb %>
+<%# Same dialogs and Stimulus controller as the repo danger zone (repo_settings/danger_zone):
+    transfer and delete need the full repo path typed in %>
+<div class="max-w-7xl mx-auto"
+     data-controller="delete-confirm"
+     data-delete-confirm-expected-value="<%= @repo.path_with_namespace %>">
+  <div class="mb-4">
+    <%= link_to admin_repos_path, class: 'text-sm text-gray-500 hover:text-gray-700 inline-flex items-center gap-1' do %>
+      <%= remix_icon(:arrow_left) %><span><%= t('admin.repos.back') %></span>
+    <% end %>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="min-w-0">
+      <h2 class="page-title break-words"><%= @repo.path_with_namespace %></h2>
+      <p class="text-sm text-gray-500 mt-1">
+        <%= t('admin.repos.created_by', name: @repo.creator&.username || '-', date: l(@repo.created_at.to_date)) %>
+        · <%= t('admin.repos.owner', name: @repo.owner&.username || '-') %>
+      </p>
+    </div>
+    <%= link_to "/#{@repo.path_with_namespace}", class: ui_button_class(:secondary), target: '_blank', rel: 'noopener' do %>
+      <%= remix_icon(:external_link) %><span><%= t('admin.repos.open') %></span>
+    <% end %>
+  </div>
+
+  <div class="border border-red-300 rounded-lg divide-y divide-red-200 bg-white">
+    <%# Visibility %>
+    <div class="flex flex-wrap items-center justify-between px-5 py-4 gap-4">
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-gray-900"><%= t('admin.repos.visibility.title') %></p>
+        <p class="text-sm text-gray-600 mt-0.5"><%= t("admin.repos.visibility.current_#{@repo.visibility}") %></p>
+      </div>
+      <% target = @repo.visibility_public? ? 'private' : 'public' %>
+      <%= button_to t("admin.repos.visibility.make_#{target}"), visibility_admin_repo_path(@repo.id), method: :patch,
+            params: { repo: { visibility: target } }, class: 'btn btn-md btn-danger-outline',
+            form: { data: { turbo_confirm: t("admin.repos.visibility.confirm_#{target}_html", name: @repo.path_with_namespace) } } %>
+    </div>
+
+    <%# Transfer: also how the owner changes %>
+    <div class="flex flex-wrap items-center justify-between px-5 py-4 gap-4">
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-gray-900"><%= t('admin.repos.transfer.title') %></p>
+        <p class="text-sm text-gray-600 mt-0.5"><%= t('admin.repos.transfer.desc') %></p>
+      </div>
+      <button type="button" class="btn btn-md btn-danger-outline" data-action="click->delete-confirm#openTransfer">
+        <%= t('admin.repos.transfer.button') %>
+      </button>
+    </div>
+
+    <%# Archive %>
+    <div class="flex flex-wrap items-center justify-between px-5 py-4 gap-4">
+      <% action = @repo.archived? ? 'unarchive' : 'archive' %>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-gray-900"><%= t("admin.repos.#{action}.title") %></p>
+        <p class="text-sm text-gray-600 mt-0.5"><%= t("admin.repos.#{action}.desc") %></p>
+      </div>
+      <%= button_to t("admin.repos.#{action}.button"), archive_admin_repo_path(@repo.id), method: :patch,
+            params: { repo: { archived: !@repo.archived? } }, class: 'btn btn-md btn-danger-outline',
+            form: { data: { turbo_confirm: t("admin.repos.#{action}.confirm_html", name: @repo.path_with_namespace) } } %>
+    </div>
+
+    <%# Delete %>
+    <div class="flex flex-wrap items-center justify-between px-5 py-4 gap-4">
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-semibold text-gray-900"><%= t('admin.repos.delete.title') %></p>
+        <p class="text-sm text-gray-600 mt-0.5"><%= t('admin.repos.delete.desc') %></p>
+      </div>
+      <button type="button" class="btn btn-md btn-danger-outline" data-action="click->delete-confirm#open">
+        <%= t('admin.repos.delete.button') %>
+      </button>
+    </div>
+  </div>
+
+  <%# Transfer dialog %>
+  <dialog data-delete-confirm-target="transferDialog"
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+    <h3 class="section-title mb-2"><%= t('admin.repos.transfer.title') %></h3>
+    <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.transfer.desc') %></p>
+    <%= form_with url: transfer_admin_repo_path(@repo.id), method: :post do %>
+      <label class="form-label" for="admin_transfer_target"><%= t('admin.repos.transfer.target_label') %></label>
+      <input type="text" id="admin_transfer_target" name="target_namespace" class="form-input mb-1"
+             placeholder="<%= t('admin.repos.transfer.target_placeholder') %>" autocomplete="off" required />
+      <p class="form-hint mb-4"><%= t('admin.repos.transfer.target_hint') %></p>
+      <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
+      <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
+             autocomplete="off" data-delete-confirm-target="transferInput" data-action="input->delete-confirm#checkTransfer" />
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#closeTransfer"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="transferSubmit"><%= t('admin.repos.transfer.button') %></button>
+      </div>
+    <% end %>
+  </dialog>
+
+  <%# Delete dialog %>
+  <dialog data-delete-confirm-target="dialog"
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+    <h3 class="section-title mb-2"><%= t('admin.repos.delete.title') %></h3>
+    <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.delete.desc') %></p>
+    <%= form_with url: admin_repo_path(@repo.id), method: :delete do %>
+      <p class="form-label"><%= t('admin.repos.confirm_label_html', path: @repo.path_with_namespace) %></p>
+      <input type="text" name="confirm_name" class="form-input mb-4" placeholder="<%= @repo.path_with_namespace %>"
+             autocomplete="off" data-delete-confirm-target="input" data-action="input->delete-confirm#check" />
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn btn-md btn-secondary" data-action="click->delete-confirm#close"><%= t('common.cancel') %></button>
+        <button type="submit" class="btn btn-md btn-danger" disabled data-delete-confirm-target="submit"><%= t('admin.repos.delete.button') %></button>
+      </div>
+    <% end %>
+  </dialog>
+</div>

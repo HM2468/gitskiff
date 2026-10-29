@@ -48,12 +48,78 @@ en:
           system_role_readonly: System roles are read-only.
   admin:
     home:
+      repositories_desc: Archive, change visibility, transfer or delete any repository.
       sidekiq_desc: Monitor background job queues and workers.
       subtitle: Manage infrastructure and background services.
       system_settings_desc: Instance-wide settings that apply right away, no restart
         needed.
       title: Admin Dashboard
       users_desc: Create accounts, assign roles, block or remove users.
+    repos:
+      archive:
+        button: Archive
+        confirm_html: Archive <em><strong>%{name}</strong></em>? It becomes read-only.
+        desc: 'Make it read-only: no pushes, issues or pull request changes.'
+        title: Archive repository
+      back: All repositories
+      confirm_label_html: 'Type <code>%{path}</code> to confirm:'
+      created_by: created by %{name} on %{date}
+      delete:
+        button: Delete
+        desc: Deletes the repository with its code, issues, pull requests and wiki.
+          This cannot be undone.
+        title: Delete repository
+      empty_description: No repository matches the filters.
+      empty_title: No repositories
+      filters:
+        all_kinds: All owners
+        all_states: All states
+        all_visibilities: All visibilities
+      flash:
+        archived: "%{name} archived."
+        deleted: "%{name} deleted."
+        same_namespace: The repository is already in this namespace.
+        transferred: "%{name} transferred to %{target}."
+        unarchived: "%{name} unarchived."
+        visibility: Visibility of %{name} updated.
+      kinds:
+        personal: Personal
+        team: Team
+      manage: Manage
+      open: Open repository
+      owner: owner %{name}
+      search_placeholder: Search repository or namespace
+      states:
+        active: Active
+        archived: Archived
+      title: Repositories
+      transfer:
+        button: Transfer
+        desc: Move it to another user or team. The owner of the target namespace becomes
+          its owner.
+        target_hint: A personal namespace (username) or a team path.
+        target_label: Target namespace
+        target_placeholder: username or team path
+        title: Transfer repository
+      unarchive:
+        button: Unarchive
+        confirm_html: Unarchive <em><strong>%{name}</strong></em>?
+        desc: Make it writable again.
+        title: Unarchive repository
+      updated: updated %{date}
+      visibilities:
+        private: Private
+        public: Public
+      visibility:
+        confirm_private_html: Make <em><strong>%{name}</strong></em> private? Only
+          its members will be able to read it.
+        confirm_public_html: Make <em><strong>%{name}</strong></em> public? Everyone
+          will be able to read it.
+        current_private: 'Private: only members can read it.'
+        current_public: 'Public: everyone can read it.'
+        make_private: Make private
+        make_public: Make public
+        title: Visibility
     system_settings:
       config: Configuration (JSON)
       config_hint: Dimmed keys use the default from settings.yml / .env. Only values
@@ -206,6 +272,7 @@ en:
       new: New user
       remove: Remove
       roles:
+        repositories: Manage repositories
         sidekiq: Manage Sidekiq
         super_admin: Super admin
         system_settings: Manage system settings

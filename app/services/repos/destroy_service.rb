@@ -2,14 +2,17 @@
 
 module Repos
   class DestroyService < Service::RepoBase
-    def initialize(repo, current_user, request: nil)
+    # authorized: the caller already checked the permission (the admin
+    # Repositories panel, Admin::ReposController), so the repo policy is skipped
+    def initialize(repo, current_user, request: nil, authorized: false)
       @repo         = repo
       @current_user = current_user
       @request      = request
+      @authorized   = authorized
     end
 
     def call
-      unless can?(current_user, :destroy, @repo)
+      unless @authorized || can?(current_user, :destroy, @repo)
         return ServiceResponse.error(message: 'You do not have permission to delete this repository', http_status: 403)
       end
 

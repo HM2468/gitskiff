@@ -52,7 +52,8 @@ class User < ActiveRecord::Base
   ADMIN_PANELS = {
     users:           0x10,
     system_settings: 0x20,
-    sidekiq:         0x40
+    sidekiq:         0x40,
+    repositories:    0x80
   }.freeze
   ADMIN_ROLE_BITS = ADMIN_PANELS.values.reduce(:|)
 
