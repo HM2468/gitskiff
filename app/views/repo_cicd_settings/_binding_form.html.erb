@@ -1,0 +1,33 @@
+<%= render 'team_cicd/errors', record: binding %>
+<% target = binding.persisted? ? repo_settings_cicd_binding_path(params[:namespace], params[:repo_path], binding.id) : repo_settings_cicd_bindings_path(params[:namespace], params[:repo_path]) %>
+<% input_prefix = "binding-#{binding.id || 'new'}" %>
+<% submitted = binding.equal?(@binding) ? (@binding_inputs || {}) : {} %>
+<%= form_with url: target, method: binding.persisted? ? :patch : :post, scope: :binding, data: { turbo: false }, class: 'mt-4 space-y-4 w-full' do |f| %>
+  <% unless binding.persisted? %>
+    <div>
+      <%= label_tag "#{input_prefix}-integration-trigger", t('cicd.integration'), class: 'form-label' %>
+      <%# Names only: endpoints and credentials stay in Team Settings %>
+      <%= ui_select_dropdown name: 'binding[integration_id]', options: @integrations.map { |integration| [ integration.name, integration.id ] },
+            selected: binding.integration_id || @integrations.first&.id, id: "#{input_prefix}-integration", aria_label: t('cicd.integration') %>
+    </div>
+    <%= ui_input :binding_key, f: f, label: t('cicd.binding_key'), value: binding.binding_key, required: true, id: "#{input_prefix}-key" %>
+  <% end %>
+  <%= ui_input :external_project_id, f: f, label: t('cicd.job_identity'), value: binding.external_project_id, required: true, id: "#{input_prefix}-job" %>
+  <div>
+    <% field_id = "#{input_prefix}-branches" %>
+    <%= label_tag field_id, t('cicd.branch_filters'), class: 'form-label' %>
+    <%= ui_textarea :branch_filters, name: 'binding[branch_filters]', label: nil, value: submitted.fetch('branch_filters', Array(binding.branch_filters).join("\n")), id: field_id, rows: 3 %>
+  </div>
+  <div>
+    <% field_id = "#{input_prefix}-params" %>
+    <%= label_tag field_id, t('cicd.job_params'), class: 'form-label' %>
+    <%= ui_textarea :job_params, name: 'binding[job_params]', label: nil, value: submitted.fetch('job_params', (binding.job_params || {}).map { |key, value| "#{key}=#{value}" }.join("\n")), id: field_id, rows: 3 %>
+  </div>
+  <p class="text-sm text-gray-500"><%= t('cicd.job_params_hint') %></p>
+  <div class="flex items-center gap-3">
+    <%= render 'shared/switch', name: 'binding[enabled]', checked: binding.enabled?, label: t('cicd.enabled') %>
+    <span class="text-sm"><%= t('cicd.enabled') %></span>
+  </div>
+  <p class="text-sm text-amber-800"><%= t('cicd.disable_warning') %></p>
+  <%= ui_button t('cicd.save_binding'), variant: :primary, type: :submit %>
+<% end %>

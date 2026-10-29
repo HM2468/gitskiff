@@ -16,7 +16,7 @@ module ReposHelper
              when :wiki          then controller_name == 'wikis'
              when :insights      then controller_name == 'insights'
              when :cicd          then controller_name == 'repo_cicd'
-             when :settings      then controller_name == 'repo_settings'
+             when :settings      then %w[repo_settings repo_cicd_settings].include?(controller_name)
              end
     active ? REPO_NAV_ACTIVE : REPO_NAV_INACTIVE
   end
@@ -47,6 +47,7 @@ module ReposHelper
              when :lfs_files    then action_name == 'lfs_files'
              when :deploy_keys   then action_name == 'deploy_keys'
              when :web_hooks     then %w[web_hooks web_hook web_hook_deliveries].include?(action_name)
+             when :cicd          then controller_name == 'repo_cicd_settings'
              end
     active ? SETTINGS_NAV_ACTIVE : SETTINGS_NAV_INACTIVE
   end

@@ -5,31 +5,26 @@
   <%= render 'form' %>
   <section aria-labelledby="cicd-bindings-title" class="space-y-4">
     <h2 id="cicd-bindings-title" class="section-title"><%= t('cicd.bindings') %></h2>
-    <p class="text-sm text-gray-500"><%= t('cicd.binding_hint') %></p>
-    <% @bindings.each do |binding| %>
-      <% editable = Cicd::RepositoryAccess.team_owned?(binding.repo) && binding.repo.team_id == @team.id %>
-      <details class="rounded-lg border border-gray-200 bg-white p-4" <%= 'open' if @binding.id == binding.id && @binding.errors.any? %>>
-        <summary class="cursor-pointer text-sm font-medium break-words"><%= editable ? binding.repo.name : t('cicd.transferred_repository') %> · <%= binding.binding_key %> · <%= cicd_enabled_label(binding.enabled? && editable) %></summary>
-        <% if editable %>
-          <%= render 'binding_form', binding: (@binding.id == binding.id ? @binding : binding) %>
-        <% else %>
-          <p class="text-sm text-gray-500 mt-3"><%= t('cicd.transferred') %></p>
+    <p class="text-sm text-gray-500"><%= t('cicd.team_bindings_hint') %></p>
+    <% if @bindings.empty? %>
+      <p class="text-sm text-gray-500"><%= t('cicd.no_team_bindings') %></p>
+    <% else %>
+      <div class="rounded-lg border border-gray-200 bg-white divide-y divide-gray-100">
+        <% @bindings.each do |binding| %>
+          <% editable = Cicd::RepositoryAccess.team_owned?(binding.repo) && binding.repo.team_id == @team.id %>
+          <div class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+            <% if editable %>
+              <%= link_to binding.repo.name, repo_settings_cicd_path(binding.repo.namespace.complete_path, binding.repo.path),
+                    class: 'font-medium text-gray-900 hover:text-blue-700 truncate', title: binding.repo.path_with_namespace %>
+            <% else %>
+              <span class="font-medium text-gray-500"><%= t('cicd.transferred_repository') %></span>
+            <% end %>
+            <span class="min-w-0 flex-1 text-gray-500 break-words"><%= binding.binding_key %> · <%= binding.external_project_id %></span>
+            <span class="text-xs text-gray-500"><%= cicd_enabled_label(binding.enabled? && editable) %></span>
+          </div>
         <% end %>
-      </details>
+      </div>
+      <%= cicd_pagination @bindings %>
     <% end %>
-    <%= cicd_pagination @bindings %>
-    <div class="rounded-lg border border-gray-200 bg-white p-4 space-y-4">
-      <h3 class="section-title"><%= t('cicd.add_binding') %></h3>
-      <%= form_with url: team_cicd_edit_path(params[:namespace], @integration), method: :get, class: 'flex flex-wrap items-end gap-2', data: { turbo: false } do |f| %>
-        <%= ui_input :q, f: f, label: t('cicd.search_repositories'), value: params[:q] %>
-        <%= ui_button t('cicd.search'), type: :submit, variant: :secondary %>
-      <% end %>
-      <% if @candidate_repositories.any? %>
-        <%= render 'binding_form', binding: (@binding.new_record? ? @binding : @integration.integration_repos.new(enabled: true)) %>
-        <%= cicd_pagination @candidate_repositories, param_name: :repo_page %>
-      <% else %>
-        <p class="text-sm text-gray-500"><%= t('cicd.no_repositories') %></p>
-      <% end %>
-    </div>
   </section>
 </main>

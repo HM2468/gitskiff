@@ -1,13 +1,6 @@
 # frozen_string_literal: true
 
 module CicdHelper
-  def cicd_initial_binding_configuration_json(binding)
-    JSON.pretty_generate(
-      'binding_key' => binding.fetch('binding_key', ''),
-      'external_project_id' => binding.fetch('external_project_id', '')
-    )
-  end
-
   def cicd_integration_configuration_json(integration)
     # Secrets are write-only in the editor; blank values preserve stored ciphertext.
     JSON.pretty_generate(

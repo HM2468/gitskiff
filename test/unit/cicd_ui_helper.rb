@@ -45,6 +45,8 @@ class Repo < ActiveRecord::Base
   has_many :cicd_integration_repos, class_name: 'Cicd::IntegrationRepo'
   has_many :check_runs, class_name: 'Checks::Run'
   has_many :deployments
+
+  def path_with_namespace = "#{namespace.complete_path}/#{path}"
 end
 
 module CicdUiFixtures
@@ -53,8 +55,8 @@ module CicdUiFixtures
     connection.begin_transaction(joinable: false)
     connection.execute('SET LOCAL search_path TO pg_temp, public')
     definitions = {
-      users: 'name text, configuration_allowed boolean DEFAULT false', teams: 'name text, path text, complete_path text', namespaces: 'kind text, entity_id bigint', pull_requests: 'repo_id bigint',
-      repos: 'name text, namespace_id bigint, team_id bigint, type text',
+      users: 'name text, configuration_allowed boolean DEFAULT false', teams: 'name text, path text, complete_path text', namespaces: 'kind text, entity_id bigint, complete_path text', pull_requests: 'repo_id bigint',
+      repos: 'name text, path text, namespace_id bigint, team_id bigint, type text',
       cicd_integrations: 'provider text, name text, scope_type text, scope_id bigint, inbound_token text, bot_user_id bigint, enabled boolean DEFAULT true, config jsonb DEFAULT \'{}\'',
       cicd_integration_repos: 'repo_id bigint, integration_id bigint, binding_key text, external_project_id text, enabled boolean DEFAULT true, config jsonb DEFAULT \'{}\'',
       check_runs: 'repo_id bigint, integration_id bigint, integration_repo_id bigint, pull_request_id bigint, parent_run_id bigint, triggered_by_id bigint, source_key text, check_key text, name text, kind text, head_sha text, base_sha text, ref text, external_id text, attempt integer DEFAULT 1, idempotency_key text, correlation_key text, execution_created_at timestamp, provider_updated_at timestamp, status text, conclusion text, completed_at timestamp, reports_state text DEFAULT \'pending\', detail jsonb DEFAULT \'{}\', provider_data jsonb DEFAULT \'{}\'',
@@ -78,8 +80,8 @@ module CicdUiFixtures
     I18n.available_locales = [ :en, :'zh-CN' ]
     I18n.locale = :en
     @team = Team.create!(name: 'Team', path: 'team', complete_path: 'team')
-    @namespace = Namespace.create!(kind: 'team', entity_id: @team.id)
-    @repo = Repo.create!(name: 'App', namespace: @namespace, team_id: @team.id)
+    @namespace = Namespace.create!(kind: 'team', entity_id: @team.id, complete_path: 'team')
+    @repo = Repo.create!(name: 'App', path: 'app', namespace: @namespace, team_id: @team.id)
     @integration = Cicd::Integration.create!(provider: 'jenkins', name: 'Local', scope_type: 'team', scope_id: @team.id)
     @binding = @integration.integration_repos.create!(repo: @repo, binding_key: 'tests', external_project_id: 'folder/tests')
   end

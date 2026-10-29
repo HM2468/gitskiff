@@ -21,7 +21,6 @@
     </div>
   </div>
   <p id="integration-secret-hint" class="form-hint"><%= t('cicd.secret_hint') %></p>
-  <%= render 'initial_bindings' unless @integration.persisted? %>
   <div class="flex items-center gap-3">
     <%= render 'shared/switch', name: 'integration[enabled]', checked: @integration.enabled?, label: t('cicd.enabled') %>
     <span class="text-sm"><%= t('cicd.enabled') %></span>

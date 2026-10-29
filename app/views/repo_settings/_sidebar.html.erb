@@ -6,6 +6,8 @@
     <% can_lfs        = can?(current_user, :lfs, @repo) %>
     <% can_deploy_key = can?(current_user, :deploy_key, @repo) %>
     <% can_webhook    = can?(current_user, :webhook, @repo) %>
+    <%# Job bindings: team repos only; the integrations themselves live in Team Settings %>
+    <% can_cicd       = can_setting && Cicd::RepositoryAccess.available? && Cicd::RepositoryAccess.team_owned?(@repo) %>
 
     <% if can_setting %>
     <%# Basic %>
@@ -96,7 +98,7 @@
 
     <% end %>
 
-    <% if can_deploy_key || can_webhook %>
+    <% if can_deploy_key || can_webhook || can_cicd %>
     <li class="pt-3 pb-1">
       <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
         <%= t('repos.settings.nav.group_integrations') %>
@@ -111,6 +113,17 @@
             class: settings_nav_item_class(:deploy_keys) do %>
         <%= remix_icon(:key, extra_class: 'text-base') %>
         <%= t('repos.settings.nav.deploy_keys') %>
+      <% end %>
+    </li>
+    <% end %>
+
+    <% if can_cicd %>
+    <%# CI/CD job bindings %>
+    <li>
+      <%= link_to repo_settings_cicd_path(params[:namespace], params[:repo_path]),
+            class: settings_nav_item_class(:cicd) do %>
+        <%= remix_icon(:cicd, extra_class: 'text-base') %>
+        <%= t('repos.settings.nav.cicd') %>
       <% end %>
     </li>
     <% end %>

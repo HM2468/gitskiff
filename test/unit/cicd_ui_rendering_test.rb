@@ -18,8 +18,9 @@ class CicdUiRenderingTest < CicdUiTestCase
     post '/:namespace/settings/cicd/integrations', to: 'team_cicd#create', as: :team_cicd_create
     get '/:namespace/settings/cicd/integrations/:id/edit', to: 'team_cicd#edit', as: :team_cicd_edit
     patch '/:namespace/settings/cicd/integrations/:id', to: 'team_cicd#update', as: :team_cicd_update
-    post '/:namespace/settings/cicd/integrations/:id/bindings', to: 'team_cicd#create_binding', as: :team_cicd_bindings
-    patch '/:namespace/settings/cicd/integrations/:id/bindings/:binding_id', to: 'team_cicd#update_binding', as: :team_cicd_binding
+    get '/:namespace/:repo_path/settings/cicd', to: 'repo_cicd_settings#index', as: :repo_settings_cicd
+    post '/:namespace/:repo_path/settings/cicd/bindings', to: 'repo_cicd_settings#create', as: :repo_settings_cicd_bindings
+    patch '/:namespace/:repo_path/settings/cicd/bindings/:id', to: 'repo_cicd_settings#update', as: :repo_settings_cicd_binding
     get '/:namespace/:repo_path/cicd', to: 'repo_cicd#index', as: :repo_cicd
     get '/:namespace/:repo_path/cicd/runs/:id', to: 'repo_cicd#show', as: :repo_cicd_run
     get '/:namespace/:repo_path/cicd/runs/:run_id/reports/:id', to: 'repo_cicd#report', as: :repo_cicd_report
@@ -49,19 +50,31 @@ class CicdUiRenderingTest < CicdUiTestCase
     @integration.api_token_secret = 'fixture-private-token'
     @integration.save!
     html = render_view('team_cicd/new', team: @team, integration: @integration)
-    assert_includes html, 'integration[api_token_secret]'
+    # One JSON editor holds the connection settings; secrets render blank in it
+    assert_includes html, 'integration[configuration_json]'
+    assert_includes html, '&quot;api_token_secret&quot;: &quot;&quot;'
     refute_includes html, 'fixture-private-token'
     refute_includes html, @integration.config['api_token_secret']
     assert_includes html, 'not connected yet'
   end
 
-  def test_binding_form_uses_same_team_candidates_and_retains_errors
+  def test_binding_form_retains_errors_and_never_offers_another_repository
     @binding.errors.add(:base, 'Fixture binding conflict')
-    html = render_view('team_cicd/_binding_form', integration: @integration,
-      binding: @binding, candidate_repositories: Repo.where(id: @repo.id))
+    html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
     assert_includes html, 'Fixture binding conflict'
     assert_includes html, 'folder/tests'
     assert_includes html, 'binding[enabled]'
+    refute_includes html, 'binding[repo_id]', 'the repository is the one being configured'
+  end
+
+  def test_new_binding_offers_the_teams_integrations_by_name_only
+    @integration.update!(api_token_secret: 'fixture-private-token', base_url: 'http://jenkins.internal:8080')
+    html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ],
+      binding: Cicd::IntegrationRepo.new(repo: @repo, enabled: true))
+    assert_includes html, 'binding[integration_id]'
+    assert_includes html, @integration.name
+    refute_includes html, 'fixture-private-token'
+    refute_includes html, 'jenkins.internal'
   end
 
   def test_empty_results_are_not_presented_as_a_passing_check
