@@ -117,7 +117,7 @@ the name:
   dials `tcp://<repo.storages>:<Settings.gitaly.port>` (9999); no address
   table is read.
 - git-gate: Rails returns the repository's storage name as `address` in the
-  `/api/internal/authorize/*` response; the gate dials `<address>:9999`
+  `/api/v1/internal/authorize/*` response; the gate dials `<address>:9999`
   (`proxy.GrpcAddress`).
 
 So with HA:

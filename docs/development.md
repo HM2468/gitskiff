@@ -113,7 +113,7 @@ cp config/environments/development.rb.example config/environments/development.rb
 | | `GITALY_GIT_BIN_PATH` | Output of `which git` |
 | Host | `GITSKIFF_HOST`, `GITSKIFF_PROTOCOL` | `gitskiff.test` and `http` (default, no certificate needed), see [Local hostname](#local-hostname-gitskifftest). For Claude MCP testing, opt in to [Local HTTPS](#local-https) |
 | Gitaly | `GITALY_LISTEN_ADDR`, `GITALY_STORAGE_NAME`, `GITSKIFF_RAILS_URL` | Keep the defaults (`0.0.0.0:9999`, `127.0.0.1`, `http://localhost:3000`) |
-| Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/internal/*` |
+| Internal secret | `GITSKIFF_INTERNAL_TOKEN` | Any random string, e.g. `openssl rand -hex 32`. Rails, Gitaly, both gates, the hooks and lfsd all read it from `.env`: the templates are re-rendered on every `bin/dev` start, so there is nothing to copy around. A stale rendered config shows up as 401s from `/api/v1/internal/*` |
 | LFS | `GITSKIFF_LFS_URL` | `http://127.0.0.1:3356` |
 | SMTP | `SMTP_*` | Keep the defaults: `localhost:1025`, which is Mailpit, no auth |
 | MinIO | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_REGION` | Keep the defaults. `minioadmin` / `minioadmin` matches the root user that `Procfile.dev` starts MinIO with |

@@ -262,24 +262,32 @@ Current/previous pointers stay within one environment; linked runs stay in the s
 
 ### Generic API and webhook
 
-These routes/scopes are proposed. Follow [API design](api_design.md), updating OpenAPI and integration tests during implementation.
+These routes are proposed. Machine writes from CI belong to the machine API v1, reads for users to the public API v2; follow [API design](api_design.md#machine-api-v1) (v1) and its v2 rules (OpenAPI, integration tests) during implementation.
 
-| Method | API v2 path | Purpose |
+Writes (machine API v1, not in the OpenAPI document):
+
+| Method | API v1 path | Purpose |
 | --- | --- | --- |
-| POST | `/api/v2/repos/{ns}/{repo}/commits/{sha}/check_runs` | Idempotently create attempt and manifest |
-| PATCH | `/api/v2/repos/{ns}/{repo}/check_runs/{id}` | Update status/summary/steps without changing identity |
-| POST | `/api/v2/repos/{ns}/{repo}/check_runs/{id}/reports` | Accept SARIF, JUnit, Code Climate, metrics, annotations |
-| GET | `/api/v2/repos/{ns}/{repo}/check_runs/{id}/reports` | Read import state/errors |
-| GET | `/api/v2/repos/{ns}/{repo}/commits/{sha}/check_runs` | Read commit results |
-| GET | `/api/v2/repos/{ns}/{repo}/pulls/{iid}/gate` | Read gate evaluation |
-| POST | `/api/v2/repos/{ns}/{repo}/deployments` | Report deployment |
-| PATCH | `/api/v2/repos/{ns}/{repo}/deployments/{id}` | Update deployment |
+| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/commits/{sha}/check_runs` | Idempotently create attempt and manifest |
+| PATCH | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/check_runs/{id}` | Update status/summary/steps without changing identity |
+| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/check_runs/{id}/reports` | Accept SARIF, JUnit, Code Climate, metrics, annotations |
+| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/deployments` | Report deployment |
+| PATCH | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/deployments/{id}` | Update deployment |
+| POST | `/api/v1/hooks/cicd/{inbound_token}` | Provider-native webhook (see below) |
 
-Authorized bot PATs use `repo:checks` or `repo:deployments`; these grant no implicit code-read, policy, override, or merge permission. Derive/authorize source server-side. Creation returns a stable ID; changed identity under the same idempotency key conflicts. Async report acceptance may return 202 with report IDs; same key/digest reuses the record, changed digest returns 409. Bound compressed/decompressed sizes, record counts, and parse time.
+Reads (public API v2, user tokens with existing scopes):
+
+| Method | API v2 path | Scope | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/v2/namespaces/{ns}/repos/{repo}/check_runs/{id}/reports` | `repo:read` | Read import state/errors |
+| GET | `/api/v2/namespaces/{ns}/repos/{repo}/commits/{sha}/check_runs` | `repo:read` | Read commit results |
+| GET | `/api/v2/namespaces/{ns}/repos/{repo}/pulls/{iid}/gate` | `pull_request:read` | Read gate evaluation |
+
+CI reporting authentication: `inbound_token` in the path only routes to a `Cicd::Integration`; it never authenticates. The request carries `Authorization: Bearer <ingest secret>`, a declared encrypted secret in the integration `config` (`ingest_token_secret`, added to `Cicd::Schema`; jsonb, no migration), generated and rotated in Team Settings → CI/CD and stored as a Jenkins credential; Rails compares it with `secure_compare`. PATs, OAuth tokens, sessions and the internal HMAC are never accepted, so no `repo:checks` / `repo:deployments` PAT scopes exist. The integration must be enabled; the repository must be an ordinary repository of the integration's team with an enabled binding to that integration matching the run's `binding_key`; anything else answers `404` without revealing existence. Writes act as the integration's `bot_user` (EventBus actor, audit) and grant no code-read, policy, override, or merge permission. Derive/authorize source server-side. Creation returns a stable ID; changed identity under the same idempotency key conflicts. Async report acceptance may return 202 with report IDs; same key/digest reuses the record, changed digest returns 409. Bound compressed/decompressed sizes, record counts, and parse time.
 
 Minimal lint integration: idempotently create a run declaring `expected_reports: ["sarif/lint"]`, upload that report, and PATCH completion. Either arrival order works; readiness requires both execution and reports.
 
-`POST /hooks/cicd/{inbound_token}` routes to an enabled integration, verifies signature on original bytes, validates external-project/repo binding, sanitizes/persists the event, then ingests asynchronously. The token routes requests; it does not authenticate them. Delivery identities and retry state support deduplication/replay.
+`POST /api/v1/hooks/cicd/{inbound_token}` routes to an enabled integration, reads the raw body under a size limit, verifies the provider signature (`webhook_secret`) on the original bytes, validates external-project/repo binding, sanitizes/persists the event, answers `202`, then ingests asynchronously. The token routes requests; it does not authenticate them. Delivery identities and retry state support deduplication/replay; a duplicate delivery answers `200` without reprocessing.
 
 ### Adapters and shared services
 

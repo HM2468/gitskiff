@@ -112,15 +112,15 @@ What the stack consists of (processes from `Procfile.test`, DB work from
    `lib/integration_tests/internal_api_stub.rb`. gitaly runs pre/post-receive
    hooks on **every** ref update — branch creation, tags, and
    `UserCommitFiles` commits alike — and both gitaly's own gitlab client
-   (`/api/internal/allowed`, `/pre_receive`, `/post_receive`) and the
-   git-hook custom hooks (`/api/internal/authorize/hook`,
+   (`/api/v1/internal/allowed`, `/pre_receive`, `/post_receive`) and the
+   git-hook custom hooks (`/api/v1/internal/authorize/hook`,
    `/authorize/hkupdate`) call back into Rails. A dead
    `GITSKIFF_RAILS_URL` therefore fails every git write, and the real Rails
    app cannot serve those callbacks either (the handler would answer on
    another thread with its own DB connection and could not see the
    caller's uncommitted test-transaction rows). The stub answers all five
    endpoints with allow-all responses in the exact JSON shapes of
-   `Api::Internal::GitalyController` / `AuthorizeController`
+   `Api::V1::Internal::GitalyController` / `AuthorizeController`
    (`result: 0`, and `file_limitsize: 100` mirroring
    `RepoSizeStats#single_file_limit` — 0 would reject every push).
    Exception: the checks of **real pushes** (`/allowed` with a protocol
@@ -301,7 +301,7 @@ Access to the base set: `alice / bob / carol / administrator / demo_team` /
 | `pull_request(repo:)` | `branch:` off the default + one `commit:` + the PR create service (locate `PullRequests::*Create*` during implementation) | replaces the out-of-band `API_E2E_PR_SOURCE_BRANCH` push |
 | `release(repo:, tag:)` | `Releases::CreateService` (app/services/releases/create_service.rb) | releases fixture |
 | `wiki_page(repo:, title:, content:)` / KB documents | existing wiki / knowledge-base services (git-backed through Gitaly) | deterministic, no more skip-if-missing |
-| `oauth_client(user:)` | `OauthApplication.create!(confidential: false, dynamically_registered: true, …)` (pattern: test/integration/mcp_signed_requests_test.rb:19) | MCP OAuth cases |
+| `oauth_client(user:)` | `OauthApplication.create!(confidential: false, dynamically_registered: true, …)` (pattern: test/integration/api/v2/mcp_tokens_test.rb:19) | MCP OAuth cases |
 | `role!(user:, :manager)` | team-role services | promote/demote per scenario, rollback restores |
 
 Known cleanup during conversion: `TicketCrudFixtures#fixture_team`
@@ -387,7 +387,7 @@ call:
   issuance bound to the MCP resource, refresh, PAT rejection.
   Reference implementations already exist
   (`test/integration/oauth_authorization_flow_test.rb`,
-  `mcp_signed_requests_test.rb`).
+  `api/v2/mcp_tokens_test.rb`, `api/v1/internal/oauth_test.rb`).
 - **JSON-RPC tool-call cases are dropped**: `/mcp` is served by the Go
   binary behind nginx, not Rails, and every tool call is an API v2 request
   already covered by the api suite.

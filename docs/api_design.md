@@ -1,11 +1,15 @@
 # API Design
 
-GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith:
+GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith, isolated from each other by path, base controller and credentials:
 
 | API | Path | Routes | Callers | Auth |
 |-----|------|--------|---------|------|
-| Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | scripts, integrations, CLI tools | PAT / OAuth2 (token only) |
-| Internal API | `/api/internal/*` | `config/routes/api_internal.rb` | `golang/git-gate`, `golang/git-hook`, `golang/mcp`, Gitaly | HMAC request signature |
+| Public REST API v2 | `/api/v2/*` | `config/routes/api_v2.rb` | users' scripts, integrations, CLI tools, AI agents, the MCP service on a user's behalf | PAT / API-audience OAuth2 token (token only) |
+| Machine API v1 | `/api/v1/*` | `config/routes/api_v1.rb` | Gitskiff's own services; later, external systems a team configures (CI reporting, inbound webhooks) | a machine credential per area, never PAT / OAuth / session |
+
+- **v2 is the open API**: a documented, stable contract for users and third parties. It accepts nothing but user tokens — no internal signature, no MCP-audience tokens, no integration credentials.
+- **v1 is the machine API**: service-to-service calls (`/api/v1/internal/*`, HMAC signed) and, as they are implemented, CI reporting (`/api/v1/cicd/*`) and every inbound webhook endpoint (`/api/v1/hooks/*`). It is not in the OpenAPI document.
+- New machine-to-machine or provider-callback endpoints go into v1, never into v2.
 
 ## Design decisions
 
@@ -77,7 +81,7 @@ Token only — no cookie session (`ActionController::API` has no CSRF protection
 Accepted headers: `Authorization: Bearer <token>`, `Authorization: token <token>`, `Authorization: Basic` (token as password), `Private-Token`. The token is tried in order as:
 
 1. **Personal access token** — `PersonalAccessToken.authenticate` (`gsk_` prefix, stored as a SHA-256 digest, optional expiry, revocable; `last_used_at` touched)
-2. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service. MCP tokens (`OauthAccessToken#for_mcp?`) are accepted only on requests that also carry a valid internal signature (`InternalSignature`, see Internal API): that is how the MCP service calls the API on the user's behalf, while a leaked MCP token stays useless against the API directly. Scopes are enforced the same way for both.
+2. **OAuth access token** — Doorkeeper (`OauthAccessToken.authenticate`; authorization code + PKCE, `gso_` prefix, stored hashed, 1 h lifetime with rotating refresh tokens), for applications flagged `oauth_user?`. Only tokens issued for the API are accepted: tokens are bound to the RFC 8707 `resource` of their authorization request (`OauthResources`), none or `<url>/api/v2` means the API (and git over HTTP), `gitskiff.oauth.mcp_url` the MCP service. MCP tokens (`OauthAccessToken#for_mcp?`) are never accepted, signed or not: the MCP service exchanges them for short-lived API tokens first (`POST /api/v1/internal/oauth/exchange`, see Machine API v1), so a leaked MCP token stays useless against the API directly. Scopes are enforced the same way for PATs and OAuth tokens.
 
 Missing / invalid token → `401 unauthorized` with `WWW-Authenticate: Bearer realm="Gitskiff", resource_metadata="<url>/.well-known/oauth-protected-resource/api/v2"`.
 
@@ -218,9 +222,26 @@ Checklist for every new or changed v2 endpoint (the sections above explain the m
 
 ---
 
-## Internal API
+## Machine API v1
 
-Machine-to-machine endpoints for the Go components and Gitaly. They never accept PATs, OAuth or sessions as credentials (OAuth introspection receives a token only as the value to check).
+```
+ActionController::API
+└── Api::V1::BaseController              # machine API base: locale forced to en, no user token auth
+    └── Api::V1::Internal::BaseController # HMAC signature (InternalSignature)
+        └── authorize / gitaly / hooks / keys / misc / oauth / routes
+```
+
+| Area | Path | Callers | Credential | Status |
+|------|------|---------|------------|--------|
+| Internal | `/api/v1/internal/*` | git-gate, git-hook, Gitaly, lfsd admin, MCP service | HMAC request signature, shared `internal_token` | implemented |
+| CI reporting | `/api/v1/cicd/{inbound_token}/...` | CI jobs of a team's integration | `inbound_token` routes to the integration; `Authorization: Bearer` integration ingest secret authenticates; writes act as the integration's bot user | planned, see [cicd_design.md](cicd_design.md#generic-api-and-webhook) |
+| Inbound webhooks | `/api/v1/hooks/{provider}/{inbound_token}` | provider-native webhooks (CI, later IM callbacks) | provider signature verified on the raw body (`webhook_secret`) | planned |
+
+Rules for the planned areas: the routing token in the path never authenticates on its own; credentials are compared with `secure_compare`; an unknown, disabled or out-of-scope target answers `404`; webhooks verify the signature on the original bytes before parsing, deduplicate by delivery id, persist and answer `202`, then process asynchronously. Errors use the v2 error body (`{ "error": { "code", "message", "details" } }`). Shared error rendering will be extracted from `Api::BaseController` into a concern when the first of these areas lands, so v1 never inherits v2's token authentication.
+
+### Internal endpoints
+
+Machine-to-machine endpoints for the Go components and Gitaly. They never accept PATs, OAuth or sessions as credentials (OAuth introspection and exchange receive a token only as the value to check).
 
 | Area | Endpoints | Used by |
 |------|-----------|---------|
@@ -229,16 +250,18 @@ Machine-to-machine endpoints for the Go components and Gitaly. They never accept
 | Hook policies | `authorize/hook`, `authorize/hkupdate` | git-hook |
 | SSH keys | `authorized_keys`, `discover` | ssh-gate |
 | Health | `check` | gates |
-| OAuth introspection | `oauth/introspect` | MCP service (`golang/mcp`) |
+| OAuth introspection, token exchange | `oauth/introspect`, `oauth/exchange` | MCP service (`golang/mcp`) |
 
 Also routed but with no caller in `golang/` today: `authorize/subversion`, `authorize/user_can_push_branches`, `check-blob-block`, `route/*owner/:repo`, `subversion/route/*owner/:repo`, `validate/users/:user_id`, `codes`, `verbose`, `discover_key`.
 
-`Api::InternalBaseController` requires on every request (checks in the `InternalSignature` concern, which `Api::BaseController` also uses for MCP tokens):
+`Api::V1::Internal::BaseController` requires on every request (checks in the `InternalSignature` concern; API v2 never uses it):
 
 - `X-Internal-Timestamp` within ±5 minutes (`CLOCK_SKEW`),
 - `X-Internal-Nonce` not seen before (claimed in Redis via `Rails.cache` `unless_exist`, TTL 2 × skew),
 - `X-Internal-Signature` = HMAC-SHA256 over method + path + timestamp + nonce + body with `Settings.gitskiff.internal_token` (`Gitskiff::Auth::InternalSigner`; the Go side signs with the shared `golang/auth` package).
 
-`POST oauth/introspect` (`Api::Internal::OauthController`) takes `{ token, resource? }` and answers in RFC 7662 form: `{ active: true, token_type, sub, user_id, username, scope, client_id, aud, iat, exp }` (`aud` is the token's `resource`, `<url>/api/v2` when unset; `scope` space-separated), or `{ active: false }` with `200` for an unknown, expired or revoked token, an inactive user, a non-user application, or — when `resource` is given — a different audience. It touches `last_used_at`, so MCP use keeps dynamic clients from being cleaned up.
+`POST oauth/introspect` (`Api::V1::Internal::OauthController`) takes `{ token, resource? }` and answers in RFC 7662 form: `{ active: true, token_type, sub, user_id, username, scope, client_id, aud, iat, exp }` (`aud` is the token's `resource`, `<url>/api/v2` when unset; `scope` space-separated), or `{ active: false }` with `200` for an unknown, expired or revoked token, an inactive user, a non-user application, or — when `resource` is given — a different audience. It touches `last_used_at`, so MCP use keeps dynamic clients from being cleaned up.
 
-Any failure → `403`. Errors are `{ "message": "..." }`; `GitApi::*` service results (`{ result:, message:, ... }`, `result == 0` = success) render through `render_git_api_result`. Locale is forced to `en`. The internal API is not part of the OpenAPI document.
+`POST oauth/exchange` (RFC 8693) takes `{ subject_token }`, an MCP-audience token, and issues a new API-audience access token for the same user, application and scopes: `{ access_token, issued_token_type: "urn:ietf:params:oauth:token-type:access_token", token_type: "Bearer", expires_in, scope }`. Its lifetime is 5 minutes (`EXCHANGED_TOKEN_TTL`), capped by the subject token's remaining lifetime; it has no refresh token. An unknown, expired or revoked subject, an inactive user, a non-user application or a token that is not MCP-audience → `400 { "error": "invalid_grant" }`. The MCP service caches the exchanged token in memory per subject token and renews it shortly before expiry, so API v2 sees an ordinary OAuth client; a leaked MCP token stays useless without the internal secret that signs the exchange.
+
+Any signature failure → `403`. Errors are `{ "message": "..." }`; `GitApi::*` service results (`{ result:, message:, ... }`, `result == 0` = success) render through `render_git_api_result`. Locale is forced to `en`. The internal API is not part of the OpenAPI document.

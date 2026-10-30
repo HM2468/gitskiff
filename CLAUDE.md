@@ -100,7 +100,7 @@ Schema version: `2026_09_26_000003` — **76 tables**.
 
 ## API
 
-`/api/v2/*` is the public REST API, `/api/internal/*` the HMAC-signed API for git-gate / git-hook / Gitaly (never accepts PATs).
+`/api/v2/*` is the public open API for users and integrations: PAT / API-audience OAuth tokens only, no internal signature, no MCP-audience tokens (the MCP service exchanges them via `/api/v1/internal/oauth/exchange`). `/api/v1/*` is the machine API, isolated from v2: `/api/v1/internal/*` is HMAC-signed for git-gate / git-hook / Gitaly / MCP, and every machine-to-machine or inbound webhook endpoint (CI reporting, provider callbacks) goes into v1, never v2. v1 never accepts PATs, OAuth tokens or sessions.
 
 **Before adding or changing any API endpoint, read [docs/api_design.md](docs/api_design.md)** — architecture, implementation rules, OpenAPI authoring rules and integration test rules. Every API v2 change must, in the same change:
 - update the OpenAPI spec in `docs/api_v2/`, then run `bin/rails api:docs:check`;

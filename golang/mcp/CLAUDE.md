@@ -12,7 +12,7 @@ e.g. `gitskiff.dev/mcp/internal/tools`. Shared modules come through
 
 | Import | Directory | Used for |
 |--------|-----------|----------|
-| `internalauth "gitskiff.dev/internalauth"` | `../auth` | HMAC signing of every request to Rails |
+| `internalauth "gitskiff.dev/internalauth"` | `../auth` | HMAC signing of the `/api/v1/internal` requests (introspection, token exchange) |
 | `commonredis "gitskiff.dev/common/redis"` | `../common` | Redis client for the introspection cache |
 
 MCP SDK: `github.com/modelcontextprotocol/go-sdk` (packages `mcp`, `auth`,
@@ -53,7 +53,8 @@ internal/
 
 Request path: `auth.RequireBearerToken` → `Verifier.Verify` →
 `mcp.StreamableHTTPHandler` (stateful sessions, bound to `TokenInfo.UserID`)
-→ tool handler → `gitskiff.Client` → Rails `/api/v2`.
+→ tool handler → `gitskiff.Client` (exchanges the MCP token for an API
+token, cached) → Rails `/api/v2`.
 
 One `mcp.Server` serves every session; tools hold no per-user state. The
 user's token is read per call from `req.Extra.Header` and its scopes from
@@ -66,18 +67,20 @@ user's token is read per call from `req.Extra.Header` and its scopes from
 ### Rails is the authority
 - Never re-implement permission checks. The per-tool scope check only fails
   fast with a readable message; Rails enforces scopes and access again.
-- Every request to Rails is signed with `internalauth.SignRequest`. API
-  calls also forward the user's `Authorization` header unchanged. Never call
-  `/api/v2` with anything but the user's own token.
+- Requests to `/api/v1/internal/*` (introspection, token exchange) are
+  signed with `internalauth.SignRequest`. `/api/v2` calls are never signed
+  and never carry the MCP token: they use the API token exchanged for the
+  calling user's MCP token (`gitskiff/exchange.go`). Never call `/api/v2`
+  with a token that is not the user's own exchanged token.
+- Exchanged tokens live only in process memory, keyed by the SHA-256 of the
+  MCP token; never write them to Redis or logs.
 
 ### Path segments
-The signature covers the request target as sent (`req.URL.RequestURI()`:
-escaped path plus query), which Rails verifies as `request.fullpath`.
-Path segments still never need escaping: values that go into the path
+Path segments never need escaping: values that go into the path
 (`in:"path"`) are validated with `gitskiff.ValidSegment` (RFC 3986
 unreserved characters), so routing never depends on decoded segments.
 Anything free-form — file paths, refs, search text — goes into the query
-string, which is signed too and may hold any characters.
+string, which may hold any characters.
 
 ### Adding a tool
 1. Pick the `/api/v2` endpoint and read its OpenAPI spec in `docs/api_v2/`.
@@ -122,7 +125,11 @@ English only, like the rest of the repository.
 ## Tests
 
 - `internal/server/server_test.go`: end to end with the SDK client against a
-  fake Rails that verifies every signature with `internalauth.VerifyRequest`.
+  fake Rails that verifies the `/api/v1/internal` signatures with
+  `internalauth.VerifyRequest` and requires the exchanged token, unsigned,
+  on `/api/v2`.
+- `internal/gitskiff`: token exchange caching, renewal, revocation, rejected
+  tokens.
 - `internal/oauth`: caching, TTL capping, audience / expiry checks, failure
   modes.
 - `internal/tools`: input → request mapping, scope logic, catalog

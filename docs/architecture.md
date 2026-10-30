@@ -21,7 +21,7 @@ flowchart LR
     end
 
     subgraph rails_app["Rails application"]
-        puma["Rails / Puma :3000<br/>Web UI, API v2, OAuth 2.1,<br/>/api/internal (HMAC)"]
+        puma["Rails / Puma :3000<br/>Web UI, API v2, OAuth 2.1,<br/>/api/v1/internal (HMAC)"]
         sidekiq["Sidekiq jobs"]
     end
 
@@ -55,7 +55,7 @@ flowchart LR
     httpgate -- "signed LFS Batch API" --> lfsd
     sshgate -- "signed git-lfs-transfer<br/>upgrade" --> lfsd
     puma -- "signed /admin" --> lfsd
-    mcp -- "signed /api/v2,<br/>token introspect" --> puma
+    mcp -- "signed token introspect / exchange,<br/>/api/v2 with exchanged token" --> puma
 
     httpgate -- "gRPC stream" --> gitaly
     sshgate -- "gRPC stream" --> gitaly
@@ -83,7 +83,7 @@ to `ssh-gate`. `lfsd` has no public route: only the gates and Rails reach it.
 
 | Component                | Source            | Role                                                                                                                                                                                                     |
 | ------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rails application        | app root          | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/internal/*` (HMAC-signed) to the Go services                    |
+| Rails application        | app root          | Owns users, teams, repos, permissions and all collaboration workflows; serves the web UI, API v2 and the OAuth 2.1 server; exposes `/api/v1/internal/*` (HMAC-signed) to the Go services                    |
 | Sidekiq                  | app root          | Asynchronous jobs: post-receive processing, event bus delivery (mail, webhooks), maintenance                                                                                                             |
 | `http-gate` / `ssh-gate` | `golang/git-gate` | Git protocol gateways: authenticate and authorize each request through Rails, then stream `upload-pack` / `receive-pack` to Gitaly over gRPC; they also authorize Git LFS and forward it to lfsd (`http-gate`: the Batch API; `ssh-gate`: `git-lfs-transfer`, git-lfs 3.0+) |
 | Gitaly                   | `golang/gitaly`   | Git RPC server; the only component that touches repositories on disk, by running the git CLI                                                                                                             |
@@ -112,12 +112,13 @@ authority for who may do what; no Go service keeps its own permission data.
 |-----------------|------------|------------------------|
 | Browser → Rails | Devise session cookie (+ CSRF) | the session user; Pundit policies |
 | API v2 client → Rails | PAT or OAuth 2.1 access token (`Authorization: Bearer`) | token scopes, then Pundit as the token's user |
-| git over HTTPS → http-gate | HTTP Basic: username + password, PAT or OAuth token; none for public pulls | nothing itself: forwards the credentials to Rails `POST /api/internal/authorize/access` |
-| git over SSH → ssh-gate | SSH public key | looks the key up in Rails (`GET /api/internal/authorized_keys`), then `POST /api/internal/authorize/access` with the key id |
+| git over HTTPS → http-gate | HTTP Basic: username + password, PAT or OAuth token; none for public pulls | nothing itself: forwards the credentials to Rails `POST /api/v1/internal/authorize/access` |
+| git over SSH → ssh-gate | SSH public key | looks the key up in Rails (`GET /api/v1/internal/authorized_keys`), then `POST /api/v1/internal/authorize/access` with the key id |
 | git-lfs over HTTPS → http-gate | same Basic credentials as git (git-lfs reuses the remote's) | `authorize/access` like a push or a clone: batch by its `operation`, object `PUT` and `verify` as push, object `GET` as clone |
 | git-lfs over SSH → ssh-gate | the SSH key of the session (`git-lfs-transfer`, git-lfs 3.0+) | key lookup + `authorize/access`, `upload` as push, `download` as clone |
-| AI agent → MCP | OAuth 2.1 access token bound to the MCP resource (RFC 8707) | Rails `POST /api/internal/oauth/introspect` (cached in Redis), then `aud` and tool scopes |
-| http-gate / ssh-gate / MCP / Gitaly / hooks → Rails `/api/internal/*` | internal HMAC signature | signature, timestamp and nonce (`Api::InternalBaseController`) |
+| AI agent → MCP | OAuth 2.1 access token bound to the MCP resource (RFC 8707) | Rails `POST /api/v1/internal/oauth/introspect` (cached in Redis), then `aud` and tool scopes |
+| MCP → Rails API v2 | short-lived API token from `POST /api/v1/internal/oauth/exchange` (RFC 8693, cached in memory) | same as any API v2 client: token scopes, then Pundit as the user; v2 never accepts MCP-audience tokens |
+| http-gate / ssh-gate / MCP / Gitaly / hooks → Rails `/api/v1/internal/*` | internal HMAC signature | signature, timestamp and nonce (`Api::V1::Internal::BaseController`) |
 | http-gate → lfsd (LFS Batch API) | internal HMAC signature | signature only — the gate already authorized the user |
 | ssh-gate → lfsd (`GET /internal/transfer`, HTTP Upgrade) | internal HMAC signature | signature only, then the connection switches to `git-lfs-transfer` |
 | Rails → lfsd (`/admin/repos/...`, LFS settings page) | internal HMAC signature | signature only — Rails checked repository-admin access |
@@ -184,7 +185,7 @@ shared modules:
 | `golang/git-hook` | service | pushguard server-side hooks; CGO (git2go / libgit2, built with cmake) |
 | `golang/git-lfs` | service | `lfsd`, the LFS server (fork of git-lfs-server) |
 | `golang/mcp` | service | `gitskiff-mcp`, the MCP server for AI agents |
-| `golang/auth` | shared | `gitskiff.dev/internalauth` — HMAC signing/verification for `/api/internal/*` |
+| `golang/auth` | shared | `gitskiff.dev/internalauth` — HMAC signing/verification for `/api/v1/internal/*` |
 | `golang/common` | shared | `gitskiff.dev/common` — shared Redis helpers |
 
 The service modules wire the shared ones in through local `replace`
@@ -194,8 +195,8 @@ binaries); `git-hook` needs a C toolchain and cmake for libgit2.
 
 How the Go side integrates with Rails — the only three contracts:
 
-1. **Internal API (HMAC)** — the gates, Gitaly, the hooks and MCP call
-   `/api/internal/*` signed with `GITSKIFF_INTERNAL_TOKEN` (`golang/auth`);
+1. **Machine API v1, internal (HMAC)** — the gates, Gitaly, the hooks and MCP call
+   `/api/v1/internal/*` signed with `GITSKIFF_INTERNAL_TOKEN` (`golang/auth`);
    user tokens are never accepted there. The same signature is the only
    credential lfsd accepts (from the gates and Rails).
 2. **Gitaly gRPC** — Rails and the gates talk to Gitaly over gRPC, also

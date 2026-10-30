@@ -73,7 +73,7 @@ in API v2), `T` = a team.
 | Basic info, visibility, features (PR / wiki / squash), archive | `R/settings/basic`, `…/features`, `…/visibility`, `…/archive` | — | `test/integration/repos/settings_test.rb`, `test/integration/git/push_rules_test.rb` (archived repo rejects push) | ✅ |
 | Transfer, old-path redirect, delete (Web only) | `R/settings/danger`, `R/settings/transfer` | — | `test/integration/repos/transfer_import_test.rb` | ✅ |
 | Members ([repo_permissions.md](repo_permissions.md)) | `R/settings/members` | `listRepoMembers` | `test/integration/api/v2/repos_test.rb`, `test/integration/repos/settings_web_test.rb` (Web add / remove, candidates) | ✅ |
-| Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api_internal_gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
+| Branch protection (rules, batch protect, toggle, approvals) | `R/settings/branch_protection` | — | `test/integration/repos/settings_test.rb` (batch protect), `test/integration/git/http_push_pull_test.rb` (push rejected), `test/integration/api/v1/internal/gitaly_test.rb`, `test/integration/pulls/merge_methods_test.rb`, `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, toggle, exceptions) | ✅ |
 | Repo webhooks (CRUD, test, deliveries, redeliver) | `R/settings/web_hooks` | — | `test/integration/git/http_push_pull_test.rb` (push event delivered), `test/integration/repos/web_writes_test.rb` (redeliver), `test/integration/repos/protection_hooks_web_test.rb` (Web CRUD, test event, deliveries) | ✅ |
 | Deploy keys | `R/settings/deploy_keys` | — | `test/integration/git/lfs_test.rb` (SSH LFS download-only), `test/integration/repos/settings_web_test.rb` (Web add / toggle / remove) | ✅ |
 | Push rules | `R/settings/push_rules` | — | `test/integration/git/push_rules_test.rb` | ✅ |
@@ -204,11 +204,11 @@ in API v2), `T` = a team.
 | Smart HTTP clone / pull / push (PAT, anonymous public, role matrix, protected branches, non-fast-forward, tags, batch push) | http-gate | `test/integration/git/http_push_pull_test.rb` | ✅ |
 | SSH clone / push | ssh-gate | `test/integration/git/ssh_test.rb` | ✅ |
 | Git LFS (HTTP + SSH `git-lfs-transfer` push / clone, PATs, passwords, deploy keys, public repos, read-only refusals, unsigned requests to lfsd refused) | http-gate / ssh-gate → lfsd | `test/integration/git/lfs_test.rb` | ✅ |
-| Gitaly hooks: allowed, pre / post receive | `/api/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api_internal_gitaly_test.rb` | ✅ |
-| Raw authorization, blob block check | `/api/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api_internal_git_api_test.rb` | ✅ |
-| OAuth token introspection (MCP) | `/api/internal/oauth/introspect` | `test/integration/api_internal_oauth_test.rb` | ✅ |
-| SSH key lookup, route lookup, user validation | `/api/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api_internal_ssh_test.rb` (signed and refused requests, path and query bound to the signature; a blocked user's key still resolves on purpose, access is refused by `authorize/access`), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
-| Subversion access (no gateway calls it yet) | `/api/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api_internal_subversion_test.rb`; read-only `dirs` untested | ✅ |
+| Gitaly hooks: allowed, pre / post receive | `/api/v1/internal/allowed`, `…/pre_receive`, `…/post_receive` | `test/integration/api/v1/internal/gitaly_test.rb` | ✅ |
+| Raw authorization, blob block check | `/api/v1/internal/authorize/raw`, `…/check-blob-block` | `test/integration/api/v1/internal/git_api_test.rb` | ✅ |
+| OAuth token introspection and exchange (MCP) | `/api/v1/internal/oauth/introspect`, `…/oauth/exchange` | `test/integration/api/v1/internal/oauth_test.rb` | ✅ |
+| SSH key lookup, route lookup, user validation | `/api/v1/internal/authorized_keys`, `…/discover*`, `…/route/*` | `test/integration/api/v1/internal/ssh_test.rb` (signed and refused requests, path and query bound to the signature; a blocked user's key still resolves on purpose, access is refused by `authorize/access`), `test/integration/git/ssh_test.rb`; deploy keys are managed in the repo settings only (the unreachable `…/repos/:id/keys*` endpoints were removed) | ✅ |
+| Subversion access (no gateway calls it yet) | `/api/v1/internal/authorize/subversion`, `…/subversion/route/*` | `test/integration/api/v1/internal/subversion_test.rb`; read-only `dirs` untested | ✅ |
 | Post-receive processing (events, PR refresh, webhooks) | `Git::PostReceiveJob` | `test/integration/git/http_push_pull_test.rb` | ✅ |
 
 ## 16. API v2 platform and AI agents
@@ -218,7 +218,7 @@ in API v2), `T` = a team.
 | OpenAPI spec matches routes, scopes and `$ref`s | `docs/api_v2/`, `bin/rails api:docs:check` | `test/integration/api/v2/openapi_spec_test.rb` | ✅ |
 | PAT scopes (`write` implies `read`), token format | — | `test/models/oauth_access_token_test.rb`, every API test | ✅ |
 | OAuth 2.1: discovery, dynamic client registration, PKCE, consent, refresh rotation, resource binding | `/.well-known/*`, `/oauth/*` | `test/integration/oauth_discovery_test.rb`, `test/integration/oauth_authorization_flow_test.rb`, `test/jobs/oauth/dynamic_client_cleanup_job_test.rb` | ✅ |
-| MCP signed requests | API v2 | `test/integration/api/v2/mcp_signed_requests_test.rb` | ✅ |
+| MCP-audience tokens refused by API v2 | API v2 | `test/integration/api/v2/mcp_tokens_test.rb` | ✅ |
 | Markdown attachments of a repo | `uploadRepoAttachment`, `deleteRepoAttachment` | `test/integration/api/v2/repos_test.rb` | ✅ |
 
 ## 17. Administration

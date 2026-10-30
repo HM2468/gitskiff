@@ -11,9 +11,10 @@ in one place. The design and its rationale are in
 [docs/mcp_server.md](../../docs/mcp_server.md).
 
 ```
-agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ──signed /api/v2──▶ Rails
+agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ──/api/v2, Bearer <exchanged API token>──▶ Rails
                                                    │
-                                                   └─ introspect token (cached) ─▶ Rails /api/v1/internal/oauth/introspect
+                                                   ├─ introspect token (cached) ─▶ Rails /api/v1/internal/oauth/introspect
+                                                   └─ exchange token (cached)   ─▶ Rails /api/v1/internal/oauth/exchange
 ```
 
 ## Build and run
@@ -85,9 +86,12 @@ Rails:
    `introspection.cache_ttl` seconds, never past the token's `exp`. A
    revoked token keeps working for at most that long. Redis errors fall back
    to introspecting every request.
-4. Tools call `/api/v2` with the user's token **and** the internal
-   signature. Rails accepts MCP-audience tokens only on signed requests, so a
-   leaked MCP token cannot be used against the API directly.
+4. Tools never send the MCP token to `/api/v2`, which refuses it. The client
+   exchanges it for a short-lived API token (`POST
+   /api/v1/internal/oauth/exchange {subject_token}`, HMAC-signed, RFC 8693),
+   keeps that in memory per MCP token until 30 s before it expires, and calls
+   `/api/v2` with it like any OAuth client. A leaked MCP token cannot be used
+   against the API without the internal secret.
 
 ## Tools
 
@@ -129,7 +133,7 @@ code and message, so the model can correct itself.
 cmd/gitskiff-mcp/   main: flags, config, logger, wiring, graceful shutdown
 internal/config/    YAML config, defaults, validation
 internal/oauth/     token verifier: signed introspection + Redis cache
-internal/gitskiff/  /api/v2 client: signing, token forwarding, errors, pagination
+internal/gitskiff/  /api/v2 client: token exchange + cache, errors, pagination
 internal/tools/     tool catalog and the input -> request mapping
 internal/server/    http.Handler: MCP endpoint, bearer middleware, metadata, /healthz
 config/             mcp.yml.example (production), mcp.dev.yml.tmpl (bin/dev)

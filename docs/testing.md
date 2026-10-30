@@ -55,7 +55,7 @@ first when there are pending migrations).
 | Unit / mailer | `test/models`, `test/services`, `test/jobs`, `test/mailers`, … | runs |
 | API v2 integration | `test/integration/api/v2/` | all files converted to the in-process recipe; every case runs ([plan](integration_test_plan.md)) |
 | Notification mail integration | `test/integration/mail/notification_mails_test.rb` | converted: in-process requests + `IntegrationTests::MailInbox` |
-| MCP | `test/integration/oauth_discovery_test.rb`, `test/integration/api/v2/mcp_signed_requests_test.rb`, `test/integration/oauth_authorization_flow_test.rb` | converted; the Go tool-call surface is covered by `make -C golang/mcp test` |
+| MCP | `test/integration/oauth_discovery_test.rb`, `test/integration/api/v2/mcp_tokens_test.rb`, `test/integration/api/v1/internal/oauth_test.rb`, `test/integration/oauth_authorization_flow_test.rb` | converted; the Go tool-call surface is covered by `make -C golang/mcp test` |
 | API v2 spec check | `docs/api_v2/` | `bin/rails api:docs:check` (needs nothing) |
 
 The full tree runs green through `bin/integration-test` with zero skips —
@@ -79,7 +79,7 @@ bin/integration-test --name=/events/            # tests matching a pattern
 
 ## MCP server integration tests
 
-The MCP-facing OAuth surface — discovery from the 401 challenge, dynamic client registration, sign-in, consent, the code + PKCE exchange and the signed-request / audience-separation rules — is covered in-process by `test/integration/oauth_discovery_test.rb`, `test/integration/oauth_authorization_flow_test.rb` and `test/integration/api/v2/mcp_signed_requests_test.rb`. The JSON-RPC tool-call suite was dropped: `/mcp` is served by the Go binary behind nginx, and every tool call is an API v2 request already covered by the api suite; Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
+The MCP-facing OAuth surface — discovery from the 401 challenge, dynamic client registration, sign-in, consent, the code + PKCE exchange and the token exchange / audience-separation rules — is covered in-process by `test/integration/oauth_discovery_test.rb`, `test/integration/oauth_authorization_flow_test.rb`, `test/integration/api/v1/internal/oauth_test.rb` and `test/integration/api/v2/mcp_tokens_test.rb`. The JSON-RPC tool-call suite was dropped: `/mcp` is served by the Go binary behind nginx, and every tool call is an API v2 request already covered by the api suite; Go unit tests live in `golang/mcp` (`make -C golang/mcp test`).
 
 ## Notification mail integration tests
 

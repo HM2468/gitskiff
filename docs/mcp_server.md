@@ -43,7 +43,7 @@ sequenceDiagram
     MCP-->>Client: 401 + WWW-Authenticate resource_metadata
     Note over Client,Rails: OAuth discovery, registration, browser consent, token — all with Rails
     Client->>MCP: POST /mcp initialize + Bearer token
-    MCP->>Rails: POST /api/internal/oauth/introspect
+    MCP->>Rails: POST /api/v1/internal/oauth/introspect
     Rails-->>MCP: active, aud, scope
     MCP-->>Client: capabilities + Mcp-Session-Id
     Client->>MCP: POST /mcp tools/list
@@ -51,7 +51,9 @@ sequenceDiagram
     Client->>LLM: tool list in context + user question
     LLM-->>Client: call read_file(arguments)
     Client->>MCP: POST /mcp tools/call {name, arguments}
-    MCP->>Rails: GET /api/v2/...
+    MCP->>Rails: POST /api/v1/internal/oauth/exchange (once per ~5 min, cached)
+    Rails-->>MCP: short-lived API token
+    MCP->>Rails: GET /api/v2/... + Bearer API token
     Rails-->>MCP: JSON
     MCP-->>Client: {content: [{type: "text", ...}]}
     Client->>LLM: tool result
@@ -133,7 +135,7 @@ Batches 1 and 2 would work in stateless mode. But a later feature needing any of
 
 ### 4. It fits the existing Go component layout
 
-- `golang/auth` already provides the HMAC request signing used by every Go component to call `/api/internal/*`.
+- `golang/auth` already provides the HMAC request signing used by every Go component to call `/api/v1/internal/*`.
 - `golang/common/redis` provides the Redis client used for the introspection cache.
 - `docker/Dockerfile.golang` is the shared Go build environment (on `gitskiff/go-base`, `docker/Dockerfile.go-base`) (source mounted, `go build` run manually, static binaries); MCP is one more binary built there.
 
@@ -182,7 +184,7 @@ flowchart LR
 
     subgraph rails["Rails (Puma)"]
         oauth["Authorization server<br/>/.well-known/oauth-authorization-server<br/>/oauth/register, /oauth/authorize, /oauth/token"]
-        introspect["/api/internal/oauth/introspect<br/>HMAC signed"]
+        introspect["/api/v1/internal/oauth/introspect<br/>/api/v1/internal/oauth/exchange<br/>HMAC signed"]
         api["/api/v2/*<br/>services, Pundit, token scopes"]
     end
 
@@ -202,7 +204,8 @@ flowchart LR
     mcp_auth -- "4. cache lookup" --> redis
     mcp_auth -- "5. introspect on cache miss" --> introspect
     mcp_auth --> mcp_tools
-    mcp_tools -- "6. tool data as the user" --> api
+    mcp_tools -- "6. exchange MCP token for API token" --> introspect
+    mcp_tools -- "7. tool data as the user" --> api
 
     oauth --> pg
     introspect --> pg
@@ -215,7 +218,7 @@ flowchart LR
 3. The user signs in and approves the agent on the Rails consent page.
 4. For each MCP request the Go service looks up the token in the Redis cache.
 5. On a cache miss it calls the Rails introspection endpoint (HMAC signed with `golang/auth`) with `resource=<mcp_url>`, so Rails already rejects tokens issued for another audience, and then checks `active`, `aud` and the tool's scope itself.
-6. Tools fetch and change data only through `/api/v2`, so Rails applies the user's permissions. Go forwards the user's MCP token on a request it signs with the internal secret; see "Calling the API" below.
+6. Tools fetch and change data only through `/api/v2`, so Rails applies the user's permissions. Go exchanges the user's MCP token for a short-lived API token (HMAC-signed request) and calls the API with it like any OAuth client; see "Calling the API" below.
 
 Go never connects to PostgreSQL or Gitaly.
 
@@ -236,17 +239,22 @@ Go never connects to PostgreSQL or Gitaly.
 - **Tool errors**: Rails `401` / `403` / `404` / `422` map to MCP tool errors with the Rails message; nothing is retried automatically.
 - **No delete tools.**
 
-### Calling the API (signed proxy)
+### Calling the API (token exchange)
 
-MCP tokens are bound to the MCP resource, so `/api/v2` rejects them on their own. Go sends each API call with the user's `Authorization` header **and** the `golang/auth` HMAC signature (`X-Internal-Timestamp` / `-Nonce` / `-Signature`); `Api::BaseController#oauth_token_user` accepts a token that is `for_mcp?` only when `InternalSignature#internal_signature_error` is nil. Scopes and permissions are then enforced exactly as for any other OAuth token. A leaked MCP token is useless against the API directly, and no second token kind is needed (token exchange, RFC 8693, was the rejected alternative).
+MCP tokens are bound to the MCP resource, and `/api/v2` never accepts them, signed or not: v2 is the open API and only takes PATs and API-audience OAuth tokens. For each user token Go first calls `POST /api/v1/internal/oauth/exchange` (RFC 8693, HMAC signed with `golang/auth`) with `{ subject_token }`; Rails checks the MCP token (active, MCP audience, active user, user application) and issues an API-audience token for the same user, application and scopes, valid for 5 minutes or the subject's remaining lifetime, whichever is shorter, without a refresh token. Go then calls `/api/v2` with `Authorization: Bearer <API token>` and no signature, exactly like any OAuth client, so scopes and permissions are enforced unchanged.
 
-What the signature covers is the existing internal scheme: method, request target (path plus query string), timestamp, nonce and body digest. The nonce makes every signature single-use, so a captured request cannot be replayed. The `Authorization` header is not covered; tampering with it requires a man in the middle on the internal network between Go and Rails, the same exposure the other internal callers already accept. Go only puts RFC 3986 unreserved characters into path segments (`gitskiff.ValidSegment`); free-form values (file paths, refs, search text) go into the query.
+- **Cache**: `gitskiff.Client` keeps exchanged tokens in memory, keyed by the SHA-256 of the MCP token, and renews them 30 s before expiry; one exchange per agent token every few minutes. Raw tokens never reach Redis or logs. A `401` from the API drops the cached token (e.g. the user revoked the application), so the next call exchanges afresh — and fails with a reconnect message if the grant is gone.
+- **Why not forward the MCP token on a signed request** (the earlier design): API v2's authentication then depended on the internal shared secret, and the public API carried a special case for one internal caller. With the exchange, the signature is only used between services, and v2 has a single rule.
+- **Why not plain HMAC with the MCP service asserting the user**: it would make the MCP service — and anyone holding the shared `internal_token` — able to act as any user with any scope, and it would need a second copy of every v2 endpoint. The user's own grant must keep bounding what an agent can do.
+- **Exposure**: a leaked MCP token is useless against the API without the internal secret; a leaked exchanged token is an ordinary API token that expires within 5 minutes.
+- Go only puts RFC 3986 unreserved characters into path segments (`gitskiff.ValidSegment`); free-form values (file paths, refs, search text) go into the query.
 
 ### Rails side (done)
 
-- `POST /api/internal/oauth/introspect` — `Api::Internal::OauthController`, see [api_design.md](api_design.md#internal-api). Accepts `token` and an optional `resource` (when given, the token must have been issued for it). Returns `active`, `token_type`, `sub`, `user_id`, `username`, `scope`, `client_id`, `aud`, `iat`, `exp` (`null` when the token does not expire), and touches `last_used_at`. Unknown, expired or revoked tokens, inactive users and non-user applications all yield `{ "active": false }` with `200`.
+- `POST /api/v1/internal/oauth/introspect` — `Api::V1::Internal::OauthController`, see [api_design.md](api_design.md#internal-endpoints). Accepts `token` and an optional `resource` (when given, the token must have been issued for it). Returns `active`, `token_type`, `sub`, `user_id`, `username`, `scope`, `client_id`, `aud`, `iat`, `exp` (`null` when the token does not expire), and touches `last_used_at`. Unknown, expired or revoked tokens, inactive users and non-user applications all yield `{ "active": false }` with `200`.
 - `gitskiff.oauth.mcp_url` (`GITSKIFF_MCP_URL`, default `<url>/mcp`) is accepted as an RFC 8707 `resource`.
-- MCP-audience tokens on signed `/api/v2` requests: `InternalSignature` concern (shared with `Api::InternalBaseController`), `OauthAccessToken#for_mcp?`; covered by `test/integration/api/v2/mcp_signed_requests_test.rb`.
+- `POST /api/v1/internal/oauth/exchange` — same controller: exchanges an MCP-audience `subject_token` for a 5-minute API token (`400 invalid_grant` otherwise); covered by `test/integration/api/v1/internal/oauth_test.rb`.
+- `/api/v2` rejects MCP-audience tokens (`Api::BaseController#oauth_token_user` accepts `for_api?` tokens only, no internal signature); covered by `test/integration/api/v2/mcp_tokens_test.rb`.
 - Rails serves its own API resource metadata at `/.well-known/oauth-protected-resource/api/v2`. The nginx location for MCP metadata must therefore be an exact match on `/.well-known/oauth-protected-resource/mcp`, never a prefix match on `/.well-known/oauth-protected-resource`.
 
 ---
