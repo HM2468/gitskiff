@@ -13,7 +13,7 @@ in one place. The design and its rationale are in
 ```
 agent ──POST /mcp, Bearer gso_...──▶ nginx ──▶ gitskiff-mcp ──signed /api/v2──▶ Rails
                                                    │
-                                                   └─ introspect token (cached) ─▶ Rails /api/internal/oauth/introspect
+                                                   └─ introspect token (cached) ─▶ Rails /api/v1/internal/oauth/introspect
 ```
 
 ## Build and run
@@ -78,7 +78,7 @@ Rails:
 1. `auth.RequireBearerToken` (go-sdk) takes the bearer token and calls the
    verifier. Missing or invalid tokens get a 401 whose `WWW-Authenticate`
    points at the resource metadata.
-2. The verifier introspects the token: `POST /api/internal/oauth/introspect
+2. The verifier introspects the token: `POST /api/v1/internal/oauth/introspect
    {token, resource}`, HMAC-signed with `gitskiff.dev/internalauth`. It
    accepts only active tokens whose `aud` is `app.public_url`.
 3. Results are cached in Redis under `mcp:introspect:<sha256(token)>` for

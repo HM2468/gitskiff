@@ -48,7 +48,7 @@ func DecodePublicKey(authServer, ua, internalToken string, key ssh.PublicKey) *P
 func (pkc *PublicKeyContext) AuthKey() (*PublicKey, error) {
 	queryString := url.Values{}
 	queryString.Add("fingerprint", pkc.Fingerprint)
-	url := gate.StrCat(pkc.AuthServer, "/api/internal/authorized_keys?", queryString.Encode())
+	url := gate.StrCat(pkc.AuthServer, "/api/v1/internal/authorized_keys?", queryString.Encode())
 	req, err := newRequest("GET", url, pkc.UA, nil)
 	if err != nil {
 		return nil, err
@@ -77,7 +77,7 @@ func (pkc *PublicKeyContext) AuthKey() (*PublicKey, error) {
 func (ac *AccessContext) DiscoverEx(kid int64) (*PublicKey, error) {
 	queryString := url.Values{}
 	queryString.Add("kid", strconv.FormatInt(kid, 10))
-	u := gate.StrCat(ac.AuthServer, "/api/internal/discover?", queryString.Encode())
+	u := gate.StrCat(ac.AuthServer, "/api/v1/internal/discover?", queryString.Encode())
 	req, err := newRequest("GET", u, ac.UA, nil)
 	if err != nil {
 		return nil, err

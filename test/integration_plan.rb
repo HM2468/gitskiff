@@ -132,13 +132,13 @@ module IntegrationPlan
           integration/pulls/conflicts_test.rb
           lib/gitskiff/url_blocker_test.rb
           integration/api/v2/openapi_spec_test.rb
-          integration/api/v2/mcp_signed_requests_test.rb
+          integration/api/v2/mcp_tokens_test.rb
           integration/oauth_discovery_test.rb
           integration/oauth_authorization_flow_test.rb
-          integration/api_internal_oauth_test.rb
-          integration/api_internal_gitaly_test.rb
-          integration/api_internal_ssh_test.rb
-          integration/api_internal_git_api_test.rb
+          integration/api/v1/internal/oauth_test.rb
+          integration/api/v1/internal/gitaly_test.rb
+          integration/api/v1/internal/ssh_test.rb
+          integration/api/v1/internal/git_api_test.rb
           models/oauth_access_token_test.rb
           jobs/oauth/dynamic_client_cleanup_job_test.rb
           mailers/dispatcher/mailer_test.rb
@@ -154,7 +154,7 @@ module IntegrationPlan
           integration/teams/administration_test.rb
           integration/knowledge_bases/web_pages_test.rb
           integration/repos/protection_hooks_web_test.rb
-          integration/api_internal_subversion_test.rb
+          integration/api/v1/internal/subversion_test.rb
           integration/admin/sidekiq_test.rb
         ]
       }

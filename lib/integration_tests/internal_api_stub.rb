@@ -7,13 +7,13 @@ require 'socket'
 #
 # gitaly runs pre/post-receive hooks on EVERY ref update (branch creation,
 # tags, UserCommitFiles commits) and those hooks POST to the Rails internal
-# API (/api/internal/allowed, /pre_receive, /post_receive). Pointing
+# API (/api/v1/internal/allowed, /pre_receive, /post_receive). Pointing
 # GITSKIFF_RAILS_URL at a dead port fails every git write, and the test
 # process cannot serve them while one of its own service calls is waiting
 # on that very gitaly write.
 #
 # The stub therefore answers the hook endpoints itself — same JSON shapes as
-# Api::Internal::GitalyController / AuthorizeController, every ref change
+# Api::V1::Internal::GitalyController / AuthorizeController, every ref change
 # allowed — for gitaly writes issued by the Rails services (protocol "web"):
 # their permission behaviour is asserted through the Rails-side services.
 #
@@ -44,15 +44,15 @@ module IntegrationTests
 
     RESPONSES = {
       # gitaly's own gitlab client (internal/gitlab)
-      '/api/internal/allowed'      => '{"status":true}',
-      '/api/internal/pre_receive'  => '{"reference_counter_increased":true}',
-      '/api/internal/post_receive' => '{"reference_counter_decreased":true,"messages":[]}',
+      '/api/v1/internal/allowed'      => '{"status":true}',
+      '/api/v1/internal/pre_receive'  => '{"reference_counter_increased":true}',
+      '/api/v1/internal/post_receive' => '{"reference_counter_decreased":true,"messages":[]}',
       # git-hook custom hooks (golang/git-hook): result 0 = allowed, empty
       # rules = nothing enforced. file_limitsize mirrors the Rails default
       # single-file quota (RepoSizeStats#single_file_limit, in MB) — 0 would
       # read as "no file may exceed 0 bytes" and reject every push.
-      '/api/internal/authorize/hook'     => '{"result":0,"message":"","file_limitsize":100,"uflimit":0}',
-      '/api/internal/authorize/hkupdate' => '{"result":0,"message":""}'
+      '/api/v1/internal/authorize/hook'     => '{"result":0,"message":"","file_limitsize":100,"uflimit":0}',
+      '/api/v1/internal/authorize/hkupdate' => '{"result":0,"message":""}'
     }.freeze
 
     module_function
@@ -79,8 +79,8 @@ module IntegrationTests
     def real_push?(path, body)
       payload = JSON.parse(body.to_s)
       case path
-      when '/api/internal/allowed'        then payload['protocol'].to_s != 'web'
-      when '/api/internal/authorize/hook', '/api/internal/authorize/hkupdate'
+      when '/api/v1/internal/allowed'        then payload['protocol'].to_s != 'web'
+      when '/api/v1/internal/authorize/hook', '/api/v1/internal/authorize/hkupdate'
         payload['app_session'].to_s != ''
       else false
       end

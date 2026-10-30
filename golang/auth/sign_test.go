@@ -31,11 +31,11 @@ func (s *memoryNonceStore) Claim(_ context.Context, nonce string, _ time.Duratio
 // against a hand-computed HMAC so a future refactor cannot silently
 // change the wire format without this test catching it — this format
 // must stay byte-for-byte identical to Ruby's
-// Api::InternalBaseController#compute_internal_signature.
+// Api::V1::Internal::BaseController#compute_internal_signature.
 func TestSignatureMatchesKnownVector(t *testing.T) {
 	secret := "test-secret-123"
 	method := "POST"
-	path := "/api/internal/authorize/access"
+	path := "/api/v1/internal/authorize/access"
 	timestamp := "1788700000"
 	nonce := "9f2b1c4d5e6f7a8b0000000000000000"
 	body := []byte(`{"pwn":"a/b","action":"download_code"}`)
@@ -59,7 +59,7 @@ func TestSignRequestThenVerify(t *testing.T) {
 	secret := "shared-secret"
 	body := []byte(`{"pwn":"a/b","action":"download_code"}`)
 
-	req, err := http.NewRequest("POST", "http://example.local/api/internal/authorize/access", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "http://example.local/api/v1/internal/authorize/access", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +88,7 @@ func TestVerifyRejectsMissingHeaders(t *testing.T) {
 
 func TestVerifyRejectsReplayedNonce(t *testing.T) {
 	secret := "shared-secret"
-	req, _ := http.NewRequest("GET", "http://example.local/api/internal/check", nil)
+	req, _ := http.NewRequest("GET", "http://example.local/api/v1/internal/check", nil)
 	SignRequest(req, secret, nil)
 
 	store := newMemoryNonceStore()
@@ -111,7 +111,7 @@ func TestVerifyRejectsReplayedNonce(t *testing.T) {
 }
 
 func TestVerifyRejectsBadSecret(t *testing.T) {
-	req, _ := http.NewRequest("GET", "http://example.local/api/internal/check", nil)
+	req, _ := http.NewRequest("GET", "http://example.local/api/v1/internal/check", nil)
 	SignRequest(req, "correct-secret", nil)
 
 	store := newMemoryNonceStore()
@@ -130,7 +130,7 @@ func TestVerifyRejectsBadSecret(t *testing.T) {
 func TestVerifyRejectsTamperedBody(t *testing.T) {
 	secret := "shared-secret"
 	body := []byte(`{"action":"download_code"}`)
-	req, _ := http.NewRequest("POST", "http://example.local/api/internal/authorize/access", bytes.NewReader(body))
+	req, _ := http.NewRequest("POST", "http://example.local/api/v1/internal/authorize/access", bytes.NewReader(body))
 	SignRequest(req, secret, body)
 
 	tampered := []byte(`{"action":"push_code"}`)
@@ -150,7 +150,7 @@ func TestVerifyRejectsTamperedBody(t *testing.T) {
 // The query string is part of the signed request target
 func TestVerifyRejectsTamperedQuery(t *testing.T) {
 	secret := "shared-secret"
-	req, _ := http.NewRequest("GET", "http://example.local/api/internal/authorized_keys?fingerprint=SHA256:aaa", nil)
+	req, _ := http.NewRequest("GET", "http://example.local/api/v1/internal/authorized_keys?fingerprint=SHA256:aaa", nil)
 	SignRequest(req, secret, nil)
 
 	store := newMemoryNonceStore()
@@ -164,7 +164,7 @@ func TestVerifyRejectsTamperedQuery(t *testing.T) {
 		)
 	}
 
-	if err := verify("/api/internal/authorized_keys?fingerprint=SHA256:bbb"); err != ErrBadSignature {
+	if err := verify("/api/v1/internal/authorized_keys?fingerprint=SHA256:bbb"); err != ErrBadSignature {
 		t.Fatalf("tampered query: got %v, want ErrBadSignature", err)
 	}
 	store = newMemoryNonceStore()
@@ -175,7 +175,7 @@ func TestVerifyRejectsTamperedQuery(t *testing.T) {
 
 func TestVerifyRejectsExpiredTimestamp(t *testing.T) {
 	secret := "shared-secret"
-	method, path, nonce := "GET", "/api/internal/check", "abc123"
+	method, path, nonce := "GET", "/api/v1/internal/check", "abc123"
 	ts := strconv.FormatInt(time.Now().Add(-10*time.Minute).Unix(), 10)
 	sig := computeSignature(secret, method, path, ts, nonce, nil)
 

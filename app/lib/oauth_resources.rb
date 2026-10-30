@@ -3,8 +3,8 @@
 # OAuth resource servers Gitskiff issues tokens for (RFC 8707 resource
 # indicators). A token is bound to the `resource` of its authorization
 # request; requests without one target the API, which also covers git over
-# HTTP. MCP tokens are only accepted by the MCP service, and by the API on
-# requests that service signs on the user's behalf.
+# HTTP. MCP tokens are only accepted by the MCP service, which exchanges them
+# for short-lived API tokens to call the API on the user's behalf.
 module OauthResources
   module_function
 

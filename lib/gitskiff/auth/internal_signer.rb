@@ -2,11 +2,11 @@
 
 module Gitskiff
   module Auth
-    # Shared-secret HMAC request signing for the /api/internal/* machine
+    # Shared-secret HMAC request signing for the /api/v1/internal/* machine
     # API. Used on both sides: Rails signs outbound calls to lfsd's
     # /admin/* endpoints (see Repos::LfsObjectsService), and verifies
     # inbound calls from the golang services (see
-    # Api::InternalBaseController#require_internal_signature!). The wire
+    # Api::V1::Internal::BaseController#require_internal_signature!). The wire
     # format must match golang/auth exactly:
     #
     #   signing_string = "{METHOD}\n{PATH}\n{TIMESTAMP}\n{NONCE}\n{BODY_SHA256_HEX}"

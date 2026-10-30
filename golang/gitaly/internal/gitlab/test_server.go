@@ -66,7 +66,7 @@ func NewTestServer(tb testing.TB, options TestServerOptions) (url string, cleanu
 	tb.Helper()
 
 	mux := http.NewServeMux()
-	prefix := strings.TrimRight(options.RelativeURLRoot, "/") + "/api/internal"
+	prefix := strings.TrimRight(options.RelativeURLRoot, "/") + "/api/v1/internal"
 	mux.Handle(prefix+"/allowed", http.HandlerFunc(handleAllowed(tb, options)))
 	mux.Handle(prefix+"/pre_receive", http.HandlerFunc(handlePreReceive(tb, options)))
 	mux.Handle(prefix+"/post_receive", http.HandlerFunc(handlePostReceive(options)))
@@ -547,7 +547,7 @@ const verifiedHeader = "X-Test-Signature-Verified"
 
 // withSignatureVerification wraps mux and verifies the X-Internal-*
 // HMAC signature headers against secretToken, mirroring what the Rails
-// Api::InternalBaseController does in production. The result is stored
+// Api::V1::Internal::BaseController does in production. The result is stored
 // in a request header for handlers to inspect via signatureVerified.
 func withSignatureVerification(mux http.Handler, secretToken string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

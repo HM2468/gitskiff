@@ -53,11 +53,11 @@ implemented, so older clients cannot use LFS over SSH.
 git client (git-lfs)
   HTTP  http://gitskiff.test/<owner>/<repo>.git/info/lfs  (Basic: username + PAT/password)
         -> nginx location /info/lfs/ -> http-gate
-        -> http-gate: credentials authorized like push / clone (POST /api/internal/authorize/access;
+        -> http-gate: credentials authorized like push / clone (POST /api/v1/internal/authorize/access;
            batch: by its operation, PUT object / verify: push, GET object: clone)
         -> same request, HMAC-signed, -> lfsd :3356
   SSH   ssh git@host git-lfs-transfer <owner>/<repo> upload|download
-        -> ssh-gate: key authorized like push / clone (POST /api/internal/authorize/access)
+        -> ssh-gate: key authorized like push / clone (POST /api/v1/internal/authorize/access)
         -> HMAC-signed GET /internal/transfer/<owner>/<repo>?operation=, Upgrade: git-lfs-transfer
         -> lfsd speaks git-lfs-transfer over the upgraded stream
         v
@@ -128,4 +128,4 @@ rejected by the storage itself.
 
 lfsd calls nothing on Rails. Rails calls lfsd's signed `/admin` endpoints
 (`Repos::LfsObjectsService`) for the repository LFS settings page; client
-authorization happens in the gates through `POST /api/internal/authorize/access`.
+authorization happens in the gates through `POST /api/v1/internal/authorize/access`.

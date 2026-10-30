@@ -9,7 +9,7 @@ app:
   idle_timeout: 120
   read_timeout: 480
   write_timeout: 480
-  # Rails internal API (/api/internal/authorize/*)
+  # Rails internal API (/api/v1/internal/authorize/*)
   auth_server: "${GITSKIFF_RAILS_URL}"
   # Signs internal API requests and gitaly gRPC calls
   internal_token: "${GITSKIFF_INTERNAL_TOKEN}"

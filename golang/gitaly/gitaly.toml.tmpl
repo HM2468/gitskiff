@@ -60,7 +60,7 @@ url = "${GITSKIFF_RAILS_URL}"
 # GITSKIFF_INTERNAL_TOKEN (.env) when set, else the stable generated value
 # in tmp/secrets/ — the same source Rails reads (config/settings.yml
 # fallback) and every other service (gates, hooks, lfsd, mcp) receives;
-# a mismatch surfaces as 401s from /api/internal/*.
+# a mismatch surfaces as 401s from /api/v1/internal/*.
 secret = "${GITSKIFF_INTERNAL_TOKEN}"
 
 [hooks]

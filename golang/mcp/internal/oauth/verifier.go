@@ -1,5 +1,5 @@
 // Package oauth verifies MCP bearer tokens by introspecting them against
-// Rails (POST /api/internal/oauth/introspect, RFC 7662), with an optional
+// Rails (POST /api/v1/internal/oauth/introspect, RFC 7662), with an optional
 // Redis cache in front.
 package oauth
 
@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	introspectPath = "/api/internal/oauth/introspect"
+	introspectPath = "/api/v1/internal/oauth/introspect"
 	cachePrefix    = "mcp:introspect:"
 	// Upper bound on token length, mirroring PersonalAccessToken::MAX_TOKEN_LENGTH
 	// closely enough to refuse obvious garbage before calling Rails

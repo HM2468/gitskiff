@@ -1,7 +1,7 @@
 // Package auth implements the shared-secret HMAC request signing used
 // between the gitskiff golang services (gitgate, pushguard, lfsd) and
-// the Rails app's /api/internal/* endpoints. The protocol must match
-// Api::InternalBaseController#require_internal_signature! exactly:
+// the Rails app's /api/v1/internal/* endpoints. The protocol must match
+// Api::V1::Internal::BaseController#require_internal_signature! exactly:
 //
 //	signing_string = "{METHOD}\n{PATH}\n{TIMESTAMP}\n{NONCE}\n{BODY_SHA256_HEX}"
 //	signature      = hex(HMAC-SHA256(secret, signing_string))

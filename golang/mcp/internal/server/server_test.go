@@ -40,12 +40,14 @@ func (m *memoryNonces) Claim(_ context.Context, nonce string, _ time.Duration) (
 	return true, nil
 }
 
-// fakeRails verifies the internal signature on every request, like
-// InternalSignature does, and serves canned responses.
+// fakeRails verifies the internal signature on /api/v1/internal requests,
+// like InternalSignature does, refuses it on /api/v2 (which only takes the
+// exchanged API token) and serves canned responses.
 type fakeRails struct {
-	t        *testing.T
-	nonces   *memoryNonces
-	apiCalls atomic.Int32
+	t         *testing.T
+	nonces    *memoryNonces
+	apiCalls  atomic.Int32
+	exchanges atomic.Int32
 }
 
 func (f *fakeRails) verify(w http.ResponseWriter, r *http.Request) ([]byte, bool) {
@@ -62,12 +64,30 @@ func (f *fakeRails) verify(w http.ResponseWriter, r *http.Request) ([]byte, bool
 }
 
 func (f *fakeRails) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	if !strings.HasPrefix(r.URL.Path, "/api/v1/internal/") {
+		f.serveAPI(w, r)
+		return
+	}
 	body, ok := f.verify(w, r)
 	if !ok {
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	if r.URL.Path == "/api/internal/oauth/introspect" {
+	if r.URL.Path == "/api/v1/internal/oauth/exchange" {
+		f.exchanges.Add(1)
+		var in struct {
+			SubjectToken string `json:"subject_token"`
+		}
+		_ = json.Unmarshal(body, &in)
+		if in.SubjectToken != "good" {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = io.WriteString(w, `{"error":"invalid_grant"}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"access_token":"api-good","token_type":"Bearer","expires_in":300,"scope":"repo:read user:read"}`)
+		return
+	}
+	if r.URL.Path == "/api/v1/internal/oauth/introspect" {
 		var in struct{ Token, Resource string }
 		_ = json.Unmarshal(body, &in)
 		if in.Token == "good" && in.Resource == publicURL {
@@ -77,10 +97,16 @@ func (f *fakeRails) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `{"active":false}`)
 		return
 	}
+	w.WriteHeader(http.StatusNotFound)
+}
 
+func (f *fakeRails) serveAPI(w http.ResponseWriter, r *http.Request) {
 	f.apiCalls.Add(1)
-	if got := r.Header.Get("Authorization"); got != "Bearer good" {
-		f.t.Errorf("API call without the user's token: %q", got)
+	if got := r.Header.Get("Authorization"); got != "Bearer api-good" {
+		f.t.Errorf("API call without the exchanged API token: %q", got)
+	}
+	if r.Header.Get(internalauth.HeaderSignature) != "" {
+		f.t.Errorf("API call must not carry the internal signature")
 	}
 	switch r.URL.Path {
 	case "/api/v2/namespaces/acme/repos/widget/tree":
@@ -246,5 +272,8 @@ func TestToolsOverSession(t *testing.T) {
 	}
 	if rails.apiCalls.Load() != before {
 		t.Error("rejected calls must not reach Rails")
+	}
+	if got := rails.exchanges.Load(); got != 1 {
+		t.Errorf("exchanged the token %d times, want 1 (cached)", got)
 	}
 }

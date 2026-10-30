@@ -106,10 +106,10 @@ Both gates call a configurable `auth_server` over HTTP with an `internal_token`.
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| POST | `/api/internal/authorize/access` | Authorise a git operation (clone/push). Returns storage address, repo path, project metadata. |
-| POST | `/api/internal/authorize/raw` | Authorise a raw file request. Returns ref, file path, public/visibility flags. |
-| GET | `/api/internal/authorized_keys?fingerprint=<fp>` | Look up SSH public key by fingerprint. |
-| GET | `/api/internal/discover?kid=<id>` | Resolve key ID to username (used after SSH key auth). |
+| POST | `/api/v1/internal/authorize/access` | Authorise a git operation (clone/push). Returns storage address, repo path, project metadata. |
+| POST | `/api/v1/internal/authorize/raw` | Authorise a raw file request. Returns ref, file path, public/visibility flags. |
+| GET | `/api/v1/internal/authorized_keys?fingerprint=<fp>` | Look up SSH public key by fingerprint. |
+| GET | `/api/v1/internal/discover?kid=<id>` | Resolve key ID to username (used after SSH key auth). |
 
 ### Auth request body (`POST /authorize/access`)
 

@@ -1,7 +1,9 @@
-// Package gitskiff is the client of the Rails /api/v2 REST API. Every call
-// forwards the user's MCP token and carries the internal HMAC signature:
-// Rails accepts MCP-audience tokens only on signed requests, so a leaked
-// MCP token is useless against the API directly.
+// Package gitskiff is the client of the Rails /api/v2 REST API. API v2 never
+// accepts the user's MCP-audience token: every call first exchanges it for a
+// short-lived API token (POST /api/v1/internal/oauth/exchange, signed with
+// the internal secret; see exchange.go) and calls the API with that, like
+// any OAuth client. A leaked MCP token is therefore useless against the API
+// without the internal secret.
 package gitskiff
 
 import (
@@ -16,8 +18,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-
-	internalauth "gitskiff.dev/internalauth"
 )
 
 // APIPrefix is prepended to every request path.
@@ -27,9 +27,8 @@ const APIPrefix = "/api/v2"
 // far below it anyway.
 const maxResponseBytes = 16 << 20
 
-// Path segments are restricted to RFC 3986 unreserved characters. The
-// signature covers the path as Go sends it while Rails verifies the raw
-// request path; with nothing to escape, both sides see identical bytes.
+// Path segments are restricted to RFC 3986 unreserved characters, so tool
+// input never needs escaping and routing never depends on decoded segments.
 var segmentPattern = regexp.MustCompile(`^[A-Za-z0-9._~-]+$`)
 
 // ValidSegment reports whether s may be used as a path segment.
@@ -40,16 +39,18 @@ func ValidSegment(s string) bool {
 // Client calls the Rails API.
 type Client struct {
 	baseURL string
-	secret  string
 	http    *http.Client
+	tokens  *tokenExchanger
 }
 
-// New builds a Client for the Rails base URL.
+// New builds a Client for the Rails base URL. internalToken signs the token
+// exchange requests.
 func New(baseURL, internalToken string, httpClient *http.Client) *Client {
 	if httpClient == nil {
 		httpClient = http.DefaultClient
 	}
-	return &Client{baseURL: strings.TrimRight(baseURL, "/"), secret: internalToken, http: httpClient}
+	baseURL = strings.TrimRight(baseURL, "/")
+	return &Client{baseURL: baseURL, http: httpClient, tokens: newTokenExchanger(baseURL, internalToken, httpClient)}
 }
 
 // Request is one API call. Path is relative to APIPrefix, already built
@@ -58,8 +59,8 @@ type Request struct {
 	Method        string
 	Path          string
 	Query         url.Values
-	Body          any // JSON-encoded when non-nil
-	Authorization string
+	Body          any    // JSON-encoded when non-nil
+	Authorization string // the user's "Bearer <MCP token>" header
 }
 
 // Response is a successful (2xx) API response.
@@ -117,10 +118,15 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	if r.Authorization != "" {
-		req.Header.Set("Authorization", r.Authorization)
+	subject, err := bearerToken(r.Authorization)
+	if err != nil {
+		return nil, err
 	}
-	internalauth.SignRequest(req, c.secret, body)
+	apiToken, err := c.tokens.apiToken(ctx, subject)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+apiToken)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
@@ -134,10 +140,23 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	if len(raw) > maxResponseBytes {
 		return nil, errors.New("gitskiff API response is too large")
 	}
+	if resp.StatusCode == http.StatusUnauthorized {
+		// The exchanged token was revoked, e.g. with the application
+		c.tokens.forget(subject)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return nil, decodeError(resp.StatusCode, raw)
 	}
 	return &Response{Status: resp.StatusCode, Body: raw, Pagination: pagination(resp.Header)}, nil
+}
+
+// bearerToken extracts the token of a "Bearer <token>" header.
+func bearerToken(authorization string) (string, error) {
+	scheme, token, ok := strings.Cut(authorization, " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" {
+		return "", ErrTokenRejected
+	}
+	return token, nil
 }
 
 func decodeError(status int, raw []byte) *APIError {

@@ -3,7 +3,7 @@ package auth
 import "errors"
 
 // Errors returned by VerifyRequest. Each maps to a distinct rejection
-// reason mirroring Api::InternalBaseController#require_internal_signature!
+// reason mirroring Api::V1::Internal::BaseController#require_internal_signature!
 // on the Rails side.
 var (
 	ErrMissingHeaders      = errors.New("internalauth: missing signature headers")

@@ -5,7 +5,7 @@ require 'socket'
 
 # git over smart HTTP with a PAT embedded in the remote URL — the way users
 # clone and push. Every request runs the production path: http-gate →
-# /api/internal/authorize/access (PAT scopes, repo permissions) → gitaly →
+# /api/v1/internal/authorize/access (PAT scopes, repo permissions) → gitaly →
 # pre-receive (branch protection) → post-receive → Git::PostReceiveJob
 # (push events, PR refresh, branch / tag cleanup). See
 # test/support/integration/git_client.rb.

@@ -25,7 +25,7 @@ Gitskiff::Application.routes.draw do
   end
 
   draw :api_v2
-  draw :api_internal
+  draw :api_v1
   draw :auth
 
   authenticated :user do

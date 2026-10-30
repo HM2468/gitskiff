@@ -9,13 +9,13 @@ import (
 
 // DefaultClockSkew bounds how far a request's timestamp may drift from
 // server time, in either direction, before it is rejected as
-// stale/future. Must match Rails' Api::InternalBaseController::CLOCK_SKEW.
+// stale/future. Must match Rails' Api::V1::Internal::BaseController::CLOCK_SKEW.
 const DefaultClockSkew = 5 * time.Minute
 
 // VerifyRequest validates the X-Internal-* signature headers against
 // secret, rejecting missing headers, out-of-range timestamps, replayed
 // nonces and bad signatures — in that order, mirroring
-// Api::InternalBaseController#require_internal_signature! on the Rails
+// Api::V1::Internal::BaseController#require_internal_signature! on the Rails
 // side. path is the request target (r.URL.RequestURI(): escaped path plus
 // query); body must be the exact bytes received on the wire.
 func VerifyRequest(ctx context.Context, store NonceStore, secret, method, path, timestamp, nonce, signature string, body []byte) error {

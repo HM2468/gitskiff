@@ -5,7 +5,7 @@ require 'puma'
 # The real Rails app served from inside the test process, for the
 # integration http-gate (Procfile.test) — see docs/integration_test_plan.md §4.
 #
-# The gate authorizes every git request against /api/internal/authorize/*,
+# The gate authorizes every git request against /api/v1/internal/authorize/*,
 # and the internal-API stub forwards the hook checks of real pushes here
 # (lib/integration_tests/internal_api_stub.rb). Serving them from a thread of
 # the test process means the production code paths answer (PAT auth, repo

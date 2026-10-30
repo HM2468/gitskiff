@@ -26,7 +26,7 @@ const (
 // proxied by http-gate. Clients never reach lfsd directly; the gates
 // authorize them and sign the forwarded request. It validates the
 // shared-secret HMAC signature (X-Internal-* headers) the same way Rails'
-// Api::InternalBaseController#require_internal_signature! validates
+// Api::V1::Internal::BaseController#require_internal_signature! validates
 // inbound requests, using internalauth.VerifyRequest against store for
 // replay protection. The signature covers the request body.
 func requireInternalSignature(secret string, store internalauth.NonceStore) flamego.Handler {

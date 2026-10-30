@@ -26,9 +26,9 @@ app:
   # Username git clients connect as (git@gitskiff.test:owner/repo.git).
   # Cosmetic/protocol-level only — real authentication happens via SSH keys.
   user: "git"
-  # Rails base URL for the internal API: /api/internal/authorize/access for
-  # git operations, plus /api/internal/authorized_keys and
-  # /api/internal/discover to resolve SSH public keys to users. Must be
+  # Rails base URL for the internal API: /api/v1/internal/authorize/access for
+  # git operations, plus /api/v1/internal/authorized_keys and
+  # /api/v1/internal/discover to resolve SSH public keys to users. Must be
   # reachable from the host — the gate runs outside docker.
   auth_server: "http://localhost:3000"
   # Shared internal-API secret — must equal GITSKIFF_INTERNAL_TOKEN in .env

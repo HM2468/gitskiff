@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 # Shared-secret HMAC request signature of the golang components (golang/auth):
-# required on every /api/internal/* request (Api::InternalBaseController), and
-# on /api/v2 requests the MCP service (golang/mcp) forwards with a user's MCP
-# token (Api::BaseController#oauth_token_user).
+# required on every /api/v1/internal/* request (Api::V1::Internal::BaseController).
+# API v2 never accepts it.
 #
 # A request is valid with an HMAC-SHA256 signature (shared secret:
 # Settings.gitskiff.internal_token) over method+target+timestamp+nonce+body

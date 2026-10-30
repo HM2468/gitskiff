@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	internalAPIPath  = "/api/internal"
+	internalAPIPath  = "/api/v1/internal"
 	defaultUserAgent = "GitLab-Shell"
 )
 
@@ -146,7 +146,7 @@ func (c *GitlabNetClient) DoRequest(ctx context.Context, method, path string, da
 	}
 
 	// HMAC request signing shared with the other gitskiff golang services;
-	// verified by Api::InternalBaseController#require_internal_signature!.
+	// verified by Api::V1::Internal::BaseController#require_internal_signature!.
 	internalauth.SignRequest(request, strings.TrimSpace(c.secret), body)
 
 	originalRemoteIP, ok := ctx.Value(OriginalRemoteIPContextKey{}).(string)

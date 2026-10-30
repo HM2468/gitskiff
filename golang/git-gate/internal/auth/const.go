@@ -1,8 +1,8 @@
 package auth
 
 const (
-	ACCESS_SUFFIX = "/api/internal/authorize/access"
-	RAW_SUFFIX    = "/api/internal/authorize/raw"
+	ACCESS_SUFFIX = "/api/v1/internal/authorize/access"
+	RAW_SUFFIX    = "/api/v1/internal/authorize/raw"
 	BASIC_PREFIX  = "Basic "
 
 	// Access action

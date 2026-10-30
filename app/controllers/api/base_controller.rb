@@ -3,8 +3,6 @@
 class Api::BaseController < ActionController::API
   include PunditCan
   include PageSizes
-  # MCP tokens are accepted only on requests the MCP service signs
-  include InternalSignature
 
   before_action :authenticate_token!
   before_action :enforce_scope!
@@ -53,11 +51,13 @@ class Api::BaseController < ActionController::API
     scoped_token_user(PersonalAccessToken.authenticate(token))
   end
 
+  # API-audience tokens only. The MCP service exchanges its MCP-audience
+  # tokens for API tokens first (POST /api/v1/internal/oauth/exchange).
   def oauth_token_user(token)
     oauth_access = OauthAccessToken.authenticate(token)
     return unless oauth_access&.application&.oauth_user?
 
-    scoped_token_user(oauth_access) if oauth_access.for_api? || (oauth_access.for_mcp? && internal_signature_error.nil?)
+    scoped_token_user(oauth_access) if oauth_access.for_api?
   end
 
   def scoped_token_user(scoped_token)
