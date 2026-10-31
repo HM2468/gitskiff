@@ -156,6 +156,14 @@ module IntegrationPlan
           integration/repos/protection_hooks_web_test.rb
           integration/api/v1/internal/subversion_test.rb
           integration/admin/sidekiq_test.rb
+          models/cicd_models_test.rb
+          unit/jsonb_fields_test.rb
+          unit/markdown_rendering_test.rb
+          unit/compose_configuration_test.rb
+          unit/cicd_schema_test.rb
+          unit/cicd_configuration_test.rb
+          unit/cicd_ui_rendering_test.rb
+          unit/cicd_controller_test.rb
         ]
       }
     }

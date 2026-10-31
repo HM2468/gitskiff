@@ -124,6 +124,13 @@ class SystemSetting
                                                   default: -> { Settings.gitskiff.oauth.dynamic_client_retention_days }
     end
 
+    # Private-network CI servers outbound CI/CD triggers may reach (public
+    # hosts always may): host names or IP ranges, separated by commas or
+    # spaces. Parsed by Cicd::AllowedHosts.
+    section :cicd do
+      field :allowed_hosts, :string, default: -> { '' }
+    end
+
     section :limits do
       field :push_rules_max_commits,  :integer, required: true, range: 1..10_000,
                                                 default: -> { Settings.gitskiff.push_rules_max_commits }

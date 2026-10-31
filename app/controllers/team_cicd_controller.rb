@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-# Team Settings → CI/CD: the team's Jenkins integrations (endpoint, account,
-# secrets). Which repository runs which job is set per repository, in its
-# settings (RepoCicdSettingsController); the edit page only lists them.
+# Team Settings → CI/CD: the team's CI servers (base URL, signing secret,
+# optional bearer token) that receive trigger webhooks. Which repository
+# runs which job is set per repository, in its settings
+# (RepoCicdSettingsController); the edit page only lists them.
 class TeamCicdController < ApplicationController
   before_action :authenticate_user!
   include TeamScoped
@@ -17,11 +18,12 @@ class TeamCicdController < ApplicationController
   end
 
   def new
-    @integration = integrations.new(provider: 'jenkins', enabled: true)
+    @integration = integrations.new(provider: provider_param(params[:provider]), enabled: true)
   end
 
+  # The provider is chosen once, on creation (attr_readonly)
   def create
-    @integration = integrations.new(provider: 'jenkins')
+    @integration = integrations.new(provider: provider_param(params.dig(:integration, :provider)))
     @integration.assign_attributes(integration_attributes)
     if valid_configuration? && @integration.save
       redirect_to team_cicd_edit_path(params[:namespace], @integration), notice: t('cicd.saved')
@@ -60,6 +62,10 @@ class TeamCicdController < ApplicationController
     Cicd::Integration.where(scope_type: 'team', scope_id: @team.id)
   end
 
+  def provider_param(value)
+    Cicd::Integration::PROVIDERS.include?(value.to_s) ? value.to_s : 'jenkins'
+  end
+
   def load_integration
     @integration = integrations.find(params[:id])
   end
@@ -71,15 +77,14 @@ class TeamCicdController < ApplicationController
     return invalid_integration_json(attributes) if text.bytesize > 16.kilobytes
 
     configuration = JSON.parse(text, max_nesting: 4)
-    allowed_keys = %w[base_url username api_token_secret webhook_secret]
+    allowed_keys = %w[base_url signing_secret auth_token_secret]
     unless configuration.is_a?(Hash) && (configuration.keys - allowed_keys).empty? &&
            configuration.values.all? { |value| value.is_a?(String) }
       return invalid_integration_json(attributes)
     end
 
     attributes['base_url'] = configuration['base_url'].to_s.strip
-    attributes['settings'] = (@integration.settings || {}).merge('username' => configuration['username'].to_s.strip)
-    %w[api_token_secret webhook_secret].each do |key|
+    %w[signing_secret auth_token_secret].each do |key|
       attributes[key] = configuration[key] if configuration[key].present?
     end
     attributes
@@ -95,9 +100,6 @@ class TeamCicdController < ApplicationController
 
   def valid_configuration?
     @integration.errors.add(:base, t('cicd.errors.endpoint')) unless Cicd::HttpUrl.safe(@integration.base_url)
-    if @integration.api_token_secret.present? && @integration.settings['username'].blank?
-      @integration.errors.add(:base, t('cicd.errors.username'))
-    end
     @integration.errors.empty?
   end
 

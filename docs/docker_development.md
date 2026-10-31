@@ -130,8 +130,6 @@ host directory `jenkins-init` reads, then recreate `jenkins`:
 docker/compose.sh dev --ci exec rails bin/rails ci:seed
 docker/compose.sh dev --ci cp rails:/home/git/gitskiff/tmp/jenkins_seed/. tmp/jenkins_seed/
 docker/compose.sh dev --ci up -d jenkins
-docker/compose.sh dev --ci exec -e JENKINS_URL=http://jenkins:8080 -e JENKINS_ADMIN_PASSWORD rails \
-  bin/rails ci:seed:jenkins_token
 ```
 
 | Purpose | Endpoint |

@@ -144,6 +144,16 @@ en:
       reset: Restore default
       save: Save
       sections:
+        cicd:
+          description: Outbound CI/CD trigger webhooks. Public CI servers are always
+            reachable; private-network ones only when listed here.
+          fields:
+            allowed_hosts: Allowed private CI hosts
+          hints:
+            allowed_hosts: Host names or IP ranges (CIDR), separated by commas or
+              spaces, for example jenkins.internal, 10.0.0.0/8. Entries that are neither
+              are ignored.
+          title: CI/CD
         general:
           description: Basic information about this instance.
           fields:
@@ -310,7 +320,6 @@ en:
     all_branches: All branches
     all_commit_checks: View all checks for this commit
     all_states: All execution states
-    api_token_secret: Jenkins API token
     attempt: Attempt %{count}
     back: Back to integrations
     bindings: Repositories and jobs
@@ -318,47 +327,62 @@ en:
     branch_filters_hint: Only changes on these branches run the job. One branch per
       line; leave empty to run on all branches.
     checks: Checks
+    checks_hint: 'One check per line: key, or key=Display name (for example lint=Lint).
+      The repository''s Jenkinsfile runs them; here you only declare which checks
+      exist. A check''s full name is <job name>/<key>, for example ci/lint.'
     commit: Commit SHA
-    configuration_json: Jenkins configuration (JSON)
-    configuration_json_hint: Set base_url to the Jenkins HTTP(S) address. An API token
-      requires username. Only base_url, username, api_token_secret and webhook_secret
-      are supported; all values must be strings.
-    configuration_notice: Configuration is saved locally. Jenkins execution, reporting
+    configuration_json: Connection configuration (JSON)
+    configuration_json_hint: 'Set base_url to the CI server''s HTTP(S) address; each
+      job appends its trigger path to it. signing_secret signs every trigger (HMAC-SHA256
+      of the body, sent as X-Gitskiff-Signature); auth_token_secret, when set, is
+      sent as Authorization: Bearer. Only base_url, signing_secret and auth_token_secret
+      are supported; all values must be strings.'
+    configuration_notice: Configuration is saved locally. Triggering, result callbacks
       and merge gate enforcement are not connected yet.
     configure: Configure
     disable_warning: Disabling preserves history and required-check policies. Required
-      checks can remain blocked. Finish active work and report imports before disabling.
+      checks can remain blocked. Finish running checks before disabling.
     disabled: Disabled
     enabled: Enabled
-    endpoint: Jenkins URL
     errors:
       busy: Finish running checks before disabling or transferring.
+      checks: Declare 1 to 50 checks, one per line, as key or key=Display name. Keys
+        are unique, use lowercase letters, digits, ".", "_" and "-", start with a
+        letter or digit and have at most 64 characters.
       configuration_json: Enter a JSON object of at most 16 KB using only base_url,
-        username, api_token_secret and webhook_secret with string values. Invalid
-        JSON is not redisplayed; re-enter any new credentials before saving.
-      endpoint: Enter an HTTP(S) Jenkins URL without credentials, query parameters
+        signing_secret and auth_token_secret with string values. Invalid JSON is not
+        redisplayed; re-enter any new secrets before saving.
+      endpoint: Enter an HTTP(S) CI server URL without credentials, query parameters
         or fragments.
-      integration_required: Choose one of the team's enabled Jenkins integrations.
-      job_path: Enter the Jenkins job path.
+      events: Choose at least one trigger event.
+      integration_required: Choose one of the team's enabled CI/CD integrations.
+      job_name: Enter a job name of lowercase letters, digits, ".", "_" and "-" that
+        starts with a letter or digit and has at most 64 characters.
+      job_name_taken: Another enabled job of this repository already uses this name.
       parameters: Use unique non-secret KEY=value parameters, one per line.
+      timeout: Enter a timeout between 1 and 1440 minutes.
+      trigger_path: Enter a trigger path that starts with / and has no scheme, host
+        or spaces, or leave it empty.
       unconfigured: CI/CD requires an enabled integration assigned to this team repository.
-      username: Enter the Jenkins account name when configuring an API token.
+    event_types:
+      pull_request: Pull requests (opened, reopened, new commits)
+      push: Branch pushes
+    events: Trigger events
     filter: Filter
-    integration: Jenkins integration
-    integration_hint: The team's Jenkins server that runs this job; only enabled integrations
-      are listed. Team admins manage them in Team Settings → CI/CD integrations.
+    integration: CI/CD integration
+    integration_hint: The team's CI server that receives this job's triggers; only
+      enabled integrations are listed. Team admins manage them in Team Settings →
+      CI/CD integrations.
     integration_switch_hint: Choosing another integration disables this job, keeping
       its history, and creates a replacement on the selected integration with the
-      same check name.
+      same job name.
     integrations: CI/CD integrations
-    jenkins_integration: Jenkins integration
-    job_identity: Jenkins job path
-    job_identity_hint: The full path of the job in Jenkins, with folders separated
-      by /.
+    job_name: Job name
+    job_name_hint: The prefix of every check name, for example ci for ci/lint. Lowercase
+      letters, digits, ".", "_" and "-"; it cannot be changed later.
     job_params: Job parameters
-    job_params_hint: 'Passed to the Jenkins job as build parameters, one KEY=value
-      per line. Non-secret values only: keep credentials in Jenkins credentials or
-      the integration secret fields.'
+    job_params_hint: 'Sent to the CI server in the trigger payload (params), one KEY=value
+      per line. Non-secret values only: keep credentials in the CI server.'
     name: Integration name
     no_integrations: No CI/CD integrations
     no_runs: No matching check runs
@@ -366,17 +390,22 @@ en:
       them. Missing results do not mean success.
     no_team_bindings: No repository runs a job of this integration yet.
     open_provider: Open in CI/CD platform
-    provider_jenkins: 'Provider: Jenkins'
+    provider: Provider
+    provider_hint: Both receive the same signed trigger webhook; Jenkins only adds
+      Jenkins examples. It cannot be changed later.
+    providers:
+      jenkins: Jenkins
+      webhook: Generic webhook
     ref: Branch or ref
     repo_settings:
       no_bindings: This repository runs no job yet.
-      no_bindings_description: Create a job to choose which team Jenkins integration
-        runs which Jenkins job for this repository.
-      no_integrations_description: A team admin adds the team's Jenkins in Team Settings
-        → CI/CD integrations first.
-      no_integrations_title: No Jenkins integration
-      subtitle: The Jenkins jobs this repository runs. The Jenkins connections are
-        set in Team Settings → CI/CD integrations.
+      no_bindings_description: Create a job to declare the checks this repository
+        runs and which team CI/CD integration triggers them.
+      no_integrations_description: A team admin adds the team's CI server in Team
+        Settings → CI/CD integrations first.
+      no_integrations_title: No CI/CD integration
+      subtitle: The jobs this repository triggers and the checks each one runs. The
+        CI server connections are set in Team Settings → CI/CD integrations.
       title: CI/CD jobs
     repository_count:
       one: "%{count} assigned repository"
@@ -386,11 +415,11 @@ en:
     save: Save configuration
     save_binding: Save job
     saved: CI/CD configuration saved.
-    secret_hint: Leave api_token_secret and webhook_secret blank to keep existing
-      credentials. Submitted secrets are encrypted and never shown back. If saving
-      fails, re-enter any new secrets before retrying.
-    setup_hint: Configure Jenkins here, then explicitly assign team repositories and
-      jobs.
+    secret_hint: Leave signing_secret and auth_token_secret blank to keep existing
+      secrets. Submitted secrets are encrypted and never shown back. If saving fails,
+      re-enter any new secrets before retrying.
+    setup_hint: Configure the team's CI servers here; each repository then creates
+      its own jobs.
     states:
       action_required: Action required
       cancelled: Cancelled
@@ -408,12 +437,15 @@ en:
     status: Execution status
     team_bindings_hint: Each repository sets its own jobs in its settings (Repository
       settings → CI/CD jobs). Open a repository to change them.
+    timeout_hint: How long one pipeline run may take before it is marked as timed
+      out.
+    timeout_minutes: Timeout (minutes)
     title: CI/CD
     transferred_repository: Transferred repository
-    username: Jenkins username
-    username_hint: Jenkins API tokens authenticate together with the Jenkins account
-      name.
-    webhook_secret: Webhook signing secret
+    trigger_path: Trigger path
+    trigger_path_hint: 'Appended to the integration''s base URL; leave empty to use
+      the base URL. For the Jenkins Generic Webhook Trigger: /generic-webhook-trigger/invoke?token=<pipeline
+      token>.'
   common:
     all: All
     cancel: Cancel

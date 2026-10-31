@@ -2,7 +2,18 @@
 <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-4' %>
 <% target = @integration.persisted? ? team_cicd_update_path(params[:namespace], @integration) : team_cicd_create_path(params[:namespace]) %>
 <%= form_with url: target, method: @integration.persisted? ? :patch : :post, scope: :integration, data: { turbo: false }, class: 'w-full rounded-lg border border-gray-200 bg-white p-6 space-y-4' do |f| %>
-  <p class="text-sm text-gray-500"><%= t('cicd.provider_jenkins') %></p>
+  <div class="max-w-sm">
+    <% if @integration.persisted? %>
+      <p class="form-label"><%= t('cicd.provider') %></p>
+      <p class="text-sm"><%= t("cicd.providers.#{@integration.provider}", default: @integration.provider) %></p>
+    <% else %>
+      <%= label_tag 'integration-provider-trigger', t('cicd.provider'), class: 'form-label' %>
+      <%= ui_select_dropdown name: 'integration[provider]', id: 'integration-provider', aria_label: t('cicd.provider'),
+            options: Cicd::Integration::PROVIDERS.map { |provider| [ t("cicd.providers.#{provider}"), provider ] },
+            selected: @integration.provider %>
+      <p class="form-hint"><%= t('cicd.provider_hint') %></p>
+    <% end %>
+  </div>
   <div class="max-w-sm">
     <%= ui_input :name, f: f, label: t('cicd.name'), value: @integration.name, required: true %>
   </div>
@@ -13,7 +24,7 @@
          data-controller="code-editor" data-code-editor-language-value="json">
       <%= render 'shared/json_editor_copy_button' %>
       <%= text_area_tag 'integration[configuration_json]', cicd_integration_configuration_json(@integration),
-            id: 'integration-configuration-json', rows: 7, spellcheck: false, autocomplete: 'off',
+            id: 'integration-configuration-json', rows: 6, spellcheck: false, autocomplete: 'off',
             class: 'block w-full px-3 font-mono text-code outline-none',
             aria: { describedby: 'integration-configuration-hint integration-secret-hint' },
             data: { code_editor_target: 'input' } %>

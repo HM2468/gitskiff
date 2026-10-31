@@ -5,8 +5,16 @@ require 'minitest/autorun'
 require 'active_support/all'
 require 'active_record'
 
-%w[
-  concerns/jsonb_fields concerns/jsonb_fields/schema concerns/cicd_record_validations
-  concerns/check_lifecycle cicd checks cicd/schema checks/schema pull_requests/gate_rules
-  cicd/integration cicd/integration_repo cicd/integration_event checks/run
-].each { |path| require_relative "../../app/models/#{path}" }
+# A booted Rails suite (test/integration_plan.rb) already has the application
+# classes and their real configuration
+unless defined?(Rails.application) && Rails.application
+  %w[
+    concerns/jsonb_fields concerns/jsonb_fields/schema concerns/cicd_record_validations
+    concerns/check_lifecycle cicd checks cicd/schema checks/schema pull_requests/gate_rules
+    cicd/integration cicd/integration_repo cicd/integration_event checks/run
+  ].each { |path| require_relative "../../app/models/#{path}" }
+  require_relative '../../app/services/cicd/allowed_hosts'
+
+  # Stands in for the key Rails derives from secret_key_base
+  Checks::Run.callback_token_key = 'test-only-callback-token-key-0000'
+end

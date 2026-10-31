@@ -8,7 +8,7 @@ GitSkiff exposes two HTTP APIs, both plain Rails controllers inside the monolith
 | Machine API v1 | `/api/v1/*` | `config/routes/api_v1.rb` | Gitskiff's own services; later, external systems a team configures (CI reporting, inbound webhooks) | a machine credential per area, never PAT / OAuth / session |
 
 - **v2 is the open API**: a documented, stable contract for users and third parties. It accepts nothing but user tokens — no internal signature, no MCP-audience tokens, no integration credentials.
-- **v1 is the machine API**: service-to-service calls (`/api/v1/internal/*`, HMAC signed) and, as they are implemented, CI reporting (`/api/v1/cicd/*`) and every inbound webhook endpoint (`/api/v1/hooks/*`). It is not in the OpenAPI document.
+- **v1 is the machine API**: service-to-service calls (`/api/v1/internal/*`, HMAC signed) and, as they are implemented, CI run callbacks and every other inbound webhook endpoint (`/api/v1/hooks/*`). It is not in the OpenAPI document.
 - New machine-to-machine or provider-callback endpoints go into v1, never into v2.
 
 ## Design decisions

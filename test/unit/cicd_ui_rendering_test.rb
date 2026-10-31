@@ -46,14 +46,15 @@ class CicdUiRenderingTest < CicdUiTestCase
   end
 
   def test_configuration_form_never_echoes_secret_or_ciphertext
-    @integration.api_token_secret = 'fixture-private-token'
+    @integration.signing_secret = 'fixture-private-token'
     @integration.save!
     html = render_view('team_cicd/new', team: @team, integration: @integration)
     # One JSON editor holds the connection settings; secrets render blank in it
     assert_includes html, 'integration[configuration_json]'
-    assert_includes html, '&quot;api_token_secret&quot;: &quot;&quot;'
+    assert_includes html, '&quot;signing_secret&quot;: &quot;&quot;'
+    assert_includes html, '&quot;auth_token_secret&quot;: &quot;&quot;'
     refute_includes html, 'fixture-private-token'
-    refute_includes html, @integration.config['api_token_secret']
+    refute_includes html, @integration.config['signing_secret']
     assert_includes html, 'not connected yet'
   end
 
@@ -61,23 +62,28 @@ class CicdUiRenderingTest < CicdUiTestCase
     @binding.errors.add(:base, 'Fixture binding conflict')
     html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
     assert_includes html, 'Fixture binding conflict'
-    assert_includes html, 'folder/tests'
+    assert_includes html, '/job/tests'
+    assert_includes html, 'unit=Unit tests'
+    assert_includes html, 'binding[events][]'
+    assert_includes html, 'binding[timeout_minutes]'
     assert_includes html, 'binding[enabled]'
     refute_includes html, 'binding[repo_id]', 'the repository is the one being configured'
   end
 
-  def test_saved_binding_offers_the_integration_dropdown_without_a_check_key_field
+  def test_saved_binding_offers_the_integration_dropdown_and_shows_its_fixed_name
     html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ], binding: @binding)
     assert_includes html, 'binding[integration_id]'
     assert_includes html, @integration.name
+    assert_includes html, '>tests<'
     refute_includes html, 'binding[binding_key]'
   end
 
   def test_new_binding_offers_the_teams_integrations_by_name_only
-    @integration.update!(api_token_secret: 'fixture-private-token', base_url: 'http://jenkins.internal:8080')
+    @integration.update!(signing_secret: 'fixture-private-token', base_url: 'http://jenkins.internal:8080')
     html = render_view('repo_cicd_settings/_binding_form', integrations: [ @integration ],
       binding: Cicd::IntegrationRepo.new(repo: @repo, enabled: true))
     assert_includes html, 'binding[integration_id]'
+    assert_includes html, 'binding[binding_key]'
     assert_includes html, @integration.name
     refute_includes html, 'fixture-private-token'
     refute_includes html, 'jenkins.internal'
@@ -89,7 +95,8 @@ class CicdUiRenderingTest < CicdUiTestCase
     [ :en, :'zh-CN' ].each do |locale|
       I18n.with_locale(locale) do
         index = render_view('repo_cicd_settings/index', bindings:, has_integrations: true)
-        assert_includes index, @binding.external_project_id
+        assert_includes index, @binding.binding_key
+        assert_includes index, 'tests/unit'
         assert_includes index, I18n.t('cicd.add_binding')
         [ 'repo_cicd_settings/new', 'repo_cicd_settings/edit' ].each do |template|
           binding = template.end_with?('new') ? Cicd::IntegrationRepo.new(repo: @repo, enabled: true) : @binding
@@ -109,7 +116,7 @@ class CicdUiRenderingTest < CicdUiTestCase
   end
 
   def test_run_detail_escapes_summary_and_rejects_unsafe_provider_links
-    run = build_run(detail: { summary: '<script>fixture()</script>', external_url: 'javascript:alert(1)' })
+    run = build_run(detail: { summary: '<script>fixture()</script>', details_url: 'javascript:alert(1)' })
     run.save!
     html = render_view('repo_cicd/show', run:)
     assert_includes html, '&lt;script&gt;'
@@ -124,6 +131,10 @@ class CicdUiRenderingTest < CicdUiTestCase
         html = render_view('team_cicd/index', team: @team, integrations: [], binding_counts: {})
         refute_includes html, 'translation_missing'
         assert_includes html, I18n.t('cicd.no_integrations')
+        Cicd::Integration::PROVIDERS.each { |provider| assert_includes html, I18n.t("cicd.providers.#{provider}") }
+        form = render_view('team_cicd/new', team: @team, integration: Cicd::Integration.new(provider: 'webhook', enabled: true))
+        refute_includes form, 'translation_missing'
+        assert_includes form, 'integration[provider]'
       end
     end
   end

@@ -3,7 +3,8 @@
 module CicdRecordValidations
   extend ActiveSupport::Concern
 
-  SOURCE_PATTERN = /\A(?:cicd_integration|reporter):[1-9][0-9]*\z/
+  # Every run comes from a team integration (v8 has no direct reporters)
+  SOURCE_PATTERN = /\Acicd_integration:[1-9][0-9]*\z/
   SHA_PATTERN = /\A(?:[0-9a-f]{40}|[0-9a-f]{64})\z/
 
   class_methods do
@@ -60,10 +61,6 @@ module CicdRecordValidations
   private
 
   def valid_source_identity?
-    if integration_id
-      source_key == "cicd_integration:#{integration_id}"
-    else
-      source_key.to_s.match?(/\Areporter:[1-9][0-9]*\z/)
-    end
+    integration_id.present? && source_key == "cicd_integration:#{integration_id}"
   end
 end

@@ -5,7 +5,9 @@
     <h1 class="page-title"><%= t('cicd.integrations') %></h1>
     <% integration_trigger = safe_join([tag.span(t('cicd.add_integration')), remix_icon(:chevron_down)]) %>
     <%= ui_dropdown trigger_content: integration_trigger, trigger_class: 'btn btn-md btn-primary', align: :right do %>
-      <%= link_to t('cicd.jenkins_integration'), team_cicd_new_path(params[:namespace]), class: dropdown_item_class %>
+      <% Cicd::Integration::PROVIDERS.each do |provider| %>
+        <%= link_to t("cicd.providers.#{provider}"), team_cicd_new_path(params[:namespace], provider:), class: dropdown_item_class %>
+      <% end %>
     <% end %>
   </div>
   <%= render 'shared/info_banner', message: t('cicd.configuration_notice'), full_width: true, extra_class: 'mb-6' %>
@@ -17,7 +19,7 @@
         <div class="rounded-lg border border-gray-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <%= link_to integration.name, team_cicd_edit_path(params[:namespace], integration), class: 'font-medium text-sky-700 break-words hover:underline' %>
-            <p class="text-sm text-gray-500"><%= integration.provider %> · <%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>
+            <p class="text-sm text-gray-500"><%= t("cicd.providers.#{integration.provider}", default: integration.provider) %> · <%= cicd_enabled_label(integration.enabled?) %> · <%= t('cicd.repository_count', count: @binding_counts.fetch(integration.id, 0)) %></p>
           </div>
           <%= ui_button t('cicd.configure'), href: team_cicd_edit_path(params[:namespace], integration), variant: :secondary %>
         </div>

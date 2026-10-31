@@ -39,12 +39,12 @@ class JsonbFieldsTest < Minitest::Test
 
   def test_accessors_round_trip_typed_values_and_validate_direct_json_assignment
     store = Store.new
-    store.run_number = '17'
+    store.dispatch = { 'status' => '17' }
     store.started_at = Time.utc(2026, 10, 23)
     assert store.valid?
-    assert_equal 17, store.run_number
+    assert_equal 17, store.dispatch['status']
     assert_equal Time.utc(2026, 10, 23), store.started_at
-    store.detail = { 'run_number' => 'invalid', 'typo' => true }
+    store.detail = { 'dispatch' => { 'status' => 'invalid' }, 'typo' => true }
     refute store.valid?
     assert_includes store.errors.details[:detail].map { |error| error[:field] }, 'typo'
   end
@@ -53,25 +53,25 @@ class JsonbFieldsTest < Minitest::Test
     key = ActiveRecord::Encryption::Key.new(SecureRandom.random_bytes(32))
     provider = ActiveRecord::Encryption::KeyProvider.new(key)
     ActiveRecord::Encryption.with_encryption_context(key_provider: provider) do
-      store = Store.new(config: { 'api_token_secret' => 'test-only-secret' })
-      assert_equal '[FILTERED]', store.api_token_secret
+      store = Store.new(config: { 'signing_secret' => 'test-only-secret' })
+      assert_equal '[FILTERED]', store.signing_secret
       refute_includes store.serializable_hash.to_json, 'test-only-secret'
       store.save!
-      cipher = store.config['api_token_secret']
+      cipher = store.config['signing_secret']
       refute_equal 'test-only-secret', cipher
-      assert_equal 'test-only-secret', store.secret_value(:config, :api_token_secret)
-      store.api_token_secret = 'test-only-secret'
+      assert_equal 'test-only-secret', store.secret_value(:config, :signing_secret)
+      store.signing_secret = 'test-only-secret'
       store.save!
-      assert_equal cipher, store.config['api_token_secret']
-      store.api_token_secret = '[FILTERED]'
+      assert_equal cipher, store.config['signing_secret']
+      store.signing_secret = '[FILTERED]'
       store.save!
-      assert_equal cipher, store.config['api_token_secret']
-      store.api_token_secret = 'changed-test-secret'
+      assert_equal cipher, store.config['signing_secret']
+      store.signing_secret = 'changed-test-secret'
       store.save!
-      refute_equal cipher, store.config['api_token_secret']
-      store.api_token_secret = ''
+      refute_equal cipher, store.config['signing_secret']
+      store.signing_secret = ''
       store.save!
-      refute store.config.key?('api_token_secret')
+      refute store.config.key?('signing_secret')
     end
   end
 

@@ -3,10 +3,9 @@
 # standalone docker/compose.sh ci stack (docs/jenkins_ci.md), run in the
 # foreground so it stops with bin/dev. Before it starts, bin/rails ci:seed
 # prepares both sides (lib/tasks/ci_seed.rake): the jenkins-ci bot user, its
-# token and the team's Jenkins integration in Gitskiff, and the checkout
-# settings JCasC reads. Once Jenkins answers, ci:seed:jenkins_token stores a
-# Jenkins API token in that integration. Logs go to files to keep the bin/dev
-# console readable.
+# token, the team's Jenkins integration and the repository's CI/CD job in
+# Gitskiff, and the checkout settings JCasC reads. Logs go to files to keep
+# the bin/dev console readable.
 set -eu
 cd "$(dirname "$0")/.."
 logs=tmp/jenkins_logs
@@ -33,18 +32,4 @@ echo "[jenkins] starting the CI stack: $url, logs in $logs/compose.log" >&2
 docker/compose.sh ci up > "$logs/compose.log" 2>&1 &
 stack=$!
 trap 'kill "$stack" 2>/dev/null' INT TERM
-
-# The API token needs a running Jenkins; the stack keeps running if this fails
-(
-  for _ in $(seq 120); do
-    curl -fsS -o /dev/null "$url/login" 2>/dev/null && break
-    sleep 2
-  done
-  if bin/rails ci:seed:jenkins_token >> "$logs/seed.log" 2>&1; then
-    echo "[jenkins] stored a Jenkins API token in the Gitskiff integration" >&2
-  else
-    echo "[jenkins] ci:seed:jenkins_token failed, see $logs/seed.log" >&2
-  fi
-) &
-
 wait "$stack"

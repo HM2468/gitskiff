@@ -6,7 +6,20 @@ module Checks
     include CicdRecordValidations
     include CheckLifecycle
 
-    KINDS = %w[pipeline check status analysis review].freeze
+    # One trigger is a main run (pipeline) with one child run per check
+    KINDS = %w[pipeline check].freeze
+    CALLBACK_TOKEN_PREFIX = 'gsr_'
+
+    class << self
+      attr_writer :callback_token_key
+
+      # Derives callback tokens; never stored (see #callback_token)
+      def callback_token_key
+        @callback_token_key ||= Rails.application.key_generator.generate_key('cicd callback token', 32)
+      end
+
+      def callback_token_digest_of(token) = Digest::SHA256.hexdigest(token)
+    end
 
     belongs_to :repo
     belongs_to :integration, class_name: 'Cicd::Integration', optional: true, inverse_of: :check_runs
@@ -34,10 +47,40 @@ module Checks
     validates :completed_at, presence: true, if: -> { status == 'completed' }
     validates :ref, length: { maximum: 255 }, allow_nil: true
     validates :idempotency_key, uniqueness: { scope: [ :repo_id, :source_key ] }, allow_nil: true
+    validates :callback_token_digest, format: { with: /\A[0-9a-f]{64}\z/ }, allow_nil: true
     validate :validate_binding
+    validate { errors.add(:callback_token_digest, :invalid) if callback_token_digest && kind != 'pipeline' }
 
     scope :for_commit, ->(repo, sha) { where(repo_id: repo.respond_to?(:id) ? repo.id : repo, head_sha: sha) }
     scope :latest_first, -> { order(execution_created_at: :desc, attempt: :desc, id: :desc) }
+    scope :pipelines, -> { where(kind: 'pipeline') }
+    scope :child_checks, -> { where(kind: 'check') }
+    scope :unfinished, -> { where.not(status: 'completed') }
+
+    # The callback token of a main run is not stored: it is derived from a
+    # random salt kept in detail, so every (re)delivery of the trigger can send
+    # it again, while the database only holds the salt and the token digest.
+    def assign_callback_token
+      self.token_salt = SecureRandom.hex(16)
+      self.callback_token_digest = self.class.callback_token_digest_of(callback_token)
+    end
+
+    # nil once revoked (main run terminal)
+    def callback_token
+      return if token_salt.blank? || (persisted? && callback_token_digest.nil?)
+
+      CALLBACK_TOKEN_PREFIX + OpenSSL::HMAC.hexdigest('SHA256', self.class.callback_token_key, token_salt)
+    end
+
+    def callback_token_matches?(token)
+      return false if callback_token_digest.blank? || !token.is_a?(String) || !token.start_with?(CALLBACK_TOKEN_PREFIX)
+
+      ActiveSupport::SecurityUtils.secure_compare(self.class.callback_token_digest_of(token), callback_token_digest)
+    end
+
+    def revoke_callback_token
+      self.callback_token_digest = nil
+    end
 
     private
 

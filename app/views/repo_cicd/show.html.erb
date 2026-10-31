@@ -4,6 +4,6 @@
 <div class="rounded-lg border border-gray-200 bg-white p-4 space-y-2 mb-6 text-sm">
   <p><%= cicd_state(@run.status) %><% if @run.conclusion.present? %> · <%= cicd_state(@run.conclusion) %><% end %> · <%= t('cicd.attempt', count: @run.attempt) %></p>
   <p class="font-mono break-all"><%= @run.head_sha %></p>
-  <%= cicd_external_link(t('cicd.open_provider'), @run.external_url) %>
+  <%= cicd_external_link(t('cicd.open_provider'), @run.details_url) %>
   <% if @run.summary.present? %><p class="whitespace-pre-wrap break-words"><%= @run.summary %></p><% end %>
 </div>

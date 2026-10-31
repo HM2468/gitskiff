@@ -5,26 +5,31 @@
 # looks the records up first and only creates or repairs what is missing, so
 # it can run on every bin/dev --ci start. Never touches other accounts.
 #
-#   ci:seed               before Jenkins starts: the bot user's (seeded by
-#                         db/seeds/005_ci_bot_user.rb) team membership,
-#                         avatar and personal access token, the team's
-#                         Jenkins integration and repository binding; writes
-#                         the checkout credential and repository URL for
-#                         Jenkins (JCasC) to CI_SEED_DIR
-#   ci:seed:jenkins_token once Jenkins is up: generates an API token of its
-#                         admin user and stores it in the integration
+#   ci:seed   before Jenkins starts: the bot user's (seeded by
+#             db/seeds/005_ci_bot_user.rb) team membership, avatar and
+#             personal access token, the team's Jenkins integration with its
+#             trigger signing secret, and the repository's CI/CD job; writes
+#             the checkout credential, repository URL and signing secret for
+#             Jenkins (JCasC) to CI_SEED_DIR
 #
 # CI_SEED_REPO      team repo to bind, "<team>/<repo>" (default demo-team/gitskiff)
 # CI_SEED_DIR       where Jenkins' files go (default tmp/jenkins_seed)
 # JENKINS_URL       Jenkins as Rails reaches it (default http://localhost:8080)
-# JENKINS_ADMIN_PASSWORD  the Jenkins admin password (default gitskiff-dev-jenkins)
-require 'net/http'
 
 module CiSeed
   BOT_USERNAME = 'jenkins-ci'
   INTEGRATION_NAME = 'Local Jenkins (bin/dev --ci)'
-  JOB_NAME = 'gitskiff' # the job docker/jenkins/casc.yaml seeds
   TOKEN_NAME = 'jenkins-ci checkout (bin/dev --ci)'
+  # The repository's CI/CD job: its checks are the stages of the root
+  # Jenkinsfile, triggered through the Generic Webhook Trigger of the
+  # pipeline docker/jenkins/casc.yaml seeds
+  JOB_KEY = 'ci'
+  TRIGGER_PATH = '/generic-webhook-trigger/invoke?token=gitskiff-ci'
+  CHECKS = [
+    { 'key' => 'lint', 'name' => 'Lint' }, { 'key' => 'i18n', 'name' => 'I18n' },
+    { 'key' => 'api-docs', 'name' => 'API docs' }, { 'key' => 'go-test', 'name' => 'Go tests' },
+    { 'key' => 'test', 'name' => 'Rails tests' }
+  ].freeze
 
   module_function
 
@@ -33,7 +38,6 @@ module CiSeed
 
   def seed_dir = Pathname(env('CI_SEED_DIR', Rails.root.join('tmp/jenkins_seed').to_s))
   def jenkins_url = env('JENKINS_URL', 'http://localhost:8080')
-  def jenkins_password = ENV['JENKINS_ADMIN_PASSWORD'].presence || 'gitskiff-dev-jenkins'
 
   def log(message) = puts("[ci:seed] #{message}")
 
@@ -115,15 +119,23 @@ module CiSeed
     token.raw_token
   end
 
+  # Shared with Jenkins, whose Generic Webhook Trigger verifies the trigger
+  # signature with it; kept in the seed dir so reruns reuse it
+  def signing_secret
+    read('signing_secret') || SecureRandom.hex(32).tap { |secret| write('signing_secret', secret) }
+  end
+
   # Found by the seed's own bot user, so renaming it in Team Settings does not
   # create a second one. Enabled state and other settings edited there are
-  # kept; only the endpoint and account the stack needs are kept in step.
+  # kept; only the endpoint and signing secret the stack needs are kept in step.
   def integration(team, bot)
     record = Cicd::Integration.find_by(provider: 'jenkins', scope_type: 'team', scope_id: team.id, bot_user_id: bot.id)
     record ||= Cicd::Integration.new(provider: 'jenkins', scope_type: 'team', scope_id: team.id, bot_user: bot,
                                      name: INTEGRATION_NAME, enabled: true)
     created = record.new_record?
-    record.assign_attributes(base_url: jenkins_url, settings: (record.settings || {}).merge('username' => 'admin'))
+    secret = signing_secret
+    record.base_url = jenkins_url
+    record.signing_secret = secret unless !created && record.secret_value(:config, :signing_secret) == secret
     return record unless record.changed?
 
     record.save!
@@ -131,18 +143,28 @@ module CiSeed
     record
   end
 
-  # The job is one Jenkins project, so one binding per integration: switching
-  # CI_SEED_REPO moves it to the new repository
-  def binding(integration, repo)
-    current = integration.integration_repos.find_by(external_project_id: JOB_NAME)
-    return if current&.repo_id == repo.id
-
-    if current
-      current.destroy!
-      log "unbound #{current.repo.path_with_namespace} from the job #{JOB_NAME}"
+  # One job per integration: switching CI_SEED_REPO moves it to the new
+  # repository. Other jobs of the integration (e.g. one from an older seed)
+  # are removed, or disabled when they have check history.
+  def job(integration, repo)
+    integration.integration_repos.where.not(repo_id: repo.id).or(integration.integration_repos.where.not(binding_key: JOB_KEY))
+               .find_each do |stale|
+      if stale.check_runs.exists?
+        stale.update_columns(enabled: false, updated_at: Time.current) if stale.enabled?
+      else
+        stale.destroy!
+      end
+      log "removed the job #{stale.binding_key} of #{stale.repo.path_with_namespace}"
     end
-    integration.integration_repos.create!(repo:, binding_key: JOB_NAME, external_project_id: JOB_NAME, enabled: true)
-    log "bound #{repo.path_with_namespace} to the job #{JOB_NAME}"
+
+    current = integration.integration_repos.find_or_initialize_by(repo:, binding_key: JOB_KEY)
+    current.assign_attributes(trigger_path: TRIGGER_PATH, enabled: true,
+                              config: (current.config || {}).merge('checks' => CHECKS, 'events' => [ 'pull_request' ]))
+    return unless current.changed?
+
+    created = current.new_record?
+    current.save!
+    log "#{created ? 'created' : 'updated'} the job #{JOB_KEY} of #{repo.path_with_namespace}"
   end
 
   def seed!
@@ -152,70 +174,20 @@ module CiSeed
     join_team(bot, team)
     token = checkout_token(bot)
     record = integration(team, bot)
-    binding(record, repo)
+    job(record, repo)
 
     # Jenkins clones over plain HTTP: its containers do not trust bin/dev's
     # optional mkcert CA, and port 80 always serves HTTP
     files = { 'git_username' => bot.username, 'git_token' => token,
-              'repo_url' => "http://#{Settings.gitskiff.host}/#{repo.path_with_namespace}.git",
-              'integration_id' => record.id }
+              'repo_url' => "http://#{Settings.gitskiff.host}/#{repo.path_with_namespace}.git" }
     changed = files.map { |name, value| write(name, value) }.any?
     log(changed ? "wrote the Jenkins checkout settings to #{seed_dir}" : 'nothing to change')
-  end
-
-  # --- Jenkins API token ------------------------------------------------------
-
-  def jenkins_request(request, auth)
-    uri = URI(jenkins_url)
-    request.basic_auth('admin', auth)
-    Net::HTTP.start(uri.host, uri.port, open_timeout: 5, read_timeout: 15) { |http| http.request(request) }
-  end
-
-  def token_valid?(token)
-    jenkins_request(Net::HTTP::Get.new('/whoAmI/api/json'), token).is_a?(Net::HTTPSuccess)
-  end
-
-  # Password sign-in needs a crumb from the same session
-  def generate_jenkins_token
-    crumb_response = jenkins_request(Net::HTTP::Get.new('/crumbIssuer/api/json'), jenkins_password)
-    abort "[ci:seed] Jenkins rejected admin / JENKINS_ADMIN_PASSWORD (HTTP #{crumb_response.code})" unless crumb_response.is_a?(Net::HTTPSuccess)
-    crumb = JSON.parse(crumb_response.body)
-    request = Net::HTTP::Post.new('/me/descriptorByName/jenkins.security.ApiTokenProperty/generateNewToken')
-    request[crumb.fetch('crumbRequestField')] = crumb.fetch('crumb')
-    request['Cookie'] = crumb_response.get_fields('set-cookie').to_a.map { |c| c.split(';').first }.join('; ')
-    request.set_form_data('newTokenName' => 'gitskiff')
-    response = jenkins_request(request, jenkins_password)
-    abort "[ci:seed] Jenkins did not issue an API token (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
-    JSON.parse(response.body).dig('data', 'tokenValue')
-  end
-
-  # Reuses the stored token while Jenkins still accepts it; writes the
-  # integration only when its token differs
-  def store_jenkins_token!
-    record = Cicd::Integration.find_by(id: read('integration_id')) or abort '[ci:seed] run ci:seed first'
-    token = read('jenkins_api_token')
-    unless token && token_valid?(token)
-      token = generate_jenkins_token
-      write('jenkins_api_token', token)
-      log 'generated a Jenkins API token for admin'
-    end
-    return log('the integration already holds the Jenkins API token') if record.api_token_secret == token
-
-    record.update!(api_token_secret: token)
-    log "stored the Jenkins API token in the integration of #{Team.find(record.scope_id).path}"
   end
 end
 
 namespace :ci do
-  desc 'Seed the bot user, Jenkins integration and checkout credentials for bin/dev --ci'
+  desc 'Seed the bot user, Jenkins integration, CI/CD job and checkout credentials for bin/dev --ci'
   task seed: :environment do
     CiSeed.seed!
-  end
-
-  namespace :seed do
-    desc 'Generate a Jenkins API token and store it in the seeded integration'
-    task jenkins_token: :environment do
-      CiSeed.store_jenkins_token!
-    end
   end
 end

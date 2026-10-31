@@ -285,7 +285,7 @@ Jenkins stack. Without a `docker/.env.*` file, data lives in `tmp/docker-dev` or
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `JENKINS_ADMIN_PASSWORD` | `gitskiff-dev-jenkins` | Password of the Jenkins `admin` user |
-| `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` binds to the `gitskiff` job |
+| `CI_SEED_REPO` | `demo-team/gitskiff` | Team repo `bin/rails ci:seed` gives the CI/CD job `ci` |
 
 The checkout account, its token and the repository URL are not settings:
 `bin/rails ci:seed` creates them (next section).
@@ -294,8 +294,7 @@ The checkout account, its token and the repository URL are not settings:
 
 `bin/rails ci:seed` (`lib/tasks/ci_seed.rake`) configures both sides from one
 place, the Gitskiff development database. `bin/dev --ci` runs it on every
-start before Jenkins starts, and `ci:seed:jenkins_token` once Jenkins
-answers; plain `bin/dev` never runs either. Both are idempotent: each step
+start before Jenkins starts; plain `bin/dev` never runs it. It is idempotent: each step
 looks its record up first and only creates or repairs what is missing, so a
 second run changes nothing (`nothing to change`).
 
@@ -304,19 +303,14 @@ second run changes nothing (`nothing to change`).
 | Gitskiff | User `jenkins-ci` and its avatar: created by the install seeds (`db/seeds/005_ci_bot_user.rb`, avatar `db/seeds/demo/avatars/jenkins-ci.jpeg`); `ci:seed` only fills in what an older database lacks | Created if missing; a blank avatar is set |
 | Gitskiff | Its membership in the team of `CI_SEED_REPO`, role contractor (repo Reader) | Re-added if removed, unlocked if locked; a changed role is kept |
 | Gitskiff | A `repo:read` personal access token | Replaced when the stored one no longer authenticates (revoked, seed dir deleted); the old one is deleted |
-| Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, account `admin`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
-| Gitskiff | Binding of `CI_SEED_REPO` to the job `gitskiff`. The default repo `demo-team/gitskiff` is created empty by the demo seeds (`db/seeds/demo/06_gitskiff_repo.rb`, after Puma boots); push to it before the first build | Moved when `CI_SEED_REPO` changes |
-| Jenkins | `tmp/jenkins_seed/`: `git_username`, `git_token`, `repo_url` (`http://gitskiff.test/<repo>.git`) | Rewritten only on change |
+| Gitskiff | The team's Jenkins integration in Team Settings → CI/CD, `base_url` `http://localhost:8080`, a generated trigger `signing_secret`, bot user `jenkins-ci` | Found by its bot user, so a rename in the UI is kept; enabled state is kept too |
+| Gitskiff | The CI/CD job `ci` of `CI_SEED_REPO` (Repository settings → CI/CD jobs): trigger path `/generic-webhook-trigger/invoke?token=gitskiff-ci`, checks `lint`, `i18n`, `api-docs`, `go-test`, `test` (the root `Jenkinsfile` stages), triggered by pull requests. Other jobs of the integration are removed (disabled when they have check history). The default repo `demo-team/gitskiff` is created empty by the demo seeds (`db/seeds/demo/06_gitskiff_repo.rb`, after Puma boots); push to it before the first build | Moved when `CI_SEED_REPO` changes |
+| Jenkins | `tmp/jenkins_seed/`: `git_username`, `git_token`, `repo_url` (`http://gitskiff.test/<repo>.git`), `signing_secret` (the integration's, for the Generic Webhook Trigger HMAC check; Jenkins starts reading it in CI/CD slice S6) | Rewritten only on change |
 
 `jenkins-init` copies those files into `${DATA_DIR}/jenkins/seed`, owned by
 the jenkins user; JCasC reads them for the `gitskiff-git` credential and the
 job's repository (`docker/jenkins/casc.yaml`). Without a seed run they are
 empty: anonymous checkout and no repository.
-
-`ci:seed:jenkins_token` signs in to Jenkins as `admin` with
-`JENKINS_ADMIN_PASSWORD`, generates an API token (reused while Jenkins
-accepts it) and stores it as the integration's `api_token_secret`, ready for
-Gitskiff-triggered builds once they exist.
 
 Logs: `tmp/jenkins_logs/seed.log`. A failed `ci:seed` (team or repo missing,
 database not migrated) leaves the `jenkins` process idle with a hint instead

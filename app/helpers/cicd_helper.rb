@@ -5,9 +5,8 @@ module CicdHelper
     # Secrets are write-only in the editor; blank values preserve stored ciphertext.
     JSON.pretty_generate(
       'base_url' => integration.base_url || 'http://jenkins:8080',
-      'username' => integration.settings.fetch('username', ''),
-      'api_token_secret' => '',
-      'webhook_secret' => ''
+      'signing_secret' => '',
+      'auth_token_secret' => ''
     )
   end
 

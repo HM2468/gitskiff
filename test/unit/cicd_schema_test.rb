@@ -4,13 +4,17 @@ require_relative 'cicd_model_helper'
 
 class CicdSchemaTest < Minitest::Test
   def test_schema_casts_fields_and_keeps_independent_default_arrays
-    schema = Checks::Schema::RUN_DETAIL
-    first = schema.normalize({ 'run_number' => '12', 'started_at' => Time.utc(2026, 10, 23) })
+    first = Checks::Schema::RUN_DETAIL.normalize({ 'dispatch' => { 'status' => '502' }, 'started_at' => Time.utc(2026, 10, 23) })
     assert_empty first.errors
-    assert_equal 12, first.value['run_number']
+    assert_equal 502, first.value.dig('dispatch', 'status')
     assert_equal '2026-10-23T00:00:00.000000Z', first.value['started_at']
-    first.value['actions'] << 'rerun'
-    assert_empty schema.normalize({}).value['actions']
+
+    job = Cicd::Schema::REPO_CONFIG.normalize({})
+    assert_empty job.errors
+    assert_equal [ 'pull_request' ], job.value['events']
+    assert_equal 60, job.value['timeout_minutes']
+    job.value['events'] << 'push'
+    assert_equal [ 'pull_request' ], Cicd::Schema::REPO_CONFIG.normalize({}).value['events']
   end
 
   def test_unknown_system_fields_are_rejected_with_their_path
@@ -19,9 +23,17 @@ class CicdSchemaTest < Minitest::Test
   end
 
   def test_invalid_enums_and_array_elements_do_not_silently_cast
-    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'actions' => [ 'delete' ] }).errors
-    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'actions' => [ 42 ] }).errors
-    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'trigger_event' => 'unknown' }).errors
+    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'trigger_event' => 'tag' }).errors
+    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'requested_checks' => [ 42 ] }).errors
+    job = Cicd::Schema::REPO_CONFIG
+    refute_empty job.normalize({ 'events' => [ 'tag' ] }).errors
+    refute_empty job.normalize({ 'events' => [ 42 ] }).errors
+    refute_empty job.normalize({ 'checks' => [ { 'key' => 'Bad Key' } ] }).errors
+    refute_empty job.normalize({ 'checks' => [ { 'name' => 'No key' } ] }).errors
+    refute_empty job.normalize({ 'checks' => Array.new(51) { |index| { 'key' => "c#{index}" } } }).errors
+    refute_empty job.normalize({ 'timeout_minutes' => 0 }).errors
+    refute_empty job.normalize({ 'timeout_minutes' => 1441 }).errors
+    assert_empty job.normalize({ 'checks' => [ { 'key' => 'api-docs', 'name' => 'API docs' }, { 'key' => 'go_test.v2' } ] }).errors
   end
 
   def test_jsonb_rejects_non_objects_non_finite_numbers_and_excessive_nesting
@@ -34,9 +46,27 @@ class CicdSchemaTest < Minitest::Test
     refute_empty schema.normalize({ 'data' => 'x' * (JsonbFields::Schema::MAX_BYTES + 1) }).errors
   end
 
-  def test_platform_settings_allow_extensions_without_opening_system_fields
-    assert_empty Cicd::Schema::CONFIG.normalize({ 'settings' => { 'jenkins_plugin' => { 'version' => 2 } } }).errors
-    refute_empty Cicd::Schema::CONFIG.normalize({ 'unknown_system_key' => 1 }).errors
+  def test_integration_config_declares_only_the_v8_connection_fields
+    assert_empty Cicd::Schema::CONFIG.normalize({ 'base_url' => 'http://jenkins:8080', 'signing_secret' => 's',
+                                                  'auth_token_secret' => 't' }).errors
+    %w[webhook_secret api_token_secret settings credentials_ref].each do |legacy|
+      refute_empty Cicd::Schema::CONFIG.normalize({ legacy => 'x' }).errors, legacy
+    end
+    assert_equal %w[signing_secret auth_token_secret], Cicd::Schema::CONFIG.secret_keys
+  end
+
+  def test_allowed_hosts_parse_names_and_ranges_and_ignore_the_rest
+    hosts = Cicd::AllowedHosts.new("Jenkins.Internal., 10.0.0.0/8\n192.168.1.5 fd00::/8 not_a_host 999.1.1.1/40")
+    assert_equal [ 'jenkins.internal' ], hosts.hostnames
+    assert_equal 3, hosts.ranges.size
+    assert hosts.allowed?('JENKINS.internal')
+    assert hosts.allowed?('ci.example', '10.20.30.40')
+    assert hosts.allowed?('ci.example', '192.168.1.5')
+    assert hosts.allowed?('ci.example', 'fd12::1')
+    refute hosts.allowed?('ci.example', '192.168.1.6')
+    refute hosts.allowed?('ci.example', 'not an ip')
+    refute hosts.allowed?('other.internal')
+    refute Cicd::AllowedHosts.new('').allowed?('jenkins.internal', '10.0.0.1')
   end
 
   def test_nested_sensitive_values_are_redacted_without_destroying_status_data
@@ -54,7 +84,7 @@ class CicdSchemaTest < Minitest::Test
   def test_rules_require_stable_sources_and_reject_missing_metric_thresholds
     schema = PullRequests::GateRules::SCHEMA
     result = schema.normalize({ 'required_checks' => [ { 'source_key' => 'cicd_integration:42', 'check_key' => 'backend/tests' } ],
-                                'metrics' => [ { 'source_key' => 'reporter:9', 'check_key' => 'coverage',
+                                'metrics' => [ { 'source_key' => 'cicd_integration:9', 'check_key' => 'coverage',
                                                 'key' => 'coverage', 'comparator' => 'gte', 'threshold' => 80 } ] })
     assert_empty result.errors
     assert_equal 'block', result.value['metrics'].first['missing']

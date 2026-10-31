@@ -58,7 +58,7 @@ module CicdUiFixtures
       repos: 'name text, path text, namespace_id bigint, team_id bigint, type text',
       cicd_integrations: 'provider text, name text, scope_type text, scope_id bigint, bot_user_id bigint, enabled boolean DEFAULT true, config jsonb DEFAULT \'{}\'',
       cicd_integration_repos: 'repo_id bigint, integration_id bigint, binding_key text, external_project_id text, enabled boolean DEFAULT true, config jsonb DEFAULT \'{}\'',
-      check_runs: 'repo_id bigint, integration_id bigint, integration_repo_id bigint, pull_request_id bigint, parent_run_id bigint, triggered_by_id bigint, source_key text, check_key text, name text, kind text, head_sha text, base_sha text, ref text, external_id text, attempt integer DEFAULT 1, idempotency_key text, execution_created_at timestamp, status text, conclusion text, completed_at timestamp, detail jsonb DEFAULT \'{}\''
+      check_runs: 'repo_id bigint, integration_id bigint, integration_repo_id bigint, pull_request_id bigint, parent_run_id bigint, triggered_by_id bigint, source_key text, check_key text, name text, kind text, head_sha text, base_sha text, ref text, external_id text, attempt integer DEFAULT 1, idempotency_key text, execution_created_at timestamp, status text, conclusion text, completed_at timestamp, detail jsonb DEFAULT \'{}\', callback_token_digest text'
     }
     definitions.each do |table, columns|
       connection.execute("CREATE TEMPORARY TABLE #{table} (id bigserial PRIMARY KEY, #{columns}, created_at timestamp, updated_at timestamp) ON COMMIT DROP")
@@ -72,7 +72,13 @@ module CicdUiFixtures
     @namespace = Namespace.create!(kind: 'team', entity_id: @team.id, complete_path: 'team')
     @repo = Repo.create!(name: 'App', path: 'app', namespace: @namespace, team_id: @team.id)
     @integration = Cicd::Integration.create!(provider: 'jenkins', name: 'Local', scope_type: 'team', scope_id: @team.id)
-    @binding = @integration.integration_repos.create!(repo: @repo, binding_key: 'tests', external_project_id: 'folder/tests')
+    @binding = create_job('tests')
+  end
+
+  # An enabled job with one declared check, <key>/unit
+  def create_job(key, repo: @repo, integration: @integration, **attributes)
+    integration.integration_repos.create!({ repo:, binding_key: key, trigger_path: "/job/#{key}",
+      config: { 'checks' => [ { 'key' => 'unit', 'name' => 'Unit tests' } ] } }.merge(attributes))
   end
 
   def teardown_cicd_fixtures

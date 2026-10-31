@@ -56,20 +56,22 @@ class CicdConfigurationTest < CicdUiTestCase
   end
 
   def test_disabling_one_of_several_bindings_preserves_capability
-    @integration.integration_repos.create!(repo: @repo, binding_key: 'deploy', external_project_id: 'folder/deploy')
+    create_job('deploy')
     @binding.update!(enabled: false)
     assert Cicd::RepositoryAccess.enabled?(@repo)
   end
 
-  def test_generic_reporter_cannot_create_runs_for_unconfigured_repository
-    @binding.update!(enabled: false)
+  def test_runs_always_come_from_an_integration
     run = build_run(integration: nil, integration_repo: nil, source_key: 'reporter:1')
     refute run.valid?
-    assert_includes run.errors[:base], I18n.t('cicd.errors.unconfigured')
+    assert run.errors.key?(:source_key)
+    @binding.update!(enabled: false)
+    refute build_run.valid?
+    assert_includes build_run.tap(&:valid?).errors[:base], I18n.t('cicd.errors.unconfigured')
   end
 
   def test_disabled_binding_cannot_use_another_jobs_enabled_configuration
-    @integration.integration_repos.create!(repo: @repo, binding_key: 'other', external_project_id: 'folder/other')
+    create_job('other')
     @binding.update!(enabled: false)
     refute build_run.valid?
   end
@@ -106,13 +108,103 @@ class CicdConfigurationTest < CicdUiTestCase
   end
 
   def test_secret_is_encrypted_and_mask_survives_an_unrelated_update
-    assert Cicd::Configuration.save_integration(@integration, api_token_secret: 'test-fixture-token')
-    ciphertext = @integration.reload.config.fetch('api_token_secret')
-    refute_equal 'test-fixture-token', ciphertext
-    assert_equal '[FILTERED]', @integration.api_token_secret
+    assert Cicd::Configuration.save_integration(@integration, signing_secret: 'test-fixture-secret')
+    ciphertext = @integration.reload.config.fetch('signing_secret')
+    refute_equal 'test-fixture-secret', ciphertext
+    assert_equal '[FILTERED]', @integration.signing_secret
+    assert_equal 'test-fixture-secret', @integration.secret_value(:config, :signing_secret)
     assert Cicd::Configuration.save_integration(@integration, name: 'Renamed')
-    assert_equal ciphertext, @integration.reload.config.fetch('api_token_secret')
-    refute_includes @integration.serializable_hash.fetch('config').keys, 'api_token_secret'
+    assert_equal ciphertext, @integration.reload.config.fetch('signing_secret')
+    refute_includes @integration.serializable_hash.fetch('config').keys, 'signing_secret'
+  end
+
+  # PrepareCicdV8Runs renames the v7 key in SQL; the ciphertext is not bound to it
+  def test_a_secret_moved_to_another_key_still_decrypts
+    @integration.update!(signing_secret: 'moved-secret')
+    ciphertext = @integration.reload.config.fetch('signing_secret')
+    Cicd::Integration.where(id: @integration.id).update_all(config: { 'auth_token_secret' => ciphertext })
+    assert_equal 'moved-secret', @integration.reload.secret_value(:config, :auth_token_secret)
+  end
+
+  def test_providers_and_trigger_url
+    refute Cicd::Integration.new(provider: 'gitlab', name: 'X', scope_type: 'team', scope_id: @team.id).valid?
+    assert Cicd::Integration.new(provider: 'webhook', name: 'X', scope_type: 'team', scope_id: @team.id).valid?
+    @integration.update!(base_url: 'http://jenkins:8080/')
+    assert_equal 'http://jenkins:8080/job/tests', @integration.trigger_url(@binding)
+    @binding.trigger_path = nil
+    assert_equal 'http://jenkins:8080', @integration.trigger_url(@binding)
+  end
+
+  def test_job_names_checks_and_trigger_paths_are_validated
+    assert_equal 'tests/unit', @binding.full_check_name('unit')
+    assert_equal 'Unit tests', @binding.check_label('unit')
+    assert_equal 'other', @binding.check_label('other')
+    [ 'CI', 'ci/lint', '-ci', 'a' * 65 ].each do |name|
+      refute @integration.integration_repos.new(repo: @repo, binding_key: name, trigger_path: '/x',
+                                                config: { 'checks' => [ { 'key' => 'unit' } ] }).valid?, name
+    end
+    [ 'job/x', '//host/x', 'http://host/x', '/with space' ].each do |path|
+      @binding.trigger_path = path
+      refute @binding.valid?, path
+    end
+    @binding.trigger_path = '/generic-webhook-trigger/invoke?token=gitskiff-ci'
+    assert @binding.valid?
+    @binding.checks = []
+    refute @binding.valid?
+    @binding.checks = [ { 'key' => 'unit' }, { 'key' => 'unit' } ]
+    refute @binding.valid?
+    @binding.checks = [ { 'key' => 'unit' } ]
+    @binding.events = []
+    refute @binding.valid?
+    assert_includes @binding.errors[:base], I18n.t('cicd.errors.events')
+  end
+
+  # A job without checks (a v7 job) can still be disabled, keeping its history
+  def test_a_disabled_job_is_exempt_from_the_enabled_job_rules
+    @binding.update_columns(config: {})
+    refute @binding.reload.valid?
+    assert Cicd::Configuration.save_binding(@binding, enabled: false)
+    refute @binding.reload.enabled?
+  end
+
+  def test_enabled_job_names_are_unique_per_repository_across_integrations
+    other = Cicd::Integration.create!(provider: 'jenkins', name: 'Other', scope_type: 'team', scope_id: @team.id)
+    duplicate = other.integration_repos.new(repo: @repo, binding_key: 'tests', trigger_path: '/x',
+                                            config: { 'checks' => [ { 'key' => 'unit' } ] })
+    refute duplicate.valid?
+    assert_includes duplicate.errors[:base], I18n.t('cicd.errors.job_name_taken')
+    duplicate.enabled = false
+    assert duplicate.valid?
+    @binding.update!(enabled: false)
+    duplicate.enabled = true
+    assert duplicate.save
+  end
+
+  def test_callback_token_is_derived_again_and_revoked_with_its_digest
+    run = build_run(kind: 'pipeline', check_key: 'tests')
+    run.assign_callback_token
+    run.save!
+    token = run.callback_token
+    assert token.start_with?('gsr_')
+    assert_match(/\A[0-9a-f]{64}\z/, run.callback_token_digest)
+    refute_includes run.callback_token_digest, token
+    reloaded = Checks::Run.find(run.id)
+    assert_equal token, reloaded.callback_token
+    assert reloaded.callback_token_matches?(token)
+    refute reloaded.callback_token_matches?(token.succ)
+    refute reloaded.callback_token_matches?(nil)
+    reloaded.revoke_callback_token
+    reloaded.save!
+    assert_nil reloaded.reload.callback_token
+    refute reloaded.callback_token_matches?(token)
+  end
+
+  def test_only_main_runs_hold_a_callback_token
+    run = build_run
+    run.assign_callback_token
+    refute run.valid?
+    assert run.errors.key?(:callback_token_digest)
+    refute build_run(kind: 'status').valid?
   end
 
   def test_latest_attempt_is_ordered_by_execution_instead_of_callback_arrival

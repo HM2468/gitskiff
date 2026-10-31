@@ -10,8 +10,37 @@
           selected: @selected_integration_id || binding.integration_id || @integrations.first&.id, id: "#{input_prefix}-integration", aria_label: t('cicd.integration') %>
     <p class="form-hint"><%= binding.persisted? ? t('cicd.integration_switch_hint') : t('cicd.integration_hint') %></p>
   </div>
-  <%= ui_input :external_project_id, f: f, label: t('cicd.job_identity'), value: binding.external_project_id, required: true, id: "#{input_prefix}-job",
-        placeholder: 'folder/job', hint: t('cicd.job_identity_hint') %>
+  <% if binding.persisted? %>
+    <div>
+      <p class="form-label"><%= t('cicd.job_name') %></p>
+      <p class="font-mono text-code break-words"><%= binding.binding_key %></p>
+    </div>
+  <% else %>
+    <%= ui_input :binding_key, f: f, label: t('cicd.job_name'), value: binding.binding_key, required: true, id: "#{input_prefix}-name",
+          placeholder: 'ci', hint: t('cicd.job_name_hint') %>
+  <% end %>
+  <%= ui_input :trigger_path, f: f, label: t('cicd.trigger_path'), value: binding.trigger_path, id: "#{input_prefix}-trigger-path",
+        placeholder: '/generic-webhook-trigger/invoke?token=gitskiff-ci', hint: t('cicd.trigger_path_hint') %>
+  <%= ui_textarea :checks, name: 'binding[checks]', label: t('cicd.checks'), hint: t('cicd.checks_hint'), required: true, mono: true,
+        value: submitted.fetch('checks', Array(binding.checks).map { |check| [ check['key'], check['name'] ].compact.join('=') }.join("\n")),
+        id: "#{input_prefix}-checks", rows: 4 %>
+  <fieldset>
+    <legend class="form-label"><%= t('cicd.events') %></legend>
+    <%= hidden_field_tag 'binding[events][]', '', id: nil %>
+    <div class="space-y-1">
+      <% Cicd::Schema::TRIGGER_EVENTS.each do |event| %>
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <%= check_box_tag 'binding[events][]', event, Array(binding.events).include?(event), id: "#{input_prefix}-event-#{event}",
+                class: 'rounded border-gray-300 text-sky-600 focus:ring-sky-500' %>
+          <span><%= t("cicd.event_types.#{event}") %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="max-w-xs">
+    <%= ui_input :timeout_minutes, f: f, type: :number, label: t('cicd.timeout_minutes'), required: true, id: "#{input_prefix}-timeout",
+          value: submitted.fetch('timeout_minutes', binding.timeout_minutes), hint: t('cicd.timeout_hint') %>
+  </div>
   <%= ui_textarea :branch_filters, name: 'binding[branch_filters]', label: t('cicd.branch_filters'), hint: t('cicd.branch_filters_hint'),
         value: submitted.fetch('branch_filters', Array(binding.branch_filters).join("\n")), id: "#{input_prefix}-branches", rows: 3 %>
   <%= ui_textarea :job_params, name: 'binding[job_params]', label: t('cicd.job_params'), hint: t('cicd.job_params_hint'),

@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# Repository settings → CI/CD jobs: the Jenkins jobs this repository runs,
-# listed on the index and created / edited on their own pages. Each
-# binding picks one of the team's enabled integrations (Team Settings → CI/CD
-# keeps the endpoints and credentials, which this page never shows) and names
-# the Jenkins job, its branch filters and non-secret parameters. The stable
-# check key is taken from the job path on creation. Repo admins manage them;
-# only team-owned repositories have CI/CD.
+# Repository settings → CI/CD jobs: what this repository triggers, listed on
+# the index and created / edited on their own pages. Each job picks one of
+# the team's enabled integrations (Team Settings → CI/CD keeps the endpoints
+# and secrets, which this page never shows) and sets its name (the prefix of
+# its check names, fixed on creation), trigger path, declared checks, trigger
+# events, branch filters, non-secret parameters and timeout. Repo admins
+# manage them; only team-owned repositories have CI/CD.
 class RepoCicdSettingsController < RepoResourceController
   before_action :authenticate_user!
   before_action :authorize_admin_repo!
@@ -16,7 +16,7 @@ class RepoCicdSettingsController < RepoResourceController
 
   def index
     @bindings = Cicd::IntegrationRepo.where(repo_id: @repo.id, integration_id: integrations.select(:id))
-                                     .includes(:integration).order(:external_project_id, :id)
+                                     .includes(:integration).order(:binding_key, :id)
                                      .page(page_param).per(PAGE_SIZE_LG)
     @has_integrations = integrations.exists?
   end
@@ -31,7 +31,7 @@ class RepoCicdSettingsController < RepoResourceController
     @binding = Cicd::IntegrationRepo.new(repo: @repo)
     attrs = binding_attributes
     @binding.integration = integrations.enabled.find_by(id: attrs.delete(:integration_id))
-    @binding.binding_key = attrs[:external_project_id].to_s.first(128).presence
+    @binding.binding_key = attrs.delete(:binding_key)
     unless @binding.integration
       @binding.errors.add(:base, t('cicd.errors.integration_required'))
       return render :new, status: :unprocessable_entity
@@ -40,11 +40,12 @@ class RepoCicdSettingsController < RepoResourceController
     save_binding(attrs, :new)
   end
 
-  # The integration and check key are the binding's identity (check runs record
-  # both), so choosing another integration replaces the binding: this one is
-  # disabled with its history, and the same check key moves to the new one.
+  # The integration and job name are the job's identity (check runs record
+  # both), so choosing another integration replaces the job: this one is
+  # disabled with its history, and the same name moves to the new one.
   def update
     attrs = binding_attributes
+    attrs.delete(:binding_key)
     integration_id = attrs.delete(:integration_id).to_i
     @selected_integration_id = integration_id if integration_id.positive?
     if integration_id.zero? || integration_id == @binding.integration_id || @binding.errors.any?
@@ -79,25 +80,67 @@ class RepoCicdSettingsController < RepoResourceController
   end
 
   def binding_attributes
-    values = params.require(:binding).permit(:integration_id, :external_project_id, :enabled,
-                                             :branch_filters, :job_params)
-    @binding_inputs = values.slice(:branch_filters, :job_params).to_h
-    @binding.errors.add(:base, t('cicd.errors.job_path')) if values[:external_project_id].blank?
-    config = (@binding.config || {}).merge('branch_filters' => values[:branch_filters].to_s.lines.map(&:strip).reject(&:blank?),
-                                          'job_params' => {})
-    values[:job_params].to_s.lines.reject { |line| line.strip.empty? }.each do |line|
+    values = params.require(:binding).permit(:integration_id, :binding_key, :trigger_path, :enabled, :checks,
+                                             :timeout_minutes, :branch_filters, :job_params, events: [])
+    @binding_inputs = values.slice(:checks, :timeout_minutes, :branch_filters, :job_params).to_h
+    binding_key = values[:binding_key].to_s.strip
+    if @binding.new_record? && !Cicd::Schema::NAME_PATTERN.match?(binding_key)
+      @binding.errors.add(:base, t('cicd.errors.job_name'))
+    end
+    trigger_path = values[:trigger_path].to_s.strip.presence
+    if trigger_path && !Cicd::IntegrationRepo::TRIGGER_PATH.match?(trigger_path)
+      @binding.errors.add(:base, t('cicd.errors.trigger_path'))
+    end
+    config = (@binding.config || {}).merge(
+      'checks' => parse_checks(values[:checks]),
+      'events' => Array(values[:events]) & Cicd::Schema::TRIGGER_EVENTS,
+      'timeout_minutes' => parse_timeout(values[:timeout_minutes]),
+      'branch_filters' => values[:branch_filters].to_s.lines.map(&:strip).reject(&:blank?),
+      'job_params' => parse_job_params(values[:job_params])
+    ).compact
+    values.slice(:integration_id, :enabled).to_h.symbolize_keys.merge(
+      binding_key: binding_key.presence, trigger_path:, config:)
+  end
+
+  # One check per line: "key" or "key=Display name"
+  def parse_checks(text)
+    checks = text.to_s.lines.map(&:strip).reject(&:empty?).map do |line|
+      key, name = line.split('=', 2).map(&:strip)
+      { 'key' => key, 'name' => name.presence }.compact
+    end
+    keys = checks.map { |check| check['key'] }
+    if checks.size > Cicd::Schema::MAX_CHECKS || keys.uniq.size != keys.size ||
+       keys.any? { |key| !Cicd::Schema::NAME_PATTERN.match?(key) }
+      @binding.errors.add(:base, t('cicd.errors.checks'))
+    end
+    checks
+  end
+
+  def parse_timeout(text)
+    minutes = Integer(text.to_s.strip, 10)
+    return minutes if minutes.between?(1, 1440)
+
+    @binding.errors.add(:base, t('cicd.errors.timeout'))
+    nil
+  rescue ArgumentError
+    @binding.errors.add(:base, t('cicd.errors.timeout'))
+    nil
+  end
+
+  def parse_job_params(text)
+    job_params = {}
+    text.to_s.lines.reject { |line| line.strip.empty? }.each do |line|
       key, value = line.strip.split('=', 2)
-      if key.blank? || value.nil? || config['job_params'].key?(key) || JsonbFields::SENSITIVE_KEY.match?(key)
+      if key.blank? || value.nil? || job_params.key?(key) || JsonbFields::SENSITIVE_KEY.match?(key)
         # Never echo a rejected secret back into the form
         @binding_inputs.delete('job_params') if JsonbFields::SENSITIVE_KEY.match?(key.to_s)
         @binding.errors.add(:base, t('cicd.errors.parameters'))
         next
       end
 
-      config['job_params'][key] = value
+      job_params[key] = value
     end
-    values.slice(:integration_id, :enabled).to_h.symbolize_keys.merge(
-      external_project_id: values[:external_project_id].presence, config:)
+    job_params
   end
 
   def replace_binding(integration, attributes)

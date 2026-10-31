@@ -134,6 +134,13 @@ zh-CN:
       reset: 恢复默认
       save: 保存
       sections:
+        cicd:
+          description: CI/CD 出站触发 webhook。公网上的 CI 服务器总是可以访问；私网中的 CI 服务器只有列在这里才放行。
+          fields:
+            allowed_hosts: 允许的私网 CI 主机
+          hints:
+            allowed_hosts: 主机名或 IP 段（CIDR），用逗号或空格分隔，例如 jenkins.internal, 10.0.0.0/8。无法识别的条目会被忽略。
+          title: CI/CD
         general:
           description: 实例的基本信息。
           fields:
@@ -280,57 +287,70 @@ zh-CN:
     all_branches: 所有分支
     all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
-    api_token_secret: Jenkins API 令牌
     attempt: 第 %{count} 次尝试
     back: 返回集成列表
     bindings: 仓库与任务
     branch_filters: 分支过滤
     branch_filters_hint: 只有这些分支上的变更会运行这个任务。每行一个分支；留空表示所有分支。
     checks: 检查
+    checks_hint: 每行一项检查：key，或 key=展示名（例如 lint=Lint）。检查的具体执行写在仓库的 Jenkinsfile 里，这里只声明有哪些检查。检查的完整名称是“任务名称/key”，例如
+      ci/lint。
     commit: 提交 SHA
-    configuration_json: Jenkins 配置（JSON）
-    configuration_json_hint: base_url 为 Jenkins 的 HTTP(S) 地址；使用 API 令牌时需填写 username。仅支持
-      base_url、username、api_token_secret 和 webhook_secret，所有值必须为字符串。
-    configuration_notice: 配置会保存到本地。Jenkins 执行、结果上报和合并门禁尚未接通。
+    configuration_json: 连接配置（JSON）
+    configuration_json_hint: 'base_url 为 CI 服务器的 HTTP(S) 地址，每个任务的触发路径拼在它后面。signing_secret
+      用于给每次触发签名（对请求体做 HMAC-SHA256，放在 X-Gitskiff-Signature 请求头中）；配置了 auth_token_secret
+      时，会以 Authorization: Bearer 发送。仅支持 base_url、signing_secret 和 auth_token_secret，所有值必须为字符串。'
+    configuration_notice: 配置会保存到本地。触发、结果回写和合并门禁尚未接通。
     configure: 配置
-    disable_warning: 停用会保留历史记录和必需检查规则，必需检查可能继续阻止合并。停用前请先完成正在运行的任务和报告导入。
+    disable_warning: 停用会保留历史记录和必需检查规则，必需检查可能继续阻止合并。停用前请先完成正在运行的检查。
     disabled: 停用
     enabled: 启用
-    endpoint: Jenkins 地址
     errors:
       busy: 请先完成正在运行的检查，再停用配置或转移仓库。
-      configuration_json: 请输入不超过 16 KB 的 JSON 对象，仅支持 base_url、username、api_token_secret
-        和 webhook_secret，所有值必须为字符串。无效 JSON 不会回显，保存前请重新填写本次新增的密钥。
-      endpoint: 请输入 HTTP(S) Jenkins 地址，不允许包含凭据、查询参数或片段。
-      integration_required: 请选择团队中一个已启用的 Jenkins 集成。
-      job_path: 请填写 Jenkins 任务路径。
+      checks: 请声明 1 到 50 项检查，每行一项，格式为 key 或 key=展示名。key 不能重复，只能包含小写字母、数字、“.”、“_”和“-”，以字母或数字开头，最多
+        64 个字符。
+      configuration_json: 请输入不超过 16 KB 的 JSON 对象，仅支持 base_url、signing_secret 和 auth_token_secret，所有值必须为字符串。无效
+        JSON 不会回显，保存前请重新填写本次新增的密钥。
+      endpoint: 请输入 HTTP(S) CI 服务器地址，不允许包含凭据、查询参数或片段。
+      events: 请至少选择一个触发事件。
+      integration_required: 请选择团队中一个已启用的 CI/CD 集成。
+      job_name: 请输入任务名称：只能包含小写字母、数字、“.”、“_”和“-”，以字母或数字开头，最多 64 个字符。
+      job_name_taken: 这个仓库中另一个已启用的任务已经使用了这个名称。
       parameters: 请每行填写一个不重复且不含敏感信息的 KEY=value 参数。
+      timeout: 请输入 1 到 1440 之间的超时分钟数。
+      trigger_path: 触发路径必须以 / 开头，不能包含协议、主机或空格；也可以留空。
       unconfigured: CI/CD 需要为该团队仓库分配已启用的集成。
-      username: 配置 API 令牌时，请同时填写对应的 Jenkins 账户名。
+    event_types:
+      pull_request: 合并请求（创建、重新打开、推送新提交）
+      push: 分支推送
+    events: 触发事件
     filter: 筛选
-    integration: Jenkins 集成
-    integration_hint: 运行这个任务的团队 Jenkins，只列出已启用的集成。团队管理员在团队设置 → CI/CD 集成中管理集成。
-    integration_switch_hint: 换用其他集成时，当前任务会被停用并保留历史记录，同时在所选集成上新建一个检查名称相同的替代任务。
+    integration: CI/CD 集成
+    integration_hint: 接收这个任务触发请求的团队 CI 服务器，只列出已启用的集成。团队管理员在团队设置 → CI/CD 集成中管理集成。
+    integration_switch_hint: 换用其他集成时，当前任务会被停用并保留历史记录，同时在所选集成上新建一个名称相同的替代任务。
     integrations: CI/CD 集成
-    jenkins_integration: Jenkins 集成
-    job_identity: Jenkins 任务路径
-    job_identity_hint: Jenkins 中任务的完整路径，文件夹之间用 / 分隔。
+    job_name: 任务名称
+    job_name_hint: 所有检查名称的前缀，例如 ci/lint 中的 ci。只能包含小写字母、数字、“.”、“_”和“-”，创建后不能修改。
     job_params: 任务参数
-    job_params_hint: 作为构建参数传给 Jenkins 任务，每行一个 KEY=value。只允许非敏感值，凭据请保存在 Jenkins 凭据库或集成密钥字段中。
+    job_params_hint: 放在触发请求的 params 中发给 CI 服务器，每行一个 KEY=value。只允许非敏感值，凭据请保存在 CI 服务器中。
     name: 集成名称
     no_integrations: 尚未配置 CI/CD 集成
     no_runs: 暂无匹配的检查记录
     no_runs_hint: 配置仓库后，需要真实任务上报才会显示结果。没有结果不代表检查通过。
     no_team_bindings: 还没有仓库使用这个集成的 job。
     open_provider: 在 CI/CD 平台查看
-    provider_jenkins: 平台：Jenkins
+    provider: 平台
+    provider_hint: 两种平台收到的触发 webhook 完全相同，选择 Jenkins 只会额外显示 Jenkins 示例。创建后不能修改。
+    providers:
+      jenkins: Jenkins
+      webhook: 通用 Webhook
     ref: 分支或引用
     repo_settings:
       no_bindings: 这个仓库还没有配置 job。
-      no_bindings_description: 新建任务，选择由哪个团队 Jenkins 集成为这个仓库运行哪个 Jenkins 任务。
-      no_integrations_description: 请团队管理员先在团队设置 → CI/CD 集成中添加团队的 Jenkins。
-      no_integrations_title: 还没有 Jenkins 集成
-      subtitle: 这个仓库运行的 Jenkins 任务。Jenkins 的连接在团队设置 → CI/CD 集成中配置。
+      no_bindings_description: 新建任务，声明这个仓库要运行哪些检查，以及由哪个团队 CI/CD 集成触发。
+      no_integrations_description: 请团队管理员先在团队设置 → CI/CD 集成中添加团队的 CI 服务器。
+      no_integrations_title: 还没有 CI/CD 集成
+      subtitle: 这个仓库触发的任务，以及每个任务运行的检查。CI 服务器的连接在团队设置 → CI/CD 集成中配置。
       title: CI/CD 任务
     repository_count:
       one: 已分配 %{count} 个仓库
@@ -339,8 +359,8 @@ zh-CN:
     save: 保存配置
     save_binding: 保存任务
     saved: CI/CD 配置已保存。
-    secret_hint: api_token_secret 和 webhook_secret 留空会保留现有凭据。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
-    setup_hint: 在此配置 Jenkins，并明确选择使用此配置的团队仓库与任务。
+    secret_hint: signing_secret 和 auth_token_secret 留空会保留现有密钥。提交的密钥会加密保存，不会回显；保存失败时，重试前请重新填写本次新增的密钥。
+    setup_hint: 在此配置团队的 CI 服务器，各仓库再分别创建自己的任务。
     states:
       action_required: 需要处理
       cancelled: 已取消
@@ -357,11 +377,13 @@ zh-CN:
       warning: 警告
     status: 执行状态
     team_bindings_hint: 每个仓库在自己的设置里配置要运行的 job（仓库设置 → CI/CD 任务），点击仓库进入修改。
+    timeout_hint: 一次流水线执行超过这个时长后会被标为已超时。
+    timeout_minutes: 超时（分钟）
     title: CI/CD
     transferred_repository: 已转移的仓库
-    username: Jenkins 用户名
-    username_hint: Jenkins API 令牌需要与对应的 Jenkins 账户名一起使用。
-    webhook_secret: Webhook 签名密钥
+    trigger_path: 触发路径
+    trigger_path_hint: 拼在集成的 base URL 后面；留空则直接使用 base URL。Jenkins Generic Webhook
+      Trigger 的写法：/generic-webhook-trigger/invoke?token=<pipeline token>。
   common:
     all: 全部
     cancel: 取消

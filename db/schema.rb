@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_31_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -176,6 +176,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000001) do
     t.jsonb "detail", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "callback_token_digest", limit: 64
     t.index ["id", "repo_id"], name: "uq_check_run_repo", unique: true
     t.index ["integration_id"], name: "index_check_runs_on_integration_id"
     t.index ["integration_repo_id"], name: "index_check_runs_on_integration_repo_id"
@@ -187,6 +188,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000001) do
     t.index ["triggered_by_id"], name: "index_check_runs_on_triggered_by_id"
     t.check_constraint "attempt >= 1", name: "ck_check_runs_attempt"
     t.check_constraint "base_sha IS NULL OR btrim(base_sha::text) <> ''::text", name: "ck_check_runs_base_sha_not_blank"
+    t.check_constraint "callback_token_digest IS NULL OR callback_token_digest::text ~ '^[0-9a-f]{64}$'::text", name: "ck_check_runs_callback_token_digest"
+    t.check_constraint "callback_token_digest IS NULL OR kind::text = 'pipeline'::text", name: "ck_check_runs_callback_token_kind"
     t.check_constraint "check_key IS NULL OR btrim(check_key::text) <> ''::text", name: "ck_check_runs_check_key_not_blank"
     t.check_constraint "conclusion IS NULL OR (conclusion::text = ANY (ARRAY['success'::character varying::text, 'failure'::character varying::text, 'neutral'::character varying::text, 'warning'::character varying::text, 'cancelled'::character varying::text, 'skipped'::character varying::text, 'timed_out'::character varying::text, 'action_required'::character varying::text, 'error'::character varying::text]))", name: "ck_check_runs_conclusion"
     t.check_constraint "external_id IS NOT NULL OR idempotency_key IS NOT NULL", name: "ck_check_runs_idempotent_identity"
@@ -194,10 +197,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000001) do
     t.check_constraint "external_id IS NULL OR octet_length(external_id::text) <= 1536", name: "ck_check_runs_external_id_bytes"
     t.check_constraint "head_sha IS NULL OR btrim(head_sha::text) <> ''::text", name: "ck_check_runs_head_sha_not_blank"
     t.check_constraint "idempotency_key IS NULL OR btrim(idempotency_key::text) <> ''::text", name: "ck_check_runs_idempotency_key_not_blank"
-    t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id::text) OR integration_id IS NULL AND source_key::text ~ '^reporter:[1-9][0-9]*$'::text", name: "ck_check_runs_source"
+    t.check_constraint "integration_id IS NOT NULL AND source_key::text = ('cicd_integration:'::text || integration_id)", name: "ck_check_runs_source"
     t.check_constraint "integration_repo_id IS NULL OR integration_id IS NOT NULL", name: "ck_check_runs_binding"
     t.check_constraint "jsonb_typeof(detail) = 'object'::text", name: "ck_check_runs_detail_object"
-    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying::text, 'check'::character varying::text, 'status'::character varying::text, 'analysis'::character varying::text, 'review'::character varying::text])", name: "ck_check_runs_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['pipeline'::character varying, 'check'::character varying]::text[])", name: "ck_check_runs_kind"
     t.check_constraint "name IS NULL OR btrim(name::text) <> ''::text", name: "ck_check_runs_name_not_blank"
     t.check_constraint "parent_run_id IS NULL OR parent_run_id <> id", name: "ck_check_runs_parent"
     t.check_constraint "source_key IS NULL OR btrim(source_key::text) <> ''::text", name: "ck_check_runs_source_key_not_blank"
@@ -241,8 +244,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["id", "integration_id", "repo_id"], name: "uq_cicd_binding_identity", unique: true
-    t.index ["integration_id", "external_project_id"], name: "uq_cicd_external_project", unique: true, where: "(external_project_id IS NOT NULL)"
     t.index ["integration_id", "repo_id", "binding_key"], name: "uq_cicd_repo_binding", unique: true
+    t.index ["repo_id", "binding_key"], name: "uq_cicd_enabled_job_name", unique: true, where: "enabled"
     t.index ["repo_id"], name: "index_cicd_integration_repos_on_repo_id"
     t.check_constraint "binding_key IS NULL OR btrim(binding_key::text) <> ''::text", name: "ck_cicd_integration_repos_binding_key_not_blank"
     t.check_constraint "external_project_id IS NULL OR btrim(external_project_id::text) <> ''::text", name: "ck_cicd_integration_repos_external_project_id_not_blank"
