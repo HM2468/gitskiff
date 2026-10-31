@@ -11,7 +11,6 @@ module Cicd
              inverse_of: :integration, dependent: :restrict_with_error
     has_many :check_runs, class_name: 'Checks::Run', foreign_key: :integration_id,
              inverse_of: :integration, dependent: :restrict_with_error
-    has_many :deployments, class_name: 'Deployment', foreign_key: :integration_id, dependent: :restrict_with_error
     has_many :repos, -> { distinct }, through: :integration_repos
 
     jsonb_fields :config, Schema::CONFIG
@@ -21,9 +20,7 @@ module Cicd
     validates :name, presence: true, length: { maximum: 255 }
     validates :scope_type, inclusion: { in: %w[team] }, on: :create
     validates :enabled, inclusion: { in: [ true, false ] }
-    validates :inbound_token, presence: true, length: { maximum: 64 }, uniqueness: true
     validate :validate_scope
-    before_validation :generate_inbound_token, on: :create
 
     scope :enabled, -> { where(enabled: true) }
 
@@ -32,10 +29,6 @@ module Cicd
     end
 
     private
-
-    def generate_inbound_token
-      self.inbound_token ||= SecureRandom.hex(32)
-    end
 
     def validate_scope
       if persisted? && scope_type == 'global'

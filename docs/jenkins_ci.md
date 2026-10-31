@@ -1,7 +1,7 @@
 # Optional Jenkins CI stack
 
 A local Jenkins setup for running Gitskiff's own checks and, later, the
-CI/CD end-to-end acceptance flow ([cicd_design.md](cicd_design.md#first-integration-local-jenkins-and-artifact-storage)).
+CI/CD end-to-end acceptance flow ([cicd_design.md](cicd_design.md)).
 It is **opt-in**: the default dev and prod stacks never start it, and
 nothing in Gitskiff depends on it. Gitskiff is the hosting side of CI/CD
 (results, gates, deployment history); Jenkins only executes. Customer

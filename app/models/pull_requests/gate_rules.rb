@@ -51,12 +51,5 @@ module PullRequests
     end
 
     SCHEMA = new
-    OVERRIDE_DETAIL = JsonbFields::Schema.new(
-      reason: { type: :string, required: true, max: 8192 }, comment: { type: :string, max: 8192 },
-      check_selector: { type: :hash, schema: SELECTOR }, gate_snapshot: { type: :hash, required: true },
-      base_sha: { type: :string, max: 64 }, run_ids: { type: :array, of: :integer },
-      report_ids: { type: :array, of: :integer }, policy_version: :integer,
-      policy_digest: { type: :string, max: 64 }, revocation_reason: { type: :string, max: 8192 }
-    )
   end
 end

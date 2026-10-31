@@ -311,7 +311,6 @@ en:
     all_commit_checks: View all checks for this commit
     all_states: All execution states
     api_token_secret: Jenkins API token
-    artifacts: Artifacts
     attempt: Attempt %{count}
     back: Back to integrations
     bindings: Repositories and jobs
@@ -327,17 +326,13 @@ en:
     configuration_notice: Configuration is saved locally. Jenkins execution, reporting
       and merge gate enforcement are not connected yet.
     configure: Configure
-    current: Current deployment
     disable_warning: Disabling preserves history and required-check policies. Required
       checks can remain blocked. Finish active work and report imports before disabling.
     disabled: Disabled
-    download: Download
     enabled: Enabled
     endpoint: Jenkins URL
-    environments: Environments
     errors:
-      busy: Finish running checks, pending report imports and deployments before disabling
-        or transferring.
+      busy: Finish running checks before disabling or transferring.
       configuration_json: Enter a JSON object of at most 16 KB using only base_url,
         username, api_token_secret and webhook_secret with string values. Invalid
         JSON is not redisplayed; re-enter any new credentials before saving.
@@ -348,9 +343,7 @@ en:
       parameters: Use unique non-secret KEY=value parameters, one per line.
       unconfigured: CI/CD requires an enabled integration assigned to this team repository.
       username: Enter the Jenkins account name when configuring an API token.
-    expired: Expired
     filter: Filter
-    findings: Findings
     integration: Jenkins integration
     integration_hint: The team's Jenkins server that runs this job; only enabled integrations
       are listed. Team admins manage them in Team Settings → CI/CD integrations.
@@ -366,19 +359,13 @@ en:
     job_params_hint: 'Passed to the Jenkins job as build parameters, one KEY=value
       per line. Non-secret values only: keep credentials in Jenkins credentials or
       the integration secret fields.'
-    membership: PR membership calculation
-    metrics: Metrics
     name: Integration name
-    no_current_deployment: No active deployment recorded.
-    no_environments: No deployment environments
-    no_environments_hint: Environments appear when deployments are reported.
     no_integrations: No CI/CD integrations
     no_runs: No matching check runs
     no_runs_hint: A configured repository has no results until a real execution reports
       them. Missing results do not mean success.
     no_team_bindings: No repository runs a job of this integration yet.
     open_provider: Open in CI/CD platform
-    parent_step: 'Parent: %{name}'
     provider_jenkins: 'Provider: Jenkins'
     ref: Branch or ref
     repo_settings:
@@ -391,15 +378,11 @@ en:
       subtitle: The Jenkins jobs this repository runs. The Jenkins connections are
         set in Team Settings → CI/CD integrations.
       title: CI/CD jobs
-    report_unavailable: Report results are unavailable until import has completed
-      successfully. Missing data does not mean a clean report.
-    reports: Reports
     repository_count:
       one: "%{count} assigned repository"
       other: "%{count} assigned repositories"
-    results_notice: These pages show stored results only. Automated ingestion, gate
-      enforcement and deployment activation are not connected yet.
-    rollback: Rollback of deployment %{id}
+    results_notice: These pages show stored results only. Triggering, result callbacks
+      and gate enforcement are not connected yet.
     save: Save configuration
     save_binding: Save job
     saved: CI/CD configuration saved.
@@ -412,34 +395,19 @@ en:
       action_required: Action required
       cancelled: Cancelled
       completed: Completed
-      critical: Critical
       error: Error
-      failed: Failed
       failure: Failed
-      high: High
-      importing: Importing
       in_progress: Running
-      info: Information
-      low: Low
-      medium: Medium
       neutral: Neutral
-      notice: Notice
-      passed: Passed
-      pending: Pending
       queued: Queued
-      ready: Ready
       skipped: Skipped
       success: Passed
       timed_out: Timed out
       waiting: Waiting
       warning: Warning
     status: Execution status
-    steps: Execution steps
     team_bindings_hint: Each repository sets its own jobs in its settings (Repository
       settings → CI/CD jobs). Open a repository to change them.
-    tests: Test results
-    tests_hint: Only recorded cases are shown. An absent test case does not prove
-      it passed; aggregate statistics require a complete report.
     title: CI/CD
     transferred_repository: Transferred repository
     username: Jenkins username

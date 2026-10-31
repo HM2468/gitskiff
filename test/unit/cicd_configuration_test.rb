@@ -30,8 +30,8 @@ class CicdConfigurationTest < CicdUiTestCase
     refute Cicd::RepositoryAccess.enabled?(@repo)
   end
 
-  def test_failed_terminal_report_does_not_permanently_prevent_disabling
-    build_run(status: 'completed', conclusion: 'failure', completed_at: Time.current, reports_state: 'failed').save!
+  def test_failed_terminal_run_does_not_permanently_prevent_disabling
+    build_run(status: 'completed', conclusion: 'failure', completed_at: Time.current).save!
     assert Cicd::Configuration.save_integration(@integration, enabled: false)
   end
 
@@ -92,8 +92,6 @@ class CicdConfigurationTest < CicdUiTestCase
     refute Cicd::Configuration.save_binding(@binding, enabled: false)
     assert @binding.reload.enabled?
     run.update!(status: 'completed', conclusion: 'success', completed_at: Time.current)
-    refute Cicd::Configuration.save_integration(@integration, enabled: false)
-    run.update!(reports_state: 'ready')
     @integration.reload
     assert Cicd::Configuration.save_integration(@integration, enabled: false)
     refute @integration.reload.enabled?
@@ -122,7 +120,7 @@ class CicdConfigurationTest < CicdUiTestCase
     older.save!
     newer = build_run(execution_created_at: 1.hour.ago)
     newer.save!
-    older.update!(provider_updated_at: Time.current)
+    older.update!(name: 'Late callback')
     assert_equal newer.id, @repo.check_runs.latest_first.first.id
   end
 

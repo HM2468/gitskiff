@@ -32,7 +32,7 @@ module Cicd
     end
 
     def self.busy_repo?(repo)
-      RepositoryAccess.busy?(repo.check_runs) || repo.deployments.where(status: %w[queued in_progress]).exists?
+      RepositoryAccess.busy?(repo.check_runs)
     end
   end
 end

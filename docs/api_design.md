@@ -234,7 +234,7 @@ ActionController::API
 | Area | Path | Callers | Credential | Status |
 |------|------|---------|------------|--------|
 | Internal | `/api/v1/internal/*` | git-gate, git-hook, Gitaly, lfsd admin, MCP service | HMAC request signature, shared `internal_token` | implemented |
-| CI reporting | `/api/v1/cicd/{inbound_token}/...` | CI jobs of a team's integration | `inbound_token` routes to the integration; `Authorization: Bearer` integration ingest secret authenticates; writes act as the integration's bot user | planned, see [cicd_design.md](cicd_design.md#generic-api-and-webhook) |
+| CI run callbacks | `/api/v1/hooks/cicd/runs/{run_id}` | the external CI build started by one Gitskiff trigger | per-trigger callback token (`Authorization: Bearer`), stored as a SHA-256 digest on the main run and void once the run is terminal; writes only that run and its child checks | planned, see [cicd_design.md](cicd_design.md) |
 | Inbound webhooks | `/api/v1/hooks/{provider}/{inbound_token}` | provider-native webhooks (CI, later IM callbacks) | provider signature verified on the raw body (`webhook_secret`) | planned |
 
 Rules for the planned areas: the routing token in the path never authenticates on its own; credentials are compared with `secure_compare`; an unknown, disabled or out-of-scope target answers `404`; webhooks verify the signature on the original bytes before parsing, deduplicate by delivery id, persist and answer `202`, then process asynchronously. Errors use the v2 error body (`{ "error": { "code", "message", "details" } }`). Shared error rendering will be extracted from `Api::BaseController` into a concern when the first of these areas lands, so v1 never inherits v2's token authentication.

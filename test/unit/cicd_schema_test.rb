@@ -9,27 +9,19 @@ class CicdSchemaTest < Minitest::Test
     assert_empty first.errors
     assert_equal 12, first.value['run_number']
     assert_equal '2026-10-23T00:00:00.000000Z', first.value['started_at']
-    first.value['expected_reports'] << 'junit/backend'
-    assert_empty schema.normalize({}).value['expected_reports']
+    first.value['actions'] << 'rerun'
+    assert_empty schema.normalize({}).value['actions']
   end
 
-  def test_unknown_nested_system_fields_are_rejected_with_their_path
-    result = Checks::Schema::FINDING_DETAIL.normalize({ 'location' => { 'start_line' => 1, 'typo' => 2 } })
-    assert_includes result.errors.map(&:first), 'location.typo'
+  def test_unknown_system_fields_are_rejected_with_their_path
     result = Checks::Schema::RUN_DETAIL.normalize({ 'attempt' => 10 })
     assert_includes result.errors.map(&:first), 'attempt'
   end
 
-  def test_empty_or_malformed_required_display_fields_are_rejected
-    [ {}, { 'name' => '  ' }, { 'name' => [ 'not text' ] } ].each do |input|
-      refute_empty Checks::Schema::TEST_DETAIL.normalize(input).errors
-    end
-  end
-
   def test_invalid_enums_and_array_elements_do_not_silently_cast
     refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'actions' => [ 'delete' ] }).errors
-    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'expected_reports' => [ 42 ] }).errors
-    refute_empty Checks::Schema::STEP_DETAIL.normalize({ 'kind' => 'unknown', 'name' => 'Build' }).errors
+    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'actions' => [ 42 ] }).errors
+    refute_empty Checks::Schema::RUN_DETAIL.normalize({ 'trigger_event' => 'unknown' }).errors
   end
 
   def test_jsonb_rejects_non_objects_non_finite_numbers_and_excessive_nesting
@@ -83,15 +75,11 @@ class CicdSchemaTest < Minitest::Test
 
   def test_domain_models_use_the_documented_table_names_and_foreign_keys
     { Cicd::Integration => 'cicd_integrations', Cicd::IntegrationRepo => 'cicd_integration_repos',
-      Cicd::IntegrationEvent => 'cicd_integration_events', Checks::Run => 'check_runs',
-      Checks::Finding => 'check_findings', Checks::FindingDismissal => 'check_finding_dismissals',
-      PrGateOverride => 'pr_gate_overrides', Deployment => 'deployments' }.each do |model, table|
+      Cicd::IntegrationEvent => 'cicd_integration_events', Checks::Run => 'check_runs' }.each do |model, table|
       assert_equal table, model.table_name
     end
     assert_equal 'Cicd::Integration', Checks::Run.reflect_on_association(:integration).class_name
     assert_equal 'integration_repo_id', Checks::Run.reflect_on_association(:integration_repo).foreign_key
-    assert_equal 'Checks::Report', Checks::Finding.reflect_on_association(:report).class_name
-    assert_equal 'Checks::Step', Checks::Step.reflect_on_association(:parent).class_name
-    assert_equal 'current_deployment_id', DeploymentEnvironment.reflect_on_association(:current_deployment).foreign_key
+    assert_equal 'parent_run_id', Checks::Run.reflect_on_association(:child_runs).foreign_key
   end
 end

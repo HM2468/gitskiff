@@ -24,7 +24,7 @@ module Cicd
     end
 
     def self.busy?(scope)
-      scope.where.not(status: 'completed').exists? || scope.where(reports_state: 'pending').exists?
+      scope.where.not(status: 'completed').exists?
     end
   end
 end

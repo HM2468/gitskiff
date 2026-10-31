@@ -25,9 +25,6 @@ class CicdUiRenderingTest < CicdUiTestCase
     patch '/:namespace/:repo_path/settings/cicd/bindings/:id', to: 'repo_cicd_settings#update', as: :repo_settings_cicd_binding
     get '/:namespace/:repo_path/cicd', to: 'repo_cicd#index', as: :repo_cicd
     get '/:namespace/:repo_path/cicd/runs/:id', to: 'repo_cicd#show', as: :repo_cicd_run
-    get '/:namespace/:repo_path/cicd/runs/:run_id/reports/:id', to: 'repo_cicd#report', as: :repo_cicd_report
-    get '/:namespace/:repo_path/cicd/environments', to: 'repo_cicd#environments', as: :repo_cicd_environments
-    get '/:namespace/:repo_path/cicd/environments/:id', to: 'repo_cicd#environment', as: :repo_cicd_environment
   end
 
   class View < ActionView::Base.with_empty_template_cache
@@ -111,24 +108,14 @@ class CicdUiRenderingTest < CicdUiTestCase
     refute_includes html, '>Passed<'
   end
 
-  def test_run_detail_escapes_report_text_and_rejects_unsafe_provider_links
+  def test_run_detail_escapes_summary_and_rejects_unsafe_provider_links
     run = build_run(detail: { summary: '<script>fixture()</script>', external_url: 'javascript:alert(1)' })
     run.save!
-    html = render_view('repo_cicd/show', run:, steps: run.steps.none.page(1), reports: run.reports.none.page(1), artifacts: run.artifacts.none.page(1))
+    html = render_view('repo_cicd/show', run:)
     assert_includes html, '&lt;script&gt;'
     refute_includes html, '<script>fixture()'
     refute_includes html, 'javascript:'
-    assert_includes html, 'Pending'
-  end
-
-  def test_expired_artifact_has_no_download_link
-    run = build_run
-    run.save!
-    artifact = run.artifacts.create!(artifact_key: 'archive', expires_at: 1.hour.ago,
-      detail: { name: 'Archive', external_url: 'https://objects.example.test/archive.zip' })
-    html = render_view('repo_cicd/show', run:, steps: run.steps.none.page(1), reports: run.reports.none.page(1), artifacts: run.artifacts.page(1))
-    assert_includes html, 'Expired'
-    refute_includes html, 'https://objects.example.test/archive.zip'
+    assert_includes html, 'Queued'
   end
 
   def test_both_locales_render_configuration_and_empty_results

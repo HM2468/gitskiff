@@ -1,5 +1,4 @@
 <nav class="flex flex-wrap gap-3 border-b border-gray-200 pb-3 mb-5 text-sm" aria-label="<%= t('cicd.title') %>">
   <%= link_to t('cicd.checks'), repo_cicd_path(params[:namespace], params[:repo_path]), class: 'text-sky-700 hover:underline' %>
-  <%= link_to t('cicd.environments'), repo_cicd_environments_path(params[:namespace], params[:repo_path]), class: 'text-sky-700 hover:underline' %>
 </nav>
 <%= render 'shared/info_banner', message: t('cicd.results_notice'), extra_class: 'mb-5' %>

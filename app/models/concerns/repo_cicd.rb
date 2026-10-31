@@ -14,7 +14,7 @@ module RepoCicd
     return unless will_save_change_to_namespace_id? || will_save_change_to_team_id?
     return unless Cicd::RepositoryAccess.available?
 
-    if Cicd::RepositoryAccess.busy?(check_runs) || deployments.where(status: %w[queued in_progress]).exists?
+    if Cicd::RepositoryAccess.busy?(check_runs)
       errors.add(:base, I18n.t('cicd.errors.busy'))
       throw :abort
     end

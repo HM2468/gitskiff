@@ -281,7 +281,6 @@ zh-CN:
     all_commit_checks: 查看该提交的全部检查
     all_states: 全部执行状态
     api_token_secret: Jenkins API 令牌
-    artifacts: 制品
     attempt: 第 %{count} 次尝试
     back: 返回集成列表
     bindings: 仓库与任务
@@ -294,15 +293,12 @@ zh-CN:
       base_url、username、api_token_secret 和 webhook_secret，所有值必须为字符串。
     configuration_notice: 配置会保存到本地。Jenkins 执行、结果上报和合并门禁尚未接通。
     configure: 配置
-    current: 当前部署
     disable_warning: 停用会保留历史记录和必需检查规则，必需检查可能继续阻止合并。停用前请先完成正在运行的任务和报告导入。
     disabled: 停用
-    download: 下载
     enabled: 启用
     endpoint: Jenkins 地址
-    environments: 部署环境
     errors:
-      busy: 请先完成正在运行的检查、待就绪报告和部署，再停用配置或转移仓库。
+      busy: 请先完成正在运行的检查，再停用配置或转移仓库。
       configuration_json: 请输入不超过 16 KB 的 JSON 对象，仅支持 base_url、username、api_token_secret
         和 webhook_secret，所有值必须为字符串。无效 JSON 不会回显，保存前请重新填写本次新增的密钥。
       endpoint: 请输入 HTTP(S) Jenkins 地址，不允许包含凭据、查询参数或片段。
@@ -311,9 +307,7 @@ zh-CN:
       parameters: 请每行填写一个不重复且不含敏感信息的 KEY=value 参数。
       unconfigured: CI/CD 需要为该团队仓库分配已启用的集成。
       username: 配置 API 令牌时，请同时填写对应的 Jenkins 账户名。
-    expired: 已过期
     filter: 筛选
-    findings: 检查发现
     integration: Jenkins 集成
     integration_hint: 运行这个任务的团队 Jenkins，只列出已启用的集成。团队管理员在团队设置 → CI/CD 集成中管理集成。
     integration_switch_hint: 换用其他集成时，当前任务会被停用并保留历史记录，同时在所选集成上新建一个检查名称相同的替代任务。
@@ -323,18 +317,12 @@ zh-CN:
     job_identity_hint: Jenkins 中任务的完整路径，文件夹之间用 / 分隔。
     job_params: 任务参数
     job_params_hint: 作为构建参数传给 Jenkins 任务，每行一个 KEY=value。只允许非敏感值，凭据请保存在 Jenkins 凭据库或集成密钥字段中。
-    membership: PR 归属计算
-    metrics: 指标
     name: 集成名称
-    no_current_deployment: 尚未记录生效的部署。
-    no_environments: 暂无部署环境
-    no_environments_hint: 部署上报后会显示对应环境。
     no_integrations: 尚未配置 CI/CD 集成
     no_runs: 暂无匹配的检查记录
     no_runs_hint: 配置仓库后，需要真实任务上报才会显示结果。没有结果不代表检查通过。
     no_team_bindings: 还没有仓库使用这个集成的 job。
     open_provider: 在 CI/CD 平台查看
-    parent_step: 上级步骤：%{name}
     provider_jenkins: 平台：Jenkins
     ref: 分支或引用
     repo_settings:
@@ -344,13 +332,10 @@ zh-CN:
       no_integrations_title: 还没有 Jenkins 集成
       subtitle: 这个仓库运行的 Jenkins 任务。Jenkins 的连接在团队设置 → CI/CD 集成中配置。
       title: CI/CD 任务
-    report_unavailable: 报告成功导入后才会显示结果。缺少数据不代表报告没有问题。
-    reports: 报告
     repository_count:
       one: 已分配 %{count} 个仓库
       other: 已分配 %{count} 个仓库
-    results_notice: 此处仅展示已保存的结果。自动导入、门禁执行和部署激活尚未接通。
-    rollback: 回滚部署 %{id}
+    results_notice: 此处仅展示已保存的结果。触发、结果回写和门禁执行尚未接通。
     save: 保存配置
     save_binding: 保存任务
     saved: CI/CD 配置已保存。
@@ -360,32 +345,18 @@ zh-CN:
       action_required: 需要处理
       cancelled: 已取消
       completed: 已完成
-      critical: 严重
       error: 错误
-      failed: 失败
       failure: 失败
-      high: 高
-      importing: 导入中
       in_progress: 运行中
-      info: 信息
-      low: 低
-      medium: 中
       neutral: 中立
-      notice: 提示
-      passed: 通过
-      pending: 待就绪
       queued: 排队中
-      ready: 已就绪
       skipped: 已跳过
       success: 成功
       timed_out: 已超时
       waiting: 等待中
       warning: 警告
     status: 执行状态
-    steps: 执行步骤
     team_bindings_hint: 每个仓库在自己的设置里配置要运行的 job（仓库设置 → CI/CD 任务），点击仓库进入修改。
-    tests: 测试结果
-    tests_hint: 这里只显示已记录的用例。未记录的用例不代表通过，汇总统计需要完整报告。
     title: CI/CD
     transferred_repository: 已转移的仓库
     username: Jenkins 用户名

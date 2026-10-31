@@ -29,14 +29,6 @@ module CicdRecordValidations
       end
     end
 
-    def valid_expiry
-      validate do
-        origin = created_at || Time.current
-        errors.add(:expires_at, :invalid) if expires_at && expires_at <= origin
-        errors.add(:revoked_at, :invalid) if revoked_at && revoked_at < origin
-      end
-    end
-
     def source_identity
       validates :source_key, presence: true, length: { maximum: 128 }, format: { with: SOURCE_PATTERN }
       validate do

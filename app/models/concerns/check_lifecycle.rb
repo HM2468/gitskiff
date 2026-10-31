@@ -26,8 +26,5 @@ module CheckLifecycle
     if status_in_database == 'completed' && (status != status_in_database || conclusion != conclusion_in_database)
       errors.add(:status, :invalid)
     end
-    if provider_updated_at && provider_updated_at_in_database && provider_updated_at < provider_updated_at_in_database
-      errors.add(:provider_updated_at, :invalid)
-    end
   end
 end

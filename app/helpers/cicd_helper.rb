@@ -12,8 +12,7 @@ module CicdHelper
   end
 
   def cicd_pagination(collection, param_name: :page)
-    options = params.permit(:q, :repo_page, :page, :sha, :ref, :status, :steps_page, :reports_page,
-      :artifacts_page, :findings_page, :tests_page, :metrics_page).to_h
+    options = params.permit(:q, :repo_page, :page, :sha, :ref, :status).to_h
     render 'shared/pagination', collection:, options:, param_name:, inline: true
   end
 

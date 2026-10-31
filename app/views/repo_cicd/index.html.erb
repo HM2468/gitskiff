@@ -19,7 +19,7 @@
         <%= link_to run.name, repo_cicd_run_path(params[:namespace], params[:repo_path], run), class: 'font-medium text-sky-700 break-words hover:underline' %>
         <p class="text-sm"><%= cicd_state(run.status) %><% if run.conclusion.present? %> · <%= cicd_state(run.conclusion) %><% end %> · <%= t('cicd.attempt', count: run.attempt) %></p>
         <p class="text-sm text-gray-500 break-words"><%= run.ref %> · <span class="font-mono"><%= run.head_sha %></span></p>
-        <p class="text-sm text-gray-500"><%= t('cicd.reports') %>: <%= cicd_state(run.reports_state) %> · <%= l(run.execution_created_at, format: :short) %></p>
+        <p class="text-sm text-gray-500"><%= l(run.execution_created_at, format: :short) %></p>
       </div>
     <% end %>
   </div>

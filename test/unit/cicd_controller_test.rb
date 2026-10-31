@@ -258,33 +258,6 @@ class RepoCicdControllerTest < ActionController::TestCase
     end
   end
 
-  test 'unpublished report data is never rendered as findings or metrics' do
-    run = build_run(detail: { expected_reports: [ 'scan' ] })
-    run.save!
-    report = run.reports.create!(report_key: 'scan', format: 'sarif', content_digest: 'a' * 64)
-    report.findings.create!(run:, finding_key: 'one', tool_key: 'scan', level: 'failure', detail: { title: 'Unpublished fixture finding' })
-    get :report, params: { namespace: 'team', repo_path: @repo.id, run_id: run.id, id: report.id }
-    assert_response :success
-    assert_includes response.body, 'unavailable until import has completed'
-    refute_includes response.body, 'Unpublished fixture finding'
-  end
-
-  test 'ready report renders escaped findings tests and metrics' do
-    run = build_run(detail: { expected_reports: [ 'scan' ] })
-    run.save!
-    report = run.reports.create!(report_key: 'scan', format: 'sarif', content_digest: 'a' * 64)
-    report.findings.create!(run:, finding_key: 'one', tool_key: 'scan', level: 'failure', detail: { title: '<script>unsafe()</script>' })
-    report.test_results.create!(run:, case_key: 'case', result: 'failed', detail: { name: 'Unit test', failure_message: 'Fixture failure' })
-    report.metrics.create!(run:, key: 'coverage', value: 75, detail: { unit: '%' })
-    report.update!(state: 'ready', imported_at: Time.current)
-    get :report, params: { namespace: 'team', repo_path: @repo.id, run_id: run.id, id: report.id }
-    assert_response :success
-    assert_includes response.body, '&lt;script&gt;'
-    refute_includes response.body, '<script>unsafe()'
-    assert_includes response.body, 'Fixture failure'
-    assert_includes response.body, '75'
-  end
-
   test 'pagination links retain result filters' do
     (PageSizes::PAGE_SIZE_LG + 1).times { build_run(ref: 'main').save! }
     get :index, params: { namespace: 'team', repo_path: @repo.id, ref: 'main', status: 'queued' }

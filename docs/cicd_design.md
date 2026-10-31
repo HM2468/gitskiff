@@ -1,454 +1,612 @@
-# CI/CD design and implementation tracking
+# Gitskiff CI/CD: Webhook-Based Check Loop (v8)
 
-This is the repository reference for Gitskiff's CI/CD integrations, check results, PR merge gates, and deployment tracking. It captures the core decisions from the seventh-edition design dated October 23, 2026.
+This document is the design for Gitskiff's CI/CD integration. v8 is scoped to **one closed loop**: Gitskiff sends a trigger webhook, the external CI runs, the external CI reports results back through a callback, Turbo refreshes the PR page, and the merge gate reads the results.
 
-- Source: [Joplin design](joplin://x-callback-url/openNote?id=b1fb5b849c844d8a83e0879f15450b75).
-- Synchronized: October 25, 2026. This is an English synthesis; the migration and models define exact persisted fields and constraints.
-- Current implementation: persistence, team configuration/job binding UI, team ownership/capability guards, conditional repository check/report/environment read pages and a read-only current-head PR Checks tab exist. Runtime ingestion, report import, gate evaluation, merge integration, adapters, public APIs/events, private artifact downloads, and deployment activation/membership calculation remain planned. Read pages do not establish a working Jenkins integration or merge protection.
-- First integration target: a local Jenkins LTS pipeline, a local Docker Registry for application images, and Jenkins/MinIO for other artifacts. This is the next implementation priority. An opt-in validation stack exists ([jenkins_ci.md](jenkins_ci.md)); the end-to-end flow is not implemented yet.
-- Product scope: only ordinary repositories in team namespaces support CI/CD. Team Settings owns integration configuration (endpoints, accounts, secrets); each repository's settings own its job bindings, chosen from its team's integrations; repository CI/CD result UI appears only for effectively enabled bindings. New integration/binding/result writes have model guards; future inbound/trigger services must enforce the same boundary with concurrency-safe authorization.
-- Implementation plan: [CI/CD implementation plan](cicd_imp.md) tracks detailed delivery and UI acceptance. Update it after each implemented slice; this document remains the domain and contract reference.
-- A migration's presence does not establish that it has been applied. Agents must not run migrations automatically or edit `db/schema.rb` by hand.
+Gitskiff is the code-hosting side only. It is not an executor. Anything not needed by this loop (generic result platform, report import, findings, deployments) is out of scope and can be redesigned later when needed.
 
-Keep this reference updated when design or implementation changes. Preserve tracking IDs in follow-up work, distinguish implemented behavior from proposed contracts, and resolve discrepancies with the code explicitly.
+Jenkins is the first client: it is triggered through the Generic Webhook Trigger plugin, and a Jenkinsfile calls a per-run callback URL through a Gitskiff Shared Library (section 11). No Jenkins plugin is written and there is no Gitea API compatibility in the first version.
 
 ## Contents
 
-- [Scope and workflow](#scope-and-workflow)
-- [Team ownership, configuration, and UI visibility](#team-ownership-configuration-and-ui-visibility)
-- [Domain names and model inventory](#domain-names-and-model-inventory)
-- [Relationships](#relationships)
-- [JSONB and persistence boundaries](#jsonb-and-persistence-boundaries)
-- [Check identity and lifecycle](#check-identity-and-lifecycle)
-- [Reports and normalized results](#reports-and-normalized-results)
-- [PR gates and audited exceptions](#pr-gates-and-audited-exceptions)
-- [Deployment history and membership](#deployment-history-and-membership)
-- [Planned integration contracts](#planned-integration-contracts)
-- [First integration: local Jenkins and artifact storage](#first-integration-local-jenkins-and-artifact-storage)
-- [User experience and native review](#user-experience-and-native-review)
-- [Implementation tracking and verification](#implementation-tracking-and-verification)
-- [Open decisions](#open-decisions)
+0. Changes from v7
+1. Conclusions first
+2. Scope
+3. Core flow
+4. Concepts
+5. Data model
+6. State machine
+7. Sending: trigger webhook
+8. Receiving: callback webhook
+9. Frontend
+10. Merge gate
+11. How Jenkins is triggered and reports back
+12. Security (12.1 Jenkinsfile trust boundary)
+13. Implementation slices
+14. Relationship to existing code
+15. Open decisions
 
-## Scope and workflow
+## 0. Changes from v7
 
-Gitskiff owns the code-hosting side of CI/CD: normalize results, display findings, enforce merge policy, accept generic reports, record deployments, and trace **ticket → PR → check → deployment**. Third-party systems execute checks and deployments. Any script can report through the generic API without a platform adapter.
+v7 was designed as a generic result platform (15 tables, adapter layer, SARIF/JUnit report import, finding dismissals, deployment membership snapshots), which is too heavy for a first version.
 
-```text
-Push / PR event → third-party execution
-  → signed webhook → sanitized integration event → adapter ingestion
-  OR generic API → idempotent run creation and updates
-  → declared report manifest → validated, atomic report publication
-  → completed execution + ready required reports → gate evaluation
-  → PR display, notifications, and final merge-time validation
-```
+| Topic | v7 | v8 |
+| --- | --- | --- |
+| Trigger | Reuse push/PR webhooks, or an adapter calls the platform API | Gitskiff creates the run first, then sends a **dedicated CI webhook** to the job's trigger URL |
+| Check granularity | One external execution = one run, optionally with a steps tree | **One trigger = one main run + several child check runs**; the check list comes from the trigger parameter `checks` |
+| Check definition | Adapter declares a stable check_key | Gitskiff job declares a list of check names; execution details live in the repository's Jenkinsfile |
+| Result reporting | API v2 + PAT (`repo:checks`), inbound webhook + adapter `ingest` | One callback endpoint, authenticated by a **one-time token per trigger** |
+| Result claiming | Unique routing by `integration + external_project_id` | The main run id is in the callback URL, checks are told apart by name in the body; no claiming by job path |
+| Platform adaptation | `Cicd::Adapters::*`, one adapter per platform | No adapter layer; a generic JSON contract, Jenkins is just the first user |
+| Result content | runs, steps, reports, findings, tests, metrics, artifacts | Runs only (main run + child checks); detailed reports stay in the CI platform and are reached by link |
+| Gate | Source + check_key, baseline, metrics, ticket and iteration rules, manual override | The latest result of each required check (e.g. `ci/lint`, `ci/test`) on head_sha must pass |
+| Deployments | Environments, deployment records, PR membership snapshots | Tables removed, out of scope for the first version |
+| Tables | 15 new tables + 1 modified | 4 kept (`cicd_integrations`, `cicd_integration_repos`, `cicd_integration_events`, `check_runs`) + the existing column `status_check_rules`; 11 removed |
+| UI refresh | Events + page refresh | Turbo Streams refresh broadcast + morph (`turbo_stream_from pull_request, :checks`; each user re-renders with their own permissions) |
+| Jenkins integration | Notification / Generic Webhook plugin + remote trigger API, Jenkins adapter | Generic Webhook Trigger + Shared Library reporting; no plugin, no calls to the Jenkins API |
+| Effort | 4 batches, no estimate | 7 slices (S0-S6), about 7 AI coding days |
 
-Deployment reports record a target SHA and environment. Activation updates the current pointer; an asynchronous builder publishes complete PR membership. Existing PR-to-ticket associations provide ticket delivery views.
+## 1. Conclusions first
 
-Out of scope: runners, pipeline YAML engines/scheduling, execution-variable/secret/cache management, deployment orchestration/approval workflows, rollback execution, artifact/package registries, and full log storage. Large files normally remain external/object-storage references. Integration credentials still require safe storage.
+- Gitskiff is **only the code-hosting side**: it defines which pipeline to trigger, when, and which checks to run; sends the trigger request; receives and displays results; and blocks merges based on them. It is **not an executor**. How lint, i18n and the various tests actually run is **written in the repository's Jenkinsfile (Groovy)**, versioned and reviewed together with the code.
+- **One trigger, several checks**: one Gitskiff job (e.g. `ci`) declares a set of checks (`lint`, `i18n`, `test`). On each trigger, the `checks` parameter tells Jenkins which ones to run this time. Gitskiff creates a child run for each in advance and Jenkins reports them one by one. The gate, the display and reruns all work per check.
+- Cross-system communication uses **webhooks only**: one contract for sending and one for receiving, both generic JSON. Any CI that can send and receive HTTP (Jenkins, GitLab CI, GitHub Actions, Woodpecker, a hand-written script) can be connected without writing an adapter.
+- Everything is centered on the run: **create the run first, then send the request**. The payload carries a dedicated callback URL and token; the external CI just echoes them back. No PAT, and no matching by job path.
+- Webhooks will be lost, duplicated and reordered. The first version must handle five things: **send retries, state only moves forward, idempotent duplicate callbacks, timeout sweeps, and a check that was requested but never reported must not count as passed**. Otherwise the merge gate is either blocked forever or wrongly opened.
+- No custom channel on the frontend: after a run changes, one Turbo **refresh** is broadcast and the PR page re-fetches itself with morph. The merge box and the rerun buttons depend on the current user's permissions, so they must not be rendered in the background and broadcast to everyone.
+- **The Jenkinsfile is governed by CODEOWNERS**: the Jenkinsfile evolves with the PR (the pipeline reads the PR head), but a PR that changes it must be approved by a Code Owner. Otherwise the PR author could change one line of the Jenkinsfile and make a required check "pass" (section 12.1).
+- **Jenkins integration**: triggering uses the Generic Webhook Trigger plugin (an existing plugin; Gitskiff does not store Jenkins credentials). Reporting happens in the Jenkinsfile by calling the callback URL, wrapped by a Gitskiff-provided Shared Library as `gitskiff.start()`, `gitskiff.check('lint') { ... }` and `gitskiff.finish()`. **No Jenkins plugin has to be written.**
 
-## Team ownership, configuration, and UI visibility
+## 2. Scope
 
-### Team-only integrations
+| In (first version) | Out |
+| --- | --- |
+| integration: CI server address + signing secret (team settings) | runner, pipeline engine, variable and secret management |
+| job: name, trigger path, trigger events, branch filters, **check list**, parameters, timeout (repository settings) | defining the execution steps of a check inside Gitskiff |
+| Sending the trigger webhook with signature, retries and a delivery log | SARIF / JUnit / Code Climate report import, findings, test details, metrics, artifacts (tables removed) |
+| Receiving the callback webhook and advancing state per check | the steps tree inside a check (`check_steps` removed) |
+| Timeout sweep, rerun all / rerun failed / rerun a single check, a new push supersedes the old run | finding dismissals, manual gate override (tables removed) |
+| PR merge box, checks tab, commit status icons, real-time Turbo Streams refresh | deployment environments, deployment records, PR membership snapshots (tables removed) |
+| Merge gate: required checks, one rule for the Web / API / MCP merge entry points | multi-platform adapter layer, calling the Jenkins REST API |
+| Jenkins Shared Library and integration guide | native LLM review (to be added later as an ordinary job); ticket / iteration linkage rules, freeze windows |
 
-CI/CD is supported only for ordinary repositories whose namespace belongs to a team. Personal-namespace repositories cannot configure or bind integrations, trigger CI/CD, or accept CI/CD check/report/deployment writes. Generic reporting and provider callbacks must enforce the same boundary; they are not exceptions. Native review, if introduced under this design, follows the same scope.
-
-Create integrations with `scope_type: team` and the owning team's ID derived server-side. A repository binding must belong to that exact team; no implicit assignment to all repositories, cross-team bindings, or inherited assignment to child teams. Moving a repository to another team or a personal namespace invalidates its old bindings until explicitly reconfigured by an authorized target-team manager. Preserve historical records without carrying over credentials or granting the destination access to the old team's configuration.
-
-The database schema retains `global`, `team`, and `repo` scope values for compatibility, but new integration creation accepts team scope only. `Cicd::Integration#scoped_to_repo?` now requires exact team ownership and an ordinary team repository; legacy global/repo integrations cannot enable repository UI or create bindings. Review legacy records before rollout without silently deleting history. Future ingress/trigger services must reauthorize current ownership and enabled bindings under consistent locks. No migration has been applied by this work.
-
-### Integrations in Team Settings, job bindings in repository settings
-
-Configuration is split by who owns it (decided 2026-10-29, replacing the earlier "Team Settings owns everything" arrangement):
-
-- **Team Settings → CI/CD** manages the team's Jenkins integrations: name, enabled state, endpoint, account and secrets, behind the team `cicd` setting permission. One integration serves any number of the team's repositories, so credentials are stored and rotated once and never reach repository admins. Its edit page lists the repositories bound to it, read-only, each linking to that repository's settings.
-- **Repository settings → CI/CD** (`RepoCicdSettingsController`) manages the repository's own job bindings, behind the repository `setting` permission (repo admin). A binding picks one of the repository's enabled team integrations by name only, never its endpoint or secrets, and sets the Jenkins job path, branch filters, non-secret job parameters and enabled state. The immutable `binding_key` (check key) is taken from the job path on creation and is not shown as a field. Choosing another integration on the edit page never mutates the binding (check runs record both its integration and binding): it disables the binding, keeping its history, and saves a replacement with the same `binding_key` on the selected integration, reusing an earlier disabled one if it exists. A repository can have several bindings, including several jobs on one integration distinguished by `binding_key`. The page exists for ordinary team repositories only; with no team integration it explains that a team admin has to add one first.
-
-The authorized settings entry points stay discoverable without any existing binding. Personal settings never get a CI/CD editor. Repository-specific merge policy remains in the existing branch-protection settings.
-
-### Repository UI visibility
-
-Use one shared server-side capability calculation. A repository has effective CI/CD configuration only when its namespace is a team namespace, its owning team matches the integration's team scope, and at least one explicit binding and its integration are both enabled. Scope matching alone, historical runs, or an integration with zero assigned repositories do not enable the repository UI. Branch filters affect execution, not whether configuration exists.
-
-Only effectively configured repositories show CI/CD navigation, check badges, PR checks panels, CI/CD merge-status details, new gate-rule editors, environment/deployment pages, and related ticket/sprint delivery UI. Each surface additionally requires its normal resource-read/action authorization. An enabled repository with no runs shows an honest empty/pending state; missing runs or reports never imply success. Personal and unconfigured repositories show none of these new elements, including setup prompts in ordinary repository pages.
-
-Disabling the last effective binding hides normal repository CI/CD entry points and rejects normal CI/CD result/history page requests. Disabled integrations stay manageable in Team Settings and disabled bindings in the repository's settings. Preserve history for retention/audit, with any future administrative history access separately authorized. The delivered configuration/transfer guards conservatively reject changes while checks are running, reports are pending, or deployments are running; completed report failures do not permanently block changes. Transfers disable old bindings. Future callback routing and execution creation must share an explicit locking/reconciliation contract so races cannot bypass changed ownership or enablement.
-
-Visibility never authorizes a merge. Disabling or unbinding a required integration must not silently pass or remove its existing required-check rules. Preserve those rules and block the merge until configuration or policy is deliberately resolved. If normal CI/CD panels are hidden, show a generic actionable merge-block reason to authorized users and link to the appropriate policy/settings page without exposing provider details. Other branch-protection and review checks remain independently enforced.
-
-See [the UI implementation plan](cicd_imp.md) for delivered page structure, permission/visibility cases, remaining work and acceptance evidence. Configuration and read pages exist; the merge-safety requirements above still require the real evaluator and shared Web/API/MCP enforcement. No enforcement editor or bypass action is exposed while that backend is absent.
-
-## Domain names and model inventory
-
-Name each business domain separately:
-
-- `Cicd` / `cicd_*`: CI/CD platform instances, repository bindings, and message history shared by checks and deployments.
-- `Checks` / `check_*`: commit executions and normalized results, including direct status reports and native review.
-- `PullRequests`: gate evaluation and rule schemas. `PrGateOverride` uses `pr_gate_overrides` and retains `pull_request_id`.
-- Deployment models retain their top-level domain names.
-
-`cicd_integrations` is specific to CI/CD. Future notification, ticketing, or identity integrations belong to their own domains. A general plugin platform is unnecessary here. Earlier `ci_*` and `pull_request_gate_overrides` names are superseded.
-
-The design adds **15 tables** and modifies **one existing table**. This inventory summarizes responsibilities rather than listing every column.
-
-| Table | Rails model | Key relational/lifecycle data | JSONB |
-| --- | --- | --- | --- |
-| `cicd_integrations` | `Cicd::Integration` | Provider/name, stored global/team/repo scope (product supports team only), inbound token, bot user, enabled | `config` |
-| `cicd_integration_repos` | `Cicd::IntegrationRepo` | Integration/repo, binding key, external project, enabled | `config` |
-| `cicd_integration_events` | `Cicd::IntegrationEvent` | Integration/repo, direction, delivery ID, processing state, attempts, retry/processed times | `request`, `result` |
-| `check_runs` | `Checks::Run` | Repo, optional integration/binding/PR/parent/actor, source/check identity, name/kind, head/base SHA, external ID, attempt, idempotency/correlation keys, execution/provider times, status/conclusion, report readiness | `detail`, `provider_data` |
-| `check_steps` | `Checks::Step` | Run, optional parent, external ID, attempt, position, lifecycle/provider time | `detail`, `provider_data` |
-| `check_reports` | `Checks::Report` | Run, report key, format, digest, import state/time | `detail` |
-| `check_findings` | `Checks::Finding` | Run/report, optional step, finding/tool keys, path, level, severity, fingerprint | `detail`, `provider_data` |
-| `check_test_results` | `Checks::TestResult` | Run/report, optional step, case key, result, fingerprint | `detail` |
-| `check_metrics` | `Checks::Metric` | Run/report, metric key, finite numeric value | `detail` |
-| `check_artifacts` | `Checks::Artifact` | Run, optional step, stable artifact key, expiry | `detail` |
-| `check_finding_dismissals` | `Checks::FindingDismissal` | Repo/source/tool/fingerprint, user, expiry/revocation | `detail` |
-| `pr_gate_overrides` | `PrGateOverride` | PR/user/head, action, context digest, expiry/revocation | `detail` |
-| `branch_protection_policies` (modified) | `BranchProtectionPolicy` | Existing branch protection columns | Added `status_check_rules` |
-| `deployment_environments` | `DeploymentEnvironment` | Repo/name, current deployment pointer | `detail` |
-| `deployments` | `Deployment` | Repo/environment, optional integration/run/actor/previous deployment, source/SHA/external ID, idempotency, status, activation/finish/provider times, membership state | `detail`, `provider_data` |
-| `deployment_pull_requests` | `DeploymentPullRequest` | Deployment/PR; complete membership snapshot | None |
-
-Concise `integration_id` / `integration_repo_id` foreign keys explicitly reference `Cicd` models/tables through `class_name` and `to_table`. A repository may have multiple jobs on one integration, distinguished by `binding_key`.
-
-## Relationships
-
-Core persisted associations appear below, including nullable links. User/actor associations and some repository edges are omitted for readability. Rule selectors, dismissal matching, and audit snapshot IDs are logical references rather than foreign keys to a particular result.
+## 3. Core flow
 
 ```mermaid
-erDiagram
-    repos ||--o{ cicd_integration_repos : binds
-    cicd_integrations ||--o{ cicd_integration_repos : configures
-    cicd_integrations ||--o{ cicd_integration_events : exchanges
-    repos o|--o{ cicd_integration_events : contextualizes
-    repos ||--o{ check_runs : checks
-    cicd_integrations o|--o{ check_runs : supplies
-    cicd_integration_repos o|--o{ check_runs : routes
-    pull_requests o|--o{ check_runs : trigger_context
-    check_runs o|--o{ check_runs : parent
-    check_runs ||--o{ check_steps : contains
-    check_steps o|--o{ check_steps : parent
-    check_runs ||--o{ check_reports : imports
-    check_runs ||--o{ check_findings : records
-    check_reports ||--o{ check_findings : publishes
-    check_steps o|--o{ check_findings : locates
-    check_runs ||--o{ check_test_results : records
-    check_reports ||--o{ check_test_results : publishes
-    check_steps o|--o{ check_test_results : locates
-    check_runs ||--o{ check_metrics : measures
-    check_reports ||--o{ check_metrics : publishes
-    check_runs ||--o{ check_artifacts : references
-    check_steps o|--o{ check_artifacts : produces
-    repos ||--o{ check_finding_dismissals : scopes
-    repos ||--o{ branch_protection_policies : protects
-    pull_requests ||--o{ pr_gate_overrides : audits
-    repos ||--o{ deployment_environments : defines
-    repos ||--o{ deployments : records
-    deployment_environments ||--o{ deployments : history
-    deployment_environments o|--o| deployments : current_pointer
-    cicd_integrations o|--o{ deployments : reports
-    check_runs o|--o{ deployments : precedes
-    deployments o|--o{ deployments : previous
-    deployments ||--o{ deployment_pull_requests : snapshots
-    pull_requests ||--o{ deployment_pull_requests : included
+sequenceDiagram
+    autonumber
+    participant U as Developer
+    participant G as Gitskiff
+    participant Q as Sidekiq
+    participant J as Jenkins
+    participant B as Browser (PR page)
+
+    U->>G: Create PR / push new commit
+    G->>G: EventBus event (pull_request.created / push_code / reopened)
+    G->>G: Match the repository's jobs by event and branch filter<br/>for each job: create main run (ci) + child check runs (ci/lint, ci/i18n, ci/test), all queued<br/>generate callback token, supersede unfinished older runs of the same job on the same PR
+    G-->>B: Turbo Stream refresh: each check shows queued
+    G->>Q: CheckRunDispatchJob (main run)
+    Q->>J: POST trigger URL (HMAC signed, payload has checks=[lint,i18n,test] + callback_url + callback_token)
+    J-->>Q: 2xx (on failure retry with backoff, when retries are exhausted the main run and all child checks are set to error)
+    J->>G: callback {status: in_progress, details_url}
+    par Parallel stages in the Jenkinsfile
+        J->>G: callback {checks: [{key: lint, status: completed, conclusion: success}]}
+    and
+        J->>G: callback {checks: [{key: test, status: in_progress}]} ... completed
+    end
+    G-->>B: Broadcast a refresh after every callback, the browser re-renders check rows and merge box with morph
+    J->>G: callback {status: completed, conclusion: failure}
+    G->>G: Main run is terminal: unfinished child checks are set to cancelled (not reported when the pipeline ended)<br/>invalidate token, recompute gate
+    G-->>B: Turbo Stream refresh: final state
+    Note over G: sidekiq-cron timeout sweep: runs without callbacks are set to timed_out
 ```
 
-Composite foreign keys enforce same-run report/result and step/result ownership, same-run step parents, binding integration/repository ownership, parent-run repository ownership, deployment environment repository ownership, same-repository deployment runs, and same-environment current/previous pointers. Models additionally validate PR repository ownership, integration scope, and multi-level cycles.
+## 4. Concepts
 
-## JSONB and persistence boundaries
+| Concept | Owner | Meaning | Table |
+| --- | --- | --- | --- |
+| Integration | Team settings -> CI/CD integrations | One CI server: address, signing secret, optional auth token. Maintained by team admins | `cicd_integrations` |
+| Job | Repository settings -> CI/CD jobs | One **trigger target**: name (e.g. `ci`), which integration to use, trigger path (which pipeline on Jenkins), trigger events, branch filters, **check list** (e.g. `lint`, `i18n`, `test`), non-sensitive parameters, timeout, enabled state. Maintained by repository admins | `cicd_integration_repos` |
+| Check | Declared in the job, implemented in the Jenkinsfile | One check under a job. Its full name is `{job}/{check}`, e.g. `ci/lint`. It is the basic unit of the gate, display and rerun | - |
+| Main run | System generated | One trigger, i.e. one pipeline execution. Holds the callback token, `details_url` and the overall pipeline conclusion | `check_runs` (`kind=pipeline`) |
+| Child check run | System generated, advanced by CI reports | One execution attempt of one check on one head_sha, attached to a main run | `check_runs` (`kind=check`, `parent_run_id` points to the main run) |
+| Required check | Branch protection | List of full check names that must pass before merging, e.g. `["ci/lint", "ci/test"]` | `branch_protection_policies.status_check_rules` |
 
-Prefer JSONB for configuration, display text, summaries, locations, links, provider extensions, report statistics, metric units/reference thresholds, rules, human reasons, and audit snapshots. Keep identity, real foreign keys, uniqueness/idempotency, lifecycle, ordering/versioning, expiry, and known core query fields in ordinary columns. Frequent reads alone do not justify promoting a field.
+**Division of labor**: Gitskiff declares which checks exist and which ones run this time; the Jenkinsfile decides how each check runs (order, parallelism, environment, commands). After receiving `checks`, the Jenkinsfile executes only the requested checks; checks that were not requested are skipped and not reported.
 
-| JSONB field | Ownership |
+**Check name rule**: `[a-z0-9][a-z0-9_.-]{0,63}`, unique within a job; the full name `{job}/{check}` is unique within a repository.
+
+## 5. Data model
+
+The first version uses 4 existing tables and adds 1 column. The other 11 tables created by v7, and their code, are removed in S0 (see 5.5).
+
+### 5.1 `cicd_integrations` (no schema change, config fields adjusted)
+
+| Field | Description |
 | --- | --- |
-| `config` | System-defined structure; provider-specific `settings` validated by adapters |
-| `detail` | System-defined presentation and business metadata |
-| `provider_data` | Bounded adapter-owned extensions |
-| `request`, `result` | Sanitized event input and processing output |
-| `status_check_rules` | Versioned gate-rule schema |
+| `provider` | `webhook` (generic) or `jenkins`. In the first version both behave the same; `jenkins` only affects examples and copy in the UI |
+| `name`, `enabled`, `scope_type='team'`, `scope_id` | Unchanged |
+| `config.base_url` | Root address of the CI server; the job's trigger path is appended to it |
+| `config.signing_secret` | Outbound HMAC signing secret (kept in the existing `_secret` encrypted storage); corresponds to today's `webhook_secret` |
+| `config.auth_token_secret` | Optional, sent as the outbound `Authorization: Bearer` |
+| `inbound_token` | No longer used in v8 (callbacks are authenticated per main run); S0 removes this column and its unique index |
 
-These columns are non-null objects with `{}` defaults; declared nested fields may contain arrays. Use [JsonbFields](../app/models/concerns/jsonb_fields.rb) and the schemas in [Cicd](../app/models/cicd/schema.rb), [Checks](../app/models/checks/schema.rb), [gate rules](../app/models/pull_requests/gate_rules.rb), and [deployments](../app/models/deployments/schema.rb). Unknown system fields are rejected; failed casts produce errors. Current global bounds are 1 MB, depth 12, and 10,000 array items, with smaller per-field limits.
+**Removed**: `username`, `api_token_secret`. The first version does not call the Jenkins REST API and needs no Jenkins account.
 
-Evolve schemas compatibly: accept a new field, backfill if necessary, then require it. JSONB still needs data migration strategies. Avoid blanket GIN indexes; index actual queries and promote stable constraint/query fields when justified. Finding path lookup uses run plus `md5(path)` with an exact-path comparison to avoid oversized UTF-8 B-tree entries.
+### 5.2 `cicd_integration_repos` = Job (no schema change, field meanings adjusted)
 
-Declared integration secrets use existing Active Record Encryption on normal saves. Accessors return `[FILTERED]`; serialization omits secret keys. Adapters explicitly call `integration.secret_value(:config, :api_token_secret)`. Re-submitting an unchanged secret or mask preserves ciphertext. Existing encryption keys must be configured; bulk SQL must not bypass encryption.
+| Field | Meaning in v8 |
+| --- | --- |
+| `integration_id`, `repo_id` | Unchanged; changing the integration on the edit page creates a replacement job under the existing rule |
+| `binding_key` | **Job name** (e.g. `ci`), the prefix of the full check names. Unique within the repository, cannot be changed after creation, entered by the user |
+| `external_project_id` | **Trigger path**: appended to the integration's `base_url`, e.g. `/generic-webhook-trigger/invoke?token=gitskiff-ci`. When empty, `base_url` is used as is. It is no longer a result routing key, so the **"unique within one integration" constraint is dropped** (a migration must drop this unique index, `uq_cicd_external_project`; this is S1 work) |
+| `enabled` | Unchanged |
+| `config.checks` | **New**, the check list, each item `{ "key": "lint", "name": "Lint" }`; `name` is optional (for display, defaults to key). At least 1 and at most 50 items. After an item is removed, entries in required checks that reference it are highlighted in red on the branch protection page |
+| `config.events` | Trigger events: `pull_request` (created, reopened, new commits pushed), `push` (branch push). Default `["pull_request"]` |
+| `config.branch_filters` | Unchanged. For a PR the target branch is matched, for a push the pushed branch is matched; `*` wildcards are supported |
+| `config.job_params` | Unchanged, non-sensitive parameters, put into `params` in the payload |
+| `config.timeout_minutes` | New, timeout of the whole pipeline, default 60, range 1-1440 |
 
-Named sensitive fields are redacted recursively on normal saves/serialization. Ingress must sanitize free text and URLs too. Verify signatures on original bytes **before** sanitizing. Large reports, logs, and artifacts belong in object storage; avoid copying payloads across event/run/report/finding rows.
+### 5.3 `check_runs`: main run + child check runs (1 column added, the rest reused)
 
-## Check identity and lifecycle
+| Field | Main run (`kind=pipeline`) | Child check run (`kind=check`) |
+| --- | --- | --- |
+| `repo_id`, `integration_id`, `integration_repo_id` | From the job | Same as main run |
+| `parent_run_id` | Empty | Main run id (existing column and constraint) |
+| `pull_request_id`, `triggered_by_id` | The PR at trigger time (empty for push triggers); the triggering user | Same as main run |
+| `source_key` | `cicd_integration:<id>` (existing constraint) | Same as main run |
+| `check_key` | Job name, e.g. `ci` | Full check name, e.g. `ci/lint` |
+| `name` | Job name | Display name of the check, e.g. `Lint` |
+| `head_sha`, `base_sha`, `ref` | Commit at trigger time, commit of the PR target branch, branch | Same as main run |
+| `attempt` | How many times this job was triggered on this head_sha; **used only for display and ordering**, not for idempotency | How many times this check was executed on this head_sha (when a single check is rerun, only that one is incremented) |
+| `idempotency_key` | `job:<job_id>:<trigger_source>` (existing unique index); `trigger_source` is described under "Idempotency" below | `<main run key>:check:<key>` |
+| `external_id` | Build identifier reported by CI (e.g. `gitskiff-ci#18`), display only | Empty |
+| `execution_created_at` | Time the run was created | Same as main run |
+| `status`, `conclusion`, `completed_at` | See section 6 | See section 6 |
+| `detail` | `details_url`, `summary` (Markdown, <= 64 KB), `dispatch` (status code and error summary of the latest delivery), `started_at`, `requested_checks` | `details_url` (optional, e.g. log link of that stage), `summary`, `started_at` |
+| **`callback_token_digest` (new column)** | `string(64)`, SHA-256 of the callback token; cleared once the main run is terminal, which invalidates the token | Empty (child checks report through the main run's token) |
 
-1. A run is **one execution attempt**. Stable identity is `(source_key, check_key)`; name is display only. Derive source server-side as `cicd_integration:<id>` or `reporter:<id>` from authenticated authority.
-2. External IDs include the true project/job namespace, e.g. `project123/pipeline456`; build numbers alone are not globally unique. Retries preserve history as separate attempts.
-3. POST creates a stable run ID idempotently; PATCH updates that run. Never upsert a vaguely matched latest row by name. Identity is immutable. A new requested rerun gets a new correlation key.
-4. Select latest execution/attempt for current head by `execution_created_at`, attempt, and ID, not callback arrival or `updated_at`. New pending attempts supersede old success. Ingestion needs provider-version checks and locks/conditional updates; reconcile timestamp/version ties with the provider.
-5. Results belong to repo + commit SHA. Optional PR linkage is trigger context; results can serve multiple PRs, each with its own base/freshness comparison.
+**Idempotency**: the idempotency key must come from the **trigger source**, not from attempt. Otherwise, when the same event is delivered twice, the second time computes attempt+1, produces a new key, and still creates a duplicate run and triggers a duplicate build.
 
-Status is `queued`, `waiting`, `in_progress`, or `completed`. Only completed runs have a conclusion: `success`, `failure`, `neutral`, `warning`, `cancelled`, `skipped`, `timed_out`, `action_required`, or `error`. Planned `Checks::StatusMapping` must normalize actual provider payloads.
+| Trigger source | `trigger_source` | Notes |
+| --- | --- | --- |
+| EventBus event | `event:<notify_event_id>` | `EventBus::Publisher` creates one `NotifyEvent` per event; when a listener receives the same event twice, the key is the same |
+| Rerun from the PR page (all / failed / single) | `rerun:<request_id>` | `request_id` is a UUID generated when the rerun button is rendered and placed in the form; on a double click or request replay the key is the same |
+| Redelivery | - | No new run is created; the original main run is reused (section 7.2) |
 
-Success/neutral/skipped normally pass status evaluation; warning passes unless configured otherwise. Pending execution never passes; required reports/metrics cannot be silently skipped. `stale` is a computed PR/base relationship, not an execution conclusion. Model terminal-state guards do not implement concurrent version arbitration.
+Run creation flow: inside a transaction, first take a `FOR UPDATE` lock on the job row (`cicd_integration_repos`), then look up by `idempotency_key`; if it exists, return the existing main run (and do not enqueue dispatch again); only if it does not exist compute `attempt = max + 1` and insert the main run and child check runs. The lock guarantees attempt numbers are not duplicated under concurrency; the unique index is the backstop, and a conflict on insert is also treated as "already exists" and does not raise an error.
 
-## Reports and normalized results
+**Latest result of a check**: on a given head_sha, for each `check_key`, take the child check run with the largest `execution_created_at`, `attempt`, `id`. When a single check is rerun, only that check gets a new run; the other checks keep using their previous results.
 
-Execution completion and result readiness are independent. Run `reports_state` is `pending`, `ready`, or `failed`; report state is `pending`, `importing`, `ready`, or `failed`.
+**Removed columns** (S0): `reports_state`, `correlation_key` (and its unique index `uq_check_run_correlation_key`), `provider_updated_at`, `provider_data`. v8 has no report import, does not compare freshness by external version time, and no longer stores platform extension data. `external_id` is kept for display, but its unique index `uq_check_run_external_attempt` is removed (results are claimed by main run id, the external id is no longer an identity); `ck_check_runs_idempotent_identity` still holds because every run has an `idempotency_key`.
 
-- Declare logical keys in `detail.expected_reports`. Status-only runs explicitly declare none and become report-ready. Freeze the manifest once execution completes.
-- `(run_id, report_key)` is unique. Same key/digest retries reuse the record. Changed content conflicts and requires another attempt, never silently overwriting published results.
-- Validate/parse, then write derived rows and report-ready atomically. Lock the run when publishing aggregate manifest readiness. Emit events after commit; replay/recomputation must be safe.
-- Gates/statistics read published reports only. Missing/pending/failed/deleted data must never imply zero findings or a passing metric. Model validation does not implement importer transactions or HTTP conflict semantics.
+**Reporting an undeclared check**: when Jenkins reports a check that is neither declared in the job nor requested this time, a child check run is created on demand (at most 50 per trigger). It is shown on the PR page but cannot be used as a required check; required checks can only be chosen from the checks declared in the job.
 
-A finding key identifies an occurrence in one report; a fingerprint identifies an issue across executions under source/tool namespaces. Findings do not duplicate repo/head or store universal `introduced` flags. Compute new issues against a reliable ready baseline for the PR's current base and same source/tool. Missing baseline is unknown; the proposed gate default blocks unless explicitly allowed.
+### 5.4 `cicd_integration_events`: delivery log (reused)
 
-Dismissals match repo/source/tool/fingerprint across heads; expired/revoked dismissals do not apply. Unreliable fingerprints cannot support automatic cross-run dismissal. The partial unique index excludes revoked rows, not expired rows: revoke an old row before regranting to preserve history.
+- Outbound: one row per trigger attempt (`direction=out`), recording a request summary, response code, duration, `attempts`, `next_retry_at`.
+- Inbound: one row per callback (`direction=in`), recording the redacted body and the processing result (applied / ignored / rejected).
+- Retention is 30 days (cleaned by sidekiq-cron). The team integration page can show the log and redeliver.
 
-Initially store failed/error/skipped test cases plus complete aggregate statistics. An absent passed-case row proves neither execution nor success; accurate flaky rates need complete or defined sampled history. Metrics must be finite; duplicate keys require explicit aggregation or conflict. Policy thresholds are authoritative, provider thresholds only references. Artifacts have stable keys, external/object references, and expiry; cleanup coordinates storage and database state.
+### 5.5 Removed tables and code (S0)
 
-## PR gates and audited exceptions
+**S0 has been done** in migration `db/migrate/20261031000001_drop_unused_cicd_result_models.rb`. It drops the 11 tables below; removes `check_runs.reports_state`, `correlation_key`, `provider_updated_at` and `provider_data`; removes the indexes `uq_check_run_correlation_key` and `uq_check_run_external_attempt`; and removes `cicd_integrations.inbound_token` together with its unique index. The user runs the migration manually; `db/schema.rb` is updated after they run it.
 
-Rules stay in `branch_protection_policies.status_check_rules`, validated by `PullRequests::GateRules`. An illustrative version-1 policy:
+`uq_cicd_external_project` (the unique index on `external_project_id` within an integration) is intentionally **not** removed in S0. Dropping it is S1 work (5.2, section 13).
+
+All tables came from the same migration of 2026-10-23 (`20261023000001_create_cicd_and_check_result_models.rb`). The project has never published a tag and only local development databases hold data, so removal carries no compatibility burden. If report import or deployment records are needed later, the tables are designed again from the requirements at that time; v7 can serve as a reference.
+
+| Removed table | Original purpose | Why v8 does not need it |
+| --- | --- | --- |
+| `check_steps` | Execution tree (stage / job / step) | Child check runs already cover stage granularity |
+| `check_reports` | Report import state and atomic publishing | Reports are not imported; detailed results stay in the CI platform |
+| `check_findings` | Static analysis issues | Same as above |
+| `check_test_results` | Test case results | Same as above |
+| `check_metrics` | Metrics such as coverage | Same as above |
+| `check_artifacts` | Artifact references | Same as above; artifacts are viewed on the CI platform through `details_url` |
+| `check_finding_dismissals` | Finding dismissals | There are no findings |
+| `pr_gate_overrides` | Manual gate override and bypass audit | Bypass reuses the existing branch protection mechanism (section 10) |
+| `deployment_environments` | Deployment environments and current-deployment pointer | No deployments in the first version |
+| `deployments` | Deployment records | Same as above |
+| `deployment_pull_requests` | Snapshot of PRs included in a deployment | Same as above |
+
+Columns removed at the same time: `check_runs.reports_state`, `correlation_key`, `provider_updated_at`, `provider_data` (5.3), and `cicd_integrations.inbound_token` (5.1).
+
+Code removed at the same time:
+
+| Location | Content |
+| --- | --- |
+| models | `Checks::Step`, `Report`, `ReportResult`, `Finding`, `TestResult`, `Metric`, `Artifact`, `FindingDismissal`, `PrGateOverride`, `Deployment`, `DeploymentEnvironment`, `DeploymentPullRequest`, `Deployments::Schema`; the fields in `Checks::Schema` and `Cicd::Schema` that only served these tables |
+| associations | On `PullRequest` (`pr_gate_overrides`, `deployment_pull_requests`, `deployments`), `User` (`check_finding_dismissals`, `pr_gate_overrides`, `performed_deployments`) and `Repo`, the corresponding `has_many`; the associations on `Checks::Run` pointing to steps, reports, findings, artifacts |
+| business logic | In `RepoCicd`, the "refuse transfer / deactivation while a deployment is in progress" check keeps only the check_runs part; in `Cicd::RepositoryAccess.busy?`, the conditions related to report import |
+| pages and routes | `repo_cicd#report`, `#environments`, `#environment` and the views `report.html.erb`, `environments.html.erb`, `environment.html.erb`, the matching tabs in `_tabs`; the steps, reports and artifacts parts of `repo_cicd#show` |
+| copy | Locale keys used only by the pages above (reports, tests, metrics, artifacts, environments, deployments, etc.); check with `i18n-tasks unused` after removal |
+| tests | The parts of `test/models/cicd_models_test.rb`, `test/unit/cicd_schema_test.rb`, `cicd_model_helper.rb`, `cicd_ui_helper.rb`, `cicd_ui_rendering_test.rb` that cover these tables and pages |
+| docs | `docs/cicd_design.md` rewritten for v8, `docs/cicd_imp.md` records this cleanup |
+
+Approach: **write a new migration that drops the tables, columns and indexes**, and do not edit the original migration (local development databases have already run it; the new migration can run directly on an existing database). The `down` direction must at least be able to recreate the table structure; restoring data is not required. The migration is only generated as a file; the user runs `db:migrate` manually, and `db/schema.rb` is updated after they run it.
+
+### 5.6 Gate rules: `branch_protection_policies.status_check_rules` (column reused, format simplified)
+
+```json
+{ "version": 2, "required_checks": ["ci/lint", "ci/test"] }
+```
+
+- `require_status_checks` remains the master switch.
+- Required checks can only be chosen from the checks declared by the repository's jobs (the branch protection page offers a multi-select).
+- The first version does not implement `strict_status_checks` (require being up to date with the latest target branch); the switch stays as is and the gate does not use it for now.
+- `required_status_check_contexts` (the old field) is no longer read once it has been migrated to `required_checks`.
+- Current state: `PullRequests::GateRules` still has the v7 rule fields (findings, metrics, freeze windows). S0 did not touch them; S5 replaces the format with `{ "version": 2, "required_checks": [...] }`.
+
+## 6. State machine
+
+### 6.1 A single run (main run and child check run are the same)
+
+```text
+queued --callback in_progress--> in_progress --callback completed--> completed/<conclusion>
+  |                                  |
+  +--callback completed--------------+---------------------------> completed/<conclusion>
+                                     +--timeout--> completed/timed_out
+any unfinished state --superseded by new commit / cancelled by user--> completed/cancelled
+```
+
+| Rule | Description |
+| --- | --- |
+| State only moves forward | `queued -> in_progress -> completed`. It cannot go from `in_progress` back to `queued`; it can go from `queued` directly to `completed` |
+| Terminal state does not change | Once `completed`, any later callback is ignored (logged, 200 returned). The only way to correct a result is to rerun |
+| conclusion values | Reuse the existing constraint: `success`, `failure`, `neutral`, `cancelled`, `skipped`, `timed_out`, `action_required`, `error`, `warning` |
+| Concurrency | Use a conditional `UPDATE ... WHERE status IN (allowed previous states)`, or a row lock; multiple updates within one callback are done inside one transaction |
+
+### 6.2 Interaction between main run and child checks
+
+| Event | Main run | Child check runs |
+| --- | --- | --- |
+| Delivery retries exhausted | `completed/error`, summary states the last status code or error | All unfinished -> `completed/error` |
+| Any child check enters `in_progress` or a terminal state | If `queued`, automatically advanced to `in_progress` | - |
+| Main run reports `completed` | Records the overall conclusion reported by CI | Still unfinished -> `completed/cancelled`, summary says "not reported when the pipeline ended" |
+| Queue timeout: no callback at all within 10 minutes after successful delivery | `completed/timed_out`, summary says "CI did not respond" | All unfinished -> `completed/timed_out` |
+| Run timeout: `in_progress` longer than the job's `timeout_minutes` | `completed/timed_out` | All unfinished -> `completed/timed_out` |
+| Superseded by a new head_sha, cancelled by user | `completed/cancelled` | All unfinished -> `completed/cancelled` |
+| All child checks are terminal but the main run has not reported completion for a long time | After another 5 minutes, automatically `completed`, conclusion summarized from the child checks: `success` if all passed, otherwise `failure` | - |
+
+**A check that was requested but never reported must not count as passed**: a child check counts as passed only when it received an explicit `success`, `neutral` or `skipped` reported by CI. `cancelled`, `timed_out` and `error` set by the system all block the gate.
+
+## 7. Sending: trigger webhook
+
+### 7.1 When to trigger and which checks to run
+
+| Source | Which jobs match | `checks` requested this time |
+| --- | --- | --- |
+| `pull_request.created` (existing EventBus event, same below) | `events` contains `pull_request` and the branch filter matches the target branch | All checks declared by the job |
+| `pull_request.push_code` | Same as above | All; also supersedes unfinished runs on the old head |
+| `pull_request.reopened` | Same as above | Checks that have no successful result on the current head; if all have succeeded, nothing is triggered |
+| `repo.push_code` | `events` contains `push` and the branch filter matches the pushed branch | All; nothing is triggered when a branch is deleted |
+| "Rerun all" on the PR page | The specified job | All |
+| "Rerun failed" on the PR page | The specified job | The checks whose latest result is not a pass |
+| "Rerun" on a single check on the PR page | The job that the check belongs to | That one check only |
+
+Every trigger creates a new main run, and creates child check runs only for the checks requested this time.
+
+Implementation: `Cicd::TriggerListener` receives the EventBus events above after the transaction commits (it needs the id of the `NotifyEvent`, which is the source of the idempotency key, see 5.3), creates runs for the matched jobs, and then enqueues `CheckRunDispatchJob`. It does not go through Fanout and does not feed inbox or email; it is just another consumer of the same domain event. Before implementation, check whether EventBus has an after-commit subscription extension point; if not, add a minimal hook.
+
+Only team repositories trigger, and only when both the integration and the job are enabled.
+
+### 7.2 Request
+
+```http
+POST {base_url}{trigger_path}
+Content-Type: application/json
+User-Agent: Gitskiff-CI/1
+X-Gitskiff-Event: check_run.requested
+X-Gitskiff-Delivery: <cicd_integration_events.id>
+X-Gitskiff-Timestamp: 1790000000                 # informational only, not part of the signature; replay protection uses sent_at in the body
+X-Gitskiff-Signature: sha256=<hex(HMAC-SHA256(signing_secret, body))>
+Authorization: Bearer <auth_token_secret>        # sent only when an auth token is configured
+```
 
 ```json
 {
-  "version": 1,
-  "required_checks": [
-    {"source_key": "cicd_integration:42", "check_key": "backend/tests"},
-    {"source_key": "cicd_integration:43", "check_key": "security/scan"}
-  ],
-  "warning_blocks": false,
-  "missing_baseline": "block",
-  "findings": [{
-    "source_key": "cicd_integration:43", "check_key": "security/scan",
-    "tool_key": "semgrep", "max_introduced": {"high": 0, "critical": 0},
-    "unknown_severity": "block"
-  }],
-  "metrics": [{
-    "source_key": "cicd_integration:42", "check_key": "backend/tests",
-    "key": "new_coverage", "comparator": "gte", "threshold": 80, "missing": "block"
-  }],
-  "require_linked_ticket": true,
-  "linked_ticket_states": [12, 13],
-  "freeze_windows": [{
-    "sprint_id": 42,
-    "from": "2026-11-01T00:00:00+08:00", "to": "2026-11-04T00:00:00+08:00"
-  }]
+  "event": "check_run.requested",
+  "delivery_id": 456,
+  "sent_at": "2026-10-31T08:00:00Z",
+  "run": {
+    "id": 123,
+    "job": "ci",
+    "attempt": 1,
+    "checks": ["lint", "i18n", "test"],
+    "callback_url": "https://gitskiff.example.com/api/v1/hooks/cicd/runs/123",
+    "callback_token": "gsr_... (one-time, valid only for this trigger)",
+    "timeout_minutes": 60
+  },
+  "repo": { "id": 9, "path_with_namespace": "acme/gitskiff", "clone_url": "https://.../acme/gitskiff.git", "ssh_url": "git@...:acme/gitskiff.git", "web_url": "https://..." },
+  "trigger": { "kind": "pull_request", "reason": "push_code", "sender": { "id": 7, "username": "ann" } },
+  "head_sha": "abc123...",
+  "ref": "refs/heads/feat-x",
+  "pull_request": { "iid": 42, "title": "...", "source_branch": "feat-x", "target_branch": "main", "base_sha": "def456...", "web_url": "https://..." },
+  "params": { "MODE": "ci" }
 }
 ```
 
-Planned `PullRequests::GateEvaluator.new(pull_request).call` returns pass/fail, context digest, selected checks/run IDs, missing/pending/stale states, rule outcomes, and applied overrides. It reads current head/base, policy, latest source/check runs, ready reports, baselines, dismissals, metrics, tickets, and sprint rules.
+- `run.checks` are the checks to execute this time (keys only). CI should execute only these; checks that were not requested are neither executed nor reported.
+- The signature reuses the existing webhook HMAC implementation and **uses its defaults** (`WebHook::HMAC_DEFAULTS`: `sign_template = '{body}'`, `value_template = 'sha256={signature}'`, sha256 / hex), i.e. the GitHub-compatible format: only the raw body is signed.
+  - A custom format such as `"{timestamp}.{body}"` is not used: the HMAC whitelist built into Generic Webhook Trigger computes the HMAC over the raw body only, so only with the GitHub-compatible format can Jenkins reject forged requests **before the build is queued** (section 11.3). Verifying in the Jenkinsfile would be too late, because the pipeline would already have started.
+  - Replay protection: the signed body carries `delivery_id` and `sent_at`. The Shared Library's `start()` rejects a request whose `sent_at` is more than 5 minutes old (it ends the build directly, without a callback). Even if replayed, it can only make the same main run run again; the token is not widened to any other run.
+- Sending reuses `Dispatcher::HttpDelivery`: 10-second timeout, any 2xx counts as success.
+- Retries: at most 5, with backoff intervals of 30 seconds, 2 minutes, 10 minutes, 30 minutes and 1 hour. When all fail, handle as in 6.2. The integration page can redeliver manually; redelivery reuses the same main run.
+- **Private network addresses**: existing webhooks reject localhost and private network addresses (SSRF protection), but an enterprise Jenkins is usually on a private network. A new system setting `cicd.allowed_hosts` (`/admin/system_settings`, a list of host names or CIDRs maintained by admins) lets only the private addresses in the list through; public addresses are sent as usual.
+- The payload never contains secrets. Credentials needed for cloning are configured on the CI itself (deploy key or PAT).
 
-`require_status_checks` remains the master switch. Strict freshness requires the actual tested target-base SHA; a claimed rebase is insufficient. Merge-ref tests need verified tested-SHA context. During migration, union legacy `required_status_check_contexts` with new requirements. Ambiguous names/unknown sources cannot satisfy a check. Wildcards must be source-scoped; zero matches cannot pass. Freeze windows require offsets and use `[from, to)`.
+### 7.3 Send test
 
-Overrides have two actions:
+The integration page has a "Send test" button: it sends one `event: "ping"` (no run is created), shows the response code and duration, and writes to the delivery log.
 
-- `mark_passed`: scoped, revocable, expiring permission bound to `context_digest` covering head/base, policy, selected runs/reports, and relevant input versions. Reruns, report/policy changes, and target changes invalidate it.
-- `bypass_merge`: audit of one actual merge, not reusable permission. Preserve actor, original reason, and snapshot; revocation adds time/reason without overwriting history.
+## 8. Receiving: callback webhook
 
-Web/API v2/MCP merges share the evaluator. Immediately before merging, re-read actual head/base and inputs using the existing merge lock or compare-and-swap. Display caches cannot authorize merging.
+### 8.1 Endpoint
 
-Cache keys need PR/head/base plus a gate revision covering runs/reports, policy, dismissals, overrides, ticket links/states, and sprint rules. Expiry and freeze boundaries require timed invalidation; the latest run timestamp alone is insufficient.
+```http
+POST /api/v1/hooks/cicd/runs/{run_id}
+Authorization: Bearer <callback_token>
+Content-Type: application/json
+```
 
-## Deployment history and membership
+`run_id` is the main run id. The endpoint lives in the machine API v1 (`/api/v1/hooks/*`, see `docs/api_design.md` "Machine API v1"), never v2 and never at a bare path. It never accepts PAT, OAuth or session. After the main run is found, the SHA-256 of the token is compared with `callback_token_digest` in constant time. The body is limited to 64 KB.
 
-Environments explicitly point to `current_deployment_id`; historical successes stay successful. Every rollback is a new deployment with its own external/idempotency identity, even for a previously deployed SHA.
+### 8.2 Body (all fields are optional; multiple partial updates are allowed)
 
-Membership is a **complete PR snapshot**, not a delta. Newly included PRs are current minus previous snapshot. Forward deployment can use complete previous membership plus a verified delta; first deploy, rollback, and non-ancestor targets require full target-set calculation.
+```json
+{
+  "status": "in_progress",
+  "conclusion": null,
+  "external_id": "gitskiff-ci#18",
+  "details_url": "https://jenkins.example.com/job/gitskiff-ci/18/",
+  "summary": "Markdown, optional",
+  "checks": [
+    { "key": "lint", "status": "completed", "conclusion": "success" },
+    { "key": "test", "status": "in_progress", "details_url": "https://jenkins.example.com/job/gitskiff-ci/18/pipeline-console/?selected-node=27" },
+    { "key": "i18n", "status": "completed", "conclusion": "failure", "summary": "2 keys missing in zh-CN" }
+  ]
+}
+```
 
-Membership is inferred from merge/squash/known fast-forward commit reachability. Cherry-picks, partial reverts, and configuration outside SHA limit the inference. Product wording should say “inferred from commit history.” Use existing PR-ticket relationships.
+- The top-level `status`, `conclusion`, `external_id`, `details_url` and `summary` update the main run.
+- Each item in `checks[]` updates the child check run with the same `key`; field meanings are the same as at top level. At most 50 items per callback.
 
-Planned activation locks the environment and compares provider order/activation time. Late old success cannot move current backward; uncertain ordering requires platform reconciliation. Current points to the actual deployed record even while membership is pending; UI shows “calculating.” Build rows while pending, atomically publish complete membership as ready, and expose/retry failed calculations.
+### 8.3 Processing rules
 
-Current/previous pointers stay within one environment; linked runs stay in the same repo. Rollback updates inferred ticket/sprint delivery without erasing history.
-
-## Planned integration contracts
-
-### Generic API and webhook
-
-These routes are proposed. Machine writes from CI belong to the machine API v1, reads for users to the public API v2; follow [API design](api_design.md#machine-api-v1) (v1) and its v2 rules (OpenAPI, integration tests) during implementation.
-
-Writes (machine API v1, not in the OpenAPI document):
-
-| Method | API v1 path | Purpose |
+| Case | Response | Behavior |
 | --- | --- | --- |
-| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/commits/{sha}/check_runs` | Idempotently create attempt and manifest |
-| PATCH | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/check_runs/{id}` | Update status/summary/steps without changing identity |
-| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/check_runs/{id}/reports` | Accept SARIF, JUnit, Code Climate, metrics, annotations |
-| POST | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/deployments` | Report deployment |
-| PATCH | `/api/v1/cicd/{inbound_token}/repos/{ns}/{repo}/deployments/{id}` | Update deployment |
-| POST | `/api/v1/hooks/cicd/{inbound_token}` | Provider-native webhook (see below) |
+| Wrong token, run does not exist, or main run already finished (token invalidated) | 404 (the three cases are not distinguished) | Write an inbound log entry |
+| Valid advance | 200 `{"applied": true, "checks": {"lint": "applied", "test": "applied"}}` | Update main run and child checks in one transaction, write the log, trigger the broadcast |
+| Duplicate or backward move (e.g. in_progress after completion) | 200, the corresponding item is `"ignored"` | Log only |
+| `checks[].key` is a check that was not requested this time and not declared by the job | 200, the corresponding item is `"created"` | Create a child check run as in 5.3 (cannot be used as a required check) |
+| Invalid field (unknown status or conclusion, missing conclusion when `completed`, `details_url` not http(s), key violating the naming rule) | 422 with an error description | The whole callback updates nothing |
 
-Reads (public API v2, user tokens with existing scopes):
+- `summary` goes through the project's existing Markdown rendering and sanitizing pipeline; raw HTML is not allowed.
+- After the main run becomes terminal, `callback_token_digest` is cleared. From then on the token cannot write anything, including child checks.
 
-| Method | API v2 path | Scope | Purpose |
+## 9. Frontend
+
+### 9.1 Team settings -> CI/CD integrations
+
+- Form: name, Provider (Webhook / Jenkins), Base URL, signing secret, optional auth token, enabled switch. Whether to keep the current JSON editor or split into plain fields is decided during implementation (plain fields are more intuitive; the JSON editor is only a convenience).
+- New "Send test" button.
+- New "Recent deliveries" list: direction, event, associated run, response code, time, with redelivery. It reuses the styling and Turbo Streams refresh approach of `web_hooks/_deliveries`.
+
+### 9.2 Repository settings -> CI/CD jobs (adjusting the existing page)
+
+| Field | Description |
+| --- | --- |
+| Job name | Required, e.g. `ci`. It is the prefix of full check names; cannot be changed after creation |
+| Integration | Dropdown listing only enabled ones (already implemented) |
+| Trigger path | Appended to the integration's base_url; shows a Jenkins Generic Webhook Trigger example |
+| **Checks** | An add/remove list, one check per row: key (required, e.g. `lint`) + display name (optional, e.g. `Lint`). A hint explains that "how a check actually runs is written in the repository's Jenkinsfile; this only declares which checks exist" |
+| Trigger events | Multi-select: merge request (created / reopened / new commits pushed), branch push |
+| Branch filters | Existing |
+| Parameters | Existing |
+| Timeout (minutes) | Default 60 |
+| Enabled | Existing |
+
+The "Jenkins job path" field is renamed and its meaning changed to "Trigger path"; the job name is again a user input (the current UI derived it from the job path). The list page shows the checks of each job.
+
+### 9.3 Branch protection
+
+"Required checks" becomes a multi-select whose options come from the checks declared by all enabled jobs of the repository (`ci/lint`, `ci/test`, ...). A selected check that no longer exists is highlighted in red with the hint "this check is no longer in any job, merging will stay blocked".
+
+### 9.4 PR page
+
+- **Merge box**: summarizes "N checks: x passed, y failed, z running". When a required check has not passed, the merge button is disabled and the reasons are listed (failed, running, missing).
+- **Checks tab**: grouped by job. The group header shows the job name, the status of the latest trigger, the attempt count, "View in CI" (the main run's `details_url`), and "Rerun all" and "Rerun failed". Each check in the group is one row: status icon, check name, whether it is required, duration, "View logs" (the child check's `details_url`) and a "Rerun" button, and it can be expanded to show the summary. Rerun buttons require repository write permission. A repository with no configured job does not show this tab.
+- **Real-time refresh**: the page adds `turbo_stream_from pull_request, :checks` and `turbo_refreshes_with method: :morph, scroll: :preserve`. After a run changes, after the transaction commits, `Turbo::StreamsChannel.broadcast_refresh_later_to [pull_request, :checks]` is executed; the browser receives it, re-GETs the current page with its own session, and morphs the differences. Runs triggered by a push that have no PR broadcast to `[repo, :checks]` (subscribed by the repository runs list page).
+  - **Do not push partials with `broadcast_replace_later_to`**: the broadcast is rendered in a background job, which has no request and no current user. The merge box (`_merge_box.html.erb` depends on `@can_update` / `@can_merge`) and the rerun buttons (which require write permission) are both user-dependent; rendering them in the background and pushing them to every viewer would either fail to render or show everyone the same permission state.
+  - It follows the project's existing practice: `NotifyDelivery` uses `broadcast_refresh_later_to`, and the `web_hooks/_deliveries` page refreshes with morph. Turbo coalesces multiple refreshes within a short time, so one callback updating several checks, or several parallel stages calling back at the same time, will not cause a refresh storm.
+  - Comment boxes and review forms being edited on the page need `data-turbo-permanent`, or it must be confirmed that morph does not clear what the user is typing.
+- **Commit list, branch list**: show an aggregated status icon on head_sha (optional in the first version, placed in the last slice).
+
+### 9.5 Notifications (optional, placed in the last slice)
+
+When a required check fails, notify the PR author: add the EventBus event `pull_request.checks_failed`, declare it in the Registry, add copy for both locales, with the copy coming from the Presenter. It is also sent out through the existing webhook channel, which requires updating `docs/webhooks.md` and the payload tests.
+
+## 10. Merge gate
+
+`PullRequests::CheckGate.new(pull_request).call` returns:
+
+```ruby
+{ passed: false,
+  checks: [{ check: 'ci/lint', run_id: 124, status: :completed, conclusion: :success, required: true },
+           { check: 'ci/test', run_id: 126, status: :in_progress, required: true },
+           { check: 'ci/i18n', run_id: 125, status: :completed, conclusion: :failure, required: false }],
+  blocking: [{ check: 'ci/test', reason: :pending }] }  # reason: failed / pending / missing
+```
+
+- For each required check, take the latest child check run for that `check_key` on the current head_sha (5.3).
+- Passed: `completed` with conclusion `success`, `neutral` or `skipped`, and this conclusion was reported by CI. Whether `warning` passes is an open decision (default: passes).
+- Missing (no run, or the check is no longer in any enabled job) counts as blocking and is never silently let through.
+- Non-required checks are only displayed and do not affect merging.
+- The Web, API v2 and MCP merge entry points all call this same service before merging, and re-read head_sha inside the merge lock.
+- Bypass: reuse the bypass permission of existing branch protection, with an audit log entry when used. If existing branch protection has no bypass mechanism, the first version provides no bypass.
+
+## 11. How Jenkins is triggered and reports back
+
+### 11.1 Survey: how Jenkins is usually triggered
+
+Install counts are the current install counts queried from the Jenkins plugin center API on 2026-10-29.
+
+| Method | Mechanism | Representative plugins (installs) | Conclusion |
 | --- | --- | --- | --- |
-| GET | `/api/v2/namespaces/{ns}/repos/{repo}/check_runs/{id}/reports` | `repo:read` | Read import state/errors |
-| GET | `/api/v2/namespaces/{ns}/repos/{repo}/commits/{sha}/check_runs` | `repo:read` | Read commit results |
-| GET | `/api/v2/namespaces/{ns}/repos/{repo}/pulls/{iid}/gate` | `pull_request:read` | Read gate evaluation |
+| SCM-specific webhook | The code platform pushes events to an endpoint provided by a plugin (e.g. `/github-webhook/`); the plugin also discovers branches and PRs, fetches code and reports status automatically | GitHub 210k, Bitbucket Branch Source 63k, GitLab 46k, Gitea 4,677; underlying it is Pipeline: Multibranch 234k | Best experience, but every platform needs a dedicated plugin (see 11.5) |
+| Generic webhook | Arbitrary JSON pushed to `/generic-webhook-trigger/invoke?token=...`, variables extracted with JSONPath | Generic Webhook Trigger 35k (still updated in 2026-08) | **Adopted** |
+| Jenkins built-in remote trigger | `POST /job/X/buildWithParameters?token=...`, usually also needing a Jenkins user's API token | Bundled with Jenkins core; Build Authorization Token Root 8,908 | Requires storing Jenkins credentials, parameters can only be flat key-values, and the CSRF crumb must be handled; not adopted |
+| Git notification + polling | `GET /git/notifyCommit?url=...` makes Jenkins poll immediately; or scheduled `pollSCM` | Git plugin 238k | No PR context and no run id; not adopted |
+| Jenkins connects out | Jenkins keeps a long connection to the code platform and listens to an event stream | Gerrit Trigger 5,854 (SSH event stream) | Firewall friendly, but only Gerrit does this |
+| Polling a URL | Jenkins requests a URL periodically and builds when the content changes | URLTrigger 1,951 | Niche; can serve as a fallback idea when Jenkins is unreachable (see open decisions) |
+| Message queue | Listen to MQ messages to trigger | RabbitMQ Consumer 515 (last released 2018), RabbitMQ Build Trigger 189 (2017), JMS Messaging 86 | Niche, mostly unmaintained; not adopted |
+| Kafka | - | No trigger plugin, only Kafka Logs 162, Remoting Kafka 57 (2019) | Not a used pattern |
+| Redis | - | No trigger plugin, only Redis Fingerprint Storage 61, JRedis Notifier 34 | Not a used pattern |
 
-CI reporting authentication: `inbound_token` in the path only routes to a `Cicd::Integration`; it never authenticates. The request carries `Authorization: Bearer <ingest secret>`, a declared encrypted secret in the integration `config` (`ingest_token_secret`, added to `Cicd::Schema`; jsonb, no migration), generated and rotated in Team Settings → CI/CD and stored as a Jenkins credential; Rails compares it with `secure_compare`. PATs, OAuth tokens, sessions and the internal HMAC are never accepted, so no `repo:checks` / `repo:deployments` PAT scopes exist. The integration must be enabled; the repository must be an ordinary repository of the integration's team with an enabled binding to that integration matching the run's `binding_key`; anything else answers `404` without revealing existence. Writes act as the integration's `bot_user` (EventBus actor, audit) and grant no code-read, policy, override, or merge permission. Derive/authorize source server-side. Creation returns a stable ID; changed identity under the same idempotency key conflicts. Async report acceptance may return 202 with report IDs; same key/digest reuses the record, changed digest returns 409. Bound compressed/decompressed sizes, record counts, and parse time.
+The mainstream way to report results is **Jenkins actively calling the code platform's REST API**: GitHub Checks 3,853, `updateGitlabCommitStatus` of the GitLab plugin, the Gitea plugin writing commit status; in the generic case, the HTTP Request plugin (30k) sends requests from the Jenkinsfile, or the Notification plugin (3,116) pushes JSON in a fixed format.
 
-Minimal lint integration: idempotently create a run declaring `expected_reports: ["sarif/lint"]`, upload that report, and PATCH completion. Either arrival order works; readiness requires both execution and reports.
+What MQ really solves is the network direction problem (Jenkins is on an internal network and Gitskiff cannot connect in). Deploying a separate middleware for that is not worth it, and an external CI that only speaks HTTP could then not be connected.
 
-`POST /api/v1/hooks/cicd/{inbound_token}` routes to an enabled integration, reads the raw body under a size limit, verifies the provider signature (`webhook_secret`) on the original bytes, validates external-project/repo binding, sanitizes/persists the event, answers `202`, then ingests asynchronously. The token routes requests; it does not authenticate them. Delivery identities and retry state support deduplication/replay; a duplicate delivery answers `200` without reprocessing.
+### 11.2 Chosen approach
 
-### Adapters and shared services
+| Direction | Method | Reason |
+| --- | --- | --- |
+| Gitskiff -> Jenkins (trigger) | **Generic Webhook Trigger**: Gitskiff sends signed JSON to `{base_url}/generic-webhook-trigger/invoke?token=<pipeline token>` (section 7.2) | The standard way to connect a platform Jenkins does not know; no Jenkins account stored in Gitskiff; the token in the URL selects the pipeline, which maps exactly to the job's trigger path; it accepts JSON, so PR context and the `checks` list are complete |
+| Jenkins -> Gitskiff (report) | **The Jenkinsfile calls the callback URL** (section 8), reporting check by check, wrapped by the Gitskiff Shared Library | The same pattern as the GitHub and GitLab plugins, where Jenkins actively writes commit status; the token is valid for one trigger only, safer than storing a long-lived PAT in Jenkins; the reporting logic is versioned with the code |
 
-Planned `Cicd::Adapters::Base` methods:
+Approaches not adopted: Jenkins' built-in `buildWithParameters` (needs credentials, flat parameters); the Notification plugin (fixed format, callback address configured per job, cannot carry a per-trigger token, cannot report per check); MQ, Kafka, Redis (see the table above).
 
-| Method | Responsibility |
+One Gitskiff job maps to **one pipeline** on Jenkins, and each check in the pipeline maps to a stage in the Jenkinsfile (stages can run in parallel). The branch, `head_sha`, PR information and `checks` are all in the payload, so one pipeline can serve all branches and PRs without Multibranch.
+
+### 11.3 Integration steps
+
+1. Install **Generic Webhook Trigger** on Jenkins, and preferably also **HTTP Request** (the Shared Library uses it first and falls back to `curl` if it is not installed).
+   - In Global configuration -> Generic Webhook Trigger -> **Whitelist**, add Gitskiff's address and enable **HMAC verification**: request header `X-Gitskiff-Signature`, algorithm HmacSHA256, secret is a Secret text credential identical to the integration's `signing_secret`. Requests with a wrong signature are then rejected before the build is queued. Note: once the whitelist is enabled it applies to all jobs that use GWT.
+   - During implementation, verify whether GWT accepts the `sha256=` prefix. If not, change this integration's `value_template` to `{signature}` (the existing HMAC configuration supports changing it); do not change what is signed.
+   - Turn off GWT's `printPostContent` and `printContributedVariables`, otherwise the whole payload (including callback_token) is printed into the build log.
+2. In Jenkins Global configuration -> Global Pipeline Libraries, add the Gitskiff Shared Library (library name `gitskiff`). The library file lives in the Gitskiff repository at `integrations/jenkins/shared-library/vars/gitskiff.groovy`; users can import it into their own library repository.
+3. Create a pipeline, choose "Pipeline script from SCM", and read the Jenkinsfile from the repository (it reads the PR head, with the branch parameter taken from the payload's `head_sha`, see 12.1). For the `gitskiff` library in Global Pipeline Libraries, turn off "Allow default version to be overridden", which prevents a Jenkinsfile from switching to another library version with `@Library('gitskiff@<other version>')`. Configure Generic Webhook Trigger: set the token to `gitskiff-ci`, and use JSONPath to extract the variable `GITSKIFF_PAYLOAD=$` (the whole payload, parsed by the Shared Library).
+4. Gitskiff repository: in the CODEOWNERS of the **target branch**, assign owners for `/Jenkinsfile` (and, if any, the directory of CI entry scripts that the Jenkinsfile calls directly) and for `/CODEOWNERS` itself; see 12.1.
+5. Gitskiff: set the integration's base_url to `http://jenkins.gitskiff.test:8080`; set the job name to `ci`, the trigger path to `/generic-webhook-trigger/invoke?token=gitskiff-ci`, and the checks to `lint`, `i18n`, `test`.
+6. The Jenkinsfile in the repository:
+
+```groovy
+@Library('gitskiff') _
+
+pipeline {
+  agent any
+  stages {
+    stage('Start')    { steps { script { gitskiff.start() } } }      // main run -> in_progress + details_url
+    stage('Checkout') { steps { script { gitskiff.checkout() } } }   // clone_url + head_sha
+    stage('Checks') {
+      parallel {
+        stage('Lint') { steps { script { gitskiff.check('lint') { sh 'bin/rubocop' } } } }
+        stage('I18n') { steps { script { gitskiff.check('i18n') { sh 'bundle exec i18n-tasks missing' } } } }
+        stage('Test') { steps { script { gitskiff.check('test') { sh 'bin/rails test' } } } }
+      }
+    }
+  }
+  post {
+    always { script { gitskiff.finish() } }                           // main run -> completed
+  }
+}
+```
+
+### 11.4 Responsibilities of the Shared Library (`vars/gitskiff.groovy`)
+
+| Method | Behavior |
 | --- | --- |
-| `verify_delivery(headers, body)` | Verify provider authenticity |
-| `ingest(event)` | Normalize persisted event |
-| `trigger(repo, sha, ref, correlation_key)` | Optionally request execution |
-| `perform(run, action)` | Optionally rerun/cancel/approve |
-| `report_back(run)` | Optionally send results to provider |
+| `start()` | Parses `GITSKIFF_PAYLOAD` and keeps `callback_url` / `callback_token` in Groovy variables; checks `sent_at` and ends the build directly if it is more than 5 minutes old (the signature has already been verified by the GWT whitelist, section 7.2); reports the main run as `status: in_progress`, `external_id: "${JOB_NAME}#${BUILD_NUMBER}"`, `details_url: BUILD_URL` |
+| `checkout()` | Checks out using `clone_url` and `head_sha` from the payload; the credential id is passed in as a parameter |
+| `requested(key)` | Returns whether `key` is in this trigger's `run.checks` |
+| `check(key, Map opts = [:]) { body }` | If not requested, skips directly and does not report. If requested, first reports the check as `in_progress` (with the log link of the current stage), then runs `body` inside `withEnv(['GITSKIFF_PAYLOAD='])` (check commands cannot read callback_token, see 12.1): on normal completion it reports `success`; on an exception it reports `failure` with a summary of the exception message in `summary`, then by default rethrows so that the stage fails (with `opts.failBuild = false` the build is not failed); when `currentBuild` is aborted it reports `cancelled` |
+| `finish()` | Maps `currentBuild.currentResult`: SUCCESS -> success, UNSTABLE -> warning, FAILURE -> failure, ABORTED -> cancelled, NOT_BUILT -> skipped; reports the main run as `status: completed`. Checks that are still unreported are marked cancelled by Gitskiff as in 6.2 |
+| Common logic | The token is hidden with `maskValue` or `withCredentials` and never printed to the log; a failed report only logs a warning and does not fail the build; when the callback returns 404 (main run already finished), further reporting stops |
 
-Adapters define external namespaces, stable check/report keys, execution order, and version comparison. Native services own gates, dismissal validity, and activation policy. Jenkins is the first real provider; start with the generic reporting API from a Jenkinsfile, then add Jenkins-specific adapter behavior where needed. Add other platforms on demand.
+When Jenkins crashes, an agent goes offline, or a build is killed forcefully, `post` does not run; Gitskiff's timeout sweep then marks the main run and the unfinished checks as `timed_out` (6.2), so reporting does not need to be absolutely reliable.
 
-Planned shared services: `Checks::RunUpsertService`, `Checks::StatusMapping`, `Checks::ReportImporter`, `PullRequests::GateEvaluator`, and `Deployments::MembershipBuilder`. Validate mappings/order against real payloads. Future adapter guidance should include schema-derived fields, mapping examples, and an implementation template.
+Other CIs that do not use Jenkins implement sections 7 and 8 themselves: read `run.checks`, call back each item in `checks[]`, and finally call back the main run as completed.
 
-### EventBus
+### 11.5 Why not an SCM-specific plugin
 
-Follow [EventBus design](event_bus_design.md) and [webhook contracts](webhooks.md).
+The Jenkins plugins for GitHub, GitLab and Gitea, besides receiving webhooks, also discover branches and PRs (Multibranch), fetch code with platform credentials, and report status automatically. The experience is best, but it requires a plugin on Jenkins that knows the platform. Gitskiff has only two ways to take this route:
 
-| Planned event | Meaning |
+| Way | Cost |
 | --- | --- |
-| `check.run_completed` | Execution ended; reports may still be pending |
-| `check.results_ready` | Required reports published |
-| `check.rerun_requested` | User requests provider execution again |
-| `pull_request.gate_changed` | Gate changed between passing/failing |
-| `deployment.status_changed` | Status changed; success drives activation/membership work |
-| `deployment.membership_ready` | Complete PR snapshot available |
+| Write a Gitskiff plugin for Jenkins in Java (SCM API + Branch Source API) | Large effort; users have to install it; it must be maintained for a long time against Jenkins versions; publishing to the plugin center requires review |
+| Make Gitskiff compatible with Gitea's webhook, repository / branch / PR API and commit status API, and use the existing Gitea plugin directly | No Java, but Gitskiff must keep following the Gitea API for a long time; incompatible details become hard-to-diagnose problems |
 
-Publish after commit and handle retries safely. Add registry declarations, both locales, serializers, webhook docs, and contract tests. Ordinary third-party execution triggers reuse existing push/PR webhooks.
+Not done in the first version. When Multibranch auto-discovery is needed later, pick one of these two. Gitskiff's run model and callback interface do not need to change; it is just one more way to connect.
 
-## First integration: local Jenkins and artifact storage
+## 12. Security
 
-### Goal and boundaries
+| Risk | Mitigation |
+| --- | --- |
+| Forged callback | A random token per trigger (32 bytes); only its SHA-256 is stored in the database; constant-time comparison; invalidated once the main run is terminal; the URL contains only the main run id |
+| Forged trigger | Outbound HMAC signature over the body (which contains `delivery_id` and `sent_at`); optional Bearer authentication |
+| SSRF | Reuse the webhook private network blocking; a private CI address is allowed only if it is in the admin-maintained `cicd.allowed_hosts` |
+| Secret leakage | The payload contains no secrets; sensitive key names are forbidden in parameters (already implemented); inbound logs are redacted and Authorization is not recorded |
+| XSS / malicious links | `summary` is rendered after sanitizing; `details_url` allows only http(s) |
+| Resource exhaustion | Callback body <= 64 KB; `checks[]` <= 50 items per callback and child checks <= 50 per trigger; callbacks are rate limited per main run; logs are cleaned after 30 days |
+| **PR modifies the Jenkinsfile** | See 12.1: the Jenkinsfile is governed by CODEOWNERS, and changes to it must be approved by a Code Owner before merging |
+| Tampering with check results | A callback can only write the main run of this trigger and its child checks; it cannot forge results of other jobs or other head_shas. But **the results on this PR's head_sha are exactly what the gate reads**, so the measures in 12.1 are also needed: Jenkinsfile changes need Code Owner approval, and check commands cannot get the callback_token |
+| Permissions | Integrations belong to team admins (CI/CD settings permission bit); jobs belong to repository admins; reruns require repository write permission |
 
-Prioritize a real, reproducible local end-to-end demonstration before adding other providers. Use Jenkins LTS in Docker and a small sample application hosted in Gitskiff, rather than building the whole Gitskiff application initially. Jenkins can check out an ordinary Git repository and run parameterized pipelines without requiring Gitskiff to implement GitHub/GitLab-compatible APIs or a provider-specific forge extension.
+### 12.1 Jenkinsfile trust boundary
 
-Gitskiff remains responsible for check results, merge gates, artifact references, and deployment history. Jenkins executes the pipeline; external storage owns artifact bytes. This decision does not add a Gitskiff registry or artifact-management subsystem.
+**Problem**: the pipeline reads the Jenkinsfile at the PR head, and the callback token is in the build's environment variables. Without controls, a PR author only needs to change the Jenkinsfile to `gitskiff.check('test') { }` (empty body), or simply curl the callback to report `success`, and `ci/test` "passes". The required checks would then be meaningless.
 
-### Local components
+**Decision**: still read the PR head (checks evolve with the PR, and adding a check does not have to wait for a merge), and close the hole with the following three measures:
 
-| Component | Responsibility | Initial choice |
+| Measure | How | Basis (existing code) |
 | --- | --- | --- |
-| Jenkins controller | Jobs, pipeline orchestration, build UI and logs | Official `jenkins/jenkins` LTS image; persist Jenkins home |
-| Jenkins execution environment | Git checkout, tests, scans, image build/push and deployment | Explicitly configured execution node with the sample project's tools and access to a Docker daemon |
-| Docker Registry | Store and serve application container images | Local Distribution Registry with persistent storage; no hosted private Docker Hub repository required |
-| MinIO | Store downloadable packages and larger/longer-lived artifacts | Reuse the existing local MinIO service with a dedicated CI/CD artifact bucket |
-| Sample application | Demonstrate an actual deployment | Small HTTP service exposing the deployed commit SHA |
+| The Jenkinsfile is governed by CODEOWNERS | The CODEOWNERS of the target branch assigns owners (usually repository admins or a platform group) for `/Jenkinsfile`, for the CI entry scripts the Jenkinsfile calls directly (if any), and for `/CODEOWNERS` itself. A PR that changes these files must be approved by a Code Owner before it can merge | `Repos::CodeOwners::MatchService` reads CODEOWNERS from the **target branch** commit, so the PR author cannot delete this rule within their own PR; `PrReviewable#review_poll_passed?` requires all matched Code Owners to approve; `ReloadDiffsService#reset_stale_approvals` invalidates old approvals on a new push, so quietly changing the Jenkinsfile after approval is blocked again |
+| Check commands cannot get the token | In `start()` the Shared Library keeps the token in a Groovy variable (on the controller only), and when running the body of each `check` it clears the environment variable with `withEnv(['GITSKIFF_PAYLOAD='])`. Even if tests or scripts modified in the PR are executed, they cannot read the token and cannot report `success` for other checks | Section 11.4 |
+| The library version cannot be overridden | The `gitskiff` library has "Allow default version to be overridden" turned off | Section 11.3 |
 
-The official Jenkins image can be pulled from Docker Hub. The local Registry stores images produced by pipelines; these are separate concerns. Do not assume the Jenkins container includes Docker CLI or automatically shares the host Docker daemon. Define the execution node's daemon access explicitly so build, push, pull, and deployment use reachable endpoints.
+**Accepted residual risks**:
+- CODEOWNERS governs which checks run and how they are reported, not the content of the checks. For example, a PR that deletes tests or loosens `.rubocop.yml` is handled by normal code review, the same as the GitHub Actions model.
+- A modified Jenkinsfile is executed on Jenkins **before approval**, so it may still read credentials that the pipeline can use in Jenkins. On the Jenkins side this pipeline must use least-privilege credentials (a read-only deploy key, etc.); the integration guide states this.
+- On the Gitskiff side, reading the PR head and CODEOWNERS go together. The integration guide states that a repository without CODEOWNERS should make Jenkins read the Jenkinsfile on the target branch. The first version does not enforce in Gitskiff that CODEOWNERS is configured; S6 decides, depending on effort, whether the job settings page shows a hint when the `/Jenkinsfile` rule is missing.
 
-Keep this validation stack optional and separate from the default Gitskiff development services. Document connection settings for both native `bin/dev` and the full Docker development stack when implementing it. A host `/etc/hosts` entry does not configure container DNS: Jenkins, its execution node, and the deployment runtime must reach Gitskiff, Registry, and MinIO using consistent addresses. Trust development HTTPS certificates where applicable. For a local HTTP Registry, configure each participating Docker daemon explicitly; customer deployments should use authenticated HTTPS endpoints.
+## 13. Implementation slices (estimated in AI coding days)
 
-### Artifact ownership and identity
+| Slice | Content | Acceptance | Estimate |
+| --- | --- | --- | --- |
+| S0 Cleanup (**done**) | Delete the 11 tables, 5 columns and related indexes (new migration), models, associations, pages, routes, locale keys and tests per 5.5; rewrite `docs/cicd_design.md` for v8. Done in migration `db/migrate/20261031000001_drop_unused_cicd_result_models.rb` (drops the 11 tables; removes `check_runs.reports_state`, `correlation_key`, `provider_updated_at`, `provider_data`, the indexes `uq_check_run_correlation_key` and `uq_check_run_external_attempt`, and `cicd_integrations.inbound_token` with its unique index). The user runs it manually; `db/schema.rb` updates after they run it. `uq_cicd_external_project` is intentionally not removed here (S1) | Remaining CI/CD tests pass; `i18n-tasks missing` / `unused` show no new issues; `bin/rails routes` no longer has report and environment routes; after the user runs the migration, `schema.rb` has only the 4 CI/CD tables | 0.5 |
+| S1 Models and configuration | Migration: `check_runs.callback_token_digest`, drop the unique index on `external_project_id` (`uq_cicd_external_project`); integration config changes to base_url / signing_secret / auth_token_secret; job gets checks, events, timeout_minutes, and the job name goes back to user input; `cicd.allowed_hosts` system setting | Existing CI/CD unit tests pass after updating; old configuration remains readable; check name validation | 0.5 |
+| S2 Sending | `Cicd::TriggerListener`, creation of main run and child check runs and idempotency keys (source event id / rerun request_id, attempt computed inside the job row lock), computing `checks` by source (all / failed / single / reopened only fills in not-yet-successful ones), superseding old runs, `CheckRunDispatchJob` (signature, retries, delivery log), send test | The same `NotifyEvent` delivered twice, a rerun request submitted twice, and concurrent run creation each produce only one main run and one delivery; retries exhausted -> main run and child checks error; private network blocking and allowlist; signature matches the GitHub format (`sha256=hex(HMAC(body))`) and can be verified independently | 1 |
+| S3 Receiving and state machine | `/api/v1/hooks/cicd/runs/:id`, token verification, state advancing and interaction of main run and child checks (6.2), creation of undeclared checks, timeout sweep cron, automatic wrap-up after the main run completes | Out-of-order, duplicate and backward callbacks; 404 after terminal state; some checks not reported -> cancelled; queue timeout and run timeout; concurrent callbacks | 1.5 |
+| S4 PR UI and real-time refresh | Checks tab (grouped by job, rerun single / failed / all), merge box summary, `broadcast_refresh_later_to` + morph refresh, integration delivery log page, job form (check list) | Renders in both languages; the page updates after a state change without a manual reload, and with two users open at the same time, one with and one without write permission, each sees the correct merge button and rerun button; a comment being typed is not cleared by a refresh (verified manually by the user) | 1 |
+| S5 Merge gate | `PullRequests::CheckGate`, wire into the three merge entry points, branch protection multi-select of required checks that flags invalid entries, OpenAPI and API integration tests; replace the v7 rule fields still in `PullRequests::GateRules` (findings, metrics, freeze windows) with the `{ "version": 2, "required_checks": [...] }` format | Missing, running, failed and system-set cancelled all block; after a single-check rerun the latest result is used; after a new push the old success no longer counts; an API merge is blocked | 1 |
+| S6 End to end and wrap-up | Gitskiff Shared Library (`integrations/jenkins/shared-library`), local Jenkins stack (`docker/jenkins/casc.yaml`) preconfigured with Generic Webhook Trigger (including the HMAC whitelist) and the library, a `/Jenkinsfile` rule added to the repository CODEOWNERS, the Jenkinsfile in the repository root runs the three checks lint / i18n / test end to end, commit status icons, failure notification (optional), docs update (including the Jenkins integration guide) | Full flow PR -> Jenkins -> per-check reporting -> gate works; a single-check rerun executes only that check; a forcibly aborted build is covered by the timeout; a trigger with a wrong signature is rejected by GWT and produces no build; a PR that modifies the Jenkinsfile cannot merge before Code Owner approval; check commands cannot read callback_token | 1.5 |
 
-| Artifact | Storage owner | Gitskiff metadata |
-| --- | --- | --- |
-| Application container image | Local Docker Registry | Image repository/reference, immutable digest, producing run and commit |
-| Package/archive | MinIO | Object reference, checksum, size and expiry |
-| Raw test/scan report | Jenkins archive or MinIO | Report key/digest and source reference; normalized results in `check_*` tables |
-| Build log | Jenkins | External build/log URL; no full log copy in Gitskiff |
+Total about **7 AI coding days**. Migrations are only generated as files; the user runs them manually.
 
-Use the existing `check_artifacts.detail` schema and external references where supported. Validate any additional metadata against the existing schema before implementation; this plan does not declare new fields or tables. Raw report retention is separate from the report import/publication lifecycle described above. MinIO's S3 interface does not replace the Registry push/pull API.
+## 14. Relationship to existing code
 
-Example local image naming:
+| Existing | v8 handling |
+| --- | --- |
+| `TeamCicdController` and the integration form (JSON editor) | Keep the page, change the config fields; add send test and the delivery log |
+| `RepoCicdSettingsController` and the job page (just reworked on 2026-10-29) | Keep the list / create / edit structure; adjust fields per 9.2 and add the check list; keep the "create a replacement job when changing integration" logic |
+| `Cicd::Configuration` (locked save, refuse deactivation when busy) | Keep |
+| The runs list and detail page of `RepoCicdController` | Keep as repository-level history; the detail page changes to show the main run and its child checks. The reports and environments pages, routes and models are already removed by S0 |
+| Root `Jenkinsfile` (local CI stack with lint, i18n, api-docs, go-test, integration test) | S6 switches it to the Shared Library, wrapping each stage in `gitskiff.check(...)`, as a reference example |
+| v7's API v2 `check_runs` reporting endpoint (planned, never implemented) | Not in the first version; add it later if a "report directly without a trigger" scenario is needed |
+| v7's 11 tables and their models, pages and tests | Already removed by S0 (5.5) |
+| `PullRequests::GateRules` | Still has the v7 rule fields (findings, metrics, freeze windows) until S5 replaces the format with `{ "version": 2, "required_checks": [...] }` |
+| `docs/cicd_design.md`, `docs/cicd_imp.md` | This document is the v8 design; the implementation log continues to be appended to `docs/cicd_imp.md` |
 
-```text
-Tag:        registry.gitskiff.test/demo/web:sha-<full-commit-sha>
-Deployment: registry.gitskiff.test/demo/web@sha256:<image-digest>
-```
+## 15. Open decisions
 
-The hostname is a proposed local address, not an existing configured endpoint. Commit tags make images discoverable, but are not immutable proof: resolve and record the pushed digest, and deploy by digest. Preserve both the source commit and image digest because one commit can produce different images across builds. Keep deployment-specific metadata in the existing JSONB boundaries rather than adding a registry domain.
-
-Persist Registry and MinIO data across container recreation. Define artifact retention and expiry before enabling automatic cleanup. Registry cleanup must follow the selected version's supported manifest-deletion and garbage-collection procedure; removing or replacing a tag alone does not guarantee reclaimed storage. Preserve images needed by current deployments and retained rollback targets. Expired references must be shown as unavailable rather than silently treated as downloadable artifacts.
-
-Harbor is a later option if project browsing, access management, retention policies, or vulnerability scanning become demonstration requirements. Start with the lighter Registry; no Harbor deployment is required for the first integration.
-
-### First end-to-end acceptance flow
-
-```text
-Gitskiff PR / push event
-  → trigger Jenkins with repository, exact head SHA and correlation identity
-  → check out that SHA; create/update check run through the generic API
-  → execute tests and scans; upload declared reports
-  → publish completed execution and ready results
-  → Gitskiff evaluates the PR gate
-  → fix failure, rerun and merge after the gate passes
-  → main-branch pipeline builds and pushes an image to the local Registry
-  → deployment runtime pulls the image by digest and starts the sample service
-  → verify the service exposes the intended SHA, then report deployment success
-  → Gitskiff activates the deployment and calculates PR/ticket membership
-```
-
-Start with one parameterized Jenkins Pipeline and a Jenkinsfile that calls the proposed generic check/report/deployment APIs. Use generic Webhook triggering or an authenticated parameterized-build request; add provider-specific trigger/rerun/cancel behavior incrementally. Jenkins must not be assumed to report into Gitskiff automatically. The required APIs, report import, evaluator, merge integration, deployment services and visible result surfaces remain implementation work.
-
-The first acceptance demonstration must show a failed check blocking merge, a corrected commit passing, a successful merge, and a real deployment pulled from the Registry with matching commit and image digest. Capture Jenkins build links, Gitskiff run/report IDs, gate outcomes and deployment evidence.
-
-Then extend the same setup to validate retries and separate attempts, duplicate/late callbacks, completion before report readiness, import failures, missing metrics/baselines, stale PR heads, invalidated overrides, and rollback to a retained digest. A rollback must create a new deployment record and update inferred PR/ticket membership. Do not claim the complete design is validated by the happy path alone.
-
-References: [Jenkins Docker installation](https://www.jenkins.io/doc/book/installing/docker/), [Generic Webhook Trigger](https://plugins.jenkins.io/generic-webhook-trigger/), and [Distribution Registry documentation](https://distribution.github.io/distribution/).
-
-## User experience and native review
-
-Delivered read surfaces: conditional repository CI/CD navigation, filtered run list/detail with parent-step labels and attempts, published report findings/tests/metrics, artifact references/checksums/expiry, a current-head PR Checks tab, and persisted environment/deployment history. Team Settings provides Jenkins configuration; repository settings provide each repository's job bindings. These pages do not trigger Jenkins or authorize merges.
-
-Remaining surfaces: evaluator-backed PR merge-box summary and rule editor; inline findings/suggestions/dismissals; aggregate commit/branch status; full/new deployment PR membership; ticket/sprint inferred delivery and pending calculation. Private artifact download resolution and runtime-backed mutation controls also remain planned.
-
-Optional native review is an ordinary integration (`provider: llm_review`) producing `kind: review` runs via Sidekiq. Store complete findings per attempt, then compare with a reliable current-base baseline; absent baseline is unknown. Default behavior is advisory; repositories may explicitly require its source and `check_key: gitskiff/llm-review`.
-
-Planned `system_settings.llm_review` settings cover endpoint, encrypted key, prompt, maximum diff size, and call budget. Enablement, budgets, and initial baseline behavior remain open.
-
-## Implementation tracking and verification
-
-### Existing persistence layer
-
-The reversible [migration](../db/migrate/20261023000001_create_cicd_and_check_result_models.rb) creates the graph before foreign keys, including the environment/current-deployment cycle. It does not backfill or change merge behavior.
-
-Models implement associations, lifecycle/identity validation, ownership constraints, typed bounded JSON, encrypted declared credentials, redaction, and immutable audit snapshots. `Checks::ReportResult` is abstract, not an extra table. Published reports reject new/changed result rows through models. Raw SQL bypasses callbacks and must be limited to validated import/maintenance paths.
-
-Database CHECK constraints cover important enums, conclusion lifecycle, finite metrics, nonblank keys, and JSON object shape. Foreign keys/unique indexes enforce ownership and identities. These do not replace importer transactions, concurrency control, reconciliation, or gate enforcement.
-
-Retention must preserve history and correctness. Disable referenced integrations; users follow existing soft deletion. Audit models refuse normal destruction. Run/report-derived data may be deleted in batches or allowed cascades, but invalidate readiness first and protect current heads/active baselines. Removing findings must not imply a clean check. Run deletion nullifies only deployment `run_id`, preserving deployment/member history. Move current pointers before deleting active deployments; handle parent/previous references in retention order.
-
-### Delivery tracking
-
-Persistence plus the configuration and read UI portions tracked below exist. Runtime work remains planned.
-
-Detailed UI tasks, prerequisites, acceptance cases, and a completion log live in [docs/cicd_imp.md](cicd_imp.md). UI-02/03/04 are implemented with isolated tests; UI-01/05/07/08 have remaining runtime dependencies and UI-06 is blocked on real gate enforcement. This does not imply that reporting, gate evaluation, or provider execution works.
-
-| ID | Status and work | Required acceptance evidence |
-| --- | --- | --- |
-| CICD-01 | Migration/models/schemas present; database application/verification environment-dependent. Ingress, normalization, replay planned. | Multi-job repo; same build number in distinct projects; concurrent retries; rejected cross-repo/run links; old JSON compatibility |
-| CICD-02 | Planned result ingestion/import, baselines/dismissals, evaluator, API/OpenAPI, Web/API/MCP merge integration | Completion before reports; duplicate/conflicting uploads; import rollback; late callbacks; pending retry supersedes success; missing metric/baseline; invalidated overrides |
-| CICD-03 | Planned UI, events/webhooks, cache | Base changes; dismissal expiry; ticket changes; freeze boundaries; report cleanup cannot produce false pass |
-| CICD-04 | Planned activation/membership, ticket/sprint views, native review, Generic/Jenkins adapters | A→B full history; first deploy; rollback/non-ancestor switch; late success; snapshot retry; concurrent environment updates |
-
-Complete a real adapter end-to-end before estimating remaining work. The original optimistic 4–5 day estimate is not a commitment covering consistency and integration validation.
-
-The immediate priority across CICD-01 through CICD-04 is the [local Jenkins acceptance flow](#first-integration-local-jenkins-and-artifact-storage). Implement the minimum vertical slice across these batches first, then expand consistency and failure coverage. Existing tracking IDs remain unchanged; selecting Jenkins does not mark any runtime work complete.
-
-### Verification entry points
-
-Database-independent tests require neither Rails boot nor migration:
-
-```bash
-bundle exec ruby -Itest -e 'require_relative "test/unit/cicd_schema_test"; require_relative "test/unit/jsonb_fields_test"'
-```
-
-See [schema tests](../test/unit/cicd_schema_test.rb), [JSONB tests](../test/unit/jsonb_fields_test.rb), and [model helper](../test/unit/cicd_model_helper.rb) for evolution, casting/default isolation, rules, mappings, encryption, and redaction.
-
-After the user manually applies the migration to the intended test database, run [model tests](../test/models/cicd_models_test.rb) through project setup. These exercise real-model and direct-SQL constraints, ownership, readiness, terminal callbacks, dismissals, rollback history, environment pointers, and deployment preservation on run cleanup. Standard Rails test entrypoints may automatically maintain a pending test schema; do not run them before manual migration.
-
-## Open decisions
-
-1. Confirm warning behavior and repository policies for missing baselines/unknown severity. Proposed defaults: warning passes; missing baseline and unknown severity block applicable rules.
-2. Define event/report/result retention, capacity limits, and current-head/baseline protection.
-3. Accept non-passing-only test persistence or expand for accurate flaky statistics.
-4. Define legacy required-context migration and source binding; inspect current consumers.
-5. Decide native-review enablement, call budgets, and first reliable baseline.
-6. Verify Jenkins job/build identity, retry semantics, timestamps/versions, and deployment ordering against real executions; provider selection is settled.
-7. Confirm inference wording and future cherry-pick/revert/multi-repository scope.
-
-Domain names, JSONB boundaries, report-level publication, source identity, complete deployment snapshots, rollback-as-new-deployment, team-only ownership, integrations in Team Settings with job bindings in repository settings, conditional repository UI, and Jenkins as the first integration with local Registry/Jenkins/MinIO artifact storage are settled decisions.
+1. ~~Keep or delete the frozen tables~~ **Decided (2026-10-29)**: delete, see 5.5 and slice S0 (S0 is done).
+2. Whether `warning` (Jenkins UNSTABLE) lets the gate pass: default is that it passes.
+3. Whether `strict_status_checks` (require CI to run on the latest target branch) is needed: not in the first version.
+4. When a new push supersedes an old run, whether to send `check_run.cancel_requested` to tell CI to stop: the first version only marks it cancelled locally.
+5. Whether the generic Webhook and Jenkins providers need to be distinguished: in the first version they differ only in copy and examples.
+6. Validity period of the callback token: currently "until the main run is terminal, plus the run timeout as a backstop". Whether to also set an absolute upper bound (for example 24 hours).
+7. Whether the integration form becomes plain fields or keeps the JSON editor.
+8. **When Gitskiff cannot reach Jenkins** (Jenkins is on an internal network with no inbound channel): the alternative is a pull mode, where Gitskiff provides a "pending runs" interface and Jenkins pulls it periodically (URLTrigger or a scheduled pipeline). Not in the first version; for now `cicd.allowed_hosts` covers the case where Gitskiff can reach Jenkins.
+9. **Multibranch auto-discovery**: Gitea API compatibility or a Jenkins plugin (11.5), to be decided when a user needs it.
+10. ~~Which ref the Jenkinsfile is read from~~ **Decided (2026-10-31)**: read the PR head, with the Jenkinsfile governed by CODEOWNERS, see 12.1. A repository without CODEOWNERS should read the target branch; this is stated in the integration guide.
+11. Whether reporting an undeclared check may create one (5.3; currently allowed but it cannot be a required check), or is always rejected to keep the contract strict.

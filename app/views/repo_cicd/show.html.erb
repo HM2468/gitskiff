@@ -4,34 +4,6 @@
 <div class="rounded-lg border border-gray-200 bg-white p-4 space-y-2 mb-6 text-sm">
   <p><%= cicd_state(@run.status) %><% if @run.conclusion.present? %> · <%= cicd_state(@run.conclusion) %><% end %> · <%= t('cicd.attempt', count: @run.attempt) %></p>
   <p class="font-mono break-all"><%= @run.head_sha %></p>
-  <p><%= t('cicd.reports') %>: <%= cicd_state(@run.reports_state) %></p>
   <%= cicd_external_link(t('cicd.open_provider'), @run.external_url) %>
   <% if @run.summary.present? %><p class="whitespace-pre-wrap break-words"><%= @run.summary %></p><% end %>
 </div>
-<h2 class="section-title mb-3"><%= t('cicd.steps') %></h2>
-<% @steps.each do |step| %>
-  <div class="border-b border-gray-200 py-3 text-sm flex flex-wrap justify-between gap-2">
-    <span class="break-words"><%= step.name %> · <%= cicd_state(step.status) %><% if step.conclusion %> · <%= cicd_state(step.conclusion) %><% end %></span>
-    <% if step.parent %><span class="text-gray-500"><%= t('cicd.parent_step', name: step.parent.name) %></span><% end %>
-    <%= cicd_external_link(t('cicd.open_provider'), step.log_url) %>
-  </div>
-<% end %>
-<%= cicd_pagination @steps, param_name: :steps_page %>
-<h2 class="section-title mt-6 mb-3"><%= t('cicd.reports') %></h2>
-<% @reports.each do |report| %>
-  <p class="text-sm border-b border-gray-200 py-3 break-words"><%= link_to report.report_key, repo_cicd_report_path(params[:namespace], params[:repo_path], @run, report), class: 'text-sky-700 hover:underline' %> · <%= report.format %> · <%= cicd_state(report.state) %></p>
-<% end %>
-<%= cicd_pagination @reports, param_name: :reports_page %>
-<h2 class="section-title mt-6 mb-3"><%= t('cicd.artifacts') %></h2>
-<% @artifacts.each do |artifact| %>
-  <div class="text-sm border-b border-gray-200 py-3 break-words">
-    <%= artifact.name %>
-    <% if artifact.expires_at && artifact.expires_at <= Time.current %>
-      · <%= t('cicd.expired') %>
-    <% else %>
-      <%= cicd_external_link(t('cicd.download'), artifact.external_url) %>
-    <% end %>
-    <% if artifact.checksum.present? %><p class="font-mono break-all"><%= artifact.checksum %></p><% end %>
-  </div>
-<% end %>
-<%= cicd_pagination @artifacts, param_name: :artifacts_page %>
